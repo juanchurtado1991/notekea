@@ -16,25 +16,25 @@ class OkioVaultSizesTest {
     @Test
     fun `every file of every folder counts, the git folder does not`() = runTest(dispatcher) {
         val vault = "/home/ana/notes".toPath()
-        fileSystem.createDirectories(dir = vault / "Videos" / "Trips")
-        fileSystem.createDirectories(dir = vault / ".git" / "objects")
-        fileSystem.write(file = vault / "Welcome.md") { writeUtf8(string = "12345") }
+        fileSystem.createDirectories(vault / "Videos" / "Trips")
+        fileSystem.createDirectories(vault / ".git" / "objects")
+        fileSystem.write(vault / "Welcome.md") { writeUtf8("12345") }
 
-        fileSystem.write(file = vault / "Videos" / "Trips" / "Lisbon.mp4") {
-            write(ByteArray(size = 100))
+        fileSystem.write(vault / "Videos" / "Trips" / "Lisbon.mp4") {
+            write(ByteArray(100))
         }
 
         fileSystem
-            .write(file = vault / ".git" / "objects" / "pack") { write(ByteArray(size = 1_000)) }
+            .write(vault / ".git" / "objects" / "pack") { write(ByteArray(1_000)) }
 
         val sizes = OkioVaultSizes(
-            fileSystem = fileSystem,
-            dispatchers = FakeAppDispatchers(dispatcher = dispatcher)
+            fileSystem,
+            FakeAppDispatchers(dispatcher)
         )
 
         assertEquals(
-            expected = 105L,
-            actual = sizes.bytesOf(vaultPath = vault.toString())
+            105L,
+            sizes.bytesOf(vault.toString())
         )
     }
 }

@@ -12,40 +12,40 @@ import kotlin.test.assertEquals
 /** Where the person is, as the chat is told: the tab, the heading over the cursor, the selection, or Settings. */
 class FollowWorkTest {
     private val outline = listOf(
-        OutlineHeading(level = 1, text = "Arepas", offset = 0, depth = 0),
-        OutlineHeading(level = 2, text = "Ingredients", offset = 10, depth = 1),
-        OutlineHeading(level = 2, text = "Steps", offset = 80, depth = 1)
+        OutlineHeading(1, "Arepas", 0, 0),
+        OutlineHeading(2, "Ingredients", 10, 1),
+        OutlineHeading(2, "Steps", 80, 1)
     )
 
     @Test
     fun `a note gives its section and selection, a folder and a view their own, Settings wins`() {
-        val arepas = RelativePath(value = "Recipes/Arepas.md")
+        val arepas = RelativePath("Recipes/Arepas.md")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 WorkContext(
-                    place = WorkPlace.NOTE,
-                    name = "Recipes/Arepas",
-                    section = "Ingredients",
-                    selected = "salt"
+                    WorkPlace.NOTE,
+                    "Recipes/Arepas",
+                    "Ingredients",
+                    "salt"
                 ),
-                WorkContext(place = WorkPlace.FOLDER, name = "Recipes"),
-                WorkContext(place = WorkPlace.GRAPH),
-                WorkContext(place = WorkPlace.CHART, name = "Flows/Orders"),
-                WorkContext(place = WorkPlace.SETTINGS, name = "Sync"),
+                WorkContext(WorkPlace.FOLDER, "Recipes"),
+                WorkContext(WorkPlace.GRAPH),
+                WorkContext(WorkPlace.CHART, "Flows/Orders"),
+                WorkContext(WorkPlace.SETTINGS, "Sync"),
                 null
             ),
-            actual = listOf(
-                workOf(kind = TabKind.NOTE, path = arepas, selected = "salt"),
+            listOf(
+                workOf(TabKind.NOTE, arepas, selected = "salt"),
                 workOf(
-                    kind = TabKind.FOLDER,
-                    path = RelativePath(value = "Recipes"),
+                    TabKind.FOLDER,
+                    RelativePath("Recipes"),
                     selected = "salt"
                 ),
-                workOf(kind = TabKind.GRAPH, path = null),
-                workOf(kind = TabKind.CHART, path = RelativePath(value = "Flows/Orders.canvas")),
-                workOf(kind = TabKind.NOTE, path = arepas, dialog = WindowDialog.SYNC),
-                workOf(kind = null, path = null)
+                workOf(TabKind.GRAPH, null),
+                workOf(TabKind.CHART, RelativePath("Flows/Orders.canvas")),
+                workOf(TabKind.NOTE, arepas, WindowDialog.SYNC),
+                workOf(null, null)
             )
         )
     }
@@ -53,14 +53,14 @@ class FollowWorkTest {
     @Test
     fun `the cursor under the note's own title gives no section`() {
         assertEquals(
-            expected = null,
-            actual = workContextOf(
-                outline = outline,
-                cursor = 2,
-                kind = TabKind.NOTE,
-                path = RelativePath(value = "Recipes/Arepas.md"),
-                dialog = null,
-                selected = null
+            null,
+            workContextOf(
+                outline,
+                2,
+                TabKind.NOTE,
+                RelativePath("Recipes/Arepas.md"),
+                null,
+                null
             )?.section
         )
     }
@@ -71,11 +71,11 @@ class FollowWorkTest {
         dialog: WindowDialog? = null,
         selected: String? = null
     ): WorkContext? = workContextOf(
-        outline = outline,
-        cursor = 42,
-        kind = kind,
-        path = path,
-        dialog = dialog,
-        selected = selected
+        outline,
+        42,
+        kind,
+        path,
+        dialog,
+        selected
     )
 }

@@ -17,15 +17,15 @@ class WebClipWriter(
 ) {
     /** The page alone, as one note. */
     suspend fun page(vaultPath: String, clip: WebClip, today: String): RelativePath? {
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = WebClipNote.FOLDER)
+        noteFileOperations.createFolder(vaultPath, WebClipNote.FOLDER)
 
         val path = createdUnder(
-            vaultPath = vaultPath,
-            name = WebClipNote.nameOf(title = clip.title)
+            vaultPath,
+            WebClipNote.nameOf(clip.title)
         ) ?: return null
 
-        val text = WebClipNote.textOf(clip = clip, today = today)
-        return path.takeIf { isFilled(vaultPath = vaultPath, path = path, text = text) }
+        val text = WebClipNote.textOf(clip, today)
+        return path.takeIf { isFilled(vaultPath, path, text) }
     }
 
     /** The page as the index of its folder of pages, both under a name no note or folder has yet. */
@@ -35,27 +35,27 @@ class WebClipWriter(
         today: String,
         levels: Int
     ): RelativePath? {
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = WebClipNote.FOLDER)
+        noteFileOperations.createFolder(vaultPath, WebClipNote.FOLDER)
 
         val index = createdUnder(
-            vaultPath = vaultPath,
-            name = WebClipSection.nameOf(done = done),
-            isFolderFree = true
+            vaultPath,
+            WebClipSection.nameOf(done),
+            true
         ) ?: return null
 
         val notes = WebClipSection.notesOf(
-            done = done,
-            today = today,
-            levels = levels,
-            name = index.nameWithoutExtension
+            done,
+            today,
+            levels,
+            index.nameWithoutExtension
         )
 
-        val folder = WebClipNote.FOLDER.child(name = index.nameWithoutExtension.lowercase())
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
+        val folder = WebClipNote.FOLDER.child(index.nameWithoutExtension.lowercase())
+        noteFileOperations.createFolder(vaultPath, folder)
 
         val isWritten = notes.all { (path, text) ->
-            val isCreated = path == index || isCreated(vaultPath = vaultPath, path = path)
-            isCreated && isFilled(vaultPath = vaultPath, path = path, text = text)
+            val isCreated = path == index || isCreated(vaultPath, path)
+            isCreated && isFilled(vaultPath, path, text)
         }
 
         return index.takeIf { isWritten }
@@ -68,21 +68,20 @@ class WebClipWriter(
         isFolderFree: Boolean = false
     ): RelativePath? {
         val created = createUnderFreeName(
-            noteFileOperations = noteFileOperations,
-            vaultPath = vaultPath,
-            folder = WebClipNote.FOLDER,
-            baseName = name,
-            extension = RelativePath.MARKDOWN_EXTENSION
+            noteFileOperations,
+            vaultPath,
+            WebClipNote.FOLDER,
+            name,
+            RelativePath.MARKDOWN_EXTENSION
         ) { path ->
-            val folder = WebClipNote.FOLDER.child(name = path.nameWithoutExtension.lowercase())
+            val folder = WebClipNote.FOLDER.child(path.nameWithoutExtension.lowercase())
 
-            val isFolderTaken =
-                isFolderFree && noteFileOperations.exists(vaultPath = vaultPath, path = folder)
+            val isFolderTaken = isFolderFree && noteFileOperations.exists(vaultPath, folder)
 
             if (isFolderTaken) {
-                Outcome.Failure(error = NotesError.NameTaken(name = folder.name))
+                Outcome.Failure(NotesError.NameTaken(folder.name))
             } else {
-                noteFileOperations.createFile(vaultPath = vaultPath, path = path)
+                noteFileOperations.createFile(vaultPath, path)
             }
         }
 
@@ -94,9 +93,9 @@ class WebClipWriter(
 
     // A note the disk refused is not written: its empty file goes, and the dialog says so.
     private suspend fun isFilled(vaultPath: String, path: RelativePath, text: String): Boolean {
-        val saved = noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
+        val saved = noteContentStore.write(vaultPath, path, text)
         if (saved is Outcome.Success) return true
-        noteFileOperations.deleteEmptyFile(vaultPath = vaultPath, path = path)
+        noteFileOperations.deleteEmptyFile(vaultPath, path)
         return false
     }
 }

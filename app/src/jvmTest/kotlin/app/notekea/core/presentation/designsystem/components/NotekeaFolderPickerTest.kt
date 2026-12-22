@@ -18,45 +18,44 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class NotekeaFolderPickerTest {
     @Test
-    fun `New folder asks its name and where it goes, and gives the new folder's path`() =
-        runComposeUiTest {
-            val chosen = mutableListOf<String>()
+    fun `New folder asks its name and where it goes, and gives the new folder's path`() = runComposeUiTest {
+        val chosen = mutableListOf<String>()
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    NotekeaFolderPicker(
-                        folder = "",
-                        folders = listOf(NATURE, RECIPES),
-                        labels = LABELS,
-                        onChoose = { chosen += it }
-                    )
-                }
+        setContent {
+            NotekeaTheme(false) {
+                NotekeaFolderPicker(
+                    "",
+                    listOf(NATURE, RECIPES),
+                    LABELS,
+                    { chosen += it }
+                )
             }
-
-            onNodeWithText(text = LABELS.root).performClick()
-            onNodeWithText(text = LABELS.newFolder).performClick()
-            waitForIdle()
-            onNode(matcher = hasSetTextAction()).performTextInput(text = "Frogs")
-            onNodeWithText(text = LABELS.root).performClick()
-            onAllNodesWithText(text = NATURE).onLast().performClick()
-            waitForIdle()
-
-            assertEquals(
-                expected = "$NATURE/Frogs",
-                actual = chosen.last()
-            )
         }
+
+        onNodeWithText(LABELS.root).performClick()
+        onNodeWithText(LABELS.newFolder).performClick()
+        waitForIdle()
+        onNode(matcher = hasSetTextAction()).performTextInput("Frogs")
+        onNodeWithText(LABELS.root).performClick()
+        onAllNodesWithText(NATURE).onLast().performClick()
+        waitForIdle()
+
+        assertEquals(
+            "$NATURE/Frogs",
+            chosen.last()
+        )
+    }
 
     private companion object {
         const val NATURE = "Nature"
         const val RECIPES = "Recipes"
 
         val LABELS = NotekeaFolderLabels(
-            label = "Save in",
-            root = "Vault root",
-            newFolder = "New folder…",
-            inside = "inside",
-            name = "Folder name"
+            "Save in",
+            "Vault root",
+            "New folder…",
+            "inside",
+            "Folder name"
         )
     }
 }

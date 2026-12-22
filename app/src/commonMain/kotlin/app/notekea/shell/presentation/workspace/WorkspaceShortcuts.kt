@@ -18,33 +18,33 @@ fun WorkspaceShortcuts(
     onIntent: (WorkspaceIntent) -> Unit,
     onSidePanelToggle: () -> Unit
 ) {
-    WindowShortcut(shortcut = platformConventions.closeTabShortcut) {
+    WindowShortcut(platformConventions.closeTabShortcut) {
         onIntent(WorkspaceIntent.OnCloseActive)
     }
 
-    WindowShortcut(shortcut = platformConventions.nextTabShortcut) {
-        onIntent(WorkspaceIntent.OnCycle(step = 1))
+    WindowShortcut(platformConventions.nextTabShortcut) {
+        onIntent(WorkspaceIntent.OnCycle(1))
     }
 
-    WindowShortcut(shortcut = platformConventions.previousTabShortcut) {
-        onIntent(WorkspaceIntent.OnCycle(step = -1))
+    WindowShortcut(platformConventions.previousTabShortcut) {
+        onIntent(WorkspaceIntent.OnCycle(-1))
     }
 
-    WindowShortcut(shortcut = platformConventions.splitRightShortcut) {
+    WindowShortcut(platformConventions.splitRightShortcut) {
         onIntent(WorkspaceIntent.OnSplitRight)
     }
 
     platformConventions.goToTabShortcuts.forEachIndexed { index, shortcut ->
-        WindowShortcut(shortcut = shortcut) { onIntent(WorkspaceIntent.OnJump(number = index + 1)) }
+        WindowShortcut(shortcut) { onIntent(WorkspaceIntent.OnJump(index + 1)) }
     }
 
-    WindowShortcut(shortcut = platformConventions.toggleSidePanelShortcut) { onSidePanelToggle() }
+    WindowShortcut(platformConventions.toggleSidePanelShortcut) { onSidePanelToggle() }
 
-    WindowShortcut(shortcut = platformConventions.outlineShortcut) {
+    WindowShortcut(platformConventions.outlineShortcut) {
         onIntent(WorkspaceIntent.OnOutlineFocusRequest)
     }
 
-    WindowShortcut(shortcut = platformConventions.chatShortcut) {
+    WindowShortcut(platformConventions.chatShortcut) {
         onIntent(WorkspaceIntent.OnChatFocusRequest)
     }
 }
@@ -54,10 +54,10 @@ fun WorkspaceShortcuts(
 private fun WorkspaceShortcutsPreview() {
     NotekeaPreviewThemes {
         WorkspaceShortcuts(
-            platformConventions = PreviewPlatformConventions.linux,
-            onIntent = {
+            PreviewPlatformConventions.linux,
+            {
             },
-            onSidePanelToggle = {}
+            {}
         )
     }
 }

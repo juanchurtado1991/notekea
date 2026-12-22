@@ -15,126 +15,126 @@ enum class ActionKind(
     // A change to the note as a whole (its properties, tags, name, place or cards), to none of the entries in it.
     val isOnNote: Boolean = false
 ) {
-    FIND_NOTES(written = "find_notes", needs = setOf(ActionField.REQUEST)),
-    SHOW_TASKS(written = "show_tasks"),
-    LIST_UNTAGGED(written = "list_untagged"),
-    LIST_BROKEN_LINKS(written = "list_broken_links"),
+    FIND_NOTES("find_notes", setOf(ActionField.REQUEST)),
+    SHOW_TASKS("show_tasks"),
+    LIST_UNTAGGED("list_untagged"),
+    LIST_BROKEN_LINKS("list_broken_links"),
 
     // Shown at once: nothing changes in the notes.
-    OPEN_NOTE(written = "open_note", needs = setOf(ActionField.NOTE)),
-    OPEN_TODAY(written = "open_today"),
-    SEARCH(written = "search", needs = setOf(ActionField.TEXT)),
-    SHOW_PANEL(written = "show_panel", needs = setOf(ActionField.PANEL)),
-    SPLIT_PANE(written = "split_pane"),
-    CLOSE_OTHER_TABS(written = "close_other_tabs"),
-    TOGGLE_SOURCE(written = "toggle_source"),
-    SET_THEME(written = "set_theme", needs = setOf(ActionField.THEME)),
+    OPEN_NOTE("open_note", setOf(ActionField.NOTE)),
+    OPEN_TODAY("open_today"),
+    SEARCH("search", setOf(ActionField.TEXT)),
+    SHOW_PANEL("show_panel", setOf(ActionField.PANEL)),
+    SPLIT_PANE("split_pane"),
+    CLOSE_OTHER_TABS("close_other_tabs"),
+    TOGGLE_SOURCE("toggle_source"),
+    SET_THEME("set_theme", setOf(ActionField.THEME)),
 
     // Written into the notes, confirmed first.
     CREATE_NOTE(
-        written = "create_note",
-        needs = setOf(ActionField.TITLE),
-        isWriting = true,
+        "create_note",
+        setOf(ActionField.TITLE),
+        true,
         isComposed = true
     ),
     WRITE_FROM_NOTES(
-        written = "write_from_notes",
-        needs = setOf(ActionField.TITLE, ActionField.TEXT),
-        isWriting = true,
+        "write_from_notes",
+        setOf(ActionField.TITLE, ActionField.TEXT),
+        true,
         isComposed = true
     ),
 
     // A chart (a flowchart) written as its `.canvas` file from the steps and arrows the chat writes.
     CREATE_CHART(
-        written = "create_chart",
-        needs = setOf(ActionField.TITLE, ActionField.TEXT),
-        isWriting = true,
+        "create_chart",
+        setOf(ActionField.TITLE, ActionField.TEXT),
+        true,
         isComposed = true
     ),
 
     // Study cards made from a note and added to it; the open note when none is named.
     // Cards study the note whole: an entry the task left open is no question for them.
-    MAKE_CARDS(written = "make_cards", isWriting = true, isComposed = true, isOnNote = true),
+    MAKE_CARDS("make_cards", isWriting = true, isComposed = true, isOnNote = true),
 
     // A web page the request names, clipped into Web sources with notes about it (4.4).
     CLIP_URL(
-        written = "clip_url",
-        needs = setOf(ActionField.URL),
-        isWriting = true,
+        "clip_url",
+        setOf(ActionField.URL),
+        true,
         isComposed = true
     ),
 
     // A long text pasted with the request becomes a folder of linked notes, with an index note.
     NOTES_FROM_TEXT(
-        written = "notes_from_text",
-        needs = setOf(ActionField.FOLDER),
-        isWriting = true,
+        "notes_from_text",
+        setOf(ActionField.FOLDER),
+        true,
         isComposed = true
     ),
-    APPEND_TEXT(written = "append_text", needs = setOf(ActionField.TEXT), isWriting = true),
+    APPEND_TEXT("append_text", setOf(ActionField.TEXT), true),
     SET_PROPERTY(
-        written = "set_property",
-        needs = setOf(ActionField.PROPERTY, ActionField.VALUE),
-        isWriting = true,
+        "set_property",
+        setOf(ActionField.PROPERTY, ActionField.VALUE),
+        true,
         isOnNote = true
     ),
-    ADD_TAG(written = "add_tag", needs = setOf(ActionField.TAG), isWriting = true, isOnNote = true),
-    ADD_TASK(written = "add_task", needs = setOf(ActionField.TEXT), isWriting = true),
+    ADD_TAG("add_tag", setOf(ActionField.TAG), true, isOnNote = true),
+    ADD_TASK("add_task", setOf(ActionField.TEXT), true),
     COMPLETE_TASK(
-        written = "complete_task",
-        needs = setOf(ActionField.NOTE, ActionField.TEXT),
-        isWriting = true
+        "complete_task",
+        setOf(ActionField.NOTE, ActionField.TEXT),
+        true
     ),
     CHANGE_LINE(
-        written = "change_line",
-        needs = setOf(ActionField.NOTE, ActionField.TEXT, ActionField.LINE),
-        isWriting = true
+        "change_line",
+        setOf(ActionField.NOTE, ActionField.TEXT, ActionField.LINE),
+        true
     ),
 
     // A line the person asks to take out ("take Deep Work off my reading list"): change_line with an empty text.
     REMOVE_LINE(
-        written = "remove_line",
-        needs = setOf(ActionField.NOTE, ActionField.LINE),
-        isWriting = true
+        "remove_line",
+        setOf(ActionField.NOTE, ActionField.LINE),
+        true
     ),
 
     // A note's own text written again as asked (formatted, tidied, made clearer), every fact kept.
     REWRITE_NOTE(
-        written = "rewrite_note",
-        needs = setOf(ActionField.NOTE, ActionField.TEXT),
-        isWriting = true,
+        "rewrite_note",
+        setOf(ActionField.NOTE, ActionField.TEXT),
+        true,
         isComposed = true
     ),
     LINK_NOTES(
-        written = "link_notes",
-        needs = setOf(ActionField.NOTE, ActionField.TARGET),
-        isWriting = true
+        "link_notes",
+        setOf(ActionField.NOTE, ActionField.TARGET),
+        true
     ),
-    BOOKMARK(written = "bookmark", isWriting = true, isOnNote = true),
+    BOOKMARK("bookmark", isWriting = true, isOnNote = true),
 
     // Organizing, confirmed first with every note listed.
     CREATE_FOLDER(
-        written = "create_folder",
-        needs = setOf(ActionField.FOLDER),
+        "create_folder",
+        setOf(ActionField.FOLDER),
         isOrganizing = true
     ),
     RENAME(
-        written = "rename",
-        needs = setOf(ActionField.TITLE),
+        "rename",
+        setOf(ActionField.TITLE),
         isOrganizing = true,
         isOnNote = true
     ),
-    MOVE(written = "move", needs = setOf(ActionField.TARGET), isOrganizing = true, isOnNote = true),
-    TRASH(written = "trash", isOrganizing = true, isOnNote = true),
+    MOVE("move", setOf(ActionField.TARGET), isOrganizing = true, isOnNote = true),
+    TRASH("trash", isOrganizing = true, isOnNote = true),
 
     // A line of the chat's memory written or taken out (docs/agent-memory.md).
     REMEMBER(
-        written = "remember",
-        needs = setOf(ActionField.TEXT),
-        isWriting = true,
+        "remember",
+        setOf(ActionField.TEXT),
+        true,
         isMemory = true
     ),
-    FORGET(written = "forget", needs = setOf(ActionField.TEXT), isWriting = true, isMemory = true);
+    FORGET("forget", setOf(ActionField.TEXT), true, isMemory = true);
 
     /** Whether a step of this kind changes the vault, so the plan waits for the card's Do it. */
     val isConfirmed: Boolean get() = isWriting || isOrganizing

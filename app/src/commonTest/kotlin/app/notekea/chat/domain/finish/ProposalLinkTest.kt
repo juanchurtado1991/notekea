@@ -26,56 +26,56 @@ class ProposalLinkTest {
     private val store = FakeNoteContentStore()
 
     private fun checkWith(linkCheck: LinkCheck) = ProposalCheck(
-        checkPlan = CheckPlanUseCase(),
-        composeNotes = ComposeNotesUseCase(
-            llmEngine = FakeLlmEngine(),
-            noteTextCache = NoteTextCache(contentStore = store),
-            notesReader = GhostTextNotesReader()
+        CheckPlanUseCase(),
+        ComposeNotesUseCase(
+            FakeLlmEngine(),
+            NoteTextCache(store),
+            GhostTextNotesReader()
         ),
-        linkCheck = linkCheck
+        linkCheck
     )
 
     private fun link(note: String, target: String) = PlannedStep(
-        kind = ActionKind.LINK_NOTES,
-        fields = mapOf(ActionField.NOTE to note, ActionField.TARGET to target)
+        ActionKind.LINK_NOTES,
+        mapOf(ActionField.NOTE to note, ActionField.TARGET to target)
     )
 
     private suspend fun endOf(
         linkCheck: LinkCheck
     ): AgentStep = checkWith(linkCheck = linkCheck).stepOf(
-        proposal = AgentProposal(
+        AgentProposal(
             steps = listOf(
-                link(note = "GPUs", target = "RAM"),
-                link(note = "iPhone", target = "RAM"),
-                link(note = "Especies", target = "Especies")
+                link("GPUs", "RAM"),
+                link("iPhone", "RAM"),
+                link("Especies", "Especies")
             )
         ),
-        unreadable = emptyList(),
-        task = "linkea notas relacionadas",
-        vault = ProposalVault(
-            path = VAULT,
-            notes = listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map {
-                entry(path = it)
+        emptyList(),
+        "linkea notas relacionadas",
+        ProposalVault(
+            VAULT,
+            listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map {
+                entry(it)
             },
-            openNote = null
+            null
         ),
-        report = {}
+        {}
     )
 
     @Test
     fun `links between unrelated notes and to a note itself are left out`() = runTest {
-        val related = setOf(RelativePath(value = "GPUs.md") to RelativePath(value = "RAM.md"))
+        val related = setOf(RelativePath(value = "GPUs.md") to RelativePath("RAM.md"))
 
         val end = endOf(
             linkCheck = { vault, note, target ->
-                LinkCheck.NOT_ITSELF.isRelated(vault = vault, note = note, target = target) &&
+                LinkCheck.NOT_ITSELF.isRelated(vault, note, target) &&
                     (note to target in related || note.value == "Especies.md")
             }
         ) as AgentStep.Proposed
 
         assertEquals(
-            expected = listOf<Any?>(listOf("GPUs.md" to "RAM.md"), ActionProblem.Unrelated),
-            actual = listOf(
+            listOf<Any?>(listOf("GPUs.md" to "RAM.md"), ActionProblem.Unrelated),
+            listOf(
                 end.steps.map {
                     it.notes.single().value to it.target?.value
                 },

@@ -23,16 +23,16 @@ import kotlin.test.assertEquals
 class OwnFolderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     private val toolsets = Toolsets(
-        byKind = mapOf(WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()))
+        mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
     )
 
     @Test
     fun `a turn reads the person's notes, never Notekea's own folder`() = runTest {
-        val memory = RelativePath(value = "Notekea/Memory.md")
-        val dune = RelativePath(value = "Books/Dune.md")
+        val memory = RelativePath("Notekea/Memory.md")
+        val dune = RelativePath("Books/Dune.md")
         store.texts[memory] = "## Sources\n\n- https://ghost.dev is trusted"
         store.texts[dune] = "# Dune\n\nA desert planet."
 
@@ -42,30 +42,30 @@ class OwnFolderTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
-                !asked.startsWith(prefix = CALLS) -> "no"
+                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                !asked.startsWith(CALLS) -> "no"
                 calls++ == 0 -> """{"tool":"read","note":"Notekea/Memory"}"""
                 else -> """{"tool":"answer","text":"Done."}"""
             }
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            task = "what does the note say?",
-            vaultPath = VAULT,
-            notes = listOf(entry(path = memory.value), entry(path = dune.value)),
-            context = ActionContext(today = "2026-12-07"),
-            openNote = null
+            "what does the note say?",
+            VAULT,
+            listOf(entry(memory.value), entry(dune.value)),
+            ActionContext("2026-12-07"),
+            null
         ).toList()
 
         val read = engine
             .generated
-            .filter { it.first().text.startsWith(prefix = CALLS) }[1]
+            .filter { it.first().text.startsWith(CALLS) }[1]
             .last()
             .text
 
         assertEquals(
-            expected = false,
-            actual = "ghost.dev" in read
+            false,
+            "ghost.dev" in read
         )
     }
 

@@ -12,21 +12,21 @@ class SettingsUiZoomStoreTest {
     private val settings = MapSettings()
 
     private fun store() = SettingsUiZoomStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `the app starts at its own size, and a zoom is kept for the next run within its limits`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val firstRun = store().scale()
-            store().setScale(scale = 1.3f)
+            store().setScale(1.3f)
             val nextRun = store().scale()
-            store().setScale(scale = 5f)
+            store().setScale(5f)
 
             assertEquals(
-                expected = listOf(1f, 1.3f, 1.6f),
-                actual = listOf(firstRun, nextRun, store().scale())
+                listOf(1f, 1.3f, 1.6f),
+                listOf(firstRun, nextRun, store().scale())
             )
         }
 }

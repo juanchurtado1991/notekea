@@ -69,10 +69,10 @@ private const val PREVIEW_WIDTH_DP = 260
 
 // Room below the last row, so there is always empty space to click or right-click for the root.
 private val TREE_PADDING = PaddingValues(
-    start = NotekeaDimensions.SpacingXs,
-    top = NotekeaDimensions.SpacingXs,
-    end = NotekeaDimensions.SpacingXs,
-    bottom = NotekeaDimensions.TreeRowHeight * EMPTY_ROWS_BELOW
+    NotekeaDimensions.SpacingXs,
+    NotekeaDimensions.SpacingXs,
+    NotekeaDimensions.SpacingXs,
+    NotekeaDimensions.TreeRowHeight * EMPTY_ROWS_BELOW
 )
 
 /**
@@ -90,17 +90,17 @@ internal fun TreeList(
 
     val focusRequester = remember { FocusRequester() }
 
-    var hasFocus by remember { mutableStateOf(value = false) }
+    var hasFocus by remember { mutableStateOf(false) }
 
-    var menuRequest by remember { mutableStateOf<RelativePath?>(value = null) }
+    var menuRequest by remember { mutableStateOf<RelativePath?>(null) }
 
-    FollowSelection(listState = listState, state = state)
+    FollowSelection(listState, state)
 
-    LaunchedEffect(key1 = state.renaming == null) {
+    LaunchedEffect(state.renaming == null) {
         if (state.renaming == null) focusRequester.requestFocus()
     }
 
-    val currentState = rememberUpdatedState(newValue = state)
+    val currentState = rememberUpdatedState(state)
 
     val drag = remember { TreeDragState() }
 
@@ -108,7 +108,7 @@ internal fun TreeList(
         { currentState.value }
     }
 
-    val createItems = rememberCreateItems(state = currentState, onIntent = onIntent)
+    val createItems = rememberCreateItems(currentState, onIntent)
 
     val input = Modifier
         .fillMaxSize()
@@ -118,43 +118,42 @@ internal fun TreeList(
         }
 
     NotekeaContextMenuArea(
-        menu = { listOf(createItems()) },
-        modifier = modifier,
+        { listOf(createItems()) },
+        modifier,
         onOpenByPointer = { onIntent(VaultTreeIntent.OnSelectionClear) }
     ) {
         NotekeaLazyScrollArea(
-            state = listState,
-            modifier = Modifier.fillMaxSize().testTag(tag = TestTags.TREE)
+            listState,
+            Modifier.fillMaxSize().testTag(TestTags.TREE)
         ) {
-            LazyColumn(modifier = input, state = listState, contentPadding = TREE_PADDING) {
+            LazyColumn(input, listState, TREE_PADDING) {
                 items(
-                    items = state.rows,
-                    key = { it.path.value },
-                    contentType = ::contentTypeOf
+                    state.rows,
+                    { it.path.value },
+                    ::contentTypeOf
                 ) { row ->
                     // A folder's rows fade in as it opens, and the rows below slide down to make room.
-                    val itemModifier =
-                        if (LocalReduceMotion.current) Modifier else Modifier.animateItem()
+                    val itemModifier = if (LocalReduceMotion.current) Modifier else Modifier.animateItem()
 
                     val dragModifier = itemModifier.dragged(
-                        row = row,
-                        drag = drag,
-                        list = listState,
-                        stateNow = stateNow,
-                        onIntent = onIntent
+                        row,
+                        drag,
+                        listState,
+                        stateNow,
+                        onIntent
                     )
 
-                    Box(modifier = dragModifier) {
+                    Box(dragModifier) {
                         ListedEntry(
-                            row = row,
-                            state = state,
-                            stateNow = stateNow,
-                            createItems = createItems,
-                            hasFocus = hasFocus,
-                            isMenuRequested = menuRequest == row.path,
-                            onMenuShown = { menuRequest = null },
-                            onIntent = onIntent,
-                            onFocusTree = { focusRequester.requestFocus() }
+                            row,
+                            state,
+                            stateNow,
+                            createItems,
+                            hasFocus,
+                            menuRequest == row.path,
+                            { menuRequest = null },
+                            onIntent,
+                            { focusRequester.requestFocus() }
                         )
                     }
                 }
@@ -175,13 +174,13 @@ private fun Modifier.dragged(
     isTarget = drag.target == row.path,
     isDragged = drag.dragged == row.path
 ).treeDrag(
-    row = row,
-    rows = { stateNow().rows },
-    list = list,
-    drag = drag,
-    onDrop = { path, folder ->
+    row,
+    { stateNow().rows },
+    list,
+    drag,
+    { path, folder ->
         onIntent(
-            VaultTreeIntent.OnMoveInto(path = path, folder = folder)
+            VaultTreeIntent.OnMoveInto(path, folder)
         )
     }
 )
@@ -189,11 +188,11 @@ private fun Modifier.dragged(
 // The folder a dragged row would drop into is tinted, and the row dragged fades while it is held.
 @Composable
 private fun Modifier.dropLook(isTarget: Boolean, isDragged: Boolean): Modifier {
-    val tint = MaterialTheme.colorScheme.primary.copy(alpha = DROP_TINT_ALPHA)
+    val tint = MaterialTheme.colorScheme.primary.copy(DROP_TINT_ALPHA)
 
     return when {
-        isTarget -> background(color = tint, shape = MaterialTheme.shapes.small)
-        isDragged -> alpha(alpha = DRAGGED_ALPHA)
+        isTarget -> background(tint, MaterialTheme.shapes.small)
+        isDragged -> alpha(DRAGGED_ALPHA)
         else -> this
     }
 }
@@ -204,7 +203,7 @@ private fun rememberCreateItems(
     state: State<VaultTreeState>,
     onIntent: (VaultTreeIntent) -> Unit
 ) = remember<@Composable () -> List<NotekeaMenuItem>>(onIntent) {
-    { createMenuItems(state = state.value, onIntent = onIntent) }
+    { createMenuItems(state.value, onIntent) }
 }
 
 /** One row of the list, given only what concerns it, so a change to another row leaves it alone. */
@@ -221,18 +220,18 @@ private fun ListedEntry(
     onFocusTree: () -> Unit
 ) {
     TreeEntryRow(
-        row = row,
-        state = stateNow,
-        createItems = createItems,
-        isSelected = state.isChosen(path = row.path),
-        holdsSelection = state.holdsSelection(row = row),
-        isBookmarked = row.path in state.bookmarks,
-        isFocused = hasFocus && row.path == state.selectedPath,
-        isMenuRequested = isMenuRequested,
-        onMenuShown = onMenuShown,
-        onIntent = onIntent,
-        onFocusTree = onFocusTree,
-        draft = state.renaming?.takeIf { it.path == row.path }
+        row,
+        stateNow,
+        createItems,
+        state.isChosen(row.path),
+        state.holdsSelection(row),
+        row.path in state.bookmarks,
+        hasFocus && row.path == state.selectedPath,
+        isMenuRequested,
+        onMenuShown,
+        onIntent,
+        onFocusTree,
+        state.renaming?.takeIf { it.path == row.path }
     )
 }
 
@@ -251,45 +250,43 @@ private fun Modifier.treeInput(
     .onFocusChanged { onFocusChange(it.hasFocus) }
     .focusable()
     .onKeyEvent {
-        handleTreeKey(event = it, state = state, onIntent = onIntent, onMenuRequest = onMenuRequest)
-    }
-    .pointerInput(onIntent, focusRequester) {
+        handleTreeKey(it, state, onIntent, onMenuRequest)
+    }.pointerInput(onIntent, focusRequester) {
         detectTapGestures {
             onIntent(VaultTreeIntent.OnSelectionClear)
             focusRequester.requestFocus()
         }
     }
 
-private fun contentTypeOf(row: TreeRow): String =
-    if (row is TreeRow.Folder) FOLDER_ROW else NOTE_ROW
+private fun contentTypeOf(row: TreeRow): String = if (row is TreeRow.Folder) FOLDER_ROW else NOTE_ROW
 
 @Composable
 private fun createMenuItems(
     state: VaultTreeState,
     onIntent: (VaultTreeIntent) -> Unit
 ): List<NotekeaMenuItem> {
-    val untitledNote = stringResource(resource = Res.string.tree_untitled_note)
-    val untitledFolder = stringResource(resource = Res.string.tree_untitled_folder)
+    val untitledNote = stringResource(Res.string.tree_untitled_note)
+    val untitledFolder = stringResource(Res.string.tree_untitled_folder)
 
     return listOf(
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.tree_new_note),
-            onClick = { onIntent(VaultTreeIntent.OnNewNoteClick(baseName = untitledNote)) },
-            icon = NotekeaIcons.NewNote,
-            shortcutHint = state
+            stringResource(Res.string.tree_new_note),
+            { onIntent(VaultTreeIntent.OnNewNoteClick(untitledNote)) },
+            NotekeaIcons.NewNote,
+            state
                 .platformConventions
                 .newNoteShortcut
-                .label(operatingSystem = state.platformConventions.operatingSystem)
+                .label(state.platformConventions.operatingSystem)
         ),
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.tree_new_note_from_template),
-            onClick = { onIntent(VaultTreeIntent.OnNewNoteFromTemplateClick) },
-            icon = NotekeaIcons.Template
+            stringResource(Res.string.tree_new_note_from_template),
+            { onIntent(VaultTreeIntent.OnNewNoteFromTemplateClick) },
+            NotekeaIcons.Template
         ),
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.tree_new_folder),
-            onClick = { onIntent(VaultTreeIntent.OnNewFolderClick(baseName = untitledFolder)) },
-            icon = NotekeaIcons.NewFolder
+            stringResource(Res.string.tree_new_folder),
+            { onIntent(VaultTreeIntent.OnNewFolderClick(untitledFolder)) },
+            NotekeaIcons.NewFolder
         )
     )
 }
@@ -300,7 +297,7 @@ private fun FollowSelection(listState: LazyListState, state: VaultTreeState) {
 
     val reduceMotion = LocalReduceMotion.current
 
-    LaunchedEffect(key1 = index) {
+    LaunchedEffect(index) {
         val visible = listState.layoutInfo.visibleItemsInfo
 
         val isVisible = visible.any {
@@ -308,7 +305,7 @@ private fun FollowSelection(listState: LazyListState, state: VaultTreeState) {
         }
 
         if (index >= 0 && !isVisible) {
-            listState.followItem(index = index, reduceMotion = reduceMotion)
+            listState.followItem(index, reduceMotion)
         }
     }
 }
@@ -321,7 +318,7 @@ private fun handleTreeKey(
     onMenuRequest: () -> Unit
 ): Boolean {
     if (event.type != KeyEventType.KeyDown || state.renaming != null) return false
-    val intent = treeIntentFor(event = event, state = state)
+    val intent = treeIntentFor(event, state)
     val isMenuKey = event.isContextMenuKey
     if (isMenuKey && state.selectedPath != null) onMenuRequest()
     intent?.let(onIntent)
@@ -333,25 +330,40 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
 
     return when {
         // Before the arrows: on macOS Cmd+Down opens, as in Finder, where Enter renames.
-        conventions.openSelectedShortcut.matches(event = event) && state.selectedPath != null ->
+        conventions.openSelectedShortcut.matches(event) && state.selectedPath != null -> {
             VaultTreeIntent.OnOpenSelected
+        }
 
-        event.key == Key.DirectionDown -> VaultTreeIntent.OnSelectNext
+        event.key == Key.DirectionDown -> {
+            VaultTreeIntent.OnSelectNext
+        }
 
-        event.key == Key.DirectionUp -> VaultTreeIntent.OnSelectPrevious
+        event.key == Key.DirectionUp -> {
+            VaultTreeIntent.OnSelectPrevious
+        }
 
-        event.key == Key.DirectionRight -> VaultTreeIntent.OnExpandSelected
+        event.key == Key.DirectionRight -> {
+            VaultTreeIntent.OnExpandSelected
+        }
 
-        event.key == Key.DirectionLeft -> VaultTreeIntent.OnCollapseSelected
+        event.key == Key.DirectionLeft -> {
+            VaultTreeIntent.OnCollapseSelected
+        }
 
-        conventions.renameShortcut.matches(event = event) -> VaultTreeIntent.OnRenameRequest()
+        conventions.renameShortcut.matches(event) -> {
+            VaultTreeIntent.OnRenameRequest()
+        }
 
-        conventions.deleteShortcut.matches(event = event) ||
+        conventions.deleteShortcut.matches(event) ||
             conventions.alternateDeleteShortcut?.matches(
                 event = event
-            ) == true -> VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
+            ) == true -> {
+            VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 }
 
@@ -360,10 +372,11 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
 private fun TreeListPreview() {
     NotekeaPreviewThemes {
         TreeList(
-            state = TreePreviewData.state(),
-            onIntent = {},
-            modifier = Modifier
-                .width(width = PREVIEW_WIDTH_DP.dp).height(height = PREVIEW_HEIGHT_DP.dp)
+            TreePreviewData.state(),
+            {},
+            Modifier
+                .width(width = PREVIEW_WIDTH_DP.dp)
+                .height(PREVIEW_HEIGHT_DP.dp)
         )
     }
 }
@@ -373,11 +386,12 @@ private fun TreeListPreview() {
 private fun TreeListRenamingPreview() {
     NotekeaPreviewThemes {
         TreeList(
-            state = TreePreviewData.renamingState(),
-            onIntent = {},
-            modifier = Modifier.width(
-                width = PREVIEW_WIDTH_DP.dp
-            ).height(height = PREVIEW_HEIGHT_DP.dp)
+            TreePreviewData.renamingState(),
+            {},
+            Modifier
+                .width(
+                    width = PREVIEW_WIDTH_DP.dp
+                ).height(PREVIEW_HEIGHT_DP.dp)
         )
     }
 }

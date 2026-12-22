@@ -8,8 +8,7 @@ internal class SaidWords(private vararg val said: Pair<WordsQuestion, List<Strin
         return question
             .fields
             .mapIndexed { at, (name, _) ->
-                name to words.getOrElse(index = at) { "" }
-            }
-            .toMap()
+                name to words.getOrElse(at) { "" }
+            }.toMap()
     }
 }

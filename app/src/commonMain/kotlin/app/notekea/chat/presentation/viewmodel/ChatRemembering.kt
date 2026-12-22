@@ -22,19 +22,19 @@ internal class ChatRemembering(
 ) {
     fun on(intent: ChatIntent.MemoryIntent) {
         when (intent) {
-            is ChatIntent.OnRemember -> write(kind = ActionKind.REMEMBER, line = intent.line)
+            is ChatIntent.OnRemember -> write(ActionKind.REMEMBER, intent.line)
 
-            is ChatIntent.OnMemoryForget -> write(kind = ActionKind.FORGET, line = intent.line)
+            is ChatIntent.OnMemoryForget -> write(ActionKind.FORGET, intent.line)
 
             is ChatIntent.OnSourceTrust -> write(
-                kind = ActionKind.REMEMBER,
-                line = if (intent.isTrusted) "Trusted: ${intent.domain}" else "Not trusted: ${intent.domain}",
-                section = MemorySection.SOURCES
+                ActionKind.REMEMBER,
+                if (intent.isTrusted) "Trusted: ${intent.domain}" else "Not trusted: ${intent.domain}",
+                MemorySection.SOURCES
             )
 
-            is ChatIntent.OnSourceToggle -> host.update(intent.id) { it.toggled(url = intent.url) }
+            is ChatIntent.OnSourceToggle -> host.update(intent.id) { it.toggled(intent.url) }
 
-            is ChatIntent.OnSourcesRead -> read(id = intent.id)
+            is ChatIntent.OnSourcesRead -> read(intent.id)
         }
     }
 
@@ -44,20 +44,21 @@ internal class ChatRemembering(
         section: MemorySection = MemorySection.PEOPLE
     ) {
         val step = ActionStep(
-            kind = kind,
-            notes = listOf(VaultGuide.MEMORY),
+            kind,
+            listOf(VaultGuide.MEMORY),
             text = line,
             property = section.heading,
             value = "${today()}, chat: you chose"
         )
 
         host.launch {
-            actionRunner.run(vaultPath = vaultPath, steps = listOf(step), notes = host.notes)
+            actionRunner.run(vaultPath, listOf(step), host.notes)
         }
     }
 
     private fun read(id: Long) {
-        val entry = host.state.value.entries.firstOrNull { it.id == id } ?: return
+        val entry = host.state.value.entries
+            .firstOrNull { it.id == id } ?: return
 
         val picked = entry.foundSources.filter {
             it.result.url in entry.pickedSources
@@ -65,7 +66,7 @@ internal class ChatRemembering(
 
         if (picked.isEmpty()) return
 
-        val addresses = picked.joinToString(separator = "\n") { it.result.url }
+        val addresses = picked.joinToString("\n") { it.result.url }
         onAsk(entry, "${entry.question}\n\n$addresses")
     }
 

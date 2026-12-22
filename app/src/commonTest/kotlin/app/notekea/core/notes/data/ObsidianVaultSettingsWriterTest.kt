@@ -18,30 +18,30 @@ import kotlin.test.assertEquals
 class ObsidianVaultSettingsWriterTest {
     private val testDispatcher = StandardTestDispatcher()
     private val disk = FakeFileSystem().apply {
-        createDirectories(dir = FOLDER)
-        write(file = FOLDER / APP_FILE) { writeUtf8(string = ORIGINAL) }
+        createDirectories(FOLDER)
+        write(FOLDER / APP_FILE) { writeUtf8(ORIGINAL) }
     }
 
     // The code review of 2026-11-22: a refused move left `app.json.notekea-tmp` beside the file.
     @Test
     fun `a write that fails leaves the settings file as it was and no temporary file behind`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val outcome = writer(fileSystem = refusingMoves()).setAttachmentFolder(
-                vaultPath = VAULT,
-                folder = "Files"
+                VAULT,
+                "Files"
             )
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     Outcome.Failure(
-                        error = NotesError.OperationFailed(path = ".obsidian/app.json")
+                        NotesError.OperationFailed(".obsidian/app.json")
                     ),
                     ORIGINAL,
                     listOf(APP_FILE)
                 ),
-                actual = listOf(
+                listOf(
                     outcome,
-                    disk.read(file = FOLDER / APP_FILE) { readUtf8() },
+                    disk.read(FOLDER / APP_FILE) { readUtf8() },
                     disk.list(dir = FOLDER).map { it.name }
                 )
             )
@@ -49,41 +49,39 @@ class ObsidianVaultSettingsWriterTest {
 
     // The code review of 2026-11-22: one refusal, as Windows gives while Obsidian reads, failed it.
     @Test
-    fun `a move refused for a moment is tried again, and the field is set`() =
-        runTest(context = testDispatcher) {
-            val outcome = writer(fileSystem = refusingMoves(times = 2)).setAttachmentFolder(
-                vaultPath = VAULT,
-                folder = "Files"
-            )
+    fun `a move refused for a moment is tried again, and the field is set`() = runTest(testDispatcher) {
+        val outcome = writer(fileSystem = refusingMoves(2)).setAttachmentFolder(
+            VAULT,
+            "Files"
+        )
 
-            assertEquals(
-                expected = listOf(Outcome.Success(value = Unit), true, listOf(APP_FILE)),
-                actual = listOf(
-                    outcome,
-                    "\"Files\"" in disk.read(file = FOLDER / APP_FILE) { readUtf8() },
-                    disk.list(dir = FOLDER).map { it.name }
-                )
+        assertEquals(
+            listOf(Outcome.Success(Unit), true, listOf(APP_FILE)),
+            listOf(
+                outcome,
+                "\"Files\"" in disk.read(FOLDER / APP_FILE) { readUtf8() },
+                disk.list(dir = FOLDER).map { it.name }
             )
-        }
+        )
+    }
 
     /** A file system that refuses the first [times] moves, every move unless told. */
-    private fun refusingMoves(times: Int = Int.MAX_VALUE): FileSystem =
-        object : ForwardingFileSystem(delegate = disk) {
-            private var refused = 0
+    private fun refusingMoves(times: Int = Int.MAX_VALUE): FileSystem = object : ForwardingFileSystem(disk) {
+        private var refused = 0
 
-            override fun atomicMove(source: Path, target: Path) {
-                if (refused < times) {
-                    refused++
-                    throw IOException("File in use")
-                }
-
-                super.atomicMove(source = source, target = target)
+        override fun atomicMove(source: Path, target: Path) {
+            if (refused < times) {
+                refused++
+                throw IOException("File in use")
             }
+
+            super.atomicMove(source, target)
         }
+    }
 
     private fun writer(fileSystem: FileSystem) = ObsidianVaultSettingsWriter(
-        fileSystem = fileSystem,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        fileSystem,
+        FakeAppDispatchers(testDispatcher)
     )
 
     private companion object {

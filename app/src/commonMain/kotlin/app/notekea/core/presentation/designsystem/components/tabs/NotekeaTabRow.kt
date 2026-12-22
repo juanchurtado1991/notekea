@@ -19,10 +19,10 @@ fun NotekeaTabRow(
     tabs: @Composable () -> Unit
 ) {
     PrimaryTabRow(
-        selectedTabIndex = selectedTabIndex,
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.primary,
+        selectedTabIndex,
+        modifier,
+        MaterialTheme.colorScheme.surface,
+        MaterialTheme.colorScheme.primary,
         tabs = tabs
     )
 }
@@ -31,10 +31,10 @@ fun NotekeaTabRow(
 @Composable
 private fun NotekeaTabRowPreview() {
     NotekeaPreviewThemes {
-        NotekeaTabRow(selectedTabIndex = 1) {
-            NotekeaTab(text = PREVIEW_RELATED, selected = false, onClick = {})
-            NotekeaTab(text = PREVIEW_OUTLINE, selected = true, onClick = {})
-            NotekeaTab(text = PREVIEW_CHAT, selected = false, onClick = {})
+        NotekeaTabRow(1) {
+            NotekeaTab(PREVIEW_RELATED, false, {})
+            NotekeaTab(PREVIEW_OUTLINE, true, {})
+            NotekeaTab(PREVIEW_CHAT, false, {})
         }
     }
 }

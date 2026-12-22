@@ -27,25 +27,25 @@ class ModelManagerViewModel(
     private val deleteModel: DeleteModelUseCase,
     platformConventions: PlatformConventions
 ) : BaseViewModel<ModelManagerState, ModelManagerIntent, Nothing>(
-    initialState = ModelManagerState(
-        buttonOrder = platformConventions.dialogButtonOrder,
-        stacksAlertButtons = platformConventions.stacksAlertButtons
-    )
-) {
+        ModelManagerState(
+            buttonOrder = platformConventions.dialogButtonOrder,
+            stacksAlertButtons = platformConventions.stacksAlertButtons
+        )
+    ) {
 
     /** The catalog once read, to find a size's files; the state keeps only what the screen shows. */
     private var loadedCatalog: ModelCatalog? = null
 
     init {
-        launchGuarded(onError = ::onLoadError) { load() }
+        launchGuarded(::onLoadError) { load() }
 
-        launchGuarded(onError = ::onLoadError) {
+        launchGuarded(::onLoadError) {
             activeModelStore.observe().collect { active ->
                 reduce { it.copy(active = active) }
             }
         }
 
-        launchGuarded(onError = ::onLoadError) {
+        launchGuarded(::onLoadError) {
             installer.session.collect { session ->
                 val finished = session == null && state.value.session != null
                 reduce { it.copy(session = session) }
@@ -57,7 +57,7 @@ class ModelManagerViewModel(
     override fun handleIntent(intent: ModelManagerIntent) {
         when (intent) {
             is ModelManagerIntent.OnInstall -> {
-                modelOf(size = intent.size)?.let { installer.start(model = it) }
+                modelOf(intent.size)?.let { installer.start(it) }
             }
 
             ModelManagerIntent.OnPause -> {
@@ -71,8 +71,8 @@ class ModelManagerViewModel(
             is ModelManagerIntent.OnUse -> {
                 reduce { it.copy(hasChangeFailed = false) }
 
-                launchGuarded(onError = ::onChangeError) {
-                    activeModelStore.save(size = intent.size)
+                launchGuarded(::onChangeError) {
+                    activeModelStore.save(intent.size)
                 }
             }
 
@@ -104,25 +104,25 @@ class ModelManagerViewModel(
 
         val rows = catalog.models.map { model ->
             ModelRow(
-                size = model.size,
-                name = model.name,
-                downloadBytes = model.file.sizeBytes,
-                isInstalled = storage.isInstalled(file = model.file),
-                fits = model.fits(hardware = hardware),
-                minimumMemoryGb = model.minimumMemoryGb,
-                isTested = model.isTested
+                model.size,
+                model.name,
+                model.file.sizeBytes,
+                storage.isInstalled(model.file),
+                model.fits(hardware),
+                model.minimumMemoryGb,
+                model.isTested
             )
         }
 
         loadedCatalog = catalog
-        val rerankerInstalled = storage.isInstalled(file = catalog.reranker)
+        val rerankerInstalled = storage.isInstalled(catalog.reranker)
 
         reduce {
             it.copy(
-                isLoading = false,
+                false,
                 memoryGb = hardware.memoryGb,
                 models = rows,
-                recommended = recommendModel(catalog = catalog, hardware = hardware).size,
+                recommended = recommendModel(catalog, hardware).size,
                 rerankerBytes = catalog.reranker.sizeBytes,
                 isRerankerInstalled = rerankerInstalled,
                 folder = storage.folder
@@ -134,10 +134,10 @@ class ModelManagerViewModel(
         val catalog = loadedCatalog ?: return
 
         val installed = catalog.models.associate {
-            it.size to storage.isInstalled(file = it.file)
+            it.size to storage.isInstalled(it.file)
         }
 
-        val rerankerInstalled = storage.isInstalled(file = catalog.reranker)
+        val rerankerInstalled = storage.isInstalled(catalog.reranker)
 
         reduce { state ->
             state.copy(
@@ -152,11 +152,11 @@ class ModelManagerViewModel(
 
         reduce { it.copy(pendingDelete = null, hasChangeFailed = false) }
 
-        launchGuarded(onError = ::onChangeError) {
+        launchGuarded(::onChangeError) {
             // Review 2026-12-11: deleting the last model during another size's download took the reranker, which
             // that download had skipped as installed, and it finished without one.
             val isInstalling = installer.session.value != null
-            deleteModel(size = size, keepsInstalledReranker = isInstalling)
+            deleteModel(size, isInstalling)
             refreshInstalled()
         }
     }
@@ -164,13 +164,13 @@ class ModelManagerViewModel(
     private fun modelOf(size: ModelSize) = loadedCatalog?.models?.firstOrNull { it.size == size }
 
     private fun onLoadError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-        reduce { it.copy(isLoading = false, hasLoadFailed = true) }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
+        reduce { it.copy(false, true) }
     }
 
     // A model that could not be put in use or deleted leaves the list as it was: only the change is said failed.
     private fun onChangeError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
         reduce { it.copy(hasChangeFailed = true) }
     }
 

@@ -25,116 +25,113 @@ import kotlin.test.assertEquals
  */
 class ChangeLineToolTest {
     private val store = FakeNoteContentStore()
-    private val day = RelativePath(value = "Journal/2026-11-20.md")
+    private val day = RelativePath("Journal/2026-11-20.md")
 
     private val tool = ChangeLineTool(
-        noteTextCache = NoteTextCache(contentStore = store)
+        NoteTextCache(store)
     )
 
     private fun contextOf(entry: String? = null) = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(entry(path = day.value)),
-        task = "move the interview with Ana to 16:00",
-        openNote = null,
+        VAULT,
+        listOf(entry(day.value)),
+        "move the interview with Ana to 16:00",
+        null,
         frame = entry?.let {
             TaskFrame(
-                targets = listOf(
-                    FrameTarget(note = day, entries = listOf(it))
+                listOf(
+                    FrameTarget(day, listOf(it))
                 ),
-                count = FrameCount.ONE,
-                candidates = listOf(day)
+                FrameCount.ONE,
+                listOf(day)
             )
         }
     )
 
     private suspend fun said(context: ToolContext, line: String, text: String): String = tool
         .run(
-            call = ToolCall(
-                name = tool.name,
-                arguments = mapOf(
+            ToolCall(
+                tool.name,
+                mapOf(
                     "note" to "2026-11-20",
                     "line" to line,
                     "text" to text
                 )
             ),
-            context = context
-        )
-        .forModel
+            context
+        ).forModel
 
     private suspend fun proposed(context: ToolContext, line: String, text: String): List<String?> {
-        val said = said(context = context, line = line, text = text)
+        val said = said(context, line, text)
 
         val step = context.work.changes.singleOrNull()
 
         return listOf(
-            said.substringBefore(delimiter = " The proposal"),
+            said.substringBefore(" The proposal"),
             step?.get(ActionField.LINE),
             step?.get(ActionField.TEXT)
         )
     }
 
     @Test
-    fun `the line is proposed as the note writes it, with its marks kept on the new one`() =
-        runTest {
-            store.texts[day] = "# Friday\n- 10:00 Interview with Ana (call)\n- 12:00 Lunch with Leo\n"
+    fun `the line is proposed as the note writes it, with its marks kept on the new one`() = runTest {
+        store.texts[day] = "# Friday\n- 10:00 Interview with Ana (call)\n- 12:00 Lunch with Leo\n"
 
-            assertEquals(
-                expected = listOf(
-                    "change_line: added.",
-                    "- 10:00 Interview with Ana (call)",
-                    "- 16:00 Interview with Ana (call)"
-                ),
-                actual = proposed(
-                    context = contextOf(),
-                    line = "10:00 Interview with Ana",
-                    text = "16:00 Interview with Ana (call)"
-                )
+        assertEquals(
+            listOf(
+                "change_line: added.",
+                "- 10:00 Interview with Ana (call)",
+                "- 16:00 Interview with Ana (call)"
+            ),
+            proposed(
+                contextOf(),
+                "10:00 Interview with Ana",
+                "16:00 Interview with Ana (call)"
             )
-        }
+        )
+    }
 
     // "take deep work off my reading list" (practice, 2026-12-16): the line with an empty text was a field left out.
     @Test
-    fun `a line called with an empty text is taken out, one not there or with no text at all is not`() =
-        runTest {
-            store.texts[day] = "# Friday\n- 12:00 Lunch with Leo\n- Milk\n# Costco\n- Milk\n" +
-                "- Pay rent 📅 2026-12-01\n- Pay rent 📅 2027-01-01\n"
+    fun `a line called with an empty text is taken out, one not there or with no text at all is not`() = runTest {
+        store.texts[day] = "# Friday\n- 12:00 Lunch with Leo\n- Milk\n# Costco\n- Milk\n" +
+            "- Pay rent 📅 2026-12-01\n- Pay rent 📅 2027-01-01\n"
 
-            val steps = listOf(
-                mapOf("line" to "Lunch with Leo", "text" to ""),
-                mapOf("line" to "Dinner with Eva", "text" to ""),
-                mapOf("line" to "Lunch with Leo"),
-                // The review of 2026-12-16: in two lists, one saying less, and one told apart by its date.
-                mapOf("line" to "Milk", "text" to ""),
-                mapOf("line" to "Almond milk", "text" to ""),
-                mapOf("line" to "- Pay rent 📅 2027-01-01", "text" to "")
-            ).map { written ->
-                val context = contextOf()
+        val steps = listOf(
+            mapOf("line" to "Lunch with Leo", "text" to ""),
+            mapOf("line" to "Dinner with Eva", "text" to ""),
+            mapOf("line" to "Lunch with Leo"),
+            // The review of 2026-12-16: in two lists, one saying less, and one told apart by its date.
+            mapOf("line" to "Milk", "text" to ""),
+            mapOf("line" to "Almond milk", "text" to ""),
+            mapOf("line" to "- Pay rent 📅 2027-01-01", "text" to "")
+        ).map { written ->
+            val context = contextOf()
 
-                tool.run(
-                    call = ToolCall(
-                        name = tool.name,
-                        arguments = written + ("note" to "2026-11-20")
-                    ),
-                    context = context
-                )
-
-                context.work.changes.map {
-                    it.kind to it[ActionField.LINE]
-                }
-            }
-
-            assertEquals(
-                expected = listOf(
-                    listOf(ActionKind.REMOVE_LINE to "- 12:00 Lunch with Leo"),
-                    emptyList(),
-                    emptyList(),
-                    emptyList(),
-                    emptyList(),
-                    listOf(ActionKind.REMOVE_LINE to "- Pay rent 📅 2027-01-01")
+            tool.run(
+                ToolCall(
+                    tool.name,
+                    written + ("note" to "2026-11-20")
                 ),
-                actual = steps
+                context
             )
+
+            context.work.changes.map {
+                it.kind to it[ActionField.LINE]
+            }
         }
+
+        assertEquals(
+            listOf(
+                listOf(ActionKind.REMOVE_LINE to "- 12:00 Lunch with Leo"),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                listOf(ActionKind.REMOVE_LINE to "- Pay rent 📅 2027-01-01")
+            ),
+            steps
+        )
+    }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "- [ ] Restock gloves" ticked was refused as reading so already.
     @Test
@@ -142,15 +139,15 @@ class ChangeLineToolTest {
         store.texts[day] = "# Friday\n- [ ] Restock gloves in Room 1\n- [ ] Sweep the floor\n"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "change_line: added.",
                 "- [ ] Restock gloves in Room 1",
                 "- [x] Restock gloves in Room 1"
             ),
-            actual = proposed(
-                context = contextOf(),
-                line = "- [ ] Restock gloves in Room 1",
-                text = "- [x] Restock gloves in Room 1"
+            proposed(
+                contextOf(),
+                "- [ ] Restock gloves in Room 1",
+                "- [x] Restock gloves in Room 1"
             )
         )
     }
@@ -170,24 +167,24 @@ class ChangeLineToolTest {
 
             val called = listOf(
                 proposed(
-                    context = contextOf(),
-                    line = "10:00 Interview with Ana ([[Ana]]).",
-                    text = "10:00 Interview with Ana ([[Ana]]). Bring the notes"
+                    contextOf(),
+                    "10:00 Interview with Ana ([[Ana]]).",
+                    "10:00 Interview with Ana ([[Ana]]). Bring the notes"
                 ).last()
             )
 
             assertEquals(
-                expected = listOf(expected, expected, listOf("- 10:00 Interview with Ana ([[Ana]]). Bring the notes")),
-                actual = listOf(
+                listOf(expected, expected, listOf("- 10:00 Interview with Ana ([[Ana]]). Bring the notes")),
+                listOf(
                     proposed(
-                        context = contextOf(),
-                        line = "16:00 Interview with Ana ([[Ana]]).",
-                        text = "10:00 Interview with Ana ([[Ana]])."
+                        contextOf(),
+                        "16:00 Interview with Ana ([[Ana]]).",
+                        "10:00 Interview with Ana ([[Ana]])."
                     ),
                     proposed(
-                        context = contextOf(entry = "- 10:00 Interview with Ana ([[Ana]])."),
-                        line = "10:00 Interview with Ana at noon ([[Ana]].",
-                        text = "16:00 Interview with Ana ([[Ana]])."
+                        contextOf("- 10:00 Interview with Ana ([[Ana]])."),
+                        "10:00 Interview with Ana at noon ([[Ana]].",
+                        "16:00 Interview with Ana ([[Ana]])."
                     ),
                     called
                 )
@@ -200,53 +197,53 @@ class ChangeLineToolTest {
         val context = contextOf()
 
         val saids = listOf(
-            said(context = context, line = "Interview with Ana", text = "16:00 Interview with Ana"),
-            said(context = context, line = "Call with", text = "16:00 Call with"),
-            said(context = context, line = "10:00 Call with Ana", text = "- 10:00 Call with Ana")
+            said(context, "Interview with Ana", "16:00 Interview with Ana"),
+            said(context, "Call with", "16:00 Call with"),
+            said(context, "10:00 Call with Ana", "- 10:00 Call with Ana")
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "change_line: not added. No line of Journal/2026-11-20 reads like \"Interview with Ana\". " +
                     "Its lines:\n- 10:00 Call with Ana\n- 15:00 Call with Leo",
                 "change_line: not added. 2 lines of Journal/2026-11-20 read like \"Call with\":\n" +
                     "- 10:00 Call with Ana\n- 15:00 Call with Leo",
                 "change_line: not added. The line already reads \"- 10:00 Call with Ana\""
             ),
-            actual = saids.map {
+            saids.map {
                 it
                     .substringBefore(delimiter = "\nCall")
-                    .substringBefore(delimiter = ": write")
+                    .substringBefore(": write")
             }
         )
 
-        assertEquals(expected = emptyList(), actual = context.work.changes)
+        assertEquals(emptyList(), context.work.changes)
     }
 
     // The loop's tuned run, 2026-11-19: "baja a 3 el rating" called change_line on "rating: 4" until the steps ran
     // out, and "set date 2026-10-28" wrote the title with a date line under it.
     @Test
     fun `a property and a line with lines added are sent to the tool for them`() = runTest {
-        val book = RelativePath(value = "Books/Sapiens.md")
+        val book = RelativePath("Books/Sapiens.md")
         store.texts[book] = "---\nrating: 4\n---\n# Sapiens\n"
 
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(
+            VAULT,
+            listOf(
                 entry(
-                    path = book.value,
+                    book.value,
                     metadata = NoteMetadata.NONE.copy(
                         properties = listOf(
                             NoteProperty(
-                                key = "rating",
-                                value = PropertyValue.Number(text = "4")
+                                "rating",
+                                PropertyValue.Number("4")
                             )
                         )
                     )
                 )
             ),
-            task = "set the rating of Sapiens to 3",
-            openNote = null
+            "set the rating of Sapiens to 3",
+            null
         )
 
         val saids = listOf(
@@ -256,27 +253,26 @@ class ChangeLineToolTest {
             tool
                 .run(
                     call = ToolCall(
-                        name = tool.name,
-                        arguments = mapOf(
+                        tool.name,
+                        mapOf(
                             "note" to "Sapiens",
                             "line" to line,
                             "text" to text
                         )
                     ),
                     context = context
-                )
-                .forModel
+                ).forModel
                 .substringAfter(delimiter = "not added. ")
-                .substringBefore(delimiter = ":")
+                .substringBefore(":")
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "\"rating\" is a property of the note, not a line of it",
                 "text is the one line that takes the line's place. To add lines, call append or add_task; to " +
                     "set a property, set_property."
             ),
-            actual = saids
+            saids
         )
     }
 
@@ -288,19 +284,19 @@ class ChangeLineToolTest {
         val context = contextOf()
 
         val saids = listOf(
-            said(context = context, line = "Coffee", text = "Green tea"),
-            said(context = context, line = "Party ideas", text = "Party ideas for May")
+            said(context, "Coffee", "Green tea"),
+            said(context, "Party ideas", "Party ideas for May")
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "change_line: not added. No line of Journal/2026-11-20 reads like \"Coffee\".",
                 "change_line: not added. No line of Journal/2026-11-20 reads like \"Party ideas\"."
             ),
-            actual = saids.map { it.substringBefore(delimiter = " Its lines") }
+            saids.map { it.substringBefore(" Its lines") }
         )
 
-        assertEquals(expected = emptyList(), actual = context.work.changes)
+        assertEquals(emptyList(), context.work.changes)
     }
 
     // The code review of 2026-12-11: the new line written as line, of several lines, replaced one line with them.
@@ -309,11 +305,11 @@ class ChangeLineToolTest {
         store.texts[day] = "# Friday\n- Tea\n- Milk\n"
         val context = contextOf()
 
-        val said = said(context = context, line = "- Green tea\n- Lemons", text = "- Tea")
+        val said = said(context, "- Green tea\n- Lemons", "- Tea")
 
         assertEquals(
-            expected = listOf("change_line: not added. text is the one line that takes the line's place", 0),
-            actual = listOf(said.substringBefore(delimiter = ". To add"), context.work.changes.size)
+            listOf("change_line: not added. text is the one line that takes the line's place", 0),
+            listOf(said.substringBefore(". To add"), context.work.changes.size)
         )
     }
 }

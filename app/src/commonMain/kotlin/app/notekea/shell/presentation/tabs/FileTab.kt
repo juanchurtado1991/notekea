@@ -19,29 +19,29 @@ import app.notekea.tree.presentation.filepreview.FilePreview
 @Composable
 internal fun FileTab(path: RelativePath, context: PaneContext) {
     if (DocumentFormat.of(path = path) != null) {
-        return DocumentTab(path = path, context = context)
+        return DocumentTab(path, context)
     }
 
     val state = context.state
     val file = state.tree.attachments[path] ?: return
 
-    val kind = AttachmentKind.of(name = path.name)
+    val kind = AttachmentKind.of(path.name)
 
     val details = @Composable {
         FileDetails(
-            preview = context.workspaceState.previews[path]?.takeIf { it.file == file }
-                ?: FilePreview(file = file, kind = kind),
-            platformConventions = state.platformConventions,
-            onIntent = context.viewModels.tree::onIntent
+            context.workspaceState.previews[path]?.takeIf { it.file == file }
+                ?: FilePreview(file, kind),
+            state.platformConventions,
+            context.viewModels.tree::onIntent
         )
     }
 
     if (kind != AttachmentKind.VIDEO) return details()
 
     VideoTab(
-        path = path,
-        location = "${state.vaultPath}${RelativePath.SEPARATOR}${path.value}",
-        details = details
+        path,
+        "${state.vaultPath}${RelativePath.SEPARATOR}${path.value}",
+        details
     )
 }
 
@@ -50,8 +50,8 @@ internal fun FileTab(path: RelativePath, context: PaneContext) {
 private fun FileTabPreview() {
     NotekeaPreviewThemes {
         DocumentViewerContent(
-            state = DocumentViewerState(name = "Report.pdf", format = DocumentFormat.PDF),
-            onIntent = {}
+            DocumentViewerState("Report.pdf", DocumentFormat.PDF),
+            {}
         )
     }
 }

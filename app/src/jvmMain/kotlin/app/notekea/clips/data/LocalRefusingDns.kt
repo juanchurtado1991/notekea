@@ -12,7 +12,7 @@ import java.net.UnknownHostException
 internal class LocalRefusingDns(private val system: Dns = Dns.SYSTEM) : Dns {
     override fun lookup(hostname: String): List<InetAddress> {
         val addresses = system.lookup(hostname)
-        if (addresses.any { isLocal(address = it) }) throw Refused(host = hostname)
+        if (addresses.any { isLocal(it) }) throw Refused(hostname)
         return addresses
     }
 
@@ -41,7 +41,7 @@ internal class LocalRefusingDns(private val system: Dns = Dns.SYSTEM) : Dns {
                 address.isAnyLocalAddress ||
                 address.isMulticastAddress ||
                 isUniqueLocal ||
-                isReserved(address = address)
+                isReserved(address)
         }
 
         // Ranges Java does not call local and no public page lives in: a provider's shared space (100.64/10),
@@ -57,10 +57,10 @@ internal class LocalRefusingDns(private val system: Dns = Dns.SYSTEM) : Dns {
                         bytes[MAPPED_ZEROS] == BYTE &&
                         bytes[MAPPED_ZEROS + 1] == BYTE
 
-                val inner = bytes.takeLast(n = IPV4_BYTES)
-                val within = ByteArray(size = IPV4_BYTES) { inner[it].toByte() }
+                val inner = bytes.takeLast(IPV4_BYTES)
+                val within = ByteArray(IPV4_BYTES) { inner[it].toByte() }
 
-                return isMapped && isLocal(address = InetAddress.getByAddress(within))
+                return isMapped && isLocal(InetAddress.getByAddress(within))
             }
 
             val (first, second) = bytes

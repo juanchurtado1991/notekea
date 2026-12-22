@@ -37,61 +37,62 @@ internal fun CrashNoticeContent(
     onReport: (url: String) -> Unit,
     onClose: () -> Unit
 ) {
-    var isCopied by remember(crash) { mutableStateOf(value = false) }
+    var isCopied by remember(crash) { mutableStateOf(false) }
 
     val texts = config.texts
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(
-            modifier = Modifier.padding(all = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(space = 12.dp)
+            Modifier.padding(24.dp),
+            Arrangement.spacedBy(12.dp)
         ) {
             // The text scrolls and the buttons stay under it, so a large text size never pushes them out of the window.
             Column(
-                modifier = Modifier.weight(
-                    weight = 1f
-                ).verticalScroll(state = rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(space = 12.dp)
+                Modifier
+                    .weight(
+                        weight = 1f
+                    ).verticalScroll(rememberScrollState()),
+                Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = texts.title,
+                    texts.title,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.error
                 )
 
-                Text(text = texts.message, style = MaterialTheme.typography.bodyMedium)
+                Text(texts.message, style = MaterialTheme.typography.bodyMedium)
 
-                ReportLocation(texts = texts, path = crash.path)
+                ReportLocation(texts, crash.path)
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = 8.dp)
+                Modifier.fillMaxWidth(),
+                Arrangement.spacedBy(8.dp)
             ) {
                 if (!config.isCloseLast) {
-                    Button(onClick = onClose) { Text(text = texts.close) }
+                    Button(onClose) { Text(texts.close) }
                 }
 
-                OutlinedButton(onClick = {
+                OutlinedButton({
                     onCopy().also { isCopied = true }
-                }) { Text(text = texts.copy) }
+                }) { Text(texts.copy) }
 
                 config.issueFormUrl?.let { url ->
-                    OutlinedButton(onClick = { onReport(url) }) { Text(text = texts.report) }
+                    OutlinedButton({ onReport(url) }) { Text(texts.report) }
                 }
 
-                Spacer(modifier = Modifier.weight(weight = 1f))
+                Spacer(Modifier.weight(1f))
 
                 if (config.isCloseLast) {
-                    Button(onClick = onClose) { Text(text = texts.close) }
+                    Button(onClose) { Text(texts.close) }
                 }
             }
 
             if (isCopied) {
-                Text(text = texts.copied, style = MaterialTheme.typography.labelSmall)
+                Text(texts.copied, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -103,16 +104,16 @@ private fun ReportLocation(texts: CrashTexts, path: String?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     if (path == null) {
-        Text(text = texts.notSaved, style = MaterialTheme.typography.bodySmall, color = muted)
+        Text(texts.notSaved, style = MaterialTheme.typography.bodySmall, color = muted)
         return
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = 4.dp)) {
-        Text(text = texts.saved, style = MaterialTheme.typography.bodySmall, color = muted)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(texts.saved, style = MaterialTheme.typography.bodySmall, color = muted)
 
         SelectionContainer {
             Text(
-                text = path,
+                path,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = muted
             )

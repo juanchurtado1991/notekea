@@ -29,19 +29,19 @@ class SyncEngineKeychainTest {
     @Test
     fun `a token the keychain cannot keep is still sent when connecting`() = runTest {
         val engine = SyncEngine(
-            vaultPath = VAULT,
-            repository = repository,
-            tokens = keychain,
-            settingsStore = FakeSyncSettingsStore(),
-            edits = { MutableSharedFlow<Unit>() },
-            scope = backgroundScope
+            VAULT,
+            repository,
+            keychain,
+            FakeSyncSettingsStore(),
+            { MutableSharedFlow<Unit>() },
+            backgroundScope
         )
 
-        val connected = engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        val connected = engine.connect(SyncSettings(URL), TOKEN)
 
         assertEquals(
-            expected = listOf<Any?>(Outcome.Success(value = Unit), "connect $URL $TOKEN"),
-            actual = listOf(connected, repository.calls.firstOrNull { it.startsWith("connect") })
+            listOf<Any?>(Outcome.Success(Unit), "connect $URL $TOKEN"),
+            listOf(connected, repository.calls.firstOrNull { it.startsWith("connect") })
         )
     }
 

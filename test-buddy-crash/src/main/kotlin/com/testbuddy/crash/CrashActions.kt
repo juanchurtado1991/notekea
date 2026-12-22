@@ -18,10 +18,9 @@ internal object CrashActions {
 
     /** Copies [text] and opens [url], through the desktop API or `xdg-open` where it is missing (some Linux). */
     fun report(text: String, url: String) {
-        copy(text = text)
+        copy(text)
 
-        val canBrowse =
-            Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)
+        val canBrowse = Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)
 
         try {
             if (canBrowse) {

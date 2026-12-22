@@ -16,39 +16,39 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class DocumentsRunTest {
     @Test
-    fun `large documents are indexed in little time and memory`() = smokeRun(name = RUN) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+    fun `large documents are indexed in little time and memory`() = smokeRun(RUN) { app ->
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        val vault = File(app.vaultPath(name = SAMPLE_VAULT))
-        val notes = readableIn(vault = vault)
+        val vault = File(app.vaultPath(SAMPLE_VAULT))
+        val notes = readableIn(vault)
 
         waitForText(
-            text = "$notes notes ready to search",
-            substring = true,
-            timeoutMillis = INDEX_MILLIS
+            "$notes notes ready to search",
+            true,
+            INDEX_MILLIS
         )
 
-        SmokeRunReport.sample(run = RUN, moment = "notes-indexed")
+        SmokeRunReport.sample(RUN, "notes-indexed")
 
         val start = System.nanoTime()
-        pdf(file = File(vault, "Large manual.pdf"))
-        File(vault, "Large page.html").writeText(text = html())
+        pdf(File(vault, "Large manual.pdf"))
+        File(vault, "Large page.html").writeText(html())
 
         waitForText(
-            text = "${notes + 2} notes ready to search",
-            substring = true,
-            timeoutMillis = INDEX_MILLIS
+            "${notes + 2} notes ready to search",
+            true,
+            INDEX_MILLIS
         )
 
         println("Documents ready to search in ${(System.nanoTime() - start) / NANOS_PER_MILLI} ms")
 
-        SmokeRunReport.sample(run = RUN, moment = "documents-indexed")
+        SmokeRunReport.sample(RUN, "documents-indexed")
 
         val idle = SmokeRunReport.idleSeconds
 
         if (idle > 0) {
             Thread.sleep(idle * MILLIS)
-            SmokeRunReport.sample(run = RUN, moment = "idle-${idle}s")
+            SmokeRunReport.sample(RUN, "idle-${idle}s")
         }
     }
 
@@ -56,14 +56,13 @@ class DocumentsRunTest {
     private fun readableIn(vault: File): Int = vault
         .walkTopDown()
         .onEnter {
-            !it.name.startsWith(prefix = ".")
-        }
-        .count {
+            !it.name.startsWith(".")
+        }.count {
             it.isFile && it.extension.lowercase() in READABLE
         }
 
     private fun pdf(file: File) = PDDocument().use { document ->
-        repeat(times = PDF_PAGES) { number ->
+        repeat(PDF_PAGES) { number ->
             val page = PDPage()
             document.addPage(page)
 
@@ -73,7 +72,7 @@ class DocumentsRunTest {
                 content.setLeading(LEADING)
                 content.newLineAtOffset(MARGIN, TOP)
 
-                repeat(times = PDF_LINES) { line ->
+                repeat(PDF_LINES) { line ->
                     content.showText("Page ${number + 1}, line ${line + 1}: the pump is serviced every spring.")
                     content.newLine()
                 }
@@ -88,9 +87,9 @@ class DocumentsRunTest {
     private fun html(): String = buildString {
         append("<html><head><title>Large page</title></head><body>")
 
-        repeat(times = HTML_PARAGRAPHS) {
+        repeat(HTML_PARAGRAPHS) {
             append("<h2>Section ${it + 1}</h2><p>")
-            append(PARAGRAPH.repeat(n = PARAGRAPH_SENTENCES))
+            append(PARAGRAPH.repeat(PARAGRAPH_SENTENCES))
             append("</p>")
         }
 
@@ -107,8 +106,7 @@ class DocumentsRunTest {
         const val PDF_LINES = 40
         const val HTML_PARAGRAPHS = 1_100
         const val PARAGRAPH_SENTENCES = 25
-        const val PARAGRAPH =
-            "The river rises in spring and the ferries run every hour along the coast. "
+        const val PARAGRAPH = "The river rises in spring and the ferries run every hour along the coast. "
         const val FONT_SIZE = 10f
         const val LEADING = 14f
         const val MARGIN = 54f

@@ -12,8 +12,8 @@ internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
     return when {
         session?.size == size -> {
             when (val progress = session.progress) {
-                is InstallProgress.Failed -> ModelStatus.Failed(error = progress.error)
-                else -> ModelStatus.Installing(progress = progress, isPaused = session.isPaused)
+                is InstallProgress.Failed -> ModelStatus.Failed(progress.error)
+                else -> ModelStatus.Installing(progress, session.isPaused)
             }
         }
 
@@ -48,15 +48,15 @@ internal fun ModelManagerState.freedBy(row: ModelRow): Long {
 internal fun formatSpeed(bytesPerSecond: Long): String = when {
     bytesPerSecond >= BYTES_PER_GB -> {
         "${oneDecimal(
-            value = bytesPerSecond,
-            unit = BYTES_PER_GB
+            bytesPerSecond,
+            BYTES_PER_GB
         )} GB/s"
     }
 
     bytesPerSecond >= BYTES_PER_MB -> {
         "${oneDecimal(
-            value = bytesPerSecond,
-            unit = BYTES_PER_MB
+            bytesPerSecond,
+            BYTES_PER_MB
         )} MB/s"
     }
 

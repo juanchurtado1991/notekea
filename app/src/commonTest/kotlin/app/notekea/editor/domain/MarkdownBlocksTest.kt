@@ -12,29 +12,29 @@ class MarkdownBlocksTest {
         val text = "Keep this"
 
         val results = listOf(
-            FormatAction.Table(columnNames = listOf("A"), rows = 1, cellText = "Text"),
+            FormatAction.Table(listOf("A"), 1, "Text"),
             FormatAction.Divider
         ).map { action ->
             val edit = formatter.format(
-                text = text,
-                selectionStart = 0,
-                selectionEnd = text.length,
-                action = action
+                text,
+                0,
+                text.length,
+                action
             )
 
             text.replaceRange(
-                startIndex = edit.start,
-                endIndex = edit.end,
-                replacement = edit.replacement
+                edit.start,
+                edit.end,
+                edit.replacement
             )
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Keep this\n\n| A |\n| --- |\n| Text |\n",
                 "Keep this\n\n---\n\n"
             ),
-            actual = results
+            results
         )
     }
 }

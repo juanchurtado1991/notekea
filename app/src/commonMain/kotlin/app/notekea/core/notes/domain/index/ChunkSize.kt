@@ -15,5 +15,5 @@ object ChunkSize {
     fun of(
         body: String,
         range: IntRange
-    ): Int = TokenEstimate.of(text = body.substring(range = range))
+    ): Int = TokenEstimate.of(body.substring(range))
 }

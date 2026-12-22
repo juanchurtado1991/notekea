@@ -15,32 +15,30 @@ import java.nio.file.StandardCopyOption
  * its files, since a jar cannot list a folder, and each is copied as it is.
  */
 class BundledSampleVault(private val dispatchers: AppDispatchers) : SampleVaultSource {
-    override suspend fun copyTo(folder: String): Outcome<Unit, VaultError> =
-        withContext(context = dispatchers.io) {
-            try {
-                index().forEach { relative ->
-                    val file = Path.of(folder).resolve(relative)
-                    Files.createDirectories(file.parent)
+    override suspend fun copyTo(folder: String): Outcome<Unit, VaultError> = withContext(dispatchers.io) {
+        try {
+            index().forEach { relative ->
+                val file = Path.of(folder).resolve(relative)
+                Files.createDirectories(file.parent)
 
-                    resource(path = relative).use {
-                        Files.copy(it, file, StandardCopyOption.REPLACE_EXISTING)
-                    }
+                resource(path = relative).use {
+                    Files.copy(it, file, StandardCopyOption.REPLACE_EXISTING)
                 }
-
-                Outcome.Success(value = Unit)
-            } catch (_: IOException) {
-                Outcome.Failure(error = VaultError.CreationFailed(path = folder))
             }
+
+            Outcome.Success(Unit)
+        } catch (_: IOException) {
+            Outcome.Failure(VaultError.CreationFailed(folder))
         }
+    }
 
     private fun index(): List<String> = resource(path = INDEX)
         .bufferedReader()
         .use { it.readLines() }
         .filter(String::isNotBlank)
 
-    private fun resource(path: String) =
-        BundledSampleVault::class.java.getResourceAsStream(ROOT + path)
-            ?: throw IOException("The sample vault lacks $path")
+    private fun resource(path: String) = BundledSampleVault::class.java.getResourceAsStream(ROOT + path)
+        ?: throw IOException("The sample vault lacks $path")
 
     private companion object {
         const val ROOT = "/sample-vault/"

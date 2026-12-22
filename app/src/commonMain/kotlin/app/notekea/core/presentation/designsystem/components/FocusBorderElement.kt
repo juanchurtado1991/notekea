@@ -24,7 +24,7 @@ internal data class FocusBorderElement(
     val shape: Shape,
     val width: Dp
 ) : ModifierNodeElement<FocusBorderElement.Node>() {
-    override fun create(): Node = Node(color = color, shape = shape, width = width)
+    override fun create(): Node = Node(color, shape, width)
 
     override fun update(node: Node) {
         node.color = color
@@ -50,7 +50,7 @@ internal data class FocusBorderElement(
         private var visibility: FocusVisibility? = null
 
         override fun onAttach() {
-            visibility = currentValueOf(local = LocalFocusVisibility)
+            visibility = currentValueOf(LocalFocusVisibility)
         }
 
         override fun onFocusEvent(focusState: FocusState) {
@@ -68,20 +68,20 @@ internal data class FocusBorderElement(
             val stroke = width.toPx()
 
             val inner = Size(
-                width = size.width - stroke,
-                height = size.height - stroke
+                size.width - stroke,
+                size.height - stroke
             )
 
             val outline = shape.createOutline(
-                size = inner,
-                layoutDirection = layoutDirection,
-                density = this
+                inner,
+                layoutDirection,
+                this
             )
 
             translate(
-                left = stroke / 2,
-                top = stroke / 2
-            ) { drawOutline(outline = outline, color = color, style = Stroke(width = stroke)) }
+                stroke / 2,
+                stroke / 2
+            ) { drawOutline(outline, color, style = Stroke(stroke)) }
         }
     }
 

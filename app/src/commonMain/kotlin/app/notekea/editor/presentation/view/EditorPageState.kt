@@ -44,7 +44,7 @@ internal class EditorPageState(
     private val formats = ActiveFormats()
 
     /** The line last typed in, by its start and its text: while the cursor is in it, it is not yet an element. */
-    var typedLine: IndexedValue<String>? by mutableStateOf(value = null)
+    var typedLine: IndexedValue<String>? by mutableStateOf(null)
 
     /** Where the line being written starts; null once the cursor leaves it, or it changes in another way. */
     val writtenAt: Int? by derivedStateOf {
@@ -54,7 +54,7 @@ internal class EditorPageState(
     }
 
     private val blocks by derivedStateOf {
-        NoteBlocks.of(text = buffer.text, isDeck = isDeck(), written = writtenAt)
+        NoteBlocks.of(buffer.text, isDeck(), writtenAt)
     }
 
     val items: BlockItems by derivedStateOf {
@@ -64,10 +64,10 @@ internal class EditorPageState(
             // Source shows the whole note as written, in the text field.
             isSource() -> 0 until blocks.size
 
-            else -> blocks.window(selectionMin = selection.min, selectionMax = selection.max)
+            else -> blocks.window(selection.min, selection.max)
         }
 
-        BlockItems(blocks = blocks, window = window)
+        BlockItems(blocks, window)
     }
 
     /** The cursor's block if it is one table and nothing else, to edit by cells; never in Source. */
@@ -78,8 +78,8 @@ internal class EditorPageState(
         if (isSource() || block != window.last) return@derivedStateOf null
 
         TableText.of(
-            text = items.textOf(text = buffer.text, block = block),
-            offset = items.blocks.start(index = block)
+            items.textOf(buffer.text, block),
+            items.blocks.start(block)
         )
     }
 
@@ -88,7 +88,7 @@ internal class EditorPageState(
         val window = items.window
         val block = window.first
         if (isSource() || block != window.last) return@derivedStateOf null
-        cardOf(block = block)
+        cardOf(block)
     }
 
     /** What the text field is over: the cursor's blocks, a table's cell, the text under a block or a card. */
@@ -102,21 +102,21 @@ internal class EditorPageState(
         when {
             under != null -> {
                 FieldMode.Under(
-                    start = under,
-                    range = TextRange(start = under, end = shown.max)
+                    under,
+                    TextRange(under, shown.max)
                 )
             }
 
             table != null && cell != null -> {
-                FieldMode.InCell(table = table, cell = cell)
+                FieldMode.InCell(table, cell)
             }
 
             card != null -> {
-                FieldMode.OnCard(card = card)
+                FieldMode.OnCard(card)
             }
 
             else -> {
-                FieldMode.Blocks(range = shown)
+                FieldMode.Blocks(shown)
             }
         }
     }
@@ -154,19 +154,19 @@ internal class EditorPageState(
         val selection = buffer.selection
 
         return blockTable
-            ?.cellAt(offset = selection.start)
+            ?.cellAt(selection.start)
             ?.takeIf {
                 selection.collapsed || (selection.min >= it.start && selection.max <= it.end)
             }
     }
 
     /** Whether the text field has the keyboard. */
-    var hasFocus: Boolean by mutableStateOf(value = false)
+    var hasFocus: Boolean by mutableStateOf(false)
 
     /** The toolbar's formats the cursor is in, which mark their buttons; none while the text has no keyboard. */
     val activeFormats: Set<ToolbarFormat> by derivedStateOf {
         if (hasFocus) {
-            formats.at(text = buffer.text, cursor = buffer.selection.start)
+            formats.at(buffer.text, buffer.selection.start)
         } else {
             emptySet()
         }
@@ -182,14 +182,14 @@ internal class EditorPageState(
             else -> ShownMarks.HIDDEN
         }
 
-        shownTexts.of(note = buffer.text, window = mode.range, marks = marks)
+        shownTexts.of(buffer.text, mode.range, marks)
     }
 
     /** The text field's layout, set while the field is on the page. */
-    var layout: () -> TextLayoutResult? by mutableStateOf(value = { null })
+    var layout: () -> TextLayoutResult? by mutableStateOf({ null })
 
     /** A click waiting for the text field to show the block it was made on. */
-    var placement: Placement? by mutableStateOf(value = null)
+    var placement: Placement? by mutableStateOf(null)
         private set
 
     /** The height of the toolbar stuck at the top of the list, set when it is laid out; read only while scrolling. */
@@ -206,7 +206,7 @@ internal class EditorPageState(
         get() {
             val field = fieldPlace?.takeIf { it.isAttached } ?: return Offset.Zero
             val text = textPlace?.takeIf { it.isAttached } ?: return Offset.Zero
-            return field.localPositionOf(sourceCoordinates = text, relativeToSource = Offset.Zero)
+            return field.localPositionOf(text, Offset.Zero)
         }
 
     /** The field's layout if it is the one of the text shown now: right after the window moves it is the old one. */
@@ -214,7 +214,8 @@ internal class EditorPageState(
         val text = shown.text
 
         return layout()?.takeIf {
-            it.layoutInput.text.text.trimEnd(MarkdownOutputTransformation.UNSEEN) == text
+            it.layoutInput.text.text
+                .trimEnd(MarkdownOutputTransformation.UNSEEN) == text
         }
     }
 
@@ -224,17 +225,17 @@ internal class EditorPageState(
      * the text field shows it, and to the place clicked once the field has laid the block out ([place]).
      */
     fun click(block: Int, position: Offset, drawnHeight: Float, isExtending: Boolean) {
-        val start = items.blocks.start(index = block)
+        val start = items.blocks.start(block)
 
-        val text = items.textOf(text = buffer.text, block = block)
+        val text = items.textOf(buffer.text, block)
 
         wait(
-            placement = Placement(
-                reference = start,
-                position = position,
-                anchor = buffer.selection.start.takeIf { isExtending },
-                drawnHeight = drawnHeight,
-                textLength = text.trimEnd().length
+            Placement(
+                start,
+                position,
+                buffer.selection.start.takeIf { isExtending },
+                drawnHeight,
+                text.trimEnd().length
             )
         )
     }
@@ -242,17 +243,17 @@ internal class EditorPageState(
     /** Puts the cursor in the cell at [row] and [column] of the table that [block] is, [x] into the cell's text. */
     fun clickCell(block: Int, row: Int, column: Int, x: Float) {
         val table = TableText.of(
-            text = items.textOf(text = buffer.text, block = block),
-            offset = items.blocks.start(index = block)
+            items.textOf(buffer.text, block),
+            items.blocks.start(block)
         )
 
-        val cell = table?.cell(row = row, column = column) ?: return
+        val cell = table?.cell(row, column) ?: return
 
         wait(
-            placement = Placement(
-                reference = cell.start,
-                position = Offset(x = x, y = 0f),
-                anchor = null
+            Placement(
+                cell.start,
+                Offset(x, 0f),
+                null
             )
         )
     }
@@ -285,20 +286,20 @@ internal class EditorPageState(
     fun cardAt(offset: Int): NoteCard? {
         val hasCards = !isSource() && offset in buffer.text.indices
         if (!hasCards) return null
-        val block = items.blocks.at(offset = offset)
+        val block = items.blocks.at(offset)
 
-        return cardOf(block = block)?.takeIf {
+        return cardOf(block)?.takeIf {
             offset in it.range
         }
     }
 
     private fun cardOf(block: Int): NoteCard? {
-        val start = items.blocks.start(index = block)
+        val start = items.blocks.start(block)
 
         return NoteCard.of(
-            text = items.textOf(text = buffer.text, block = block),
-            start = start,
-            isDeck = isDeck() && start != writtenAt
+            items.textOf(buffer.text, block),
+            start,
+            isDeck() && start != writtenAt
         )
     }
 
@@ -306,12 +307,12 @@ internal class EditorPageState(
     fun lineAtCursor(): IndexedValue<String>? {
         val selection = buffer.selection
         if (!selection.collapsed) return null
-        val start = buffer.text.lineStartAt(index = selection.end)
-        val end = buffer.text.lineEndAt(index = selection.end)
+        val start = buffer.text.lineStartAt(selection.end)
+        val end = buffer.text.lineEndAt(selection.end)
 
         return IndexedValue(
-            index = start,
-            value = buffer.text.substring(startIndex = start, endIndex = end)
+            start,
+            buffer.text.substring(start, end)
         )
     }
 
@@ -323,7 +324,7 @@ internal class EditorPageState(
                 buffer.selection.collapsed
 
         if (!isWritten) return null
-        return LineCompletion.of(text = buffer.text, cursor = buffer.selection.end)
+        return LineCompletion.of(buffer.text, buffer.selection.end)
     }
 
     /** A click in the room below the note's last line puts the cursor at the note's end, on a line of its own. */
@@ -332,10 +333,10 @@ internal class EditorPageState(
         if (isAfterCard) buffer.edit { append(NEW_LINE_CHAR) }
 
         wait(
-            placement = Placement(
-                reference = buffer.text.length,
-                position = Offset(x = Float.MAX_VALUE, y = 0f),
-                anchor = null
+            Placement(
+                buffer.text.length,
+                Offset(Float.MAX_VALUE, 0f),
+                null
             )
         )
     }
@@ -343,8 +344,8 @@ internal class EditorPageState(
     private fun wait(placement: Placement) {
         buffer.edit {
             selection = TextRange(
-                start = placement.anchor ?: placement.reference,
-                end = placement.reference
+                placement.anchor ?: placement.reference,
+                placement.reference
             )
         }
 
@@ -356,41 +357,41 @@ internal class EditorPageState(
      */
     fun topIn(item: Int, offset: Int): Float {
         val layout = currentLayout()?.takeIf {
-            !isBlockDrawn && items.isWindow(item = item)
+            !isBlockDrawn && items.isWindow(item)
         } ?: return 0f
 
         return textInset.y + layout.getLineTop(
-            lineIndex = layout.getLineForOffset(offset = shown.toShown(offset = offset))
+            layout.getLineForOffset(shown.toShown(offset))
         )
     }
 
     /** Ends the [placement] waiting, with the field's [layout] of the clicked block: the cursor goes where it was. */
     fun place(waiting: Placement, layout: TextLayoutResult) {
         val shown = shown
-        val reference = shown.toShown(offset = waiting.reference)
+        val reference = shown.toShown(waiting.reference)
 
         val last = shown
             .toShown(offset = waiting.reference + waiting.textLength - 1)
-            .coerceAtLeast(minimumValue = reference)
+            .coerceAtLeast(reference)
 
-        val top = layout.getLineTop(lineIndex = layout.getLineForOffset(offset = reference))
-        val bottom = layout.getLineBottom(lineIndex = layout.getLineForOffset(offset = last))
+        val top = layout.getLineTop(layout.getLineForOffset(reference))
+        val bottom = layout.getLineBottom(layout.getLineForOffset(last))
         val inset = textInset
 
         val position = Offset(
-            x = waiting.position.x - inset.x,
-            y = top + waiting.yIn(
-                fieldHeight = bottom - top,
-                inset = inset.y
+            waiting.position.x - inset.x,
+            top + waiting.yIn(
+                bottom - top,
+                inset.y
             )
         )
 
-        val offset = shown.toNote(offset = layout.getOffsetForPosition(position = position))
+        val offset = shown.toNote(layout.getOffsetForPosition(position))
 
         buffer.edit {
             selection = TextRange(
-                start = waiting.anchor ?: offset,
-                end = offset
+                waiting.anchor ?: offset,
+                offset
             )
         }
 

@@ -46,12 +46,12 @@ internal fun FilesSettings(
     LaunchedEffect(Unit) { onIntent(FilesSettingsIntent.OnShown) }
 
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_files),
-        modifier = modifier
+        stringResource(Res.string.settings_section_files),
+        modifier
     ) {
         if (!state.hasVault) {
             Text(
-                text = stringResource(resource = Res.string.settings_files_no_vault),
+                stringResource(Res.string.settings_files_no_vault),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -60,44 +60,44 @@ internal fun FilesSettings(
         }
 
         if (state.hasFailed) {
-            ErrorBanner(message = stringResource(resource = Res.string.settings_files_failed))
+            ErrorBanner(stringResource(Res.string.settings_files_failed))
         }
 
         NotekeaSettingsGroup(
-            header = stringResource(resource = Res.string.settings_folders_group),
+            header = stringResource(Res.string.settings_folders_group),
             rows = listOf(
                 {
                     FolderChoice(
-                        label = stringResource(resource = Res.string.settings_attachments_folder),
-                        folder = state.attachments,
-                        folders = state.foldersWith(current = state.attachments),
-                        shownAt = spotlight?.serialFor(place = SettingsPlace.FILES_ATTACHMENTS)
-                    ) { onIntent(FilesSettingsIntent.OnAttachmentsChange(folder = it)) }
+                        stringResource(Res.string.settings_attachments_folder),
+                        state.attachments,
+                        state.foldersWith(state.attachments),
+                        spotlight?.serialFor(SettingsPlace.FILES_ATTACHMENTS)
+                    ) { onIntent(FilesSettingsIntent.OnAttachmentsChange(it)) }
                 },
                 {
                     FolderChoice(
-                        label = stringResource(resource = Res.string.settings_daily_notes_folder),
-                        folder = state.dailyFolder,
-                        folders = state.foldersWith(current = state.dailyFolder),
-                        shownAt = spotlight?.serialFor(place = SettingsPlace.FILES_DAILY_FOLDER)
-                    ) { onIntent(FilesSettingsIntent.OnDailyFolderChange(folder = it)) }
+                        stringResource(Res.string.settings_daily_notes_folder),
+                        state.dailyFolder,
+                        state.foldersWith(state.dailyFolder),
+                        spotlight?.serialFor(SettingsPlace.FILES_DAILY_FOLDER)
+                    ) { onIntent(FilesSettingsIntent.OnDailyFolderChange(it)) }
                 },
                 {
                     FormatChoice(
-                        state = state,
-                        shownAt = spotlight?.serialFor(place = SettingsPlace.FILES_DAILY_FORMAT)
-                    ) { onIntent(FilesSettingsIntent.OnDailyFormatChange(format = it)) }
+                        state,
+                        spotlight?.serialFor(SettingsPlace.FILES_DAILY_FORMAT)
+                    ) { onIntent(FilesSettingsIntent.OnDailyFormatChange(it)) }
                 },
                 {
                     FolderChoice(
-                        label = stringResource(resource = Res.string.settings_templates_folder),
-                        folder = state.templatesFolder,
-                        folders = state.foldersWith(current = state.templatesFolder),
-                        shownAt = spotlight?.serialFor(place = SettingsPlace.FILES_TEMPLATES)
-                    ) { onIntent(FilesSettingsIntent.OnTemplatesFolderChange(folder = it)) }
+                        stringResource(Res.string.settings_templates_folder),
+                        state.templatesFolder,
+                        state.foldersWith(state.templatesFolder),
+                        spotlight?.serialFor(SettingsPlace.FILES_TEMPLATES)
+                    ) { onIntent(FilesSettingsIntent.OnTemplatesFolderChange(it)) }
                 }
             ),
-            footnote = stringResource(resource = Res.string.settings_files_hint)
+            footnote = stringResource(Res.string.settings_files_hint)
         )
     }
 }
@@ -111,14 +111,14 @@ private fun FolderChoice(
     shownAt: Int?,
     onChoose: (String) -> Unit
 ) {
-    val root = stringResource(resource = Res.string.settings_folder_root)
+    val root = stringResource(Res.string.settings_folder_root)
 
     val choices = folderMenuOf(folder = folder, folders = folders, root = root, onChoose = onChoose)
 
     NotekeaSettingsChoiceRow(
-        label = label,
-        choice = folder.ifEmpty { root },
-        choices = choices,
+        label,
+        folder.ifEmpty { root },
+        choices,
         spotlitAt = shownAt
     )
 }
@@ -126,13 +126,13 @@ private fun FolderChoice(
 // The daily note's name as today is written in each format ("13-11-2026"), not as the format's letters.
 @Composable
 private fun FormatChoice(state: FilesSettingsState, shownAt: Int?, onChoose: (String) -> Unit) {
-    val label = stringResource(resource = Res.string.settings_daily_notes_format)
+    val label = stringResource(Res.string.settings_daily_notes_format)
     val current = state.dailyFormat.ifBlank { DateFormatChoice.FORMATS.first() }
 
     val choices = state.formats.map { choice ->
         NotekeaMenuItem(
-            label = choice.example,
-            onClick = { onChoose(choice.format) },
+            choice.example,
+            { onChoose(choice.format) },
             isChecked = choice.format == current
         )
     }
@@ -140,7 +140,7 @@ private fun FormatChoice(state: FilesSettingsState, shownAt: Int?, onChoose: (St
     val shown = state.formats.firstOrNull { it.format == current }?.example
         ?: current
 
-    NotekeaSettingsChoiceRow(label = label, choice = shown, choices = choices, spotlitAt = shownAt)
+    NotekeaSettingsChoiceRow(label, shown, choices, spotlitAt = shownAt)
 }
 
 @Preview
@@ -148,17 +148,17 @@ private fun FormatChoice(state: FilesSettingsState, shownAt: Int?, onChoose: (St
 private fun FilesSettingsPreview() {
     NotekeaPreviewThemes {
         FilesSettings(
-            state = FilesSettingsState(
-                hasVault = true,
-                attachments = "attachments",
-                dailyFolder = "journal/daily",
+            FilesSettingsState(
+                true,
+                "attachments",
+                "journal/daily",
                 folders = listOf("attachments", "journal", "journal/daily", "templates"),
                 formats = listOf(
-                    DateFormatChoice(format = "YYYY-MM-DD", example = "2026-11-13")
+                    DateFormatChoice("YYYY-MM-DD", "2026-11-13")
                 )
             ),
-            onIntent = {},
-            spotlight = null
+            {},
+            null
         )
     }
 }

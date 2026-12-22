@@ -29,18 +29,18 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = stringResource(resource = Res.string.suggestions_model_about),
+            stringResource(Res.string.suggestions_model_about),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         if (look == ModelLook.LOOKING) {
             Text(
-                text = stringResource(resource = Res.string.suggestions_model_looking),
+                stringResource(Res.string.suggestions_model_looking),
                 style = MaterialTheme.typography.bodySmall
             )
 
@@ -48,8 +48,8 @@ internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifie
         }
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.suggestions_model_look),
-            onClick = onLook,
+            stringResource(Res.string.suggestions_model_look),
+            onLook,
             style = NotekeaButtonStyle.SECONDARY
         )
 
@@ -61,7 +61,7 @@ internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifie
 
         notice?.let {
             Text(
-                text = stringResource(resource = it),
+                stringResource(it),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
@@ -72,5 +72,5 @@ internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifie
 @Preview
 @Composable
 private fun ModelLookRowPreview() {
-    NotekeaPreviewThemes { ModelLookRow(look = ModelLook.NO_MODEL, onLook = {}) }
+    NotekeaPreviewThemes { ModelLookRow(ModelLook.NO_MODEL, {}) }
 }

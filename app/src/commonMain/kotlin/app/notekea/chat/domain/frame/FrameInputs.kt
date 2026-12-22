@@ -30,7 +30,7 @@ data class FrameInputs(
             notes: Collection<NoteEntry>,
             textsOf: suspend (shown: List<NoteEntry>) -> Map<RelativePath, String>
         ): TaskFrame? {
-            val paths = pathsOf(inputs = inputs, notes = notes)
+            val paths = pathsOf(inputs, notes)
             val byPath = notes.associateBy { it.file.path }
 
             val shown = paths.mapNotNull {
@@ -46,11 +46,11 @@ data class FrameInputs(
                 .map { it.copy(isTalkedAbout = it.path in inputs.near) }
 
             return framer.frameOf(
-                task = inputs.task,
-                candidates = candidates,
-                memory = inputs.memory,
-                isChange = inputs.isChange,
-                today = inputs.today
+                inputs.task,
+                candidates,
+                inputs.memory,
+                inputs.isChange,
+                inputs.today
             )
         }
     }

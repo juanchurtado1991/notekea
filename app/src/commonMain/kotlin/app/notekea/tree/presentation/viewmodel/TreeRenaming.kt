@@ -28,14 +28,14 @@ internal class TreeRenaming(
     private val bookmarks: TreeBookmarks,
     private val templates: TreeTemplates
 ) {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val updatingLinks = Mutex()
     private var job: Job? = null
     private var renames = 0
 
     fun start(path: RelativePath?) {
         val target = path ?: host.state.value.selectedPath ?: return
-        host.reduce { reduceRenameStart(state = it, path = target) }
+        host.reduce { reduceRenameStart(it, target) }
     }
 
     fun changeText(text: String) {
@@ -55,18 +55,17 @@ internal class TreeRenaming(
      */
     fun withPending(tree: VaultTree): VaultTree {
         pending.removeAll { (from, _) ->
-            !tree.holds(path = from)
+            !tree.holds(from)
         }
 
-        return pending.fold(initial = tree) { current, (from, to) ->
-            current.renamed(from = from, to = to)
+        return pending.fold(tree) { current, (from, to) ->
+            current.renamed(from, to)
         }
     }
 
-    private fun VaultTree.holds(path: RelativePath): Boolean =
-        (notes.keys + attachments.keys + folders).any {
-            it == path || it.isWithin(folder = path)
-        }
+    private fun VaultTree.holds(path: RelativePath): Boolean = (notes.keys + attachments.keys + folders).any {
+        it == path || it.isWithin(path)
+    }
 
     fun confirm() {
         val draft = host.state.value.renaming ?: return
@@ -74,36 +73,36 @@ internal class TreeRenaming(
 
         job = host.launch {
             val outcome = renameEntry(
-                vaultPath = vaultPath,
-                path = draft.path,
-                newName = draft.text
+                vaultPath,
+                draft.path,
+                draft.text
             )
 
             val isMoved = outcome is Outcome.Success && outcome.value != draft.path
 
             if (isMoved) {
                 host.emit(
-                    effect = VaultTreeEffect.EntryRenamed(from = draft.path, to = outcome.value)
+                    VaultTreeEffect.EntryRenamed(draft.path, outcome.value)
                 )
             }
 
             host.updateTree {
-                reduceRenameOutcome(state = it, from = draft.path, outcome = outcome)
+                reduceRenameOutcome(it, draft.path, outcome)
             }
 
             if (isMoved) {
                 renames++
                 pending += draft.path to outcome.value
-                bookmarks.change { it.renamed(from = draft.path, to = outcome.value) }
+                bookmarks.change { it.renamed(draft.path, outcome.value) }
             }
 
             host.launch {
                 if (isMoved) {
-                    updateLinks(from = draft.path, to = outcome.value)
+                    updateLinks(draft.path, outcome.value)
                 }
 
                 if (outcome is Outcome.Success) {
-                    templates.apply(note = draft.path, named = outcome.value)
+                    templates.apply(draft.path, outcome.value)
                 }
             }
         }
@@ -122,7 +121,7 @@ internal class TreeRenaming(
 
         job = host.launch {
             for (path in paths) {
-                if (!moveOne(path = path, folder = folder, moveEntry = moveEntry)) break
+                if (!moveOne(path, folder, moveEntry)) break
             }
         }
 
@@ -136,7 +135,7 @@ internal class TreeRenaming(
         folder: RelativePath,
         moveEntry: MoveEntryUseCase
     ): Boolean {
-        val outcome = moveEntry(vaultPath = vaultPath, path = path, folder = folder)
+        val outcome = moveEntry(vaultPath, path, folder)
 
         val to = when (outcome) {
             is Outcome.Failure -> {
@@ -152,11 +151,11 @@ internal class TreeRenaming(
         if (to == path) return true
 
         host.emit(
-            effect = VaultTreeEffect.EntryRenamed(from = path, to = to)
+            VaultTreeEffect.EntryRenamed(path, to)
         )
 
         host.updateTree {
-            val moved = reduceRenameOutcome(state = it, from = path, outcome = outcome)
+            val moved = reduceRenameOutcome(it, path, outcome)
 
             // The folder opens, so what was dropped in it is seen there.
             moved.copy(expandedFolders = moved.expandedFolders + folder)
@@ -165,9 +164,9 @@ internal class TreeRenaming(
         renames++
         pending += path to to
 
-        bookmarks.change { it.renamed(from = path, to = to) }
+        bookmarks.change { it.renamed(path, to) }
 
-        host.launch { updateLinks(from = path, to = to) }
+        host.launch { updateLinks(path, to) }
         return true
     }
 
@@ -177,7 +176,7 @@ internal class TreeRenaming(
         host.reduce { it.copy(renaming = null) }
 
         if (draft != null) {
-            host.launch { templates.apply(note = draft.path, named = draft.path) }
+            host.launch { templates.apply(draft.path, draft.path) }
         }
     }
 
@@ -185,37 +184,37 @@ internal class TreeRenaming(
     fun onRenamedElsewhere(intent: VaultTreeIntent.OnEntryRenamed) {
         host.updateTree {
             reduceRenameOutcome(
-                state = it,
-                from = intent.from,
-                outcome = Outcome.Success(value = intent.to)
+                it,
+                intent.from,
+                Outcome.Success(intent.to)
             )
         }
 
         renames++
 
-        bookmarks.change { it.renamed(from = intent.from, to = intent.to) }
+        bookmarks.change { it.renamed(intent.from, intent.to) }
 
         intent.links?.let { result ->
-            host.reduce { reduceLinksUpdated(state = it, result = result) }
+            host.reduce { reduceLinksUpdated(it, result) }
         }
     }
 
     /** Rewrites the links to [from] in the notes that had them, now that it is [to]; nothing when none link to it. */
     private suspend fun updateLinks(from: RelativePath, to: RelativePath) {
-        val result = updatingLinks.withLock { linksUpdated(from = from, to = to) } ?: return
+        val result = updatingLinks.withLock { linksUpdated(from, to) } ?: return
 
         logger.i {
             LINKS_UPDATED_MESSAGE + result.updatedCount + NOTES_SKIPPED + result.skipped.size
         }
 
         host.emit(
-            effect = VaultTreeEffect.LinksRewritten(
-                notes = result.updated,
-                originals = result.originals
+            VaultTreeEffect.LinksRewritten(
+                result.updated,
+                result.originals
             )
         )
 
-        host.reduce { reduceLinksUpdated(state = it, result = result) }
+        host.reduce { reduceLinksUpdated(it, result) }
     }
 
     /** A rename meanwhile may have moved a note from under the update, so the vault is gone through again. */
@@ -233,23 +232,23 @@ internal class TreeRenaming(
 
             // The attachments too: a renamed folder of pictures takes the links into it along (A5).
             val pass = updateLinksAfterRename(
-                vaultPath = vaultPath,
-                notesBefore = before(paths = tree.notes.keys, from = from, to = to),
-                attachmentsBefore = before(paths = tree.attachments.keys, from = from, to = to),
-                from = from,
-                to = to
+                vaultPath,
+                before(tree.notes.keys, from, to),
+                before(tree.attachments.keys, from, to),
+                from,
+                to
             )
 
             updated += pass?.updated.orEmpty()
 
             pass?.originals.orEmpty().forEach { (path, text) ->
-                originals.getOrPut(key = path) { text }
+                originals.getOrPut(path) { text }
             }
 
             skipped = pass?.skipped.orEmpty()
         } while (seen != renames)
 
-        val result = LinkUpdateResult(updated = updated, skipped = skipped, originals = originals)
+        val result = LinkUpdateResult(updated, skipped, originals)
 
         return result.takeIf {
             updated.isNotEmpty() || skipped.isNotEmpty()
@@ -261,8 +260,8 @@ internal class TreeRenaming(
         paths: Set<RelativePath>,
         from: RelativePath,
         to: RelativePath
-    ): Set<RelativePath> = paths.mapTo(destination = mutableSetOf()) {
-        it.rebased(from = to, to = from)
+    ): Set<RelativePath> = paths.mapTo(mutableSetOf()) {
+        it.rebased(to, from)
     }
 
     companion object {

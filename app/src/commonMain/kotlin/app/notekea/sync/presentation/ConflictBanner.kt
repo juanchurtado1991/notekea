@@ -26,15 +26,15 @@ fun ConflictBanner(
     val first = notes.firstOrNull() ?: return
 
     ErrorBanner(
-        message = stringResource(
+        stringResource(
             resource = Res.string.sync_conflict_banner,
             notes.joinToString { it.nameWithoutExtension }
         ),
-        modifier = modifier,
+        modifier,
         action = {
             NotekeaButton(
-                text = stringResource(resource = Res.string.sync_conflict_review),
-                onClick = { onReview(first) },
+                stringResource(Res.string.sync_conflict_review),
+                { onReview(first) },
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -46,8 +46,8 @@ fun ConflictBanner(
 private fun ConflictBannerPreview() {
     NotekeaPreviewThemes {
         ConflictBanner(
-            notes = listOf(RelativePath(value = "Ideas/Plan.md"), RelativePath(value = "Lisbon trip.md")),
-            onReview = {}
+            listOf(RelativePath("Ideas/Plan.md"), RelativePath("Lisbon trip.md")),
+            {}
         )
     }
 }

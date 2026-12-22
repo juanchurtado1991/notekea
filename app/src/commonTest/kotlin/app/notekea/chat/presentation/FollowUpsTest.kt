@@ -11,11 +11,11 @@ import kotlin.test.assertEquals
 /** What the chat suggests asking next (the developer's request of 2026-11-13): the headings of the notes it read. */
 class FollowUpsTest {
     private fun source(number: Int, heading: String) = AnswerSource(
-        number = number,
-        note = RelativePath(value = "Web sources/Themes.md"),
-        headingPath = listOf("Themes", heading),
-        range = 0..1,
-        text = "Text."
+        number,
+        RelativePath("Web sources/Themes.md"),
+        listOf("Themes", heading),
+        0..1,
+        "Text."
     )
 
     @Test
@@ -23,23 +23,23 @@ class FollowUpsTest {
         val answered = ChatPreviewData.answered.copy(
             answer = "A theme sets the look [1].",
             sources = listOf(
-                source(number = 1, heading = "What is a theme?"),
-                source(number = 2, heading = "Original text"),
-                source(number = 3, heading = "Block themes"),
-                source(number = 4, heading = "block themes"),
-                source(number = 5, heading = "Classic themes"),
-                source(number = 6, heading = "Child themes")
+                source(1, "What is a theme?"),
+                source(2, "Original text"),
+                source(3, "Block themes"),
+                source(4, "block themes"),
+                source(5, "Classic themes"),
+                source(6, "Child themes")
             )
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Block themes", "Classic themes", "Child themes"),
                 emptyList()
             ),
-            actual = listOf(
-                FollowUps.of(entry = answered),
-                FollowUps.of(entry = answered.copy(outcome = TurnOutcome.NOT_FOUND))
+            listOf(
+                FollowUps.of(answered),
+                FollowUps.of(answered.copy(outcome = TurnOutcome.NOT_FOUND))
             )
         )
     }

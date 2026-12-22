@@ -22,8 +22,8 @@ private const val THICKNESS_DP = 6
 @Composable
 actual fun NotekeaScrollbar(state: ScrollState, modifier: Modifier) {
     VerticalScrollbar(
-        adapter = rememberScrollbarAdapter(scrollState = state),
-        modifier = modifier,
+        rememberScrollbarAdapter(state),
+        modifier,
         style = style()
     )
 }
@@ -31,8 +31,8 @@ actual fun NotekeaScrollbar(state: ScrollState, modifier: Modifier) {
 @Composable
 actual fun NotekeaHorizontalScrollbar(state: ScrollState, modifier: Modifier) {
     HorizontalScrollbar(
-        adapter = rememberScrollbarAdapter(scrollState = state),
-        modifier = modifier,
+        rememberScrollbarAdapter(state),
+        modifier,
         style = style()
     )
 }
@@ -40,8 +40,8 @@ actual fun NotekeaHorizontalScrollbar(state: ScrollState, modifier: Modifier) {
 @Composable
 actual fun NotekeaLazyScrollbar(state: LazyListState, modifier: Modifier) {
     VerticalScrollbar(
-        adapter = rememberScrollbarAdapter(scrollState = state),
-        modifier = modifier,
+        rememberScrollbarAdapter(state),
+        modifier,
         style = style()
     )
 }
@@ -52,11 +52,11 @@ private fun style(): ScrollbarStyle {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     return ScrollbarStyle(
-        minimalHeight = MIN_THUMB_DP.dp,
-        thickness = THICKNESS_DP.dp,
-        shape = RoundedCornerShape(percent = FULL_ROUND),
-        hoverDurationMillis = HOVER_MILLIS,
-        unhoverColor = muted.copy(alpha = IDLE_ALPHA),
-        hoverColor = muted.copy(alpha = HOVER_ALPHA)
+        MIN_THUMB_DP.dp,
+        THICKNESS_DP.dp,
+        RoundedCornerShape(FULL_ROUND),
+        HOVER_MILLIS,
+        muted.copy(IDLE_ALPHA),
+        muted.copy(HOVER_ALPHA)
     )
 }

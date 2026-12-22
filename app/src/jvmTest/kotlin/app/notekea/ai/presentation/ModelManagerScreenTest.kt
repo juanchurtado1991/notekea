@@ -37,46 +37,46 @@ import kotlin.test.assertTrue
  */
 @OptIn(InternalComposeUiApi::class)
 class ModelManagerScreenTest {
-    private val clock = SceneClock(frames = 8)
+    private val clock = SceneClock(8)
     private val storage = FakeModelStorage()
     private val activeModelStore = FakeActiveModelStore()
     private val installer = FakeModelInstaller()
 
     private fun viewModel() = ModelManagerViewModel(
-        catalogSource = FakeModelCatalogSource(),
-        hardwareProbe = FakeHardwareProbe(),
-        storage = storage,
-        activeModelStore = activeModelStore,
-        installer = installer,
-        recommendModel = RecommendModelUseCase(),
-        deleteModel = DeleteModelUseCase(
-            storage = storage,
-            activeModelStore = activeModelStore,
-            catalogSource = FakeModelCatalogSource()
+        FakeModelCatalogSource(),
+        FakeHardwareProbe(),
+        storage,
+        activeModelStore,
+        installer,
+        RecommendModelUseCase(),
+        DeleteModelUseCase(
+            storage,
+            activeModelStore,
+            FakeModelCatalogSource()
         ),
-        platformConventions = PreviewPlatformConventions.linux
+        PreviewPlatformConventions.linux
     )
 
     private fun render(check: (ImageComposeScene) -> Unit) {
         val viewModel = viewModel()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     SettingsDialog(
                         platformConventions = PreviewPlatformConventions.linux,
                         vaultPath = null,
                         onDismiss = {},
                         aiModelSection = { modifier, _ ->
-                            ModelManagerScreen(modifier = modifier, viewModel = viewModel)
+                            ModelManagerScreen(modifier, viewModel = viewModel)
                         },
                         syncSection = { _, _ -> },
-                        viewModels = testSettingsViewModels(appearanceStore = FakeAppearanceStore())
+                        viewModels = testSettingsViewModels(FakeAppearanceStore())
                     )
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
-                scene.clickText(text = SECTION) { clock.settle(scene = scene) }
+                clock.settle(scene)
+                scene.clickText(SECTION) { clock.settle(scene) }
                 check(scene)
             }
         }
@@ -88,46 +88,46 @@ class ModelManagerScreenTest {
 
         render { scene ->
             texts += scene.texts()
-            scene.clickText(text = DOWNLOAD) { clock.settle(scene = scene) }
+            scene.clickText(DOWNLOAD) { clock.settle(scene) }
 
             installer.current.value = InstallSession(
-                size = ModelSize.STANDARD,
-                progress = InstallProgress.Downloading(doneBytes = 0, totalBytes = 0)
+                ModelSize.STANDARD,
+                InstallProgress.Downloading(0, 0)
             )
 
-            clock.settle(scene = scene)
+            clock.settle(scene)
             texts += scene.texts()
 
             installer.current.value = InstallSession(
-                size = ModelSize.STANDARD,
-                progress = InstallProgress.Downloading(
-                    doneBytes = 1_200_000_000,
-                    totalBytes = 3_000_000_000,
-                    bytesPerSecond = 24_500_000
+                ModelSize.STANDARD,
+                InstallProgress.Downloading(
+                    1_200_000_000,
+                    3_000_000_000,
+                    24_500_000
                 )
             )
 
-            clock.settle(scene = scene)
+            clock.settle(scene)
             texts += scene.texts()
-            scene.clickText(text = PAUSE) { clock.settle(scene = scene) }
+            scene.clickText(PAUSE) { clock.settle(scene) }
 
             installer.current.value = installer.current.value?.copy(isPaused = true)
 
-            clock.settle(scene = scene)
-            scene.clickText(text = RESUME) { clock.settle(scene = scene) }
+            clock.settle(scene)
+            scene.clickText(RESUME) { clock.settle(scene) }
         }
 
-        assertTrue(actual = "Standard · Model standard" in texts[0] && "Recommended" in texts[0])
-        assertTrue(actual = "Model 26b" !in texts[0].joinToString())
-        assertTrue(actual = texts[1].none { "0 MB" in it } && PAUSE !in texts[1])
-        assertTrue(actual = "1.2 GB of 3.0 GB · 24.5 MB/s" in texts[2])
+        assertTrue("Standard · Model standard" in texts[0] && "Recommended" in texts[0])
+        assertTrue("Model 26b" !in texts[0].joinToString())
+        assertTrue(texts[1].none { "0 MB" in it } && PAUSE !in texts[1])
+        assertTrue("1.2 GB of 3.0 GB · 24.5 MB/s" in texts[2])
 
         assertEquals(
-            expected = listOf(ModelSize.STANDARD, ModelSize.STANDARD),
-            actual = installer.started
+            listOf(ModelSize.STANDARD, ModelSize.STANDARD),
+            installer.started
         )
 
-        assertEquals(expected = 1, actual = installer.pauses)
+        assertEquals(1, installer.pauses)
     }
 
     @Test
@@ -135,12 +135,12 @@ class ModelManagerScreenTest {
         var texts = emptyList<String>()
 
         render { scene ->
-            scene.clickText(text = OTHER_SIZES) { clock.settle(scene = scene) }
+            scene.clickText(OTHER_SIZES) { clock.settle(scene) }
             texts = scene.texts()
         }
 
-        assertTrue(actual = "Large · Model 26b" in texts && "Compact · Model compact" in texts)
-        assertTrue(actual = "Needs 32 GB of memory; this computer has 16 GB." in texts)
+        assertTrue("Large · Model 26b" in texts && "Compact · Model compact" in texts)
+        assertTrue("Needs 32 GB of memory; this computer has 16 GB." in texts)
     }
 
     @Test
@@ -150,19 +150,19 @@ class ModelManagerScreenTest {
         var asked = emptyList<String>()
 
         render { scene ->
-            scene.clickText(text = DELETE) { clock.settle(scene = scene) }
+            scene.clickText(DELETE) { clock.settle(scene) }
             asked = scene.texts()
-            scene.clickText(text = DELETE, occurrence = 1) { clock.settle(scene = scene) }
+            scene.clickText(DELETE, 1) { clock.settle(scene) }
         }
 
-        assertTrue(actual = "Delete Standard?" in asked)
+        assertTrue("Delete Standard?" in asked)
 
         assertEquals(
-            expected = listOf("standard.gguf", "reranker.gguf"),
-            actual = storage.deleted
+            listOf("standard.gguf", "reranker.gguf"),
+            storage.deleted
         )
 
-        assertEquals(expected = null, actual = activeModelStore.kept.value)
+        assertEquals(null, activeModelStore.kept.value)
     }
 
     companion object {

@@ -30,7 +30,7 @@ internal class OtherTargets(
     modelJson: ModelJson,
     private val vaultGuide: VaultGuide
 ) {
-    private val asking = FrameQuestions(llmEngine = llmEngine, modelJson = modelJson)
+    private val asking = FrameQuestions(llmEngine, modelJson)
 
     /** What the model is told when [call] proposes a change the request could mean of several, else null. */
     suspend fun heldOf(call: ToolCall, state: TurnState): String? {
@@ -41,7 +41,7 @@ internal class OtherTargets(
         val isLooked = call.name != ProposeTool.NAME || OPEN in state.told
         if (isLooked) return null
 
-        val target = targetOf(state = state) ?: return null
+        val target = targetOf(state) ?: return null
 
         // The open note ("this note") and one the memory names are the person's own words for it.
         val isSaid = target == state.turn.openNote || frame.reason == FrameReason.MEMORY
@@ -51,19 +51,19 @@ internal class OtherTargets(
         val alike = alikeOf(target, state).takeUnless { isWhollyNamed(target, it, state.task) }
         val notes = alike?.let { notesOf(it, frame, state) }.orEmpty()
 
-        notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(candidate = it) }
+        notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(it) }
 
-        val options = notes.map { FrameCandidates.optionOf(candidate = it) }
+        val options = notes.map { FrameCandidates.optionOf(it) }
 
         val look = when {
-            notes.isNotEmpty() -> Look.of(options = options)
+            notes.isNotEmpty() -> Look.of(options)
             else -> entriesOf(target, frame, state, alike)
         }
 
         return when (look) {
             is Look.Settled -> null
-            is Look.Open -> openOf(options = look.options, state = state)
-            is Look.Unnamed -> unnamedOf(line = look.line, state = state)
+            is Look.Open -> openOf(look.options, state)
+            is Look.Unnamed -> unnamedOf(look.line, state)
         }
     }
 
@@ -81,7 +81,7 @@ internal class OtherTargets(
         companion object {
             fun of(options: List<String>): Look = when {
                 options.size < 2 -> Settled
-                else -> Open(options = options)
+                else -> Open(options)
             }
         }
     }
@@ -91,7 +91,7 @@ internal class OtherTargets(
         state.told += UnsettledEnd.MUST_ASK
 
         return "(Not proposed: the request could be about any of ${options.size}, and does not say which: " +
-            "${options.joinToString(separator = "; ")}. Ask the person with ask_user, these as the options.)"
+            "${options.joinToString("; ")}. Ask the person with ask_user, these as the options.)"
     }
 
     private fun unnamedOf(line: String, state: TurnState): String {
@@ -105,24 +105,23 @@ internal class OtherTargets(
     // session with hannah lee" is Hannah Lee, though many notes write her name. A name of one word, "the budget" of
     // two, is no such name.
     private fun isWhollyNamed(target: RelativePath, alike: List<NoteEntry>, task: String): Boolean {
-        val written = FrameWords.of(text = task) + FrameWords.shortOf(text = task)
-        val name = namedWords(path = target)
+        val written = FrameWords.of(text = task) + FrameWords.shortOf(task)
+        val name = namedWords(target)
         if (name.size < 2) return false
 
         val isWritten = name.all { word ->
-            written.any { FrameWords.isSame(one = it, other = word) }
+            written.any { FrameWords.isSame(it, word) }
         }
 
         val isShared = alike
             .map { it.file.path }
             .filter { it != target }
-            .any { other -> namedWords(path = other).containsAll(elements = name) }
+            .any { other -> namedWords(path = other).containsAll(name) }
 
         return isWritten && !isShared
     }
 
-    private fun namedWords(path: RelativePath): Set<String> =
-        FrameWords.of(text = path.nameWithoutExtension)
+    private fun namedWords(path: RelativePath): Set<String> = FrameWords.of(path.nameWithoutExtension)
 
     // The one note the changes act on; null when they act on several, or write a new one.
     private fun targetOf(state: TurnState): RelativePath? {
@@ -132,18 +131,17 @@ internal class OtherTargets(
         return changes
             .flatMap {
                 it.notes + listOfNotNull(it[ActionField.NOTE])
-            }
-            .map { state.turn.noteNamed(name = it) }
+            }.map { state.turn.noteNamed(it) }
             .distinct()
             .singleOrNull()
     }
 
     // The notes whose names write the request's words as the target's does, the target among them.
     private fun alikeOf(target: RelativePath, state: TurnState): List<NoteEntry> {
-        val words = FrameWords.of(text = state.task)
+        val words = FrameWords.of(state.task)
 
         val shared = wordsOf(target).filter { word ->
-            words.any { FrameWords.isSame(one = it, other = word) }
+            words.any { FrameWords.isSame(it, word) }
         }
 
         if (shared.isEmpty()) return emptyList()
@@ -156,7 +154,7 @@ internal class OtherTargets(
                 val own = wordsOf(entry.file.path)
 
                 shared.all { word ->
-                    own.any { FrameWords.isSame(one = it, other = word) }
+                    own.any { FrameWords.isSame(it, word) }
                 }
             }
     }
@@ -169,15 +167,14 @@ internal class OtherTargets(
     ): List<FrameCandidates.Candidate> {
         if (alike.size !in 2..MOST_NOTES) return emptyList()
 
-        val texts = vaultGuide.textsOf(vaultPath = state.turn.vaultPath, notes = alike)
+        val texts = vaultGuide.textsOf(state.turn.vaultPath, alike)
 
         val group = FrameCandidates
             .of(
                 task = state.task,
                 paths = alike.map { it.file.path },
                 texts = texts
-            )
-            .map { it.copy(lines = it.entries.take(n = SHOWN)) }
+            ).map { it.copy(lines = it.entries.take(SHOWN)) }
 
         // The words for the thing name the target alone: "my lab budget" for Lab/Budget.
         val isNamed = FrameGroups.settledOf(
@@ -208,7 +205,7 @@ internal class OtherTargets(
             alike != null || it == target
         }
 
-        val line = lineOf(changes = changes)
+        val line = lineOf(changes)
 
         val isAdded = changes.all {
             it.kind in ADDING
@@ -218,13 +215,13 @@ internal class OtherTargets(
 
         val entries = when {
             cover != null -> {
-                cover.entries.map { it.optionFor(target = target) }
+                cover.entries.map { it.optionFor(target) }
             }
 
             isAdded -> {
                 FrameCandidates.touchedOf(
-                    words = FrameWords.of(text = frame.words.orEmpty()) - wordsOf(target),
-                    text = texts[target].orEmpty()
+                    FrameWords.of(text = frame.words.orEmpty()) - wordsOf(target),
+                    texts[target].orEmpty()
                 )
             }
 
@@ -239,30 +236,30 @@ internal class OtherTargets(
 
         // Several cover more of the request than the line chosen: it is not the one, and which is, the person says.
         val isAnother = isShort && cover?.isBetter == true
-        if (isAnother) return Look.Open(options = entries)
+        if (isAnother) return Look.Open(entries)
 
-        val chosen = cover?.chosen?.optionFor(target = target)
+        val chosen = cover?.chosen?.optionFor(target)
 
         // The line changed is always among those marked, or a right change past the first ones is held as unnamed.
-        val first = entries.take(n = FramePrompts.MOST_MARKED)
+        val first = entries.take(FramePrompts.MOST_MARKED)
         val isPast = chosen != null && chosen !in first
         val shown = if (isPast) first.dropLast(n = 1) + listOfNotNull(chosen) else first
 
-        val note = FrameCandidates.Candidate(path = target, gist = "", entries = shown)
+        val note = FrameCandidates.Candidate(target, "", shown)
 
         val marked = asking.markedEntriesOf(state.task, note, state.memory) ?: return Look.Settled
 
         return when {
             // Two marked say it is open; the one meant may be one not marked: a short list goes whole.
-            marked.size >= 2 -> Look.Open(options = if (isShort) entries else marked)
+            marked.size >= 2 -> Look.Open(if (isShort) entries else marked)
 
             chosen == null || chosen in marked -> Look.Settled
 
-            isShort -> Look.Open(options = entries)
+            isShort -> Look.Open(entries)
 
-            marked.isEmpty() -> Look.Unnamed(line = chosen)
+            marked.isEmpty() -> Look.Unnamed(chosen)
 
-            else -> Look.Open(options = marked + chosen)
+            else -> Look.Open(marked + chosen)
         }
     }
 
@@ -275,8 +272,8 @@ internal class OtherTargets(
         val paths = (first + state.turn.reads.read + frame.candidates).distinct()
 
         return vaultGuide.textsOf(
-            vaultPath = state.turn.vaultPath,
-            notes = state.turn.notes.filter {
+            state.turn.vaultPath,
+            state.turn.notes.filter {
                 it.file.path in paths
             }
         )
@@ -290,13 +287,11 @@ internal class OtherTargets(
                 ActionKind.COMPLETE_TASK -> it[ActionField.TEXT]
                 else -> null
             }
-        }
-        .distinct()
+        }.distinct()
         .singleOrNull()
         ?.takeIf { changes.size == 1 }
 
-    private fun wordsOf(path: RelativePath): Set<String> =
-        FrameWords.of(text = path.nameWithoutExtension)
+    private fun wordsOf(path: RelativePath): Set<String> = FrameWords.of(path.nameWithoutExtension)
 
     private companion object {
         const val OPEN = "other targets"

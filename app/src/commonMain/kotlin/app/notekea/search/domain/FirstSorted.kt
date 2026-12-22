@@ -5,7 +5,7 @@ package app.notekea.search.domain
  * without sorting the rest: a search that shows ten results out of thousands keeps only ten in order.
  */
 fun <T> Iterable<T>.firstSorted(n: Int, comparator: Comparator<in T>): List<T> {
-    val first = ArrayList<T>(n.coerceAtLeast(minimumValue = 0))
+    val first = ArrayList<T>(n.coerceAtLeast(0))
     if (n <= 0) return first
 
     forEach { element ->
@@ -21,9 +21,9 @@ fun <T> Iterable<T>.firstSorted(n: Int, comparator: Comparator<in T>): List<T> {
             if (comparator.compare(first[middle], element) <= 0) low = middle + 1 else high = middle
         }
 
-        first.add(index = low, element = element)
+        first.add(low, element)
 
-        if (first.size > n) first.removeAt(index = first.lastIndex)
+        if (first.size > n) first.removeAt(first.lastIndex)
     }
 
     return first

@@ -19,7 +19,7 @@ import org.jsoup.nodes.Element
 class ReadabilityArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, ClipError> {
         val document = Jsoup.parse(page.html, page.url)
-        StreamedParts.place(document = document)
+        StreamedParts.place(document)
 
         // Readability fails on some shop pages (a listing of 1 800 words threw); their <main> still holds the text.
         // It works on a copy: it takes the page apart as it reads.
@@ -33,36 +33,34 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             ?.content
             ?.let {
                 blocksOf(
-                    root = Jsoup.parse(it, page.url).body(),
-                    title = parsed.title
+                    Jsoup.parse(it, page.url).body(),
+                    parsed.title
                 )
-            }
-            .orEmpty()
+            }.orEmpty()
 
         // A short documentation page had Readability take its menu for the article; the page's <main> holds it.
         val main = document
             .selectFirst(MAIN)
-            ?.let { blocksOf(root = it, title = parsed?.title) }
+            ?.let { blocksOf(it, parsed?.title) }
             .orEmpty()
 
-        val isMainBetter =
-            main.isNotEmpty() && proseOf(paragraphs = main) >= proseOf(paragraphs = read)
+        val isMainBetter = main.isNotEmpty() && proseOf(paragraphs = main) >= proseOf(read)
 
         val found = if (isMainBetter) main else read
         val words = found.sumOf { it.split(' ').size }
         val least = if (isMainBetter) MIN_MAIN_WORDS else MIN_WORDS
 
         // No article: what the page says of itself, an app or a home page; its few words are menus.
-        val paragraphs = if (words < least) PageDescription.of(document = document) else found
-        if (paragraphs.isEmpty()) return Outcome.Failure(error = ClipError.NotArticle)
+        val paragraphs = if (words < least) PageDescription.of(document) else found
+        if (paragraphs.isEmpty()) return Outcome.Failure(ClipError.NotArticle)
 
         val title = parsed
             ?.title
-            ?.let { ArticleBlocks.titleOf(title = it) }
-            ?.takeIf { it.isNotEmpty() } ?: paragraphs.first().take(n = TITLE_CHARS)
+            ?.let { ArticleBlocks.titleOf(it) }
+            ?.takeIf { it.isNotEmpty() } ?: paragraphs.first().take(TITLE_CHARS)
 
         return Outcome.Success(
-            value = Article(title = title, paragraphs = paragraphs)
+            Article(title, paragraphs)
         )
     }
 
@@ -71,17 +69,17 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         root.select(CHROME).remove()
         val named = title.orEmpty().trim()
 
-        val blocks = HtmlMarkdown.blocksOf(root = root).distinct()
+        val blocks = HtmlMarkdown.blocksOf(root).distinct()
 
         return ArticleBlocks
             .cleaned(blocks = blocks)
             .filterIndexed { index, block ->
-                val marks = LineMarks.of(line = block)
+                val marks = LineMarks.of(block)
 
                 val isTitle =
                     index == 0 &&
                         marks.isHeading &&
-                        named.startsWith(prefix = marks.text)
+                        named.startsWith(marks.text)
 
                 !isTitle
             }

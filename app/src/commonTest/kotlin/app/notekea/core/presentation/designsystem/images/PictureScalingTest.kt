@@ -8,23 +8,23 @@ import kotlin.test.assertSame
 class PictureScalingTest {
     @Test
     fun `a large picture shrinks to the smallest size that still covers the card, keeping its proportions`() {
-        val photo = ImageBitmap(width = 4_000, height = 3_000)
+        val photo = ImageBitmap(4_000, 3_000)
 
-        val cover = photo.scaledToCover(width = 400, height = 200)
+        val cover = photo.scaledToCover(400, 200)
 
         assertEquals(
-            expected = 400 to 300,
-            actual = cover.width to cover.height
+            400 to 300,
+            cover.width to cover.height
         )
     }
 
     @Test
     fun `a picture already small enough is kept as it is, never enlarged`() {
-        val icon = ImageBitmap(width = 120, height = 90)
+        val icon = ImageBitmap(120, 90)
 
         assertSame(
-            expected = icon,
-            actual = icon.scaledToCover(width = 400, height = 300)
+            icon,
+            icon.scaledToCover(400, 300)
         )
     }
 }

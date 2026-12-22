@@ -29,28 +29,27 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class EditorUnderBlockTest {
     private val buffer = TextFieldState(
-        initialText = BODY,
-        initialSelection = TextRange(index = BODY.length)
+        BODY,
+        TextRange(BODY.length)
     )
 
     @Test
-    fun `two lines under a callout it is drawn, and the field holds only the lines under it`() =
-        runComposeUiTest {
-            show()
-            assertEquals(expected = "", actual = fieldText())
-            assertTrue(actual = drawn(text = "Rest the dough").fetchSemanticsNodes().isNotEmpty())
-        }
+    fun `two lines under a callout it is drawn, and the field holds only the lines under it`() = runComposeUiTest {
+        show()
+        assertEquals("", fieldText())
+        assertTrue(drawn("Rest the dough").fetchSemanticsNodes().isNotEmpty())
+    }
 
     @Test
     fun `one line under it the callout is in the field, without its marks`() = runComposeUiTest {
         show()
 
-        buffer.edit { selection = TextRange(index = BODY.length - 1) }
+        buffer.edit { selection = TextRange(BODY.length - 1) }
         waitForIdle()
 
         assertEquals(
-            expected = ShownText.ICON_ROOM + "Tip\nRest the dough\n\n",
-            actual = fieldText()
+            ShownText.ICON_ROOM + "Tip\nRest the dough\n\n",
+            fieldText()
         )
     }
 
@@ -59,29 +58,29 @@ class EditorUnderBlockTest {
         runComposeUiTest {
             show()
 
-            field().performTextInput(text = "Next")
+            field().performTextInput("Next")
             waitForIdle()
 
             assertEquals(
-                expected = BODY + "Next" to "Next",
-                actual = buffer.text.toString() to fieldText()
+                BODY + "Next" to "Next",
+                buffer.text.toString() to fieldText()
             )
 
             drawn(text = "Rest the dough")[0].performMouseInput { click() }
             waitForIdle()
 
             // The cursor is in the callout's own lines: before the blank line that ends it.
-            assertTrue(actual = buffer.selection.start <= BODY.trimEnd().length)
+            assertTrue(buffer.selection.start <= BODY.trimEnd().length)
         }
 
     private fun ComposeUiTest.show() {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = NOTE)),
-                    buffer = buffer,
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = {}
+                    EditorState(RelativePath(NOTE)),
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    {}
                 )
             }
         }
@@ -89,7 +88,7 @@ class EditorUnderBlockTest {
 
     /** The texts drawn that hold [text]: the field's is the whole note's, so it does not count. */
     private fun ComposeUiTest.drawn(text: String) = onAllNodes(
-        matcher = hasText(text = text, substring = true) and !hasSetTextAction()
+        hasText(text = text, substring = true) and !hasSetTextAction()
     )
 
     /** The body's field: the note's title is the first text field of the editor. */
@@ -102,11 +101,15 @@ class EditorUnderBlockTest {
         field()
             .fetchSemanticsNode()
             .config
-            .getOrNull(key = SemanticsActions.GetTextLayoutResult)
+            .getOrNull(SemanticsActions.GetTextLayoutResult)
             ?.action
             ?.invoke(layouts)
 
-        return layouts.firstOrNull()?.layoutInput?.text?.text
+        return layouts
+            .firstOrNull()
+            ?.layoutInput
+            ?.text
+            ?.text
     }
 
     companion object {

@@ -19,12 +19,12 @@ class ArchitectureTest : ArchitectureTestBase() {
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
                 file.imports.any { import ->
                     val isOtherLayer = importsLayer(
-                        importName = import.name,
-                        layers = listOf(DATA_LAYER, PRESENTATION_LAYER, DI_LAYER)
+                        import.name,
+                        listOf(DATA_LAYER, PRESENTATION_LAYER, DI_LAYER)
                     )
 
                     isOtherLayer ||
-                        forbiddenDomainImportPrefixes.any { import.name.startsWith(prefix = it) }
+                        forbiddenDomainImportPrefixes.any { import.name.startsWith(it) }
                 }
             }
     }
@@ -35,7 +35,7 @@ class ArchitectureTest : ArchitectureTestBase() {
             .interfaces()
             .withNameEndingWith("Error")
             .assertTrue(additionalMessage = "ARCHITECTURE.md §3") {
-                it.hasSealedModifier && it.resideInPackage(name = "..$DOMAIN_LAYER..")
+                it.hasSealedModifier && it.resideInPackage("..$DOMAIN_LAYER..")
             }
     }
 
@@ -71,8 +71,7 @@ class ArchitectureTest : ArchitectureTestBase() {
             .files
             .filter {
                 it.packagee?.name?.startsWith(prefix = CORE_PACKAGE_PREFIX) == true
-            }
-            .assertFalse(
+            }.assertFalse(
                 additionalMessage = "ARCHITECTURE.md §1: features depend on core, never the other way"
             ) { file ->
                 file.imports.any {
@@ -83,25 +82,25 @@ class ArchitectureTest : ArchitectureTestBase() {
 
     @Test
     fun `common code uses no Java`() {
-        val javaReference = Regex(pattern = JAVA_REFERENCE_PATTERN)
+        val javaReference = Regex(JAVA_REFERENCE_PATTERN)
 
         Konsist
             .scopeFromSourceSet(COMMON_MAIN, MODULE_NAME)
             .files
             .assertFalse(additionalMessage = "GUIDELINES.md §2: put it behind a port, in jvmMain") {
-                javaReference.containsMatchIn(input = it.text)
+                javaReference.containsMatchIn(it.text)
             }
     }
 
     @Test
     fun `dispatchers are injected instead of referenced directly`() {
-        val dispatcherReference = Regex(pattern = DIRECT_DISPATCHER_PATTERN)
+        val dispatcherReference = Regex(DIRECT_DISPATCHER_PATTERN)
 
         runningCodeScope
             .files
             .filterNot { it.name == DISPATCHERS_IMPLEMENTATION }
             .assertFalse(additionalMessage = "ARCHITECTURE.md §5: inject AppDispatchers") {
-                dispatcherReference.containsMatchIn(input = it.text)
+                dispatcherReference.containsMatchIn(it.text)
             }
     }
 
@@ -111,7 +110,7 @@ class ArchitectureTest : ArchitectureTestBase() {
             .classes()
             .withNameEndingWith("Dto")
             .assertTrue(additionalMessage = "ARCHITECTURE.md §2") {
-                it.resideInPackage(name = "..$DATA_LAYER..")
+                it.resideInPackage("..$DATA_LAYER..")
             }
     }
 
@@ -120,7 +119,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         productionScope
             .classes()
             .assertFalse(additionalMessage = "ARCHITECTURE.md §2: name it after the technology") {
-                it.name.endsWith(suffix = "Impl")
+                it.name.endsWith("Impl")
             }
     }
 
@@ -148,7 +147,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         val extendedTypeName: (KoTypeDeclaration?) -> String? = { type ->
             type
                 ?.name
-                ?.substringBefore(delimiter = '<')
+                ?.substringBefore('<')
                 ?.removeSuffix(suffix = "?")
         }
 
@@ -183,7 +182,7 @@ class ArchitectureTest : ArchitectureTestBase() {
             .filterNot { it.name == SYSTEM_ENVIRONMENT_IMPLEMENTATION }
             .assertFalse(
                 additionalMessage = "PLATFORM_GUIDELINES.md: read PlatformConventions instead"
-            ) { it.text.contains(other = OS_NAME_PROPERTY) }
+            ) { it.text.contains(OS_NAME_PROPERTY) }
     }
 
     @Test
@@ -192,11 +191,10 @@ class ArchitectureTest : ArchitectureTestBase() {
             .files
             .filter {
                 featureOf(packageName = it.packagee?.name) != null
-            }
-            .assertFalse(
+            }.assertFalse(
                 additionalMessage = "ARCHITECTURE.md §1: share through core, or let the app compose the features"
             ) { file ->
-                val feature = featureOf(packageName = file.packagee?.name)
+                val feature = featureOf(file.packagee?.name)
 
                 file.imports.any { import ->
                     featureOf(packageName = import.name).let {
@@ -213,11 +211,10 @@ class ArchitectureTest : ArchitectureTestBase() {
             .filter {
                 featureOf(packageName = it.packagee?.name) != null ||
                     it.packagee?.name?.startsWith(prefix = CORE_PACKAGE_PREFIX) == true
-            }
-            .assertFalse(
+            }.assertFalse(
                 additionalMessage = "ARCHITECTURE.md §1: the shell assembles the features, nothing depends on it"
             ) { file ->
-                file.imports.any { it.name.startsWith(prefix = SHELL_PACKAGE_PREFIX) }
+                file.imports.any { it.name.startsWith(SHELL_PACKAGE_PREFIX) }
             }
     }
 
@@ -225,7 +222,7 @@ class ArchitectureTest : ArchitectureTestBase() {
     fun `presentation does not depend on data`() {
         filesInLayer(layer = PRESENTATION_LAYER)
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
-                file.imports.any { importsLayer(importName = it.name, layers = listOf(DATA_LAYER)) }
+                file.imports.any { importsLayer(it.name, listOf(DATA_LAYER)) }
             }
     }
 
@@ -233,18 +230,18 @@ class ArchitectureTest : ArchitectureTestBase() {
     fun `system clock is only read in dependency injection`() {
         runningCodeScope
             .files
-            .filterNot { isInLayer(file = it, layer = DI_LAYER) }
+            .filterNot { isInLayer(it, DI_LAYER) }
             .assertFalse(additionalMessage = "ARCHITECTURE.md §5: inject kotlin.time.Clock") {
-                it.text.contains(other = SYSTEM_CLOCK)
+                it.text.contains(SYSTEM_CLOCK)
             }
     }
 
     @Test
     fun `shipped code never asks java time for the moment directly`() {
-        val directRead = Regex(pattern = DIRECT_TIME_PATTERN)
+        val directRead = Regex(DIRECT_TIME_PATTERN)
 
         shippedScope.files.assertFalse(additionalMessage = "ARCHITECTURE.md §5: take a clock") {
-            directRead.containsMatchIn(input = it.text)
+            directRead.containsMatchIn(it.text)
         }
     }
 
@@ -256,10 +253,9 @@ class ArchitectureTest : ArchitectureTestBase() {
             .assertTrue(additionalMessage = "ARCHITECTURE.md §2") { useCase ->
                 val invokeFunctions = useCase.functions().filter { it.name == "invoke" }
 
-                val hasSingleOperatorInvoke =
-                    invokeFunctions.size == 1 && invokeFunctions.first().hasOperatorModifier
+                val hasSingleOperatorInvoke = invokeFunctions.size == 1 && invokeFunctions.first().hasOperatorModifier
 
-                hasSingleOperatorInvoke && useCase.resideInPackage(name = "..$DOMAIN_LAYER..")
+                hasSingleOperatorInvoke && useCase.resideInPackage("..$DOMAIN_LAYER..")
             }
     }
 
@@ -271,11 +267,11 @@ class ArchitectureTest : ArchitectureTestBase() {
             .filterNot { it.name == BASE_VIEW_MODEL }
             .assertTrue(additionalMessage = "ARCHITECTURE.md §4") { viewModel ->
                 val parentNames = viewModel.parents().map {
-                    it.name.substringBefore(delimiter = '<')
+                    it.name.substringBefore('<')
                 }
 
                 val extendsBase = BASE_VIEW_MODEL in parentNames
-                extendsBase && viewModel.resideInPackage(name = "..$PRESENTATION_LAYER..")
+                extendsBase && viewModel.resideInPackage("..$PRESENTATION_LAYER..")
             }
     }
 }

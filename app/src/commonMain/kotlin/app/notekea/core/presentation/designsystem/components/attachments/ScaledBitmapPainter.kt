@@ -20,12 +20,12 @@ class ScaledBitmapPainter(
 
     override fun DrawScope.onDraw() {
         drawImage(
-            image = bitmap,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(width = bitmap.width, height = bitmap.height),
+            bitmap,
+            IntOffset.Zero,
+            IntSize(bitmap.width, bitmap.height),
             dstSize = IntSize(
-                width = this.size.width.roundToInt(),
-                height = this.size.height.roundToInt()
+                this.size.width.roundToInt(),
+                this.size.height.roundToInt()
             )
         )
     }

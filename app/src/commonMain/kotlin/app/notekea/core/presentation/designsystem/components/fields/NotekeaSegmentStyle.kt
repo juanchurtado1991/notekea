@@ -14,14 +14,13 @@ private const val INSET_DP = 2
 private const val TRACK_RADIUS_DP = 7
 private const val THUMB_RADIUS_DP = 5
 
-private val segmentShape = RoundedCornerShape(size = THUMB_RADIUS_DP.dp)
+private val segmentShape = RoundedCornerShape(THUMB_RADIUS_DP.dp)
 
 /** The muted track every selector of the app sits on. */
 internal fun Modifier.segmentTrack(colors: ColorScheme): Modifier = clip(
-    shape = RoundedCornerShape(size = TRACK_RADIUS_DP.dp)
-)
-    .background(color = colors.surfaceVariant)
-    .padding(all = INSET_DP.dp)
+    shape = RoundedCornerShape(TRACK_RADIUS_DP.dp)
+).background(color = colors.surfaceVariant)
+    .padding(INSET_DP.dp)
 
 /**
  * A choice on its track: the chosen one on the selection's blue wash (design B), each ringed while the keyboard
@@ -30,7 +29,7 @@ internal fun Modifier.segmentTrack(colors: ColorScheme): Modifier = clip(
 internal fun Modifier.segmentThumb(isSelected: Boolean, colors: ColorScheme): Modifier =
     focusBorder(color = colors.primary, shape = segmentShape)
         .clip(shape = segmentShape)
-        .background(color = if (isSelected) colors.primaryContainer else Color.Transparent)
+        .background(if (isSelected) colors.primaryContainer else Color.Transparent)
 
 /** The ink of a choice: the chosen one in the selection's blue, which reads at AA on its wash; the others muted. */
 internal fun segmentInk(isSelected: Boolean, colors: ColorScheme): Color =

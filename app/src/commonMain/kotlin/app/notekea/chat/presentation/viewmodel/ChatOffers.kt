@@ -24,20 +24,22 @@ internal class ChatOffers(
      * question back, the web's search; under an older answer too, that answer's, not the newest's.
      */
     fun followUp(id: Long, text: String) {
-        val entry = host.state.value.entries.firstOrNull { it.id == id } ?: return
-        onAsk(entry, entry.taskAnswered(reply = text), text)
+        val entry = host.state.value.entries
+            .firstOrNull { it.id == id } ?: return
+        onAsk(entry, entry.taskAnswered(text), text)
     }
 
     // The person's words stay their message, in their language; the request the button words is the loop's task.
     fun chooseSection(intent: ChatIntent.OnSectionChoose) {
-        val entry = host.state.value.entries.firstOrNull { it.id == intent.id } ?: return
+        val entry = host.state.value.entries
+            .firstOrNull { it.id == intent.id } ?: return
         val section = entry.sectionAsked ?: return
 
         val request = SectionRequest.of(
-            section = section,
-            isWhole = intent.isWhole,
-            isEvery = intent.isEvery,
-            depth = intent.depth
+            section,
+            intent.isWhole,
+            intent.isEvery,
+            intent.depth
         )
 
         onAsk(entry, request, entry.question)

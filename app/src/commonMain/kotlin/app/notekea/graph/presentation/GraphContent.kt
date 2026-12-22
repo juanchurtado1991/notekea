@@ -89,56 +89,55 @@ fun GraphContent(
     }
 
     if (isActive) {
-        WindowShortcut(shortcut = platformConventions.findShortcut) {
+        WindowShortcut(platformConventions.findShortcut) {
             onIntent(GraphIntent.OnSearchOpen)
         }
     }
 
     Column(
-        modifier = modifier
+        modifier
             .fillMaxSize()
             .background(color = MaterialTheme.colorScheme.surface)
             .focusRequester(focusRequester = focus)
             .onKeyEvent { event ->
                 event.type == KeyEventType.KeyDown && onKey(event.key, state.isSearching, onIntent)
-            }
-            .focusable()
+            }.focusable()
     ) {
-        GraphToolbar(state = state, platformConventions = platformConventions, onIntent = onIntent)
+        GraphToolbar(state, platformConventions, onIntent)
 
         MapArea(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier.weight(weight = 1f).fillMaxWidth()
+            state,
+            onIntent,
+            Modifier.weight(1f).fillMaxWidth()
         )
 
-        Footer(state = state, onIntent = onIntent)
+        Footer(state, onIntent)
     }
 }
 
 /** The map, with what the tab has to say over it, and the search. */
 @Composable
 private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
-    Box(modifier = modifier) {
+    Box(modifier) {
         GraphCanvas(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier.fillMaxSize()
+            state,
+            onIntent,
+            Modifier.fillMaxSize()
         )
 
         if (state.needsNote) {
             NoNote(
-                onIntent = onIntent,
-                modifier = Modifier.align(alignment = Alignment.Center)
+                onIntent,
+                Modifier.align(Alignment.Center)
             )
         }
 
         // The note's own dot and name sit in the middle; what the tab says goes below them, never over them.
         if (state.isEmpty) {
             EmptyState(
-                title = stringResource(resource = Res.string.graph_empty_title),
-                message = stringResource(resource = Res.string.graph_empty_message),
-                modifier = Modifier
+                stringResource(Res.string.graph_empty_title),
+                stringResource(Res.string.graph_empty_message),
+                Modifier
                     .align(alignment = Alignment.Center)
                     .offset(y = NotekeaDimensions.SpacingXxl * 3)
             )
@@ -151,21 +150,22 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
 
         if (showsInspector) {
             InspectorCard(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier
+                state,
+                onIntent,
+                Modifier
                     .align(alignment = Alignment.TopStart)
-                    .padding(all = NotekeaDimensions.SpacingS)
+                    .padding(NotekeaDimensions.SpacingS)
             )
         }
 
         if (state.isSearching) {
             SearchBar(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier.align(
-                    alignment = Alignment.TopEnd
-                ).padding(all = NotekeaDimensions.SpacingS)
+                state,
+                onIntent,
+                Modifier
+                    .align(
+                        alignment = Alignment.TopEnd
+                    ).padding(NotekeaDimensions.SpacingS)
             )
         }
     }
@@ -175,21 +175,21 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
 @Composable
 private fun InspectorCard(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     Surface(
-        modifier = modifier
+        modifier
             .width(width = INSPECTOR_WIDTH_DP.dp)
             .heightIn(max = INSPECTOR_MAX_HEIGHT_DP.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
+        MaterialTheme.shapes.medium,
+        MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = MaterialTheme.colorScheme.outlineVariant
+            NotekeaDimensions.BorderWidth,
+            MaterialTheme.colorScheme.outlineVariant
         ),
         shadowElevation = NotekeaDimensions.SpacingS
     ) {
         GraphInspector(
-            state = state,
-            onIntent = onIntent,
-            modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingS)
+            state,
+            onIntent,
+            Modifier.padding(vertical = NotekeaDimensions.SpacingS)
         )
     }
 }
@@ -197,13 +197,13 @@ private fun InspectorCard(state: GraphState, onIntent: (GraphIntent) -> Unit, mo
 @Composable
 private fun NoNote(onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     EmptyState(
-        title = stringResource(resource = Res.string.graph_no_note_title),
-        message = stringResource(resource = Res.string.graph_no_note_message),
-        modifier = modifier,
-        action = {
+        stringResource(Res.string.graph_no_note_title),
+        stringResource(Res.string.graph_no_note_message),
+        modifier,
+        {
             NotekeaButton(
-                text = stringResource(resource = Res.string.graph_find),
-                onClick = { onIntent(GraphIntent.OnSearchOpen) }
+                stringResource(Res.string.graph_find),
+                { onIntent(GraphIntent.OnSearchOpen) }
             )
         }
     )
@@ -216,10 +216,10 @@ private fun onKey(key: Key, isSearching: Boolean, onIntent: (GraphIntent) -> Uni
     }
 
     val intent = when (key) {
-        Key.DirectionLeft -> GraphIntent.OnMove(direction = GraphDirection.LEFT)
-        Key.DirectionRight -> GraphIntent.OnMove(direction = GraphDirection.RIGHT)
-        Key.DirectionUp -> GraphIntent.OnMove(direction = GraphDirection.UP)
-        Key.DirectionDown -> GraphIntent.OnMove(direction = GraphDirection.DOWN)
+        Key.DirectionLeft -> GraphIntent.OnMove(GraphDirection.LEFT)
+        Key.DirectionRight -> GraphIntent.OnMove(GraphDirection.RIGHT)
+        Key.DirectionUp -> GraphIntent.OnMove(GraphDirection.UP)
+        Key.DirectionDown -> GraphIntent.OnMove(GraphDirection.DOWN)
         Key.Enter -> GraphIntent.OnOpenSelected
         Key.Spacebar -> GraphIntent.OnInspectorToggle
         Key.Escape -> GraphIntent.OnBack
@@ -240,26 +240,26 @@ private fun SearchBar(state: GraphState, onIntent: (GraphIntent) -> Unit, modifi
         }
 
         state.matches.isEmpty() -> {
-            stringResource(resource = Res.string.editor_find_none)
+            stringResource(Res.string.editor_find_none)
         }
 
         else -> {
             matchCount(
-                index = maxOf(state.matchIndex, 0),
-                count = state.matches.size
+                maxOf(state.matchIndex, 0),
+                state.matches.size
             )
         }
     }
 
     NotekeaFindBar(
-        query = state.query,
-        onQueryChange = { onIntent(GraphIntent.OnQueryChange(query = it)) },
-        matchLabel = label,
-        onNext = { onIntent(GraphIntent.OnMatchStep(isForward = true)) },
-        onPrevious = { onIntent(GraphIntent.OnMatchStep(isForward = false)) },
-        onClose = { onIntent(GraphIntent.OnSearchClose) },
-        modifier = modifier,
-        placeholder = stringResource(resource = Res.string.graph_find)
+        state.query,
+        { onIntent(GraphIntent.OnQueryChange(it)) },
+        label,
+        { onIntent(GraphIntent.OnMatchStep(true)) },
+        { onIntent(GraphIntent.OnMatchStep(false)) },
+        { onIntent(GraphIntent.OnSearchClose) },
+        modifier,
+        stringResource(Res.string.graph_find)
     )
 }
 
@@ -279,22 +279,22 @@ private fun Footer(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
         state.folders.forEach { folder ->
             LegendItem(
-                folder = folder,
-                folders = state.folders,
-                isExcluded = folder in state.excludedFolders,
-                onClick = { onIntent(GraphIntent.OnFolderToggle(folder = folder)) }
+                folder,
+                state.folders,
+                folder in state.excludedFolders,
+                { onIntent(GraphIntent.OnFolderToggle(folder)) }
             )
         }
 
         message?.let {
             Text(
-                text = stringResource(resource = it),
+                stringResource(it),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -312,21 +312,21 @@ private fun LegendItem(
     val color = folderColor(folder, folders, MaterialTheme.colorScheme.onSurfaceVariant)
 
     Row(
-        modifier = Modifier.clickable(onClick = onClick).pointerHoverIcon(icon = PointerIcon.Hand),
+        Modifier.clickable(onClick = onClick).pointerHoverIcon(PointerIcon.Hand),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = LEGEND_DOT_DP.dp)
                 .background(
-                    color = color.copy(alpha = if (isExcluded) EXCLUDED_ALPHA else 1f),
-                    shape = CircleShape
+                    color.copy(if (isExcluded) EXCLUDED_ALPHA else 1f),
+                    CircleShape
                 )
         )
 
         Text(
-            text = folder,
+            folder,
             style = MaterialTheme.typography.bodySmall,
             textDecoration = if (isExcluded) TextDecoration.LineThrough else null,
             maxLines = 1
@@ -339,9 +339,9 @@ private fun LegendItem(
 private fun GraphContentPreview() {
     NotekeaPreviewThemes {
         GraphContent(
-            state = GraphPreviewData.state.copy(isSearching = true, query = "are"),
-            platformConventions = PreviewPlatformConventions.linux,
-            onIntent = {}
+            GraphPreviewData.state.copy(isSearching = true, query = "are"),
+            PreviewPlatformConventions.linux,
+            {}
         )
     }
 }

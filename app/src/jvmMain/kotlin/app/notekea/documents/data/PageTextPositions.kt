@@ -11,7 +11,7 @@ import org.apache.pdfbox.text.TextPosition
  */
 internal object PageTextPositions {
     private const val LOOKED_FOR = 80
-    private val SPACES = Regex(pattern = "\\s+")
+    private val SPACES = Regex("\\s+")
 
     fun marksOf(document: PDDocument, page: Int, passage: String): List<PageMark> {
         val letters = mutableListOf<TextPosition>()
@@ -27,19 +27,19 @@ internal object PageTextPositions {
         stripper.getText(document)
 
         val kept = letters.filter { it.unicode.isNotBlank() }
-        val pageText = kept.joinToString(separator = "") { it.unicode }.lowercase()
+        val pageText = kept.joinToString("") { it.unicode }.lowercase()
 
         val wanted = passage
             .replace(SPACES, "")
             .lowercase()
-            .take(n = LOOKED_FOR)
+            .take(LOOKED_FOR)
 
         if (wanted.isEmpty()) return emptyList()
 
-        val start = pageText.indexOf(string = wanted)
+        val start = pageText.indexOf(wanted)
         if (start < 0) return emptyList()
 
-        val found = positionsCovering(kept = kept, start = start, length = wanted.length)
+        val found = positionsCovering(kept, start, wanted.length)
 
         val box = document.getPage(page).mediaBox
 
@@ -60,10 +60,10 @@ internal object PageTextPositions {
                 val bottom = line.maxOf { it.yDirAdj }
 
                 PageMark(
-                    left = left / box.width,
-                    top = top / box.height,
-                    width = (right - left) / box.width,
-                    height = (bottom - top) / box.height
+                    left / box.width,
+                    top / box.height,
+                    (right - left) / box.width,
+                    (bottom - top) / box.height
                 )
             }
     }

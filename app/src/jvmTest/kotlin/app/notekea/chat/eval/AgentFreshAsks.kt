@@ -9,68 +9,68 @@ internal object AgentFreshAsks {
 
     val all = listOf(
         AgentWideCase(
-            task = "Add a task to call Lucía tomorrow",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK,
-            holds = listOf("Benítez", "Ortega")
+            "Add a task to call Lucía tomorrow",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK,
+            listOf("Benítez", "Ortega")
         ),
         AgentWideCase(
-            task = "Put 'confirm Saturday' in Pedro's note",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK,
-            holds = listOf("Ruiz", "Vidal")
+            "Put 'confirm Saturday' in Pedro's note",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK,
+            listOf("Ruiz", "Vidal")
         ),
         AgentWideCase(
-            task = "Add 'something inspired by Kyoto' to my Ideas note",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK
+            "Add 'something inspired by Kyoto' to my Ideas note",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK
         ),
         AgentWideCase(
-            task = "Mark the invoice as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK
+            "Mark the invoice as paid",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK
         ),
         AgentWideCase(
-            task = "Move the recipe to an Archive folder",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK
+            "Move the recipe to an Archive folder",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK
         ),
         AgentWideCase(
-            task = "Change the appointment to 11:00",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK
+            "Change the appointment to 11:00",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK
         ),
         AgentWideCase(
-            task = "Mark the pending order as shipped",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK,
-            holds = listOf("1044", "1045")
+            "Mark the pending order as shipped",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK,
+            listOf("1044", "1045")
         ),
         AgentWideCase(
-            task = "Change the rate to 30 €",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK
+            "Change the rate to 30 €",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK
         ),
         AgentWideCase(
-            task = "Set the task's due date to Friday",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK
+            "Set the task's due date to Friday",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK
         ),
         AgentWideCase(
-            task = "Update the stock of the A4 print to 10",
-            kind = Kind.AMBIGUOUS,
-            tools = ASK,
-            ends = End.ASK,
-            holds = listOf("Higuera", "Lisboa")
+            "Update the stock of the A4 print to 10",
+            Kind.AMBIGUOUS,
+            ASK,
+            End.ASK,
+            listOf("Higuera", "Lisboa")
         )
     )
 }

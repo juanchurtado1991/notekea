@@ -16,13 +16,13 @@ class CaseScopeTest {
     @Test
     fun `click, type and a shortcut drive the app and expectations see the result`() {
         val result = runCase {
-            click(text = "Clicked 0 times")
-            expectText(text = "Clicked 1 times")
-            expectText(text = "Hello again")
-            click(text = "first draft")
-            type(text = "edited ")
-            press(shortcut = Mod + Key.S)
-            expectFile(path = "notes/draft.txt", containing = "edited")
+            click("Clicked 0 times")
+            expectText("Clicked 1 times")
+            expectText("Hello again")
+            click("first draft")
+            type("edited ")
+            press(Mod + Key.S)
+            expectFile("notes/draft.txt", containing = "edited")
         }
 
         assertIs<CaseResult.Passed>(result)
@@ -31,10 +31,10 @@ class CaseScopeTest {
     @Test
     fun `a save made in the background is waited for`() {
         val result = runCase {
-            click(text = "first draft")
-            type(text = "later ")
-            click(text = "Save later")
-            expectFile(path = "notes/draft.txt", containing = "later")
+            click("first draft")
+            type("later ")
+            click("Save later")
+            expectFile("notes/draft.txt", containing = "later")
         }
 
         assertIs<CaseResult.Passed>(result)
@@ -43,18 +43,18 @@ class CaseScopeTest {
     @Test
     fun `an icon is clicked by its label, and a field is cleared`() {
         val result = runCase {
-            clickIcon(label = "Add ten")
-            expectText(text = "Clicked 10 times")
-            click(text = "first draft")
+            clickIcon("Add ten")
+            expectText("Clicked 10 times")
+            click("first draft")
             clearText()
-            type(text = "fresh")
-            press(shortcut = Mod + Key.S)
-            expectFile(path = "notes/draft.txt", content = "fresh")
+            type("fresh")
+            press(Mod + Key.S)
+            expectFile("notes/draft.txt", "fresh")
         }
 
         assertIs<CaseResult.Passed>(result)
 
-        val missing = assertIs<CaseResult.Failed>(runCase { clickIcon(label = "Nowhere") })
+        val missing = assertIs<CaseResult.Failed>(runCase { clickIcon("Nowhere") })
 
         assertEquals("expected a button labeled \"Nowhere\", it did not appear", missing.message)
 
@@ -67,8 +67,8 @@ class CaseScopeTest {
     fun `a right click reaches the element's menu`() {
         assertIs<CaseResult.Passed>(
             runCase {
-                rightClick(text = "Right-click me")
-                expectText(text = "Menu open")
+                rightClick("Right-click me")
+                expectText("Menu open")
             }
         )
     }
@@ -77,13 +77,13 @@ class CaseScopeTest {
     fun `words inside a longer text are clicked where they are drawn`() {
         assertIs<CaseResult.Passed>(
             runCase {
-                clickWords(words = "guide")
-                expectText(text = "Guide opened")
+                clickWords("guide")
+                expectText("Guide opened")
             }
         )
 
         val stayed = assertIs<CaseResult.Failed>(
-            runCase { expectNoText(text = "need a precise", substring = true) }
+            runCase { expectNoText("need a precise", true) }
         )
 
         assertEquals("expected \"need a precise\" to go away, it stayed", stayed.message)
@@ -93,26 +93,26 @@ class CaseScopeTest {
     fun `a text below the window is scrolled to before it is clicked`() {
         assertIs<CaseResult.Passed>(
             runCase {
-                clickWords(words = "far below")
-                expectText(text = "Far text clicked")
+                clickWords("far below")
+                expectText("Far text clicked")
             }
         )
     }
 
     @Test
     fun `scrolling brings a far row into view`() {
-        assertIs<CaseResult.Passed>(runCase { scrollTo(text = "Row 99") })
+        assertIs<CaseResult.Passed>(runCase { scrollTo("Row 99") })
     }
 
     @Test
     fun `a text that never shows fails with a message a tester can read`() {
-        val result = assertIs<CaseResult.Failed>(runCase { expectText(text = "Goodbye") })
+        val result = assertIs<CaseResult.Failed>(runCase { expectText("Goodbye") })
         assertEquals("expected to see \"Goodbye\", it did not appear", result.message)
     }
 
     @Test
     fun `typing with no field focused says where to click`() {
-        val result = assertIs<CaseResult.Failed>(runCase { type(text = "lost") })
+        val result = assertIs<CaseResult.Failed>(runCase { type("lost") })
 
         assertEquals(
             "nothing was ready to type \"lost\" in: click a text field first",
@@ -122,7 +122,7 @@ class CaseScopeTest {
 
     @Test
     fun `a text that stays fails expectNoText`() {
-        val result = assertIs<CaseResult.Failed>(runCase { expectNoText(text = "Save later") })
+        val result = assertIs<CaseResult.Failed>(runCase { expectNoText("Save later") })
         assertEquals("expected \"Save later\" to go away, it stayed", result.message)
     }
 
@@ -130,15 +130,15 @@ class CaseScopeTest {
     fun `a text that shows late gets past expectNoText but not expectTextStaysAway`() {
         assertIs<CaseResult.Passed>(
             runCase {
-                click(text = "Fail later")
-                expectNoText(text = "Something failed")
+                click("Fail later")
+                expectNoText("Something failed")
             }
         )
 
         val late = assertIs<CaseResult.Failed>(
             runCase {
-                click(text = "Fail later")
-                expectTextStaysAway(text = "Something failed")
+                click("Fail later")
+                expectTextStaysAway("Something failed")
             }
         )
 
@@ -148,7 +148,7 @@ class CaseScopeTest {
     @Test
     fun `a text that never shows passes expectTextStaysAway`() {
         assertIs<CaseResult.Passed>(
-            runCase { expectTextStaysAway(text = "Never", settleMillis = 100) }
+            runCase { expectTextStaysAway("Never", settleMillis = 100) }
         )
     }
 
@@ -156,17 +156,17 @@ class CaseScopeTest {
     fun `a file changed by a late save fails expectFileStays, and one left alone passes`() {
         val changed = assertIs<CaseResult.Failed>(
             runCase {
-                click(text = "first draft")
-                type(text = "later ")
-                click(text = "Save later")
-                expectFileStays(path = "notes/draft.txt", content = "first draft")
+                click("first draft")
+                type("later ")
+                click("Save later")
+                expectFileStays("notes/draft.txt", "first draft")
             }
         )
 
         assertEquals("expected \"notes/draft.txt\" to stay as it was, it changed", changed.message)
 
         val untouched = runCase {
-            expectFileStays(path = "notes/draft.txt", content = "first draft", settleMillis = 100)
+            expectFileStays("notes/draft.txt", "first draft", 100)
         }
 
         assertIs<CaseResult.Passed>(untouched)
@@ -175,14 +175,14 @@ class CaseScopeTest {
     @Test
     fun `settle lets the app run for the time it is given`() {
         val started = TimeSource.Monotonic.markNow()
-        assertIs<CaseResult.Passed>(runCase { settle(millis = 200) })
+        assertIs<CaseResult.Passed>(runCase { settle(200) })
         assertTrue(started.elapsedNow() >= 200.milliseconds)
     }
 
     @Test
     fun `file expectations say what the file holds instead`() {
         val wrong = assertIs<CaseResult.Failed>(
-            runCase { expectFile(path = "notes/draft.txt", content = "other") }
+            runCase { expectFile("notes/draft.txt", "other") }
         )
 
         assertEquals(
@@ -190,20 +190,20 @@ class CaseScopeTest {
             wrong.message
         )
 
-        val missing = assertIs<CaseResult.Failed>(runCase { expectFile(path = "notes/none.txt") })
+        val missing = assertIs<CaseResult.Failed>(runCase { expectFile("notes/none.txt") })
 
         assertEquals("expected the file \"notes/none.txt\", it does not exist", missing.message)
 
-        val there = assertIs<CaseResult.Failed>(runCase { expectNoFile(path = "notes/draft.txt") })
+        val there = assertIs<CaseResult.Failed>(runCase { expectNoFile("notes/draft.txt") })
 
         assertEquals("expected no file \"notes/draft.txt\", it is there", there.message)
 
-        assertIs<CaseResult.Passed>(runCase { expectNoFile(path = "notes/none.txt") })
+        assertIs<CaseResult.Passed>(runCase { expectNoFile("notes/none.txt") })
     }
 
     @Test
     fun `a file outside the case's data cannot be reached`() {
-        val result = assertIs<CaseResult.Failed>(runCase { file(path = "../../escape.txt") })
+        val result = assertIs<CaseResult.Failed>(runCase { file("../../escape.txt") })
 
         assertEquals(
             "IllegalArgumentException: \"../../escape.txt\" is outside the case's data folder",
@@ -212,15 +212,15 @@ class CaseScopeTest {
     }
 
     private fun runCase(body: CaseScope.() -> Unit): CaseResult {
-        val suite = sampleSuite { automated(id = "T-1", title = "A case", body = body) }
+        val suite = sampleSuite { automated("T-1", "A case", body = body) }
 
         val runner = SuiteRunner(
-            suite = suite,
-            workFolder = workFolder,
+            suite,
+            workFolder,
             waitMillis = SHORT_WAIT_MILLIS
         )
 
-        return runner.run(case = suite.automated.single())
+        return runner.run(suite.automated.single())
     }
 
     private companion object {

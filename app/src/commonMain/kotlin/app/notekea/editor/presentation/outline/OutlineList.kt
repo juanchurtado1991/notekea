@@ -48,7 +48,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.stringResource
 
 private const val HEADING_ROW = "heading"
-private val LIST_PADDING = PaddingValues(all = NotekeaDimensions.SpacingXs)
+private val LIST_PADDING = PaddingValues(NotekeaDimensions.SpacingXs)
 
 /**
  * The headings, indented by their depth. A row a click chose leaves the keyboard where it was (the editor takes it);
@@ -65,51 +65,50 @@ internal fun OutlineList(
 ) {
     val listState = rememberLazyListState()
 
-    var hasFocus by remember { mutableStateOf(value = false) }
+    var hasFocus by remember { mutableStateOf(false) }
 
-    var focused by remember { mutableIntStateOf(value = 0) }
+    var focused by remember { mutableIntStateOf(0) }
 
-    val label = stringResource(resource = Res.string.outline_label)
-    val goTo = stringResource(resource = Res.string.outline_go_to)
+    val label = stringResource(Res.string.outline_label)
+    val goTo = stringResource(Res.string.outline_go_to)
 
     FollowCurrent(
-        listState = listState,
-        index = {
+        listState,
+        {
             if (hasFocus) focused else current()
         }
     )
 
     val onFocusChange = { isFocused: Boolean ->
         if (isFocused && !hasFocus) {
-            focused = current().coerceIn(minimumValue = 0, maximumValue = outline.lastIndex)
+            focused = current().coerceIn(0, outline.lastIndex)
         }
 
         hasFocus = isFocused
     }
 
-    val contentHeight =
-        NotekeaDimensions.TreeRowHeight * outline.size + NotekeaDimensions.SpacingXs * 2
+    val contentHeight = NotekeaDimensions.TreeRowHeight * outline.size + NotekeaDimensions.SpacingXs * 2
 
-    NotekeaLazyScrollArea(state = listState, modifier = modifier, contentHeight = contentHeight) {
+    NotekeaLazyScrollArea(listState, modifier, contentHeight) {
         LazyColumn(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label }
                 .outlineInput(
-                    focusRequester = focusRequester,
-                    onFocusChange = onFocusChange
+                    focusRequester,
+                    onFocusChange
                 ) { event ->
                     outlineKey(event, focused, outline.size, {
                         focused = it
                     }, { onHeadingClick(focused) }, onLeave)
                 },
-            state = listState,
-            contentPadding = LIST_PADDING
+            listState,
+            LIST_PADDING
         ) {
             itemsIndexed(
-                items = outline,
-                key = { _, heading -> heading.offset },
-                contentType = { _, _ -> HEADING_ROW }
+                outline,
+                { _, heading -> heading.offset },
+                { _, _ -> HEADING_ROW }
             ) { index, heading ->
                 val isCurrent by remember(index, current) {
                     derivedStateOf {
@@ -118,11 +117,11 @@ internal fun OutlineList(
                 }
 
                 OutlineRow(
-                    heading = heading,
-                    isCurrent = isCurrent,
-                    isFocused = hasFocus && index == focused,
-                    goTo = goTo,
-                    onClick = { onHeadingClick(index) }
+                    heading,
+                    isCurrent,
+                    hasFocus && index == focused,
+                    goTo,
+                    { onHeadingClick(index) }
                 )
             }
         }
@@ -139,14 +138,14 @@ private fun OutlineRow(
     onClick: () -> Unit
 ) {
     NotekeaContextMenuArea(
-        sections = listOf(
+        listOf(
             listOf(
-                NotekeaMenuItem(label = goTo, onClick = onClick)
+                NotekeaMenuItem(goTo, onClick)
             )
         )
     ) {
         NotekeaTreeItem(
-            label = heading.text,
+            heading.text,
             icon = null,
             depth = heading.depth,
             onClick = onClick,
@@ -164,13 +163,13 @@ private fun Modifier.outlineInput(
 ): Modifier = focusRequester(focusRequester = focusRequester)
     .onFocusChanged { onFocusChange(it.hasFocus) }
     .focusable()
-    .onKeyEvent(onKeyEvent = onKey)
+    .onKeyEvent(onKey)
 
 /** Keeps the row at [index] (the current heading, or the keyboard's row) in view when it changes. */
 @Composable
 private fun FollowCurrent(listState: LazyListState, index: () -> Int) {
     val reduceMotion = LocalReduceMotion.current
-    val currentIndex by rememberUpdatedState(newValue = index)
+    val currentIndex by rememberUpdatedState(index)
 
     LaunchedEffect(listState, reduceMotion) {
         snapshotFlow { currentIndex() }.collectLatest { row ->
@@ -179,7 +178,7 @@ private fun FollowCurrent(listState: LazyListState, index: () -> Int) {
             }
 
             if (row >= 0 && !isVisible) {
-                listState.followItem(index = row, reduceMotion = reduceMotion)
+                listState.followItem(row, reduceMotion)
             }
         }
     }
@@ -217,8 +216,8 @@ private fun outlineKey(
     move?.let {
         onMove(
             it.coerceIn(
-                minimumValue = 0,
-                maximumValue = count - 1
+                0,
+                count - 1
             )
         )
     }
@@ -234,11 +233,11 @@ private fun OutlineListPreview() {
     NotekeaPreviewThemes {
         Column {
             OutlineList(
-                outline = EditorPreviewData.outline,
-                current = { 1 },
-                focusRequester = remember { FocusRequester() },
-                onHeadingClick = {},
-                onLeave = {}
+                EditorPreviewData.outline,
+                { 1 },
+                remember { FocusRequester() },
+                {},
+                {}
             )
         }
     }

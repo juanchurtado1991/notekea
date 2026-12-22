@@ -29,88 +29,86 @@ internal fun SuiteBuilder.formattingMoreCases() {
 }
 
 private fun SuiteBuilder.callouts() {
-    automated(id = "1.17-06", title = "Callout wraps the line or inserts one, folded when asked") {
+    automated("1.17-06", "Callout wraps the line or inserts one, folded when asked") {
         openFormatting()
-        select(words = PAN_LINE)
-        openFromMore(item = "Callout")
-        expectText(text = "A colored box for a tip, a warning", substring = true)
-        click(text = "Start folded")
-        click(text = "Warning")
-        expectInNote(text = "> [!warning]- Warning\n> $PAN_LINE")
+        select(PAN_LINE)
+        openFromMore("Callout")
+        expectText("A colored box for a tip, a warning", true)
+        click("Start folded")
+        click("Warning")
+        expectInNote("> [!warning]- Warning\n> $PAN_LINE")
         cursorAtEnd()
-        openFromMore(item = "Callout")
-        click(text = "Start folded")
-        click(text = "Tip")
-        expectInNote(text = "> [!tip] Tip\n> Write here")
-        expectSelected(words = "Write here")
-        type(text = "Use a cast-iron pan")
-        expectInNote(text = "> [!tip] Tip\n> Use a cast-iron pan")
+        openFromMore("Callout")
+        click("Start folded")
+        click("Tip")
+        expectInNote("> [!tip] Tip\n> Write here")
+        expectSelected("Write here")
+        type("Use a cast-iron pan")
+        expectInNote("> [!tip] Tip\n> Use a cast-iron pan")
         cursorToNoteStart()
-        expectNoText(text = PAN_LINE)
-        click(text = "Warning")
-        expectText(text = PAN_LINE)
+        expectNoText(PAN_LINE)
+        click("Warning")
+        expectText(PAN_LINE)
     }
 }
 
 private fun SuiteBuilder.tableCodeDividerQuote() {
-    automated(id = "1.17-07", title = "More inserts a table, a code block, a divider and a quote") {
+    automated("1.17-07", "More inserts a table, a code block, a divider and a quote") {
         openFormatting()
         cursorAtEnd()
-        openFromMore(item = "Code block")
+        openFromMore("Code block")
 
         listOf("Plain text", "Python", "JavaScript", "TypeScript", "Java", "C#", "C++", "Go", "Rust", "Shell")
-            .forEach { expectText(text = it) }
+            .forEach { expectText(it) }
 
-        click(text = "Kotlin")
-        type(text = "code")
-        click(text = "Save")
-        expectInNote(text = "```kotlin\ncode\n```")
+        click("Kotlin")
+        type("code")
+        click("Save")
+        expectInNote("```kotlin\ncode\n```")
         cursorAtEnd()
-        openFromMore(item = "Divider")
-        expectInNote(text = "\n---")
+        openFromMore("Divider")
+        expectInNote("\n---")
         cursorAtEnd()
-        openFromMore(item = "Quote")
-        expectInNote(text = "\n> Quote")
+        openFromMore("Quote")
+        expectInNote("\n> Quote")
         cursorToNoteStart()
-        expectText(text = "Quote")
+        expectText("Quote")
     }
 }
 
 private fun SuiteBuilder.narrowToolbar() {
     automated(
-        id = "1.17-08",
-        title = "In a narrow window the buttons that do not fit move to the top of More",
-        window = WindowSize(width = 800, height = 800)
+        "1.17-08",
+        "In a narrow window the buttons that do not fit move to the top of More",
+        window = WindowSize(800, 800)
     ) {
         openFormatting()
 
-        if (hasLabel(label = "Checklist")) {
-            throw CaseFailure(message = "expected Checklist inside More")
+        if (hasLabel("Checklist")) {
+            throw CaseFailure("expected Checklist inside More")
         }
 
-        select(words = PLAIN_LINES)
-        clickIcon(label = "More")
+        select(PLAIN_LINES)
+        clickIcon("More")
 
         listOf("Checklist", "Bulleted list", "Insert template", "Web link").forEach {
-            expectText(text = it)
+            expectText(it)
         }
 
-        click(text = "Checklist")
-        expectInNote(text = "- [ ] Buy corn flour")
+        click("Checklist")
+        expectInNote("- [ ] Buy corn flour")
     }
 }
 
 private fun SuiteBuilder.undoAndObsidian() {
-    manual(id = "1.17-09", reason = ManualReason.SYSTEM) {
+    manual("1.17-09", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Deshacer revierte un cambio de la barra, y Obsidian muestra los mismos formatos"
         )
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre " +
                 "Editor/Formatting practice, selecciona \"corn flour\" y haz clic en Negrita (B) " +
                 "en la barra bajo el título.\n3. Pulsa Ctrl+Z (Cmd+Z en una Mac) y luego " +
@@ -122,7 +120,6 @@ private fun SuiteBuilder.undoAndObsidian() {
         )
 
         expected(
-            text =
             "Ctrl+Z quita la negrita en un paso y Ctrl+Shift+Z la vuelve a poner. Obsidian " +
                 "muestra el mismo encabezado, negrita, lista de tareas, enlace, etiqueta, " +
                 "destacado, tabla, bloque de código y cita que dibuja Notekea."
@@ -132,57 +129,56 @@ private fun SuiteBuilder.undoAndObsidian() {
 
 private fun SuiteBuilder.listEditing() {
     automated(
-        id = "1.17-10",
-        title = "Enter, Tab and Backspace continue, nest and end lists and callouts"
+        "1.17-10",
+        "Enter, Tab and Backspace continue, nest and end lists and callouts"
     ) {
         openFormatting()
 
         editor().performTextReplacement(
-            text =
             editorText().replace(PLAIN_LINES, CHECKLIST) + "\n$TIP"
         )
 
-        cursorAt(words = "- [x] Soak the beans")
-        press(key = Key.Enter)
-        type(text = "Buy salt")
-        expectInNote(text = "- [x] Soak the beans\n- [ ] Buy salt")
-        press(key = Key.Enter)
-        press(key = Key.Enter)
-        expectInNote(text = "- [ ] Buy salt\n\n")
-        cursorAt(words = "Buy fresh cheese")
-        press(key = Key.Tab)
-        expectInNote(text = "- [ ] Buy corn flour\n  - [ ] Buy fresh cheese")
-        press(shortcut = Shift + Key.Tab)
-        expectInNote(text = "- [ ] Buy corn flour\n- [ ] Buy fresh cheese")
+        cursorAt("- [x] Soak the beans")
+        press(Key.Enter)
+        type("Buy salt")
+        expectInNote("- [x] Soak the beans\n- [ ] Buy salt")
+        press(Key.Enter)
+        press(Key.Enter)
+        expectInNote("- [ ] Buy salt\n\n")
+        cursorAt("Buy fresh cheese")
+        press(Key.Tab)
+        expectInNote("- [ ] Buy corn flour\n  - [ ] Buy fresh cheese")
+        press(Shift + Key.Tab)
+        expectInNote("- [ ] Buy corn flour\n- [ ] Buy fresh cheese")
 
-        cursorAt(words = "Buy salt", before = true)
+        cursorAt("Buy salt", true)
 
-        press(key = Key.Backspace)
-        expectInNote(text = "\nBuy salt")
-        cursorAt(words = "> Use a pan")
-        press(key = Key.Enter)
-        expectInNote(text = "> Use a pan\n> ")
+        press(Key.Backspace)
+        expectInNote("\nBuy salt")
+        cursorAt("> Use a pan")
+        press(Key.Enter)
+        expectInNote("> Use a pan\n> ")
     }
 }
 
 private fun SuiteBuilder.codeTyping() {
-    automated(id = "1.17-11", title = "Typing in a code block keeps every character as typed") {
+    automated("1.17-11", "Typing in a code block keeps every character as typed") {
         openFormatting()
-        editor().performTextReplacement(text = editorText() + "\n```kotlin\ncode\n```\n")
-        cursorAt(words = "Weekend arepas")
-        clickIcon(label = "Edit code")
-        press(shortcut = Mod + Key.A)
-        type(text = TYPED_CODE)
-        click(text = "Save")
-        expectInNote(text = "```kotlin\n$TYPED_CODE\n```")
-        cursorAt(words = "Weekend arepas")
-        type(text = " ->")
-        expectInNote(text = "Weekend arepas ->")
-        expectFile(path = FORMATTING_FILE, containing = TYPED_CODE)
+        editor().performTextReplacement(editorText() + "\n```kotlin\ncode\n```\n")
+        cursorAt("Weekend arepas")
+        clickIcon("Edit code")
+        press(Mod + Key.A)
+        type(TYPED_CODE)
+        click("Save")
+        expectInNote("```kotlin\n$TYPED_CODE\n```")
+        cursorAt("Weekend arepas")
+        type(" ->")
+        expectInNote("Weekend arepas ->")
+        expectFile(FORMATTING_FILE, containing = TYPED_CODE)
     }
 }
 
 private fun CaseScope.openFromMore(item: String) {
-    clickIcon(label = "More")
-    click(text = item)
+    clickIcon("More")
+    click(item)
 }

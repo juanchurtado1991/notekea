@@ -46,35 +46,35 @@ class ChatMemoryRingUiTest {
             when {
                 messages.first().text.startsWith("You turn a request") -> "{\"steps\":[{\"action\":\"chat\"}]}"
                 messages.first().text.startsWith("Summarize this conversation") -> "They talked about arepas."
-                else -> "A long reply about the arepas and their dough. ".repeat(n = REPLY_REPEATS)
+                else -> "A long reply about the arepas and their dough. ".repeat(REPLY_REPEATS)
             }
         }
     }
 
     private fun ComposeUiTest.shown(): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
 
         setContent {
             val state by viewModel.state.collectAsState()
 
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 Box(
-                    modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
+                    Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)
                 ) {
                     ChatPanel(
-                        state = state,
-                        onIntent = viewModel::onIntent,
-                        inputFocus = remember { FocusRequester() }
+                        state,
+                        viewModel::onIntent,
+                        remember { FocusRequester() }
                     )
                 }
             }
@@ -86,13 +86,13 @@ class ChatMemoryRingUiTest {
     private fun ComposeUiTest.ask(question: String) {
         onNode(matcher = hasSetTextAction()).run {
             performClick()
-            performTextInput(text = question)
-            performKeyInput { pressKey(key = Key.Enter) }
+            performTextInput(question)
+            performKeyInput { pressKey(Key.Enter) }
         }
 
         waitUntil(timeoutMillis = WAIT_MILLIS) {
-            onAllNodes(matcher = ring()).fetchSemanticsNodes().isNotEmpty() &&
-                onAllNodes(matcher = hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(ring()).fetchSemanticsNodes().isNotEmpty() &&
+                onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
         }
 
         waitForIdle()
@@ -107,15 +107,15 @@ class ChatMemoryRingUiTest {
 
         return said
             .substringAfter(delimiter = "Chat memory ")
-            .substringBefore(delimiter = " ")
+            .substringBefore(" ")
             .toInt()
     }
 
-    private fun ring() = SemanticsMatcher(description = "the memory ring") { node ->
+    private fun ring() = SemanticsMatcher("the memory ring") { node ->
         node
             .config
             .getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
-            .any { it.startsWith(prefix = "Chat memory ") }
+            .any { it.startsWith("Chat memory ") }
     }
 
     @Test
@@ -123,20 +123,20 @@ class ChatMemoryRingUiTest {
         shown()
 
         val filled = (1..QUESTIONS).map {
-            ask(question = "tell me about the arepas, part $it")
+            ask("tell me about the arepas, part $it")
             ringPercent()
         }
 
-        onNodeWithContentDescription(label = "More").performClick()
-        onNodeWithText(text = "Compact chat").performClick()
+        onNodeWithContentDescription("More").performClick()
+        onNodeWithText("Compact chat").performClick()
 
         waitUntil(timeoutMillis = WAIT_MILLIS) {
             ringPercent() < filled.last()
         }
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(
+            listOf(true, true),
+            listOf(
                 filled.zipWithNext().all { (before, after) -> after > before },
                 engine.generated.any { it.first().text.startsWith("Summarize this conversation") }
             )

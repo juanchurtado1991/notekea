@@ -50,9 +50,9 @@ class LlamaLlmEngine(
     private val idleMillis: Long = IDLE_MILLIS
 ) : LlmEngine,
     AutoCloseable {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val mutex = Mutex()
-    private val scope = CoroutineScope(context = SupervisorJob() + dispatchers.io)
+    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private var loaded: LoadedLlama? = null
     private var users = 0
     private var release: Job? = null
@@ -68,12 +68,12 @@ class LlamaLlmEngine(
         options: GenerationOptions
     ): Flow<String> = channelFlow {
         withModels { models ->
-            val tokens = withContext(context = dispatchers.io) {
-                tokensOf(models = models, messages = messages, options = options)
+            val tokens = withContext(dispatchers.io) {
+                tokensOf(models, messages, options)
             }
 
-            withRoom(models = models, tokens = tokens) {
-                generated(models = models, messages = messages, options = options)
+            withRoom(models, tokens) {
+                generated(models, messages, options)
             }
         }
     }
@@ -84,9 +84,9 @@ class LlamaLlmEngine(
         messages: List<ChatMessage>,
         options: GenerationOptions
     ) {
-        withContext(context = dispatchers.io) {
+        withContext(dispatchers.io) {
             val reply = models.chat.generateChat(
-                ChatParameters.inferenceOf(messages = messages, options = options)
+                ChatParameters.inferenceOf(messages, options)
             )
 
             val pieces = reply.iterator()
@@ -96,14 +96,14 @@ class LlamaLlmEngine(
                 while (pieces.hasNext()) {
                     coroutineContext.ensureActive()
                     val piece = pieces.next().text
-                    val text = fence?.taken(piece = piece) ?: piece
-                    if (text.isNotEmpty()) send(element = text)
+                    val text = fence?.taken(piece) ?: piece
+                    if (text.isNotEmpty()) send(text)
                 }
 
                 fence
                     ?.ended()
                     ?.takeIf { it.isNotEmpty() }
-                    ?.let { send(element = it) }
+                    ?.let { send(it) }
             } finally {
                 // A cancelled collector stops the model instead of letting it write to the end.
                 pieces.cancel()
@@ -112,25 +112,24 @@ class LlamaLlmEngine(
         }
     }
 
-    override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> =
-        when (val found = setupSource.current()) {
-            is Outcome.Success -> {
-                Outcome.Success(
-                    value = LlmModelInfo(
-                        tier = TIERS.getValue(found.value.size),
-                        contextTokens = found.value.contextTokens * found.value.slots
-                    )
+    override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> = when (val found = setupSource.current()) {
+        is Outcome.Success -> {
+            Outcome.Success(
+                LlmModelInfo(
+                    TIERS.getValue(found.value.size),
+                    found.value.contextTokens * found.value.slots
                 )
-            }
-
-            is Outcome.Failure -> {
-                found
-            }
+            )
         }
+
+        is Outcome.Failure -> {
+            found
+        }
+    }
 
     override suspend fun countTokens(text: String): Int = try {
         withModels { models ->
-            withContext(context = dispatchers.io) { models.chat.encode(text).size }
+            withContext(dispatchers.io) { models.chat.encode(text).size }
         }
     } catch (_: LlmException) {
         (text.length + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN
@@ -152,14 +151,14 @@ class LlamaLlmEngine(
     ): Outcome<List<Float>, LlmError> = try {
         withModels { models ->
             // It waits for a slot as a reply does, its tokens in the reranker's own context.
-            withRoom(models = models, tokens = 0) {
-                withContext(context = dispatchers.io) {
-                    reranked(models = models, query = query, texts = texts)
+            withRoom(models, 0) {
+                withContext(dispatchers.io) {
+                    reranked(models, query, texts)
                 }
             }
         }
     } catch (exception: LlmException) {
-        Outcome.Failure(error = exception.error)
+        Outcome.Failure(exception.error)
     }
 
     private fun reranked(
@@ -169,18 +168,18 @@ class LlamaLlmEngine(
     ): Outcome<List<Float>, LlmError> {
         val fitted = texts.map { text ->
             RerankText
-                .fitted(query = query, text = text, context = ChatParameters.RERANKER_CONTEXT) {
+                .fitted(query, text, ChatParameters.RERANKER_CONTEXT) {
                     models.reranker.encode(it).size
                 }
         }
 
         val json = models.reranker.handleRerank(query, *fitted.toTypedArray())
-        return Outcome.Success(value = RerankScores.parse(json = json, count = texts.size))
+        return Outcome.Success(RerankScores.parse(json, texts.size))
     }
 
     /** Lets the model go now, waiting a moment for a reply still running ([freed] says whether it left). */
     override fun close() {
-        freed(within = CLOSE_WAIT)
+        freed(CLOSE_WAIT)
     }
 
     /**
@@ -193,7 +192,7 @@ class LlamaLlmEngine(
         scope.cancel()
 
         return runBlocking {
-            withTimeoutOrNull(timeout = within) {
+            withTimeoutOrNull(within) {
                 while (true) {
                     val isGone = mutex.withLock {
                         if (users == 0) unload()
@@ -201,7 +200,7 @@ class LlamaLlmEngine(
                     }
 
                     if (isGone) break
-                    delay(duration = CLOSE_POLL)
+                    delay(CLOSE_POLL)
                 }
 
                 true
@@ -214,7 +213,7 @@ class LlamaLlmEngine(
      * while it writes.
      */
     private suspend fun <T> withModels(block: suspend (LoadedLlama) -> T): T {
-        if (isClosing) throw LlmException(error = LlmError.EngineFailed)
+        if (isClosing) throw LlmException(LlmError.EngineFailed)
 
         val models = mutex.withLock {
             release?.cancel()
@@ -237,12 +236,12 @@ class LlamaLlmEngine(
             throw exception
         } catch (exception: RuntimeException) {
             // java-llama.cpp's LlamaException and its kin: the model failed while it wrote.
-            logger.e(throwable = exception) { ENGINE_FAILED_MESSAGE }
-            throw LlmException(error = LlmError.EngineFailed)
+            logger.e(exception) { ENGINE_FAILED_MESSAGE }
+            throw LlmException(LlmError.EngineFailed)
         } finally {
             // Not cancellable: a reply stopped while another waits for the lock would never give its use back, and
             // the model would then never leave memory nor change.
-            withContext(context = NonCancellable) {
+            withContext(NonCancellable) {
                 mutex.withLock {
                     users--
                     releaseWhenIdle()
@@ -254,22 +253,22 @@ class LlamaLlmEngine(
     // [block] once its [tokens] have room in the context beside the calls running; a call longer than the whole
     // context fails.
     private suspend fun <T> withRoom(models: LoadedLlama, tokens: Int, block: suspend () -> T): T {
-        if (!models.room.fits(tokens = tokens)) {
+        if (!models.room.fits(tokens)) {
             logger.e {
                 TOO_LONG_MESSAGE + tokens
             }
 
-            throw LlmException(error = LlmError.EngineFailed)
+            throw LlmException(LlmError.EngineFailed)
         }
 
-        return models.room.withRoom(tokens = tokens, block = block)
+        return models.room.withRoom(tokens, block)
     }
 
     /** The models of the setup in use, loaded now if needed; the ones loaded stay while other replies run. */
     private suspend fun current(): LoadedLlama {
         val setup = when (val found = setupSource.current()) {
             is Outcome.Success -> found.value
-            is Outcome.Failure -> throw LlmException(error = found.error)
+            is Outcome.Failure -> throw LlmException(found.error)
         }
 
         val models = loaded
@@ -278,32 +277,32 @@ class LlamaLlmEngine(
 
         // Loaded and kept in one step that a Stop cannot cut: a model loaded for a caller that left would stay in
         // memory with nobody to close it, and the next message would load a second one.
-        return withContext(context = dispatchers.io + NonCancellable) {
+        return withContext(dispatchers.io + NonCancellable) {
             load(setup = setup).also { loaded = it }
         }
     }
 
     private fun load(setup: ModelSetup): LoadedLlama {
-        LlamaParameters.extractTo(nativeFolder = nativeFolder)
+        LlamaParameters.extractTo(nativeFolder)
 
         return try {
-            val chat = LlamaModel(ChatParameters.chatOf(setup = setup))
+            val chat = LlamaModel(ChatParameters.chatOf(setup))
 
             val reranker = try {
-                LlamaModel(ChatParameters.rerankerOf(setup = setup))
+                LlamaModel(ChatParameters.rerankerOf(setup))
             } catch (exception: RuntimeException) {
                 chat.close()
                 throw exception
             }
 
-            LoadedLlama(setup = setup, chat = chat, reranker = reranker)
+            LoadedLlama(setup, chat, reranker)
         } catch (exception: RuntimeException) {
-            logger.e(throwable = exception) { LOAD_FAILED_MESSAGE }
-            throw LlmException(error = LlmError.EngineFailed)
+            logger.e(exception) { LOAD_FAILED_MESSAGE }
+            throw LlmException(LlmError.EngineFailed)
         } catch (error: LinkageError) {
             // The native library does not load on this system.
-            logger.e(throwable = error) { LOAD_FAILED_MESSAGE }
-            throw LlmException(error = LlmError.EngineFailed)
+            logger.e(error) { LOAD_FAILED_MESSAGE }
+            throw LlmException(LlmError.EngineFailed)
         }
     }
 
@@ -312,7 +311,7 @@ class LlamaLlmEngine(
         if (!scope.isActive) return unload()
 
         release = scope.launch {
-            delay(timeMillis = idleMillis)
+            delay(idleMillis)
 
             mutex.withLock {
                 if (users == 0) unload()

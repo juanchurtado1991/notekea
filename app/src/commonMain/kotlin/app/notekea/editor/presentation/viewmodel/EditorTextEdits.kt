@@ -42,9 +42,9 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (stateIndex !in text.indices) return
 
         taskFinder
-            .taskAt(text = text, offset = stateIndex)
+            .taskAt(text, stateIndex)
             ?.takeIf { it.stateIndex == stateIndex }
-            ?.let { toggle(task = it) }
+            ?.let { toggle(it) }
     }
 
     fun toggleTaskAtCursor() {
@@ -52,18 +52,17 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
         taskFinder
             .taskAt(
-                text = host.buffer.text.toString(),
-                offset = host.buffer.selection.start
-            )
-            ?.let { toggle(task = it) }
+                host.buffer.text.toString(),
+                host.buffer.selection.start
+            )?.let { toggle(it) }
     }
 
     private fun toggle(task: TaskMarker) {
         host.buffer.edit {
             replace(
-                start = task.stateIndex,
-                end = task.stateIndex + 1,
-                text = task.toggledState.toString()
+                task.stateIndex,
+                task.stateIndex + 1,
+                task.toggledState.toString()
             )
         }
     }
@@ -77,14 +76,14 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val selection = takePickerSelection()
 
         val edit = markdownFormatter.format(
-            text = host.buffer.text.toString(),
-            selectionStart = selection.start,
-            selectionEnd = selection.end,
-            action = action
+            host.buffer.text.toString(),
+            selection.start,
+            selection.end,
+            action
         )
 
-        apply(edit = edit)
-        host.emit(effect = EditorEffect.FocusText)
+        apply(edit)
+        host.emit(EditorEffect.FocusText)
     }
 
     /** A key in a list item, as in other editors: the edit replaces what the key would have typed. */
@@ -93,13 +92,13 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val selection = host.buffer.selection
 
         val edit = listEditing.edit(
-            text = host.buffer.text.toString(),
-            selectionStart = selection.start,
-            selectionEnd = selection.end,
-            action = action
+            host.buffer.text.toString(),
+            selection.start,
+            selection.end,
+            action
         ) ?: return
 
-        apply(edit = edit)
+        apply(edit)
     }
 
     /** A table changed from the cursor's cell: a row or a column added or deleted, a column aligned. */
@@ -107,19 +106,19 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (!host.state.value.isEditable) return
 
         val edit = tableEditing.edit(
-            text = host.buffer.text.toString(),
-            cursor = host.buffer.selection.end,
-            action = action
+            host.buffer.text.toString(),
+            host.buffer.selection.end,
+            action
         ) ?: return
 
-        apply(edit = edit)
+        apply(edit)
     }
 
     /** Makes [edit] in the text as one edit, undone in one step, and selects what it says. */
     fun apply(edit: TextEdit) {
         host.buffer.edit {
-            replace(start = edit.start, end = edit.end, text = edit.replacement)
-            selection = TextRange(start = edit.selectionStart, end = edit.selectionEnd)
+            replace(edit.start, edit.end, edit.replacement)
+            selection = TextRange(edit.selectionStart, edit.selectionEnd)
         }
     }
 
@@ -135,8 +134,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (!isInside) return null
 
         return text.substring(
-            startIndex = range.first,
-            endIndex = range.last + 1
+            range.first,
+            range.last + 1
         )
     }
 
@@ -150,9 +149,9 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
         host.buffer.edit {
             replace(
-                start = range.first,
-                end = range.last + 1,
-                text = replacement
+                range.first,
+                range.last + 1,
+                replacement
             )
         }
 
@@ -162,7 +161,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
     /** The selected text, as it is written. */
     fun selectedText(): String {
         val selection = host.buffer.selection
-        return host.buffer.text.substring(startIndex = selection.min, endIndex = selection.max)
+        return host.buffer.text.substring(selection.min, selection.max)
     }
 
     /**
@@ -173,7 +172,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (!host.state.value.isEditable) return
         keepSelectionForPicker()
         host.reduce { it.copy(pickerPurpose = purpose) }
-        host.emit(effect = effect)
+        host.emit(effect)
     }
 
     /** Keeps the selection for a picker that takes the keyboard (the system's file picker). */
@@ -192,7 +191,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
         forgetPicker()
 
-        return outsideCard(selection = selection)
+        return outsideCard(selection)
     }
 
     /** What is inserted with a card selected goes on a line of its own under it, never in its place. */
@@ -200,18 +199,17 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val text = host.buffer.text
         val hasCards = !host.state.value.isSourceMode && text.isNotEmpty()
         if (!hasCards) return selection
-        val blocks = NoteBlocks.of(text = text, isDeck = host.state.value.isDeck)
-        val block = blocks.at(offset = selection.min)
-        val start = blocks.start(index = block)
-        val end = blocks.end(index = block)
+        val blocks = NoteBlocks.of(text, host.state.value.isDeck)
+        val block = blocks.at(selection.min)
+        val start = blocks.start(block)
+        val end = blocks.end(block)
 
         val card = NoteCard
             .of(
-                text = text.substring(startIndex = start, endIndex = end),
-                start = start,
-                isDeck = host.state.value.isDeck
-            )
-            ?.takeIf { selection.max <= it.end }
+                text.substring(start, end),
+                start,
+                host.state.value.isDeck
+            )?.takeIf { selection.max <= it.end }
             ?: return selection
 
         val under = card.end + 1
@@ -219,21 +217,22 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val hasEmptyLine = under <= text.length && text.lineEndAt(index = under) == under
 
         if (!hasEmptyLine) {
-            host.buffer.edit { replace(start = card.end, end = card.end, text = NEW_LINE) }
+            host.buffer.edit { replace(card.end, card.end, NEW_LINE) }
         }
 
-        return TextRange(index = under)
+        return TextRange(under)
     }
 
     /**
      * A picker closed without a choice ([isCancelled]): the text gets back the selection it had; else it is dropped.
      */
     fun releasePickerSelection(isCancelled: Boolean) {
-        pickerSelection?.takeIf {
-            isCancelled && it.max <= host.buffer.text.length
-        }?.let { kept ->
-            host.buffer.edit { selection = kept }
-        }
+        pickerSelection
+            ?.takeIf {
+                isCancelled && it.max <= host.buffer.text.length
+            }?.let { kept ->
+                host.buffer.edit { selection = kept }
+            }
 
         forgetPicker()
     }
@@ -247,9 +246,10 @@ internal class EditorTextEdits(private val host: EditorHost) {
     fun selectedForTag(): String {
         val selected = selectedText().trim()
 
-        return selected.takeIf {
-            NEW_LINE_CHAR !in it && it.length <= MAX_TAG_QUERY
-        }.orEmpty()
+        return selected
+            .takeIf {
+                NEW_LINE_CHAR !in it && it.length <= MAX_TAG_QUERY
+            }.orEmpty()
     }
 
     companion object {

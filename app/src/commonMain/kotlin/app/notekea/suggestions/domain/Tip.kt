@@ -11,63 +11,63 @@ enum class Tip(
     val tryIt: TipTry?
 ) {
     NOTE_WITH_CHAT(
-        level = TipLevel.START,
-        learntBy = setOf("Chat: OnActionConfirm"),
-        tryIt = TipTry.CHAT
+        TipLevel.START,
+        setOf("Chat: OnActionConfirm"),
+        TipTry.CHAT
     ),
-    LINK_NOTES(level = TipLevel.START, learntBy = setOf("Editor: OnNoteLinkRequest"), tryIt = null),
+    LINK_NOTES(TipLevel.START, setOf("Editor: OnNoteLinkRequest"), null),
     FIND_A_NOTE(
-        level = TipLevel.START,
-        learntBy = setOf("QuickSwitcher: OnConfirm", "QuickSwitcher: OnRowClick"),
-        tryIt = TipTry.QUICK_SWITCHER
+        TipLevel.START,
+        setOf("QuickSwitcher: OnConfirm", "QuickSwitcher: OnRowClick"),
+        TipTry.QUICK_SWITCHER
     ),
     FIRST_TASK(
-        level = TipLevel.START,
-        learntBy = setOf(
+        TipLevel.START,
+        setOf(
             "Editor: OnTaskToggle",
             "Editor: OnTaskToggleShortcut",
             "Tasks: OnTaskToggle"
         ),
-        tryIt = TipTry.TASKS
+        TipTry.TASKS
     ),
     TEMPLATES(
-        level = TipLevel.ORGANIZE,
-        learntBy = setOf(
+        TipLevel.ORGANIZE,
+        setOf(
             "TemplatePicker: OnConfirm",
             "TemplatePicker: OnRowClick",
             "VaultTree: OnNoteFromTemplate"
         ),
-        tryIt = TipTry.TEMPLATES
+        TipTry.TEMPLATES
     ),
     BOOKMARKS(
-        level = TipLevel.ORGANIZE,
-        learntBy = setOf("VaultTree: OnToggle", "Editor: OnBookmarkToggle"),
-        tryIt = null
+        TipLevel.ORGANIZE,
+        setOf("VaultTree: OnToggle", "Editor: OnBookmarkToggle"),
+        null
     ),
     TAGS(
-        level = TipLevel.ORGANIZE,
-        learntBy = setOf("TagPicker: OnConfirm", "TagPicker: OnRowClick", "Editor: OnTagRequest"),
-        tryIt = TipTry.TAGS
+        TipLevel.ORGANIZE,
+        setOf("TagPicker: OnConfirm", "TagPicker: OnRowClick", "Editor: OnTagRequest"),
+        TipTry.TAGS
     ),
     PROPERTIES(
-        level = TipLevel.ORGANIZE,
-        learntBy = setOf("Editor: OnAdd", "Editor: OnValueChange"),
-        tryIt = null
+        TipLevel.ORGANIZE,
+        setOf("Editor: OnAdd", "Editor: OnValueChange"),
+        null
     ),
     ASK_YOUR_NOTES(
-        level = TipLevel.CHAT,
-        learntBy = setOf("Chat: OnSend", "Chat: OnFollowUp"),
-        tryIt = TipTry.CHAT
+        TipLevel.CHAT,
+        setOf("Chat: OnSend", "Chat: OnFollowUp"),
+        TipTry.CHAT
     ),
-    REMEMBER(level = TipLevel.CHAT, learntBy = setOf("Chat: OnRemember"), tryIt = TipTry.CHAT),
+    REMEMBER(TipLevel.CHAT, setOf("Chat: OnRemember"), TipTry.CHAT),
     SEARCH_THE_WEB(
-        level = TipLevel.WEB,
-        learntBy = setOf("Chat: OnSourcesRead", "Chat: OnSiteSearch", "Chat: OnSourceToggle"),
-        tryIt = TipTry.CHAT
+        TipLevel.WEB,
+        setOf("Chat: OnSourcesRead", "Chat: OnSiteSearch", "Chat: OnSourceToggle"),
+        TipTry.CHAT
     ),
     KEEP_A_PAGE(
-        level = TipLevel.WEB,
-        learntBy = setOf(
+        TipLevel.WEB,
+        setOf(
             "Clip: OnClip",
             "Clip: OnClipPage",
             "Clip: OnClipSection",
@@ -75,30 +75,30 @@ enum class Tip(
             "Clip: OnClipDeep",
             "Chat: OnSiteClip"
         ),
-        tryIt = TipTry.WEB_CLIP
+        TipTry.WEB_CLIP
     ),
     STUDY_CARDS(
-        level = TipLevel.STUDY,
-        learntBy = setOf("Study: OnAnswer", "Study: OnReveal"),
-        tryIt = TipTry.STUDY
+        TipLevel.STUDY,
+        setOf("Study: OnAnswer", "Study: OnReveal"),
+        TipTry.STUDY
     ),
-    CARD_BY_HAND(level = TipLevel.STUDY, learntBy = setOf("Editor: OnCardAdd"), tryIt = null),
+    CARD_BY_HAND(TipLevel.STUDY, setOf("Editor: OnCardAdd"), null),
     CHARTS(
-        level = TipLevel.MORE,
-        learntBy = setOf("Charts: OnCreate", "Editor: OnChartInsert"),
-        tryIt = TipTry.CHARTS
+        TipLevel.MORE,
+        setOf("Charts: OnCreate", "Editor: OnChartInsert"),
+        TipTry.CHARTS
     ),
     COLOR_THEMES(
-        level = TipLevel.MORE,
-        learntBy = setOf("Appearance: OnThemeChoose"),
-        tryIt = null
+        TipLevel.MORE,
+        setOf("Appearance: OnThemeChoose"),
+        null
     ),
     SYNC_WITH_GIT(
-        level = TipLevel.MORE,
-        learntBy = setOf("SyncSettings: OnConnect"),
-        tryIt = TipTry.SYNC
+        TipLevel.MORE,
+        setOf("SyncSettings: OnConnect"),
+        TipTry.SYNC
     ),
-    WORKS_IN_OBSIDIAN(level = TipLevel.MORE, learntBy = emptySet(), tryIt = null);
+    WORKS_IN_OBSIDIAN(TipLevel.MORE, emptySet(), null);
 
     companion object {
         private val BY_STEP: Map<String, List<Tip>> = entries
@@ -106,10 +106,9 @@ enum class Tip(
                 tip.learntBy.map {
                     it to tip
                 }
-            }
-            .groupBy(
-                keySelector = { it.first },
-                valueTransform = { it.second }
+            }.groupBy(
+                { it.first },
+                { it.second }
             )
 
         /** The tips a [step] of the trail teaches. */

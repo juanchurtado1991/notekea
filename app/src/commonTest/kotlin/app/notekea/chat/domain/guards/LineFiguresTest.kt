@@ -16,9 +16,9 @@ class LineFiguresTest {
         )
 
         assertEquals(
-            expected = listOf(true, false, false, false),
-            actual = texts.map {
-                180.0 in LineFigures.workedOut(found = "read \"Budget\" (9 words):\n$it")
+            listOf(true, false, false, false),
+            texts.map {
+                180.0 in LineFigures.workedOut("read \"Budget\" (9 words):\n$it")
             }
         )
     }
@@ -26,12 +26,11 @@ class LineFiguresTest {
     // The pool, seed 11 (2026-12-15): four lessons' 840 passed for right beside the app's own "210 * 5 = 1050".
     @Test
     fun `a sum the app did is no line of a note`() {
-        val results =
-            listOf("calculate: 210 * 5 = 1050", "tally sum of 5: 1050\nCounted:\n- 210: 1050")
+        val results = listOf("calculate: 210 * 5 = 1050", "tally sum of 5: 1050\nCounted:\n- 210: 1050")
 
         assertEquals(
-            expected = emptyList(),
-            actual = results.flatMap { LineFigures.workedOut(found = it) }
+            emptyList(),
+            results.flatMap { LineFigures.workedOut(it) }
         )
     }
 }

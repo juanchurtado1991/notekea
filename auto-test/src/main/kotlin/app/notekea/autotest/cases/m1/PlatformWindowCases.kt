@@ -13,8 +13,8 @@ internal fun SuiteBuilder.windowCases() {
 }
 
 private fun SuiteBuilder.windowTitle() {
-    automated(id = "1.1-12", title = "The window's title names the active note and the vault") {
-        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
+    automated("1.1-12", "The window's title names the active note and the vault") {
+        openPlaygroundNote("Arepas", AREPAS_FLOUR)
 
         ui.waitUntil(timeoutMillis = TITLE_WAIT_MILLIS) {
             notekea().windowTitle == "Arepas — $PLAYGROUND — Notekea"
@@ -23,12 +23,11 @@ private fun SuiteBuilder.windowTitle() {
 }
 
 private fun SuiteBuilder.windowKept() {
-    manual(id = "1.1-13", reason = ManualReason.SYSTEM) {
+    manual("1.1-13", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
-        title(text = "La ventana vuelve como se dejó y se estrecha bien")
+        title("La ventana vuelve como se dejó y se estrecha bien")
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba) y la nota " +
                 "Welcome.\n2. Haz la ventana tan estrecha y tan baja como se pueda.\n3. Ponla de " +
                 "unos 700 de ancho; muestra Archivos con el icono de arriba de la barra estrecha " +
@@ -38,7 +37,6 @@ private fun SuiteBuilder.windowKept() {
         )
 
         expected(
-            text =
             "En el paso 2 la ventana se detiene en un tamaño donde todavía cabe una nota. En " +
                 "el paso 3 Archivos flota sobre la nota, con una sombra, en lugar de apretarla. " +
                 "Después del paso 4 la ventana está en el mismo lugar y con el mismo tamaño. " +

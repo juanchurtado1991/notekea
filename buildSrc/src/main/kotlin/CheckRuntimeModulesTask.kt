@@ -53,9 +53,13 @@ abstract class CheckRuntimeModulesTask : DefaultTask() {
             )
             standardOutput = output
         }
-        val needed = output.toString().trim().split(
-            ","
-        ).map(String::trim).filter(String::isNotEmpty)
+        val needed = output
+            .toString()
+            .trim()
+            .split(
+                ","
+            ).map(String::trim)
+            .filter(String::isNotEmpty)
         val missing = needed - packagedModules.get().toSet()
         if (missing.isNotEmpty()) {
             throw GradleException(

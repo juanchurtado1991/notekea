@@ -19,13 +19,13 @@ internal class FrameQuestions(
 ) {
     /** How many things [task] means, its own words for them, and whether the thing is an item inside a note. */
     suspend fun countOf(task: String, memory: List<MemoryLine>): FrameCountReply? {
-        val counts = FrameCount.entries.joinToString(separator = ",") { "\"${it.written}\"" }
+        val counts = FrameCount.entries.joinToString(",") { "\"${it.written}\"" }
         val things = "\"${FramePrompts.NOTE}\",\"${FramePrompts.ITEM}\",\"${FramePrompts.NEW}\""
 
         val fields = asked(
-            system = FramePrompts.COUNT,
-            user = "${remembered(memory = memory)}Request: $task",
-            schema = "{\"type\":\"object\",\"properties\":{\"$COUNT\":{\"enum\":[$counts]}," +
+            FramePrompts.COUNT,
+            "${remembered(memory)}Request: $task",
+            "{\"type\":\"object\",\"properties\":{\"$COUNT\":{\"enum\":[$counts]}," +
                 "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}}," +
                 "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\"]}"
         ) ?: return null
@@ -35,17 +35,17 @@ internal class FrameQuestions(
         } ?: return null
 
         return FrameCountReply(
-            count = count,
-            words = fields[WORDS].orEmpty(),
-            which = fields[WHICH].orEmpty(),
-            isItem = fields[THING] == FramePrompts.ITEM,
-            isNew = fields[THING] == FramePrompts.NEW
+            count,
+            fields[WORDS].orEmpty(),
+            fields[WHICH].orEmpty(),
+            fields[THING] == FramePrompts.ITEM,
+            fields[THING] == FramePrompts.NEW
         )
     }
 
     /**
-     * The notes of [group] [task] could be about, each marked yes or no by the model and counted by the code
-     * (`docs/loop-goal-plan.md`, step 2.2); null when the reply cannot be read.
+     * The notes of [group] [task] could be about, each marked yes or no by the model and counted by the code;
+     * null when the reply cannot be read.
      */
     suspend fun markedNotesOf(
         task: String,
@@ -53,13 +53,13 @@ internal class FrameQuestions(
         memory: List<MemoryLine>
     ): List<FrameCandidates.Candidate>? {
         val shown = FrameShown(
-            notes = group.take(n = FramePrompts.MOST_MARKED),
-            extra = emptyList()
+            group.take(FramePrompts.MOST_MARKED),
+            emptyList()
         )
 
         val fields = marked(FramePrompts.MARK_NOTES, task, memory, shown) ?: return null
 
-        return shown.markedNotesOf(fields = fields)
+        return shown.markedNotesOf(fields)
     }
 
     /** The shown note [task] is about; null when none is. */
@@ -69,12 +69,12 @@ internal class FrameQuestions(
         memory: List<MemoryLine>,
         today: String?
     ): FrameCandidates.Candidate? = picked(
-        system = FramePrompts.PICK,
-        task = task,
-        memory = memory,
+        FramePrompts.PICK,
+        task,
+        memory,
         today = today,
-        shown = FrameShown(notes = candidates, extra = listOf(FramePrompts.NOT_SAID))
-    )?.let { (shown, fields) -> shown.noteOf(fields = fields) }
+        shown = FrameShown(candidates, listOf(FramePrompts.NOT_SAID))
+    )?.let { (shown, fields) -> shown.noteOf(fields) }
 
     /** The entries of [note] [task] could be about, each marked yes or no; null when the reply cannot be read. */
     suspend fun markedEntriesOf(
@@ -83,14 +83,14 @@ internal class FrameQuestions(
         memory: List<MemoryLine>
     ): List<String>? {
         val shown = FrameShown(
-            notes = listOf(note),
-            extra = emptyList(),
-            entries = note.entries.take(n = FramePrompts.MOST_MARKED)
+            listOf(note),
+            emptyList(),
+            note.entries.take(FramePrompts.MOST_MARKED)
         )
 
         val fields = marked(FramePrompts.MARK_ENTRIES, task, memory, shown) ?: return null
 
-        return shown.markedEntriesOf(fields = fields)
+        return shown.markedEntriesOf(fields)
     }
 
     /** Whether the note [name], of [text], meets what [task] says; null when the reply cannot be read. */
@@ -101,9 +101,9 @@ internal class FrameQuestions(
         memory: List<MemoryLine>
     ): Boolean? {
         val fields = asked(
-            system = FramePrompts.MEETS,
-            user = "${remembered(memory = memory)}Note: $name\n${text.take(n = MOST_READ)}\n\nRequest: $task",
-            schema = "{\"type\":\"object\",\"properties\":{\"$MEETS\":{\"enum\":[\"${FramePrompts.YES}\"," +
+            FramePrompts.MEETS,
+            "${remembered(memory)}Note: $name\n${text.take(MOST_READ)}\n\nRequest: $task",
+            "{\"type\":\"object\",\"properties\":{\"$MEETS\":{\"enum\":[\"${FramePrompts.YES}\"," +
                 "\"${FramePrompts.NO}\"]}},\"required\":[\"$MEETS\"]}"
         ) ?: return null
 
@@ -120,15 +120,15 @@ internal class FrameQuestions(
         candidates: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>
     ): List<FrameCandidates.Candidate>? {
-        val shown = FrameShown(notes = candidates, extra = emptyList())
+        val shown = FrameShown(candidates, emptyList())
 
         val fields = asked(
-            system = FramePrompts.SEVERAL,
-            user = "${remembered(memory = memory)}${shown.text}\n\nRequest: $task",
-            schema = shown.listSchema()
+            FramePrompts.SEVERAL,
+            "${remembered(memory)}${shown.text}\n\nRequest: $task",
+            shown.listSchema()
         ) ?: return null
 
-        return shown.notesOf(fields = fields)
+        return shown.notesOf(fields)
     }
 
     private suspend fun picked(
@@ -138,9 +138,9 @@ internal class FrameQuestions(
         shown: FrameShown,
         today: String?
     ): Pair<FrameShown, Map<String, String>>? = asked(
-        system = system,
-        user = "${remembered(memory = memory)}${shown.text}\n\n${dated(today = today)}Request: $task",
-        schema = shown.schema()
+        system,
+        "${remembered(memory)}${shown.text}\n\n${dated(today)}Request: $task",
+        shown.schema()
     )?.let {
         shown to it
     }
@@ -152,10 +152,10 @@ internal class FrameQuestions(
         memory: List<MemoryLine>,
         shown: FrameShown
     ): Map<String, String>? = asked(
-        system = system,
-        user = "${remembered(memory = memory)}${shown.text}\n\nRequest: $task",
-        schema = shown.marksSchema(),
-        tokens = TOKENS + MARK_TOKENS * FramePrompts.MOST_MARKED
+        system,
+        "${remembered(memory)}${shown.text}\n\nRequest: $task",
+        shown.marksSchema(),
+        TOKENS + MARK_TOKENS * FramePrompts.MOST_MARKED
     )
 
     private suspend fun asked(
@@ -165,14 +165,14 @@ internal class FrameQuestions(
         tokens: Int = TOKENS
     ): Map<String, String>? {
         return ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = listOf(
-                ChatMessage(role = ChatRole.SYSTEM, text = system),
-                ChatMessage(role = ChatRole.USER, text = user)
+            llmEngine,
+            modelJson,
+            listOf(
+                ChatMessage(ChatRole.SYSTEM, system),
+                ChatMessage(ChatRole.USER, user)
             ),
-            maxTokens = tokens,
-            schema = schema
+            tokens,
+            schema
         )
     }
 

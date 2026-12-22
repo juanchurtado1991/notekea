@@ -12,60 +12,59 @@ import kotlin.test.assertEquals
 class EditorPasteTest : EditorViewModelTestBase() {
     @Test
     fun `text pasted in a table's cell keeps the row whole, as typing it would`() = runEditorTest {
-        putOnDisk(path = TASKS, text = TABLE)
+        putOnDisk(TASKS, TABLE)
 
-        open(path = TASKS)
+        open(TASKS)
         fixture.clipboard.text = "one\r\ntwo | three"
 
-        viewModel.buffer.edit { selection = TextRange(index = TABLE.indexOf(string = "x") + 1) }
+        viewModel.buffer.edit { selection = TextRange(TABLE.indexOf(string = "x") + 1) }
 
-        viewModel.onIntent(intent = EditorIntent.OnPaste)
+        viewModel.onIntent(EditorIntent.OnPaste)
         runCurrent()
 
         assertEquals(
-            expected = "| A |\n| --- |\n| xone two \\| three |\n",
-            actual = viewModel.buffer.text.toString()
+            "| A |\n| --- |\n| xone two \\| three |\n",
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
     fun `text pasted outside a table keeps its line breaks and pipes`() = runEditorTest {
-        open(path = WELCOME)
+        open(WELCOME)
         fixture.clipboard.text = "one\ntwo | three"
 
-        viewModel.buffer.edit { selection = TextRange(index = length) }
+        viewModel.buffer.edit { selection = TextRange(length) }
 
-        viewModel.onIntent(intent = EditorIntent.OnPaste)
+        viewModel.onIntent(EditorIntent.OnPaste)
         runCurrent()
 
         assertEquals(
-            expected = "# Welcome\none\ntwo | three",
-            actual = viewModel.buffer.text.toString()
+            "# Welcome\none\ntwo | three",
+            viewModel.buffer.text.toString()
         )
     }
 
     // The code review of 2026-12-11: the title went into the first copy of the embed, one whose title never came.
     @Test
-    fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() =
-        runEditorTest {
-            putOnDisk(path = TASKS, text = "$UNTITLED\n\nIntro\n")
-            fixture.youTube.titles[VIDEO] = "Arepas"
+    fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() = runEditorTest {
+        putOnDisk(TASKS, "$UNTITLED\n\nIntro\n")
+        fixture.youTube.titles[VIDEO] = "Arepas"
 
-            open(path = TASKS)
-            fixture.clipboard.text = "https://youtu.be/$VIDEO"
-            viewModel.buffer.edit { selection = TextRange(index = length) }
+        open(TASKS)
+        fixture.clipboard.text = "https://youtu.be/$VIDEO"
+        viewModel.buffer.edit { selection = TextRange(length) }
 
-            viewModel.onIntent(intent = EditorIntent.OnPaste)
-            runCurrent()
+        viewModel.onIntent(EditorIntent.OnPaste)
+        runCurrent()
 
-            val text = viewModel.buffer.text.toString()
+        val text = viewModel.buffer.text.toString()
 
-            assertEquals(
-                expected = true to true,
-                actual = text.startsWith(prefix = UNTITLED) to
-                    text.contains(other = "![Arepas](https://youtu.be/$VIDEO)")
-            )
-        }
+        assertEquals(
+            true to true,
+            text.startsWith(prefix = UNTITLED) to
+                text.contains("![Arepas](https://youtu.be/$VIDEO)")
+        )
+    }
 
     private companion object {
         const val TABLE = "| A |\n| --- |\n| x |\n"

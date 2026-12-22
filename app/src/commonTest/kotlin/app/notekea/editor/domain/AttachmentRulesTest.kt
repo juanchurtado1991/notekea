@@ -10,7 +10,7 @@ class AttachmentRulesTest {
     @Test
     fun `images are the formats Notekea can draw, videos those a player plays, everything else is a file`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 AttachmentKind.IMAGE,
                 AttachmentKind.IMAGE,
                 AttachmentKind.VIDEO,
@@ -19,20 +19,20 @@ class AttachmentRulesTest {
                 AttachmentKind.OTHER,
                 AttachmentKind.OTHER
             ),
-            actual = listOf("a.PNG", "b.jpeg", "trip.mp4", "talk.MOV", "clip.webm", "c.svg", "d.pdf").map {
-                AttachmentKind.of(name = it)
+            listOf("a.PNG", "b.jpeg", "trip.mp4", "talk.MOV", "clip.webm", "c.svg", "d.pdf").map {
+                AttachmentKind.of(it)
             }
         )
     }
 
     @Test
     fun `the attachments folder follows Obsidian's setting, attachments by default`() {
-        val note = RelativePath(value = "Recipes/Arepas.md")
+        val note = RelativePath("Recipes/Arepas.md")
 
         assertEquals(
-            expected = listOf("attachments", "", "Recipes", "Recipes/images", "Assets/img"),
-            actual = listOf(null, "/", "./", "./images", "Assets/img").map {
-                AttachmentFolder(setting = it).folderFor(note = note).value
+            listOf("attachments", "", "Recipes", "Recipes/images", "Assets/img"),
+            listOf(null, "/", "./", "./images", "Assets/img").map {
+                AttachmentFolder(setting = it).folderFor(note).value
             }
         )
     }
@@ -45,52 +45,52 @@ class AttachmentRulesTest {
             "Other/plate.png",
             "Travel/lisbon.jpg",
             "Recipes/images/dough.png"
-        ).map { RelativePath(value = it) }
+        ).map { RelativePath(it) }
 
         val resolver = AttachmentResolver(
-            files = files,
-            attachmentFolder = RelativePath(value = "attachments")
+            files,
+            RelativePath("attachments")
         )
 
-        val note = RelativePath(value = "Recipes/Arepas.md")
+        val note = RelativePath("Recipes/Arepas.md")
 
         val embed = { target: String, kind: EmbedKind ->
             Embed(
-                range = 0..0,
-                target = target,
-                kind = kind,
-                isOwnLine = true
+                0..0,
+                target,
+                kind,
+                true
             )
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Recipes/plate.png",
                 "attachments/plate.png",
                 "Travel/lisbon.jpg",
                 "Recipes/images/dough.png",
                 null
             ),
-            actual = listOf(
+            listOf(
                 resolver.resolve(
-                    embed = embed("Plate.PNG", EmbedKind.WIKI),
-                    note = note
+                    embed("Plate.PNG", EmbedKind.WIKI),
+                    note
                 ),
                 resolver.resolve(
-                    embed = embed("plate.png", EmbedKind.WIKI),
-                    note = RelativePath(value = "Journal/Day.md")
+                    embed("plate.png", EmbedKind.WIKI),
+                    RelativePath("Journal/Day.md")
                 ),
                 resolver.resolve(
-                    embed = embed("Travel/lisbon.jpg", EmbedKind.WIKI),
-                    note = note
+                    embed("Travel/lisbon.jpg", EmbedKind.WIKI),
+                    note
                 ),
                 resolver.resolve(
-                    embed = embed("images/dough.png", EmbedKind.MARKDOWN),
-                    note = note
+                    embed("images/dough.png", EmbedKind.MARKDOWN),
+                    note
                 ),
                 resolver.resolve(
-                    embed = embed("missing.png", EmbedKind.WIKI),
-                    note = note
+                    embed("missing.png", EmbedKind.WIKI),
+                    note
                 )
             ).map { it?.value }
         )
@@ -98,11 +98,11 @@ class AttachmentRulesTest {
 
     @Test
     fun `a file missing from the listing is embedded by its path, which leads to it whatever the vault holds`() {
-        val text = EmbedText(files = listOf(RelativePath(value = "attachments/lisbon.jpg")))
+        val text = EmbedText(listOf(RelativePath("attachments/lisbon.jpg")))
 
         assertEquals(
-            expected = "![[attachments/plate.png]]",
-            actual = text.of(path = RelativePath(value = "attachments/plate.png"))
+            "![[attachments/plate.png]]",
+            text.of(RelativePath("attachments/plate.png"))
         )
     }
 
@@ -112,15 +112,15 @@ class AttachmentRulesTest {
             "attachments/plate.png",
             "Recipes/plate.png",
             "attachments/lisbon.jpg"
-        ).map { RelativePath(value = it) }
+        ).map { RelativePath(it) }
 
-        val text = EmbedText(files = files)
+        val text = EmbedText(files)
 
         assertEquals(
-            expected = listOf("![[lisbon.jpg]]", "![[attachments/plate.png|300]]"),
-            actual = listOf(
-                text.of(path = RelativePath(value = "attachments/lisbon.jpg")),
-                text.of(path = RelativePath(value = "attachments/plate.png"), width = 300)
+            listOf("![[lisbon.jpg]]", "![[attachments/plate.png|300]]"),
+            listOf(
+                text.of(RelativePath("attachments/lisbon.jpg")),
+                text.of(RelativePath("attachments/plate.png"), 300)
             )
         )
     }

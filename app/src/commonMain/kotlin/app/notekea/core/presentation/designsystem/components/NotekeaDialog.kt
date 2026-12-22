@@ -40,18 +40,18 @@ fun NotekeaDialog(
     content: @Composable () -> Unit
 ) {
     Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        onDismiss,
+        DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Layout(
-            contents = listOf(
-                { NotekeaDialogSurface(modifier = modifier, content = content) },
+            listOf(
+                { NotekeaDialogSurface(modifier, content) },
                 {
-                    side?.let { NotekeaDialogSurface(modifier = Modifier, content = it) }
+                    side?.let { NotekeaDialogSurface(Modifier, it) }
                 }
             )
         ) { (mains, sides), constraints ->
-            val main = mains.first().measure(constraints = constraints)
+            val main = mains.first().measure(constraints)
             val gap = NotekeaDimensions.SpacingM.roundToPx()
             val room = minOf(sideWidth.roundToPx(), constraints.maxWidth - main.width - gap)
 
@@ -59,23 +59,22 @@ fun NotekeaDialog(
                 .firstOrNull()
                 ?.takeIf {
                     room >= MIN_SIDE_DP.dp.roundToPx()
-                }
-                ?.measure(
-                    constraints = Constraints.fixed(width = room, height = main.height)
+                }?.measure(
+                    constraints = Constraints.fixed(room, main.height)
                 )
 
             val width = main.width + (
                 beside?.let {
                     it.width + gap
                 } ?: 0
-                )
+            )
 
-            layout(width = width, height = main.height) {
-                main.place(x = 0, y = 0)
+            layout(width, main.height) {
+                main.place(0, 0)
 
                 beside?.place(
-                    x = main.width + gap,
-                    y = 0
+                    main.width + gap,
+                    0
                 )
             }
         }
@@ -87,12 +86,12 @@ fun NotekeaDialog(
 private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
         // A dialog is a root of its own: its clicks too take the focus ring away.
-        modifier = modifier.followsFocusInput(visibility = LocalFocusVisibility.current),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
+        modifier.followsFocusInput(LocalFocusVisibility.current),
+        MaterialTheme.shapes.large,
+        MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = MaterialTheme.colorScheme.outline
+            NotekeaDimensions.BorderWidth,
+            MaterialTheme.colorScheme.outline
         ),
         shadowElevation = ELEVATION_DP.dp,
         content = content
@@ -104,10 +103,10 @@ private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> 
 private fun NotekeaDialogPreview() {
     NotekeaPreviewThemes {
         NotekeaDialogSurface(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
-            Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)) {
-                Text(text = PREVIEW_TEXT)
+            Box(Modifier.padding(NotekeaDimensions.SpacingXl)) {
+                Text(PREVIEW_TEXT)
             }
         }
     }

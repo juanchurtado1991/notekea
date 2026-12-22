@@ -17,16 +17,16 @@ class SmokeDataTest {
     private val testDispatcher = StandardTestDispatcher()
 
     @Test
-    fun `sample vaults hold the documented note counts`() = runTest(context = testDispatcher) {
+    fun `sample vaults hold the documented note counts`() = runTest(testDispatcher) {
         val scanner = OkioNoteScanner(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+            FileSystem.SYSTEM,
+            FakeAppDispatchers(testDispatcher)
         )
 
         assertEquals(
-            expected = COUNTS,
-            actual = COUNTS.keys.associateWith {
-                val listing = scanner.scan(vaultPath = (VAULTS_DIRECTORY.toPath() / it).toString())
+            COUNTS,
+            COUNTS.keys.associateWith {
+                val listing = scanner.scan((VAULTS_DIRECTORY.toPath() / it).toString())
                 (listing as Outcome.Success).value.files.size
             }
         )

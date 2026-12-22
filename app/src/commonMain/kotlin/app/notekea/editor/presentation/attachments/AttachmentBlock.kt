@@ -61,27 +61,27 @@ fun AttachmentBlock(
     when {
         problem != null -> {
             EmbedNoticeBlock(
-                view = view,
-                problem = problem,
-                onIntent = onIntent,
-                modifier = modifier
+                view,
+                problem,
+                onIntent,
+                modifier
             )
         }
 
         path != null && noteText != null -> {
             EmbeddedNote(
-                path = path,
-                target = view.embed.target,
-                text = noteText,
-                nested = view.nested,
-                onIntent = onIntent,
-                modifier = modifier
+                path,
+                view.embed.target,
+                noteText,
+                view.nested,
+                onIntent,
+                modifier
             )
         }
 
         view.youTubeId != null -> {
             YouTubeEmbed(
-                id = view.youTubeId,
+                view.youTubeId,
                 title = view.embed.label,
                 thumbnail = view.image,
                 modifier = modifier
@@ -90,7 +90,7 @@ fun AttachmentBlock(
 
         path != null && view.location != null -> {
             VideoEmbed(
-                path = path,
+                path,
                 thumbnail = view.image,
                 onIntent = onIntent,
                 modifier = modifier
@@ -99,24 +99,24 @@ fun AttachmentBlock(
 
         view.isPicture && image != null -> {
             NotekeaAttachmentImage(
-                bitmap = image,
-                contentDescription = view.embed.label ?: view.embed.target,
-                modifier = modifier,
-                width = view.embed.width?.dp
+                image,
+                view.embed.label ?: view.embed.target,
+                modifier,
+                view.embed.width?.dp
             )
         }
 
         path != null -> {
-            FileBlock(path = path, view = view, onIntent = onIntent, modifier = modifier)
+            FileBlock(path, view, onIntent, modifier)
         }
 
         else -> {
             NotekeaMissingFile(
-                title = stringResource(resource = Res.string.attachment_missing),
-                path = view.embed.target,
-                locateLabel = stringResource(resource = Res.string.attachment_locate),
-                onLocate = { onIntent(EditorIntent.OnAttachmentLocate(embed = view.embed)) },
-                modifier = modifier
+                stringResource(Res.string.attachment_missing),
+                view.embed.target,
+                stringResource(Res.string.attachment_locate),
+                { onIntent(EditorIntent.OnAttachmentLocate(view.embed)) },
+                modifier
             )
         }
     }
@@ -129,15 +129,15 @@ fun AttachmentBlock(
 @Composable
 private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbnail: ImageBitmap?) {
     val browser = LocalUriHandler.current
-    val shown = title ?: stringResource(resource = Res.string.video_youtube_untitled)
+    val shown = title ?: stringResource(Res.string.video_youtube_untitled)
 
     NotekeaVideoCard(
-        title = shown,
-        subtitle = stringResource(resource = Res.string.video_youtube),
-        playLabel = stringResource(resource = Res.string.video_play),
-        onPlay = { browser.openUri(uri = YouTubeLinks.pageOf(id = id)) },
-        modifier = modifier,
-        thumbnail = thumbnail
+        shown,
+        stringResource(Res.string.video_youtube),
+        stringResource(Res.string.video_play),
+        { browser.openUri(YouTubeLinks.pageOf(id)) },
+        modifier,
+        thumbnail
     )
 }
 
@@ -149,15 +149,15 @@ private fun VideoEmbed(
     modifier: Modifier,
     thumbnail: ImageBitmap?
 ) {
-    val format = path.name.substringAfterLast(delimiter = '.').uppercase()
+    val format = path.name.substringAfterLast('.').uppercase()
 
     NotekeaVideoCard(
-        title = path.name.substringBeforeLast(delimiter = '.'),
-        subtitle = stringResource(Res.string.video_local_subtitle, format),
-        playLabel = stringResource(resource = Res.string.video_play),
-        onPlay = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
-        modifier = modifier,
-        thumbnail = thumbnail
+        path.name.substringBeforeLast('.'),
+        stringResource(Res.string.video_local_subtitle, format),
+        stringResource(Res.string.video_play),
+        { onIntent(EditorIntent.OnAttachmentOpen(path)) },
+        modifier,
+        thumbnail
     )
 }
 
@@ -174,19 +174,20 @@ private fun EmbeddedNote(
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier
 ) {
-    val section = MarkdownPatterns.anchorOfTarget(target = target)
+    val section = MarkdownPatterns.anchorOfTarget(target)
 
     NotekeaEmbeddedNote(
-        title = listOf(path.nameWithoutExtension, section).filter { it.isNotBlank() }
-            .joinToString(separator = SECTION_SEPARATOR),
-        openHint = stringResource(resource = Res.string.embedded_note_open),
-        onOpen = { onIntent(EditorIntent.OnLinkClick(link = noteLinkOf(path = path))) },
-        modifier = modifier
-    ) { ReadingView(text = text, attachments = nested, onIntent = onIntent) }
+        listOf(path.nameWithoutExtension, section)
+            .filter { it.isNotBlank() }
+            .joinToString(SECTION_SEPARATOR),
+        stringResource(Res.string.embedded_note_open),
+        { onIntent(EditorIntent.OnLinkClick(noteLinkOf(path))) },
+        modifier
+    ) { ReadingView(text, nested, onIntent) }
 }
 
 // What a click on a file's chip does: a tab of Notekea for the files it shows, the file's app for the others.
-private fun hintOf(path: RelativePath): StringResource = if (FilesShownHere.holds(path = path)) {
+private fun hintOf(path: RelativePath): StringResource = if (FilesShownHere.holds(path)) {
     Res.string.attachment_tab_hint
 } else {
     Res.string.attachment_open_hint
@@ -194,34 +195,34 @@ private fun hintOf(path: RelativePath): StringResource = if (FilesShownHere.hold
 
 /** The link that opens the note at [path], as a click on a wiki link to it does. */
 internal fun noteLinkOf(path: RelativePath): ReadLink.Note = ReadLink.Note(
-    target = path.bare(),
-    kind = LinkKind.WIKI
+    path.bare(),
+    LinkKind.WIKI
 )
 
 @Preview
 @Composable
 private fun AttachmentBlockPreview() {
     val embed = Embed(
-        range = 0..0,
-        target = PREVIEW_FILE,
-        kind = EmbedKind.WIKI,
-        isOwnLine = true
+        0..0,
+        PREVIEW_FILE,
+        EmbedKind.WIKI,
+        true
     )
 
     NotekeaPreviewThemes {
         Column {
             AttachmentBlock(
-                view = AttachmentView(
-                    embed = embed,
-                    kind = AttachmentKind.OTHER,
-                    path = RelativePath(value = PREVIEW_FILE)
+                AttachmentView(
+                    embed,
+                    AttachmentKind.OTHER,
+                    RelativePath(PREVIEW_FILE)
                 ),
-                onIntent = {}
+                {}
             )
 
             AttachmentBlock(
-                view = AttachmentView(embed = embed, kind = AttachmentKind.OTHER, path = null),
-                onIntent = {
+                AttachmentView(embed, AttachmentKind.OTHER, null),
+                {
                 }
             )
         }
@@ -241,26 +242,26 @@ private fun FileBlock(
 ) {
     val chartPicture = LocalChartPicture.current
     val image = view.image
-    val onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) }
-    val hint = stringResource(resource = hintOf(path = path))
+    val onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path)) }
+    val hint = stringResource(hintOf(path))
 
     when {
         chartPicture != null && view.kind == AttachmentKind.CHART -> {
-            ChartEmbed(path = path, picture = chartPicture, onOpen = onOpen, modifier = modifier)
+            ChartEmbed(path, chartPicture, onOpen, modifier)
         }
 
         image != null -> {
             NotekeaDocumentCard(
-                name = path.name,
-                hint = hint,
-                page = image,
-                onOpen = onOpen,
-                modifier = modifier
+                path.name,
+                hint,
+                image,
+                onOpen,
+                modifier
             )
         }
 
         else -> {
-            NotekeaFileChip(name = path.name, hint = hint, onOpen = onOpen, modifier = modifier)
+            NotekeaFileChip(path.name, hint, onOpen, modifier)
         }
     }
 }

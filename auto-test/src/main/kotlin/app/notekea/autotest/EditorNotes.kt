@@ -14,7 +14,8 @@ object EditorNotes {
         Files.createDirectories(folder)
         folder.resolve("Read mode.md").writeText(READ_MODE)
 
-        folder.resolve("Shared note.md")
+        folder
+            .resolve("Shared note.md")
             .writeText(
                 "# Shared note\n\nAnother app changes or deletes this note while it is open in Notekea.\n"
             )
@@ -25,7 +26,8 @@ object EditorNotes {
         )
     }
 
-    private val READ_MODE = """
+    private val READ_MODE =
+        """
         ---
         tags: [editor, smoke]
         ---
@@ -59,5 +61,5 @@ object EditorNotes {
             return f"Hello, {name}"  # [[not a link inside code]]
         ```
 
-    """.trimIndent()
+        """.trimIndent()
 }

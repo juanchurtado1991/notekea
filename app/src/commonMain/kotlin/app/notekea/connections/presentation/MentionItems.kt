@@ -74,8 +74,8 @@ fun LazyListScope.mentionItems(
     val linkFailed = state.linkFailed.takeUnless { isLinked }
 
     item(
-        key = prefix + HEADER_ITEM,
-        contentType = HEADER_ITEM
+        prefix + HEADER_ITEM,
+        HEADER_ITEM
     ) {
         page {
             val title = if (isLinked) {
@@ -85,36 +85,36 @@ fun LazyListScope.mentionItems(
             }
 
             ConnectionsHeader(
-                title = stringResource(resource = title),
-                count = mentions.size.takeIf { it > 0 }
+                stringResource(title),
+                mentions.size.takeIf { it > 0 }
             )
 
             linkFailed?.let {
                 ConnectionsMuted(
-                    text = stringResource(
+                    stringResource(
                         Res.string.mentions_link_failed,
                         it.nameWithoutExtension
                     )
                 )
             }
 
-            if (isFailed) MentionsFailed(onRetry = { onIntent(NoteMentionsIntent.OnRetry) })
+            if (isFailed) MentionsFailed({ onIntent(NoteMentionsIntent.OnRetry) })
         }
     }
 
     items(
-        items = mentions,
-        key = {
+        mentions,
+        {
             prefix + it.source.value
         },
-        contentType = { MENTION_ITEM }
+        { MENTION_ITEM }
     ) { mention ->
         page {
             MentionRow(
-                mention = mention,
-                isLinked = isLinked,
-                onIntent = onIntent,
-                actions = actions
+                mention,
+                isLinked,
+                onIntent,
+                actions
             )
         }
     }
@@ -123,13 +123,13 @@ fun LazyListScope.mentionItems(
 /** The search failed: it says so and offers to try again, never that nothing was found. */
 @Composable
 private fun MentionsFailed(onRetry: () -> Unit) {
-    ConnectionsMuted(text = stringResource(resource = Res.string.mentions_failed))
+    ConnectionsMuted(stringResource(Res.string.mentions_failed))
 
     NotekeaButton(
-        text = stringResource(resource = Res.string.tree_retry),
-        onClick = onRetry,
-        modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingS),
-        style = NotekeaButtonStyle.TEXT
+        stringResource(Res.string.tree_retry),
+        onRetry,
+        Modifier.padding(horizontal = NotekeaDimensions.SpacingS),
+        NotekeaButtonStyle.TEXT
     )
 }
 
@@ -147,34 +147,34 @@ private fun MentionRow(
 
     val onBeside = { actions.onOpenBeside(source) }
 
-    val onLink = { onIntent(NoteMentionsIntent.OnLink(mention = mention)) }
+    val onLink = { onIntent(NoteMentionsIntent.OnLink(mention)) }
 
     val beside = stringResource(Res.string.related_open_beside)
 
     val rowAction = if (isLinked) {
-        connectionAction(label = beside, onAction = onBeside)
+        connectionAction(beside, onBeside)
     } else {
         connectionAction(
-            label = stringResource(resource = Res.string.mentions_link),
-            onAction = onLink
+            stringResource(Res.string.mentions_link),
+            onLink
         )
     }
 
-    ConnectionMenu(onOpen = onReveal, onOpenBeside = onBeside) {
+    ConnectionMenu(onReveal, onBeside) {
         NotekeaPassageRow(
-            title = source.nameWithoutExtension,
-            subtitle = subtitleOf(mention = mention),
-            text = mention.passage,
-            highlights = listOf(mention.highlight),
-            icon = looks.iconOf(path = source.value),
-            onClick = onReveal,
+            source.nameWithoutExtension,
+            subtitleOf(mention),
+            mention.passage,
+            listOf(mention.highlight),
+            looks.iconOf(source.value),
+            onReveal,
             showsActions = !isLinked,
             accessibilityActions = listOf(rowAction)
         ) {
             if (isLinked) {
-                NotekeaIconButton(icon = NotekeaIcons.SidePanel, label = beside, onClick = onBeside)
+                NotekeaIconButton(NotekeaIcons.SidePanel, beside, onBeside)
             } else {
-                LinkButton(onClick = onLink)
+                LinkButton(onLink)
             }
         }
     }
@@ -189,8 +189,9 @@ private fun subtitleOf(mention: NoteMention): String {
         ""
     }
 
-    return listOf(folderOf(path = mention.source), times).filter { it.isNotEmpty() }
-        .joinToString(separator = SUBTITLE_SEPARATOR)
+    return listOf(folderOf(mention.source), times)
+        .filter { it.isNotEmpty() }
+        .joinToString(SUBTITLE_SEPARATOR)
 }
 
 /** Unlinked's Link: small, in the accent color, the row's one action. */
@@ -200,7 +201,7 @@ private fun LinkButton(onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.small
 
     Row(
-        modifier = Modifier
+        Modifier
             .height(height = PILL_HEIGHT_DP.dp)
             .clip(shape = shape)
             .focusBorder(color = colors.onPrimary, shape = shape)
@@ -211,16 +212,16 @@ private fun LinkButton(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = NotekeaIcons.NoteLink,
-            contentDescription = null,
-            modifier = Modifier.size(size = PILL_ICON_DP.dp),
-            tint = colors.onPrimary
+            NotekeaIcons.NoteLink,
+            null,
+            Modifier.size(PILL_ICON_DP.dp),
+            colors.onPrimary
         )
 
-        Spacer(modifier = Modifier.width(width = PILL_GAP_DP.dp))
+        Spacer(Modifier.width(PILL_GAP_DP.dp))
 
         Text(
-            text = stringResource(resource = Res.string.mentions_link),
+            stringResource(Res.string.mentions_link),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onPrimary
         )
@@ -239,34 +240,34 @@ private fun MentionItemsPreview() {
     val passage = "We found arepas at a small place by the river."
 
     val state = NoteMentionsState(
-        note = RelativePath(value = "Recipes/Arepas.md"),
-        mentions = NoteMentions(
-            linked = emptyList(),
-            unlinked = listOf(
+        RelativePath("Recipes/Arepas.md"),
+        NoteMentions(
+            emptyList(),
+            listOf(
                 NoteMention(
-                    source = RelativePath(value = "Travel/Lisbon trip.md"),
-                    range = 9..14,
-                    count = 2,
-                    passage = passage,
-                    highlight = 9..14
+                    RelativePath("Travel/Lisbon trip.md"),
+                    9..14,
+                    2,
+                    passage,
+                    9..14
                 )
             )
         )
     )
 
     NotekeaPreviewThemes {
-        LazyColumn(modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)) {
+        LazyColumn(Modifier.height(PREVIEW_HEIGHT_DP.dp)) {
             mentionItems(
-                state = state,
-                isLinked = false,
-                onIntent = {},
-                actions = ConnectionActions(
-                    onOpen = {},
-                    onReveal = { _, _ -> },
-                    onOpenBeside = {},
-                    onInsertLink = {}
+                state,
+                false,
+                {},
+                ConnectionActions(
+                    {},
+                    { _, _ -> },
+                    {},
+                    {}
                 ),
-                page = { it() }
+                { it() }
             )
         }
     }

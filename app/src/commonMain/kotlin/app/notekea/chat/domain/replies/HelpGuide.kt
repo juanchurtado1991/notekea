@@ -10,16 +10,15 @@ import app.notekea.core.notes.domain.TextFolder
 class HelpGuide(val topics: List<HelpTopic>) {
     /** Up to [max] topics about [question], the closest first; none when nothing matches. */
     fun about(question: String, max: Int = MAX_TOPICS): List<HelpTopic> {
-        val asked = plain(text = question)
+        val asked = plain(question)
 
         return topics
             .map { topic ->
                 topic to (topic.words + topic.title).sumOf { phrase ->
-                    val words = plain(text = phrase)
+                    val words = plain(phrase)
                     if (words.isNotBlank() && words in asked) words.length else 0
                 }
-            }
-            .filter { (_, score) -> score > 0 }
+            }.filter { (_, score) -> score > 0 }
             .sortedByDescending { (_, score) -> score }
             .take(n = max)
             .map { (topic, _) -> topic }
@@ -29,8 +28,8 @@ class HelpGuide(val topics: List<HelpTopic>) {
         private const val MAX_TOPICS = 3
         private const val WORDS = "words:"
         private const val TRY = "try:"
-        private val SHORTCUT = Regex(pattern = "\\{([a-zA-Z]+)\\}")
-        private val COMMENT = Regex(pattern = "<!--.*?-->", option = RegexOption.DOT_MATCHES_ALL)
+        private val SHORTCUT = Regex("\\{([a-zA-Z]+)\\}")
+        private val COMMENT = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
 
         /** The guide in [markdown]: everything before the first `# ` heading is left out. */
         fun of(markdown: String): HelpGuide {
@@ -40,7 +39,7 @@ class HelpGuide(val topics: List<HelpTopic>) {
                 .replace(input = markdown, replacement = "")
                 .lines()
                 .forEach { line ->
-                    val marks = LineMarks.of(line = line)
+                    val marks = LineMarks.of(line)
                     val isTopic = marks.headingLevel == 1 && marks.blockStart == 0
 
                     if (isTopic) {
@@ -51,10 +50,10 @@ class HelpGuide(val topics: List<HelpTopic>) {
                 }
 
             return HelpGuide(
-                topics = blocks
-                    .map { it.joinToString(separator = "\n").trim() }
+                blocks
+                    .map { it.joinToString("\n").trim() }
                     .filter { it.isNotEmpty() }
-                    .map { topicOf(block = it) }
+                    .map { topicOf(it) }
             )
         }
 
@@ -62,7 +61,7 @@ class HelpGuide(val topics: List<HelpTopic>) {
         fun filled(
             text: String,
             shortcuts: Map<String, String>
-        ): String = SHORTCUT.replace(input = text) { match ->
+        ): String = SHORTCUT.replace(text) { match ->
             shortcuts[match.groupValues[1]] ?: match.value
         }
 
@@ -71,15 +70,14 @@ class HelpGuide(val topics: List<HelpTopic>) {
             .findAll(input = text)
             .map {
                 it.groupValues[1]
-            }
-            .toSet()
+            }.toSet()
 
         private fun topicOf(block: String): HelpTopic {
             val lines = block.lines()
-            val rest = lines.drop(n = 1)
+            val rest = lines.drop(1)
 
             val words = rest
-                .firstOrNull { it.startsWith(prefix = WORDS) }
+                .firstOrNull { it.startsWith(WORDS) }
                 ?.removePrefix(prefix = WORDS)
                 ?.split(',')
                 ?.map { it.trim() }
@@ -87,20 +85,19 @@ class HelpGuide(val topics: List<HelpTopic>) {
                 .orEmpty()
 
             val tryRequest = rest
-                .firstOrNull { it.startsWith(prefix = TRY) }
+                .firstOrNull { it.startsWith(TRY) }
                 ?.removePrefix(prefix = TRY)
                 ?.trim()
 
             val text = rest
                 .filterNot {
-                    it.startsWith(prefix = WORDS) || it.startsWith(prefix = TRY)
-                }
-                .joinToString(separator = "\n")
+                    it.startsWith(WORDS) || it.startsWith(TRY)
+                }.joinToString("\n")
                 .trim()
 
             return HelpTopic(
-                title = lines.first().trim(),
-                words = words,
+                lines.first().trim(),
+                words,
                 tryRequest = tryRequest,
                 text = text
             )
@@ -108,8 +105,8 @@ class HelpGuide(val topics: List<HelpTopic>) {
 
         private fun plain(text: String): String = TextFolder
             .fold(text = text)
-            .replace(Regex(pattern = "[¿?¡!.,:;\"']"), " ")
-            .replace(Regex(pattern = "\\s+"), " ")
+            .replace(Regex("[¿?¡!.,:;\"']"), " ")
+            .replace(Regex("\\s+"), " ")
             .trim()
             .let { " $it " }
     }

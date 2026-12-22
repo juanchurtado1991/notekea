@@ -13,19 +13,19 @@ class OpenVaultUseCase(
     private val clock: Clock
 ) {
     suspend operator fun invoke(path: String): Outcome<Vault, VaultError> = when (
-        vaultFileSystem.access(path = path)
+        vaultFileSystem.access(path)
     ) {
         FolderAccess.AVAILABLE -> {
-            rememberAsMostRecent(path = path)
-            Outcome.Success(value = Vault.fromPath(path = path))
+            rememberAsMostRecent(path)
+            Outcome.Success(Vault.fromPath(path))
         }
 
         FolderAccess.MISSING -> {
-            Outcome.Failure(error = VaultError.FolderMissing(path = path))
+            Outcome.Failure(VaultError.FolderMissing(path))
         }
 
         FolderAccess.NOT_READABLE -> {
-            Outcome.Failure(error = VaultError.PermissionDenied(path = path))
+            Outcome.Failure(VaultError.PermissionDenied(path))
         }
     }
 
@@ -33,12 +33,12 @@ class OpenVaultUseCase(
         val others = recentVaultsStore.read().filterNot { it.path == path }
 
         val opened = RecentVault(
-            path = path,
-            lastOpenedAt = clock.now()
+            path,
+            clock.now()
         )
 
         recentVaultsStore.write(
-            recentVaults = (listOf(opened) + others).take(n = MAX_RECENT_VAULTS)
+            (listOf(opened) + others).take(MAX_RECENT_VAULTS)
         )
     }
 

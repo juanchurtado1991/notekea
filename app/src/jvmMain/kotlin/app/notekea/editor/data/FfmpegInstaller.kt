@@ -29,7 +29,7 @@ internal class FfmpegInstaller(
     private val folder: Path,
     private val tool: FfmpegTool?
 ) {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val installed: Path get() = folder.resolve(FfmpegTool.VERSION)
 
     private val installing = Mutex()
@@ -42,7 +42,7 @@ internal class FfmpegInstaller(
 
         // A poster and a compression asking at once would both download it and unpack over each other.
         return installing.withLock {
-            installedNow(tool = tool, program = program, onDownload = onDownload)
+            installedNow(tool, program, onDownload)
         }
     }
 
@@ -54,8 +54,8 @@ internal class FfmpegInstaller(
         if (Files.isRegularFile(installed.resolve(DONE))) return program.toString()
 
         return try {
-            val jar = download(tool = tool, onDownload = onDownload) ?: return null
-            unpack(tool = tool, jar = jar)
+            val jar = download(tool, onDownload) ?: return null
+            unpack(tool, jar)
             Files.deleteIfExists(jar)
             File(program.toString()).setExecutable(true)
             Files.writeString(installed.resolve(DONE), tool.sha256)
@@ -94,13 +94,13 @@ internal class FfmpegInstaller(
 
                     if (percent != shownPercent) {
                         shownPercent = percent
-                        onDownload((received.toFloat() / tool.size).coerceAtMost(maximumValue = 1f))
+                        onDownload((received.toFloat() / tool.size).coerceAtMost(1f))
                     }
                 }
             }
         }
 
-        val sha = digest.digest().joinToString(separator = "") { "%02x".format(it) }
+        val sha = digest.digest().joinToString("") { "%02x".format(it) }
         val isWhole = received == tool.size && sha == tool.sha256
         if (isWhole) return jar
 
@@ -121,11 +121,10 @@ internal class FfmpegInstaller(
                 .asSequence()
                 .filter {
                     !it.isDirectory &&
-                        it.name.startsWith(prefix = prefix) &&
+                        it.name.startsWith(prefix) &&
                         JNI !in it.name
-                }
-                .forEach { entry ->
-                    val target = installed.resolve(entry.name.removePrefix(prefix = prefix))
+                }.forEach { entry ->
+                    val target = installed.resolve(entry.name.removePrefix(prefix))
                     Files.createDirectories(target.parent)
 
                     zip.getInputStream(entry).use {
@@ -137,7 +136,7 @@ internal class FfmpegInstaller(
 
     companion object {
         /** The client FFmpeg is downloaded with, which gives up on a server that stops answering. */
-        fun client(): HttpClient = HttpClient(engineFactory = OkHttp) {
+        fun client(): HttpClient = HttpClient(OkHttp) {
             expectSuccess = false
 
             install(HttpTimeout) {

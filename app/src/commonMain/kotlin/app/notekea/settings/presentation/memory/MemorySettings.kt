@@ -87,35 +87,35 @@ internal fun MemorySettings(
     LaunchedEffect(Unit) { onIntent(MemorySettingsIntent.OnShown) }
 
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_memory),
-        modifier = modifier
+        stringResource(Res.string.settings_section_memory),
+        modifier
     ) {
         Switch(state, onIntent, spotlight)
 
         if (!state.hasVault) {
             NotekeaMutedText(
-                text = stringResource(resource = Res.string.settings_memory_no_vault),
+                stringResource(Res.string.settings_memory_no_vault),
                 style = MaterialTheme.typography.bodyMedium
             )
 
             return@NotekeaSettingsPage
         }
 
-        val failed = stringResource(resource = Res.string.settings_memory_failed)
+        val failed = stringResource(Res.string.settings_memory_failed)
 
         if (state.hasFailed) {
-            NotekeaMutedText(text = failed, style = MaterialTheme.typography.bodyMedium)
+            NotekeaMutedText(failed, style = MaterialTheme.typography.bodyMedium)
         }
 
         About(state, onIntent)
         Learnt(state.lines, onIntent)
 
-        val forgetAllAt = spotlight?.serialFor(place = SettingsPlace.CHAT_MEMORY_FORGET_ALL)
+        val forgetAllAt = spotlight?.serialFor(SettingsPlace.CHAT_MEMORY_FORGET_ALL)
 
-        NotekeaSpotlight(shownAt = forgetAllAt) {
+        NotekeaSpotlight(forgetAllAt) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.settings_memory_forget_all),
-                onClick = { onIntent(MemorySettingsIntent.OnForgetAll) },
+                stringResource(Res.string.settings_memory_forget_all),
+                { onIntent(MemorySettingsIntent.OnForgetAll) },
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
@@ -123,13 +123,13 @@ internal fun MemorySettings(
 
     if (state.isForgetting) {
         NotekeaConfirmDialog(
-            title = stringResource(resource = Res.string.settings_memory_forget_all_title),
-            message = stringResource(resource = Res.string.settings_memory_forget_all_message),
-            confirmLabel = stringResource(resource = Res.string.settings_memory_forget),
-            cancelLabel = stringResource(resource = Res.string.settings_memory_cancel),
-            buttonOrder = buttonOrder,
-            onConfirm = { onIntent(MemorySettingsIntent.OnForgetAllConfirm) },
-            onDismiss = { onIntent(MemorySettingsIntent.OnForgetAllCancel) },
+            stringResource(Res.string.settings_memory_forget_all_title),
+            stringResource(Res.string.settings_memory_forget_all_message),
+            stringResource(Res.string.settings_memory_forget),
+            stringResource(Res.string.settings_memory_cancel),
+            buttonOrder,
+            { onIntent(MemorySettingsIntent.OnForgetAllConfirm) },
+            { onIntent(MemorySettingsIntent.OnForgetAllCancel) },
             isDestructive = true
         )
     }
@@ -141,25 +141,25 @@ private fun Switch(
     onIntent: (MemorySettingsIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val label = stringResource(resource = Res.string.settings_memory_on)
+    val label = stringResource(Res.string.settings_memory_on)
 
-    NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.CHAT_MEMORY_ON)) {
+    NotekeaSpotlight(spotlight?.serialFor(SettingsPlace.CHAT_MEMORY_ON)) {
         NotekeaSettingsGroup(
-            rows = listOf(
+            listOf(
                 {
                     NotekeaSettingsSwitchRow(
-                        label = label,
-                        isOn = state.isOn,
-                        onToggle = { onIntent(MemorySettingsIntent.OnToggle) },
-                        detail = stringResource(resource = Res.string.settings_memory_on_detail)
+                        label,
+                        state.isOn,
+                        { onIntent(MemorySettingsIntent.OnToggle) },
+                        detail = stringResource(Res.string.settings_memory_on_detail)
                     )
                 },
                 {
                     NotekeaSettingsSwitchRow(
-                        label = stringResource(resource = Res.string.settings_memory_pages),
-                        isOn = state.asksBeforePages,
-                        onToggle = { onIntent(MemorySettingsIntent.OnPagesAskToggle) },
-                        detail = stringResource(resource = Res.string.settings_memory_pages_detail)
+                        stringResource(Res.string.settings_memory_pages),
+                        state.asksBeforePages,
+                        { onIntent(MemorySettingsIntent.OnPagesAskToggle) },
+                        detail = stringResource(Res.string.settings_memory_pages_detail)
                     )
                 }
             )
@@ -172,20 +172,20 @@ private fun Switch(
 private fun About(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
     val change = { field: MemoryField, value: String ->
         onIntent(
-            MemorySettingsIntent.OnFieldChange(field = field, value = value)
+            MemorySettingsIntent.OnFieldChange(field, value)
         )
     }
 
     NotekeaSettingsGroup(
-        header = stringResource(resource = Res.string.settings_memory_about),
+        header = stringResource(Res.string.settings_memory_about),
         rows = listOf(
             { FieldRow(Res.string.settings_memory_country, MemoryField.COUNTRY, state, change) },
             { FieldRow(Res.string.settings_memory_currency, MemoryField.CURRENCY, state, change) },
             { FieldRow(Res.string.settings_memory_language, MemoryField.LANGUAGE, state, change) },
             {
                 NewNotesRow(
-                    state = state,
-                    onChoose = { change(MemoryField.NEW_NOTES, it) }
+                    state,
+                    { change(MemoryField.NEW_NOTES, it) }
                 )
             }
         )
@@ -199,20 +199,20 @@ private fun FieldRow(
     state: MemorySettingsState,
     onChange: (MemoryField, String) -> Unit
 ) {
-    NotekeaSettingsRow(label = stringResource(resource = label)) {
+    NotekeaSettingsRow(stringResource(label)) {
         NotekeaTextField(
-            value = state.valueOf(field = field),
-            onValueChange = { onChange(field, it) },
-            modifier = Modifier.width(width = FIELD_WIDTH_DP.dp)
+            state.valueOf(field),
+            { onChange(field, it) },
+            Modifier.width(FIELD_WIDTH_DP.dp)
         )
     }
 }
 
 @Composable
 private fun NewNotesRow(state: MemorySettingsState, onChoose: (String) -> Unit) {
-    val label = stringResource(resource = Res.string.settings_memory_new_notes)
-    val root = stringResource(resource = Res.string.settings_folder_root)
-    val current = state.valueOf(field = MemoryField.NEW_NOTES)
+    val label = stringResource(Res.string.settings_memory_new_notes)
+    val root = stringResource(Res.string.settings_folder_root)
+    val current = state.valueOf(MemoryField.NEW_NOTES)
 
     val choices = folderMenuOf(
         folder = current,
@@ -222,25 +222,25 @@ private fun NewNotesRow(state: MemorySettingsState, onChoose: (String) -> Unit) 
     )
 
     NotekeaSettingsChoiceRow(
-        label = label,
-        choice = current.ifEmpty { root },
-        choices = choices
+        label,
+        current.ifEmpty { root },
+        choices
     )
 }
 
 // What the chat learnt, a row a line with where it came from; empty, what it can learn.
 @Composable
 private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> Unit) {
-    val header = stringResource(resource = Res.string.settings_memory_learnt)
-    val footnote = stringResource(resource = Res.string.settings_memory_where)
+    val header = stringResource(Res.string.settings_memory_learnt)
+    val footnote = stringResource(Res.string.settings_memory_where)
 
     if (lines.isEmpty()) {
         NotekeaSettingsGroup(
             header = header,
             footnote = footnote,
             rows = listOf {
-                val empty = stringResource(resource = Res.string.settings_memory_empty)
-                NotekeaSettingsRow(label = empty)
+                val empty = stringResource(Res.string.settings_memory_empty)
+                NotekeaSettingsRow(empty)
             }
         )
 
@@ -253,8 +253,8 @@ private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> 
         rows = lines.map { line ->
             {
                 LearntRow(
-                    line = line,
-                    onForget = { onIntent(MemorySettingsIntent.OnForget(text = line.text)) }
+                    line,
+                    { onIntent(MemorySettingsIntent.OnForget(line.text)) }
                 )
             }
         }
@@ -263,30 +263,30 @@ private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> 
 
 @Composable
 private fun LearntRow(line: MemoryLine, onForget: () -> Unit) {
-    val forget = stringResource(resource = Res.string.settings_memory_forget)
+    val forget = stringResource(Res.string.settings_memory_forget)
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
 
     NotekeaContextMenuArea(
-        sections = listOf(
+        listOf(
             listOf(
-                NotekeaMenuItem(label = forget, onClick = onForget, icon = NotekeaIcons.Delete)
+                NotekeaMenuItem(forget, onForget, NotekeaIcons.Delete)
             )
         )
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().hoverable(interactionSource = interaction),
+            Modifier.fillMaxWidth().hoverable(interaction),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             NotekeaSettingsRow(
-                label = line.text,
+                line.text,
                 detail = line.origin,
-                modifier = Modifier.weight(weight = 1f)
+                modifier = Modifier.weight(1f)
             )
 
             if (isHovered) {
-                NotekeaIconButton(icon = NotekeaIcons.Delete, label = forget, onClick = onForget)
+                NotekeaIconButton(NotekeaIcons.Delete, forget, onForget)
             }
         }
     }
@@ -297,17 +297,17 @@ private fun LearntRow(line: MemoryLine, onForget: () -> Unit) {
 private fun MemorySettingsPreview() {
     NotekeaPreviewThemes {
         MemorySettings(
-            state = MemorySettingsState(
-                hasVault = true,
+            MemorySettingsState(
+                true,
                 fields = mapOf(MemoryField.COUNTRY to "Colombia", MemoryField.CURRENCY to "COP"),
                 lines = listOf(
                     MemoryLine(MemorySection.PEOPLE, "\"Laura\" is [[Laura Castro]]", "2026-11-15, chat: you chose"),
                     MemoryLine(MemorySection.SOURCES, "Trusted: fao.org", "2026-11-15, chat: you said")
                 )
             ),
-            onIntent = {},
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            spotlight = null
+            {},
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            null
         )
     }
 }

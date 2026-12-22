@@ -29,8 +29,8 @@ class AnswerFactsTest {
         val drafted = "Vendor call: with the vendor Stone & Co, quartz counters in six weeks."
 
         assertEquals(
-            expected = listOf(listOf("Stone"), emptyList()),
-            actual = listOf(
+            listOf(listOf("Stone"), emptyList()),
+            listOf(
                 AnswerFacts.lost(drafted, call, "Vendor call: quartz counters in six weeks."),
                 AnswerFacts.lost(drafted, call, "Vendor call: quartz counters from Stone & Co.")
             )
@@ -46,16 +46,14 @@ class AnswerFactsTest {
             "read \"Notekea launch\":\n- [ ] Record a demo video"
         )
 
-        val drafted =
-            "Kickoff: Ana is to draft the announcement; Luis set up release builds. The launch " +
-                "is planned for mid-November with Marta."
+        val drafted = "Kickoff: Ana is to draft the announcement; Luis set up release builds. The launch " +
+            "is planned for mid-November with Marta."
 
-        val spanish =
-            "Kickoff: Ana redacta el anuncio; Luis preparó las versiones. El lanzamiento se planea " +
-                "para mediados de noviembre con Marta."
+        val spanish = "Kickoff: Ana redacta el anuncio; Luis preparó las versiones. El lanzamiento se planea " +
+            "para mediados de noviembre con Marta."
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(
                     "Ana: draft the announcement (a task of Kickoff)",
                     "Luis: set up the release builds (a task of Kickoff)"
@@ -63,7 +61,7 @@ class AnswerFactsTest {
                 listOf("Luis: set up the release builds (a task of Kickoff)"),
                 emptyList()
             ),
-            actual = listOf(
+            listOf(
                 AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November with Marta."),
                 AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement, planned with Marta."),
                 AnswerFacts.lost(drafted, call, spanish)
@@ -78,26 +76,26 @@ class AnswerFactsTest {
         val drafted = "Kickoff: the launch is planned for mid-November. Record a demo video."
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 emptyList(),
                 listOf("Record a demo video (a task of Notekea launch)")
             ),
-            actual = listOf(
+            listOf(
                 "Kickoff: the launch is planned for mid-November; [[Notekea launch]] tracks it.",
                 "Kickoff: Notekea launch is planned for mid-November."
-            ).map { AnswerFacts.lost(conclusion = drafted, found = call, answer = it) }
+            ).map { AnswerFacts.lost(drafted, call, it) }
         )
     }
 
     @Test
     fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("2026-11-20", "2026-11-05", "1,550"),
                 emptyList(),
                 emptyList()
             ),
-            actual = listOf(
+            listOf(
                 AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue."),
                 AnswerFacts.lost(conclusion, found, SPANISH),
                 AnswerFacts.lost(ZEROS, listOf("09:30; 0.75"), "At 09:30, for 0.75.")
@@ -111,16 +109,16 @@ class AnswerFactsTest {
             val seconds = listOf(BETTER, AnswerPrompt.NOT_FOUND, "No task is dated at all.")
 
             val answers = seconds.map { second ->
-                answerOf(first = "No task is dated.", second = second)
+                answerOf("No task is dated.", second)
             }
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     BETTER to 1,
                     "No task is dated." to 1,
                     "No task is dated." to 1
                 ),
-                actual = answers
+                answers
             )
         }
 
@@ -128,11 +126,11 @@ class AnswerFactsTest {
     @Test
     fun `a not found answer, or one that keeps every fact, is not written again`() = runTest {
         assertEquals(
-            expected = listOf(conclusion to 0, AnswerPrompt.NOT_FOUND to 0, BETTER to 0),
-            actual = listOf(
-                answerOf(first = AnswerPrompt.NOT_FOUND, second = BETTER),
-                answerOf(first = AnswerPrompt.NOT_FOUND, second = BETTER, answers = "maybe"),
-                answerOf(first = BETTER, second = "No task is dated.")
+            listOf(conclusion to 0, AnswerPrompt.NOT_FOUND to 0, BETTER to 0),
+            listOf(
+                answerOf(AnswerPrompt.NOT_FOUND, BETTER),
+                answerOf(AnswerPrompt.NOT_FOUND, BETTER, "maybe"),
+                answerOf(BETTER, "No task is dated.")
             )
         )
     }
@@ -150,11 +148,11 @@ class AnswerFactsTest {
             val last = messages.last().text
 
             when {
-                messages.first().text.startsWith(prefix = "Say how much") -> {
+                messages.first().text.startsWith("Say how much") -> {
                     answers
                 }
 
-                last.startsWith(prefix = AGAIN) -> {
+                last.startsWith(AGAIN) -> {
                     told++
                     second
                 }
@@ -166,11 +164,11 @@ class AnswerFactsTest {
         }
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
-            task = "tengo algo pendiente con fecha?",
-            found = foundOf(*found.toTypedArray()),
-            summary = conclusion,
-            memory = emptyList(),
-            onText = {}
+            "tengo algo pendiente con fecha?",
+            foundOf(*found.toTypedArray()),
+            conclusion,
+            emptyList(),
+            {}
         )
 
         return answer.text to told
@@ -187,16 +185,16 @@ class AnswerFactsTest {
             "where is lisbonne?"
         ).map { task ->
             AnswerFacts.lost(
-                conclusion = drafted,
-                found = listOf("Trip to Lisbon: book the flights with Marta"),
-                answer = "Book the flights with Marta: still open.",
-                task = task
+                drafted,
+                listOf("Trip to Lisbon: book the flights with Marta"),
+                "Book the flights with Marta: still open.",
+                task
             )
         }
 
         assertEquals(
-            expected = listOf(emptyList(), listOf("Lisbon"), listOf("Lisbon")),
-            actual = lost
+            listOf(emptyList(), listOf("Lisbon"), listOf("Lisbon")),
+            lost
         )
     }
 
@@ -205,23 +203,22 @@ class AnswerFactsTest {
     fun `a note's name inside another word names no note`() {
         val lost = listOf("Esta semana hay pan.", "Llamar a Ana.").map { conclusion ->
             AnswerFacts.notesLost(
-                conclusion = conclusion,
-                found = listOf("read \"Ana\" (2 words):\nMi vecina."),
-                answer = "Hay pan mañana."
+                conclusion,
+                listOf("read \"Ana\" (2 words):\nMi vecina."),
+                "Hay pan mañana."
             )
         }
 
         assertEquals(
-            expected = listOf(emptyList(), listOf("Ana")),
-            actual = lost
+            listOf(emptyList(), listOf("Ana")),
+            lost
         )
     }
 
     private companion object {
         const val AGAIN = "Your answer left out"
         const val ZEROS = "Opens at 09:30, 0.75 a ticket."
-        const val SPANISH =
-            "Vencidas: el 30 de octubre y el 20 de noviembre, desde el 5; quedan 1.550."
+        const val SPANISH = "Vencidas: el 30 de octubre y el 20 de noviembre, desde el 5; quedan 1.550."
         const val BETTER =
             "Overdue: the announcement (2026-10-30), the flights (2026-11-20, from 2026-11-05); 1,550 left."
     }

@@ -48,32 +48,32 @@ fun NotekeaSwitch(
     val travel = (TRACK_WIDTH_DP - THUMB_DP - THUMB_INSET_DP * 2).dp
 
     val thumbOffset by animateDpAsState(
-        targetValue = if (isOn) travel else 0.dp,
-        animationSpec = motionTween(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+        if (isOn) travel else 0.dp,
+        motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS)
     )
 
     val track by animateColorAsState(
-        targetValue = if (isOn) colors.primary else colors.outline,
-        animationSpec = motionTween(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+        if (isOn) colors.primary else colors.outline,
+        motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS)
     )
 
     Box(
-        modifier = modifier
+        modifier
             .size(width = TRACK_WIDTH_DP.dp, height = TRACK_HEIGHT_DP.dp)
             .background(color = track, shape = CircleShape)
             // Before what takes the focus, which it then sees: after it the ring never showed.
             .focusBorder(color = colors.primary, shape = CircleShape)
             .toggleable(value = isOn, role = Role.Switch, onValueChange = onToggle)
             .semantics { contentDescription = label }
-            .padding(all = THUMB_INSET_DP.dp),
-        contentAlignment = Alignment.CenterStart
+            .padding(THUMB_INSET_DP.dp),
+        Alignment.CenterStart
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .offset(x = thumbOffset)
                 .size(size = THUMB_DP.dp)
                 .shadow(elevation = THUMB_SHADOW_DP.dp, shape = CircleShape)
-                .background(color = NotekeaColors.switchThumb, shape = CircleShape)
+                .background(NotekeaColors.switchThumb, CircleShape)
         )
     }
 }
@@ -81,5 +81,5 @@ fun NotekeaSwitch(
 @Preview
 @Composable
 private fun NotekeaSwitchPreview() {
-    NotekeaPreviewThemes { NotekeaSwitch(isOn = true, onToggle = {}, label = PREVIEW_LABEL) }
+    NotekeaPreviewThemes { NotekeaSwitch(true, {}, PREVIEW_LABEL) }
 }

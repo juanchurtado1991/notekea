@@ -12,33 +12,33 @@ class GhostCardsReaderTest {
     // The code review of 2026-12-02: a reply cut within its room was no cards at all.
     @Test
     fun `a reply cut within a card keeps the cards written whole before it`() {
-        val whole = (1..2).joinToString(separator = ",") { cardOf(number = it) }
+        val whole = (1..2).joinToString(",") { cardOf(it) }
         val cut = "{\"cards\":[$whole,{\"subject\":\"Lima, on the co"
 
         assertEquals(
-            expected = listOf("Question 1", "Question 2"),
-            actual = reader.read(json = cut)?.map { it.question }
+            listOf("Question 1", "Question 2"),
+            reader.read(cut)?.map { it.question }
         )
     }
 
     @Test
     fun `the lines chosen are read with the note's language`() {
         assertEquals(
-            expected = ChosenLines(
-                language = "Español",
-                lines = listOf(3, 7)
+            ChosenLines(
+                "Español",
+                listOf(3, 7)
             ),
-            actual = reader.chosen(json = "{\"language\":\" Español\",\"lines\":[3,7]}")
+            reader.chosen("{\"language\":\" Español\",\"lines\":[3,7]}")
         )
     }
 
     @Test
     fun `the kind of a card is read by the word the model writes, and another word is none`() {
         assertEquals(
-            expected = listOf(CardKind.DAY_RECORD, null),
-            actual = listOf(
-                reader.kind(json = "{\"kind\":\"day_record\"}"),
-                reader.kind(json = "{\"kind\":\"a receipt\"}")
+            listOf(CardKind.DAY_RECORD, null),
+            listOf(
+                reader.kind("{\"kind\":\"day_record\"}"),
+                reader.kind("{\"kind\":\"a receipt\"}")
             )
         )
     }
@@ -46,11 +46,11 @@ class GhostCardsReaderTest {
     @Test
     fun `a reply that is no JSON at all is none`() {
         assertEquals(
-            expected = listOf<Any?>(null, null, null),
-            actual = listOf(
-                reader.read(json = "I could not make cards."),
-                reader.chosen(json = "No line is worth a card."),
-                reader.kind(json = "It is a receipt.")
+            listOf<Any?>(null, null, null),
+            listOf(
+                reader.read("I could not make cards."),
+                reader.chosen("No line is worth a card."),
+                reader.kind("It is a receipt.")
             )
         )
     }

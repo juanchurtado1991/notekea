@@ -19,7 +19,7 @@ internal object ChartGroups {
 
     /** The chart of [groups], each its heading and its ideas, in order. */
     fun of(groups: List<Group>): Chart {
-        val heights = groups.map { heightOf(items = it.items.size) }
+        val heights = groups.map { heightOf(it.items.size) }
         val rowHeights = heights.chunked(size = COLUMNS).map { it.max() }
         var item = 0
 
@@ -37,13 +37,13 @@ internal object ChartGroups {
                 item++
 
                 ChartNode(
-                    id = "n$item",
-                    text = text,
-                    x = x + PADDING,
-                    y = y + HEADER + at * (ITEM_HEIGHT + ITEM_GAP),
-                    width = GROUP_WIDTH - 2 * PADDING,
-                    height = ITEM_HEIGHT,
-                    shape = ChartShape.ROUNDED,
+                    "n$item",
+                    text,
+                    x + PADDING,
+                    y + HEADER + at * (ITEM_HEIGHT + ITEM_GAP),
+                    GROUP_WIDTH - 2 * PADDING,
+                    ITEM_HEIGHT,
+                    ChartShape.ROUNDED,
                     color = color
                 )
             }
@@ -51,7 +51,7 @@ internal object ChartGroups {
             listOf(groupOf(index, group, x, y, rowHeights[row], color)) + boxes
         }
 
-        return Chart(nodes = nodes, edges = emptyList())
+        return Chart(nodes, emptyList())
     }
 
     private fun groupOf(
@@ -62,12 +62,12 @@ internal object ChartGroups {
         height: Int,
         color: String
     ) = ChartNode(
-        id = "g${index + 1}",
-        text = group.name,
-        x = x,
-        y = y,
-        width = GROUP_WIDTH,
-        height = height,
+        "g${index + 1}",
+        group.name,
+        x,
+        y,
+        GROUP_WIDTH,
+        height,
         kind = ChartNodeKind.GROUP,
         color = color
     )

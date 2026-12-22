@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun VideoTab(path: RelativePath, location: String, details: @Composable () -> Unit) {
     val player = LocalVideoPlayer.current
-    var cannotPlay by remember(location) { mutableStateOf(value = false) }
+    var cannotPlay by remember(location) { mutableStateOf(false) }
 
     if (player != null && !cannotPlay) {
         // Another video in this tab's place starts its own player.
@@ -41,7 +41,7 @@ internal fun VideoTab(path: RelativePath, location: String, details: @Composable
             )
         }
     } else {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
             CannotPlay()
             details()
         }
@@ -51,11 +51,11 @@ internal fun VideoTab(path: RelativePath, location: String, details: @Composable
 @Composable
 private fun CannotPlay() {
     Text(
-        text = stringResource(resource = Res.string.video_tab_cannot_play),
-        modifier = Modifier.padding(
-            start = NotekeaDimensions.SpacingXxl,
-            top = NotekeaDimensions.SpacingL,
-            end = NotekeaDimensions.SpacingXxl
+        stringResource(Res.string.video_tab_cannot_play),
+        Modifier.padding(
+            NotekeaDimensions.SpacingXxl,
+            NotekeaDimensions.SpacingL,
+            NotekeaDimensions.SpacingXxl
         ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -67,9 +67,9 @@ private fun CannotPlay() {
 private fun VideoTabPreview() {
     NotekeaPreviewThemes {
         VideoTab(
-            path = RelativePath(value = "attachments/trip.mp4"),
-            location = "attachments/trip.mp4",
-            details = {}
+            RelativePath("attachments/trip.mp4"),
+            "attachments/trip.mp4",
+            {}
         )
     }
 }

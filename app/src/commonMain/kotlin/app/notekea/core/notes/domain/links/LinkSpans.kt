@@ -23,19 +23,19 @@ private const val WIKI_OPEN = "[["
 /** The whole of [link] in [body], from its first bracket (or the `!` of an embed) to its last. */
 fun linkSpan(body: String, link: NoteLink): IntRange = when (link.kind) {
     LinkKind.WIKI -> {
-        val open = body.lastIndexOf(string = WIKI_OPEN, startIndex = link.targetStart)
+        val open = body.lastIndexOf(WIKI_OPEN, link.targetStart)
 
         val start = if (open > 0 && body[open - 1] == EMBED) open - 1 else open
 
         start..(
             body.indexOf(string = WIKI_CLOSE, startIndex = link.targetEnd) + 1
-            )
+        )
     }
 
     LinkKind.MARKDOWN_ANGLE, LinkKind.MARKDOWN_ENCODED -> {
-        val middle = body.lastIndexOf(string = MARKDOWN_MIDDLE, startIndex = link.targetStart)
-        val start = openingBracket(body = body, before = middle)
-        start..body.indexOf(char = MARKDOWN_CLOSE, startIndex = link.targetEnd)
+        val middle = body.lastIndexOf(MARKDOWN_MIDDLE, link.targetStart)
+        val start = openingBracket(body, middle)
+        start..body.indexOf(MARKDOWN_CLOSE, link.targetEnd)
     }
 }
 
@@ -49,57 +49,57 @@ fun wikiAsMarkdown(
     target: RelativePath,
     source: RelativePath
 ): String {
-    val span = linkSpan(body = body, link = link)
+    val span = linkSpan(body, link)
 
     // What follows the target inside the brackets: `#heading` or `^block`, then `|alias` (`\|` in a table).
     val rest = body.substring(
-        startIndex = link.targetEnd,
-        endIndex = span.last - 1
+        link.targetEnd,
+        span.last - 1
     )
 
-    val alias = rest.substringAfter(delimiter = BAR, missingDelimiterValue = "")
+    val alias = rest.substringAfter(BAR, "")
 
     val anchor = rest
         .substringBefore(delimiter = BAR)
         .removeSuffix(suffix = ESCAPE.toString())
-        .removePrefix(prefix = HEADING)
+        .removePrefix(HEADING)
 
     val fragment = when {
         anchor.isEmpty() -> ""
         anchor.first() == BLOCK -> HEADING + anchor
-        else -> HEADING + spacesEncoded(target = anchor)
+        else -> HEADING + spacesEncoded(anchor)
     }
 
     val markdown = markdownLink(
-        label = alias.ifBlank { target.nameWithoutExtension },
-        target = target,
-        source = source,
-        fragment = fragment
+        alias.ifBlank { target.nameWithoutExtension },
+        target,
+        source,
+        fragment
     )
 
     return if (body[span.first] == EMBED) EMBED + markdown else markdown
 }
 
 /** Whether an angle-bracket link can hold [target] as it is: none of its characters ends the target. */
-fun isAngleLinkable(target: String): Boolean = !target.contains(other = HEADING) &&
-    !target.contains(char = ANGLE_CLOSE)
+fun isAngleLinkable(target: String): Boolean = !target.contains(HEADING) &&
+    !target.contains(ANGLE_CLOSE)
 
 /** The angle-bracket [link]'s target in [body] with its brackets and heading: `<Note.md#Steps>`. */
 fun angleSpan(body: String, link: NoteLink): IntRange =
-    (link.targetStart - 1)..body.indexOf(char = ANGLE_CLOSE, startIndex = link.targetEnd)
+    (link.targetStart - 1)..body.indexOf(ANGLE_CLOSE, link.targetEnd)
 
 /**
  * What replaces [angleSpan] when the target [written] cannot stand in angle brackets: the target and its heading
  * encoded, with no brackets, so `<Old.md#My steps>` becomes `C%23%20basics.md#My%20steps`.
  */
 fun angleAsEncoded(body: String, link: NoteLink, written: String): String {
-    val span = angleSpan(body = body, link = link)
+    val span = angleSpan(body, link)
 
     val anchor = body
         .substring(startIndex = link.targetEnd, endIndex = span.last)
-        .removePrefix(prefix = HEADING)
+        .removePrefix(HEADING)
 
-    val fragment = if (anchor.isEmpty()) "" else HEADING + spacesEncoded(target = anchor)
+    val fragment = if (anchor.isEmpty()) "" else HEADING + spacesEncoded(anchor)
 
     return spacesEncoded(target = written) + fragment
 }
@@ -110,10 +110,10 @@ private fun openingBracket(body: String, before: Int): Int {
 
     do {
         index = body.lastIndexOf(
-            char = MARKDOWN_OPEN,
-            startIndex = index - 1
+            MARKDOWN_OPEN,
+            index - 1
         )
-    } while (isEscaped(body = body, index = index))
+    } while (isEscaped(body, index))
 
     return index
 }

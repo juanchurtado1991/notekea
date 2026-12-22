@@ -13,10 +13,8 @@ internal object HtmlTable {
                     .children()
                     .filter {
                         it.normalName() == "th" || it.normalName() == "td"
-                    }
-                    .map { cellOf(cell = it) }
-            }
-            .filter { cells ->
+                    }.map { cellOf(it) }
+            }.filter { cells ->
                 cells.any { it.isNotEmpty() }
             }
 
@@ -28,24 +26,24 @@ internal object HtmlTable {
             return rows
                 .flatten()
                 .filter { it.isNotEmpty() }
-                .joinToString(separator = "\n\n")
+                .joinToString("\n\n")
         }
 
         val lines = rows.map { cells ->
-            val padded = cells + List(size = width - cells.size) { "" }
-            padded.joinToString(separator = " | ", prefix = "| ", postfix = " |")
+            val padded = cells + List(width - cells.size) { "" }
+            padded.joinToString(" | ", "| ", " |")
         }
 
         val rule = List(size = width) { MarkdownSyntax.TABLE_DIVIDER_CELL }.joinToString(
-            separator = " | ",
-            prefix = "| ",
-            postfix = " |"
+            " | ",
+            "| ",
+            " |"
         )
 
-        return (listOf(lines.first(), rule) + lines.drop(n = 1)).joinToString(separator = "\n")
+        return (listOf(lines.first(), rule) + lines.drop(1)).joinToString("\n")
     }
 
     private fun cellOf(cell: Element): String = HtmlInline
         .of(node = cell)
-        .replace(oldValue = "|", newValue = "\\|")
+        .replace("|", "\\|")
 }

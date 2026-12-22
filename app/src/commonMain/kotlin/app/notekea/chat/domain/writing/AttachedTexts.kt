@@ -13,52 +13,57 @@ import app.notekea.core.notes.domain.WebSourcesFolder
 internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     /** [note]'s text and, under a heading each, the text of the documents among [notes] it attaches. */
     suspend fun of(vaultPath: String, note: NoteEntry, notes: Collection<NoteEntry>): ReadNote {
-        val whole = textOf(vaultPath = vaultPath, note = note)
+        val whole = textOf(vaultPath, note)
 
         // A clipped page is read from the page's own text: the notes a model wrote about it above are no source
         // to answer or write from either.
-        val original = WebSourcesFolder.originalStartIn(body = whole)
-        val body = original?.let { whole.substring(startIndex = it) } ?: whole
+        val original = WebSourcesFolder.originalStartIn(whole)
+        val body = original?.let { whole.substring(it) } ?: whole
 
         // What it attaches is looked for in all of it: a document pasted above a clipped page's text is attached too.
-        val targets = targetsIn(body = whole)
+        val targets = targetsIn(whole)
 
-        val documents = targets.mapNotNull { target ->
-            notes.firstOrNull {
-                it.file.path != note.file.path && isNamed(note = it, target = target)
-            }
-        }.distinct()
+        val documents = targets
+            .mapNotNull { target ->
+                notes.firstOrNull {
+                    it.file.path != note.file.path && isNamed(it, target)
+                }
+            }.distinct()
 
         val read = documents.map {
-            it.file.path.name to textOf(vaultPath = vaultPath, note = it)
+            it.file.path.name to textOf(vaultPath, it)
         }
 
-        val known = documents.mapTo(destination = HashSet()) { it.file.path.name.lowercase() }
+        val known = documents.mapTo(HashSet()) {
+            it.file.path.name
+                .lowercase()
+        }
 
         // A document attached that is not in the vault, or one with no text in it. A link to a note whose name has
         // a dot ("Dr. Who") and a picture are no documents, and are not said to be unread ones.
         val unread = targets
-            .map { it.substringAfterLast(delimiter = '/') }
+            .map { it.substringAfterLast('/') }
             .filter {
-                isDocument(name = it) && it.lowercase() !in known
+                isDocument(it) && it.lowercase() !in known
             } +
             read.filter { it.second.isBlank() }.map { it.first }
 
         val attached = read.filter { it.second.isNotBlank() }
 
         // A note of embeds alone says nothing itself: with none of them read, it holds no text to work from.
-        val own = body.takeIf {
-            MarkdownPatterns.LINK.replace(input = it, replacement = "").isNotBlank()
-        }.orEmpty()
+        val own = body
+            .takeIf {
+                MarkdownPatterns.LINK.replace(it, "").isNotBlank()
+            }.orEmpty()
 
-        val text = own.trim() + attached.joinToString(separator = "") { (name, text) ->
+        val text = own.trim() + attached.joinToString("") { (name, text) ->
             "\n\n## Attached document: $name\n\n${text.trim()}"
         }
 
         return ReadNote(
-            text = text.trim(),
-            attached = attached.map { it.first },
-            unread = unread.distinct()
+            text.trim(),
+            attached.map { it.first },
+            unread.distinct()
         )
     }
 
@@ -69,31 +74,30 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
 
     // The files a note embeds or links, as written: `![[a.pdf]]`, `[[Folder/a.pdf|the contract]]`, `[x](a%20b.pdf)`.
     private fun targetsIn(body: String): List<String> {
-        val wiki = MarkdownPatterns.notesLinkedIn(text = body)
+        val wiki = MarkdownPatterns.notesLinkedIn(body)
 
         val inline = MarkdownPatterns.destinationsIn(text = body).map {
-            it.replace(oldValue = "%20", newValue = " ")
+            it.replace("%20", " ")
         }
 
         return (wiki + inline)
             .map { it.trim() }
             .filter { target ->
                 val extension = target.substringAfterLast(
-                    delimiter = '.',
-                    missingDelimiterValue = ""
+                    '.',
+                    ""
                 )
 
                 extension.isNotEmpty() &&
                     extension.length <= MAX_EXTENSION &&
-                    !extension.equals(other = MARKDOWN, ignoreCase = true) &&
-                    !target.contains(other = "://")
-            }
-            .distinct()
+                    !extension.equals(MARKDOWN, true) &&
+                    !target.contains("://")
+            }.distinct()
             .toList()
     }
 
     private fun isDocument(name: String): Boolean {
-        val extension = name.substringAfterLast(delimiter = '.').lowercase()
+        val extension = name.substringAfterLast('.').lowercase()
 
         return DocumentFormat.entries.any {
             extension in it.extensions
@@ -104,8 +108,8 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val path = note.file.path
         if (DocumentFormat.of(path = path) == null) return false
 
-        return path.value.equals(other = target, ignoreCase = true) ||
-            path.name.equals(other = target.substringAfterLast(delimiter = '/'), ignoreCase = true)
+        return path.value.equals(target, true) ||
+            path.name.equals(target.substringAfterLast('/'), true)
     }
 
     private companion object {

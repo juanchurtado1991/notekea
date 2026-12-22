@@ -9,39 +9,40 @@ class QueryYamlTest {
     @Test
     fun `a query written as its block reads back the same`() {
         val query = VaultQuery(
-            filters = listOf(
-                QueryFilter(condition = QueryCondition.MORE_THAN, property = "rating", value = "3"),
-                QueryFilter(condition = QueryCondition.IN_FOLDER, value = "Books"),
-                QueryFilter(condition = QueryCondition.IS_EMPTY, property = "due"),
-                QueryFilter(condition = QueryCondition.IS, property = "status", value = "on: hold")
+            listOf(
+                QueryFilter(QueryCondition.MORE_THAN, "rating", "3"),
+                QueryFilter(QueryCondition.IN_FOLDER, value = "Books"),
+                QueryFilter(QueryCondition.IS_EMPTY, "due"),
+                QueryFilter(QueryCondition.IS, "status", "on: hold")
             ),
-            sort = QuerySort(property = "rating", isDescending = true),
-            columns = listOf("author", "first, last")
+            QuerySort("rating", true),
+            listOf("author", "first, last")
         )
 
         assertEquals(
-            expected = QueryParse.Valid(query = query),
-            actual = yaml.read(text = yaml.write(query = query))
+            QueryParse.Valid(query),
+            yaml.read(yaml.write(query))
         )
     }
 
     @Test
     fun `a property held, written as is with no value, reads back the same`() {
         val query = VaultQuery(
-            filters = listOf(
-                QueryFilter(condition = QueryCondition.IS, property = "rating", value = "")
+            listOf(
+                QueryFilter(QueryCondition.IS, "rating", "")
             )
         )
 
         assertEquals(
-            expected = QueryParse.Valid(query = query),
-            actual = yaml.read(text = yaml.write(query = query))
+            QueryParse.Valid(query),
+            yaml.read(yaml.write(query))
         )
     }
 
     @Test
     fun `the block reads as a person would write it, comments and quotes included`() {
-        val text = """
+        val text =
+            """
             # Books I liked
             filters:
               - property: "rating"
@@ -55,77 +56,77 @@ class QueryYamlTest {
             columns:
               - author
               - rating
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = QueryParse.Valid(
-                query = VaultQuery(
-                    filters = listOf(
+            QueryParse.Valid(
+                VaultQuery(
+                    listOf(
                         QueryFilter(
-                            condition = QueryCondition.MORE_THAN,
-                            property = "rating",
-                            value = "3"
+                            QueryCondition.MORE_THAN,
+                            "rating",
+                            "3"
                         ),
-                        QueryFilter(condition = QueryCondition.HAS_TAG, value = "book")
+                        QueryFilter(QueryCondition.HAS_TAG, value = "book")
                     ),
-                    sort = QuerySort(property = "rating"),
-                    columns = listOf("author", "rating")
+                    QuerySort("rating"),
+                    listOf("author", "rating")
                 )
             ),
-            actual = yaml.read(text = text)
+            yaml.read(text)
         )
     }
 
     @Test
     fun `numbers and dates are written as a person writes them, and text is quoted only when it must be`() {
         val query = VaultQuery(
-            filters = listOf(
-                QueryFilter(condition = QueryCondition.MORE_THAN, property = "rating", value = "3"),
+            listOf(
+                QueryFilter(QueryCondition.MORE_THAN, "rating", "3"),
                 QueryFilter(
-                    condition = QueryCondition.AFTER,
-                    property = "date",
-                    value = "2026-10-22"
+                    QueryCondition.AFTER,
+                    "date",
+                    "2026-10-22"
                 ),
-                QueryFilter(condition = QueryCondition.IS, property = "status", value = "on: hold")
+                QueryFilter(QueryCondition.IS, "status", "on: hold")
             )
         )
 
         assertEquals(
-            expected = """
-                filters:
-                  - property: rating
-                    condition: more than
-                    value: 3
-                  - property: date
-                    condition: after
-                    value: 2026-10-22
-                  - property: status
-                    condition: is
-                    value: "on: hold"
+            """
+            filters:
+              - property: rating
+                condition: more than
+                value: 3
+              - property: date
+                condition: after
+                value: 2026-10-22
+              - property: status
+                condition: is
+                value: "on: hold"
             """.trimIndent(),
-            actual = yaml.write(query = query)
+            yaml.write(query)
         )
     }
 
     @Test
     fun `a columns key with nothing under it names no column`() {
         val read = QueryYaml().read(text = "columns:") as QueryParse.Valid
-        assertEquals(expected = emptyList(), actual = read.query.columns)
+        assertEquals(emptyList(), read.query.columns)
     }
 
     @Test
     fun `filters written on their key's line are no filters`() {
         assertEquals(
-            expected = QueryParse.Invalid(line = 1, problem = QueryProblem.MISSING_PART),
-            actual = QueryYaml().read(text = "filters: rating")
+            QueryParse.Invalid(1, QueryProblem.MISSING_PART),
+            QueryYaml().read("filters: rating")
         )
     }
 
     @Test
     fun `an order that is neither way names its line`() {
         assertEquals(
-            expected = QueryParse.Invalid(line = 3, problem = QueryProblem.UNKNOWN_ORDER),
-            actual = QueryYaml().read(text = "sort:\n  property: rating\n  order: down")
+            QueryParse.Invalid(3, QueryProblem.UNKNOWN_ORDER),
+            QueryYaml().read("sort:\n  property: rating\n  order: down")
         )
     }
 
@@ -136,47 +137,47 @@ class QueryYamlTest {
         val yaml = QueryYaml()
 
         assertEquals(
-            expected = QueryParse.Valid(query = query),
-            actual = yaml.read(text = yaml.write(query = query))
+            QueryParse.Valid(query),
+            yaml.read(yaml.write(query))
         )
     }
 
     @Test
     fun `an empty block is the query of every note`() {
         assertEquals(
-            expected = QueryParse.Valid(query = VaultQuery()),
-            actual = yaml.read(text = "")
+            QueryParse.Valid(VaultQuery()),
+            yaml.read("")
         )
     }
 
     @Test
     fun `what cannot be read names its line and why`() {
         val cases = mapOf(
-            "sorted: rating" to QueryParse.Invalid(line = 1, problem = QueryProblem.UNKNOWN_KEY),
-            "not a query" to QueryParse.Invalid(line = 1, problem = QueryProblem.UNKNOWN_KEY),
+            "sorted: rating" to QueryParse.Invalid(1, QueryProblem.UNKNOWN_KEY),
+            "not a query" to QueryParse.Invalid(1, QueryProblem.UNKNOWN_KEY),
             "columns: [a]\nfilters:\n  - condition: about\n    property: a\n    value: b" to
-                QueryParse.Invalid(line = 3, problem = QueryProblem.UNKNOWN_CONDITION),
+                QueryParse.Invalid(3, QueryProblem.UNKNOWN_CONDITION),
             "filters:\n  - property: rating\n    condition: more than" to
-                QueryParse.Invalid(line = 2, problem = QueryProblem.MISSING_PART),
+                QueryParse.Invalid(2, QueryProblem.MISSING_PART),
             "filters:\n  - condition: has tag\n    value: a\n  - condition: is\n    wrong: b" to
-                QueryParse.Invalid(line = 5, problem = QueryProblem.UNKNOWN_KEY),
+                QueryParse.Invalid(5, QueryProblem.UNKNOWN_KEY),
             "sort:\n  order: descending" to QueryParse.Invalid(
-                line = 1,
-                problem = QueryProblem.MISSING_PART
+                1,
+                QueryProblem.MISSING_PART
             ),
             "sort:\n  property: a\n  by: b" to QueryParse.Invalid(
-                line = 3,
-                problem = QueryProblem.UNKNOWN_KEY
+                3,
+                QueryProblem.UNKNOWN_KEY
             ),
             "columns: [a]\nnot a query" to QueryParse.Invalid(
-                line = 1,
-                problem = QueryProblem.UNKNOWN_KEY
+                1,
+                QueryProblem.UNKNOWN_KEY
             )
         )
 
         assertEquals(
-            expected = cases.values.toList(),
-            actual = cases.keys.map { yaml.read(text = it) }
+            cases.values.toList(),
+            cases.keys.map { yaml.read(it) }
         )
     }
 }

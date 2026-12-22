@@ -26,12 +26,12 @@ class StatusBarActionsScreenTest {
         val revealed = mutableListOf<RelativePath>()
         var resets = 0
         var zoomedTexts = emptyList<String>()
-        val normalTexts = texts(zoom = UiZoomState())
+        val normalTexts = texts(UiZoomState())
 
         UiThread.run {
             val zoom = UiZoomState(
-                scale = ZOOMED,
-                onReset = {
+                ZOOMED,
+                {
                     resets++
                 }
             )
@@ -40,23 +40,23 @@ class StatusBarActionsScreenTest {
                 zoom = zoom,
                 onReveal = { revealed += it }
             ).use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 zoomedTexts = scene.texts()
 
                 listOf("Editor", "Tasks and callouts", "120 %").forEach { text ->
-                    scene.clickText(text = text) { scene.render(nanoTime = 0L) }
+                    scene.clickText(text) { scene.render(0L) }
                 }
             }
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 false,
                 true,
-                listOf(RelativePath(value = "Editor"), RelativePath(value = NOTE)),
+                listOf(RelativePath("Editor"), RelativePath(NOTE)),
                 1
             ),
-            actual = listOf("120 %" in normalTexts, "120 %" in zoomedTexts, revealed, resets)
+            listOf("120 %" in normalTexts, "120 %" in zoomedTexts, revealed, resets)
         )
     }
 
@@ -65,7 +65,7 @@ class StatusBarActionsScreenTest {
 
         UiThread.run {
             scene(zoom = zoom, onReveal = {}).use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 texts = scene.texts()
             }
         }
@@ -76,14 +76,14 @@ class StatusBarActionsScreenTest {
     private fun scene(
         zoom: UiZoomState,
         onReveal: (RelativePath) -> Unit
-    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
+    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
         CompositionLocalProvider(LocalUiZoom provides zoom) {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 WorkspaceStatusBar(
-                    vaultName = VAULT,
-                    isLoading = false,
-                    onReveal = onReveal,
-                    path = RelativePath(value = NOTE),
+                    VAULT,
+                    false,
+                    onReveal,
+                    path = RelativePath(NOTE),
                     kind = TabKind.NOTE
                 )
             }

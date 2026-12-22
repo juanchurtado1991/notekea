@@ -13,11 +13,11 @@ data class Conversation(
 ) {
     /** Its last [count] turns, the summary still standing for the ones before. */
     fun last(count: Int): Conversation {
-        val left = (turns.size - count).coerceAtLeast(minimumValue = 0)
+        val left = (turns.size - count).coerceAtLeast(0)
 
         return copy(
-            turns = turns.drop(n = left),
-            compacted = (compacted - left).coerceAtLeast(minimumValue = 0)
+            turns.drop(left),
+            compacted = (compacted - left).coerceAtLeast(0)
         )
     }
 }

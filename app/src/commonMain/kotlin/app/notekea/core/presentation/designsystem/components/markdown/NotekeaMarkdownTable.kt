@@ -47,30 +47,30 @@ val LocalMarkdownTableCells = compositionLocalOf<((row: Int, column: Int) -> Mod
  */
 @Composable
 internal fun NotekeaMarkdownTable(content: String, node: ASTNode, style: TextStyle) {
-    val alignments = remember(content, node) { alignmentsOf(content = content, table = node) }
+    val alignments = remember(content, node) { alignmentsOf(content, node) }
 
     MarkdownTable(
-        content = content,
-        node = node,
-        style = style,
+        content,
+        node,
+        style,
         headerBlock = { text, row, tableWidth, rowStyle ->
             TableRow(
-                content = text,
-                row = row,
-                index = 0,
-                tableWidth = tableWidth,
-                style = rowStyle.copy(fontWeight = FontWeight.Bold),
-                alignments = alignments
+                text,
+                row,
+                0,
+                tableWidth,
+                rowStyle.copy(fontWeight = FontWeight.Bold),
+                alignments
             )
         },
         rowBlock = { text, row, tableWidth, rowStyle ->
             TableRow(
-                content = text,
-                row = row,
-                index = LocalTableRowIndex.current,
-                tableWidth = tableWidth,
-                style = rowStyle,
-                alignments = alignments
+                text,
+                row,
+                LocalTableRowIndex.current,
+                tableWidth,
+                rowStyle,
+                alignments
             )
         }
     )
@@ -87,7 +87,7 @@ private fun TableRow(
 ) {
     val cells = LocalMarkdownTableCells.current
 
-    Row(modifier = Modifier.widthIn(min = tableWidth).height(intrinsicSize = IntrinsicSize.Max)) {
+    Row(Modifier.widthIn(min = tableWidth).height(IntrinsicSize.Max)) {
         row
             .children
             .filter { it.type == GFMTokenTypes.CELL }
@@ -99,21 +99,21 @@ private fun TableRow(
                     .padding(all = NotekeaDimensions.TableCellPadding)
                     .semantics {
                         collectionItemInfo = CollectionItemInfo(
-                            rowIndex = index,
-                            rowSpan = 1,
-                            columnIndex = column,
-                            columnSpan = 1
+                            index,
+                            1,
+                            column,
+                            1
                         )
                     }
 
-                val alignment = when (alignments.getOrNull(index = column)) {
+                val alignment = when (alignments.getOrNull(column)) {
                     TableAlignment.CENTER -> Alignment.Center
                     TableAlignment.RIGHT -> Alignment.CenterEnd
                     else -> Alignment.CenterStart
                 }
 
-                Box(modifier = place, contentAlignment = alignment) {
-                    MarkdownTableBasicText(content = content, cell = cell, style = style)
+                Box(place, alignment) {
+                    MarkdownTableBasicText(content, cell, style)
                 }
             }
     }
@@ -124,15 +124,15 @@ private fun alignmentsOf(content: String, table: ASTNode): List<TableAlignment> 
     .children
     .firstOrNull { it.type == GFMTokenTypes.TABLE_SEPARATOR }
     ?.getTextInNode(allFileText = content)
-    ?.let { TableAlignment.ofRow(delimiterRow = it.toString()) }
+    ?.let { TableAlignment.ofRow(it.toString()) }
     .orEmpty()
 
 @Preview
 @Composable
 private fun NotekeaMarkdownTablePreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaMarkdown(content = PREVIEW_TABLE)
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NotekeaMarkdown(PREVIEW_TABLE)
         }
     }
 }

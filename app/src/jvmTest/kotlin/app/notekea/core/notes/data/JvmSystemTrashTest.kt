@@ -12,21 +12,21 @@ class JvmSystemTrashTest {
         val exitCodes = mutableListOf(0, 1, null)
 
         val trash = JvmSystemTrash(
-            operatingSystem = OperatingSystem.LINUX,
-            runCommand = { command ->
+            OperatingSystem.LINUX,
+            { command ->
                 commands += command
                 exitCodes.removeFirst()
             }
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = List(size = 3) { trash.moveToTrash(absolutePath = NOTE) }
+            listOf(true, false, false),
+            List(3) { trash.moveToTrash(NOTE) }
         )
 
         assertEquals(
-            expected = listOf("gio", "trash", "--", NOTE),
-            actual = commands.first()
+            listOf("gio", "trash", "--", NOTE),
+            commands.first()
         )
     }
 

@@ -11,11 +11,11 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
  */
 internal object RewriteKept {
     private val MARK = MarkdownPatterns.linkOr(
-        others = listOf("\\^[\\w-]+$", MarkdownSyntax.TAG.pattern, "https?://[^\\s)\\]>]+"),
-        options = setOf(RegexOption.MULTILINE)
+        listOf("\\^[\\w-]+$", MarkdownSyntax.TAG.pattern, "https?://[^\\s)\\]>]+"),
+        setOf(RegexOption.MULTILINE)
     )
 
-    private val BLOCK_ID = Regex(pattern = "\\^[\\w-]+")
+    private val BLOCK_ID = Regex("\\^[\\w-]+")
 
     fun isKept(written: String, body: String): Boolean {
         val isMarked = MARK.findAll(input = body).all {
@@ -25,12 +25,12 @@ internal object RewriteKept {
         val isOpen = countOf(
             text = body,
             isCounted = ::isOpenTask
-        ) == countOf(text = written, isCounted = ::isOpenTask)
+        ) == countOf(written, ::isOpenTask)
 
         val isDone = countOf(
             text = body,
             isCounted = LineMarks::isDone
-        ) == countOf(text = written, isCounted = LineMarks::isDone)
+        ) == countOf(written, LineMarks::isDone)
 
         return isMarked &&
             isOpen &&
@@ -47,23 +47,22 @@ internal object RewriteKept {
         // A block id is its paragraph's, never one at the end; a line of code stays in its block.
         val missing = body
             .lines()
-            .filterNot { fences.read(text = it) }
+            .filterNot { fences.read(it) }
             .map { it.trim() }
             .filter { line ->
-                val left = MARK.replace(input = line, replacement = "")
+                val left = MARK.replace(line, "")
 
                 val isMarks =
-                    MARK.containsMatchIn(input = line) &&
+                    MARK.containsMatchIn(line) &&
                         left.isBlank() &&
-                        !BLOCK_ID.matches(input = line)
+                        !BLOCK_ID.matches(line)
 
                 isMarks && MARK.findAll(input = line).any { it.value !in written }
-            }
-            .distinct()
+            }.distinct()
 
         if (missing.isEmpty()) return written
 
-        return written.trimEnd() + "\n\n" + missing.joinToString(separator = "\n")
+        return written.trimEnd() + "\n\n" + missing.joinToString("\n")
     }
 
     /**
@@ -73,19 +72,19 @@ internal object RewriteKept {
     fun boxed(written: String, body: String): String {
         val boxes = body
             .lines()
-            .filter { LineEdit.boxOf(line = it).isNotEmpty() }
+            .filter { LineEdit.boxOf(it).isNotEmpty() }
             .groupBy(
-                keySelector = { LineEdit.textOf(line = it) },
-                valueTransform = { LineEdit.boxOf(line = it) }
+                { LineEdit.textOf(it) },
+                { LineEdit.boxOf(it) }
             )
 
         val fences = FenceTracker()
 
-        return written.lines().joinToString(separator = "\n") { line ->
-            val isCode = fences.read(text = line)
-            val box = LineEdit.boxOf(line = line)
+        return written.lines().joinToString("\n") { line ->
+            val isCode = fences.read(line)
+            val box = LineEdit.boxOf(line)
 
-            val own = boxes[LineEdit.textOf(line = line)]?.distinct()?.singleOrNull()
+            val own = boxes[LineEdit.textOf(line)]?.distinct()?.singleOrNull()
 
             val isChanged =
                 box.isNotEmpty() &&
@@ -98,9 +97,9 @@ internal object RewriteKept {
                 val state = LineMarks.of(line = line).boxStart + 1
 
                 line.replaceRange(
-                    startIndex = state,
-                    endIndex = state + 1,
-                    replacement = own
+                    state,
+                    state + 1,
+                    own
                 )
             }
         }
@@ -108,7 +107,7 @@ internal object RewriteKept {
 
     private fun countOf(text: String, isCounted: (LineMarks) -> Boolean): Int = text
         .lines()
-        .count { isCounted(LineMarks.of(line = it)) }
+        .count { isCounted(LineMarks.of(it)) }
 
     private fun isOpenTask(
         marks: LineMarks
@@ -122,7 +121,7 @@ internal object RewriteKept {
 
         // Open from its first line to its last, which closes it.
         val isOpen = lines.map {
-            fences.read(text = it)
+            fences.read(it)
             fences.isOpen
         }
 
@@ -135,7 +134,7 @@ internal object RewriteKept {
 
         return lines
             .subList(fromIndex = 1, toIndex = lines.lastIndex)
-            .joinToString(separator = "\n")
+            .joinToString("\n")
             .trim()
     }
 }

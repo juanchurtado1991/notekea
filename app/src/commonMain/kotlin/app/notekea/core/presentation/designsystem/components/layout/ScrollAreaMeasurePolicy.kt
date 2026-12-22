@@ -19,19 +19,19 @@ internal object ScrollAreaMeasurePolicy : MeasurePolicy {
         constraints: Constraints
     ): MeasureResult {
         val content = measurables.first().measure(
-            constraints = constraints.copy(minWidth = 0, minHeight = 0)
+            constraints.copy(0, minHeight = 0)
         )
 
         val width = maxOf(content.width, constraints.minWidth)
         val height = maxOf(content.height, constraints.minHeight)
-        val bar = measurables.last().measure(constraints = Constraints.fixedHeight(height = height))
+        val bar = measurables.last().measure(Constraints.fixedHeight(height))
 
-        return layout(width = width, height = height) {
-            content.placeRelative(x = 0, y = 0)
+        return layout(width, height) {
+            content.placeRelative(0, 0)
 
             bar.placeRelative(
-                x = width - bar.width,
-                y = 0
+                width - bar.width,
+                0
             )
         }
     }
@@ -39,20 +39,20 @@ internal object ScrollAreaMeasurePolicy : MeasurePolicy {
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = measurables.first().minIntrinsicHeight(width = width)
+    ): Int = measurables.first().minIntrinsicHeight(width)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurables: List<IntrinsicMeasurable>,
         width: Int
-    ): Int = measurables.first().maxIntrinsicHeight(width = width)
+    ): Int = measurables.first().maxIntrinsicHeight(width)
 
     override fun IntrinsicMeasureScope.minIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,
         height: Int
-    ): Int = measurables.first().minIntrinsicWidth(height = height)
+    ): Int = measurables.first().minIntrinsicWidth(height)
 
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurables: List<IntrinsicMeasurable>,
         height: Int
-    ): Int = measurables.first().maxIntrinsicWidth(height = height)
+    ): Int = measurables.first().maxIntrinsicWidth(height)
 }

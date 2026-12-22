@@ -16,16 +16,16 @@ internal object FollowedValue {
         val value = step.value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         if (parts.size < 2) return null
 
-        val isSet = context.lastProperties.any { it.equals(other = property, ignoreCase = true) }
+        val isSet = context.lastProperties.any { it.equals(property, true) }
 
         val isSaid = isWritten(
-            value = value,
-            text = parts.last()
+            value,
+            parts.last()
         )
 
         val isEarlier = isWritten(
-            value = value,
-            text = parts.dropLast(n = 1).joinToString(separator = " ")
+            value,
+            parts.dropLast(n = 1).joinToString(" ")
         )
 
         if (isSet ||
@@ -43,7 +43,7 @@ internal object FollowedValue {
     }
 
     private fun isWritten(value: String, text: String): Boolean = Regex(
-        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = value)}(?![\\p{L}\\p{N}])",
+        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(value)}(?![\\p{L}\\p{N}])",
         option = RegexOption.IGNORE_CASE
-    ).containsMatchIn(input = text)
+    ).containsMatchIn(text)
 }

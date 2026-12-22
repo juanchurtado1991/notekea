@@ -21,7 +21,7 @@ class BaseViewModelTest {
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(dispatcher = testDispatcher)
+        Dispatchers.setMain(testDispatcher)
     }
 
     @AfterTest
@@ -30,23 +30,23 @@ class BaseViewModelTest {
     }
 
     @Test
-    fun `cancellation is not reported as an error`() = runTest(context = testDispatcher) {
+    fun `cancellation is not reported as an error`() = runTest(testDispatcher) {
         val viewModel = CounterViewModel()
-        viewModel.onIntent(intent = CounterIntent.Cancel)
+        viewModel.onIntent(CounterIntent.Cancel)
         advanceUntilIdle()
-        assertEquals(expected = null, actual = viewModel.state.value.error)
+        assertEquals(null, viewModel.state.value.error)
     }
 
     @Test
     fun `effects are delivered once even when emitted before collection`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = CounterViewModel()
 
-        viewModel.onIntent(intent = CounterIntent.Notify)
+        viewModel.onIntent(CounterIntent.Notify)
 
         viewModel.effects.test {
-            assertEquals(expected = CounterEffect.Notified, actual = awaitItem())
+            assertEquals(CounterEffect.Notified, awaitItem())
             expectNoEvents()
         }
     }
@@ -54,30 +54,30 @@ class BaseViewModelTest {
     @Test
     fun `initial state is exposed before any intent`() {
         val viewModel = CounterViewModel()
-        assertEquals(expected = CounterState(count = INITIAL_COUNT), actual = viewModel.state.value)
+        assertEquals(CounterState(INITIAL_COUNT), viewModel.state.value)
     }
 
     @Test
     fun `reduce updates the state`() {
         val viewModel = CounterViewModel()
 
-        viewModel.onIntent(intent = CounterIntent.Increment)
-        viewModel.onIntent(intent = CounterIntent.Increment)
+        viewModel.onIntent(CounterIntent.Increment)
+        viewModel.onIntent(CounterIntent.Increment)
 
         assertEquals(
-            expected = INITIAL_COUNT + 2,
-            actual = viewModel.state.value.count
+            INITIAL_COUNT + 2,
+            viewModel.state.value.count
         )
     }
 
     @Test
     fun `unexpected exceptions in guarded work are routed to onError`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = CounterViewModel()
-        viewModel.onIntent(intent = CounterIntent.Fail)
+        viewModel.onIntent(CounterIntent.Fail)
         advanceUntilIdle()
-        assertEquals(expected = FAILURE_MESSAGE, actual = viewModel.state.value.error)
+        assertEquals(FAILURE_MESSAGE, viewModel.state.value.error)
     }
 
     private data class CounterState(
@@ -100,26 +100,26 @@ class BaseViewModelTest {
     }
 
     private class CounterViewModel : BaseViewModel<CounterState, CounterIntent, CounterEffect>(
-        initialState = CounterState()
+        CounterState()
     ) {
         override fun handleIntent(intent: CounterIntent) {
             when (intent) {
                 CounterIntent.Cancel -> {
-                    launchGuarded(onError = ::showError) {
+                    launchGuarded(::showError) {
                         throw CancellationException(FAILURE_MESSAGE)
                     }
                 }
 
                 CounterIntent.Fail -> {
-                    launchGuarded(onError = ::showError) { error(FAILURE_MESSAGE) }
+                    launchGuarded(::showError) { error(FAILURE_MESSAGE) }
                 }
 
                 CounterIntent.Increment -> {
-                    reduce { it.copy(count = it.count + 1) }
+                    reduce { it.copy(it.count + 1) }
                 }
 
                 CounterIntent.Notify -> {
-                    emit(effect = CounterEffect.Notified)
+                    emit(CounterEffect.Notified)
                 }
             }
         }

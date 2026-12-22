@@ -17,12 +17,12 @@ data class WorkContext(
     fun described(): String {
         val where = listOf(place.said, name)
             .filter { it.isNotBlank() }
-            .joinToString(separator = " ")
+            .joinToString(" ")
 
         val at = section?.let { ", at the section \"$it\"" }.orEmpty()
 
         val chosen = selected
-            ?.take(n = MAX_SELECTED)
+            ?.take(MAX_SELECTED)
             ?.let { " They selected this text: \"$it\"." }
             .orEmpty()
 

@@ -46,18 +46,18 @@ private val NAMES: Map<WebUpdateEvery, StringResource> = mapOf(
  */
 @Composable
 internal fun WebUpdateSetting(preferences: AppPreferences, onIntent: (PreferencesIntent) -> Unit) {
-    val label = stringResource(resource = Res.string.settings_web_update)
+    val label = stringResource(Res.string.settings_web_update)
     val sources = LocalWindowWebSources.current
     val updateNow = sources.updateNow
 
     val frequency: @Composable () -> Unit = {
         NotekeaSettingsChoiceRow(
-            label = label,
-            choice = stringResource(resource = NAMES.getValue(preferences.webUpdate)),
-            choices = WebUpdateEvery.entries.map { every ->
+            label,
+            stringResource(NAMES.getValue(preferences.webUpdate)),
+            WebUpdateEvery.entries.map { every ->
                 NotekeaMenuItem(
-                    label = stringResource(resource = NAMES.getValue(every)),
-                    onClick = { onIntent(PreferencesIntent.OnWebUpdateChoose(every = every)) },
+                    stringResource(NAMES.getValue(every)),
+                    { onIntent(PreferencesIntent.OnWebUpdateChoose(every)) },
                     isChecked = every == preferences.webUpdate
                 )
             }
@@ -76,33 +76,33 @@ internal fun WebUpdateSetting(preferences: AppPreferences, onIntent: (Preference
     }
 
     NotekeaSettingsGroup(
-        rows = listOfNotNull(frequency, last),
-        header = stringResource(resource = Res.string.settings_web_group),
-        footnote = stringResource(resource = Res.string.settings_web_update_hint)
+        listOfNotNull(frequency, last),
+        header = stringResource(Res.string.settings_web_group),
+        footnote = stringResource(Res.string.settings_web_update_hint)
     )
 }
 
 @Composable
 private fun LastUpdate(isUpdating: Boolean, hasFailed: Boolean, onUpdate: () -> Unit, days: Int?) {
     val last = when (days) {
-        null -> stringResource(resource = Res.string.settings_web_last_never)
-        0 -> stringResource(resource = Res.string.settings_web_last_today)
-        1 -> stringResource(resource = Res.string.settings_web_last_yesterday)
+        null -> stringResource(Res.string.settings_web_last_never)
+        0 -> stringResource(Res.string.settings_web_last_today)
+        1 -> stringResource(Res.string.settings_web_last_yesterday)
         else -> stringResource(Res.string.settings_web_last_days, days)
     }
 
     // Update now runs without its dialog: what went wrong is said here, in its place.
-    val detail = if (hasFailed) stringResource(resource = Res.string.settings_web_failed) else last
+    val detail = if (hasFailed) stringResource(Res.string.settings_web_failed) else last
 
     val button = if (isUpdating) Res.string.settings_web_updating else Res.string.settings_web_now
 
     NotekeaSettingsRow(
-        label = stringResource(resource = Res.string.settings_web_last),
+        stringResource(Res.string.settings_web_last),
         detail = detail
     ) {
         NotekeaButton(
-            text = stringResource(resource = button),
-            onClick = onUpdate,
+            stringResource(button),
+            onUpdate,
             style = NotekeaButtonStyle.SECONDARY,
             enabled = !isUpdating
         )
@@ -114,8 +114,8 @@ private fun LastUpdate(isUpdating: Boolean, hasFailed: Boolean, onUpdate: () -> 
 private fun WebUpdateSettingPreview() {
     NotekeaPreviewThemes {
         WebUpdateSetting(
-            preferences = AppPreferences(webUpdate = WebUpdateEvery.WEEKLY),
-            onIntent = {}
+            AppPreferences(webUpdate = WebUpdateEvery.WEEKLY),
+            {}
         )
     }
 }

@@ -29,19 +29,19 @@ internal class JGitMerge(
 
     fun bring(theirs: ObjectId): PullResult {
         val before = repository.resolve(HEAD)
-        if (before == null) return fastForward(theirs = theirs)
+        if (before == null) return fastForward(theirs)
 
         val rebase = git.rebase().setUpstream(theirs).call()
 
         if (rebase.status.isSuccessful) {
-            return PullResult(changed = changedBetween(before), conflicts = emptyList())
+            return PullResult(changedBetween(before), emptyList())
         }
 
         if (repository.repositoryState.isRebasing) {
             git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
         }
 
-        return merged(before = before, theirs = theirs)
+        return merged(before, theirs)
     }
 
     // A vault with nothing committed yet (an empty folder): its branch starts at the remote's commit.
@@ -57,7 +57,7 @@ internal class JGitMerge(
             .setMode(ResetCommand.ResetType.HARD)
             .call()
 
-        return PullResult(changed = changedBetween(before = null), conflicts = emptyList())
+        return PullResult(changedBetween(null), emptyList())
     }
 
     private fun merged(before: ObjectId, theirs: ObjectId): PullResult {
@@ -75,16 +75,16 @@ internal class JGitMerge(
         if (!isConflicting) {
             // A merge that did not happen (a note changed meanwhile, a file Git could not write) is no pull: said
             // with the files it stopped at, rather than the push being refused next with no cause shown.
-            check(result.mergeStatus.isSuccessful) { notMerged(result = result) }
-            return PullResult(changed = changedBetween(before), conflicts = emptyList())
+            check(result.mergeStatus.isSuccessful) { notMerged(result) }
+            return PullResult(changedBetween(before), emptyList())
         }
 
-        refuseFileAgainstFolder(clashing = clashing, before = before)
+        refuseFileAgainstFolder(clashing, before)
 
         // A step that fails here would leave the vault half merged, its notes full of conflict marks, and the
         // next sync would commit them: everything goes back to what was committed before the merge instead.
         val kept = try {
-            bothKept(clashing = clashing, before = before, theirs = theirs)
+            bothKept(clashing, before, theirs)
         } catch (exception: Exception) {
             git
                 .reset()
@@ -95,7 +95,7 @@ internal class JGitMerge(
             throw exception
         }
 
-        return PullResult(changed = changedBetween(before), conflicts = kept)
+        return PullResult(changedBetween(before), kept)
     }
 
     private fun bothKept(
@@ -105,9 +105,9 @@ internal class JGitMerge(
     ): List<RelativePath> {
         val kept = clashing.mapNotNull { path ->
             keepBoth(
-                path = path,
-                ours = blobOf(commit = before, path = path),
-                theirs = blobOf(commit = theirs, path = path)
+                path,
+                blobOf(before, path),
+                blobOf(theirs, path)
             )
         }
 
@@ -127,7 +127,7 @@ internal class JGitMerge(
     /** The remote's [theirs] in the note and our [ours] beside it; the note, when both still have it. */
     private fun keepBoth(path: String, ours: ByteArray?, theirs: ByteArray?): RelativePath? {
         val file = File(repository.workTree, path)
-        val note = RelativePath(value = path)
+        val note = RelativePath(path)
 
         if (theirs == null || ours == null) {
             (theirs ?: ours)?.let { file.writeBytes(it) } ?: file.delete()
@@ -135,12 +135,12 @@ internal class JGitMerge(
         }
 
         file.writeBytes(theirs)
-        val copy = File(repository.workTree, ConflictCopies.copyOf(path = note).value)
+        val copy = File(repository.workTree, ConflictCopies.copyOf(note).value)
 
         // An older conflict of this note not settled yet: its copy is the person's too, set aside and not lost.
         if (copy.exists()) {
-            val mine = File(repository.workTree, ConflictCopies.mineOf(path = note).value)
-            FreeFile.moveBeside(file = copy, wanted = mine)
+            val mine = File(repository.workTree, ConflictCopies.mineOf(note).value)
+            FreeFile.moveBeside(copy, mine)
         }
 
         copy.writeBytes(ours)

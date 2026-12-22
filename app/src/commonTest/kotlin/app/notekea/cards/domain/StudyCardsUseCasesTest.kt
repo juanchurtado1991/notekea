@@ -18,74 +18,76 @@ import kotlin.test.assertEquals
 class StudyCardsUseCasesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val note = RelativePath(value = "Capitals.md")
-    private val today = CalendarDate(year = 2026, month = 11, day = 11)
+    private val note = RelativePath("Capitals.md")
+    private val today = CalendarDate(2026, 11, 11)
 
     private val makeCards = MakeCardsUseCase(
-        llmEngine = engine,
-        reader = GhostCardsReader(),
-        noteContentStore = store,
-        noteSections = NoteSections(outlineFinder = OutlineFinder())
+        engine,
+        GhostCardsReader(),
+        store,
+        NoteSections(OutlineFinder())
     )
 
     @Test
     fun `the deck is the cards of the notes tagged flashcards`() = runTest {
         store.texts[note] = "#flashcards\nCapital of Peru::Lima"
-        store.texts[RelativePath(value = "Other.md")] = "Capital of Chile::Santiago"
+        store.texts[RelativePath("Other.md")] = "Capital of Chile::Santiago"
 
         val tagged = entry(path = note.value).let {
             it.copy(metadata = it.metadata.copy(textTags = listOf("flashcards")))
         }
 
         val deck = ReadDeckUseCase(noteContentStore = store)(
-            vaultPath = VAULT,
-            notes = listOf(tagged, entry(path = "Other.md"))
+            VAULT,
+            listOf(tagged, entry("Other.md"))
         )
 
         assertEquals(
-            expected = listOf("Capital of Peru"),
-            actual = deck.map { it.question }
+            listOf("Capital of Peru"),
+            deck.map { it.question }
         )
     }
 
     @Test
-    fun `an answer writes the next date on the card's line, found by its question when the note moved on`() =
-        runTest {
-            store.texts[note] = "#flashcards\nCapital of Peru::Lima"
+    fun `an answer writes the next date on the card's line, found by its question when the note moved on`() = runTest {
+        store.texts[note] = "#flashcards\nCapital of Peru::Lima"
 
-            val card = CardFormat.cardsOf(
-                note = note,
-                text = store.texts.getValue(note)
+        val card = CardFormat
+            .cardsOf(
+                note,
+                store.texts.getValue(note)
             ).single()
 
-            store.texts[note] = "#flashcards\n\nA new first line\nCapital of Peru::Lima"
+        store.texts[note] = "#flashcards\n\nA new first line\nCapital of Peru::Lima"
 
-            val answered =
-                AnswerCardUseCase(noteContentStore = store)(VAULT, card, CardAnswer.GOOD, today)
+        val answered = AnswerCardUseCase(noteContentStore = store)(VAULT, card, CardAnswer.GOOD, today)
 
-            assertEquals(
-                expected = listOf<Any?>(3, "#flashcards\n\nA new first line\nCapital of Peru::Lima <!--SR:!2026-11-14,3,250-->"),
-                actual = listOf(answered?.card?.line, store.texts[note])
-            )
-        }
+        assertEquals(
+            listOf<Any?>(
+                3,
+                "#flashcards\n\nA new first line\nCapital of Peru::Lima <!--SR:!2026-11-14,3,250-->"
+            ),
+            listOf(answered?.card?.line, store.texts[note])
+        )
+    }
 
     @Test
     fun `a card gone from its note is skipped and nothing is written`() = runTest {
         store.texts[note] = "#flashcards\nCapital of Peru::Lima"
 
-        val card = CardFormat.cardsOf(
-            note = note,
-            text = store.texts.getValue(note)
-        ).single()
+        val card = CardFormat
+            .cardsOf(
+                note,
+                store.texts.getValue(note)
+            ).single()
 
         store.texts[note] = "#flashcards\nCapital of Chile::Santiago"
 
-        val answered =
-            AnswerCardUseCase(noteContentStore = store)(VAULT, card, CardAnswer.EASY, today)
+        val answered = AnswerCardUseCase(noteContentStore = store)(VAULT, card, CardAnswer.EASY, today)
 
         assertEquals(
-            expected = listOf<Any?>(null, "#flashcards\nCapital of Chile::Santiago"),
-            actual = listOf(answered, store.texts[note])
+            listOf<Any?>(null, "#flashcards\nCapital of Chile::Santiago"),
+            listOf(answered, store.texts[note])
         )
     }
 
@@ -93,11 +95,11 @@ class StudyCardsUseCasesTest {
     fun `only cards of a line of the note that backs them are kept, and none twice`() = runTest {
         store.texts[note] = PERU
 
-        script(lines = listOf(1, 1, 7)) {
+        script(listOf(1, 1, 7)) {
             cardsOf(
-                card(question = "Capital of Peru?", answer = "Lima"),
-                card(question = "capital of peru?", answer = "Lima"),
-                card(question = "Old question", answer = "old")
+                card("Capital of Peru?", "Lima"),
+                card("capital of peru?", "Lima"),
+                card("Old question", "old")
             )
         }
 
@@ -105,11 +107,11 @@ class StudyCardsUseCasesTest {
             if ("Lima" in query) 2f else -8f
         }
 
-        val made = makeCards(vaultPath = VAULT, note = note)
+        val made = makeCards(VAULT, note)
 
         assertEquals(
-            expected = listOf("Capital of Peru?"),
-            actual = (made as Outcome.Success).value.map { it.question }
+            listOf("Capital of Peru?"),
+            (made as Outcome.Success).value.map { it.question }
         )
     }
 
@@ -117,16 +119,16 @@ class StudyCardsUseCasesTest {
     // folder alone told it.
     @Test
     fun `the model is given the note's folders with its title`() = runTest {
-        val budget = RelativePath(value = "Trips/Norway 2023/Budget.md")
+        val budget = RelativePath("Trips/Norway 2023/Budget.md")
         store.texts[budget] = "The flight costs 180 euros."
-        script(lines = emptyList()) { cardsOf() }
+        script(emptyList()) { cardsOf() }
 
-        makeCards(vaultPath = VAULT, note = budget)
+        makeCards(VAULT, budget)
 
         assertEquals(
-            expected = true,
-            actual = engine.generated.single().last().text.startsWith(
-                prefix = "Note \"Trips/Norway 2023/Budget\":"
+            true,
+            engine.generated.single().last().text.startsWith(
+                "Note \"Trips/Norway 2023/Budget\":"
             )
         )
     }
@@ -134,18 +136,20 @@ class StudyCardsUseCasesTest {
     // The E2B's cards of 2026-12-02: it thought before its JSON on a note in eight and ran out of room, and 27 of
     // 217 notes got no cards; told to reply with the JSON alone, it did in each note tried.
     @Test
-    fun `the model that chooses the lines is told to reply with the JSON alone, at once`() =
-        runTest {
-            store.texts[note] = PERU
-            script(lines = emptyList()) { cardsOf() }
-            makeCards(vaultPath = VAULT, note = note)
-            val task = engine.generated.single().first().text
+    fun `the model that chooses the lines is told to reply with the JSON alone, at once`() = runTest {
+        store.texts[note] = PERU
+        script(emptyList()) { cardsOf() }
+        makeCards(VAULT, note)
+        val task = engine.generated
+            .single()
+            .first()
+            .text
 
-            assertEquals(
-                expected = true,
-                actual = task.endsWith(suffix = "Reply with the JSON alone, at once.")
-            )
-        }
+        assertEquals(
+            true,
+            task.endsWith("Reply with the JSON alone, at once.")
+        )
+    }
 
     // The developer's review of 2026-12-02: a task and a row of a log are not studied; and the model points at a
     // line by its number, where the small models copied its sentence wrong.
@@ -155,84 +159,86 @@ class StudyCardsUseCasesTest {
             "# Peru\n\nThe capital of Peru is Lima, on the coast.\n- [x] Book the flight to Lima for 480 euros\n" +
             "- 2026-11-02 — paid the hostel in Cusco, 90 euros\n- The hostel in Cusco costs 90 euros a night."
 
-        script(lines = listOf(1, 3)) {
-            cardsOf(card(question = "Capital of Peru?", answer = "Lima"))
+        script(listOf(1, 3)) {
+            cardsOf(card("Capital of Peru?", "Lima"))
         }
 
         engine.scoreOf = { _, _ -> 2f }
 
-        val judged = makeCards.judged(vaultPath = VAULT, note = note)
+        val judged = makeCards.judged(VAULT, note)
 
         assertEquals(
-            expected = listOf(CardVerdict.KEPT),
-            actual = (judged as Outcome.Success).value.map { it.verdict }
+            listOf(CardVerdict.KEPT),
+            (judged as Outcome.Success).value.map { it.verdict }
         )
 
         assertEquals(
-            expected = "Note \"Capitals\":\n# Peru\n\n[1] The capital of Peru is Lima, on the coast.\n" +
+            "Note \"Capitals\":\n# Peru\n\n[1] The capital of Peru is Lima, on the coast.\n" +
                 "[2] - The hostel in Cusco costs 90 euros a night.",
-            actual = engine.generated.first().last().text
+            engine.generated
+                .first()
+                .last()
+                .text
         )
     }
 
     // The developer's direction of 2026-12-02, divide and conquer: one call chooses the lines, one a line writes
     // its cards, one a card says what kind of thing it asks, and each has one thing to do.
     @Test
-    fun `each line's cards are written in a call of their own, and each card sorted in another`() =
-        runTest {
-            val flat = RelativePath(value = "Pisos/Delicias 40.md")
-            store.texts[flat] = "# Delicias 40\n## Contrato\nInicio del contrato: 01/11/2022.\nBarrio: Arganzuela."
+    fun `each line's cards are written in a call of their own, and each card sorted in another`() = runTest {
+        val flat = RelativePath("Pisos/Delicias 40.md")
+        store.texts[flat] = "# Delicias 40\n## Contrato\nInicio del contrato: 01/11/2022.\nBarrio: Arganzuela."
 
-            script(lines = listOf(1), language = "Spanish") {
-                cardsOf(
-                    card(
-                        question = "¿Cuándo empezó el contrato?",
-                        answer = "01/11/2022",
-                        subject = "Delicias 40"
-                    )
+        script(listOf(1), "Spanish") {
+            cardsOf(
+                card(
+                    "¿Cuándo empezó el contrato?",
+                    "01/11/2022",
+                    "Delicias 40"
                 )
-            }
-
-            makeCards(vaultPath = VAULT, note = flat)
-
-            val asked = engine
-                .generated
-                .drop(n = 1)
-                .map { it.last().text }
-
-            assertEquals(
-                expected = listOf(
-                    "Note \"Pisos/Delicias 40\", under \"Delicias 40 › Contrato\"\nLanguage: Spanish\n" +
-                        "Line: Inicio del contrato: 01/11/2022.",
-                    "Note: Pisos/Delicias 40\nSentence: Inicio del contrato: 01/11/2022.\n" +
-                        "Question: Pisos/Delicias 40: ¿Cuándo empezó el contrato?\nAnswer: 01/11/2022"
-                ),
-                actual = asked
             )
         }
+
+        makeCards(VAULT, flat)
+
+        val asked = engine
+            .generated
+            .drop(n = 1)
+            .map { it.last().text }
+
+        assertEquals(
+            listOf(
+                "Note \"Pisos/Delicias 40\", under \"Delicias 40 › Contrato\"\nLanguage: Spanish\n" +
+                    "Line: Inicio del contrato: 01/11/2022.",
+                "Note: Pisos/Delicias 40\nSentence: Inicio del contrato: 01/11/2022.\n" +
+                    "Question: Pisos/Delicias 40: ¿Cuándo empezó el contrato?\nAnswer: 01/11/2022"
+            ),
+            asked
+        )
+    }
 
     // The developer's choice of 2026-12-02: the code says which note a card is of, the model need not. It is judged
     // so, and written without it since 2026-12-07: Study shows the note, and in the note it was noise.
     @Test
     fun `a question is judged with its note's name before it, and written without it`() = runTest {
-        val flat = RelativePath(value = "Pisos/Delicias 40.md")
+        val flat = RelativePath("Pisos/Delicias 40.md")
         store.texts[flat] = "Inicio del contrato: 01/11/2022.\nBarrio: Arganzuela, cerca del río."
 
-        script(lines = listOf(1, 2)) { line ->
+        script(listOf(1, 2)) { line ->
             if ("Inicio" in line) {
                 cardsOf(
                     card(
-                        question = "¿Cuándo empezó el contrato?",
-                        answer = "01/11/2022",
-                        subject = "Delicias 40"
+                        "¿Cuándo empezó el contrato?",
+                        "01/11/2022",
+                        "Delicias 40"
                     )
                 )
             } else {
                 cardsOf(
                     card(
-                        question = "¿En qué barrio está Delicias 40?",
-                        answer = "Arganzuela",
-                        subject = "Delicias 40"
+                        "¿En qué barrio está Delicias 40?",
+                        "Arganzuela",
+                        "Delicias 40"
                     )
                 )
             }
@@ -240,24 +246,24 @@ class StudyCardsUseCasesTest {
 
         engine.scoreOf = { _, _ -> 2f }
 
-        val made = makeCards(vaultPath = VAULT, note = flat)
+        val made = makeCards(VAULT, flat)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 ProposedCard(
-                    question = "¿Cuándo empezó el contrato?",
-                    answer = "01/11/2022",
-                    sentence = "Inicio del contrato: 01/11/2022.",
-                    subject = "Delicias 40"
+                    "¿Cuándo empezó el contrato?",
+                    "01/11/2022",
+                    "Inicio del contrato: 01/11/2022.",
+                    "Delicias 40"
                 ),
                 ProposedCard(
-                    question = "¿En qué barrio está Delicias 40?",
-                    answer = "Arganzuela",
-                    sentence = "Barrio: Arganzuela, cerca del río.",
-                    subject = "Delicias 40"
+                    "¿En qué barrio está Delicias 40?",
+                    "Arganzuela",
+                    "Barrio: Arganzuela, cerca del río.",
+                    "Delicias 40"
                 )
             ),
-            actual = (made as Outcome.Success).value
+            (made as Outcome.Success).value
         )
     }
 
@@ -270,25 +276,25 @@ class StudyCardsUseCasesTest {
         engine.scoreOf = { _, _ -> 2f }
 
         script(
-            lines = listOf(1, 2),
+            listOf(1, 2),
             kind = { card ->
                 if ("Rosa" in card) CardKind.CHANGING else CardKind.KNOWLEDGE
             }
         ) { line ->
             if ("Rosa" in line) {
                 cardsOf(
-                    card(question = "Who covers the kitchen of Peru on Thursday?", answer = "Rosa")
+                    card("Who covers the kitchen of Peru on Thursday?", "Rosa")
                 )
             } else {
-                cardsOf(card(question = "Capital of Peru?", answer = "Lima"))
+                cardsOf(card("Capital of Peru?", "Lima"))
             }
         }
 
-        val judged = makeCards.judged(vaultPath = VAULT, note = note)
+        val judged = makeCards.judged(VAULT, note)
 
         assertEquals(
-            expected = listOf(CardVerdict.KEPT, CardVerdict.UNSTUDIED),
-            actual = (judged as Outcome.Success).value.map { it.verdict }
+            listOf(CardVerdict.KEPT, CardVerdict.UNSTUDIED),
+            (judged as Outcome.Success).value.map { it.verdict }
         )
     }
 
@@ -296,11 +302,11 @@ class StudyCardsUseCasesTest {
     fun `cards none of which the note backs are a problem, not a card`() = runTest {
         store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast."
 
-        script(lines = listOf(1)) { cardsOf(card(question = "Its river?", answer = "Rímac")) }
+        script(listOf(1)) { cardsOf(card("Its river?", "Rímac")) }
 
         assertEquals(
-            expected = Outcome.Failure(error = CardsProblem.NONE_BACKED),
-            actual = makeCards(vaultPath = VAULT, note = note)
+            Outcome.Failure(CardsProblem.NONE_BACKED),
+            makeCards(VAULT, note)
         )
     }
 
@@ -308,17 +314,17 @@ class StudyCardsUseCasesTest {
     fun `each card written is told by the first check it fails`() = runTest {
         store.texts[note] = PERU
 
-        script(lines = listOf(1)) {
+        script(listOf(1)) {
             cardsOf(
-                card(question = "Capital of Peru?", answer = "Lima"),
-                card(question = "", answer = "Lima"),
-                card(question = "Is Lima the capital?", answer = "Is Lima the capital?"),
-                card(question = "Old question", answer = "Lima"),
-                card(question = "Its capital city?", answer = "Lima"),
-                card(question = "Lima's ocean?", answer = "Pacific", subject = "Lima"),
-                card(question = "Lima's people?", answer = "10", subject = "Lima"),
-                card(question = "Where is Lima?", answer = "on the coast", subject = "Lima"),
-                card(question = "capital of peru?", answer = "Lima")
+                card("Capital of Peru?", "Lima"),
+                card("", "Lima"),
+                card("Is Lima the capital?", "Is Lima the capital?"),
+                card("Old question", "Lima"),
+                card("Its capital city?", "Lima"),
+                card("Lima's ocean?", "Pacific", "Lima"),
+                card("Lima's people?", "10", "Lima"),
+                card("Where is Lima?", "on the coast", "Lima"),
+                card("capital of peru?", "Lima")
             )
         }
 
@@ -327,10 +333,10 @@ class StudyCardsUseCasesTest {
             if ("capital" in query.lowercase()) 2f else -8f
         }
 
-        val judged = makeCards.judged(vaultPath = VAULT, note = note)
+        val judged = makeCards.judged(VAULT, note)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 CardVerdict.KEPT,
                 CardVerdict.BLANK,
                 CardVerdict.ECHO,
@@ -341,7 +347,7 @@ class StudyCardsUseCasesTest {
                 CardVerdict.UNBACKED,
                 CardVerdict.REPEATED
             ),
-            actual = (judged as Outcome.Success).value.map { it.verdict }
+            (judged as Outcome.Success).value.map { it.verdict }
         )
     }
 
@@ -358,16 +364,15 @@ class StudyCardsUseCasesTest {
             val asked = messages.last().text
 
             when {
-                task.startsWith(prefix = CHOOSING) -> "{\"language\":\"$language\",\"lines\":$lines}"
-                task.startsWith(prefix = SORTING) -> "{\"kind\":\"${kind(asked).id}\"}"
-                else -> cards(asked.substringAfter(delimiter = "Line: "))
+                task.startsWith(CHOOSING) -> "{\"language\":\"$language\",\"lines\":$lines}"
+                task.startsWith(SORTING) -> "{\"kind\":\"${kind(asked).id}\"}"
+                else -> cards(asked.substringAfter("Line: "))
             }
         }
     }
 
     // The cards the model writes for a line.
-    private fun cardsOf(vararg cards: String): String =
-        "{\"cards\":[${cards.joinToString(separator = ",")}]}"
+    private fun cardsOf(vararg cards: String): String = "{\"cards\":[${cards.joinToString(",")}]}"
 
     // One card as the model writes it, about Peru unless told.
     private fun card(question: String, answer: String, subject: String = "Peru"): String =
@@ -375,8 +380,7 @@ class StudyCardsUseCasesTest {
 
     private companion object {
         // A note of one line a card can come from, with a card it already has.
-        const val PERU =
-            "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
+        const val PERU = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
 
         // How the model's task starts when it chooses a note's lines, and when it sorts a card.
         const val CHOOSING = "You choose the lines"

@@ -18,67 +18,66 @@ class FrontmatterReaderTest {
         val header = TYPED_HEADER
 
         assertEquals(
-            expected = FrontmatterContent.Properties(
-                properties = listOf(
+            FrontmatterContent.Properties(
+                listOf(
                     NoteProperty(
-                        key = "title",
-                        value = PropertyValue.Text(text = "Pricing: ideas")
+                        "title",
+                        PropertyValue.Text("Pricing: ideas")
                     ),
                     NoteProperty(
-                        key = "status",
-                        value = PropertyValue.Text(text = "draft")
+                        "status",
+                        PropertyValue.Text("draft")
                     ),
                     NoteProperty(
-                        key = "done",
-                        value = PropertyValue.Checkbox(isChecked = true)
+                        "done",
+                        PropertyValue.Checkbox(true)
                     ),
                     NoteProperty(
-                        key = "rating",
-                        value = PropertyValue.Number(text = "4.5")
+                        "rating",
+                        PropertyValue.Number("4.5")
                     ),
                     NoteProperty(
-                        key = "due",
-                        value = PropertyValue.Date(date = CalendarDate(2026, 10, 27))
+                        "due",
+                        PropertyValue.Date(CalendarDate(2026, 10, 27))
                     ),
                     NoteProperty(
-                        key = "tags",
-                        value = PropertyValue.Items(items = listOf("work", "idea"))
+                        "tags",
+                        PropertyValue.Items(listOf("work", "idea"))
                     ),
                     NoteProperty(
-                        key = "aliases",
-                        value = PropertyValue.Items(items = listOf("Plan", "The plan"))
+                        "aliases",
+                        PropertyValue.Items(listOf("Plan", "The plan"))
                     ),
                     NoteProperty(
-                        key = "cssclasses",
-                        value = PropertyValue.Items(items = listOf("wide", "dark"))
+                        "cssclasses",
+                        PropertyValue.Items(listOf("wide", "dark"))
                     ),
                     NoteProperty(
-                        key = "author",
-                        value = PropertyValue.Other(source = "author:\n  name: Ana")
+                        "author",
+                        PropertyValue.Other("author:\n  name: Ana")
                     ),
                     NoteProperty(
-                        key = "summary",
-                        value = PropertyValue.Other(source = "summary: |\n  Two lines")
+                        "summary",
+                        PropertyValue.Other("summary: |\n  Two lines")
                     ),
                     NoteProperty(
-                        key = "empty",
-                        value = PropertyValue.Text(text = "")
+                        "empty",
+                        PropertyValue.Text("")
                     )
                 )
             ),
-            actual = reader.read(header = header)
+            reader.read(header)
         )
     }
 
     // The code review of 2026-11-13: "rating: 4 # of 5" was the text "4 # of 5", no number.
     @Test
     fun `a comment after a value is no part of it, a hash inside quotes or at its start is`() {
-        val values =
-            listOf("4 # of 5", "true   # for now", "\"Issue #12\" # the ticket", "#inbox", "C#")
+        val values = listOf("4 # of 5", "true   # for now", "\"Issue #12\" # the ticket", "#inbox", "C#")
 
         assertEquals(
-            expected = listOf("4", "true", "\"Issue #12\"", "#inbox", "C#"),
-            actual = values.map { YamlValues.withoutComment(text = it) }
+            listOf("4", "true", "\"Issue #12\"", "#inbox", "C#"),
+            values.map { YamlValues.withoutComment(it) }
         )
     }
 
@@ -94,48 +93,47 @@ class FrontmatterReaderTest {
         )
 
         assertEquals(
-            expected = listOf("Don't stop", "O'Brien", "'it # is'", "'it''s # one'", "[a, 'b # c']"),
-            actual = values.map { YamlValues.withoutComment(text = it) }
+            listOf("Don't stop", "O'Brien", "'it # is'", "'it''s # one'", "[a, 'b # c']"),
+            values.map { YamlValues.withoutComment(it) }
         )
     }
 
     // Bug hunt S6: a comment line under a property turned its value into an unreadable one.
     @Test
     fun `a comment line under a property leaves its value as it is`() {
-        val content =
-            reader.read(header = "---\nstatus: draft\n# kept for later\nrating: 4\n  # five\n---\n")
+        val content = reader.read("---\nstatus: draft\n# kept for later\nrating: 4\n  # five\n---\n")
 
         assertEquals(
-            expected = FrontmatterContent.Properties(
-                properties = listOf(
+            FrontmatterContent.Properties(
+                listOf(
                     NoteProperty(
-                        key = "status",
-                        value = PropertyValue.Text(text = "draft")
+                        "status",
+                        PropertyValue.Text("draft")
                     ),
                     NoteProperty(
-                        key = "rating",
-                        value = PropertyValue.Number(text = "4")
+                        "rating",
+                        PropertyValue.Number("4")
                     )
                 )
             ),
-            actual = content
+            content
         )
     }
 
     @Test
     fun `no frontmatter, a stray line and a repeated key are told apart`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 FrontmatterContent.None,
-                FrontmatterContent.Invalid(line = 2),
-                FrontmatterContent.Invalid(line = 2),
-                FrontmatterContent.Properties(properties = emptyList())
+                FrontmatterContent.Invalid(2),
+                FrontmatterContent.Invalid(2),
+                FrontmatterContent.Properties(emptyList())
             ),
-            actual = listOf(
-                reader.read(header = ""),
-                reader.read(header = "---\ntitle: A\nnot a property\n---\n"),
-                reader.read(header = "---\ntitle: A\ntitle: B\n---\n"),
-                reader.read(header = "---\n---\n")
+            listOf(
+                reader.read(""),
+                reader.read("---\ntitle: A\nnot a property\n---\n"),
+                reader.read("---\ntitle: A\ntitle: B\n---\n"),
+                reader.read("---\n---\n")
             )
         )
     }

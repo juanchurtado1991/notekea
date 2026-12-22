@@ -7,12 +7,11 @@ import kotlin.test.assertEquals
 class SetextHeadingTest {
     @Test
     fun `an underline is one run of = or -, up to three spaces before it and blanks after`() {
-        val lines =
-            listOf("===", "---", "   -", "=  \t", "    ---", "- - -", "-=-", "***", "== =", "")
+        val lines = listOf("===", "---", "   -", "=  \t", "    ---", "- - -", "-=-", "***", "== =", "")
 
         assertEquals(
-            expected = listOf(1, 2, 2, 1, 0, 0, 0, 0, 0, 0),
-            actual = lines.map { MarkdownBlocks.setextLevelOf(line = it) }
+            listOf(1, 2, 2, 1, 0, 0, 0, 0, 0, 0),
+            lines.map { MarkdownBlocks.setextLevelOf(it) }
         )
     }
 
@@ -21,13 +20,13 @@ class SetextHeadingTest {
         val lines = listOf("Rent", "  Rent", "#recipe", "- item", "> quote", "# Rent", "| a |", " ")
 
         assertEquals(
-            expected = listOf(true, true, true, false, false, false, false, false),
-            actual = lines.map { MarkdownBlocks.isSetextText(line = it) }
+            listOf(true, true, true, false, false, false, false, false),
+            lines.map { MarkdownBlocks.isSetextText(it) }
         )
 
         assertEquals(
-            expected = listOf(true, true, false, false, false, false, false, false),
-            actual = lines.map { MarkdownBlocks.isSetextText(line = it, isTagLineText = false) }
+            listOf(true, true, false, false, false, false, false, false),
+            lines.map { MarkdownBlocks.isSetextText(it, false) }
         )
     }
 }

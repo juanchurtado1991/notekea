@@ -46,7 +46,7 @@ sealed interface ReadingSegment {
                 text
                     .substring(startIndex = start, endIndex = end)
                     .takeIf { it.isNotBlank() }
-                    ?.let { segments += Markdown(text = it, start = start) }
+                    ?.let { segments += Markdown(it, start) }
             }
 
             cutsOf(
@@ -59,7 +59,7 @@ sealed interface ReadingSegment {
                 addMarkdown(cut.lineStart)
                 start = cut.lineStart
 
-                val piece = cut.view?.let { Attachment(view = it) } ?: cut.query
+                val piece = cut.view?.let { Attachment(it) } ?: cut.query
 
                 if (piece != null) {
                     segments += piece
@@ -79,44 +79,45 @@ sealed interface ReadingSegment {
             headings: List<OutlineHeading>,
             offset: Int
         ): List<Cut> {
-            val files = attachments.filter {
-                it.embed.isOwnLine &&
-                    it.embed.range.first >= offset &&
-                    it.embed.range.last < offset + text.length
-            }.map { view ->
-                val lineStart = text.lineStartAt(index = view.embed.range.first - offset)
-                val lineEnd = text.lineEndAt(index = view.embed.range.last - offset)
-                Cut(lineStart = lineStart, lineEnd = lineEnd, view = view)
-            }
+            val files = attachments
+                .filter {
+                    it.embed.isOwnLine &&
+                        it.embed.range.first >= offset &&
+                        it.embed.range.last < offset + text.length
+                }.map { view ->
+                    val lineStart = text.lineStartAt(view.embed.range.first - offset)
+                    val lineEnd = text.lineEndAt(view.embed.range.last - offset)
+                    Cut(lineStart, lineEnd, view)
+                }
 
             val titles = headings
                 .filter { it.offset < text.length }
-                .map { heading -> Cut(lineStart = heading.offset, lineEnd = heading.offset) }
+                .map { heading -> Cut(heading.offset, heading.offset) }
 
-            return (files + titles + queriesOf(text = text)).sortedBy { it.lineStart }
+            return (files + titles + queriesOf(text)).sortedBy { it.lineStart }
         }
 
         /** The ```` ```query ```` blocks of [text], whole: a block that is not closed is no query yet. */
         private fun queriesOf(text: String): List<Cut> {
-            if (!MarkdownBlocks.mayHoldQuery(text = text)) return emptyList()
+            if (!MarkdownBlocks.mayHoldQuery(text)) return emptyList()
             val tracker = FenceTracker()
             val cuts = mutableListOf<Cut>()
             var opened: Int? = null
             var lineStart = 0
 
             while (lineStart < text.length) {
-                val lineEnd = text.lineEndAt(index = lineStart)
+                val lineEnd = text.lineEndAt(lineStart)
 
                 val wasOpen = tracker.isOpen
 
-                tracker.read(text = text, start = lineStart, end = lineEnd)
+                tracker.read(text, lineStart, lineEnd)
 
-                val line = text.substring(startIndex = lineStart, endIndex = lineEnd).trim()
+                val line = text.substring(lineStart, lineEnd).trim()
 
                 val isQueryOpening =
                     !wasOpen &&
                         tracker.isOpen &&
-                        MarkdownBlocks.isQueryOpening(line = line)
+                        MarkdownBlocks.isQueryOpening(line)
 
                 if (isQueryOpening) {
                     opened = lineStart
@@ -125,10 +126,10 @@ sealed interface ReadingSegment {
                 if (wasOpen && !tracker.isOpen) {
                     opened?.let {
                         cuts += queryCut(
-                            text = text,
-                            start = it,
-                            lastLine = lineStart,
-                            end = lineEnd
+                            text,
+                            it,
+                            lineStart,
+                            lineEnd
                         )
                     }
 
@@ -142,19 +143,19 @@ sealed interface ReadingSegment {
         }
 
         private fun queryCut(text: String, start: Int, lastLine: Int, end: Int): Cut {
-            val firstLineEnd = text.indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = start)
+            val firstLineEnd = text.indexOf(StringPatterns.NEW_LINE_CHAR, start)
 
             val yaml = text.substring(
-                startIndex = firstLineEnd + 1,
-                endIndex = lastLine
+                firstLineEnd + 1,
+                lastLine
             )
 
-            val source = text.substring(startIndex = start, endIndex = end)
+            val source = text.substring(start, end)
 
             return Cut(
-                lineStart = start,
-                lineEnd = end,
-                query = Query(text = yaml, source = source)
+                start,
+                end,
+                query = Query(yaml, source)
             )
         }
 

@@ -15,9 +15,8 @@ import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val STATE_BLOCKS =
-    "\n\n```query\nfilters:\n  - property: rating\n    condition: more than\n" +
-        "    value: 99\n```\n\n```query\nsorted: rating\n```\n\n```query\ncolumns: [mood]\n```\n"
+private const val STATE_BLOCKS = "\n\n```query\nfilters:\n  - property: rating\n    condition: more than\n" +
+    "    value: 99\n```\n\n```query\nsorted: rating\n```\n\n```query\ncolumns: [mood]\n```\n"
 private const val OPEN_QUERY =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. Haz clic en Kanban en la barra de la izquierda, luego en Tabla y en Filtros."
 
@@ -33,86 +32,85 @@ fun SuiteBuilder.queryCases() {
 }
 
 private fun SuiteBuilder.queryTab() {
-    automated(id = "2.10-01", title = "The Query tab lists the vault's notes") {
+    automated("2.10-01", "The Query tab lists the vault's notes") {
         openSample()
         openQueryTable()
-        expectText(text = "Add filter")
-        expectText(text = "40 of 40 notes")
+        expectText("Add filter")
+        expectText("40 of 40 notes")
     }
 }
 
 private fun SuiteBuilder.booksByRating() {
     automated(
-        id = "2.10-02",
-        title = "Books by rating list the right notes, in order, and the query stays"
+        "2.10-02",
+        "Books by rating list the right notes, in order, and the query stays"
     ) {
         openSample()
         openQueryTable()
-        addFolderRule(folder = "Books")
-        addRule(property = "rating", condition = "more than", value = "4")
-        expectText(text = "Deep Work")
-        expectText(text = "Dune")
-        expectNoText(text = "Sapiens")
-        click(text = "4")
+        addFolderRule("Books")
+        addRule("rating", "more than", "4")
+        expectText("Deep Work")
+        expectText("Dune")
+        expectNoText("Sapiens")
+        click("4")
         clearText()
-        type(text = "3")
-        press(key = Key.Enter)
-        expectText(text = "Sapiens")
-        sortBy(property = "rating")
-        expectOrderOnScreen(texts = listOf("Sapiens", "Dune"))
-        click(text = "Sort")
-        scrollTo(text = "High first")
-        clickLast(text = "High first")
-        expectOrderOnScreen(texts = listOf("Dune", "Sapiens"))
+        type("3")
+        press(Key.Enter)
+        expectText("Sapiens")
+        sortBy("rating")
+        expectOrderOnScreen(listOf("Sapiens", "Dune"))
+        click("Sort")
+        scrollTo("High first")
+        clickLast("High first")
+        expectOrderOnScreen(listOf("Dune", "Sapiens"))
         relaunch()
-        expectText(text = HOME)
+        expectText(HOME)
         openQueryTable()
-        expectOrderOnScreen(texts = listOf("Dune", "Sapiens"))
+        expectOrderOnScreen(listOf("Dune", "Sapiens"))
     }
 }
 
 private fun SuiteBuilder.projectsAndMeetings() {
     automated(
-        id = "2.10-03",
-        title = "Projects by status and meetings by date list the right notes"
+        "2.10-03",
+        "Projects by status and meetings by date list the right notes"
     ) {
         openSample()
 
         openQueryTable()
-        addFolderRule(folder = "Projects")
-        sortBy(property = "status")
+        addFolderRule("Projects")
+        sortBy("status")
 
         expectOrderOnScreen(
-            texts = listOf("Notekea launch", "Kitchen renovation", "Garden plan", "Trip to Lisbon")
+            listOf("Notekea launch", "Kitchen renovation", "Garden plan", "Trip to Lisbon")
         )
 
-        clickIcon(label = "Remove filter")
-        addFolderRule(folder = "Meetings")
+        clickIcon("Remove filter")
+        addFolderRule("Meetings")
 
-        addRule(property = "date", condition = "after", value = "2026-10-22")
+        addRule("date", "after", "2026-10-22")
 
-        sortBy(property = "date")
+        sortBy("date")
 
         expectOrderOnScreen(
-            texts = listOf("2026-10-23 Design review", "2026-10-24 Budget", "Retro October")
+            listOf("2026-10-23 Design review", "2026-10-24 Budget", "Retro October")
         )
 
-        expectNoText(text = "Vendor call")
+        expectNoText("Vendor call")
 
-        addRule(property = "rating", condition = "more than", value = "high")
+        addRule("rating", "more than", "high")
 
-        expectText(text = "Retro October")
-        expectNoText(text = "No notes match these filters")
+        expectText("Retro October")
+        expectNoText("No notes match these filters")
     }
 }
 
 private fun SuiteBuilder.cellsEditNotes() {
-    manual(id = "2.10-04", reason = ManualReason.EYES) {
+    manual("2.10-04", ManualReason.EYES) {
         prepare(SAMPLE)
-        title(text = "Una celda edita su nota, y una edición en la nota llega a la tabla")
+        title("Una celda edita su nota, y una edición en la nota llega a la tabla")
 
         steps(
-            text =
             "$OPEN_QUERY\n3. Agrega el filtro Carpeta, Books, y las columnas rating y " +
                 "finished.\n4. Cambia el rating de un libro en su celda, pulsa Enter y haz clic " +
                 "en su casilla finished.\n5. Haz clic en el nombre del libro y mira sus " +
@@ -120,7 +118,6 @@ private fun SuiteBuilder.cellsEditNotes() {
         )
 
         expected(
-            text =
             "La tabla muestra cada cambio al instante. La nota tiene el nuevo rating y " +
                 "finished, y el resto de su frontmatter sin cambios. En menos de un segundo " +
                 "después del paso 6 la tabla muestra el nuevo rating de la nota."
@@ -130,55 +127,53 @@ private fun SuiteBuilder.cellsEditNotes() {
 
 private fun SuiteBuilder.savedInANote() {
     automated(
-        id = "2.10-05",
-        title = "A query saved in a note is a table in the note and YAML in its file"
+        "2.10-05",
+        "A query saved in a note is a table in the note and YAML in its file"
     ) {
         openSample()
-        openNote(name = "Reading list", shownText = "Deep Work")
+        openNote("Reading list", "Deep Work")
         openQueryTable()
-        addFolderRule(folder = "Books")
-        click(text = "Save in Reading list")
-        expectText(text = "Saved in Reading list.")
-        click(text = "Save in Reading list")
-        expectText(text = "Reading list already holds this query.")
-        expectFile(path = "$SAMPLE/Books/Reading list.md", containing = "    value: Books\n```")
-        click(text = "Reading list")
+        addFolderRule("Books")
+        click("Save in Reading list")
+        expectText("Saved in Reading list.")
+        click("Save in Reading list")
+        expectText("Reading list already holds this query.")
+        expectFile("$SAMPLE/Books/Reading list.md", containing = "    value: Books\n```")
+        click("Reading list")
         cursorToNoteStart()
-        expectText(text = "Folder is Books")
+        expectText("Folder is Books")
     }
 }
 
 private fun SuiteBuilder.queryStates() {
     automated(
-        id = "2.10-06",
-        title = "A broken block, an unknown property and no match each say so"
+        "2.10-06",
+        "A broken block, an unknown property and no match each say so"
     ) {
         openSample()
-        openNote(name = "Reading list", shownText = "Deep Work")
-        typeAtEnd(part = "Deep Work", text = STATE_BLOCKS)
+        openNote("Reading list", "Deep Work")
+        typeAtEnd("Deep Work", STATE_BLOCKS)
         cursorToNoteStart()
-        expectText(text = "This query can't be read")
-        expectText(text = "Line 1: a query holds only filters, sort and columns.")
-        expectText(text = "0 notes")
+        expectText("This query can't be read")
+        expectText("Line 1: a query holds only filters, sort and columns.")
+        expectText("0 notes")
         // The note is a lazy list: the last block is made once the page is scrolled to it.
-        scrollTo(text = "No note has the property mood.")
-        expectText(text = "No note has the property mood.")
+        scrollTo("No note has the property mood.")
+        expectText("No note has the property mood.")
     }
 }
 
 private fun SuiteBuilder.queryInObsidian() {
-    manual(id = "2.10-07", reason = ManualReason.SYSTEM) {
+    manual("2.10-07", ManualReason.SYSTEM) {
         prepare(SAMPLE)
-        title(text = "Una nota con un bloque de consulta se abre sin cambios en Obsidian")
+        title("Una nota con un bloque de consulta se abre sin cambios en Obsidian")
 
         steps(
-            text =
             "1. Guarda una consulta en Books/Reading list, como en 2.10-05.\n2. Abre esa " +
                 "bóveda en Obsidian y abre la nota, en la vista de lectura y en el modo fuente."
         )
 
         expected(
-            text =
             "Obsidian muestra el bloque como un bloque de código, y el resto de la nota como " +
                 "antes."
         )
@@ -187,40 +182,40 @@ private fun SuiteBuilder.queryInObsidian() {
 
 /** Opens the Kanban tab as its table, with the query's rules, sort and columns unfolded. */
 internal fun CaseScope.openQueryTable() {
-    clickIcon(label = "Kanban")
-    clickIcon(label = "Table")
-    val isFolded = ui.onAllNodes(matcher = hasText(text = "Sort")).fetchSemanticsNodes().isEmpty()
-    if (isFolded) click(text = "Filters", substring = true)
-    expectText(text = "Sort")
+    clickIcon("Kanban")
+    clickIcon("Table")
+    val isFolded = ui.onAllNodes(hasText("Sort")).fetchSemanticsNodes().isEmpty()
+    if (isFolded) click("Filters", true)
+    expectText("Sort")
 }
 
 /** Adds the rule Folder is [folder], from the Add filter button or the + after the last rule. */
 private fun CaseScope.addFolderRule(folder: String) {
     val hasButton = ui
-        .onAllNodes(matcher = hasText(text = "Add filter"))
+        .onAllNodes(hasText("Add filter"))
         .fetchSemanticsNodes()
         .isNotEmpty()
 
-    if (hasButton) click(text = "Add filter") else clickIcon(label = "Add filter")
-    clickLast(text = "Choose…")
-    clickLast(text = folder)
+    if (hasButton) click("Add filter") else clickIcon("Add filter")
+    clickLast("Choose…")
+    clickLast(folder)
 }
 
 /** Adds the rule [property] [condition] [value] after the last one, typing the value. */
 private fun CaseScope.addRule(property: String, condition: String, value: String) {
-    clickIcon(label = "Add filter")
-    clickLast(text = "Folder")
-    clickLast(text = property)
-    clickLast(text = "is")
-    clickLast(text = condition)
-    clickLast(text = "Value")
-    type(text = value)
-    press(key = Key.Enter)
+    clickIcon("Add filter")
+    clickLast("Folder")
+    clickLast(property)
+    clickLast("is")
+    clickLast(condition)
+    clickLast("Value")
+    type(value)
+    press(Key.Enter)
 }
 
 /** Sorts the table by [property], low first. */
 private fun CaseScope.sortBy(property: String) {
-    click(text = "Sort")
-    clickLast(text = property)
-    press(key = Key.Escape)
+    click("Sort")
+    clickLast(property)
+    press(Key.Escape)
 }

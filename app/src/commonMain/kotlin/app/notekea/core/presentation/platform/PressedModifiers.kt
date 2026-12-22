@@ -24,7 +24,7 @@ class PressedModifiers {
     fun tracking(): Modifier = Modifier.pointerInput(this) {
         awaitPointerEventScope {
             while (true) {
-                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                val event = awaitPointerEvent(PointerEventPass.Initial)
 
                 if (event.type == PointerEventType.Press) {
                     isModPressed =

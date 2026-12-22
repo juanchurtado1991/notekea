@@ -32,7 +32,7 @@ object ChunkPacker {
         if (index == 0) return@mapIndexed chunk
         val previous = chunks[index - 1]
 
-        val start = lastUnitStart(body = body, range = previous)
+        val start = lastUnitStart(body, previous)
 
         val fits = ChunkSize.of(body = body, range = start..previous.last) <= ChunkSize.OVERLAP &&
             ChunkSize.of(body = body, range = start..chunk.last) <= ChunkSize.MAX
@@ -42,15 +42,14 @@ object ChunkPacker {
 
     /** Where the last sentence or line of [range] starts. */
     private fun lastUnitStart(body: String, range: IntRange): Int {
-        val text = body.substring(range = range).trimEnd()
+        val text = body.substring(range).trimEnd()
         val lineStart = text.lastIndexOf(char = '\n') + 1
 
         val sentenceStart = SENTENCE_END
             .findAll(input = text)
             .map {
                 it.range.last + 1
-            }
-            .filter { it < text.length }
+            }.filter { it < text.length }
             .lastOrNull() ?: 0
 
         val start = maxOf(lineStart, sentenceStart)
@@ -61,5 +60,5 @@ object ChunkPacker {
             .length
     }
 
-    private val SENTENCE_END = Regex(pattern = "[.!?]\\s+")
+    private val SENTENCE_END = Regex("[.!?]\\s+")
 }

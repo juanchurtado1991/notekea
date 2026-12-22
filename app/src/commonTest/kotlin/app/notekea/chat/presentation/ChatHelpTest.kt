@@ -35,7 +35,7 @@ class ChatHelpTest : ViewModelTestBase() {
     private var route = ""
 
     private val guide = HelpGuide.of(
-        markdown = "# Create a note\nwords: create a note, nueva nota\ntry: create a note called …\n" +
+        "# Create a note\nwords: create a note, nueva nota\ntry: create a note called …\n" +
             "Press {newNote} to create a note."
     )
 
@@ -43,49 +43,49 @@ class ChatHelpTest : ViewModelTestBase() {
     fun setUp() {
         engine.reply = { messages ->
             when {
-                messages.isPrompt(start = "You say how a request") -> route
+                messages.isPrompt("You say how a request") -> route
 
                 messages.isPrompt(
-                    start = "You are the assistant of Notekea, a notes app that runs on the user's " +
+                    "You are the assistant of Notekea, a notes app that runs on the user's " +
                         "computer. Explain"
                 ) -> "Pulsa Ctrl+N."
 
-                messages.isPrompt(start = "You are the assistant of Notekea, a notes app. Say") -> "Recetas y viajes."
+                messages.isPrompt("You are the assistant of Notekea, a notes app. Say") -> "Recetas y viajes."
 
                 else -> "Las notas tienen recetas."
             }
         }
     }
 
-    private fun List<ChatMessage>.isPrompt(start: String): Boolean =
-        first().text.startsWith(prefix = start)
+    private fun List<ChatMessage>.isPrompt(start: String): Boolean = first().text.startsWith(start)
 
     private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
-        return viewModel.state.value.entries.last()
+        return viewModel.state.value.entries
+            .last()
     }
 
     private fun TestScope.started(): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = runner,
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
-            guide = guide
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            runner,
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
+            guide
         )
 
         viewModel.onIntent(
-            intent = ChatIntent.OnNotesChange(
-                notes = listOf(entry(path = "Recipes/Arepas.md"), entry(path = "Travel/Lisbon trip.md"))
+            ChatIntent.OnNotesChange(
+                listOf(entry("Recipes/Arepas.md"), entry("Travel/Lisbon trip.md"))
             )
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         return viewModel
@@ -99,15 +99,18 @@ class ChatHelpTest : ViewModelTestBase() {
             // Help is the chat's own reply: nothing is proposed.
             route = """{"work":"help","skill":"none"}"""
 
-            val entry = asked(viewModel = viewModel, question = "¿cómo creo una nota nueva?")
+            val entry = asked(viewModel, "¿cómo creo una nota nueva?")
 
-            val helpPrompt = engine.generated.last().first().text
+            val helpPrompt = engine.generated
+                .last()
+                .first()
+                .text
 
-            viewModel.onIntent(intent = ChatIntent.OnOfferedClick(id = entry.id))
+            viewModel.onIntent(ChatIntent.OnOfferedClick(entry.id))
 
             assertEquals(
-                expected = listOf<Any?>("Pulsa Ctrl+N.", TurnOutcome.ANSWERED, null, true, "create a note called …"),
-                actual = listOf(
+                listOf<Any?>("Pulsa Ctrl+N.", TurnOutcome.ANSWERED, null, true, "create a note called …"),
+                listOf(
                     entry.answer,
                     entry.outcome,
                     entry.action,
@@ -118,67 +121,69 @@ class ChatHelpTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `what is in the notes is told from the vault's folders and names`() =
-        runTest(testDispatcher) {
-            val viewModel = started()
-            route = """{"work":"overview","skill":"none"}"""
+    fun `what is in the notes is told from the vault's folders and names`() = runTest(testDispatcher) {
+        val viewModel = started()
+        route = """{"work":"overview","skill":"none"}"""
 
-            val entry = asked(viewModel = viewModel, question = "explicame que hay en las notas")
+        val entry = asked(viewModel, "explicame que hay en las notas")
 
-            val vault = engine.generated.last().first().text
+        val vault = engine.generated
+            .last()
+            .first()
+            .text
 
-            assertEquals(
-                expected = listOf<Any?>("Recetas y viajes.", true, true),
-                actual = listOf(entry.answer, "- Recipes (1): Arepas" in vault, "- Travel (1): Lisbon trip" in vault)
-            )
-        }
+        assertEquals(
+            listOf<Any?>("Recetas y viajes.", true, true),
+            listOf(entry.answer, "- Recipes (1): Arepas" in vault, "- Travel (1): Lisbon trip" in vault)
+        )
+    }
 
     @Test
     fun `in Spanish says the last reply again from the chat so far`() = runTest(testDispatcher) {
         val viewModel = started()
         route = """{"work":"overview","skill":"none"}"""
 
-        asked(viewModel = viewModel, question = "what is in my notes?")
+        asked(viewModel, "what is in my notes?")
 
         route = """{"work":"talk","skill":"none"}"""
 
-        val again = asked(viewModel = viewModel, question = "en español")
+        val again = asked(viewModel, "en español")
 
         val talk = engine.generated.last()
 
-        val expected =
-            listOf<Any?>("Las notas tienen recetas.", "Recetas y viajes.", ChatScope.VAULT)
+        val expected = listOf<Any?>("Las notas tienen recetas.", "Recetas y viajes.", ChatScope.VAULT)
 
         assertEquals(
-            expected = expected,
-            actual = listOf(again.answer, talk[talk.size - 2].text, again.scope)
+            expected,
+            listOf(again.answer, talk[talk.size - 2].text, again.scope)
         )
     }
 
     // The code review of 2026-12-01: an answer to choose holding "…" was left in the field, as only the request a
     // help answer offers is.
     @Test
-    fun `a request that follows an answer is asked though it holds an ellipsis`() =
-        runTest(testDispatcher) {
-            val viewModel = started()
-            route = """{"work":"talk","skill":"none"}"""
+    fun `a request that follows an answer is asked though it holds an ellipsis`() = runTest(testDispatcher) {
+        val viewModel = started()
+        route = """{"work":"talk","skill":"none"}"""
 
-            asked(viewModel = viewModel, question = "hola")
+        asked(viewModel, "hola")
 
-            viewModel.onIntent(
-                intent = ChatIntent.OnFollowUp(
-                    id = viewModel.state.value.entries.last().id,
-                    text = "Recetas…"
-                )
+        viewModel.onIntent(
+            ChatIntent.OnFollowUp(
+                viewModel.state.value.entries
+                    .last()
+                    .id,
+                "Recetas…"
             )
+        )
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf("hola", "Recetas…") to "",
-                actual = viewModel.state.value.let { state ->
-                    state.entries.map { it.question } to state.question
-                }
-            )
-        }
+        assertEquals(
+            listOf("hola", "Recetas…") to "",
+            viewModel.state.value.let { state ->
+                state.entries.map { it.question } to state.question
+            }
+        )
+    }
 }

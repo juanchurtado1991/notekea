@@ -34,72 +34,71 @@ class PropertiesSourceScreenTest {
         val intents = mutableListOf<EditorIntent>()
 
         val state = EditorState(
-            notePath = RelativePath(value = NOTE),
-            properties = FrontmatterContent.Invalid(line = 2),
+            RelativePath(NOTE),
+            properties = FrontmatterContent.Invalid(2),
             propertiesSource = BROKEN_SOURCE
         )
 
         UiThread.run {
             scene(intents = intents, state = state).use { scene ->
-                clock.settle(scene = scene)
-                click(scene = scene, position = BROKEN_SOURCE_END)
-                type(scene = scene, text = TYPED)
-                click(scene = scene, position = BODY_TEXT)
+                clock.settle(scene)
+                click(scene, BROKEN_SOURCE_END)
+                type(scene, TYPED)
+                click(scene, BODY_TEXT)
             }
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 PropertyIntent.OnSourceEdit(
-                    path = RelativePath(value = NOTE),
-                    yaml = BROKEN_SOURCE + TYPED
+                    RelativePath(NOTE),
+                    BROKEN_SOURCE + TYPED
                 ),
                 PropertyIntent.OnSourceCommit(
-                    path = RelativePath(value = NOTE),
-                    yaml = BROKEN_SOURCE + TYPED
+                    RelativePath(NOTE),
+                    BROKEN_SOURCE + TYPED
                 )
             ),
-            actual = intents.filterIsInstance<PropertyIntent>()
+            intents.filterIsInstance<PropertyIntent>()
         )
     }
 
     private fun scene(
         intents: MutableList<EditorIntent>,
         state: EditorState
-    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-        NotekeaTheme(darkTheme = false) {
+    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+        NotekeaTheme(false) {
             EditorContent(
-                state = state,
-                buffer = TextFieldState(initialText = BODY),
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = { intents += it }
+                state,
+                TextFieldState(BODY),
+                PreviewPlatformConventions.linux,
+                { intents += it }
             )
         }
     }
 
     private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
-        clock.settle(scene = scene)
+        scene.sendPointerEvent(PointerEventType.Move, position)
+        scene.sendPointerEvent(PointerEventType.Press, position)
+        scene.sendPointerEvent(PointerEventType.Release, position)
+        clock.settle(scene)
     }
 
     @OptIn(InternalComposeUiApi::class)
     private fun type(scene: ImageComposeScene, text: String) {
         text.forEach { char ->
-            val typed =
-                AwtKeyEvent(JPanel(), AwtKeyEvent.KEY_TYPED, 0L, 0, AwtKeyEvent.VK_UNDEFINED, char)
+            val typed = AwtKeyEvent(JPanel(), AwtKeyEvent.KEY_TYPED, 0L, 0, AwtKeyEvent.VK_UNDEFINED, char)
 
             scene.sendKeyEvent(
-                event = KeyEvent(
-                    key = Key.Unknown,
-                    type = KeyEventType.Unknown,
-                    codePoint = char.code,
+                KeyEvent(
+                    Key.Unknown,
+                    KeyEventType.Unknown,
+                    char.code,
                     nativeEvent = typed
                 )
             )
 
-            clock.settle(scene = scene)
+            clock.settle(scene)
         }
     }
 
@@ -111,7 +110,7 @@ class PropertiesSourceScreenTest {
         private const val NOTE = "Recipes/Arepas.md"
         private const val TYPED = "!"
         private const val WIDTH = 900
-        private val BODY_TEXT = Offset(x = 200f, y = 345f)
-        private val BROKEN_SOURCE_END = Offset(x = 600f, y = 215f)
+        private val BODY_TEXT = Offset(200f, 345f)
+        private val BROKEN_SOURCE_END = Offset(600f, 215f)
     }
 }

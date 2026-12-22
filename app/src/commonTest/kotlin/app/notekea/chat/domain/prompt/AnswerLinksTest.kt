@@ -14,18 +14,18 @@ class AnswerLinksTest {
             "fetch https://en.wikipedia.org/wiki/Lisbon: 545,000"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "The status is **active**.",
                 "The total is **9,600 USD**, in Budget 2026.",
                 "Rosa's phone is **8855-2310**.",
                 "Lisbon has 545,000 people [Wikipedia](https://en.wikipedia.org/wiki/Lisbon)."
             ),
-            actual = listOf(
+            listOf(
                 "The status is **active** [site](https://example.com/greenhouse).",
                 "The total is **9,600 USD**, in [Budget 2026](https://example.com/budget-2026).",
                 "Rosa's phone is **8855-2310** [read \"Rosa Quesada\"](https://example.com/notes/Rosa%20Quesada).",
                 "Lisbon has 545,000 people [Wikipedia](https://en.wikipedia.org/wiki/Lisbon)."
-            ).map { AnswerLinks.kept(answer = it, known = known) }
+            ).map { AnswerLinks.kept(it, known) }
         )
     }
 
@@ -36,11 +36,11 @@ class AnswerLinksTest {
         val known = "read \"Arepas\": corn flour and salt"
 
         assertEquals(
-            expected = listOf("Corn flour, from Arepas.", "Corn flour."),
-            actual = listOf(
+            listOf("Corn flour, from Arepas.", "Corn flour."),
+            listOf(
                 "Corn flour, from [Arepas](https://example.com/arepas).",
                 "Corn flour [Quelle](https://example.com/arepas)."
-            ).map { AnswerLinks.kept(answer = it, known = known) }
+            ).map { AnswerLinks.kept(it, known) }
         )
     }
 
@@ -51,10 +51,10 @@ class AnswerLinksTest {
         val answer = "It grows 2.3 million tonnes [FAO](https://www.fao.org/data)."
 
         assertEquals(
-            expected = answer,
-            actual = AnswerLinks.kept(
-                answer = answer,
-                known = "fetch https://FAO.org?lang=en: 2.3 million tonnes"
+            answer,
+            AnswerLinks.kept(
+                answer,
+                "fetch https://FAO.org?lang=en: 2.3 million tonnes"
             )
         )
     }
@@ -68,9 +68,9 @@ class AnswerLinksTest {
         )
 
         assertEquals(
-            expected = listOf("Open 09:30 [abbey.pt](https://abbey.pt/hours).", answers.last()),
-            actual = answers.map {
-                AnswerLinks.kept(answer = it, known = "fetch https://abbey.pt/hours: 09:30")
+            listOf("Open 09:30 [abbey.pt](https://abbey.pt/hours).", answers.last()),
+            answers.map {
+                AnswerLinks.kept(it, "fetch https://abbey.pt/hours: 09:30")
             }
         )
     }
@@ -79,14 +79,14 @@ class AnswerLinksTest {
     @Test
     fun `only the brackets a dropped link left behind go, a task's box and a call's stay`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- [ ] Buy milk\n- [ ] Call `save()`",
                 "The status is active."
             ),
-            actual = listOf(
+            listOf(
                 "- [ ] Buy milk\n- [ ] Call `save()`",
                 "The status is active ([site](https://example.com/greenhouse))."
-            ).map { AnswerLinks.kept(answer = it, known = "") }
+            ).map { AnswerLinks.kept(it, "") }
         )
     }
 
@@ -96,12 +96,12 @@ class AnswerLinksTest {
             "read \"Greenhouse\": status active",
             "fetch https://en.wikipedia.org/wiki/Lisbon: 545,000"
         ).map { found ->
-            FoundAnswerPrompt.answer(task = "what is it?", found = listOf(found)).first().text
+            FoundAnswerPrompt.answer("what is it?", listOf(found)).first().text
         }
 
         assertEquals(
-            expected = listOf(false, true, true, false),
-            actual = listOf(
+            listOf(false, true, true, false),
+            listOf(
                 "[site](https://…)" in asked[0],
                 "never as a link: no web page was read" in asked[0],
                 "[site](https://…)" in asked[1],

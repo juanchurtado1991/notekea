@@ -37,28 +37,28 @@ internal fun ChatAskedOptions(
     modifier: Modifier = Modifier
 ) {
     // Ticked only until an answer is chosen: a view's own state, never the chat's, kept while the list scrolls.
-    var isRemembered by rememberSaveable(remembering) { mutableStateOf(value = false) }
+    var isRemembered by rememberSaveable(remembering) { mutableStateOf(false) }
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+            verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             options.forEach { option ->
                 // A remembered answer is kept before it is asked, so the next turn already reads it.
                 fun choose() {
-                    val line = remembering?.lineFor(option = option)
+                    val line = remembering?.lineFor(option)
                     if (isRemembered && line != null) onRemember(line)
                     isRemembered = false
                     onChoose(option)
                 }
 
                 NotekeaButton(
-                    text = option,
-                    onClick = { choose() },
+                    option,
+                    { choose() },
                     style = NotekeaButtonStyle.SECONDARY
                 )
             }
@@ -66,13 +66,13 @@ internal fun ChatAskedOptions(
 
         if (remembering != null) {
             NotekeaCheckbox(
-                checked = isRemembered,
-                onClick = { isRemembered = !isRemembered },
-                label = replyString(resource = Res.string.chat_remember_choice)
+                isRemembered,
+                { isRemembered = !isRemembered },
+                replyString(Res.string.chat_remember_choice)
             )
 
             Text(
-                text = replyString(Res.string.chat_remember_where, remembering.said),
+                replyString(Res.string.chat_remember_where, remembering.said),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -85,10 +85,10 @@ internal fun ChatAskedOptions(
 private fun ChatAskedOptionsPreview() {
     NotekeaPreviewThemes {
         ChatAskedOptions(
-            options = listOf("Laura Castro", "Laura Méndez"),
+            listOf("Laura Castro", "Laura Méndez"),
             remembering = Remembering(
-                said = "Laura",
-                notes = listOf(RelativePath(value = "People/Laura Castro.md"))
+                "Laura",
+                listOf(RelativePath("People/Laura Castro.md"))
             ),
             onChoose = {},
             onRemember = {}

@@ -13,40 +13,40 @@ import kotlin.test.assertEquals
  */
 class ToolRegistryTest {
     private val read = FakeTool(
-        name = "read",
-        description = "a note's name; you get its text.",
-        arguments = listOf(ToolArgument(name = "note"))
+        "read",
+        "a note's name; you get its text.",
+        listOf(ToolArgument("note"))
     )
 
     private val write = FakeTool(
-        name = "write_note",
-        description = "a new note written from others.",
-        arguments = listOf(
-            ToolArgument(name = "title"),
-            ToolArgument(name = "folder", isRequired = false),
-            ToolArgument(name = "notes", isList = true)
+        "write_note",
+        "a new note written from others.",
+        listOf(
+            ToolArgument("title"),
+            ToolArgument("folder", false),
+            ToolArgument("notes", isList = true)
         ),
-        effect = ToolEffect.PROPOSES
+        ToolEffect.PROPOSES
     )
 
-    private val tasks = FakeTool(name = "tasks", description = "the open tasks.")
+    private val tasks = FakeTool("tasks", "the open tasks.")
 
-    private val registry = ToolRegistry(tools = listOf(read, write, tasks))
+    private val registry = ToolRegistry(listOf(read, write, tasks))
 
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(entry(path = "Recipes/Arepas.md")),
-        task = "read the arepas",
-        openNote = null
+        VAULT,
+        listOf(entry("Recipes/Arepas.md")),
+        "read the arepas",
+        null
     )
 
     @Test
     fun `the prompt lists each tool with its arguments and what it does`() {
         assertEquals(
-            expected = "- read (note): a note's name; you get its text.\n" +
+            "- read (note): a note's name; you get its text.\n" +
                 "- write_note (title, folder, notes): a new note written from others.\n" +
                 "- tasks: the open tasks.",
-            actual = registry.described()
+            registry.described()
         )
     }
 
@@ -56,7 +56,7 @@ class ToolRegistryTest {
         val list = "{\"type\":\"array\",\"maxItems\":12,\"items\":{\"type\":\"string\"}}"
 
         assertEquals(
-            expected = "{\"anyOf\":[" +
+            "{\"anyOf\":[" +
                 "{\"type\":\"object\",\"properties\":{\"tool\":{\"const\":\"read\"},\"note\":$text}," +
                 "\"required\":[\"tool\",\"note\"],\"additionalProperties\":false}," +
                 "{\"type\":\"object\",\"properties\":{\"tool\":{\"const\":\"write_note\"},\"title\":$text," +
@@ -64,65 +64,64 @@ class ToolRegistryTest {
                 "\"additionalProperties\":false}," +
                 "{\"type\":\"object\",\"properties\":{\"tool\":{\"const\":\"tasks\"}}," +
                 "\"required\":[\"tool\"],\"additionalProperties\":false}]}",
-            actual = registry.schema()
+            registry.schema()
         )
     }
 
     @Test
     fun `a tool is found by its name, and a name no tool has by none`() = runTest {
         val call = ToolCall(
-            name = "read",
-            arguments = mapOf("note" to " Arepas ")
+            "read",
+            mapOf("note" to " Arepas ")
         )
 
         assertEquals(
-            expected = listOf<Any?>("read Arepas", null, "Arepas"),
-            actual = listOf<Any?>(
+            listOf<Any?>("read Arepas", null, "Arepas"),
+            listOf<Any?>(
                 registry["read"]?.run(call, context)?.forModel,
                 registry["delete_everything"],
-                call.text(name = "note")
+                call.text("note")
             )
         )
     }
 
     @Test
-    fun `a call made twice is told by its tool and what it acts on, however it is written`() =
-        runTest {
-            val named = ToolCall(
-                name = "read",
-                arguments = mapOf("note" to "arepas")
-            )
+    fun `a call made twice is told by its tool and what it acts on, however it is written`() = runTest {
+        val named = ToolCall(
+            "read",
+            mapOf("note" to "arepas")
+        )
 
-            val byPath = ToolCall(
-                name = "read",
-                arguments = mapOf("note" to "Recipes/Arepas.md")
-            )
+        val byPath = ToolCall(
+            "read",
+            mapOf("note" to "Recipes/Arepas.md")
+        )
 
-            assertEquals(
-                expected = listOf("read:recipes/arepas", "read:recipes/arepas", "tasks:"),
-                actual = listOf(
-                    registry.keyOf(named, context),
-                    registry.keyOf(byPath, context),
-                    registry.keyOf(ToolCall(name = "tasks"), context)
-                )
+        assertEquals(
+            listOf("read:recipes/arepas", "read:recipes/arepas", "tasks:"),
+            listOf(
+                registry.keyOf(named, context),
+                registry.keyOf(byPath, context),
+                registry.keyOf(ToolCall("tasks"), context)
             )
-        }
+        )
+    }
 
     @Test
     fun `what a turn read is kept apart from what held no text, and blind only when nothing held any`() {
         val reads = TurnReads()
-        reads.addEmpty(name = "Scan")
+        reads.addEmpty("Scan")
         val blind = reads.blind
-        reads.add(note = RelativePath(value = "Recipes/Arepas.md"))
-        reads.add(note = RelativePath(value = "Recipes/Arepas.md"))
+        reads.add(RelativePath("Recipes/Arepas.md"))
+        reads.add(RelativePath("Recipes/Arepas.md"))
 
         assertEquals(
-            expected = listOf<Any>(
+            listOf<Any>(
                 listOf("Scan"),
                 listOf("Recipes/Arepas.md"),
                 emptyList<String>()
             ),
-            actual = listOf<Any>(blind, reads.read.map { it.value }, reads.blind)
+            listOf<Any>(blind, reads.read.map { it.value }, reads.blind)
         )
     }
 
@@ -131,21 +130,21 @@ class ToolRegistryTest {
     @Test
     fun `a reason is a short text the grammar asks for before the rest of the call`() {
         val figures = FakeTool(
-            name = "tally",
-            description = "figures.",
-            arguments = listOf(
-                ToolArgument(name = "why", isReason = true),
-                ToolArgument(name = "how")
+            "tally",
+            "figures.",
+            listOf(
+                ToolArgument("why", isReason = true),
+                ToolArgument("how")
             )
         )
 
         val reason = "{\"type\":\"string\",\"maxLength\":240}"
 
         assertEquals(
-            expected = "{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"tool\":{\"const\":\"tally\"}," +
+            "{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"tool\":{\"const\":\"tally\"}," +
                 "\"why\":$reason,\"how\":{\"type\":\"string\"}},\"required\":[\"tool\",\"why\",\"how\"]," +
                 "\"additionalProperties\":false}]}",
-            actual = ToolRegistry(tools = listOf(figures)).schema()
+            ToolRegistry(listOf(figures)).schema()
         )
     }
 }

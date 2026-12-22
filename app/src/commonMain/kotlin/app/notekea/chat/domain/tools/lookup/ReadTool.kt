@@ -18,7 +18,7 @@ import app.notekea.core.notes.domain.RelativePath
  * note it writes is written from. A note with no text to work from is said, never written from.
  */
 class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
-    private val opener = NoteOpener(noteTextCache = noteTextCache)
+    private val opener = NoteOpener(noteTextCache)
 
     override val name = NAME
 
@@ -27,15 +27,15 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             "Leave section out to read it whole; with a heading of its outline, only that part of a long note."
 
     override val arguments = listOf(
-        ToolArgument(name = NOTE),
-        ToolArgument(name = SECTION, isRequired = false)
+        ToolArgument(NOTE),
+        ToolArgument(SECTION, false)
     )
 
     override val effect = ToolEffect.READS
 
     // A note read is listed by its path in the vault ("Read Recipes/Arepas"), however the model named it.
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
-        val named = call.text(name = NOTE)
+        val named = call.text(NOTE)
 
         // A section is another read: the same note read by two of its sections is not a call made twice.
         val section = call
@@ -44,38 +44,38 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ?.let { " › $it" }
             .orEmpty()
 
-        return (context.pathOf(name = named) ?: named) + section
+        return (context.pathOf(named) ?: named) + section
     }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val name = call.text(name = NOTE)
+        val name = call.text(NOTE)
 
         // The open tab is no note when it is a folder or a view: it reads as a name nothing matches.
-        val (note, shown, read) = opener.open(name = name, context = context)
-            ?: return missingOf(name = name, context = context)
+        val (note, shown, read) = opener.open(name, context)
+            ?: return missingOf(name, context)
 
-        val unread = unreadOf(read = read)
+        val unread = unreadOf(read)
 
-        if (read.text.isBlank()) return ToolResult(forModel = "read \"$shown\": $NO_TEXT$unread")
+        if (read.text.isBlank()) return ToolResult("read \"$shown\": $NO_TEXT$unread")
 
-        val section = call.text(name = SECTION)
+        val section = call.text(SECTION)
 
         // A section of a short note is all of it: read by "Highlights", Sprint 44 would hide the points above it.
         val isSection = section.isNotEmpty() && read.text.length > NOTE_CHARS
 
         if (isSection) {
-            return sectionOf(text = read.text, section = section, shown = shown)
+            return sectionOf(read.text, section, shown)
         }
 
-        val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
+        val properties = NoteProperties.of(note = note).joinToString("") { "$it\n" }
 
         // Counted here, not by the model, which counts "how many words does Arepas have?" differently each time.
-        val words = WORDS.findAll(input = read.text).count()
+        val words = WORDS.findAll(read.text).count()
 
         val more = if (read.text.length > NOTE_CHARS) {
             "\n(Its first $NOTE_CHARS of ${read.text.length} characters. A write_from_notes step that names " +
                 "this note reads all of it.)" +
-                LongNote.restOf(text = read.text, task = context.task, shown = NOTE_CHARS)
+                LongNote.restOf(read.text, context.task, NOTE_CHARS)
         } else {
             ""
         }
@@ -86,15 +86,16 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ?.let { ", with its attached ${it.joinToString()}" }
             .orEmpty()
 
-        // Notes on the same topic that write the task's words: an answer waits for them (`docs/agent-figures.md`).
+        // Notes on the same topic that write the task's words: an answer waits for them (`docs/agent-loop.md`, "Figures
+        // and topics").
         val topic = TopicNotes.of(
-            note = note,
-            text = read.text,
-            context = context,
-            cache = noteTextCache
+            note,
+            read.text,
+            context,
+            noteTextCache
         )
 
-        context.reads.relate(notes = topic)
+        context.reads.relate(topic)
 
         val also = topic
             .takeIf { it.isNotEmpty() }
@@ -104,11 +105,11 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ) { it.bare() }
             .orEmpty()
 
-        val apart = TicksApart.of(note = note, context = context)
+        val apart = TicksApart.of(note, context)
 
         return ToolResult(
-            forModel = "read \"$shown\" ($words words$with):\n$properties" +
-                "${CalloutText.plain(text = read.text.take(n = NOTE_CHARS))}$more$unread$also$apart"
+            "read \"$shown\" ($words words$with):\n$properties" +
+                "${CalloutText.plain(read.text.take(NOTE_CHARS))}$more$unread$also$apart"
         )
     }
 
@@ -120,9 +121,9 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     // One part of a long note, by its heading, its subheadings with it; a heading the note lacks gets its headings.
     private fun sectionOf(text: String, section: String, shown: String): ToolResult {
-        val parts = TextOutline.of(text = text)
+        val parts = TextOutline.of(text)
 
-        val part = TextOutline.find(parts = parts, section = section)
+        val part = TextOutline.find(parts, section)
 
         if (part == null) {
             val headings = parts
@@ -131,11 +132,11 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
                 .ifEmpty { "none" }
 
             return ToolResult(
-                forModel = "read \"$shown\": no section \"$section\". Its headings: $headings."
+                "read \"$shown\": no section \"$section\". Its headings: $headings."
             )
         }
 
-        val whole = part.textIn(text = text)
+        val whole = part.textIn(text)
 
         val more = if (whole.length > SECTION_CHARS) {
             "\n(Its first $SECTION_CHARS of ${whole.length} characters: read one of its subsections for the rest.)"
@@ -144,9 +145,9 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         }
 
         return ToolResult(
-            forModel = "read \"$shown\", section \"${part.heading}\" " +
-                "(${TextOutline.wordsIn(text = whole)} words):\n" +
-                "${CalloutText.plain(text = whole.take(n = SECTION_CHARS))}$more"
+            "read \"$shown\", section \"${part.heading}\" " +
+                "(${TextOutline.wordsIn(whole)} words):\n" +
+                "${CalloutText.plain(whole.take(SECTION_CHARS))}$more"
         )
     }
 
@@ -154,17 +155,16 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun missingOf(name: String, context: ToolContext): ToolResult {
         val isElsewhere = context.noteNamed(name = name) != null
         val why = if (isElsewhere) OUTSIDE else "no note of that name."
-        return ToolResult(forModel = "read \"$name\": $why")
+        return ToolResult("read \"$name\": $why")
     }
 
     companion object {
         const val NAME = "read"
-        private const val OUTSIDE =
-            "not in the note or the folder this question is asked of; answer from those only."
+        private const val OUTSIDE = "not in the note or the folder this question is asked of; answer from those only."
         const val NOTE = "note"
         const val SECTION = "section"
         private const val SECTION_CHARS = 6_000
-        private val WORDS = Regex(pattern = "[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*")
+        private val WORDS = Regex("[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*")
         private const val NO_TEXT = "nothing found: this note holds no text to work from."
         private const val NOTE_CHARS = 2_500
     }

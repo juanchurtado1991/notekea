@@ -25,12 +25,12 @@ public object Breadcrumbs {
 
             if (last?.name == step) {
                 steps[steps.lastIndex] = last.copy(
-                    time = time,
+                    time,
                     count = last.count + 1
                 )
             } else {
                 steps.addLast(
-                    Step(time = time, name = step, count = 1)
+                    Step(time, step, 1)
                 )
             }
 

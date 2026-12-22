@@ -32,7 +32,7 @@ internal fun vaultErrorMessage(
     platformConventions: PlatformConventions
 ): String {
     val shown: (String) -> String = {
-        displayPath(path = it, platformConventions = platformConventions)
+        displayPath(it, platformConventions)
     }
 
     return when (error) {
@@ -58,7 +58,7 @@ internal fun vaultErrorMessage(
         }
 
         VaultError.InvalidName -> {
-            stringResource(resource = Res.string.error_vault_invalid_name)
+            stringResource(Res.string.error_vault_invalid_name)
         }
 
         is VaultError.PermissionDenied -> {
@@ -69,15 +69,15 @@ internal fun vaultErrorMessage(
         }
 
         VaultError.RepositoryBadAddress -> {
-            stringResource(resource = Res.string.error_vault_repository_address)
+            stringResource(Res.string.error_vault_repository_address)
         }
 
         VaultError.RepositoryRefused -> {
-            stringResource(resource = Res.string.error_vault_repository_refused)
+            stringResource(Res.string.error_vault_repository_refused)
         }
 
         VaultError.RepositoryOffline -> {
-            stringResource(resource = Res.string.error_vault_repository_offline)
+            stringResource(Res.string.error_vault_repository_offline)
         }
 
         is VaultError.RepositoryFailed -> {
@@ -90,20 +90,20 @@ internal fun vaultErrorMessage(
 @Composable
 private fun vaultErrorMessagePreview() {
     val errors = listOf(
-        VaultError.CreationFailed(path = PREVIEW_PATH),
-        VaultError.FolderAlreadyExists(path = PREVIEW_PATH),
-        VaultError.FolderMissing(path = PREVIEW_PATH),
+        VaultError.CreationFailed(PREVIEW_PATH),
+        VaultError.FolderAlreadyExists(PREVIEW_PATH),
+        VaultError.FolderMissing(PREVIEW_PATH),
         VaultError.InvalidName,
-        VaultError.PermissionDenied(path = PREVIEW_PATH)
+        VaultError.PermissionDenied(PREVIEW_PATH)
     )
 
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             errors.forEach {
                 Text(
-                    text = vaultErrorMessage(
-                        error = it,
-                        platformConventions = WelcomePreviewData.platformConventions
+                    vaultErrorMessage(
+                        it,
+                        WelcomePreviewData.platformConventions
                     ),
                     style = MaterialTheme.typography.bodySmall
                 )

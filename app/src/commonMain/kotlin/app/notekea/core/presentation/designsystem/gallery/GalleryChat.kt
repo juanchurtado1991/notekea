@@ -19,8 +19,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val CHAT_TITLE = "Chat"
 private const val CHAT_ANSWER = "The dough takes two and a half cups of water"
-private const val CHAT_SNIPPET =
-    "Mix 2½ cups of warm water with the salt, then add the corn flour little by little."
+private const val CHAT_SNIPPET = "Mix 2½ cups of warm water with the salt, then add the corn flour little by little."
 private const val CHAT_PLACEHOLDER = "Ask your notes…"
 private const val CHAT_SEND = "Send"
 private const val CHAT_STOP = "Stop"
@@ -30,32 +29,32 @@ private const val PROMPT_WIDTH_DP = 360
 /** The chat's pieces: an answer's citation chips, and the question field, which sends and, while running, stops. */
 @Composable
 internal fun ChatSection() {
-    Text(text = CHAT_TITLE, style = MaterialTheme.typography.titleMedium)
+    Text(CHAT_TITLE, style = MaterialTheme.typography.titleMedium)
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = CHAT_ANSWER)
+        Text(CHAT_ANSWER)
 
         (1..CHAT_CITATIONS).forEach {
-            NotekeaCitationChip(number = it, snippet = CHAT_SNIPPET, onClick = {})
+            NotekeaCitationChip(it, CHAT_SNIPPET, {})
         }
     }
 
-    var question by remember { mutableStateOf(value = "") }
-    var isRunning by remember { mutableStateOf(value = false) }
+    var question by remember { mutableStateOf("") }
+    var isRunning by remember { mutableStateOf(false) }
 
     NotekeaPromptField(
-        value = question,
-        onValueChange = { question = it },
-        placeholder = CHAT_PLACEHOLDER,
-        sendLabel = CHAT_SEND,
-        stopLabel = CHAT_STOP,
-        isRunning = isRunning,
-        canSend = question.isNotBlank(),
-        onSend = { isRunning = true },
-        onStop = { isRunning = false },
-        modifier = Modifier.width(width = PROMPT_WIDTH_DP.dp)
+        question,
+        { question = it },
+        CHAT_PLACEHOLDER,
+        CHAT_SEND,
+        CHAT_STOP,
+        isRunning,
+        question.isNotBlank(),
+        { isRunning = true },
+        { isRunning = false },
+        Modifier.width(PROMPT_WIDTH_DP.dp)
     )
 }

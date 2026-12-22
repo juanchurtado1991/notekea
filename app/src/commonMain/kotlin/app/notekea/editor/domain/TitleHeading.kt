@@ -14,8 +14,8 @@ object TitleHeading {
      */
     fun endOf(text: CharSequence, title: String): Int? {
         val lineEnd = text.indexOf(char = NEW_LINE_CHAR).takeIf { it >= 0 } ?: text.length
-        val line = text.substring(startIndex = 0, endIndex = lineEnd).trim()
-        val marks = LineMarks.of(line = line)
+        val line = text.substring(0, lineEnd).trim()
+        val marks = LineMarks.of(line)
         val isFirstLevel = marks.headingLevel == 1 && marks.blockStart == 0
         val isTitle = isFirstLevel && marks.headingTitle == title.trim()
         if (!isTitle) return null
@@ -32,6 +32,5 @@ object TitleHeading {
     }
 
     /** Whether [block], a block of the note, is the heading alone: hiding it hides nothing else. */
-    fun isAlone(block: CharSequence, title: String): Boolean =
-        endOf(text = block, title = title) == block.length
+    fun isAlone(block: CharSequence, title: String): Boolean = endOf(text = block, title = title) == block.length
 }

@@ -18,7 +18,7 @@ class FakeActionRunner : ActionRunner {
     val undone = mutableListOf<DonePlan>()
     val themes = mutableListOf<String>()
     var found = FoundNotes()
-    var done = DonePlan(id = 1)
+    var done = DonePlan(1)
 
     // A find that fails with it, when set.
     var problem: ActionProblem? = null
@@ -29,7 +29,7 @@ class FakeActionRunner : ActionRunner {
         notes: Collection<NoteEntry>
     ): Outcome<FoundNotes, ActionProblem> {
         asked += step
-        return problem?.let { Outcome.Failure(error = it) } ?: Outcome.Success(value = found)
+        return problem?.let { Outcome.Failure(it) } ?: Outcome.Success(found)
     }
 
     override suspend fun run(
@@ -38,7 +38,7 @@ class FakeActionRunner : ActionRunner {
         notes: Collection<NoteEntry>
     ): Outcome<DonePlan, ActionProblem> {
         ran += steps
-        return Outcome.Success(value = done)
+        return Outcome.Success(done)
     }
 
     override suspend fun setTheme(theme: String): Boolean {
@@ -48,6 +48,6 @@ class FakeActionRunner : ActionRunner {
 
     override suspend fun undo(vaultPath: String, done: DonePlan): Outcome<Unit, ActionProblem> {
         undone += done
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

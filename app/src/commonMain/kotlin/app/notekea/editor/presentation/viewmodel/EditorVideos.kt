@@ -42,10 +42,10 @@ internal class EditorVideos(
     /** Puts [video], of YouTube, in the note as pasting its address does: without a title, it gets its own. */
     fun add(video: PieceContent.Title) {
         textEdits.format(
-            action = FormatAction.Embed(markdown = PieceText.write(content = video))
+            FormatAction.Embed(PieceText.write(video))
         )
 
-        describe(video = video)
+        describe(video)
     }
 
     /**
@@ -54,16 +54,16 @@ internal class EditorVideos(
      */
     fun describe(video: PieceContent.Title) {
         val note = host.state.value.notePath ?: return
-        val id = YouTubeLinks.idOf(url = video.address) ?: return
+        val id = YouTubeLinks.idOf(video.address) ?: return
         val writtenAt = host.buffer.selection.min
 
         host.launch {
-            val title = tools.youTubeDetails.fetch(id = id)
-            val isDropped = title == null || !host.state.value.isOpen(path = note)
+            val title = tools.youTubeDetails.fetch(id)
+            val isDropped = title == null || !host.state.value.isOpen(note)
             if (isDropped) return@launch
 
             if (video.title.isBlank()) {
-                giveTitle(video = video, title = title, writtenAt = writtenAt)
+                giveTitle(video, title, writtenAt)
             }
 
             // The picture is there now, and the text may have stayed the same.
@@ -76,16 +76,16 @@ internal class EditorVideos(
      * the same untitled embed can be in the note already (one whose title never came).
      */
     private fun giveTitle(video: PieceContent.Title, title: String, writtenAt: Int) {
-        val embed = PieceText.write(content = video)
+        val embed = PieceText.write(video)
 
         host.buffer.edit {
-            val at = nearestIndexOf(text = toString(), part = embed, end = writtenAt)
+            val at = nearestIndexOf(toString(), embed, writtenAt)
 
             if (at >= 0) {
                 replace(
-                    start = at,
-                    end = at + embed.length,
-                    text = PieceText.write(content = video.copy(title = title))
+                    at,
+                    at + embed.length,
+                    PieceText.write(video.copy(title))
                 )
             }
         }
@@ -94,16 +94,16 @@ internal class EditorVideos(
     /** Where the copy of [part] in [text] that ends nearest to [end] starts, or -1 when [text] has none. */
     private fun nearestIndexOf(text: String, part: String, end: Int): Int {
         var nearest = -1
-        var at = text.indexOf(string = part)
+        var at = text.indexOf(part)
 
         while (at >= 0) {
-            val distance = abs(n = at + part.length - end)
-            val isNearer = nearest < 0 || distance < abs(n = nearest + part.length - end)
+            val distance = abs(at + part.length - end)
+            val isNearer = nearest < 0 || distance < abs(nearest + part.length - end)
             if (isNearer) nearest = at
 
             at = text.indexOf(
-                string = part,
-                startIndex = at + 1
+                part,
+                at + 1
             )
         }
 
@@ -120,32 +120,32 @@ internal class EditorVideos(
         val name = source
             .absolutePath
             .substringAfterLast(delimiter = '/')
-            .substringAfterLast(delimiter = '\\')
+            .substringAfterLast('\\')
 
         val isVideo = AttachmentKind.of(name = name) == AttachmentKind.VIDEO
 
         val isOver = isVideo && tools.videoCompressor.isOverLimit(
-            source = source.absolutePath,
-            maxBytes = VideoLimits.MAX_BYTES
+            source.absolutePath,
+            VideoLimits.MAX_BYTES
         )
 
         if (!isOver) return source
 
         // One video at a time: two at once ran two FFmpegs, and Cancel stopped only the newest.
-        return compressing.withLock { compressed(source = source, name = name) }
+        return compressing.withLock { compressed(source, name) }
     }
 
     /** Lets go of [small], the compressed copy of [source] once it is attached; the video it came from stays. */
     suspend fun discardCopy(small: AttachmentSource, source: AttachmentSource) {
         val copy = (small as? AttachmentSource.File)?.takeIf { small != source } ?: return
-        tools.videoCompressor.discard(path = copy.absolutePath)
+        tools.videoCompressor.discard(copy.absolutePath)
     }
 
     private suspend fun compressed(source: AttachmentSource.File, name: String): AttachmentSource? {
         var small: AttachmentSource? = null
 
         host.reduce {
-            it.copy(videoCompression = VideoCompression(name = name), compressError = null)
+            it.copy(videoCompression = VideoCompression(name), compressError = null)
         }
 
         coroutineScope {
@@ -153,7 +153,7 @@ internal class EditorVideos(
                 tools
                     .videoCompressor
                     .compress(source = source.absolutePath, maxBytes = VideoLimits.MAX_BYTES)
-                    .collect { step -> small = onCompressStep(step = step) ?: small }
+                    .collect { step -> small = onCompressStep(step) ?: small }
             }
         }
 
@@ -167,11 +167,11 @@ internal class EditorVideos(
     private fun onCompressStep(step: CompressStep): AttachmentSource? {
         when (step) {
             is CompressStep.Downloading -> {
-                showProgress(isDownloading = true, fraction = step.fraction)
+                showProgress(true, step.fraction)
             }
 
             is CompressStep.Compressing -> {
-                showProgress(isDownloading = false, fraction = step.fraction)
+                showProgress(false, step.fraction)
             }
 
             is CompressStep.Failed -> {
@@ -179,7 +179,7 @@ internal class EditorVideos(
             }
 
             is CompressStep.Done -> {
-                return AttachmentSource.File(absolutePath = step.path)
+                return AttachmentSource.File(step.path)
             }
         }
 

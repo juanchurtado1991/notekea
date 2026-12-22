@@ -27,35 +27,35 @@ class ChatReplyLanguageTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
 
     @Test
-    fun `a question too short to tell its language is replied to in the chat's`() =
-        runTest(testDispatcher) {
-            engine.reply = { ANSWER }
+    fun `a question too short to tell its language is replied to in the chat's`() = runTest(testDispatcher) {
+        engine.reply = { ANSWER }
 
-            val viewModel = chatViewModel(
-                engine = engine,
-                store = FakeNoteContentStore(),
-                index = FakeVectorIndex(),
-                embedder = FakeTextEmbedder(),
-                runner = FakeActionRunner(),
-                history = FakeChatHistoryStore(),
-                clipboard = FakeTextClipboard()
-            )
+        val viewModel = chatViewModel(
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
+        )
 
-            viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = emptyList()))
-            viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
-            advanceUntilIdle()
-            asked(viewModel = viewModel, question = SPANISH_QUESTION)
-            asked(viewModel = viewModel, question = "ok")
+        viewModel.onIntent(ChatIntent.OnNotesChange(emptyList()))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+        advanceUntilIdle()
+        asked(viewModel, SPANISH_QUESTION)
+        asked(viewModel, "ok")
 
-            assertEquals(
-                expected = listOf(ReplyLanguage.SPANISH, ReplyLanguage.SPANISH),
-                actual = viewModel.state.value.entries.map { it.language }
-            )
-        }
+        assertEquals(
+            listOf(ReplyLanguage.SPANISH, ReplyLanguage.SPANISH),
+            viewModel.state.value.entries
+                .map { it.language }
+        )
+    }
 
     private fun TestScope.asked(viewModel: ChatViewModel, question: String) {
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
     }
 

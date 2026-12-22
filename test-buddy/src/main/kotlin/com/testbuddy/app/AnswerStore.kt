@@ -33,11 +33,11 @@ internal class AnswerStore(private val file: Path) {
             listOf(
                 answer.id,
                 FAILED,
-                LineEscape.escape(text = answer.note),
+                LineEscape.escape(answer.note),
                 answer.screenshot.orEmpty()
             ) + answer.steps.map(LineEscape::escape)
         }
-    }.joinToString(separator = SEPARATOR)
+    }.joinToString(SEPARATOR)
 
     private fun parse(line: String): ManualAnswer? {
         val fields = line.split(SEPARATOR)
@@ -46,19 +46,19 @@ internal class AnswerStore(private val file: Path) {
 
         return when (fields.getOrNull(1)) {
             PASSED -> {
-                ManualAnswer.Passed(id = id)
+                ManualAnswer.Passed(id)
             }
 
             NOT_RUN -> {
-                ManualAnswer.NotRun(id = id)
+                ManualAnswer.NotRun(id)
             }
 
             FAILED -> {
                 ManualAnswer.Failed(
-                    id = id,
-                    note = LineEscape.unescape(text = fields.getOrElse(2) { "" }),
-                    screenshot = fields.getOrNull(3)?.takeIf { it.isNotBlank() },
-                    steps = fields.drop(n = 4).map(LineEscape::unescape)
+                    id,
+                    LineEscape.unescape(fields.getOrElse(2) { "" }),
+                    fields.getOrNull(3)?.takeIf { it.isNotBlank() },
+                    fields.drop(n = 4).map(LineEscape::unescape)
                 )
             }
 

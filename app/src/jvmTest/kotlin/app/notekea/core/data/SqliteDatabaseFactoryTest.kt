@@ -25,15 +25,15 @@ class SqliteDatabaseFactoryTest {
         SqliteDatabaseFactory(appDataDirectory = appData.toString())
             .create()
             .noteCacheQueries
-            .upsertNote(vault = VAULT, path = NOTE, size = null, modified_at = null, title = TITLE)
+            .upsertNote(VAULT, NOTE, null, null, TITLE)
 
-        val reopened = SqliteDatabaseFactory(appDataDirectory = appData.toString()).create()
+        val reopened = SqliteDatabaseFactory(appData.toString()).create()
 
-        assertTrue(actual = appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME).exists())
+        assertTrue(appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME).exists())
 
         assertEquals(
-            expected = listOf(TITLE),
-            actual = reopened
+            listOf(TITLE),
+            reopened
                 .noteCacheQueries
                 .selectNotes(vault = VAULT)
                 .executeAsList()
@@ -45,23 +45,24 @@ class SqliteDatabaseFactoryTest {
     fun `a cache from before text tags is migrated and emptied, so every note is read again`() {
         Files.createDirectories(appData)
 
-        DriverManager.getConnection(
-            URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
-        ).use {
-            it.createStatement().use { statement ->
-                VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
+        DriverManager
+            .getConnection(
+                URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+            ).use {
+                it.createStatement().use { statement ->
+                    VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
+                }
             }
-        }
 
         val queries = SqliteDatabaseFactory(
-            appDataDirectory = appData.toString()
+            appData.toString()
         ).create().noteCacheQueries
 
-        queries.insertTextTag(vault = VAULT, path = NOTE, position = 0, tag = TITLE)
+        queries.insertTextTag(VAULT, NOTE, 0, TITLE)
 
         assertEquals(
-            expected = emptyList<String>() to listOf(TITLE),
-            actual = queries
+            emptyList<String>() to listOf(TITLE),
+            queries
                 .selectNotes(vault = VAULT)
                 .executeAsList()
                 .map { it.path } to
@@ -76,31 +77,32 @@ class SqliteDatabaseFactoryTest {
     fun `an older database gains the reason a note is left out of the index`() {
         Files.createDirectories(appData)
 
-        DriverManager.getConnection(
-            URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
-        ).use {
-            it.createStatement().use { statement ->
-                VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
+        DriverManager
+            .getConnection(
+                URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+            ).use {
+                it.createStatement().use { statement ->
+                    VERSION_1_SCHEMA.forEach { sql -> statement.executeUpdate(sql) }
+                }
             }
-        }
 
         val queries = SqliteDatabaseFactory(
-            appDataDirectory = appData.toString()
+            appData.toString()
         ).create().noteIndexStateQueries
 
         queries.upsertState(
-            vault = VAULT,
-            path = NOTE,
-            content_hash = "",
-            size = null,
-            modified_at = null,
-            version = "v1",
-            skip_reason = "TOO_LARGE"
+            VAULT,
+            NOTE,
+            "",
+            null,
+            null,
+            "v1",
+            "TOO_LARGE"
         )
 
         assertEquals(
-            expected = listOf("TOO_LARGE"),
-            actual = queries
+            listOf("TOO_LARGE"),
+            queries
                 .selectStates(vault = VAULT)
                 .executeAsList()
                 .map { it.skip_reason }
@@ -110,13 +112,13 @@ class SqliteDatabaseFactoryTest {
     @Test
     fun `a file that is not a database is replaced by an empty one`() {
         Files.createDirectories(appData)
-        appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME).writeText(text = GARBAGE)
+        appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME).writeText(GARBAGE)
 
-        val database = SqliteDatabaseFactory(appDataDirectory = appData.toString()).create()
+        val database = SqliteDatabaseFactory(appData.toString()).create()
 
         assertEquals(
-            expected = emptyList(),
-            actual = database.noteCacheQueries.selectNotes(vault = VAULT).executeAsList()
+            emptyList(),
+            database.noteCacheQueries.selectNotes(VAULT).executeAsList()
         )
     }
 
@@ -134,8 +136,7 @@ class SqliteDatabaseFactoryTest {
             "PRAGMA user_version = 1"
         )
         private const val APP_DATA_FOLDER = "notekea"
-        private const val GARBAGE =
-            "this is not a SQLite database, it is a note someone saved here by mistake"
+        private const val GARBAGE = "this is not a SQLite database, it is a note someone saved here by mistake"
         private const val NOTE = "Welcome.md"
         private const val TEMP_PREFIX = "notekea-database"
         private const val TITLE = "Welcome"

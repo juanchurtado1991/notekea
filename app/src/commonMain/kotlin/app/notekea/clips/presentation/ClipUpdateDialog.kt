@@ -47,26 +47,26 @@ fun ClipUpdateDialog(state: ClipState, onIntent: (ClipIntent) -> Unit) {
     val done = state.update as? UpdateStep.Done
 
     NotekeaFormDialog(
-        title = stringResource(resource = Res.string.clip_update_title),
-        onDismiss = dismiss,
-        modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp)
+        stringResource(Res.string.clip_update_title),
+        dismiss,
+        Modifier.width(DIALOG_WIDTH_DP.dp)
     ) {
         val reading = state.update as? UpdateStep.Reading
 
         when {
-            done != null -> Summary(done = done)
+            done != null -> Summary(done)
             state.hasUpdateFailed -> Failure()
-            else -> Progress(reading = reading)
+            else -> Progress(reading)
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End
+            Modifier.fillMaxWidth(),
+            Arrangement.End
         ) {
             val isOver = done != null || state.hasUpdateFailed
             val close = if (isOver) Res.string.clip_update_close else Res.string.clip_cancel
             val style = if (isOver) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.TEXT
-            NotekeaButton(text = stringResource(resource = close), onClick = dismiss, style = style)
+            NotekeaButton(stringResource(close), dismiss, style = style)
         }
     }
 }
@@ -74,18 +74,18 @@ fun ClipUpdateDialog(state: ClipState, onIntent: (ClipIntent) -> Unit) {
 @Composable
 private fun Progress(reading: UpdateStep.Reading?) {
     val text = if (reading == null) {
-        stringResource(resource = Res.string.clip_update_starting)
+        stringResource(Res.string.clip_update_starting)
     } else {
         stringResource(
             Res.string.clip_update_reading,
             reading.done + 1,
             reading.total,
-            reading.url.substringAfter(delimiter = "://")
+            reading.url.substringAfter("://")
         )
     }
 
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 2,
@@ -93,13 +93,13 @@ private fun Progress(reading: UpdateStep.Reading?) {
     )
 
     val fraction = reading?.let {
-        it.done.toFloat() / it.total.coerceAtLeast(minimumValue = 1)
+        it.done.toFloat() / it.total.coerceAtLeast(1)
     }
 
     NotekeaProgressBar(
-        label = stringResource(resource = Res.string.clip_update_title),
-        fraction = fraction,
-        modifier = Modifier.fillMaxWidth()
+        stringResource(Res.string.clip_update_title),
+        fraction,
+        Modifier.fillMaxWidth()
     )
 }
 
@@ -107,7 +107,7 @@ private fun Progress(reading: UpdateStep.Reading?) {
 @Composable
 private fun Failure() {
     Text(
-        text = stringResource(resource = Res.string.settings_web_failed),
+        stringResource(Res.string.settings_web_failed),
         style = MaterialTheme.typography.bodyMedium
     )
 }
@@ -117,7 +117,7 @@ private fun Summary(done: UpdateStep.Done) {
     val total = done.updated.size + done.added.size + done.unchanged + done.failed
 
     val text = if (total == 0) {
-        stringResource(resource = Res.string.clip_update_none)
+        stringResource(Res.string.clip_update_none)
     } else {
         stringResource(
             Res.string.clip_update_done,
@@ -127,11 +127,11 @@ private fun Summary(done: UpdateStep.Done) {
         )
     }
 
-    Text(text = text, style = MaterialTheme.typography.bodyMedium)
+    Text(text, style = MaterialTheme.typography.bodyMedium)
 
     if (done.failed > 0) {
         Text(
-            text = stringResource(Res.string.clip_update_failed, done.failed),
+            stringResource(Res.string.clip_update_failed, done.failed),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -142,29 +142,29 @@ private fun Summary(done: UpdateStep.Done) {
 @Composable
 private fun ClipUpdateDialogPreview() {
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
             ClipUpdateDialog(
-                state = ClipState(
+                ClipState(
                     isUpdateShown = true,
                     update = UpdateStep.Reading(
-                        done = 11,
-                        total = 45,
-                        url = "https://developer.android.com/develop/ui/compose/layouts"
+                        11,
+                        45,
+                        "https://developer.android.com/develop/ui/compose/layouts"
                     )
                 ),
-                onIntent = {}
+                {}
             )
 
             ClipUpdateDialog(
-                state = ClipState(
+                ClipState(
                     isUpdateShown = true,
                     update = UpdateStep.Done(
-                        updated = listOf(RelativePath(value = "Web sources/Docs.md")),
+                        listOf(RelativePath("Web sources/Docs.md")),
                         unchanged = 27,
                         failed = 1
                     )
                 ),
-                onIntent = {}
+                {}
             )
         }
     }

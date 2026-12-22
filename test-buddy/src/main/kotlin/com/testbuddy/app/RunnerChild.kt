@@ -17,9 +17,9 @@ internal fun runAutomatedCases(suite: Suite, workFolder: Path, out: PrintStream 
     }
 
     SuiteRunner(suite = suite, workFolder = workFolder).run(
-        onStart = { send(RunnerEvent.Started(id = it.id)) },
-        onStep = { send(RunnerEvent.Step(text = it)) },
-        onResult = { send(RunnerEvent.Ended(result = it)) }
+        onStart = { send(RunnerEvent.Started(it.id)) },
+        onStep = { send(RunnerEvent.Step(it)) },
+        onResult = { send(RunnerEvent.Ended(it)) }
     )
 
     send(RunnerEvent.Done)

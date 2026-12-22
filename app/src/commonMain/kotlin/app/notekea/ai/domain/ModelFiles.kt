@@ -14,11 +14,11 @@ object ModelFiles {
         model: ChatModel,
         reranker: ModelFile
     ): List<ModelFile> = of(model = model, reranker = reranker).filterNot {
-        storage.isInstalled(file = it)
+        storage.isInstalled(it)
     }
 
     /** Whether a chat model of [catalog] is installed, which the reranker is kept for. */
     suspend fun isRerankerServing(storage: ModelStorage, catalog: ModelCatalog): Boolean = catalog
         .models
-        .any { storage.isInstalled(file = it.file) }
+        .any { storage.isInstalled(it.file) }
 }

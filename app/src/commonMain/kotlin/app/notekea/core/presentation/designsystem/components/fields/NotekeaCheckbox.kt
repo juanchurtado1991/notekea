@@ -50,14 +50,14 @@ fun NotekeaCheckbox(
     size: Int = DEFAULT_SIZE_DP
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(size = CORNER_DP.dp)
+    val shape = RoundedCornerShape(CORNER_DP.dp)
 
     val state = stringResource(
-        resource = if (checked) Res.string.checkbox_checked else Res.string.checkbox_unchecked
+        if (checked) Res.string.checkbox_checked else Res.string.checkbox_unchecked
     )
 
     Box(
-        modifier = modifier
+        modifier
             .size(size = size.dp)
             .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)
@@ -66,21 +66,20 @@ fun NotekeaCheckbox(
                 width = NotekeaDimensions.BorderWidth,
                 color = if (checked) colors.primary else colors.outline,
                 shape = shape
-            )
-            .clickable(role = Role.Checkbox, onClick = onClick)
+            ).clickable(role = Role.Checkbox, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .semantics {
                 contentDescription = label
                 stateDescription = state
             },
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         if (checked) {
             Icon(
-                imageVector = NotekeaIcons.Checked,
-                contentDescription = null,
-                modifier = Modifier.size(size = (size * CHECK_SIZE_RATIO).dp),
-                tint = colors.onPrimary
+                NotekeaIcons.Checked,
+                null,
+                Modifier.size((size * CHECK_SIZE_RATIO).dp),
+                colors.onPrimary
             )
         }
     }
@@ -91,12 +90,12 @@ fun NotekeaCheckbox(
 private fun NotekeaCheckboxPreview() {
     NotekeaPreviewThemes {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NotekeaCheckbox(checked = false, onClick = {}, label = PREVIEW_LABEL)
-            NotekeaCheckbox(checked = true, onClick = {}, label = PREVIEW_LABEL)
-            NotekeaCheckbox(checked = true, onClick = {}, label = PREVIEW_LABEL, size = 20)
+            NotekeaCheckbox(false, {}, PREVIEW_LABEL)
+            NotekeaCheckbox(true, {}, PREVIEW_LABEL)
+            NotekeaCheckbox(true, {}, PREVIEW_LABEL, size = 20)
         }
     }
 }

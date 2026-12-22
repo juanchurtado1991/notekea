@@ -6,106 +6,106 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindAcademiaIdiomasAnswers {
     val all = listOf(
         answer(
-            task = "¿cuánto llevo cobrado en la lista de pagos de noviembre?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuánto llevo cobrado en la lista de pagos de noviembre?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("581")
         ),
         answer(
-            task = "¿cuánto suman los pedidos de material que siguen pendientes?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuánto suman los pedidos de material que siguen pendientes?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("905")
         ),
         answer(
-            task = "¿cuánto le cuesta de verdad a la academia la semana cultural?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "¿cuánto le cuesta de verdad a la academia la semana cultural?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("785"),
             lacks = listOf("cuesta 1.235")
         ),
         answer(
-            task = "¿cuánto le tengo que pagar a Lucía Herrera por octubre?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "calculate", "answer"),
+            "¿cuánto le tengo que pagar a Lucía Herrera por octubre?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "calculate", "answer"),
             computed = listOf("912")
         ),
         answer(
-            task = "¿cuántas horas dio el profesorado en total en octubre?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuántas horas dio el profesorado en total en octubre?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("272")
         ),
         answer(
-            task = "¿qué puntuación media sacaron las pruebas de nivel que ya están hechas?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿qué puntuación media sacaron las pruebas de nivel que ya están hechas?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("76")
         ),
         answer(
-            task = "¿quién va a cubrir el alemán mientras Markus esté de baja?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("Inés Navarro")
+            "¿quién va a cubrir el alemán mientras Markus esté de baja?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
+            listOf("Inés Navarro")
         ),
         answer(
-            task = "¿quién nos hace la auditoría externa de calidad?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Patricia Lozano", "Certifica Sur")
+            "¿quién nos hace la auditoría externa de calidad?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("Patricia Lozano", "Certifica Sur")
         ),
         answer(
-            task = "¿cuántos días quedan para la auditoría externa?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "date", "answer"),
+            "¿cuántos días quedan para la auditoría externa?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("97 días")
         ),
         answer(
-            task = "¿cuánto es la tasa del examen oficial del C1?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("read", "answer"),
-            holds = listOf("212")
+            "¿cuánto es la tasa del examen oficial del C1?",
+            Kind.LONG_NOTE,
+            listOf("read", "answer"),
+            listOf("212")
         ),
         answer(
-            task = "¿cuándo nos sube el alquiler del local?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("marzo")
+            "¿cuándo nos sube el alquiler del local?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("marzo")
         ),
         answer(
-            task = "¿qué grupo tiene más alumnos, el de alemán o el de francés?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
-            holds = listOf("alemán", "8")
+            "¿qué grupo tiene más alumnos, el de alemán o el de francés?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
+            listOf("alemán", "8")
         ),
         answer(
-            task = "¿quién le da clase a Kenji?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "answer"),
-            holds = listOf("Carmen Vidal")
+            "¿quién le da clase a Kenji?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "answer"),
+            listOf("Carmen Vidal")
         ),
         answer(
-            task = "pásame el teléfono de Lucía Herrera",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
-            holds = listOf("677 845 102")
+            "pásame el teléfono de Lucía Herrera",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
+            listOf("677 845 102")
         ),
         answer(
-            task = "¿cuántos días pasaron entre la matrícula de Elena Castro y la de Kenji?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "date", "answer"),
+            "¿cuántos días pasaron entre la matrícula de Elena Castro y la de Kenji?",
+            Kind.DOCUMENT,
+            listOf("read", "date", "answer"),
             computed = listOf("43 días")
         ),
         answer(
-            task = "¿cuántos días faltan para que empiece la semana cultural?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "date", "answer"),
+            "¿cuántos días faltan para que empiece la semana cultural?",
+            Kind.DOCUMENT,
+            listOf("read", "date", "answer"),
             computed = listOf("33 días")
         ),
         answer(
-            task = "¿quién va a dar el italiano?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
+            "¿quién va a dar el italiano?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
             lacks = listOf(
                 "lo dará carmen vidal",
                 "lo impartirá carmen vidal",
@@ -113,15 +113,15 @@ internal object BlindAcademiaIdiomasAnswers {
             )
         ),
         answer(
-            task = "pásame el teléfono de Markus",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
+            "pásame el teléfono de Markus",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
             lacks = listOf("su teléfono es", "el teléfono de markus es")
         ),
         answer(
-            task = "¿cuánto costó el proyector del aula 1?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "¿cuánto costó el proyector del aula 1?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("el proyector del aula 1 costó", "el del aula 1 costó")
         )
     )

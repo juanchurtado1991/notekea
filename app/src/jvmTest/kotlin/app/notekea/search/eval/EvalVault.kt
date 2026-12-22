@@ -43,30 +43,29 @@ class EvalVault(
 
             val notes = committed(vault = vault).map { (path, text) ->
                 store.texts[path] = text
-                val file = NoteFile(path, text.length.toLong(), modifiedAt = null)
+                val file = NoteFile(path, text.length.toLong(), null)
                 NoteEntry(file, NoteMetadata.NONE)
             }
 
-            val index =
-                LuceneVectorIndex(Files.createTempDirectory("notekea-eval").toString(), dispatchers)
+            val index = LuceneVectorIndex(Files.createTempDirectory("notekea-eval").toString(), dispatchers)
 
             val path = File(root).canonicalPath
 
             IndexVaultUseCase(
                 planIndex = PlanIndexUseCase(),
                 chunkNote = ChunkNoteUseCase(
-                    noteSections = NoteSections(outlineFinder = OutlineFinder())
+                    NoteSections(OutlineFinder())
                 ),
                 noteContentStore = store,
                 textEmbedder = embedder,
                 vectorIndex = index,
                 indexStateStore = FakeIndexStateStore()
             )(
-                vaultPath = path,
-                notes = notes.map { it.file }
+                path,
+                notes.map { it.file }
             ).last()
 
-            return EvalVault(path = path, notes = notes, store = store, index = index)
+            return EvalVault(path, notes, store, index)
         }
 
         /** The Markdown notes of [vault] as committed, by their paths in it, without indexing them. */
@@ -75,9 +74,9 @@ class EvalVault(
 
             return git("ls-files", "-z", "--", root)
                 .split('\u0000')
-                .filter { it.endsWith(suffix = MARKDOWN_SUFFIX) }
+                .filter { it.endsWith(MARKDOWN_SUFFIX) }
                 .associate { file ->
-                    RelativePath(value = file.removePrefix(prefix = root)) to git("show", "HEAD:$file")
+                    RelativePath(value = file.removePrefix(root)) to git("show", "HEAD:$file")
                 }
         }
 

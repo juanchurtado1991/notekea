@@ -23,27 +23,27 @@ class VaultFolderTrashTest {
 
     @Test
     fun `notes and folders move into the vault trash folder with their content`() = runTrashTest {
-        writeNote(path = "Recipes/Arepas.md")
-        writeNote(path = "Travel/Lisbon trip.md")
+        writeNote("Recipes/Arepas.md")
+        writeNote("Travel/Lisbon trip.md")
 
         val outcomes = listOf(
             "Recipes/Arepas.md",
             "Travel"
-        ).map { trash().moveToTrash(vaultPath = VAULT, path = path(it)) }
+        ).map { trash().moveToTrash(VAULT, path(it)) }
 
         assertEquals(
-            expected = List(size = 2) { Outcome.Success(value = TrashLocation.VAULT_TRASH_FOLDER) },
-            actual = outcomes
+            List(2) { Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER) },
+            outcomes
         )
 
         assertEquals(
-            expected = listOf(false, false, CONTENT, CONTENT),
-            actual = listOf(
-                fakeFileSystem.exists(path = vaultPath(path = "Recipes/Arepas.md")),
-                fakeFileSystem.exists(path = vaultPath(path = "Travel")),
-                fakeFileSystem.read(file = vaultPath(path = ".trash/Arepas.md")) { readUtf8() },
+            listOf(false, false, CONTENT, CONTENT),
+            listOf(
+                fakeFileSystem.exists(vaultPath("Recipes/Arepas.md")),
+                fakeFileSystem.exists(vaultPath("Travel")),
+                fakeFileSystem.read(vaultPath(".trash/Arepas.md")) { readUtf8() },
                 fakeFileSystem
-                    .read(file = vaultPath(path = ".trash/Travel/Lisbon trip.md")) { readUtf8() }
+                    .read(vaultPath(".trash/Travel/Lisbon trip.md")) { readUtf8() }
             )
         )
     }
@@ -55,16 +55,16 @@ class VaultFolderTrashTest {
             ".trash/Arepas 2.md",
             "Arepas.md",
             "Recipes/Arepas.md"
-        ).forEach { writeNote(path = it) }
+        ).forEach { writeNote(it) }
 
         listOf("Arepas.md", "Recipes/Arepas.md").forEach {
-            trash().moveToTrash(vaultPath = VAULT, path = path(it))
+            trash().moveToTrash(VAULT, path(it))
         }
 
         assertEquals(
-            expected = listOf("Arepas 2.md", "Arepas 3.md", "Arepas 4.md", "Arepas.md"),
-            actual = fakeFileSystem
-                .list(dir = vaultPath(path = ".trash"))
+            listOf("Arepas 2.md", "Arepas 3.md", "Arepas 4.md", "Arepas.md"),
+            fakeFileSystem
+                .list(dir = vaultPath(".trash"))
                 .map { it.name }
                 .sorted()
         )
@@ -72,44 +72,44 @@ class VaultFolderTrashTest {
 
     @Test
     fun `a missing entry or a refusing disk fails`() = runTrashTest {
-        writeNote(path = "Arepas.md")
+        writeNote("Arepas.md")
 
         assertEquals(
-            expected = listOf(
-                Outcome.Failure(error = NotesError.EntryMissing(path = "Gone.md")),
-                Outcome.Failure(error = NotesError.OperationFailed(path = "Arepas.md"))
+            listOf(
+                Outcome.Failure(NotesError.EntryMissing("Gone.md")),
+                Outcome.Failure(NotesError.OperationFailed("Arepas.md"))
             ),
-            actual = listOf(
-                trash().moveToTrash(vaultPath = VAULT, path = path("Gone.md")),
+            listOf(
+                trash().moveToTrash(VAULT, path("Gone.md")),
                 trash(fileSystem = refusing()).moveToTrash(
-                    vaultPath = VAULT,
-                    path = path("Arepas.md")
+                    VAULT,
+                    path("Arepas.md")
                 )
             )
         )
     }
 
-    private fun path(value: String): RelativePath = RelativePath(value = value)
+    private fun path(value: String): RelativePath = RelativePath(value)
 
-    private fun refusing(): FileSystem = object : ForwardingFileSystem(delegate = fakeFileSystem) {
+    private fun refusing(): FileSystem = object : ForwardingFileSystem(fakeFileSystem) {
         override fun atomicMove(source: Path, target: Path) = throw IOException(DENIED)
     }
 
     private fun runTrashTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
     private fun trash(fileSystem: FileSystem = fakeFileSystem): VaultFolderTrash = VaultFolderTrash(
-        fileSystem = fileSystem,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        fileSystem,
+        FakeAppDispatchers(testDispatcher)
     )
 
     private fun vaultPath(path: String): Path = VAULT.toPath() / path
 
     private fun writeNote(path: String) {
-        val file = vaultPath(path = path)
-        file.parent?.let { fakeFileSystem.createDirectories(dir = it) }
-        fakeFileSystem.write(file = file) { writeUtf8(string = CONTENT) }
+        val file = vaultPath(path)
+        file.parent?.let { fakeFileSystem.createDirectories(it) }
+        fakeFileSystem.write(file) { writeUtf8(CONTENT) }
     }
 
     companion object {

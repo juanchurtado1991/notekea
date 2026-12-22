@@ -8,7 +8,13 @@ import app.notekea.chat.domain.understand.WorkKind
  * chose and the tools its skill owns, whatever the skill is named.
  */
 enum class ChatGoal {
-    LOOK, WRITE, CARDS, CHART, ORGANIZE, WEB, APP;
+    LOOK,
+    WRITE,
+    CARDS,
+    CHART,
+    ORGANIZE,
+    WEB,
+    APP;
 
     companion object {
         fun of(kind: WorkKind, tools: Set<String>): ChatGoal = when {

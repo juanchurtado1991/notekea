@@ -4,8 +4,8 @@ import app.notekea.core.notes.domain.TextFolder
 
 /** The setting a text names ("¿dónde pongo el token?" → [SettingsPlace.SYNC_TOKEN]), by the longest of its words. */
 object SettingsPlaces {
-    private val MARKS = Regex(pattern = "[¿?¡!.,:;\"'()]")
-    private val SPACES = Regex(pattern = "\\s+")
+    private val MARKS = Regex("[¿?¡!.,:;\"'()]")
+    private val SPACES = Regex("\\s+")
 
     /** The place among [places] [text] names, or null; on a tie, one of [topic], the section open. */
     fun named(
@@ -13,23 +13,21 @@ object SettingsPlaces {
         topic: SettingsTopic? = null,
         places: List<SettingsPlace> = SettingsPlace.entries
     ): SettingsPlace? {
-        val plain = plain(text = text)
+        val plain = plain(text)
 
         return places
             .map { place ->
                 val score = place.words.maxOf { word ->
-                    val wanted = plain(text = word)
+                    val wanted = plain(word)
                     if (wanted in plain) wanted.length else 0
                 }
 
                 place to score
-            }
-            .filter { (_, score) -> score > 0 }
+            }.filter { (_, score) -> score > 0 }
             .maxWithOrNull(
                 compareBy<Pair<SettingsPlace, Int>> { (_, score) -> score }
                     .thenBy { (place, _) -> place.topic == topic }
-            )
-            ?.first
+            )?.first
     }
 
     // " lowercase words without accents or marks ", so a word matches only whole.

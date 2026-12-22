@@ -26,30 +26,28 @@ fun SuiteBuilder.videoCases() {
 
 private fun SuiteBuilder.videoCard() {
     automated(
-        id = "4.9-01",
-        title = "A video embedded in a note shows as a card with its name and format, and plays nothing until clicked"
+        "4.9-01",
+        "A video embedded in a note shows as a card with its name and format, and plays nothing until clicked"
     ) {
-        Files.createDirectories(file(path = "$PLAYGROUND/attachments"))
-        Files.write(file(path = "$PLAYGROUND/attachments/trip.mp4"), ByteArray(size = 1024))
-        Files.writeString(file(path = "$PLAYGROUND/$TRIP.md"), "# Trip\n\n![[trip.mp4]]\n")
-        openPlaygroundNote(name = TRIP, shownText = "Video · MP4")
-        expectText(text = "trip")
-        expectNoText(text = "Pause")
+        Files.createDirectories(file("$PLAYGROUND/attachments"))
+        Files.write(file("$PLAYGROUND/attachments/trip.mp4"), ByteArray(1024))
+        Files.writeString(file("$PLAYGROUND/$TRIP.md"), "# Trip\n\n![[trip.mp4]]\n")
+        openPlaygroundNote(TRIP, "Video · MP4")
+        expectText("trip")
+        expectNoText("Pause")
     }
 }
 
 private fun SuiteBuilder.playing() {
-    manual(id = "4.9-02", reason = ManualReason.EYES) {
+    manual("4.9-02", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Un video se reproduce en su pestaña, con volumen y pantalla completa, y uno " +
                 "que esta computadora no puede reproducir se abre con su app"
         )
 
         steps(
-            text =
             "1. Abre la Playground Vault y una nota; suelta en ella un mp4 real (un video " +
                 "del teléfono).\n2. Haz clic en su tarjeta; páusalo, haz clic en el medio de la " +
                 "barra, arrastra el volumen, haz clic en silenciar, luego en pantalla completa y " +
@@ -57,7 +55,6 @@ private fun SuiteBuilder.playing() {
         )
 
         expected(
-            text =
             "La tarjeta muestra una imagen del video (nunca un cuadro negro si el video " +
                 "tiene otro). El paso 2 abre el video en una pestaña propia y lo reproduce en " +
                 "toda la pestaña con su tiempo; la barra lo lleva a la mitad; el volumen y " +
@@ -70,39 +67,36 @@ private fun SuiteBuilder.playing() {
 
 private fun SuiteBuilder.youTubeCard() {
     automated(
-        id = "4.9-03",
-        title = "A YouTube video embedded with its title shows as its card, without going on the network"
+        "4.9-03",
+        "A YouTube video embedded with its title shows as its card, without going on the network"
     ) {
         Files.writeString(
-            file(path = "$PLAYGROUND/$YOUTUBE.md"),
+            file("$PLAYGROUND/$YOUTUBE.md"),
             "# Arepas\n\n![Cómo hacer arepas](https://youtu.be/${StandInDocsSite.VIDEO_ID})\n"
         )
 
-        openPlaygroundNote(name = YOUTUBE, shownText = "Cómo hacer arepas")
+        openPlaygroundNote(YOUTUBE, "Cómo hacer arepas")
 
-        expectText(text = "YouTube")
+        expectText("YouTube")
     }
 }
 
 private fun SuiteBuilder.pastedYouTube() {
-    manual(id = "4.9-04", reason = ManualReason.SYSTEM) {
+    manual("4.9-04", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Un enlace de YouTube pegado se convierte en su tarjeta, con título una sola " +
                 "vez, y se abre en el navegador"
         )
 
         steps(
-            text =
             "1. Copia la dirección de un video de YouTube desde el navegador.\n2. Abre una " +
                 "nota de la Playground Vault y pégala sola en una línea.\n3. Haz clic en su " +
                 "tarjeta."
         )
 
         expected(
-            text =
             "El paso 2 escribe la inserción al instante; un momento después tiene el título " +
                 "del video y la tarjeta su imagen. En Windows, macOS y Linux el paso 3 abre el " +
                 "video en YouTube, en el navegador del sistema; Notekea no abre ninguna " +
@@ -113,18 +107,18 @@ private fun SuiteBuilder.pastedYouTube() {
 
 private fun SuiteBuilder.clippedVideo() {
     automated(
-        id = "4.9-05",
-        title = "A clipped page's YouTube video is kept under Videos, as its card"
+        "4.9-05",
+        "A clipped page's YouTube video is kept under Videos, as its card"
     ) {
         openPlayground()
 
-        click(text = "Clip a web page")
-        click(text = "https://example.com/an-article")
-        type(text = StandInDocsSite.VIDEO_ADDRESS)
-        click(text = "Clip")
+        click("Clip a web page")
+        click("https://example.com/an-article")
+        type(StandInDocsSite.VIDEO_ADDRESS)
+        click("Clip")
 
         expectFile(
-            path = "$PLAYGROUND/web sources/Watch.md",
+            "$PLAYGROUND/web sources/Watch.md",
             containing = "## Videos\n\n![${StandInDocsSite.VIDEO_TITLE}](https://www.youtube.com/watch?v=" +
                 "${StandInDocsSite.VIDEO_ID})"
         )
@@ -132,24 +126,21 @@ private fun SuiteBuilder.clippedVideo() {
 }
 
 private fun SuiteBuilder.compressed() {
-    manual(id = "4.9-06", reason = ManualReason.SYSTEM) {
+    manual("4.9-06", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Un video de más de 100 MB se reduce antes de adjuntarlo, y Cancelar no adjunta " +
                 "nada"
         )
 
         steps(
-            text =
             "1. Abre una nota de la Playground Vault con internet.\n2. Suelta en ella un " +
                 "video de más de 100 MB (un video del teléfono de unos minutos) y mira el aviso " +
                 "sobre la nota.\n3. Suéltalo de nuevo y haz clic en Cancelar en el aviso."
         )
 
         expected(
-            text =
             "Paso 2: la primera vez descarga la herramienta de video (unos 27 MB), luego " +
                 "reduce el video y luego inserta un .mp4 de menos de 100 MB que se reproduce. El " +
                 "paso 3 se detiene y no adjunta nada. El video original no cambia."

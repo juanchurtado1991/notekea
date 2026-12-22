@@ -8,10 +8,10 @@ import app.notekea.core.domain.time.CalendarDate
  * person chose in Settings → Properties.
  */
 enum class KnownProperty(val key: String) {
-    CREATED(key = "created"),
-    TAGS(key = "tags"),
-    DUE(key = "due"),
-    STATUS(key = "status");
+    CREATED("created"),
+    TAGS("tags"),
+    DUE("due"),
+    STATUS("status");
 
     /** The value it starts with: a date [today], the [tags] given, or the [status] new ones start at. */
     fun startValue(
@@ -19,9 +19,9 @@ enum class KnownProperty(val key: String) {
         status: String,
         tags: List<String> = emptyList()
     ): PropertyValue = when (this) {
-        CREATED, DUE -> PropertyValue.Date(date = today)
-        TAGS -> PropertyValue.Items(items = tags)
-        STATUS -> PropertyValue.Text(text = status)
+        CREATED, DUE -> PropertyValue.Date(today)
+        TAGS -> PropertyValue.Items(tags)
+        STATUS -> PropertyValue.Text(status)
     }
 
     companion object {

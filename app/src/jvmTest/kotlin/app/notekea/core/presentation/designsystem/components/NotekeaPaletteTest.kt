@@ -29,20 +29,20 @@ class NotekeaPaletteTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     NotekeaPalette(
-                        query = GIVEN,
-                        onQueryChange = { queries += it },
-                        placeholder = PLACEHOLDER,
-                        onMove = {},
-                        onConfirm = {},
-                        onDismiss = {}
+                        GIVEN,
+                        { queries += it },
+                        PLACEHOLDER,
+                        {},
+                        {},
+                        {}
                     ) {}
                 }
             }.use { scene ->
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
 
                 val typed = AwtKeyEvent(
                     JPanel(),
@@ -54,21 +54,21 @@ class NotekeaPaletteTest {
                 )
 
                 scene.sendKeyEvent(
-                    event = KeyEvent(
-                        key = Key.Unknown,
-                        type = KeyEventType.Unknown,
-                        codePoint = TYPED.code,
+                    KeyEvent(
+                        Key.Unknown,
+                        KeyEventType.Unknown,
+                        TYPED.code,
                         nativeEvent = typed
                     )
                 )
 
-                scene.render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
+                scene.render(SETTLE_FRAMES * FRAME_NANOS)
             }
         }
 
         assertEquals(
-            expected = listOf(GIVEN + TYPED),
-            actual = queries
+            listOf(GIVEN + TYPED),
+            queries
         )
     }
 

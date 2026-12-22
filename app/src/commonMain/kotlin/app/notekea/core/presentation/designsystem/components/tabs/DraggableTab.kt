@@ -76,28 +76,28 @@ internal fun DraggableTab(
     onRelease: () -> Unit,
     drag: TabDrag?
 ) {
-    val offset = tabOffset(index = index, targets = targets, drag = drag)
+    val offset = tabOffset(index, targets, drag)
 
     NotekeaContextMenuArea(
-        sections = sections,
-        modifier = Modifier
+        sections,
+        Modifier
             .zIndex(zIndex = if (drag?.index == index) 1f else 0f)
             .onGloballyPositioned { targets.places[index] = it.boundsInWindow() },
         takesFocus = false
     ) {
         StripTab(
-            tab = tab,
-            isSelected = isSelected,
-            isActive = isActive,
-            hasSeparator = hasSeparator,
-            closeLabel = closeLabel,
-            offset = offset,
-            onSelect = onSelect,
-            onClose = onClose,
-            onDrag = onDrag,
-            onMove = { travel -> targets.drag?.travel = travel },
-            onRelease = onRelease,
-            onCancel = { targets.drag = null }
+            tab,
+            isSelected,
+            isActive,
+            hasSeparator,
+            closeLabel,
+            offset,
+            onSelect,
+            onClose,
+            onDrag,
+            { travel -> targets.drag?.travel = travel },
+            onRelease,
+            { targets.drag = null }
         )
     }
 }
@@ -113,19 +113,19 @@ private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -
     val shiftTarget = if (drag == null || isDragged) {
         0f
     } else {
-        targets.shiftOf(index = index, drag = drag)
+        targets.shiftOf(index, drag)
     }
 
     val shift by animateFloatAsState(
-        targetValue = shiftTarget,
-        animationSpec = motionTween(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+        shiftTarget,
+        motionTween(NotekeaDimensions.MOTION_SHORT_MILLIS)
     )
 
     return {
         when {
             drag == null -> Offset.Zero
-            isDragged -> targets.offsetOf(drag = drag)
-            else -> Offset(x = shift, y = 0f)
+            isDragged -> targets.offsetOf(drag)
+            else -> Offset(shift, 0f)
         }
     }
 }
@@ -150,13 +150,13 @@ private fun StripTab(
     onRelease: () -> Unit,
     onCancel: () -> Unit
 ) {
-    var place by remember { mutableStateOf<LayoutCoordinates?>(value = null) }
+    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     val hover = remember { MutableInteractionSource() }
 
     val isHovered by hover.collectIsHoveredAsState()
 
-    val shape = RoundedCornerShape(topStart = TAB_RADIUS_DP.dp, topEnd = TAB_RADIUS_DP.dp)
+    val shape = RoundedCornerShape(TAB_RADIUS_DP.dp, TAB_RADIUS_DP.dp)
 
     fun startDrag(start: Offset) {
         onSelect()
@@ -164,48 +164,45 @@ private fun StripTab(
     }
 
     Row(
-        modifier = Modifier
+        Modifier
             .height(height = TAB_HEIGHT_DP.dp)
             .widthIn(min = TAB_MIN_WIDTH_DP.dp)
             .offset {
                 offset().let {
                     IntOffset(
-                        x = it.x.roundToInt(),
-                        y = it.y.roundToInt()
+                        it.x.roundToInt(),
+                        it.y.roundToInt()
                     )
                 }
-            }
-            .onGloballyPositioned { place = it }
+            }.onGloballyPositioned { place = it }
             .focusStop(isSelected = isSelected, shape = shape)
             .clip(shape = shape)
             .background(
-                color = tabColor(isSelected = isSelected, isHovered = isHovered)
-            )
-            .accentLine(isShown = isSelected && isActive)
+                color = tabColor(isSelected, isHovered)
+            ).accentLine(isShown = isSelected && isActive)
             .hoverable(interactionSource = hover)
             .semantics { selected = isSelected }
             .onMiddleClick(onClick = onClose)
             .tabDrag(
                 start = { pressed ->
-                    place?.localToWindow(relativeToLocal = pressed) ?: Offset.Zero
+                    place?.localToWindow(pressed) ?: Offset.Zero
                 },
                 onStart = { startDrag(it) },
                 onMove = onMove,
                 onRelease = onRelease,
                 onCancel = onCancel
-            )
-            .focusProperties { canFocus = false }
+            ).focusProperties { canFocus = false }
             .clickable(role = Role.Tab, onClick = onSelect),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaTabLabel(
-            tab = tab,
-            look = TabLook(isSelected = isSelected, isActive = isActive, isHovered = isHovered),
-            closeLabel = closeLabel,
-            onClose = onClose
+            tab,
+            TabLook(isSelected, isActive, isHovered),
+            closeLabel,
+            onClose
         )
 
-        Separator(isShown = hasSeparator && !isHovered)
+        Separator(hasSeparator && !isHovered)
     }
 }
 
@@ -218,10 +215,10 @@ private fun Modifier.accentLine(isShown: Boolean): Modifier {
 
     return drawBehind {
         drawRect(
-            color = accent,
+            accent,
             size = Size(
-                width = size.width,
-                height = ACCENT_LINE_DP.dp.toPx()
+                size.width,
+                ACCENT_LINE_DP.dp.toPx()
             )
         )
     }
@@ -239,23 +236,28 @@ private fun Modifier.focusStop(
 /** The selected tab's surface, a faint fill under the pointer, or nothing. */
 @Composable
 private fun tabColor(isSelected: Boolean, isHovered: Boolean): Color = when {
-    isSelected -> MaterialTheme.colorScheme.surface
+    isSelected -> {
+        MaterialTheme.colorScheme.surface
+    }
 
-    isHovered ->
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = HOVER_ALPHA)
+    isHovered -> {
+        MaterialTheme.colorScheme.surfaceVariant.copy(HOVER_ALPHA)
+    }
 
-    else -> Color.Transparent
+    else -> {
+        Color.Transparent
+    }
 }
 
 /** The thin line between two quiet tabs. */
 @Composable
 private fun Separator(isShown: Boolean) {
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = NotekeaDimensions.BorderWidth)
             .height(height = SEPARATOR_HEIGHT_DP.dp)
             .background(
-                color = if (isShown) MaterialTheme.colorScheme.outline else Color.Transparent
+                if (isShown) MaterialTheme.colorScheme.outline else Color.Transparent
             )
     )
 }
@@ -273,11 +275,11 @@ private fun Modifier.tabDrag(
     onRelease: () -> Unit,
     onCancel: () -> Unit
 ): Modifier {
-    val currentStart by rememberUpdatedState(newValue = start)
-    val currentOnStart by rememberUpdatedState(newValue = onStart)
-    val currentOnMove by rememberUpdatedState(newValue = onMove)
-    val currentOnRelease by rememberUpdatedState(newValue = onRelease)
-    val currentOnCancel by rememberUpdatedState(newValue = onCancel)
+    val currentStart by rememberUpdatedState(start)
+    val currentOnStart by rememberUpdatedState(onStart)
+    val currentOnMove by rememberUpdatedState(onMove)
+    val currentOnRelease by rememberUpdatedState(onRelease)
+    val currentOnCancel by rememberUpdatedState(onCancel)
 
     return pointerInput(Unit) {
         var moved = Offset.Zero
@@ -288,9 +290,9 @@ private fun Modifier.tabDrag(
         }
 
         detectDragGestures(
-            onDragStart = { startDrag(it) },
-            onDragEnd = { currentOnRelease() },
-            onDragCancel = { currentOnCancel() }
+            { startDrag(it) },
+            { currentOnRelease() },
+            { currentOnCancel() }
         ) { change, amount ->
             change.consume()
             moved += amount
@@ -304,23 +306,23 @@ private fun Modifier.tabDrag(
 private fun DraggableTabPreview() {
     NotekeaPreviewThemes {
         DraggableTab(
-            tab = NotekeaTabStripItem(
-                key = PREVIEW_KEY,
-                label = PREVIEW_LABEL,
-                icon = NotekeaIcons.Note
+            NotekeaTabStripItem(
+                PREVIEW_KEY,
+                PREVIEW_LABEL,
+                NotekeaIcons.Note
             ),
-            index = 0,
-            isSelected = true,
-            isActive = true,
-            hasSeparator = false,
-            closeLabel = PREVIEW_CLOSE,
-            targets = TabDropTargets(),
-            sections = emptyList(),
-            onSelect = {},
-            onClose = {},
-            onDrag = {},
-            onRelease = {},
-            drag = null
+            0,
+            true,
+            true,
+            false,
+            PREVIEW_CLOSE,
+            TabDropTargets(),
+            emptyList(),
+            {},
+            {},
+            {},
+            {},
+            null
         )
     }
 }

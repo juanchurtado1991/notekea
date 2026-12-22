@@ -23,35 +23,35 @@ class EditorCursorMoveTest {
     // The list followed the text field's key, so the page jumped with the cursor.
     @Test
     fun `the page stays still when the cursor leaves the first block in view`() {
-        val tall = (1..LINES).joinToString(separator = "\n") { "Line $it." }
+        val tall = (1..LINES).joinToString("\n") { "Line $it." }
         val note = "$tall\n\nLast in view.\n\n$tall"
 
-        val painted = scene(note = note) { scene, buffer ->
+        val painted = scene(note) { scene, buffer ->
             // The field is tall enough for its first line to go above the view and the rest to stay in it.
-            go(scene = scene, buffer = buffer, to = 1)
+            go(scene, buffer, 1)
 
-            repeat(times = SCROLLS) {
+            repeat(SCROLLS) {
                 scene.sendPointerEvent(
-                    eventType = PointerEventType.Scroll,
-                    position = Offset(x = 300f, y = 300f),
-                    scrollDelta = Offset(x = 0f, y = 1f)
+                    PointerEventType.Scroll,
+                    Offset(300f, 300f),
+                    Offset(0f, 1f)
                 )
 
-                settle(scene = scene)
+                settle(scene)
             }
 
-            val before = pixels(scene = scene)
+            val before = pixels(scene)
 
             go(
-                scene = scene,
-                buffer = buffer,
-                to = note.indexOf(string = "Last in view")
+                scene,
+                buffer,
+                note.indexOf("Last in view")
             )
 
-            before to pixels(scene = scene)
+            before to pixels(scene)
         }
 
-        assertEquals(expected = 0, actual = different(painted = painted))
+        assertEquals(0, different(painted))
     }
 
     // A checkbox, a file's icon, a background and a code's colors came one frame after their text.
@@ -67,33 +67,34 @@ class EditorCursorMoveTest {
         )
 
         val late = blocks.flatMap { block ->
-            scene(note = "Next.\n\n$block\n\nNext.") { scene, buffer ->
-                listOf("enters" to 8, "leaves" to 0).filter { (_, to) ->
-                    buffer.edit { selection = TextRange(index = to) }
-                    val first = pixels(scene = scene)
-                    settle(scene = scene)
-                    different(painted = first to pixels(scene = scene)) > 0
-                }.map { (move, _) -> "$block: $move" }
+            scene("Next.\n\n$block\n\nNext.") { scene, buffer ->
+                listOf("enters" to 8, "leaves" to 0)
+                    .filter { (_, to) ->
+                        buffer.edit { selection = TextRange(to) }
+                        val first = pixels(scene)
+                        settle(scene)
+                        different(painted = first to pixels(scene)) > 0
+                    }.map { (move, _) -> "$block: $move" }
             }
         }
 
-        assertEquals(expected = emptyList(), actual = late)
+        assertEquals(emptyList(), late)
     }
 
     private fun go(scene: ImageComposeScene, buffer: TextFieldState, to: Int) {
-        buffer.edit { selection = TextRange(index = to) }
-        settle(scene = scene)
+        buffer.edit { selection = TextRange(to) }
+        settle(scene)
     }
 
-    private fun settle(scene: ImageComposeScene) = repeat(times = FRAMES) {
+    private fun settle(scene: ImageComposeScene) = repeat(FRAMES) {
         frame += FRAME_NANOS
-        scene.render(nanoTime = frame)
+        scene.render(frame)
     }
 
     private fun pixels(scene: ImageComposeScene): IntArray {
         frame += FRAME_NANOS
-        val image = scene.render(nanoTime = frame).toComposeImageBitmap()
-        return IntArray(size = image.width * image.height).also { image.readPixels(buffer = it) }
+        val image = scene.render(frame).toComposeImageBitmap()
+        return IntArray(size = image.width * image.height).also { image.readPixels(it) }
     }
 
     private fun different(painted: Pair<IntArray, IntArray>): Int = painted.first.indices.count {
@@ -104,24 +105,24 @@ class EditorCursorMoveTest {
         var result: Result<T>? = null
 
         UiThread.run {
-            val buffer = TextFieldState(initialText = note, initialSelection = TextRange(index = 0))
+            val buffer = TextFieldState(note, TextRange(0))
 
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = RelativePath(value = "Note.md")),
-                        buffer = buffer,
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
+                        EditorState(RelativePath("Note.md")),
+                        buffer,
+                        PreviewPlatformConventions.linux,
+                        {}
                     )
                 }
             }.use { scene ->
-                settle(scene = scene)
-                result = Result.success(value = actions(scene, buffer))
+                settle(scene)
+                result = Result.success(actions(scene, buffer))
             }
         }
 
-        return checkNotNull(value = result).getOrThrow()
+        return checkNotNull(result).getOrThrow()
     }
 
     private companion object {

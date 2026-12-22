@@ -17,19 +17,19 @@ internal class KanbanDrag {
     /** Where each column is in the window, by its place on the board. */
     val places = mutableStateMapOf<Int, Rect>()
 
-    var card by mutableStateOf<BoardCard?>(value = null)
+    var card by mutableStateOf<BoardCard?>(null)
         private set
 
-    var from by mutableStateOf(value = -1)
+    var from by mutableStateOf(-1)
         private set
 
-    var grab by mutableStateOf(value = Offset.Zero)
+    var grab by mutableStateOf(Offset.Zero)
         private set
 
-    var size by mutableStateOf(value = IntSize.Zero)
+    var size by mutableStateOf(IntSize.Zero)
         private set
 
-    var at by mutableStateOf(value = Offset.Zero)
+    var at by mutableStateOf(Offset.Zero)
         private set
 
     /** The column under the pointer while a card is dragged. */
@@ -37,7 +37,7 @@ internal class KanbanDrag {
         get() = if (card == null) {
             null
         } else {
-            places.entries.firstOrNull { it.value.contains(offset = at) }?.key
+            places.entries.firstOrNull { it.value.contains(at) }?.key
         }
 
     fun start(card: BoardCard, from: Int, grab: Offset, size: IntSize, at: Offset) {

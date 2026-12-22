@@ -19,33 +19,33 @@ import kotlin.test.assertTrue
 
 class EvalTraceReportTest {
     private val route = TracedCall(
-        role = TracedCall.Role.ROUTE,
-        prompt = "Request: rent in the second year?",
-        written = "{\"work\":\"ask\",\"skill\":\"none\"}"
+        TracedCall.Role.ROUTE,
+        "Request: rent in the second year?",
+        "{\"work\":\"ask\",\"skill\":\"none\"}"
     )
 
     private fun step(results: String, written: String) = TracedCall(
-        role = TracedCall.Role.STEP,
-        prompt = "Task: rent in the second year?\n\nResults so far:\n$results\n\nSteps left: 9. Your next call:",
-        written = written
+        TracedCall.Role.STEP,
+        "Task: rent in the second year?\n\nResults so far:\n$results\n\nSteps left: 9. Your next call:",
+        written
     )
 
-    private val end = AgentStep.Finished(summary = "650 USD")
+    private val end = AgentStep.Finished("650 USD")
 
     @Test
     fun `a value the tools gave back and the answer left out is found, then not said`() {
         val calls = listOf(
             route,
-            step(results = "Nothing yet.", written = "{\"tool\":\"read\"}"),
+            step("Nothing yet.", "{\"tool\":\"read\"}"),
             step(
-                results = "rent rises to 676 in the second year",
-                written = "{\"tool\":\"answer\"}"
+                "rent rises to 676 in the second year",
+                "{\"tool\":\"answer\"}"
             )
         )
 
         assertEquals(
-            expected = "found it, then did not say it",
-            actual = EvalTraceReport.categoryOf("does not hold [676]", end, calls)
+            "found it, then did not say it",
+            EvalTraceReport.categoryOf("does not hold [676]", end, calls)
         )
     }
 
@@ -53,23 +53,23 @@ class EvalTraceReportTest {
     fun `a value no tool gave back was never found`() {
         val calls = listOf(
             route,
-            step(results = "the rent is 650 USD", written = "{\"tool\":\"answer\"}")
+            step("the rent is 650 USD", "{\"tool\":\"answer\"}")
         )
 
         assertEquals(
-            expected = "never found it",
-            actual = EvalTraceReport.categoryOf("does not hold [676]", end, calls)
+            "never found it",
+            EvalTraceReport.categoryOf("does not hold [676]", end, calls)
         )
     }
 
     @Test
     fun `a change routed to ask is counted as routed wrong`() {
         assertEquals(
-            expected = "routed to ask, which cannot end that way",
-            actual = EvalTraceReport.categoryOf(
-                problem = "ended as Finished, not as PROPOSE",
-                end = end,
-                calls = listOf(route)
+            "routed to ask, which cannot end that way",
+            EvalTraceReport.categoryOf(
+                "ended as Finished, not as PROPOSE",
+                end,
+                listOf(route)
             )
         )
     }
@@ -77,21 +77,21 @@ class EvalTraceReportTest {
     @Test
     fun `each call is shown once after what it was newly given`() {
         val traced = EvalTraceReport.traced(
-            calls = listOf(
+            listOf(
                 route,
-                step(results = "Nothing yet.", written = "{\"tool\":\"read\"}"),
-                step(results = "the rent is 650 USD", written = "{\"tool\":\"answer\"}")
+                step("Nothing yet.", "{\"tool\":\"read\"}"),
+                step("the rent is 650 USD", "{\"tool\":\"answer\"}")
             )
         )
 
-        assertTrue(actual = "- 1. route: {\"work\":\"ask\"" in traced)
+        assertTrue("- 1. route: {\"work\":\"ask\"" in traced)
         val answered = "  - gave: the rent is 650 USD\n- 3. step: {\"tool\":\"answer\"}"
 
-        assertTrue(actual = answered in traced)
+        assertTrue(answered in traced)
 
         assertEquals(
-            expected = "ask",
-            actual = EvalTraceReport.routeOf(calls = listOf(route))
+            "ask",
+            EvalTraceReport.routeOf(listOf(route))
         )
     }
 
@@ -99,63 +99,62 @@ class EvalTraceReportTest {
     fun `a call that stops before its JSON closes is counted as cut off`() {
         val calls = listOf(
             route,
-            step(results = "Nothing yet.", written = "{\"tool\":\"write_note\",\"text\":\"A long")
+            step("Nothing yet.", "{\"tool\":\"write_note\",\"text\":\"A long")
         )
 
         assertEquals(
-            expected = "wrote a call too long to end within its tokens",
-            actual = EvalTraceReport.categoryOf("no note Summary written: nothing", end, calls)
+            "wrote a call too long to end within its tokens",
+            EvalTraceReport.categoryOf("no note Summary written: nothing", end, calls)
         )
     }
 
-    // docs/loop-goal-plan.md, step 1.1: the frame's questions write the request after the notes, and went unrecorded.
+    // The frame's questions write the request after the notes, and went unrecorded.
     @Test
     fun `a frame question is kept under its task, as a frame call`() = runTest {
-        val trace = EvalTrace(engine = FakeLlmEngine())
+        val trace = EvalTrace(FakeLlmEngine())
 
         trace
             .recorded
             .generate(
-                messages = listOf(
-                    ChatMessage(role = ChatRole.SYSTEM, text = FramePrompts.MARK_NOTES),
+                listOf(
+                    ChatMessage(ChatRole.SYSTEM, FramePrompts.MARK_NOTES),
                     ChatMessage(
-                        role = ChatRole.USER,
-                        text = "Notes:\nN1 Home/Budget\n\nRequest: the budget's total"
+                        ChatRole.USER,
+                        "Notes:\nN1 Home/Budget\n\nRequest: the budget's total"
                     )
                 ),
-                options = GenerationOptions()
-            )
-            .collect()
+                GenerationOptions()
+            ).collect()
 
         assertEquals(
-            expected = listOf(TracedCall.Role.FRAME),
-            actual = trace.of(task = "the budget's total").map { it.role }
+            listOf(TracedCall.Role.FRAME),
+            trace.of(task = "the budget's total").map { it.role }
         )
     }
 
     @Test
     fun `the frame line says what settled it or what is open`() {
-        val home = RelativePath(value = "Home/Budget.md")
-        val work = RelativePath(value = "Work/Budget.md")
+        val home = RelativePath("Home/Budget.md")
+        val work = RelativePath("Work/Budget.md")
 
         val settled = TaskFrame(
-            targets = listOf(FrameTarget(note = work)),
-            count = FrameCount.ONE,
-            candidates = listOf(home, work),
+            listOf(FrameTarget(work)),
+            FrameCount.ONE,
+            listOf(home, work),
             reason = FrameReason.MEMORY
         )
 
         val open = settled.copy(
-            targets = listOf(FrameTarget(note = home), FrameTarget(note = work)),
+            listOf(FrameTarget(home), FrameTarget(work)),
             reason = FrameReason.MARKS
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "one, settled by memory: Work/Budget",
                 "one, open between: Home/Budget; Work/Budget (by marks)"
             ),
-            actual = listOf(settled, open).map { EvalTraceReport.frameOf(frame = it) }
+            listOf(settled, open).map { EvalTraceReport.frameOf(it) }
         )
     }
 }

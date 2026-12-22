@@ -37,20 +37,20 @@ class ChatAgentTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        store.texts[RelativePath(value = "Books/Dune.md")] = "Dune is a novel."
+        store.texts[RelativePath("Books/Dune.md")] = "Dune is a novel."
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> route
+                asked.startsWith("You say how a request") -> route
 
-                asked.startsWith(prefix = CALLS) -> calls.removeFirst()
+                asked.startsWith(CALLS) -> calls.removeFirst()
 
-                asked.startsWith(prefix = OVERVIEW_PROMPT) -> "Books, mostly science fiction."
+                asked.startsWith(OVERVIEW_PROMPT) -> "Books, mostly science fiction."
 
                 // The answer written from what was found: here the notes hold nothing of what is asked.
-                asked.startsWith(prefix = "Write the answer to the task") -> "NOT_FOUND"
+                asked.startsWith("Write the answer to the task") -> "NOT_FOUND"
 
                 else -> "Hello."
             }
@@ -59,21 +59,21 @@ class ChatAgentTest : ViewModelTestBase() {
 
     private fun TestScope.started(): ChatViewModel {
         engine.readiness = Outcome.Success(
-            value = LlmModelInfo()
+            LlmModelInfo()
         )
 
         val viewModel = chatViewModel(
-            engine = engine,
-            store = store,
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = runner,
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            engine,
+            store,
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            runner,
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = listOf(entry(path = "Books/Dune.md"))))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Books/Dune.md"))))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         return viewModel
@@ -83,10 +83,11 @@ class ChatAgentTest : ViewModelTestBase() {
         viewModel: ChatViewModel,
         request: String = "tag Dune with scifi"
     ): ChatEntry {
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = request))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(request))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
-        return viewModel.state.value.entries.last()
+        return viewModel.state.value.entries
+            .last()
     }
 
     @Test
@@ -96,17 +97,17 @@ class ChatAgentTest : ViewModelTestBase() {
             calls += """{"tool":"add_tag","notes":["Books/Dune"],"tag":"scifi"}"""
             calls += """{"tool":"propose","summary":"Tag Dune."}"""
 
-            val entry = asked(viewModel = started())
+            val entry = asked(started())
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     // The proposal is the turn's end, not a move.
                     listOf("read", "add_tag"),
                     ActionStatus.PROPOSED,
                     "Tag Dune.",
                     0
                 ),
-                actual = listOf(
+                listOf(
                     entry.moves.map { it.move },
                     entry.action?.status,
                     entry.answer,
@@ -118,39 +119,37 @@ class ChatAgentTest : ViewModelTestBase() {
     // The developer's chat of 2026-11-11: "what are my notes about?" went to the agent, which searched for the word
     // "notes"; the loop hands the vault's overview to the chat's own reply.
     @Test
-    fun `the vault's overview is the chat's own reply, with no move of the agent`() =
-        runTest(testDispatcher) {
-            route = """{"work":"overview","skill":"none"}"""
+    fun `the vault's overview is the chat's own reply, with no move of the agent`() = runTest(testDispatcher) {
+        route = """{"work":"overview","skill":"none"}"""
 
-            val entry = asked(
-                viewModel = started(),
-                request = "me podes contar de que tratan las notas?"
-            )
+        val entry = asked(
+            started(),
+            "me podes contar de que tratan las notas?"
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    "Books, mostly science fiction.",
-                    emptyList<AgentMoveLine>()
-                ),
-                actual = listOf(entry.answer, entry.moves)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(
+                "Books, mostly science fiction.",
+                emptyList<AgentMoveLine>()
+            ),
+            listOf(entry.answer, entry.moves)
+        )
+    }
 
     @Test
-    fun `an agent that finds nothing ends on the not found reply, not its own words`() =
-        runTest(testDispatcher) {
-            route = """{"work":"ask","skill":"none"}"""
-            calls += """{"tool":"search","query":"dentist"}"""
-            calls += """{"tool":"read","note":"Dune"}"""
-            calls += """{"tool":"answer","text":"No dentist appointment was found in your notes."}"""
+    fun `an agent that finds nothing ends on the not found reply, not its own words`() = runTest(testDispatcher) {
+        route = """{"work":"ask","skill":"none"}"""
+        calls += """{"tool":"search","query":"dentist"}"""
+        calls += """{"tool":"read","note":"Dune"}"""
+        calls += """{"tool":"answer","text":"No dentist appointment was found in your notes."}"""
 
-            val entry = asked(viewModel = started(), request = "When is my dentist appointment?")
+        val entry = asked(started(), "When is my dentist appointment?")
 
-            assertEquals(
-                expected = listOf<Any?>(TurnOutcome.NOT_FOUND, ""),
-                actual = listOf(entry.outcome, entry.answer)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(TurnOutcome.NOT_FOUND, ""),
+            listOf(entry.outcome, entry.answer)
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

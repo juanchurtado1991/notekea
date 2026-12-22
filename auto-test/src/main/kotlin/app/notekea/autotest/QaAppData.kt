@@ -13,8 +13,8 @@ object QaAppData {
 
     /** This machine's Notekea QA data folder. */
     fun current(): Path = of(
-        conventions = ResolvePlatformConventionsUseCase(
-            systemEnvironment = JvmSystemEnvironment()
+        ResolvePlatformConventionsUseCase(
+            JvmSystemEnvironment()
         )()
     )
 

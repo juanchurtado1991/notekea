@@ -16,27 +16,27 @@ internal object MentionPassage {
     private val stripper = MarkdownLineStripper()
 
     fun of(body: String, range: IntRange): Pair<String, IntRange> {
-        val lineStart = body.lineStartAt(index = range.first)
+        val lineStart = body.lineStartAt(range.first)
 
-        val lineEnd = body.lineEndAt(index = range.last)
+        val lineEnd = body.lineEndAt(range.last)
 
         val plain = stripper.strip(
-            line = body.substring(startIndex = lineStart, endIndex = lineEnd),
-            ranges = listOf(range.first - lineStart..range.last - lineStart)
+            body.substring(lineStart, lineEnd),
+            listOf(range.first - lineStart..range.last - lineStart)
         )
 
         val highlight = plain.ranges.firstOrNull() ?: IntRange.EMPTY
 
-        return shortened(text = plain.text, highlight = highlight)
+        return shortened(plain.text, highlight)
     }
 
     /** [text] cut to [MAX_LENGTH] around [highlight], at spaces, with the highlight moved along. */
     private fun shortened(text: String, highlight: IntRange): Pair<String, IntRange> {
         if (text.length <= MAX_LENGTH) {
-            return text.trim() to highlight.shifted(by = -(text.length - text.trimStart().length))
+            return text.trim() to highlight.shifted(-(text.length - text.trimStart().length))
         }
 
-        val wanted = (highlight.first - LEAD).coerceAtLeast(minimumValue = 0)
+        val wanted = (highlight.first - LEAD).coerceAtLeast(0)
 
         val start = if (wanted == 0) {
             0
@@ -62,8 +62,8 @@ internal object MentionPassage {
         val prefix = if (start > 0) ELLIPSIS else ""
         val suffix = if (end < text.length) ELLIPSIS else ""
 
-        return prefix + text.substring(startIndex = start, endIndex = end).trim() + suffix to
-            highlight.shifted(by = prefix.length - start)
+        return prefix + text.substring(start, end).trim() + suffix to
+            highlight.shifted(prefix.length - start)
     }
 
     private fun IntRange.shifted(by: Int): IntRange = if (isEmpty()) this else first + by..last + by

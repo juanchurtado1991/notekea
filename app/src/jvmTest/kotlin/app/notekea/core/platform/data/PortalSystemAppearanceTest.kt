@@ -15,8 +15,8 @@ class PortalSystemAppearanceTest {
     @Test
     fun `the portal's answer and its changes say dark or light, anything else says nothing`() {
         assertEquals(
-            expected = listOf(true, false, null, true, null, null),
-            actual = listOf(
+            listOf(true, false, null, true, null, null),
+            listOf(
                 "(<uint32 1>,)",
                 "(<uint32 2>,)",
                 "(<uint32 0>,)",
@@ -25,21 +25,20 @@ class PortalSystemAppearanceTest {
                 "/org/freedesktop/portal/desktop: org.freedesktop.portal.Settings.SettingChanged " +
                     "('org.freedesktop.appearance', 'contrast', <uint32 1>)",
                 "Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown"
-            ).map { parser.isDark(output = it) }
+            ).map { parser.isDark(it) }
         )
     }
 
     @Test
     fun `macOS and Windows leave the answer to Compose`() = runTest {
-        val dispatchers =
-            FakeAppDispatchers(dispatcher = StandardTestDispatcher(scheduler = testScheduler))
+        val dispatchers = FakeAppDispatchers(StandardTestDispatcher(testScheduler))
 
         assertEquals(
-            expected = listOf<Boolean?>(null, null),
-            actual = listOf(OperatingSystem.MACOS, OperatingSystem.WINDOWS).map {
+            listOf<Boolean?>(null, null),
+            listOf(OperatingSystem.MACOS, OperatingSystem.WINDOWS).map {
                 PortalSystemAppearance(
-                    operatingSystem = it,
-                    dispatchers = dispatchers
+                    it,
+                    dispatchers
                 ).observeDarkTheme().first()
             }
         )

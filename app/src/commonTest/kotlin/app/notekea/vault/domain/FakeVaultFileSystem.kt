@@ -23,18 +23,18 @@ class FakeVaultFileSystem : VaultFileSystem {
         name: String
     ): Outcome<String, VaultError> {
         createFailure?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
-        val path = childPath(parentPath = parentPath, name = name)
+        val path = childPath(parentPath, name)
 
         if (path in filled) {
-            return Outcome.Failure(error = VaultError.FolderAlreadyExists(path = path))
+            return Outcome.Failure(VaultError.FolderAlreadyExists(path))
         }
 
         folders[path] = FolderAccess.AVAILABLE
 
-        return Outcome.Success(value = path)
+        return Outcome.Success(path)
     }
 
     override suspend fun discardImport(path: String, keepFolder: Boolean) {

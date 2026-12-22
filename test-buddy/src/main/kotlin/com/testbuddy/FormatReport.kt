@@ -21,9 +21,9 @@ public fun formatReport(
 
     environment.lines().forEach { appendLine(it) }
 
-    appendAutomatic(suite = suite, results = automatic)
+    appendAutomatic(suite, automatic)
 
-    appendManual(suite = suite, answers = manual)
+    appendManual(suite, manual)
 
     if (!diagnostics.isNullOrBlank()) {
         appendLine("Diagnostics:")
@@ -44,18 +44,21 @@ private fun StringBuilder.appendAutomatic(suite: Suite, results: List<CaseResult
 
     appendLine(
         "Automatic: $passed passed, ${failed.size} failed, $skipped skipped (${totalTime(
-            results = results
+            results
         )})"
     )
 
     failed.forEach { result ->
-        val title = suite.automated.firstOrNull { it.id == result.id }?.title.orEmpty()
+        val title = suite.automated
+            .firstOrNull { it.id == result.id }
+            ?.title
+            .orEmpty()
         val screenshot = result.screenshot?.let { " (screenshot: ${it.fileName})" }.orEmpty()
         appendLine("  ❌ ${result.id} $title: ${result.message}$screenshot")
-        appendSteps(title = "Last steps of the test", steps = result.steps)
+        appendSteps("Last steps of the test", result.steps)
     }
 
-    appendUnmet(suite = suite, results = results)
+    appendUnmet(suite, results)
 }
 
 // The skipped cases this machine could not run, by what they need, so the tester knows what to add.
@@ -66,8 +69,7 @@ private fun StringBuilder.appendUnmet(suite: Suite, results: List<CaseResult>) {
         .automated
         .filter {
             it.id in skipped && !it.canRun()
-        }
-        .groupBy { it.precondition?.missing }
+        }.groupBy { it.precondition?.missing }
         .forEach { (missing, cases) ->
             appendLine("  Skipped, they need $missing: ${cases.joinToString { it.id }}")
         }
@@ -83,10 +85,13 @@ private fun StringBuilder.appendManual(suite: Suite, answers: List<ManualAnswer>
     appendLine("Manual: $passed passed, ${failed.size} failed, ${notRun.size} not run")
 
     failed.forEach { answer ->
-        val title = suite.manual.firstOrNull { it.id == answer.id }?.title.orEmpty()
+        val title = suite.manual
+            .firstOrNull { it.id == answer.id }
+            ?.title
+            .orEmpty()
         val screenshot = answer.screenshot?.let { " (screenshot: $it)" }.orEmpty()
         appendLine("  ❌ ${answer.id} $title: \"${answer.note}\"$screenshot")
-        appendSteps(title = "Last steps in ${suite.appName}", steps = answer.steps)
+        appendSteps("Last steps in ${suite.appName}", answer.steps)
     }
 
     // Named, so the run's record can tell them from the passed ones (the macOS run of m1-rc1 could not).
@@ -101,7 +106,7 @@ private fun StringBuilder.appendSteps(title: String, steps: List<String>) {
 
 private fun totalTime(results: List<CaseResult>): String {
     val total = results.fold(ZERO) { sum, result ->
-        sum + duration(result = result)
+        sum + duration(result)
     }
 
     return if (total.inWholeMinutes > 0) {

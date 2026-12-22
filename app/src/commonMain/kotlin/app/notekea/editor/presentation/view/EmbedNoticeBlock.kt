@@ -44,23 +44,23 @@ internal fun EmbedNoticeBlock(
     modifier: Modifier = Modifier
 ) {
     val target = view.embed.target
-    val name = MarkdownPatterns.noteOfTarget(target = target).trim()
+    val name = MarkdownPatterns.noteOfTarget(target).trim()
 
-    val anchor = MarkdownPatterns.anchorOfTarget(target = target).trim()
+    val anchor = MarkdownPatterns.anchorOfTarget(target).trim()
 
     val shownName = view.path?.nameWithoutExtension ?: name
 
-    val open = { link: ReadLink.Note -> onIntent(EditorIntent.OnLinkClick(link = link)) }
+    val open = { link: ReadLink.Note -> onIntent(EditorIntent.OnLinkClick(link)) }
 
     val openNote = view.path?.let { path ->
-        { open(noteLinkOf(path = path)) }
+        { open(noteLinkOf(path)) }
     }
 
     val onAction = when (problem) {
         EmbedProblem.MISSING_NOTE -> {
             {
                 open(
-                    ReadLink.Note(target = name, kind = LinkKind.WIKI)
+                    ReadLink.Note(name, LinkKind.WIKI)
                 )
             }
         }
@@ -71,24 +71,25 @@ internal fun EmbedNoticeBlock(
     }
 
     val actionLabel = when (problem) {
-        EmbedProblem.MISSING_NOTE -> stringResource(resource = Res.string.embed_create_note)
+        EmbedProblem.MISSING_NOTE -> stringResource(Res.string.embed_create_note)
 
         EmbedProblem.MISSING_SECTION,
         EmbedProblem.UNREADABLE_NOTE,
-        EmbedProblem.TOO_DEEP -> stringResource(resource = Res.string.embedded_note_open)
+        EmbedProblem.TOO_DEEP -> stringResource(Res.string.embedded_note_open)
 
         EmbedProblem.CIRCULAR -> null
     }
 
     NotekeaEmbedNotice(
-        title = listOf(shownName, anchor).filter {
-            it.isNotBlank()
-        }.joinToString(separator = SECTION_SEPARATOR),
-        message = messageOf(problem = problem, name = shownName, anchor = anchor),
-        modifier = modifier,
-        isWarning = problem == EmbedProblem.CIRCULAR || problem == EmbedProblem.TOO_DEEP,
-        actionLabel = actionLabel,
-        onAction = onAction
+        listOf(shownName, anchor)
+            .filter {
+                it.isNotBlank()
+            }.joinToString(SECTION_SEPARATOR),
+        messageOf(problem, shownName, anchor),
+        modifier,
+        problem == EmbedProblem.CIRCULAR || problem == EmbedProblem.TOO_DEEP,
+        actionLabel,
+        onAction
     )
 }
 
@@ -100,15 +101,15 @@ private fun messageOf(
     anchor: String
 ): String = when (problem) {
     EmbedProblem.MISSING_NOTE -> {
-        stringResource(resource = Res.string.embed_missing_note)
+        stringResource(Res.string.embed_missing_note)
     }
 
     EmbedProblem.UNREADABLE_NOTE -> {
-        stringResource(resource = Res.string.embed_unreadable_note)
+        stringResource(Res.string.embed_unreadable_note)
     }
 
     EmbedProblem.MISSING_SECTION -> {
-        val isBlock = anchor.startsWith(char = MarkdownSyntax.BLOCK_ANCHOR_CHAR)
+        val isBlock = anchor.startsWith(MarkdownSyntax.BLOCK_ANCHOR_CHAR)
 
         stringResource(
             if (isBlock) Res.string.embed_missing_block else Res.string.embed_missing_heading,
@@ -118,7 +119,7 @@ private fun messageOf(
     }
 
     EmbedProblem.CIRCULAR -> {
-        stringResource(resource = Res.string.embed_circular)
+        stringResource(Res.string.embed_circular)
     }
 
     EmbedProblem.TOO_DEEP -> {
@@ -131,19 +132,19 @@ private fun messageOf(
 private fun EmbedNoticeBlockPreview() {
     NotekeaPreviewThemes {
         EmbedNoticeBlock(
-            view = AttachmentView(
-                embed = Embed(
-                    range = 0..0,
-                    target = PREVIEW_TARGET,
-                    kind = EmbedKind.WIKI,
-                    isOwnLine = true
+            AttachmentView(
+                Embed(
+                    0..0,
+                    PREVIEW_TARGET,
+                    EmbedKind.WIKI,
+                    true
                 ),
-                kind = AttachmentKind.NOTE,
-                path = null,
+                AttachmentKind.NOTE,
+                null,
                 problem = EmbedProblem.MISSING_NOTE
             ),
-            problem = EmbedProblem.MISSING_NOTE,
-            onIntent = {}
+            EmbedProblem.MISSING_NOTE,
+            {}
         )
     }
 }

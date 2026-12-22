@@ -19,7 +19,7 @@ import kotlin.time.Clock
  * The bug hunt of 2026-11-17, on real repositories: a rebase cut short listed the whole vault as changed here and
  * "take remote" lost the commits not replayed yet; connecting or settling a conflict mid-merge committed its marks.
  */
-class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
+class JGitRebaseRepairTest : TwoComputers("notekea-rebase-repair") {
     private fun trashed(): Map<String, String> {
         val trash = File(desktop, ".trash/Sync repair")
 
@@ -38,25 +38,25 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
      */
     private fun leftHalfWayInARebase() = runBlocking {
         listOf("Plan.md", "Ideas.md", "Shared.md").forEach {
-            laptop.write(path = it, text = "# $it\n")
+            laptop.write(it, "# $it\n")
         }
 
-        connect(vault = laptop)
-        connect(vault = desktop)
+        connect(laptop)
+        connect(desktop)
 
-        laptop.write(path = "Plan.md", text = LAPTOP_PLAN)
+        laptop.write("Plan.md", LAPTOP_PLAN)
 
-        commit(vault = laptop)
+        commit(laptop)
 
-        git.push(vaultPath = laptop.path, token = null)
+        git.push(laptop.path, null)
 
-        desktop.write(path = "Plan.md", text = DESKTOP_PLAN)
+        desktop.write("Plan.md", DESKTOP_PLAN)
 
-        commit(vault = desktop)
+        commit(desktop)
 
-        desktop.write(path = "Later.md", text = LATER)
+        desktop.write("Later.md", LATER)
 
-        commit(vault = desktop)
+        commit(desktop)
 
         Git.open(desktop).use { opened ->
             opened.fetch().call()
@@ -67,15 +67,15 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
                 .call()
         }
 
-        desktop.write(path = "Ideas.md", text = AFTER_CRASH)
+        desktop.write("Ideas.md", AFTER_CRASH)
     }
 
     private suspend fun connect(vault: File) {
-        git.connect(vaultPath = vault.path, remoteUrl = url, token = null)
+        git.connect(vault.path, url, null)
     }
 
     private suspend fun commit(vault: File) {
-        git.commitAll(vaultPath = vault.path, message = "work")
+        git.commitAll(vault.path, "work")
     }
 
     @Test
@@ -83,72 +83,70 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
         leftHalfWayInARebase()
 
         assertEquals(
-            expected = true to listOf("Ideas.md", "Later.md", "Plan.md"),
-            actual = desktop.state().isRebasing to git
-                .unfinished(vaultPath = desktop.path)
+            true to listOf("Ideas.md", "Later.md", "Plan.md"),
+            desktop.state().isRebasing to git
+                .unfinished(desktop.path)
                 ?.changedHere
                 ?.map { it.value }
         )
     }
 
     @Test
-    fun `going back to the remote from a rebase cut short keeps the commits not replayed in the trash`() =
-        runBlocking {
-            leftHalfWayInARebase()
+    fun `going back to the remote from a rebase cut short keeps the commits not replayed in the trash`() = runBlocking {
+        leftHalfWayInARebase()
 
-            git.repair(vaultPath = desktop.path, choice = RepairChoice.TAKE_REMOTE)
+        git.repair(desktop.path, RepairChoice.TAKE_REMOTE)
 
-            val trash = trashed()
+        val trash = trashed()
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    RepositoryState.SAFE,
-                    LAPTOP_PLAN,
-                    null,
-                    LATER,
-                    AFTER_CRASH,
-                    true,
-                    false
-                ),
-                actual = listOf(
-                    desktop.state(),
-                    desktop.read(path = "Plan.md"),
-                    desktop.read(path = "Later.md"),
-                    trash["Later.md"],
-                    trash["Ideas.md"],
-                    DESKTOP_PLAN in trash.values,
-                    "Shared.md" in trash
-                )
+        assertEquals(
+            listOf<Any?>(
+                RepositoryState.SAFE,
+                LAPTOP_PLAN,
+                null,
+                LATER,
+                AFTER_CRASH,
+                true,
+                false
+            ),
+            listOf(
+                desktop.state(),
+                desktop.read("Plan.md"),
+                desktop.read("Later.md"),
+                trash["Later.md"],
+                trash["Ideas.md"],
+                DESKTOP_PLAN in trash.values,
+                "Shared.md" in trash
             )
-        }
+        )
+    }
 
     @Test
-    fun `connecting or settling a conflict in the middle of a rebase commits nothing`() =
-        runBlocking {
-            leftHalfWayInARebase()
+    fun `connecting or settling a conflict in the middle of a rebase commits nothing`() = runBlocking {
+        leftHalfWayInARebase()
 
-            desktop.write(path = "Plan (conflict).md", text = DESKTOP_PLAN)
+        desktop.write("Plan (conflict).md", DESKTOP_PLAN)
 
-            val head = Git.open(desktop).use { it.repository.resolve("HEAD") }
+        val head = Git.open(desktop).use { it.repository.resolve("HEAD") }
 
-            val connected = git.connect(vaultPath = desktop.path, remoteUrl = url, token = null)
+        val connected = git.connect(desktop.path, url, null)
 
-            val resolved = git.resolve(
-                vaultPath = desktop.path,
-                note = RelativePath(value = "Plan.md"),
-                choice = ConflictChoice.THEIRS
+        val resolved = git.resolve(
+            desktop.path,
+            RelativePath("Plan.md"),
+            ConflictChoice.THEIRS
+        )
+
+        assertEquals(
+            listOf<Any?>(true, true, head, true),
+            listOf(
+                connected is Outcome.Failure,
+                resolved is Outcome.Failure,
+                Git.open(desktop).use { it.repository.resolve("HEAD") },
+                desktop.state().isRebasing
             )
-
-            assertEquals(
-                expected = listOf<Any?>(true, true, head, true),
-                actual = listOf(
-                    connected is Outcome.Failure,
-                    resolved is Outcome.Failure,
-                    Git.open(desktop).use { it.repository.resolve("HEAD") },
-                    desktop.state().isRebasing
-                )
-            )
-        }
+        )
+    }
 
     private companion object {
         const val LAPTOP_PLAN = "# Plan\n\nThe laptop's draft.\n"

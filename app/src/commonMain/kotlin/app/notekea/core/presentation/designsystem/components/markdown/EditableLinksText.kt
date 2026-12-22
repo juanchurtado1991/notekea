@@ -59,55 +59,55 @@ internal fun EditableLinksText(
     modifier: Modifier = Modifier,
     textNode: ASTNode? = node,
     titleStyle: SpanStyle = SpanStyle(),
-    prefix: AnnotatedString = AnnotatedString(text = ""),
+    prefix: AnnotatedString = AnnotatedString(""),
     overlay: @Composable (TextLayoutResult) -> Unit = {}
 ) {
-    var layout by remember { mutableStateOf<TextLayoutResult?>(value = null) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val settings = annotatorSettings()
 
     val written = buildAnnotatedString {
-        pushStyle(style = style.toSpanStyle())
-        pushStyle(style = titleStyle)
-        append(text = prefix)
+        pushStyle(style.toSpanStyle())
+        pushStyle(titleStyle)
+        append(prefix)
 
         textNode?.let {
-            buildMarkdownAnnotatedString(content = content, node = it, annotatorSettings = settings)
+            buildMarkdownAnnotatedString(content, it, settings)
         }
 
         pop()
         pop()
     }
 
-    val shown = linksOf(text = layout, isEditable = editing.isEditable)
+    val shown = linksOf(layout, editing.isEditable)
 
     fun edit(link: IntRange) {
-        val links = linkNodes(node = node, content = content, editing = editing)
+        val links = linkNodes(node, content, editing)
 
         val own = links.filter {
             it.startOffset in node.startOffset until node.endOffset
         }
 
-        val index = shown.indexOf(element = link)
+        val index = shown.indexOf(link)
 
         // Which link was chosen is known only while the text shows one for each the note writes.
         val isKnown = index in own.indices && own.size == shown.size
 
         if (isKnown) {
-            editing.onEdit(links.indexOf(element = own[index]), links.size)
+            editing.onEdit(links.indexOf(own[index]), links.size)
         }
     }
 
     LinkEditArea(
-        layout = { layout },
-        linkAt = { position ->
-            layout?.let { linkAt(layout = it, links = shown, at = position) }
+        { layout },
+        { position ->
+            layout?.let { linkAt(it, shown, position) }
         },
-        onEdit = { edit(link = it) },
-        modifier = modifier.fillMaxWidth()
+        { edit(it) },
+        modifier.fillMaxWidth()
     ) {
         MarkdownText(
-            content = written,
-            node = node,
+            written,
+            node,
             style = style,
             onTextLayout = { result, _ -> layout = result },
             sourceContent = content,
@@ -128,30 +128,29 @@ private fun linksOf(text: TextLayoutResult?, isEditable: (String) -> Boolean): L
         .getLinkAnnotations(start = 0, end = shown.length)
         .filter { range ->
             val address = (range.item as? LinkAnnotation.Url)?.url
-            val linkText = shown.substring(startIndex = range.start, endIndex = range.end)
+            val linkText = shown.substring(range.start, range.end)
 
             address != null &&
-                WebAddress.isEditable(address = address, text = linkText) &&
+                WebAddress.isEditable(address, linkText) &&
                 isEditable(address) &&
                 range.end > range.start
-        }
-        .sortedBy { it.start }
+        }.sortedBy { it.start }
         .map {
             it.start until it.end
         }
 }
 
 private fun linkAt(layout: TextLayoutResult, links: List<IntRange>, at: Offset): IntRange? {
-    val line = layout.getLineForVerticalPosition(vertical = at.y)
+    val line = layout.getLineForVerticalPosition(at.y)
 
-    val isOnText = at.y <= layout.getLineBottom(lineIndex = line) &&
-        at.x <= layout.getLineRight(lineIndex = line)
+    val isOnText = at.y <= layout.getLineBottom(line) &&
+        at.x <= layout.getLineRight(line)
 
     if (!isOnText) return null
 
     return links.firstOrNull { link ->
         link.any {
-            it < layout.layoutInput.text.length && at in layout.getBoundingBox(offset = it)
+            it < layout.layoutInput.text.length && at in layout.getBoundingBox(it)
         }
     }
 }
@@ -159,10 +158,10 @@ private fun linkAt(layout: TextLayoutResult, links: List<IntRange>, at: Offset):
 /** The links written in the document [node] is in, in the text's order, as [linksOf] takes them. */
 private fun linkNodes(node: ASTNode, content: String, editing: LinkEditing): List<ASTNode> =
     nodesOf(node = node, types = LINKS).filter { link ->
-        val (address, text) = partsOf(link = link, content = content)
+        val (address, text) = partsOf(link, content)
 
         link.parent?.type !in HOLDERS &&
-            WebAddress.isEditable(address = address, text = text) &&
+            WebAddress.isEditable(address, text) &&
             editing.isEditable(address)
     }
 
@@ -170,19 +169,19 @@ private fun linkNodes(node: ASTNode, content: String, editing: LinkEditing): Lis
 private fun partsOf(link: ASTNode, content: String): Pair<String, String> {
     if (link.type != MarkdownElementTypes.INLINE_LINK) {
         val alone = MarkdownPatterns.unbracketed(
-            written = link.getTextInNode(allFileText = content).toString()
+            link.getTextInNode(content).toString()
         )
 
         return alone to alone
     }
 
     val address = link
-        .findChildOfType(type = MarkdownElementTypes.LINK_DESTINATION)
+        .findChildOfType(MarkdownElementTypes.LINK_DESTINATION)
         ?.getTextInNode(allFileText = content)
         ?.toString()
 
     val text = link
-        .findChildOfType(type = MarkdownElementTypes.LINK_TEXT)
+        .findChildOfType(MarkdownElementTypes.LINK_TEXT)
         ?.getTextInNode(allFileText = content)
         ?.toString()
         ?.removeSurrounding(prefix = "[", suffix = "]")
@@ -195,11 +194,11 @@ private fun partsOf(link: ASTNode, content: String): Pair<String, String> {
 private fun EditableLinksTextPreview() {
     NotekeaPreviewThemes {
         NotekeaMarkdown(
-            content = PREVIEW_TEXT,
+            PREVIEW_TEXT,
             isSelectable = false,
             linkEditing = LinkEditing(
-                isEditable = { true },
-                onEdit = { _, _ -> }
+                { true },
+                { _, _ -> }
             )
         )
     }

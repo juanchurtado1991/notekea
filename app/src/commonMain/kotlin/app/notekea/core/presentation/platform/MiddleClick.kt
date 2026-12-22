@@ -14,16 +14,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 fun Modifier.onMiddleClick(onClick: () -> Unit): Modifier = pointerInput(onClick) {
     awaitPointerEventScope {
         while (true) {
-            val press = awaitPointerEvent(pass = PointerEventPass.Initial)
+            val press = awaitPointerEvent(PointerEventPass.Initial)
 
-            val isOtherEvent =
-                press.type != PointerEventType.Press || !press.buttons.isTertiaryPressed
+            val isOtherEvent = press.type != PointerEventType.Press || !press.buttons.isTertiaryPressed
 
             if (isOtherEvent) continue
 
             press.changes.forEach { it.consume() }
 
-            val release = awaitPointerEvent(pass = PointerEventPass.Initial)
+            val release = awaitPointerEvent(PointerEventPass.Initial)
             if (release.type == PointerEventType.Release) onClick()
         }
     }

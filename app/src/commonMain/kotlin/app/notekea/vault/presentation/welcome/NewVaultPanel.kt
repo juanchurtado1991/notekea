@@ -70,44 +70,44 @@ internal fun NewVaultPanel(
 ) {
     val nameFocus = remember { FocusRequester() }
 
-    LaunchedEffect(key1 = Unit) { nameFocus.requestFocus() }
+    LaunchedEffect(Unit) { nameFocus.requestFocus() }
 
-    NotekeaCard(modifier = Modifier.fillMaxWidth().cancelOnEscape(onCancel = onCancel)) {
+    NotekeaCard(Modifier.fillMaxWidth().cancelOnEscape(onCancel)) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingL),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            Modifier.padding(NotekeaDimensions.SpacingL),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
             Text(
-                text = stringResource(resource = Res.string.welcome_new_vault_title),
+                stringResource(Res.string.welcome_new_vault_title),
                 style = MaterialTheme.typography.titleMedium
             )
 
             NameField(
-                name = form.name,
-                platformConventions = platformConventions,
-                focusRequester = nameFocus,
-                onNameChange = onNameChange,
-                error = error?.takeIf { isAboutName(error = it) },
-                onSubmit = onConfirm.takeIf { !isBusy }
+                form.name,
+                platformConventions,
+                nameFocus,
+                onNameChange,
+                error?.takeIf { isAboutName(it) },
+                onConfirm.takeIf { !isBusy }
             )
 
             FieldLabel(
-                text = stringResource(resource = Res.string.welcome_new_vault_location_label)
+                stringResource(Res.string.welcome_new_vault_location_label)
             )
 
             LocationRow(
-                form = form,
-                platformConventions = platformConventions,
-                onChangeLocation = onChangeLocation,
-                enabled = !isBusy,
-                error = error?.takeUnless { isAboutName(error = it) }
+                form,
+                platformConventions,
+                onChangeLocation,
+                !isBusy,
+                error?.takeUnless { isAboutName(it) }
             )
 
             PanelButtons(
-                dialogButtonOrder = platformConventions.dialogButtonOrder,
-                onCancel = onCancel,
-                onConfirm = onConfirm,
-                isBusy = isBusy
+                platformConventions.dialogButtonOrder,
+                onCancel,
+                onConfirm,
+                isBusy
             )
         }
     }
@@ -116,7 +116,7 @@ internal fun NewVaultPanel(
 @Composable
 private fun FieldLabel(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -132,16 +132,16 @@ private fun LocationRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = displayPath(path = form.parentPath, platformConventions = platformConventions),
-            modifier = Modifier.weight(weight = 1f),
+            displayPath(form.parentPath, platformConventions),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_new_vault_change_location),
-            onClick = onChangeLocation,
+            stringResource(Res.string.welcome_new_vault_change_location),
+            onChangeLocation,
             style = NotekeaButtonStyle.SECONDARY,
             enabled = enabled
         )
@@ -150,8 +150,8 @@ private fun LocationRow(
     val colors = MaterialTheme.colorScheme
 
     Text(
-        text = error?.let {
-            vaultErrorMessage(error = it, platformConventions = platformConventions)
+        error?.let {
+            vaultErrorMessage(it, platformConventions)
         }
             ?: stringResource(
                 Res.string.welcome_new_vault_summary,
@@ -171,15 +171,15 @@ private fun NameField(
     error: VaultError?,
     onSubmit: (() -> Unit)?
 ) {
-    FieldLabel(text = stringResource(resource = Res.string.welcome_new_vault_name_label))
+    FieldLabel(stringResource(Res.string.welcome_new_vault_name_label))
 
     NotekeaTextField(
-        value = name,
-        onValueChange = onNameChange,
-        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester = focusRequester),
-        placeholder = stringResource(resource = Res.string.welcome_new_vault_default_name),
+        name,
+        onNameChange,
+        Modifier.fillMaxWidth().focusRequester(focusRequester),
+        stringResource(Res.string.welcome_new_vault_default_name),
         errorText = error?.let {
-            vaultErrorMessage(error = it, platformConventions = platformConventions)
+            vaultErrorMessage(it, platformConventions)
         },
         onSubmit = onSubmit
     )
@@ -194,31 +194,31 @@ private fun PanelButtons(
 ) {
     val cancel: @Composable () -> Unit = {
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_new_vault_cancel),
-            onClick = onCancel,
+            stringResource(Res.string.welcome_new_vault_cancel),
+            onCancel,
             style = NotekeaButtonStyle.SECONDARY
         )
     }
 
     val create: @Composable () -> Unit = {
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_new_vault_confirm),
-            onClick = onConfirm,
+            stringResource(Res.string.welcome_new_vault_confirm),
+            onConfirm,
             enabled = !isBusy
         )
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingS,
-            alignment = Alignment.End
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(
+            NotekeaDimensions.SpacingS,
+            Alignment.End
         ),
-        verticalAlignment = Alignment.CenterVertically
+        Alignment.CenterVertically
     ) {
         if (isBusy) {
             NotekeaProgressIndicator(
-                label = stringResource(resource = Res.string.welcome_busy)
+                stringResource(Res.string.welcome_busy)
             )
         }
 
@@ -249,22 +249,22 @@ private fun newFolderPath(form: NewVaultForm, platformConventions: PlatformConve
     val isWindows = platformConventions.operatingSystem == OperatingSystem.WINDOWS
     val separator = if (isWindows) WINDOWS_SEPARATOR else UNIX_SEPARATOR
     val folder = form.parentPath.removeSuffix(suffix = separator) + separator + form.name.trim()
-    return displayPath(path = folder, platformConventions = platformConventions)
+    return displayPath(folder, platformConventions)
 }
 
 @Preview
 @Composable
 private fun NewVaultPanelPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NewVaultPanel(
-                form = WelcomePreviewData.newVaultForm,
-                platformConventions = WelcomePreviewData.platformConventions,
-                onNameChange = {},
-                onChangeLocation = {},
-                onCancel = {},
-                onConfirm = {},
-                error = null
+                WelcomePreviewData.newVaultForm,
+                WelcomePreviewData.platformConventions,
+                {},
+                {},
+                {},
+                {},
+                null
             )
         }
     }
@@ -274,15 +274,15 @@ private fun NewVaultPanelPreview() {
 @Composable
 private fun NewVaultPanelInvalidNamePreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NewVaultPanel(
-                form = WelcomePreviewData.newVaultForm.copy(name = PREVIEW_INVALID_NAME),
-                platformConventions = WelcomePreviewData.platformConventions,
-                onNameChange = {},
-                onChangeLocation = {},
-                onCancel = {},
-                onConfirm = {},
-                error = VaultError.InvalidName
+                WelcomePreviewData.newVaultForm.copy(PREVIEW_INVALID_NAME),
+                WelcomePreviewData.platformConventions,
+                {},
+                {},
+                {},
+                {},
+                VaultError.InvalidName
             )
         }
     }
@@ -292,16 +292,16 @@ private fun NewVaultPanelInvalidNamePreview() {
 @Composable
 private fun NewVaultPanelBusyPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NewVaultPanel(
-                form = WelcomePreviewData.newVaultForm,
-                platformConventions = WelcomePreviewData.platformConventions,
-                onNameChange = {},
-                onChangeLocation = {},
-                onCancel = {},
-                onConfirm = {},
-                error = null,
-                isBusy = true
+                WelcomePreviewData.newVaultForm,
+                WelcomePreviewData.platformConventions,
+                {},
+                {},
+                {},
+                {},
+                null,
+                true
             )
         }
     }

@@ -8,13 +8,13 @@ class FrameWordsTest {
     @Test
     fun `a name is a word with a capital, and a number or a code is taken whole`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 setOf("ana", "11:00", "2026-038"),
                 setOf("11:00", "2026-038")
             ),
-            actual = listOf(
-                FrameWords.namesOf(text = "call Ana at 11:00 about 2026-038"),
-                FrameWords.codesOf(text = "call Ana at 11:00 about 2026-038")
+            listOf(
+                FrameWords.namesOf("call Ana at 11:00 about 2026-038"),
+                FrameWords.codesOf("call Ana at 11:00 about 2026-038")
             )
         )
     }
@@ -23,12 +23,12 @@ class FrameWordsTest {
     @Test
     fun `a word of three letters is the same as its plural, and no other word it starts`() {
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = listOf(
-                FrameWords.isSame(one = "job", other = "jobs"),
-                FrameWords.isSame(one = "mes", other = "meses"),
-                FrameWords.isSame(one = "car", other = "card"),
-                FrameWords.isSame(one = "lab", other = "label")
+            listOf(true, true, false, false),
+            listOf(
+                FrameWords.isSame("job", "jobs"),
+                FrameWords.isSame("mes", "meses"),
+                FrameWords.isSame("car", "card"),
+                FrameWords.isSame("lab", "label")
             )
         )
     }
@@ -37,10 +37,10 @@ class FrameWordsTest {
     @Test
     fun `a number is the same only as itself`() {
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(
-                FrameWords.isSame(one = "1044", other = "1044"),
-                FrameWords.isSame(one = "1044", other = "104412")
+            listOf(true, false),
+            listOf(
+                FrameWords.isSame("1044", "1044"),
+                FrameWords.isSame("1044", "104412")
             )
         )
     }
@@ -49,14 +49,14 @@ class FrameWordsTest {
     @Test
     fun `a word is the same only as its endings, and alike as any it starts`() {
         assertEquals(
-            expected = listOf(true, true, true, false, false, true),
-            actual = listOf(
-                FrameWords.isSame(one = "cita", other = "citas"),
-                FrameWords.isSame(one = "cotizacion", other = "cotizaciones"),
-                FrameWords.isSame(one = "edit", other = "edited"),
-                FrameWords.isSame(one = "luis", other = "luisa"),
-                FrameWords.isSame(one = "plan", other = "planta"),
-                FrameWords.isAlike(one = "luis", other = "luisa")
+            listOf(true, true, true, false, false, true),
+            listOf(
+                FrameWords.isSame("cita", "citas"),
+                FrameWords.isSame("cotizacion", "cotizaciones"),
+                FrameWords.isSame("edit", "edited"),
+                FrameWords.isSame("luis", "luisa"),
+                FrameWords.isSame("plan", "planta"),
+                FrameWords.isAlike("luis", "luisa")
             )
         )
     }
@@ -65,8 +65,8 @@ class FrameWordsTest {
     @Test
     fun `a word is folded as the notes' search folds it`() {
         assertEquals(
-            expected = setOf("zoe", "muller"),
-            actual = FrameWords.of(text = "Zoë Müller")
+            setOf("zoe", "muller"),
+            FrameWords.of("Zoë Müller")
         )
     }
 }

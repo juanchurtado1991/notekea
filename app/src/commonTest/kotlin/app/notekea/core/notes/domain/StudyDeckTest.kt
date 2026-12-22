@@ -22,24 +22,23 @@ class StudyDeckTest {
         )
 
         assertEquals(
-            expected = listOf(true, true, true, true, false, false, false, false),
-            actual = texts.map { StudyDeck.isTagged(text = it) }
+            listOf(true, true, true, true, false, false, false, false),
+            texts.map { StudyDeck.isTagged(it) }
         )
     }
 
     // The editor holds a note's properties apart: given back their delimiters, they tag a deck as a note's do.
     @Test
     fun `the editor's properties tag a deck as the whole note's do`() {
-        val properties =
-            listOf("tags: [flashcards]", "tags:\n  - flashcards", "aliases: [flashcards]", "")
+        val properties = listOf("tags: [flashcards]", "tags:\n  - flashcards", "aliases: [flashcards]", "")
 
         val tagged = properties.map {
-            StudyDeck.isTagged(text = FrontmatterBlocks.headerOf(properties = it) + "Q::A")
+            StudyDeck.isTagged(FrontmatterBlocks.headerOf(properties = it) + "Q::A")
         }
 
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = tagged
+            listOf(true, true, false, false),
+            tagged
         )
     }
 }

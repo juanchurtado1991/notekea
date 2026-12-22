@@ -54,11 +54,11 @@ object MacMenuBar {
         dialogs: WindowDialogs
     ) {
         MenuBar {
-            FileMenu(conventions = conventions, shortcuts = shortcuts)
-            NoteMenu(conventions = conventions, shortcuts = shortcuts)
-            ViewMenu(conventions = conventions, shortcuts = shortcuts)
-            GoMenu(conventions = conventions, shortcuts = shortcuts)
-            HelpMenu(dialogs = dialogs)
+            FileMenu(conventions, shortcuts)
+            NoteMenu(conventions, shortcuts)
+            ViewMenu(conventions, shortcuts)
+            GoMenu(conventions, shortcuts)
+            HelpMenu(dialogs)
         }
     }
 
@@ -67,31 +67,31 @@ object MacMenuBar {
         conventions: PlatformConventions,
         shortcuts: ShortcutDispatcher
     ) {
-        Menu(text = stringResource(resource = Res.string.menu_file)) {
+        Menu(stringResource(Res.string.menu_file)) {
             item(
-                label = Res.string.about_shortcut_new_note,
-                shortcut = conventions.newNoteShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_new_note,
+                conventions.newNoteShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_today,
-                shortcut = conventions.todayShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_today,
+                conventions.todayShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_open_note,
-                shortcut = conventions.quickSwitcherShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_open_note,
+                conventions.quickSwitcherShortcut,
+                shortcuts
             )
 
             Separator()
 
             item(
-                label = Res.string.about_shortcut_close_tab,
-                shortcut = conventions.closeTabShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_close_tab,
+                conventions.closeTabShortcut,
+                shortcuts
             )
         }
     }
@@ -101,23 +101,23 @@ object MacMenuBar {
         conventions: PlatformConventions,
         shortcuts: ShortcutDispatcher
     ) {
-        Menu(text = stringResource(resource = Res.string.menu_note)) {
+        Menu(stringResource(Res.string.menu_note)) {
             item(
-                label = Res.string.about_shortcut_template,
-                shortcut = conventions.templateShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_template,
+                conventions.templateShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_bookmark,
-                shortcut = conventions.bookmarkShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_bookmark,
+                conventions.bookmarkShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_split,
-                shortcut = conventions.splitRightShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_split,
+                conventions.splitRightShortcut,
+                shortcuts
             )
         }
     }
@@ -127,49 +127,49 @@ object MacMenuBar {
         conventions: PlatformConventions,
         shortcuts: ShortcutDispatcher
     ) {
-        Menu(text = stringResource(resource = Res.string.menu_view)) {
+        Menu(stringResource(Res.string.menu_view)) {
             item(
-                label = Res.string.about_shortcut_sidebar,
-                shortcut = conventions.toggleSidebarShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_sidebar,
+                conventions.toggleSidebarShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_side_panel,
-                shortcut = conventions.toggleSidePanelShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_side_panel,
+                conventions.toggleSidePanelShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_chat,
-                shortcut = conventions.chatShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_chat,
+                conventions.chatShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_graph,
-                shortcut = conventions.graphShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_graph,
+                conventions.graphShortcut,
+                shortcuts
             )
 
             Separator()
 
             item(
-                label = Res.string.about_shortcut_zoom_in,
-                shortcut = conventions.zoomInShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_zoom_in,
+                conventions.zoomInShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_zoom_out,
-                shortcut = conventions.zoomOutShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_zoom_out,
+                conventions.zoomOutShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_zoom_reset,
-                shortcut = conventions.zoomResetShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_zoom_reset,
+                conventions.zoomResetShortcut,
+                shortcuts
             )
         }
     }
@@ -179,40 +179,40 @@ object MacMenuBar {
         conventions: PlatformConventions,
         shortcuts: ShortcutDispatcher
     ) {
-        Menu(text = stringResource(resource = Res.string.menu_go)) {
+        Menu(stringResource(Res.string.menu_go)) {
             item(
-                label = Res.string.about_shortcut_search_notes,
-                shortcut = conventions.searchNotesShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_search_notes,
+                conventions.searchNotesShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_outline,
-                shortcut = conventions.outlineShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_outline,
+                conventions.outlineShortcut,
+                shortcuts
             )
 
             Separator()
 
             item(
-                label = Res.string.about_shortcut_next_tab,
-                shortcut = conventions.nextTabShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_next_tab,
+                conventions.nextTabShortcut,
+                shortcuts
             )
 
             item(
-                label = Res.string.about_shortcut_previous_tab,
-                shortcut = conventions.previousTabShortcut,
-                shortcuts = shortcuts
+                Res.string.about_shortcut_previous_tab,
+                conventions.previousTabShortcut,
+                shortcuts
             )
         }
     }
 
     @Composable
     private fun MenuBarScope.HelpMenu(dialogs: WindowDialogs) {
-        Menu(text = stringResource(resource = Res.string.menu_help)) {
+        Menu(stringResource(Res.string.menu_help)) {
             Item(
-                text = stringResource(resource = Res.string.about_shortcuts_title),
+                stringResource(Res.string.about_shortcuts_title),
                 onClick = { dialogs.shown = WindowDialog.ABOUT }
             )
         }
@@ -225,19 +225,19 @@ object MacMenuBar {
         shortcuts: ShortcutDispatcher
     ) {
         Item(
-            text = stringResource(resource = label),
-            shortcut = keyShortcutOf(shortcut = shortcut),
-            onClick = { shortcuts.trigger(shortcut = shortcut) }
+            stringResource(label),
+            shortcut = keyShortcutOf(shortcut),
+            onClick = { shortcuts.trigger(shortcut) }
         )
     }
 
     private fun keyShortcutOf(shortcut: Shortcut): KeyShortcut = with(shortcut.modifiers) {
         KeyShortcut(
-            key = shortcut.key.composeKey(),
-            ctrl = ShortcutModifier.CONTROL in this,
-            meta = ShortcutModifier.COMMAND in this,
-            alt = ShortcutModifier.ALT in this,
-            shift = ShortcutModifier.SHIFT in this
+            shortcut.key.composeKey(),
+            ShortcutModifier.CONTROL in this,
+            ShortcutModifier.COMMAND in this,
+            ShortcutModifier.ALT in this,
+            ShortcutModifier.SHIFT in this
         )
     }
 }

@@ -11,9 +11,9 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object KeptSentences {
     fun lostIn(written: String, body: String): List<String> {
-        val language = SpokenLanguage.of(text = body)
+        val language = SpokenLanguage.of(body)
 
-        val writtenIn = SpokenLanguage.of(text = written)
+        val writtenIn = SpokenLanguage.of(written)
 
         val isTranslated =
             language != null &&
@@ -22,16 +22,16 @@ internal object KeptSentences {
 
         if (isTranslated) return emptyList()
 
-        val kept = wordsOf(text = written).toSet()
+        val kept = wordsOf(written).toSet()
         val fences = FenceTracker()
 
         return body
             .lines()
-            .filterNot { fences.read(text = it) }
+            .filterNot { fences.read(it) }
             .flatMap { it.split(SENTENCE_END) }
             .map { it.trim() }
             .filter { sentence ->
-                val words = wordsOf(text = sentence)
+                val words = wordsOf(sentence)
 
                 val written = words.count {
                     it in kept
@@ -43,13 +43,13 @@ internal object KeptSentences {
 
     // A sentence's words, folded, of four letters or more: the ones a rewrite has no reason to change.
     private fun wordsOf(text: String): List<String> = TextFolder.words(
-        text = text,
-        minLength = SHORTEST
+        text,
+        SHORTEST
     )
 
     private const val SHORTEST = 4
 
     // A sentence of three such words or more: a running header ("Contract Page 2 of 13") is no sentence to keep.
     private const val LEAST_WORDS = 3
-    private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+")
+    private val SENTENCE_END = Regex("(?<=[.!?])\\s+")
 }

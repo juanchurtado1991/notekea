@@ -17,7 +17,7 @@ class TemplateFiller {
         title: String,
         dateFormat: String,
         timeFormat: String = MomentFormat.SHORT_TIME
-    ): String = VARIABLE.replace(input = template) { match ->
+    ): String = VARIABLE.replace(template) { match ->
         val format = match.groups[FORMAT_GROUP]?.value
 
         when (match.groupValues[NAME_GROUP].lowercase()) {
@@ -27,15 +27,15 @@ class TemplateFiller {
 
             TIME -> {
                 momentFormat.format(
-                    moment = moment,
-                    pattern = format ?: timeFormat
+                    moment,
+                    format ?: timeFormat
                 )
             }
 
             else -> {
                 momentFormat.format(
-                    moment = moment,
-                    pattern = format ?: dateFormat
+                    moment,
+                    format ?: dateFormat
                 )
             }
         }
@@ -47,8 +47,8 @@ class TemplateFiller {
         private const val TIME = "time"
         private const val TITLE = "title"
         private val VARIABLE = Regex(
-            pattern = "\\{\\{\\s*(date|time|title)\\s*(?::([^}]*?))?\\s*}}",
-            option = RegexOption.IGNORE_CASE
+            "\\{\\{\\s*(date|time|title)\\s*(?::([^}]*?))?\\s*}}",
+            RegexOption.IGNORE_CASE
         )
     }
 }

@@ -53,30 +53,30 @@ internal fun StatusesGroup(
     onIntent: (PropertySettingsIntent) -> Unit
 ) {
     NotekeaSettingsGroup(
-        header = stringResource(resource = Res.string.settings_properties_statuses),
-        footnote = stringResource(resource = Res.string.settings_properties_statuses_hint),
+        header = stringResource(Res.string.settings_properties_statuses),
+        footnote = stringResource(Res.string.settings_properties_statuses_hint),
         rows = listOf {
             FlowRow(
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                Modifier.padding(NotekeaDimensions.SpacingM),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS)
             ) {
                 preferences.statuses.forEachIndexed { index, status ->
                     StatusChip(
-                        status = status,
-                        index = index,
-                        isStart = status == preferences.startStatus,
-                        onIntent = onIntent
+                        status,
+                        index,
+                        status == preferences.startStatus,
+                        onIntent
                     )
                 }
 
                 // Made again for each status added, so the field is empty for the next one.
                 key(preferences.statuses) {
                     NotekeaPropertyField(
-                        value = "",
-                        onCommit = { added(status = it, onIntent = onIntent) },
-                        modifier = Modifier.width(width = NEW_STATUS_WIDTH_DP.dp),
-                        placeholder = stringResource(resource = Res.string.properties_status_new)
+                        "",
+                        { added(it, onIntent) },
+                        Modifier.width(NEW_STATUS_WIDTH_DP.dp),
+                        stringResource(Res.string.properties_status_new)
                     )
                 }
             }
@@ -86,7 +86,7 @@ internal fun StatusesGroup(
 
 // A name typed in the new status field joins the statuses; an empty one adds nothing.
 private fun added(status: String, onIntent: (PropertySettingsIntent) -> Unit) {
-    if (status.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status = status))
+    if (status.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status))
 }
 
 @Composable
@@ -96,29 +96,28 @@ private fun StatusChip(
     isStart: Boolean,
     onIntent: (PropertySettingsIntent) -> Unit
 ) {
-    val removeLabel =
-        stringResource(resource = Res.string.settings_properties_status_remove, status)
+    val removeLabel = stringResource(resource = Res.string.settings_properties_status_remove, status)
 
     val items = listOf(
         listOf(
             NotekeaMenuItem(
-                label = stringResource(resource = Res.string.settings_properties_status_start),
-                onClick = { onIntent(PropertySettingsIntent.OnStatusDefault(status = status)) },
-                icon = NotekeaIcons.StartChoice,
+                stringResource(Res.string.settings_properties_status_start),
+                { onIntent(PropertySettingsIntent.OnStatusDefault(status)) },
+                NotekeaIcons.StartChoice,
                 enabled = !isStart
             )
         ),
         listOf(
             NotekeaMenuItem(
-                label = removeLabel,
-                onClick = { onIntent(PropertySettingsIntent.OnStatusRemove(status = status)) },
-                icon = NotekeaIcons.Delete,
+                removeLabel,
+                { onIntent(PropertySettingsIntent.OnStatusRemove(status)) },
+                NotekeaIcons.Delete,
                 isDestructive = true
             )
         )
     )
 
-    StatusMenuPill(status = status, index = index, sections = items, isStarred = isStart)
+    StatusMenuPill(status, index, items, isStart)
 }
 
 /** The status new notes start at, in the Status card; a click picks another. */
@@ -131,17 +130,17 @@ internal fun StartStatusPill(
 
     val choices = preferences.statuses.map { status ->
         NotekeaMenuItem(
-            label = status,
-            onClick = { onIntent(PropertySettingsIntent.OnStatusDefault(status = status)) },
+            status,
+            { onIntent(PropertySettingsIntent.OnStatusDefault(status)) },
             isChecked = status == start
         )
     }
 
     StatusMenuPill(
-        status = start,
-        index = preferences.statuses.indexOf(start),
-        sections = listOf(choices),
-        label = stringResource(resource = Res.string.settings_properties_status_default)
+        start,
+        preferences.statuses.indexOf(start),
+        listOf(choices),
+        label = stringResource(Res.string.settings_properties_status_default)
     )
 }
 
@@ -157,33 +156,32 @@ private fun StatusMenuPill(
 
     val belowPill = with(LocalDensity.current) {
         Offset(
-            x = 0f,
-            y = NotekeaDimensions.MenuItemHeight.toPx()
+            0f,
+            NotekeaDimensions.MenuItemHeight.toPx()
         )
     }
 
-    NotekeaContextMenuArea(sections = sections, state = menuState, takesFocus = false) {
+    NotekeaContextMenuArea(sections, state = menuState, takesFocus = false) {
         Row(
-            modifier = Modifier
+            Modifier
                 .clickable(onClickLabel = label, role = Role.DropdownList) {
-                    menuState.open(at = belowPill)
-                }
-                .pointerHoverIcon(icon = PointerIcon.Hand),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-            verticalAlignment = Alignment.CenterVertically
+                    menuState.open(belowPill)
+                }.pointerHoverIcon(PointerIcon.Hand),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+            Alignment.CenterVertically
         ) {
             if (isStarred) {
                 Icon(
-                    imageVector = NotekeaIcons.StartChoice,
-                    contentDescription = null,
-                    modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                    tint = MaterialTheme.colorScheme.primary
+                    NotekeaIcons.StartChoice,
+                    null,
+                    Modifier.size(NotekeaDimensions.BadgeIconSize),
+                    MaterialTheme.colorScheme.primary
                 )
             }
 
             NotekeaStatusPill(
-                text = status,
-                color = NotekeaColors.statusAt(index = index)
+                status,
+                NotekeaColors.statusAt(index)
             )
         }
     }
@@ -192,11 +190,11 @@ private fun StatusMenuPill(
 @Preview
 @Composable
 private fun StatusesGroupPreview() {
-    NotekeaPreviewThemes { StatusesGroup(preferences = PropertyPreferences(), onIntent = {}) }
+    NotekeaPreviewThemes { StatusesGroup(PropertyPreferences(), {}) }
 }
 
 @Preview
 @Composable
 private fun StartStatusPillPreview() {
-    NotekeaPreviewThemes { StartStatusPill(preferences = PropertyPreferences(), onIntent = {}) }
+    NotekeaPreviewThemes { StartStatusPill(PropertyPreferences(), {}) }
 }

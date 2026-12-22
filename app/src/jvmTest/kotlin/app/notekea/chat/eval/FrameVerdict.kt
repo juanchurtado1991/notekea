@@ -2,7 +2,7 @@ package app.notekea.chat.eval
 
 import app.notekea.chat.domain.frame.TaskFrame
 
-/** One task's frame against what the task needs (`docs/loop-goal-plan.md`, step 1.2): asked back or not. */
+/** One task's frame against what the task needs: asked back or not. */
 internal class FrameVerdict(
     val task: String,
     val mustAsk: Boolean,
@@ -10,10 +10,10 @@ internal class FrameVerdict(
     val frame: TaskFrame?
 ) {
     enum class Kind(val written: String) {
-        HIT(written = "open, and must ask"),
-        MISS(written = "not open, and must ask"),
-        FALSE_ALARM(written = "open, and must not ask"),
-        QUIET(written = "not open, and must not ask")
+        HIT("open, and must ask"),
+        MISS("not open, and must ask"),
+        FALSE_ALARM("open, and must not ask"),
+        QUIET("not open, and must not ask")
     }
 
     val isOpen: Boolean = frame?.isOpen == true

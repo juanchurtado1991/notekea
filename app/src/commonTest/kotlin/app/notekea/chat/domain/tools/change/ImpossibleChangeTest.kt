@@ -20,10 +20,10 @@ import kotlin.test.assertEquals
  */
 class ImpossibleChangeTest {
     private val home = entry(
-        path = "Home.md",
+        "Home.md",
         metadata = NoteMetadata.NONE.copy(
             tasks = listOf("Call mom", "Call dentist", "Pay rent").map {
-                NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+                NoteTask(0, 0, it, false)
             }
         )
     )
@@ -34,13 +34,13 @@ class ImpossibleChangeTest {
         asked: Set<AskedChange> = emptySet(),
         template: String = ""
     ) = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(home) + OTHERS.map { entry(path = it) },
-        task = task,
-        openNote = null,
+        VAULT,
+        listOf(home) + OTHERS.map { entry(it) },
+        task,
+        null,
         lastNotes = lastNotes,
         // Every word of a task these tests give may name its place.
-        reading = Asked(web = "", changes = asked, place = task),
+        reading = Asked("", asked, place = task),
         words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
     )
 
@@ -53,129 +53,124 @@ class ImpossibleChangeTest {
         template: String = ""
     ): String = tool
         .run(
-            call = ToolCall(name = tool.name, arguments = arguments),
+            call = ToolCall(tool.name, arguments),
             context = contextOf(task, lastNotes, asked, template)
+        ).forModel
+        .substringBefore(".")
+
+    @Test
+    fun `a note where one is, and a task no open task reads like, are refused before the card`() = runTest {
+        assertEquals(
+            listOf(
+                "create_note: not added",
+                "complete_task: not added",
+                "complete_task: not added",
+                "complete_task: added"
+            ),
+            listOf(
+                said(ChangeTools.createNote, "create a note Shopping list", SHOPPING),
+                said(ChangeTools.completeTask, "mark call as done", task("call")),
+                said(ChangeTools.completeTask, "mark the gym as done", task(GYM)),
+                said(ChangeTools.completeTask, "mark pay rent as done", task(RENT))
+            )
         )
-        .forModel
-        .substringBefore(delimiter = ".")
+    }
 
     @Test
-    fun `a note where one is, and a task no open task reads like, are refused before the card`() =
-        runTest {
-            assertEquals(
-                expected = listOf(
-                    "create_note: not added",
-                    "complete_task: not added",
-                    "complete_task: not added",
-                    "complete_task: added"
-                ),
-                actual = listOf(
-                    said(ChangeTools.createNote, "create a note Shopping list", SHOPPING),
-                    said(ChangeTools.completeTask, "mark call as done", task(text = "call")),
-                    said(ChangeTools.completeTask, "mark the gym as done", task(text = GYM)),
-                    said(ChangeTools.completeTask, "mark pay rent as done", task(text = RENT))
-                )
-            )
-        }
+    fun `a new note of the name of the last answer's note is refused, by the tool called`() = runTest {
+        val made = mapOf("title" to "Shopping list", "folder" to "Lists")
+        val written = made + mapOf("notes" to "Home", "text" to "Milk and eggs.")
+        val template = mapOf("title" to "Meeting", "folder" to "Meetings")
+        val last = listOf("Shopping list", "Templates/Meeting")
 
-    @Test
-    fun `a new note of the name of the last answer's note is refused, by the tool called`() =
-        runTest {
-            val made = mapOf("title" to "Shopping list", "folder" to "Lists")
-            val written = made + mapOf("notes" to "Home", "text" to "Milk and eggs.")
-            val template = mapOf("title" to "Meeting", "folder" to "Meetings")
-            val last = listOf("Shopping list", "Templates/Meeting")
-
-            assertEquals(
-                expected = listOf(
-                    "create_note: not added",
-                    "write_note: not added",
-                    "create_note: added",
-                    "create_note: added"
-                ),
-                actual = listOf(
-                    said(ChangeTools.createNote, "add milk to it", made, lastNotes = last),
-                    said(ChangeTools.writeNote, "add milk to it", written, lastNotes = last),
-                    said(ChangeTools.createNote, "a shopping list in Lists too", made),
-                    said(ChangeTools.createNote, "a meeting note", template, lastNotes = last)
-                )
+        assertEquals(
+            listOf(
+                "create_note: not added",
+                "write_note: not added",
+                "create_note: added",
+                "create_note: added"
+            ),
+            listOf(
+                said(ChangeTools.createNote, "add milk to it", made, last),
+                said(ChangeTools.writeNote, "add milk to it", written, last),
+                said(ChangeTools.createNote, "a shopping list in Lists too", made),
+                said(ChangeTools.createNote, "a meeting note", template, last)
             )
+        )
 
-            val again = ChangeTools.writeNote.run(
-                call = ToolCall(name = "write_note", arguments = written),
-                context = contextOf(task = "add milk to it", lastNotes = last)
-            )
+        val again = ChangeTools.writeNote.run(
+            ToolCall("write_note", written),
+            contextOf("add milk to it", last)
+        )
 
-            assertEquals(
-                expected = true,
-                actual = "call write_note with another title" in again.forModel
-            )
-        }
+        assertEquals(
+            true,
+            "call write_note with another title" in again.forModel
+        )
+    }
 
     @Test
     fun `a task no open task reads like is answered with the note's open tasks`() = runTest {
         val answer = ChangeTools
             .completeTask
             .run(
-                call = ToolCall(name = "complete_task", arguments = task(text = "Go to the gym")),
-                context = contextOf(task = "mark go to the gym as done")
-            )
-            .forModel
+                ToolCall("complete_task", task("Go to the gym")),
+                contextOf("mark go to the gym as done")
+            ).forModel
 
         assertEquals(
-            expected = true,
-            actual = "Its open tasks:\n- Call mom\n- Call dentist\n- Pay rent\n" in answer
+            true,
+            "Its open tasks:\n- Call mom\n- Call dentist\n- Pay rent\n" in answer
         )
     }
 
     @Test
-    fun `a note is a template only in a templates folder or where the task says template`() =
-        runTest {
-            assertEquals(
-                expected = listOf(
-                    "create_note: not added",
-                    "create_note: added",
-                    "create_note: added"
+    fun `a note is a template only in a templates folder or where the task says template`() = runTest {
+        assertEquals(
+            listOf(
+                "create_note: not added",
+                "create_note: added",
+                "create_note: added"
+            ),
+            listOf(
+                said(
+                    ChangeTools.createNote,
+                    "create a note Lista de compras like Shopping list",
+                    mapOf(
+                        "title" to "Lista de compras",
+                        "template" to "Shopping list"
+                    )
                 ),
-                actual = listOf(
-                    said(
-                        tool = ChangeTools.createNote,
-                        task = "create a note Lista de compras like Shopping list",
-                        arguments = mapOf(
-                            "title" to "Lista de compras",
-                            "template" to "Shopping list"
-                        )
-                    ),
-                    said(
-                        tool = ChangeTools.createNote,
-                        task = "create a note Standup",
-                        arguments = mapOf(
-                            "title" to "Standup",
-                            "template" to "Meeting"
-                        )
-                    ),
-                    said(
-                        tool = ChangeTools.createNote,
-                        task = "create a note Groceries from the shopping list template",
-                        template = "the shopping list template",
-                        arguments = mapOf(
-                            "title" to "Groceries",
-                            "template" to "Shopping list"
-                        )
+                said(
+                    ChangeTools.createNote,
+                    "create a note Standup",
+                    mapOf(
+                        "title" to "Standup",
+                        "template" to "Meeting"
+                    )
+                ),
+                said(
+                    ChangeTools.createNote,
+                    "create a note Groceries from the shopping list template",
+                    template = "the shopping list template",
+                    arguments = mapOf(
+                        "title" to "Groceries",
+                        "template" to "Shopping list"
                     )
                 )
             )
-        }
+        )
+    }
 
     // T12: the quoted task's own "set" read as another change, every time.
     @Test
     fun `a task is added whatever its words, and not where a tag is asked`() = runTest {
         assertEquals(
-            expected = listOf("add_task: added", "add_task: added", "add_task: not added"),
-            actual = listOf(
+            listOf("add_task: added", "add_task: added", "add_task: not added"),
+            listOf(
                 said(
-                    tool = ChangeTools.addTask,
-                    task = "add \"set up the router\" to Home",
+                    ChangeTools.addTask,
+                    "add \"set up the router\" to Home",
                     asked = setOf(AskedChange.ADD_TASK),
                     arguments = mapOf(
                         "note" to "Home",
@@ -183,8 +178,8 @@ class ImpossibleChangeTest {
                     )
                 ),
                 said(
-                    tool = ChangeTools.addTask,
-                    task = "add move the couch to my Home note",
+                    ChangeTools.addTask,
+                    "add move the couch to my Home note",
                     asked = setOf(AskedChange.ADD_TASK),
                     arguments = mapOf(
                         "note" to "Home",
@@ -192,8 +187,8 @@ class ImpossibleChangeTest {
                     )
                 ),
                 said(
-                    tool = ChangeTools.addTask,
-                    task = "add the tag couch to Home",
+                    ChangeTools.addTask,
+                    "add the tag couch to Home",
                     asked = setOf(AskedChange.TAG),
                     arguments = mapOf(
                         "note" to "Home",

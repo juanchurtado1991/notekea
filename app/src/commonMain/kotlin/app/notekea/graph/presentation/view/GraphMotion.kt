@@ -16,14 +16,14 @@ internal class GraphMotion private constructor(
     val leaving: List<GraphDot>,
     private val origin: Offset?
 ) {
-    val progress = Animatable(initialValue = if (origin == null) 1f else 0f)
+    val progress = Animatable(if (origin == null) 1f else 0f)
 
     /** How much of the [leaving] notes still shows. */
     val fade: Float
         get() = 1f - progress.value
 
     fun placeOf(dot: GraphDot): Offset {
-        val target = Offset(x = dot.x, y = dot.y)
+        val target = Offset(dot.x, dot.y)
         val start = starts[dot.path] ?: origin ?: target
         return start + (target - start) * progress.value
     }
@@ -35,21 +35,22 @@ internal class GraphMotion private constructor(
             previous: GraphMotion?,
             center: RelativePath?
         ): GraphMotion {
-            val paths = dots.mapTo(destination = HashSet()) { it.path }
+            val paths = dots.mapTo(HashSet()) { it.path }
 
-            val starts = previous?.run {
-                this.dots.associate {
-                    it.path to placeOf(dot = it)
-                }
-            }.orEmpty()
+            val starts = previous
+                ?.run {
+                    this.dots.associate {
+                        it.path to placeOf(it)
+                    }
+                }.orEmpty()
 
             return GraphMotion(
-                dots = dots,
-                starts = starts,
-                leaving = previous?.dots.orEmpty().filter {
+                dots,
+                starts,
+                previous?.dots.orEmpty().filter {
                     it.path !in paths
                 },
-                origin = previous?.let {
+                previous?.let {
                     starts[center] ?: Offset.Zero
                 }
             )

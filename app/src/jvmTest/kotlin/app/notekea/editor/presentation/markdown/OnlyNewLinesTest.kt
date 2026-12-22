@@ -13,17 +13,16 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class OnlyNewLinesTest {
     @Test
-    fun `Windows breaks that reach the field by themselves keep only their new line`() =
-        runComposeUiTest {
-            val buffer = TextFieldState(initialText = "Start\n")
+    fun `Windows breaks that reach the field by themselves keep only their new line`() = runComposeUiTest {
+        val buffer = TextFieldState("Start\n")
 
-            setContent { BasicTextField(state = buffer, inputTransformation = OnlyNewLines) }
+        setContent { BasicTextField(buffer, inputTransformation = OnlyNewLines) }
 
-            onNode(matcher = hasSetTextAction()).performTextInput(text = "one\r\ntwo\r\n")
+        onNode(matcher = hasSetTextAction()).performTextInput("one\r\ntwo\r\n")
 
-            assertEquals(
-                expected = "Start\none\ntwo\n",
-                actual = buffer.text.toString()
-            )
-        }
+        assertEquals(
+            "Start\none\ntwo\n",
+            buffer.text.toString()
+        )
+    }
 }

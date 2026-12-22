@@ -9,12 +9,12 @@ class TurnReadsTest {
     // a source ("make a note with the key points of Dune", Dune only outlined).
     @Test
     fun `a note only outlined is not read, yet a note written may be written from it`() {
-        val dune = RelativePath(value = "Books/Dune.md")
-        val reads = TurnReads().apply { glance(note = dune) }
+        val dune = RelativePath("Books/Dune.md")
+        val reads = TurnReads().apply { glance(dune) }
 
         assertEquals(
-            expected = listOf(emptyList(), listOf(dune), listOf(dune)),
-            actual = listOf(reads.read, reads.glanced, reads.sources)
+            listOf(emptyList(), listOf(dune), listOf(dune)),
+            listOf(reads.read, reads.glanced, reads.sources)
         )
     }
 }

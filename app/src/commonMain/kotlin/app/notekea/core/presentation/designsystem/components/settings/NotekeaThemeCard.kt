@@ -70,32 +70,31 @@ fun NotekeaThemeCard(
     val dimensions = NotekeaDimensions
 
     Column(
-        modifier = modifier
+        modifier
             .width(width = PREVIEW_WIDTH_DP.dp)
             .clip(shape = shape)
             .border(
                 width = if (isSelected) dimensions.FocusRingWidth else dimensions.BorderWidth,
                 color = if (isSelected) colors.primary else colors.outlineVariant,
                 shape = shape
-            )
-            .focusBorder(color = colors.primary, shape = shape)
+            ).focusBorder(color = colors.primary, shape = shape)
             .semantics { selected = isSelected }
             .clickable(role = Role.RadioButton, onClick = onClick)
-            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .pointerHoverIcon(PointerIcon.Hand)
     ) {
-        Row(modifier = Modifier.fillMaxWidth().height(height = PREVIEW_HEIGHT_DP.dp)) {
+        Row(Modifier.fillMaxWidth().height(PREVIEW_HEIGHT_DP.dp)) {
             NoteSketch(
-                scheme = light,
-                modifier = Modifier.weight(weight = 1f)
+                light,
+                Modifier.weight(1f)
             )
 
             NoteSketch(
-                scheme = dark,
-                modifier = Modifier.weight(weight = 1f)
+                dark,
+                Modifier.weight(1f)
             )
         }
 
-        CardName(name = name, isSelected = isSelected)
+        CardName(name, isSelected)
     }
 }
 
@@ -105,18 +104,18 @@ private fun CardName(name: String, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .background(color = colors.surface)
             .padding(
-                horizontal = NotekeaDimensions.SpacingS,
-                vertical = NotekeaDimensions.SpacingXs
+                NotekeaDimensions.SpacingS,
+                NotekeaDimensions.SpacingXs
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = name,
-            modifier = Modifier.weight(weight = 1f),
+            name,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurface,
             maxLines = 1,
@@ -125,10 +124,10 @@ private fun CardName(name: String, isSelected: Boolean) {
 
         if (isSelected) {
             Icon(
-                imageVector = NotekeaIcons.Checked,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = colors.primary
+                NotekeaIcons.Checked,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                colors.primary
             )
         }
     }
@@ -138,39 +137,39 @@ private fun CardName(name: String, isSelected: Boolean) {
 @Composable
 private fun NoteSketch(scheme: ColorScheme, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
+        modifier
             .fillMaxHeight()
             .background(color = scheme.background)
-            .padding(all = SKETCH_PADDING_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            .padding(SKETCH_PADDING_DP.dp),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Bar(
-            width = TITLE_WIDTH_DP,
-            height = SWATCH_HEIGHT_DP - 1,
-            color = scheme.onBackground
+            TITLE_WIDTH_DP,
+            SWATCH_HEIGHT_DP - 1,
+            scheme.onBackground
         )
 
         Bar(
-            width = TEXT_WIDTH_DP,
-            height = TEXT_HEIGHT_DP,
-            color = scheme.onBackground.copy(alpha = TEXT_ALPHA)
+            TEXT_WIDTH_DP,
+            TEXT_HEIGHT_DP,
+            scheme.onBackground.copy(TEXT_ALPHA)
         )
 
-        Bar(width = TAG_WIDTH_DP, height = SWATCH_HEIGHT_DP, color = scheme.tertiary)
+        Bar(TAG_WIDTH_DP, SWATCH_HEIGHT_DP, scheme.tertiary)
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
-        Bar(width = BUTTON_WIDTH_DP, height = BUTTON_HEIGHT_DP, color = scheme.primary)
+        Bar(BUTTON_WIDTH_DP, BUTTON_HEIGHT_DP, scheme.primary)
     }
 }
 
 @Composable
 private fun Bar(width: Int, height: Int, color: Color) {
     Box(
-        modifier = Modifier
+        Modifier
             .size(width = width.dp, height = height.dp)
-            .clip(shape = RoundedCornerShape(size = (height / 2).dp))
-            .background(color = color)
+            .clip(shape = RoundedCornerShape((height / 2).dp))
+            .background(color)
     )
 }
 
@@ -178,14 +177,14 @@ private fun Bar(width: Int, height: Int, color: Color) {
 @Composable
 private fun NotekeaThemeCardPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             listOf(ColorTheme.HARBOR, ColorTheme.PAPER).forEach { theme ->
                 NotekeaThemeCard(
-                    name = theme.name,
-                    light = ColorThemeSchemes.of(theme = theme, darkTheme = false),
-                    dark = ColorThemeSchemes.of(theme = theme, darkTheme = true),
-                    isSelected = theme == ColorTheme.HARBOR,
-                    onClick = {}
+                    theme.name,
+                    ColorThemeSchemes.of(theme, false),
+                    ColorThemeSchemes.of(theme, true),
+                    theme == ColorTheme.HARBOR,
+                    {}
                 )
             }
         }

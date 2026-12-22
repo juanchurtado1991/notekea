@@ -34,7 +34,7 @@ internal fun ChatWebSave(
     onSave: (String) -> Unit,
     onClose: () -> Unit
 ) {
-    val addresses = pages.joinToString(separator = " ") { it.address }
+    val addresses = pages.joinToString(" ") { it.address }
     val asNew = replyString(Res.string.chat_web_save_new_request, question, addresses)
 
     // Kept: the request is sent and the offer answered.
@@ -43,22 +43,22 @@ internal fun ChatWebSave(
         onClose()
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         NotekeaMutedText(
-            text = replyString(resource = Res.string.chat_web_save_ask),
+            replyString(Res.string.chat_web_save_ask),
             style = MaterialTheme.typography.bodyMedium
         )
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             NotekeaButton(
-                text = replyString(resource = Res.string.chat_web_save_new),
-                onClick = { keep(asNew) },
+                replyString(Res.string.chat_web_save_new),
+                { keep(asNew) },
                 style = NotekeaButtonStyle.SECONDARY
             )
 
             NotekeaButton(
-                text = replyString(resource = Res.string.chat_web_save_no),
-                onClick = onClose,
+                replyString(Res.string.chat_web_save_no),
+                onClose,
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -78,12 +78,12 @@ internal val WEB_SAVE_SPANISH: Map<StringResource, StringResource> = mapOf(
 private fun ChatWebSavePreview() {
     NotekeaPreviewThemes {
         ChatWebSave(
-            question = "técnicas para cultivar tomates en macetas",
-            pages = listOf(
-                ReadPage(address = "https://example.org/tomates", text = "Tomates en macetas")
+            "técnicas para cultivar tomates en macetas",
+            listOf(
+                ReadPage("https://example.org/tomates", "Tomates en macetas")
             ),
-            onSave = {},
-            onClose = {}
+            {},
+            {}
         )
     }
 }

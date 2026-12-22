@@ -39,15 +39,22 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith("You say how a request") -> {
+                    """{"work":"web","skill":"none"}"""
+                }
 
-                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                ReadingReply.ASKED in asked -> {
+                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                }
 
                 // Each turn clips the page, then proposes the clip.
-                asked.startsWith(prefix = "You work on a task in the person's notes") ->
+                asked.startsWith("You work on a task in the person's notes") -> {
                     if (calls++ % 2 == 0) CLIP else PROPOSE
+                }
 
-                else -> ""
+                else -> {
+                    ""
+                }
             }
         }
     }
@@ -57,10 +64,10 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
     private var progressShown: () -> Unit = {}
 
     private val clipper = object : WebPageClipper {
-        override suspend fun clip(url: String) = Outcome.Success(value = draft(name = "Overview"))
+        override suspend fun clip(url: String) = Outcome.Success(draft("Overview"))
 
         override suspend fun sectionOf(url: String, language: String?) = Outcome.Success(
-            value = SectionAsked(url = url, prefix = "https://x.com/docs/", count = 2, more = 0)
+            SectionAsked(url, "https://x.com/docs/", 2, 0)
         )
 
         // A deep choice is counted first: the links are followed, the person told how many, nothing clipped yet.
@@ -73,11 +80,11 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             onProgress(PageProgress(found = FOUND))
 
             return Outcome.Success(
-                value = SectionAsked(
-                    url = url,
-                    prefix = "https://x.com/docs/",
-                    count = FOUND,
-                    more = 0,
+                SectionAsked(
+                    url,
+                    "https://x.com/docs/",
+                    FOUND,
+                    0,
                     depth = depth,
                     isCounted = true
                 )
@@ -95,64 +102,69 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             progressShown()
 
             onProgress(
-                PageProgress(done = 1, total = FOUND, url = "https://x.com/docs/axiom")
+                PageProgress(1, FOUND, "https://x.com/docs/axiom")
             )
 
             return clips()
         }
 
         private fun clips() = Outcome.Success(
-            value = listOf(draft(name = "Overview"), draft(name = "Overview/Axiom"), draft(name = "Overview/Datadog"))
+            listOf(draft("Overview"), draft("Overview/Axiom"), draft("Overview/Datadog"))
         )
     }
 
     @Test
-    fun `a pasted page is asked about, and This page and 2 more proposes them all`() =
-        runTest(testDispatcher) {
-            val viewModel = chatViewModel(
-                engine = engine,
-                store = FakeNoteContentStore(),
-                index = FakeVectorIndex(),
-                embedder = FakeTextEmbedder(),
-                runner = FakeActionRunner(),
-                history = FakeChatHistoryStore(),
-                clipboard = FakeTextClipboard(),
-                clipper = clipper
+    fun `a pasted page is asked about, and This page and 2 more proposes them all`() = runTest(testDispatcher) {
+        val viewModel = chatViewModel(
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
+            clipper = clipper
+        )
+
+        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Home.md"))))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+        advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnQuestionChange("clip $URL"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
+
+        val asked = viewModel.state.value.entries
+            .last()
+
+        viewModel.onIntent(
+            ChatIntent.OnSectionChoose(asked.id, true)
+        )
+
+        advanceUntilIdle()
+
+        val chosen = viewModel.state.value.entries
+            .last()
+
+        assertEquals(
+            // No action card on the asking turn: it was drawn in place of the question, which never showed.
+            listOf<Any?>(2, null, "clip $URL", true, 3),
+            listOf(
+                asked.sectionAsked?.count,
+                asked.action,
+                chosen.question,
+                isAsked("clip $URL with its linked pages"),
+                chosen.action
+                    ?.steps
+                    ?.single()
+                    ?.content
+                    ?.size
             )
-
-            viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = listOf(entry(path = "Home.md"))))
-            viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
-            advanceUntilIdle()
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "clip $URL"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
-
-            val asked = viewModel.state.value.entries.last()
-
-            viewModel.onIntent(
-                intent = ChatIntent.OnSectionChoose(id = asked.id, isWhole = true)
-            )
-
-            advanceUntilIdle()
-
-            val chosen = viewModel.state.value.entries.last()
-
-            assertEquals(
-                // No action card on the asking turn: it was drawn in place of the question, which never showed.
-                expected = listOf<Any?>(2, null, "clip $URL", true, 3),
-                actual = listOf(
-                    asked.sectionAsked?.count,
-                    asked.action,
-                    chosen.question,
-                    isAsked(request = "clip $URL with its linked pages"),
-                    chosen.action?.steps?.single()?.content?.size
-                )
-            )
-        }
+        )
+    }
 
     private fun draft(name: String) = NoteDraft(
-        path = RelativePath(value = "Web sources/$name.md"),
-        text = name
+        RelativePath("Web sources/$name.md"),
+        name
     )
 
     // The developer's request of 2026-11-13: a documentation takes minutes, and the chat said nothing meanwhile.
@@ -171,7 +183,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             val chosen = last(viewModel)
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     "clip $URL",
                     FOUND to true,
                     emptyList<Int>(),
@@ -181,7 +193,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                     PageProgress(found = FOUND),
                     3
                 ),
-                actual = listOf(
+                listOf(
                     counted.question,
                     counted.sectionAsked?.let {
                         it.count to it.isCounted
@@ -191,7 +203,11 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                     chosen.question,
                     depths,
                     shown,
-                    chosen.action?.steps?.single()?.content?.size
+                    chosen.action
+                        ?.steps
+                        ?.single()
+                        ?.content
+                        ?.size
                 )
             )
         }
@@ -202,12 +218,12 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
     fun `a choice in a Spanish chat keeps the person's words and language, and the loop acts on its request`() =
         runTest(testDispatcher) {
             val question = "recorta esta página para mis notas: $URL"
-            val viewModel = asked(question = question)
+            val viewModel = asked(question)
 
             viewModel.onIntent(
-                intent = ChatIntent.OnSectionChoose(
-                    id = last(viewModel).id,
-                    isWhole = false
+                ChatIntent.OnSectionChoose(
+                    last(viewModel).id,
+                    false
                 )
             )
 
@@ -215,11 +231,11 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             val chosen = last(viewModel)
 
             assertEquals(
-                expected = listOf<Any?>(question, ReplyLanguage.SPANISH, true),
-                actual = listOf(
+                listOf<Any?>(question, ReplyLanguage.SPANISH, true),
+                listOf(
                     chosen.question,
                     chosen.language,
-                    isAsked(request = "clip only $URL")
+                    isAsked("clip only $URL")
                 )
             )
         }
@@ -231,14 +247,15 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
         }
     }
 
-    private fun last(viewModel: ChatViewModel) = viewModel.state.value.entries.last()
+    private fun last(viewModel: ChatViewModel) = viewModel.state.value.entries
+        .last()
 
     // "Go deeper" on the question the chat shows last.
     private fun TestScope.choose(viewModel: ChatViewModel) {
         viewModel.onIntent(
-            intent = ChatIntent.OnSectionChoose(
-                id = last(viewModel).id,
-                isWhole = true,
+            ChatIntent.OnSectionChoose(
+                last(viewModel).id,
+                true,
                 depth = 2
             )
         )
@@ -249,21 +266,21 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
     // A chat that was asked to clip the page, and asks back about its links.
     private fun TestScope.asked(question: String = "clip $URL"): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
             clipper = clipper
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = listOf(entry(path = "Home.md"))))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Home.md"))))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
 
         return viewModel

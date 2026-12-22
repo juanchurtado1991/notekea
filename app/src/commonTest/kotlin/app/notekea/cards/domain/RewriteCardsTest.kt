@@ -16,25 +16,25 @@ import kotlin.test.assertEquals
 class RewriteCardsTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val note = RelativePath(value = "Capitals.md")
+    private val note = RelativePath("Capitals.md")
     private val sentence = "The capital of Peru is Lima, on the coast."
 
     private val hard = StudyCard(
-        note = note,
-        line = 1,
-        question = "Capital of Peru",
-        answer = "Lima",
-        due = CalendarDate(year = 2026, month = 11, day = 20),
-        interval = 1,
-        ease = CardSchedule.STRUGGLING_EASE,
-        source = sentence
+        note,
+        1,
+        "Capital of Peru",
+        "Lima",
+        CalendarDate(2026, 11, 20),
+        1,
+        CardSchedule.STRUGGLING_EASE,
+        sentence
     )
 
     @Test
     fun `a card is hard once its ease fell four Hard answers, never while new`() {
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf(
+            listOf(true, false, false),
+            listOf(
                 hard.isStruggling,
                 hard.copy(ease = CardSchedule.STRUGGLING_EASE + 20).isStruggling,
                 hard.copy(due = null).isStruggling
@@ -59,65 +59,63 @@ class RewriteCardsTest {
         val rewrite = RewriteCardUseCase(
             llmEngine = engine,
             reader = GhostCardsReader()
-        )(card = hard)
+        )(hard)
 
         assertEquals(
-            expected = ProposedCard(
-                question = "Which city is Peru's capital?",
-                answer = "Lima",
-                sentence = sentence
+            ProposedCard(
+                "Which city is Peru's capital?",
+                "Lima",
+                sentence
             ),
-            actual = rewrite
+            rewrite
         )
     }
 
     @Test
-    fun `no wording is asked for a card without its sentence, one the note dropped, or with no model`() =
-        runTest {
-            engine.reply = { "{\"cards\":[{\"question\":\"Which city is Peru's capital?\",\"answer\":\"Lima\"}]}" }
+    fun `no wording is asked for a card without its sentence, one the note dropped, or with no model`() = runTest {
+        engine.reply = { "{\"cards\":[{\"question\":\"Which city is Peru's capital?\",\"answer\":\"Lima\"}]}" }
 
-            val rewriteCard = RewriteCardUseCase(llmEngine = engine, reader = GhostCardsReader())
+        val rewriteCard = RewriteCardUseCase(engine, GhostCardsReader())
 
-            val unsourced = rewriteCard(card = hard.copy(source = null))
-            val outdated = rewriteCard(card = hard.copy(isOutdated = true))
-            engine.readiness = Outcome.Failure(error = LlmError.NoModel)
-            val unready = rewriteCard(card = hard)
+        val unsourced = rewriteCard(hard.copy(source = null))
+        val outdated = rewriteCard(hard.copy(isOutdated = true))
+        engine.readiness = Outcome.Failure(LlmError.NoModel)
+        val unready = rewriteCard(hard)
 
-            assertEquals(
-                expected = listOf<Any?>(null, null, null, 0),
-                actual = listOf(unsourced, outdated, unready, engine.generated.size)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(null, null, null, 0),
+            listOf(unsourced, outdated, unready, engine.generated.size)
+        )
+    }
 
     @Test
-    fun `the chosen wording replaces the card on its line, which starts again as new without its schedule`() =
-        runTest {
-            store.texts[note] =
+    fun `the chosen wording replaces the card on its line, which starts again as new without its schedule`() = runTest {
+        store.texts[note] =
+            "#flashcards\n- Capital of Peru::Lima <!--source: $sentence-->\n<!--SR:!2026-11-20,1,170-->\nNext"
+
+        val replaced = ReplaceCardUseCase(noteContentStore = store)(
+            VAULT,
+            hard,
+            ProposedCard(
+                "Which city is Peru's capital?",
+                "Lima",
+                sentence
+            )
+        )
+
+        assertEquals(
+            listOf<Any?>(
+                "#flashcards\n- Which city is Peru's capital?::Lima <!--source: $sentence-->\nNext",
+                true,
+                sentence,
                 "#flashcards\n- Capital of Peru::Lima <!--source: $sentence-->\n<!--SR:!2026-11-20,1,170-->\nNext"
-
-            val replaced = ReplaceCardUseCase(noteContentStore = store)(
-                vaultPath = VAULT,
-                card = hard,
-                with = ProposedCard(
-                    question = "Which city is Peru's capital?",
-                    answer = "Lima",
-                    sentence = sentence
-                )
+            ),
+            listOf(
+                store.texts[note],
+                replaced?.card?.isNew,
+                replaced?.card?.source,
+                replaced?.original
             )
-
-            assertEquals(
-                expected = listOf<Any?>(
-                    "#flashcards\n- Which city is Peru's capital?::Lima <!--source: $sentence-->\nNext",
-                    true,
-                    sentence,
-                    "#flashcards\n- Capital of Peru::Lima <!--source: $sentence-->\n<!--SR:!2026-11-20,1,170-->\nNext"
-                ),
-                actual = listOf(
-                    store.texts[note],
-                    replaced?.card?.isNew,
-                    replaced?.card?.source,
-                    replaced?.original
-                )
-            )
-        }
+        )
+    }
 }

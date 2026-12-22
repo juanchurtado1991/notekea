@@ -15,6 +15,6 @@ internal class AgentResult(
 ) {
     /** Every call of every turn, as the trace keeps them by what each turn asked. */
     fun callsOf(trace: EvalTrace): List<TracedCall> = asked.distinct().flatMap {
-        trace.of(task = it)
+        trace.of(it)
     }
 }

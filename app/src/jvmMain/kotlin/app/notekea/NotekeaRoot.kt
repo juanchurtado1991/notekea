@@ -78,20 +78,20 @@ fun NotekeaAppLocals(
 
     val appearances = remember(environment) { environment.appearanceStore.observe() }
     val preferenceChanges = remember(environment) { environment.preferencesStore.observe() }
-    val preferences by preferenceChanges.collectAsState(initial = AppPreferences())
+    val preferences by preferenceChanges.collectAsState(AppPreferences())
 
-    val isSystemDark by darkTheme.collectAsState(initial = null)
-    val appearance by appearances.collectAsState(initial = initialAppearance)
+    val isSystemDark by darkTheme.collectAsState(null)
+    val appearance by appearances.collectAsState(initialAppearance)
 
-    val isMotionReduced by produceState(initialValue = false, environment) {
+    val isMotionReduced by produceState(false, environment) {
         value = environment.systemMotion.isReduced()
     }
 
-    val systemAccent by produceState<Color?>(initialValue = null, environment) {
-        value = environment.systemAccent.read()?.let { Color(color = it) }
+    val systemAccent by produceState<Color?>(null, environment) {
+        value = environment.systemAccent.read()?.let { Color(it) }
     }
 
-    remember(preferences.language) { AppLocale.apply(language = preferences.language) }
+    remember(preferences.language) { AppLocale.apply(preferences.language) }
 
     CompositionLocalProvider(
         LocalAppPreferences provides preferences,
@@ -99,11 +99,11 @@ fun NotekeaAppLocals(
         LocalSystemAccent provides systemAccent
     ) {
         AppLocals(
-            isMotionReduced = isMotionReduced,
-            appearance = appearance,
-            appVersion = environment.systemEnvironment.appVersion,
-            content = content,
-            isSystemDark = isSystemDark
+            isMotionReduced,
+            appearance,
+            environment.systemEnvironment.appVersion,
+            content,
+            isSystemDark
         )
     }
 }
@@ -123,13 +123,13 @@ private fun AppLocals(
         LocalFileDrop provides ::awtFileDrop,
         LocalVideoPlayer provides { location, onCannotPlay, modifier ->
             DesktopVideoPlayer(
-                location = location,
-                onCannotPlay = onCannotPlay,
-                modifier = modifier
+                location,
+                onCannotPlay,
+                modifier
             )
         },
         LocalAppVersion provides appVersion,
-        LocalResizePointerIcon provides PointerIcon(cursor = Cursor(Cursor.E_RESIZE_CURSOR)),
+        LocalResizePointerIcon provides PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR)),
         content = content
     )
 }
@@ -149,10 +149,10 @@ fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
         LocalWindowDialogs provides host.dialogs,
         LocalFocusVisibility provides focusVisibility
     ) {
-        WindowCloseShortcuts(platformConventions = host.conventions, onClose = onClose)
+        WindowCloseShortcuts(host.conventions, onClose)
 
-        Box(modifier = Modifier.fillMaxSize().followsFocusInput(visibility = focusVisibility)) {
-            UiZoom(platformConventions = host.conventions) { WindowContent(host = host) }
+        Box(Modifier.fillMaxSize().followsFocusInput(focusVisibility)) {
+            UiZoom(host.conventions) { WindowContent(host) }
         }
     }
 }
@@ -160,14 +160,14 @@ fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
 @Composable
 private fun WindowContent(host: WindowHost) {
     // Settings → Sync is about the open vault, and Settings opens over the welcome screen too.
-    var openVault by remember { mutableStateOf<String?>(value = null) }
+    var openVault by remember { mutableStateOf<String?>(null) }
 
     App {
         WindowsTitleBarTheme()
 
         WelcomeScreen(
-            onVaultNameChange = { host.vaultName = it },
-            openedVaultContent = { vault, onSwitchVault ->
+            { host.vaultName = it },
+            { vault, onSwitchVault ->
                 DisposableEffect(vault.path) {
                     openVault = vault.path
 
@@ -176,11 +176,11 @@ private fun WindowContent(host: WindowHost) {
                     }
                 }
 
-                VaultScope(vaultPath = vault.path) { close ->
+                VaultScope(vault.path) { close ->
                     VaultWindow(
-                        vaultPath = vault.path,
-                        vaultName = vault.name,
-                        onSwitchVault = { close(onSwitchVault) },
+                        vault.path,
+                        vault.name,
+                        { close(onSwitchVault) },
                         onActiveTabChange = { host.activeTabName = it }
                     )
                 }
@@ -188,17 +188,17 @@ private fun WindowContent(host: WindowHost) {
         )
 
         WindowDialogsHost(
-            platformConventions = host.conventions,
-            dialogs = host.dialogs,
+            host.conventions,
+            host.dialogs,
             vaultPath = openVault,
             aiModelSection = { modifier, spotlight ->
-                ModelManagerScreen(modifier = modifier, spotlight = spotlight)
+                ModelManagerScreen(modifier, spotlight)
             },
             syncSection = { modifier, spotlight ->
                 SyncSettingsScreen(
-                    vaultPath = openVault,
-                    modifier = modifier,
-                    spotlight = spotlight
+                    openVault,
+                    modifier,
+                    spotlight
                 )
             }
         )
@@ -212,11 +212,11 @@ private fun WindowContent(host: WindowHost) {
 @Composable
 private fun NotekeaAppLocalsPreview() {
     AppLocals(
-        isMotionReduced = false,
-        appearance = Appearance(),
-        appVersion = AppVersionDefaults.PREVIEW,
-        content = { Text(text = PREVIEW_TEXT) },
-        isSystemDark = false
+        false,
+        Appearance(),
+        AppVersionDefaults.PREVIEW,
+        { Text(PREVIEW_TEXT) },
+        false
     )
 }
 
@@ -225,9 +225,9 @@ private fun NotekeaAppLocalsPreview() {
 private fun NotekeaRootPreview() {
     App {
         WelcomeContent(
-            state = WelcomePreviewData.state(),
-            onIntent = {},
-            openedVaultContent = { _, _ -> }
+            WelcomePreviewData.state(),
+            {},
+            { _, _ -> }
         )
     }
 }

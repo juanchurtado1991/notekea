@@ -19,7 +19,7 @@ class WebSourceSearch(
     /** The sites ("wordpress.org") the vault has sections of web sources of. */
     suspend fun sites(vaultPath: String): List<String> = sectionsOf(vaultPath = vaultPath)
         .mapNotNull { it.index?.source }
-        .map { WebHost.of(address = it) }
+        .map { WebHost.of(it) }
         .distinct()
 
     /** At most [MOST] pages not clipped yet, the closest to [question] first; [onFound] told how many it weighs. */
@@ -31,15 +31,15 @@ class WebSourceSearch(
         val candidates = mutableListOf<FoundSourcePage>()
 
         sectionsOf(vaultPath = vaultPath).take(n = MOST_SECTIONS).forEach { section ->
-            candidates += unclipped(section = section)
+            candidates += unclipped(section)
             onFound(candidates.size)
         }
 
         if (candidates.isEmpty()) return emptyList()
 
         return closest(
-            question = question,
-            candidates = candidates.distinctBy { PageAddress.keyOf(address = it.url) }
+            question,
+            candidates.distinctBy { PageAddress.keyOf(it.url) }
         )
     }
 
@@ -63,8 +63,8 @@ class WebSourceSearch(
                     vaultPath = vaultPath,
                     today = today
                 ).add(
-                    urls = chosen.map { it.url },
-                    onPage = onPage
+                    chosen.map { it.url },
+                    onPage
                 )
             }
     }
@@ -74,33 +74,31 @@ class WebSourceSearch(
         .sectionsOf(vaultPath = vaultPath, target = WebSourcesFolder.PATH)
         .filter { section ->
             val index = section.index
-            index != null && (section.notes.size > 1 || WebSourceNote.hasPages(text = index.text))
-        }
-        .sortedByDescending { it.notes.size }
+            index != null && (section.notes.size > 1 || WebSourceNote.hasPages(index.text))
+        }.sortedByDescending { it.notes.size }
 
     // The pages the section's site has now, a level past what was clipped, that no note came from.
     private suspend fun unclipped(section: SourceSection): List<FoundSourcePage> {
         val index = section.index ?: return emptyList()
 
-        val known = section.notes.map { PageAddress.keyOf(address = it.source) }.toSet()
+        val known = section.notes.map { PageAddress.keyOf(it.source) }.toSet()
 
         val levels = WebSourceNote.levelsOf(text = index.text) + 1
 
         val links = findSection(
-            url = index.source,
-            depth = levels.coerceAtMost(maximumValue = SectionLinks.MAX_DEPTH),
-            most = MOST_WEIGHED
+            index.source,
+            levels.coerceAtMost(SectionLinks.MAX_DEPTH),
+            MOST_WEIGHED
         ).valueOrNull() ?: return emptyList()
 
         return (links.urls + links.rest)
             .filter {
                 PageAddress.keyOf(address = it) !in known
-            }
-            .map {
+            }.map {
                 FoundSourcePage(
-                    url = it,
-                    about = links.aboutOf(url = it),
-                    section = index.path
+                    it,
+                    links.aboutOf(it),
+                    index.path
                 )
             }
     }
@@ -112,10 +110,10 @@ class WebSourceSearch(
         candidates: List<FoundSourcePage>
     ): List<FoundSourcePage> {
         val texts = listOf(question) + candidates.map { it.about }
-        val vectors = textEmbedder.embed(texts = texts).valueOrNull()
+        val vectors = textEmbedder.embed(texts).valueOrNull()
 
         val scores = if (vectors == null) {
-            candidates.map { shared(question = question, about = it.about) }
+            candidates.map { shared(question, it.about) }
         } else {
             val asked = vectors.first()
 
@@ -132,8 +130,7 @@ class WebSourceSearch(
             .zip(scores)
             .filter { (_, score) ->
                 score >= least && score >= best - NEAR_BEST
-            }
-            .sortedByDescending { it.second }
+            }.sortedByDescending { it.second }
             .take(n = MOST)
             .map { it.first }
     }
@@ -150,8 +147,7 @@ class WebSourceSearch(
             .split(WORD)
             .count {
                 it in words
-            }
-            .toDouble()
+            }.toDouble()
     }
 
     companion object {
@@ -161,6 +157,6 @@ class WebSourceSearch(
         private const val LEAST_ALIKE = 0.3
         private const val NEAR_BEST = 0.15
         private const val SHORT_WORD = 3
-        private val WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+        private val WORD = Regex("[^\\p{L}\\p{N}]+")
     }
 }

@@ -13,20 +13,19 @@ internal class MarkEditing(private val shown: ShownText) {
 
     /** Where a [selection] made with the keys or the mouse is left; in the field, hidden marks are one place. */
     fun settled(selection: TextRange): TextRange {
-        val isOnePlace =
-            shown.toShown(offset = selection.min) == shown.toShown(offset = selection.max)
+        val isOnePlace = shown.toShown(offset = selection.min) == shown.toShown(selection.max)
 
-        if (isOnePlace) return TextRange(index = cursorAt(offset = selection.min))
+        if (isOnePlace) return TextRange(cursorAt(selection.min))
 
         return TextRange(
-            start = afterLineMark(offset = selection.start),
-            end = afterLineMark(offset = selection.end)
+            afterLineMark(selection.start),
+            afterLineMark(selection.end)
         )
     }
 
     /** The edit for [text] typed at [offset]; null when it goes where it was typed. */
     fun insertion(offset: Int, text: String): MarkEdit? {
-        val mark = shown.lineMarkAt(offset = offset)
+        val mark = shown.lineMarkAt(offset)
 
         val isAboveHeading =
             mark?.isHeading == true &&
@@ -35,7 +34,7 @@ internal class MarkEditing(private val shown: ShownText) {
 
         // Enter before a heading's text leaves a line above it: the marks go down with the text.
         if (mark != null && isAboveHeading) {
-            return MarkEdit(insertAt = mark.start, inserted = text, cursorAfter = mark.end)
+            return MarkEdit(mark.start, inserted = text, cursorAfter = mark.end)
         }
 
         val tag = shown.elements.firstOrNull {
@@ -52,7 +51,7 @@ internal class MarkEditing(private val shown: ShownText) {
             // Typing in a file's name would lose the file.
             file != null -> file.end
 
-            else -> afterOpening(offset = afterLineMark(offset = offset))
+            else -> afterOpening(afterLineMark(offset))
         }
 
         val isTagTouched =
@@ -73,39 +72,39 @@ internal class MarkEditing(private val shown: ShownText) {
      */
     fun replacement(start: Int, end: Int, text: String, isSelection: Boolean): MarkEdit {
         val chosen = if (isSelection) start until end else withoutHiddenEnds(start, end)
-        val range = withWholeFiles(range = chosen)
+        val range = withWholeFiles(chosen)
 
-        if (range.all { shown.isHidden(offset = it) }) {
-            return MarkEdit(insertAt = cursorAt(offset = start), inserted = text)
+        if (range.all { shown.isHidden(it) }) {
+            return MarkEdit(cursorAt(start), inserted = text)
         }
 
-        val gone = BooleanArray(size = window.length) {
+        val gone = BooleanArray(window.length) {
             window.min + it in range
         }
 
         shown.elements.forEach { element ->
-            val isGone = isGone(element = element, range = range, text = text)
+            val isGone = isGone(element, range, text)
             (element.opening + element.closing).forEach { gone[it - window.min] = isGone }
         }
 
         shown.lineMarks.forEach { mark ->
-            val isGone = isGone(mark = mark, range = range, text = text, isSelection = isSelection)
+            val isGone = isGone(mark, range, text, isSelection)
             (mark.start until mark.end).forEach { gone[it - window.min] = isGone }
         }
 
-        if (text.isEmpty()) join(gone = gone)
+        if (text.isEmpty()) join(gone)
 
         val first = range.firstOrNull {
-            !shown.isHidden(offset = it) && gone[it - window.min]
+            !shown.isHidden(it) && gone[it - window.min]
         } ?: range.first
 
-        val cursor = if (text.isEmpty()) afterKeptMark(offset = first, gone = gone) else first
+        val cursor = if (text.isEmpty()) afterKeptMark(first, gone) else first
 
         return MarkEdit(
-            insertAt = first,
-            deleted = rangesOf(gone = gone),
-            inserted = text,
-            cursorAfter = cursor
+            first,
+            rangesOf(gone),
+            text,
+            cursor
         )
     }
 
@@ -129,7 +128,7 @@ internal class MarkEditing(private val shown: ShownText) {
 
     /** Whether the marks of [element] go with the text in [range]: when none of its own text is left. */
     private fun isGone(element: MarkdownElement, range: IntRange, text: String): Boolean {
-        if (element.isUnseen) return isAllAround(element = element, range = range)
+        if (element.isUnseen) return isAllAround(element, range)
 
         val isTypedOver =
             text.isNotEmpty() &&
@@ -142,7 +141,7 @@ internal class MarkEditing(private val shown: ShownText) {
         if (element.contentStart == element.contentEnd) return element.start in range
 
         return (element.contentStart until element.contentEnd).all {
-            it in range || shown.isHidden(offset = it)
+            it in range || shown.isHidden(it)
         }
     }
 
@@ -170,11 +169,10 @@ internal class MarkEditing(private val shown: ShownText) {
 
         val before = range.first - 1
 
-        val isAfterText =
-            before >= window.min && charAt(offset = before) != StringPatterns.NEW_LINE_CHAR
+        val isAfterText = before >= window.min && charAt(offset = before) != StringPatterns.NEW_LINE_CHAR
 
         val isOnOther = (isAfterText || text.isNotEmpty()) &&
-            !text.endsWith(suffix = StringPatterns.NEW_LINE)
+            !text.endsWith(StringPatterns.NEW_LINE)
 
         return isPast || isOnOther
     }
@@ -192,7 +190,7 @@ internal class MarkEditing(private val shown: ShownText) {
                     before.kind == after.kind &&
                         before.kind.isFormat &&
                         !between.isEmpty() &&
-                        written(range = before.closing) == written(range = after.opening) &&
+                        written(range = before.closing) == written(after.opening) &&
                         between.all { gone[it - window.min] }
 
                 if (isBroughtTogether) {
@@ -210,8 +208,14 @@ internal class MarkEditing(private val shown: ShownText) {
 
             when {
                 !isGone -> {}
-                last?.last == offset - 1 -> ranges[ranges.lastIndex] = last.first..offset
-                else -> ranges += offset..offset
+
+                last?.last == offset - 1 -> {
+                    ranges[ranges.lastIndex] = last.first..offset
+                }
+
+                else -> {
+                    ranges += offset..offset
+                }
             }
         }
 
@@ -220,7 +224,7 @@ internal class MarkEditing(private val shown: ShownText) {
 
     private fun withoutHiddenEnds(start: Int, end: Int): IntRange {
         val seen = (start until end).filter {
-            !shown.isHidden(offset = it)
+            !shown.isHidden(it)
         }
 
         return if (seen.isEmpty()) start until end else seen.first()..seen.last()
@@ -228,7 +232,7 @@ internal class MarkEditing(private val shown: ShownText) {
 
     /** The cursor's place among the hidden marks that start at [offset]. */
     private fun cursorAt(offset: Int): Int {
-        shown.lineMarkAt(offset = offset)?.let {
+        shown.lineMarkAt(offset)?.let {
             return it.end
         }
 
@@ -252,8 +256,7 @@ internal class MarkEditing(private val shown: ShownText) {
         .lineMarks
         .firstOrNull {
             offset in it.start until it.end
-        }
-        ?.end ?: offset
+        }?.end ?: offset
 
     /** [offset], or the near side of a mark it is in the middle of. */
     private fun afterOpening(offset: Int): Int {
@@ -274,10 +277,10 @@ internal class MarkEditing(private val shown: ShownText) {
         return if (isNext) mark.end else offset
     }
 
-    private fun charAt(offset: Int): Char? = shown.source.getOrNull(index = offset - window.min)
+    private fun charAt(offset: Int): Char? = shown.source.getOrNull(offset - window.min)
 
     private fun written(range: IntRange): String = shown.source.substring(
-        startIndex = range.first - window.min,
-        endIndex = range.last + 1 - window.min
+        range.first - window.min,
+        range.last + 1 - window.min
     )
 }

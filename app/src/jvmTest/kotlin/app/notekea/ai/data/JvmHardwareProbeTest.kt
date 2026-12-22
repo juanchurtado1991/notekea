@@ -24,34 +24,34 @@ class JvmHardwareProbeTest {
     }
 
     private fun probe(operatingSystem: OperatingSystem, nvidia: String?) = JvmHardwareProbe(
-        operatingSystem = operatingSystem,
-        readCommand = { nvidia?.encodeToByteArray() },
-        dispatchers = JvmAppDispatchers(),
-        drmFolder = drm
+        operatingSystem,
+        { nvidia?.encodeToByteArray() },
+        JvmAppDispatchers(),
+        drm
     )
 
     @Test
     fun `the memory the system shows rounds up to the usual size`() {
         val sizes = listOf(7.3, 14.1, 15.6, 22.9, 30.8, 62.5, 200.2).map {
-            JvmHardwareProbe.installedGb(visibleBytes = (it * GIBIBYTE).toLong())
+            JvmHardwareProbe.installedGb((it * GIBIBYTE).toLong())
         }
 
         assertEquals(
-            expected = listOf(8, 16, 16, 24, 32, 64, 201),
-            actual = sizes
+            listOf(8, 16, 16, 24, 32, 64, 201),
+            sizes
         )
     }
 
     @Test
     fun `an NVIDIA GPU reports its largest card in gigabytes`() = runBlocking {
         val hardware = probe(
-            operatingSystem = OperatingSystem.LINUX,
-            nvidia = "16311\n8192\n"
+            OperatingSystem.LINUX,
+            "16311\n8192\n"
         ).probe()
 
-        assertEquals(expected = 16, actual = hardware.videoMemoryGb)
+        assertEquals(16, hardware.videoMemoryGb)
 
-        assertTrue(actual = hardware.memoryGb > 0)
+        assertTrue(hardware.memoryGb > 0)
     }
 
     @Test
@@ -60,38 +60,38 @@ class JvmHardwareProbeTest {
             .resolve("card0/device")
             .createDirectories()
             .resolve("mem_info_vram_total")
-            .writeText(text = "8573157376\n")
+            .writeText("8573157376\n")
 
         val linux = probe(
-            operatingSystem = OperatingSystem.LINUX,
-            nvidia = null
+            OperatingSystem.LINUX,
+            null
         ).probe().videoMemoryGb
 
         val windows = probe(
-            operatingSystem = OperatingSystem.WINDOWS,
-            nvidia = null
+            OperatingSystem.WINDOWS,
+            null
         ).probe().videoMemoryGb
 
         val macos = probe(
-            operatingSystem = OperatingSystem.MACOS,
-            nvidia = "8192"
+            OperatingSystem.MACOS,
+            "8192"
         ).probe().videoMemoryGb
 
         assertEquals(
-            expected = listOf(8, null, null),
-            actual = listOf(linux, windows, macos)
+            listOf(8, null, null),
+            listOf(linux, windows, macos)
         )
     }
 
     @Test
     fun `only macOS reports a GPU that shares the RAM`() = runBlocking {
         val shares = OperatingSystem.entries.map {
-            probe(operatingSystem = it, nvidia = null).probe().sharesMemoryWithGpu
+            probe(it, null).probe().sharesMemoryWithGpu
         }
 
         assertEquals(
-            expected = OperatingSystem.entries.map { it == OperatingSystem.MACOS },
-            actual = shares
+            OperatingSystem.entries.map { it == OperatingSystem.MACOS },
+            shares
         )
     }
 

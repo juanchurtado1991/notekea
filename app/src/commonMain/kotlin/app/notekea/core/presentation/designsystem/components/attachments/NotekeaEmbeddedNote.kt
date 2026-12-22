@@ -32,8 +32,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val ACCENT_WIDTH_DP = 3
 private const val PREVIEW_HINT = "Open note"
-private const val PREVIEW_TEXT =
-    "Soak the corn flour for ten minutes, then shape the dough into discs."
+private const val PREVIEW_TEXT = "Soak the corn flour for ten minutes, then shape the dough into discs."
 private const val PREVIEW_TITLE = "Arepas › Dough"
 
 /**
@@ -52,31 +51,31 @@ fun NotekeaEmbeddedNote(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+        modifier.fillMaxWidth(),
+        MaterialTheme.shapes.small,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         // The bar is drawn, not laid out: a row sized to its content's intrinsic height cannot hold a picture or
         // another embed, which have no intrinsic size.
         val bar = colors.primary
 
         Box(
-            modifier = Modifier.drawBehind {
+            Modifier.drawBehind {
                 drawRect(
-                    color = bar,
+                    bar,
                     size = Size(
-                        width = ACCENT_WIDTH_DP.dp.toPx(),
-                        height = size.height
+                        ACCENT_WIDTH_DP.dp.toPx(),
+                        size.height
                     )
                 )
             }
         ) {
             Column(
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                Modifier.padding(NotekeaDimensions.SpacingM),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS)
             ) {
-                Title(title = title, openHint = openHint, onOpen = onOpen)
+                Title(title, openHint, onOpen)
                 content()
             }
         }
@@ -88,23 +87,23 @@ private fun Title(title: String, openHint: String, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier
+        Modifier
             .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
             .clickable(onClickLabel = openHint, role = Role.Button, onClick = onOpen)
-            .pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+            .pointerHoverIcon(PointerIcon.Hand, true),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = NotekeaIcons.Note,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = colors.primary
+            NotekeaIcons.Note,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            colors.primary
         )
 
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.titleSmall,
             color = colors.primary,
             maxLines = 1,
@@ -112,7 +111,7 @@ private fun Title(title: String, openHint: String, onOpen: () -> Unit) {
         )
 
         Text(
-            text = openHint,
+            openHint,
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurfaceVariant,
             maxLines = 1
@@ -124,8 +123,8 @@ private fun Title(title: String, openHint: String, onOpen: () -> Unit) {
 @Composable
 private fun NotekeaEmbeddedNotePreview() {
     NotekeaPreviewThemes {
-        NotekeaEmbeddedNote(title = PREVIEW_TITLE, openHint = PREVIEW_HINT, onOpen = {}) {
-            Text(text = PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge)
+        NotekeaEmbeddedNote(PREVIEW_TITLE, PREVIEW_HINT, {}) {
+            Text(PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

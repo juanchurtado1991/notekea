@@ -16,13 +16,13 @@ class ChoiceShapeTest {
             "Bogotá D.C."
         )
 
-        val alike = options.take(n = 3).map { ChoiceShape.isAlike(wrong = it, right = right) }
+        val alike = options.take(n = 3).map { ChoiceShape.isAlike(it, right) }
 
         assertEquals(
-            expected = listOf(true, false, false, true),
-            actual = alike + ChoiceShape.isAlike(
-                wrong = options.last(),
-                right = "Lima"
+            listOf(true, false, false, true),
+            alike + ChoiceShape.isAlike(
+                options.last(),
+                "Lima"
             )
         )
     }

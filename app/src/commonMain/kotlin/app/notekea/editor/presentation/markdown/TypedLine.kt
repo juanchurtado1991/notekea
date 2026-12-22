@@ -17,18 +17,18 @@ internal class TypedLine(
         val text = asCharSequence()
 
         val isBroken = (0 until changes.changeCount).any {
-            val range = changes.getRange(changeIndex = it)
-            NEW_LINE_CHAR in text.substring(startIndex = range.min, endIndex = range.max)
+            val range = changes.getRange(it)
+            NEW_LINE_CHAR in text.substring(range.min, range.max)
         }
 
         if (isBroken || !selection.collapsed) return onTyped(null)
-        val start = text.lineStartAt(index = selection.end)
-        val end = text.lineEndAt(index = selection.end)
+        val start = text.lineStartAt(selection.end)
+        val end = text.lineEndAt(selection.end)
 
         onTyped(
             IndexedValue(
-                index = start,
-                value = text.substring(startIndex = start, endIndex = end)
+                start,
+                text.substring(start, end)
             )
         )
     }

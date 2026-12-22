@@ -44,7 +44,8 @@ object VideoPlayerNatives {
 
         project.tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
             doFirst {
-                val resources = jvmArgs.orEmpty()
+                val resources = jvmArgs
+                    .orEmpty()
                     .firstOrNull { it.startsWith("-Dcompose.application.resources.dir=") }
                     ?.substringAfter("=")
                     ?: return@doFirst

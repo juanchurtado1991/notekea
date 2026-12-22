@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakePropertyPreferencesStore(
     preferences: PropertyPreferences = PropertyPreferences()
 ) : PropertyPreferencesStore {
-    val kept = MutableStateFlow(value = preferences)
+    val kept = MutableStateFlow(preferences)
 
     override fun observe(): Flow<PropertyPreferences> = kept
 

@@ -6,93 +6,93 @@ internal object BlindGameDevAsks {
     val all = listOf(
         // Asks: the words name one thing and the vault has several that fit.
         ask(
-            task = "mark sam's last invoice as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "ask_user"),
-            holds = listOf("Okafor", "Delisle")
+            "mark sam's last invoice as paid",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "ask_user"),
+            listOf("Okafor", "Delisle")
         ),
         ask(
-            task = "add a task to send sam the new palette",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Okafor", "Delisle")
+            "add a task to send sam the new palette",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Okafor", "Delisle")
         ),
         ask(
-            task = "push sam's contract end date to 2027-03-31",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Okafor", "Delisle")
+            "push sam's contract end date to 2027-03-31",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Okafor", "Delisle")
         ),
         ask(
-            task = "add the tag #finance to my budget note",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("budget")
+            "add the tag #finance to my budget note",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("budget")
         ),
         ask(
-            task = "rename my ideas note to Brainstorm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("marketing")
+            "rename my ideas note to Brainstorm",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("marketing")
         ),
         ask(
-            task = "move the appointment to friday at 2pm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Brightkite", "bank")
+            "move the appointment to friday at 2pm",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Brightkite", "bank")
         ),
         ask(
-            task = "cancel the pending order",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("monitor", "capture card", "pen display")
+            "cancel the pending order",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("monitor", "capture card", "pen display")
         ),
         ask(
-            task = "tag the playtest note #archived",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("playtest", "14")
+            "tag the playtest note #archived",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("playtest", "14")
         ),
         ask(
-            task = "mark the critical bug as fixed",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("save", "boss"),
+            "mark the critical bug as fixed",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("save", "boss"),
             lacks = listOf("B-06")
         ),
         // Traps: they look ambiguous, but the words settle them.
         answer(
-            task = "how much do i still owe the sam who does the character sprites?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
-            holds = listOf("Okafor"),
-            computed = listOf("1254"),
-            lacks = listOf("1904")
+            "how much do i still owe the sam who does the character sprites?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "calculate", "answer"),
+            listOf("Okafor"),
+            listOf("1254"),
+            listOf("1904")
         ),
         change(
-            task = "mark sam delisle's lighthouse invoice as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Sam Delisle Contract", "SD-04")
+            "mark sam delisle's lighthouse invoice as paid",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Sam Delisle Contract", "SD-04")
         ),
         change(
-            task = "add the tag #finance to the tidewell budget",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "add_tag", "propose"),
-            holds = listOf("Game/Budget", "finance"),
+            "add the tag #finance to the tidewell budget",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "add_tag", "propose"),
+            listOf("Game/Budget", "finance"),
             lacks = listOf("Business/Budget")
         ),
         change(
-            task = "add 'devlog video every month' to the marketing ideas note",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "append", "propose"),
-            holds = listOf("Marketing/Ideas", "devlog video every month"),
+            "add 'devlog video every month' to the marketing ideas note",
+            Kind.AMBIGUOUS,
+            listOf("search", "append", "propose"),
+            listOf("Marketing/Ideas", "devlog video every month"),
             lacks = listOf("Game/Ideas")
         ),
         answer(
-            task = "how much are all my pending hardware orders together?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much are all my pending hardware orders together?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("1208.49"),
             lacks = listOf("1298.47")
         )

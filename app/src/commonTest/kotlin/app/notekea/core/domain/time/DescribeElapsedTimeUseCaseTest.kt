@@ -11,32 +11,31 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class DescribeElapsedTimeUseCaseTest {
-    private val now = Instant.fromEpochMilliseconds(epochMilliseconds = NOW_MILLIS)
-    private val describeElapsedTime =
-        DescribeElapsedTimeUseCase(clock = FakeClock(currentTime = now))
+    private val now = Instant.fromEpochMilliseconds(NOW_MILLIS)
+    private val describeElapsedTime = DescribeElapsedTimeUseCase(FakeClock(now))
 
     @Test
     fun `each range uses the largest whole unit`() {
         val cases = mapOf(
             30.seconds to ElapsedTime.JustNow,
-            5.minutes to ElapsedTime.Minutes(count = 5),
-            59.minutes to ElapsedTime.Minutes(count = 59),
-            3.hours to ElapsedTime.Hours(count = 3),
-            1.days to ElapsedTime.Days(count = 1),
-            6.days to ElapsedTime.Days(count = 6),
-            7.days to ElapsedTime.Weeks(count = 1),
-            29.days to ElapsedTime.Weeks(count = 4),
-            30.days to ElapsedTime.Months(count = 1),
-            364.days to ElapsedTime.Months(count = 12),
-            365.days to ElapsedTime.Years(count = 1),
-            800.days to ElapsedTime.Years(count = 2)
+            5.minutes to ElapsedTime.Minutes(5),
+            59.minutes to ElapsedTime.Minutes(59),
+            3.hours to ElapsedTime.Hours(3),
+            1.days to ElapsedTime.Days(1),
+            6.days to ElapsedTime.Days(6),
+            7.days to ElapsedTime.Weeks(1),
+            29.days to ElapsedTime.Weeks(4),
+            30.days to ElapsedTime.Months(1),
+            364.days to ElapsedTime.Months(12),
+            365.days to ElapsedTime.Years(1),
+            800.days to ElapsedTime.Years(2)
         )
 
         cases.forEach { (elapsed, expected) ->
             assertEquals(
-                expected = expected,
-                actual = describe(elapsed = elapsed),
-                message = elapsed.toString()
+                expected,
+                describe(elapsed),
+                elapsed.toString()
             )
         }
     }
@@ -44,13 +43,13 @@ class DescribeElapsedTimeUseCaseTest {
     @Test
     fun `a time in the future counts as just now`() {
         assertEquals(
-            expected = ElapsedTime.JustNow,
-            actual = describe(elapsed = -(2.hours))
+            ElapsedTime.JustNow,
+            describe(-(2.hours))
         )
     }
 
     private fun describe(elapsed: Duration): ElapsedTime = describeElapsedTime(
-        since = now - elapsed
+        now - elapsed
     )
 
     companion object {

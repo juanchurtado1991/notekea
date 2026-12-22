@@ -26,29 +26,29 @@ fun SuiteBuilder.relatedCases() {
 
 private fun SuiteBuilder.linkedLeftOut() {
     automated(
-        id = "2.4-01",
-        title = "The notes a note links are under Already linked, not among its cards"
+        "2.4-01",
+        "The notes a note links are under Already linked, not among its cards"
     ) {
-        openVault(name = SAMPLE, shownText = "Recipes")
-        expectText(text = SAMPLE_READY)
-        openNote(name = "Weekly menu", shownText = "Monday")
+        openVault(SAMPLE, "Recipes")
+        expectText(SAMPLE_READY)
+        openNote("Weekly menu", "Monday")
         expectAlreadyLinked()
     }
 }
 
 private fun SuiteBuilder.newLinkLeftOut() {
-    automated(id = "2.4-02", title = "A link typed in the note moves that note to Already linked") {
-        openVault(name = SAMPLE, shownText = "Recipes")
+    automated("2.4-02", "A link typed in the note moves that note to Already linked") {
+        openVault(SAMPLE, "Recipes")
 
-        expectText(text = SAMPLE_READY)
+        expectText(SAMPLE_READY)
 
-        openNote(name = "Arepas", shownText = "pre-cooked corn flour")
+        openNote("Arepas", "pre-cooked corn flour")
 
-        if (runCatching { scrollTo(text = ALREADY_LINKED) }.isSuccess) {
-            throw CaseFailure(message = "expected no \"$ALREADY_LINKED\" before the note links one")
+        if (runCatching { scrollTo(ALREADY_LINKED) }.isSuccess) {
+            throw CaseFailure("expected no \"$ALREADY_LINKED\" before the note links one")
         }
 
-        typeAtEnd(part = "pre-cooked corn flour", text = "\nSee [[Pancakes]].")
+        typeAtEnd("pre-cooked corn flour", "\nSee [[Pancakes]].")
 
         expectAlreadyLinked()
     }
@@ -57,28 +57,25 @@ private fun SuiteBuilder.newLinkLeftOut() {
 /** The header sits below Related's rows at the note's foot, made only when it is scrolled to. */
 private fun CaseScope.expectAlreadyLinked() {
     ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
-        runCatching { scrollTo(text = ALREADY_LINKED) }.isSuccess
+        runCatching { scrollTo(ALREADY_LINKED) }.isSuccess
     }
 }
 
 private fun SuiteBuilder.byMeaning() {
-    manual(id = "2.4-03", reason = ManualReason.EYES) {
+    manual("2.4-03", ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
-            text =
             "Relacionadas muestra las notas más cercanas en significado, y sigue a la nota " +
                 "abierta"
         )
 
         steps(
-            text =
             "$OPEN_AREPAS\n3. Abre Recipes/Pancakes, luego Guides/Embeds, y mira " +
                 "Relacionadas cada vez."
         )
 
         expected(
-            text =
             "Cada vez, Relacionadas muestra primero notas del mismo tema (para Arepas, otras " +
                 "recetas), cada fila con el nombre de la nota, su carpeta y un pasaje con la " +
                 "frase más cercana resaltada. La nota abierta y las notas que enlaza no están " +
@@ -89,23 +86,20 @@ private fun SuiteBuilder.byMeaning() {
 }
 
 private fun SuiteBuilder.rowActions() {
-    manual(id = "2.4-04", reason = ManualReason.EYES) {
+    manual("2.4-04", ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
-            text =
             "Una fila relacionada abre su nota, la abre al lado o inserta un enlace a ella"
         )
 
         steps(
-            text =
             "$OPEN_AREPAS\n3. Pon el puntero sobre la primera fila y haz clic en su último " +
                 "botón, Insertar enlace.\n4. Pon el puntero sobre otra fila y haz clic en su " +
                 "primer botón, Abrir al lado.\n5. Haz clic en una fila."
         )
 
         expected(
-            text =
             "Aparecen dos botones en la fila bajo el puntero (Abrir al lado, Insertar " +
                 "enlace). Insertar enlace escribe un enlace a esa nota donde está el cursor en " +
                 "Arepas, y la nota pasa a Ya enlazada. Abrir al lado divide el editor y abre la " +

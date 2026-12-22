@@ -8,9 +8,10 @@ import app.notekea.chat.domain.actions.ActionStep
  */
 internal object RememberedReply {
     fun of(steps: List<ActionStep>, language: String?): String {
-        val lines = steps.mapNotNull {
-            it.text?.trim()?.takeIf(String::isNotEmpty)
-        }.joinToString(separator = "; ")
+        val lines = steps
+            .mapNotNull {
+                it.text?.trim()?.takeIf(String::isNotEmpty)
+            }.joinToString("; ")
 
         val isSpanish = language == SPANISH
         return if (isSpanish) "Lo recordaré: $lines." else "I'll remember that: $lines."

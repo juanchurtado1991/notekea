@@ -9,15 +9,13 @@ import app.notekea.core.llm.domain.ChatRole
  * the query tab offers.
  */
 object QueryPrompt {
-    private val CONDITIONS =
-        QueryCondition.entries.joinToString(separator = ",") { "\"${it.written}\"" }
+    private val CONDITIONS = QueryCondition.entries.joinToString(",") { "\"${it.written}\"" }
 
-    val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"filters\":{\"type\":\"array\",\"maxItems\":5,\"items\":" +
-            "{\"type\":\"object\",\"properties\":{\"property\":{\"type\":\"string\"},\"condition\":{\"type\":" +
-            "\"string\",\"enum\":[$CONDITIONS]},\"value\":{\"type\":\"string\"}},\"required\":[\"property\"," +
-            "\"condition\",\"value\"]}},\"sort\":{\"type\":\"string\"},\"descending\":{\"type\":\"boolean\"}}," +
-            "\"required\":[\"filters\"]}"
+    val SCHEMA = "{\"type\":\"object\",\"properties\":{\"filters\":{\"type\":\"array\",\"maxItems\":5,\"items\":" +
+        "{\"type\":\"object\",\"properties\":{\"property\":{\"type\":\"string\"},\"condition\":{\"type\":" +
+        "\"string\",\"enum\":[$CONDITIONS]},\"value\":{\"type\":\"string\"}},\"required\":[\"property\"," +
+        "\"condition\",\"value\"]}},\"sort\":{\"type\":\"string\"},\"descending\":{\"type\":\"boolean\"}}," +
+        "\"required\":[\"filters\"]}"
 
     private const val INSTRUCTIONS =
         """You turn a request for notes into a query of their properties, as JSON.
@@ -43,10 +41,10 @@ Examples: "libros con más de 3" -> {"filters":[{"property":"","condition":"in f
 "notes by price", with no property for a price -> {"filters":[],"sort":"price"}"""
 
     fun messages(request: String, catalog: QueryCatalog, today: String): List<ChatMessage> = listOf(
-        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+        ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
         ChatMessage(
-            role = ChatRole.USER,
-            text = "Today: $today\nProperties: " +
+            ChatRole.USER,
+            "Today: $today\nProperties: " +
                 catalog.keys.joinToString { "${it.name} (${it.kind.name.lowercase()})" } +
                 "\nFolders: ${catalog.folders.joinToString()}" +
                 "\nTags: ${catalog.tags.joinToString()}\n\nRequest: $request"

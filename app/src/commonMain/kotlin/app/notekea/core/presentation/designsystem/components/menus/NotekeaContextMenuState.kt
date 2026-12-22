@@ -13,10 +13,10 @@ import androidx.compose.ui.geometry.Offset
  */
 @Stable
 class NotekeaContextMenuState {
-    var position: Offset? by mutableStateOf(value = null)
+    var position: Offset? by mutableStateOf(null)
         private set
 
-    var isByKeyboard: Boolean by mutableStateOf(value = false)
+    var isByKeyboard: Boolean by mutableStateOf(false)
         private set
 
     fun close() {

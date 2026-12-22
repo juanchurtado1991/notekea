@@ -8,9 +8,9 @@ class ColorThemeNamesTest {
     @Test
     fun `a theme is found by its name in what was asked, and an unknown one is not`() {
         assertEquals(
-            expected = listOf(ColorTheme.HARBOR, ColorTheme.SKY, ColorTheme.FOREST, null, null),
-            actual = listOf("Harbor", "the sky theme", "forest_theme", "workspace blue", "ocean")
-                .map { ColorTheme.named(words = it) }
+            listOf(ColorTheme.HARBOR, ColorTheme.SKY, ColorTheme.FOREST, null, null),
+            listOf("Harbor", "the sky theme", "forest_theme", "workspace blue", "ocean")
+                .map { ColorTheme.named(it) }
         )
     }
 }

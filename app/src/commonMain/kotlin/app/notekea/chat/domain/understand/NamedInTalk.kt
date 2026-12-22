@@ -18,26 +18,29 @@ internal object NamedInTalk {
         isFirst: Boolean
     ): TurnRoute {
         if (route.kind != WorkKind.TALK) return route
-        val isChange = route.asked?.changes.orEmpty().isNotEmpty()
+        val isChange = route.asked
+            ?.changes
+            .orEmpty()
+            .isNotEmpty()
 
         val isNamed = isIn(
-            task = task,
-            notes = notes,
-            isTold = isFirst || isChange
+            task,
+            notes,
+            isFirst || isChange
         )
 
-        return if (isNamed) route.copy(kind = WorkKind.ORGANIZE) else route
+        return if (isNamed) route.copy(WorkKind.ORGANIZE) else route
     }
 
     /** Whether [task] writes a note's whole name, when it opens the chat or asks a change ([isTold]). */
     fun isIn(task: String, notes: Collection<NoteEntry>, isTold: Boolean): Boolean {
         if (!isTold) return false
 
-        val said = TextFolder.fold(text = task)
+        val said = TextFolder.fold(task)
 
         // The whole name, word by word: "Plan B" is not named by "qué plan hay?", nor a day's note by its year.
         return notes.any { note ->
-            val name = TextFolder.fold(text = note.file.path.nameWithoutExtension)
+            val name = TextFolder.fold(note.file.path.nameWithoutExtension)
             name.any { it.isLetter() } && TurnSources.namedAt(answer = said, name = name) != null
         }
     }

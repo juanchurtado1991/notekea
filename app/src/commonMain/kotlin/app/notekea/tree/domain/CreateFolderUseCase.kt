@@ -15,10 +15,10 @@ class CreateFolderUseCase(private val noteFileOperations: NoteFileOperations) {
         folder: RelativePath,
         baseName: String
     ): Outcome<RelativePath, NotesError> = createUnderFreeName(
-        noteFileOperations = noteFileOperations,
-        vaultPath = vaultPath,
-        folder = folder,
-        baseName = baseName,
-        extension = ""
-    ) { path -> noteFileOperations.createFolder(vaultPath = vaultPath, path = path) }
+        noteFileOperations,
+        vaultPath,
+        folder,
+        baseName,
+        ""
+    ) { path -> noteFileOperations.createFolder(vaultPath, path) }
 }

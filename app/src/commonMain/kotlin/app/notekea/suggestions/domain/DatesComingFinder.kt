@@ -16,29 +16,27 @@ internal class DatesComingFinder {
     private val dailyNotes = DailyNotes()
 
     fun of(look: VaultLook): List<Suggestion.DateComing> {
-        val last = look.today.plusDays(days = MONTH_DAYS)
+        val last = look.today.plusDays(MONTH_DAYS)
 
         return look
             .written
             .filter {
                 dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
-            }
-            .flatMap { note ->
+            }.flatMap { note ->
                 val path = note.file.path
                 val body = look.texts[path]?.body.orEmpty()
 
                 datedLines(body = body)
                     .filter { (_, date) ->
                         date > look.today && date <= last
-                    }
-                    .distinctBy { (_, date) -> date }
+                    }.distinctBy { (_, date) -> date }
                     .map { (line, date) ->
                         Suggestion.DateComing(
-                            path = path,
-                            line = line.number,
-                            words = line.words,
-                            date = date,
-                            place = body.lineRangeOf(number = line.number)
+                            path,
+                            line.number,
+                            line.words,
+                            date,
+                            body.lineRangeOf(line.number)
                         )
                     }
             }
@@ -51,24 +49,24 @@ internal class DatesComingFinder {
 
         body.lines().forEachIndexed { index, text ->
             val trimmed = text.trim()
-            val isCode = fences.read(text = text)
-            val isLeftOut = isCode || LineMarks.of(line = text).isTask
+            val isCode = fences.read(text)
+            val isLeftOut = isCode || LineMarks.of(text).isTask
             if (isLeftOut) return@forEachIndexed
 
             val line = WrittenLine(
-                number = index + 1,
-                words = trimmed.take(n = MOST_WORDS)
+                index + 1,
+                trimmed.take(MOST_WORDS)
             )
 
-            datesIn(text = MarkdownPatterns.proseOf(line = text)).forEach { found += line to it }
+            datesIn(text = MarkdownPatterns.proseOf(text)).forEach { found += line to it }
         }
 
         return found
     }
 
     private fun datesIn(text: String): List<CalendarDate> {
-        val iso = ISO.findAll(input = text).mapNotNull { CalendarDate.ofIso(text = it.value) }
-        val slashed = SLASHED.findAll(input = text).mapNotNull { slashedDate(match = it) }
+        val iso = ISO.findAll(input = text).mapNotNull { CalendarDate.ofIso(it.value) }
+        val slashed = SLASHED.findAll(input = text).mapNotNull { slashedDate(it) }
         return (iso + slashed).toList()
     }
 
@@ -78,11 +76,11 @@ internal class DatesComingFinder {
 
         val date = when {
             first > MONTHS && second <= MONTHS -> {
-                CalendarDate(year = year, month = second, day = first)
+                CalendarDate(year, second, first)
             }
 
             second > MONTHS && first <= MONTHS -> {
-                CalendarDate(year = year, month = first, day = second)
+                CalendarDate(year, first, second)
             }
 
             else -> {
@@ -102,7 +100,7 @@ internal class DatesComingFinder {
         const val MONTH_DAYS = 30L
         const val MONTHS = 12
         const val MOST_WORDS = 140
-        val ISO = Regex(pattern = "(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
-        val SLASHED = Regex(pattern = "(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{4})(?![\\d/])")
+        val ISO = Regex("(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
+        val SLASHED = Regex("(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{4})(?![\\d/])")
     }
 }

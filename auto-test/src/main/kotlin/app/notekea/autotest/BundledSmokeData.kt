@@ -30,8 +30,7 @@ object BundledSmokeData {
         .readLines()
         .filter(String::isNotBlank)
 
-    private fun resource(path: String) =
-        requireNotNull(BundledSmokeData::class.java.getResourceAsStream(ROOT + path)) {
-            "The smoke data lacks $path"
-        }
+    private fun resource(path: String) = requireNotNull(BundledSmokeData::class.java.getResourceAsStream(ROOT + path)) {
+        "The smoke data lacks $path"
+    }
 }

@@ -49,32 +49,32 @@ internal fun RecentVaultRow(
     val path = recentVault.vault.path
 
     NotekeaContextMenuArea(
-        sections = recentVaultMenu(
-            isMissing = recentVault.isMissing,
-            enabled = enabled,
-            onOpen = onOpen,
-            onLocate = onLocate,
-            onRemove = onRemove
+        recentVaultMenu(
+            recentVault.isMissing,
+            enabled,
+            onOpen,
+            onLocate,
+            onRemove
         )
     ) {
         val supportingText = if (recentVault.isMissing) {
-            stringResource(resource = Res.string.welcome_recent_missing)
+            stringResource(Res.string.welcome_recent_missing)
         } else {
-            displayPath(path = path, platformConventions = platformConventions)
+            displayPath(path, platformConventions)
         }
 
         NotekeaListItem(
-            title = recentVault.vault.name,
-            onClick = onOpen,
+            recentVault.vault.name,
+            onOpen,
             supportingText = supportingText,
             enabled = enabled && !recentVault.isMissing,
-            onClickLabel = stringResource(resource = Res.string.welcome_recent_open),
+            onClickLabel = stringResource(Res.string.welcome_recent_open),
             trailingContent = {
                 if (recentVault.isMissing) {
-                    MissingVaultActions(enabled = enabled, onLocate = onLocate, onRemove = onRemove)
+                    MissingVaultActions(enabled, onLocate, onRemove)
                 } else {
                     Text(
-                        text = elapsedTimeText(elapsed = recentVault.lastOpened),
+                        elapsedTimeText(recentVault.lastOpened),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -94,20 +94,20 @@ private fun recentVaultMenu(
     onRemove: () -> Unit
 ): List<List<NotekeaMenuItem>> {
     val open = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.welcome_recent_open),
-        onClick = onOpen,
+        stringResource(Res.string.welcome_recent_open),
+        onOpen,
         enabled = enabled
     )
 
     val locate = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.welcome_recent_locate),
-        onClick = onLocate,
+        stringResource(Res.string.welcome_recent_locate),
+        onLocate,
         enabled = enabled
     )
 
     val remove = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.welcome_recent_remove),
-        onClick = onRemove,
+        stringResource(Res.string.welcome_recent_remove),
+        onRemove,
         enabled = enabled
     )
 
@@ -117,19 +117,19 @@ private fun recentVaultMenu(
 @Composable
 private fun MissingVaultActions(enabled: Boolean, onLocate: () -> Unit, onRemove: () -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_recent_remove),
-            onClick = onRemove,
+            stringResource(Res.string.welcome_recent_remove),
+            onRemove,
             style = NotekeaButtonStyle.TEXT,
             enabled = enabled
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_recent_locate),
-            onClick = onLocate,
+            stringResource(Res.string.welcome_recent_locate),
+            onLocate,
             style = NotekeaButtonStyle.SECONDARY,
             enabled = enabled
         )
@@ -140,14 +140,14 @@ private fun MissingVaultActions(enabled: Boolean, onLocate: () -> Unit, onRemove
 @Composable
 private fun RecentVaultRowPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             WelcomePreviewData.recentVaults.forEach {
                 RecentVaultRow(
-                    recentVault = it,
-                    platformConventions = WelcomePreviewData.platformConventions,
-                    onOpen = {},
-                    onLocate = {},
-                    onRemove = {}
+                    it,
+                    WelcomePreviewData.platformConventions,
+                    {},
+                    {},
+                    {}
                 )
             }
         }

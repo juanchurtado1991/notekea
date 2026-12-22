@@ -32,30 +32,29 @@ class KtorModelDownloader(
     private val folder: ModelFolder,
     private val dispatchers: AppDispatchers
 ) : ModelDownloader {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     override fun download(file: ModelFile, fromByte: Long): Flow<DownloadStep> = flow {
         val outcome = try {
             client
                 .prepareGet(urlString = file.url) {
                     if (fromByte > 0) {
-                        header(key = HttpHeaders.Range, value = "bytes=$fromByte-")
+                        header(HttpHeaders.Range, "bytes=$fromByte-")
                     }
-                }
-                .execute { response -> save(response = response, file = file, fromByte = fromByte) }
+                }.execute { response -> save(response, file, fromByte) }
         } catch (exception: DiskWriteFailure) {
-            logger.w(throwable = exception.cause) {
+            logger.w(exception.cause) {
                 "Download of ${file.fileName} could not be written"
             }
 
-            Outcome.Failure(error = ModelError.Storage)
+            Outcome.Failure(ModelError.Storage)
         } catch (exception: IOException) {
-            logger.w(throwable = exception) { "Download of ${file.fileName} stopped" }
-            Outcome.Failure(error = ModelError.Network)
+            logger.w(exception) { "Download of ${file.fileName} stopped" }
+            Outcome.Failure(ModelError.Network)
         }
 
-        emit(value = DownloadStep.Finished(outcome = outcome))
-    }.flowOn(context = dispatchers.io)
+        emit(DownloadStep.Finished(outcome))
+    }.flowOn(dispatchers.io)
 
     /**
      * Writes the body of [response] after the [fromByte] already there, or from the start when it is the whole file.
@@ -71,7 +70,7 @@ class KtorModelDownloader(
 
         if (isRefused) {
             logger.w { "Download of ${file.fileName} answered ${response.status.value}" }
-            return Outcome.Failure(error = ModelError.Network)
+            return Outcome.Failure(ModelError.Network)
         }
 
         val options = if (resumes) APPEND_OPTIONS else REPLACE_OPTIONS
@@ -80,38 +79,38 @@ class KtorModelDownloader(
         val channel = response.bodyAsChannel()
         val buffer = ByteArray(BUFFER_BYTES)
 
-        writing(block = { Files.createDirectories(folder.root) })
+        writing({ Files.createDirectories(folder.root) })
 
         writing(block = {
-            Files.newOutputStream(folder.partial(file = file), *options)
+            Files.newOutputStream(folder.partial(file), *options)
         }).use { output ->
             while (true) {
                 val read = channel.readAvailable(buffer, 0, buffer.size)
                 if (read < 0) break
 
-                writing(block = { output.write(buffer, 0, read) })
+                writing({ output.write(buffer, 0, read) })
 
                 onDisk += read
 
                 if (onDisk - reported >= REPORT_EVERY_BYTES) {
                     reported = onDisk
-                    emit(value = DownloadStep.Received(bytesOnDisk = onDisk))
+                    emit(DownloadStep.Received(onDisk))
                 }
             }
         }
 
-        emit(value = DownloadStep.Received(bytesOnDisk = onDisk))
-        if (onDisk == file.sizeBytes) return Outcome.Success(value = Unit)
+        emit(DownloadStep.Received(onDisk))
+        if (onDisk == file.sizeBytes) return Outcome.Success(Unit)
         logger.w { "Download of ${file.fileName} ended at $onDisk of ${file.sizeBytes} bytes" }
 
-        return Outcome.Failure(error = ModelError.Network)
+        return Outcome.Failure(ModelError.Network)
     }
 
     /** Runs [block], a write to the disk, telling its failures apart from the network's. */
     private inline fun <T> writing(block: () -> T): T = try {
         block()
     } catch (exception: IOException) {
-        throw DiskWriteFailure(cause = exception)
+        throw DiskWriteFailure(exception)
     }
 
     /** A write to the models folder failed (a full disk, a folder gone), not the connection. */

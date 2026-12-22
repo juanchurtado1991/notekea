@@ -47,14 +47,14 @@ private const val SETTLE_MILLIS = 500L
 private const val STRIP_HEIGHT_DP = 34
 
 private val PREVIEW_TABS = listOf(
-    NotekeaTabStripItem(key = "a", label = "Pricing ideas", icon = NotekeaIcons.Note),
+    NotekeaTabStripItem("a", "Pricing ideas", NotekeaIcons.Note),
     NotekeaTabStripItem(
-        key = "b",
-        label = "2026-10-23",
-        icon = NotekeaIcons.Note,
-        unsavedLabel = PREVIEW_UNSAVED
+        "b",
+        "2026-10-23",
+        NotekeaIcons.Note,
+        PREVIEW_UNSAVED
     ),
-    NotekeaTabStripItem(key = "c", label = "plate.png", icon = NotekeaIcons.ImageFile)
+    NotekeaTabStripItem("c", "plate.png", NotekeaIcons.ImageFile)
 )
 
 /**
@@ -81,56 +81,56 @@ fun NotekeaTabStrip(
 
     val keys = tabs.map { it.key }
 
-    val release = rememberTabRelease(targets = targets, onReorder = onReorder, onDrop = onDrop)
+    val release = rememberTabRelease(targets, onReorder, onDrop)
 
-    SettleTabDrag(targets = targets, keys = keys)
+    SettleTabDrag(targets, keys)
 
     val scroll = rememberScrollState()
     val titleBar = LocalTitleBarSpace.current
 
     Box(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .height(height = STRIP_HEIGHT_DP.dp)
-            .background(color = MaterialTheme.colorScheme.chromeSurface)
+            .background(MaterialTheme.colorScheme.chromeSurface)
     ) {
         // On macOS the strip is the title row (1A): its empty part moves the window, under the tabs.
         titleBar?.dragArea(Modifier.matchParentSize())
 
         Row(
-            modifier = Modifier.fillMaxSize().padding(start = titleBar?.leading ?: 0.dp),
+            Modifier.fillMaxSize().padding(start = titleBar?.leading ?: 0.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(modifier = Modifier.weight(weight = 1f)) {
+            Box(Modifier.weight(1f)) {
                 ScrollingTabs(
-                    tabs = tabs,
-                    look = StripLook(
-                        selectedIndex = selectedIndex,
-                        isActive = isActive,
-                        closeLabel = closeLabel
+                    tabs,
+                    StripLook(
+                        selectedIndex,
+                        isActive,
+                        closeLabel
                     ),
-                    targets = targets,
-                    scroll = scroll,
-                    menuOf = menuOf,
-                    onSelect = onSelect,
-                    onClose = onClose,
-                    release = release,
-                    trailing = trailing
+                    targets,
+                    scroll,
+                    menuOf,
+                    onSelect,
+                    onClose,
+                    release,
+                    trailing
                 )
 
                 if (scroll.canScrollForward) {
                     OverflowFade(
-                        modifier = Modifier.align(alignment = Alignment.CenterEnd)
+                        Modifier.align(Alignment.CenterEnd)
                     )
                 }
             }
 
             if (allTabsLabel != null && (scroll.canScrollForward || scroll.canScrollBackward)) {
                 AllTabsButton(
-                    tabs = tabs,
-                    selectedIndex = selectedIndex,
-                    label = allTabsLabel,
-                    onSelect = onSelect
+                    tabs,
+                    selectedIndex,
+                    allTabsLabel,
+                    onSelect
                 )
             }
         }
@@ -151,45 +151,44 @@ private fun ScrollingTabs(
     trailing: @Composable () -> Unit
 ) {
     val keys = tabs.map { it.key }
-    val drag = targets.dragOf(keys = keys)
+    val drag = targets.dragOf(keys)
     val selectedIndex = look.selectedIndex
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .height(height = STRIP_HEIGHT_DP.dp)
             .onGloballyPositioned { targets.row = it.boundsInWindow() }
-            .horizontalScroll(state = scroll),
+            .horizontalScroll(scroll),
         verticalAlignment = Alignment.Bottom
     ) {
         tabs.forEachIndexed { index, tab ->
             key(tab.key) {
                 DraggableTab(
-                    tab = tab,
-                    index = index,
-                    isSelected = index == selectedIndex,
-                    isActive = look.isActive,
-                    hasSeparator =
+                    tab,
+                    index,
+                    index == selectedIndex,
+                    look.isActive,
                     index != selectedIndex &&
                         index + 1 != selectedIndex &&
                         index < tabs.lastIndex,
-                    closeLabel = look.closeLabel,
-                    targets = targets,
-                    sections = menuOf(index),
-                    onSelect = { onSelect(index) },
-                    onClose = { onClose(index) },
-                    onDrag = { start ->
-                        targets.drag = TabDrag(index = index, keys = keys, start = start)
+                    look.closeLabel,
+                    targets,
+                    menuOf(index),
+                    { onSelect(index) },
+                    { onClose(index) },
+                    { start ->
+                        targets.drag = TabDrag(index, keys, start)
                     },
-                    onRelease = release,
-                    drag = drag
+                    release,
+                    drag
                 )
             }
         }
 
         Box(
-            modifier = Modifier.height(height = STRIP_HEIGHT_DP.dp),
-            contentAlignment = Alignment.Center
+            Modifier.height(STRIP_HEIGHT_DP.dp),
+            Alignment.Center
         ) { trailing() }
     }
 }
@@ -200,12 +199,12 @@ private fun OverflowFade(modifier: Modifier) {
     val background = MaterialTheme.colorScheme.chromeSurface
 
     Box(
-        modifier = modifier
+        modifier
             .width(width = FADE_WIDTH_DP.dp)
             .height(height = STRIP_HEIGHT_DP.dp)
             .background(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(background.copy(alpha = 0f), background)
+                Brush.horizontalGradient(
+                    listOf(background.copy(0f), background)
                 )
             )
     )
@@ -220,14 +219,14 @@ private fun AllTabsButton(
     onSelect: (Int) -> Unit
 ) {
     NotekeaMenuButton(
-        icon = NotekeaIcons.Collapse,
-        label = label,
-        sections = listOf(
+        NotekeaIcons.Collapse,
+        label,
+        listOf(
             tabs.mapIndexed { index, tab ->
                 NotekeaMenuItem(
-                    label = tab.label,
-                    onClick = { onSelect(index) },
-                    icon = tab.icon,
+                    tab.label,
+                    { onSelect(index) },
+                    tab.icon,
                     isCurrent = index == selectedIndex
                 )
             }
@@ -247,34 +246,34 @@ private fun rememberTabRelease(
     onDrop: (index: Int, windowPosition: Offset) -> Unit
 ): () -> Unit {
     val scope = rememberCoroutineScope()
-    val currentOnReorder by rememberUpdatedState(newValue = onReorder)
-    val currentOnDrop by rememberUpdatedState(newValue = onDrop)
+    val currentOnReorder by rememberUpdatedState(onReorder)
+    val currentOnDrop by rememberUpdatedState(onDrop)
 
     val glide by rememberUpdatedState(
-        newValue = motionTween<Offset>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+        motionTween<Offset>(NotekeaDimensions.MOTION_SHORT_MILLIS)
     )
 
     return remember(targets, scope) {
         release@{
             val drag = targets.drag ?: return@release
 
-            if (!targets.row.contains(offset = drag.pointer)) {
+            if (!targets.row.contains(drag.pointer)) {
                 targets.drag = null
                 currentOnDrop(drag.index, drag.pointer)
                 return@release
             }
 
-            val slot = targets.slotOf(drag = drag)
+            val slot = targets.slotOf(drag)
             drag.landing = slot
 
             scope.launch {
                 Animatable(initialValue = drag.travel, typeConverter = Offset.VectorConverter)
                     .animateTo(
-                        targetValue = Offset(
-                            x = targets.glideTo(slot = slot, drag = drag),
-                            y = 0f
+                        Offset(
+                            targets.glideTo(slot, drag),
+                            0f
                         ),
-                        animationSpec = glide
+                        glide
                     ) { drag.travel = value }
 
                 if (slot == drag.index) targets.drag = null else currentOnReorder(drag.index, slot)
@@ -295,7 +294,7 @@ private fun SettleTabDrag(targets: TabDropTargets, keys: List<Any>) {
         if (targets.drag?.keys != keys) {
             targets.drag = null
         } else if (landing != null) {
-            delay(timeMillis = SETTLE_MILLIS)
+            delay(SETTLE_MILLIS)
             targets.drag = null
         }
     }
@@ -306,14 +305,14 @@ private fun SettleTabDrag(targets: TabDropTargets, keys: List<Any>) {
 private fun NotekeaTabStripPreview() {
     NotekeaPreviewThemes {
         NotekeaTabStrip(
-            tabs = PREVIEW_TABS,
-            selectedIndex = 1,
-            isActive = true,
-            closeLabel = PREVIEW_CLOSE,
-            onSelect = {},
-            onClose = {},
-            onDrop = { _, _ -> },
-            onReorder = { _, _ -> }
+            PREVIEW_TABS,
+            1,
+            true,
+            PREVIEW_CLOSE,
+            {},
+            {},
+            { _, _ -> },
+            { _, _ -> }
         )
     }
 }
@@ -323,14 +322,14 @@ private fun NotekeaTabStripPreview() {
 private fun NotekeaTabStripInactivePreview() {
     NotekeaPreviewThemes {
         NotekeaTabStrip(
-            tabs = PREVIEW_TABS,
-            selectedIndex = 0,
-            isActive = false,
-            closeLabel = PREVIEW_CLOSE,
-            onSelect = {},
-            onClose = {},
-            onDrop = { _, _ -> },
-            onReorder = { _, _ -> }
+            PREVIEW_TABS,
+            0,
+            false,
+            PREVIEW_CLOSE,
+            {},
+            {},
+            { _, _ -> },
+            { _, _ -> }
         )
     }
 }

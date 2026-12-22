@@ -7,9 +7,8 @@ import app.notekea.core.llm.domain.ChatRole
 internal object ToldPrompt {
     const val TOLD = "told"
 
-    const val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"$TOLD\":{\"enum\":[\"yes\",\"no\"]}}," +
-            "\"required\":[\"$TOLD\"]}"
+    const val SCHEMA = "{\"type\":\"object\",\"properties\":{\"$TOLD\":{\"enum\":[\"yes\",\"no\"]}}," +
+        "\"required\":[\"$TOLD\"]}"
 
     private const val SYSTEM =
         "You are given what a person asked of their notes app and the answer it gave. Say whether the answer tells " +
@@ -35,16 +34,15 @@ internal object ToldPrompt {
     fun of(task: String, answer: String): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (asked, given, told) ->
             listOf(
-                askedOf(task = asked, answer = given),
-                ChatMessage(role = ChatRole.ASSISTANT, text = """{"$TOLD":"$told"}""")
+                askedOf(asked, given),
+                ChatMessage(ChatRole.ASSISTANT, """{"$TOLD":"$told"}""")
             )
         }
 
         return listOf(
-            ChatMessage(role = ChatRole.SYSTEM, text = SYSTEM)
-        ) + shown + askedOf(task = task, answer = answer)
+            ChatMessage(ChatRole.SYSTEM, SYSTEM)
+        ) + shown + askedOf(task, answer)
     }
 
-    private fun askedOf(task: String, answer: String) =
-        ChatMessage(role = ChatRole.USER, text = "Asked: $task\nAnswer: $answer")
+    private fun askedOf(task: String, answer: String) = ChatMessage(ChatRole.USER, "Asked: $task\nAnswer: $answer")
 }

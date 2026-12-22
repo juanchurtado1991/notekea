@@ -16,21 +16,21 @@ import app.notekea.core.web.domain.WebSearchProblem
 /** The loop's toolsets as the app builds them, every service a fake that finds nothing. */
 fun loopToolsets(): Toolsets {
     val engine = FakeLlmEngine()
-    val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    val cache = NoteTextCache(FakeNoteContentStore())
 
     return LoopTools(
-        llmEngine = engine,
-        passageSearch = PassageSearch(
-            textEmbedder = FakeTextEmbedder(),
-            vectorIndex = FakeVectorIndex(),
-            noteTextCache = cache,
-            llmEngine = engine
+        engine,
+        PassageSearch(
+            FakeTextEmbedder(),
+            FakeVectorIndex(),
+            cache,
+            engine
         ),
-        noteTextCache = cache,
-        actionRunner = FakeActionRunner(),
-        pageReader = { Outcome.Failure(error = PageProblem.OFFLINE) },
-        pagePassages = pagePassagesOf(),
-        linkFinder = JetBrainsMarkdownLinkFinder(),
-        webSearch = { _, _ -> Outcome.Failure(error = WebSearchProblem.OFFLINE) }
+        cache,
+        FakeActionRunner(),
+        { Outcome.Failure(PageProblem.OFFLINE) },
+        pagePassagesOf(),
+        JetBrainsMarkdownLinkFinder(),
+        { _, _ -> Outcome.Failure(WebSearchProblem.OFFLINE) }
     ).toolsets()
 }

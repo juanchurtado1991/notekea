@@ -12,9 +12,9 @@ enum class ToolbarFit(
     val showsLinks: Boolean,
     val showsLists: Boolean
 ) {
-    ALL(showsLinks = true, showsLists = true),
-    WITHOUT_LISTS(showsLinks = true, showsLists = false),
-    TEXT_ONLY(showsLinks = false, showsLists = false);
+    ALL(true, true),
+    WITHOUT_LISTS(true, false),
+    TEXT_ONLY(false, false);
 
     companion object {
         private const val ALL_MIN_WIDTH_DP = 446

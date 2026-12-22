@@ -31,8 +31,8 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 internal fun MarkdownSection() {
     NotekeaCard {
         NotekeaMarkdown(
-            content = MARKDOWN_SAMPLE,
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingM)
+            MARKDOWN_SAMPLE,
+            Modifier.padding(NotekeaDimensions.SpacingM)
         )
     }
 }
@@ -42,37 +42,37 @@ internal fun ContextMenuSection() {
     val sections = listOf(
         listOf(
             NotekeaMenuItem(
-                label = BUTTON_NEW_NOTE,
-                onClick = {},
-                icon = NotekeaIcons.NewNote,
-                shortcutHint = BUTTON_NEW_NOTE_SHORTCUT
+                BUTTON_NEW_NOTE,
+                {},
+                NotekeaIcons.NewNote,
+                BUTTON_NEW_NOTE_SHORTCUT
             )
         ),
         listOf(
             NotekeaMenuItem(
-                label = MENU_RENAME,
-                onClick = {},
-                icon = NotekeaIcons.Rename,
-                shortcutHint = MENU_RENAME_SHORTCUT
+                MENU_RENAME,
+                {},
+                NotekeaIcons.Rename,
+                MENU_RENAME_SHORTCUT
             ),
-            NotekeaMenuItem(label = MENU_REVEAL, onClick = {}, icon = NotekeaIcons.Reveal)
+            NotekeaMenuItem(MENU_REVEAL, {}, NotekeaIcons.Reveal)
         ),
         listOf(
             NotekeaMenuItem(
-                label = BUTTON_DELETE,
-                onClick = {},
-                icon = NotekeaIcons.Delete,
-                shortcutHint = MENU_DELETE_SHORTCUT,
-                isDestructive = true
+                BUTTON_DELETE,
+                {},
+                NotekeaIcons.Delete,
+                MENU_DELETE_SHORTCUT,
+                true
             )
         )
     )
 
-    NotekeaContextMenuArea(sections = sections) {
+    NotekeaContextMenuArea(sections) {
         NotekeaCard {
             Text(
-                text = MENU_AREA,
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM)
+                MENU_AREA,
+                Modifier.padding(NotekeaDimensions.SpacingM)
             )
         }
     }
@@ -82,35 +82,35 @@ internal fun ContextMenuSection() {
 
 @Composable
 private fun MenuButtonSample() {
-    var isByName by remember { mutableStateOf(value = true) }
+    var isByName by remember { mutableStateOf(true) }
 
     NotekeaMenuButton(
-        icon = if (isByName) NotekeaIcons.SortByName else NotekeaIcons.SortByModified,
-        label = if (isByName) MENU_SORTED_BY_NAME else MENU_SORTED_BY_DATE,
-        sections = listOf(
+        if (isByName) NotekeaIcons.SortByName else NotekeaIcons.SortByModified,
+        if (isByName) MENU_SORTED_BY_NAME else MENU_SORTED_BY_DATE,
+        listOf(
             listOf(
                 NotekeaMenuItem(
-                    label = MENU_SORT_NAME,
-                    onClick = { isByName = true },
+                    MENU_SORT_NAME,
+                    { isByName = true },
                     isChecked = isByName
                 ),
                 NotekeaMenuItem(
-                    label = MENU_SORT_DATE,
-                    onClick = { isByName = false },
+                    MENU_SORT_DATE,
+                    { isByName = false },
                     isChecked = !isByName
                 )
             ),
             listOf(
                 NotekeaMenuItem(
-                    label = MENU_TABLE,
-                    onClick = {},
+                    MENU_TABLE,
+                    {},
                     supportingText = MENU_TABLE_HINT,
                     submenu = { onChosen ->
                         NotekeaGridSizePicker(
-                            columns = GRID_COLUMNS,
-                            rows = GRID_ROWS,
-                            label = { columns, rows -> "$columns × $rows" },
-                            onPick = { _, _ -> onChosen() }
+                            GRID_COLUMNS,
+                            GRID_ROWS,
+                            { columns, rows -> "$columns × $rows" },
+                            { _, _ -> onChosen() }
                         )
                     }
                 )
@@ -121,23 +121,23 @@ private fun MenuButtonSample() {
 
 @Composable
 internal fun ConfirmDialogSection() {
-    var isOpen by remember { mutableStateOf(value = false) }
+    var isOpen by remember { mutableStateOf(false) }
 
     NotekeaButton(
-        text = DIALOG_OPEN,
-        onClick = { isOpen = true },
+        DIALOG_OPEN,
+        { isOpen = true },
         style = NotekeaButtonStyle.SECONDARY
     )
 
     if (isOpen) {
         NotekeaConfirmDialog(
-            title = DIALOG_TITLE,
-            message = DIALOG_MESSAGE,
-            confirmLabel = BUTTON_DELETE,
-            cancelLabel = BUTTON_CANCEL,
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onConfirm = { isOpen = false },
-            onDismiss = { isOpen = false },
+            DIALOG_TITLE,
+            DIALOG_MESSAGE,
+            BUTTON_DELETE,
+            BUTTON_CANCEL,
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            { isOpen = false },
+            { isOpen = false },
             isDestructive = true
         )
     }
@@ -145,56 +145,56 @@ internal fun ConfirmDialogSection() {
 
 @Composable
 internal fun SplitPaneSection() {
-    var isVisible by remember { mutableStateOf(value = true) }
+    var isVisible by remember { mutableStateOf(true) }
 
-    var width by remember { mutableStateOf(value = SPLIT_MIN_DP.dp) }
+    var width by remember { mutableStateOf(SPLIT_MIN_DP.dp) }
 
-    var side by remember { mutableStateOf(value = PaneSide.START) }
+    var side by remember { mutableStateOf(PaneSide.START) }
 
-    var isOverlay by remember { mutableStateOf(value = false) }
+    var isOverlay by remember { mutableStateOf(false) }
 
     Row {
         NotekeaIconButton(
-            icon = NotekeaIcons.HideSidebar,
-            label = SPLIT_TOGGLE,
-            onClick = { isVisible = !isVisible }
+            NotekeaIcons.HideSidebar,
+            SPLIT_TOGGLE,
+            { isVisible = !isVisible }
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.SidePanel,
-            label = SPLIT_SIDE,
-            onClick = { side = if (side == PaneSide.START) PaneSide.END else PaneSide.START }
+            NotekeaIcons.SidePanel,
+            SPLIT_SIDE,
+            { side = if (side == PaneSide.START) PaneSide.END else PaneSide.START }
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Outline,
-            label = SPLIT_OVERLAY,
-            onClick = { isOverlay = !isOverlay }
+            NotekeaIcons.Outline,
+            SPLIT_OVERLAY,
+            { isOverlay = !isOverlay }
         )
     }
 
     NotekeaCard {
         NotekeaSplitPane(
-            panelWidth = width,
-            onPanelWidthChange = { width = it },
-            isPanelVisible = isVisible,
-            minPanelWidth = SPLIT_MIN_DP.dp,
-            maxPanelWidth = SPLIT_MAX_DP.dp,
-            panel = {
+            width,
+            { width = it },
+            isVisible,
+            SPLIT_MIN_DP.dp,
+            SPLIT_MAX_DP.dp,
+            {
                 Text(
-                    text = SPLIT_START,
-                    modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)
+                    SPLIT_START,
+                    Modifier.padding(NotekeaDimensions.SpacingS)
                 )
             },
-            content = {
+            {
                 Text(
-                    text = SPLIT_END,
-                    modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)
+                    SPLIT_END,
+                    Modifier.padding(NotekeaDimensions.SpacingS)
                 )
             },
-            modifier = Modifier.height(height = SPLIT_HEIGHT_DP.dp),
-            panelSide = side,
-            isOverlay = isOverlay
+            Modifier.height(SPLIT_HEIGHT_DP.dp),
+            side,
+            isOverlay
         )
     }
 }

@@ -33,31 +33,31 @@ fun SuiteBuilder.treeChangeCases() {
 }
 
 private fun SuiteBuilder.deleteNoteAndFolder() {
-    automated(id = "1.4-07", title = "Deleting a note and a folder, after a question") {
+    automated("1.4-07", "Deleting a note and a folder, after a question") {
         openPlayground()
-        clickInTree(text = "Travel")
-        clickInTree(text = "Packing checklist")
-        clickInTree(text = "Packing checklist")
+        clickInTree("Travel")
+        clickInTree("Packing checklist")
+        clickInTree("Packing checklist")
         pressDelete()
-        expectText(text = "Delete this note?")
-        click(text = "Cancel")
-        expectFile(path = "$PLAYGROUND/Travel/Packing checklist.md")
-        clickInTree(text = "Packing checklist")
+        expectText("Delete this note?")
+        click("Cancel")
+        expectFile("$PLAYGROUND/Travel/Packing checklist.md")
+        clickInTree("Packing checklist")
         pressDelete()
-        click(text = DELETE_NOTE)
-        expectNoFile(path = "$PLAYGROUND/Travel/Packing checklist.md")
-        clickInTree(text = "Travel")
+        click(DELETE_NOTE)
+        expectNoFile("$PLAYGROUND/Travel/Packing checklist.md")
+        clickInTree("Travel")
         pressDelete()
-        expectText(text = "Delete this folder?")
-        click(text = "Delete folder")
-        expectNoFile(path = "$PLAYGROUND/Travel/Lisbon trip.md")
+        expectText("Delete this folder?")
+        click("Delete folder")
+        expectNoFile("$PLAYGROUND/Travel/Lisbon trip.md")
     }
 }
 
 private fun SuiteBuilder.showInFiles() {
     automated(
-        id = "1.4-08",
-        title = "Show in Files asks the file manager for the note, from the right click and from Shift+F10"
+        "1.4-08",
+        "Show in Files asks the file manager for the note, from the right click and from Shift+F10"
     ) {
         openPlayground()
 
@@ -68,20 +68,20 @@ private fun SuiteBuilder.showInFiles() {
             HostSystem.LINUX -> "Show in Files"
         }
 
-        rightClickInTree(text = WELCOME)
-        click(text = reveal)
-        awaitRevealed(times = 1)
+        rightClickInTree(WELCOME)
+        click(reveal)
+        awaitRevealed(1)
 
-        clickInTree(text = WELCOME)
-        press(shortcut = Shift + Key.F10)
-        click(text = reveal)
-        awaitRevealed(times = 2)
+        clickInTree(WELCOME)
+        press(Shift + Key.F10)
+        click(reveal)
+        awaitRevealed(2)
     }
 }
 
 /** Waits until the case's file manager was asked [times] times for the Welcome note. */
 private fun CaseScope.awaitRevealed(times: Int) {
-    step(description = "Expect Welcome shown in the file manager $times time(s)")
+    step("Expect Welcome shown in the file manager $times time(s)")
 
     try {
         ui.waitUntil(timeoutMillis = REVEAL_WAIT_MILLIS) {
@@ -95,58 +95,57 @@ private fun CaseScope.awaitRevealed(times: Int) {
 }
 
 private fun SuiteBuilder.outsideChanges() {
-    automated(id = "1.4-09", title = "Changes by other apps show without a click") {
+    automated("1.4-09", "Changes by other apps show without a click") {
         openPlayground()
-        clickInTree(text = "Ideas")
-        expectText(text = "Reading list")
-        SmokeScenarios(smokeData = folders.data, scratch = folders.data).outside()
-        expectText(text = "Inbox")
-        expectNoText(text = "Reading list")
+        clickInTree("Ideas")
+        expectText("Reading list")
+        SmokeScenarios(folders.data, folders.data).outside()
+        expectText("Inbox")
+        expectNoText("Reading list")
     }
 }
 
 private fun SuiteBuilder.largeVault() {
-    automated(id = "1.4-10", title = "A large vault opens quickly, and at once the second time") {
-        openVault(name = "Ghost Serializer", shownText = "ghost-compiler", waitsForIndex = false)
-        listOf("ghost-api", "ghost-ktor").forEach { expectText(text = it) }
+    automated("1.4-10", "A large vault opens quickly, and at once the second time") {
+        openVault("Ghost Serializer", "ghost-compiler", false)
+        listOf("ghost-api", "ghost-ktor").forEach { expectText(it) }
         relaunch()
-        expectText(text = "ghost-compiler")
+        expectText("ghost-compiler")
     }
 }
 
 private fun SuiteBuilder.sidebarHides() {
-    automated(id = "1.4-11", title = "The sidebar hides and shows, and stays as it was left") {
+    automated("1.4-11", "The sidebar hides and shows, and stays as it was left") {
         openPlayground()
-        press(shortcut = Mod + Key.Backslash)
-        expectNoText(text = "Recipes")
-        press(shortcut = Mod + Key.Backslash)
-        expectText(text = "Recipes")
-        clickIcon(label = "Minimize sidebar")
-        expectNoText(text = "Recipes")
+        press(Mod + Key.Backslash)
+        expectNoText("Recipes")
+        press(Mod + Key.Backslash)
+        expectText("Recipes")
+        clickIcon("Minimize sidebar")
+        expectNoText("Recipes")
         relaunch()
-        expectNoText(text = "Recipes")
-        clickIcon(label = "Files")
-        expectText(text = "Recipes")
+        expectNoText("Recipes")
+        clickIcon("Files")
+        expectText("Recipes")
     }
 }
 
 private fun SuiteBuilder.vaultMovedWhileOpen() {
-    automated(id = "1.4-12", title = "A vault moved while it is open is explained") {
-        openVault(name = "Movable Vault", shownText = WELCOME)
+    automated("1.4-12", "A vault moved while it is open is explained") {
+        openVault("Movable Vault", WELCOME)
         Files.move(folders.data.resolve("Movable Vault"), folders.data.resolve("Moved Vault"))
-        expectText(text = "Notekea can’t find", substring = true)
-        click(text = "Try again")
-        expectText(text = "Notekea can’t find", substring = true)
+        expectText("Notekea can’t find", true)
+        click("Try again")
+        expectText("Notekea can’t find", true)
     }
 }
 
 private fun SuiteBuilder.restoreFromTrash() {
-    manual(id = "1.4-13", reason = ManualReason.SYSTEM) {
+    manual("1.4-13", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
-        title(text = "Una nota eliminada vuelve desde la papelera del sistema")
+        title("Una nota eliminada vuelve desde la papelera del sistema")
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. " +
                 "Elimina la nota Travel › Packing checklist (selecciónala y pulsa Suprimir, en " +
                 "macOS Delete o Cmd+Delete, y luego Eliminar nota).\n3. Abre la papelera del " +
@@ -155,7 +154,6 @@ private fun SuiteBuilder.restoreFromTrash() {
         )
 
         expected(
-            text =
             "Packing checklist vuelve a estar bajo Travel en Notekea en menos de un segundo, " +
                 "sin hacer clic en nada."
         )
@@ -163,19 +161,17 @@ private fun SuiteBuilder.restoreFromTrash() {
 }
 
 private fun SuiteBuilder.noteIcons() {
-    manual(id = "1.4-14", reason = ManualReason.EYES) {
+    manual("1.4-14", ManualReason.EYES) {
         prepare(SAMPLE)
-        title(text = "Home, las plantillas y las notas diarias tienen sus propios iconos")
+        title("Home, las plantillas y las notas diarias tienen sus propios iconos")
 
         steps(
-            text =
             "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. En la " +
                 "lista de la izquierda, mira el icono de Home, abre la carpeta Templates y luego " +
                 "Journal › Daily, y mira sus notas."
         )
 
         expected(
-            text =
             "Home tiene una casa. Daily y Meeting, en Templates, tienen el icono de " +
                 "plantilla en el color de su carpeta. Las notas de Journal › Daily tienen un " +
                 "calendario en el color de Journal. Todas las demás notas tienen una página."
@@ -185,8 +181,8 @@ private fun SuiteBuilder.noteIcons() {
 
 private fun CaseScope.pressDelete() {
     if (system == HostSystem.MACOS) {
-        press(shortcut = Mod + Key.Backspace)
+        press(Mod + Key.Backspace)
     } else {
-        press(key = Key.Delete)
+        press(Key.Delete)
     }
 }

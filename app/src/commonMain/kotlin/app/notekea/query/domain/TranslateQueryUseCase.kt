@@ -22,11 +22,11 @@ class TranslateQueryUseCase(
         today: String
     ): QueryTranslation {
         val reply = ModelQuestion.outcomeOf(
-            llmEngine = llmEngine,
-            messages = QueryPrompt.messages(request = request, catalog = catalog, today = today),
-            options = GenerationOptions(
-                maxTokens = MAX_TOKENS,
-                temperature = 0f,
+            llmEngine,
+            QueryPrompt.messages(request, catalog, today),
+            GenerationOptions(
+                MAX_TOKENS,
+                0f,
                 jsonSchema = QueryPrompt.SCHEMA
             )
         )
@@ -42,9 +42,9 @@ class TranslateQueryUseCase(
             }
         }
 
-        val written = reader.read(json = json) ?: return QueryTranslation.Failed
+        val written = reader.read(json) ?: return QueryTranslation.Failed
 
-        return checked(query = written, catalog = catalog)
+        return checked(written, catalog)
     }
 
     /** [query] with the catalog's spelling of every name, or the first property it does not know. */
@@ -56,18 +56,18 @@ class TranslateQueryUseCase(
                 QueryCondition.IN_FOLDER -> filter.copy(
                     property = "",
                     value = folderOf(
-                        named = filter.value.trim('/'),
-                        folders = catalog.folders
+                        filter.value.trim('/'),
+                        catalog.folders
                     )
                         ?: return QueryTranslation.UnknownFolder(
-                            folder = filter.value,
-                            suggestions = closest(name = filter.value, among = catalog.folders)
+                            filter.value,
+                            closest(filter.value, catalog.folders)
                         )
                 )
 
                 QueryCondition.HAS_TAG -> filter.copy(
                     property = "",
-                    value = MarkdownSyntax.tagNameOf(written = filter.value)
+                    value = MarkdownSyntax.tagNameOf(filter.value)
                 )
 
                 // A property no note has is empty in every note: "no priority" with no priority written yet.
@@ -75,8 +75,8 @@ class TranslateQueryUseCase(
                     property = names[filter.property.lowercase()]?.name
                         ?: filter.property.takeIf { filter.condition == QueryCondition.IS_EMPTY }
                         ?: return unknown(
-                            name = filter.property,
-                            among = catalog.keys.map { it.name }
+                            filter.property,
+                            catalog.keys.map { it.name }
                         )
                 )
             }
@@ -86,15 +86,15 @@ class TranslateQueryUseCase(
         val sort = query.sort?.let { sort ->
             val known = names[sort.property.lowercase()]
                 ?: return unknown(
-                    name = sort.property,
-                    among = catalog.keys.map { it.name }
+                    sort.property,
+                    catalog.keys.map { it.name }
                 )
 
-            sort.copy(property = known.name)
+            sort.copy(known.name)
         }
 
         return QueryTranslation.Query(
-            query = VaultQuery(filters = filters, sort = sort)
+            VaultQuery(filters, sort)
         )
     }
 
@@ -102,33 +102,32 @@ class TranslateQueryUseCase(
     private fun folderOf(
         named: String,
         folders: List<String>
-    ): String? = folders.firstOrNull { it.equals(named, ignoreCase = true) }
+    ): String? = folders.firstOrNull { it.equals(named, true) }
         ?: folders.singleOrNull {
             it
                 .substringAfterLast(delimiter = '/')
-                .equals(named, ignoreCase = true)
+                .equals(named, true)
         }
 
     private fun unknown(
         name: String,
         among: List<String>
     ): QueryTranslation = QueryTranslation.UnknownProperty(
-        property = name,
-        suggestions = closest(name = name, among = among)
+        name,
+        closest(name, among)
     )
 
     private fun closest(name: String, among: List<String>): List<String> = among
         .sortedBy {
             closeness(
-                first = it.lowercase(),
-                second = name.lowercase()
+                it.lowercase(),
+                name.lowercase()
             )
-        }
-        .take(n = SUGGESTIONS)
+        }.take(SUGGESTIONS)
 
     /** How far apart two names are: shared start counts most, then length. */
     private fun closeness(first: String, second: String): Int {
-        val shared = first.commonPrefixWith(other = second).length
+        val shared = first.commonPrefixWith(second).length
         return kotlin.math.abs(first.length - second.length) - shared * PREFIX_WEIGHT
     }
 

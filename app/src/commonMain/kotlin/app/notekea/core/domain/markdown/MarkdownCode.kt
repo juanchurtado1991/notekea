@@ -13,13 +13,13 @@ object MarkdownCode {
         val fences = FenceTracker()
 
         text.forEachLine { start, end ->
-            val isFenced = fences.read(text = text, start = start, end = end)
+            val isFenced = fences.read(text, start, end)
 
             if (isFenced) {
                 ranges += start until end
             } else {
                 MarkdownPatterns.INLINE_CODE
-                    .findAll(input = text.substring(startIndex = start, endIndex = end))
+                    .findAll(input = text.substring(start, end))
                     .forEach { ranges += it.range.first + start..it.range.last + start }
             }
         }
@@ -30,5 +30,5 @@ object MarkdownCode {
     /** [text] without its code. */
     fun withoutCode(text: String): String = rangesOf(text = text)
         .asReversed()
-        .fold(initial = text) { left, range -> left.removeRange(range = range) }
+        .fold(text) { left, range -> left.removeRange(range) }
 }

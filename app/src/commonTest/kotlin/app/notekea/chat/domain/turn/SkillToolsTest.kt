@@ -21,10 +21,10 @@ import kotlin.test.assertEquals
  */
 class SkillToolsTest {
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WRITE to listOf(
                 ChangeTools.writeNote,
                 ChangeTools.makeCards,
@@ -36,21 +36,20 @@ class SkillToolsTest {
 
     @Test
     fun `cards and charts are offered only to the skill that makes them`() = runTest {
-        val offered =
-            listOf("study cards", "flowchart", "grouped chart", "none").associateWith { skill ->
-                listOf(ChangeTools.makeCards.name, ChangeTools.makeChart.name).filter {
-                    it in promptOf(skill = skill)
-                }
+        val offered = listOf("study cards", "flowchart", "grouped chart", "none").associateWith { skill ->
+            listOf(ChangeTools.makeCards.name, ChangeTools.makeChart.name).filter {
+                it in promptOf(skill)
             }
+        }
 
         assertEquals(
-            expected = mapOf(
+            mapOf(
                 "study cards" to listOf(ChangeTools.makeCards.name),
                 "flowchart" to listOf(ChangeTools.makeChart.name),
                 "grouped chart" to listOf(ChangeTools.makeChart.name),
                 "none" to emptyList()
             ),
-            actual = offered
+            offered
         )
     }
 
@@ -61,21 +60,24 @@ class SkillToolsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"write","skill":"$skill"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"propose"}"""
+                asked.startsWith("You say how a request") -> """{"work":"write","skill":"$skill"}"""
+                asked.startsWith(CALLS) -> """{"tool":"propose"}"""
                 else -> "no"
             }
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            task = "crea tarjetas de estudio sobre ghost",
-            vaultPath = VAULT,
-            notes = emptyList(),
-            context = ActionContext(today = "2026-12-07"),
-            openNote = null
+            "crea tarjetas de estudio sobre ghost",
+            VAULT,
+            emptyList(),
+            ActionContext("2026-12-07"),
+            null
         ).toList()
 
-        return engine.generated.first { it.first().text.startsWith(prefix = CALLS) }.first().text
+        return engine.generated
+            .first { it.first().text.startsWith(CALLS) }
+            .first()
+            .text
     }
 
     private companion object {

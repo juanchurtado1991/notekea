@@ -52,7 +52,7 @@ fun VaultTreeContent(
     content: @Composable () -> Unit
 ) {
     Surface(
-        modifier = modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.sidebarSurface,
         contentColor = MaterialTheme.colorScheme.onBackground
     ) {
@@ -67,38 +67,38 @@ fun VaultTreeContent(
                 // On macOS the window's buttons sit in the sidebar's color, over the rail and the tree (1A).
                 Column {
                     NotekeaTitleBarBand(
-                        modifier = Modifier.width(width = NotekeaDimensions.ToolRailWidth)
+                        Modifier.width(NotekeaDimensions.ToolRailWidth)
                     )
 
                     SidebarRail(
-                        state = state,
-                        onIntent = onIntent,
-                        actions = rail,
-                        isSidePanelVisible = isSidePanelVisible
+                        state,
+                        onIntent,
+                        rail,
+                        isSidePanelVisible
                     )
                 }
 
                 NotekeaSplitPane(
-                    panelWidth = state.sidebarWidthDp.dp,
-                    onPanelWidthChange = {
-                        onIntent(VaultTreeIntent.OnSidebarResize(widthDp = it.value.roundToInt()))
+                    state.sidebarWidthDp.dp,
+                    {
+                        onIntent(VaultTreeIntent.OnSidebarResize(it.value.roundToInt()))
                     },
-                    isPanelVisible = !state.isSidebarCollapsed,
-                    minPanelWidth = TreePreferences.MIN_SIDEBAR_WIDTH_DP.dp,
-                    maxPanelWidth = TreePreferences.MAX_SIDEBAR_WIDTH_DP.dp,
-                    panel = {
+                    !state.isSidebarCollapsed,
+                    TreePreferences.MIN_SIDEBAR_WIDTH_DP.dp,
+                    TreePreferences.MAX_SIDEBAR_WIDTH_DP.dp,
+                    {
                         Column {
-                            NotekeaTitleBarBand(modifier = Modifier.fillMaxWidth())
-                            VaultSidebar(state = state, vaultName = vaultName, onIntent = onIntent)
+                            NotekeaTitleBarBand(Modifier.fillMaxWidth())
+                            VaultSidebar(state, vaultName, onIntent)
                         }
                     },
-                    content = {
+                    {
                         // Without the tree beside them, the tabs leave the window buttons their room.
                         CompositionLocalProvider(
                             LocalTitleBarSpace provides titleBar?.withLeading(
-                                leading = if (isTreeShown) 0.dp else titleBar.leading - railWidth
+                                if (isTreeShown) 0.dp else titleBar.leading - railWidth
                             )
-                        ) { NoteDetailsPanel(state = state, content = content) }
+                        ) { NoteDetailsPanel(state, content) }
                     },
                     isOverlay = isOverlay
                 )
@@ -106,7 +106,7 @@ fun VaultTreeContent(
         }
     }
 
-    TreeQuestions(state = state, onIntent = onIntent)
+    TreeQuestions(state, onIntent)
 }
 
 @Composable
@@ -121,22 +121,22 @@ private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> 
 
         1 -> {
             DeleteEntryDialog(
-                path = asked.single(),
-                tree = state.tree,
-                buttonOrder = conventions.dialogButtonOrder,
-                onConfirm = confirm,
-                onDismiss = dismiss,
-                isStacked = conventions.stacksAlertButtons
+                asked.single(),
+                state.tree,
+                conventions.dialogButtonOrder,
+                confirm,
+                dismiss,
+                conventions.stacksAlertButtons
             )
         }
 
         else -> {
             DeleteEntriesDialog(
-                count = asked.size,
-                buttonOrder = conventions.dialogButtonOrder,
-                onConfirm = confirm,
-                onDismiss = dismiss,
-                isStacked = conventions.stacksAlertButtons
+                asked.size,
+                conventions.dialogButtonOrder,
+                confirm,
+                dismiss,
+                conventions.stacksAlertButtons
             )
         }
     }
@@ -146,27 +146,27 @@ private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> 
 private fun VaultTreeContentPreviewFrame(state: VaultTreeState, widthDp: Int = PREVIEW_WIDTH_DP) {
     NotekeaPreviewThemes {
         VaultTreeContent(
-            state = state,
-            vaultName = TreePreviewData.VAULT_NAME,
-            onIntent = {},
-            rail = SidebarRailActions(),
-            modifier = Modifier.width(width = widthDp.dp).height(height = PREVIEW_HEIGHT_DP.dp)
-        ) { PreviewNoteContent(path = state.selectedPath) }
+            state,
+            TreePreviewData.VAULT_NAME,
+            {},
+            SidebarRailActions(),
+            Modifier.width(width = widthDp.dp).height(PREVIEW_HEIGHT_DP.dp)
+        ) { PreviewNoteContent(state.selectedPath) }
     }
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentPreview() {
-    VaultTreeContentPreviewFrame(state = TreePreviewData.state())
+    VaultTreeContentPreviewFrame(TreePreviewData.state())
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentNarrowWindowPreview() {
     VaultTreeContentPreviewFrame(
-        state = TreePreviewData.state(),
-        widthDp = PREVIEW_NARROW_WIDTH_DP
+        TreePreviewData.state(),
+        PREVIEW_NARROW_WIDTH_DP
     )
 }
 
@@ -174,7 +174,7 @@ private fun VaultTreeContentNarrowWindowPreview() {
 @Composable
 private fun VaultTreeContentLoadingPreview() {
     VaultTreeContentPreviewFrame(
-        state = TreePreviewData.state(selected = null).copy(isLoading = true)
+        TreePreviewData.state(selected = null).copy(isLoading = true)
     )
 }
 
@@ -182,24 +182,24 @@ private fun VaultTreeContentLoadingPreview() {
 @Composable
 private fun VaultTreeContentEmptyPreview() {
     VaultTreeContentPreviewFrame(
-        state = TreePreviewData.state(selected = null).copy(rows = emptyList())
+        TreePreviewData.state(selected = null).copy(rows = emptyList())
     )
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentSidebarHiddenPreview() {
-    VaultTreeContentPreviewFrame(state = TreePreviewData.state().copy(isSidebarCollapsed = true))
+    VaultTreeContentPreviewFrame(TreePreviewData.state().copy(isSidebarCollapsed = true))
 }
 
 @Preview
 @Composable
 private fun VaultTreeContentLinksUpdatedPreview() {
     VaultTreeContentPreviewFrame(
-        state = TreePreviewData.state().copy(
+        TreePreviewData.state().copy(
             notice = TreeNotice.LinksUpdated(
-                notes = listOf("2026-10-20", "Welcome"),
-                skippedCount = 0
+                listOf("2026-10-20", "Welcome"),
+                0
             )
         )
     )
@@ -209,6 +209,6 @@ private fun VaultTreeContentLinksUpdatedPreview() {
 @Composable
 private fun VaultTreeContentDeletePreview() {
     VaultTreeContentPreviewFrame(
-        state = TreePreviewData.state().copy(pendingDelete = listOf(RelativePath(value = "Projects")))
+        TreePreviewData.state().copy(pendingDelete = listOf(RelativePath("Projects")))
     )
 }

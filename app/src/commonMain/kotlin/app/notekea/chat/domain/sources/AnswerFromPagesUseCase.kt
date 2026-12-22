@@ -16,29 +16,27 @@ import kotlinx.coroutines.flow.flow
  */
 class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
     operator fun invoke(question: String, pages: List<ClippedPage>): Flow<AnswerStep> = flow {
-        val found =
-            pages.map { "Note ${it.path.nameWithoutExtension}:\n${it.text.take(n = PAGE_CHARS)}" }
+        val found = pages.map { "Note ${it.path.nameWithoutExtension}:\n${it.text.take(PAGE_CHARS)}" }
 
         val text = StringBuilder()
 
         try {
             llmEngine
                 .generate(
-                    messages = FoundAnswerPrompt.answer(task = question, found = found),
-                    options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
-                )
-                .collect {
+                    messages = FoundAnswerPrompt.answer(question, found),
+                    options = GenerationOptions(ANSWER_TOKENS, 0f)
+                ).collect {
                     text.append(it)
 
                     emit(
-                        value = AnswerStep.Writing(
-                            text = text.toString(),
-                            read = emptyList()
+                        AnswerStep.Writing(
+                            text.toString(),
+                            emptyList()
                         )
                     )
                 }
         } catch (exception: LlmException) {
-            emit(value = AnswerStep.Failed(error = ChatError.Model(error = exception.error)))
+            emit(AnswerStep.Failed(ChatError.Model(exception.error)))
         }
     }
 

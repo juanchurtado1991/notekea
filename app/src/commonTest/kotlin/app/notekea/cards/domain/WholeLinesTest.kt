@@ -18,13 +18,13 @@ class WholeLinesTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Her housing reporting has run in the Ledger, in Harbour Weekly and in The " +
                     "Atlantic Current since 2015, and she rents a one-bedroom flat in Dublin 7 " +
                     "for 1,450 euros a month.",
                 "Paid: yes"
             ),
-            actual = WholeLines.of(lines = lines)
+            WholeLines.of(lines)
         )
     }
 
@@ -37,12 +37,12 @@ class WholeLinesTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- Chalecos salvavidas para los niños, y preguntar si tienen talla para " +
                     "Lucía antes de pagar el tour.",
                 "- Almuerzo incluido."
             ),
-            actual = WholeLines.of(lines = lines)
+            WholeLines.of(lines)
         )
     }
 
@@ -64,8 +64,8 @@ class WholeLinesTest {
         )
 
         assertEquals(
-            expected = lines,
-            actual = WholeLines.of(lines = lines)
+            lines,
+            WholeLines.of(lines)
         )
     }
 
@@ -80,11 +80,11 @@ class WholeLinesTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Business Hub gestionó los presupuestos y cronogramas de todos los proyectos del área.",
                 "Lideró un equipo de cinco"
             ),
-            actual = WholeLines.of(lines = lines)
+            WholeLines.of(lines)
         )
     }
 
@@ -104,8 +104,8 @@ class WholeLinesTest {
         )
 
         assertEquals(
-            expected = lines,
-            actual = WholeLines.of(lines = lines)
+            lines,
+            WholeLines.of(lines)
         )
     }
 }

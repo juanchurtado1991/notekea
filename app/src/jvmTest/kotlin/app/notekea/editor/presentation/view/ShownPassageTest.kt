@@ -14,10 +14,10 @@ import kotlin.test.assertEquals
 class ShownPassageTest {
     private fun shownText(selection: TextRange, isSource: Boolean = false): String {
         val page = EditorPageState(
-            buffer = TextFieldState(initialText = BODY, initialSelection = selection),
-            listState = LazyListState(),
-            focusRequester = FocusRequester(),
-            isSource = { isSource }
+            TextFieldState(BODY, selection),
+            LazyListState(),
+            FocusRequester(),
+            { isSource }
         )
 
         page.hasFocus = true
@@ -27,14 +27,14 @@ class ShownPassageTest {
 
     @Test
     fun `a selection and a cursor keep the marks hidden, and Source shows them`() {
-        val passage = TextRange(start = 2, end = 10)
+        val passage = TextRange(2, 10)
 
         assertEquals(
-            expected = listOf(READ, READ, BODY),
-            actual = listOf(
-                shownText(selection = passage),
-                shownText(selection = TextRange(index = 4)),
-                shownText(selection = passage, isSource = true)
+            listOf(READ, READ, BODY),
+            listOf(
+                shownText(passage),
+                shownText(TextRange(4)),
+                shownText(passage, true)
             )
         )
     }

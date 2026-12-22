@@ -9,14 +9,13 @@ plugins {
     alias(libs.plugins.kover)
 }
 
-// Notekea QA (qa/AUTO_TEST.md): Notekea with its cases on Test Buddy and the manager next to its window, the smoke
+// Notekea QA: Notekea with its cases on Test Buddy and the manager next to its window, the smoke
 // data bundled in, and the "Notekea QA" installers, packaged with Notekea's own Java runtime. Notekea's release has
 // none of it.
 private val appName = "Notekea QA"
 private val mainClassName = "app.notekea.autotest.QaMainKt"
 
-private val smokeDataFolders =
-    listOf("vaults", "notes", "daily", "templates", "attachments", "outside")
+private val smokeDataFolders = listOf("vaults", "notes", "daily", "templates", "attachments", "outside")
 
 private val bundledSmokeData = layout.buildDirectory.dir("generated/smoke-data")
 private val maxForks = 4
@@ -110,7 +109,10 @@ tasks.test {
     // Screenshots of failed cases land next to the test reports, which CI uploads when a check fails.
     systemProperty(
         "testbuddy.workFolder",
-        layout.buildDirectory.dir("reports/tests/test-buddy").get().asFile.path
+        layout.buildDirectory
+            .dir("reports/tests/test-buddy")
+            .get()
+            .asFile.path
     )
 }
 
@@ -129,7 +131,10 @@ tasks.register<Test>("smokeRun") {
 
     systemProperty(
         "notekea.smokeRun.reportDir",
-        layout.buildDirectory.dir("reports/smoke-runs").get().asFile.path
+        layout.buildDirectory
+            .dir("reports/smoke-runs")
+            .get()
+            .asFile.path
     )
 
     systemProperty(

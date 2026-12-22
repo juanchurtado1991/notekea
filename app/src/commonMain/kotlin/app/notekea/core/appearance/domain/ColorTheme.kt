@@ -5,13 +5,13 @@ package app.notekea.core.appearance.domain
  * is how the choice is kept between runs, so renaming a theme never loses it (Harbor was Workspace Blue).
  */
 enum class ColorTheme(val id: String) {
-    SKY(id = "sky"),
-    HARBOR(id = "workspace_blue"),
-    PAPER(id = "paper"),
-    GRAPHITE(id = "graphite"),
-    CANVAS(id = "canvas"),
-    SEPIA(id = "sepia"),
-    FOREST(id = "forest");
+    SKY("sky"),
+    HARBOR("workspace_blue"),
+    PAPER("paper"),
+    GRAPHITE("graphite"),
+    CANVAS("canvas"),
+    SEPIA("sepia"),
+    FOREST("forest");
 
     companion object {
         /** The theme of those who have not chosen one. */
@@ -19,7 +19,7 @@ enum class ColorTheme(val id: String) {
 
         /** The theme a person names ("harbor", "the sky theme"), as the chat passes it; null for none. */
         fun named(words: String): ColorTheme? {
-            val named = AppearanceWords.of(text = words)
+            val named = AppearanceWords.of(words)
 
             return entries.firstOrNull {
                 it.name.lowercase() in named

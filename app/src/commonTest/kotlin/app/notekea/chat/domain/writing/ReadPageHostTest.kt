@@ -11,11 +11,11 @@ class ReadPageHostTest {
             "https://FAO.org/",
             "https://www.fao.org?lang=en",
             "https://user@fao.org:443#top"
-        ).map { ReadPage(address = it, text = "").host }
+        ).map { ReadPage(it, "").host }
 
         assertEquals(
-            expected = List(size = 3) { "fao.org" },
-            actual = hosts
+            List(3) { "fao.org" },
+            hosts
         )
     }
 }

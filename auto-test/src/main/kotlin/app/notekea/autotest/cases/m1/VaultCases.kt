@@ -34,69 +34,68 @@ fun SuiteBuilder.vaultCases() {
 }
 
 private fun SuiteBuilder.firstLaunch() {
-    automated(id = "1.3-01", title = "The first launch shows the welcome screen") {
-        expectText(text = OPEN_FOLDER)
+    automated("1.3-01", "The first launch shows the welcome screen") {
+        expectText(OPEN_FOLDER)
 
         listOf(CREATE, "Plain Markdown", "Works with Obsidian", "Local AI", "Private").forEach {
-            expectText(text = it)
+            expectText(it)
         }
 
-        expectNoText(text = "Recent")
+        expectNoText("Recent")
     }
 }
 
 private fun SuiteBuilder.vaultOpens() {
-    automated(id = "1.3-02", title = "A vault opens with its notes, without hidden folders") {
+    automated("1.3-02", "A vault opens with its notes, without hidden folders") {
         openPersonalNotes()
 
         listOf("Ideas", "Journal", "Projects", "Recipes", "Travel", "attachments").forEach {
-            expectText(text = it)
+            expectText(it)
         }
 
-        expectNoText(text = ".obsidian")
-        expectNoText(text = ".trash")
-        click(text = "attachments")
-        expectText(text = "shopping.txt")
+        expectNoText(".obsidian")
+        expectNoText(".trash")
+        click("attachments")
+        expectText("shopping.txt")
     }
 }
 
 private fun SuiteBuilder.lastVaultReopens() {
-    automated(id = "1.3-03", title = "The last vault reopens at launch") {
+    automated("1.3-03", "The last vault reopens at launch") {
         openPersonalNotes()
         relaunch()
-        expectText(text = WELCOME)
-        expectNoText(text = OPEN_FOLDER)
+        expectText(WELCOME)
+        expectNoText(OPEN_FOLDER)
     }
 }
 
 private fun SuiteBuilder.recentVaults() {
-    automated(id = "1.3-04", title = "Recent vaults, the most recent first") {
+    automated("1.3-04", "Recent vaults, the most recent first") {
         openPersonalNotes()
 
-        openAnother(name = "Work Obsidian", shownText = "Projects")
+        openAnother("Work Obsidian", "Projects")
 
-        openAnother(name = "Empty Vault", shownText = NO_NOTES)
+        openAnother("Empty Vault", NO_NOTES)
 
         leaveVault()
-        expectText(text = "Just now")
+        expectText("Just now")
 
-        val order = listOf("Empty Vault", "Work Obsidian", PERSONAL_NOTES).map { top(text = it) }
+        val order = listOf("Empty Vault", "Work Obsidian", PERSONAL_NOTES).map { top(it) }
 
         if (order != order.sorted()) {
             throw CaseFailure(
-                message = "expected Empty Vault, Work Obsidian, Personal Notes in that order"
+                "expected Empty Vault, Work Obsidian, Personal Notes in that order"
             )
         }
     }
 }
 
 private fun SuiteBuilder.openFolderShortcut() {
-    manual(id = "1.3-05", reason = ManualReason.SYSTEM) {
+    manual("1.3-05", ManualReason.SYSTEM) {
         prepare(PERSONAL_NOTES)
-        title(text = "Ctrl+O (Cmd+O) abre el selector de carpetas")
+        title("Ctrl+O (Cmd+O) abre el selector de carpetas")
 
         steps(
-            text =
             "1. En Notekea, si hay una bóveda abierta, haz clic en Abrir otra bóveda abajo a " +
                 "la izquierda.\n2. Pulsa Ctrl+O (Cmd+O en macOS) y luego Cancelar en la ventana " +
                 "que se abre.\n3. Abre cualquier bóveda de la carpeta Test data, haz clic dentro " +
@@ -104,7 +103,6 @@ private fun SuiteBuilder.openFolderShortcut() {
         )
 
         expected(
-            text =
             "La ventana del sistema para elegir una carpeta se abre las dos veces. " +
                 "Cancelarla no cambia nada."
         )
@@ -112,10 +110,10 @@ private fun SuiteBuilder.openFolderShortcut() {
 }
 
 private fun SuiteBuilder.movedVault() {
-    automated(id = "1.3-06", title = "A moved vault can be located or removed") {
+    automated("1.3-06", "A moved vault can be located or removed") {
         openPersonalNotes()
 
-        openAnother(name = "Movable Vault", shownText = WELCOME)
+        openAnother("Movable Vault", WELCOME)
 
         relaunch {
             Files.move(folders.data.resolve("Movable Vault"), folders.data.resolve("Moved Vault"))
@@ -126,25 +124,25 @@ private fun SuiteBuilder.movedVault() {
             )
         }
 
-        expectText(text = NOT_FOUND)
+        expectText(NOT_FOUND)
 
-        ui.onAllNodes(matcher = hasText(text = "Remove")).onFirst().clickWhenStill()
+        ui.onAllNodes(hasText("Remove")).onFirst().clickWhenStill()
 
-        expectNoText(text = "Movable Vault")
+        expectNoText("Movable Vault")
 
         notekea().folderPicker.nextPick = folders.data.resolve("Personal Notes moved").toString()
 
-        click(text = "Locate…")
-        expectText(text = WELCOME)
+        click("Locate…")
+        expectText(WELCOME)
     }
 }
 
 private fun SuiteBuilder.createVault() {
-    automated(id = "1.3-07", title = "Create new vault makes an empty vault in Documents") {
-        click(text = CREATE)
-        expectText(text = "My Notes")
-        click(text = CREATE_CONFIRM)
-        expectText(text = NO_NOTES)
+    automated("1.3-07", "Create new vault makes an empty vault in Documents") {
+        click(CREATE)
+        expectText("My Notes")
+        click(CREATE_CONFIRM)
+        expectText(NO_NOTES)
         val created = notekea().home.resolve("Documents/My Notes")
 
         val contents = Files.list(created).use { files ->
@@ -155,47 +153,46 @@ private fun SuiteBuilder.createVault() {
                 it != ".obsidian"
             }
         ) {
-            throw CaseFailure(message = "expected My Notes to be empty, it holds $contents")
+            throw CaseFailure("expected My Notes to be empty, it holds $contents")
         }
     }
 }
 
 private fun SuiteBuilder.badVaultName() {
-    automated(id = "1.3-08", title = "A vault name that cannot be used is explained") {
-        click(text = CREATE)
+    automated("1.3-08", "A vault name that cannot be used is explained") {
+        click(CREATE)
 
         notekea().folderPicker.nextPick = folders.data.resolve("New Vault Location").toString()
 
-        click(text = "Change…")
-        click(text = CREATE_CONFIRM)
+        click("Change…")
+        click(CREATE_CONFIRM)
 
-        expectText(text = "already has files in it", substring = true)
+        expectText("already has files in it", true)
 
-        click(text = "My Notes")
+        click("My Notes")
         clearText()
-        type(text = "a/b")
-        click(text = CREATE_CONFIRM)
+        type("a/b")
+        click(CREATE_CONFIRM)
 
         expectText(
-            text = "Enter a name that is not too long and has no characters like / : * ? or quotes."
+            "Enter a name that is not too long and has no characters like / : * ? or quotes."
         )
 
-        click(text = "a/b")
-        type(text = "c")
+        click("a/b")
+        type("c")
 
         expectNoText(
-            text = "Enter a name that is not too long and has no characters like / : * ? or quotes."
+            "Enter a name that is not too long and has no characters like / : * ? or quotes."
         )
     }
 }
 
 private fun SuiteBuilder.lockedVault() {
-    manual(id = "1.3-09", reason = ManualReason.COSTLY) {
+    manual("1.3-09", ManualReason.COSTLY) {
         prepare("Locked Vault")
-        title(text = "Una bóveda cuya carpeta no se puede leer")
+        title("Una bóveda cuya carpeta no se puede leer")
 
         steps(
-            text =
             "1. En Notekea, abre la Locked Vault (mira DATOS DE PRUEBA arriba) y luego haz " +
                 "clic en Abrir otra bóveda.\n2. Quítate el permiso de lectura de la carpeta " +
                 "Locked Vault: en Windows, clic derecho › Propiedades › Seguridad › Editar, " +
@@ -207,7 +204,6 @@ private fun SuiteBuilder.lockedVault() {
         )
 
         expected(
-            text =
             "Las dos veces un aviso nombra la carpeta y dice que revises sus permisos (en el " +
                 "paso 4, sobre la bóveda abierta); Descartar lo oculta. Nada se cierra de golpe."
         )
@@ -215,25 +211,25 @@ private fun SuiteBuilder.lockedVault() {
 }
 
 private fun SuiteBuilder.createVaultByKeyboard() {
-    automated(id = "1.3-10", title = "Create new vault with the keyboard only") {
-        click(text = CREATE)
+    automated("1.3-10", "Create new vault with the keyboard only") {
+        click(CREATE)
         clearText()
-        type(text = "Keyboard vault")
-        press(key = Key.Escape)
-        expectNoText(text = CREATE_CONFIRM)
-        click(text = CREATE)
-        press(key = Key.Enter)
-        expectText(text = NO_NOTES)
+        type("Keyboard vault")
+        press(Key.Escape)
+        expectNoText(CREATE_CONFIRM)
+        click(CREATE)
+        press(Key.Enter)
+        expectText(NO_NOTES)
     }
 }
 
 private fun CaseScope.openAnother(name: String, shownText: String) {
     leaveVault()
-    openVault(name = name, shownText = shownText)
+    openVault(name, shownText)
 }
 
 private fun CaseScope.top(text: String): Float = ui
-    .onAllNodes(matcher = hasText(text = text))
+    .onAllNodes(hasText(text))
     .onFirst()
     .fetchSemanticsNode()
     .boundsInRoot

@@ -28,22 +28,22 @@ private val PREVIEW_ROWS = listOf(0 to 0.55f, 1 to 0.7f, 1 to 0.45f, 0 to 0.6f)
 @Composable
 fun NotekeaSkeletonRow(widthFraction: Float, modifier: Modifier = Modifier, depth: Int = 0) {
     Box(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .height(height = NotekeaDimensions.TreeRowHeight)
             .padding(
-                start = NotekeaDimensions.SpacingM + NotekeaDimensions.TreeIndent * depth,
+                NotekeaDimensions.SpacingM + NotekeaDimensions.TreeIndent * depth,
                 end = NotekeaDimensions.SpacingS
             ),
-        contentAlignment = Alignment.CenterStart
+        Alignment.CenterStart
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth(fraction = widthFraction)
                 .height(height = BAR_HEIGHT_DP.dp)
                 .background(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = MaterialTheme.shapes.extraSmall
+                    MaterialTheme.colorScheme.surfaceVariant,
+                    MaterialTheme.shapes.extraSmall
                 )
         )
     }
@@ -53,9 +53,9 @@ fun NotekeaSkeletonRow(widthFraction: Float, modifier: Modifier = Modifier, dept
 @Composable
 private fun NotekeaSkeletonRowPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             PREVIEW_ROWS.forEach { (depth, fraction) ->
-                NotekeaSkeletonRow(widthFraction = fraction, depth = depth)
+                NotekeaSkeletonRow(fraction, depth = depth)
             }
         }
     }

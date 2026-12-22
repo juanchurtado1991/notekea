@@ -31,7 +31,7 @@ internal fun replyString(resource: StringResource, vararg arguments: Any): Strin
     val chosen = if (isSpanish) spanish else resource
 
     return if (arguments.isEmpty()) {
-        stringResource(resource = chosen)
+        stringResource(chosen)
     } else {
         stringResource(chosen, *arguments)
     }
@@ -42,7 +42,7 @@ internal fun replyString(resource: StringResource, vararg arguments: Any): Strin
 private fun replyStringPreview() {
     NotekeaPreviewThemes {
         CompositionLocalProvider(LocalReplyLanguage provides ReplyLanguage.SPANISH) {
-            Text(text = replyString(resource = Res.string.chat_not_found))
+            Text(replyString(Res.string.chat_not_found))
         }
     }
 }

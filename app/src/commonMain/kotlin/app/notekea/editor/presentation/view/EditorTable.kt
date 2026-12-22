@@ -35,14 +35,14 @@ internal fun EditorTable(
     modifier: Modifier = Modifier,
     bar: @Composable () -> Unit = {}
 ) {
-    Column(modifier = modifier) {
-        Box(modifier = Modifier.height(height = NotekeaDimensions.CompactControlSize)) { bar() }
+    Column(modifier) {
+        Box(Modifier.height(NotekeaDimensions.CompactControlSize)) { bar() }
 
         CompositionLocalProvider(LocalMarkdownTableCells provides cells) {
             ReadingView(
-                text = text,
-                attachments = attachments,
-                onIntent = onIntent,
+                text,
+                attachments,
+                onIntent,
                 isSelectable = false,
                 textStart = textStart
             )
@@ -71,11 +71,11 @@ internal fun Modifier.cellPress(
 private fun EditorTablePreview() {
     NotekeaPreviewThemes {
         EditorTable(
-            text = PREVIEW_TABLE,
-            textStart = 0,
-            attachments = emptyList(),
-            onIntent = {},
-            cells = { _, _ -> Modifier }
+            PREVIEW_TABLE,
+            0,
+            emptyList(),
+            {},
+            { _, _ -> Modifier }
         )
     }
 }

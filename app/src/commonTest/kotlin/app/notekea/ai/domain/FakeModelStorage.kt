@@ -30,15 +30,15 @@ class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage 
     }
 
     override suspend fun verifyAndInstall(file: ModelFile): Outcome<Unit, ModelError> {
-        partial.remove(key = file.fileName)
-        if (file.fileName in corrupted) return Outcome.Failure(error = ModelError.ChecksumMismatch)
+        partial.remove(file.fileName)
+        if (file.fileName in corrupted) return Outcome.Failure(ModelError.ChecksumMismatch)
         installed += file.fileName
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 
     override suspend fun delete(file: ModelFile) {
         deleted += file.fileName
         installed -= file.fileName
-        partial.remove(key = file.fileName)
+        partial.remove(file.fileName)
     }
 }

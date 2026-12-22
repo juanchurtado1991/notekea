@@ -21,26 +21,26 @@ internal class TreeBookmarks(
     private var pending = 0
 
     suspend fun load() {
-        val bookmarks = bookmarkStore.read(vaultPath = vaultPath)
+        val bookmarks = bookmarkStore.read(vaultPath)
         host.reduce { it.copy(bookmarks = bookmarks) }
     }
 
     fun onIntent(intent: BookmarkIntent) {
         when (intent) {
             is BookmarkIntent.OnToggle -> {
-                change { it.toggled(path = intent.path) }
+                change { it.toggled(intent.path) }
             }
 
             is BookmarkIntent.OnMove -> {
-                change { it.moved(from = intent.from, to = intent.to) }
+                change { it.moved(intent.from, intent.to) }
             }
 
             is BookmarkIntent.OnRemove -> {
-                change { it.without(path = intent.path) }
+                change { it.without(intent.path) }
             }
 
             is BookmarkIntent.OnClick -> {
-                host.reveal(path = intent.path)
+                host.reveal(intent.path)
             }
 
             BookmarkIntent.OnStoreChange -> {
@@ -64,7 +64,7 @@ internal class TreeBookmarks(
         host.launch {
             val changed = saving.withLock {
                 try {
-                    saved(transform = transform)
+                    saved(transform)
                 } finally {
                     pending--
                 }
@@ -75,11 +75,11 @@ internal class TreeBookmarks(
     }
 
     private suspend fun saved(transform: (Bookmarks) -> Bookmarks): Bookmarks {
-        val stored = bookmarkStore.read(vaultPath = vaultPath)
+        val stored = bookmarkStore.read(vaultPath)
         val changed = transform(stored)
 
         if (changed != stored) {
-            bookmarkStore.write(vaultPath = vaultPath, bookmarks = changed)
+            bookmarkStore.write(vaultPath, changed)
         }
 
         return changed

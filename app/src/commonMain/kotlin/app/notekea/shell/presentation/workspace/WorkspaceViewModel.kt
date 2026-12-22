@@ -26,12 +26,12 @@ class WorkspaceViewModel(
     private val vaultPath: String,
     private val tools: WorkspaceTools
 ) : BaseViewModel<WorkspaceState, WorkspaceIntent, WorkspaceEffect>(
-    initialState = WorkspaceState()
-) {
+        WorkspaceState()
+    ) {
     private val filePreviews = TreeFilePreviews(
-        vaultPath = vaultPath,
-        attachmentStore = tools.attachmentStore,
-        dispatchers = tools.dispatchers
+        vaultPath,
+        tools.attachmentStore,
+        tools.dispatchers
     )
 
     // One save at a time, each writing the latest state, so a slow save never lands after a newer one.
@@ -50,18 +50,18 @@ class WorkspaceViewModel(
     init {
         // Restored or not, the panel is no longer waited for: a read that failed would leave every later toggle,
         // resize and mode waiting for good.
-        launchGuarded(onError = ::showUnexpectedError) {
+        launchGuarded(::showUnexpectedError) {
             try {
                 val panel = tools.getSidePanel()
                 reduce { it.copy(sidePanel = panel) }
             } finally {
-                panelRestored.complete(value = Unit)
+                panelRestored.complete(Unit)
             }
         }
 
-        launchGuarded(onError = ::showUnexpectedError) {
+        launchGuarded(::showUnexpectedError) {
             // The tabs and panes the vault was left with, or a single empty pane the first time.
-            saved = tools.workspaceStore.read(vaultPath = vaultPath) ?: Workspace.EMPTY
+            saved = tools.workspaceStore.read(vaultPath) ?: Workspace.EMPTY
             restoreIfReady()
         }
     }
@@ -69,40 +69,40 @@ class WorkspaceViewModel(
     override fun handleIntent(intent: WorkspaceIntent) {
         when (intent) {
             is WorkspaceIntent.OnTreeChange -> {
-                changeTree(intent = intent)
+                changeTree(intent)
             }
 
             is WorkspaceIntent.OnOpen -> {
-                change { it.open(path = intent.path, inBackground = intent.inBackground) }
+                change { it.open(intent.path, intent.inBackground) }
             }
 
             is WorkspaceIntent.OnTabSelect -> {
-                change { it.select(pane = intent.pane, tab = intent.tab) }
+                change { it.select(intent.pane, intent.tab) }
             }
 
             is WorkspaceIntent.OnTabClose -> {
-                change { it.close(pane = intent.pane, tab = intent.tab) }
+                change { it.close(intent.pane, intent.tab) }
             }
 
             is WorkspaceIntent.OnCloseOthers -> {
-                change { it.closeOthers(pane = intent.pane, tab = intent.tab) }
+                change { it.closeOthers(intent.pane, intent.tab) }
             }
 
             WorkspaceIntent.OnCloseActive -> {
                 change {
                     it.close(
-                        pane = it.activePane,
-                        tab = it.panes[it.activePane].active
+                        it.activePane,
+                        it.panes[it.activePane].active
                     )
                 }
             }
 
             is WorkspaceIntent.OnCycle -> {
-                change { it.cycle(step = intent.step) }
+                change { it.cycle(intent.step) }
             }
 
             is WorkspaceIntent.OnJump -> {
-                change { it.jump(number = intent.number) }
+                change { it.jump(intent.number) }
             }
 
             WorkspaceIntent.OnSplitRight -> {
@@ -110,33 +110,33 @@ class WorkspaceViewModel(
             }
 
             is WorkspaceIntent.OnOpenBeside -> {
-                change { it.openBeside(path = intent.path) }
+                change { it.openBeside(intent.path) }
             }
 
             is WorkspaceIntent.OnTabMove -> {
                 change {
-                    it.move(path = intent.path, toPane = intent.toPane, toIndex = intent.toIndex)
+                    it.move(intent.path, intent.toPane, intent.toIndex)
                 }
             }
 
             is WorkspaceIntent.OnPaneFocus -> {
-                change { it.focus(pane = intent.pane) }
+                change { it.focus(intent.pane) }
             }
 
             is WorkspaceIntent.OnRenamed -> {
-                change { it.renamed(from = intent.from, to = intent.to) }
+                change { it.renamed(intent.from, intent.to) }
             }
 
             is WorkspaceIntent.OnDeleted -> {
-                change { it.without(path = intent.path) }
+                change { it.without(intent.path) }
             }
 
             is WorkspaceIntent.OnCoverRequest -> {
-                readCover(path = intent.path, size = intent.size)
+                readCover(intent.path, intent.size)
             }
 
             is WorkspaceIntent.SidePanel -> {
-                onSidePanelIntent(intent = intent)
+                onSidePanelIntent(intent)
             }
         }
     }
@@ -148,17 +148,17 @@ class WorkspaceViewModel(
             }
 
             is WorkspaceIntent.OnSidePanelResize -> {
-                updateSidePanel { it.copy(widthDp = intent.widthDp) }
+                updateSidePanel { it.copy(intent.widthDp) }
             }
 
             // The outline is at the note's edge: the panel stays as it is.
             WorkspaceIntent.OnOutlineFocusRequest -> {
-                emit(effect = WorkspaceEffect.FocusOutline)
+                emit(WorkspaceEffect.FocusOutline)
             }
 
             WorkspaceIntent.OnChatFocusRequest -> {
                 if (!state.value.sidePanel.isVisible) updateSidePanel { it.copy(isVisible = true) }
-                emit(effect = WorkspaceEffect.FocusChat)
+                emit(WorkspaceEffect.FocusChat)
             }
         }
     }
@@ -166,7 +166,7 @@ class WorkspaceViewModel(
     /** Applies [transform] to the tabs, saves them once they are restored, and reads the files they now show. */
     private fun change(transform: (Workspace) -> Workspace) {
         val before = state.value.workspace
-        reduce { it.copy(workspace = transform(it.workspace)) }
+        reduce { it.copy(transform(it.workspace)) }
         val hasNewTabs = state.value.workspace != before && state.value.isRestored
         if (hasNewTabs) saveTabs()
         readPreviews()
@@ -175,12 +175,13 @@ class WorkspaceViewModel(
     private fun changeTree(intent: WorkspaceIntent.OnTreeChange) {
         reduce { it.copy(tree = intent.tree) }
 
-        val stale = coverSources.filter { (path, source) ->
-            sourceOf(path = path) != source
-        }.keys
+        val stale = coverSources
+            .filter { (path, source) ->
+                sourceOf(path = path) != source
+            }.keys
 
         if (stale.isNotEmpty()) {
-            stale.forEach { coverSources.remove(key = it) }
+            stale.forEach { coverSources.remove(it) }
             reduce { it.copy(covers = it.covers - stale) }
         }
 
@@ -203,26 +204,25 @@ class WorkspaceViewModel(
         if (current.isRestored || !treeLoaded) return
         saved = null
 
-        val existing =
-            current.tree.notes.keys + current.tree.attachments.keys + current.tree.folders
+        val existing = current.tree.notes.keys + current.tree.attachments.keys + current.tree.folders
 
         val opened = current.workspace.panes.flatMap { it.tabs }
 
         val restored = opened
-            .fold(initial = workspace.keepingOnly(existing = existing)) { tabs, path ->
+            .fold(workspace.keepingOnly(existing)) { tabs, path ->
                 tabs.open(path)
             }
 
-        reduce { it.copy(workspace = restored, isRestored = true) }
+        reduce { it.copy(restored, true) }
 
         saveTabs()
         readPreviews()
     }
 
     private fun saveTabs() {
-        launchGuarded(onError = ::showUnexpectedError) {
+        launchGuarded(::showUnexpectedError) {
             savingTabs.withLock {
-                tools.workspaceStore.write(vaultPath = vaultPath, workspace = state.value.workspace)
+                tools.workspaceStore.write(vaultPath, state.value.workspace)
             }
         }
     }
@@ -232,9 +232,12 @@ class WorkspaceViewModel(
      * of the files no tab holds any more: a full-size image can take tens of megabytes.
      */
     private fun readPreviews() {
-        val open = state.value.workspace.panes.flatMapTo(destination = mutableSetOf()) { it.tabs }
+        val open = state.value.workspace.panes
+            .flatMapTo(mutableSetOf()) { it.tabs }
 
-        if (state.value.previews.keys.any { it !in open }) {
+        if (state.value.previews.keys
+                .any { it !in open }
+        ) {
             reduce {
                 it.copy(
                     previews = it.previews.filterKeys { path ->
@@ -254,8 +257,8 @@ class WorkspaceViewModel(
                 val file = current.tree.attachments[path] ?: return@forEach
                 if (current.previews[path]?.file == file) return@forEach
 
-                launchGuarded(onError = ::showUnexpectedError) {
-                    val preview = filePreviews.of(file = file)
+                launchGuarded(::showUnexpectedError) {
+                    val preview = filePreviews.of(file)
                     reduce { it.copy(previews = it.previews + (path to preview)) }
                 }
             }
@@ -267,16 +270,16 @@ class WorkspaceViewModel(
      */
     private fun readCover(path: RelativePath, size: IntSize) {
         if (path in coverSources) return
-        coverSources[path] = sourceOf(path = path)
+        coverSources[path] = sourceOf(path)
 
-        launchLogged(message = COVER_ERROR_MESSAGE, severity = Severity.Warn) {
+        launchLogged(COVER_ERROR_MESSAGE, Severity.Warn) {
             val tree = state.value.tree
 
             val picture = if (path.isMarkdown) {
                 tools.getNoteCover(
-                    vaultPath = vaultPath,
-                    note = path,
-                    files = tree.attachments.keys
+                    vaultPath,
+                    path,
+                    tree.attachments.keys
                 )
             } else {
                 path.takeIf {
@@ -284,27 +287,28 @@ class WorkspaceViewModel(
                 }
             }
 
-            val image = picture?.let { imageOf(path = it, size = size) }
+            val image = picture?.let { imageOf(it, size) }
 
             val held = state.value.covers.keys - path + path
 
-            val dropped = held.take(
-                n = (held.size - MAX_COVERS).coerceAtLeast(minimumValue = 0)
-            ).toSet()
+            val dropped = held
+                .take(
+                    (held.size - MAX_COVERS).coerceAtLeast(0)
+                ).toSet()
 
-            dropped.forEach { coverSources.remove(key = it) }
+            dropped.forEach { coverSources.remove(it) }
 
             reduce { it.copy(covers = it.covers - path + (path to image) - dropped) }
         }
     }
 
     private suspend fun imageOf(path: RelativePath, size: IntSize): ImageBitmap? {
-        val bytes = tools.attachmentStore.read(vaultPath = vaultPath, path = path).valueOrNull()
+        val bytes = tools.attachmentStore.read(vaultPath, path).valueOrNull()
             ?: return null
 
-        val image = decodedImage(bytes = bytes, dispatcher = tools.dispatchers.default)
+        val image = decodedImage(bytes, tools.dispatchers.default)
 
-        return image?.scaledToCover(width = size.width, height = size.height)
+        return image?.scaledToCover(size.width, size.height)
     }
 
     private fun sourceOf(path: RelativePath): NoteFile? = state.value.tree.let {
@@ -317,16 +321,16 @@ class WorkspaceViewModel(
         val isRestored = panelRestored.isCompleted
         if (isRestored) reduce { it.copy(sidePanel = change(it.sidePanel)) }
 
-        launchGuarded(onError = ::showUnexpectedError) {
+        launchGuarded(::showUnexpectedError) {
             panelRestored.await()
             if (!isRestored) reduce { it.copy(sidePanel = change(it.sidePanel)) }
-            savingPanel.withLock { tools.saveSidePanel(preferences = state.value.sidePanel) }
+            savingPanel.withLock { tools.saveSidePanel(state.value.sidePanel) }
         }
     }
 
     private fun showUnexpectedError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-        emit(effect = WorkspaceEffect.UnexpectedError)
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
+        emit(WorkspaceEffect.UnexpectedError)
     }
 
     /** A card without its picture shows its icon, so this is worth a line in the log and nothing more. */

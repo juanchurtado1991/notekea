@@ -13,13 +13,13 @@ class DailyNotes {
     private val momentFormat = MomentFormat()
 
     fun pathOf(date: CalendarDate, settings: DailyNoteSettings): RelativePath {
-        val name = momentFormat.format(moment = LocalMoment(date = date), pattern = settings.format)
+        val name = momentFormat.format(LocalMoment(date), settings.format)
 
         val inFolder = listOf(settings.folder, name + RelativePath.MARKDOWN_EXTENSION).filter {
             it.isNotEmpty()
         }
 
-        return RelativePath(value = inFolder.joinToString(separator = RelativePath.SEPARATOR))
+        return RelativePath(inFolder.joinToString(RelativePath.SEPARATOR))
     }
 
     /** The date [path] is the daily note of, or null when it is not a daily note. */
@@ -31,17 +31,16 @@ class DailyNotes {
             .takeIf { it.isNotEmpty() }
             ?.let {
                 it + RelativePath.SEPARATOR
-            }
-            .orEmpty()
+            }.orEmpty()
 
-        if (!path.value.startsWith(prefix = prefix, ignoreCase = true)) return null
+        if (!path.value.startsWith(prefix, true)) return null
 
         val name = path
             .value
             .drop(n = prefix.length)
-            .dropLast(n = RelativePath.MARKDOWN_EXTENSION.length)
+            .dropLast(RelativePath.MARKDOWN_EXTENSION.length)
 
-        return momentFormat.parseDate(text = name, pattern = settings.format)
+        return momentFormat.parseDate(name, settings.format)
     }
 
     /** [path] as a daily note, with the daily notes of [notes] just before and after it; null when it is not one. */
@@ -50,21 +49,21 @@ class DailyNotes {
         notes: Collection<RelativePath>,
         settings: DailyNoteSettings
     ): DayNeighbors? {
-        val date = dateOf(path = path, settings = settings) ?: return null
+        val date = dateOf(path, settings) ?: return null
 
         val dated = notes.mapNotNull { note ->
-            dateOf(path = note, settings = settings)?.let {
+            dateOf(note, settings)?.let {
                 it to note
             }
         }
 
         return DayNeighbors(
-            date = date,
-            previous = dated
+            date,
+            dated
                 .filter { it.first < date }
                 .maxByOrNull { it.first }
                 ?.second,
-            next = dated
+            dated
                 .filter { it.first > date }
                 .minByOrNull { it.first }
                 ?.second

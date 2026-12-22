@@ -33,39 +33,39 @@ import kotlin.test.assertEquals
 class OtherTargetsTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val plants = RelativePath(value = "Home/Plants.md")
-    private val garden = RelativePath(value = "Garden/Plants.md")
+    private val plants = RelativePath("Home/Plants.md")
+    private val garden = RelativePath("Garden/Plants.md")
 
     private val settled = TaskFrame(
-        targets = listOf(FrameTarget(note = plants)),
-        count = FrameCount.ONE,
-        candidates = listOf(plants),
-        words = "the watering"
+        listOf(FrameTarget(plants)),
+        FrameCount.ONE,
+        listOf(plants),
+        "the watering"
     )
 
     private fun script(change: String, marks: String) {
-        val calls = ArrayDeque(elements = listOf(change, PROPOSE))
+        val calls = ArrayDeque(listOf(change, PROPOSE))
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(prefix = MARK) -> marks
-                asked.startsWith(prefix = CALLS) && "(Not proposed" in messages.last().text -> ASK
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
+                asked.startsWith(MARK) -> marks
+                asked.startsWith(CALLS) && "(Not proposed" in messages.last().text -> ASK
+                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Done."
             }
         }
     }
 
     private fun entryOf(path: RelativePath) = entry(
-        path = path.value,
+        path.value,
         metadata = NoteMetadata.NONE.copy(
             tasks = listOf("Water the fern", "Water the cactus").map {
-                NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+                NoteTask(0, 0, it, false)
             }
         )
     )
@@ -79,7 +79,7 @@ class OtherTargetsTest {
         engine = engine,
         cache = cache,
         toolsets = Toolsets(
-            byKind = mapOf(
+            mapOf(
                 WorkKind.ORGANIZE to listOf(
                     ChangeTools.completeTask,
                     ChangeTools.addTask,
@@ -91,14 +91,14 @@ class OtherTargetsTest {
         ),
         frames = FrameSource { _, _, _, _, _, _, _ -> frame }
     )(
-        task = task,
-        vaultPath = VAULT,
-        notes = notes.map { entryOf(path = it) },
-        context = ActionContext(
-            today = "2026-11-25",
+        task,
+        VAULT,
+        notes.map { entryOf(it) },
+        ActionContext(
+            "2026-11-25",
             notes = notes.map { it.bare() }
         ),
-        openNote = openNote
+        openNote
     ).toList().last()
 
     private fun heldWith(): String = engine
@@ -106,139 +106,131 @@ class OtherTargetsTest {
         .map { it.last().text }
         .lastOrNull {
             "(Not proposed" in it
-        }
-        .orEmpty()
+        }.orEmpty()
         .substringAfter(delimiter = "does not say which: ")
-        .substringBefore(delimiter = ". Ask the person")
+        .substringBefore(". Ask the person")
 
     @Test
-    fun `a task completed beside another the request could be about is held, and the person is asked`() =
-        runTest {
-            store.texts[plants] = WATERING
+    fun `a task completed beside another the request could be about is held, and the person is asked`() = runTest {
+        store.texts[plants] = WATERING
 
-            script(change = COMPLETE, marks = """{"E1":"yes","E2":"yes"}""")
+        script(COMPLETE, """{"E1":"yes","E2":"yes"}""")
 
-            assertEquals(
-                expected = listOf(true, "- [ ] Water the fern; - [ ] Water the cactus"),
-                actual = listOf(endOf() is AgentStep.Asked, heldWith())
-            )
-        }
+        assertEquals(
+            listOf(true, "- [ ] Water the fern; - [ ] Water the cactus"),
+            listOf(endOf() is AgentStep.Asked, heldWith())
+        )
+    }
 
     @Test
     fun `a change to the only entry the request could be about is proposed`() = runTest {
         store.texts[plants] = WATERING
 
-        script(change = COMPLETE, marks = """{"E1":"yes","E2":"no"}""")
+        script(COMPLETE, """{"E1":"yes","E2":"no"}""")
 
         assertEquals(
-            expected = listOf(true, ""),
-            actual = listOf(endOf() is AgentStep.Proposed, heldWith())
+            listOf(true, ""),
+            listOf(endOf() is AgentStep.Proposed, heldWith())
         )
     }
 
     // The 12B's blind pool, seed 10, 2026-12-04: "cancela la entrega del 28" changed the 28th of November, though the
     // model had marked no entry of the request, that line among them, and the 28th of October was read too.
     @Test
-    fun `a change to a line the model does not mark as the request's is held, and the person is asked`() =
-        runTest {
-            store.texts[plants] = WATERING
+    fun `a change to a line the model does not mark as the request's is held, and the person is asked`() = runTest {
+        store.texts[plants] = WATERING
 
-            val marks = listOf("""{"E1":"no","E2":"yes"}""", """{"E1":"no","E2":"no"}""")
+        val marks = listOf("""{"E1":"no","E2":"yes"}""", """{"E1":"no","E2":"no"}""")
 
-            val asked = marks.map {
-                script(change = COMPLETE, marks = it)
-                endOf() is AgentStep.Asked
-            }
-
-            assertEquals(
-                expected = listOf(true, true),
-                actual = asked
-            )
+        val asked = marks.map {
+            script(COMPLETE, it)
+            endOf() is AgentStep.Asked
         }
+
+        assertEquals(
+            listOf(true, true),
+            asked
+        )
+    }
 
     @Test
-    fun `a change to a note is held when another shares its name and the request could be about both`() =
-        runTest {
-            store.texts[plants] = "Ferns."
-            store.texts[garden] = "Roses."
+    fun `a change to a note is held when another shares its name and the request could be about both`() = runTest {
+        store.texts[plants] = "Ferns."
+        store.texts[garden] = "Roses."
 
-            script(
-                change = """{"tool":"add_tag","notes":["Home/Plants"],"tag":"green"}""",
-                marks = """{"N1":"yes","N2":"yes"}"""
-            )
+        script(
+            """{"tool":"add_tag","notes":["Home/Plants"],"tag":"green"}""",
+            """{"N1":"yes","N2":"yes"}"""
+        )
 
-            val end = endOf(
-                task = "tag my plants green",
-                frame = settled.copy(words = "my plants"),
-                notes = listOf(plants, garden)
-            )
+        val end = endOf(
+            task = "tag my plants green",
+            frame = settled.copy(words = "my plants"),
+            notes = listOf(plants, garden)
+        )
 
-            assertEquals(
-                expected = listOf(true, setOf("Home/Plants", "Garden/Plants")),
-                actual = listOf(end is AgentStep.Asked, heldWith().split("; ").toSet())
-            )
-        }
+        assertEquals(
+            listOf(true, setOf("Home/Plants", "Garden/Plants")),
+            listOf(end is AgentStep.Asked, heldWith().split("; ").toSet())
+        )
+    }
 
     // The 12B's blind pool, seed 10, 2026-11-28: once a note the task names whole passed unheld, "move the
     // department meeting to Thursday" was proposed, though Department Meetings holds several meetings.
     @Test
-    fun `a note whose whole name the task writes is still asked between its own entries`() =
-        runTest {
-            val hannah = RelativePath(value = "People/Hannah Lee.md")
-            store.texts[hannah] = WATERING
+    fun `a note whose whole name the task writes is still asked between its own entries`() = runTest {
+        val hannah = RelativePath("People/Hannah Lee.md")
+        store.texts[hannah] = WATERING
 
-            script(
-                change = COMPLETE.replace(
-                    oldValue = "Home/Plants",
-                    newValue = hannah.bare()
-                ),
-                marks = """{"E1":"yes","E2":"yes"}"""
-            )
+        script(
+            COMPLETE.replace(
+                "Home/Plants",
+                hannah.bare()
+            ),
+            """{"E1":"yes","E2":"yes"}"""
+        )
 
-            val end = endOf(
-                task = "mark the watering for hannah lee as done",
-                frame = settled.copy(
-                    targets = listOf(FrameTarget(note = hannah)),
-                    candidates = listOf(hannah)
-                ),
-                notes = listOf(hannah)
-            )
+        val end = endOf(
+            task = "mark the watering for hannah lee as done",
+            frame = settled.copy(
+                listOf(FrameTarget(hannah)),
+                candidates = listOf(hannah)
+            ),
+            notes = listOf(hannah)
+        )
 
-            assertEquals(
-                expected = listOf(true, "- [ ] Water the fern; - [ ] Water the cactus"),
-                actual = listOf(end is AgentStep.Asked, heldWith())
-            )
-        }
+        assertEquals(
+            listOf(true, "- [ ] Water the fern; - [ ] Water the cactus"),
+            listOf(end is AgentStep.Asked, heldWith())
+        )
+    }
 
     @Test
-    fun `the open note, one the memory names and a change to several are the person's own words for it`() =
-        runTest {
-            store.texts[plants] = WATERING
+    fun `the open note, one the memory names and a change to several are the person's own words for it`() = runTest {
+        store.texts[plants] = WATERING
 
-            val ends = listOf(
-                settled to plants,
-                settled.copy(reason = FrameReason.MEMORY) to null,
-                settled.copy(count = FrameCount.EVERY) to null
-            ).map { (frame, openNote) ->
-                script(change = COMPLETE, marks = """{"E1":"yes","E2":"yes"}""")
-                endOf(frame = frame, openNote = openNote) is AgentStep.Proposed
-            }
-
-            assertEquals(
-                expected = listOf(true, true, true),
-                actual = ends
-            )
+        val ends = listOf(
+            settled to plants,
+            settled.copy(reason = FrameReason.MEMORY) to null,
+            settled.copy(count = FrameCount.EVERY) to null
+        ).map { (frame, openNote) ->
+            script(COMPLETE, """{"E1":"yes","E2":"yes"}""")
+            endOf(frame = frame, openNote = openNote) is AgentStep.Proposed
         }
+
+        assertEquals(
+            listOf(true, true, true),
+            ends
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
         const val MARK = "A request made to a notes app is about one"
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
-        const val ASK =
-            """{"tool":"ask_user","question":"Which one?","options":["One","Another"]}"""
+        const val ASK = """{"tool":"ask_user","question":"Which one?","options":["One","Another"]}"""
 
-        const val COMPLETE =
-            """{"tool":"complete_task","note":"Home/Plants","text":"Water the fern"}"""
+        const val COMPLETE = """{"tool":"complete_task","note":"Home/Plants","text":"Water the fern"}"""
 
         const val WATERING = "## Watering\n- [ ] Water the fern\n- [ ] Water the cactus"
     }

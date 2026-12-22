@@ -46,20 +46,20 @@ fun NotekeaDocumentCard(
     modifier: Modifier = Modifier
 ) {
     NotekeaMediaCard(
-        title = name,
-        subtitle = hint,
-        clickLabel = hint,
-        onClick = onOpen,
-        modifier = modifier
+        name,
+        hint,
+        hint,
+        onOpen,
+        modifier
     ) {
         Image(
-            bitmap = page,
-            contentDescription = null,
-            modifier = Modifier
+            page,
+            null,
+            Modifier
                 .width(width = PAGE_WIDTH_DP.dp)
                 .aspectRatio(ratio = PAGE_RATIO)
                 .clip(shape = MaterialTheme.shapes.extraSmall)
-                .background(color = MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
             contentScale = ContentScale.Crop,
             alignment = Alignment.TopCenter
         )
@@ -71,10 +71,10 @@ fun NotekeaDocumentCard(
 private fun NotekeaDocumentCardPreview() {
     NotekeaPreviewThemes {
         NotekeaDocumentCard(
-            name = PREVIEW_NAME,
-            hint = PREVIEW_HINT,
-            page = ImageBitmap(width = PREVIEW_PAGE_WIDTH, height = PREVIEW_PAGE_HEIGHT),
-            onOpen = {}
+            PREVIEW_NAME,
+            PREVIEW_HINT,
+            ImageBitmap(PREVIEW_PAGE_WIDTH, PREVIEW_PAGE_HEIGHT),
+            {}
         )
     }
 }

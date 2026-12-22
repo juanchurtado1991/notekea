@@ -12,16 +12,16 @@ internal object LineFigures {
      * line "210 * 5 = 1050" would give 840, a wrong total.
      */
     fun workedOut(found: String): List<Double> {
-        if (!found.startsWith(prefix = READ)) return emptyList()
+        if (!found.startsWith(READ)) return emptyList()
 
         return found
             .lines()
             .drop(n = 1)
-            .flatMap { ofLine(line = it) }
+            .flatMap { ofLine(it) }
     }
 
     private fun ofLine(line: String): List<Double> {
-        val figures = FigureValues.allIn(text = line.replace(regex = DAY, replacement = " "))
+        val figures = FigureValues.allIn(line.replace(DAY, " "))
         if (figures.size !in MOST) return emptyList()
 
         return figures.indices.flatMap { at ->
@@ -37,7 +37,7 @@ internal object LineFigures {
     private const val READ = "read \""
 
     // A day's year, month and day are no figures to add up.
-    private val DAY = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
+    private val DAY = Regex("\\d{4}-\\d{2}-\\d{2}")
 
     // A long line holds enough figures to back any other by chance.
     private val MOST = 2..4

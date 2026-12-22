@@ -80,13 +80,13 @@ fun WorkspaceContent(
 
     val onDrop = { path: RelativePath, position: Offset ->
         dropTarget(
-            workspace = workspace,
-            path = path,
-            paneBounds = paneBounds,
-            position = position
+            workspace,
+            path,
+            paneBounds,
+            position
         )?.let { (pane, index) ->
             onIntent(
-                WorkspaceIntent.OnTabMove(path = path, toPane = pane, toIndex = index)
+                WorkspaceIntent.OnTabMove(path, pane, index)
             )
         }
 
@@ -94,7 +94,7 @@ fun WorkspaceContent(
     }
 
     Surface(
-        modifier = modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
         Row {
@@ -110,16 +110,16 @@ fun WorkspaceContent(
 
                 CompositionLocalProvider(LocalTitleBarSpace provides titleBar) {
                     PaneColumn(
-                        pane = pane,
-                        index = index,
-                        state = state,
-                        platformConventions = platformConventions,
-                        onIntent = onIntent,
-                        startActions = startActions,
-                        unsavedPaths = unsavedPaths,
-                        onDrop = onDrop,
-                        onBounds = { paneBounds[index] = it },
-                        paneContent = paneContent
+                        pane,
+                        index,
+                        state,
+                        platformConventions,
+                        onIntent,
+                        startActions,
+                        unsavedPaths,
+                        onDrop,
+                        { paneBounds[index] = it },
+                        paneContent
                     )
                 }
             }
@@ -137,14 +137,13 @@ private fun dropTarget(
     paneBounds: Map<Int, Rect>,
     position: Offset
 ): Pair<Int, Int>? {
-    val from = workspace.find(path = path)?.first ?: return null
+    val from = workspace.find(path)?.first ?: return null
 
     val pane = paneBounds
         .entries
         .firstOrNull { (index, bounds) ->
-            index in workspace.panes.indices && bounds.contains(offset = position)
-        }
-        ?.key ?: return null
+            index in workspace.panes.indices && bounds.contains(position)
+        }?.key ?: return null
 
     return when {
         workspace.isSplit && pane != from -> {
@@ -180,32 +179,32 @@ private fun RowScope.PaneColumn(
     paneContent: @Composable (pane: Int, path: RelativePath, kind: TabKind) -> Unit
 ) {
     Column(
-        modifier = Modifier
+        Modifier
             .weight(weight = 1f)
             .fillMaxHeight()
             .onGloballyPositioned { onBounds(it.boundsInWindow()) }
             .focusOnPress {
                 if (state.workspace.activePane != index) {
-                    onIntent(WorkspaceIntent.OnPaneFocus(pane = index))
+                    onIntent(WorkspaceIntent.OnPaneFocus(index))
                 }
             }
     ) {
         PaneTabs(
-            pane = pane,
-            index = index,
-            state = state,
-            platformConventions = platformConventions,
-            onIntent = onIntent,
-            onNewTab = startActions.onFindNote,
-            unsavedPaths = unsavedPaths,
-            onDrop = onDrop
+            pane,
+            index,
+            state,
+            platformConventions,
+            onIntent,
+            startActions.onFindNote,
+            unsavedPaths,
+            onDrop
         )
 
-        Box(modifier = Modifier.weight(weight = 1f).fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxSize()) {
             val path = pane.activePath
 
             if (path == null) {
-                NoTabs(platformConventions = platformConventions, actions = startActions)
+                NoTabs(platformConventions, startActions)
             } else {
                 paneContent(index, path, state.kindOf(path))
             }
@@ -220,47 +219,47 @@ private fun BoxScope.NoTabs(
     actions: WorkspaceStartActions
 ) {
     val keys = { shortcut: Shortcut ->
-        shortcut.keys(operatingSystem = platformConventions.operatingSystem)
+        shortcut.keys(platformConventions.operatingSystem)
     }
 
     EmptyState(
-        title = stringResource(resource = Res.string.workspace_empty_title),
-        message = stringResource(resource = Res.string.workspace_empty_message),
-        modifier = Modifier.align(alignment = Alignment.Center).widthIn(max = START_WIDTH_DP.dp)
+        stringResource(Res.string.workspace_empty_title),
+        stringResource(Res.string.workspace_empty_message),
+        Modifier.align(alignment = Alignment.Center).widthIn(max = START_WIDTH_DP.dp)
     ) {
         NotekeaActionRow(
-            icon = NotekeaIcons.Find,
-            label = stringResource(resource = Res.string.workspace_start_find),
-            keys = keys(platformConventions.quickSwitcherShortcut),
-            onClick = actions.onFindNote
+            NotekeaIcons.Find,
+            stringResource(Res.string.workspace_start_find),
+            keys(platformConventions.quickSwitcherShortcut),
+            actions.onFindNote
         )
 
         NotekeaActionRow(
-            icon = NotekeaIcons.NewNote,
-            label = stringResource(resource = Res.string.workspace_start_new),
-            keys = keys(platformConventions.newNoteShortcut),
-            onClick = actions.onNewNote
+            NotekeaIcons.NewNote,
+            stringResource(Res.string.workspace_start_new),
+            keys(platformConventions.newNoteShortcut),
+            actions.onNewNote
         )
 
         NotekeaActionRow(
-            icon = NotekeaIcons.Today,
-            label = stringResource(resource = Res.string.workspace_start_today),
-            keys = keys(platformConventions.todayShortcut),
-            onClick = actions.onToday
+            NotekeaIcons.Today,
+            stringResource(Res.string.workspace_start_today),
+            keys(platformConventions.todayShortcut),
+            actions.onToday
         )
 
         NotekeaActionRow(
-            icon = NotekeaIcons.SearchNotes,
-            label = stringResource(resource = Res.string.workspace_start_search),
-            keys = keys(platformConventions.searchNotesShortcut),
-            onClick = actions.onSearchNotes
+            NotekeaIcons.SearchNotes,
+            stringResource(Res.string.workspace_start_search),
+            keys(platformConventions.searchNotesShortcut),
+            actions.onSearchNotes
         )
 
         NotekeaActionRow(
-            icon = NotekeaIcons.Clip,
-            label = stringResource(resource = Res.string.workspace_start_clip),
-            keys = emptyList(),
-            onClick = actions.onClipPage
+            NotekeaIcons.Clip,
+            stringResource(Res.string.workspace_start_clip),
+            emptyList(),
+            actions.onClipPage
         )
     }
 }
@@ -268,10 +267,10 @@ private fun BoxScope.NoTabs(
 @Composable
 private fun PaneDivider() {
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = NotekeaDimensions.BorderWidth)
             .fillMaxHeight()
-            .background(color = MaterialTheme.colorScheme.outline)
+            .background(MaterialTheme.colorScheme.outline)
     )
 }
 
@@ -289,24 +288,24 @@ private fun Modifier.focusOnPress(onPress: () -> Unit): Modifier = pointerInput(
 @Preview
 @Composable
 private fun WorkspaceContentPreview() {
-    val notes = listOf("Recipes/Arepas.md", "Welcome.md").map { RelativePath(value = it) }
+    val notes = listOf("Recipes/Arepas.md", "Welcome.md").map { RelativePath(it) }
 
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             WorkspaceContent(
-                state = WorkspaceState(
-                    workspace = notes
-                        .fold(initial = Workspace.EMPTY) { it, path -> it.open(path = path) }
+                WorkspaceState(
+                    notes
+                        .fold(Workspace.EMPTY) { it, path -> it.open(path) }
                         .splitRight(),
-                    tree = VaultTree.EMPTY.withFolder(path = RelativePath(value = "Recipes"))
+                    tree = VaultTree.EMPTY.withFolder(RelativePath("Recipes"))
                 ),
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = {},
-                startActions = WorkspaceStartActions(),
-                unsavedPaths = emptySet()
-            ) { _, path, _ -> Text(text = path.value) }
+                PreviewPlatformConventions.linux,
+                {},
+                WorkspaceStartActions(),
+                emptySet()
+            ) { _, path, _ -> Text(path.value) }
         }
     }
 }
@@ -316,15 +315,15 @@ private fun WorkspaceContentPreview() {
 private fun WorkspaceContentEmptyPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             WorkspaceContent(
-                state = WorkspaceState(),
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = {},
-                startActions = WorkspaceStartActions(),
-                unsavedPaths = emptySet()
-            ) { _, path, _ -> Text(text = path.value) }
+                WorkspaceState(),
+                PreviewPlatformConventions.linux,
+                {},
+                WorkspaceStartActions(),
+                emptySet()
+            ) { _, path, _ -> Text(path.value) }
         }
     }
 }

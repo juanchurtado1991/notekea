@@ -8,8 +8,8 @@ class YouTubeLinksTest {
     @Test
     fun `every form of a video's address gives its id, other addresses none`() {
         assertEquals(
-            expected = listOf(ID, ID, ID, ID, ID, ID, ID, null, null, null, null, null),
-            actual = listOf(
+            listOf(ID, ID, ID, ID, ID, ID, ID, null, null, null, null, null),
+            listOf(
                 "https://www.youtube.com/watch?v=$ID",
                 "https://youtube.com/watch?feature=share&v=$ID&t=42",
                 "https://youtu.be/$ID?si=abc",
@@ -23,7 +23,7 @@ class YouTubeLinksTest {
                 // A page of youtube.com named with eleven letters is not a video (bug hunt, 2026-11-11).
                 "https://www.youtube.com/channelpage",
                 "attachments/trip.mp4"
-            ).map { YouTubeLinks.idOf(url = it) }
+            ).map { YouTubeLinks.idOf(it) }
         )
     }
 

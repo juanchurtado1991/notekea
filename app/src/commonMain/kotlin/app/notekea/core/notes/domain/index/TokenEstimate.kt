@@ -9,9 +9,9 @@ object TokenEstimate {
     fun of(text: String): Int {
         // A table of times and figures ("7:30–17") is read a digit or a sign at a time.
         val unspaced = text.count {
-            isUnspaced(character = it) ||
+            isUnspaced(it) ||
                 it.isDigit() ||
-                isSign(character = it)
+                isSign(it)
         }
 
         val spaced = text.length - unspaced
@@ -28,16 +28,15 @@ object TokenEstimate {
         character: Char
     ): Boolean = !character.isLetterOrDigit() && !character.isWhitespace()
 
-    private fun isUnspaced(character: Char): Boolean =
-        character.code >= FIRST_UNSPACED && UNSPACED_SCRIPTS.any {
-            character.code in it
-        }
+    private fun isUnspaced(character: Char): Boolean = character.code >= FIRST_UNSPACED && UNSPACED_SCRIPTS.any {
+        character.code in it
+    }
 
     private const val CHARACTERS_PER_TOKEN_TENTHS = 20
     private const val FIRST_UNSPACED = 0x0E00
     private const val TENTHS = 10
     private const val TOKENS_PER_WORD = 2
-    private val WORD = Regex(pattern = "\\S+")
+    private val WORD = Regex("\\S+")
 
     // Thai and Lao, Myanmar, Khmer, Japanese kana, Chinese and Japanese ideographs, Hangul, half-width kana.
     private val UNSPACED_SCRIPTS = listOf(

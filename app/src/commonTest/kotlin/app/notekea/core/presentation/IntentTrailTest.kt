@@ -19,9 +19,9 @@ class IntentTrailTest {
     @Test
     fun `the trail names what the person did and leaves out what the app feeds itself`() {
         IntentTrail.listener = { steps += it }
-        IntentTrail.record(owner = WorkspaceViewModel(), intent = TestIntent.OnTreeChange)
-        IntentTrail.record(owner = WorkspaceViewModel(), intent = TestIntent.OnTabSelect)
-        assertEquals(expected = listOf("Workspace: OnTabSelect"), actual = steps)
+        IntentTrail.record(WorkspaceViewModel(), TestIntent.OnTreeChange)
+        IntentTrail.record(WorkspaceViewModel(), TestIntent.OnTabSelect)
+        assertEquals(listOf("Workspace: OnTabSelect"), steps)
     }
 
     private class WorkspaceViewModel

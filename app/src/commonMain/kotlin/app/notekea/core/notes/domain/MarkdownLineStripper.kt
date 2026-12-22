@@ -11,10 +11,10 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
  */
 class MarkdownLineStripper {
     fun strip(line: String, ranges: List<IntRange>): PlainLine {
-        val removed = BooleanArray(size = line.length)
-        val code = BooleanArray(size = line.length)
+        val removed = BooleanArray(line.length)
+        val code = BooleanArray(line.length)
 
-        removeLeadingMarker(line = line, removed = removed)
+        removeLeadingMarker(line, removed)
 
         MarkdownPatterns.INLINE_CODE.findAll(input = line).forEach { match ->
             val ticks = match.groupValues[1].length
@@ -22,53 +22,51 @@ class MarkdownLineStripper {
             match.range.forEach { code[it] = true }
 
             remove(
-                removed = removed,
-                range = match.range.first until match.range.first + ticks
+                removed,
+                match.range.first until match.range.first + ticks
             )
 
             remove(
-                removed = removed,
-                range = match.range.last - ticks + 1..match.range.last
+                removed,
+                match.range.last - ticks + 1..match.range.last
             )
         }
 
-        removeLinkSyntax(line = line, removed = removed, code = code)
+        removeLinkSyntax(line, removed, code)
 
         COMMENT
             .findAll(input = line)
             .filter {
                 !code[it.range.first]
-            }
-            .forEach { remove(removed = removed, range = it.range) }
+            }.forEach { remove(removed, it.range) }
 
         listOf(InlineMarks.PAIRED_PLAIN, InlineMarks.ITALIC_PLAIN).forEach { pattern ->
             pattern
                 .findAll(input = line)
                 .filter {
                     !code[it.range.first]
-                }
-                .forEach { match ->
+                }.forEach { match ->
                     val marks = match.groupValues[1].length
 
                     remove(
-                        removed = removed,
-                        range = match.range.first until match.range.first + marks
+                        removed,
+                        match.range.first until match.range.first + marks
                     )
 
                     remove(
-                        removed = removed,
-                        range = match.range.last - marks + 1..match.range.last
+                        removed,
+                        match.range.last - marks + 1..match.range.last
                     )
                 }
         }
 
-        return plainLine(line = line, removed = removed, ranges = ranges)
+        return plainLine(line, removed, ranges)
     }
 
     private fun removeLeadingMarker(line: String, removed: BooleanArray) {
         remove(
-            removed = removed,
-            range = 0 until LineMarks.of(line = line).textStart
+            removed,
+            0 until LineMarks.of(line).textStart
         )
     }
 
@@ -78,19 +76,18 @@ class MarkdownLineStripper {
             .findAll(input = line)
             .filter {
                 !code[it.range.first]
-            }
-            .forEach { match ->
+            }.forEach { match ->
                 val alias = match.groups[ALIAS_GROUP]
                 val textStart = alias?.range?.first ?: match.groups[TARGET_GROUP]!!.range.first
 
                 remove(
-                    removed = removed,
-                    range = match.range.first until textStart
+                    removed,
+                    match.range.first until textStart
                 )
 
                 remove(
-                    removed = removed,
-                    range = match.range.last - 1..match.range.last
+                    removed,
+                    match.range.last - 1..match.range.last
                 )
             }
 
@@ -98,18 +95,17 @@ class MarkdownLineStripper {
             .findAll(input = line)
             .filter {
                 !code[it.range.first]
-            }
-            .forEach { match ->
+            }.forEach { match ->
                 val text = match.groups[TEXT_GROUP]!!.range
 
                 remove(
-                    removed = removed,
-                    range = match.range.first until text.first
+                    removed,
+                    match.range.first until text.first
                 )
 
                 remove(
-                    removed = removed,
-                    range = text.last + 1..match.range.last
+                    removed,
+                    text.last + 1..match.range.last
                 )
             }
     }
@@ -122,7 +118,7 @@ class MarkdownLineStripper {
 
     /** The kept characters, and each range moved to them (from its first kept character to its last). */
     private fun plainLine(line: String, removed: BooleanArray, ranges: List<IntRange>): PlainLine {
-        val newIndex = IntArray(size = line.length)
+        val newIndex = IntArray(line.length)
 
         val text = buildString {
             line.forEachIndexed { index, char ->
@@ -140,8 +136,8 @@ class MarkdownLineStripper {
         }
 
         return PlainLine(
-            text = text.trimEnd(),
-            ranges = moved
+            text.trimEnd(),
+            moved
         )
     }
 
@@ -151,6 +147,6 @@ class MarkdownLineStripper {
         private const val TEXT_GROUP = MarkdownPatterns.TEXT_GROUP
 
         // To its end, or the line's: a passage can be cut inside one.
-        private val COMMENT = Regex(pattern = "\\s*<!--.*?(?:-->|$)")
+        private val COMMENT = Regex("\\s*<!--.*?(?:-->|$)")
     }
 }

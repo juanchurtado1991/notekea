@@ -20,14 +20,14 @@ class HeldSetting<T : Any>(
     private val read: () -> T,
     private val write: (T) -> Unit
 ) {
-    private val current = MutableStateFlow<T?>(value = null)
+    private val current = MutableStateFlow<T?>(null)
     private val saving = Mutex()
 
     fun observe(): Flow<T> = flow {
         if (current.value == null) {
             current.compareAndSet(
-                expect = null,
-                update = withContext(context = dispatchers.io) { read() }
+                null,
+                withContext(dispatchers.io) { read() }
             )
         }
 
@@ -35,7 +35,7 @@ class HeldSetting<T : Any>(
     }
 
     suspend fun save(value: T) = saving.withLock {
-        withContext(context = dispatchers.io) { write(value) }
+        withContext(dispatchers.io) { write(value) }
         current.value = value
     }
 
@@ -44,9 +44,9 @@ class HeldSetting<T : Any>(
      * stay; nothing is written when it does not change.
      */
     suspend fun update(change: (T) -> T) = saving.withLock {
-        val held = current.value ?: withContext(context = dispatchers.io) { read() }
+        val held = current.value ?: withContext(dispatchers.io) { read() }
         val changed = change(held)
-        if (changed != held) withContext(context = dispatchers.io) { write(changed) }
+        if (changed != held) withContext(dispatchers.io) { write(changed) }
         current.value = changed
     }
 }

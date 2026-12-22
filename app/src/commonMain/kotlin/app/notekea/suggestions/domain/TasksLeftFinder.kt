@@ -9,14 +9,14 @@ internal class TasksLeftFinder {
     private val dailyNotes = DailyNotes()
 
     fun of(look: VaultLook): List<Suggestion.TasksLeft> {
-        val since = look.today.plusDays(days = -WEEK_DAYS)
+        val since = look.today.plusDays(-WEEK_DAYS)
 
         return look.written.mapNotNull { note ->
             val path = note.file.path
 
             val date = dailyNotes.dateOf(
-                path = path,
-                settings = look.daily
+                path,
+                look.daily
             ) ?: return@mapNotNull null
 
             val isLastWeek = date >= since && date < look.today
@@ -24,9 +24,9 @@ internal class TasksLeftFinder {
             if (!isLastWeek || open.isEmpty()) return@mapNotNull null
             val body = look.texts[path]?.body.orEmpty()
 
-            val line = body.lineNumberAt(index = open.first().stateIndex)
-            val place = body.lineRangeOf(number = line)
-            Suggestion.TasksLeft(path = path, date = date, tasks = open, line = line, place = place)
+            val line = body.lineNumberAt(open.first().stateIndex)
+            val place = body.lineRangeOf(line)
+            Suggestion.TasksLeft(path, date, open, line, place)
         }
     }
 

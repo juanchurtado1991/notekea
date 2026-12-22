@@ -21,13 +21,13 @@ object QaLanguage {
         Files.createDirectories(folder)
 
         val store = SettingsAppPreferencesStore(
-            settings = PropertiesFileSettingsFactory(appDataDirectory = folder.toString()).create(),
-            dispatchers = JvmAppDispatchers()
+            PropertiesFileSettingsFactory(folder.toString()).create(),
+            JvmAppDispatchers()
         )
 
         runBlocking {
             store.save(
-                preferences = store.observe().first().copy(language = AppLanguage.SPANISH)
+                store.observe().first().copy(AppLanguage.SPANISH)
             )
         }
 

@@ -24,11 +24,11 @@ class FakeTextEmbedder(
 
     override suspend fun embed(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> {
         failure?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         val vectors = texts.mapIndexed { index, text ->
-            if (millisPerText > 0) delay(timeMillis = millisPerText) else yield()
+            if (millisPerText > 0) delay(millisPerText) else yield()
 
             val words = WORD
                 .findAll(input = text.lowercase())
@@ -37,25 +37,25 @@ class FakeTextEmbedder(
 
             if (words.size > maxTokens) {
                 return Outcome.Failure(
-                    error = EmbeddingError.TextTooLong(index = index, tokens = words.size)
+                    EmbeddingError.TextTooLong(index, words.size)
                 )
             }
 
             embedded += text
-            vectorOf(words = words)
+            vectorOf(words)
         }
 
-        return Outcome.Success(value = vectors)
+        return Outcome.Success(vectors)
     }
 
     private fun vectorOf(words: List<String>): FloatArray {
-        val vector = FloatArray(size = DIMENSIONS)
+        val vector = FloatArray(DIMENSIONS)
 
         words.forEach { vector[(it.hashCode() and Int.MAX_VALUE) % DIMENSIONS] += 1f }
 
         val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat().takeIf { it > 0f } ?: 1f
 
-        return FloatArray(size = DIMENSIONS) {
+        return FloatArray(DIMENSIONS) {
             vector[it] / length
         }
     }
@@ -63,6 +63,6 @@ class FakeTextEmbedder(
     private companion object {
         const val DIMENSIONS = 64
         const val MAX_WORDS = 400
-        val WORD = Regex(pattern = "\\p{L}+|\\d+")
+        val WORD = Regex("\\p{L}+|\\d+")
     }
 }

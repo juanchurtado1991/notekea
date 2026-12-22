@@ -15,19 +15,19 @@ class RunnerEventTest {
     @Test
     fun `every event reads back as it was written, tabs and line breaks included`() {
         val events = listOf(
-            RunnerEvent.Started(id = "1.6-03"),
-            RunnerEvent.Step(text = "Type “a\tb”"),
+            RunnerEvent.Started("1.6-03"),
+            RunnerEvent.Step("Type “a\tb”"),
             RunnerEvent.Ended(
-                result = CaseResult.Passed(id = "1.6-03", duration = 1_200.milliseconds)
+                CaseResult.Passed("1.6-03", 1_200.milliseconds)
             ),
-            RunnerEvent.Ended(result = CaseResult.Skipped(id = "1.6-04")),
+            RunnerEvent.Ended(CaseResult.Skipped("1.6-04")),
             RunnerEvent.Ended(
-                result = CaseResult.Failed(
-                    id = "1.6-05",
-                    message = "expected \"x\",\nit did not appear",
-                    duration = 300.milliseconds,
-                    screenshot = Path.of("shots", "1.6-05.png"),
-                    steps = listOf("Click “Save”", "Expect “x”")
+                CaseResult.Failed(
+                    "1.6-05",
+                    "expected \"x\",\nit did not appear",
+                    300.milliseconds,
+                    Path.of("shots", "1.6-05.png"),
+                    listOf("Click “Save”", "Expect “x”")
                 )
             ),
             RunnerEvent.Done
@@ -35,42 +35,46 @@ class RunnerEventTest {
 
         assertEquals(
             events,
-            events.map { RunnerEvent.parse(line = it.line()) }
+            events.map { RunnerEvent.parse(it.line()) }
         )
 
-        assertEquals(null, RunnerEvent.parse(line = "Info: (Vault) loaded 12 notes"))
+        assertEquals(null, RunnerEvent.parse("Info: (Vault) loaded 12 notes"))
     }
 
     // The code review of 2026-11-22: a message quoting a Windows file was cut at its first line by who reads lines.
     @Test
     fun `a message with Windows line breaks stays on one line and reads back whole`() {
-        val event = RunnerEvent.Step(text = "expected:\r\nfirst\r\nsecond")
+        val event = RunnerEvent.Step("expected:\r\nfirst\r\nsecond")
 
         assertEquals(
             listOf<RunnerEvent?>(event),
-            event.line().reader().readLines().map { RunnerEvent.parse(line = it) }
+            event
+                .line()
+                .reader()
+                .readLines()
+                .map { RunnerEvent.parse(it) }
         )
     }
 
     @Test
     fun `the run in its own process tells each start, step and end, then that it is done`() {
         val suite = sampleSuite {
-            automated(id = "1.1-01", title = "Shows the button") { expectText(text = "Save later") }
-            automated(id = "1.1-02", title = "Shows a ghost") { expectText(text = "Ghost") }
+            automated("1.1-01", "Shows the button") { expectText("Save later") }
+            automated("1.1-02", "Shows a ghost") { expectText("Ghost") }
         }
 
         val out = ByteArrayOutputStream()
 
         runAutomatedCases(
-            suite = suite,
-            workFolder = Files.createTempDirectory("runner"),
-            out = PrintStream(out, true)
+            suite,
+            Files.createTempDirectory("runner"),
+            PrintStream(out, true)
         )
 
-        val events = out.toString().lines().mapNotNull { RunnerEvent.parse(line = it) }
+        val events = out.toString().lines().mapNotNull { RunnerEvent.parse(it) }
 
-        assertEquals(RunnerEvent.Started(id = "1.1-01"), events.first())
-        assertEquals(RunnerEvent.Step(text = "Expect “Save later”"), events[1])
+        assertEquals(RunnerEvent.Started("1.1-01"), events.first())
+        assertEquals(RunnerEvent.Step("Expect “Save later”"), events[1])
         assertIs<CaseResult.Passed>((events[2] as RunnerEvent.Ended).result)
 
         assertEquals(

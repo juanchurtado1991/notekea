@@ -74,18 +74,18 @@ private fun rememberHighlighting(
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
     val codeFontFamily = LocalNotekeaCodeTextStyle.current.fontFamily
-    val currentFind = rememberUpdatedState(newValue = find)
+    val currentFind = rememberUpdatedState(find)
 
     return remember(page, colors, typography, codeFontFamily) {
         MarkdownOutputTransformation(
-            styles = MarkdownStyles.from(
-                colorScheme = colors,
-                typography = typography,
-                codeFontFamily = codeFontFamily
+            MarkdownStyles.from(
+                colors,
+                typography,
+                codeFontFamily
             ),
-            shown = { page.shown },
-            calloutColor = { calloutColor(kind = it, colors = colors) },
-            findState = { currentFind.value }
+            { page.shown },
+            { calloutColor(it, colors) },
+            { currentFind.value }
         )
     }
 }
@@ -104,34 +104,34 @@ internal fun EditorWindow(
     find: FindState?,
     modifier: Modifier = Modifier
 ) {
-    val label = stringResource(resource = Res.string.editor_body_label)
+    val label = stringResource(Res.string.editor_body_label)
     val formats = formatActions()
 
     val keys = remember(page, platformConventions, formats, onIntent) {
         EditorKeys(
-            page = page,
-            platformConventions = platformConventions,
-            formats = formats,
-            onIntent = onIntent
+            page,
+            platformConventions,
+            formats,
+            onIntent
         )
     }
 
-    val currentAttachments by rememberUpdatedState(newValue = attachments)
-    val currentUriHandler by rememberUpdatedState(newValue = LocalUriHandler.current)
-    val currentOnIntent by rememberUpdatedState(newValue = onIntent)
+    val currentAttachments by rememberUpdatedState(attachments)
+    val currentUriHandler by rememberUpdatedState(LocalUriHandler.current)
+    val currentOnIntent by rememberUpdatedState(onIntent)
     // Changes only as the pointer crosses a link's edge: the hand is shown over it.
-    var isOverLink by remember(page) { mutableStateOf(value = false) }
+    var isOverLink by remember(page) { mutableStateOf(false) }
 
     // On its way to a click the cursor is at its block's start for a frame, where it is not shown.
     val isOnItsWay = page.placement != null
     val cursorColor = if (isOnItsWay) Color.Transparent else MaterialTheme.colorScheme.primary
 
-    KeepComposed(page = page)
-    PlaceClick(page = page)
+    KeepComposed(page)
+    PlaceClick(page)
 
     BasicTextField(
-        state = page.buffer,
-        inputTransformation = remember(page) { fieldInput(page = page) },
+        page.buffer,
+        inputTransformation = remember(page) { fieldInput(page) },
         modifier = modifier
             .cursorInView(page = page)
             .fillMaxWidth()
@@ -139,21 +139,19 @@ internal fun EditorWindow(
                 page = page,
                 onLink = {
                     if (it is ReadLink.External) {
-                        currentUriHandler.openUri(uri = it.uri)
+                        currentUriHandler.openUri(it.uri)
                     } else {
                         openLink(
-                            link = it,
-                            attachments = currentAttachments,
-                            onIntent = currentOnIntent
+                            it,
+                            currentAttachments,
+                            currentOnIntent
                         )
                     }
                 }
-            )
-            .linkHovers(
+            ).linkHovers(
                 page = page,
                 onOverLink = { isOverLink = it }
-            )
-            .linkHand(isOverLink = isOverLink)
+            ).linkHand(isOverLink = isOverLink)
             .onPlaced { page.fieldPlace = it }
             .wholeNote(buffer = page.buffer, label = label)
             .focusRequester(focusRequester = page.focusRequester)
@@ -164,13 +162,13 @@ internal fun EditorWindow(
             },
         // Ligatures would turn what is typed into other glyphs (`->` into an arrow): the editor shows the characters.
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = MaterialTheme.colorScheme.onSurface,
+            MaterialTheme.colorScheme.onSurface,
             fontFeatureSettings = NO_LIGATURES
         ),
-        cursorBrush = SolidColor(value = cursorColor),
+        cursorBrush = SolidColor(cursorColor),
         onTextLayout = { getResult -> page.layout = getResult },
-        outputTransformation = rememberHighlighting(page = page, find = find),
-        decorator = remember(page, onIntent) { decoratorOf(page = page, onIntent = onIntent) }
+        outputTransformation = rememberHighlighting(page, find),
+        decorator = remember(page, onIntent) { decoratorOf(page, onIntent) }
     )
 }
 
@@ -187,10 +185,10 @@ internal fun WindowEmbeds(
     val shown = page.items.shown
 
     ReadingView(
-        text = page.buffer.text.substring(startIndex = shown.min, endIndex = shown.max),
-        attachments = attachments,
-        onIntent = onIntent,
-        modifier = Modifier.padding(top = NotekeaDimensions.SpacingM),
+        page.buffer.text.substring(shown.min, shown.max),
+        attachments,
+        onIntent,
+        Modifier.padding(top = NotekeaDimensions.SpacingM),
         isSelectable = false,
         isTextShown = false,
         textStart = shown.min
@@ -204,7 +202,7 @@ internal fun WindowEmbeds(
  */
 private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier = semantics {
     contentDescription = label
-    editableText = AnnotatedString(text = buffer.text.toString())
+    editableText = AnnotatedString(buffer.text.toString())
     textSelectionRange = buffer.selection
 
     setSelection { start, end, _ ->
@@ -212,8 +210,8 @@ private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier 
 
         buffer.edit {
             selection = TextRange(
-                start = start.coerceIn(minimumValue = 0, maximumValue = length),
-                end = end.coerceIn(minimumValue = 0, maximumValue = length)
+                start.coerceIn(0, length),
+                end.coerceIn(0, length)
             )
         }
 
@@ -223,9 +221,9 @@ private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier 
     setText { text ->
         buffer.edit {
             replace(
-                start = 0,
-                end = length,
-                text = text.text.replace(oldValue = WINDOWS_NEW_LINE, newValue = NEW_LINE)
+                0,
+                length,
+                text.text.replace(WINDOWS_NEW_LINE, NEW_LINE)
             )
         }
 
@@ -260,7 +258,7 @@ private fun PlaceClick(page: EditorPageState) {
     LaunchedEffect(page, waiting) {
         if (waiting == null) return@LaunchedEffect
         val layout = snapshotFlow { page.currentLayout() }.filterNotNull().first()
-        page.place(waiting = waiting, layout = layout)
+        page.place(waiting, layout)
         page.focusRequester.requestFocus()
     }
 }
@@ -274,8 +272,7 @@ private fun fieldInput(page: EditorPageState): InputTransformation = OnlyNewLine
         next = CellInput {
             page.mode is FieldMode.InCell
         }
-    )
-    .then(next = TypedLine { page.typedLine = it })
+    ).then(TypedLine { page.typedLine = it })
 
 @Preview
 @Composable
@@ -284,7 +281,7 @@ private fun EditorWindowPreview() {
 
     NotekeaPreviewThemes {
         EditorWindow(
-            page = page,
+            page,
             find = null,
             attachments = emptyList(),
             platformConventions = EditorPreviewData.platformConventions,
@@ -297,7 +294,7 @@ private fun EditorWindowPreview() {
 @Composable
 private fun WindowEmbedsPreview() {
     val page = rememberPreviewPage()
-    NotekeaPreviewThemes { WindowEmbeds(page = page, attachments = emptyList(), onIntent = {}) }
+    NotekeaPreviewThemes { WindowEmbeds(page, emptyList(), {}) }
 }
 
 @Composable
@@ -307,10 +304,10 @@ private fun rememberPreviewPage(): EditorPageState {
 
     return remember(buffer, listState) {
         EditorPageState(
-            buffer = buffer,
-            listState = listState,
-            focusRequester = FocusRequester(),
-            isSource = { false }
+            buffer,
+            listState,
+            FocusRequester(),
+            { false }
         )
     }
 }

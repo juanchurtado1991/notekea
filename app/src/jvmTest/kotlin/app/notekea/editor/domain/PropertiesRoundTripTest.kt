@@ -21,12 +21,12 @@ class PropertiesRoundTripTest {
     @Test
     fun `every smoke-data note keeps its frontmatter byte for byte when its properties are written back unchanged`() {
         val changed = notes().flatMap { file ->
-            val header = NoteDocument.fromText(text = file.readText()).header
-            val content = reader.read(header = header)
+            val header = NoteDocument.fromText(file.readText()).header
+            val content = reader.read(header)
             val properties = (content as? FrontmatterContent.Properties)?.properties.orEmpty()
 
-            val unchanged = listOf(FrontmatterBlocks.of(header = header)?.toHeader() ?: header) +
-                properties.map { patch.set(header = header, key = it.key, value = it.value) }
+            val unchanged = listOf(FrontmatterBlocks.of(header)?.toHeader() ?: header) +
+                properties.map { patch.set(header, it.key, it.value) }
 
             val isBrokenOnPurpose = file.name == BROKEN_ON_PURPOSE
 
@@ -41,21 +41,19 @@ class PropertiesRoundTripTest {
             }
         }
 
-        assertEquals(expected = emptyList(), actual = changed)
+        assertEquals(emptyList(), changed)
     }
 
     private fun notes(): List<File> = File(SMOKE_DATA)
         .walkTopDown()
         .filter {
-            it.isFile && it.name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION)
-        }
-        .filterNot { file ->
+            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
+        }.filterNot { file ->
             file
                 .path
                 .split(File.separator)
-                .any { it.startsWith(prefix = SCRATCH) }
-        }
-        .toList()
+                .any { it.startsWith(SCRATCH) }
+        }.toList()
 
     companion object {
         private const val BROKEN_ON_PURPOSE = "Broken properties.md"

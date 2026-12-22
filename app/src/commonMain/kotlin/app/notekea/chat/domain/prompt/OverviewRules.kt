@@ -7,6 +7,5 @@ internal object OverviewRules {
 
     const val TRUE = "Never claim more than the map says, nor a date it does not write."
 
-    const val NOTHING_MOVES =
-        "End by telling them, in your words, that nothing moves until they ask."
+    const val NOTHING_MOVES = "End by telling them, in your words, that nothing moves until they ask."
 }

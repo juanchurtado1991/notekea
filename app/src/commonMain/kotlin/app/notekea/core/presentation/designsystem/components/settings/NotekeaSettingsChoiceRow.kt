@@ -27,9 +27,9 @@ fun NotekeaSettingsChoiceRow(
     modifier: Modifier = Modifier,
     spotlitAt: Int? = null
 ) {
-    NotekeaSpotlight(shownAt = spotlitAt, modifier = modifier) {
-        NotekeaSettingsRow(label = label) {
-            NotekeaPopUpButton(choice = choice, choices = choices, label = label)
+    NotekeaSpotlight(spotlitAt, modifier) {
+        NotekeaSettingsRow(label) {
+            NotekeaPopUpButton(choice, choices, label)
         }
     }
 }
@@ -39,12 +39,12 @@ fun NotekeaSettingsChoiceRow(
 private fun NotekeaSettingsChoiceRowPreview() {
     NotekeaPreviewThemes {
         NotekeaSettingsChoiceRow(
-            label = PREVIEW_LABEL,
-            choice = PREVIEW_CHOICE,
-            choices = listOf(
-                NotekeaMenuItem(label = PREVIEW_CHOICE, onClick = {}, isChecked = true)
+            PREVIEW_LABEL,
+            PREVIEW_CHOICE,
+            listOf(
+                NotekeaMenuItem(PREVIEW_CHOICE, {}, isChecked = true)
             ),
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

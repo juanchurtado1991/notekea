@@ -17,8 +17,8 @@ internal fun pagePassagesOf(
     embedder: TextEmbedder = FakeTextEmbedder(),
     index: VectorIndex = FakeVectorIndex()
 ): PagePassages = PagePassages(
-    chunkNote = ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder())),
-    textEmbedder = embedder,
-    vectorIndex = index,
-    llmEngine = engine
+    ChunkNoteUseCase(NoteSections(OutlineFinder())),
+    embedder,
+    index,
+    engine
 )

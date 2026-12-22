@@ -82,15 +82,15 @@ fun NotekeaMarkdown(
 
     val readingMarkdown = remember { ReadingMarkdown() }
 
-    val prepared = remember(content) { readingMarkdown.prepare(markdown = content) }
+    val prepared = remember(content) { readingMarkdown.prepare(content) }
 
     CompositionLocalProvider(LocalUriHandler provides uriHandler) {
         if (isSelectable) {
-            SelectionContainer(modifier = modifier) {
+            SelectionContainer(modifier) {
                 ThemedMarkdown(
-                    content = prepared,
-                    isDark = isDark,
-                    imagePainter = imagePainter,
+                    prepared,
+                    isDark,
+                    imagePainter,
                     onTaskClick = onTaskClick,
                     linkEditing = linkEditing,
                     marks = marks,
@@ -100,11 +100,11 @@ fun NotekeaMarkdown(
                 )
             }
         } else {
-            Box(modifier = modifier) {
+            Box(modifier) {
                 ThemedMarkdown(
-                    content = prepared,
-                    isDark = isDark,
-                    imagePainter = imagePainter,
+                    prepared,
+                    isDark,
+                    imagePainter,
                     onTaskClick = onTaskClick,
                     linkEditing = linkEditing,
                     marks = marks,
@@ -130,36 +130,36 @@ private fun ThemedMarkdown(
     marks: TextMarks?
 ) {
     val colors = MaterialTheme.colorScheme
-    val currentOnTaskClick by rememberUpdatedState(newValue = onTaskClick)
+    val currentOnTaskClick by rememberUpdatedState(onTaskClick)
     val hasTaskClicks = onTaskClick != null
 
     val readingMarkdown = remember { ReadingMarkdown() }
 
     val plainAnnotator = remember { markdownAnnotator(annotate = InlineLinks::annotate) }
     val annotator = if (isAsWritten) writtenAnnotator() else plainAnnotator
-    val padding = if (isAsWritten) markdownPadding(block = 0.dp) else markdownPadding()
+    val padding = if (isAsWritten) markdownPadding(0.dp) else markdownPadding()
 
-    val images = remember(imagePainter) { NotekeaImageTransformer(painterOf = imagePainter) }
+    val images = remember(imagePainter) { NotekeaImageTransformer(imagePainter) }
 
     Markdown(
         imageTransformer = images,
-        markdownState = rememberMarkdownState(content = content, immediate = true),
+        markdownState = rememberMarkdownState(content, immediate = true),
         colors = markdownColor(
-            text = colors.onSurface,
-            codeBackground = colors.surfaceVariant,
-            inlineCodeBackground = colors.surfaceVariant,
-            dividerColor = colors.outline,
+            colors.onSurface,
+            colors.surfaceVariant,
+            colors.surfaceVariant,
+            colors.outline,
             // As the editor marks it while it is written.
             highlightText = colors.onSecondaryContainer,
             highlightBackground = colors.secondaryContainer
         ),
-        typography = notekeaMarkdownTypography(isCompact = isCompact),
+        typography = notekeaMarkdownTypography(isCompact),
         modifier = Modifier.fillMaxWidth(),
         padding = padding,
         annotator = annotator,
-        inlineContent = markdownInlineContent(content = inlineContent),
+        inlineContent = markdownInlineContent(inlineContent),
         extendedSpans = markdownExtendedSpans(
-            extendedSpans = remember(marks) { marks?.spans() }
+            remember(marks) { marks?.spans() }
         ),
         components = remember(isDark, hasTaskClicks, linkEditing, isAsWritten) {
             val taskClicks = { index: Int, count: Int ->
@@ -167,8 +167,8 @@ private fun ThemedMarkdown(
             }
 
             notekeaMarkdownComponents(
-                readingMarkdown = readingMarkdown,
-                isDark = isDark,
+                readingMarkdown,
+                isDark,
                 onTaskClick = taskClicks.takeIf { hasTaskClicks },
                 linkEditing = linkEditing,
                 isAsWritten = isAsWritten
@@ -187,13 +187,13 @@ private fun writtenAnnotator(): MarkdownAnnotator {
         val code = SpanStyle(fontFamily = family, background = background)
 
         markdownAnnotator(
-            config = markdownAnnotatorConfig(eolAsNewLine = true),
-            annotate = { content, child ->
+            markdownAnnotatorConfig(true),
+            { content, child ->
                 if (child.type == MarkdownElementTypes.CODE_SPAN) {
-                    withStyle(style = code) { append(text = codeOf(content, node = child)) }
+                    withStyle(code) { append(codeOf(content, child)) }
                     true
                 } else {
-                    InlineLinks.annotate(builder = this, content = content, child = child)
+                    InlineLinks.annotate(this, content, child)
                 }
             }
         )
@@ -202,7 +202,7 @@ private fun writtenAnnotator(): MarkdownAnnotator {
 
 /** The text of a code span without the backticks at its ends. */
 private fun codeOf(content: String, node: ASTNode): String {
-    return MarkdownPatterns.codeOf(span = node.getTextInNode(allFileText = content).toString())
+    return MarkdownPatterns.codeOf(node.getTextInNode(content).toString())
 }
 
 /**
@@ -223,21 +223,21 @@ private fun notekeaMarkdownTypography(isCompact: Boolean): MarkdownTypography {
     val block = if (isCompact) code.copy(fontSize = text.fontSize) else code
 
     return markdownTypography(
-        h1 = first,
-        h2 = second,
-        h3 = heading,
-        h4 = heading,
-        h5 = heading,
-        h6 = heading,
-        text = text,
-        code = block,
-        inlineCode = text.copy(fontFamily = code.fontFamily),
-        quote = text.copy(fontStyle = FontStyle.Italic, color = colors.onSurfaceVariant),
-        paragraph = text,
-        ordered = text,
-        bullet = text,
-        list = text,
-        textLink = TextLinkStyles(style = SpanStyle(color = colors.primary))
+        first,
+        second,
+        heading,
+        heading,
+        heading,
+        heading,
+        text,
+        block,
+        text.copy(fontFamily = code.fontFamily),
+        text.copy(fontStyle = FontStyle.Italic, color = colors.onSurfaceVariant),
+        text,
+        text,
+        text,
+        text,
+        TextLinkStyles(SpanStyle(colors.primary))
     )
 }
 
@@ -245,8 +245,8 @@ private fun notekeaMarkdownTypography(isCompact: Boolean): MarkdownTypography {
 @Composable
 private fun NotekeaMarkdownPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaMarkdown(content = PREVIEW_MARKDOWN)
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NotekeaMarkdown(PREVIEW_MARKDOWN)
         }
     }
 }

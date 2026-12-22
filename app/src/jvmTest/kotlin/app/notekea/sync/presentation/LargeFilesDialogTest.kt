@@ -18,10 +18,10 @@ class LargeFilesDialogTest {
         var closed = 0
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 LargeFilesDialog(
-                    files = listOf(RelativePath(value = "Videos/Film.mp4"), RelativePath(value = "Backup.zip")),
-                    onDismiss = {
+                    listOf(RelativePath("Videos/Film.mp4"), RelativePath("Backup.zip")),
+                    {
                         closed++
                     }
                 )
@@ -29,15 +29,15 @@ class LargeFilesDialogTest {
         }
 
         val named = listOf("Videos/Film.mp4", "Backup.zip", "over 100 MB").sumOf {
-            onAllNodesWithText(text = it, substring = true).fetchSemanticsNodes().size
+            onAllNodesWithText(it, true).fetchSemanticsNodes().size
         }
 
-        onNodeWithText(text = "OK").performClick()
+        onNodeWithText("OK").performClick()
         waitForIdle()
 
         assertEquals(
-            expected = listOf(3, 1),
-            actual = listOf(named, closed)
+            listOf(3, 1),
+            listOf(named, closed)
         )
     }
 }

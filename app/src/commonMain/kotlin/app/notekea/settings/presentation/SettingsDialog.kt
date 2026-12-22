@@ -58,11 +58,11 @@ fun SettingsDialog(
     syncSection: @Composable (Modifier, SettingsSpotlight?) -> Unit,
     vaultPath: String?,
     initialSection: SettingsSection = SettingsSection.GENERAL,
-    viewModels: SettingsViewModels = SettingsViewModels.fromKoin(vaultPath = vaultPath)
+    viewModels: SettingsViewModels = SettingsViewModels.fromKoin(vaultPath)
 ) {
     val help by viewModels.help.state.collectAsState()
 
-    var section by remember { mutableStateOf(value = initialSection) }
+    var section by remember { mutableStateOf(initialSection) }
     val spotlight = help.spotlight
 
     DisposableEffect(viewModels.help) {
@@ -71,40 +71,40 @@ fun SettingsDialog(
 
     // A setting the help shows opens its section first, as an intent opens its screen.
     LaunchedEffect(spotlight) {
-        spotlight?.let { section = SettingsSection.of(topic = it.place.topic) }
+        spotlight?.let { section = SettingsSection.of(it.place.topic) }
     }
 
     NotekeaDialog(
-        onDismiss = onDismiss,
-        modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp),
-        side = {
+        onDismiss,
+        Modifier.size(DIALOG_WIDTH_DP.dp, DIALOG_HEIGHT_DP.dp),
+        {
             SettingsHelpBar(
-                state = help,
-                isSync = section == SettingsSection.SYNC,
-                onDraftChange = {
-                    viewModels.help.onIntent(SettingsHelpIntent.OnDraftChange(text = it))
+                help,
+                section == SettingsSection.SYNC,
+                {
+                    viewModels.help.onIntent(SettingsHelpIntent.OnDraftChange(it))
                 },
-                onAsk = {
-                    viewModels.help.onIntent(SettingsHelpIntent.OnAsk(topic = section.topic))
+                {
+                    viewModels.help.onIntent(SettingsHelpIntent.OnAsk(section.topic))
                 },
-                onStop = { viewModels.help.onIntent(SettingsHelpIntent.OnStop) },
-                onShow = { viewModels.help.onIntent(SettingsHelpIntent.OnShow(place = it)) },
-                modifier = Modifier.fillMaxSize()
+                { viewModels.help.onIntent(SettingsHelpIntent.OnStop) },
+                { viewModels.help.onIntent(SettingsHelpIntent.OnShow(it)) },
+                Modifier.fillMaxSize()
             )
         },
-        sideWidth = HELP_WIDTH_DP.dp
+        HELP_WIDTH_DP.dp
     ) {
         Row {
             SettingsSidebar(
-                section = section,
-                onSectionChoose = { section = it }
+                section,
+                { section = it }
             )
 
-            Box(modifier = Modifier.weight(weight = 1f).fillMaxHeight()) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
                 SectionContent(
-                    section = section,
-                    viewModels = viewModels,
-                    platformConventions = platformConventions,
+                    section,
+                    viewModels,
+                    platformConventions,
                     spotlight = spotlight,
                     aiModelSection = aiModelSection,
                     syncSection = syncSection
@@ -112,12 +112,12 @@ fun SettingsDialog(
 
                 val corner = Modifier
                     .align(alignment = Alignment.TopEnd)
-                    .padding(paddingValues = NotekeaSettingsPageCorner)
+                    .padding(NotekeaSettingsPageCorner)
 
-                Box(modifier = corner) {
+                Box(corner) {
                     NotekeaCloseButton(
-                        label = stringResource(resource = Res.string.settings_close),
-                        onClick = onDismiss
+                        stringResource(Res.string.settings_close),
+                        onDismiss
                     )
                 }
             }
@@ -196,6 +196,6 @@ private fun SectionContent(
 @Composable
 private fun SettingsDialogPreview() {
     NotekeaPreviewThemes {
-        SettingsSidebar(section = SettingsSection.GENERAL, onSectionChoose = {})
+        SettingsSidebar(SettingsSection.GENERAL, {})
     }
 }

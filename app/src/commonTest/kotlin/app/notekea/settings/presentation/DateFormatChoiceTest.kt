@@ -10,17 +10,16 @@ class DateFormatChoiceTest {
     @Test
     fun `day first and month first are told apart whatever today is`() {
         val early = DateFormatChoice.choicesOf(
-            today = CalendarDate(year = 2026, month = 4, day = 3),
-            current = ""
+            CalendarDate(2026, 4, 3),
+            ""
         )
 
         assertEquals(
-            expected = listOf("25-04-2026", "04-25-2026"),
-            actual = early
+            listOf("25-04-2026", "04-25-2026"),
+            early
                 .filter {
                     it.format == "DD-MM-YYYY" || it.format == "MM-DD-YYYY"
-                }
-                .map { it.example }
+                }.map { it.example }
         )
     }
 }

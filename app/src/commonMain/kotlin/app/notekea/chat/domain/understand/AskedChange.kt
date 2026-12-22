@@ -5,15 +5,15 @@ enum class AskedChange(
     val written: String,
     val isWritten: Boolean = false
 ) {
-    NEW_NOTE(written = "new_note"),
-    ADD_TEXT(written = "add_text", isWritten = true),
-    EDIT_TEXT(written = "edit_text", isWritten = true),
-    ADD_TASK(written = "add_task", isWritten = true),
-    FINISH_TASK(written = "finish_task"),
-    TAG(written = "tag"),
-    PROPERTY(written = "property", isWritten = true),
-    LINK(written = "link"),
-    MOVE(written = "move"),
-    RENAME(written = "rename"),
-    DELETE(written = "delete")
+    NEW_NOTE("new_note"),
+    ADD_TEXT("add_text", true),
+    EDIT_TEXT("edit_text", true),
+    ADD_TASK("add_task", true),
+    FINISH_TASK("finish_task"),
+    TAG("tag"),
+    PROPERTY("property", true),
+    LINK("link"),
+    MOVE("move"),
+    RENAME("rename"),
+    DELETE("delete")
 }

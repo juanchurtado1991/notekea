@@ -24,37 +24,37 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 internal fun ReportTab(state: ManagerState, actions: ManagerActions) {
-    var isCopied by remember(state.report) { mutableStateOf(value = false) }
+    var isCopied by remember(state.report) { mutableStateOf(false) }
     val texts = LocalTesterTexts.current
 
-    TabLayout(actions = {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
+    TabLayout({
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
-                onClick = {
+                {
                     actions.onCopy(state.report).also { isCopied = true }
                 },
-                modifier = Modifier.weight(weight = 1f)
-            ) { Text(text = if (isCopied) texts.copied else texts.copyReport) }
+                Modifier.weight(1f)
+            ) { Text(if (isCopied) texts.copied else texts.copyReport) }
 
             OutlinedButton(
-                onClick = actions.onOpenReport,
-                modifier = Modifier.weight(weight = 1f)
-            ) { Text(text = texts.openReportFolder) }
+                actions.onOpenReport,
+                Modifier.weight(1f)
+            ) { Text(texts.openReportFolder) }
         }
-    }) { Report(report = state.report) }
+    }) { Report(state.report) }
 }
 
 @Composable
 private fun ColumnScope.Report(report: String) {
     val texts = LocalTesterTexts.current
 
-    Text(text = texts.sendReport, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Text(texts.sendReport, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
-    Text(text = texts.sendReportHint, fontSize = 12.sp, color = AutoTestColors.Muted)
+    Text(texts.sendReportHint, fontSize = 12.sp, color = AutoTestColors.Muted)
 
     Card {
         Text(
-            text = report,
+            report,
             fontSize = 10.sp,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.fillMaxWidth()

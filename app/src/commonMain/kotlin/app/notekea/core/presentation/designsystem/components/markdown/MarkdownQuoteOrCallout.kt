@@ -37,9 +37,8 @@ import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMElementTypes
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
-private const val PREVIEW_MARKDOWN =
-    "> [!tip] Soak the beans\n>\n> Overnight, in plenty of water.\n\n" +
-        "> [!warning]- Hot oil\n>\n> Never add water.\n\n> A plain quote.\n"
+private const val PREVIEW_MARKDOWN = "> [!tip] Soak the beans\n>\n> Overnight, in plenty of water.\n\n" +
+    "> [!warning]- Hot oil\n>\n> Never add water.\n\n> A plain quote.\n"
 private const val PREVIEW_WIDTH_DP = 480
 
 /** The width of a plain quote's bar, here and behind its text in the editor. */
@@ -65,24 +64,23 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
         it.type == MarkdownElementTypes.PARAGRAPH || it.type == GFMTokenTypes.ALERT_TITLE
     }
 
-    val header = headerNode?.let { parser.header(line = it.getTextInNode(content).toString()) }
+    val header = headerNode?.let { parser.header(it.getTextInNode(content).toString()) }
 
     if (header == null) {
         val bar = MaterialTheme.colorScheme.outline
 
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .drawBehind {
                     drawRect(
-                        color = bar,
+                        bar,
                         size = Size(
-                            width = QUOTE_BAR_DP.dp.toPx(),
-                            height = size.height
+                            QUOTE_BAR_DP.dp.toPx(),
+                            size.height
                         )
                     )
-                }
-                .padding(start = NotekeaDimensions.SpacingM)
+                }.padding(start = NotekeaDimensions.SpacingM)
         ) { QuoteChildren(content, node, skipped = null, isAsWritten = isAsWritten) }
 
         return
@@ -90,7 +88,6 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
 
     var isExpanded by remember(node.startOffset) {
         mutableStateOf(
-            value =
             header.fold != CalloutFold.COLLAPSED
         )
     }
@@ -100,13 +97,13 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
     } else {
         (
             { isExpanded = !isExpanded }
-            )
+        )
     }
 
     NotekeaCallout(
-        title = header.title,
-        icon = calloutIcon(kind = header.kind),
-        color = calloutColor(kind = header.kind, colors = MaterialTheme.colorScheme),
+        header.title,
+        calloutIcon(header.kind),
+        calloutColor(header.kind, MaterialTheme.colorScheme),
         isExpanded = isExpanded,
         onToggle = onToggle,
         gap = if (isAsWritten) 0.dp else NotekeaDimensions.SpacingS
@@ -127,27 +124,27 @@ private fun QuoteChildren(content: String, node: ASTNode, isAsWritten: Boolean, 
         it !== skipped && it.type !in QUOTE_MARKS
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = gap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         blocks.forEachIndexed { index, child ->
             key(child.startOffset) {
                 // The line [ReadingMarkdown] adds after a callout's header is not the note's.
                 val isFirst = index == 0
 
                 if (isAsWritten && !isFirst) {
-                    BlankLines(node = child, content = content, style = style)
+                    BlankLines(child, content, style)
                 }
 
                 when {
                     child.type in QUOTES -> {
-                        MarkdownQuoteOrCallout(content, node = child, isAsWritten = isAsWritten)
+                        MarkdownQuoteOrCallout(content, child, isAsWritten)
                     }
 
                     else -> {
                         MarkdownElement(
-                            node = child,
-                            components = components,
-                            content = content,
-                            includeSpacer = false
+                            child,
+                            components,
+                            content,
+                            false
                         )
                     }
                 }
@@ -186,8 +183,8 @@ fun calloutIcon(kind: CalloutKind): ImageVector = when (kind) {
 private fun MarkdownQuoteOrCalloutPreview() {
     NotekeaPreviewThemes {
         NotekeaMarkdown(
-            content = PREVIEW_MARKDOWN,
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            PREVIEW_MARKDOWN,
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

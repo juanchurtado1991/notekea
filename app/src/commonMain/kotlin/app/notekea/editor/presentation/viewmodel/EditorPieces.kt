@@ -35,17 +35,17 @@ internal class EditorPieces(
     private val videos: EditorVideos
 ) {
     fun on(intent: EditorIntent.Piece) {
-        if (intent == EditorIntent.OnPieceClose) return close(isCancelled = true)
-        if (!host.state.value.isEditable) return close(isCancelled = true)
+        if (intent == EditorIntent.OnPieceClose) return close(true)
+        if (!host.state.value.isEditable) return close(true)
 
         when (intent) {
-            is EditorIntent.OnPieceAdd -> add(content = intent.content)
-            is EditorIntent.OnPieceEdit -> edit(range = intent.range)
-            is EditorIntent.OnPieceSave -> save(content = intent.content)
-            is EditorIntent.OnLinkNotePick -> pickNote(link = intent.link)
+            is EditorIntent.OnPieceAdd -> add(intent.content)
+            is EditorIntent.OnPieceEdit -> edit(intent.range)
+            is EditorIntent.OnPieceSave -> save(intent.content)
+            is EditorIntent.OnLinkNotePick -> pickNote(intent.link)
             EditorIntent.OnLinkRemove -> removeLink()
-            is EditorIntent.OnEmbedResize -> resize(range = intent.range, width = intent.width)
-            is EditorIntent.OnCardRemove -> remove(range = intent.range)
+            is EditorIntent.OnEmbedResize -> resize(intent.range, intent.width)
+            is EditorIntent.OnCardRemove -> remove(intent.range)
             EditorIntent.OnNoteEmbedRequest -> embedNote()
             EditorIntent.OnLineComplete -> completeLine()
             EditorIntent.OnPieceClose -> Unit
@@ -56,43 +56,43 @@ internal class EditorPieces(
     private fun add(content: PieceContent) {
         val filled = when (content) {
             is PieceContent.Code -> content.copy(text = selected())
-            is PieceContent.Link -> content.copy(text = selected().replace(NEW_LINE, SPACE).trim())
+            is PieceContent.Link -> content.copy(selected().replace(NEW_LINE, SPACE).trim())
             else -> content
         }
 
-        open(draft = PieceDraft(content = filled))
+        open(PieceDraft(filled))
     }
 
     /** The line at the cursor, whole: its code in the dialog, a table with the cursor in its second row, its video. */
     private fun completeLine() {
         val text = host.buffer.text
         val end = host.buffer.selection.end
-        val start = text.lineStartAt(index = end)
-        val line = text.substring(startIndex = start, endIndex = end)
+        val start = text.lineStartAt(end)
+        val line = text.substring(start, end)
 
-        when (LineCompletion.of(text = text, cursor = end)) {
+        when (LineCompletion.of(text, end)) {
             LineCompletion.CODE -> {
-                edit(range = start until end)
+                edit(start until end)
             }
 
             LineCompletion.TABLE -> {
-                val table = LineCompletion.tableOf(header = line) ?: return
-                writeLine(start = start, end = end, block = table)
+                val table = LineCompletion.tableOf(line) ?: return
+                writeLine(start, end, table)
             }
 
             LineCompletion.VIDEO -> {
                 val video = PieceContent.Title(
-                    title = "",
-                    address = line.trim()
+                    "",
+                    line.trim()
                 )
 
                 writeLine(
-                    start = start,
-                    end = end,
-                    block = PieceText.write(content = video)
+                    start,
+                    end,
+                    PieceText.write(video)
                 )
 
-                videos.describe(video = video)
+                videos.describe(video)
             }
 
             null -> {}
@@ -107,25 +107,25 @@ internal class EditorPieces(
         val isOverText = end + 1 < text.length && text[end + 1] != NEW_LINE_CHAR
         val before = if (isUnderText) NEW_LINE else ""
         val after = if (isLast || isOverText) NEW_LINE else ""
-        val table = TableText.of(text = block)
-        val inBlock = table?.cell(row = 1, column = 0)?.start ?: (block.length + 1)
+        val table = TableText.of(block)
+        val inBlock = table?.cell(1, 0)?.start ?: (block.length + 1)
 
         host.buffer.edit {
             replace(
-                start = start,
-                end = end,
-                text = before + block + after
+                start,
+                end,
+                before + block + after
             )
 
-            selection = TextRange(index = start + before.length + inBlock)
+            selection = TextRange(start + before.length + inBlock)
         }
     }
 
     /** The quick switcher looks for a note, which [takeNote] then shows inside this one. */
     private fun embedNote() {
         textEdits.requestPicker(
-            effect = EditorEffect.RequestNoteLink,
-            purpose = PickerPurpose.NOTE_EMBED
+            EditorEffect.RequestNoteLink,
+            PickerPurpose.NOTE_EMBED
         )
     }
 
@@ -143,17 +143,17 @@ internal class EditorPieces(
     }
 
     private fun edit(range: IntRange) {
-        val written = textEdits.textAt(range = range) ?: return
-        val content = PieceText.read(written = written) ?: return
+        val written = textEdits.textAt(range) ?: return
+        val content = PieceText.read(written) ?: return
         val isEmptyQuery = content is PieceContent.Query && content.text.isBlank()
 
         val shown = if (isEmptyQuery) {
-            PieceContent.Query(text = FormatActions.QUERY_TEXT)
+            PieceContent.Query(FormatActions.QUERY_TEXT)
         } else {
             content
         }
 
-        open(draft = PieceDraft(content = shown, range = range, written = written))
+        open(PieceDraft(shown, range, written))
     }
 
     private fun save(content: PieceContent) {
@@ -162,39 +162,39 @@ internal class EditorPieces(
 
         if (range == null) {
             host.reduce { it.copy(pieceDraft = null) }
-            val video = videoOf(content = content)
-            if (video != null) return videos.add(video = video)
-            val markdown = PieceText.write(content = content)
+            val video = videoOf(content)
+            if (video != null) return videos.add(video)
+            val markdown = PieceText.write(content)
             val isLink = content is PieceContent.Link
 
             val action = if (isLink) {
-                FormatAction.WebLink(markdown = markdown)
+                FormatAction.WebLink(markdown)
             } else {
-                FormatAction.Embed(markdown = markdown)
+                FormatAction.Embed(markdown)
             }
 
-            return textEdits.format(action = action)
+            return textEdits.format(action)
         }
 
         // Saved as it was: the note keeps how it was written (`https://…`, or `<https://…>`), but for a fence alone.
-        val isAsItWas = content == PieceText.read(written = draft.written)
+        val isAsItWas = content == PieceText.read(draft.written)
         val isCode = content is PieceContent.Code || content is PieceContent.Query
         val isOpenFence = isCode && NoteCard.of(text = draft.written, start = 0) == null
-        if (isAsItWas && !isOpenFence) return close(isCancelled = false)
+        if (isAsItWas && !isOpenFence) return close(false)
 
         val isInTable = isTableRow(
-            text = host.buffer.text.toString(),
-            offset = range.first
+            host.buffer.text.toString(),
+            range.first
         )
 
         textEdits.replaceIfStill(
-            range = range,
-            written = draft.written,
-            replacement = PieceText.write(content = content, isInTable = isInTable)
+            range,
+            draft.written,
+            PieceText.write(content, isInTable)
         )
 
-        close(isCancelled = false)
-        if (content is PieceContent.Title) videos.describe(video = content)
+        close(false)
+        if (content is PieceContent.Title) videos.describe(content)
     }
 
     /** The video a new link to YouTube is, as a pasted one; in a table's row it stays a link. */
@@ -202,8 +202,8 @@ internal class EditorPieces(
         val link = content as? PieceContent.Link ?: return null
 
         val isInTable = isTableRow(
-            text = host.buffer.text.toString(),
-            offset = host.buffer.selection.min
+            host.buffer.text.toString(),
+            host.buffer.selection.min
         )
 
         val isVideo = !isInTable && YouTubeLinks.idOf(url = link.address) != null
@@ -217,12 +217,12 @@ internal class EditorPieces(
 
         host.reduce {
             it.copy(
-                pieceDraft = draft.copy(content = link),
+                pieceDraft = draft.copy(link),
                 pickerPurpose = PickerPurpose.PIECE_LINK
             )
         }
 
-        host.emit(effect = EditorEffect.RequestNoteLink)
+        host.emit(EditorEffect.RequestNoteLink)
     }
 
     /**
@@ -231,27 +231,26 @@ internal class EditorPieces(
      */
     fun takeNote(note: FormatAction.NoteLink) {
         when (host.state.value.pickerPurpose) {
-            PickerPurpose.NOTE_EMBED -> embed(note = note)
-            PickerPurpose.PIECE_LINK -> linkDraft(note = note)
-            PickerPurpose.NOTE_LINK, null -> textEdits.format(action = note)
+            PickerPurpose.NOTE_EMBED -> embed(note)
+            PickerPurpose.PIECE_LINK -> linkDraft(note)
+            PickerPurpose.NOTE_LINK, null -> textEdits.format(note)
         }
     }
 
     /** A name that cannot be between `[[` and `]]` is left to be a link. */
     private fun embed(note: FormatAction.NoteLink) {
-        val markdown =
-            MarkdownPatterns.WIKI_EMBED_OPEN + note.target + MarkdownSyntax.WIKI_LINK_CLOSE
+        val markdown = MarkdownPatterns.WIKI_EMBED_OPEN + note.target + MarkdownSyntax.WIKI_LINK_CLOSE
 
-        val isEmbeddable = isWikiLinkable(target = note.target)
-        val action = if (isEmbeddable) FormatAction.Embed(markdown = markdown) else note
-        textEdits.format(action = action)
+        val isEmbeddable = isWikiLinkable(note.target)
+        val action = if (isEmbeddable) FormatAction.Embed(markdown) else note
+        textEdits.format(action)
     }
 
     /** The dialog's link leads to [note] now, and the dialog is back. */
     private fun linkDraft(note: FormatAction.NoteLink) {
         val changed = host.state.value.pieceDraft?.let { draft ->
             val link = draft.content as? PieceContent.Link
-            link?.let { draft.copy(content = linkTo(note = note, from = it)) } ?: draft
+            link?.let { draft.copy(linkTo(note, it)) } ?: draft
         }
 
         host.reduce { it.copy(pieceDraft = changed, pickerPurpose = null) }
@@ -268,12 +267,12 @@ internal class EditorPieces(
     private fun linkTo(note: FormatAction.NoteLink, from: PieceContent.Link): PieceContent {
         val isOnlyName = from.text.isBlank() || from.text == from.address
         val text = if (isOnlyName) note.path.nameWithoutExtension else from.text
-        val wikiLink = PieceContent.Link(text = text, address = note.target, isNote = true)
-        val source = note.source?.takeUnless { isWikiLinkable(target = note.target) }
+        val wikiLink = PieceContent.Link(text, note.target, true)
+        val source = note.source?.takeUnless { isWikiLinkable(note.target) }
 
         // `[[C# notes]]` would lead to a heading of "C": the toolbar writes such a name as a Markdown link too.
-        val markdown = source?.let { markdownLink(label = text, target = note.path, source = it) }
-        return markdown?.let { PieceText.read(written = it) } ?: wikiLink
+        val markdown = source?.let { markdownLink(text, note.path, it) }
+        return markdown?.let { PieceText.read(it) } ?: wikiLink
     }
 
     private fun removeLink() {
@@ -281,41 +280,41 @@ internal class EditorPieces(
         val link = draft.content as? PieceContent.Link ?: return
 
         draft.range?.let {
-            textEdits.replaceIfStill(range = it, written = draft.written, replacement = link.text)
+            textEdits.replaceIfStill(it, draft.written, link.text)
         }
 
-        close(isCancelled = false)
+        close(false)
     }
 
     private fun resize(range: IntRange, width: Int?) {
-        val written = textEdits.textAt(range = range) ?: return
-        val resized = PieceText.withWidth(written = written, width = width)
-        textEdits.replaceIfStill(range = range, written = written, replacement = resized)
+        val written = textEdits.textAt(range) ?: return
+        val resized = PieceText.withWidth(written, width)
+        textEdits.replaceIfStill(range, written, resized)
     }
 
     private fun remove(range: IntRange) {
         if (textEdits.textAt(range = range) == null) return
-        val line = CardLines.lineOf(text = host.buffer.text, range = range)
+        val line = CardLines.lineOf(host.buffer.text, range)
 
         host.buffer.edit {
             replace(
-                start = line.first,
-                end = line.last + 1,
-                text = ""
+                line.first,
+                line.last + 1,
+                ""
             )
 
-            selection = TextRange(index = line.first.coerceAtMost(length))
+            selection = TextRange(line.first.coerceAtMost(length))
         }
 
-        host.emit(effect = EditorEffect.FocusText)
+        host.emit(EditorEffect.FocusText)
     }
 
     /** The dialog closes and the text takes the keyboard back, with the selection it had when nothing changed. */
     private fun close(isCancelled: Boolean) {
         if (host.state.value.pieceDraft == null) return
         host.reduce { it.copy(pieceDraft = null) }
-        textEdits.releasePickerSelection(isCancelled = isCancelled)
-        host.emit(effect = EditorEffect.FocusText)
+        textEdits.releasePickerSelection(isCancelled)
+        host.emit(EditorEffect.FocusText)
     }
 
     private companion object {

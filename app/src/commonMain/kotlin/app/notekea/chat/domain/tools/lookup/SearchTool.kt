@@ -25,68 +25,67 @@ class SearchTool(
     override val name = NAME
     override val description =
         "words to look for in the notes; you get the passages that match and every note that writes them."
-    override val arguments = listOf(ToolArgument(name = QUERY))
+    override val arguments = listOf(ToolArgument(QUERY))
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = QUERY)
+    ): String = call.text(QUERY)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val query = call.text(name = QUERY)
+        val query = call.text(QUERY)
 
         val passages = passageSearch
             .excerpts(context.vaultPath, context.looked, query)
             .valueOrNull()
             .orEmpty()
 
-        val shown = passages.take(n = PASSAGES)
+        val shown = passages.take(PASSAGES)
         context.passages += shown
 
         val lines = named(query = query, context = context) + shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
-        } + propertiesMatching(query = query, context = context) + writing(
-            query = query,
-            context = context
+        } + propertiesMatching(query, context) + writing(
+            query,
+            context
         )
 
-        if (lines.isEmpty()) return ToolResult(forModel = "search \"$query\": nothing found.")
+        if (lines.isEmpty()) return ToolResult("search \"$query\": nothing found.")
 
-        return ToolResult(forModel = "search \"$query\":\n" + lines.joinToString(separator = "\n"))
+        return ToolResult("search \"$query\":\n" + lines.joinToString("\n"))
     }
 
     // The passages are the best few: a task about every note that mentions a word needs them all, by name (the
     // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages).
     private suspend fun writing(query: String, context: ToolContext): List<String> {
         val cache = noteTextCache ?: return emptyList()
-        val words = wordsOf(text = query)
+        val words = wordsOf(query)
         if (words.isEmpty()) return emptyList()
 
         val bodies = cache
             .textsOf(context.vaultPath, context.looked.filter { it.file.path.isMarkdown })
-            .mapValues { (_, text) -> TextFolder.fold(text = text.body) }
+            .mapValues { (_, text) -> TextFolder.fold(text.body) }
 
-        val written = words.map { writtenAs(word = it, bodies = bodies.values) }
+        val written = words.map { writtenAs(it, bodies.values) }
 
         val names = bodies
             .filterValues { body ->
-                written.all { it.containsMatchIn(input = body) }
-            }
-            .keys
+                written.all { it.containsMatchIn(body) }
+            }.keys
             .map { it.bare() }
             .sorted()
 
         if (names.isEmpty()) return emptyList()
 
-        val shown = names.take(n = WRITING_NOTES).joinToString()
+        val shown = names.take(WRITING_NOTES).joinToString()
 
         val more = (names.size - WRITING_NOTES)
             .takeIf { it > 0 }
             ?.let { ", and $it more" }
             .orEmpty()
 
-        val said = words.joinToString(separator = " ")
+        val said = words.joinToString(" ")
 
         return listOf("Every note that writes \"$said\" (${names.size}): $shown$more")
     }
@@ -94,21 +93,21 @@ class SearchTool(
     // The notes and charts whose name writes every word of the query: "Study Cards" is the chart "Ecosistema Qwen y
     // Study Cards", not a contract whose passage writes the words.
     private fun named(query: String, context: ToolContext): List<String> {
-        val words = wordsOf(text = query)
+        val words = wordsOf(query)
         if (words.isEmpty()) return emptyList()
 
         val paths = context.looked.map { it.file.path } + context.charts
 
         val names = paths.distinct().filter { path ->
-            val name = TextFolder.fold(text = path.nameWithoutExtension)
-            words.all { wholeWord(word = it).containsMatchIn(input = name) }
+            val name = TextFolder.fold(path.nameWithoutExtension)
+            words.all { wholeWord(word = it).containsMatchIn(name) }
         }
 
         if (names.isEmpty()) return emptyList()
 
         val said = names.take(n = WRITING_NOTES).joinToString { path ->
             if (path.isChart) {
-                "${path.value.substringBeforeLast(delimiter = '.')} (a chart)"
+                "${path.value.substringBeforeLast('.')} (a chart)"
             } else {
                 path.bare()
             }
@@ -122,12 +121,12 @@ class SearchTool(
     // Of a plural's two singulars, the one the notes write: "notes" is "note" where the notes write "note", not
     // "not"; "reuniones" is "reunion", as no note writes "reunione".
     private fun writtenAs(word: String, bodies: Collection<String>): Regex {
-        val bare = word.removeSuffix(suffix = "s")
-        val stem = word.removeSuffix(suffix = "es")
-        val isBare = wholeWord(word = bare)
+        val bare = word.removeSuffix("s")
+        val stem = word.removeSuffix("es")
+        val isBare = wholeWord(bare)
 
         val isBareWritten = bare != word &&
-            bodies.any { isBare.containsMatchIn(input = it) }
+            bodies.any { isBare.containsMatchIn(it) }
 
         val forms = PluralForms
             .of(word = word, shortest = MIN_WORD)
@@ -135,39 +134,37 @@ class SearchTool(
                 isBareWritten &&
                     form == stem &&
                     form != bare
-            }
-            .joinToString(separator = "|") { Regex.escape(literal = it) }
+            }.joinToString("|") { Regex.escape(it) }
 
-        return Regex(pattern = "(?<![\\p{L}\\p{N}])(?:$forms)(?:s|es)?(?![\\p{L}\\p{N}])")
+        return Regex("(?<![\\p{L}\\p{N}])(?:$forms)(?:s|es)?(?![\\p{L}\\p{N}])")
     }
 
-    private fun wholeWord(word: String): Regex =
-        Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = word)}(?![\\p{L}\\p{N}])")
+    private fun wholeWord(word: String): Regex = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(word)}(?![\\p{L}\\p{N}])")
 
     // The words of a text, folded, split at every mark: split at spaces, commas, stops and "?" only, a word would
     // keep its quotes, its brackets or its "¿".
-    private fun wordsOf(text: String): Set<String> = TextFolder.words(
-        text = text,
-        minLength = MIN_WORD
-    ).toSet()
+    private fun wordsOf(text: String): Set<String> = TextFolder
+        .words(
+            text,
+            MIN_WORD
+        ).toSet()
 
     // The index reads a note's text, not its frontmatter: notes whose property values hold a word of the query.
     private fun propertiesMatching(query: String, context: ToolContext): List<String> {
-        val words = wordsOf(text = query)
+        val words = wordsOf(query)
 
         return context
             .looked
             .filter { note ->
-                val properties = NoteProperties.of(note = note).joinToString(separator = "\n")
-                val values = wordsOf(text = properties)
+                val properties = NoteProperties.of(note = note).joinToString("\n")
+                val values = wordsOf(properties)
 
                 words.any {
                     it in values
                 }
-            }
-            .take(n = PROPERTY_NOTES)
+            }.take(n = PROPERTY_NOTES)
             .map { note ->
-                val written = NoteProperties.of(note = note).joinToString(separator = "; ")
+                val written = NoteProperties.of(note = note).joinToString("; ")
                 "- ${note.file.path.nameWithoutExtension} (properties: $written)"
             }
     }

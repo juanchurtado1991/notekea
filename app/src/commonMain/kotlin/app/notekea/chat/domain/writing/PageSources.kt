@@ -26,14 +26,14 @@ internal object PageSources {
 
         if (unlinked.isEmpty()) return text
 
-        val lines = unlinked.joinToString(separator = "\n") { page ->
-            "- [${nameOf(page = page)}](${page.address})"
+        val lines = unlinked.joinToString("\n") { page ->
+            "- [${nameOf(page)}](${page.address})"
         }
 
         val body = text.trimEnd()
-        if (isSourcesLast(text = body)) return "$body\n$lines"
+        if (isSourcesLast(body)) return "$body\n$lines"
 
-        val heading = HEADINGS[SpokenLanguage.of(text = request)] ?: HEADING
+        val heading = HEADINGS[SpokenLanguage.of(request)] ?: HEADING
         return "$body\n\n## $heading\n$lines"
     }
 
@@ -41,7 +41,7 @@ internal object PageSources {
     // heading, a list each of whose items links a page or names a site ("- Rome2rio.com").
     private fun isSourcesLast(text: String): Boolean {
         val all = text.lines()
-        val heading = all.indexOfLast { LineMarks.of(line = it).isSectionHeading }
+        val heading = all.indexOfLast { LineMarks.of(it).isSectionHeading }
         if (heading < 0) return false
 
         val lines = all
@@ -56,8 +56,8 @@ internal object PageSources {
                 ?.trim()
                 ?.ifEmpty { null }
 
-            val isSite = item != null && SITE.containsMatchIn(input = item)
-            item != null && (PageLinks.ADDRESS.containsMatchIn(input = item) || isSite)
+            val isSite = item != null && SITE.containsMatchIn(item)
+            item != null && (PageLinks.ADDRESS.containsMatchIn(item) || isSite)
         }
     }
 
@@ -70,15 +70,14 @@ internal object PageSources {
                 LineMarks.of(line = it).run {
                     if (isHeading) headingTitle else it
                 }
-            }
-            .replace(regex = BRACKETS, replacement = "")
-            .take(n = MOST_TITLE)
+            }.replace(regex = BRACKETS, replacement = "")
+            .take(MOST_TITLE)
 
         return title.ifBlank {
             page
                 .address
                 .substringAfter(delimiter = "://")
-                .substringBefore(delimiter = '/')
+                .substringBefore('/')
         }
     }
 
@@ -92,9 +91,9 @@ internal object PageSources {
 
     // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
     private val SITE = Regex(
-        pattern = "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.\\p{L}{2,}\\b"
+        "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.\\p{L}{2,}\\b"
     )
 
     private const val MOST_TITLE = 100
-    private val BRACKETS = Regex(pattern = "[\\[\\]]")
+    private val BRACKETS = Regex("[\\[\\]]")
 }

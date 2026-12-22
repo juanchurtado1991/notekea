@@ -58,18 +58,18 @@ internal fun QueryRules(
     onAddingChange: (Boolean) -> Unit,
     onIntent: (QueryIntent) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         filters.forEachIndexed { index, filter ->
             QueryRule(
-                catalog = catalog,
-                onWhole = {
+                catalog,
+                {
                     onIntent(
-                        QueryIntent.OnFilterChange(index = index, filter = it)
+                        QueryIntent.OnFilterChange(index, it)
                     )
                 },
-                onRemove = { onIntent(QueryIntent.OnFilterRemove(index = index)) },
-                filter = filter,
-                onAdd = { onAddingChange(true) }.takeIf {
+                { onIntent(QueryIntent.OnFilterRemove(index)) },
+                filter,
+                { onAddingChange(true) }.takeIf {
                     index == filters.lastIndex && !isAdding
                 }
             )
@@ -77,16 +77,16 @@ internal fun QueryRules(
 
         fun addFilter(filter: QueryFilter) {
             onAddingChange(false)
-            onIntent(QueryIntent.OnFilterAdd(filter = filter))
+            onIntent(QueryIntent.OnFilterAdd(filter))
         }
 
         if (isAdding) {
             QueryRule(
-                catalog = catalog,
-                onWhole = { addFilter(it) },
-                onRemove = { onAddingChange(false) },
-                filter = null,
-                onAdd = null
+                catalog,
+                { addFilter(it) },
+                { onAddingChange(false) },
+                null,
+                null
             )
         }
     }
@@ -102,49 +102,49 @@ private fun QueryRule(
     onAdd: (() -> Unit)?
 ) {
     var draft by remember(filter) {
-        mutableStateOf(value = filter ?: QueryRuleDrafts.newRule(catalog = catalog))
+        mutableStateOf(filter ?: QueryRuleDrafts.newRule(catalog))
     }
 
-    val kind = QueryRuleDrafts.kindOf(filter = draft, catalog = catalog)
+    val kind = QueryRuleDrafts.kindOf(draft, catalog)
 
     val change = { changed: QueryFilter ->
         draft = changed
 
         val isReady = QueryRuleDrafts.isWhole(
-            filter = changed,
-            kind = QueryRuleDrafts.kindOf(filter = changed, catalog = catalog)
+            changed,
+            QueryRuleDrafts.kindOf(changed, catalog)
         )
 
         if (changed != filter && isReady) onWhole(changed)
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = NotekeaDimensions.SpacingM,
-            vertical = NotekeaDimensions.SpacingXs / 2
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingM,
+            NotekeaDimensions.SpacingXs / 2
         ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         QueryPopup(
-            text = fieldLabel(filter = draft),
-            sections = fieldSections(catalog = catalog, draft = draft, onChange = change),
-            modifier = Modifier.width(width = POPUP_WIDTH_DP.dp)
+            fieldLabel(draft),
+            fieldSections(catalog, draft, change),
+            Modifier.width(POPUP_WIDTH_DP.dp)
         )
 
         QueryPopup(
-            text = conditionLabel(condition = draft.condition),
-            sections = listOf(
-                conditionItems(draft = draft, kind = kind, onChange = change)
+            conditionLabel(draft.condition),
+            listOf(
+                conditionItems(draft, kind, change)
             ),
-            modifier = Modifier.width(width = POPUP_WIDTH_DP.dp)
+            Modifier.width(POPUP_WIDTH_DP.dp)
         )
 
-        Box(modifier = Modifier.weight(weight = 1f)) {
-            RuleValue(draft = draft, kind = kind, catalog = catalog, onChange = change)
+        Box(Modifier.weight(1f)) {
+            RuleValue(draft, kind, catalog, change)
         }
 
-        RuleActions(onRemove = onRemove, onAdd = onAdd)
+        RuleActions(onRemove, onAdd)
     }
 }
 
@@ -152,26 +152,26 @@ private fun QueryRule(
 @Composable
 private fun RuleActions(onRemove: () -> Unit, onAdd: (() -> Unit)?) {
     NotekeaIconButton(
-        icon = NotekeaIcons.RemoveRow,
-        label = stringResource(resource = Res.string.query_remove_filter),
-        onClick = onRemove
+        NotekeaIcons.RemoveRow,
+        stringResource(Res.string.query_remove_filter),
+        onRemove
     )
 
     if (onAdd == null) {
-        Spacer(modifier = Modifier.size(size = NotekeaDimensions.CompactControlSize))
+        Spacer(Modifier.size(NotekeaDimensions.CompactControlSize))
     } else {
         NotekeaIconButton(
-            icon = NotekeaIcons.AddRow,
-            label = stringResource(resource = Res.string.query_add_filter),
-            onClick = onAdd
+            NotekeaIcons.AddRow,
+            stringResource(Res.string.query_add_filter),
+            onAdd
         )
     }
 }
 
 @Composable
 private fun fieldLabel(filter: QueryFilter): String = when (filter.condition) {
-    QueryCondition.IN_FOLDER -> stringResource(resource = Res.string.query_filter_folder)
-    QueryCondition.HAS_TAG -> stringResource(resource = Res.string.query_filter_tag)
+    QueryCondition.IN_FOLDER -> stringResource(Res.string.query_filter_folder)
+    QueryCondition.HAS_TAG -> stringResource(Res.string.query_filter_tag)
     else -> filter.property
 }
 
@@ -183,17 +183,17 @@ private fun fieldSections(
     onChange: (QueryFilter) -> Unit
 ): List<List<NotekeaMenuItem>> {
     val choose = { field: QueryFilter ->
-        if (!QueryRuleDrafts.isSameField(field = field, draft = draft)) onChange(field)
+        if (!QueryRuleDrafts.isSameField(field, draft)) onChange(field)
     }
 
     val noteItems = listOfNotNull(
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.query_filter_folder),
+            label = stringResource(Res.string.query_filter_folder),
             onClick = { choose(QueryRuleDrafts.FOLDER_RULE) },
             isChecked = draft.condition == QueryCondition.IN_FOLDER
         ).takeIf { catalog.folders.isNotEmpty() },
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.query_filter_tag),
+            label = stringResource(Res.string.query_filter_tag),
             onClick = { choose(QueryRuleDrafts.TAG_RULE) },
             isChecked = draft.condition == QueryCondition.HAS_TAG
         ).takeIf { catalog.tags.isNotEmpty() }
@@ -201,8 +201,8 @@ private fun fieldSections(
 
     val keyItems = catalog.keys.map { key ->
         NotekeaMenuItem(
-            label = key.name,
-            onClick = { choose(QueryRuleDrafts.ruleOn(key = key)) },
+            key.name,
+            { choose(QueryRuleDrafts.ruleOn(key)) },
             isChecked = draft.property == key.name
         )
     }
@@ -219,9 +219,9 @@ private fun conditionItems(
 ): List<NotekeaMenuItem> {
     return QueryRuleDrafts.conditionsOf(draft = draft, kind = kind).map { condition ->
         NotekeaMenuItem(
-            label = conditionLabel(condition = condition),
-            onClick = {
-                onChange(QueryRuleDrafts.withCondition(draft = draft, condition = condition))
+            conditionLabel(condition),
+            {
+                onChange(QueryRuleDrafts.withCondition(draft, condition))
             },
             isChecked = condition == draft.condition
         )
@@ -238,7 +238,7 @@ private fun RuleValue(
 ) {
     val choose = { value: String -> onChange(draft.copy(value = value)) }
 
-    val choice = draft.value.ifEmpty { stringResource(resource = Res.string.query_choose) }
+    val choice = draft.value.ifEmpty { stringResource(Res.string.query_choose) }
 
     when {
         !draft.condition.needsValue -> {}
@@ -262,11 +262,11 @@ private fun RuleValue(
         }
 
         kind == QueryValueKind.CHECKBOX -> {
-            CheckboxValue(value = draft.value, onChoose = choose)
+            CheckboxValue(draft.value, choose)
         }
 
         else -> {
-            TypedValue(value = draft.value, kind = kind, onCommit = choose)
+            TypedValue(draft.value, kind, choose)
         }
     }
 }
@@ -279,48 +279,48 @@ private fun ChoiceValue(
     onChoose: (String) -> Unit
 ) {
     QueryPopup(
-        text = text,
-        sections = listOf(
+        text,
+        listOf(
             values.map {
                 NotekeaMenuItem(
-                    label = it,
-                    onClick = { onChoose(it) },
+                    it,
+                    { onChoose(it) },
                     isChecked = it == chosen
                 )
             }
         ),
-        modifier = Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth()
     )
 }
 
 @Composable
 private fun CheckboxValue(value: String, onChoose: (String) -> Unit) {
-    val yes = stringResource(resource = Res.string.query_yes)
-    val no = stringResource(resource = Res.string.query_no)
+    val yes = stringResource(Res.string.query_yes)
+    val no = stringResource(Res.string.query_no)
 
     val text = when (value) {
         QueryRuleDrafts.TRUE -> yes
         QueryRuleDrafts.FALSE -> no
-        else -> stringResource(resource = Res.string.query_choose)
+        else -> stringResource(Res.string.query_choose)
     }
 
     QueryPopup(
-        text = text,
-        sections = listOf(
+        text,
+        listOf(
             listOf(
                 NotekeaMenuItem(
-                    label = yes,
-                    onClick = { onChoose(QueryRuleDrafts.TRUE) },
+                    yes,
+                    { onChoose(QueryRuleDrafts.TRUE) },
                     isChecked = value == QueryRuleDrafts.TRUE
                 ),
                 NotekeaMenuItem(
-                    label = no,
-                    onClick = { onChoose(QueryRuleDrafts.FALSE) },
+                    no,
+                    { onChoose(QueryRuleDrafts.FALSE) },
                     isChecked = value == QueryRuleDrafts.FALSE
                 )
             )
         ),
-        modifier = Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth()
     )
 }
 
@@ -328,11 +328,11 @@ private fun CheckboxValue(value: String, onChoose: (String) -> Unit) {
 private fun TypedValue(value: String, kind: QueryValueKind, onCommit: (String) -> Unit) {
     NotekeaFieldFrame {
         NotekeaPropertyField(
-            value = value,
-            onCommit = { onCommit(it.trim()) },
-            placeholder = stringResource(resource = Res.string.query_value),
+            value,
+            { onCommit(it.trim()) },
+            placeholder = stringResource(Res.string.query_value),
             isValid = {
-                it.isBlank() || QueryRuleDrafts.fits(text = it.trim(), kind = kind)
+                it.isBlank() || QueryRuleDrafts.fits(it.trim(), kind)
             }
         )
     }
@@ -345,11 +345,11 @@ private fun QueryRulesPreview() {
         val state = QueryPreviewData.state
 
         QueryRules(
-            filters = state.query.filters,
-            catalog = state.catalog,
-            isAdding = false,
-            onAddingChange = {},
-            onIntent = {}
+            state.query.filters,
+            state.catalog,
+            false,
+            {},
+            {}
         )
     }
 }

@@ -12,22 +12,21 @@ import com.ghost.serialization.exception.GhostJsonException
  * of long answers are more than their room) keep the ones written whole.
  */
 class GhostCardsReader : CardsReader {
-    override fun read(json: String): List<WrittenCard>? =
-        cardsOf(json = json) ?: cardsOf(json = closed(json = json))
+    override fun read(json: String): List<WrittenCard>? = cardsOf(json) ?: cardsOf(closed(json))
 
     override fun chosen(json: String): ChosenLines? = try {
         val worth = Ghost.deserialize<WorthDto>(json)
 
         ChosenLines(
-            language = worth.language.trim(),
-            lines = worth.lines
+            worth.language.trim(),
+            worth.lines
         )
     } catch (_: GhostJsonException) {
         null
     }
 
     override fun kind(json: String): CardKind? = try {
-        CardKind.ofId(id = Ghost.deserialize<KindDto>(json).kind.trim())
+        CardKind.ofId(Ghost.deserialize<KindDto>(json).kind.trim())
     } catch (_: GhostJsonException) {
         null
     }
@@ -38,9 +37,9 @@ class GhostCardsReader : CardsReader {
             .cards
             .map {
                 WrittenCard(
-                    question = it.question.trim(),
-                    answer = it.answer.trim(),
-                    subject = it.subject.trim()
+                    it.question.trim(),
+                    it.answer.trim(),
+                    it.subject.trim()
                 )
             }
     } catch (_: GhostJsonException) {
@@ -48,8 +47,7 @@ class GhostCardsReader : CardsReader {
     }
 
     // What follows the last card written whole is left out, and the list and the reply are closed.
-    private fun closed(json: String): String =
-        json.substringBeforeLast(delimiter = CARD_END) + LIST_END
+    private fun closed(json: String): String = json.substringBeforeLast(delimiter = CARD_END) + LIST_END
 
     private companion object {
         const val CARD_END = "},"

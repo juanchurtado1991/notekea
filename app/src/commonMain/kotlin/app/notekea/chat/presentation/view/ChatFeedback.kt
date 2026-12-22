@@ -50,27 +50,27 @@ internal fun ChatFeedback(
     feedback: AnswerFeedback?,
     onSave: (() -> Unit)? = null
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Row {
             NotekeaIconButton(
-                icon = NotekeaIcons.ChatGood,
-                label = replyString(resource = Res.string.chat_feedback_good),
-                onClick = { onRate(true) },
+                NotekeaIcons.ChatGood,
+                replyString(Res.string.chat_feedback_good),
+                { onRate(true) },
                 isMarked = feedback?.isGood == true
             )
 
             NotekeaIconButton(
-                icon = NotekeaIcons.ChatBad,
-                label = replyString(resource = Res.string.chat_feedback_bad),
-                onClick = { onRate(false) },
+                NotekeaIcons.ChatBad,
+                replyString(Res.string.chat_feedback_bad),
+                { onRate(false) },
                 isMarked = feedback?.isGood == false
             )
 
             // Beside the thumbs, quiet.
             if (onSave != null) {
                 NotekeaButton(
-                    text = replyString(resource = Res.string.chat_answer_save),
-                    onClick = onSave,
+                    replyString(Res.string.chat_answer_save),
+                    onSave,
                     style = NotekeaButtonStyle.TEXT
                 )
             }
@@ -79,25 +79,25 @@ internal fun ChatFeedback(
         val isBad = feedback?.isGood == false
 
         when {
-            isBad && feedback.expected == null -> Expected(onExpected = onExpected)
-            isBad -> NotekeaMutedText(text = replyString(resource = Res.string.chat_feedback_noted))
+            isBad && feedback.expected == null -> Expected(onExpected)
+            isBad -> NotekeaMutedText(replyString(Res.string.chat_feedback_noted))
         }
     }
 }
 
 @Composable
 private fun Expected(onExpected: (FeedbackExpected) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         NotekeaMutedText(
-            text = replyString(resource = Res.string.chat_feedback_expected),
+            replyString(Res.string.chat_feedback_expected),
             style = MaterialTheme.typography.bodyMedium
         )
 
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             FeedbackExpected.entries.forEach { expected ->
                 NotekeaButton(
-                    text = replyString(resource = labelOf(expected = expected)),
-                    onClick = { onExpected(expected) },
+                    replyString(labelOf(expected)),
+                    { onExpected(expected) },
                     style = NotekeaButtonStyle.SECONDARY
                 )
             }
@@ -130,6 +130,6 @@ internal val FEEDBACK_SPANISH: Map<StringResource, StringResource> = mapOf(
 @Composable
 private fun ChatFeedbackPreview() {
     NotekeaPreviewThemes {
-        ChatFeedback(feedback = AnswerFeedback(isGood = false), onRate = {}, onExpected = {})
+        ChatFeedback(feedback = AnswerFeedback(false), onRate = {}, onExpected = {})
     }
 }

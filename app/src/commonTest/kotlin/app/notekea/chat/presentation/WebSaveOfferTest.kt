@@ -17,41 +17,41 @@ import kotlin.test.assertEquals
  */
 class WebSaveOfferTest {
     private val asked = ChatEntry(
-        id = 1,
-        question = "busca en internet cómo cultivar tomates en macetas",
-        scope = ChatScope.VAULT,
-        step = ChatStep.WRITING,
-        answer = "",
-        sources = emptyList(),
-        scopeName = null,
-        outcome = null,
-        error = null
+        1,
+        "busca en internet cómo cultivar tomates en macetas",
+        ChatScope.VAULT,
+        ChatStep.WRITING,
+        "",
+        emptyList(),
+        null,
+        null,
+        null
     )
 
     @Test
     fun `the offer stands on the answer from pages, not reloaded, and goes once answered`() {
-        val page = ReadPage(address = "https://example.org/tomates", text = "Tomates en macetas")
+        val page = ReadPage("https://example.org/tomates", "Tomates en macetas")
 
         val answered = asked.after(
-            step = AgentStep.Finished(summary = "Usa macetas grandes.", pages = listOf(page))
+            AgentStep.Finished("Usa macetas grandes.", pages = listOf(page))
         )
 
         var closed = answered
 
         EntryFeedback.on(
-            intent = ChatIntent.OnWebSaveClose(id = 1),
-            update = { _, change -> closed = change(closed) },
-            keep = {}
+            ChatIntent.OnWebSaveClose(1),
+            { _, change -> closed = change(closed) },
+            {}
         )
 
         val reloaded = ChatEntry.of(
-            turn = answered.toTurn(),
-            id = 1
+            answered.toTurn(),
+            1
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf(answered.isSaveOffered, closed.isSaveOffered, reloaded.isSaveOffered)
+            listOf(true, false, false),
+            listOf(answered.isSaveOffered, closed.isSaveOffered, reloaded.isSaveOffered)
         )
     }
 }

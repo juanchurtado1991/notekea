@@ -31,126 +31,126 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val viewModel by lazy {
         TemplatePickerViewModel(
-            vaultPath = VAULT,
-            vaultSettings = settings,
-            createTemplatesFolder = CreateTemplatesFolderUseCase(
-                vaultSettingsReader = settings,
-                noteFileOperations = operations,
-                noteContentStore = store
+            VAULT,
+            settings,
+            CreateTemplatesFolderUseCase(
+                settings,
+                operations,
+                store
             ),
-            fuzzyMatcher = FuzzyMatcher()
+            FuzzyMatcher()
         )
     }
 
     @Test
     fun `it lists the folder's templates, typing finds them by name, and Enter chooses one for its target`() =
         runPickerTest {
-            val effects = effectsOf(viewModel = viewModel)
-            send(intent = TemplatePickerIntent.OnTreeChange(tree = TREE))
+            val effects = effectsOf(viewModel)
+            send(TemplatePickerIntent.OnTreeChange(TREE))
 
             send(
-                intent = TemplatePickerIntent.OnOpen(
-                    target = TemplateTarget.NewNote(folder = PROJECTS)
+                TemplatePickerIntent.OnOpen(
+                    TemplateTarget.NewNote(PROJECTS)
                 )
             )
 
             val all = names()
-            send(intent = TemplatePickerIntent.OnQueryChange(query = "wkr"))
+            send(TemplatePickerIntent.OnQueryChange("wkr"))
             val found = names()
-            send(intent = TemplatePickerIntent.OnConfirm)
+            send(TemplatePickerIntent.OnConfirm)
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     listOf("Meeting notes", "Work/Weekly review"),
                     listOf("Work/Weekly review"),
                     listOf(
                         TemplatePickerEffect.TemplateChosen(
-                            template = RelativePath(value = "templates/Work/Weekly review.md"),
-                            target = TemplateTarget.NewNote(folder = PROJECTS)
+                            RelativePath("templates/Work/Weekly review.md"),
+                            TemplateTarget.NewNote(PROJECTS)
                         )
                     ),
                     false
                 ),
-                actual = listOf(all, found, effects.toList(), viewModel.state.value.isOpen)
+                listOf(all, found, effects.toList(), viewModel.state.value.isOpen)
             )
         }
 
     @Test
     fun `the vault's settings name the folder, read again at every opening`() = runPickerTest {
-        send(intent = TemplatePickerIntent.OnTreeChange(tree = TREE))
-        settings.templates = TemplateSettings.DEFAULT.copy(folder = "Snippets")
-        send(intent = TemplatePickerIntent.OnOpen(target = TemplateTarget.CurrentNote))
+        send(TemplatePickerIntent.OnTreeChange(TREE))
+        settings.templates = TemplateSettings.DEFAULT.copy("Snippets")
+        send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
 
         assertEquals(
-            expected = Triple("Snippets", false, emptyList()),
-            actual = Triple(viewModel.state.value.folder, viewModel.state.value.hasFolder, names())
+            Triple("Snippets", false, emptyList()),
+            Triple(viewModel.state.value.folder, viewModel.state.value.hasFolder, names())
         )
     }
 
     @Test
-    fun `without a templates folder, Create makes it with the example, which is listed at once`() =
-        runPickerTest {
-            send(intent = TemplatePickerIntent.OnTreeChange(tree = VaultTree.EMPTY))
-            send(intent = TemplatePickerIntent.OnOpen(target = TemplateTarget.CurrentNote))
-            val before = viewModel.state.value.hasFolder
+    fun `without a templates folder, Create makes it with the example, which is listed at once`() = runPickerTest {
+        send(TemplatePickerIntent.OnTreeChange(VaultTree.EMPTY))
+        send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
+        val before = viewModel.state.value.hasFolder
 
-            send(
-                intent = TemplatePickerIntent.OnCreateFolderClick(
-                    exampleName = "Meeting notes",
-                    exampleText = "# {{title}}"
-                )
+        send(
+            TemplatePickerIntent.OnCreateFolderClick(
+                "Meeting notes",
+                "# {{title}}"
             )
+        )
 
-            assertEquals(
-                expected = listOf(false, true, listOf("Meeting notes"), "# {{title}}"),
-                actual = listOf(
-                    before,
-                    viewModel.state.value.hasFolder,
-                    names(),
-                    store.texts[RelativePath(value = "templates/Meeting notes.md")]
-                )
+        assertEquals(
+            listOf(false, true, listOf("Meeting notes"), "# {{title}}"),
+            listOf(
+                before,
+                viewModel.state.value.hasFolder,
+                names(),
+                store.texts[RelativePath("templates/Meeting notes.md")]
             )
-        }
+        )
+    }
 
     @Test
     fun `closing without choosing says so, and an empty folder or a search matching nothing is told apart`() =
         runPickerTest {
-            val effects = effectsOf(viewModel = viewModel)
+            val effects = effectsOf(viewModel)
 
             send(
-                intent = TemplatePickerIntent.OnTreeChange(
-                    tree = VaultTree.EMPTY.withFolder(path = TEMPLATES)
+                TemplatePickerIntent.OnTreeChange(
+                    VaultTree.EMPTY.withFolder(TEMPLATES)
                 )
             )
 
-            send(intent = TemplatePickerIntent.OnOpen(target = TemplateTarget.CurrentNote))
+            send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
             val empty = viewModel.state.value.hasFolder to viewModel.state.value.hasTemplates
-            send(intent = TemplatePickerIntent.OnTreeChange(tree = TREE))
-            send(intent = TemplatePickerIntent.OnQueryChange(query = "zzz"))
+            send(TemplatePickerIntent.OnTreeChange(TREE))
+            send(TemplatePickerIntent.OnQueryChange("zzz"))
             val noMatch = viewModel.state.value.hasTemplates to names()
-            send(intent = TemplatePickerIntent.OnClose)
+            send(TemplatePickerIntent.OnClose)
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     true to false,
                     true to emptyList<String>(),
                     listOf(TemplatePickerEffect.Dismissed)
                 ),
-                actual = listOf(empty, noMatch, effects.toList())
+                listOf(empty, noMatch, effects.toList())
             )
         }
 
-    private fun names(): List<String> = viewModel.state.value.rows.map { it.name }
+    private fun names(): List<String> = viewModel.state.value.rows
+        .map { it.name }
 
     private fun TestScope.send(intent: TemplatePickerIntent) {
-        viewModel.onIntent(intent = intent)
+        viewModel.onIntent(intent)
         advanceUntilIdle()
         // The effects' collector runs in the background scope, which waiting until idle does not wait for.
         runCurrent()
     }
 
     private fun runPickerTest(body: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         try {
             body()
@@ -160,15 +160,14 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
     }
 
     companion object {
-        private val PROJECTS = RelativePath(value = "Projects")
-        private val TEMPLATES = RelativePath(value = "templates")
+        private val PROJECTS = RelativePath("Projects")
+        private val TEMPLATES = RelativePath("templates")
         private val TREE = listOf(
             "templates/Meeting notes.md",
             "templates/Work/Weekly review.md",
             "Projects/Plan.md"
-        )
-            .fold(initial = VaultTree.EMPTY) { tree, path ->
-                tree.withNote(note = entry(path = path))
-            }
+        ).fold(VaultTree.EMPTY) { tree, path ->
+            tree.withNote(entry(path))
+        }
     }
 }

@@ -9,7 +9,7 @@ import androidx.compose.ui.focus.FocusRequester
  * question field without a model, no outline without headings) is no error: it only stays unfocused.
  */
 suspend fun FocusRequester.requestFocusWhenLaidOut(frames: Int): Boolean {
-    repeat(times = frames) {
+    repeat(frames) {
         withFrameNanos { }
 
         val isFocused = try {

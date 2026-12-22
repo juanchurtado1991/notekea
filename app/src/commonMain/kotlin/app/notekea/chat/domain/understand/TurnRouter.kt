@@ -25,7 +25,7 @@ class TurnRouter(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
-    private val reader = RequestReader(llmEngine = llmEngine, modelJson = modelJson)
+    private val reader = RequestReader(llmEngine, modelJson)
 
     /**
      * The request a turn works on: [task], or the [earlier] one and [task] when [task] only goes on with it ("créala"
@@ -35,30 +35,30 @@ class TurnRouter(
         if (earlier.isNullOrBlank()) return task
 
         val isFollowing = saysYes(
-            messages = RouterQuestions.followsOf(task = task, earlier = earlier),
-            field = FOLLOWS
+            RouterQuestions.followsOf(task, earlier),
+            FOLLOWS
         )
 
         return if (isFollowing) "$earlier${PastedText.GOES_ON}$task" else task
     }
 
     suspend fun route(task: String, skills: List<Skill>): TurnRoute {
-        val asked = reader.of(task = task)
+        val asked = reader.of(task)
 
         val route = (
-            changeAskedLast(task = task, skills = skills, asked = asked)
-                ?: workOf(task = task, skills = skills, asked = asked)
-            ).copy(asked = asked)
+            changeAskedLast(task, skills, asked)
+                ?: workOf(task, skills, asked)
+        ).copy(asked = asked)
 
         if (route.kind !in WEB_WORKS) return route
 
         // The web's offer taken asks for it by the app's own words: copied by the model, a long question may be cut,
         // and the notes searched again.
-        val isOffered = WebAsked.isOfferTaken(task = task)
+        val isOffered = WebAsked.isOfferTaken(task)
 
         // A page's address the person writes asks for the web by itself, but of a change, which reads that page alone
         // ([Toolsets]); otherwise the model says from the words.
-        val isPaged = route.kind != WorkKind.ORGANIZE && WebAsked.pagesOf(task = task).isNotEmpty()
+        val isPaged = route.kind != WorkKind.ORGANIZE && WebAsked.pagesOf(task).isNotEmpty()
 
         val isWeb =
             isOffered ||
@@ -67,7 +67,7 @@ class TurnRouter(
 
         // The web only when the person asks for it: otherwise the notes answer, and a question they do not hold offers
         // the web.
-        val aboutPerson = if (isWeb) isAboutPerson(task = task) else null
+        val aboutPerson = if (isWeb) isAboutPerson(task) else null
         val isPrivate = aboutPerson == true
 
         // "Busca en internet: como arreglo un iphone" asks how, yet the web in its words: a search, never help with
@@ -76,12 +76,12 @@ class TurnRouter(
         val kind = if (isSearch) WorkKind.WEB else route.kind
 
         if (isWeb && !isPrivate) {
-            return route.copy(kind = kind, isWeb = true, aboutPerson = aboutPerson)
+            return route.copy(kind, isWeb = true, aboutPerson = aboutPerson)
         }
 
         // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
         return route.copy(
-            kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind,
+            if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind,
             isPrivate = isPrivate,
             aboutPerson = aboutPerson
         )
@@ -89,38 +89,38 @@ class TurnRouter(
 
     /** Whether [task] asks to find out about a private person: the web is never searched nor offered for one. */
     suspend fun isAboutPerson(task: String): Boolean = saysYes(
-        messages = RouterQuestions.personOf(task = task),
-        field = PERSON
+        RouterQuestions.personOf(task),
+        PERSON
     )
 
     /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
-        messages = RouterQuestions.saveOf(task = task, answer = answer),
-        field = SAVE
+        RouterQuestions.saveOf(task, answer),
+        SAVE
     )
 
     /** Whether [task] takes the chat's offer to search the web for [question], in any words: "dale", "yes please". */
     suspend fun isSearchTaken(task: String, question: String): Boolean = saysYes(
-        messages = RouterQuestions.searchesOf(task = task, question = question),
-        field = SEARCHES
+        RouterQuestions.searchesOf(task, question),
+        SEARCHES
     )
 
     private suspend fun workOf(task: String, skills: List<Skill>, asked: Asked?): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.
         val longest = skills
-            .map { modelJson.quoted(text = it.name) }
+            .map { modelJson.quoted(it.name) }
             .maxByOrNull { it.length }
             .orEmpty()
 
-        val tokens = ROUTE_TOKENS + llmEngine.countTokens(text = longest)
+        val tokens = ROUTE_TOKENS + llmEngine.countTokens(longest)
 
         val fields = ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = messagesOf(task = task, skills = skills),
-            maxTokens = tokens,
-            schema = schemaOf(skills = skills)
-        ) ?: return routeOf(kind = WorkKind.ASK, skills = skills, skill = null)
+            llmEngine,
+            modelJson,
+            messagesOf(task, skills),
+            tokens,
+            schemaOf(skills)
+        ) ?: return routeOf(WorkKind.ASK, skills, null)
 
         val skill = skills.firstOrNull { skill ->
             skill.name == fields[SKILL]
@@ -131,24 +131,23 @@ class TurnRouter(
             it.written == fields[WORK]
         } ?: WorkKind.ASK
 
-        val kind = if (isAnswered(said = said, task = task, skill = skill, asked = asked)) {
+        val kind = if (isAnswered(said, task, skill, asked)) {
             WorkKind.ASK
         } else {
             said
         }
 
-        return routeOf(kind = kind, skills = skills, skill = skill)
+        return routeOf(kind, skills, skill)
     }
 
     // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart. With none
     // chosen, a router that failed too, every skill's tools are withheld, never all offered.
     private fun routeOf(kind: WorkKind, skills: List<Skill>, skill: Skill?): TurnRoute {
-        val withheld =
-            skills.flatMap { it.tools } - skill?.tools.orEmpty() + skill?.instead.orEmpty()
+        val withheld = skills.flatMap { it.tools } - skill?.tools.orEmpty() + skill?.instead.orEmpty()
 
         return TurnRoute(
-            kind = kind,
-            skill = skill,
+            kind,
+            skill,
             withheld = withheld.toSet()
         )
     }
@@ -177,11 +176,11 @@ class TurnRouter(
         val reply = "{\n  \"$field\": \"$YES\"\n}"
 
         val fields = ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = messages,
-            maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
-            schema = "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
+            llmEngine,
+            modelJson,
+            messages,
+            llmEngine.countTokens(text = reply) + SPARE_TOKENS,
+            "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
                 "\"required\":[\"$field\"]}"
         )
 
@@ -198,34 +197,34 @@ class TurnRouter(
         asked: Asked?
     ): TurnRoute? {
         if (PastedText.GOES_ON !in task) return null
-        val joined = workOf(task = task, skills = skills, asked = asked)
+        val joined = workOf(task, skills, asked)
         if (joined.kind != WorkKind.ASK) return joined
-        val message = task.substringAfterLast(delimiter = PastedText.GOES_ON)
-        val earlier = task.substringBeforeLast(delimiter = PastedText.GOES_ON)
+        val message = task.substringAfterLast(PastedText.GOES_ON)
+        val earlier = task.substringBeforeLast(PastedText.GOES_ON)
         val newest = "$message\n\n(Said after: $earlier. Route what this newest message asks.)"
-        val last = workOf(task = newest, skills = skills, asked = asked)
+        val last = workOf(newest, skills, asked)
         return if (last.kind in CHANGES) last else joined
     }
 
     private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
-        val kinds =
-            WorkKind.entries.joinToString(separator = "\n") { "- ${it.written}: ${it.description}" }
+        val kinds = WorkKind.entries.joinToString("\n") { "- ${it.written}: ${it.description}" }
 
-        val ways = skills.joinToString(separator = "\n") { "- ${it.name}: ${it.description}" }
+        val ways = skills.joinToString("\n") { "- ${it.name}: ${it.description}" }
 
         return listOf(
             ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = "You say how a request to a notes app is worked on. Reply with JSON. A request that " +
+                ChatRole.SYSTEM,
+                "You say how a request to a notes app is worked on. Reply with JSON. A request that " +
                     "asks to change anything at all is not ask, even when it first looks something up " +
                     "(find my recipes and tag them: organize). A question of how to do something in the app " +
                     "(how do I…, ¿cómo…?, is there a shortcut) or of what the chat can do is help, never done for " +
-                    "them. A request that names anything in the notes is never talk. A request with a note to write (in a " +
+                    "them. A request that names anything in the notes is never talk. A request with a note to write " +
+                    "(in a " +
                     "note X, make a note) is write, even when it compares or summarizes. Adding a task, a tag, " +
                     "a property or a link to a note is organize, never write.\n\n" +
                     "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
             ),
-            ChatMessage(role = ChatRole.USER, text = "Request: ${shownOf(task = task)}")
+            ChatMessage(ChatRole.USER, "Request: ${shownOf(task)}")
         )
     }
 
@@ -234,23 +233,23 @@ class TurnRouter(
     // that" and its 40 lines) is routed to ask, and nothing is saved.
     private fun shownOf(task: String): String {
         val given = PastedText
-            .of(request = task)
+            .of(task)
             ?.takeIf {
                 it.length > MOST_GIVEN * 2
             }
             ?: return task
 
-        val shown = "${given.take(n = MOST_GIVEN)}\n…\n${given.takeLast(n = MOST_GIVEN)}"
-        return task.replace(oldValue = given, newValue = shown)
+        val shown = "${given.take(MOST_GIVEN)}\n…\n${given.takeLast(MOST_GIVEN)}"
+        return task.replace(given, shown)
     }
 
     // A skill's name is the vault's own text, so it is quoted: written bare, one holding a quote breaks the schema
     // and every turn is routed to ask.
     private fun schemaOf(skills: List<Skill>): String {
-        val kinds = WorkKind.entries.joinToString(separator = ",") { "\"${it.written}\"" }
+        val kinds = WorkKind.entries.joinToString(",") { "\"${it.written}\"" }
 
         val names = (skills.map { it.name } + NO_SKILL)
-            .joinToString(separator = ",") { modelJson.quoted(text = it) }
+            .joinToString(",") { modelJson.quoted(it) }
 
         return "{\"type\":\"object\",\"properties\":{\"$WORK\":{\"enum\":[$kinds]}," +
             "\"$SKILL\":{\"enum\":[$names]}},\"required\":[\"$WORK\",\"$SKILL\"]}"

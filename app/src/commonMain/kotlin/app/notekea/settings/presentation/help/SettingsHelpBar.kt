@@ -61,43 +61,43 @@ internal fun SettingsHelpBar(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.padding(all = NotekeaDimensions.SpacingL),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+        modifier.padding(NotekeaDimensions.SpacingL),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
         Text(
-            text = stringResource(resource = Res.string.settings_help_title),
+            stringResource(Res.string.settings_help_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
         if (state.model.canAsk) {
             Conversation(
-                state = state,
-                isSync = isSync,
-                onShow = onShow,
-                modifier = Modifier.weight(weight = 1f)
+                state,
+                isSync,
+                onShow,
+                Modifier.weight(1f)
             )
 
             NotekeaPromptField(
-                value = state.draft,
-                onValueChange = onDraftChange,
-                placeholder = stringResource(resource = Res.string.settings_help_hint),
-                sendLabel = stringResource(resource = Res.string.chat_send),
-                stopLabel = stringResource(resource = Res.string.chat_stop),
-                isRunning = state.isAnswering,
-                canSend = state.canAsk,
-                onSend = onAsk,
-                onStop = onStop,
-                modifier = Modifier.fillMaxWidth(),
-                isCompact = true
+                state.draft,
+                onDraftChange,
+                stringResource(Res.string.settings_help_hint),
+                stringResource(Res.string.chat_send),
+                stringResource(Res.string.chat_stop),
+                state.isAnswering,
+                state.canAsk,
+                onAsk,
+                onStop,
+                Modifier.fillMaxWidth(),
+                true
             )
         } else {
-            if (isSync) Reply(text = stringResource(resource = Res.string.settings_help_sync_steps))
+            if (isSync) Reply(stringResource(Res.string.settings_help_sync_steps))
 
             ModelNotice(
-                readiness = state.model,
-                onChooseModel = { onShow(SettingsPlace.AI_MODEL_SIZE) },
-                modifier = Modifier.weight(weight = 1f)
+                state.model,
+                { onShow(SettingsPlace.AI_MODEL_SIZE) },
+                Modifier.weight(1f)
             )
         }
     }
@@ -116,17 +116,17 @@ private fun Conversation(
     val scrollState = rememberScrollState()
 
     LaunchedEffect(state.exchanges, state.error) {
-        scrollState.animateScrollTo(value = scrollState.maxValue)
+        scrollState.animateScrollTo(scrollState.maxValue)
     }
 
-    NotekeaScrollArea(state = scrollState, modifier = modifier) {
+    NotekeaScrollArea(scrollState, modifier) {
         Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(state = scrollState),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            Modifier.fillMaxWidth().verticalScroll(scrollState),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
-            Reply(text = stringResource(resource = intro))
-            state.exchanges.forEach { exchange -> Exchange(exchange = exchange, onShow = onShow) }
-            state.error?.let { Problem(error = it) }
+            Reply(stringResource(intro))
+            state.exchanges.forEach { exchange -> Exchange(exchange, onShow) }
+            state.error?.let { Problem(it) }
         }
     }
 }
@@ -134,29 +134,29 @@ private fun Conversation(
 @Composable
 private fun Exchange(exchange: SettingsHelpExchange, onShow: (SettingsPlace) -> Unit) {
     Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.CenterEnd
+        Modifier.fillMaxWidth(),
+        Alignment.CenterEnd
     ) {
         Text(
-            text = exchange.question,
-            modifier = Modifier
+            exchange.question,
+            Modifier
                 .clip(shape = MaterialTheme.shapes.medium)
                 .background(color = MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(all = NotekeaDimensions.SpacingM),
+                .padding(NotekeaDimensions.SpacingM),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 
-    if (exchange.reply.isNotEmpty()) Reply(text = exchange.reply)
+    if (exchange.reply.isNotEmpty()) Reply(exchange.reply)
 
     exchange.place?.let { place ->
         NotekeaButton(
-            text = stringResource(
+            stringResource(
                 resource = Res.string.settings_help_show,
-                stringResource(resource = nameOf(place = place))
+                stringResource(nameOf(place))
             ),
-            onClick = { onShow(place) },
+            { onShow(place) },
             style = NotekeaButtonStyle.SECONDARY
         )
     }
@@ -165,15 +165,14 @@ private fun Exchange(exchange: SettingsHelpExchange, onShow: (SettingsPlace) -> 
 @Composable
 private fun Reply(text: String) {
     Text(
-        text = text,
-        modifier = Modifier
+        text,
+        Modifier
             .fillMaxWidth()
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = MaterialTheme.shapes.medium
-            )
-            .padding(all = NotekeaDimensions.SpacingM),
+            ).padding(NotekeaDimensions.SpacingM),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -187,7 +186,7 @@ private fun Problem(error: SettingsHelpError) {
     }
 
     Text(
-        text = stringResource(resource = message),
+        stringResource(message),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -198,23 +197,23 @@ private fun Problem(error: SettingsHelpError) {
 private fun SettingsHelpBarPreview() {
     NotekeaPreviewThemes {
         SettingsHelpBar(
-            state = SettingsHelpState(
-                exchanges = listOf(
+            SettingsHelpState(
+                listOf(
                     SettingsHelpExchange(
-                        question = "¿qué es un token?",
-                        reply = "Es una llave que Notekea usa en lugar de tu contraseña.",
-                        place = SettingsPlace.SYNC_TOKEN
+                        "¿qué es un token?",
+                        "Es una llave que Notekea usa en lugar de tu contraseña.",
+                        SettingsPlace.SYNC_TOKEN
                     )
                 )
             ),
-            isSync = true,
-            onDraftChange = {},
-            onAsk = {},
-            onStop = {},
-            onShow = {},
-            modifier = Modifier
+            true,
+            {},
+            {},
+            {},
+            {},
+            Modifier
                 .width(width = PREVIEW_WIDTH_DP.dp)
-                .height(height = PREVIEW_HEIGHT_DP.dp)
+                .height(PREVIEW_HEIGHT_DP.dp)
         )
     }
 }

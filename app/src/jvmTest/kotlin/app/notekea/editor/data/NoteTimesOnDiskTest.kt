@@ -21,10 +21,10 @@ import kotlin.time.Instant
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class NoteTimesOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val vault = createTempDirectory(prefix = TEMP_PREFIX)
+    private val vault = createTempDirectory(TEMP_PREFIX)
     private val reader = OkioNoteTimesReader(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        FileSystem.SYSTEM,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @AfterTest
@@ -41,18 +41,19 @@ class NoteTimesOnDiskTest {
             .createDirectories()
             .resolve("Café con leche.md")
 
-        note.writeText(text = "# Café\n")
+        note.writeText("# Café\n")
         Files.setLastModifiedTime(note, FileTime.fromMillis(MODIFIED.toEpochMilliseconds()))
 
         assertEquals(
-            expected = MODIFIED to NoteTimes(createdAt = null, modifiedAt = null),
-            actual = reader.times(
-                vaultPath = vault.toString(),
-                path = RelativePath(value = NOTE)
-            ).modifiedAt to
-                reader.times(
+            MODIFIED to NoteTimes(null, null),
+            reader
+                .times(
                     vaultPath = vault.toString(),
-                    path = RelativePath(value = "Gone.md")
+                    path = RelativePath(NOTE)
+                ).modifiedAt to
+                reader.times(
+                    vault.toString(),
+                    RelativePath("Gone.md")
                 )
         )
     }
@@ -60,6 +61,6 @@ class NoteTimesOnDiskTest {
     companion object {
         private const val NOTE = "Recipes/Café con leche.md"
         private const val TEMP_PREFIX = "notekea-times"
-        private val MODIFIED = Instant.parse(input = "2026-10-20T18:05:00Z")
+        private val MODIFIED = Instant.parse("2026-10-20T18:05:00Z")
     }
 }

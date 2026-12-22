@@ -12,53 +12,53 @@ import kotlin.test.assertEquals
 /** The notes a turn worked on, which a follow-up's "that note" may mean. */
 class TurnNotesTest {
     private val cited = AnswerSource(
-        number = 1,
-        note = RelativePath(value = "Recipes/Arepas.md"),
-        headingPath = emptyList(),
-        range = 0..10,
-        text = "Arepas"
+        1,
+        RelativePath("Recipes/Arepas.md"),
+        emptyList(),
+        0..10,
+        "Arepas"
     )
 
     private fun turn(outcome: ProposalOutcome) = ChatTurn(
-        question = "write a weekly menu",
-        scope = ChatScope.VAULT,
-        outcome = TurnOutcome.ACTED,
-        items = listOf(
-            TurnItem.Text(text = "Here it is [1].", sources = listOf(cited)),
+        "write a weekly menu",
+        ChatScope.VAULT,
+        TurnOutcome.ACTED,
+        listOf(
+            TurnItem.Text("Here it is [1].", listOf(cited)),
             TurnItem.Proposal(
-                changes = listOf(
+                listOf(
                     ProposedChange(
-                        kind = ActionKind.CREATE_NOTE,
-                        notes = emptyList(),
-                        start = "",
-                        title = "Menu"
+                        ActionKind.CREATE_NOTE,
+                        emptyList(),
+                        "",
+                        "Menu"
                     ),
                     ProposedChange(
-                        kind = ActionKind.CREATE_CHART,
-                        notes = listOf(RelativePath(value = "Menu flow.canvas")),
-                        start = "",
-                        title = "Menu flow"
+                        ActionKind.CREATE_CHART,
+                        listOf(RelativePath("Menu flow.canvas")),
+                        "",
+                        "Menu flow"
                     ),
                     ProposedChange(
-                        kind = ActionKind.REWRITE_NOTE,
-                        notes = listOf(RelativePath(value = "Home/Shopping.md")),
-                        start = "",
-                        title = null
+                        ActionKind.REWRITE_NOTE,
+                        listOf(RelativePath("Home/Shopping.md")),
+                        "",
+                        null
                     )
                 ),
-                outcome = outcome,
-                problem = null
+                outcome,
+                null
             )
         ),
-        scopeName = null
+        null
     )
 
     @Test
     fun `changed notes, a chart by its file, and cited ones only when nothing was changed`() {
         assertEquals(
-            expected = listOf("Menu", "Menu flow.canvas", "Home/Shopping") to listOf("Recipes/Arepas"),
-            actual = TurnNotes.of(turn = turn(ProposalOutcome.DONE)) to
-                TurnNotes.of(turn = turn(ProposalOutcome.CANCELLED))
+            listOf("Menu", "Menu flow.canvas", "Home/Shopping") to listOf("Recipes/Arepas"),
+            TurnNotes.of(turn = turn(ProposalOutcome.DONE)) to
+                TurnNotes.of(turn(ProposalOutcome.CANCELLED))
         )
     }
 
@@ -67,33 +67,33 @@ class TurnNotesTest {
     @Test
     fun `a note written from another is the new one, never the one it was written from`() {
         val summary = ChatTurn(
-            question = "summarize my Dune note in a new note",
-            scope = ChatScope.VAULT,
-            outcome = TurnOutcome.ACTED,
-            items = listOf(
+            "summarize my Dune note in a new note",
+            ChatScope.VAULT,
+            TurnOutcome.ACTED,
+            listOf(
                 TurnItem.Text(
-                    text = "Done [1].",
-                    sources = listOf(cited.copy(note = RelativePath(value = "Books/Dune.md")))
+                    "Done [1].",
+                    listOf(cited.copy(note = RelativePath("Books/Dune.md")))
                 ),
                 TurnItem.Proposal(
-                    changes = listOf(
+                    listOf(
                         ProposedChange(
-                            kind = ActionKind.WRITE_FROM_NOTES,
-                            notes = listOf(RelativePath(value = "Books/Dune.md")),
-                            start = "",
-                            title = "Summary of Dune"
+                            ActionKind.WRITE_FROM_NOTES,
+                            listOf(RelativePath("Books/Dune.md")),
+                            "",
+                            "Summary of Dune"
                         )
                     ),
-                    outcome = ProposalOutcome.DONE,
-                    problem = null
+                    ProposalOutcome.DONE,
+                    null
                 )
             ),
-            scopeName = null
+            null
         )
 
         assertEquals(
-            expected = listOf("Summary of Dune"),
-            actual = TurnNotes.of(turn = summary)
+            listOf("Summary of Dune"),
+            TurnNotes.of(summary)
         )
     }
 
@@ -101,38 +101,38 @@ class TurnNotesTest {
     @Test
     fun `a chart keeps the cited note meant, and a new note is named by its file`() {
         fun proposed(change: ProposedChange) = ChatTurn(
-            question = "draw it",
-            scope = ChatScope.VAULT,
-            outcome = TurnOutcome.ACTED,
-            items = listOf(
-                TurnItem.Text(text = "Done [1].", sources = listOf(cited)),
+            "draw it",
+            ChatScope.VAULT,
+            TurnOutcome.ACTED,
+            listOf(
+                TurnItem.Text("Done [1].", listOf(cited)),
                 TurnItem.Proposal(
-                    changes = listOf(change),
-                    outcome = ProposalOutcome.DONE,
-                    problem = null
+                    listOf(change),
+                    ProposalOutcome.DONE,
+                    null
                 )
             ),
-            scopeName = null
+            null
         )
 
         val chart = ProposedChange(
-            kind = ActionKind.CREATE_CHART,
-            notes = listOf(RelativePath(value = "Arepas flow.canvas")),
-            start = "",
-            title = "Arepas flow"
+            ActionKind.CREATE_CHART,
+            listOf(RelativePath("Arepas flow.canvas")),
+            "",
+            "Arepas flow"
         )
 
         val note = ProposedChange(
-            kind = ActionKind.CREATE_NOTE,
-            notes = emptyList(),
-            start = "",
-            title = "Dune: summary"
+            ActionKind.CREATE_NOTE,
+            emptyList(),
+            "",
+            "Dune: summary"
         )
 
         assertEquals(
-            expected = listOf("Arepas flow.canvas", "Recipes/Arepas") to listOf("Dune summary"),
-            actual = TurnNotes.of(turn = proposed(change = chart)) to
-                TurnNotes.of(turn = proposed(change = note))
+            listOf("Arepas flow.canvas", "Recipes/Arepas") to listOf("Dune summary"),
+            TurnNotes.of(turn = proposed(chart)) to
+                TurnNotes.of(proposed(note))
         )
     }
 
@@ -140,30 +140,30 @@ class TurnNotesTest {
     @Test
     fun `the properties a proposal sets, its card replaced or not`() {
         val rated = ChatTurn(
-            question = "ponle rating 5 a dune",
-            scope = ChatScope.VAULT,
-            outcome = TurnOutcome.ACTED,
-            items = listOf(
+            "ponle rating 5 a dune",
+            ChatScope.VAULT,
+            TurnOutcome.ACTED,
+            listOf(
                 TurnItem.Proposal(
-                    changes = listOf(
+                    listOf(
                         ProposedChange(
-                            kind = ActionKind.SET_PROPERTY,
-                            notes = listOf(RelativePath(value = "Books/Dune.md")),
-                            start = "",
-                            title = null,
-                            property = "rating"
+                            ActionKind.SET_PROPERTY,
+                            listOf(RelativePath("Books/Dune.md")),
+                            "",
+                            null,
+                            "rating"
                         )
                     ),
-                    outcome = ProposalOutcome.CANCELLED,
-                    problem = null
+                    ProposalOutcome.CANCELLED,
+                    null
                 )
             ),
-            scopeName = null
+            null
         )
 
         assertEquals(
-            expected = listOf("rating"),
-            actual = TurnNotes.propertiesOf(turn = rated)
+            listOf("rating"),
+            TurnNotes.propertiesOf(rated)
         )
     }
 }

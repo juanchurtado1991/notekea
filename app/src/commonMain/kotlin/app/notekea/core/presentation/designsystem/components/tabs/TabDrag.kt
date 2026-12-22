@@ -15,8 +15,8 @@ internal class TabDrag(
     val keys: List<Any>,
     val start: Offset
 ) {
-    var travel by mutableStateOf(value = Offset.Zero)
-    var landing by mutableStateOf<Int?>(value = null)
+    var travel by mutableStateOf(Offset.Zero)
+    var landing by mutableStateOf<Int?>(null)
 
     /** Where the pointer is in the window. */
     val pointer: Offset get() = start + travel

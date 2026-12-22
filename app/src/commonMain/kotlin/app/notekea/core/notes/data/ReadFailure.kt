@@ -11,11 +11,11 @@ import okio.Path
  * cannot tell: the JVM reports a file without read permission as not found too.
  */
 internal fun FileSystem.readFailureOf(file: Path, path: RelativePath): NotesError = try {
-    if (exists(path = file)) {
-        NotesError.Unreadable(path = path.value)
+    if (exists(file)) {
+        NotesError.Unreadable(path.value)
     } else {
-        NotesError.EntryMissing(path = path.value)
+        NotesError.EntryMissing(path.value)
     }
 } catch (_: IOException) {
-    NotesError.Unreadable(path = path.value)
+    NotesError.Unreadable(path.value)
 }

@@ -9,7 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a vault tells the chat about itself (`docs/agent-loop.md`): its instructions, one note always read (where new
- * notes go, the tags in use, the language: what `CLAUDE.md` is to Claude Code), and the person's own skills, a note
+ * notes go, the tags in use, the language: what CLAUDE.md is to Claude Code), and the person's own skills, a note
  * each in a folder.
  */
 class VaultGuide(private val noteTextCache: NoteTextCache) {
@@ -20,7 +20,8 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         note: RelativePath = INSTRUCTIONS
     ): String? {
         val entry = notes.firstOrNull {
-            it.file.path.value.equals(other = note.value, ignoreCase = true)
+            it.file.path.value
+                .equals(note.value, true)
         } ?: return null
 
         return textsOf(vaultPath = vaultPath, notes = listOf(entry))[entry.file.path]
@@ -31,12 +32,13 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
     /** The lines of the chat's memory (`docs/agent-memory.md`); empty when the vault has none. */
     suspend fun memoryOf(vaultPath: String, notes: Collection<NoteEntry>): List<MemoryLine> {
         val entry = notes.firstOrNull {
-            it.file.path.value.equals(other = MEMORY.value, ignoreCase = true)
+            it.file.path.value
+                .equals(MEMORY.value, true)
         } ?: return emptyList()
 
         val text = textsOf(vaultPath = vaultPath, notes = listOf(entry))[entry.file.path].orEmpty()
 
-        return MemoryNote.linesOf(text = text)
+        return MemoryNote.linesOf(text)
     }
 
     /**
@@ -53,15 +55,14 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         val own = notes
             .filter { note ->
                 val path = note.file.path
-                path.isMarkdown && path.value.lowercase().startsWith(prefix = prefix)
-            }
-            .take(n = MAX_SKILLS)
+                path.isMarkdown && path.value.lowercase().startsWith(prefix)
+            }.take(MAX_SKILLS)
 
         val written = textsOf(vaultPath = vaultPath, notes = own).mapNotNull { (path, text) ->
-            skillOf(name = path.nameWithoutExtension, text = text)?.let { kept(skill = it) }
+            skillOf(path.nameWithoutExtension, text)?.let { kept(it) }
         }
 
-        val names = written.mapTo(destination = HashSet()) { it.name.lowercase() }
+        val names = written.mapTo(HashSet()) { it.name.lowercase() }
 
         return BuiltInSkills.all.filter {
             it.name.lowercase() !in names
@@ -88,13 +89,13 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         } ?: return null
 
         return Skill(
-            name = name.lowercase(),
-            description = description.take(n = DESCRIPTION_CHARS),
-            instructions = lines
+            name.lowercase(),
+            description.take(DESCRIPTION_CHARS),
+            lines
                 .drop(n = 1)
                 .joinToString(separator = "\n")
                 .ifEmpty { description }
-                .take(n = SKILL_CHARS)
+                .take(SKILL_CHARS)
         )
     }
 
@@ -111,7 +112,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
          * Where the vault's instructions and the person's skills are looked for until a setting says otherwise. The
          * instructions live in a folder of Notekea's own, where the chat's memory is meant to go too.
          */
-        val INSTRUCTIONS = RelativePath(value = "notekea/Notekea.md")
+        val INSTRUCTIONS = RelativePath("notekea/Notekea.md")
         val MEMORY = MemoryNote.PATH
         const val SKILLS_FOLDER = "notekea/skills"
 

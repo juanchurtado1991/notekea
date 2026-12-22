@@ -19,62 +19,62 @@ import kotlin.test.assertEquals
 class SyncRunTest {
     @Test
     fun `syncing a vault takes little time and memory, and idle sync costs nothing`() = smokeRun(
-        name = RUN,
-        vaults = listOf(SAMPLE_VAULT, GHOST)
+        RUN,
+        listOf(SAMPLE_VAULT, GHOST)
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        SmokeRunReport.sample(run = RUN, moment = "sample-open")
+        SmokeRunReport.sample(RUN, "sample-open")
 
-        val sample = app.syncOf(name = SAMPLE_VAULT)
+        val sample = app.syncOf(SAMPLE_VAULT)
 
         val first = sample.connect(
-            settings = SyncSettings(remoteUrl = remote(name = SAMPLE_VAULT)),
-            token = null
+            SyncSettings(remote(SAMPLE_VAULT)),
+            null
         )
 
-        SmokeRunReport.sample(run = RUN, moment = "sample-first-sync")
+        SmokeRunReport.sample(RUN, "sample-first-sync")
 
-        val note = File(app.vaultPath(name = SAMPLE_VAULT), "Home.md")
+        val note = File(app.vaultPath(SAMPLE_VAULT), "Home.md")
 
         // Real time: the test's coroutines run on virtual time, and the engine's 10 s wait is real.
-        repeat(times = TYPING_SAVES) { save ->
+        repeat(TYPING_SAVES) { save ->
             note.appendText("\nA line typed at save $save.\n")
             Thread.sleep(SAVE_EVERY_MILLIS)
         }
 
-        awaitStatus(sync = sample) { it == SyncStatus.UpToDate }
+        awaitStatus(sample) { it == SyncStatus.UpToDate }
 
-        SmokeRunReport.sample(run = RUN, moment = "sample-typing-committed")
+        SmokeRunReport.sample(RUN, "sample-typing-committed")
 
         note.appendText("\nOne more change.\n")
         sample.syncNow()
 
-        SmokeRunReport.sample(run = RUN, moment = "sample-sync-now")
+        SmokeRunReport.sample(RUN, "sample-sync-now")
 
-        val ghost = app.syncOf(name = GHOST)
+        val ghost = app.syncOf(GHOST)
 
         val ghostFirst = ghost.connect(
-            settings = SyncSettings(remoteUrl = remote(name = GHOST)),
-            token = null
+            SyncSettings(remote(GHOST)),
+            null
         )
 
-        SmokeRunReport.sample(run = RUN, moment = "ghost-first-sync")
+        SmokeRunReport.sample(RUN, "ghost-first-sync")
 
         val idle = SmokeRunReport.idleSeconds
 
         if (idle > 0) {
             Thread.sleep(idle * MILLIS)
-            SmokeRunReport.sample(run = RUN, moment = "idle-${idle}s-sync-on")
+            SmokeRunReport.sample(RUN, "idle-${idle}s-sync-on")
         }
 
         assertEquals(
-            expected = listOf<Any?>(
-                Outcome.Success(value = Unit),
-                Outcome.Success(value = Unit),
+            listOf<Any?>(
+                Outcome.Success(Unit),
+                Outcome.Success(Unit),
                 SyncStatus.UpToDate
             ),
-            actual = listOf(first, ghostFirst, sample.status.value)
+            listOf(first, ghostFirst, sample.status.value)
         )
     }
 
@@ -82,7 +82,7 @@ class SyncRunTest {
         sync: app.notekea.sync.domain.VaultSync,
         isReached: (SyncStatus) -> Boolean
     ) {
-        repeat(times = STATUS_TRIES) {
+        repeat(STATUS_TRIES) {
             if (isReached(sync.status.value)) return
             Thread.sleep(STATUS_EVERY_MILLIS)
         }

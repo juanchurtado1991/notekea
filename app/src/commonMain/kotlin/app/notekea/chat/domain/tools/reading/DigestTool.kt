@@ -27,7 +27,7 @@ class DigestTool(
     noteTextCache: NoteTextCache
 ) : ChatTool,
     DistinctCalls {
-    private val opener = NoteOpener(noteTextCache = noteTextCache)
+    private val opener = NoteOpener(noteTextCache)
 
     override val name = NAME
 
@@ -35,8 +35,8 @@ class DigestTool(
         "the names of long notes or documents and a question; you get what each says about it, read to its end."
 
     override val arguments = listOf(
-        ToolArgument(name = NOTES, isList = true),
-        ToolArgument(name = QUESTION)
+        ToolArgument(NOTES, isList = true),
+        ToolArgument(QUESTION)
     )
 
     override val effect = ToolEffect.READS
@@ -45,35 +45,35 @@ class DigestTool(
         call: ToolCall,
         context: ToolContext
     ): String = call.list(name = NOTES).joinToString {
-        context.pathOf(name = it) ?: it
+        context.pathOf(it) ?: it
     }
 
     // The same notes asked another question are read again: what they say about it is another answer.
     override suspend fun sameAs(
         call: ToolCall,
         context: ToolContext
-    ): String = "${targetOf(call = call, context = context)}: ${call.text(name = QUESTION)}"
+    ): String = "${targetOf(call, context)}: ${call.text(QUESTION)}"
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val question = call.text(name = QUESTION).ifEmpty { context.task }
-        val names = call.list(name = NOTES).take(n = MAX_NOTES)
-        if (names.isEmpty()) return ToolResult(forModel = "digest: name the notes to read.")
+        val names = call.list(name = NOTES).take(MAX_NOTES)
+        if (names.isEmpty()) return ToolResult("digest: name the notes to read.")
 
         val opened = names.map { name ->
-            name to opener.open(name = name, context = context)
+            name to opener.open(name, context)
         }
 
-        val parts = (MAX_PARTS / names.size).coerceAtLeast(minimumValue = 1)
+        val parts = (MAX_PARTS / names.size).coerceAtLeast(1)
 
         val digests = opened.map { (name, note) ->
             when {
                 note == null -> "digest \"$name\": no note of that name."
-                note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text.\n${propertiesOf(note = note)}"
-                else -> digestOf(note = note, question = question, parts = parts)
+                note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text.\n${propertiesOf(note)}"
+                else -> digestOf(note, question, parts)
             }
         }
 
-        return ToolResult(forModel = digests.joinToString(separator = "\n\n"))
+        return ToolResult(digests.joinToString("\n\n"))
     }
 
     private suspend fun digestOf(
@@ -81,14 +81,13 @@ class DigestTool(
         question: String,
         parts: Int
     ): String = coroutineScope {
-        val all = TextParts.of(text = note.read.text)
+        val all = TextParts.of(note.read.text)
 
         val said = all
             .take(n = parts)
             .map { part ->
-                async { saidOf(note = note, question = question, part = part) }
-            }
-            .awaitAll()
+                async { saidOf(note, question, part) }
+            }.awaitAll()
 
         val read = said.filterNotNull()
 
@@ -102,22 +101,22 @@ class DigestTool(
             ?.let { "\n(Its last $it parts were not read: digest it alone to read them.)" }
             .orEmpty()
 
-        "digest \"${note.shown}\" (${read.size} parts read):\n${propertiesOf(note = note)}" +
-            read.filter { it.isNotBlank() }.joinToString(separator = "\n") + failed + unread
+        "digest \"${note.shown}\" (${read.size} parts read):\n${propertiesOf(note)}" +
+            read.filter { it.isNotBlank() }.joinToString("\n") + failed + unread
     }
 
     // Its properties as written, as read gives them: "summarize all my book notes" gives each book its author and its
     // rating, which only the properties hold.
     private fun propertiesOf(note: OpenedNote): String = NoteProperties
         .of(note = note.note)
-        .joinToString(separator = "") { "$it\n" }
+        .joinToString("") { "$it\n" }
 
     // What a part says; null when the model failed on it, so one part that fails does not end the whole turn.
     private suspend fun saidOf(note: OpenedNote, question: String, part: String): String? {
         val text = ModelQuestion.replyOf(
-            llmEngine = llmEngine,
-            messages = WritePrompt.digest(request = question, name = note.shown, text = part),
-            options = GenerationOptions(maxTokens = DIGEST_TOKENS, temperature = TEMPERATURE)
+            llmEngine,
+            WritePrompt.digest(question, note.shown, part),
+            GenerationOptions(DIGEST_TOKENS, TEMPERATURE)
         )
 
         return text?.trim()

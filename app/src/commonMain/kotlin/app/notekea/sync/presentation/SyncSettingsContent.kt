@@ -87,14 +87,14 @@ fun SyncSettingsContent(
     spotlight: SettingsSpotlight? = null
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_sync),
-        modifier = modifier
+        stringResource(Res.string.settings_section_sync),
+        modifier
     ) {
         if (state.hasVault) {
-            Form(state = state, onIntent = onIntent, spotlight = spotlight)
+            Form(state, onIntent, spotlight)
         } else {
             NotekeaMutedText(
-                text = stringResource(resource = Res.string.sync_no_vault),
+                stringResource(Res.string.sync_no_vault),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -107,62 +107,62 @@ private fun Form(
     onIntent: (SyncSettingsIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    state.error?.let { ErrorBanner(message = messageOf(error = it)) }
+    state.error?.let { ErrorBanner(messageOf(it)) }
 
-    if (state.isTooLargeForGitHub) TooLarge(bytes = state.vaultBytes ?: 0L)
+    if (state.isTooLargeForGitHub) TooLarge(state.vaultBytes ?: 0L)
 
     NotekeaSettingsGroup(
-        header = stringResource(resource = Res.string.sync_repository_group),
+        header = stringResource(Res.string.sync_repository_group),
         rows = listOf(
             {
                 NotekeaSpotlight(
-                    shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_ADDRESS)
+                    spotlight?.serialFor(SettingsPlace.SYNC_ADDRESS)
                 ) {
-                    val label = stringResource(resource = Res.string.sync_url_label)
+                    val label = stringResource(Res.string.sync_url_label)
 
-                    NotekeaSettingsRow(label = label) {
+                    NotekeaSettingsRow(label) {
                         NotekeaTextField(
-                            value = state.url,
-                            onValueChange = { onIntent(SyncSettingsIntent.OnUrlChange(url = it)) },
-                            modifier = Modifier.width(width = FIELD_WIDTH_DP.dp),
-                            placeholder = stringResource(resource = Res.string.sync_url_hint)
+                            state.url,
+                            { onIntent(SyncSettingsIntent.OnUrlChange(it)) },
+                            Modifier.width(FIELD_WIDTH_DP.dp),
+                            stringResource(Res.string.sync_url_hint)
                         )
                     }
                 }
             },
             {
                 NotekeaSpotlight(
-                    shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_TOKEN)
-                ) { Token(state = state, onIntent = onIntent) }
+                    spotlight?.serialFor(SettingsPlace.SYNC_TOKEN)
+                ) { Token(state, onIntent) }
             }
         ),
-        footnote = stringResource(resource = Res.string.sync_intro)
+        footnote = stringResource(Res.string.sync_intro)
     )
 
     NotekeaSettingsGroup(
-        header = stringResource(resource = Res.string.sync_auto_group),
+        header = stringResource(Res.string.sync_auto_group),
         rows = listOf(
             {
                 NotekeaSpotlight(
-                    shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_AUTO)
+                    spotlight?.serialFor(SettingsPlace.SYNC_AUTO)
                 ) {
                     AutoSync(
-                        isAuto = state.isAuto,
-                        onToggle = { onIntent(SyncSettingsIntent.OnAutoToggle) }
+                        state.isAuto,
+                        { onIntent(SyncSettingsIntent.OnAutoToggle) }
                     )
                 }
             },
             {
                 NotekeaSpotlight(
-                    shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_INTERVAL)
-                ) { Interval(state = state, onIntent = onIntent) }
+                    spotlight?.serialFor(SettingsPlace.SYNC_INTERVAL)
+                ) { Interval(state, onIntent) }
             }
         )
     )
 
     NotekeaSpotlight(
-        shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_CONNECT)
-    ) { Actions(state = state, onIntent = onIntent) }
+        spotlight?.serialFor(SettingsPlace.SYNC_CONNECT)
+    ) { Actions(state, onIntent) }
 }
 
 @Composable
@@ -170,14 +170,14 @@ private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Un
     val saved = stringResource(resource = Res.string.sync_token_saved).takeIf { state.hasToken }
 
     NotekeaSettingsRow(
-        label = stringResource(resource = Res.string.sync_token_label),
+        stringResource(Res.string.sync_token_label),
         detail = saved
     ) {
         NotekeaTextField(
-            value = state.token,
-            onValueChange = { onIntent(SyncSettingsIntent.OnTokenChange(token = it)) },
-            modifier = Modifier.width(width = FIELD_WIDTH_DP.dp),
-            placeholder = stringResource(resource = Res.string.sync_token_hint),
+            state.token,
+            { onIntent(SyncSettingsIntent.OnTokenChange(it)) },
+            Modifier.width(FIELD_WIDTH_DP.dp),
+            stringResource(Res.string.sync_token_hint),
             isSecret = true,
             onSubmit = { onIntent(SyncSettingsIntent.OnConnect) }
         )
@@ -188,14 +188,14 @@ private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Un
 @Composable
 private fun TooLarge(bytes: Long) {
     NotekeaCallout(
-        title = stringResource(resource = Res.string.sync_too_large_title),
-        icon = NotekeaIcons.CalloutWarning,
-        color = NotekeaColors.warning
+        stringResource(Res.string.sync_too_large_title),
+        NotekeaIcons.CalloutWarning,
+        NotekeaColors.warning
     ) {
         Text(
-            text = stringResource(
+            stringResource(
                 resource = Res.string.sync_too_large,
-                formatBytes(bytes = bytes)
+                formatBytes(bytes)
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
@@ -205,31 +205,31 @@ private fun TooLarge(bytes: Long) {
 
 @Composable
 private fun AutoSync(isAuto: Boolean, onToggle: () -> Unit) {
-    val label = stringResource(resource = Res.string.sync_auto)
+    val label = stringResource(Res.string.sync_auto)
 
     NotekeaSettingsSwitchRow(
-        label = label,
-        isOn = isAuto,
-        onToggle = { onToggle() },
-        detail = stringResource(resource = Res.string.sync_auto_explain)
+        label,
+        isAuto,
+        { onToggle() },
+        detail = stringResource(Res.string.sync_auto_explain)
     )
 }
 
 @Composable
 private fun Interval(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
-    val label = stringResource(resource = Res.string.sync_interval)
+    val label = stringResource(Res.string.sync_interval)
 
     NotekeaSettingsChoiceRow(
-        label = label,
-        choice = pluralStringResource(
+        label,
+        pluralStringResource(
             Res.plurals.sync_minutes,
             state.intervalMinutes,
             state.intervalMinutes
         ),
-        choices = SyncSettings.INTERVALS.map {
+        SyncSettings.INTERVALS.map {
             NotekeaMenuItem(
-                label = pluralStringResource(Res.plurals.sync_minutes, it, it),
-                onClick = { onIntent(SyncSettingsIntent.OnIntervalChoose(minutes = it)) },
+                pluralStringResource(Res.plurals.sync_minutes, it, it),
+                { onIntent(SyncSettingsIntent.OnIntervalChoose(it)) },
                 isChecked = it == state.intervalMinutes
             )
         }
@@ -239,32 +239,32 @@ private fun Interval(state: SyncSettingsState, onIntent: (SyncSettingsIntent) ->
 @Composable
 private fun Actions(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaButton(
-            text = stringResource(resource = Res.string.sync_connect),
-            onClick = { onIntent(SyncSettingsIntent.OnConnect) },
+            stringResource(Res.string.sync_connect),
+            { onIntent(SyncSettingsIntent.OnConnect) },
             enabled = state.canConnect
         )
 
         if (state.isConnected) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.sync_now),
-                onClick = { onIntent(SyncSettingsIntent.OnSyncNow) },
+                stringResource(Res.string.sync_now),
+                { onIntent(SyncSettingsIntent.OnSyncNow) },
                 style = NotekeaButtonStyle.SECONDARY,
                 enabled = !state.isBusy
             )
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.sync_disconnect),
-                onClick = { onIntent(SyncSettingsIntent.OnDisconnect) },
+                stringResource(Res.string.sync_disconnect),
+                { onIntent(SyncSettingsIntent.OnDisconnect) },
                 style = NotekeaButtonStyle.TEXT
             )
 
             SyncStatusItem(
-                status = state.status,
-                onClick = { onIntent(SyncSettingsIntent.OnSyncNow) }
+                state.status,
+                { onIntent(SyncSettingsIntent.OnSyncNow) }
             )
         }
     }
@@ -272,10 +272,10 @@ private fun Actions(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> 
 
 @Composable
 private fun messageOf(error: SyncError): String = when (error) {
-    SyncError.AuthFailed -> stringResource(resource = Res.string.sync_error_auth)
-    SyncError.Offline -> stringResource(resource = Res.string.sync_error_offline)
-    SyncError.BadAddress -> stringResource(resource = Res.string.sync_error_address)
-    SyncError.Interrupted -> stringResource(resource = Res.string.sync_error_interrupted)
+    SyncError.AuthFailed -> stringResource(Res.string.sync_error_auth)
+    SyncError.Offline -> stringResource(Res.string.sync_error_offline)
+    SyncError.BadAddress -> stringResource(Res.string.sync_error_address)
+    SyncError.Interrupted -> stringResource(Res.string.sync_error_interrupted)
     is SyncError.Failed -> stringResource(resource = Res.string.sync_error_failed, error.message)
 }
 
@@ -284,15 +284,15 @@ private fun messageOf(error: SyncError): String = when (error) {
 private fun SyncSettingsContentPreview() {
     NotekeaPreviewThemes {
         SyncSettingsContent(
-            state = SyncSettingsState(
-                hasVault = true,
-                url = "https://github.com/ana/notes.git",
+            SyncSettingsState(
+                true,
+                "https://github.com/ana/notes.git",
                 hasToken = true,
                 isConnected = true,
                 status = SyncStatus.UpToDate,
                 vaultBytes = PREVIEW_BYTES
             ),
-            onIntent = {}
+            {}
         )
     }
 }

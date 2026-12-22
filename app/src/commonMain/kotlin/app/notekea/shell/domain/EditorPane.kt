@@ -11,7 +11,7 @@ data class EditorPane(
     val active: Int = NONE
 ) {
     val activePath: RelativePath?
-        get() = tabs.getOrNull(index = active)
+        get() = tabs.getOrNull(active)
 
     companion object {
         const val NONE = -1

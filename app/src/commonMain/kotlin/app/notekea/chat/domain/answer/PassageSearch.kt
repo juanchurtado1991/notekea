@@ -34,9 +34,9 @@ class PassageSearch(
         }
 
         return if (found.isEmpty()) {
-            Outcome.Success(value = emptyList())
+            Outcome.Success(emptyList())
         } else {
-            best(question = query, passages = found)
+            best(query, found)
         }
     }
 
@@ -46,43 +46,45 @@ class PassageSearch(
         notes: Collection<NoteEntry>,
         question: String
     ): Outcome<List<AnswerSource>, ChatError> {
-        val vector = textEmbedder.embed(texts = listOf(question)).valueOrNull()?.single()
-            ?: return Outcome.Failure(error = ChatError.Search)
+        val vector = textEmbedder.embed(listOf(question)).valueOrNull()?.single()
+            ?: return Outcome.Failure(ChatError.Search)
 
-        val hits = vectorIndex.search(
-            vaultPath,
-            question,
-            vector,
-            CANDIDATES,
-            null
-        ).valueOrNull()
-            ?: return Outcome.Failure(error = ChatError.Search)
+        val hits = vectorIndex
+            .search(
+                vaultPath,
+                question,
+                vector,
+                CANDIDATES,
+                null
+            ).valueOrNull()
+            ?: return Outcome.Failure(ChatError.Search)
 
         val byPath = notes.associateBy { it.file.path }
 
         val texts = noteTextCache.textsOf(
-            vaultPath = vaultPath,
-            notes = hits.mapNotNull {
-                byPath[it.note]
-            }.distinct()
+            vaultPath,
+            hits
+                .mapNotNull {
+                    byPath[it.note]
+                }.distinct()
         )
 
         val passages = hits.mapNotNull { hit ->
             sourceOf(
-                hit = hit,
-                body = texts[hit.note]?.body
+                hit,
+                texts[hit.note]?.body
             )
         }
 
         // The frontmatter is not in the index: the properties of the notes the question names, or the index found,
         // compete beside it.
         val properties = PropertyPassages.of(
-            question = question,
-            notes = notes,
-            found = hits.mapTo(destination = HashSet()) { it.note }
+            question,
+            notes,
+            hits.mapTo(HashSet()) { it.note }
         )
 
-        return Outcome.Success(value = passages + properties)
+        return Outcome.Success(passages + properties)
     }
 
     private fun sourceOf(hit: SearchHit, body: String?): AnswerSource? {
@@ -91,16 +93,16 @@ class PassageSearch(
 
         // A clipped page is cited from its own text, never from the notes a model wrote about it above: a citation
         // must hold what the source says, not a summary that may be wrong.
-        val original = WebSourcesFolder.originalStartIn(body = body)
+        val original = WebSourcesFolder.originalStartIn(body)
         val isSummary = original != null && hit.range.first < original
         if (isSummary) return null
 
         return AnswerSource(
-            number = 0,
-            note = hit.note,
-            headingPath = hit.headingPath,
-            range = hit.range,
-            text = body.substring(range = hit.range)
+            0,
+            hit.note,
+            hit.headingPath,
+            hit.range,
+            body.substring(hit.range)
         )
     }
 
@@ -110,7 +112,7 @@ class PassageSearch(
         passages: List<AnswerSource>
     ): Outcome<List<AnswerSource>, ChatError> {
         val scores = when (
-            val reranked = llmEngine.rerank(query = question, texts = passages.map { it.text })
+            val reranked = llmEngine.rerank(question, passages.map { it.text })
         ) {
             is Outcome.Success -> {
                 reranked.value
@@ -118,7 +120,7 @@ class PassageSearch(
 
             is Outcome.Failure -> {
                 return Outcome.Failure(
-                    error = ChatError.Model(error = reranked.error)
+                    ChatError.Model(reranked.error)
                 )
             }
         }
@@ -131,9 +133,9 @@ class PassageSearch(
 
         val best = ranked
             .take(n = if (isAnswerable) EXCERPTS else 0)
-            .mapIndexed { index, (source, _) -> source.copy(number = index + 1) }
+            .mapIndexed { index, (source, _) -> source.copy(index + 1) }
 
-        return Outcome.Success(value = best)
+        return Outcome.Success(best)
     }
 
     companion object {

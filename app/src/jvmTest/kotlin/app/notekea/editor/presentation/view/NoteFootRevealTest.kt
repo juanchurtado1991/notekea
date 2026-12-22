@@ -35,53 +35,52 @@ class NoteFootRevealTest {
             }
         }
 
-        repeat(times = 2) {
+        repeat(2) {
             foot.reveal()
             testScheduler.runCurrent()
         }
 
-        assertEquals(expected = 2, actual = scrolls)
+        assertEquals(2, scrolls)
     }
 
     // Review: a note just opened has no connections yet, so the page stopped above where they come.
     @Test
-    fun `connections found after the note is asked for its foot are scrolled to`() =
-        runComposeUiTest {
-            val foot = FootReveal()
-            var isFound by mutableStateOf(value = false)
+    fun `connections found after the note is asked for its foot are scrolled to`() = runComposeUiTest {
+        val foot = FootReveal()
+        var isFound by mutableStateOf(false)
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    EditorContent(
-                        state = EditorState(notePath = RelativePath(value = "Recipes/Arepas.md")),
-                        buffer = TextFieldState(initialText = BODY),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {},
-                        footer = NoteFooter { page ->
-                            if (isFound) {
-                                item {
-                                    page { Text(text = CONNECTION) }
-                                }
+        setContent {
+            NotekeaTheme(false) {
+                EditorContent(
+                    EditorState(RelativePath("Recipes/Arepas.md")),
+                    TextFieldState(BODY),
+                    PreviewPlatformConventions.linux,
+                    {},
+                    footer = NoteFooter { page ->
+                        if (isFound) {
+                            item {
+                                page { Text(CONNECTION) }
                             }
-                        },
-                        foot = foot
-                    )
-                }
+                        }
+                    },
+                    foot = foot
+                )
             }
-
-            waitForIdle()
-            runOnIdle { foot.reveal() }
-            mainClock.advanceTimeBy(milliseconds = SEARCH_MILLIS)
-            isFound = true
-            waitForIdle()
-            onNodeWithText(text = CONNECTION).assertIsDisplayed()
         }
+
+        waitForIdle()
+        runOnIdle { foot.reveal() }
+        mainClock.advanceTimeBy(SEARCH_MILLIS)
+        isFound = true
+        waitForIdle()
+        onNodeWithText(CONNECTION).assertIsDisplayed()
+    }
 
     private companion object {
         const val CONNECTION = "Weekly menu"
         const val PARAGRAPHS = 80
         const val SEARCH_MILLIS = 300L
 
-        val BODY = (1..PARAGRAPHS).joinToString(separator = "\n\n") { "Knead the dough, step $it." }
+        val BODY = (1..PARAGRAPHS).joinToString("\n\n") { "Knead the dough, step $it." }
     }
 }

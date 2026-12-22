@@ -21,35 +21,34 @@ class DocumentAwareContentStoreTest {
             path: RelativePath,
             format: DocumentFormat?
         ): Outcome<DocumentText, DocumentError> = if (path.name == "Guide.pdf") {
-            Outcome.Success(value = DocumentText(text = "## Page 1\n\nTrams climb.\n"))
+            Outcome.Success(DocumentText("## Page 1\n\nTrams climb.\n"))
         } else {
-            Outcome.Failure(error = DocumentError.NoText)
+            Outcome.Failure(DocumentError.NoText)
         }
     }
 
-    private val store = DocumentAwareContentStore(notes = notes, documents = documents)
+    private val store = DocumentAwareContentStore(notes, documents)
 
     @Test
-    fun `a note reads as stored, a document as its text, and a document is never written`() =
-        runTest {
-            notes.texts[RelativePath(value = "Plan.md")] = "# Plan\n"
+    fun `a note reads as stored, a document as its text, and a document is never written`() = runTest {
+        notes.texts[RelativePath("Plan.md")] = "# Plan\n"
 
-            val written = store.write(
-                vaultPath = VAULT,
-                path = RelativePath(value = "Guide.pdf"),
-                content = "x"
-            )
+        val written = store.write(
+            VAULT,
+            RelativePath("Guide.pdf"),
+            "x"
+        )
 
-            assertEquals(
-                expected = listOf<Any?>("# Plan\n", "## Page 1\n\nTrams climb.\n", null, true),
-                actual = listOf(
-                    store.read(vaultPath = VAULT, path = RelativePath(value = "Plan.md")),
-                    store.read(vaultPath = VAULT, path = RelativePath(value = "Guide.pdf")),
-                    store.read(vaultPath = VAULT, path = RelativePath(value = "Scan.pdf")),
-                    written is Outcome.Failure
-                )
+        assertEquals(
+            listOf<Any?>("# Plan\n", "## Page 1\n\nTrams climb.\n", null, true),
+            listOf(
+                store.read(VAULT, RelativePath("Plan.md")),
+                store.read(VAULT, RelativePath("Guide.pdf")),
+                store.read(VAULT, RelativePath("Scan.pdf")),
+                written is Outcome.Failure
             )
-        }
+        )
+    }
 
     private companion object {
         const val VAULT = "/vaults/Notes"

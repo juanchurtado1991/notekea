@@ -13,11 +13,11 @@ import app.notekea.core.notes.domain.RelativePath
 internal object FrameChoice {
     /** A change to another note. */
     fun changedOf(call: ToolCall, state: TurnState): String? {
-        val (frame, meant) = settledOf(state = state) ?: return null
+        val (frame, meant) = settledOf(state) ?: return null
 
-        val named = (listOf(call.text(name = NOTE)) + call.list(name = NOTES))
+        val named = (listOf(call.text(NOTE)) + call.list(NOTES))
             .filter { it.isNotEmpty() }
-            .mapNotNull { state.turn.noteNamed(name = it) }
+            .mapNotNull { state.turn.noteNamed(it) }
 
         val isOther = named.any { it in frame.others } && meant !in named
         if (!isOther) return null
@@ -27,7 +27,7 @@ internal object FrameChoice {
 
     /** An answer with the note the task means unread and another read. */
     fun unreadOf(state: TurnState): String? {
-        val (frame, meant) = settledOf(state = state) ?: return null
+        val (frame, meant) = settledOf(state) ?: return null
         val read = state.turn.reads.read
         val isAnother = meant !in read && frame.others.any { it in read }
         if (!isAnother) return null
@@ -39,7 +39,7 @@ internal object FrameChoice {
      * phone of the first Tomás read, or the budget's total given with the other budget's figures.
      */
     fun mixedOf(state: TurnState): String? {
-        val (_, meant) = settledOf(state = state) ?: return null
+        val (_, meant) = settledOf(state) ?: return null
 
         val others = namesakesOf(state = state).filter {
             it in state.turn.reads.read
@@ -53,7 +53,7 @@ internal object FrameChoice {
 
     /** The notes of the meant one's name that the task does not mean: left out of the answer, so never to be read. */
     fun namesakesOf(state: TurnState): List<RelativePath> {
-        val (frame, meant) = settledOf(state = state) ?: return emptyList()
+        val (frame, meant) = settledOf(state) ?: return emptyList()
         return frame.others.filter { it.nameWithoutExtension == meant.nameWithoutExtension }
     }
 

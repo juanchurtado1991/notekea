@@ -26,19 +26,19 @@ class ImportVaultUseCase(
         val address = remoteUrl.trim()
 
         // The address first: with none, the folder has no name to follow, and its problem is the address's.
-        val isAddress = importer.isAddress(remoteUrl = address)
-        if (!isAddress) return Outcome.Failure(error = VaultError.RepositoryBadAddress)
+        val isAddress = importer.isAddress(address)
+        if (!isAddress) return Outcome.Failure(VaultError.RepositoryBadAddress)
 
-        val isNamed = validateFileName(name = folderName)
-        if (!isNamed) return Outcome.Failure(error = VaultError.InvalidName)
+        val isNamed = validateFileName(folderName)
+        if (!isNamed) return Outcome.Failure(VaultError.InvalidName)
 
         // A folder the person already had (empty) is emptied again on failure, never removed (code review 2026-12-11).
         val existed = vaultFileSystem.access(
-            path = vaultFileSystem.childPath(parentPath = parentPath, name = folderName)
+            path = vaultFileSystem.childPath(parentPath, folderName)
         ) != FolderAccess.MISSING
 
         val folder = when (
-            val created = vaultFileSystem.createFolder(parentPath = parentPath, name = folderName)
+            val created = vaultFileSystem.createFolder(parentPath, folderName)
         ) {
             is Outcome.Failure -> return created
             is Outcome.Success -> created.value
@@ -46,27 +46,27 @@ class ImportVaultUseCase(
 
         val imported = try {
             importer.import(
-                vaultPath = folder,
-                remoteUrl = address,
-                token = token?.trim()?.takeIf { it.isNotEmpty() }
+                folder,
+                address,
+                token?.trim()?.takeIf { it.isNotEmpty() }
             )
         } catch (thrown: Throwable) {
             // Cancelled or broken half way: what was brought goes too, so the same name can be used again. Any
             // throwable, not only a cancellation, or a crash in the importer left a half vault (code review
             // 2026-12-11).
-            withContext(context = NonCancellable) {
-                vaultFileSystem.discardImport(path = folder, keepFolder = existed)
+            withContext(NonCancellable) {
+                vaultFileSystem.discardImport(folder, existed)
             }
 
             throw thrown
         }
 
         if (imported is Outcome.Failure) {
-            vaultFileSystem.discardImport(path = folder, keepFolder = existed)
+            vaultFileSystem.discardImport(folder, existed)
             return imported
         }
 
-        return openVault(path = folder)
+        return openVault(folder)
     }
 
     companion object {
@@ -78,6 +78,6 @@ class ImportVaultUseCase(
             .trimEnd('/')
             .removeSuffix(suffix = GIT_SUFFIX)
             .substringAfterLast(delimiter = '/')
-            .substringAfterLast(delimiter = ':')
+            .substringAfterLast(':')
     }
 }

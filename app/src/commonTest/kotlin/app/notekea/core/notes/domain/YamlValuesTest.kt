@@ -9,15 +9,15 @@ class YamlValuesTest {
     @Test
     fun `a text ending in a colon is quoted, since YAML reads it as a key`() {
         assertEquals(
-            expected = "\"Note:\"",
-            actual = YamlValues.written(text = "Note:")
+            "\"Note:\"",
+            YamlValues.written("Note:")
         )
     }
 
     @Test
     fun `double quotes undo their escapes, in one pass`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "a\nb",
                 "tab\there",
                 "say \"hi\"",
@@ -26,7 +26,7 @@ class YamlValuesTest {
                 "\uD83D\uDE00",
                 "\\q"
             ),
-            actual = listOf(
+            listOf(
                 "\"a\\nb\"",
                 "\"tab\\there\"",
                 "\"say \\\"hi\\\"\"",
@@ -34,15 +34,15 @@ class YamlValuesTest {
                 "\"\\xE9\"",
                 "\"\\U0001F600\"",
                 "\"\\q\""
-            ).map { YamlValues.unquoted(text = it) }
+            ).map { YamlValues.unquoted(it) }
         )
     }
 
     @Test
     fun `single quotes hold no escapes`() {
         assertEquals(
-            expected = "a\\nb's",
-            actual = YamlValues.unquoted(text = "'a\\nb''s'")
+            "a\\nb's",
+            YamlValues.unquoted("'a\\nb''s'")
         )
     }
 
@@ -51,11 +51,11 @@ class YamlValuesTest {
         val written = listOf("\"a\\nb\"", "\"tab\\there\"", "\"C:\\\\new\"", "\"bell\\x07\"")
 
         assertEquals(
-            expected = written,
-            actual = written.map {
+            written,
+            written.map {
                 YamlValues.written(
-                    text = YamlValues.unquoted(text = it),
-                    quote = '"'
+                    YamlValues.unquoted(it),
+                    '"'
                 )
             }
         )
@@ -64,10 +64,10 @@ class YamlValuesTest {
     @Test
     fun `a line break needs double quotes, even in a property that had single ones`() {
         assertEquals(
-            expected = listOf("\"a\\nb\"", "\"a\\nb\""),
-            actual = listOf(
-                YamlValues.written(text = "a\nb"),
-                YamlValues.written(text = "a\nb", quote = '\'')
+            listOf("\"a\\nb\"", "\"a\\nb\""),
+            listOf(
+                YamlValues.written("a\nb"),
+                YamlValues.written("a\nb", '\'')
             )
         )
     }
@@ -75,19 +75,19 @@ class YamlValuesTest {
     @Test
     fun `a comma inside quotes does not split a list, a quote in the middle of an item opens nothing`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Smith, John", "JS"),
                 listOf("it's, ok", "b"),
                 listOf("say \", hi", "b"),
                 listOf("it's", "ok"),
                 listOf("Smith, John", "JS")
             ),
-            actual = listOf(
-                YamlValues.inlineItems(text = "[\"Smith, John\", JS]"),
-                YamlValues.inlineItems(text = "['it''s, ok', b]"),
-                YamlValues.inlineItems(text = "[\"say \\\", hi\", b]"),
-                YamlValues.inlineItems(text = "[it's, ok, ]"),
-                YamlValues.scalarItems(text = "'Smith, John', JS")
+            listOf(
+                YamlValues.inlineItems("[\"Smith, John\", JS]"),
+                YamlValues.inlineItems("['it''s, ok', b]"),
+                YamlValues.inlineItems("[\"say \\\", hi\", b]"),
+                YamlValues.inlineItems("[it's, ok, ]"),
+                YamlValues.scalarItems("'Smith, John', JS")
             )
         )
     }
@@ -95,13 +95,13 @@ class YamlValuesTest {
     @Test
     fun `the items of an inline list are found as written, quotes included`() {
         val block = FrontmatterBlocks.Block(
-            lines = listOf("authors: [\"Smith, John\", JS]"),
-            key = "authors"
+            listOf("authors: [\"Smith, John\", JS]"),
+            "authors"
         )
 
         assertEquals(
-            expected = mapOf("Smith, John" to "\"Smith, John\"", "JS" to "JS"),
-            actual = YamlValues.writtenItems(block = block)
+            mapOf("Smith, John" to "\"Smith, John\"", "JS" to "JS"),
+            YamlValues.writtenItems(block)
         )
     }
 
@@ -110,12 +110,12 @@ class YamlValuesTest {
     @Test
     fun `a comment after a value that ends in a backslash is cut`() {
         assertEquals(
-            expected = listOf("'C:\\'", "\"C:\\\\\"", "\"say \\\"hi\\\" # not one\""),
-            actual = listOf(
+            listOf("'C:\\'", "\"C:\\\\\"", "\"say \\\"hi\\\" # not one\""),
+            listOf(
                 "'C:\\' # home",
                 "\"C:\\\\\" # home",
                 "\"say \\\"hi\\\" # not one\" # one"
-            ).map { YamlValues.withoutComment(text = it) }
+            ).map { YamlValues.withoutComment(it) }
         )
     }
 }

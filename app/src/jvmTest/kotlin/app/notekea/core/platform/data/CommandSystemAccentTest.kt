@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class CommandSystemAccentTest {
     @Test
     fun `each system's answer becomes its accent color`() = runTest {
-        val dispatchers = FakeAppDispatchers(dispatcher = StandardTestDispatcher(testScheduler))
+        val dispatchers = FakeAppDispatchers(StandardTestDispatcher(testScheduler))
 
         val read = listOf(
             OperatingSystem.MACOS to "1\n",
@@ -21,15 +21,15 @@ class CommandSystemAccentTest {
             OperatingSystem.LINUX to "anything"
         ).map { (system, output) ->
             CommandSystemAccent(
-                operatingSystem = system,
-                dispatchers = dispatchers,
-                run = { output }
+                system,
+                dispatchers,
+                { output }
             ).read()
         }
 
         assertEquals(
-            expected = listOf(0xFFF7821BL, 0xFF007AFFL, 0xFF0078D7L, null, null),
-            actual = read
+            listOf(0xFFF7821BL, 0xFF007AFFL, 0xFF0078D7L, null, null),
+            read
         )
     }
 

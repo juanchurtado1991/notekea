@@ -14,57 +14,57 @@ import kotlin.test.assertNull
 class UpdateLinksAfterRenameUseCaseTest {
     private val store = FakeNoteContentStore()
     private val updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-        planLinkUpdates = PlanLinkUpdatesUseCase(
-            noteContentStore = store,
-            linkFinder = JetBrainsMarkdownLinkFinder()
+        PlanLinkUpdatesUseCase(
+            store,
+            JetBrainsMarkdownLinkFinder()
         ),
-        applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        ApplyLinkUpdatesUseCase(store)
     )
 
     @Test
     fun `the notes that link to the renamed entry are rewritten and counted`() = runTest {
-        store.texts[RelativePath(value = WELCOME)] = "Cook [[Arepas]]."
-        store.texts[RelativePath(value = JOURNAL)] = "Ate [[Arepas]] again."
+        store.texts[RelativePath(WELCOME)] = "Cook [[Arepas]]."
+        store.texts[RelativePath(JOURNAL)] = "Ate [[Arepas]] again."
 
         val result = rename()
 
         assertEquals(
-            expected = LinkUpdateResult(
-                updated = listOf(RelativePath(value = WELCOME), RelativePath(value = JOURNAL)),
-                skipped = emptyList(),
-                originals = mapOf(
+            LinkUpdateResult(
+                listOf(RelativePath(WELCOME), RelativePath(JOURNAL)),
+                emptyList(),
+                mapOf(
                     RelativePath(value = WELCOME) to "Cook [[Arepas]].",
                     RelativePath(value = JOURNAL) to "Ate [[Arepas]] again."
                 )
             ),
-            actual = result
+            result
         )
 
         assertEquals(
-            expected = listOf("Cook [[Arepas reina]].", "Ate [[Arepas reina]] again."),
-            actual = listOf(WELCOME, JOURNAL).map { store.texts.getValue(RelativePath(value = it)) }
+            listOf("Cook [[Arepas reina]].", "Ate [[Arepas reina]] again."),
+            listOf(WELCOME, JOURNAL).map { store.texts.getValue(RelativePath(it)) }
         )
     }
 
     @Test
     fun `nothing is reported when no note links to the renamed entry`() = runTest {
-        store.texts[RelativePath(value = WELCOME)] = "No links here."
-        store.texts[RelativePath(value = JOURNAL)] = "Nor here."
+        store.texts[RelativePath(WELCOME)] = "No links here."
+        store.texts[RelativePath(JOURNAL)] = "Nor here."
 
-        assertNull(actual = rename())
+        assertNull(rename())
 
         assertEquals(
-            expected = "No links here.",
-            actual = store.texts.getValue(RelativePath(value = WELCOME))
+            "No links here.",
+            store.texts.getValue(RelativePath(WELCOME))
         )
     }
 
     private suspend fun rename(): LinkUpdateResult? = updateLinksAfterRename(
-        vaultPath = VAULT,
-        notesBefore = setOf(AREPAS, WELCOME, JOURNAL).map { RelativePath(value = it) }.toSet(),
-        attachmentsBefore = emptySet(),
-        from = RelativePath(value = AREPAS),
-        to = RelativePath(value = RENAMED)
+        VAULT,
+        setOf(AREPAS, WELCOME, JOURNAL).map { RelativePath(it) }.toSet(),
+        emptySet(),
+        RelativePath(AREPAS),
+        RelativePath(RENAMED)
     )
 
     companion object {

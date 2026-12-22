@@ -11,13 +11,13 @@ class MarkdownContentHandlerTest {
     // Code review of 2026-11-11: a long document was held whole, then cut, leaving pages past the text's end.
     @Test
     fun `a long document stops at the limit, and its pages end within the text`() {
-        val handler = MarkdownContentHandler(format = DocumentFormat.PDF, maxChars = LIMIT)
+        val handler = MarkdownContentHandler(DocumentFormat.PDF, LIMIT)
 
         val page = AttributesImpl().apply { addAttribute("", "class", "class", "CDATA", "page") }
         val line = "A line of the manual that fills the page.".toCharArray()
 
         val stopped = runCatching {
-            repeat(times = PAGES) {
+            repeat(PAGES) {
                 handler.startElement("", "div", "div", page)
                 handler.startElement("", "p", "p", AttributesImpl())
                 handler.characters(line, 0, line.size)
@@ -29,8 +29,8 @@ class MarkdownContentHandlerTest {
         val result = handler.result()
 
         assertEquals(
-            expected = listOf<Any?>(true, true, true, true),
-            actual = listOf(
+            listOf<Any?>(true, true, true, true),
+            listOf(
                 stopped is SAXException,
                 handler.isFull,
                 result.text.length <= LIMIT + line.size,

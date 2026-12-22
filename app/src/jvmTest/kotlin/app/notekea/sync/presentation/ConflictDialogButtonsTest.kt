@@ -19,13 +19,13 @@ class ConflictDialogButtonsTest {
     @Test
     fun `Keep mine is the last button, and the first on Windows`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Keep both", "Keep theirs", "Keep mine"),
                 listOf("Keep mine", "Keep theirs", "Keep both")
             ),
-            actual = listOf(
-                shown(buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY),
-                shown(buttonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL)
+            listOf(
+                shown(DialogButtonOrder.CANCEL_THEN_PRIMARY),
+                shown(DialogButtonOrder.PRIMARY_THEN_CANCEL)
             )
         )
     }
@@ -35,22 +35,22 @@ class ConflictDialogButtonsTest {
 
         runComposeUiTest {
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     ConflictDialog(
-                        review = ConflictReview(
-                            note = RelativePath(value = "Plan.md"),
-                            mine = "Monday",
-                            theirs = "Friday"
+                        ConflictReview(
+                            RelativePath("Plan.md"),
+                            "Monday",
+                            "Friday"
                         ),
-                        buttonOrder = buttonOrder,
-                        onChoose = {},
-                        onDismiss = {}
+                        buttonOrder,
+                        {},
+                        {}
                     )
                 }
             }
 
             order = listOf("Keep both", "Keep theirs", "Keep mine").sortedBy {
-                onNodeWithText(text = it).getBoundsInRoot().left
+                onNodeWithText(it).getBoundsInRoot().left
             }
         }
 

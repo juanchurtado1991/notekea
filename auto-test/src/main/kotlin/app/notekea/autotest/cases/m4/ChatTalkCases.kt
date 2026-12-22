@@ -45,15 +45,15 @@ fun SuiteBuilder.chatTalkCases() {
 
 private fun SuiteBuilder.spanishFollowUp() {
     automated(
-        id = "4.7-05",
-        title = "The chat answers a Spanish question and its follow-up in Spanish, and refuses a reminder plainly",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.7-05",
+        "The chat answers a Spanish question and its follow-up in Spanish, and refuses a reminder plainly",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
-        ask(question = WATER_ES)
-        ask(question = REST_FOLLOW_UP)
-        ask(question = REMINDER)
+        openChat(false)
+        ask(WATER_ES)
+        ask(REST_FOLLOW_UP)
+        ask(REMINDER)
         val chat = copiedChat()
         expectInChat(replyTo(chat, WATER_ES), *TWO_AND_A_HALF)
         expectInChat(replyTo(chat, REST_FOLLOW_UP), *FIVE_MINUTES)
@@ -64,15 +64,15 @@ private fun SuiteBuilder.spanishFollowUp() {
 // The developer's goal of 2026-11-11: a ring like Claude Code's context, compacted when asked or when full.
 private fun SuiteBuilder.memoryRing() {
     automated(
-        id = "4.7-06",
-        title = "The chat's memory ring fills as it talks, and Compact chat writes a summary without filling it more",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.7-06",
+        "The chat's memory ring fills as it talks, and Compact chat writes a summary without filling it more",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
+        openChat(false)
 
         val filled = QUESTIONS.map {
-            ask(question = it)
+            ask(it)
             ringPercent()
         }
 
@@ -80,8 +80,8 @@ private fun SuiteBuilder.memoryRing() {
             filled.zipWithNext().all { (before, after) -> after > before }
         ) { "expected the ring to fill with each reply, it read $filled" }
 
-        ui.onNode(matcher = hasContentDescription(value = MORE)).performClick()
-        click(text = COMPACT)
+        ui.onNode(hasContentDescription(MORE)).performClick()
+        click(COMPACT)
 
         // Compacting ends (ringPercent waits for it) and never fills the memory more: a short chat whose summary
         // would be no shorter stays as it is.
@@ -91,7 +91,7 @@ private fun SuiteBuilder.memoryRing() {
             "expected Compact chat not to fill the ring more, it read ${filled.last()} then $compacted"
         }
 
-        ask(question = FIRST_RECIPE)
+        ask(FIRST_RECIPE)
         expectInChat(replyTo(copiedChat(), FIRST_RECIPE), "arepa")
     }
 }
@@ -100,18 +100,18 @@ private fun SuiteBuilder.memoryRing() {
 private fun CaseScope.ringPercent(): Int {
     runCatching {
         ui.waitUntil(timeoutMillis = COMPACT_MILLIS) {
-            saidOnScreen().any { it.startsWith(prefix = RING) }
+            saidOnScreen().any { it.startsWith(RING) }
         }
     }
 
     val said = saidOnScreen()
 
-    val ring = said.firstOrNull { it.startsWith(prefix = RING) }
-        ?: throw CaseFailure(message = "expected the memory ring, the screen said: $said")
+    val ring = said.firstOrNull { it.startsWith(RING) }
+        ?: throw CaseFailure("expected the memory ring, the screen said: $said")
 
     return ring
         .substringAfter(delimiter = RING)
-        .substringBefore(delimiter = " ")
+        .substringBefore(" ")
         .toInt()
 }
 
@@ -119,12 +119,11 @@ private fun CaseScope.saidOnScreen(): List<String> = ui
     .onAllNodes(
         matcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription),
         useUnmergedTree = true
-    )
-    .fetchSemanticsNodes()
+    ).fetchSemanticsNodes()
     .flatMap {
         it.config[SemanticsProperties.ContentDescription]
     }
 
 private fun expect(holds: Boolean, message: () -> String) {
-    if (!holds) throw CaseFailure(message = message())
+    if (!holds) throw CaseFailure(message())
 }

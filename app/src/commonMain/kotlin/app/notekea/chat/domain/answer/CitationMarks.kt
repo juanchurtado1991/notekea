@@ -18,30 +18,29 @@ object CitationMarks {
         val range: IntRange
     )
 
-    private val MARK = Regex(pattern = """\[([1-9]\d{0,2})](?!\()""")
+    private val MARK = Regex("""\[([1-9]\d{0,2})](?!\()""")
 
     // The name a mark is glued to, read past the marks between them: "m[1][2]" reads "m" for both.
-    private val NAME_BEFORE = Regex(pattern = """([\p{L}\p{N}_$.]*)(?:\[\d+])*$""")
-    private val CODE_NAME = Regex(pattern = """[_$]""")
+    private val NAME_BEFORE = Regex("""([\p{L}\p{N}_$.]*)(?:\[\d+])*$""")
+    private val CODE_NAME = Regex("""[_$]""")
 
     // Enough of the text before a mark to read the name it is glued to.
     private const val NAME_REACH = 120
 
     /** The citations of [text], in order. */
     fun of(text: String): List<Mark> {
-        val code = MarkdownCode.rangesOf(text = text)
+        val code = MarkdownCode.rangesOf(text)
 
         return MARK
             .findAll(input = text)
-            .filterNot { match -> isQuoted(code = code, match = match) }
-            .filterNot { match -> isIndex(text = text, start = match.range.first) }
+            .filterNot { match -> isQuoted(code, match) }
+            .filterNot { match -> isIndex(text, match.range.first) }
             .map {
                 Mark(
-                    number = it.groupValues[1].toInt(),
-                    range = it.range
+                    it.groupValues[1].toInt(),
+                    it.range
                 )
-            }
-            .toList()
+            }.toList()
     }
 
     private fun isQuoted(code: List<IntRange>, match: MatchResult): Boolean = code.any {
@@ -50,16 +49,16 @@ object CitationMarks {
 
     private fun isIndex(text: String, start: Int): Boolean {
         val before = text.substring(
-            startIndex = maxOf(0, start - NAME_REACH),
-            endIndex = start
+            maxOf(0, start - NAME_REACH),
+            start
         )
 
         val name = NAME_BEFORE
-            .find(input = before)
+            .find(before)
             ?.groupValues
             ?.get(1)
             .orEmpty()
 
-        return CODE_NAME.containsMatchIn(input = name)
+        return CODE_NAME.containsMatchIn(name)
     }
 }

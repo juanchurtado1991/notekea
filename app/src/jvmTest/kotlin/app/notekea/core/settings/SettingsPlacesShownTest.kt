@@ -16,14 +16,13 @@ class SettingsPlacesShownTest {
             .walkTopDown()
             .filter {
                 it.isFile && it.extension == "kt"
-            }
-            .joinToString(separator = "\n") { it.readText() }
+            }.joinToString("\n") { it.readText() }
 
         val missing = SettingsPlace.entries.filterNot {
-            "serialFor(place = SettingsPlace.${it.name})" in sources
+            "serialFor(SettingsPlace.${it.name})" in sources
         }
 
-        assertEquals(expected = emptyList(), actual = missing)
+        assertEquals(emptyList(), missing)
     }
 
     private companion object {

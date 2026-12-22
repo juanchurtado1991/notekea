@@ -16,7 +16,7 @@ class GhostQueryJsonReaderTest {
         val json = """{"filters":[{"property":"rating","condition":"more than","value":"3"},""" +
             """{"property":"status","condition":"is not","value":"done"}]}"""
 
-        assertNull(actual = reader.read(json = json))
+        assertNull(reader.read(json))
     }
 
     @Test
@@ -24,12 +24,12 @@ class GhostQueryJsonReaderTest {
         val json = """{"filters":[{"property":"due","condition":"Is  Empty","value":""}]}"""
 
         assertEquals(
-            expected = VaultQuery(
-                filters = listOf(
-                    QueryFilter(condition = QueryCondition.IS_EMPTY, property = "due")
+            VaultQuery(
+                listOf(
+                    QueryFilter(QueryCondition.IS_EMPTY, "due")
                 )
             ),
-            actual = reader.read(json = json)
+            reader.read(json)
         )
     }
 }

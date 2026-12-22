@@ -12,18 +12,18 @@ import kotlin.test.Test
 class PersonalNotesMemoryRunTest {
     @Test
     fun `memory of Personal Notes comes back after its notes and the vault close`() = smokeRun(
-        name = RUN,
-        vaults = listOf(VAULT),
-        prepare = { vaults -> PerformanceVaults.writeLongNote(vault = File(vaults, VAULT)) }
+        RUN,
+        listOf(VAULT),
+        { vaults -> PerformanceVaults.writeLongNote(File(vaults, VAULT)) }
     ) { app ->
-        openVault(app = app, name = VAULT, shownNote = WELCOME)
+        openVault(app, VAULT, WELCOME)
 
         measureVault(
-            app = app,
-            run = RUN,
-            vault = VAULT,
-            notes = NOTES,
-            search = SEARCH,
+            app,
+            RUN,
+            VAULT,
+            NOTES,
+            SEARCH,
             longNote = PerformanceVaults.LONG_NOTE to PerformanceVaults.LONG_NOTE_END,
             openMillis = OPEN_MILLIS
         )
@@ -36,8 +36,18 @@ class PersonalNotesMemoryRunTest {
         private const val WELCOME = "Welcome"
         private val SEARCH = "tomato" to "Tomato plan"
         private val NOTES = listOf(
-            "Arepas", "Café con leche", "Pasta e fagioli", "Lisbon trip", "Packing checklist", "Tomato plan",
-            "Reading list", "Welcome", "Notekea roadmap thoughts", "2026-10-20", "2026-10-21", "2026-10-22"
+            "Arepas",
+            "Café con leche",
+            "Pasta e fagioli",
+            "Lisbon trip",
+            "Packing checklist",
+            "Tomato plan",
+            "Reading list",
+            "Welcome",
+            "Notekea roadmap thoughts",
+            "2026-10-20",
+            "2026-10-21",
+            "2026-10-22"
         ).map {
             it to it
         }

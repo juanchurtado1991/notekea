@@ -41,14 +41,14 @@ fun OnboardingHost(
     val welcomeState by welcome.state.collectAsState()
 
     val isOpen = OnboardingGate.isOpen(
-        isShown = state.isShown,
-        isStarting = welcomeState.isLoading,
-        openedVault = welcomeState.openedVault?.path,
-        loadedVault = LocalWindowLoading.current.loadedVault
+        state.isShown,
+        welcomeState.isLoading,
+        welcomeState.openedVault?.path,
+        LocalWindowLoading.current.loadedVault
     )
 
     if (isOpen) {
-        OnboardingSteps(state = state, onIntent = viewModel::onIntent, welcome = welcome)
+        OnboardingSteps(state, viewModel::onIntent, welcome)
     }
 }
 
@@ -61,12 +61,12 @@ private fun OnboardingSteps(
 ) {
     val welcomeState by welcome.state.collectAsState()
     val modelState by models.state.collectAsState()
-    val suggestedName = stringResource(resource = Res.string.welcome_new_vault_default_name)
+    val suggestedName = stringResource(Res.string.welcome_new_vault_default_name)
     val openedVault = welcomeState.openedVault
 
     // Also when the notes step is first reached with a vault already open (restored at startup): it has nothing to
     // ask. Once per vault, so Back from the AI step still reaches the notes.
-    var passed by remember(openedVault) { mutableStateOf(value = false) }
+    var passed by remember(openedVault) { mutableStateOf(false) }
 
     LaunchedEffect(openedVault, state.step) {
         if (openedVault != null &&
@@ -92,25 +92,25 @@ private fun OnboardingSteps(
     val hasModel = modelState.active != null
 
     val aiChoice = recommended?.takeIf { !hasModel }?.let {
-        OnboardingAiChoice(name = it.name, size = formatBytes(bytes = it.downloadBytes))
+        OnboardingAiChoice(it.name, formatBytes(it.downloadBytes))
     }
 
     val actions = OnboardingActions(
-        onContinue = { onIntent(OnboardingIntent.OnContinue) },
-        onBack = { onIntent(OnboardingIntent.OnBack) },
-        onFinish = { onIntent(OnboardingIntent.OnFinish) },
-        onOpenFolder = { welcome.onIntent(WelcomeIntent.OnOpenFolderClick) },
-        onCreateVault = {
-            createVault(welcome = welcome, name = suggestedName, onIntent = onIntent)
+        { onIntent(OnboardingIntent.OnContinue) },
+        { onIntent(OnboardingIntent.OnBack) },
+        { onIntent(OnboardingIntent.OnFinish) },
+        { welcome.onIntent(WelcomeIntent.OnOpenFolderClick) },
+        {
+            createVault(welcome, suggestedName, onIntent)
         },
-        onSampleVault = { welcome.onIntent(WelcomeIntent.OnSampleVaultClick) },
-        onDownload = { download(models = models, size = recommended?.size, onIntent = onIntent) }
+        { welcome.onIntent(WelcomeIntent.OnSampleVaultClick) },
+        { download(models, recommended?.size, onIntent) }
     )
 
     NotekeaDialog(
-        onDismiss = { onIntent(OnboardingIntent.OnFinish) },
-        modifier = Modifier.size(width = SHEET_WIDTH_DP.dp, height = SHEET_HEIGHT_DP.dp)
-    ) { OnboardingSheet(step = state.step, actions = actions, aiChoice = aiChoice) }
+        { onIntent(OnboardingIntent.OnFinish) },
+        Modifier.size(SHEET_WIDTH_DP.dp, SHEET_HEIGHT_DP.dp)
+    ) { OnboardingSheet(state.step, actions, aiChoice) }
 }
 
 // The welcome screen's new vault form takes over until the vault opens, the sheet waiting behind it.
@@ -120,7 +120,7 @@ private fun createVault(
     onIntent: (OnboardingIntent) -> Unit
 ) {
     onIntent(OnboardingIntent.OnWait)
-    welcome.onIntent(WelcomeIntent.OnCreateVaultClick(suggestedName = name))
+    welcome.onIntent(WelcomeIntent.OnCreateVaultClick(name))
 }
 
 // The recommended model downloads in the background, as from Settings → AI model, and the welcome ends.
@@ -129,7 +129,7 @@ private fun download(
     size: ModelSize?,
     onIntent: (OnboardingIntent) -> Unit
 ) {
-    size?.let { models.onIntent(ModelManagerIntent.OnInstall(size = it)) }
+    size?.let { models.onIntent(ModelManagerIntent.OnInstall(it)) }
     onIntent(OnboardingIntent.OnFinish)
 }
 
@@ -137,6 +137,6 @@ private fun download(
 @Composable
 private fun OnboardingHostPreview() {
     NotekeaPreviewThemes {
-        OnboardingSheet(step = OnboardingStep.NOTES, actions = OnboardingActions(), aiChoice = null)
+        OnboardingSheet(OnboardingStep.NOTES, OnboardingActions(), null)
     }
 }

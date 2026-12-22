@@ -14,21 +14,21 @@ class JetBrainsMarkdownMentionFinderTest {
         val markdown = "[[|Arepas]] and [Dune](Dune_(novel)) and Dune"
 
         assertEquals(
-            expected = listOf("Arepas", "Dune"),
-            actual = finder
+            listOf("Arepas", "Dune"),
+            finder
                 .find(
                     markdown = markdown,
                     names = listOf("Arepas", "Dune")
-                )
-                .map { markdown.substring(it) }
+                ).map { markdown.substring(it) }
         )
 
         assertEquals(
-            expected = listOf(markdown.indexOf(string = "Arepas"), markdown.lastIndexOf(string = "Dune")),
-            actual = finder.find(
-                markdown = markdown,
-                names = listOf("Arepas", "Dune")
-            ).map { it.first }
+            listOf(markdown.indexOf("Arepas"), markdown.lastIndexOf("Dune")),
+            finder
+                .find(
+                    markdown = markdown,
+                    names = listOf("Arepas", "Dune")
+                ).map { it.first }
         )
     }
 
@@ -39,8 +39,8 @@ class JetBrainsMarkdownMentionFinderTest {
         val markdown = "<mailto:Ana@x.com> <Ana@x.com> <obsidian://Ana> https://x.com/Ana and Ana"
 
         assertEquals(
-            expected = listOf(markdown.lastIndexOf(string = "Ana")),
-            actual = finder.find(markdown = markdown, names = listOf("Ana")).map { it.first }
+            listOf(markdown.lastIndexOf("Ana")),
+            finder.find(markdown = markdown, names = listOf("Ana")).map { it.first }
         )
     }
 }

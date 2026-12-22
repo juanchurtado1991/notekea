@@ -20,7 +20,7 @@ import kotlin.time.Instant
 /** When the web sources are updated on their own (the developer's request of 2026-11-13). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutomaticWebUpdateTest {
-    private var now = Instant.parse(input = "2026-11-13T09:00:00Z")
+    private var now = Instant.parse("2026-11-13T09:00:00Z")
 
     private val clock = object : Clock {
         override fun now(): Instant = now
@@ -32,107 +32,105 @@ class AutomaticWebUpdateTest {
 
     // Settings → General says when the web sources were last updated (2026-11-14).
     @Test
-    fun `the last update is told in days ago, today being none, and never when there was none`() =
-        runTest {
-            val automatic = AutomaticWebUpdate(
-                preferences = FakeAppPreferencesStore(initial = AppPreferences()),
-                log = log,
-                clock = clock,
-                localCalendar = calendar
-            )
+    fun `the last update is told in days ago, today being none, and never when there was none`() = runTest {
+        val automatic = AutomaticWebUpdate(
+            FakeAppPreferencesStore(AppPreferences()),
+            log,
+            clock,
+            calendar
+        )
 
-            val never = automatic.daysSinceLast(vaultPath = "/vault")
-            automatic.done(vaultPath = "/vault")
-            val today = automatic.daysSinceLast(vaultPath = "/vault")
-            now = Instant.parse(input = "2026-11-16T09:00:00Z")
+        val never = automatic.daysSinceLast("/vault")
+        automatic.done("/vault")
+        val today = automatic.daysSinceLast("/vault")
+        now = Instant.parse("2026-11-16T09:00:00Z")
 
-            assertEquals(
-                expected = listOf(null, 0, 3),
-                actual = listOf(never, today, automatic.daysSinceLast(vaultPath = "/vault"))
-            )
-        }
+        assertEquals(
+            listOf(null, 0, 3),
+            listOf(never, today, automatic.daysSinceLast("/vault"))
+        )
+    }
 
     @Test
-    fun `never gives no turn, a turn that read nothing comes again, the next a week after one that did`() =
-        runTest {
-            val store = FakeAppPreferencesStore(initial = AppPreferences())
-            var turns = 0
+    fun `never gives no turn, a turn that read nothing comes again, the next a week after one that did`() = runTest {
+        val store = FakeAppPreferencesStore(AppPreferences())
+        var turns = 0
 
-            val automatic = AutomaticWebUpdate(
-                preferences = store,
-                log = log,
-                clock = clock,
-                localCalendar = calendar,
-                pause = 1.hours
-            )
+        val automatic = AutomaticWebUpdate(
+            store,
+            log,
+            clock,
+            calendar,
+            1.hours
+        )
 
-            val job = launch {
-                // The update a turn asks for reads its pages from the second turn on: the first was offline.
-                automatic.turns(vaultPath = "/vault").collect {
-                    turns++
-                    if (turns > 1) automatic.done(vaultPath = "/vault")
-                }
+        val job = launch {
+            // The update a turn asks for reads its pages from the second turn on: the first was offline.
+            automatic.turns(vaultPath = "/vault").collect {
+                turns++
+                if (turns > 1) automatic.done("/vault")
             }
-
-            runCurrent()
-            val never = turns
-
-            store.save(preferences = AppPreferences(webUpdate = WebUpdateEvery.WEEKLY))
-            advanceTimeBy(delayTime = 1.hours)
-            runCurrent()
-            val first = turns
-
-            advanceTimeBy(delayTime = 1.hours)
-            runCurrent()
-            val retried = turns
-
-            now += 6.days
-            advanceTimeBy(delayTime = 1.hours)
-            runCurrent()
-            val beforeAWeek = turns
-
-            now += 1.days
-            advanceTimeBy(delayTime = 1.hours)
-            runCurrent()
-            job.cancel()
-
-            assertEquals(
-                expected = listOf(0, 1, 2, 2, 3),
-                actual = listOf(never, first, retried, beforeAWeek, turns)
-            )
         }
+
+        runCurrent()
+        val never = turns
+
+        store.save(AppPreferences(webUpdate = WebUpdateEvery.WEEKLY))
+        advanceTimeBy(1.hours)
+        runCurrent()
+        val first = turns
+
+        advanceTimeBy(1.hours)
+        runCurrent()
+        val retried = turns
+
+        now += 6.days
+        advanceTimeBy(1.hours)
+        runCurrent()
+        val beforeAWeek = turns
+
+        now += 1.days
+        advanceTimeBy(1.hours)
+        runCurrent()
+        job.cancel()
+
+        assertEquals(
+            listOf(0, 1, 2, 2, 3),
+            listOf(never, first, retried, beforeAWeek, turns)
+        )
+    }
 
     // The code review of 2026-12-20: the days were counted in UTC, so an update at 22:00 in Bogotá was tomorrow's.
     @Test
     fun `the days since the last update are the person's own days`() = runTest {
         calendar.offsetHours = -5
-        now = Instant.parse(input = "2026-11-13T03:00:00Z")
+        now = Instant.parse("2026-11-13T03:00:00Z")
 
         val automatic = AutomaticWebUpdate(
-            preferences = FakeAppPreferencesStore(initial = AppPreferences()),
-            log = log,
-            clock = clock,
-            localCalendar = calendar
+            FakeAppPreferencesStore(AppPreferences()),
+            log,
+            clock,
+            calendar
         )
 
-        automatic.done(vaultPath = "/vault")
-        now = Instant.parse(input = "2026-11-13T06:00:00Z")
+        automatic.done("/vault")
+        now = Instant.parse("2026-11-13T06:00:00Z")
 
         assertEquals(
-            expected = 1,
-            actual = automatic.daysSinceLast(vaultPath = "/vault")
+            1,
+            automatic.daysSinceLast("/vault")
         )
     }
 
     @Test
     fun `an update is due when it never ran or its days have passed, and never when it is off`() {
         assertEquals(
-            expected = listOf(true, false, true, false),
-            actual = listOf(
-                WebUpdateEvery.DAILY.isDue(today = 100, lastDay = null),
-                WebUpdateEvery.WEEKLY.isDue(today = 106, lastDay = 100),
-                WebUpdateEvery.WEEKLY.isDue(today = 107, lastDay = 100),
-                WebUpdateEvery.NEVER.isDue(today = 500, lastDay = null)
+            listOf(true, false, true, false),
+            listOf(
+                WebUpdateEvery.DAILY.isDue(100, null),
+                WebUpdateEvery.WEEKLY.isDue(106, 100),
+                WebUpdateEvery.WEEKLY.isDue(107, 100),
+                WebUpdateEvery.NEVER.isDue(500, null)
             )
         )
     }

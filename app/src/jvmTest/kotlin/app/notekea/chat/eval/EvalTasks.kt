@@ -45,7 +45,7 @@ internal class EvalTasks(
                         .toSet()
                 }
 
-            return EvalTasks(words = words, listed = listed)
+            return EvalTasks(words, listed)
         }
     }
 }

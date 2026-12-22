@@ -27,84 +27,83 @@ import kotlin.time.Instant
 /** The side panel's Note info for the open note, counted over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorNoteInfoTest : ViewModelTestBase() {
-    private val fixture = EditorViewModels(dispatcher = testDispatcher)
+    private val fixture = EditorViewModels(testDispatcher)
     private val viewModel by lazy { fixture.create() }
 
     @BeforeTest
     fun setUp() {
         fixture.store.texts[NOTE] = TEXT
-        fixture.scanner.addNote(file = file(path = NOTE.value))
+        fixture.scanner.addNote(file(NOTE.value))
         fixture.operations.existing += NOTE
 
         fixture.times.times[NOTE] = NoteTimes(
-            createdAt = Instant.parse(input = "2026-10-12T09:30:00Z"),
-            modifiedAt = Instant.parse(input = "2026-10-20T18:05:00Z")
+            Instant.parse("2026-10-12T09:30:00Z"),
+            Instant.parse("2026-10-20T18:05:00Z")
         )
     }
 
     @Test
     fun `a note's words, links, tags and tasks are counted, its file's dates read, and a save makes it modified now`() =
         runInfoTest {
-            send(intent = EditorIntent.OnOpen(path = NOTE))
+            send(EditorIntent.OnOpen(NOTE))
             val opened = viewModel.state.value.info
 
             send(
-                intent = PropertyIntent.OnValueChange(
-                    key = "tags",
-                    value = PropertyValue.Items(listOf("recipe", "new"))
+                PropertyIntent.OnValueChange(
+                    "tags",
+                    PropertyValue.Items(listOf("recipe", "new"))
                 )
             )
 
             assertEquals(
-                expected = NoteInfo(
-                    stats = NoteStats(words = 6, links = 1, tags = 2, tasks = 2, doneTasks = 1),
-                    createdAt = moment(day = 12, hour = 9, minute = 30),
-                    modifiedAt = moment(day = 20, hour = 18, minute = 5)
+                NoteInfo(
+                    stats = NoteStats(6, 1, 2, 2, 1),
+                    createdAt = moment(12, 9, 30),
+                    modifiedAt = moment(20, 18, 5)
                 ) to NoteInfo(
-                    stats = NoteStats(words = 6, links = 1, tags = 3, tasks = 2, doneTasks = 1),
-                    createdAt = moment(day = 12, hour = 9, minute = 30),
-                    modifiedAt = moment(day = 26, hour = 14, minute = 30, second = 5)
+                    NoteStats(6, 1, 3, 2, 1),
+                    moment(12, 9, 30),
+                    moment(26, 14, 30, 5)
                 ),
-                actual = opened to viewModel.state.value.info
+                opened to viewModel.state.value.info
             )
         }
 
     @Test
-    fun `a note tagged as a deck in the properties form shows its cards as cards once saved`() =
-        runInfoTest {
-            send(intent = EditorIntent.OnOpen(path = NOTE))
-            val opened = viewModel.state.value.isDeck
+    fun `a note tagged as a deck in the properties form shows its cards as cards once saved`() = runInfoTest {
+        send(EditorIntent.OnOpen(NOTE))
+        val opened = viewModel.state.value.isDeck
 
-            send(
-                intent = PropertyIntent.OnValueChange(
-                    key = "tags",
-                    value = PropertyValue.Items(listOf("recipe", "flashcards"))
-                )
+        send(
+            PropertyIntent.OnValueChange(
+                "tags",
+                PropertyValue.Items(listOf("recipe", "flashcards"))
             )
+        )
 
-            assertEquals(
-                expected = false to true,
-                actual = opened to viewModel.state.value.isDeck
-            )
-        }
+        assertEquals(
+            false to true,
+            opened to viewModel.state.value.isDeck
+        )
+    }
 
     private fun moment(day: Int, hour: Int, minute: Int, second: Int = 0) = LocalMoment(
-        date = CalendarDate(year = 2026, month = 10, day = day),
-        hour = hour,
-        minute = minute,
-        second = second
+        CalendarDate(2026, 10, day),
+        hour,
+        minute,
+        second
     )
 
     private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent = intent)
+        viewModel.onIntent(intent)
         runCurrent()
         Snapshot.sendApplyNotifications()
-        advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
+        advanceTimeBy(SETTLE_MILLIS)
         runCurrent()
     }
 
     private fun runInfoTest(body: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         try {
             body()
@@ -117,6 +116,6 @@ class EditorNoteInfoTest : ViewModelTestBase() {
         private const val SETTLE_MILLIS = 400L
         private const val TEXT =
             "---\ntags: [recipe]\n---\n# Arepas\n\nSee [[Flour]] #breakfast\n\n- [x] Mix\n- [ ] Rest\n"
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

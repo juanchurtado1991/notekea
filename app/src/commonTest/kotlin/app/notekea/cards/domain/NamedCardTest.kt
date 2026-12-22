@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
  * failed most in the small models' cards: 175 of 300 of the E2B's, 138 of the E4B's.
  */
 class NamedCardTest {
-    private val flat = RelativePath(value = "Pisos/Delicias 40.md")
+    private val flat = RelativePath("Pisos/Delicias 40.md")
 
     private fun questionOf(
         question: String,
@@ -17,28 +17,27 @@ class NamedCardTest {
         note: RelativePath = flat
     ): String = NamedCard
         .of(
-            card = ProposedCard(question = question, answer = answer, sentence = ""),
-            note = note
-        )
-        .question
+            ProposedCard(question, answer, ""),
+            note
+        ).question
 
     @Test
     fun `a question that does not write its note's title gets the note's folders and title before it`() {
         assertEquals(
-            expected = "Pisos/Delicias 40: ¿Cuándo empezó el contrato?",
-            actual = questionOf(question = "¿Cuándo empezó el contrato?")
+            "Pisos/Delicias 40: ¿Cuándo empezó el contrato?",
+            questionOf("¿Cuándo empezó el contrato?")
         )
     }
 
     @Test
     fun `a question that writes the title, in another form too, is left as it is`() {
         assertEquals(
-            expected = listOf("¿Cuándo empezó el contrato de delicias 40?", "Which capital is Lima?"),
-            actual = listOf(
-                questionOf(question = "¿Cuándo empezó el contrato de delicias 40?"),
+            listOf("¿Cuándo empezó el contrato de delicias 40?", "Which capital is Lima?"),
+            listOf(
+                questionOf("¿Cuándo empezó el contrato de delicias 40?"),
                 questionOf(
-                    question = "Which capital is Lima?",
-                    note = RelativePath(value = "Capitals.md")
+                    "Which capital is Lima?",
+                    note = RelativePath("Capitals.md")
                 )
             )
         )
@@ -47,14 +46,14 @@ class NamedCardTest {
     @Test
     fun `a question its note's name would answer is left as it is, and so is one left empty`() {
         assertEquals(
-            expected = listOf("Who teaches me Japanese?", ""),
-            actual = listOf(
+            listOf("Who teaches me Japanese?", ""),
+            listOf(
                 questionOf(
-                    question = "Who teaches me Japanese?",
-                    answer = "Kenji Mori",
-                    note = RelativePath(value = "People/Kenji Mori.md")
+                    "Who teaches me Japanese?",
+                    "Kenji Mori",
+                    RelativePath("People/Kenji Mori.md")
                 ),
-                questionOf(question = "")
+                questionOf("")
             )
         )
     }
@@ -62,8 +61,8 @@ class NamedCardTest {
     // The drop's probe of PR B: each card of a text's index was named "Huerta Viva/Huerta Viva: …".
     @Test
     fun `a folder's own note is named once`() {
-        val card = ProposedCard(question = "¿Cuándo se riega?", answer = "temprano", sentence = "")
-        val named = NamedCard.of(card = card, note = RelativePath(value = "Huerta/Huerta.md"))
-        assertEquals(expected = "Huerta: ¿Cuándo se riega?", actual = named.question)
+        val card = ProposedCard("¿Cuándo se riega?", "temprano", "")
+        val named = NamedCard.of(card, RelativePath("Huerta/Huerta.md"))
+        assertEquals("Huerta: ¿Cuándo se riega?", named.question)
     }
 }

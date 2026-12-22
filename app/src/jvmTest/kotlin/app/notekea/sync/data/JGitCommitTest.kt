@@ -23,7 +23,7 @@ import kotlin.time.Duration.Companion.minutes
  */
 class JGitCommitTest {
     private val vault = Files.createTempDirectory("notekea-commit").toFile()
-    private val git = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
+    private val git = JGitRepository(JvmAppDispatchers(), Clock.System)
 
     @AfterTest
     fun tearDown() {
@@ -46,40 +46,43 @@ class JGitCommitTest {
     }
 
     private suspend fun commit(): Outcome<Boolean, SyncError> = git.commitAll(
-        vaultPath = vault.path,
-        message = "work"
+        vault.path,
+        "work"
     )
 
     private suspend fun started() {
-        write(path = "Plan.md", text = "# Plan\n")
-        Git.init().setDirectory(vault).call().close()
+        write("Plan.md", "# Plan\n")
+        Git
+            .init()
+            .setDirectory(vault)
+            .call()
+            .close()
         commit()
     }
 
     @Test
-    fun `a folder holding a repository of its own is left out, and the rest is committed`() =
-        runBlocking {
-            Git
-                .init()
-                .setDirectory(File(vault, "Code"))
-                .call()
-                .use { nested ->
-                    write(path = "Code/README.md", text = "# Code\n")
-                    nested.add().addFilepattern(".").call()
-                    nested.commit().setMessage("code").call()
-                }
+    fun `a folder holding a repository of its own is left out, and the rest is committed`() = runBlocking {
+        Git
+            .init()
+            .setDirectory(File(vault, "Code"))
+            .call()
+            .use { nested ->
+                write("Code/README.md", "# Code\n")
+                nested.add().addFilepattern(".").call()
+                nested.commit().setMessage("code").call()
+            }
 
-            started()
+        started()
 
-            assertEquals(
-                expected = listOf(true, false, true),
-                actual = listOf(
-                    committed(path = "Plan.md"),
-                    committed(path = "Code"),
-                    "/Code" in File(vault, ".git/info/exclude").readLines()
-                )
+        assertEquals(
+            listOf(true, false, true),
+            listOf(
+                committed("Plan.md"),
+                committed("Code"),
+                "/Code" in File(vault, ".git/info/exclude").readLines()
             )
-        }
+        )
+    }
 
     @Test
     fun `a change that leaves nothing to commit makes no commit`() = runBlocking {
@@ -92,8 +95,8 @@ class JGitCommitTest {
         }
 
         assertEquals(
-            expected = Outcome.Success(value = false) to before,
-            actual = commit() to head()
+            Outcome.Success(value = false) to before,
+            commit() to head()
         )
     }
 
@@ -105,20 +108,20 @@ class JGitCommitTest {
             started()
             val film = File(vault, "Film.mp4")
 
-            write(path = "Film.mp4", text = "A short cut.")
+            write("Film.mp4", "A short cut.")
 
             commit()
-            val wasCommitted = committed(path = "Film.mp4")
+            val wasCommitted = committed("Film.mp4")
 
             RandomAccessFile(film, "rw").use { it.setLength(LargeFiles.MAX_BYTES + 1) }
 
             commit()
 
             assertEquals(
-                expected = listOf(true, false, true, Outcome.Success(value = false)),
-                actual = listOf(
+                listOf(true, false, true, Outcome.Success(false)),
+                listOf(
                     wasCommitted,
-                    committed(path = "Film.mp4"),
+                    committed("Film.mp4"),
                     film.length() > LargeFiles.MAX_BYTES,
                     commit()
                 )
@@ -128,27 +131,26 @@ class JGitCommitTest {
     // The dialog that tells the person (the code review of 2026-11-22) names what a commit left out. They wait with
     // the repository, so the app closing, or the commit failing afterwards, does not lose them (2026-11-23).
     @Test
-    fun `the files left out for their size wait with the repository until the person read them`() =
-        runBlocking {
-            started()
+    fun `the files left out for their size wait with the repository until the person read them`() = runBlocking {
+        started()
 
-            RandomAccessFile(File(vault, "Film.mp4"), "rw").use {
-                it.setLength(LargeFiles.MAX_BYTES + 1)
-            }
-
-            commit()
-
-            val reopened = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
-
-            val waiting = reopened.leftOut(vaultPath = vault.path)
-
-            reopened.acknowledgeLeftOut(vaultPath = vault.path, files = waiting)
-
-            assertEquals(
-                expected = listOf(listOf(RelativePath(value = "Film.mp4")), emptyList()),
-                actual = listOf(waiting, git.leftOut(vaultPath = vault.path))
-            )
+        RandomAccessFile(File(vault, "Film.mp4"), "rw").use {
+            it.setLength(LargeFiles.MAX_BYTES + 1)
         }
+
+        commit()
+
+        val reopened = JGitRepository(JvmAppDispatchers(), Clock.System)
+
+        val waiting = reopened.leftOut(vault.path)
+
+        reopened.acknowledgeLeftOut(vault.path, waiting)
+
+        assertEquals(
+            listOf(listOf(RelativePath("Film.mp4")), emptyList()),
+            listOf(waiting, git.leftOut(vault.path))
+        )
+    }
 
     @Test
     fun `a lock left by a sync killed minutes ago is removed, a fresh one is not`() = runBlocking {
@@ -157,14 +159,14 @@ class JGitCommitTest {
 
         lock.writeText("")
 
-        write(path = "Plan.md", text = "# Plan\n\nWhile a sync holds the lock.\n")
+        write("Plan.md", "# Plan\n\nWhile a sync holds the lock.\n")
 
         val whileHeld = commit() is Outcome.Failure
         lock.setLastModified(System.currentTimeMillis() - 10.minutes.inWholeMilliseconds)
 
         assertEquals(
-            expected = listOf(true, Outcome.Success(value = true), false),
-            actual = listOf(whileHeld, commit(), lock.exists())
+            listOf(true, Outcome.Success(true), false),
+            listOf(whileHeld, commit(), lock.exists())
         )
     }
 }

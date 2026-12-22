@@ -11,12 +11,12 @@ class FileConstantsTest {
     fun `a constant of another file is known by every name a file reads it by`() {
         val missed = USES.filter { code ->
             GrammarCopies(
-                source = "package app.notekea.z\n$code",
-                core = CONSTANTS
+                "package app.notekea.z\n$code",
+                CONSTANTS
             ).copies().isEmpty()
         }
 
-        assertEquals(expected = emptyList(), actual = missed)
+        assertEquals(emptyList(), missed)
     }
 
     @Test
@@ -34,17 +34,17 @@ class FileConstantsTest {
             "import app.notekea.d.Twice\nfun f(l: String) = l.startsWith(Twice.First.MARK)"
         ).filter { code ->
             GrammarCopies(
-                source = "package app.notekea.z\n$code",
-                core = CONSTANTS
+                "package app.notekea.z\n$code",
+                CONSTANTS
             ).copies().isNotEmpty()
         }
 
-        assertEquals(expected = emptyList(), actual = flagged)
+        assertEquals(emptyList(), flagged)
     }
 
     private companion object {
         val CONSTANTS = FileConstants.of(
-            sources = listOf(
+            listOf(
                 "package app.notekea.a\nclass Foo {\n    companion object {\n        const val MARK = \"## \"\n" +
                     "    }\n}",
                 "package app.notekea.b\nobject Bar {\n    private const val Q = \"> \"\n" +

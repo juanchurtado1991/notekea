@@ -22,11 +22,11 @@ import kotlin.test.assertEquals
 class NotekeaSectionHeaderTest {
     @Test
     fun `only a header with a shortcut shows a tooltip on hover`() {
-        val hovered = listOf(BOOKMARKS, OUTLINE).map { title -> tooltipShown(title = title) }
+        val hovered = listOf(BOOKMARKS, OUTLINE).map { title -> tooltipShown(title) }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = hovered
+            listOf(false, true),
+            hovered
         )
     }
 
@@ -34,20 +34,20 @@ class NotekeaSectionHeaderTest {
         var isShown = false
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     Column {
-                        NotekeaSectionHeader(title = BOOKMARKS, onToggle = {})
+                        NotekeaSectionHeader(BOOKMARKS, onToggle = {})
 
                         NotekeaSectionHeader(
-                            title = OUTLINE,
+                            OUTLINE,
                             onToggle = {},
                             shortcutHint = SHORTCUT
                         )
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 val header = scene.nodes().first { node ->
                     node
@@ -57,19 +57,19 @@ class NotekeaSectionHeaderTest {
                 }
 
                 scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = Offset(x = 1f, y = 1f)
+                    PointerEventType.Move,
+                    Offset(1f, 1f)
                 )
 
                 scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = header.boundsInRoot.center
+                    PointerEventType.Move,
+                    header.boundsInRoot.center
                 )
 
-                repeat(times = HOVER_FRAMES) { scene.render(nanoTime = (it + 1) * FRAME_NANOS) }
+                repeat(HOVER_FRAMES) { scene.render((it + 1) * FRAME_NANOS) }
 
                 // The header writes its title as it is, so a tooltip is a second text that starts with it.
-                isShown = scene.texts().count { it.startsWith(prefix = title) } > 1
+                isShown = scene.texts().count { it.startsWith(title) } > 1
             }
         }
 

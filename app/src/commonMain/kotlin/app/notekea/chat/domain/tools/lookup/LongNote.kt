@@ -26,8 +26,8 @@ internal object LongNote {
             .orEmpty()
 
         val written = writingOf(
-            rest = text.drop(n = shown),
-            task = task
+            text.drop(shown),
+            task
         )
 
         val found = written
@@ -47,7 +47,7 @@ internal object LongNote {
         val words = NOT_WORD
             .split(input = task.lowercase())
             .filter { it.length >= MIN_WORD }
-            .map { it.removeSuffix(suffix = "s") }
+            .map { it.removeSuffix("s") }
             .distinct()
 
         val paragraphs = rest
@@ -61,8 +61,7 @@ internal object LongNote {
             lowered
                 .count {
                     word in it
-                }
-                .takeIf { it > 0 }
+                }.takeIf { it > 0 }
                 ?.let {
                     1.0 / it
                 }
@@ -72,10 +71,9 @@ internal object LongNote {
         val best = lowered
             .mapIndexed { index, paragraph ->
                 index to words.sumOf {
-                    if (it in paragraph) weights.getValue(key = it) else 0.0
+                    if (it in paragraph) weights.getValue(it) else 0.0
                 }
-            }
-            .filter { it.second > 0.0 }
+            }.filter { it.second > 0.0 }
             .sortedByDescending { it.second }
             .take(n = PARAGRAPHS)
             .map { it.first }
@@ -84,7 +82,7 @@ internal object LongNote {
         var left = CHARS
 
         return best.mapNotNull { index ->
-            val paragraph = paragraphs[index].take(n = PARAGRAPH_CHARS)
+            val paragraph = paragraphs[index].take(PARAGRAPH_CHARS)
             left -= paragraph.length
             paragraph.takeIf { left >= 0 }
         }
@@ -95,6 +93,6 @@ internal object LongNote {
     private const val PARAGRAPH_CHARS = 700
     private const val CHARS = 2_000
     private const val MIN_WORD = 4
-    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
-    private val BLANK_LINE = Regex(pattern = "\\n\\s*\\n")
+    private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
+    private val BLANK_LINE = Regex("\\n\\s*\\n")
 }

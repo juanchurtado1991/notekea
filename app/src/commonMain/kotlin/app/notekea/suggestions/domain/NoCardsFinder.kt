@@ -15,8 +15,7 @@ internal class NoCardsFinder {
         .written
         .filter {
             dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
-        }
-        .mapNotNull { note ->
+        }.mapNotNull { note ->
             note
                 .file
                 .path
@@ -25,22 +24,19 @@ internal class NoCardsFinder {
                 ?.let {
                     it to note
                 }
-        }
-        .groupBy(
+        }.groupBy(
             keySelector = { it.first },
             valueTransform = { it.second }
-        )
-        .flatMap { (folder, notes) ->
-            val decks = notes.count { StudyDeck.isDeck(note = it) }
+        ).flatMap { (folder, notes) ->
+            val decks = notes.count { StudyDeck.isDeck(it) }
             val isStudied = decks >= LEAST_DECKS && decks * 2 >= notes.size
             if (!isStudied) return@flatMap emptyList()
 
             notes
-                .filterNot { StudyDeck.isDeck(note = it) }
+                .filterNot { StudyDeck.isDeck(it) }
                 .filter {
                     (look.texts[it.file.path]?.folded?.length ?: 0) >= LEAST_CHARACTERS
-                }
-                .map { Suggestion.NoCards(path = it.file.path, folder = folder) }
+                }.map { Suggestion.NoCards(it.file.path, folder) }
         }
 
     private companion object {

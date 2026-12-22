@@ -14,11 +14,11 @@ class LinkEncodingTest {
     @Test
     fun `what would break a link's target is encoded, and reads back as the name it was`() {
         val name = "Notes/C# (draft) 100%.md"
-        val encoded = spacesEncoded(target = name)
+        val encoded = spacesEncoded(name)
 
         assertEquals(
-            expected = listOf("Notes/C%23%20%28draft%29%20100%25.md", name),
-            actual = listOf(encoded, percentDecoded(target = encoded))
+            listOf("Notes/C%23%20%28draft%29%20100%25.md", name),
+            listOf(encoded, percentDecoded(encoded))
         )
     }
 
@@ -28,8 +28,8 @@ class LinkEncodingTest {
         val names = listOf("CON.md", "com1", "Notes.", "Tab\there.md", "Console.md", "Arepas.md")
 
         assertEquals(
-            expected = listOf(false, false, false, false, true, true),
-            actual = names.map { validate(name = it) }
+            listOf(false, false, false, false, true, true),
+            names.map { validate(it) }
         )
     }
 }

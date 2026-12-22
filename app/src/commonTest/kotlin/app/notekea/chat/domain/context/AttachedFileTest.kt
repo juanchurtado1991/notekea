@@ -7,25 +7,25 @@ import kotlin.test.assertEquals
 class AttachedFileTest {
     @Test
     fun aShortFileGoesWhole() {
-        val file = AttachedFile.of(name = "Clase.txt", read = "  La luz da energía.  ")
+        val file = AttachedFile.of("Clase.txt", "  La luz da energía.  ")
         val shape = listOf(file.text, file.words, file.isCut)
         val expected = listOf("La luz da energía.", 4, false)
-        assertEquals(expected = expected, actual = shape)
+        assertEquals(expected, shape)
     }
 
     @Test
     fun aLongFileGoesCutAndSaysSo() {
-        val read = "palabra ".repeat(n = 3_000)
-        val file = AttachedFile.of(name = "Libro.txt", read = read)
+        val read = "palabra ".repeat(3_000)
+        val file = AttachedFile.of("Libro.txt", read)
         val shape = listOf(file.text.length, file.words, file.isCut)
         val expected = listOf(AttachedFile.MOST_CHARS, 3_000, true)
-        assertEquals(expected = expected, actual = shape)
+        assertEquals(expected, shape)
     }
 
     @Test
     fun aRequestCarriesTheTextUnderIt() {
-        val file = AttachedFile.of(name = "Clase.txt", read = "Texto")
-        val asked = file.requestOf(request = "Resume")
-        assertEquals(expected = "Resume\n\nTexto", actual = asked)
+        val file = AttachedFile.of("Clase.txt", "Texto")
+        val asked = file.requestOf("Resume")
+        assertEquals("Resume\n\nTexto", asked)
     }
 }

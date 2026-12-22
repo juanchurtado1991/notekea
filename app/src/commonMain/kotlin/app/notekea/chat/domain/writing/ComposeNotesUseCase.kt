@@ -36,11 +36,11 @@ class ComposeNotesUseCase(
     private val cardMaker: CardMaker? = null,
     private val chartMaker: ChartMaker? = null
 ) {
-    private val notesWriter = NotesWriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
-    private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
-    private val clipReader = ClipReader(llmEngine = llmEngine)
-    private val rewriter = NoteRewriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
-    private val textNotes = TextNotesComposer(llmEngine = llmEngine, notesReader = notesReader)
+    private val notesWriter = NotesWriter(llmEngine, noteTextCache)
+    private val attachedTexts = AttachedTexts(noteTextCache)
+    private val clipReader = ClipReader(llmEngine)
+    private val rewriter = NoteRewriter(llmEngine, noteTextCache)
+    private val textNotes = TextNotesComposer(llmEngine, notesReader)
 
     suspend operator fun invoke(
         step: ActionStep,
@@ -52,30 +52,30 @@ class ComposeNotesUseCase(
         onProgress: suspend (PageProgress) -> Unit = {}
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
         ActionKind.CLIP_URL -> {
-            clipped(step = step, request = request, onProgress = onProgress)
+            clipped(step, request, onProgress)
         }
 
         ActionKind.CREATE_CHART -> {
-            charted(step = step, vaultPath = vaultPath, drawn = drawn)
+            charted(step, vaultPath, drawn)
         }
 
         ActionKind.MAKE_CARDS -> {
-            withCards(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
+            withCards(step, vaultPath, notes, earlier)
         }
 
         // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
         ActionKind.REWRITE_NOTE -> {
-            rewritten(step = step, vaultPath = vaultPath, notes = notes)
+            rewritten(step, vaultPath, notes)
         }
 
         ActionKind.APPEND_TEXT -> {
             Outcome.Success(
-                value = listed(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
+                listed(step, vaultPath, notes, earlier)
             )
         }
 
         else -> {
-            composed(step = step, request = request, vaultPath = vaultPath, notes = notes)
+            composed(step, request, vaultPath, notes)
         }
     }
 
@@ -87,44 +87,44 @@ class ComposeNotesUseCase(
     ): Outcome<ActionStep, ActionProblem> = try {
         val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
-                newNote(step = step, request = request)
+                newNote(step, request)
             }
 
             ActionKind.WRITE_FROM_NOTES -> {
-                fromNotes(step = step, request = request, vaultPath = vaultPath, notes = notes)
+                fromNotes(step, request, vaultPath, notes)
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
-                Drafted(drafts = textNotes.of(step = step, request = request))
+                Drafted(textNotes.of(step, request))
             }
 
             else -> {
-                Drafted(drafts = emptyList())
+                Drafted(emptyList())
             }
         }
 
         val content = drafted.drafts
 
         val known = (notes.map { it.file.path } + content.map { it.path })
-            .mapTo(destination = HashSet()) { it.nameWithoutExtension.lowercase() }
+            .mapTo(HashSet()) { it.nameWithoutExtension.lowercase() }
 
         // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.
         val written = if (drafted.isKept) {
             content
         } else {
-            content.map { it.copy(text = cleaned(text = it.text, known = known)) }
+            content.map { it.copy(text = cleaned(it.text, known)) }
         }
 
         Outcome.Success(
-            value = step.copy(
+            step.copy(
                 pages = step.pages.map { it.named() },
                 content = written
             )
         )
     } catch (exception: LlmException) {
-        Outcome.Failure(error = ActionProblem.Failed(ChatError.Model(exception.error)))
+        Outcome.Failure(ActionProblem.Failed(ChatError.Model(exception.error)))
     } catch (problem: ComposeProblem) {
-        Outcome.Failure(error = problem.problem)
+        Outcome.Failure(problem.problem)
     }
 
     private suspend fun listed(
@@ -148,11 +148,10 @@ class ComposeNotesUseCase(
         val added = earlier
             .filter {
                 it.kind == ActionKind.APPEND_TEXT && it.notes == step.notes
-            }
-            .mapNotNull { it.text }
+            }.mapNotNull { it.text }
 
-        val whole = (listOf(body) + added).joinToString(separator = "\n")
-        return step.copy(text = ListedLine.of(text = text, body = whole))
+        val whole = (listOf(body) + added).joinToString("\n")
+        return step.copy(text = ListedLine.of(text, whole))
     }
 
     private suspend fun rewritten(
@@ -160,18 +159,17 @@ class ComposeNotesUseCase(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): Outcome<ActionStep, ActionProblem> = try {
-        Outcome.Success(value = rewriter.of(step = step, vaultPath = vaultPath, notes = notes))
+        Outcome.Success(rewriter.of(step, vaultPath, notes))
     } catch (exception: LlmException) {
-        Outcome.Failure(error = ActionProblem.Failed(ChatError.Model(exception.error)))
+        Outcome.Failure(ActionProblem.Failed(ChatError.Model(exception.error)))
     } catch (problem: ComposeProblem) {
-        Outcome.Failure(error = problem.problem)
+        Outcome.Failure(problem.problem)
     }
 
-    private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> =
-        Outcome.Failure(error = problem)
+    private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> = Outcome.Failure(problem)
 
     private fun pageFailed(reason: PageProblem, url: String): Outcome<ActionStep, ActionProblem> =
-        problem(problem = ActionProblem.PageFailed(reason = reason, url = url))
+        problem(ActionProblem.PageFailed(reason, url))
 
     // A chart's file, drawn by the app from the steps and arrows the step's text writes, named by its title.
     private suspend fun charted(
@@ -180,30 +178,30 @@ class ComposeNotesUseCase(
         drawn: Set<RelativePath>
     ): Outcome<ActionStep, ActionProblem> {
         val missing = ActionProblem.Missing(step.kind, ActionField.TEXT)
-        val maker = chartMaker ?: return problem(problem = missing)
-        val file = maker.fileOf(script = step.text.orEmpty()) ?: return problem(problem = missing)
+        val maker = chartMaker ?: return problem(missing)
+        val file = maker.fileOf(step.text.orEmpty()) ?: return problem(missing)
 
-        val baseName = NoteFileName.of(title = step.title)
+        val baseName = NoteFileName.of(step.title)
         val fileName = baseName + ChartFile.EXTENSION
 
         // A folder asked for, else where the chat drew this chart before, else the charts' folder.
         val folder = step.folder
-            ?: drawn.firstOrNull { it.name.equals(other = fileName, ignoreCase = true) }?.parent
+            ?: drawn.firstOrNull { it.name.equals(fileName, true) }?.parent
             ?: ChartFile.FOLDER
 
         val place = maker.placeOf(
-            vaultPath = vaultPath,
-            folder = folder,
-            baseName = baseName,
-            drawn = drawn
+            vaultPath,
+            folder,
+            baseName,
+            drawn
         )
 
         // A chart there already is the one changed, written over only as it is now ([ActionStep.line]).
         return Outcome.Success(
-            value = step.copy(
+            step.copy(
                 notes = listOfNotNull(place.path.takeIf { place.before != null }),
                 line = place.before,
-                content = listOf(NoteDraft(path = place.path, text = file))
+                content = listOf(NoteDraft(place.path, file))
             )
         )
     }
@@ -218,13 +216,12 @@ class ComposeNotesUseCase(
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep>
     ): Outcome<ActionStep, ActionProblem> {
-        val note =
-            step.notes.firstOrNull() ?: return problem(problem = ActionProblem.UnknownNote(name = ""))
+        val note = step.notes.firstOrNull() ?: return problem(ActionProblem.UnknownNote(""))
 
-        val maker = cardMaker ?: return Outcome.Failure(error = ActionProblem.NoCards)
+        val maker = cardMaker ?: return Outcome.Failure(ActionProblem.NoCards)
         val entry = notes.firstOrNull { it.file.path == note }
 
-        val read = entry?.let { attachedTexts.of(vaultPath = vaultPath, note = it, notes = notes) }
+        val read = entry?.let { attachedTexts.of(vaultPath, it, notes) }
 
         val attached = read?.text?.takeIf { read.attached.isNotEmpty() }
         val drafted = draftedFor(note = note, earlier = earlier).takeIf { entry == null }
@@ -240,8 +237,7 @@ class ComposeNotesUseCase(
     private fun draftedFor(note: RelativePath, earlier: List<ActionStep>): String? = earlier
         .firstOrNull { step ->
             step.content.any { it.path == note }
-        }
-        ?.content
+        }?.content
         ?.joinToString(separator = "\n\n") { it.text }
 
     /** A web page clipped as it is written (4.4): its note is the page's, never cleaned like the model's notes. */
@@ -252,95 +248,94 @@ class ComposeNotesUseCase(
         request: String,
         onProgress: suspend (PageProgress) -> Unit
     ): Outcome<ActionStep, ActionProblem> {
-        val clipping =
-            clipper ?: return problem(ActionProblem.PageFailed(reason = PageProblem.REFUSED))
+        val clipping = clipper ?: return problem(ActionProblem.PageFailed(PageProblem.REFUSED))
 
         val url = step.url.orEmpty()
 
-        val asked = clipAskedOf(url = url, request = request)
+        val asked = clipAskedOf(url, request)
 
         if (asked.isCounted) {
-            val counted = clipping.counted(url = url, depth = asked.depth, onProgress = onProgress)
+            val counted = clipping.counted(url, asked.depth, onProgress)
 
             return when (counted) {
-                is Outcome.Success -> problem(ActionProblem.SectionAsked(section = counted.value))
-                is Outcome.Failure -> pageFailed(reason = counted.error, url = url)
+                is Outcome.Success -> problem(ActionProblem.SectionAsked(counted.value))
+                is Outcome.Failure -> pageFailed(counted.error, url)
             }
         }
 
         if (asked.isSection) {
             return when (
                 val clips = clipping.clipSection(
-                    url = url,
-                    isEvery = asked.isEvery,
-                    depth = asked.depth,
-                    onProgress = onProgress
+                    url,
+                    asked.isEvery,
+                    asked.depth,
+                    onProgress
                 )
             ) {
-                is Outcome.Success -> Outcome.Success(value = step.copy(content = clips.value))
-                is Outcome.Failure -> pageFailed(reason = clips.error, url = url)
+                is Outcome.Success -> Outcome.Success(step.copy(content = clips.value))
+                is Outcome.Failure -> pageFailed(clips.error, url)
             }
         }
 
         if (!asked.isOnly) {
             val section = clipping.sectionOf(
-                url = url,
-                language = SpokenLanguage.of(text = request)
+                url,
+                SpokenLanguage.of(request)
             )
 
             val linked = section.valueOrNull()?.takeIf { found ->
                 found.count > 0 && !found.isOtherSubjects
             }
 
-            if (linked != null) return problem(ActionProblem.SectionAsked(section = linked))
+            if (linked != null) return problem(ActionProblem.SectionAsked(linked))
         }
 
-        return when (val clip = clipping.clip(url = url)) {
-            is Outcome.Success -> Outcome.Success(value = step.copy(content = listOf(clip.value)))
-            is Outcome.Failure -> pageFailed(reason = clip.error, url = url)
+        return when (val clip = clipping.clip(url)) {
+            is Outcome.Success -> Outcome.Success(step.copy(content = listOf(clip.value)))
+            is Outcome.Failure -> pageFailed(clip.error, url)
         }
     }
 
     // A page the model found is clipped alone. So is one of several the request pastes, as the sources of research,
     // unless it asks for their linked pages: the question would stop the research for a choice it never offered.
     private suspend fun clipAskedOf(url: String, request: String): ClipAsked {
-        val pasted = UrlsNamed.writtenIn(text = request)
-        if (url !in pasted) return ClipAsked(isOnly = true)
-        val asked = clipReader.of(request = request)
+        val pasted = UrlsNamed.writtenIn(request)
+        if (url !in pasted) return ClipAsked(true)
+        val asked = clipReader.of(request)
         val isAlone = pasted.size == 1 || asked.isSection
-        return if (isAlone) asked else asked.copy(isOnly = true)
+        return if (isAlone) asked else asked.copy(true)
     }
 
     private suspend fun newNote(step: ActionStep, request: String): Drafted {
         val title = step.title.orEmpty()
         val what = step.text
-        if (step.template != null) return Drafted(drafts = emptyList())
+        if (step.template != null) return Drafted(emptyList())
 
         // The text the request gives the note is its body, as written; with none and nothing asked of it, it is empty.
-        val pasted = PastedText.of(request = request)
+        val pasted = PastedText.of(request)
 
         if (pasted != null) {
             val draft = NoteDraft(
-                path = pathOf(title = title, folder = step.folder),
-                text = "# $title\n\n$pasted\n"
+                pathOf(title, step.folder),
+                "# $title\n\n$pasted\n"
             )
 
-            return Drafted(drafts = listOf(draft), isKept = true)
+            return Drafted(listOf(draft), true)
         }
 
-        if (what == null) return Drafted(drafts = emptyList())
+        if (what == null) return Drafted(emptyList())
 
         val body = written(
-            messages = WritePrompt.fromRequest(request = request, what = what),
-            maxTokens = FREE_TOKENS
+            WritePrompt.fromRequest(request, what),
+            FREE_TOKENS
         )
 
         val draft = NoteDraft(
-            path = pathOf(folder = step.folder, title = title),
-            text = "# $title\n\n$body\n"
+            pathOf(folder = step.folder, title = title),
+            "# $title\n\n$body\n"
         )
 
-        return Drafted(drafts = listOf(draft))
+        return Drafted(listOf(draft))
     }
 
     private suspend fun fromNotes(
@@ -350,17 +345,17 @@ class ComposeNotesUseCase(
         notes: Collection<NoteEntry>
     ): Drafted {
         // With nothing to write it from, the note is what the person dictated, as they said it.
-        val dictated = DictatedNote.textOf(step = step, request = request)
+        val dictated = DictatedNote.textOf(step, request)
 
         val (body, isKept) = if (dictated != null) {
             dictated to false
         } else {
-            unreadOr(request = request) {
+            unreadOr(request) {
                 notesWriter.bodyOf(
-                    step = step,
-                    request = request,
-                    vaultPath = vaultPath,
-                    notes = notes
+                    step,
+                    request,
+                    vaultPath,
+                    notes
                 )
             }
         }
@@ -368,11 +363,11 @@ class ComposeNotesUseCase(
         val title = step.title.orEmpty()
 
         val draft = NoteDraft(
-            path = pathOf(folder = step.newNoteFolder, title = title),
-            text = "# $title\n\n$body\n"
+            pathOf(folder = step.newNoteFolder, title = title),
+            "# $title\n\n$body\n"
         )
 
-        return Drafted(drafts = listOf(draft), isKept = isKept)
+        return Drafted(listOf(draft), isKept)
     }
 
     /**
@@ -382,11 +377,11 @@ class ComposeNotesUseCase(
     private fun cleaned(text: String, known: Set<String>): String {
         val lines = text.lines()
         val body = lines.drop(n = 1).filterNot(::isTitle)
-        val joined = (listOf(lines.first()) + body).joinToString(separator = "\n")
+        val joined = (listOf(lines.first()) + body).joinToString("\n")
 
-        return MarkdownPatterns.WIKI_LINK.replace(input = joined) { link ->
+        return MarkdownPatterns.WIKI_LINK.replace(joined) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
-            val note = MarkdownPatterns.noteOfTarget(target = target)
+            val note = MarkdownPatterns.noteOfTarget(target)
             val isKnown = note.substringAfterLast(delimiter = '/').lowercase() in known
 
             if (isKnown) {
@@ -399,15 +394,15 @@ class ComposeNotesUseCase(
 
     // A title of the model's own: a heading of the first level, at a line's start.
     private fun isTitle(line: String): Boolean {
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
         return marks.headingLevel == 1 && marks.blockStart == 0
     }
 
     private suspend fun written(messages: List<ChatMessage>, maxTokens: Int): String {
         val text = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = messages,
-            options = GenerationOptions(maxTokens = maxTokens, temperature = TEMPERATURE)
+            llmEngine,
+            messages,
+            GenerationOptions(maxTokens, TEMPERATURE)
         )
 
         return text.trim()
@@ -422,7 +417,7 @@ class ComposeNotesUseCase(
         write() to false
     } catch (problem: ComposeProblem) {
         val isUnread = problem.problem is ActionProblem.NothingToRead
-        val pasted = PastedText.of(request = request)?.takeIf { isUnread } ?: throw problem
+        val pasted = PastedText.of(request)?.takeIf { isUnread } ?: throw problem
         pasted to true
     }
 
@@ -433,7 +428,7 @@ class ComposeNotesUseCase(
     )
 
     private fun pathOf(title: String, folder: RelativePath?): RelativePath =
-        (folder ?: RelativePath.ROOT).child(name = NoteFileName.of(title = title) + MARKDOWN)
+        (folder ?: RelativePath.ROOT).child(NoteFileName.of(title = title) + MARKDOWN)
 
     private companion object {
         const val MARKDOWN = ".md"

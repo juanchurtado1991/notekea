@@ -29,12 +29,13 @@ class AttachFileUseCase(
         source: AttachmentSource
     ): Outcome<RelativePath, NotesError> {
         if (source is AttachmentSource.File) {
-            attachmentStore.pathInVault(
-                vaultPath = vaultPath,
-                absolutePath = source.absolutePath
-            )?.let {
-                return Outcome.Success(value = it)
-            }
+            attachmentStore
+                .pathInVault(
+                    vaultPath,
+                    source.absolutePath
+                )?.let {
+                    return Outcome.Success(it)
+                }
         }
 
         val sourceName = when (source) {
@@ -46,40 +47,40 @@ class AttachFileUseCase(
                 source
                     .absolutePath
                     .substringAfterLast(delimiter = RelativePath.SEPARATOR)
-                    .substringAfterLast(delimiter = WINDOWS_SEPARATOR)
+                    .substringAfterLast(WINDOWS_SEPARATOR)
             }
         }
 
-        val name = linkable(name = sourceName)
+        val name = linkable(sourceName)
 
-        val isChart = name.endsWith(suffix = ChartFile.EXTENSION, ignoreCase = true)
+        val isChart = name.endsWith(ChartFile.EXTENSION, true)
 
         val folder = if (isChart) {
             ChartFile.FOLDER
         } else {
-            val setting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath)
-            AttachmentFolder(setting = setting).folderFor(note = note)
+            val setting = vaultSettingsReader.attachmentFolderPath(vaultPath)
+            AttachmentFolder(setting = setting).folderFor(note)
         }
 
         return createUnderFreeName(
-            noteFileOperations = noteFileOperations,
-            vaultPath = vaultPath,
-            folder = folder,
-            baseName = name.substringBeforeLast(delimiter = EXTENSION_MARK),
-            extension = name.removePrefix(
-                prefix = name.substringBeforeLast(delimiter = EXTENSION_MARK)
+            noteFileOperations,
+            vaultPath,
+            folder,
+            name.substringBeforeLast(EXTENSION_MARK),
+            name.removePrefix(
+                name.substringBeforeLast(EXTENSION_MARK)
             )
         ) { path ->
             when (source) {
                 is AttachmentSource.Content -> {
-                    attachmentStore.write(vaultPath = vaultPath, path = path, bytes = source.bytes)
+                    attachmentStore.write(vaultPath, path, source.bytes)
                 }
 
                 is AttachmentSource.File -> {
                     attachmentStore.copy(
-                        vaultPath = vaultPath,
-                        absolutePath = source.absolutePath,
-                        path = path
+                        vaultPath,
+                        source.absolutePath,
+                        path
                     )
                 }
             }
@@ -94,14 +95,13 @@ class AttachFileUseCase(
         .replace(oldChar = '[', newChar = '(')
         .replace(oldChar = ']', newChar = ')')
         .replace(regex = LINK_BREAKERS, replacement = " ")
-        .replace(regex = SPACES, replacement = " ")
+        .replace(SPACES, " ")
         .trim()
 
     /** A screenshot or copied image as Obsidian names it when pasted. */
     fun pastedImage(bytes: ByteArray): AttachmentSource = AttachmentSource.Content(
-        name =
-        PASTED_IMAGE_PREFIX + localTimeFormatter.compact(instant = clock.now()) + PNG_EXTENSION,
-        bytes = bytes
+        PASTED_IMAGE_PREFIX + localTimeFormatter.compact(clock.now()) + PNG_EXTENSION,
+        bytes
     )
 
     companion object {
@@ -109,7 +109,7 @@ class AttachFileUseCase(
         private val LINK_BREAKERS = MarkdownPatterns.LINK_BREAKERS
         private const val PASTED_IMAGE_PREFIX = "Pasted image "
         private const val PNG_EXTENSION = ".png"
-        private val SPACES = Regex(pattern = " {2,}")
+        private val SPACES = Regex(" {2,}")
         private const val WINDOWS_SEPARATOR = "\\"
     }
 }

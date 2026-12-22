@@ -12,19 +12,19 @@ private const val SAVED_MILLIS = 10_000L
 
 /** Waits until the switch [label] is off, which it shows once the choice is saved. */
 internal fun CaseScope.expectSwitchOff(label: String) {
-    expectSwitch(label = label, state = isOff(), said = "off")
+    expectSwitch(label, isOff(), "off")
 }
 
 /** Waits until the switch [label] is on, which it shows once the choice is saved. */
 internal fun CaseScope.expectSwitchOn(label: String) {
-    expectSwitch(label = label, state = isOn(), said = "on")
+    expectSwitch(label, isOn(), "on")
 }
 
 private fun CaseScope.expectSwitch(label: String, state: SemanticsMatcher, said: String) {
-    step(description = "Expect “$label” $said")
+    step("Expect “$label” $said")
 
     ui.waitUntilAtLeastOneExists(
-        matcher = hasContentDescription(value = label) and state,
-        timeoutMillis = SAVED_MILLIS
+        hasContentDescription(value = label) and state,
+        SAVED_MILLIS
     )
 }

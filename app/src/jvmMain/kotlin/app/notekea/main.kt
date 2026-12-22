@@ -85,20 +85,19 @@ fun runNotekea(
     System.setProperty(SCREEN_MENU_BAR, "true")
 
     val koin = startKoin { modules(modules) }.koin
-    ModelsAtExit.install(koin = koin)
+    ModelsAtExit.install(koin)
 
-    val crashBuddy = crashBuddyOf(koin = koin, appName = APP_ID)
+    val crashBuddy = crashBuddyOf(koin, APP_ID)
 
     crashBuddy.installThreadHandler()
     IntentTrail.listener = Breadcrumbs::record
-    // What the app logs goes to the console and to the log file Copy diagnostics reads (qa/README.md, piece 6).
+    // What the app logs goes to the console and to the log file Copy diagnostics reads.
     Logger.setLogWriters(platformLogWriter(), koin.get<FileLogWriter>())
-    FileKit.init(appId = APP_ID)
+    FileKit.init(APP_ID)
     val showGallery = System.getProperty(GALLERY_PROPERTY).toBoolean()
 
-    val isCrashTest =
-        koin.get<SystemEnvironment>().environmentVariable(name = CRASH_TEST_VARIABLE) ==
-            CRASH_TEST_ON
+    val isCrashTest = koin.get<SystemEnvironment>().environmentVariable(name = CRASH_TEST_VARIABLE) ==
+        CRASH_TEST_ON
 
     val conventions = koin.get<PlatformConventions>()
     val environment = koin.get<AppEnvironment>()
@@ -107,11 +106,11 @@ fun runNotekea(
     val keptAppearance = runBlocking { environment.appearanceStore.observe().first() }
 
     val windowOpening = WindowSizes.system.opening(
-        kept = runBlocking { koin.get<WindowBoundsStore>().bounds() }
+        runBlocking { koin.get<WindowBoundsStore>().bounds() }
     )
 
     application {
-        NotekeaAppLocals(environment = environment, initialAppearance = keptAppearance) {
+        NotekeaAppLocals(environment, keptAppearance) {
             CompositionLocalProvider(
                 LocalWindowExceptionHandlerFactory provides crashBuddy.windowExceptionHandlers()
             ) {
@@ -126,8 +125,8 @@ fun runNotekea(
                 }
 
                 CrashNotice(
-                    crashBuddy = crashBuddy,
-                    theme = {
+                    crashBuddy,
+                    {
                         NotekeaTheme { it() }
                     }
                 )
@@ -143,7 +142,7 @@ fun runNotekea(
 @Composable
 private fun ApplicationScope.GalleryWindow() {
     Window(
-        onCloseRequest = ::exitApplication,
+        ::exitApplication,
         title = GALLERY_TITLE,
         state = rememberWindowState(width = GALLERY_WIDTH_DP.dp, height = GALLERY_HEIGHT_DP.dp)
     ) { DesignSystemGallery() }
@@ -160,9 +159,9 @@ private fun ApplicationScope.NotekeaWindow(
     opening: WindowOpening,
     conventions: PlatformConventions
 ) {
-    val host = remember { WindowHost(conventions = conventions) }
+    val host = remember { WindowHost(conventions) }
 
-    val quit = rememberSystemIntegration(host = host)
+    val quit = rememberSystemIntegration(host)
 
     val windowState = rememberWindowState(
         opening.placement,
@@ -170,12 +169,12 @@ private fun ApplicationScope.NotekeaWindow(
         size = opening.size
     )
 
-    val onClose = { quit.request(then = ::exitApplication) }
+    val onClose = { quit.request(::exitApplication) }
 
     Window(
-        onCloseRequest = onClose,
+        onClose,
         title = host.title,
-        icon = rememberVectorPainter(image = NotekeaBrand.Logo),
+        icon = rememberVectorPainter(NotekeaBrand.Logo),
         state = windowState,
         onPreviewKeyEvent = host.shortcuts::dispatch
     ) {
@@ -184,28 +183,28 @@ private fun ApplicationScope.NotekeaWindow(
             Logger.withTag(tag = WINDOW_LOG_TAG).i { WINDOW_OPENED }
         }
 
-        FollowWindowBounds(state = windowState)
+        FollowWindowBounds(windowState)
         if (isCrashTest) CrashTest()
 
         // macOS's unified title bar (1A); Windows and Linux keep the system's own above the content.
         val isMac = conventions.operatingSystem == OperatingSystem.MACOS
 
         val titleBar = if (isMac) {
-            with(MacTitleBar) { rememberTitleBar(state = windowState) }
+            with(MacTitleBar) { rememberTitleBar(windowState) }
         } else {
             null
         }
 
         if (isMac) {
             with(MacMenuBar) {
-                Menus(conventions = conventions, shortcuts = host.shortcuts, dialogs = host.dialogs)
+                Menus(conventions, host.shortcuts, host.dialogs)
             }
         }
 
         CompositionLocalProvider(
             LocalTitleBarSpace provides titleBar,
             LocalAwtWindow provides window
-        ) { NotekeaRoot(host = host, onClose = onClose) }
+        ) { NotekeaRoot(host, onClose) }
     }
 }
 
@@ -214,11 +213,11 @@ private fun ApplicationScope.NotekeaWindow(
 private fun rememberSystemIntegration(host: WindowHost): WindowQuit {
     val scope = rememberCoroutineScope()
 
-    val quit = remember { WindowQuit(closeGuard = host.closeGuard, scope = scope) }
+    val quit = remember { WindowQuit(host.closeGuard, scope) }
 
     LaunchedEffect(quit) {
-        SystemQuit(quit = quit).install()
-        SystemAppMenu(dialogs = host.dialogs).install()
+        SystemQuit(quit).install()
+        SystemAppMenu(host.dialogs).install()
     }
 
     return quit
@@ -227,12 +226,12 @@ private fun rememberSystemIntegration(host: WindowHost): WindowQuit {
 /** Fails the window on purpose after a few seconds, so the smoke test sees a crash report (`NOTEKEA_CRASH_TEST=1`). */
 @Composable
 private fun CrashTest() {
-    var isTime by remember { mutableStateOf(value = false) }
+    var isTime by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        delay(timeMillis = CRASH_TEST_DELAY_MILLIS)
+        delay(CRASH_TEST_DELAY_MILLIS)
         isTime = true
     }
 
-    check(value = !isTime) { CRASH_TEST_MESSAGE }
+    check(!isTime) { CRASH_TEST_MESSAGE }
 }

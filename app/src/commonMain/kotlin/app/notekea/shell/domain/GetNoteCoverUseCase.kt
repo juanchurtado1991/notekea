@@ -24,19 +24,19 @@ class GetNoteCoverUseCase(
         note: RelativePath,
         files: Collection<RelativePath>
     ): RelativePath? {
-        val text = noteContentStore.read(vaultPath = vaultPath, path = note) ?: return null
+        val text = noteContentStore.read(vaultPath, note) ?: return null
 
-        val embeds = embedFinder.embeds(text = text)
+        val embeds = embedFinder.embeds(text)
         if (embeds.isEmpty()) return null
-        val setting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath)
+        val setting = vaultSettingsReader.attachmentFolderPath(vaultPath)
 
         val resolver = AttachmentResolver(
-            files = files,
-            attachmentFolder = AttachmentFolder(setting = setting).folderFor(note = note)
+            files,
+            AttachmentFolder(setting = setting).folderFor(note)
         )
 
         return embeds.firstNotNullOfOrNull { embed ->
-            resolver.resolve(embed = embed, note = note)?.takeIf {
+            resolver.resolve(embed, note)?.takeIf {
                 AttachmentKind.of(name = it.name) == AttachmentKind.IMAGE
             }
         }

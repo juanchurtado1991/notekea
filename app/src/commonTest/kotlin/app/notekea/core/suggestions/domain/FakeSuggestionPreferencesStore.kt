@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeSuggestionPreferencesStore(
     initial: SuggestionPreferences = SuggestionPreferences()
 ) : SuggestionPreferencesStore {
-    val saved = MutableStateFlow(value = initial)
+    val saved = MutableStateFlow(initial)
 
     override fun observe(): Flow<SuggestionPreferences> = saved
 

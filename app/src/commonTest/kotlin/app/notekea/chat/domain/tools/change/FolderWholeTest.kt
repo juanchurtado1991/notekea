@@ -31,27 +31,27 @@ class FolderWholeTest {
 
     private suspend fun said(task: String, moved: String, target: String = "Projects"): String {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = notes.map { entry(path = it) },
-            task = task,
-            openNote = null,
+            VAULT,
+            notes.map { entry(it) },
+            task,
+            null,
             frame = TaskFrame(
-                targets = emptyList(),
-                count = FrameCount.ONE,
-                candidates = notes.map { RelativePath(value = it) }
+                emptyList(),
+                FrameCount.ONE,
+                notes.map { RelativePath(it) }
             )
         )
 
         val call = ToolCall(
-            name = ChangeTools.move.name,
-            arguments = mapOf("notes" to moved, "target" to target)
+            ChangeTools.move.name,
+            mapOf("notes" to moved, "target" to target)
         )
 
         return ChangeTools
             .move
             .run(call = call, context = context)
             .forModel
-            .substringBefore(delimiter = ".")
+            .substringBefore(".")
     }
 
     @Test
@@ -63,7 +63,7 @@ class FolderWholeTest {
             val recipes = "Recetas de cocina/Arepas\nRecetas de cocina/Sopa"
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     "move: added",
                     "move: not added yet",
                     "move: not added yet",
@@ -73,18 +73,18 @@ class FolderWholeTest {
                     "move: not added yet",
                     "move: not added yet"
                 ),
-                actual = listOf(
-                    said(task = "mueve las ideas a la carpeta Projects", moved = both),
-                    said(task = "mueve la idea a la carpeta Projects", moved = both),
+                listOf(
+                    said("mueve las ideas a la carpeta Projects", both),
+                    said("mueve la idea a la carpeta Projects", both),
                     said(
-                        task = "mueve las ideas a la carpeta Projects",
-                        moved = "Ideas/Local AI\nHome"
+                        "mueve las ideas a la carpeta Projects",
+                        "Ideas/Local AI\nHome"
                     ),
-                    said(task = "mueve lo de diseno a Projects", moved = logo),
-                    said(task = "mueve las recetas de cocina a Projects", moved = recipes),
-                    said(task = "pon la nota en ideas", moved = both, target = "Ideas"),
-                    said(task = "pon la nota en diseno", moved = logo, target = "Diseno"),
-                    said(task = "mueve las de ___ a Projects", moved = "___/One\n___/Two")
+                    said("mueve lo de diseno a Projects", logo),
+                    said("mueve las recetas de cocina a Projects", recipes),
+                    said("pon la nota en ideas", both, "Ideas"),
+                    said("pon la nota en diseno", logo, "Diseno"),
+                    said("mueve las de ___ a Projects", "___/One\n___/Two")
                 )
             )
         }

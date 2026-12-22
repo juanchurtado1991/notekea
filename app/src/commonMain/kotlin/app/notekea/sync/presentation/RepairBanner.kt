@@ -21,12 +21,12 @@ fun RepairBanner(isShown: Boolean, onRepair: () -> Unit, modifier: Modifier = Mo
     if (!isShown) return
 
     ErrorBanner(
-        message = stringResource(resource = Res.string.sync_repair_banner),
-        modifier = modifier,
+        stringResource(Res.string.sync_repair_banner),
+        modifier,
         action = {
             NotekeaButton(
-                text = stringResource(resource = Res.string.sync_repair_open),
-                onClick = onRepair,
+                stringResource(Res.string.sync_repair_open),
+                onRepair,
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -36,5 +36,5 @@ fun RepairBanner(isShown: Boolean, onRepair: () -> Unit, modifier: Modifier = Mo
 @Preview
 @Composable
 private fun RepairBannerPreview() {
-    NotekeaPreviewThemes { RepairBanner(isShown = true, onRepair = {}) }
+    NotekeaPreviewThemes { RepairBanner(true, {}) }
 }

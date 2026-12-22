@@ -45,20 +45,20 @@ private fun TaskCheckboxes(
     val text = shown()
     val windowStart = text.window.min
 
-    val tasks = remember(text) { taskFinder.tasks(text = text.source) }
+    val tasks = remember(text) { taskFinder.tasks(text.source) }
 
     val background = MaterialTheme.colorScheme.surface
 
     tasks.forEach { task ->
         key(task.stateIndex) {
             TaskBoxOver(
-                layout = result,
-                boxStart = text.toShown(offset = windowStart + task.stateIndex) - 1,
-                isDone = task.isDone,
-                onClick = {
-                    onIntent(EditorIntent.OnTaskToggle(stateIndex = windowStart + task.stateIndex))
+                result,
+                text.toShown(offset = windowStart + task.stateIndex) - 1,
+                task.isDone,
+                {
+                    onIntent(EditorIntent.OnTaskToggle(windowStart + task.stateIndex))
                 },
-                background = background
+                background
             )
         }
     }
@@ -78,29 +78,29 @@ internal fun decoratorOf(
     val shown = { text }
 
     LinkEditArea(
-        layout = layout,
-        linkAt = page::editableLinkAt,
-        onEdit = { link ->
+        layout,
+        page::editableLinkAt,
+        { link ->
             page
                 .shown
-                .linkAt(index = link.first)
-                ?.let { onIntent(EditorIntent.OnPieceEdit(range = it.start until it.end)) }
+                .linkAt(link.first)
+                ?.let { onIntent(EditorIntent.OnPieceEdit(it.start until it.end)) }
         },
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
-            .padding(paddingValues = quoteMargins(quote = page.shown.wholeQuote))
+            .padding(paddingValues = quoteMargins(page.shown.wholeQuote))
             .onPlaced { page.textPlace = it }
     ) {
         WithText {
-            QuoteBackgrounds(layout = layout, shown = shown)
-            CodeBlockBackgrounds(layout = layout, shown = shown)
+            QuoteBackgrounds(layout, shown)
+            CodeBlockBackgrounds(layout, shown)
         }
 
         innerTextField()
 
         WithText {
-            TaskCheckboxes(layout = layout, shown = shown, onIntent = onIntent)
-            CalloutTitles(layout = layout, shown = shown)
+            TaskCheckboxes(layout, shown, onIntent)
+            CalloutTitles(layout, shown)
         }
     }
 }
@@ -118,8 +118,8 @@ private fun BoxScope.CodeBlockBackgrounds(layout: () -> TextLayoutResult?, shown
 
     val blocks = remember(text) {
         highlighter.codeBlocks(text = text.source).map {
-            val start = text.toShown(offset = text.window.min + it.first)
-            start..text.toShown(offset = text.window.min + it.last + 1)
+            val start = text.toShown(text.window.min + it.first)
+            start..text.toShown(text.window.min + it.last + 1)
         }
     }
 
@@ -129,25 +129,25 @@ private fun BoxScope.CodeBlockBackgrounds(layout: () -> TextLayoutResult?, shown
 
     val radius = with(LocalDensity.current) { NotekeaDimensions.ControlRadius.toPx() }
 
-    Canvas(modifier = Modifier.matchParentSize()) {
+    Canvas(Modifier.matchParentSize()) {
         blocks.forEach { block ->
-            val top = result.getLineTop(lineIndex = result.getLineForOffset(offset = block.first))
+            val top = result.getLineTop(result.getLineForOffset(block.first))
 
             val bottom = result.getLineBottom(
-                lineIndex = result.getLineForOffset(offset = block.last)
+                result.getLineForOffset(block.last)
             )
 
             drawRoundRect(
-                color = color,
-                topLeft = Offset(
-                    x = -padding,
-                    y = top
+                color,
+                Offset(
+                    -padding,
+                    top
                 ),
-                size = Size(
-                    width = size.width + 2 * padding,
-                    height = bottom - top
+                Size(
+                    size.width + 2 * padding,
+                    bottom - top
                 ),
-                cornerRadius = CornerRadius(x = radius, y = radius)
+                CornerRadius(radius, radius)
             )
         }
     }

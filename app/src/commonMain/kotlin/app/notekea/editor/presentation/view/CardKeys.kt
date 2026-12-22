@@ -40,26 +40,26 @@ internal class CardKeys(
         when (event.key) {
             Key.DirectionLeft, Key.DirectionUp -> {
                 go(
-                    to = card.start - 1,
-                    from = card.end.takeIf { isExtending }
+                    card.start - 1,
+                    card.end.takeIf { isExtending }
                 )
             }
 
             Key.DirectionRight, Key.DirectionDown -> {
                 go(
-                    to = card.end + 1,
-                    from = card.start.takeIf { isExtending }
+                    card.end + 1,
+                    card.start.takeIf { isExtending }
                 )
             }
 
             Key.Enter, Key.NumPadEnter -> {
-                addLine(card = card)
+                addLine(card)
             }
 
             Key.Backspace, Key.Delete -> {
                 // Study cards go one by one, from their menu: a key would take all of them.
                 val isAlone = card.kind != CardKind.DECK
-                if (isAlone) onIntent(EditorIntent.OnCardRemove(range = card.range))
+                if (isAlone) onIntent(EditorIntent.OnCardRemove(card.range))
             }
 
             Key.Tab -> {}
@@ -77,14 +77,14 @@ internal class CardKeys(
 
         page.buffer.edit {
             selection = TextRange(
-                start = from ?: to,
-                end = to
+                from ?: to,
+                to
             )
         }
     }
 
     private fun addLine(card: NoteCard) = page.buffer.edit {
-        replace(start = card.end, end = card.end, text = NEW_LINE)
-        selection = TextRange(index = card.end + 1)
+        replace(card.end, card.end, NEW_LINE)
+        selection = TextRange(card.end + 1)
     }
 }

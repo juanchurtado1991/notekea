@@ -18,8 +18,8 @@ class TitleBarSpace(
 ) {
     /** The same title bar for content that starts [leading] after the window's edge. */
     fun withLeading(leading: Dp): TitleBarSpace = TitleBarSpace(
-        height = height,
-        leading = leading,
-        dragArea = dragArea
+        height,
+        leading,
+        dragArea
     )
 }

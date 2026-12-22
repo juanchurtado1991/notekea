@@ -32,19 +32,19 @@ internal class CardsEvalReport(
             "" +
             vaultsOf() +
             listOf("", "## Each note", "") +
-            notes.flatMap { noteOf(note = it) }
-        ).joinToString(separator = "\n")
+            notes.flatMap { noteOf(it) }
+    ).joinToString("\n")
 
     private fun totalsOf(): String {
         val kept = notes.flatMap { it.kept }
-        val held = kept.count { CardsGrade.isHeld(card = it.card) }
+        val held = kept.count { CardsGrade.isHeld(it.card) }
 
-        val figured = kept.filter { FIGURE.containsMatchIn(input = it.card.answer) }
+        val figured = kept.filter { FIGURE.containsMatchIn(it.card.answer) }
 
-        val figures = figured.count { CardsGrade.hasFigures(card = it.card) }
+        val figures = figured.count { CardsGrade.hasFigures(it.card) }
 
         val worded = notes.sumOf { note ->
-            note.kept.count { CardsGrade.isWorded(card = it.card, text = note.text) }
+            note.kept.count { CardsGrade.isWorded(it.card, note.text) }
         }
 
         val asked = notes.mapNotNull { it.choices }
@@ -79,7 +79,7 @@ internal class CardsEvalReport(
             .groupBy { it.vault }
             .map { (vault, its) ->
                 val kept = its.flatMap { it.kept }
-                val held = kept.count { CardsGrade.isHeld(card = it.card) }
+                val held = kept.count { CardsGrade.isHeld(it.card) }
                 val cover = percentOf(its.map { coverOf(it) }.average())
                 "| $vault | ${its.size} | ${kept.size} | $held | $cover | ${its.sumOf { pastOf(it) }} |"
             }
@@ -94,7 +94,7 @@ internal class CardsEvalReport(
             "${percentOf(coverOf(note))}, past the cut ${pastOf(note)}"
 
         val cards = note.kept.map {
-            val mark = if (CardsGrade.isHeld(card = it.card)) "held" else "NOT HELD"
+            val mark = if (CardsGrade.isHeld(it.card)) "held" else "NOT HELD"
             "  - $mark: ${it.card.question} :: ${it.card.answer}"
         }
 
@@ -102,17 +102,17 @@ internal class CardsEvalReport(
     }
 
     private fun coverOf(note: NoteCards): Double = CardsGrade.coverOf(
-        places = note.kept.mapNotNull {
-            CardsGrade.placeOf(sentence = it.card.sentence, text = note.text)
+        note.kept.mapNotNull {
+            CardsGrade.placeOf(it.card.sentence, note.text)
         }
     )
 
     // The cards kept whose sentence begins past the part of the note the model is given.
     private fun pastOf(note: NoteCards): Int {
-        val end = CardsGrade.cutOf(text = note.text, chars = cut)
+        val end = CardsGrade.cutOf(note.text, cut)
 
         return note.kept.count { card ->
-            val place = CardsGrade.placeOf(sentence = card.card.sentence, text = note.text)
+            val place = CardsGrade.placeOf(card.card.sentence, note.text)
             place != null && place.start >= end
         }
     }
@@ -122,11 +122,10 @@ internal class CardsEvalReport(
         whole: Int
     ): String = "$part (${percentOf(if (whole == 0) Double.NaN else part / whole.toDouble())})"
 
-    private fun percentOf(part: Double): String =
-        if (part.isNaN()) "–" else "${(part * PERCENT).roundToInt()} %"
+    private fun percentOf(part: Double): String = if (part.isNaN()) "–" else "${(part * PERCENT).roundToInt()} %"
 
     private companion object {
         const val PERCENT = 100
-        val FIGURE = Regex(pattern = "\\d")
+        val FIGURE = Regex("\\d")
     }
 }

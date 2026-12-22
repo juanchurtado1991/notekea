@@ -9,15 +9,15 @@ class ActionContextTest {
     @Test
     fun `a folder that holds only folders is one a step may name`() {
         val folders = ActionContext.foldersOf(
-            paths = listOf(
-                RelativePath(value = "Projects/Garden/Tomato plan.md"),
-                RelativePath(value = "Home.md")
+            listOf(
+                RelativePath("Projects/Garden/Tomato plan.md"),
+                RelativePath("Home.md")
             )
         )
 
         assertEquals(
-            expected = listOf("Projects", "Projects/Garden"),
-            actual = folders
+            listOf("Projects", "Projects/Garden"),
+            folders
         )
     }
 
@@ -25,7 +25,7 @@ class ActionContextTest {
     @Test
     fun `the last answer's charts are said apart from its notes, as charts changed by drawing them again`() {
         val context = ActionContext(
-            today = "2026-12-08",
+            "2026-12-08",
             lastNotes = listOf("Recipes/Arepas", "Cómo preparar Arepas.canvas")
         )
 
@@ -36,12 +36,12 @@ class ActionContextTest {
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Notes of the last answer: Recipes/Arepas",
                 "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title): " +
                     "Cómo preparar Arepas"
             ),
-            actual = lines
+            lines
         )
     }
 
@@ -49,20 +49,20 @@ class ActionContextTest {
     @Test
     fun `the vault's charts are told once, apart from the last answer's`() {
         val context = ActionContext(
-            today = "2026-12-19",
+            "2026-12-19",
             lastNotes = listOf("Cómo preparar Arepas.canvas"),
             charts = listOf("Plans/Roadmap.canvas")
         )
 
-        val charts = context.described().lines().filter { it.startsWith(prefix = "Charts") }
+        val charts = context.described().lines().filter { it.startsWith("Charts") }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title): " +
                     "Cómo preparar Arepas",
                 "Charts (put in a note by link, changed by make_chart): Plans/Roadmap"
             ),
-            actual = charts
+            charts
         )
     }
 
@@ -70,12 +70,12 @@ class ActionContextTest {
     @Test
     fun `the open note is said once, as where the person is when that is known`() {
         val where = "What \"here\" or \"this\" means: the note Journal/Plan."
-        val alone = ActionContext(today = "2026-12-14", openNote = "Journal/Plan")
+        val alone = ActionContext("2026-12-14", "Journal/Plan")
         val placed = alone.copy(working = where)
 
         assertEquals(
-            expected = listOf(listOf("Open note: Journal/Plan"), listOf(where)),
-            actual = listOf(alone, placed).map { context ->
+            listOf(listOf("Open note: Journal/Plan"), listOf(where)),
+            listOf(alone, placed).map { context ->
                 context.described().lines().filter {
                     "Journal/Plan" in it
                 }

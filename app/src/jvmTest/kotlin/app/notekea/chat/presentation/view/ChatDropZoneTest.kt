@@ -24,53 +24,52 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class ChatDropZoneTest {
     @Test
-    fun `a drag over the chat says it takes the file and which kinds, and leaving takes it away`() =
-        runComposeUiTest {
-            var isOver by mutableStateOf(value = true)
+    fun `a drag over the chat says it takes the file and which kinds, and leaving takes it away`() = runComposeUiTest {
+        var isOver by mutableStateOf(true)
 
-            setContent {
-                NotekeaTheme(darkTheme = true) {
-                    Box(modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)) {
-                        ChatDropZone(isOver = isOver, isLanding = false)
-                    }
+        setContent {
+            NotekeaTheme(true) {
+                Box(Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)) {
+                    ChatDropZone(isOver, false)
                 }
             }
-
-            onNodeWithText(text = "Drop to use it in the chat").assertIsDisplayed()
-            onNodeWithText(text = "PDF").assertIsDisplayed()
-
-            isOver = false
-            waitForIdle()
-
-            assertEquals(
-                expected = 0,
-                actual = onAllNodesWithTextCount(text = "Drop to use it in the chat")
-            )
         }
+
+        onNodeWithText("Drop to use it in the chat").assertIsDisplayed()
+        onNodeWithText("PDF").assertIsDisplayed()
+
+        isOver = false
+        waitForIdle()
+
+        assertEquals(
+            0,
+            onAllNodesWithTextCount("Drop to use it in the chat")
+        )
+    }
 
     @Test
     fun `a dropped file flies down to where its card shows, a drag that leaves stays in place`() {
-        val moves = listOf(true, false).map { isLanding -> moveOf(isLanding = isLanding) }
+        val moves = listOf(true, false).map { isLanding -> moveOf(isLanding) }
 
         assertTrue(
-            actual = moves[0] > MIN_FLIGHT_PX,
-            message = "the dropped file moved ${moves[0]} px down"
+            moves[0] > MIN_FLIGHT_PX,
+            "the dropped file moved ${moves[0]} px down"
         )
 
         assertTrue(
-            actual = moves[1] < 1f,
-            message = "the file of a drag that left moved ${moves[1]} px"
+            moves[1] < 1f,
+            "the file of a drag that left moved ${moves[1]} px"
         )
     }
 
     // The code review of 2026-12-14: a small file read before the flight ended sent the file back up.
     @Test
     fun `a dropped file read at once still lands`() {
-        val moved = moveOf(isLanding = true, readMs = READ_MS)
+        val moved = moveOf(true, READ_MS)
 
         assertTrue(
-            actual = moved > MIN_FLIGHT_PX,
-            message = "the dropped file moved $moved px down"
+            moved > MIN_FLIGHT_PX,
+            "the dropped file moved $moved px down"
         )
     }
 
@@ -79,15 +78,15 @@ class ChatDropZoneTest {
         var moved = 0f
 
         runComposeUiTest {
-            var isOver by mutableStateOf(value = true)
-            var isRead by mutableStateOf(value = false)
+            var isOver by mutableStateOf(true)
+            var isRead by mutableStateOf(false)
 
             setContent {
-                NotekeaTheme(darkTheme = true) {
-                    Box(modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)) {
+                NotekeaTheme(true) {
+                    Box(Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)) {
                         ChatDropZone(
-                            isOver = isOver,
-                            isLanding = isLanding && !isRead
+                            isOver,
+                            isLanding && !isRead
                         )
                     }
                 }
@@ -96,17 +95,17 @@ class ChatDropZoneTest {
             waitForIdle()
             mainClock.autoAdvance = false
 
-            val file = onNodeWithTag(testTag = TestTags.CHAT_DROP_FILE)
+            val file = onNodeWithTag(TestTags.CHAT_DROP_FILE)
             val before = file.fetchSemanticsNode().boundsInRoot.top
 
             isOver = false
 
             readMs?.let {
-                mainClock.advanceTimeBy(milliseconds = it)
+                mainClock.advanceTimeBy(it)
                 isRead = true
             }
 
-            mainClock.advanceTimeBy(milliseconds = PART_WAY_MS)
+            mainClock.advanceTimeBy(PART_WAY_MS)
 
             moved = file.fetchSemanticsNode().boundsInRoot.top - before
         }
@@ -115,7 +114,7 @@ class ChatDropZoneTest {
     }
 
     private fun ComposeUiTest.onAllNodesWithTextCount(text: String): Int =
-        onAllNodes(matcher = hasText(text = text)).fetchSemanticsNodes().size
+        onAllNodes(hasText(text)).fetchSemanticsNodes().size
 
     private companion object {
         const val HEIGHT_DP = 600

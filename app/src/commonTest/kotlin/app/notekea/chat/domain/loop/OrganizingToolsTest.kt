@@ -21,8 +21,8 @@ class OrganizingToolsTest {
             .map { it.name }
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(ChangeTools.rewriteNote.name in names, AnswerTool.NAME in names)
+            listOf(true, true),
+            listOf(ChangeTools.rewriteNote.name in names, AnswerTool.NAME in names)
         )
     }
 }

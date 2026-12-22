@@ -11,12 +11,12 @@ class EntryRivalsTest {
         val prices = listOf("| E-bike | € 32 |", "| City bike | € 14 |", "| Cargo bike | € 45 |")
 
         assertEquals(
-            expected = listOf(prices[0]),
-            actual = EntryRivals.of(
-                task = "rental price list: e-bike is 34 a day now",
-                note = "Price list",
-                marked = prices[0],
-                entries = prices
+            listOf(prices[0]),
+            EntryRivals.of(
+                "rental price list: e-bike is 34 a day now",
+                "Price list",
+                prices[0],
+                prices
             )
         )
     }
@@ -30,13 +30,13 @@ class EntryRivalsTest {
         val headings = pending.associateWith { "## Pendientes de envío" } + (sent to "## Enviados")
 
         assertEquals(
-            expected = listOf(pending[1], pending[0]),
-            actual = EntryRivals.of(
-                task = "marca el pedido pendiente como enviado",
-                note = "Pedidos online",
-                marked = pending[1],
-                entries = pending + sent,
-                headings = headings
+            listOf(pending[1], pending[0]),
+            EntryRivals.of(
+                "marca el pedido pendiente como enviado",
+                "Pedidos online",
+                pending[1],
+                pending + sent,
+                headings
             )
         )
     }
@@ -50,13 +50,13 @@ class EntryRivalsTest {
         val headings = mapOf(ear to "## 2. Equipos") + tupi.associateWith { "## 4. Tupí" }
 
         assertEquals(
-            expected = listOf(ear),
-            actual = EntryRivals.of(
-                task = "añade a las normas, en lo de la tupí: nunca sin el protector",
-                note = "Normas de seguridad",
-                marked = ear,
-                entries = listOf(ear) + tupi,
-                headings = headings
+            listOf(ear),
+            EntryRivals.of(
+                "añade a las normas, en lo de la tupí: nunca sin el protector",
+                "Normas de seguridad",
+                ear,
+                listOf(ear) + tupi,
+                headings
             )
         )
     }
@@ -64,19 +64,18 @@ class EntryRivalsTest {
     // The 12B's blind pool, seed 14, 2026-11-30: "mark the flash repair as done" opened a field of the repair.
     @Test
     fun `a line told by its heading has no rivals of another kind`() {
-        val repair =
-            listOf("- Dropped off 2026-11-03 · status: in shop", "- Problem: cracked hot-shoe foot")
+        val repair = listOf("- Dropped off 2026-11-03 · status: in shop", "- Problem: cracked hot-shoe foot")
 
         val headings = repair.associateWith { "## Speedlight #2 (flash)" }
 
         assertEquals(
-            expected = listOf(repair[0]),
-            actual = EntryRivals.of(
-                task = "mark the flash repair as done",
-                note = "Repairs",
-                marked = repair[0],
-                entries = repair,
-                headings = headings
+            listOf(repair[0]),
+            EntryRivals.of(
+                "mark the flash repair as done",
+                "Repairs",
+                repair[0],
+                repair,
+                headings
             )
         )
     }
@@ -89,13 +88,13 @@ class EntryRivalsTest {
         val headings = dates.associateWith { "## Appointments" }
 
         assertEquals(
-            expected = dates,
-            actual = EntryRivals.of(
-                task = "move my appointment to 17:00, same day",
-                note = "Calendar",
-                marked = dates[0],
-                entries = dates,
-                headings = headings
+            dates,
+            EntryRivals.of(
+                "move my appointment to 17:00, same day",
+                "Calendar",
+                dates[0],
+                dates,
+                headings
             )
         )
     }

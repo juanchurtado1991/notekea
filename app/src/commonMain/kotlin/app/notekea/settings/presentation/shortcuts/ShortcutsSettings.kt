@@ -34,30 +34,30 @@ internal fun ShortcutsSettings(
     val operatingSystem = platformConventions.operatingSystem
 
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_shortcuts),
-        modifier = modifier
+        stringResource(Res.string.settings_section_shortcuts),
+        modifier
     ) {
         NotekeaSpotlight(
-            shownAt = spotlight?.serialFor(place = SettingsPlace.SHORTCUTS_LIST)
+            spotlight?.serialFor(SettingsPlace.SHORTCUTS_LIST)
         ) {
-            val hint = stringResource(resource = Res.string.settings_shortcuts_hint)
+            val hint = stringResource(Res.string.settings_shortcuts_hint)
 
-            Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)) {
-                val groups = AboutShortcuts.groups(conventions = platformConventions)
+            Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
+                val groups = AboutShortcuts.groups(platformConventions)
 
                 groups.forEachIndexed { index, group ->
                     val footnote = hint.takeIf { index == 0 }
 
                     NotekeaSettingsGroup(
-                        rows = group.shortcuts.map { shortcut ->
+                        group.shortcuts.map { shortcut ->
                             {
                                 ShortcutRow(
-                                    shortcut = shortcut,
-                                    keys = shortcut.shortcut.keys(operatingSystem)
+                                    shortcut,
+                                    shortcut.shortcut.keys(operatingSystem)
                                 )
                             }
                         },
-                        header = stringResource(resource = group.title),
+                        header = stringResource(group.title),
                         footnote = footnote
                     )
                 }
@@ -68,8 +68,8 @@ internal fun ShortcutsSettings(
 
 @Composable
 private fun ShortcutRow(shortcut: AboutShortcut, keys: List<String>) {
-    NotekeaSettingsRow(label = stringResource(resource = shortcut.label)) {
-        NotekeaKeycaps(keys = keys)
+    NotekeaSettingsRow(stringResource(shortcut.label)) {
+        NotekeaKeycaps(keys)
     }
 }
 
@@ -77,6 +77,6 @@ private fun ShortcutRow(shortcut: AboutShortcut, keys: List<String>) {
 @Composable
 private fun ShortcutsSettingsPreview() {
     NotekeaPreviewThemes {
-        ShortcutsSettings(platformConventions = PreviewPlatformConventions.linux, spotlight = null)
+        ShortcutsSettings(PreviewPlatformConventions.linux, null)
     }
 }

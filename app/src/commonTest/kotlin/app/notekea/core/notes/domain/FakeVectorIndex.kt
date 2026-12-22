@@ -24,7 +24,7 @@ class FakeVectorIndex : VectorIndex {
         vectors: List<FloatArray>
     ): Outcome<Unit, IndexError> = change {
         puts += note
-        notes.getOrPut(key = vaultPath) { mutableMapOf() }[note] = chunks.zip(other = vectors)
+        notes.getOrPut(key = vaultPath) { mutableMapOf() }[note] = chunks.zip(vectors)
     }
 
     override suspend fun remove(
@@ -33,7 +33,7 @@ class FakeVectorIndex : VectorIndex {
     ): Outcome<Unit, IndexError> = change { notes[vaultPath]?.remove(key = note) }
 
     override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = change {
-        notes.remove(key = vaultPath)
+        notes.remove(vaultPath)
     }
 
     override suspend fun nearest(
@@ -45,9 +45,9 @@ class FakeVectorIndex : VectorIndex {
             chunk to dot(v, vector)
         }
 
-        val best = scored.sortedByDescending { it.second }.take(n = limit)
+        val best = scored.sortedByDescending { it.second }.take(limit)
 
-        return Outcome.Success(value = best.map { (chunk, score) -> hitOf(chunk, score) })
+        return Outcome.Success(best.map { (chunk, score) -> hitOf(chunk, score) })
     }
 
     override suspend fun search(
@@ -61,8 +61,7 @@ class FakeVectorIndex : VectorIndex {
             .orEmpty()
             .filterKeys {
                 only == null || it in only
-            }
-            .values
+            }.values
             .flatten()
 
         val byMeaning = chunks.sortedByDescending { (_, v) ->
@@ -81,20 +80,20 @@ class FakeVectorIndex : VectorIndex {
         }
 
         val hits = RankFusion.merge(
-            rankings = listOf(
+            listOf(
                 byMeaning.map { it.first },
                 byWords.map { it.first }
             )
         )
 
         return Outcome.Success(
-            value = hits.take(n = limit).map { (chunk, score) ->
+            hits.take(n = limit).map { (chunk, score) ->
                 val closeness = (
                     1f + dot(
                         chunks.first { it.first == chunk }.second,
                         vector
                     )
-                    ) / 2f
+                ) / 2f
 
                 val hasEvery = words.all {
                     it in chunk.text.lowercase()
@@ -111,16 +110,16 @@ class FakeVectorIndex : VectorIndex {
     ): Float = first.indices.sumOf { (first[it] * second[it]).toDouble() }.toFloat()
 
     private fun hitOf(chunk: NoteChunk, score: Float) = SearchHit(
-        note = chunk.note,
-        index = chunk.index,
-        headingPath = chunk.headingPath,
-        range = chunk.range,
-        score = score
+        chunk.note,
+        chunk.index,
+        chunk.headingPath,
+        chunk.range,
+        score
     )
 
     private fun change(block: () -> Unit): Outcome<Unit, IndexError> {
-        if (isBusy) return Outcome.Failure(error = IndexError.Busy)
+        if (isBusy) return Outcome.Failure(IndexError.Busy)
         block()
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

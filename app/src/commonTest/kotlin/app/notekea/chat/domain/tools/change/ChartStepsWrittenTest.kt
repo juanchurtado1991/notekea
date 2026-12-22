@@ -12,6 +12,6 @@ class ChartStepsWrittenTest {
     fun `a chart draws a decision only where the notes or the task give one`() {
         val described = ChangeTools.makeChart.description
         val rule = "draw one only where the notes or the task give a choice or ask for one"
-        assertTrue(actual = rule in described)
+        assertTrue(rule in described)
     }
 }

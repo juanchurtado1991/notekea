@@ -11,11 +11,11 @@ class AwtClipboardReaderTest {
         val previous = System.getProperty(TIMEOUT_PROPERTY)
 
         try {
-            AwtClipboardReader(selectionTimeout = 1.seconds)
+            AwtClipboardReader(1.seconds)
 
             assertEquals(
-                expected = "1000",
-                actual = System.getProperty(TIMEOUT_PROPERTY)
+                "1000",
+                System.getProperty(TIMEOUT_PROPERTY)
             )
         } finally {
             if (previous == null) {

@@ -11,32 +11,32 @@ import kotlin.test.assertEquals
 class GraphHitTest {
     @Test
     fun `a click where dots overlap picks the one drawn on top, not the last in the vault`() {
-        val center = dotOf(path = CENTER, depth = 0)
+        val center = dotOf(CENTER, 0)
 
-        val neighbor = dotOf(path = NEIGHBOR, depth = 1)
+        val neighbor = dotOf(NEIGHBOR, 1)
 
         val picked = noteAt(
-            point = Offset.Zero,
-            dots = listOf(center, neighbor),
-            places = mapOf(CENTER to Offset.Zero, NEIGHBOR to Offset(2f, 0f)),
-            scale = 1f
+            Offset.Zero,
+            listOf(center, neighbor),
+            mapOf(CENTER to Offset.Zero, NEIGHBOR to Offset(2f, 0f)),
+            1f
         )
 
-        assertEquals(expected = CENTER, actual = picked)
+        assertEquals(CENTER, picked)
     }
 
     private fun dotOf(path: RelativePath, depth: Int) = GraphDot(
-        path = path,
-        name = path.nameWithoutExtension,
-        folder = "",
-        x = 0f,
-        y = 0f,
-        radius = 10f,
-        depth = depth
+        path,
+        path.nameWithoutExtension,
+        "",
+        0f,
+        0f,
+        10f,
+        depth
     )
 
     private companion object {
-        val CENTER = RelativePath(value = "Center.md")
-        val NEIGHBOR = RelativePath(value = "Neighbor.md")
+        val CENTER = RelativePath("Center.md")
+        val NEIGHBOR = RelativePath("Neighbor.md")
     }
 }

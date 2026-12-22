@@ -13,16 +13,17 @@ class BuildFilesTest {
         val repeated = modules.flatMap { file ->
             val text = file.readText()
 
-            SHARED_SETUP.filter {
-                it in text
-            }.map { "${file.parentFile.name}: $it" }
+            SHARED_SETUP
+                .filter {
+                    it in text
+                }.map { "${file.parentFile.name}: $it" }
         }
 
-        assertEquals(expected = emptyList(), actual = repeated)
+        assertEquals(emptyList(), repeated)
 
         assertEquals(
-            expected = MODULES,
-            actual = modules.count {
+            MODULES,
+            modules.count {
                 PLUGIN in it.readText()
             }
         )
@@ -35,12 +36,12 @@ class BuildFilesTest {
 
             lines
                 .indices
-                .filter { lines[it].trim().startsWith(prefix = API_DEPENDENCY) }
-                .filterNot { lines[it - 1].trim().startsWith(prefix = COMMENT) }
+                .filter { lines[it].trim().startsWith(API_DEPENDENCY) }
+                .filterNot { lines[it - 1].trim().startsWith(COMMENT) }
                 .map { "${file.parentFile.name}: ${lines[it].trim()}" }
         }
 
-        assertEquals(expected = emptyList(), actual = uncommented)
+        assertEquals(emptyList(), uncommented)
     }
 
     private fun moduleBuildFiles(): List<File> = File(ROOT)

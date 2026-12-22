@@ -23,33 +23,33 @@ data class DocumentBlock(
                 val range = offset until offset + line.length
                 offset += line.length + 1
                 // A rule with no closing pipe (`| --- | ---`) is one too, as GFM writes it.
-                val isRule = TableRow.isDelimiterRow(line = line, isClosingPipeNeeded = false)
+                val isRule = TableRow.isDelimiterRow(line, false)
                 val isSkipped = line.isBlank() || isRule
                 if (isSkipped) return@forEach
 
-                val heading = MarkdownSyntax.HEADING.matchEntire(input = line)
+                val heading = MarkdownSyntax.HEADING.matchEntire(line)
 
-                val cells = TableRow.cellsOf(line = line)
+                val cells = TableRow.cellsOf(line)
 
                 blocks += when {
                     heading != null -> {
                         DocumentBlock(
-                            text = heading.groupValues[2],
-                            range = range,
-                            level = heading.groupValues[1].length
+                            heading.groupValues[2],
+                            range,
+                            heading.groupValues[1].length
                         )
                     }
 
                     cells != null -> {
                         DocumentBlock(
-                            text = cells.joinToString(separator = "   "),
-                            range = range,
+                            cells.joinToString("   "),
+                            range,
                             isTableRow = true
                         )
                     }
 
                     else -> {
-                        DocumentBlock(text = line, range = range)
+                        DocumentBlock(line, range)
                     }
                 }
             }

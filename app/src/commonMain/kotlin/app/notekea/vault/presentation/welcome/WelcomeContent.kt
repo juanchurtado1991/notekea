@@ -65,7 +65,7 @@ fun WelcomeContent(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground
     ) {
@@ -75,7 +75,7 @@ fun WelcomeContent(
             when {
                 state.isLoading -> {
                     NotekeaWordmark(
-                        modifier = Modifier.align(alignment = Alignment.Center)
+                        Modifier.align(Alignment.Center)
                     )
                 }
 
@@ -86,21 +86,21 @@ fun WelcomeContent(
                 else -> {
                     // Under macOS's unified title bar the welcome screen's top moves the window (1A).
                     NotekeaTitleBarBand(
-                        modifier = Modifier.align(alignment = Alignment.TopCenter).fillMaxWidth()
+                        Modifier.align(Alignment.TopCenter).fillMaxWidth()
                     )
 
-                    WelcomeHome(state = state, onIntent = onIntent)
+                    WelcomeHome(state, onIntent)
                 }
             }
 
             // A vault that fails to open from the open one (Open folder… and its shortcut) says why over it.
             if (openedVault != null && (state.error != null || state.hasUnexpectedError)) {
                 WelcomeErrorBanner(
-                    platformConventions = state.platformConventions,
-                    onDismiss = { onIntent(WelcomeIntent.OnErrorDismiss) },
-                    onLocate = { onIntent(WelcomeIntent.OnLocateVaultClick(missingPath = it)) },
-                    error = state.error.takeUnless { state.hasUnexpectedError },
-                    modifier = Modifier
+                    state.platformConventions,
+                    { onIntent(WelcomeIntent.OnErrorDismiss) },
+                    { onIntent(WelcomeIntent.OnLocateVaultClick(it)) },
+                    state.error.takeUnless { state.hasUnexpectedError },
+                    Modifier
                         .align(alignment = Alignment.TopCenter)
                         .padding(all = NotekeaDimensions.SpacingL)
                         .widthIn(max = COLUMN_MAX_WIDTH_DP.dp)
@@ -116,7 +116,7 @@ fun WelcomeContent(
  */
 @Composable
 private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val isWide = maxWidth >= TWO_COLUMNS_MIN_WIDTH_DP.dp
         val scrollState = rememberScrollState()
 
@@ -125,47 +125,47 @@ private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) 
             .heightIn(min = maxHeight)
             .verticalScroll(state = scrollState)
             .padding(
-                horizontal = NotekeaDimensions.SpacingXxl,
-                vertical = NotekeaDimensions.SpacingXxl
+                NotekeaDimensions.SpacingXxl,
+                NotekeaDimensions.SpacingXxl
             )
 
         NotekeaScrollArea(
-            state = scrollState,
-            modifier = Modifier.fillMaxSize()
+            scrollState,
+            Modifier.fillMaxSize()
         ) {
             if (isWide) {
                 Row(
-                    modifier = page.wrapContentWidth().widthIn(
+                    page.wrapContentWidth().widthIn(
                         max = (
                             COLUMN_MAX_WIDTH_DP * 2 +
                                 COLUMN_GAP_DP
-                            ).dp
+                        ).dp
                     ),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        space = COLUMN_GAP_DP.dp,
-                        alignment = Alignment.CenterHorizontally
+                    Arrangement.spacedBy(
+                        COLUMN_GAP_DP.dp,
+                        Alignment.CenterHorizontally
                     ),
-                    verticalAlignment = Alignment.CenterVertically
+                    Alignment.CenterVertically
                 ) {
                     WelcomeStartColumn(
-                        state = state,
-                        onIntent = onIntent,
-                        modifier = Modifier.weight(weight = 1f)
+                        state,
+                        onIntent,
+                        Modifier.weight(1f)
                     )
 
                     WelcomeEndColumn(
-                        state = state,
-                        onIntent = onIntent,
-                        modifier = Modifier.weight(weight = 1f)
+                        state,
+                        onIntent,
+                        Modifier.weight(1f)
                     )
                 }
             } else {
                 Column(
-                    modifier = page,
-                    verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXl)
+                    page,
+                    Arrangement.spacedBy(NotekeaDimensions.SpacingXl)
                 ) {
-                    WelcomeStartColumn(state = state, onIntent = onIntent)
-                    WelcomeEndColumn(state = state, onIntent = onIntent)
+                    WelcomeStartColumn(state, onIntent)
+                    WelcomeEndColumn(state, onIntent)
                 }
             }
         }
@@ -183,8 +183,8 @@ private fun WelcomeStartColumn(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+        modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingL)
     ) {
         WelcomeHeader()
 
@@ -193,25 +193,25 @@ private fun WelcomeStartColumn(
                 state.error != null &&
                     state.newVaultForm == null &&
                     state.importForm == null
-                )
+            )
 
         if (showBanner) {
             WelcomeErrorBanner(
-                platformConventions = state.platformConventions,
-                onDismiss = { onIntent(WelcomeIntent.OnErrorDismiss) },
-                onLocate = { onIntent(WelcomeIntent.OnLocateVaultClick(missingPath = it)) },
-                error = state.error.takeUnless { state.hasUnexpectedError },
-                modifier = Modifier.fillMaxWidth()
+                state.platformConventions,
+                { onIntent(WelcomeIntent.OnErrorDismiss) },
+                { onIntent(WelcomeIntent.OnLocateVaultClick(it)) },
+                state.error.takeUnless { state.hasUnexpectedError },
+                Modifier.fillMaxWidth()
             )
         }
 
-        WelcomeStart(state = state, onIntent = onIntent)
+        WelcomeStart(state, onIntent)
 
         val isStarting = state.newVaultForm == null && state.importForm == null
         val isFirstLaunch = isStarting && state.recentVaults.isEmpty()
 
         if (isFirstLaunch) {
-            WelcomeFeatures(modifier = Modifier.padding(top = NotekeaDimensions.SpacingS))
+            WelcomeFeatures(Modifier.padding(top = NotekeaDimensions.SpacingS))
         }
     }
 }
@@ -223,11 +223,11 @@ private fun WelcomeEndColumn(
     onIntent: (WelcomeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp)) {
+    Box(modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp)) {
         if (state.recentVaults.isEmpty()) {
-            WelcomeSampleNote(modifier = Modifier.fillMaxWidth())
+            WelcomeSampleNote(Modifier.fillMaxWidth())
         } else {
-            RecentVaultsSection(state = state, onIntent = onIntent)
+            RecentVaultsSection(state, onIntent)
         }
     }
 }
@@ -238,7 +238,7 @@ private fun WelcomeHeader() {
     NotekeaWordmark()
 
     Text(
-        text = stringResource(resource = Res.string.welcome_tagline),
+        stringResource(Res.string.welcome_tagline),
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -250,14 +250,14 @@ private fun WelcomeStart(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
 
     if (form != null) {
         NewVaultPanel(
-            form = form,
-            platformConventions = state.platformConventions,
-            onNameChange = { onIntent(WelcomeIntent.OnNewVaultNameChange(name = it)) },
-            onChangeLocation = { onIntent(WelcomeIntent.OnNewVaultLocationClick) },
-            onCancel = { onIntent(WelcomeIntent.OnNewVaultCancel) },
-            onConfirm = { onIntent(WelcomeIntent.OnNewVaultConfirm) },
-            error = state.error,
-            isBusy = state.isBusy
+            form,
+            state.platformConventions,
+            { onIntent(WelcomeIntent.OnNewVaultNameChange(it)) },
+            { onIntent(WelcomeIntent.OnNewVaultLocationClick) },
+            { onIntent(WelcomeIntent.OnNewVaultCancel) },
+            { onIntent(WelcomeIntent.OnNewVaultConfirm) },
+            state.error,
+            state.isBusy
         )
 
         return
@@ -267,53 +267,53 @@ private fun WelcomeStart(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
 
     if (importForm != null) {
         ImportVaultPanel(
-            form = importForm,
-            platformConventions = state.platformConventions,
-            onIntent = onIntent,
-            error = state.error,
-            isBusy = state.isBusy
+            importForm,
+            state.platformConventions,
+            onIntent,
+            state.error,
+            state.isBusy
         )
 
         return
     }
 
-    StartActions(state = state, onIntent = onIntent)
+    StartActions(state, onIntent)
 
-    StartHint(isBusy = state.isBusy)
+    StartHint(state.isBusy)
 }
 
 @Composable
 private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     val conventions = state.platformConventions
-    val suggestedName = stringResource(resource = Res.string.welcome_new_vault_default_name)
+    val suggestedName = stringResource(Res.string.welcome_new_vault_default_name)
 
     // One action a line: the main one as a button, the others as links whose words line up with its edge.
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_open_folder),
-            onClick = { onIntent(WelcomeIntent.OnOpenFolderClick) },
+            stringResource(Res.string.welcome_open_folder),
+            { onIntent(WelcomeIntent.OnOpenFolderClick) },
             // The screen's one primary action, taller than a dialog's push button.
-            modifier = Modifier.heightIn(min = NotekeaDimensions.ControlHeight),
+            Modifier.heightIn(NotekeaDimensions.ControlHeight),
             enabled = !state.isBusy,
             shortcutHint = conventions.openFolderShortcut.label(
-                operatingSystem = conventions.operatingSystem
+                conventions.operatingSystem
             )
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_create_vault),
-            onClick = { onIntent(WelcomeIntent.OnCreateVaultClick(suggestedName = suggestedName)) },
-            modifier = Modifier.offset(x = -NotekeaDimensions.SpacingM),
-            style = NotekeaButtonStyle.TEXT,
-            enabled = !state.isBusy
+            stringResource(Res.string.welcome_create_vault),
+            { onIntent(WelcomeIntent.OnCreateVaultClick(suggestedName)) },
+            Modifier.offset(-NotekeaDimensions.SpacingM),
+            NotekeaButtonStyle.TEXT,
+            !state.isBusy
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_import_vault),
-            onClick = { onIntent(WelcomeIntent.OnImportClick) },
-            modifier = Modifier.offset(x = -NotekeaDimensions.SpacingM),
-            style = NotekeaButtonStyle.TEXT,
-            enabled = !state.isBusy
+            stringResource(Res.string.welcome_import_vault),
+            { onIntent(WelcomeIntent.OnImportClick) },
+            Modifier.offset(-NotekeaDimensions.SpacingM),
+            NotekeaButtonStyle.TEXT,
+            !state.isBusy
         )
     }
 }
@@ -321,17 +321,17 @@ private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
 @Composable
 private fun StartHint(isBusy: Boolean) {
     Row(
-        modifier = Modifier.heightIn(min = HINT_HEIGHT_DP.dp),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.heightIn(HINT_HEIGHT_DP.dp),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
-        val busyText = stringResource(resource = Res.string.welcome_busy)
-        if (isBusy) NotekeaProgressIndicator(label = busyText)
+        val busyText = stringResource(Res.string.welcome_busy)
+        if (isBusy) NotekeaProgressIndicator(busyText)
 
-        val hint = if (isBusy) busyText else stringResource(resource = Res.string.welcome_open_hint)
+        val hint = if (isBusy) busyText else stringResource(Res.string.welcome_open_hint)
 
         Text(
-            text = hint,
+            hint,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -342,15 +342,15 @@ private fun StartHint(isBusy: Boolean) {
 private fun WelcomeContentPreviewFrame(state: WelcomeState) {
     NotekeaPreviewThemes {
         WelcomeContent(
-            state = state,
-            onIntent = {},
-            openedVaultContent = { vault, _ ->
+            state,
+            {},
+            { vault, _ ->
                 Text(
-                    text = vault.name,
-                    modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)
+                    vault.name,
+                    Modifier.padding(NotekeaDimensions.SpacingXl)
                 )
             },
-            modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.height(PREVIEW_HEIGHT_DP.dp)
         )
     }
 }
@@ -358,20 +358,20 @@ private fun WelcomeContentPreviewFrame(state: WelcomeState) {
 @Preview
 @Composable
 private fun WelcomeContentLoadingPreview() {
-    WelcomeContentPreviewFrame(state = WelcomePreviewData.state().copy(isLoading = true))
+    WelcomeContentPreviewFrame(WelcomePreviewData.state().copy(isLoading = true))
 }
 
 @Preview
 @Composable
 private fun WelcomeContentNoRecentsPreview() {
-    WelcomeContentPreviewFrame(state = WelcomePreviewData.state())
+    WelcomeContentPreviewFrame(WelcomePreviewData.state())
 }
 
 @Preview
 @Composable
 private fun WelcomeContentRecentsPreview() {
     WelcomeContentPreviewFrame(
-        state = WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults)
+        WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults)
     )
 }
 
@@ -379,7 +379,7 @@ private fun WelcomeContentRecentsPreview() {
 @Composable
 private fun WelcomeContentNewVaultPreview() {
     WelcomeContentPreviewFrame(
-        state = WelcomePreviewData.state().copy(
+        WelcomePreviewData.state().copy(
             recentVaults = WelcomePreviewData.recentVaults,
             newVaultForm = WelcomePreviewData.newVaultForm
         )
@@ -390,9 +390,9 @@ private fun WelcomeContentNewVaultPreview() {
 @Composable
 private fun WelcomeContentPermissionErrorPreview() {
     WelcomeContentPreviewFrame(
-        state = WelcomePreviewData.state().copy(
+        WelcomePreviewData.state().copy(
             recentVaults = WelcomePreviewData.recentVaults,
-            error = VaultError.PermissionDenied(path = WelcomePreviewData.openedVault.path)
+            error = VaultError.PermissionDenied(WelcomePreviewData.openedVault.path)
         )
     )
 }
@@ -401,7 +401,7 @@ private fun WelcomeContentPermissionErrorPreview() {
 @Composable
 private fun WelcomeContentVaultOpenedPreview() {
     WelcomeContentPreviewFrame(
-        state = WelcomePreviewData.state().copy(openedVault = WelcomePreviewData.openedVault)
+        WelcomePreviewData.state().copy(openedVault = WelcomePreviewData.openedVault)
     )
 }
 
@@ -409,7 +409,7 @@ private fun WelcomeContentVaultOpenedPreview() {
 @Composable
 private fun WelcomeContentBusyPreview() {
     WelcomeContentPreviewFrame(
-        state = WelcomePreviewData.state().copy(
+        WelcomePreviewData.state().copy(
             recentVaults = WelcomePreviewData.recentVaults,
             isBusy = true
         )

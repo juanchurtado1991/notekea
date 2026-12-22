@@ -33,16 +33,16 @@ fun DocumentViewerScreen(
     LaunchedEffect(viewModel, passage, count) {
         passage?.let {
             viewModel.onIntent(
-                intent = DocumentViewerIntent.OnReveal(range = it, count = count)
+                DocumentViewerIntent.OnReveal(it, count)
             )
         }
     }
 
     DisposableEffect(viewModel) {
-        onDispose { viewModel.onIntent(intent = DocumentViewerIntent.OnHidden) }
+        onDispose { viewModel.onIntent(DocumentViewerIntent.OnHidden) }
     }
 
-    DocumentViewerContent(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    DocumentViewerContent(state, viewModel::onIntent, modifier)
 }
 
 @Preview
@@ -50,8 +50,8 @@ fun DocumentViewerScreen(
 private fun DocumentViewerScreenPreview() {
     NotekeaPreviewThemes {
         DocumentViewerContent(
-            state = DocumentViewerState(name = "Report.pdf", format = DocumentFormat.PDF),
-            onIntent = {}
+            DocumentViewerState("Report.pdf", DocumentFormat.PDF),
+            {}
         )
     }
 }

@@ -20,9 +20,9 @@ fun NotekeaCase(folders: CaseFolders) {
     var launch by remember { mutableIntStateOf(0) }
 
     key(launch) {
-        val app = remember { CaseApp(appData = folders.appData, vaults = folders.data) }
+        val app = remember { CaseApp(folders.appData, folders.data) }
 
-        val quit = remember { CaseApps.register(app = app) }
+        val quit = remember { CaseApps.register(app) }
 
         LaunchedEffect(quit.isRequested) {
             if (!quit.isRequested) return@LaunchedEffect
@@ -34,7 +34,7 @@ fun NotekeaCase(folders: CaseFolders) {
 
         DisposableEffect(app) {
             onDispose {
-                CaseApps.unregister(app = app)
+                CaseApps.unregister(app)
                 app.close()
             }
         }

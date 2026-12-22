@@ -26,11 +26,11 @@ fun NotekeaWordmark(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
 
     Text(
-        text = buildAnnotatedString {
-            withStyle(style = SpanStyle(color = colors.primary)) { append(WORDMARK_HEAD) }
-            withStyle(style = SpanStyle(color = colors.tertiary)) { append(WORDMARK_TAIL) }
+        buildAnnotatedString {
+            withStyle(SpanStyle(colors.primary)) { append(WORDMARK_HEAD) }
+            withStyle(SpanStyle(colors.tertiary)) { append(WORDMARK_TAIL) }
         },
-        modifier = modifier,
+        modifier,
         style = MaterialTheme.typography.headlineMedium.copy(
             fontSize = WORDMARK_SIZE_SP.sp,
             fontWeight = FontWeight.Bold,

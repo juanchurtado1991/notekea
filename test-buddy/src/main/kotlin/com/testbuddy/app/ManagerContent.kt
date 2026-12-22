@@ -33,22 +33,22 @@ internal fun ManagerContent(
     state: ManagerState,
     actions: ManagerActions
 ) {
-    Column(modifier = Modifier.fillMaxSize().background(color = Color.White)) {
-        TitleBar(title = "${suite.appName} QA", subtitle = "${suite.version} · $machine")
+    Column(Modifier.fillMaxSize().background(Color.White)) {
+        TitleBar("${suite.appName} QA", "${suite.version} · $machine")
 
-        Tabs(selected = state.tab, onSelect = actions.onTab)
+        Tabs(state.tab, actions.onTab)
 
         Box(
-            modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
+            Modifier.fillMaxSize().padding(14.dp, end = 14.dp, bottom = 12.dp)
         ) {
             when (state.tab) {
                 ManagerTab.AUTOMATIC -> {
-                    AutomaticTab(cases = suite.automated, state = state, actions = actions)
+                    AutomaticTab(suite.automated, state, actions)
                 }
 
                 ManagerTab.MANUAL -> {
                     ManualTab(
-                        appName = suite.appName,
+                        suite.appName,
                         openDataHint = suite.openDataHint,
                         cases = suite.manual,
                         dataFolder = dataFolder,
@@ -58,7 +58,7 @@ internal fun ManagerContent(
                 }
 
                 ManagerTab.REPORT -> {
-                    ReportTab(state = state, actions = actions)
+                    ReportTab(state, actions)
                 }
             }
         }
@@ -68,23 +68,23 @@ internal fun ManagerContent(
 @Composable
 private fun TitleBar(title: String, subtitle: String) {
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .background(color = AutoTestColors.Page)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(14.dp, 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(size = 22.dp).background(
-                color = AutoTestColors.Running,
-                shape = RoundedCornerShape(size = 6.dp)
+            Modifier.size(size = 22.dp).background(
+                AutoTestColors.Running,
+                RoundedCornerShape(6.dp)
             ),
-            contentAlignment = Alignment.Center
-        ) { Text(text = "TB", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+            Alignment.Center
+        ) { Text("TB", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
 
-        Column(modifier = Modifier.padding(start = 8.dp)) {
-            Text(text = title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(text = subtitle, fontSize = 10.sp, color = AutoTestColors.Muted, maxLines = 1)
+        Column(Modifier.padding(start = 8.dp)) {
+            Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, fontSize = 10.sp, color = AutoTestColors.Muted, maxLines = 1)
         }
     }
 }
@@ -92,28 +92,27 @@ private fun TitleBar(title: String, subtitle: String) {
 @Composable
 private fun Tabs(selected: ManagerTab, onSelect: (ManagerTab) -> Unit) {
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .background(color = AutoTestColors.Quiet, shape = RoundedCornerShape(size = 8.dp))
-            .padding(all = 3.dp)
+            .background(color = AutoTestColors.Quiet, shape = RoundedCornerShape(8.dp))
+            .padding(3.dp)
     ) {
         ManagerTab.entries.forEach { tab ->
             val isSelected = tab == selected
 
             Box(
-                modifier = Modifier
+                Modifier
                     .weight(weight = 1f)
                     .background(
                         color = if (isSelected) Color.White else Color.Transparent,
-                        shape = RoundedCornerShape(size = 6.dp)
-                    )
-                    .clickable { onSelect(tab) }
+                        shape = RoundedCornerShape(6.dp)
+                    ).clickable { onSelect(tab) }
                     .padding(vertical = 6.dp),
-                contentAlignment = Alignment.Center
+                Alignment.Center
             ) {
                 Text(
-                    text = tab.label(texts = LocalTesterTexts.current),
+                    tab.label(LocalTesterTexts.current),
                     fontSize = 12.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                 )

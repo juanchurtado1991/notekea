@@ -36,56 +36,55 @@ class ChatHistoryLoadTest : ViewModelTestBase() {
     private val slowHistory = object : ChatHistoryStore {
         override suspend fun load(vaultPath: String): Conversation {
             read.await()
-            return kept.load(vaultPath = vaultPath)
+            return kept.load(vaultPath)
         }
 
-        override suspend fun save(vaultPath: String, conversation: Conversation) =
-            kept.save(vaultPath = vaultPath, conversation = conversation)
+        override suspend fun save(vaultPath: String, conversation: Conversation) = kept.save(vaultPath, conversation)
 
-        override suspend fun clear(vaultPath: String) = kept.clear(vaultPath = vaultPath)
+        override suspend fun clear(vaultPath: String) = kept.clear(vaultPath)
     }
 
     @Test
-    fun `a question asked before the history is read comes after its turns and keeps them`() =
-        runTest(testDispatcher) {
-            kept.turns[VAULT] = (1..3).map { turnOf(question = "earlier question $it") }
-            val engine = FakeLlmEngine()
-            engine.reply = { "Hello again." }
+    fun `a question asked before the history is read comes after its turns and keeps them`() = runTest(testDispatcher) {
+        kept.turns[VAULT] = (1..3).map { turnOf("earlier question $it") }
+        val engine = FakeLlmEngine()
+        engine.reply = { "Hello again." }
 
-            val viewModel = chatViewModel(
-                engine = engine,
-                store = FakeNoteContentStore(),
-                index = FakeVectorIndex(),
-                embedder = FakeTextEmbedder(),
-                runner = FakeActionRunner(),
-                history = slowHistory,
-                clipboard = FakeTextClipboard()
-            )
+        val viewModel = chatViewModel(
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            slowHistory,
+            FakeTextClipboard()
+        )
 
-            viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
-            advanceUntilIdle()
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "hello"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
-            read.complete(value = Unit)
-            advanceUntilIdle()
-            val ids = viewModel.state.value.entries.map { it.id }
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+        advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnQuestionChange("hello"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
+        read.complete(Unit)
+        advanceUntilIdle()
+        val ids = viewModel.state.value.entries
+            .map { it.id }
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    ids.sorted(),
-                    listOf("earlier question 1", "earlier question 2", "earlier question 3", "hello")
-                ),
-                actual = listOf(ids, kept.turns[VAULT]?.map { it.question })
-            )
-        }
+        assertEquals(
+            listOf<Any?>(
+                ids.sorted(),
+                listOf("earlier question 1", "earlier question 2", "earlier question 3", "hello")
+            ),
+            listOf(ids, kept.turns[VAULT]?.map { it.question })
+        )
+    }
 
     private fun turnOf(question: String) = ChatTurn(
-        question = question,
-        scope = ChatScope.VAULT,
-        outcome = TurnOutcome.ANSWERED,
-        answer = "An earlier answer.",
-        sources = emptyList(),
-        scopeName = null
+        question,
+        ChatScope.VAULT,
+        TurnOutcome.ANSWERED,
+        "An earlier answer.",
+        emptyList(),
+        null
     )
 }

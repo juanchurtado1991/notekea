@@ -21,8 +21,8 @@ data class ToolCall(
             val name = fields[ToolRegistry.NAMED]?.takeIf { it.isNotBlank() } ?: return null
 
             return ToolCall(
-                name = name.trim(),
-                arguments = fields - ToolRegistry.NAMED
+                name.trim(),
+                fields - ToolRegistry.NAMED
             )
         }
     }

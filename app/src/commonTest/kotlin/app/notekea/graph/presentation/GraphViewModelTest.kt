@@ -15,17 +15,17 @@ class GraphViewModelTest : GraphViewModelFixture() {
 
     @Test
     fun `from a note it opens small, around that note, with its preview`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = AREPAS))
+        send(GraphIntent.OnOpen(AREPAS))
 
         val state = viewModel.state.value
 
         assertEquals(
-            expected = Triple(
+            Triple(
                 GraphScope.THIS_NOTE,
                 setOf(AREPAS, MENU),
                 "Mix the flour. See Menu."
             ),
-            actual = Triple(
+            Triple(
                 state.scope,
                 state.dots.map { it.path }.toSet(),
                 state.preview?.snippet
@@ -35,180 +35,189 @@ class GraphViewModelTest : GraphViewModelFixture() {
 
     @Test
     fun `depth two reaches the neighbors' neighbors`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = AREPAS))
+        send(GraphIntent.OnOpen(AREPAS))
 
-        send(GraphIntent.OnDepthSelect(depth = 2))
+        send(GraphIntent.OnDepthSelect(2))
 
         assertEquals(
-            expected = setOf(AREPAS, MENU, TASKS),
-            actual = viewModel.state.value.dots.map { it.path }.toSet()
+            setOf(AREPAS, MENU, TASKS),
+            viewModel.state.value.dots
+                .map { it.path }
+                .toSet()
         )
     }
 
     @Test
     fun `with no note it asks for one, and teaches nothing about links`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = null))
+        send(GraphIntent.OnOpen(null))
 
         val state = viewModel.state.value
 
         assertEquals(
-            expected = true to false,
-            actual = state.needsNote to state.isEmpty
+            true to false,
+            state.needsNote to state.isEmpty
         )
 
-        assertEquals(expected = emptyList(), actual = state.dots)
+        assertEquals(emptyList(), state.dots)
     }
 
     // Review: a selected note in a folder left out read as no note selected.
     @Test
     fun `a note in a folder left out is not a missing note, and one deleted is`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = AREPAS))
-        send(GraphIntent.OnFolderToggle(folder = "Recipes"))
-        assertEquals(expected = false, actual = viewModel.state.value.needsNote)
-        send(GraphIntent.OnFolderToggle(folder = "Recipes"))
-        send(GraphIntent.OnNotesChange(notes = listOf(MENU, TASKS).map { entry(path = it.value) }))
-        assertEquals(expected = true, actual = viewModel.state.value.needsNote)
+        send(GraphIntent.OnOpen(AREPAS))
+        send(GraphIntent.OnFolderToggle("Recipes"))
+        assertEquals(false, viewModel.state.value.needsNote)
+        send(GraphIntent.OnFolderToggle("Recipes"))
+        send(GraphIntent.OnNotesChange(listOf(MENU, TASKS).map { entry(it.value) }))
+        assertEquals(true, viewModel.state.value.needsNote)
     }
 
     @Test
     fun `the whole vault is a choice, without orphans until asked`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = null))
-        send(GraphIntent.OnScopeSelect(scope = GraphScope.WHOLE_VAULT))
+        send(GraphIntent.OnOpen(null))
+        send(GraphIntent.OnScopeSelect(GraphScope.WHOLE_VAULT))
 
-        val hidden = viewModel.state.value.dots.map { it.path }.toSet()
+        val hidden = viewModel.state.value.dots
+            .map { it.path }
+            .toSet()
 
         send(GraphIntent.OnOrphansToggle)
 
         assertEquals(
-            expected = setOf(AREPAS, MENU, TASKS) to true,
-            actual = hidden to (
-                LONE in viewModel.state.value.dots.map { it.path }
-                )
+            setOf(AREPAS, MENU, TASKS) to true,
+            hidden to (
+                LONE in viewModel.state.value.dots
+                    .map { it.path }
+            )
         )
     }
 
     @Test
     fun `choosing a note around another moves it to the center`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = AREPAS))
+        send(GraphIntent.OnOpen(AREPAS))
 
-        send(GraphIntent.OnNoteSelect(path = MENU))
+        send(GraphIntent.OnNoteSelect(MENU))
 
-        val center = viewModel.state.value.dots.single { it.depth == 0 }
+        val center = viewModel.state.value.dots
+            .single { it.depth == 0 }
 
         assertEquals(
-            expected = MENU to 0f,
-            actual = center.path to center.x
+            MENU to 0f,
+            center.path to center.x
         )
     }
 
     @Test
     fun `an arrow key walks to a connected note, and Enter and Esc open a note`() = runGraphTest {
-        val effects = effectsOf(viewModel = viewModel)
+        val effects = effectsOf(viewModel)
 
-        send(GraphIntent.OnOpen(note = AREPAS))
+        send(GraphIntent.OnOpen(AREPAS))
 
-        val menu = viewModel.state.value.dots.single { it.path == MENU }
+        val menu = viewModel.state.value.dots
+            .single { it.path == MENU }
 
         val direction = if (menu.y < 0f) GraphDirection.UP else GraphDirection.DOWN
 
-        send(GraphIntent.OnMove(direction = direction))
+        send(GraphIntent.OnMove(direction))
         send(GraphIntent.OnOpenSelected)
         send(GraphIntent.OnBack)
 
         assertEquals(
-            expected = listOf<GraphEffect>(
-                GraphEffect.OpenNote(path = MENU),
-                GraphEffect.OpenNote(path = AREPAS)
+            listOf<GraphEffect>(
+                GraphEffect.OpenNote(MENU),
+                GraphEffect.OpenNote(AREPAS)
             ),
-            actual = effects
+            effects
         )
     }
 
     @Test
-    fun `Space hides the selected note's card, shown at first, and shows it again`() =
-        runGraphTest {
-            val shown = mutableListOf(viewModel.state.value.isInspectorOpen)
-            send(GraphIntent.OnInspectorToggle)
-            shown += viewModel.state.value.isInspectorOpen
-            send(GraphIntent.OnInspectorToggle)
-            shown += viewModel.state.value.isInspectorOpen
+    fun `Space hides the selected note's card, shown at first, and shows it again`() = runGraphTest {
+        val shown = mutableListOf(viewModel.state.value.isInspectorOpen)
+        send(GraphIntent.OnInspectorToggle)
+        shown += viewModel.state.value.isInspectorOpen
+        send(GraphIntent.OnInspectorToggle)
+        shown += viewModel.state.value.isInspectorOpen
 
-            assertEquals(
-                expected = listOf(true, false, true),
-                actual = shown
-            )
-        }
+        assertEquals(
+            listOf(true, false, true),
+            shown
+        )
+    }
 
     // Review: a double click opened the note selected before it, as a double tap never selects.
     @Test
     fun `a double click opens the note clicked, not the one selected`() = runGraphTest {
-        val effects = effectsOf(viewModel = viewModel)
+        val effects = effectsOf(viewModel)
 
-        send(GraphIntent.OnOpen(note = AREPAS))
+        send(GraphIntent.OnOpen(AREPAS))
 
-        send(GraphIntent.OnNoteOpen(path = MENU))
+        send(GraphIntent.OnNoteOpen(MENU))
 
         assertEquals(
-            expected = listOf<GraphEffect>(GraphEffect.OpenNote(path = MENU)),
-            actual = effects
+            listOf<GraphEffect>(GraphEffect.OpenNote(MENU)),
+            effects
         )
     }
 
     // Review: This note went back to the old center, while the panel showed the note selected on the vault.
     @Test
     fun `This note goes around the note selected on the vault`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = AREPAS))
-        send(GraphIntent.OnScopeSelect(scope = GraphScope.WHOLE_VAULT))
-        send(GraphIntent.OnNoteSelect(path = TASKS))
-        send(GraphIntent.OnScopeSelect(scope = GraphScope.THIS_NOTE))
-        assertEquals(expected = TASKS, actual = viewModel.state.value.center)
+        send(GraphIntent.OnOpen(AREPAS))
+        send(GraphIntent.OnScopeSelect(GraphScope.WHOLE_VAULT))
+        send(GraphIntent.OnNoteSelect(TASKS))
+        send(GraphIntent.OnScopeSelect(GraphScope.THIS_NOTE))
+        assertEquals(TASKS, viewModel.state.value.center)
     }
 
     // Review: every autosave rebuilt the graph and ran its layout, with its tab closed.
     @Test
     fun `with its tab closed the graph does no work, and catches up when shown`() = runGraphTest {
-        send(GraphIntent.OnShownChange(isShown = false))
+        send(GraphIntent.OnShownChange(false))
         store.texts[LONE] = "Now see [[Menu]]."
 
         send(
             GraphIntent.OnNotesChange(
-                notes = listOf(AREPAS, MENU, TASKS, LONE).map { entry(path = it.value) }
+                listOf(AREPAS, MENU, TASKS, LONE).map { entry(it.value) }
             )
         )
 
-        send(GraphIntent.OnOpen(note = LONE))
+        send(GraphIntent.OnOpen(LONE))
 
         assertEquals(
-            expected = emptyList(),
-            actual = viewModel.state.value.dots.filter { it.path == LONE }
+            emptyList(),
+            viewModel.state.value.dots
+                .filter { it.path == LONE }
         )
 
-        send(GraphIntent.OnShownChange(isShown = true))
+        send(GraphIntent.OnShownChange(true))
 
         assertEquals(
-            expected = true,
-            actual = viewModel.state.value.dots.any { it.path == LONE }
+            true,
+            viewModel.state.value.dots
+                .any { it.path == LONE }
         )
     }
 
     @Test
     fun `a folder of the legend is left out and remembered`() = runGraphTest {
         store.texts[TASKS] = "Back to [[Menu]]."
-        send(GraphIntent.OnScopeSelect(scope = GraphScope.WHOLE_VAULT))
+        send(GraphIntent.OnScopeSelect(GraphScope.WHOLE_VAULT))
 
-        send(GraphIntent.OnFolderToggle(folder = "Guides"))
+        send(GraphIntent.OnFolderToggle("Guides"))
 
         assertEquals(
-            expected = false to setOf("Guides"),
-            actual = (
-                TASKS in viewModel.state.value.dots.map { it.path }
-                ) to preferences.kept.excludedFolders
+            false to setOf("Guides"),
+            (
+                TASKS in viewModel.state.value.dots
+                    .map { it.path }
+            ) to preferences.kept.excludedFolders
         )
     }
 
     @Test
     fun `a note with no links teaches how to link`() = runGraphTest {
-        send(GraphIntent.OnOpen(note = LONE))
-        assertEquals(expected = true, actual = viewModel.state.value.isEmpty)
+        send(GraphIntent.OnOpen(LONE))
+        assertEquals(true, viewModel.state.value.isEmpty)
     }
 }

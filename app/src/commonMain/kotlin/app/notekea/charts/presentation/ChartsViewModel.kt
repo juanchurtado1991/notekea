@@ -25,53 +25,56 @@ class ChartsViewModel(
     validateFileName: ValidateFileNameUseCase,
     findLinkers: FindLinkersUseCase,
     closing: CoroutineScope
-) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(initialState = ChartsState()) {
+) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(ChartsState()) {
     private val host = object :
         ChartsHost,
-        ViewModelHost<ChartsState, ChartsEffect> by hostOf(onError = ::logUnexpected) {
+        ViewModelHost<ChartsState, ChartsEffect> by hostOf(::logUnexpected) {
         override fun launchLogged(message: String, block: suspend () -> Unit): Job =
-            this@ChartsViewModel.launchLogged(message = message, block = block)
+            this@ChartsViewModel.launchLogged(message, block = block)
 
         override suspend fun read(path: RelativePath): Chart? {
-            val text = store.read(vaultPath = vaultPath, path = path) ?: return null
-            return codec.read(json = text)
+            val text = store.read(vaultPath, path) ?: return null
+            return codec.read(text)
         }
     }
 
     private val chartFiles = ChartFiles(
-        host = host,
-        vaultPath = vaultPath,
-        store = store,
-        files = files,
-        codec = codec,
-        validateFileName = validateFileName,
-        findLinkers = findLinkers
+        host,
+        vaultPath,
+        store,
+        files,
+        codec,
+        validateFileName,
+        findLinkers
     )
 
     private val editing = ChartEditing(
-        host = host,
-        vaultPath = vaultPath,
-        store = store,
-        files = files,
-        codec = codec,
-        closing = closing
+        host,
+        vaultPath,
+        store,
+        files,
+        codec,
+        closing
     )
 
     override fun handleIntent(intent: ChartsIntent) {
         when (intent) {
             is ChartsIntent.OnFilesChange -> {
-                chartFiles.filesChanged(attachments = intent.attachments)
-                editing.embed(paths = state.value.embedded.keys.toList())
+                chartFiles.filesChanged(intent.attachments)
+                editing.embed(
+                    state.value.embedded.keys
+                        .toList()
+                )
                 editing.reread()
             }
 
             is ChartsIntent.OnNotesChange -> {
-                chartFiles.notesChanged(notes = intent.notes)
+                chartFiles.notesChanged(intent.notes)
             }
 
             is ChartsIntent.OnShownChange -> {
-                chartFiles.listShown(isShown = intent.isListShown)
-                editing.shown(open = intent.open)
+                chartFiles.listShown(intent.isListShown)
+                editing.shown(intent.open)
             }
 
             is ChartsIntent.OnFindChange -> {
@@ -83,7 +86,7 @@ class ChartsViewModel(
             }
 
             is ChartsIntent.OnCreateNamed -> {
-                chartFiles.create(name = intent.name)
+                chartFiles.create(intent.name)
             }
 
             ChartsIntent.OnNameDismiss -> {
@@ -95,7 +98,7 @@ class ChartsViewModel(
             }
 
             is ChartsIntent.OnRenameNamed -> {
-                chartFiles.rename(name = intent.name, saveFirst = editing::saveNow)
+                chartFiles.rename(intent.name, editing::saveNow)
             }
 
             ChartsIntent.OnRenameDismiss -> {
@@ -103,15 +106,15 @@ class ChartsViewModel(
             }
 
             is ChartsIntent.OnDuplicate -> {
-                chartFiles.duplicate(intent = intent)
+                chartFiles.duplicate(intent)
             }
 
             is ChartsIntent.OnReveal -> {
-                emit(effect = ChartsEffect.Reveal(path = intent.path))
+                emit(ChartsEffect.Reveal(intent.path))
             }
 
             is ChartsIntent.OnDeleteRequest -> {
-                chartFiles.askDelete(path = intent.path)
+                chartFiles.askDelete(intent.path)
             }
 
             ChartsIntent.OnDeleteConfirm -> {
@@ -123,27 +126,27 @@ class ChartsViewModel(
             }
 
             is ChartsIntent.OnEmbed -> {
-                if (intent.path !in state.value.embedded) editing.embed(paths = listOf(intent.path))
+                if (intent.path !in state.value.embedded) editing.embed(listOf(intent.path))
             }
 
             is ChartsIntent.OnOpen -> {
-                emit(effect = ChartsEffect.OpenChart(path = intent.path))
+                emit(ChartsEffect.OpenChart(intent.path))
             }
 
             is ChartsIntent.OnEdit -> {
-                editing.edit(intent = intent)
+                editing.edit(intent)
             }
 
             is ChartsIntent.OnUndo -> {
-                editing.undo(path = intent.path)
+                editing.undo(intent.path)
             }
 
             is ChartsIntent.OnRedo -> {
-                editing.redo(path = intent.path)
+                editing.redo(intent.path)
             }
 
             is ChartsIntent.OnDragEnd -> {
-                editing.dragEnded(path = intent.path)
+                editing.dragEnded(intent.path)
             }
         }
     }
@@ -154,7 +157,7 @@ class ChartsViewModel(
     }
 
     private fun logUnexpected(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR }
+        logger.e(throwable) { UNEXPECTED_ERROR }
     }
 
     companion object {

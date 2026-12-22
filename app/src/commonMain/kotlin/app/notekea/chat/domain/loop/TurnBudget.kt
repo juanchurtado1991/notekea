@@ -16,13 +16,13 @@ internal object TurnBudget {
         memory: StepMemory?,
         wholeLast: Int?
     ) = ContextBudget(
-        llmEngine = llmEngine,
-        tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens,
-        fixed = fixed,
-        replyTokens = replyTokens,
-        memory = memory,
-        need = need,
-        space = Random.nextLong().toString(),
-        wholeLast = wholeLast
+        llmEngine,
+        ModelProfile.of(llmEngine).loopTokens,
+        fixed,
+        replyTokens,
+        memory,
+        need,
+        Random.nextLong().toString(),
+        wholeLast
     )
 }

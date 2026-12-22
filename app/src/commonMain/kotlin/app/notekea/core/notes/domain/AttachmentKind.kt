@@ -24,12 +24,12 @@ enum class AttachmentKind {
         private const val EXTENSION_MARK = "."
         private val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
         private val VIDEO_EXTENSIONS = setOf("mp4", "m4v", "mov", "webm", "mkv", "ogv")
-        private val CHART_EXTENSION = ChartFile.EXTENSION.removePrefix(prefix = EXTENSION_MARK)
+        private val CHART_EXTENSION = ChartFile.EXTENSION.removePrefix(EXTENSION_MARK)
 
         fun of(name: String): AttachmentKind {
             val extension = name.substringAfterLast(
-                delimiter = EXTENSION_MARK,
-                missingDelimiterValue = StringPatterns.EMPTY
+                EXTENSION_MARK,
+                StringPatterns.EMPTY
             )
 
             return when (extension.lowercase()) {

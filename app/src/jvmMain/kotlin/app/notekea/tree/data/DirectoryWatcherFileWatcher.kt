@@ -38,7 +38,7 @@ class DirectoryWatcherFileWatcher(
         val root = Path(vaultPath)
 
         val watcher = if (root.isDirectory()) {
-            buildWatcher(root = root) { trySend(element = it) }
+            buildWatcher(root) { trySend(it) }
         } else {
             null
         }
@@ -50,16 +50,16 @@ class DirectoryWatcherFileWatcher(
         watcher?.watchAsync(eventLoop)?.whenComplete { _, error ->
             if (error != null) {
                 // Said in the log: the tree is read once more and then follows nothing, which nothing told.
-                logger.w(throwable = error) { STOPPED_MESSAGE }
-                trySend(element = VaultChange.Overflow)
+                logger.w(error) { STOPPED_MESSAGE }
+                trySend(VaultChange.Overflow)
             }
         }
-            ?: trySend(element = VaultChange.Overflow)
+            ?: trySend(VaultChange.Overflow)
 
         if (watcher != null) {
             launch {
-                while (root.isDirectory()) delay(duration = rootCheckInterval)
-                trySend(element = VaultChange.Overflow)
+                while (root.isDirectory()) delay(rootCheckInterval)
+                trySend(VaultChange.Overflow)
             }
         }
 
@@ -67,7 +67,7 @@ class DirectoryWatcherFileWatcher(
             watcher?.close()
             eventLoop.shutdown()
         }
-    }.buffer(capacity = Channel.UNLIMITED).flowOn(context = dispatchers.io)
+    }.buffer(capacity = Channel.UNLIMITED).flowOn(dispatchers.io)
 
     private fun buildWatcher(root: Path, onChange: (VaultChange) -> Unit): DirectoryWatcher? = try {
         DirectoryWatcher
@@ -76,10 +76,10 @@ class DirectoryWatcherFileWatcher(
             .fileHashing(false)
             .fileTreeVisitor(HiddenSkippingFileTreeVisitor())
             .logger(NOPLogger.NOP_LOGGER)
-            .listener { event -> changeOf(root = root, event = event)?.let(onChange) }
+            .listener { event -> changeOf(root, event)?.let(onChange) }
             .build()
     } catch (exception: IOException) {
-        logger.w(throwable = exception) { STOPPED_MESSAGE }
+        logger.w(exception) { STOPPED_MESSAGE }
         null
     }
 
@@ -89,8 +89,8 @@ class DirectoryWatcherFileWatcher(
         }
 
         val path = relativePathOf(
-            root = root,
-            path = event.path() ?: return null
+            root,
+            event.path() ?: return null
         ) ?: return VaultChange.Overflow
 
         return when {
@@ -99,11 +99,11 @@ class DirectoryWatcherFileWatcher(
             }
 
             event.eventType() == DirectoryChangeEvent.EventType.DELETE -> {
-                VaultChange.Deleted(path = path)
+                VaultChange.Deleted(path)
             }
 
             event.eventType() == DirectoryChangeEvent.EventType.CREATE -> {
-                VaultChange.Created(path = path, isFolder = event.isDirectory)
+                VaultChange.Created(path, event.isDirectory)
             }
 
             event.isDirectory -> {
@@ -111,7 +111,7 @@ class DirectoryWatcherFileWatcher(
             }
 
             else -> {
-                VaultChange.Modified(path = path)
+                VaultChange.Modified(path)
             }
         }
     }
@@ -127,14 +127,14 @@ class DirectoryWatcherFileWatcher(
         return if (segments.isEmpty()) {
             null
         } else {
-            RelativePath(value = segments.joinToString(separator = RelativePath.SEPARATOR))
+            RelativePath(segments.joinToString(RelativePath.SEPARATOR))
         }
     }
 
     companion object {
         private const val THREAD_NAME = "notekea-file-watcher"
         private const val STOPPED_MESSAGE = "The vault's folder is no longer watched for changes"
-        private val logger = Logger.withTag(tag = "FileWatcher")
+        private val logger = Logger.withTag("FileWatcher")
         private val ROOT_CHECK_INTERVAL = 2.seconds
     }
 }

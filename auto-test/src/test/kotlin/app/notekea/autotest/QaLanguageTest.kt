@@ -17,31 +17,31 @@ class QaLanguageTest {
 
     @Test
     fun `the first start is in Spanish, and a language the tester picks afterwards stays`() {
-        QaLanguage.startInSpanishOnce(folder = folder)
-        val first = languageIn(folder = folder)
+        QaLanguage.startInSpanishOnce(folder)
+        val first = languageIn(folder)
 
         runBlocking {
-            val store = storeIn(folder = folder)
+            val store = storeIn(folder)
 
             store.save(
-                preferences = store.observe().first().copy(language = AppLanguage.ENGLISH)
+                store.observe().first().copy(AppLanguage.ENGLISH)
             )
         }
 
-        QaLanguage.startInSpanishOnce(folder = folder)
+        QaLanguage.startInSpanishOnce(folder)
 
         assertEquals(
-            expected = listOf(AppLanguage.SPANISH, AppLanguage.ENGLISH),
-            actual = listOf(first, languageIn(folder = folder))
+            listOf(AppLanguage.SPANISH, AppLanguage.ENGLISH),
+            listOf(first, languageIn(folder))
         )
     }
 
     private fun languageIn(folder: Path): AppLanguage = runBlocking {
-        storeIn(folder = folder).observe().first().language
+        storeIn(folder).observe().first().language
     }
 
     private fun storeIn(folder: Path) = SettingsAppPreferencesStore(
-        settings = PropertiesFileSettingsFactory(appDataDirectory = folder.toString()).create(),
-        dispatchers = JvmAppDispatchers()
+        PropertiesFileSettingsFactory(folder.toString()).create(),
+        JvmAppDispatchers()
     )
 }

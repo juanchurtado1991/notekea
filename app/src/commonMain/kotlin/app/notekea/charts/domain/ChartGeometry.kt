@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 object ChartGeometry {
     /** The box at [x], [y], the topmost (drawn last) when boxes overlap; a group only by its frame's label. */
     fun nodeAt(chart: Chart, x: Float, y: Float): ChartNode? = chart.nodes.lastOrNull { node ->
-        node.kind != ChartNodeKind.GROUP && contains(node = node, x = x, y = y)
+        node.kind != ChartNodeKind.GROUP && contains(node, x, y)
     }
 
     /** The arrow passing within [reach] of [x], [y], if a box is not there first. */
@@ -19,7 +19,7 @@ object ChartGeometry {
         y: Float,
         reach: Float
     ): ChartEdge? = chart.edges.firstOrNull { edge ->
-        val ends = endsOf(chart = chart, edge = edge) ?: return@firstOrNull false
+        val ends = endsOf(chart, edge) ?: return@firstOrNull false
         distance(x = x, y = y, ends = ends) <= reach
     }
 
@@ -28,18 +28,18 @@ object ChartGeometry {
      * the other; null if a box is gone.
      */
     fun endsOf(chart: Chart, edge: ChartEdge): Ends? {
-        val from = chart.nodeOf(id = edge.from) ?: return null
-        val to = chart.nodeOf(id = edge.to) ?: return null
-        val fromSide = ChartSide.of(written = edge.fromSide)
-        val toSide = ChartSide.of(written = edge.toSide)
+        val from = chart.nodeOf(edge.from) ?: return null
+        val to = chart.nodeOf(edge.to) ?: return null
+        val fromSide = ChartSide.of(edge.fromSide)
+        val toSide = ChartSide.of(edge.toSide)
 
-        val start = fromSide?.let { ChartSides.pointOf(node = from, side = it) }
-            ?: sideOf(node = from, toward = to)
+        val start = fromSide?.let { ChartSides.pointOf(from, it) }
+            ?: sideOf(from, to)
 
-        val end = toSide?.let { ChartSides.pointOf(node = to, side = it) }
-            ?: sideOf(node = to, toward = from)
+        val end = toSide?.let { ChartSides.pointOf(to, it) }
+            ?: sideOf(to, from)
 
-        return Ends(start = start, end = end)
+        return Ends(start, end)
     }
 
     /** The smallest frame around every box; an empty chart's is a box's size at the origin. */
@@ -52,17 +52,15 @@ object ChartGeometry {
             .nodes
             .maxOf {
                 it.x + it.width
-            }
-            .toFloat()
+            }.toFloat()
 
         val bottom = chart
             .nodes
             .maxOf {
                 it.y + it.height
-            }
-            .toFloat()
+            }.toFloat()
 
-        return Frame(left = left, top = top, right = right, bottom = bottom)
+        return Frame(left, top, right, bottom)
     }
 
     private fun contains(node: ChartNode, x: Float, y: Float): Boolean =
@@ -74,8 +72,8 @@ object ChartGeometry {
     // The middle of the side of [node] that faces [toward]'s middle: left or right when they are wider apart than
     // high, else top or bottom.
     private fun sideOf(node: ChartNode, toward: ChartNode): Point {
-        val middle = middleOf(node = node)
-        val other = middleOf(node = toward)
+        val middle = middleOf(node)
+        val other = middleOf(toward)
         val isAcross = abs(other.x - middle.x) > abs(other.y - middle.y)
         val halfWidth = node.width / 2f
         val halfHeight = node.height / 2f
@@ -111,10 +109,10 @@ object ChartGeometry {
     }
 
     private val EMPTY = Frame(
-        left = 0f,
-        top = 0f,
-        right = ChartLayout.WIDTH.toFloat(),
-        bottom = ChartLayout.HEIGHT.toFloat()
+        0f,
+        0f,
+        ChartLayout.WIDTH.toFloat(),
+        ChartLayout.HEIGHT.toFloat()
     )
 
     /** A point of the canvas. */

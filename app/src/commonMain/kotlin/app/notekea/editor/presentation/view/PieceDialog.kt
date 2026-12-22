@@ -82,8 +82,8 @@ internal fun PieceDialog(
     onRemoveLink: () -> Unit,
     onClose: () -> Unit
 ) {
-    var content by remember(draft) { mutableStateOf(value = draft.content) }
-    var isWrong by remember(draft) { mutableStateOf(value = false) }
+    var content by remember(draft) { mutableStateOf(draft.content) }
+    var isWrong by remember(draft) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val opened = draft.content as? PieceContent.Link
     val isNewLink = opened != null && draft.range == null
@@ -92,24 +92,24 @@ internal fun PieceDialog(
     // Of the link as it was opened: an address being typed has no scheme yet, and keeps its field.
     val isNoteShown = opened?.isInVault == true
 
-    LaunchedEffect(key1 = draft) { focus.requestFocus() }
+    LaunchedEffect(draft) { focus.requestFocus() }
 
     fun submit() {
-        val saved = completed(content = content, opened = draft.content)
+        val saved = completed(content, draft.content)
         isWrong = saved == null
         if (saved != null) onSave(saved)
     }
 
-    val queryHint = stringResource(resource = Res.string.piece_query_hint)
+    val queryHint = stringResource(Res.string.piece_query_hint)
 
     val explanation = queryHint.takeIf {
         content is PieceContent.Query
     }
 
     NotekeaFormDialog(
-        title = stringResource(resource = titleOf(content = content, isNewLink = isNewLink)),
-        onDismiss = onClose,
-        modifier = Modifier
+        stringResource(titleOf(content, isNewLink)),
+        onClose,
+        Modifier
             .width(width = DIALOG_WIDTH_DP.dp)
             .testTag(tag = TestTags.PIECE_DIALOG)
             .onPreviewKeyEvent { event ->
@@ -121,17 +121,17 @@ internal fun PieceDialog(
                 if (isSubmit) submit()
                 isSubmit
             },
-        explanation = explanation
+        explanation
     ) {
         PieceFields(
-            content = content,
-            isNoteShown = isNoteShown,
-            onChange = { content = it },
-            onNotePick = onNotePick,
-            onSubmit = { submit() },
-            isWrong = isWrong,
-            isAddressFirst = isAddressFirst,
-            focus = focus
+            content,
+            isNoteShown,
+            { content = it },
+            onNotePick,
+            { submit() },
+            isWrong,
+            isAddressFirst,
+            focus
         )
 
         PieceButtons(
@@ -166,11 +166,10 @@ private fun titleOf(content: PieceContent, isNewLink: Boolean) = when (content) 
 private fun completed(content: PieceContent, opened: PieceContent): PieceContent? {
     if (content is PieceContent.Title) {
         return WebAddress
-            .completed(typed = content.address)
+            .completed(content.address)
             ?.takeIf {
                 YouTubeLinks.idOf(url = it) != null
-            }
-            ?.let { content.copy(address = it) }
+            }?.let { content.copy(address = it) }
     }
 
     // A link of the vault has its note chosen, and one left as it was is the note's own.
@@ -179,8 +178,8 @@ private fun completed(content: PieceContent, opened: PieceContent): PieceContent
     val isAsItWas = before.isNotBlank() && link.address == before
     val isFinal = link.isNote || isAsItWas
     if (isFinal) return content
-    val address = WebAddress.completed(typed = content.address) ?: return null
-    return withAddress(link = link, address = address)
+    val address = WebAddress.completed(content.address) ?: return null
+    return withAddress(link, address)
 }
 
 /** [link] to [address]: what showed its own address shows the new one. */
@@ -188,8 +187,8 @@ private fun withAddress(link: PieceContent.Link, address: String): PieceContent.
     val isAlone = link.text.isNotBlank() && link.text == link.address
 
     return link.copy(
-        text = if (isAlone) address else link.text,
-        address = address
+        if (isAlone) address else link.text,
+        address
     )
 }
 
@@ -204,59 +203,59 @@ private fun PieceFields(
     isAddressFirst: Boolean,
     focus: FocusRequester
 ) {
-    val focused = Modifier.focusRequester(focusRequester = focus)
-    val first = (if (isAddressFirst) Modifier else focused).testTag(tag = TestTags.PIECE_TEXT)
-    val second = (if (isAddressFirst) focused else Modifier).testTag(tag = TestTags.PIECE_DETAIL)
+    val focused = Modifier.focusRequester(focus)
+    val first = (if (isAddressFirst) Modifier else focused).testTag(TestTags.PIECE_TEXT)
+    val second = (if (isAddressFirst) focused else Modifier).testTag(TestTags.PIECE_DETAIL)
 
     when (content) {
         is PieceContent.Code -> {
             LanguageField(
-                language = content.language,
-                onChange = { onChange(content.copy(language = it)) },
-                modifier = second
+                content.language,
+                { onChange(content.copy(it)) },
+                second
             )
 
             PieceField(
-                label = stringResource(resource = Res.string.piece_code),
-                value = content.text,
-                onChange = { onChange(content.copy(text = it)) },
-                modifier = first,
+                stringResource(Res.string.piece_code),
+                content.text,
+                { onChange(content.copy(text = it)) },
+                first,
                 isCode = true
             )
         }
 
         is PieceContent.Query -> {
             PieceField(
-                label = stringResource(resource = Res.string.piece_query),
-                value = content.text,
-                onChange = { onChange(content.copy(text = it)) },
-                modifier = first,
+                stringResource(Res.string.piece_query),
+                content.text,
+                { onChange(content.copy(it)) },
+                first,
                 isCode = true
             )
         }
 
         is PieceContent.Link -> {
             PieceField(
-                label = stringResource(resource = Res.string.piece_text),
-                value = content.text,
-                onChange = { onChange(content.copy(text = it)) },
-                modifier = first,
+                stringResource(Res.string.piece_text),
+                content.text,
+                { onChange(content.copy(it)) },
+                first,
                 onSubmit = onSubmit
             )
 
             if (isNoteShown) {
                 NotePickField(
-                    address = content.address,
-                    onClick = { onNotePick(content) },
-                    modifier = second
+                    content.address,
+                    { onNotePick(content) },
+                    second
                 )
             } else {
                 PieceField(
-                    label = stringResource(resource = Res.string.piece_address),
-                    value = content.address,
-                    onChange = { onChange(withAddress(link = content, address = it)) },
-                    modifier = second,
-                    error = stringResource(resource = Res.string.piece_address_wrong)
+                    stringResource(Res.string.piece_address),
+                    content.address,
+                    { onChange(withAddress(content, it)) },
+                    second,
+                    stringResource(resource = Res.string.piece_address_wrong)
                         .takeIf { isWrong },
                     onSubmit = onSubmit
                 )
@@ -265,19 +264,19 @@ private fun PieceFields(
 
         is PieceContent.Title -> {
             PieceField(
-                label = stringResource(resource = Res.string.piece_title),
-                value = content.title,
-                onChange = { onChange(content.copy(title = it)) },
-                modifier = first,
+                stringResource(Res.string.piece_title),
+                content.title,
+                { onChange(content.copy(it)) },
+                first,
                 onSubmit = onSubmit
             )
 
             PieceField(
-                label = stringResource(resource = Res.string.piece_address),
-                value = content.address,
-                onChange = { onChange(content.copy(address = it)) },
-                modifier = second,
-                error = stringResource(resource = Res.string.piece_video_address_wrong)
+                stringResource(Res.string.piece_address),
+                content.address,
+                { onChange(content.copy(address = it)) },
+                second,
+                stringResource(resource = Res.string.piece_video_address_wrong)
                     .takeIf { isWrong },
                 onSubmit = onSubmit
             )
@@ -288,31 +287,31 @@ private fun PieceFields(
 /** The language of a code block, chosen from a menu; one the menu does not offer stays in it, as the note has it. */
 @Composable
 private fun LanguageField(language: String, onChange: (String) -> Unit, modifier: Modifier) {
-    val label = stringResource(resource = Res.string.piece_language)
-    val plain = stringResource(resource = Res.string.format_code_plain)
-    val current = CodeLanguages.nameOf(fence = language)
+    val label = stringResource(Res.string.piece_language)
+    val plain = stringResource(Res.string.format_code_plain)
+    val current = CodeLanguages.nameOf(language)
     val offered = listOf(plain to "") + CodeLanguages.BY_NAME
     val isOffered = language.isEmpty() || current != language
     val choices = if (isOffered) offered else listOf(language to language) + offered
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         NotekeaPopUpButton(
-            choice = current.ifEmpty { plain },
-            choices = choices.map { (name, fence) ->
+            current.ifEmpty { plain },
+            choices.map { (name, fence) ->
                 NotekeaMenuItem(
-                    label = name,
-                    onClick = { onChange(fence) },
+                    name,
+                    { onChange(fence) },
                     isChecked = name == current.ifEmpty { plain }
                 )
             },
-            label = label,
-            modifier = modifier
+            label,
+            modifier
         )
     }
 }
@@ -328,22 +327,22 @@ private fun PieceField(
     onSubmit: (() -> Unit)? = null
 ) {
     val height = if (isCode) {
-        Modifier.heightIn(min = CODE_MIN_HEIGHT_DP.dp, max = CODE_MAX_HEIGHT_DP.dp)
+        Modifier.heightIn(CODE_MIN_HEIGHT_DP.dp, CODE_MAX_HEIGHT_DP.dp)
     } else {
         Modifier
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         NotekeaTextField(
-            value = value,
-            onValueChange = onChange,
-            modifier = modifier
+            value,
+            onChange,
+            modifier
                 .fillMaxWidth()
                 .then(other = height)
                 .semantics { contentDescription = label },
@@ -358,26 +357,26 @@ private fun PieceField(
 @Composable
 private fun PieceButtons(onSave: () -> Unit, onClose: () -> Unit, onRemoveLink: (() -> Unit)?) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         onRemoveLink?.let {
             NotekeaButton(
-                text = stringResource(resource = Res.string.piece_remove_link),
-                onClick = it,
+                stringResource(Res.string.piece_remove_link),
+                it,
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.piece_cancel),
-            onClick = onClose,
+            stringResource(Res.string.piece_cancel),
+            onClose,
             style = NotekeaButtonStyle.SECONDARY
         )
 
-        NotekeaButton(text = stringResource(resource = Res.string.piece_save), onClick = onSave)
+        NotekeaButton(stringResource(Res.string.piece_save), onSave)
     }
 }
 
@@ -386,13 +385,13 @@ private fun PieceButtons(onSave: () -> Unit, onClose: () -> Unit, onRemoveLink: 
 private fun PieceDialogPreview() {
     NotekeaPreviewThemes {
         PieceDialog(
-            draft = PieceDraft(
-                content = PieceContent.Code(language = "kotlin", text = "val servings = 6")
+            PieceDraft(
+                PieceContent.Code("kotlin", "val servings = 6")
             ),
-            onSave = {},
-            onNotePick = {},
-            onRemoveLink = {},
-            onClose = {}
+            {},
+            {},
+            {},
+            {}
         )
     }
 }

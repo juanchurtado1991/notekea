@@ -13,30 +13,30 @@ class TokenEstimateTest {
     @Test
     fun `scripts written without spaces count a token a character`() {
         assertEquals(
-            expected = 8,
-            actual = TokenEstimate.of(text = "日本語のテキスト")
+            8,
+            TokenEstimate.of("日本語のテキスト")
         )
 
         assertEquals(
-            expected = 5,
-            actual = TokenEstimate.of(text = "สวัสดี".take(n = 5))
+            5,
+            TokenEstimate.of("สวัสดี".take(5))
         )
 
         assertEquals(
-            expected = 2 + 2,
-            actual = TokenEstimate.of(text = "中文abcd")
+            2 + 2,
+            TokenEstimate.of("中文abcd")
         )
     }
 
     @Test
     fun `a token every two characters, at least two a word, and nothing counts nothing`() {
         assertEquals(
-            expected = listOf(0, 8, 10),
-            actual = listOf(
+            listOf(0, 8, 10),
+            listOf(
                 "",
                 "Arepas are good",
                 "a b c d e"
-            ).map { TokenEstimate.of(text = it) }
+            ).map { TokenEstimate.of(it) }
         )
     }
 }

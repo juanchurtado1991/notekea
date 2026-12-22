@@ -50,29 +50,29 @@ internal fun StudyDeckChips(
     modifier: Modifier = Modifier
 ) {
     FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         DeckChip(
-            label = stringResource(resource = Res.string.study_deck_all),
-            due = allDue,
-            isFolder = false,
-            isChosen = chosen == null,
-            onClick = { onChoose(null) }
+            stringResource(Res.string.study_deck_all),
+            allDue,
+            false,
+            chosen == null,
+            { onChoose(null) }
         )
 
-        val root = stringResource(resource = Res.string.study_deck_root)
+        val root = stringResource(Res.string.study_deck_root)
 
         decks.forEach { deck ->
             val label = deck.folder.name.ifEmpty { root }
 
             DeckChip(
-                label = label,
-                due = deck.due,
-                isFolder = true,
-                isChosen = deck.folder == chosen,
-                onClick = { onChoose(deck.folder) }
+                label,
+                deck.due,
+                true,
+                deck.folder == chosen,
+                { onChoose(deck.folder) }
             )
         }
     }
@@ -87,14 +87,14 @@ private fun DeckChip(
     onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(percent = FULL_ROUND)
+    val shape = RoundedCornerShape(FULL_ROUND)
     val content = if (isChosen) colors.onPrimary else colors.onSurface
     val fill = if (isChosen) colors.primary else colors.surface
     val edge = if (isChosen) colors.primary else colors.outlineVariant
     val icon = if (isChosen) colors.onPrimary else colors.primary
 
     val countFill = if (isChosen) {
-        colors.onPrimary.copy(alpha = COUNT_ALPHA)
+        colors.onPrimary.copy(COUNT_ALPHA)
     } else {
         colors.surfaceVariant
     }
@@ -102,7 +102,7 @@ private fun DeckChip(
     val count = if (isChosen) colors.onPrimary else colors.onSurfaceVariant
 
     Row(
-        modifier = Modifier
+        Modifier
             .clip(shape = shape)
             .background(color = fill, shape = shape)
             .border(width = NotekeaDimensions.BorderWidth, color = edge, shape = shape)
@@ -112,26 +112,26 @@ private fun DeckChip(
             .clickable(role = Role.Tab, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingXs
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         if (isFolder) {
             Icon(
-                imageVector = NotekeaIcons.Folder,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = icon
+                NotekeaIcons.Folder,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                icon
             )
         }
 
-        Text(text = label, style = MaterialTheme.typography.labelLarge, color = content)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = content)
 
         Text(
-            text = due.toString(),
-            modifier = Modifier
+            due.toString(),
+            Modifier
                 .background(color = countFill, shape = CircleShape)
                 .padding(horizontal = NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.labelSmall,
@@ -145,13 +145,13 @@ private fun DeckChip(
 private fun StudyDeckChipsPreview() {
     NotekeaPreviewThemes {
         StudyDeckChips(
-            decks = listOf(
-                FolderDeck(folder = RelativePath(value = "kmp"), due = 12),
-                FolderDeck(folder = RelativePath(value = "contracts"), due = 8)
+            listOf(
+                FolderDeck(RelativePath("kmp"), 12),
+                FolderDeck(RelativePath("contracts"), 8)
             ),
-            allDue = 20,
-            onChoose = {},
-            chosen = RelativePath(value = "kmp")
+            20,
+            {},
+            RelativePath("kmp")
         )
     }
 }

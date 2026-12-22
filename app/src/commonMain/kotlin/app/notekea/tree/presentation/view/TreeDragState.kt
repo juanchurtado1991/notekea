@@ -7,10 +7,10 @@ import app.notekea.core.notes.domain.RelativePath
 
 /** An entry of the tree being dragged: which one ([dragged]) and the folder it would drop into ([target]). */
 internal class TreeDragState {
-    var dragged by mutableStateOf<RelativePath?>(value = null)
+    var dragged by mutableStateOf<RelativePath?>(null)
         private set
 
-    var target by mutableStateOf<RelativePath?>(value = null)
+    var target by mutableStateOf<RelativePath?>(null)
 
     // Where the pointer is, down the list.
     var y = 0f

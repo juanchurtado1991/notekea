@@ -17,12 +17,12 @@ object ListGlyphs {
 
     /** How the marks that open [line], an item's without a quote's marks, are shown; empty for another line. */
     fun of(line: String): String {
-        val item = MarkdownSyntax.LIST_ITEM.find(input = line) ?: return ""
+        val item = MarkdownSyntax.LIST_ITEM.find(line) ?: return ""
         val (indent, mark, gap, box) = item.destructured
-        val start = INDENT.toString().repeat(n = indent.length)
+        val start = INDENT.toString().repeat(indent.length)
 
         return when {
-            box.isNotEmpty() -> start + box.replace(oldChar = 'X', newChar = 'x')
+            box.isNotEmpty() -> start + box.replace('X', 'x')
             mark in BULLETS -> start + BULLET + gap
             else -> start + mark + gap
         }

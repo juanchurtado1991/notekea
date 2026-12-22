@@ -8,7 +8,7 @@ object AnswerPrompt {
 
     // [NOT_FOUND] as a word of its own outside code: "HttpStatusCode.NOT_FOUND", or `NOT_FOUND` quoted, is what a
     // code vault's notes say (review 2026-12-11: such an answer was thrown away as not found).
-    private val NOT_FOUND_WORD = Regex(pattern = "(?<![\\w.])$NOT_FOUND(?![\\w(])")
+    private val NOT_FOUND_WORD = Regex("(?<![\\w.])$NOT_FOUND(?![\\w(])")
 
     private const val WORD_MARK = '_'
 
@@ -21,6 +21,6 @@ object AnswerPrompt {
         }
 
         if (bare == NOT_FOUND) return true
-        return NOT_FOUND_WORD.containsMatchIn(input = MarkdownCode.withoutCode(text = text))
+        return NOT_FOUND_WORD.containsMatchIn(MarkdownCode.withoutCode(text))
     }
 }

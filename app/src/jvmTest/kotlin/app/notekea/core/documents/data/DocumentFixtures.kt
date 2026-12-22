@@ -55,13 +55,12 @@ internal object DocumentFixtures {
         file.outputStream().use { show.write(it) }
     }
 
-    fun html(file: File) =
-        file.writeText("<html><body><h1>Lisbon</h1><p>$SENTENCE</p></body></html>")
+    fun html(file: File) = file.writeText("<html><body><h1>Lisbon</h1><p>$SENTENCE</p></body></html>")
 
     /** An EPUB of one chapter, written by hand: the zip layout every e-book reader opens. */
     fun epub(file: File) = zip(
-        file = file,
-        entries = listOf(
+        file,
+        listOf(
             "mimetype" to "application/epub+zip",
             "META-INF/container.xml" to "<?xml version=\"1.0\"?><container version=\"1.0\" " +
                 "xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\"><rootfiles><rootfile " +
@@ -76,8 +75,8 @@ internal object DocumentFixtures {
 
     /** An OpenDocument text, written by hand: its mimetype first, then its content. */
     fun odt(file: File) = zip(
-        file = file,
-        entries = listOf(
+        file,
+        listOf(
             "mimetype" to "application/vnd.oasis.opendocument.text",
             "content.xml" to "<?xml version=\"1.0\"?><office:document-content " +
                 "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" " +

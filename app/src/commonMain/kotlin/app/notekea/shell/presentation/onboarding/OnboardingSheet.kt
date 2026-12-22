@@ -75,34 +75,34 @@ internal fun OnboardingSheet(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingXl),
+        modifier.fillMaxSize().padding(NotekeaDimensions.SpacingXl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
         AnimatedContent(
-            targetState = step,
-            modifier = Modifier.weight(weight = 1f)
+            step,
+            Modifier.weight(1f)
         ) { shown ->
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+                verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
             ) {
                 when (shown) {
                     OnboardingStep.WELCOME -> WelcomeStep()
-                    OnboardingStep.NOTES -> NotesStep(actions = actions)
-                    OnboardingStep.AI -> AiStep(aiChoice = aiChoice)
+                    OnboardingStep.NOTES -> NotesStep(actions)
+                    OnboardingStep.AI -> AiStep(aiChoice)
                 }
             }
         }
 
         Buttons(
-            step = step,
-            actions = actions,
-            hasAi = aiChoice != null
+            step,
+            actions,
+            aiChoice != null
         )
 
         Text(
-            text = stringResource(
+            stringResource(
                 Res.string.onboarding_step,
                 step.ordinal + 1,
                 OnboardingStep.entries.size
@@ -116,75 +116,75 @@ internal fun OnboardingSheet(
 @Composable
 private fun ColumnScope.WelcomeStep() {
     NotekeaLogo(size = LOGO_DP.dp)
-    Title(text = stringResource(resource = Res.string.onboarding_welcome_title))
+    Title(stringResource(Res.string.onboarding_welcome_title))
 
     Feature(
-        icon = NotekeaIcons.OnboardingPrivate,
-        title = stringResource(resource = Res.string.onboarding_private_title),
-        text = stringResource(resource = Res.string.onboarding_private_text)
+        NotekeaIcons.OnboardingPrivate,
+        stringResource(Res.string.onboarding_private_title),
+        stringResource(Res.string.onboarding_private_text)
     )
 
     Feature(
-        icon = NotekeaIcons.OnboardingRelated,
-        title = stringResource(resource = Res.string.onboarding_related_title),
-        text = stringResource(resource = Res.string.onboarding_related_text)
+        NotekeaIcons.OnboardingRelated,
+        stringResource(Res.string.onboarding_related_title),
+        stringResource(Res.string.onboarding_related_text)
     )
 
     Feature(
-        icon = NotekeaIcons.OnboardingAsk,
-        title = stringResource(resource = Res.string.onboarding_ask_title),
-        text = stringResource(resource = Res.string.onboarding_ask_text)
+        NotekeaIcons.OnboardingAsk,
+        stringResource(Res.string.onboarding_ask_title),
+        stringResource(Res.string.onboarding_ask_text)
     )
 }
 
 @Composable
 private fun ColumnScope.NotesStep(actions: OnboardingActions) {
-    StepIcon(icon = NotekeaIcons.Folder)
-    Title(text = stringResource(resource = Res.string.onboarding_notes_title))
-    Subtitle(text = stringResource(resource = Res.string.onboarding_notes_text))
+    StepIcon(NotekeaIcons.Folder)
+    Title(stringResource(Res.string.onboarding_notes_title))
+    Subtitle(stringResource(Res.string.onboarding_notes_text))
 
     NotekeaSettingsGroup(
-        rows = listOf(
+        listOf(
             {
                 Choice(
-                    icon = NotekeaIcons.FolderOpen,
-                    label = stringResource(resource = Res.string.onboarding_open_folder),
-                    onClick = actions.onOpenFolder
+                    NotekeaIcons.FolderOpen,
+                    stringResource(Res.string.onboarding_open_folder),
+                    actions.onOpenFolder
                 )
             },
             {
                 Choice(
-                    icon = NotekeaIcons.NewVault,
-                    label = stringResource(resource = Res.string.onboarding_create_vault),
-                    onClick = actions.onCreateVault
+                    NotekeaIcons.NewVault,
+                    stringResource(Res.string.onboarding_create_vault),
+                    actions.onCreateVault
                 )
             },
             {
                 Choice(
-                    icon = NotekeaIcons.SampleVault,
-                    label = stringResource(resource = Res.string.onboarding_sample_vault),
-                    onClick = actions.onSampleVault
+                    NotekeaIcons.SampleVault,
+                    stringResource(Res.string.onboarding_sample_vault),
+                    actions.onSampleVault
                 )
             }
         ),
-        modifier = Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth()
     )
 }
 
 @Composable
 private fun ColumnScope.AiStep(aiChoice: OnboardingAiChoice?) {
-    StepIcon(icon = NotekeaIcons.ChatAnswer)
-    Title(text = stringResource(resource = Res.string.onboarding_ai_title))
-    Subtitle(text = stringResource(resource = Res.string.onboarding_ai_text))
+    StepIcon(NotekeaIcons.ChatAnswer)
+    Title(stringResource(Res.string.onboarding_ai_title))
+    Subtitle(stringResource(Res.string.onboarding_ai_text))
 
     aiChoice?.let {
         NotekeaSettingsGroup(
-            rows = listOf({
+            listOf({
                 NotekeaSettingsRow(
-                    label = stringResource(Res.string.onboarding_ai_choice, it.name, it.size)
+                    stringResource(Res.string.onboarding_ai_choice, it.name, it.size)
                 )
             }),
-            modifier = Modifier.fillMaxWidth()
+            Modifier.fillMaxWidth()
         )
     }
 }
@@ -192,49 +192,49 @@ private fun ColumnScope.AiStep(aiChoice: OnboardingAiChoice?) {
 @Composable
 private fun Buttons(step: OnboardingStep, actions: OnboardingActions, hasAi: Boolean) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         if (step != OnboardingStep.WELCOME) {
             TextButton(
-                text = stringResource(resource = Res.string.onboarding_back),
-                onClick = actions.onBack
+                stringResource(Res.string.onboarding_back),
+                actions.onBack
             )
         }
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
         when (step) {
             OnboardingStep.WELCOME -> {
                 TextButton(
-                    text = stringResource(resource = Res.string.onboarding_skip),
-                    onClick = actions.onFinish
+                    stringResource(Res.string.onboarding_skip),
+                    actions.onFinish
                 )
 
                 NotekeaButton(
-                    text = stringResource(Res.string.onboarding_continue),
-                    onClick = actions.onContinue
+                    stringResource(Res.string.onboarding_continue),
+                    actions.onContinue
                 )
             }
 
             OnboardingStep.NOTES -> {
                 TextButton(
-                    text = stringResource(resource = Res.string.onboarding_skip),
-                    onClick = actions.onFinish
+                    stringResource(Res.string.onboarding_skip),
+                    actions.onFinish
                 )
             }
 
             OnboardingStep.AI -> {
                 TextButton(
-                    text = stringResource(resource = Res.string.onboarding_not_now),
-                    onClick = actions.onFinish
+                    stringResource(Res.string.onboarding_not_now),
+                    actions.onFinish
                 )
 
                 if (hasAi) {
                     NotekeaButton(
-                        text = stringResource(Res.string.onboarding_ai_download),
-                        onClick = actions.onDownload
+                        stringResource(Res.string.onboarding_ai_download),
+                        actions.onDownload
                     )
                 }
             }
@@ -244,13 +244,13 @@ private fun Buttons(step: OnboardingStep, actions: OnboardingActions, hasAi: Boo
 
 @Composable
 private fun TextButton(text: String, onClick: () -> Unit) {
-    NotekeaButton(text = text, onClick = onClick, style = NotekeaButtonStyle.TEXT)
+    NotekeaButton(text, onClick, style = NotekeaButtonStyle.TEXT)
 }
 
 @Composable
 private fun Title(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
@@ -260,7 +260,7 @@ private fun Title(text: String) {
 @Composable
 private fun Subtitle(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
@@ -270,10 +270,10 @@ private fun Subtitle(text: String) {
 @Composable
 private fun StepIcon(icon: ImageVector) {
     Icon(
-        imageVector = icon,
-        contentDescription = null,
-        modifier = Modifier.size(size = STEP_ICON_DP.dp),
-        tint = MaterialTheme.colorScheme.primary
+        icon,
+        null,
+        Modifier.size(STEP_ICON_DP.dp),
+        MaterialTheme.colorScheme.primary
     )
 }
 
@@ -281,26 +281,26 @@ private fun StepIcon(icon: ImageVector) {
 @Composable
 private fun Feature(icon: ImageVector, title: String, text: String) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = FEATURE_ICON_DP.dp),
-            tint = MaterialTheme.colorScheme.primary
+            icon,
+            null,
+            Modifier.size(FEATURE_ICON_DP.dp),
+            MaterialTheme.colorScheme.primary
         )
 
         Column {
             Text(
-                text = title,
+                title,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = text,
+                text,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -312,36 +312,36 @@ private fun Feature(icon: ImageVector, title: String, text: String) {
 @Composable
 private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingS
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = MaterialTheme.colorScheme.primary
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = label,
-            modifier = Modifier.weight(weight = 1f),
+            label,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
         Icon(
-            imageVector = NotekeaIcons.Expand,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            NotekeaIcons.Expand,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -351,9 +351,9 @@ private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun OnboardingSheetPreview() {
     NotekeaPreviewThemes {
         OnboardingSheet(
-            step = OnboardingStep.WELCOME,
-            actions = OnboardingActions(),
-            aiChoice = OnboardingAiChoice(name = PREVIEW_MODEL, size = PREVIEW_SIZE)
+            OnboardingStep.WELCOME,
+            OnboardingActions(),
+            OnboardingAiChoice(PREVIEW_MODEL, PREVIEW_SIZE)
         )
     }
 }

@@ -9,11 +9,11 @@ import app.notekea.core.notes.domain.TextFolder
 object Countries {
     /** The ISO code of the country of the first place [text] names; null when it names none. */
     fun codeIn(text: String): String? {
-        val words = TextFolder.fold(text = text)
+        val words = TextFolder.fold(text)
 
         val places = NAMED
             .findAll(input = words)
-            .filter { isPlace(named = it, words = words, text = text) }
+            .filter { isPlace(it, words, text) }
             .toList()
 
         // "Armenia, Quindío, Colombia": a place is written from the small to the large, its parts joined by commas,
@@ -22,13 +22,12 @@ object Countries {
             .zipWithNext()
             .takeWhile { (place, next) ->
                 val between = words.substring(
-                    startIndex = place.range.last + 1,
-                    endIndex = next.range.first
+                    place.range.last + 1,
+                    next.range.first
                 )
 
-                SAME_PLACE.matches(input = between)
-            }
-            .lastOrNull()
+                SAME_PLACE.matches(between)
+            }.lastOrNull()
             ?.second
 
         val named = country ?: places.firstOrNull() ?: return null
@@ -42,9 +41,9 @@ object Countries {
     private fun isPlace(named: MatchResult, words: String, text: String): Boolean {
         if (named.value !in CountryNames.ALSO_WORDS) return true
         val start = named.range.first
-        val before = words.substring(startIndex = 0, endIndex = start)
-        val isAddressed = ADDRESSED.containsMatchIn(input = before) && text[start].isUpperCase()
-        return isAddressed || SAID_IN.containsMatchIn(input = before)
+        val before = words.substring(0, start)
+        val isAddressed = ADDRESSED.containsMatchIn(before) && text[start].isUpperCase()
+        return isAddressed || SAID_IN.containsMatchIn(before)
     }
 
     /** The name of the country of [code] as a search writes it ("Costa Rica"); null for a code it does not know. */
@@ -62,29 +61,28 @@ object Countries {
             names.map {
                 it to code
             }
-        }
-        .toMap()
+        }.toMap()
 
     // Any of the names as a whole word, the longest first: "guinea ecuatorial" is not "guinea". A new place is
     // another one: "New Mexico", "Nuevo México".
     private val NAMED = Regex(
-        pattern = CODES
+        CODES
             .keys
             .sortedByDescending { it.length }
             .joinToString(
-                separator = "|",
-                prefix = "(?<![a-z])(?<!new )(?<!nuevo )(?<!nueva )(?:",
-                postfix = ")(?![a-z])"
-            ) { Regex.escape(literal = it) }
+                "|",
+                "(?<![a-z])(?<!new )(?<!nuevo )(?<!nueva )(?:",
+                ")(?![a-z])"
+            ) { Regex.escape(it) }
     )
 
-    private val SAID_IN = Regex(pattern = "(?<![a-z])(?:en|in|desde|from) (?:(?:the|el|la) )?$")
+    private val SAID_IN = Regex("(?<![a-z])(?:en|in|desde|from) (?:(?:the|el|la) )?$")
 
     // An address said where one lives, ended by a comma: "in Amman, ", "near Webster City, Hamilton County, ".
     private val ADDRESSED = Regex(
-        pattern = "(?<![a-z])(?:en|in|near|cerca de) [^,.;:!?()]{1,40}(?:\\([^)]*\\))?(?:, [^,.;:!?()]{1,30})*, $"
+        "(?<![a-z])(?:en|in|near|cerca de) [^,.;:!?()]{1,40}(?:\\([^)]*\\))?(?:, [^,.;:!?()]{1,30})*, $"
     )
 
     // What lies between two names of one place: nothing but a comma, or the parts between them ("…, Quindío, …").
-    private val SAME_PLACE = Regex(pattern = "(?:, [^,.;:!?()]{1,30})*, ")
+    private val SAME_PLACE = Regex("(?:, [^,.;:!?()]{1,30})*, ")
 }

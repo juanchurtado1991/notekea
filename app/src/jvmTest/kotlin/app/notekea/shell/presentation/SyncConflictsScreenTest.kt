@@ -23,37 +23,37 @@ class SyncConflictsScreenTest {
         val sync = FakeVaultSync()
         val store = FakeNoteContentStore()
         store.texts[PLAN] = "Friday"
-        store.texts[RelativePath(value = "Plan (conflict).md")] = "Monday"
+        store.texts[RelativePath("Plan (conflict).md")] = "Monday"
 
         val viewModel = SyncStatusViewModel(
-            vaultPath = "/vault",
-            engines = VaultSyncs { sync },
-            noteContentStore = store
+            "/vault",
+            VaultSyncs { sync },
+            store
         )
 
-        sync.status.value = SyncStatus.Conflict(notes = listOf(PLAN))
+        sync.status.value = SyncStatus.Conflict(listOf(PLAN))
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 SyncConflictsOf(
-                    sync = viewModel,
-                    platformConventions = PreviewPlatformConventions.linux
+                    viewModel,
+                    PreviewPlatformConventions.linux
                 )
             }
         }
 
-        onNodeWithText(text = "Changed here and on another computer: Plan").assertExists()
-        onNodeWithText(text = "Review").performClick()
+        onNodeWithText("Changed here and on another computer: Plan").assertExists()
+        onNodeWithText("Review").performClick()
         waitForIdle()
-        onNodeWithText(text = "Plan changed in two places").assertExists()
-        onNodeWithText(text = "Monday").assertExists()
-        onNodeWithText(text = "Friday").assertExists()
-        onNodeWithText(text = "Keep mine").performClick()
+        onNodeWithText("Plan changed in two places").assertExists()
+        onNodeWithText("Monday").assertExists()
+        onNodeWithText("Friday").assertExists()
+        onNodeWithText("Keep mine").performClick()
         waitForIdle()
-        onNodeWithText(text = "Plan changed in two places").assertDoesNotExist()
+        onNodeWithText("Plan changed in two places").assertDoesNotExist()
     }
 
     private companion object {
-        val PLAN = RelativePath(value = "Plan.md")
+        val PLAN = RelativePath("Plan.md")
     }
 }

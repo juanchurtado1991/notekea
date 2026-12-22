@@ -30,10 +30,10 @@ import kotlin.test.assertNotEquals
 
 /** What every window reads comes from one place, which the Auto-Test's cases share with the app (audit 64). */
 class NotekeaAppLocalsTest {
-    private val appearance = Appearance(theme = ColorTheme.FOREST)
+    private val appearance = Appearance(ColorTheme.FOREST)
     private val environment = AppEnvironment(
-        systemAppearance = object : SystemAppearance {
-            override fun observeDarkTheme(): Flow<Boolean?> = flowOf(value = true)
+        object : SystemAppearance {
+            override fun observeDarkTheme(): Flow<Boolean?> = flowOf(true)
         },
         systemAccent = object : SystemAccent {
             override suspend fun read(): Long? = null
@@ -42,10 +42,10 @@ class NotekeaAppLocalsTest {
             override suspend fun isReduced(): Boolean = true
         },
         systemEnvironment = FakeSystemEnvironment(
-            operatingSystemName = "Linux",
-            userHome = "/home/ana"
+            "Linux",
+            "/home/ana"
         ),
-        appearanceStore = FakeAppearanceStore(initial = appearance),
+        appearanceStore = FakeAppearanceStore(appearance),
         preferencesStore = FakeAppPreferencesStore()
     )
 
@@ -64,29 +64,29 @@ class NotekeaAppLocalsTest {
             )
 
             cursor = LocalResizePointerIcon.current
-            fileDrop = LocalFileDrop.current(FileDropHandlers(onDrop = {}))
+            fileDrop = LocalFileDrop.current(FileDropHandlers({}))
         }
 
         assertEquals(
-            expected = listOf(true, true, appearance, "1.0.0"),
-            actual = seen
+            listOf(true, true, appearance, "1.0.0"),
+            seen
         )
 
-        assertNotEquals(illegal = PointerIcon.Hand, actual = cursor)
+        assertNotEquals(PointerIcon.Hand, cursor)
 
-        assertNotEquals(illegal = Modifier, actual = fileDrop)
+        assertNotEquals(Modifier, fileDrop)
     }
 
     private fun render(content: @Composable () -> Unit) {
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 NotekeaAppLocals(
-                    environment = environment,
-                    initialAppearance = Appearance(),
-                    content = content
+                    environment,
+                    Appearance(),
+                    content
                 )
             }.use { scene ->
-                repeat(times = FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(FRAMES) { scene.render(it * FRAME_NANOS) }
             }
         }
     }

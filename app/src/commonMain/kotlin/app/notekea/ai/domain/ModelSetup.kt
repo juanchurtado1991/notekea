@@ -31,11 +31,10 @@ data class ModelSetup(
             modelPath: String,
             rerankerPath: String
         ): ModelSetup {
-            val isSharedGpu =
-                hardware.sharesMemoryWithGpu && hardware.memoryGb >= model.minimumMemoryWithGpuGb
+            val isSharedGpu = hardware.sharesMemoryWithGpu && hardware.memoryGb >= model.minimumMemoryWithGpuGb
 
             // A GPU that holds part of the model takes that share of its layers, the rest on the CPU.
-            val share = if (isSharedGpu) 1f else model.gpuShareOn(hardware = hardware)
+            val share = if (isSharedGpu) 1f else model.gpuShareOn(hardware)
             val onGpu = share > 0f
 
             val slots = when {
@@ -45,13 +44,13 @@ data class ModelSetup(
             }
 
             return ModelSetup(
-                size = model.size,
-                modelPath = modelPath,
-                rerankerPath = rerankerPath,
-                slots = slots,
-                contextTokens = CONTEXT_TOKENS,
-                onGpu = onGpu,
-                gpuShare = share
+                model.size,
+                modelPath,
+                rerankerPath,
+                slots,
+                CONTEXT_TOKENS,
+                onGpu,
+                share
             )
         }
     }

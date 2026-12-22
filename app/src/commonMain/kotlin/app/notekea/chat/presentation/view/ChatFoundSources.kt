@@ -55,47 +55,47 @@ internal fun ChatFoundSources(
     onRead: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    NotekeaCard(modifier = modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    NotekeaCard(modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             Text(
-                text = replyString(Res.string.chat_sources_found, sources.size),
+                replyString(Res.string.chat_sources_found, sources.size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = replyString(resource = Res.string.chat_sources_hint),
+                replyString(Res.string.chat_sources_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             sources.forEach { source ->
                 SourceRow(
-                    source = source,
-                    isPicked = source.result.url in picked,
-                    onToggle = { onToggle(source.result.url) },
-                    onTrust = { onTrust(source.result.domain, it) }
+                    source,
+                    source.result.url in picked,
+                    { onToggle(source.result.url) },
+                    { onTrust(source.result.domain, it) }
                 )
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-                verticalAlignment = Alignment.CenterVertically
+                Modifier.fillMaxWidth(),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+                Alignment.CenterVertically
             ) {
                 val omittedLine = replyString(Res.string.chat_sources_omitted, omitted)
                 val left = if (omitted > 0) omittedLine else ""
 
                 Text(
-                    text = left,
-                    modifier = Modifier.weight(weight = 1f),
+                    left,
+                    Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 NotekeaButton(
-                    text = replyString(Res.string.chat_sources_read, picked.size),
-                    onClick = onRead,
+                    replyString(Res.string.chat_sources_read, picked.size),
+                    onRead,
                     enabled = picked.isNotEmpty(),
                     style = NotekeaButtonStyle.PRIMARY
                 )
@@ -114,14 +114,14 @@ private fun SourceRow(
     val isTrusted = source.trust == SourceTrust.Trust.TRUSTED
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
-        Initial(domain = source.result.domain)
+        Initial(source.result.domain)
 
-        Column(modifier = Modifier.weight(weight = 1f)) {
-            NotekeaCheckbox(checked = isPicked, onClick = onToggle, label = source.result.title)
+        Column(Modifier.weight(1f)) {
+            NotekeaCheckbox(isPicked, onToggle, source.result.title)
 
             val site = if (isTrusted) {
                 source.result.domain
@@ -130,7 +130,7 @@ private fun SourceRow(
             }
 
             Text(
-                text = site,
+                site,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -139,23 +139,23 @@ private fun SourceRow(
         }
 
         if (isTrusted) {
-            NotekeaChip(label = replyString(resource = Res.string.chat_sources_trusted))
+            NotekeaChip(replyString(Res.string.chat_sources_trusted))
         } else {
-            val remember = replyString(resource = Res.string.chat_sources_remember)
+            val remember = replyString(Res.string.chat_sources_remember)
 
             NotekeaPopUpButton(
-                choice = remember,
-                choices = listOf(
+                remember,
+                listOf(
                     NotekeaMenuItem(
-                        label = replyString(Res.string.chat_sources_trust, source.result.domain),
-                        onClick = { onTrust(true) }
+                        replyString(Res.string.chat_sources_trust, source.result.domain),
+                        { onTrust(true) }
                     ),
                     NotekeaMenuItem(
-                        label = replyString(Res.string.chat_sources_never, source.result.domain),
-                        onClick = { onTrust(false) }
+                        replyString(Res.string.chat_sources_never, source.result.domain),
+                        { onTrust(false) }
                     )
                 ),
-                label = remember
+                remember
             )
         }
     }
@@ -165,16 +165,16 @@ private fun SourceRow(
 @Composable
 private fun Initial(domain: String) {
     Box(
-        modifier = Modifier
+        Modifier
             .size(size = INITIAL_DP.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.extraSmall
+                MaterialTheme.colorScheme.surfaceVariant,
+                MaterialTheme.shapes.extraSmall
             ),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Text(
-            text = domain.take(n = 1).uppercase(),
+            domain.take(1).uppercase(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -186,21 +186,21 @@ private fun Initial(domain: String) {
 private fun ChatFoundSourcesPreview() {
     NotekeaPreviewThemes {
         ChatFoundSources(
-            sources = listOf(
+            listOf(
                 FoundSource(
-                    result = WebResult("Tomato under glass", "https://www.fao.org/tomato", ""),
-                    trust = SourceTrust.Trust.TRUSTED
+                    WebResult("Tomato under glass", "https://www.fao.org/tomato", ""),
+                    SourceTrust.Trust.TRUSTED
                 ),
                 FoundSource(
-                    result = WebResult("Drip irrigation", "https://www.ucr.ac.cr/drip", ""),
-                    trust = SourceTrust.Trust.NEW
+                    WebResult("Drip irrigation", "https://www.ucr.ac.cr/drip", ""),
+                    SourceTrust.Trust.NEW
                 )
             ),
-            picked = setOf("https://www.fao.org/tomato"),
-            omitted = 2,
-            onToggle = {},
-            onTrust = { _, _ -> },
-            onRead = {}
+            setOf("https://www.fao.org/tomato"),
+            2,
+            {},
+            { _, _ -> },
+            {}
         )
     }
 }

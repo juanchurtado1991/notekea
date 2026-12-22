@@ -9,11 +9,11 @@ class FakeFileOpener : FileOpener {
 
     override suspend fun open(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         failure?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         opened += path
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

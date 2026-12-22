@@ -30,14 +30,14 @@ class UnchangedEndTest {
     private val engine = FakeLlmEngine()
 
     private val cache = NoteTextCache(
-        contentStore = FakeNoteContentStore()
+        FakeNoteContentStore()
     )
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ORGANIZE to listOf(
                     ChangeTools.setProperty,
                     ProposeTool()
@@ -47,35 +47,33 @@ class UnchangedEndTest {
     )
 
     @Test
-    fun `an empty proposal ends on an answer written knowing nothing was changed, not on its summary`() =
-        runTest {
-            engine.reply = { messages ->
-                val asked = messages.first().text
+    fun `an empty proposal ends on an answer written knowing nothing was changed, not on its summary`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
 
-                when {
-                    asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                    asked.startsWith(prefix = CALLS) -> PROPOSE
-                    else -> SAID
-                }
+            when {
+                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
+                asked.startsWith(CALLS) -> PROPOSE
+                else -> SAID
             }
-
-            val last = runTurn(
-                task = "lower the rating of Sapiens to 3",
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Books/Sapiens.md")),
-                context = ActionContext(today = "2026-11-17", notes = listOf("Books/Sapiens")),
-                openNote = null
-            )
-                .toList()
-                .last()
-
-            val written = engine.generated.last().joinToString(separator = "\n") { it.text }
-
-            assertEquals(
-                expected = listOf(AgentStep.Finished(summary = SAID), true),
-                actual = listOf(last, TurnEnd.NOTHING_CHANGED in written)
-            )
         }
+
+        val last = runTurn(
+            "lower the rating of Sapiens to 3",
+            VAULT,
+            listOf(entry("Books/Sapiens.md")),
+            ActionContext("2026-11-17", notes = listOf("Books/Sapiens")),
+            null
+        ).toList()
+            .last()
+
+        val written = engine.generated.last().joinToString("\n") { it.text }
+
+        assertEquals(
+            listOf(AgentStep.Finished(SAID), true),
+            listOf(last, TurnEnd.NOTHING_CHANGED in written)
+        )
+    }
 
     private companion object {
         const val SAID = "I could not change the rating."

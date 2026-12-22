@@ -12,44 +12,43 @@ class SettingsEditorPreferencesStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsEditorPreferencesStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `the side panel is shown at its default width, open, until it is changed, which is remembered`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val firstRun = store.sidePanel()
 
-            store.setSidePanel(preferences = CHANGED)
+            store.setSidePanel(CHANGED)
 
             val nextStore = SettingsEditorPreferencesStore(
-                settings = settings,
-                dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+                settings,
+                FakeAppDispatchers(testDispatcher)
             )
 
             assertEquals(
-                expected = SidePanelPreferences(widthDp = 340, isVisible = true) to CHANGED,
-                actual = firstRun to nextStore.sidePanel()
+                SidePanelPreferences(widthDp = 340, isVisible = true) to CHANGED,
+                firstRun to nextStore.sidePanel()
             )
         }
 
     @Test
-    fun `a panel an older version left on the Inspector opens on the chat, the only thing it holds now`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            settings.putString(key = "editor.side_panel_folded", value = "OUTLINE,NOTE_INFO")
-            settings.putString(key = "editor.side_panel_mode", value = "INSPECTOR")
-            settings.putString(key = "editor.side_panel_connections", value = "LINKED")
+    fun `a panel an older version left on the Inspector opens on the chat, the only thing it holds now`() = runTest(
+        testDispatcher
+    ) {
+        settings.putString("editor.side_panel_folded", "OUTLINE,NOTE_INFO")
+        settings.putString("editor.side_panel_mode", "INSPECTOR")
+        settings.putString("editor.side_panel_connections", "LINKED")
 
-            assertEquals(
-                expected = SidePanelPreferences(),
-                actual = store.sidePanel()
-            )
-        }
+        assertEquals(
+            SidePanelPreferences(),
+            store.sidePanel()
+        )
+    }
 
     private companion object {
-        val CHANGED = SidePanelPreferences(widthDp = 420, isVisible = false)
+        val CHANGED = SidePanelPreferences(420, false)
     }
 }

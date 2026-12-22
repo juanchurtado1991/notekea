@@ -19,15 +19,15 @@ internal class CursorInViewNode(
     ) {
         val list = page.listPlace?.takeIf { it.isAttached } ?: return
         val bounds = boundsProvider()?.takeIf { childCoordinates.isAttached } ?: return
-        val corner = list.localPositionOf(childCoordinates, relativeToSource = bounds.topLeft)
+        val corner = list.localPositionOf(childCoordinates, bounds.topLeft)
 
         val distance = EditorBringIntoViewSpec.calculateScrollDistance(
-            offset = corner.y - page.toolbarHeight,
-            size = bounds.height,
-            containerSize = list.size.height - page.toolbarHeight
+            corner.y - page.toolbarHeight,
+            bounds.height,
+            list.size.height - page.toolbarHeight
         )
 
-        if (distance != 0f) scroll(distance = distance)
+        if (distance != 0f) scroll(distance)
     }
 
     /** Asks for the page's new place: the field also calls while it is laid out, when the list cannot scroll. */
@@ -39,8 +39,8 @@ internal class CursorInViewNode(
             ?: return
 
         list.requestScrollToItem(
-            index = item.index,
-            scrollOffset = distance.roundToInt() - item.offset
+            item.index,
+            distance.roundToInt() - item.offset
         )
     }
 }

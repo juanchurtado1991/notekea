@@ -20,58 +20,59 @@ class FindFailureTest {
     private val runner = FakeActionRunner()
 
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = emptyList(),
-        task = "Archive my ideas: move the notes tagged idea into Archive/Ideas.",
-        openNote = null
+        VAULT,
+        emptyList(),
+        "Archive my ideas: move the notes tagged idea into Archive/Ideas.",
+        null
     )
 
     private suspend fun found(problem: ActionProblem): String {
         runner.problem = problem
 
-        return FindTool(actionRunner = runner).run(
-            call = ToolCall(
-                name = FindTool.NAME,
-                arguments = mapOf(FindTool.QUERY to "notes tagged idea")
-            ),
-            context = context
-        ).forModel
+        return FindTool(actionRunner = runner)
+            .run(
+                ToolCall(
+                    FindTool.NAME,
+                    mapOf(FindTool.QUERY to "notes tagged idea")
+                ),
+                context
+            ).forModel
     }
 
     @Test
-    fun `a failed find says why, and that tags, words and links are looked up with other tools`() =
-        runTest {
-            assertEquals(
-                expected = listOf(
-                    "find_notes notes tagged idea: nothing found, as no property \"tagged\" in the vault.",
-                    "find_notes notes tagged idea: nothing found, as it is not a choice by properties."
-                ).map { "$it ${FoundRows.ELSEWHERE}" },
-                actual = listOf(
-                    found(problem = ActionProblem.UnknownQuery(property = "tagged")),
-                    found(problem = ActionProblem.UnknownQuery(property = null))
-                )
+    fun `a failed find says why, and that tags, words and links are looked up with other tools`() = runTest {
+        assertEquals(
+            listOf(
+                "find_notes notes tagged idea: nothing found, as no property \"tagged\" in the vault.",
+                "find_notes notes tagged idea: nothing found, as it is not a choice by properties."
+            ).map { "$it ${FoundRows.ELSEWHERE}" },
+            listOf(
+                found(ActionProblem.UnknownQuery("tagged")),
+                found(ActionProblem.UnknownQuery(null))
             )
-        }
+        )
+    }
 
     @Test
     fun `more rows than are shown are said, with how many in all`() = runTest {
         runner.problem = null
 
         runner.found = FoundNotes(
-            rows = (1..31).map { FoundRow(note = RelativePath(value = "Notes/N$it.md")) }
+            rows = (1..31).map { FoundRow(RelativePath("Notes/N$it.md")) }
         )
 
-        val said = FindTool(actionRunner = runner).run(
-            call = ToolCall(
-                name = FindTool.NAME,
-                arguments = mapOf(FindTool.QUERY to "notes with a status")
-            ),
-            context = context
-        ).forModel
+        val said = FindTool(actionRunner = runner)
+            .run(
+                ToolCall(
+                    FindTool.NAME,
+                    mapOf(FindTool.QUERY to "notes with a status")
+                ),
+                context
+            ).forModel
 
         assertEquals(
-            expected = "(1 more, 31 in all: narrow the request to see them.)",
-            actual = said.substringAfterLast(delimiter = '\n')
+            "(1 more, 31 in all: narrow the request to see them.)",
+            said.substringAfterLast('\n')
         )
     }
 }

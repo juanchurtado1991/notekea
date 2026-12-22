@@ -46,8 +46,8 @@ internal object AsWritten {
             val isTemplate = field == ActionField.TEMPLATE
 
             val isNamed = PlaceNamed.of(
-                field = field,
-                value = value,
+                field,
+                value,
                 title = called[ActionField.TITLE],
                 context = context
             )
@@ -57,7 +57,7 @@ internal object AsWritten {
             // as one would be refused again and again.
             val isAsked = words.template.isNotEmpty()
             val isNote = context.noteNamed(name = value) != null
-            val isVaults = ChangeChecks.isTemplate(name = value, context = context)
+            val isVaults = ChangeChecks.isTemplate(value, context)
 
             // An answer to keep is the note: made from the template, "save it in Meetings" would keep none of it. Any
             // other second line leaves the template the person names.
@@ -71,21 +71,20 @@ internal object AsWritten {
         }
 
         val step = NewNoteFolder.placed(
-            step = called.copy(fields = called.fields - unnamed.toSet()),
-            context = context
+            called.copy(fields = called.fields - unnamed.toSet()),
+            context
         )
 
         val tag = step[ActionField.TAG]?.let {
-            MarkdownSyntax.tagNameOf(written = it, isEveryMarkCut = true)
+            MarkdownSyntax.tagNameOf(it, true)
         }
 
         // Asked only of a tag the task does not write.
         val named = tag
             ?.takeIf {
                 called.kind == ActionKind.ADD_TAG && it.lowercase() !in task.lowercase()
-            }
-            ?.let { context.wordsFor(question = WordsQuestions.TAG) }
-            ?.let { MarkdownSyntax.tagNameOf(written = it, isEveryMarkCut = true) }
+            }?.let { context.wordsFor(WordsQuestions.TAG) }
+            ?.let { MarkdownSyntax.tagNameOf(it, true) }
 
         val isOther = !named.isNullOrEmpty()
 
@@ -100,17 +99,17 @@ internal object AsWritten {
             (step[ActionField.TEMPLATE] != null || PastedText.of(request = context.task) == null)
 
         val isFromTemplate = step.kind == ActionKind.WRITE_FROM_NOTES &&
-            step.notes.any { ChangeChecks.isTemplate(name = it, context = context) }
+            step.notes.any { ChangeChecks.isTemplate(it, context) }
 
         val isAsked = isEmpty || isFromTemplate
         if (!isAsked) return NewNoteWords()
 
-        val said = context.fieldsFor(question = WordsQuestions.NEW_NOTE)?.values?.toList()
+        val said = context.fieldsFor(WordsQuestions.NEW_NOTE)?.values?.toList()
             ?: return NewNoteWords()
 
         return NewNoteWords(
-            template = said.first(),
-            holds = said.last()
+            said.first(),
+            said.last()
         )
     }
 

@@ -25,11 +25,11 @@ private const val SEPARATOR = "/"
 private val PREVIEW_FOLDERS = listOf("Nature", "Nature/Birds", "Recipes")
 
 private val PREVIEW_LABELS = NotekeaFolderLabels(
-    label = "Save in",
-    root = "Vault root",
-    newFolder = "New folder…",
-    inside = "inside",
-    name = "Folder name"
+    "Save in",
+    "Vault root",
+    "New folder…",
+    "inside",
+    "Folder name"
 )
 
 /**
@@ -45,16 +45,16 @@ fun NotekeaFolderPicker(
     onChoose: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isNaming by remember { mutableStateOf(value = false) }
-    var name by remember { mutableStateOf(value = "") }
-    var parent by remember { mutableStateOf(value = "") }
+    var isNaming by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("") }
+    var parent by remember { mutableStateOf("") }
     val listed = if (folder in folders || isNaming) folders else folders + folder
 
     fun named(inside: String, typed: String) {
         parent = inside
         name = typed
         val path = listOf(inside, typed.trim()).filter { it.isNotEmpty() }
-        onChoose(path.joinToString(separator = SEPARATOR))
+        onChoose(path.joinToString(SEPARATOR))
     }
 
     fun chosen(path: String) {
@@ -66,10 +66,11 @@ fun NotekeaFolderPicker(
         isNaming = true
 
         named(
-            inside = folder.takeIf {
-                it in folders
-            }.orEmpty(),
-            typed = ""
+            folder
+                .takeIf {
+                    it in folders
+                }.orEmpty(),
+            ""
         )
     }
 
@@ -77,51 +78,51 @@ fun NotekeaFolderPicker(
         folder = folder.takeUnless { isNaming },
         folders = listed,
         root = labels.root,
-        onChoose = { chosen(path = it) }
+        onChoose = { chosen(it) }
     ) + NotekeaMenuItem(
-        label = labels.newFolder,
-        onClick = { startNaming() },
-        icon = NotekeaIcons.NewFolder,
+        labels.newFolder,
+        { startNaming() },
+        NotekeaIcons.NewFolder,
         isChecked = isNaming
     )
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Label(text = labels.label)
+            Label(labels.label)
             val choice = if (isNaming) labels.newFolder else folder.ifEmpty { labels.root }
-            NotekeaPopUpButton(choice = choice, choices = menu, label = labels.label)
+            NotekeaPopUpButton(choice, menu, labels.label)
         }
 
         if (!isNaming) return@Column
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             NotekeaTextField(
-                value = name,
-                onValueChange = { named(inside = parent, typed = it) },
-                modifier = Modifier.width(width = NAME_WIDTH_DP.dp),
-                placeholder = labels.name
+                name,
+                { named(parent, it) },
+                Modifier.width(NAME_WIDTH_DP.dp),
+                labels.name
             )
 
-            Label(text = labels.inside)
+            Label(labels.inside)
 
             NotekeaPopUpButton(
-                choice = parent.ifEmpty { labels.root },
-                choices = folderMenuOf(
+                parent.ifEmpty { labels.root },
+                folderMenuOf(
                     folder = parent,
                     folders = folders,
                     root = labels.root,
-                    onChoose = { named(inside = it, typed = name) }
+                    onChoose = { named(it, name) }
                 ),
-                label = labels.inside
+                labels.inside
             )
         }
     }
@@ -130,7 +131,7 @@ fun NotekeaFolderPicker(
 @Composable
 private fun Label(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -141,10 +142,10 @@ private fun Label(text: String) {
 private fun NotekeaFolderPickerPreview() {
     NotekeaPreviewThemes {
         NotekeaFolderPicker(
-            folder = "Nature",
-            folders = PREVIEW_FOLDERS,
-            labels = PREVIEW_LABELS,
-            onChoose = {}
+            "Nature",
+            PREVIEW_FOLDERS,
+            PREVIEW_LABELS,
+            {}
         )
     }
 }

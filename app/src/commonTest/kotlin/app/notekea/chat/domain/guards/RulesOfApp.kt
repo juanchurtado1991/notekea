@@ -21,13 +21,12 @@ internal object RulesOfApp {
     private const val TODAY = "2026-12-16"
     private const val TOKENS = 4_096
 
-    private val guide =
-        VaultGuide(noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()))
+    private val guide = VaultGuide(NoteTextCache(FakeNoteContentStore()))
 
     val rules: TurnRules = ChatRules.of(
-        otherTargets = OtherTargets(FakeLlmEngine(), GhostModelJson(), guide),
-        members = ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide),
-        unanswered = UnansweredPages(isAnswered = { _, _ -> false })
+        OtherTargets(FakeLlmEngine(), GhostModelJson(), guide),
+        ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide),
+        UnansweredPages({ _, _ -> false })
     )
 
     fun stateOf(
@@ -38,24 +37,24 @@ internal object RulesOfApp {
         isWeb: Boolean = false,
         words: WordsReader? = null
     ): TurnState = TurnState(
-        task = task,
-        context = ActionContext(today = TODAY),
-        system = "",
-        tools = ToolRegistry(tools = tools),
-        turn = TurnSetup.contextOf(
-            task = task,
-            vaultPath = VAULT,
-            notes = notes,
-            today = TODAY,
-            remembered = emptyList(),
-            openNote = null,
+        task,
+        ActionContext(TODAY),
+        "",
+        ToolRegistry(tools),
+        TurnSetup.contextOf(
+            task,
+            VAULT,
+            notes,
+            TODAY,
+            emptyList(),
+            null,
             words = words
         ),
-        budget = ContextBudget(
-            llmEngine = FakeLlmEngine(),
-            tokens = TOKENS,
-            fixed = "",
-            replyTokens = 0
+        ContextBudget(
+            FakeLlmEngine(),
+            TOKENS,
+            "",
+            0
         ),
         frame = frame,
         isWeb = isWeb

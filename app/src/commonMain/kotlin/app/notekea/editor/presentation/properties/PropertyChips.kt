@@ -73,18 +73,18 @@ internal fun PropertyChip(
     onIntent: (EditorIntent) -> Unit,
     today: CalendarDate?
 ) {
-    var isOpen by remember { mutableStateOf(value = false) }
+    var isOpen by remember { mutableStateOf(false) }
 
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.small
 
     val status = (property.value as? PropertyValue.Text)?.text?.takeIf {
-        KnownProperty.isStatus(key = property.key)
+        KnownProperty.isStatus(property.key)
     }
 
     Box {
         Row(
-            modifier = Modifier
+            Modifier
                 .heightIn(min = NotekeaDimensions.CompactControlSize)
                 .focusBorder(color = colors.primary, shape = shape)
                 .clip(shape = shape)
@@ -92,28 +92,27 @@ internal fun PropertyChip(
                     width = NotekeaDimensions.BorderWidth,
                     color = colors.outlineVariant,
                     shape = shape
-                )
-                .clickable(role = Role.Button) { isOpen = true }
+                ).clickable(role = Role.Button) { isOpen = true }
                 .pointerHoverIcon(icon = PointerIcon.Hand)
                 .padding(horizontal = NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             Icon(
-                imageVector = PropertyIcons.of(property = property),
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = colors.onSurfaceVariant
+                PropertyIcons.of(property),
+                null,
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                colors.onSurfaceVariant
             )
 
             Text(
-                text = property.key,
+                property.key,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.onSurfaceVariant
             )
 
             ChipValue(
-                property = property,
+                property,
                 status = status,
                 statuses = statuses,
                 onIntent = onIntent
@@ -121,16 +120,16 @@ internal fun PropertyChip(
         }
 
         if (isOpen) {
-            NotekeaPopover(onDismiss = { isOpen = false }) {
-                PopoverKeys(onClose = { isOpen = false }) {
+            NotekeaPopover({ isOpen = false }) {
+                PopoverKeys({ isOpen = false }) {
                     PropertyRow(
-                        property = property,
-                        keys = keys,
-                        statuses = statuses,
-                        onIntent = onIntent,
-                        today = today,
-                        keyWidth = POPOVER_KEY_WIDTH_DP.dp,
-                        isRemoveShown = true
+                        property,
+                        keys,
+                        statuses,
+                        onIntent,
+                        today,
+                        POPOVER_KEY_WIDTH_DP.dp,
+                        true
                     )
                 }
             }
@@ -147,12 +146,11 @@ private fun PopoverKeys(onClose: () -> Unit, content: @Composable () -> Unit) {
     val focus = remember { FocusRequester() }
 
     Box(
-        modifier = Modifier
+        Modifier
             .focusRequester(focusRequester = focus)
             .onFocusChanged {
                 if (!it.hasFocus) focus.requestFocus()
-            }
-            .focusable()
+            }.focusable()
             .onKeyEvent {
                 val isEscape = it.type == KeyEventType.KeyDown && it.key == Key.Escape
                 if (isEscape) onClose()
@@ -176,30 +174,30 @@ private fun ChipValue(
     when {
         status != null -> {
             StatusValue(
-                key = property.key,
-                status = status,
-                statuses = statuses,
-                onIntent = onIntent
+                property.key,
+                status,
+                statuses,
+                onIntent
             )
         }
 
         value is PropertyValue.Checkbox -> {
             NotekeaCheckbox(
-                checked = value.isChecked,
-                onClick = {
+                value.isChecked,
+                {
                     onIntent(
                         PropertyIntent.OnValueChange(
-                            key = property.key,
-                            value = PropertyValue.Checkbox(isChecked = !value.isChecked)
+                            property.key,
+                            PropertyValue.Checkbox(!value.isChecked)
                         )
                     )
                 },
-                label = property.key
+                property.key
             )
         }
 
         else -> {
-            val text = summaryOf(property = property)
+            val text = summaryOf(property)
 
             val color = if (text.isEmpty()) {
                 MaterialTheme.colorScheme.onSurfaceVariant
@@ -208,8 +206,8 @@ private fun ChipValue(
             }
 
             Text(
-                text = text.ifEmpty { stringResource(resource = Res.string.properties_empty) },
-                modifier = Modifier.widthIn(max = VALUE_MAX_WIDTH_DP.dp),
+                text.ifEmpty { stringResource(Res.string.properties_empty) },
+                Modifier.widthIn(max = VALUE_MAX_WIDTH_DP.dp),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                 color = color,
                 maxLines = 1,
@@ -231,7 +229,7 @@ private fun summaryOf(property: NoteProperty): String = when (val value = proper
     }
 
     is PropertyValue.Date -> {
-        readableDate(date = value.date)
+        readableDate(value.date)
     }
 
     is PropertyValue.Checkbox -> {
@@ -239,13 +237,13 @@ private fun summaryOf(property: NoteProperty): String = when (val value = proper
     }
 
     is PropertyValue.Other -> {
-        value.source.substringAfter(delimiter = SOURCE_KEY_SEPARATOR).trim()
+        value.source.substringAfter(SOURCE_KEY_SEPARATOR).trim()
     }
 
     is PropertyValue.Items -> {
-        val isTags = PropertyKeys.isTags(key = property.key)
+        val isTags = PropertyKeys.isTags(property.key)
 
-        value.items.joinToString(separator = ITEMS_SEPARATOR) {
+        value.items.joinToString(ITEMS_SEPARATOR) {
             if (isTags) TAG_MARK + it else it
         }
     }
@@ -257,18 +255,18 @@ private const val POPOVER_KEY_WIDTH_DP = 120
 @Composable
 private fun PropertyChipPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             EditorPreviewData
                 .typedProperties
                 .properties
                 .take(n = 3)
                 .forEach {
                     PropertyChip(
-                        property = it,
-                        keys = emptyList(),
-                        statuses = emptyList(),
-                        onIntent = {},
-                        today = null
+                        it,
+                        emptyList(),
+                        emptyList(),
+                        {},
+                        null
                     )
                 }
         }

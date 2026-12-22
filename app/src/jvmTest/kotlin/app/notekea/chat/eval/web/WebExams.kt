@@ -1,6 +1,6 @@
 package app.notekea.chat.eval.web
 
-/** The web exams (`docs/eval-web-blind.md`), each written and checked blind. */
+/** The web exams (`docs/eval.md`, "Web exams"), each written and checked blind. */
 internal object WebExams {
     val all = listOf(
         WebExamNurseTriathlon.exam,
@@ -59,8 +59,8 @@ internal object WebExams {
 
     /** Ten of the unsealed exams, the same ten for the same [seed]. */
     fun sampleOf(seed: Long): List<WebExam> = unsealed
-        .shuffled(random = kotlin.random.Random(seed = seed))
-        .take(n = SAMPLE)
+        .shuffled(random = kotlin.random.Random(seed))
+        .take(SAMPLE)
 
     val sealed: List<WebExam> get() = all.filter { it.isSealed }
 

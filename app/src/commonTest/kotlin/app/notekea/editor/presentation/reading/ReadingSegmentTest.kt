@@ -14,30 +14,30 @@ class ReadingSegmentTest {
     @Test
     fun `read mode cuts at files on their own line and before each heading`() {
         val text = "Intro\n# One\nBody\n![[a.png]]\n## Two\nEnd\n"
-        val start = text.indexOf(string = "![[")
+        val start = text.indexOf("![[")
 
         val view = AttachmentView(
-            embed = Embed(
-                range = start..start + 9,
-                target = "a.png",
-                kind = EmbedKind.WIKI,
-                isOwnLine = true
+            Embed(
+                start..start + 9,
+                "a.png",
+                EmbedKind.WIKI,
+                true
             ),
-            kind = AttachmentKind.IMAGE,
-            path = RelativePath(value = "a.png")
+            AttachmentKind.IMAGE,
+            RelativePath("a.png")
         )
 
         assertEquals(
-            expected = listOf(
-                ReadingSegment.Markdown(text = "Intro\n", start = 0),
-                ReadingSegment.Markdown(text = "# One\nBody\n", start = 6),
-                ReadingSegment.Attachment(view = view),
-                ReadingSegment.Markdown(text = "## Two\nEnd\n", start = 28)
+            listOf(
+                ReadingSegment.Markdown("Intro\n", 0),
+                ReadingSegment.Markdown("# One\nBody\n", 6),
+                ReadingSegment.Attachment(view),
+                ReadingSegment.Markdown("## Two\nEnd\n", 28)
             ),
-            actual = ReadingSegment.of(
-                text = text,
-                attachments = listOf(view),
-                headings = OutlineFinder().headings(text = text)
+            ReadingSegment.of(
+                text,
+                listOf(view),
+                OutlineFinder().headings(text)
             )
         )
     }
@@ -47,14 +47,14 @@ class ReadingSegmentTest {
         val block = "```query\ncolumns: [rating]\n```"
 
         assertEquals(
-            expected = listOf(
-                ReadingSegment.Markdown(text = "Books\n\n", start = 0),
-                ReadingSegment.Query(text = "columns: [rating]\n", source = block),
-                ReadingSegment.Markdown(text = "\nThe end\n", start = 38)
+            listOf(
+                ReadingSegment.Markdown("Books\n\n", 0),
+                ReadingSegment.Query("columns: [rating]\n", block),
+                ReadingSegment.Markdown("\nThe end\n", 38)
             ),
-            actual = ReadingSegment.of(
-                text = "Books\n\n$block\n\nThe end\n",
-                attachments = emptyList()
+            ReadingSegment.of(
+                "Books\n\n$block\n\nThe end\n",
+                emptyList()
             )
         )
     }
@@ -62,10 +62,10 @@ class ReadingSegmentTest {
     @Test
     fun `an empty query block and one ending the note are blocks too`() {
         assertEquals(
-            expected = listOf(
-                ReadingSegment.Query(text = "", source = "```query\n```")
+            listOf(
+                ReadingSegment.Query("", "```query\n```")
             ),
-            actual = ReadingSegment.of(text = "```query\n```", attachments = emptyList())
+            ReadingSegment.of("```query\n```", emptyList())
         )
     }
 
@@ -74,10 +74,10 @@ class ReadingSegmentTest {
         val text = "     ```query\nmiddle\n```kotlin\nval a = 1\n```\n"
 
         assertEquals(
-            expected = listOf(
-                ReadingSegment.Markdown(text = text, start = 0)
+            listOf(
+                ReadingSegment.Markdown(text, 0)
             ),
-            actual = ReadingSegment.of(text = text, attachments = emptyList())
+            ReadingSegment.of(text, emptyList())
         )
     }
 
@@ -88,13 +88,13 @@ class ReadingSegmentTest {
         val other = "```kotlin\nval query = 1\n```\n"
 
         assertEquals(
-            expected = listOf(quoted, open, other).map {
+            listOf(quoted, open, other).map {
                 listOf(
-                    ReadingSegment.Markdown(text = it, start = 0)
+                    ReadingSegment.Markdown(it, 0)
                 )
             },
-            actual = listOf(quoted, open, other).map {
-                ReadingSegment.of(text = it, attachments = emptyList())
+            listOf(quoted, open, other).map {
+                ReadingSegment.of(it, emptyList())
             }
         )
     }
@@ -106,11 +106,10 @@ class ReadingSegmentTest {
 
         val last = ReadingSegment
             .of(
-                text = text,
-                attachments = emptyList(),
-                headings = OutlineFinder().headings(text = text)
-            )
-            .filterIsInstance<ReadingSegment.Markdown>()
+                text,
+                emptyList(),
+                OutlineFinder().headings(text)
+            ).filterIsInstance<ReadingSegment.Markdown>()
             .last()
 
         taskClicks(
@@ -122,8 +121,8 @@ class ReadingSegmentTest {
         ).invoke(0, 1)
 
         assertEquals(
-            expected = listOf(BLOCK_START + text.lastIndexOf(string = "[ ]") + 1),
-            actual = toggles
+            listOf(BLOCK_START + text.lastIndexOf("[ ]") + 1),
+            toggles
         )
     }
 

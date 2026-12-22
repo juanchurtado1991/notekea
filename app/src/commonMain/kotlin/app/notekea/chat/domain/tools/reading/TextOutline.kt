@@ -9,10 +9,10 @@ import app.notekea.core.notes.domain.OutlineFinder
  */
 internal object TextOutline {
     private val finder = OutlineFinder()
-    private val WORDS = Regex(pattern = "[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*")
+    private val WORDS = Regex("[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*")
 
     fun of(text: String): List<OutlinePart> {
-        val headings = finder.headings(text = text)
+        val headings = finder.headings(text)
 
         val parts = headings.mapIndexed { index, heading ->
             val next = headings
@@ -20,26 +20,26 @@ internal object TextOutline {
                 .firstOrNull { it.level <= heading.level }
 
             OutlinePart(
-                heading = heading.text,
-                level = heading.level,
-                start = heading.offset,
-                end = next?.offset ?: text.length
+                heading.text,
+                heading.level,
+                heading.offset,
+                next?.offset ?: text.length
             )
         }
 
         val before = OutlinePart(
-            heading = "",
-            level = 0,
-            start = 0,
-            end = headings.firstOrNull()?.offset ?: text.length
+            "",
+            0,
+            0,
+            headings.firstOrNull()?.offset ?: text.length
         )
 
-        return listOf(before).filter { it.textIn(text = text).isNotBlank() } + parts
+        return listOf(before).filter { it.textIn(text).isNotBlank() } + parts
     }
 
     /** The part [section] names: its heading as written, else the first heading that holds those words. */
     fun find(parts: List<OutlinePart>, section: String): OutlinePart? {
-        val asked = LineMarks.of(line = section.trim())
+        val asked = LineMarks.of(section.trim())
         val wanted = (if (asked.isHeading) asked.headingTitle else section.trim()).lowercase()
 
         val named = parts.filter { it.level > 0 }
@@ -53,5 +53,5 @@ internal object TextOutline {
     }
 
     /** Counted here, not by the model, which gives a different count of words each time it is asked. */
-    fun wordsIn(text: String): Int = WORDS.findAll(input = text).count()
+    fun wordsIn(text: String): Int = WORDS.findAll(text).count()
 }

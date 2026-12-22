@@ -31,19 +31,19 @@ internal fun FollowGraph(
     val index by searchIndex.state.collectAsState()
     val isIndexReady = !index.isRunning && index.readyNotes != null
 
-    val isShown = viewModels.isShown(tool = Workspace.GRAPH)
+    val isShown = viewModels.isShown(Workspace.GRAPH)
 
     LaunchedEffect(graph, state.tree.notes) {
-        graph.onIntent(intent = GraphIntent.OnNotesChange(notes = state.tree.notes.values))
+        graph.onIntent(GraphIntent.OnNotesChange(state.tree.notes.values))
     }
 
     LaunchedEffect(graph, isIndexReady) {
-        graph.onIntent(intent = GraphIntent.OnIndexChange(isReady = isIndexReady))
+        graph.onIntent(GraphIntent.OnIndexChange(isIndexReady))
     }
 
     LaunchedEffect(graph, isShown) {
-        graph.onIntent(intent = GraphIntent.OnShownChange(isShown = isShown))
-        if (isShown && graph.state.value.hasNoNote) openAroundNote(viewModels = viewModels)
+        graph.onIntent(GraphIntent.OnShownChange(isShown))
+        if (isShown && graph.state.value.hasNoNote) openAroundNote(viewModels)
     }
 
     LaunchedEffect(graph) {
@@ -51,20 +51,20 @@ internal fun FollowGraph(
             when (effect) {
                 is GraphEffect.OpenNote -> {
                     viewModels.openNote(
-                        path = effect.path,
-                        intent = EditorIntent.OnFocusRequest(path = effect.path)
+                        effect.path,
+                        EditorIntent.OnFocusRequest(effect.path)
                     )
                 }
 
                 is GraphEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(path = effect.path, original = effect.original)
+                    viewModels.noteRewritten(effect.path, effect.original)
                 }
             }
         }
     }
 
-    WindowShortcut(shortcut = state.platformConventions.graphShortcut) {
-        openGraph(viewModels = viewModels)
+    WindowShortcut(state.platformConventions.graphShortcut) {
+        openGraph(viewModels)
     }
 }
 
@@ -73,17 +73,17 @@ internal fun openGraph(viewModels: WorkspaceViewModels) {
     val workspace = viewModels.workspace
     val isGraphActive = workspace.state.value.workspace.activePath == Workspace.GRAPH
     val isNoteNeeded = !isGraphActive || viewModels.graph.state.value.hasNoNote
-    if (isNoteNeeded) openAroundNote(viewModels = viewModels)
-    workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.GRAPH))
+    if (isNoteNeeded) openAroundNote(viewModels)
+    workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.GRAPH))
 }
 
 /** Opens the graph's tab around [note], whatever is being read (a note's "Open graph"). */
 internal fun openGraphAround(viewModels: WorkspaceViewModels, note: RelativePath) {
-    viewModels.graph.onIntent(intent = GraphIntent.OnOpen(note = note))
-    viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.GRAPH))
+    viewModels.graph.onIntent(GraphIntent.OnOpen(note))
+    viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.GRAPH))
 }
 
 private fun openAroundNote(viewModels: WorkspaceViewModels) {
     val note = viewModels.workspace.state.value.noteShown
-    viewModels.graph.onIntent(intent = GraphIntent.OnOpen(note = note))
+    viewModels.graph.onIntent(GraphIntent.OnOpen(note))
 }

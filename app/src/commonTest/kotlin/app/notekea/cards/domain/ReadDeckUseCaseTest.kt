@@ -14,7 +14,7 @@ class ReadDeckUseCaseTest {
     // The code review of 2026-12-20: Study skipped "#flashcards/spanish", which Suggestions counted as a deck.
     @Test
     fun `a note tagged under flashcards is a deck too`() = runTest {
-        val nested = RelativePath(value = "Spanish.md")
+        val nested = RelativePath("Spanish.md")
         store.texts[nested] = "#flashcards/spanish\nPerro::Dog"
 
         val tagged = entry(path = nested.value).let {
@@ -22,13 +22,13 @@ class ReadDeckUseCaseTest {
         }
 
         val deck = ReadDeckUseCase(noteContentStore = store)(
-            vaultPath = "/vault",
-            notes = listOf(tagged)
+            "/vault",
+            listOf(tagged)
         )
 
         assertEquals(
-            expected = listOf("Perro"),
-            actual = deck.map { it.question }
+            listOf("Perro"),
+            deck.map { it.question }
         )
     }
 }

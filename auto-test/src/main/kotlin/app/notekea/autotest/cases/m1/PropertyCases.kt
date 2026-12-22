@@ -34,234 +34,234 @@ fun SuiteBuilder.propertyCases() {
 
 private fun SuiteBuilder.propertiesShown() {
     automated(
-        id = "1.14-01",
-        title = "The properties show as chips under the title, and opening never writes"
+        "1.14-01",
+        "The properties show as chips under the title, and opening never writes"
     ) {
         openPractice()
-        val original = Files.readString(file(path = PRACTICE_FILE))
+        val original = Files.readString(file(PRACTICE_FILE))
 
         listOf("status", "draft", "rating", "4", "done", "Nov 2, 2026").forEach {
-            expectText(text = it)
+            expectText(it)
         }
 
         listOf("#recipe", "#weekend", "Practice", "Form test", "book: Abuela's notebook").forEach {
-            expectText(text = it, substring = true)
+            expectText(it, true)
         }
 
         relaunch()
 
-        expectText(text = PRACTICE_TEXT, substring = true)
-        expectText(text = "draft")
+        expectText(PRACTICE_TEXT, true)
+        expectText("draft")
 
-        expectFileStays(path = PRACTICE_FILE, content = original)
+        expectFileStays(PRACTICE_FILE, original)
     }
 }
 
 private fun SuiteBuilder.propertiesEdited() {
     automated(
-        id = "1.14-02",
-        title = "Each property edited in the form is saved at once, only its lines"
+        "1.14-02",
+        "Each property edited in the form is saved at once, only its lines"
     ) {
         openPractice()
 
-        chooseNewStatus(current = "draft", status = "ready")
+        chooseNewStatus("draft", "ready")
 
-        expectFile(path = PRACTICE_FILE, containing = "status: ready\n")
+        expectFile(PRACTICE_FILE, containing = "status: ready\n")
 
-        openProperty(name = "rating")
-        editField(current = "4", text = "five")
+        openProperty("rating")
+        editField("4", "five")
 
         expectFileStays(
-            path = PRACTICE_FILE,
-            content = Files.readString(file(path = PRACTICE_FILE))
+            PRACTICE_FILE,
+            Files.readString(file(PRACTICE_FILE))
         )
 
-        editField(current = "five", text = "5")
+        editField("five", "5")
 
-        expectFile(path = PRACTICE_FILE, containing = "rating: 5\n")
+        expectFile(PRACTICE_FILE, containing = "rating: 5\n")
         closeProperty()
 
-        clickIcon(label = "done")
+        clickIcon("done")
 
-        expectFile(path = PRACTICE_FILE, containing = "done: true\n")
+        expectFile(PRACTICE_FILE, containing = "done: true\n")
 
-        openProperty(name = "due")
-        editField(current = "Nov 2, 2026", text = "2026-11-09")
+        openProperty("due")
+        editField("Nov 2, 2026", "2026-11-09")
 
-        expectFile(path = PRACTICE_FILE, containing = "due: 2026-11-09\n")
+        expectFile(PRACTICE_FILE, containing = "due: 2026-11-09\n")
         closeProperty()
 
-        expectText(text = "Nov 9, 2026")
+        expectText("Nov 9, 2026")
 
-        openProperty(name = "tags")
-        addToList(property = "tags", item = "brunch")
+        openProperty("tags")
+        addToList("tags", "brunch")
 
-        expectFile(path = PRACTICE_FILE, containing = "  - brunch\n")
+        expectFile(PRACTICE_FILE, containing = "  - brunch\n")
         closeProperty()
 
-        openProperty(name = "aliases")
-        clickOnRowOf(rowText = "Practice", label = "Remove")
+        openProperty("aliases")
+        clickOnRowOf("Practice", "Remove")
 
-        addToList(property = "aliases", item = "Notekea")
+        addToList("aliases", "Notekea")
 
-        expectFile(path = PRACTICE_FILE, containing = "aliases: ['Form test', Notekea]\n")
+        expectFile(PRACTICE_FILE, containing = "aliases: ['Form test', Notekea]\n")
         closeProperty()
 
-        expectFile(path = PRACTICE_FILE, containing = "  book: Abuela's notebook\n  page: 12\n")
+        expectFile(PRACTICE_FILE, containing = "  book: Abuela's notebook\n  page: 12\n")
     }
 }
 
 private fun SuiteBuilder.propertiesAddedAndRenamed() {
     automated(
-        id = "1.14-03",
-        title = "A property is added, renamed (never to a taken or broken name) and removed"
+        "1.14-03",
+        "A property is added, renamed (never to a taken or broken name) and removed"
     ) {
         openPractice()
-        click(text = ADD_PROPERTY)
-        click(text = "Creation date")
-        expectFile(path = PRACTICE_FILE, containing = "\ncreated: ")
-        openProperty(name = "created")
-        editField(current = "created", text = "favorite")
-        expectFile(path = PRACTICE_FILE, containing = "\nfavorite: ")
-        openProperty(name = "favorite")
-        editField(current = "favorite", text = "status")
-        editField(current = "status", text = "bad: name")
-        expectFile(path = PRACTICE_FILE, containing = "\nfavorite: ")
-        expectFile(path = PRACTICE_FILE, containing = "status: draft\n")
+        click(ADD_PROPERTY)
+        click("Creation date")
+        expectFile(PRACTICE_FILE, containing = "\ncreated: ")
+        openProperty("created")
+        editField("created", "favorite")
+        expectFile(PRACTICE_FILE, containing = "\nfavorite: ")
+        openProperty("favorite")
+        editField("favorite", "status")
+        editField("status", "bad: name")
+        expectFile(PRACTICE_FILE, containing = "\nfavorite: ")
+        expectFile(PRACTICE_FILE, containing = "status: draft\n")
         closeProperty()
-        openProperty(name = "rating")
-        clickOnRowOf(rowText = "rating", label = REMOVE_PROPERTY)
-        expectNoText(text = "rating")
-        expectFile(path = PRACTICE_FILE, containing = "done: false\n")
+        openProperty("rating")
+        clickOnRowOf("rating", REMOVE_PROPERTY)
+        expectNoText("rating")
+        expectFile(PRACTICE_FILE, containing = "done: false\n")
     }
 }
 
 private fun SuiteBuilder.firstProperty() {
     automated(
-        id = "1.14-04",
-        title = "The first property adds a frontmatter, and removing the last removes it"
+        "1.14-04",
+        "The first property adds a frontmatter, and removing the last removes it"
     ) {
-        openPlaygroundNote(name = WELCOME, shownText = "This is a sample vault")
+        openPlaygroundNote(WELCOME, "This is a sample vault")
 
-        expectNoText(text = ADD_PROPERTY)
-        clickIcon(label = "More")
-        click(text = ADD_PROPERTY)
-        click(text = "Creation date")
-        expectText(text = ADD_PROPERTY)
+        expectNoText(ADD_PROPERTY)
+        clickIcon("More")
+        click(ADD_PROPERTY)
+        click("Creation date")
+        expectText(ADD_PROPERTY)
 
-        expectFile(path = WELCOME_FILE, containing = "---\ncreated: ")
+        expectFile(WELCOME_FILE, containing = "---\ncreated: ")
 
-        openProperty(name = "created")
-        clickOnRowOf(rowText = "created", label = REMOVE_PROPERTY)
+        openProperty("created")
+        clickOnRowOf("created", REMOVE_PROPERTY)
 
-        expectNoText(text = ADD_PROPERTY)
+        expectNoText(ADD_PROPERTY)
 
-        expectFile(path = WELCOME_FILE, containing = "# Welcome")
+        expectFile(WELCOME_FILE, containing = "# Welcome")
 
-        if (Files.readString(file(path = WELCOME_FILE)).startsWith("---")) {
-            throw com.testbuddy.CaseFailure(message = "expected Welcome without a frontmatter")
+        if (Files.readString(file(WELCOME_FILE)).startsWith("---")) {
+            throw com.testbuddy.CaseFailure("expected Welcome without a frontmatter")
         }
     }
 }
 
 private fun SuiteBuilder.propertiesSource() {
     automated(
-        id = "1.14-05",
-        title = "The properties' source is edited as written and saved like the text"
+        "1.14-05",
+        "The properties' source is edited as written and saved like the text"
     ) {
         openPractice()
-        click(text = ADD_PROPERTY)
-        click(text = "Show source")
-        expectText(text = "# Properties for the smoke test", substring = true)
-        val source = sourceField(part = "page: 12")
+        click(ADD_PROPERTY)
+        click("Show source")
+        expectText("# Properties for the smoke test", true)
+        val source = sourceField("page: 12")
         val yaml = source.fetchSemanticsNode().config[SemanticsProperties.EditableText]
-        source.performTextReplacement(text = yaml.text.replace("page: 12", "page: 13"))
-        expectFile(path = PRACTICE_FILE, containing = "  page: 13\n")
-        noteText(part = PRACTICE_TEXT).clickWhenStill()
-        clickIcon(label = "Show properties")
-        expectText(text = "page: 13", substring = true)
-        expectText(text = "book: Abuela's notebook", substring = true)
+        source.performTextReplacement(yaml.text.replace("page: 12", "page: 13"))
+        expectFile(PRACTICE_FILE, containing = "  page: 13\n")
+        noteText(PRACTICE_TEXT).clickWhenStill()
+        clickIcon("Show properties")
+        expectText("page: 13", true)
+        expectText("book: Abuela's notebook", true)
     }
 }
 
 private fun SuiteBuilder.brokenProperties() {
     automated(
-        id = "1.14-06",
-        title = "Properties that are not valid YAML show as source, with why"
+        "1.14-06",
+        "Properties that are not valid YAML show as source, with why"
     ) {
         openPlaygroundNote(
-            name = "Broken properties",
-            shownText = "Its frontmatter is not valid YAML"
+            "Broken properties",
+            "Its frontmatter is not valid YAML"
         )
 
-        expectText(text = "not valid YAML (line 2)", substring = true)
+        expectText("not valid YAML (line 2)", true)
 
-        val source = sourceField(part = BROKEN_LINE)
+        val source = sourceField(BROKEN_LINE)
         val yaml = source.fetchSemanticsNode().config[SemanticsProperties.EditableText]
 
         source.performTextReplacement(
-            text = yaml
+            yaml
                 .text
                 .lines()
                 .filterNot { it == BROKEN_LINE }
                 .joinToString("\n")
         )
 
-        expectNoText(text = "not valid YAML (line 2)", substring = true)
+        expectNoText("not valid YAML (line 2)", true)
 
         expectFile(
-            path = BROKEN_FILE,
-            content = "---\ntitle: Broken on purpose\n---\n" + brokenBody()
+            BROKEN_FILE,
+            "---\ntitle: Broken on purpose\n---\n" + brokenBody()
         )
 
-        noteText(part = "Its frontmatter is not valid YAML").clickWhenStill()
-        expectText(text = "Broken on purpose")
+        noteText("Its frontmatter is not valid YAML").clickWhenStill()
+        expectText("Broken on purpose")
     }
 }
 
 private fun SuiteBuilder.propertiesOfEachNote() {
-    automated(id = "1.14-07", title = "A property edited is saved, and every note shows its own") {
+    automated("1.14-07", "A property edited is saved, and every note shows its own") {
         openPractice()
 
-        chooseNewStatus(current = "draft", status = "cooked")
+        chooseNewStatus("draft", "cooked")
 
-        expectFile(path = PRACTICE_FILE, containing = "status: cooked\n")
+        expectFile(PRACTICE_FILE, containing = "status: cooked\n")
 
-        openNote(name = "Arepas", shownText = AREPAS_FLOUR)
+        openNote("Arepas", AREPAS_FLOUR)
 
-        listOf("servings", "6").forEach { expectText(text = it) }
+        listOf("servings", "6").forEach { expectText(it) }
 
         listOf("#recipe", "#venezuelan", "Arepa", "Corn cakes").forEach {
-            expectText(text = it, substring = true)
+            expectText(it, true)
         }
     }
 }
 
 /** Opens the status pill showing [current], picks "Add status…" and names a new one, [status]. */
 private fun CaseScope.chooseNewStatus(current: String, status: String) {
-    click(text = current)
-    click(text = "Add status…")
-    type(text = status)
-    press(key = Key.Enter)
+    click(current)
+    click("Add status…")
+    type(status)
+    press(Key.Enter)
 }
 
 private fun CaseScope.openPractice() {
-    openPlaygroundNote(name = PRACTICE, shownText = PRACTICE_TEXT)
+    openPlaygroundNote(PRACTICE, PRACTICE_TEXT)
 }
 
 /** Types [item] in the empty field at the end of the list [property] and presses Enter. */
 private fun CaseScope.addToList(property: String, item: String) {
     onRowOf(
-        rowText = property,
-        matcher = hasSetTextAction() and hasText(text = "")
+        property,
+        hasSetTextAction() and hasText("")
     ).clickWhenStill()
 
-    type(text = item)
-    press(key = Key.Enter)
+    type(item)
+    press(Key.Enter)
 }
 
 private fun CaseScope.sourceField(part: String) = ui.onAllNodes(
-    matcher = hasSetTextAction() and hasText(text = part, substring = true)
+    matcher = hasSetTextAction() and hasText(part, true)
 )[0]
 
 private fun brokenBody(): String =

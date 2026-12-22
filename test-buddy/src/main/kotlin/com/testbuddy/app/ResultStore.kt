@@ -39,11 +39,11 @@ internal class ResultStore(private val file: Path) {
                 result.id,
                 FAILED,
                 result.duration.inWholeMilliseconds.toString(),
-                result.message.replace(Regex(pattern = "\\s+"), " "),
+                result.message.replace(Regex("\\s+"), " "),
                 result.screenshot?.toString().orEmpty()
-            ) + result.steps.map { it.replace(Regex(pattern = "\\s+"), " ") }
+            ) + result.steps.map { it.replace(Regex("\\s+"), " ") }
         }
-    }.joinToString(separator = SEPARATOR)
+    }.joinToString(SEPARATOR)
 
     private fun parse(line: String): CaseResult? {
         val fields = line.split(SEPARATOR)
@@ -54,24 +54,24 @@ internal class ResultStore(private val file: Path) {
 
         return when (fields.getOrNull(1)) {
             PASSED -> {
-                duration?.let { CaseResult.Passed(id = id, duration = it) }
+                duration?.let { CaseResult.Passed(id, it) }
             }
 
             SKIPPED -> {
-                CaseResult.Skipped(id = id)
+                CaseResult.Skipped(id)
             }
 
             FAILED -> {
                 duration?.let {
                     CaseResult.Failed(
-                        id = id,
-                        message = fields.getOrElse(3) { "" },
-                        duration = it,
-                        screenshot = fields
+                        id,
+                        fields.getOrElse(3) { "" },
+                        it,
+                        fields
                             .getOrNull(4)
                             ?.takeIf(String::isNotBlank)
                             ?.let(Path::of),
-                        steps = fields.drop(n = 5)
+                        fields.drop(5)
                     )
                 }
             }

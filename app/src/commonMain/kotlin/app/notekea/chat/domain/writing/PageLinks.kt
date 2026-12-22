@@ -12,23 +12,22 @@ internal object PageLinks {
         if (pages.isEmpty()) return text
 
         // A page's link wrapped as a note's, "[[site](address)]", is the page's link alone.
-        val unwrapped = WRAPPED.replace(input = text, replacement = "$1")
+        val unwrapped = WRAPPED.replace(text, "$1")
 
-        return ADDRESS.replace(input = unwrapped) { found ->
+        return ADDRESS.replace(unwrapped) { found ->
             val written = found.value
 
             // An address a page writes, a link to its next page say, is one the model copied, not retyped.
             val isCopied = pages.any {
-                written == it.address || it.text.contains(other = written)
+                written == it.address || it.text.contains(written)
             }
 
             if (isCopied) return@replace written
 
             val nearest = pages
                 .map {
-                    it.address to distance(one = written, other = it.address)
-                }
-                .minBy { it.second }
+                    it.address to distance(written, it.address)
+                }.minBy { it.second }
 
             val isRetyped = nearest.second <= nearest.first.length / RETYPED_PART
             if (isRetyped) nearest.first else written
@@ -40,10 +39,10 @@ internal object PageLinks {
         val most = other.length / RETYPED_PART
         if (kotlin.math.abs(one.length - other.length) > most) return most + 1
 
-        var previous = IntArray(size = other.length + 1) { it }
+        var previous = IntArray(other.length + 1) { it }
 
         for (i in one.indices) {
-            val current = IntArray(size = other.length + 1)
+            val current = IntArray(other.length + 1)
             current[0] = i + 1
 
             for (j in other.indices) {
@@ -58,9 +57,9 @@ internal object PageLinks {
     }
 
     /** A web address, without the brackets, quotes or marks around it (`code`, **bold**, a table's |) or the stop. */
-    val ADDRESS = Regex(pattern = "https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
+    val ADDRESS = Regex("https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
 
-    private val WRAPPED = Regex(pattern = "\\[(${MarkdownPatterns.WEB_LINK.pattern})]")
+    private val WRAPPED = Regex("\\[(${MarkdownPatterns.WEB_LINK.pattern})]")
 
     // An address is retyped when at most a tenth of it differs from the page's.
     private const val RETYPED_PART = 10

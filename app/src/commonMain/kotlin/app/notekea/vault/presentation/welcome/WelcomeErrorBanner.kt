@@ -29,17 +29,17 @@ internal fun WelcomeErrorBanner(
     modifier: Modifier = Modifier
 ) {
     ErrorBanner(
-        message = error?.let {
-            vaultErrorMessage(error = it, platformConventions = platformConventions)
+        error?.let {
+            vaultErrorMessage(it, platformConventions)
         }
-            ?: stringResource(resource = Res.string.error_unexpected),
-        modifier = modifier,
-        onDismiss = onDismiss,
-        action = (error as? VaultError.FolderMissing)?.let { missing ->
+            ?: stringResource(Res.string.error_unexpected),
+        modifier,
+        onDismiss,
+        (error as? VaultError.FolderMissing)?.let { missing ->
             {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.welcome_recent_locate),
-                    onClick = { onLocate(missing.path) },
+                    stringResource(Res.string.welcome_recent_locate),
+                    { onLocate(missing.path) },
                     style = NotekeaButtonStyle.SECONDARY
                 )
             }
@@ -52,10 +52,10 @@ internal fun WelcomeErrorBanner(
 private fun WelcomeErrorBannerPreview() {
     NotekeaPreviewThemes {
         WelcomeErrorBanner(
-            platformConventions = WelcomePreviewData.platformConventions,
-            onDismiss = {},
-            onLocate = {},
-            error = VaultError.FolderMissing(path = PREVIEW_MISSING_PATH)
+            WelcomePreviewData.platformConventions,
+            {},
+            {},
+            VaultError.FolderMissing(PREVIEW_MISSING_PATH)
         )
     }
 }
@@ -65,10 +65,10 @@ private fun WelcomeErrorBannerPreview() {
 private fun WelcomeErrorBannerUnexpectedPreview() {
     NotekeaPreviewThemes {
         WelcomeErrorBanner(
-            platformConventions = WelcomePreviewData.platformConventions,
-            onDismiss = {},
-            onLocate = {},
-            error = null
+            WelcomePreviewData.platformConventions,
+            {},
+            {},
+            null
         )
     }
 }

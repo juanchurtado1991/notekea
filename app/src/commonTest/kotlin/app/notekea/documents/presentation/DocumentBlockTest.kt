@@ -8,16 +8,16 @@ class DocumentBlockTest {
     @Test
     fun `headings, paragraphs and table rows keep the range of the text they cover`() {
         val text = "## Page 1\n\nTrams climb.\n\n| Item | Cost |\n| --- | --- |\n| Pass | 40 |\n"
-        val blocks = DocumentBlock.of(text = text)
+        val blocks = DocumentBlock.of(text)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 Triple("Page 1", 2, false),
                 Triple("Trams climb.", 0, false),
                 Triple("Item   Cost", 0, true),
                 Triple("Pass   40", 0, true)
             ) to "Trams climb.",
-            actual = blocks.map {
+            blocks.map {
                 Triple(it.text, it.level, it.isTableRow)
             } to text.substring(blocks[1].range)
         )
@@ -26,8 +26,8 @@ class DocumentBlockTest {
     @Test
     fun `a heading written with a tab or several spaces is one, its text without them`() {
         assertEquals(
-            expected = listOf("Page 2" to 1, "Notes" to 2),
-            actual = DocumentBlock.of(text = "#\tPage 2\n##   Notes").map {
+            listOf("Page 2" to 1, "Notes" to 2),
+            DocumentBlock.of(text = "#\tPage 2\n##   Notes").map {
                 it.text to it.level
             }
         )
@@ -36,8 +36,8 @@ class DocumentBlockTest {
     @Test
     fun `a table row's cells are cut as the editor cuts them, also with no spaces around a pipe`() {
         assertEquals(
-            expected = listOf("Pass   40", "a \\| b   c"),
-            actual = DocumentBlock.of(text = "| Pass|40 |\n| a \\| b | c |").map { it.text }
+            listOf("Pass   40", "a \\| b   c"),
+            DocumentBlock.of(text = "| Pass|40 |\n| a \\| b | c |").map { it.text }
         )
     }
 
@@ -47,8 +47,8 @@ class DocumentBlockTest {
         val text = "| Item | Cost |\n|---|---|\n| Pass | 40 |\n| :-- | --: |\n| Bus | 2 |"
 
         assertEquals(
-            expected = listOf("Item   Cost", "Pass   40", "Bus   2"),
-            actual = DocumentBlock.of(text = text).map { it.text }
+            listOf("Item   Cost", "Pass   40", "Bus   2"),
+            DocumentBlock.of(text = text).map { it.text }
         )
     }
 
@@ -58,8 +58,8 @@ class DocumentBlockTest {
         val text = "| Item | Cost |\n| --- | ---\n| Pass | 40 |"
 
         assertEquals(
-            expected = listOf("Item   Cost", "Pass   40"),
-            actual = DocumentBlock.of(text = text).map { it.text }
+            listOf("Item   Cost", "Pass   40"),
+            DocumentBlock.of(text = text).map { it.text }
         )
     }
 }

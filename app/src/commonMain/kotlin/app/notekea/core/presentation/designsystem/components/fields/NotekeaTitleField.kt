@@ -55,13 +55,13 @@ fun NotekeaTitleField(
     isError: Boolean = false,
     onEdit: () -> Unit = {}
 ) {
-    val state = remember(value) { TextFieldState(initialText = value) }
+    val state = remember(value) { TextFieldState(value) }
 
     val focusManager = LocalFocusManager.current
 
-    var isFocused by remember { mutableStateOf(value = false) }
+    var isFocused by remember { mutableStateOf(false) }
 
-    val currentOnEdit by rememberUpdatedState(newValue = onEdit)
+    val currentOnEdit by rememberUpdatedState(onEdit)
 
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.drop(count = 1).collect { currentOnEdit() }
@@ -73,32 +73,30 @@ fun NotekeaTitleField(
     }
 
     BasicTextField(
-        state = state,
-        modifier = modifier
+        state,
+        modifier
             .fillMaxWidth()
             .semantics { contentDescription = label }
             .onFocusChanged {
                 if (isFocused && !it.isFocused) commit()
                 isFocused = it.isFocused
-            }
-            .submitOrCancelOnKeys(
+            }.submitOrCancelOnKeys(
                 onSubmit = { focusManager.clearFocus() },
                 onCancel = {
                     state.setTextAndPlaceCursorAtEnd(text = value).also {
                         focusManager.clearFocus()
                     }
                 }
-            )
-            .titleUnderline(
-                color = underlineColor(isFocused = isFocused, isError = isError)
+            ).titleUnderline(
+                underlineColor(isFocused, isError)
             ),
         // The note's H1, on the note's own scale (NotekeaTypography), not the interface's.
         textStyle = MaterialTheme
             .typography
             .displayMedium
-            .copy(color = MaterialTheme.colorScheme.onSurface),
+            .copy(MaterialTheme.colorScheme.onSurface),
         lineLimits = TextFieldLineLimits.SingleLine,
-        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary)
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
     )
 }
 
@@ -114,10 +112,10 @@ private fun Modifier.titleUnderline(color: Color): Modifier = drawBehind {
     val y = size.height - width / 2
 
     drawLine(
-        color = color,
-        start = Offset(x = 0f, y = y),
-        end = Offset(x = size.width, y = y),
-        strokeWidth = width
+        color,
+        Offset(0f, y),
+        Offset(size.width, y),
+        width
     )
 }
 
@@ -125,15 +123,15 @@ private fun Modifier.titleUnderline(color: Color): Modifier = drawBehind {
 @Composable
 private fun NotekeaTitleFieldPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaTitleField(value = PREVIEW_TITLE, onCommit = {}, label = PREVIEW_TITLE)
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NotekeaTitleField(PREVIEW_TITLE, {}, PREVIEW_TITLE)
 
-            Box(modifier = Modifier.height(height = NotekeaDimensions.SpacingM))
+            Box(Modifier.height(NotekeaDimensions.SpacingM))
 
             NotekeaTitleField(
-                value = PREVIEW_TITLE,
-                onCommit = {},
-                label = PREVIEW_TITLE,
+                PREVIEW_TITLE,
+                {},
+                PREVIEW_TITLE,
                 isError = true
             )
         }

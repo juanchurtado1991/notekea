@@ -28,17 +28,17 @@ internal class ChatSiteSearch(
     /** What [intent] asks of the search; the work it starts, which Stop and Clear end, when it writes an answer. */
     fun on(intent: ChatIntent): Job? = when (intent) {
         is ChatIntent.OnSiteSearch -> {
-            host.launch { search(id = intent.id) }
+            host.launch { search(intent.id) }
             null
         }
 
         is ChatIntent.OnSitePageToggle -> {
-            toggle(intent = intent)
+            toggle(intent)
             null
         }
 
         is ChatIntent.OnSiteClip -> {
-            clip(id = intent.id)
+            clip(intent.id)
         }
 
         else -> {
@@ -53,31 +53,31 @@ internal class ChatSiteSearch(
     fun clip(id: Long): Job? = if (host.state.value.isAnswering) {
         null
     } else {
-        host.launch { clipAndAnswer(id = id) }
+        host.launch { clipAndAnswer(id) }
     }
 
     /** Offers the sites to turn [id] when it ended on not found, unless its web was a private person's. */
     suspend fun offer(id: Long) {
         val sites = sourceSites ?: return
-        val entry = entryOf(id = id)
+        val entry = entryOf(id)
         val isOfferable = entry?.outcome == TurnOutcome.NOT_FOUND && !entry.isPersonWithheld
         if (!isOfferable) return
-        val found = sites.sitesOf(vaultPath = vaultPath)
+        val found = sites.sitesOf(vaultPath)
         host.update(id) { it.copy(sites = found) }
     }
 
     private suspend fun search(id: Long) {
         val sites = sourceSites ?: return
 
-        val entry = entryOf(id = id)?.takeIf { !it.isLookingInSites } ?: return
+        val entry = entryOf(id)?.takeIf { !it.isLookingInSites } ?: return
 
         host.update(id) { it.copy(isLookingInSites = true) }
 
         val pages = try {
             sites.pagesFor(
-                vaultPath = vaultPath,
-                question = entry.question,
-                onProgress = { progress ->
+                vaultPath,
+                entry.question,
+                { progress ->
                     host.update(id) { it.copy(progress = progress) }
                 }
             )
@@ -105,7 +105,7 @@ internal class ChatSiteSearch(
      */
     private suspend fun clipAndAnswer(id: Long) {
         val sites = sourceSites ?: return
-        val entry = entryOf(id = id) ?: return
+        val entry = entryOf(id) ?: return
 
         val picked = entry.sitePages.orEmpty().filter {
             it.url in entry.pickedPages
@@ -132,9 +132,9 @@ internal class ChatSiteSearch(
 
         try {
             val clipped = sites.clip(
-                vaultPath = vaultPath,
-                pages = picked,
-                onProgress = { progress ->
+                vaultPath,
+                picked,
+                { progress ->
                     host.update(id) { it.copy(progress = progress) }
                 }
             )
@@ -156,7 +156,7 @@ internal class ChatSiteSearch(
                 }
             }
         } finally {
-            ended(id = id, answer = answer, pages = entry.sitePages, failure = failure)
+            ended(id, answer, entry.sitePages, failure)
         }
 
         onAnswered()
@@ -171,7 +171,7 @@ internal class ChatSiteSearch(
         failure: ChatError?
     ) = host.update(id) {
         when {
-            it.isAnswering -> it.endedOn(answer = answer, pages = pages, failure = failure)
+            it.isAnswering -> it.endedOn(answer, pages, failure)
             answer == null -> it.copy(sitePages = pages)
             else -> it
         }
@@ -203,7 +203,7 @@ internal class ChatSiteSearch(
             )
         }
 
-        val isNotFound = AnswerPrompt.isNotFoundReply(text = answer)
+        val isNotFound = AnswerPrompt.isNotFoundReply(answer)
 
         return copy(
             step = ChatStep.DONE,
@@ -213,5 +213,6 @@ internal class ChatSiteSearch(
         )
     }
 
-    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries.firstOrNull { it.id == id }
+    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries
+        .firstOrNull { it.id == id }
 }

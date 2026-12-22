@@ -22,10 +22,10 @@ internal class RecordedReplies(private val engine: LlmEngine) : LlmEngine by eng
 
         engine.generate(messages = messages, options = options).collect {
             written.append(it)
-            emit(value = it)
+            emit(it)
         }
 
-        replies[FrameSnapshots.keyOf(messages = messages, options = options)] = written.toString()
+        replies[FrameSnapshots.keyOf(messages, options)] = written.toString()
     }
 }
 
@@ -40,20 +40,19 @@ internal class ReplayedReplies(private val replies: Map<String, String>) : LlmEn
         messages: List<ChatMessage>,
         options: GenerationOptions
     ): Flow<String> = flow {
-        val key = FrameSnapshots.keyOf(messages = messages, options = options)
+        val key = FrameSnapshots.keyOf(messages, options)
         val reply = replies[key]
-        if (reply == null) missing += messages.last().text.take(n = SHOWN) else emit(value = reply)
+        if (reply == null) missing += messages.last().text.take(SHOWN) else emit(reply)
     }
 
     override suspend fun countTokens(text: String): Int = (text.length + 3) / 4
 
-    override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> =
-        Outcome.Success(value = LlmModelInfo())
+    override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> = Outcome.Success(LlmModelInfo())
 
     override suspend fun rerank(
         query: String,
         texts: List<String>
-    ): Outcome<List<Float>, LlmError> = Outcome.Success(value = texts.map { 0f })
+    ): Outcome<List<Float>, LlmError> = Outcome.Success(texts.map { 0f })
 
     private companion object {
         const val SHOWN = 120

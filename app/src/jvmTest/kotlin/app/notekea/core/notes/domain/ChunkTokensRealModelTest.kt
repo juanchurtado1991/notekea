@@ -14,14 +14,14 @@ import kotlin.test.assertEquals
  * it.
  */
 class ChunkTokensRealModelTest {
-    private val chunkNote =
-        ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder()))
+    private val chunkNote = ChunkNoteUseCase(NoteSections(OutlineFinder()))
 
     @Test
     fun `every smoke-data chunk fits the model, never more tokens than estimated`() {
-        val parameters = ModelParameters().setModel(
-            System.getProperty(MODEL_PROPERTY)
-        ).enableEmbedding()
+        val parameters = ModelParameters()
+            .setModel(
+                System.getProperty(MODEL_PROPERTY)
+            ).enableEmbedding()
 
         val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
             notes().flatMap { file ->
@@ -38,44 +38,43 @@ class ChunkTokensRealModelTest {
             }
         }
 
-        assertEquals(expected = emptyList(), actual = overs)
+        assertEquals(emptyList(), overs)
     }
 
     // Audit: without spaces a text is one word and half its characters, while the model reads about one token each.
     @Test
     fun `texts in scripts without spaces are never counted under what the model reads`() {
-        val parameters = ModelParameters().setModel(
-            System.getProperty(MODEL_PROPERTY)
-        ).enableEmbedding()
+        val parameters = ModelParameters()
+            .setModel(
+                System.getProperty(MODEL_PROPERTY)
+            ).enableEmbedding()
 
         val overs = LlamaModel(parameters.setCtxSize(CONTEXT_TOKENS)).use { model ->
             UNSPACED_TEXTS.mapNotNull { text ->
                 val tokens = model.encode(text).size
 
-                "$text: $tokens, estimated ${TokenEstimate.of(text = text)}".takeIf {
-                    tokens > TokenEstimate.of(text = text)
+                "$text: $tokens, estimated ${TokenEstimate.of(text)}".takeIf {
+                    tokens > TokenEstimate.of(text)
                 }
             }
         }
 
-        assertEquals(expected = emptyList(), actual = overs)
+        assertEquals(emptyList(), overs)
     }
 
     private fun notes(): List<File> = File(SMOKE_DATA)
         .walkTopDown()
         .filter {
-            it.isFile && it.name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION)
-        }
-        .filterNot { file ->
+            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
+        }.filterNot { file ->
             file
                 .path
                 .split(File.separator)
-                .any { it.startsWith(prefix = SCRATCH) }
-        }
-        .toList()
+                .any { it.startsWith(SCRATCH) }
+        }.toList()
 
     private companion object {
-        val NOTE = RelativePath(value = "Note.md")
+        val NOTE = RelativePath("Note.md")
         const val MODEL_PROPERTY = "notekea.embedding.model"
         const val SMOKE_DATA = "../smoke-data"
         const val SCRATCH = "scratch"

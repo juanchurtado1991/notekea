@@ -21,11 +21,11 @@ class SidebarRailTest {
     @Test
     fun `the rail's buttons work with the sidebar shown or hidden, and the header expands, collapses and minimizes`() {
         val shown = clicks(
-            isCollapsed = false,
-            positions = RAIL + HEADER
+            false,
+            RAIL + HEADER
         )
 
-        val hidden = clicks(isCollapsed = true, positions = RAIL)
+        val hidden = clicks(true, RAIL)
 
         val railIntents = listOf<Any>(
             SEARCH,
@@ -42,14 +42,14 @@ class SidebarRailTest {
         )
 
         assertEquals(
-            expected = (
+            (
                 railIntents + listOf(
                     VaultTreeIntent.OnExpandAll,
                     VaultTreeIntent.OnCollapseAll,
                     VaultTreeIntent.OnSidebarToggle
                 )
-                ) to railIntents,
-            actual = shown to hidden
+            ) to railIntents,
+            shown to hidden
         )
     }
 
@@ -57,19 +57,19 @@ class SidebarRailTest {
         val intents = mutableListOf<Any>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     VaultTreeContent(
-                        state = TreePreviewData.state().copy(isSidebarCollapsed = isCollapsed),
-                        vaultName = TreePreviewData.VAULT_NAME,
-                        onIntent = { intents += it },
-                        rail = SidebarRailActions(
-                            onSearch = { intents += SEARCH },
-                            onQuery = { intents += QUERY },
-                            onTasks = { intents += TASKS },
-                            onStudy = { intents += STUDY },
-                            onCharts = { intents += CHARTS },
-                            onSuggestions = { intents += SUGGESTIONS },
+                        TreePreviewData.state().copy(isSidebarCollapsed = isCollapsed),
+                        TreePreviewData.VAULT_NAME,
+                        { intents += it },
+                        SidebarRailActions(
+                            { intents += SEARCH },
+                            { intents += QUERY },
+                            { intents += TASKS },
+                            { intents += STUDY },
+                            { intents += CHARTS },
+                            { intents += SUGGESTIONS },
                             onSidePanelToggle = { intents += SIDE_PANEL },
                             onSwitchVault = { intents += SWITCH_VAULT },
                             onSettings = { intents += SETTINGS }
@@ -77,17 +77,17 @@ class SidebarRailTest {
                     ) {}
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 positions.forEachIndexed { index, position ->
-                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+                    scene.sendPointerEvent(PointerEventType.Press, position)
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = position
+                        PointerEventType.Release,
+                        position
                     )
 
-                    scene.render(nanoTime = (index + 1) * FRAME_NANOS)
+                    scene.render((index + 1) * FRAME_NANOS)
                 }
             }
         }
@@ -100,9 +100,9 @@ class SidebarRailTest {
         private const val HEIGHT = 452
         private const val WIDTH = 1000
         private val HEADER = listOf(
-            Offset(x = 307f, y = 26f),
-            Offset(x = 335f, y = 26f),
-            Offset(x = 363f, y = 26f)
+            Offset(307f, 26f),
+            Offset(335f, 26f),
+            Offset(363f, 26f)
         )
         private const val CHARTS = "charts"
         private const val QUERY = "query"
@@ -113,8 +113,7 @@ class SidebarRailTest {
         private const val TASKS = "tasks"
         private const val STUDY = "study"
         private const val SUGGESTIONS = "suggestions"
-        private val RAIL_ROWS =
-            listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 398f, 430f)
-        private val RAIL = RAIL_ROWS.map { Offset(x = 20f, y = it) }
+        private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 398f, 430f)
+        private val RAIL = RAIL_ROWS.map { Offset(20f, it) }
     }
 }

@@ -28,13 +28,13 @@ import kotlin.time.Duration.Companion.minutes
  * and what a click on the status, Rebuild index and Dismiss send.
  */
 class SearchIndexScreenTest {
-    private val clock = SceneClock(frames = 5)
+    private val clock = SceneClock(5)
 
     @Test
     fun `the status says how far a run is, how many notes are ready, or that search is unavailable`() {
         val running = SearchIndexState(
-            isRunning = true,
-            progress = IndexProgress(total = 1204, done = 337)
+            true,
+            IndexProgress(1204, 337)
         )
 
         val ready = SearchIndexState(readyNotes = 1204)
@@ -42,16 +42,16 @@ class SearchIndexScreenTest {
         val failed = SearchIndexState(readyNotes = 3, error = IndexRunError.Model)
 
         val shown = listOf(running, ready, failed).map { state ->
-            render { SearchIndexStatus(state = state, onIntent = {}) }.texts
+            render { SearchIndexStatus(state, {}) }.texts
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Indexing · 27 %",
                 "1,204 notes ready to search",
                 "Search unavailable"
             ),
-            actual = shown.map { it.single() }
+            shown.map { it.single() }
         )
     }
 
@@ -60,54 +60,54 @@ class SearchIndexScreenTest {
         val intents = mutableListOf<SearchIndexIntent>()
 
         val start = SearchIndexState(
-            isRunning = true,
-            progress = IndexProgress(
-                total = 1204,
-                done = 340,
+            true,
+            IndexProgress(
+                1204,
+                340,
                 skipped = listOf(SkippedNote(HUGE, SkipReason.TOO_LARGE))
             ),
-            remaining = 2.minutes
+            2.minutes
         )
 
-        val opened = render(clicks = listOf(STATUS)) {
-            DetailsHost(start = start, intents = intents)
+        val opened = render(listOf(STATUS)) {
+            DetailsHost(start, intents)
         }.texts
 
-        val closed = render(clicks = listOf(STATUS, STATUS)) {
-            DetailsHost(start = start, intents = intents)
+        val closed = render(listOf(STATUS, STATUS)) {
+            DetailsHost(start, intents)
         }.texts
 
-        render(clicks = listOf(STATUS, "Rebuild index")) {
-            DetailsHost(start = start, intents = intents)
+        render(listOf(STATUS, "Rebuild index")) {
+            DetailsHost(start, intents)
         }
 
         assertTrue(
-            actual = "340 of 1,204 notes · about 2 minutes left" in opened,
-            message = opened.toString()
+            "340 of 1,204 notes · about 2 minutes left" in opened,
+            opened.toString()
         )
 
         assertTrue(
-            actual = "Huge export.md — larger than 5 MB" in opened,
-            message = opened.toString()
+            "Huge export.md — larger than 5 MB" in opened,
+            opened.toString()
         )
 
         assertTrue(
-            actual = "Rebuild index" !in closed,
-            message = closed.toString()
+            "Rebuild index" !in closed,
+            closed.toString()
         )
 
         assertEquals(
-            expected = SearchIndexIntent.OnRebuildClick,
-            actual = intents.last()
+            SearchIndexIntent.OnRebuildClick,
+            intents.last()
         )
     }
 
     /** The status with its details opening and closing as the ViewModel does on its intents. */
     @Composable
     private fun DetailsHost(start: SearchIndexState, intents: MutableList<SearchIndexIntent>) {
-        var state by remember { mutableStateOf(value = start) }
+        var state by remember { mutableStateOf(start) }
 
-        SearchIndexStatus(state = state) { intent ->
+        SearchIndexStatus(state) { intent ->
             intents += intent
 
             state = when (intent) {
@@ -132,15 +132,15 @@ class SearchIndexScreenTest {
     fun `the first run's notice says the notes are being read, and Dismiss hides it`() {
         val intents = mutableListOf<SearchIndexIntent>()
 
-        val notice = render(clicks = listOf("Dismiss")) {
-            SearchIndexNotice(onIntent = { intents += it })
+        val notice = render(listOf("Dismiss")) {
+            SearchIndexNotice({ intents += it })
         }.texts
 
-        assertTrue(actual = notice.any { it.startsWith(prefix = "Notekea is reading your notes.") })
+        assertTrue(notice.any { it.startsWith("Notekea is reading your notes.") })
 
         assertEquals(
-            expected = listOf<SearchIndexIntent>(SearchIndexIntent.OnNoticeDismiss),
-            actual = intents
+            listOf<SearchIndexIntent>(SearchIndexIntent.OnNoticeDismiss),
+            intents
         )
     }
 
@@ -153,24 +153,24 @@ class SearchIndexScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) { content() }
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) { content() }
             }.use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
 
                 clicks.forEach {
-                    scene.clickText(text = it) { clock.settle(scene = scene) }
+                    scene.clickText(it) { clock.settle(scene) }
                 }
 
                 texts = scene.texts()
             }
         }
 
-        return Rendered(texts = texts)
+        return Rendered(texts)
     }
 
     private companion object {
-        val HUGE = RelativePath(value = "Huge export.md")
+        val HUGE = RelativePath("Huge export.md")
         const val STATUS = "Indexing · 28 %"
         const val WIDTH = 900
         const val HEIGHT = 600

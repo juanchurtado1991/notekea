@@ -37,23 +37,23 @@ internal fun ManualTab(
     val texts = LocalTesterTexts.current
 
     if (case == null) {
-        Text(text = texts.noManualCases, fontSize = 13.sp)
+        Text(texts.noManualCases, fontSize = 13.sp)
         return
     }
 
     val header: @Composable ColumnScope.() -> Unit = {
-        CaseHeader(case = case, count = cases.size, state = state)
+        CaseHeader(case, cases.size, state)
     }
 
     val otherCases: @Composable ColumnScope.() -> Unit = {
-        OtherCases(index = state.manualIndex, actions = actions)
+        OtherCases(state.manualIndex, actions)
     }
 
     if (state.manualStep >= case.stepList.size) {
-        ManualResult(case = case, actions = actions, header = header, otherCases = otherCases)
+        ManualResult(case, actions, header, otherCases)
     } else {
-        TabLayout(actions = {
-            StepButtons(case = case, step = state.manualStep, actions = actions)
+        TabLayout({
+            StepButtons(case, state.manualStep, actions)
             otherCases()
         }) {
             header()
@@ -64,7 +64,7 @@ internal fun ManualTab(
 
                 state.manualStep == 0 -> {
                     TestDataCard(
-                        appName = appName,
+                        appName,
                         openDataHint = openDataHint,
                         folders = case.data,
                         dataFolder = dataFolder
@@ -73,14 +73,14 @@ internal fun ManualTab(
 
                 else -> {
                     Text(
-                        text = texts.testDataLine(case.data.joinToString()),
+                        texts.testDataLine(case.data.joinToString()),
                         fontSize = 11.sp,
                         color = AutoTestColors.Muted
                     )
                 }
             }
 
-            Steps(appName = appName, case = case, step = state.manualStep, actions = actions)
+            Steps(appName, case, state.manualStep, actions)
         }
     }
 }
@@ -93,30 +93,29 @@ private fun CaseHeader(case: ManualCase, count: Int, state: ManagerState) {
         .answers[case.id]
         ?.let {
             if (it is ManualAnswer.Passed) texts.passedMark else texts.failedMark
-        }
-        .orEmpty()
+        }.orEmpty()
 
     Text(
-        text = "${texts.caseOf(state.manualIndex + 1, count)} · ${texts.hint(reason = case.reason)}$answered",
+        "${texts.caseOf(state.manualIndex + 1, count)} · ${texts.hint(case.reason)}$answered",
         fontSize = 11.sp,
         color = AutoTestColors.Muted
     )
 
-    Text(text = "${case.id} · ${case.title}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    Text("${case.id} · ${case.title}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
 private fun OtherCases(index: Int, actions: ManagerActions) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(
-            onClick = actions.onPreviousCase,
+            actions.onPreviousCase,
             enabled = index > 0
-        ) { Text(text = LocalTesterTexts.current.previousCase, fontSize = 12.sp) }
+        ) { Text(LocalTesterTexts.current.previousCase, fontSize = 12.sp) }
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
-        TextButton(onClick = actions.onSkip) {
-            Text(text = LocalTesterTexts.current.skipCase, fontSize = 12.sp)
+        TextButton(actions.onSkip) {
+            Text(LocalTesterTexts.current.skipCase, fontSize = 12.sp)
         }
     }
 }
@@ -124,19 +123,19 @@ private fun OtherCases(index: Int, actions: ManagerActions) {
 @Composable
 private fun Steps(appName: String, case: ManualCase, step: Int, actions: ManagerActions) {
     Card {
-        SectionLabel(text = LocalTesterTexts.current.stepOf(step + 1, case.stepList.size))
+        SectionLabel(LocalTesterTexts.current.stepOf(step + 1, case.stepList.size))
 
         StepTimeline(
-            done = case.stepList.take(n = step),
-            current = case.stepList[step],
-            pending = case.stepList.drop(n = step + 1)
+            case.stepList.take(step),
+            case.stepList[step],
+            case.stepList.drop(step + 1)
         )
     }
 
     if (case.launchEnvironment.isNotEmpty()) {
-        OutlinedButton(onClick = actions.onRestart) {
+        OutlinedButton(actions.onRestart) {
             Text(
-                text = LocalTesterTexts.current.restartApp(appName),
+                LocalTesterTexts.current.restartApp(appName),
                 fontSize = 12.sp
             )
         }
@@ -148,18 +147,18 @@ private fun StepButtons(case: ManualCase, step: Int, actions: ManagerActions) {
     val texts = LocalTesterTexts.current
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         OutlinedButton(
-            onClick = actions.onPreviousStep,
+            actions.onPreviousStep,
             enabled = step > 0
-        ) { Text(text = texts.back) }
+        ) { Text(texts.back) }
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
-        Button(onClick = actions.onNextStep) {
-            Text(text = if (step == case.stepList.lastIndex) texts.done else texts.doneNextStep)
+        Button(actions.onNextStep) {
+            Text(if (step == case.stepList.lastIndex) texts.done else texts.doneNextStep)
         }
     }
 }

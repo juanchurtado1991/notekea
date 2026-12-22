@@ -17,76 +17,74 @@ import kotlin.time.Clock
  * The bug hunt of 2026-11-17, on real repositories: a merge that did not happen was a pull that worked, and a note
  * against a folder of its name was committed with one side only.
  */
-class JGitMergeGuardsTest : TwoComputers(name = "notekea-merge-guards") {
+class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
     private suspend fun bothConnected() {
-        laptop.write(path = "Plan.md", text = "# Plan\n")
+        laptop.write("Plan.md", "# Plan\n")
 
         listOf(laptop, desktop).forEach {
-            git.connect(vaultPath = it.path, remoteUrl = url, token = null)
+            git.connect(it.path, url, null)
         }
     }
 
     private suspend fun commitAndPush(vault: File, path: String, text: String) {
-        vault.write(path = path, text = text)
-        git.commitAll(vaultPath = vault.path, message = "work")
-        git.push(vaultPath = vault.path, token = null)
+        vault.write(path, text)
+        git.commitAll(vault.path, "work")
+        git.push(vault.path, null)
     }
 
     private fun messageOf(outcome: Outcome<*, SyncError>): String? =
         (outcome.errorOrNull() as? SyncError.Failed)?.message
 
     @Test
-    fun `a merge stopped by a note written meanwhile is a failed pull that names it`() =
-        runBlocking {
-            bothConnected()
+    fun `a merge stopped by a note written meanwhile is a failed pull that names it`() = runBlocking {
+        bothConnected()
 
-            commitAndPush(
-                vault = laptop,
-                path = "Plan.md",
-                text = "# Plan\n\nThe laptop's draft.\n"
+        commitAndPush(
+            laptop,
+            "Plan.md",
+            "# Plan\n\nThe laptop's draft.\n"
+        )
+
+        desktop.write("Ideas.md", "# Ideas\n")
+
+        git.commitAll(desktop.path, "work")
+
+        // Written after the commit and before the pull, as a save that lands between the two.
+        desktop.write("Plan.md", WRITTEN_MEANWHILE)
+
+        val pulled = git.pull(desktop.path, null)
+
+        assertEquals(
+            listOf<Any?>(true, WRITTEN_MEANWHILE, RepositoryState.SAFE),
+            listOf(
+                messageOf(pulled)?.contains(other = "Plan.md"),
+                desktop.read("Plan.md"),
+                desktop.state()
             )
-
-            desktop.write(path = "Ideas.md", text = "# Ideas\n")
-
-            git.commitAll(vaultPath = desktop.path, message = "work")
-
-            // Written after the commit and before the pull, as a save that lands between the two.
-            desktop.write(path = "Plan.md", text = WRITTEN_MEANWHILE)
-
-            val pulled = git.pull(vaultPath = desktop.path, token = null)
-
-            assertEquals(
-                expected = listOf<Any?>(true, WRITTEN_MEANWHILE, RepositoryState.SAFE),
-                actual = listOf(
-                    messageOf(outcome = pulled)?.contains(other = "Plan.md"),
-                    desktop.read(path = "Plan.md"),
-                    desktop.state()
-                )
-            )
-        }
+        )
+    }
 
     @Test
-    fun `a note here against a folder of its name on the remote fails the pull, the note kept`() =
-        runBlocking {
-            bothConnected()
+    fun `a note here against a folder of its name on the remote fails the pull, the note kept`() = runBlocking {
+        bothConnected()
 
-            commitAndPush(vault = laptop, path = "Projects/Idea.md", text = IDEA)
+        commitAndPush(laptop, "Projects/Idea.md", IDEA)
 
-            desktop.write(path = "Projects", text = NOTE)
+        desktop.write("Projects", NOTE)
 
-            git.commitAll(vaultPath = desktop.path, message = "work")
+        git.commitAll(desktop.path, "work")
 
-            val pulled = git.pull(vaultPath = desktop.path, token = null)
+        val pulled = git.pull(desktop.path, null)
 
-            assertEquals(
-                expected = listOf<Any?>(true, NOTE, RepositoryState.SAFE),
-                actual = listOf(
-                    messageOf(outcome = pulled)?.contains(other = "Projects"),
-                    desktop.read(path = "Projects"),
-                    desktop.state()
-                )
+        assertEquals(
+            listOf<Any?>(true, NOTE, RepositoryState.SAFE),
+            listOf(
+                messageOf(pulled)?.contains(other = "Projects"),
+                desktop.read("Projects"),
+                desktop.state()
             )
-        }
+        )
+    }
 
     private companion object {
         const val WRITTEN_MEANWHILE = "# Plan\n\nWritten between the commit and the pull.\n"

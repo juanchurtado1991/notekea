@@ -31,18 +31,18 @@ class LoopBugsTest {
     private val engine = FakeLlmEngine()
 
     private val cache = NoteTextCache(
-        contentStore = FakeNoteContentStore()
+        FakeNoteContentStore()
     )
 
     private val notes = listOf("Recipes/Arepas.md", "Recipes/Black beans.md").map {
-        entry(path = it)
+        entry(it)
     }
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ORGANIZE to listOf(
                     ChangeTools.addTag,
                     ChangeTools.addTask,
@@ -60,21 +60,21 @@ class LoopBugsTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> calls(made++)
+                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
+                asked.startsWith(CALLS) -> calls(made++)
                 else -> "Nothing was changed."
             }
         }
 
         return runTurn(
-            task = task,
-            vaultPath = VAULT,
-            notes = notes,
-            context = ActionContext(
-                today = "2026-11-17",
+            task,
+            VAULT,
+            notes,
+            ActionContext(
+                "2026-11-17",
                 notes = notes.map { it.file.path.nameWithoutExtension }
             ),
-            openNote = null
+            null
         ).toList()
     }
 
@@ -84,13 +84,13 @@ class LoopBugsTest {
         val untagged = """{"tool":"add_tag","notes":"Recipes/Nowhere","tag":"latin"}"""
         val answer = """{"tool":"answer","text":"Nothing was changed."}"""
 
-        val calls = steps(task = "tag the arepas with latin") { made ->
+        val calls = steps("tag the arepas with latin") { made ->
             if (made > MOST_CALLS) answer else listOf(task, untagged)[made % 2]
         }
 
         assertEquals(
-            expected = true,
-            actual = calls.count {
+            true,
+            calls.count {
                 it is AgentStep.Moving
             } <= MOST_CALLS
         )
@@ -99,31 +99,33 @@ class LoopBugsTest {
     // The code review of 2026-11-22: a change put in an earlier one's place left the proposal's size as it was, so
     // it was taken as refused and its tool was not offered next.
     @Test
-    fun `a change that replaces an earlier one is not refused, and its tool is offered next`() =
-        runTest {
-            val one = """{"tool":"add_tag","notes":["Recipes/Arepas"],"tag":"latin"}"""
+    fun `a change that replaces an earlier one is not refused, and its tool is offered next`() = runTest {
+        val one = """{"tool":"add_tag","notes":["Recipes/Arepas"],"tag":"latin"}"""
 
-            val both =
-                """{"tool":"add_tag","notes":["Recipes/Arepas","Recipes/Black beans"],"tag":"latin"}"""
+        val both = """{"tool":"add_tag","notes":["Recipes/Arepas","Recipes/Black beans"],"tag":"latin"}"""
 
-            val propose = """{"tool":"propose","summary":"Tag both with latin."}"""
-            val script = listOf(one, both, propose)
+        val propose = """{"tool":"propose","summary":"Tag both with latin."}"""
+        val script = listOf(one, both, propose)
 
-            steps(task = "tag the arepas and the black beans with latin") {
-                script[it.coerceAtMost(script.lastIndex)]
-            }
-
-            val offered = engine
-                .generated
-                .indices
-                .filter { engine.generated[it].first().text.startsWith(prefix = CALLS) }
-                .map { engine.options[it].jsonSchema.orEmpty() }
-
-            assertEquals(
-                expected = true,
-                actual = "add_tag" in offered[2]
-            )
+        steps("tag the arepas and the black beans with latin") {
+            script[it.coerceAtMost(script.lastIndex)]
         }
+
+        val offered = engine
+            .generated
+            .indices
+            .filter {
+                engine.generated[it]
+                    .first()
+                    .text
+                    .startsWith(CALLS)
+            }.map { engine.options[it].jsonSchema.orEmpty() }
+
+        assertEquals(
+            true,
+            "add_tag" in offered[2]
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

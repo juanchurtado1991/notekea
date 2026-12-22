@@ -31,24 +31,24 @@ import kotlin.test.Test
  */
 class WritesEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())
-    private val size = ModelSize.fromId(id = System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
+    private val size = ModelSize.fromId(System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve(EvalModels.RERANKER_FILE).toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString(),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Success(setup) },
+        Files.createTempDirectory("notekea-natives").toString(),
+        JvmAppDispatchers()
     )
 
-    private val reader = RequestReader(llmEngine = engine, modelJson = GhostModelJson())
+    private val reader = RequestReader(engine, GhostModelJson())
 
     @AfterTest
     fun tearDown() {
@@ -59,16 +59,15 @@ class WritesEvalChatModelTest {
     fun `a request is read for what it asks written`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-        val slots = Semaphore(permits = SLOTS)
+        val slots = Semaphore(SLOTS)
 
         val said = coroutineScope {
             ASKED
                 .map { (task, expected) ->
                     async {
-                        slots.withPermit { Triple(task, expected, reader.of(task = task)?.writes) }
+                        slots.withPermit { Triple(task, expected, reader.of(task)?.writes) }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
 
         val right = said.count { (_, expected, writes) -> writes == expected }
@@ -77,11 +76,11 @@ class WritesEvalChatModelTest {
             "- ${if (writes == expected) "right" else "WRONG"}: $writes, expected $expected: $task"
         }
 
-        val report = "$right of ${said.size} said right\n\n" + lines.joinToString(separator = "\n")
+        val report = "$right of ${said.size} said right\n\n" + lines.joinToString("\n")
 
         File("build/reports/writes-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         println(report)
@@ -91,6 +90,7 @@ class WritesEvalChatModelTest {
         const val MODELS_PROPERTY = "notekea.chat.models"
         const val SIZE_PROPERTY = "notekea.chat.size"
         const val SLOTS = 4
+
         private fun on(request: String, next: String): String = "$request${PastedText.GOES_ON}$next"
 
         const val PAGE = "https://en.wikipedia.org/wiki/Bushel"
@@ -122,7 +122,6 @@ class WritesEvalChatModelTest {
             "cherche sur internet comment faire du levain" to NOTHING,
             "pesquisa na internet quanto custa um bilhete para Faro" to NOTHING,
             "was kostet ein Flug nach Rom? schau im Internet nach" to NOTHING,
-
             // From the third web suite, its held-out twin and their reviews: the topic's own verbs ask nothing kept.
             "look it up online: how do you clean quartz countertops" to NOTHING,
             "search online the best way to write a cover letter" to NOTHING,
@@ -140,13 +139,11 @@ class WritesEvalChatModelTest {
             "busca en internet cómo podar y actualiza mi plan de jardín" to IN_A_NOTE,
             "rewrite the garden plan in one line" to IN_A_NOTE,
             "incluye un resumen en dos frases al inicio del plan del jardín" to IN_A_NOTE,
-
             // A task's own words name another change.
             "Add pay the property tax to Finances" to IN_A_NOTE,
             "añade revisar las etiquetas del archivo a Finances" to IN_A_NOTE,
             "add move the couch to my Home note" to IN_A_NOTE,
             "add the tag couch to Home" to NOTHING,
-
             // Gone on in a next message: what either asks.
             on("search how long tomato seeds take", "add that to my garden plan") to IN_A_NOTE,
             on("busca en internet qué es el compost", "guárdalo como nota") to NEW_NOTE,

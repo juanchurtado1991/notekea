@@ -10,33 +10,33 @@ class JvmSystemEnvironmentTest {
 
     @Test
     fun `missing environment variables are null`() {
-        assertNull(actual = environment.environmentVariable(name = MISSING_VARIABLE))
+        assertNull(environment.environmentVariable(MISSING_VARIABLE))
     }
 
     @Test
     fun `operating system name and user home come from the JVM properties`() {
         assertEquals(
-            expected = System.getProperty(OS_NAME_PROPERTY),
-            actual = environment.operatingSystemName
+            System.getProperty(OS_NAME_PROPERTY),
+            environment.operatingSystemName
         )
 
         assertEquals(
-            expected = System.getProperty(USER_HOME_PROPERTY),
-            actual = environment.userHome
+            System.getProperty(USER_HOME_PROPERTY),
+            environment.userHome
         )
 
-        assertTrue(actual = environment.userHome.isNotBlank())
+        assertTrue(environment.userHome.isNotBlank())
     }
 
     @Test
     fun `versions come from the JVM, and the app is in development when not packaged`() {
         assertEquals(
-            expected = Triple(
+            Triple(
                 System.getProperty("os.version"),
                 System.getProperty("java.version"),
                 "development"
             ),
-            actual = Triple(
+            Triple(
                 environment.operatingSystemVersion,
                 environment.javaVersion,
                 environment.appVersion

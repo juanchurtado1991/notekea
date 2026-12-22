@@ -14,7 +14,7 @@ class AnswerTool : ChatTool {
     override val description =
         "end the task: your answer to the person, only from what the tools gave you, in the task's language."
 
-    override val arguments = listOf(ToolArgument(name = TEXT))
+    override val arguments = listOf(ToolArgument(TEXT))
     override val effect = ToolEffect.ENDS
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
@@ -22,7 +22,7 @@ class AnswerTool : ChatTool {
     override suspend fun run(
         call: ToolCall,
         context: ToolContext
-    ): ToolResult = ToolResult(forModel = call.text(name = TEXT))
+    ): ToolResult = ToolResult(call.text(TEXT))
 
     companion object {
         const val NAME = "answer"

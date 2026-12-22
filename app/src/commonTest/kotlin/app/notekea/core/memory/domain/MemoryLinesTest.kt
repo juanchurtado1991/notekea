@@ -16,23 +16,23 @@ class MemoryLinesTest {
     private fun line(
         section: MemorySection,
         text: String
-    ) = MemoryLine(section = section, text = text, origin = null)
+    ) = MemoryLine(section, text, null)
 
     private fun relevant(
         task: String,
         isWeb: Boolean = false
-    ) = MemoryLines.relevantTo(lines = all, task = task, isWeb = isWeb)
+    ) = MemoryLines.relevantTo(all, task, isWeb)
 
     @Test
     fun `how the person likes answers and who they are are always read, the sources only in web work`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(short, home),
                 listOf(short, home, trusted)
             ),
-            actual = listOf(
-                relevant(task = "what time is it in Tokyo?"),
-                relevant(task = "look up tomato greenhouses", isWeb = true)
+            listOf(
+                relevant("what time is it in Tokyo?"),
+                relevant("look up tomato greenhouses", true)
             )
         )
     }
@@ -40,17 +40,17 @@ class MemoryLinesTest {
     @Test
     fun `the other lines are read when a word of the task matches them, a plural as its singular`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(laura, short, home),
                 listOf(recipes, short, home),
                 listOf(work, short, home),
                 listOf(laura, short, home)
             ),
-            actual = listOf(
-                relevant(task = "what is Laura's phone?"),
-                relevant(task = "write a recipe for arepas"),
-                relevant(task = "search my work notes for the budget"),
-                relevant(task = "¿cuál es el correo de laura?")
+            listOf(
+                relevant("what is Laura's phone?"),
+                relevant("write a recipe for arepas"),
+                relevant("search my work notes for the budget"),
+                relevant("¿cuál es el correo de laura?")
             )
         )
     }
@@ -61,13 +61,13 @@ class MemoryLinesTest {
         val jp = line(MemorySection.PEOPLE, "\"JP\" is [[Juan Pablo Ortiz]]")
 
         assertEquals(
-            expected = listOf(listOf(jp), emptyList()),
-            actual = listOf("call JP tomorrow", "call Ortiz and Castro").map {
+            listOf(listOf(jp), emptyList()),
+            listOf("call JP tomorrow", "call Ortiz and Castro").map {
                 MemoryLines.matched(
-                    lines = MemoryLines.relevantTo(
-                        lines = listOf(jp, laura),
-                        task = it,
-                        isWeb = false
+                    MemoryLines.relevantTo(
+                        listOf(jp, laura),
+                        it,
+                        false
                     )
                 )
             }
@@ -81,18 +81,18 @@ class MemoryLinesTest {
         }
 
         val read = MemoryLines.relevantTo(
-            lines = long + laura,
-            task = "call Laura",
-            isWeb = false
+            long + laura,
+            "call Laura",
+            false
         )
 
         assertEquals(
-            expected = listOf(true, emptyList<MemoryLine>()),
-            actual = listOf(
+            listOf(true, emptyList<MemoryLine>()),
+            listOf(
                 read.sumOf {
                     it.text.length + 1
                 } <= MemoryLines.MOST_CHARS,
-                MemoryLines.matched(lines = listOf(short, home, trusted))
+                MemoryLines.matched(listOf(short, home, trusted))
             )
         )
     }

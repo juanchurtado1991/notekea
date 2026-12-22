@@ -13,44 +13,41 @@ import kotlin.test.assertEquals
 class LinkUpdateUseCasesTest {
     private val store = FakeNoteContentStore()
     private val planLinkUpdates = PlanLinkUpdatesUseCase(
-        noteContentStore = store,
-        linkFinder = JetBrainsMarkdownLinkFinder()
+        store,
+        JetBrainsMarkdownLinkFinder()
     )
-    private val applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+    private val applyLinkUpdates = ApplyLinkUpdatesUseCase(store)
 
     @Test
-    fun `bare links follow a renamed note and keep their alias, heading, embed and extension`() =
-        runTest {
-            val rewrites = renameArepas(
-                source = "Try [[Arepas]], [[arepas|the arepas]], ![[Arepas#Dough]] and [[Arepas.md]]."
-            )
+    fun `bare links follow a renamed note and keep their alias, heading, embed and extension`() = runTest {
+        val rewrites = renameArepas(
+            "Try [[Arepas]], [[arepas|the arepas]], ![[Arepas#Dough]] and [[Arepas.md]]."
+        )
 
-            assertEquals(
-                expected =
-                "Try [[Arepas reina]], [[Arepas reina|the arepas]], ![[Arepas reina#Dough]] " +
-                    "and [[Arepas reina.md]].",
-                actual = rewrites.single().updated
-            )
+        assertEquals(
+            "Try [[Arepas reina]], [[Arepas reina|the arepas]], ![[Arepas reina#Dough]] " +
+                "and [[Arepas reina.md]].",
+            rewrites.single().updated
+        )
 
-            assertEquals(
-                expected = 4,
-                actual = rewrites.single().linkCount
-            )
-        }
+        assertEquals(
+            4,
+            rewrites.single().linkCount
+        )
+    }
 
     @Test
     fun `path links stay paths and markdown links keep their base and encoding`() = runTest {
         val rewrites = renameArepas(
-            source = "[[Recipes/Arepas]] [x](../Recipes/Arepas.md) [y](<Recipes/Arepas.md>) " +
+            "[[Recipes/Arepas]] [x](../Recipes/Arepas.md) [y](<Recipes/Arepas.md>) " +
                 "[z](Recipes/Arepas.md#Dough)",
-            sourcePath = "Journal/2026-10-20.md"
+            "Journal/2026-10-20.md"
         )
 
         assertEquals(
-            expected =
             "[[Recipes/Arepas reina]] [x](../Recipes/Arepas%20reina.md) [y](<Recipes/Arepas reina.md>) " +
                 "[z](Recipes/Arepas%20reina.md#Dough)",
-            actual = rewrites.single().updated
+            rewrites.single().updated
         )
     }
 
@@ -59,13 +56,13 @@ class LinkUpdateUseCasesTest {
         store.texts[path("Ideas/Arepas reina.md")] = "# Another note with that name"
 
         val rewrites = renameArepas(
-            source = "[[Arepas]]",
+            "[[Arepas]]",
             others = setOf(path("Ideas/Arepas reina.md"))
         )
 
         assertEquals(
-            expected = "[[Recipes/Arepas reina]]",
-            actual = rewrites.single().updated
+            "[[Recipes/Arepas reina]]",
+            rewrites.single().updated
         )
     }
 
@@ -76,14 +73,14 @@ class LinkUpdateUseCasesTest {
         store.texts[path(SOURCE)] = "`[[Recipes/Arepas]]` [[Pasta e fagioli]] [[Arepas]]"
 
         val rewrites = planLinkUpdates(
-            vaultPath = VAULT,
-            notesBefore = notes,
-            attachmentsBefore = emptySet(),
-            from = path(AREPAS),
-            to = path(RENAMED)
+            VAULT,
+            notes,
+            emptySet(),
+            path(AREPAS),
+            path(RENAMED)
         )
 
-        assertEquals(expected = emptyList(), actual = rewrites)
+        assertEquals(emptyList(), rewrites)
     }
 
     @Test
@@ -92,59 +89,58 @@ class LinkUpdateUseCasesTest {
         store.texts[path(SOURCE)] = "[[Recipes/Arepas]] [[Arepas]] [x](Recipes/Arepas.md)"
 
         val rewrites = planLinkUpdates(
-            vaultPath = VAULT,
-            notesBefore = notes,
-            attachmentsBefore = emptySet(),
-            from = path("Recipes"),
-            to = path("Cooking")
+            VAULT,
+            notes,
+            emptySet(),
+            path("Recipes"),
+            path("Cooking")
         )
 
         assertEquals(
-            expected = "[[Cooking/Arepas]] [[Arepas]] [x](Cooking/Arepas.md)",
-            actual = rewrites.single().updated
+            "[[Cooking/Arepas]] [[Arepas]] [x](Cooking/Arepas.md)",
+            rewrites.single().updated
         )
     }
 
     // Audit: the text was only searched for the name as written, so these links broke without a word.
     @Test
-    fun `a link that only holds the name percent-encoded is rewritten, for a note and for a folder`() =
-        runTest {
-            val note = "Travel/My Note.md"
-            store.texts[path(SOURCE)] = "[x](Travel/My%20Note.md) [y](My%20Folder/a.md)"
-            val notes = setOf(path(note), path("My Folder/a.md"), path(SOURCE))
+    fun `a link that only holds the name percent-encoded is rewritten, for a note and for a folder`() = runTest {
+        val note = "Travel/My Note.md"
+        store.texts[path(SOURCE)] = "[x](Travel/My%20Note.md) [y](My%20Folder/a.md)"
+        val notes = setOf(path(note), path("My Folder/a.md"), path(SOURCE))
 
-            val renamedNote = planLinkUpdates(
-                vaultPath = VAULT,
-                notesBefore = notes,
-                attachmentsBefore = emptySet(),
-                from = path(note),
-                to = path("Travel/New.md")
-            )
+        val renamedNote = planLinkUpdates(
+            VAULT,
+            notes,
+            emptySet(),
+            path(note),
+            path("Travel/New.md")
+        )
 
-            val renamedFolder = planLinkUpdates(
-                vaultPath = VAULT,
-                notesBefore = notes,
-                attachmentsBefore = emptySet(),
-                from = path("My Folder"),
-                to = path("Other")
-            )
+        val renamedFolder = planLinkUpdates(
+            VAULT,
+            notes,
+            emptySet(),
+            path("My Folder"),
+            path("Other")
+        )
 
-            assertEquals(
-                expected = listOf(
-                    "[x](Travel/New.md) [y](My%20Folder/a.md)",
-                    "[x](Travel/My%20Note.md) [y](Other/a.md)"
-                ),
-                actual = (renamedNote + renamedFolder).map { it.updated }
-            )
-        }
+        assertEquals(
+            listOf(
+                "[x](Travel/New.md) [y](My%20Folder/a.md)",
+                "[x](Travel/My%20Note.md) [y](Other/a.md)"
+            ),
+            (renamedNote + renamedFolder).map { it.updated }
+        )
+    }
 
     @Test
     fun `a link in a table follows a rename and keeps its escaped bar`() = runTest {
-        val rewrites = renameArepas(source = "| [[Arepas\\|the arepas]] | x |")
+        val rewrites = renameArepas("| [[Arepas\\|the arepas]] | x |")
 
         assertEquals(
-            expected = "| [[Arepas reina\\|the arepas]] | x |",
-            actual = rewrites.single().updated
+            "| [[Arepas reina\\|the arepas]] | x |",
+            rewrites.single().updated
         )
     }
 
@@ -153,16 +149,16 @@ class LinkUpdateUseCasesTest {
         store.texts[path(RENAMED)] = "Back to [[#Dough]] and [[Arepas#Filling]]"
 
         val rewrites = planLinkUpdates(
-            vaultPath = VAULT,
-            notesBefore = setOf(path(AREPAS)),
-            attachmentsBefore = emptySet(),
-            from = path(AREPAS),
-            to = path(RENAMED)
+            VAULT,
+            setOf(path(AREPAS)),
+            emptySet(),
+            path(AREPAS),
+            path(RENAMED)
         )
 
         assertEquals(
-            expected = path(RENAMED) to "Back to [[#Dough]] and [[Arepas reina#Filling]]",
-            actual = rewrites.single().let {
+            path(RENAMED) to "Back to [[#Dough]] and [[Arepas reina#Filling]]",
+            rewrites.single().let {
                 it.path to it.updated
             }
         )
@@ -174,84 +170,81 @@ class LinkUpdateUseCasesTest {
             store.texts[path(name)] = "[[Arepas]]"
 
             NoteRewrite(
-                path = path(name),
-                original = "[[Arepas]]",
-                updated = "[[Arepas reina]]",
-                linkCount = 1
+                path(name),
+                "[[Arepas]]",
+                "[[Arepas reina]]",
+                1
             )
         }
 
         store.texts[path("B.md")] = "[[Arepas]] edited meanwhile"
         store.refused += path("C.md")
 
-        val result = applyLinkUpdates(vaultPath = VAULT, rewrites = rewrites)
+        val result = applyLinkUpdates(VAULT, rewrites)
 
         assertEquals(
-            expected = LinkUpdateResult(
-                updated = listOf(path("A.md")),
-                skipped = listOf(path("B.md"), path("C.md")),
-                originals = mapOf(path("A.md") to "[[Arepas]]")
+            LinkUpdateResult(
+                listOf(path("A.md")),
+                listOf(path("B.md"), path("C.md")),
+                mapOf(path("A.md") to "[[Arepas]]")
             ),
-            actual = result
+            result
         )
 
         assertEquals(
-            expected = listOf("[[Arepas reina]]", "[[Arepas]] edited meanwhile", "[[Arepas]]"),
-            actual = listOf("A.md", "B.md", "C.md").map { store.texts.getValue(path(it)) }
+            listOf("[[Arepas reina]]", "[[Arepas]] edited meanwhile", "[[Arepas]]"),
+            listOf("A.md", "B.md", "C.md").map { store.texts.getValue(path(it)) }
         )
     }
 
     @Test
-    fun `one note's rewrite comes back written, and null when the note changed or was refused`() =
-        runTest {
-            val rewrites = listOf("A.md", "B.md", "C.md").map { name ->
-                store.texts[path(name)] = "- [ ] Buy flour"
+    fun `one note's rewrite comes back written, and null when the note changed or was refused`() = runTest {
+        val rewrites = listOf("A.md", "B.md", "C.md").map { name ->
+            store.texts[path(name)] = "- [ ] Buy flour"
 
-                NoteRewrite(
-                    path = path(name),
-                    original = "- [ ] Buy flour",
-                    updated = "- [x] Buy flour"
-                )
-            }
-
-            store.texts[path("B.md")] = "- [ ] Buy flour and cheese"
-            store.refused += path("C.md")
-
-            assertEquals(
-                expected = listOf(rewrites[0], null, null),
-                actual = rewrites.map {
-                    applyLinkUpdates.ifUnchanged(vaultPath = VAULT, rewrite = it)
-                }
-            )
-
-            assertEquals(
-                expected = listOf("- [x] Buy flour", "- [ ] Buy flour and cheese", "- [ ] Buy flour"),
-                actual = listOf("A.md", "B.md", "C.md").map { store.texts.getValue(path(it)) }
+            NoteRewrite(
+                path(name),
+                "- [ ] Buy flour",
+                "- [x] Buy flour"
             )
         }
+
+        store.texts[path("B.md")] = "- [ ] Buy flour and cheese"
+        store.refused += path("C.md")
+
+        assertEquals(
+            listOf(rewrites[0], null, null),
+            rewrites.map {
+                applyLinkUpdates.ifUnchanged(VAULT, it)
+            }
+        )
+
+        assertEquals(
+            listOf("- [x] Buy flour", "- [ ] Buy flour and cheese", "- [ ] Buy flour"),
+            listOf("A.md", "B.md", "C.md").map { store.texts.getValue(path(it)) }
+        )
+    }
 
     // The code review of 2026-12-11: in angle brackets the "#" of the new name started the heading, so the link
     // led to "C".
     @Test
-    fun `an angle link to a note renamed with a hash is written encoded, its heading kept`() =
-        runTest {
-            store.texts[path(SOURCE)] =
-                "[see](<Recipes/Arepas.md>) [h](<Recipes/Arepas.md#Dough step> \"T\")"
+    fun `an angle link to a note renamed with a hash is written encoded, its heading kept`() = runTest {
+        store.texts[path(SOURCE)] =
+            "[see](<Recipes/Arepas.md>) [h](<Recipes/Arepas.md#Dough step> \"T\")"
 
-            val rewrites = planLinkUpdates(
-                vaultPath = VAULT,
-                notesBefore = setOf(path(AREPAS), path(SOURCE)),
-                attachmentsBefore = emptySet(),
-                from = path(AREPAS),
-                to = path("Recipes/C# basics.md")
-            )
+        val rewrites = planLinkUpdates(
+            VAULT,
+            setOf(path(AREPAS), path(SOURCE)),
+            emptySet(),
+            path(AREPAS),
+            path("Recipes/C# basics.md")
+        )
 
-            assertEquals(
-                expected =
-                "[see](Recipes/C%23%20basics.md) [h](Recipes/C%23%20basics.md#Dough%20step \"T\")",
-                actual = rewrites.single().updated
-            )
-        }
+        assertEquals(
+            "[see](Recipes/C%23%20basics.md) [h](Recipes/C%23%20basics.md#Dough%20step \"T\")",
+            rewrites.single().updated
+        )
+    }
 
     private suspend fun renameArepas(
         source: String,
@@ -261,15 +254,15 @@ class LinkUpdateUseCasesTest {
         store.texts[path(sourcePath)] = source
 
         return planLinkUpdates(
-            vaultPath = VAULT,
-            notesBefore = setOf(path(AREPAS), path(sourcePath)) + others,
-            attachmentsBefore = emptySet(),
-            from = path(AREPAS),
-            to = path(RENAMED)
+            VAULT,
+            setOf(path(AREPAS), path(sourcePath)) + others,
+            emptySet(),
+            path(AREPAS),
+            path(RENAMED)
         )
     }
 
-    private fun path(value: String): RelativePath = RelativePath(value = value)
+    private fun path(value: String): RelativePath = RelativePath(value)
 
     companion object {
         private const val AREPAS = "Recipes/Arepas.md"

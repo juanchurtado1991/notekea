@@ -17,7 +17,7 @@ class TableText private constructor(
     val afterStart: Int?
 ) {
     fun cell(row: Int, column: Int): TableCell? = rows
-        .getOrNull(index = row)
+        .getOrNull(row)
         ?.getOrNull(index = column)
 
     /** The cell [offset] is in; for an offset in a pipe, the delimiter row or under the table, the nearest one. */
@@ -34,13 +34,13 @@ class TableText private constructor(
          * a row between pipes with the header's number of cells. An alias pipe in a link (`[[a|b]]`) is not a cell's.
          */
         fun of(text: CharSequence, offset: Int = 0): TableText? {
-            if (!TableRow.opensRow(text = text)) return null
+            if (!TableRow.opensRow(text)) return null
 
             val content = text.trimEnd()
             // Cut at new lines only: cut at `\r` too, a row after `\r\n` would start one early.
             val lines = content.split(NEW_LINE)
 
-            val isNoTable = lines.size < 2 || MarkdownBlocks.mayHoldWikiEmbed(text = content)
+            val isNoTable = lines.size < 2 || MarkdownBlocks.mayHoldWikiEmbed(content)
             if (isNoTable) return null
 
             var lineStart = 0
@@ -53,16 +53,16 @@ class TableText private constructor(
             }
 
             val alignments = raw[1].map {
-                TableAlignment.of(delimiterCell = text.substring(range = it)) ?: return null
+                TableAlignment.of(text.substring(it)) ?: return null
             }
 
             if (raw.any { it.size != raw[0].size }) return null
 
-            val rows = (raw.take(n = 1) + raw.drop(n = 2)).mapIndexed { row, cells ->
+            val rows = (raw.take(n = 1) + raw.drop(2)).mapIndexed { row, cells ->
                 cells.mapIndexed { column, range ->
                     cellOf(text = text, raw = range, offset = offset).copy(
-                        row = row,
-                        column = column
+                        row,
+                        column
                     )
                 }
             }
@@ -70,12 +70,12 @@ class TableText private constructor(
             val after = content.length + 2
 
             return TableText(
-                start = offset,
-                end = offset + content.length,
-                alignments = alignments,
-                rows = rows,
-                afterStart = (offset + after).takeIf {
-                    text.length >= after && text.endsWithBlank(end = after)
+                offset,
+                offset + content.length,
+                alignments,
+                rows,
+                (offset + after).takeIf {
+                    text.length >= after && text.endsWithBlank(after)
                 }
             )
         }
@@ -85,7 +85,7 @@ class TableText private constructor(
 
         /** What is between the pipes of [line], which starts [lineStart] into the text; null if it is not a row. */
         private fun rawCells(line: String, lineStart: Int): List<IntRange>? = TableRow
-            .cellRanges(line = line)
+            .cellRanges(line)
             ?.map {
                 (lineStart + it.first)..(lineStart + it.last)
             }
@@ -101,10 +101,10 @@ class TableText private constructor(
             } ?: minOf(raw.first + 1, rawEnd)
 
             return TableCell(
-                row = 0,
-                column = 0,
-                start = offset + start,
-                end = offset + maxOf(start, end)
+                0,
+                0,
+                offset + start,
+                offset + maxOf(start, end)
             )
         }
     }

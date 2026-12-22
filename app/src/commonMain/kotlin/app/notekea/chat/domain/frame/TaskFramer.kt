@@ -13,7 +13,7 @@ class TaskFramer(
     llmEngine: LlmEngine,
     modelJson: ModelJson
 ) {
-    private val asking = FrameQuestions(llmEngine = llmEngine, modelJson = modelJson)
+    private val asking = FrameQuestions(llmEngine, modelJson)
 
     internal suspend fun frameOf(
         task: String,
@@ -24,7 +24,7 @@ class TaskFramer(
     ): TaskFrame? {
         if (candidates.isEmpty()) return null
 
-        val reply = asking.countOf(task = task, memory = memory) ?: return null
+        val reply = asking.countOf(task, memory) ?: return null
 
         val (targets, reason) = when (reply.count) {
             FrameCount.ONE -> {
@@ -52,14 +52,14 @@ class TaskFramer(
         } ?: return null
 
         return TaskFrame(
-            targets = targets,
-            count = reply.count,
-            candidates = candidates.map { it.path },
-            words = reply.words,
-            which = reply.which,
-            reason = reason,
-            labels = candidates.associate {
-                it.path to FrameCandidates.optionOf(candidate = it)
+            targets,
+            reply.count,
+            candidates.map { it.path },
+            reply.words,
+            reply.which,
+            reason,
+            candidates.associate {
+                it.path to FrameCandidates.optionOf(it)
             }
         )
     }
@@ -77,12 +77,12 @@ class TaskFramer(
         memory: List<MemoryLine>,
         today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
-        val said = saidOf(task = task, reply = reply)
+        val said = saidOf(task, reply)
 
         // A set found by the word for a note alone ("that note" found "Related notes") names no note: the notes the
         // chat is on are asked first. "La nota de Fernández" still names Fernández.
         val named = groupOf(said.words, said.told, reply, candidates)
-        val bare = FrameWords.withoutNoteWord(text = said.told)
+        val bare = FrameWords.withoutNoteWord(said.told)
         val isNoteWordOnly = talked.isNotEmpty() && groupOf(bare, bare, reply, candidates) == null
         val group = named.takeUnless { isNoteWordOnly }
 
@@ -91,9 +91,9 @@ class TaskFramer(
         }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
-        val open = openOf(fits = fits, group = group)
+        val open = openOf(fits, group)
 
-        val rivals = FrameGroups.rivalsOf(group = open)
+        val rivals = FrameGroups.rivalsOf(open)
         if (rivals.isNotEmpty()) return targetsOf(rivals) to reason
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
@@ -116,7 +116,7 @@ class TaskFramer(
                 } else {
                     asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
                 }
-                )
+            )
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
 
         val pickedBy = if (fits.size == 1) reason else FrameReason.PICK
@@ -157,14 +157,14 @@ class TaskFramer(
         // yet: "add a task to chase Lars about his unpaid invoice" does not pick the Lars whose note writes invoice.
         // With their capitals, so "Tom from IBM" tells one Tom from another.
         val telling = if (reply.isNew) {
-            FrameWords.writtenNamesOf(text = told).joinToString(separator = " ")
+            FrameWords.writtenNamesOf(text = told).joinToString(" ")
         } else {
             told
         }
 
         val apart = if (reply.isNew) "" else reply.which
 
-        return Said(words = words, told = told, telling = telling, apart = apart)
+        return Said(words, told, telling, apart)
     }
 
     // The notes of the set still open: none marked is no answer either, as a model marks every one "no" when it
@@ -176,8 +176,7 @@ class TaskFramer(
         ?.takeIf { fits.size != 1 }
         ?.let {
             fits.ifEmpty { it }
-        }
-        .orEmpty()
+        }.orEmpty()
 
     // The picked note's namesakes the task's words did not find, in another language ("el presupuesto" for two
     // Budget 2026): the same question, which of them the task could mean. So has a note picked that a name the
@@ -188,15 +187,15 @@ class TaskFramer(
         candidates: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate> {
         val named = namedGroupOf(task, candidates)
-            ?.let { FrameGroups.rivalsOf(group = it) }
+            ?.let { FrameGroups.rivalsOf(it) }
             ?.takeIf {
                 picked in it
             }
 
         return named ?: candidates.filter {
             it.path.nameWithoutExtension.equals(
-                other = picked.path.nameWithoutExtension,
-                ignoreCase = true
+                picked.path.nameWithoutExtension,
+                true
             )
         }
     }
@@ -215,7 +214,7 @@ class TaskFramer(
         // None marked is the whole note: left open, they make a model ask where no question is needed, as it marks
         // every entry "no" for a question about the note. A change to an item of a note of dated records, though,
         // names none of them: they stay open ("move the pickup to Friday"); an item is only ever a change's.
-        val isProperty = isPropertyOf(task = task, meant = meant)
+        val isProperty = isPropertyOf(task, meant)
 
         val isEntries =
             reply.isItem &&
@@ -240,7 +239,7 @@ class TaskFramer(
             emptyList()
         }
 
-        val target = FrameTarget(note = meant.path, entries = entries)
+        val target = FrameTarget(meant.path, entries)
 
         return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
     }
@@ -250,15 +249,15 @@ class TaskFramer(
     // "change the date of the dentist appointment" in a note with a date key is its dentist line's; "supplier" of
     // every entry of T-1052 tells none apart.
     private fun isPropertyOf(task: String, meant: FrameCandidates.Candidate): Boolean {
-        val said = FrameWords.of(text = task)
+        val said = FrameWords.of(task)
 
         val keys = said.filter { word ->
-            meant.properties.any { FrameWords.isSame(one = it, other = word) }
+            meant.properties.any { FrameWords.isSame(it, word) }
         }
 
         val isNamed = (said - keys.toSet()).any { word ->
             val writing = meant.entries.count { entry ->
-                FrameWords.of(text = entry).any { FrameWords.isSame(one = it, other = word) }
+                FrameWords.of(text = entry).any { FrameWords.isSame(it, word) }
             }
 
             writing in 1 until meant.entries.size
@@ -280,17 +279,16 @@ class TaskFramer(
     ): List<FrameCandidates.Candidate>? {
         val named = FrameGroups
             .of(
-                task = words,
-                candidates = candidates,
-                isAloneSet = !reply.isNew
-            )
-            .firstOrNull()
+                words,
+                candidates,
+                !reply.isNew
+            ).firstOrNull()
 
         return if (named == null) {
-            FrameGroups.of(task = told, candidates = candidates).firstOrNull()
+            FrameGroups.of(told, candidates).firstOrNull()
         } else {
             named.takeUnless {
-                FrameGroups.isElsewhere(task = words, group = it, candidates = candidates)
+                FrameGroups.isElsewhere(words, it, candidates)
             }
         }
     }
@@ -312,11 +310,10 @@ class TaskFramer(
 
         return FrameGroups
             .of(
-                task = names.joinToString(separator = " "),
-                candidates = candidates,
-                isAloneSet = false
-            )
-            .firstOrNull()
+                names.joinToString(" "),
+                candidates,
+                false
+            ).firstOrNull()
     }
 
     // Which of a set the task could mean: its own words first ("Laura Castro's email"), then the memory ("Laura" is
@@ -345,7 +342,7 @@ class TaskFramer(
     }
 
     private fun targetsOf(group: List<FrameCandidates.Candidate>): List<FrameTarget> =
-        group.map { FrameTarget(note = it.path) }
+        group.map { FrameTarget(it.path) }
 
     // What a task says of its thing: the [words] that make its set, what [told] it apart, what [telling] settles it
     // by (for a thing to add, only the names it writes) and what tells it [apart] for the model's marks.

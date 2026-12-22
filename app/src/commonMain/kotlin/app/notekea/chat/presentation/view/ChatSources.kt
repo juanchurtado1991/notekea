@@ -43,16 +43,16 @@ internal fun ChatSources(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         if (sources.isNotEmpty()) {
-            GroupLabel(text = replyString(resource = Res.string.chat_from_notes))
+            GroupLabel(replyString(Res.string.chat_from_notes))
 
             sources.forEach { source ->
                 SourceLine(
-                    source = source,
-                    onClick = { onSourceClick(source) }
+                    source,
+                    { onSourceClick(source) }
                 )
             }
         }
@@ -60,12 +60,12 @@ internal fun ChatSources(
         if (pages.isNotEmpty()) {
             val uriHandler = LocalUriHandler.current
 
-            GroupLabel(text = replyString(resource = Res.string.chat_from_web))
+            GroupLabel(replyString(Res.string.chat_from_web))
 
             pages.forEach { page ->
                 PageLine(
-                    page = page,
-                    onClick = { uriHandler.openUri(uri = page.address) }
+                    page,
+                    { uriHandler.openUri(page.address) }
                 )
             }
         }
@@ -75,7 +75,7 @@ internal fun ChatSources(
 @Composable
 private fun GroupLabel(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -86,19 +86,19 @@ private fun PageLine(page: ReadPage, onClick: () -> Unit) {
     val site = page
         .address
         .substringAfter(delimiter = "://")
-        .substringBefore(delimiter = '/')
+        .substringBefore('/')
 
     val title = page.title.ifBlank { site }
 
     Text(
-        text = "$title · $site",
-        modifier = Modifier
+        "$title · $site",
+        Modifier
             .clip(shape = MaterialTheme.shapes.small)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(
-                horizontal = NotekeaDimensions.SpacingXs / 2,
-                vertical = NotekeaDimensions.SpacingXs / 2
+                NotekeaDimensions.SpacingXs / 2,
+                NotekeaDimensions.SpacingXs / 2
             ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.primary,
@@ -111,28 +111,28 @@ private fun PageLine(page: ReadPage, onClick: () -> Unit) {
 private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.small
 
-    val place = (listOf(source.note.nameWithoutExtension) + source.headingPath.drop(n = 1))
-        .joinToString(separator = HEADING_SEPARATOR)
+    val place = (listOf(source.note.nameWithoutExtension) + source.headingPath.drop(1))
+        .joinToString(HEADING_SEPARATOR)
 
     Row(
-        modifier = Modifier
+        Modifier
             .clip(shape = shape)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(
-                start = NotekeaDimensions.SpacingXs / 2,
+                NotekeaDimensions.SpacingXs / 2,
                 end = NotekeaDimensions.SpacingS,
                 top = NotekeaDimensions.SpacingXs / 2,
                 bottom = NotekeaDimensions.SpacingXs / 2
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         // The row opens the passage: the chip is no second button for it.
-        NotekeaCitationChip(number = source.number, snippet = source.text, onClick = null)
+        NotekeaCitationChip(source.number, source.text, null)
 
         Text(
-            text = place,
+            place,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
@@ -146,9 +146,9 @@ private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
 private fun ChatSourcesPreview() {
     NotekeaPreviewThemes {
         ChatSources(
-            sources = ChatPreviewData.sources,
-            pages = listOf(ReadPage(address = "https://ghost.dev/docs", text = "Ghost Serializer")),
-            onSourceClick = {}
+            ChatPreviewData.sources,
+            listOf(ReadPage("https://ghost.dev/docs", "Ghost Serializer")),
+            {}
         )
     }
 }

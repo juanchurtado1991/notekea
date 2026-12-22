@@ -23,9 +23,10 @@ class FileLogWriter(
     override fun isLoggable(tag: String, severity: Severity): Boolean = severity >= Severity.Info
 
     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
-        val error = throwable?.let {
-            " | ${it::class.simpleName}: ${it.message.orEmpty()}"
-        }.orEmpty()
+        val error = throwable
+            ?.let {
+                " | ${it::class.simpleName}: ${it.message.orEmpty()}"
+            }.orEmpty()
 
         val line = "${clock.now()} ${severity.name.first()} $tag: $message$error".take(
             n = MAX_LINE_LENGTH
@@ -35,10 +36,9 @@ class FileLogWriter(
         synchronized(lock) {
             try {
                 Files.createDirectories(directory)
-                val current = directory.resolve(LogFiles.name(index = 0))
+                val current = directory.resolve(LogFiles.name(0))
 
-                val isFull =
-                    Files.exists(current) && Files.size(current) + line.length > LogFiles.MAX_BYTES
+                val isFull = Files.exists(current) && Files.size(current) + line.length > LogFiles.MAX_BYTES
 
                 if (isFull) rotate()
 
@@ -55,15 +55,15 @@ class FileLogWriter(
     }
 
     private fun rotate() {
-        Files.deleteIfExists(directory.resolve(LogFiles.name(index = LogFiles.KEPT - 1)))
+        Files.deleteIfExists(directory.resolve(LogFiles.name(LogFiles.KEPT - 1)))
 
         (LogFiles.KEPT - 2 downTo 0).forEach { index ->
-            val file = directory.resolve(LogFiles.name(index = index))
+            val file = directory.resolve(LogFiles.name(index))
 
             if (Files.exists(file)) {
                 Files.move(
                     file,
-                    directory.resolve(LogFiles.name(index = index + 1)),
+                    directory.resolve(LogFiles.name(index + 1)),
                     StandardCopyOption.REPLACE_EXISTING
                 )
             }

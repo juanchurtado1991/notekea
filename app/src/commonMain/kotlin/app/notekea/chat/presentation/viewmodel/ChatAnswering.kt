@@ -18,52 +18,56 @@ internal class ChatAnswering(
     /** [entry] answered, the loop working on [task]: their own message, or the request a button they chose words. */
     suspend fun answer(entry: ChatEntry, task: String) {
         val id = entry.id
-        val asked = followedOf(entry = entry, task = task)
-        val replaced = if (asked != task) replacedBefore(id = id) else null
-        val history = keeping.historyBefore(id = id)
+        val asked = followedOf(entry, task)
+        val replaced = if (asked != task) replacedBefore(id) else null
+        val history = keeping.historyBefore(id)
         val openNote = entry.place ?: host.activeNote
 
         // Stopped or failed as much as ended, a turn that made no card of its own leaves the card it replaced
         // waiting, as it was: left Replaced, it would have no Do it and be kept as cancelled.
         try {
             val reply = agent.takeOver(
-                id = id,
-                task = asked,
-                message = entry.question,
-                notes = host.notes,
-                history = history,
-                lastNotes = keeping.lastNotesBefore(id = id),
-                lastProperties = keeping.lastPropertiesBefore(id = id),
-                openNote = openNote,
-                scope = notesOf(entry.scope, host.notes, openNote),
-                done = stepsBefore(id = id, status = ActionStatus.DONE).takeIf {
-                    asked != task
-                }.orEmpty(),
-                waiting = replaced?.let {
-                    stepsBefore(id = id, status = ActionStatus.REPLACED)
-                }.orEmpty()
+                id,
+                asked,
+                entry.question,
+                host.notes,
+                history,
+                keeping.lastNotesBefore(id),
+                keeping.lastPropertiesBefore(id),
+                openNote,
+                notesOf(entry.scope, host.notes, openNote),
+                stepsBefore(id = id, status = ActionStatus.DONE)
+                    .takeIf {
+                        asked != task
+                    }.orEmpty(),
+                replaced
+                    ?.let {
+                        stepsBefore(id, ActionStatus.REPLACED)
+                    }.orEmpty()
             )
 
             if (reply != null) {
                 val steps = replies.stepsFor(
-                    reply = reply,
-                    message = entry.question,
-                    history = history,
-                    notes = host.notes
+                    reply,
+                    entry.question,
+                    history,
+                    host.notes
                 )
 
                 steps.collect { step -> host.follow(id, step) }
             }
         } finally {
-            if (replaced != null) restoreUncarded(id = id, replaced = replaced)
+            if (replaced != null) restoreUncarded(id, replaced)
         }
     }
 
     // The card [replaced] waiting again when the turn of entry [id] made none to take its place; the history kept so.
     private fun restoreUncarded(id: Long, replaced: Long) {
-        val made = host.state.value.entries.firstOrNull { it.id == id }?.action
+        val made = host.state.value.entries
+            .firstOrNull { it.id == id }
+            ?.action
         if (made?.status == ActionStatus.PROPOSED) return
-        val isRestored = markOf(replaced, from = ActionStatus.REPLACED, to = ActionStatus.PROPOSED)
+        val isRestored = markOf(replaced, ActionStatus.REPLACED, ActionStatus.PROPOSED)
         if (isRestored) keeping.keep()
     }
 
@@ -72,15 +76,15 @@ internal class ChatAnswering(
     // that asks to keep the answer before it ("ok save that") does what Save as note does.
     private suspend fun followedOf(entry: ChatEntry, task: String): String {
         if (task != entry.question) return task
-        val earlier = keeping.lastKeptBefore(id = entry.id)
+        val earlier = keeping.lastKeptBefore(entry.id)
 
         // A request that only showed a note is not gone on with: "conecta las notas relacionadas" after "abre la nota
         // de Python" would open it again.
         val going = earlier?.takeUnless { it.action?.isOver == true }
 
-        val asked = searchedOf(task = task, earlier = earlier)
-            ?: savedOf(task = task, earlier = earlier)
-            ?: agent.requestOf(message = task, earlier = going?.task)
+        val asked = searchedOf(task, earlier)
+            ?: savedOf(task, earlier)
+            ?: agent.requestOf(task, going?.task)
 
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
         return asked
@@ -88,7 +92,7 @@ internal class ChatAnswering(
 
     // The steps of the card of the request before [id], when it stands as [status].
     private fun stepsBefore(id: Long, status: ActionStatus): List<ActionStep> = keeping
-        .lastKeptBefore(id = id)
+        .lastKeptBefore(id)
         ?.action
         ?.takeIf { it.status == status }
         ?.steps
@@ -98,14 +102,14 @@ internal class ChatAnswering(
     // for the web, yet taken as the offer's answer: else the notes are searched again.
     private suspend fun searchedOf(task: String, earlier: ChatEntry?): String? {
         val offering = earlier?.takeIf { it.canSearchWeb } ?: return null
-        val isTaken = agent.isSearchTaken(message = task, question = offering.task)
+        val isTaken = agent.isSearchTaken(task, offering.task)
         return WebAsked.offerOf(question = offering.task).takeIf { isTaken }
     }
 
     // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
     private suspend fun savedOf(task: String, earlier: ChatEntry?): String? {
-        val kept = earlier?.takeIf { SavedAnswer.isKeepable(entry = it) } ?: return null
-        val isAsked = agent.isSaveAsked(message = task, answer = kept.answer)
+        val kept = earlier?.takeIf { SavedAnswer.isKeepable(it) } ?: return null
+        val isAsked = agent.isSaveAsked(task, kept.answer)
         return SavedAnswer.requestOf(request = task, entry = kept).takeIf { isAsked }
     }
 
@@ -113,12 +117,12 @@ internal class ChatAnswering(
     // else "créala" with it waiting is told it was proposed already, and nothing is made.
     // Its id, or null when it waits no more (done meanwhile, or none).
     private fun replacedBefore(id: Long): Long? {
-        val earlier = keeping.lastKeptBefore(id = id) ?: return null
+        val earlier = keeping.lastKeptBefore(id) ?: return null
 
         val isReplaced = markOf(
-            id = earlier.id,
-            from = ActionStatus.PROPOSED,
-            to = ActionStatus.REPLACED
+            earlier.id,
+            ActionStatus.PROPOSED,
+            ActionStatus.REPLACED
         )
 
         return earlier.id.takeIf { isReplaced }
@@ -131,7 +135,7 @@ internal class ChatAnswering(
         host.update(id) { now ->
             val action = now.action?.takeIf { it.status == from }
             isMarked = action != null
-            if (action == null) now else now.copy(action = action.copy(status = to))
+            if (action == null) now else now.copy(action = action.copy(to))
         }
 
         return isMarked

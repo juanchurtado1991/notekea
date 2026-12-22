@@ -24,25 +24,25 @@ import app.notekea.tree.presentation.model.VaultTreeState
 internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val study = viewModels.study
 
-    val isShown = viewModels.isShown(tool = Workspace.STUDY)
+    val isShown = viewModels.isShown(Workspace.STUDY)
 
     LaunchedEffect(study, state.tree.notes) {
-        study.onIntent(intent = StudyIntent.OnNotesChange(notes = state.tree.notes.values))
+        study.onIntent(StudyIntent.OnNotesChange(state.tree.notes.values))
     }
 
     LaunchedEffect(study, isShown) {
-        study.onIntent(intent = StudyIntent.OnShownChange(isShown = isShown))
+        study.onIntent(StudyIntent.OnShownChange(isShown))
     }
 
     LaunchedEffect(study) {
         study.effects.collect { effect ->
             when (effect) {
                 is StudyEffect.OpenNote -> {
-                    open(viewModels = viewModels, path = effect.path)
+                    open(viewModels, effect.path)
                 }
 
                 is StudyEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(path = effect.path, original = effect.original)
+                    viewModels.noteRewritten(effect.path, effect.original)
                 }
             }
         }
@@ -52,10 +52,10 @@ internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState)
 private fun open(
     viewModels: WorkspaceViewModels,
     path: app.notekea.core.notes.domain.RelativePath
-) = viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = path))
+) = viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(path))
 
 @Preview
 @Composable
 private fun FollowStudyPreview() {
-    NotekeaPreviewThemes { StudyContent(state = StudyState(isLoading = false), onIntent = {}) }
+    NotekeaPreviewThemes { StudyContent(StudyState(false), {}) }
 }

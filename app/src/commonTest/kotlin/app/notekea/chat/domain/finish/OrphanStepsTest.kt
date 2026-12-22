@@ -10,27 +10,27 @@ import kotlin.test.assertEquals
 
 /** The review of 2026-12-07: a link to a note whose writing was left out would point at nothing. */
 class OrphanStepsTest {
-    private val summary = RelativePath(value = "Summary.md")
-    private val home = RelativePath(value = "Home.md")
+    private val summary = RelativePath("Summary.md")
+    private val home = RelativePath("Home.md")
 
-    private val linked = ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(summary))
+    private val linked = ActionStep(ActionKind.APPEND_TEXT, listOf(summary))
 
     @Test
     fun `a change of a note no one has nor writes is an orphan, of one written or held it is not`() {
         val written = ActionStep(
-            kind = ActionKind.WRITE_FROM_NOTES,
-            content = listOf(NoteDraft(path = summary, text = "# Summary"))
+            ActionKind.WRITE_FROM_NOTES,
+            content = listOf(NoteDraft(summary, "# Summary"))
         )
 
-        val vault = listOf(entry(path = home.value))
-        val held = listOf(entry(path = summary.value))
+        val vault = listOf(entry(home.value))
+        val held = listOf(entry(summary.value))
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf(
-                OrphanSteps.isOrphan(step = linked, notes = vault, composed = emptyList()),
-                OrphanSteps.isOrphan(step = linked, notes = vault, composed = listOf(written)),
-                OrphanSteps.isOrphan(step = linked, notes = held, composed = emptyList())
+            listOf(true, false, false),
+            listOf(
+                OrphanSteps.isOrphan(linked, vault, emptyList()),
+                OrphanSteps.isOrphan(linked, vault, listOf(written)),
+                OrphanSteps.isOrphan(linked, held, emptyList())
             )
         )
     }

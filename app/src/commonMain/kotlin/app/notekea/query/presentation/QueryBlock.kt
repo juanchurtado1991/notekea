@@ -57,17 +57,17 @@ fun QueryBlock(
     modifier: Modifier = Modifier,
     found: MutableMap<VaultQuery, QueryResult> = remember { mutableMapOf() }
 ) {
-    val parse = remember(text) { QueryYaml().read(text = text) }
+    val parse = remember(text) { QueryYaml().read(text) }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         when (parse) {
             is QueryParse.Invalid -> {
-                InvalidBlock(invalid = parse, source = source)
+                InvalidBlock(parse, source)
             }
 
             is QueryParse.Valid -> {
                 ValidBlock(
-                    query = parse.query,
+                    parse.query,
                     notesVersion,
                     run,
                     onIntent,
@@ -82,14 +82,14 @@ fun QueryBlock(
 @Composable
 private fun InvalidBlock(invalid: QueryParse.Invalid, source: String) {
     Text(
-        text = stringResource(resource = Res.string.query_invalid_title),
+        stringResource(Res.string.query_invalid_title),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.error
     )
 
-    Text(text = invalidLabel(invalid = invalid), style = MaterialTheme.typography.bodySmall)
+    Text(invalidLabel(invalid), style = MaterialTheme.typography.bodySmall)
 
-    NotekeaMarkdown(content = source)
+    NotekeaMarkdown(source)
 }
 
 @Composable
@@ -102,40 +102,40 @@ private fun ValidBlock(
     notice: QueryNotice?
 ) {
     // The last result stays until the next one, so the note does not jump when the vault changes.
-    val result by produceState(initialValue = found[query], query, notesVersion) {
+    val result by produceState(found[query], query, notesVersion) {
         value = run(query).also { found[query] = it }
     }
 
     val colors = MaterialTheme.colorScheme
 
     Column(
-        modifier = Modifier.fillMaxWidth().border(
-            border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = colors.outlineVariant
+        Modifier.fillMaxWidth().border(
+            BorderStroke(
+                NotekeaDimensions.BorderWidth,
+                colors.outlineVariant
             ),
-            shape = MaterialTheme.shapes.medium
+            MaterialTheme.shapes.medium
         )
     ) {
-        Chips(query = query, count = result?.rows?.size)
-        QueryNoticeLine(notice = notice, onIntent = onIntent)
-        result?.let { found -> FoundRows(query = query, result = found, onIntent = onIntent) }
+        Chips(query, result?.rows?.size)
+        QueryNoticeLine(notice, onIntent)
+        result?.let { found -> FoundRows(query, found, onIntent) }
     }
 }
 
 @Composable
 private fun Chips(query: VaultQuery, count: Int?) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        itemVerticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
-        query.filters.forEach { NotekeaChip(label = filterLabel(filter = it)) }
+        query.filters.forEach { NotekeaChip(filterLabel(it)) }
 
         count?.let {
             Text(
-                text = noteCountLabel(count = it),
+                noteCountLabel(it),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -145,26 +145,26 @@ private fun Chips(query: VaultQuery, count: Int?) {
 
 @Composable
 private fun FoundRows(query: VaultQuery, result: QueryResult, onIntent: (QueryIntent) -> Unit) {
-    UnknownProperties(unknown = result.unknown)
+    UnknownProperties(result.unknown)
     if (result.rows.isEmpty()) return
 
-    QueryHeader(columns = result.columns, sort = query.sort, onSortChange = null)
+    QueryHeader(result.columns, query.sort, null)
 
     result
         .rows
         .take(n = MAX_ROWS)
         .forEachIndexed { index, row ->
-            QueryTableRow(row = row, index = index, columns = result.columns, onIntent = onIntent)
+            QueryTableRow(row, index, result.columns, onIntent)
         }
 
     if (result.rows.size > MAX_ROWS) {
         Text(
-            text = stringResource(
+            stringResource(
                 resource = Res.string.query_more_rows,
                 MAX_ROWS,
                 result.rows.size
             ),
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+            Modifier.padding(NotekeaDimensions.SpacingS),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -176,12 +176,12 @@ private fun FoundRows(query: VaultQuery, result: QueryResult, onIntent: (QueryIn
 private fun QueryBlockPreview() {
     NotekeaPreviewThemes {
         QueryBlock(
-            text = PREVIEW_BLOCK,
-            source = PREVIEW_SOURCE,
-            notesVersion = 0,
-            run = { QueryPreviewData.state.result },
-            onIntent = {},
-            notice = null
+            PREVIEW_BLOCK,
+            PREVIEW_SOURCE,
+            0,
+            { QueryPreviewData.state.result },
+            {},
+            null
         )
     }
 }

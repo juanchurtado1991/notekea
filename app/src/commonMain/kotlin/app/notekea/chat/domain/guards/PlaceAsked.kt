@@ -14,8 +14,8 @@ internal object PlaceAsked {
     /** What the model is told when [call] asks the person where a change goes, else null. */
     suspend fun of(call: ToolCall, state: TurnState): String? {
         val where = state.turn.wordsFor(
-            question = WordsQuestions.WHERE,
-            text = call.text(name = AskUserTool.QUESTION)
+            WordsQuestions.WHERE,
+            call.text(AskUserTool.QUESTION)
         )
 
         return PLACED.takeIf {

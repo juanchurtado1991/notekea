@@ -38,54 +38,53 @@ class ChatPanelTest {
         state: ChatState,
         intents: MutableList<ChatIntent>
     ) = setContent {
-        NotekeaTheme(darkTheme = false) {
+        NotekeaTheme(false) {
             Box(
-                modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
+                Modifier.size(WIDTH_DP.dp, HEIGHT_DP.dp)
             ) {
                 ChatPanel(
-                    state = state,
-                    onIntent = {
+                    state,
+                    {
                         if (it != ChatIntent.OnShown) intents += it
                     },
-                    inputFocus = remember { FocusRequester() }
+                    remember { FocusRequester() }
                 )
             }
         }
     }
 
     @Test
-    fun `without a model the chat says so, offers Settings and holds no question field`() =
-        runComposeUiTest {
-            val intents = mutableListOf<ChatIntent>()
+    fun `without a model the chat says so, offers Settings and holds no question field`() = runComposeUiTest {
+        val intents = mutableListOf<ChatIntent>()
 
-            show(state = ChatState(model = ModelReadiness.NO_MODEL), intents = intents)
+        show(ChatState(model = ModelReadiness.NO_MODEL), intents)
 
-            onNodeWithText(text = NO_MODEL_TITLE).assertExists()
-            onNodeWithText(text = MODEL_ACTION).performClick()
-            val fields = onAllNodes(matcher = hasSetTextAction()).fetchSemanticsNodes()
+        onNodeWithText(NO_MODEL_TITLE).assertExists()
+        onNodeWithText(MODEL_ACTION).performClick()
+        val fields = onAllNodes(hasSetTextAction()).fetchSemanticsNodes()
 
-            assertEquals(
-                expected = listOf<ChatIntent>(ChatIntent.OnModelSettingsOpen) to 0,
-                actual = intents to fields.size
-            )
-        }
+        assertEquals(
+            listOf<ChatIntent>(ChatIntent.OnModelSettingsOpen) to 0,
+            intents to fields.size
+        )
+    }
 
     @Test
     fun `a source of an answer opens its passage`() = runComposeUiTest {
         val intents = mutableListOf<ChatIntent>()
 
         show(
-            state = ChatPreviewData.state.copy(entries = listOf(ChatPreviewData.answered)),
-            intents = intents
+            ChatPreviewData.state.copy(listOf(ChatPreviewData.answered)),
+            intents
         )
 
         onAllNodesWithText(text = STEPS_PLACE)[0].performClick()
 
         assertEquals(
-            expected = listOf<ChatIntent>(
-                ChatIntent.OnSourceClick(source = ChatPreviewData.sources[1])
+            listOf<ChatIntent>(
+                ChatIntent.OnSourceClick(ChatPreviewData.sources[1])
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -94,69 +93,68 @@ class ChatPanelTest {
         val intents = mutableListOf<ChatIntent>()
 
         show(
-            state = ChatPreviewData.state.copy(entries = emptyList(), question = QUESTION),
-            intents = intents
+            ChatPreviewData.state.copy(emptyList(), QUESTION),
+            intents
         )
 
         onNode(matcher = hasSetTextAction()).run {
             performClick()
 
             performKeyInput {
-                keyDown(key = Key.ShiftLeft)
-                pressKey(key = Key.Enter)
-                keyUp(key = Key.ShiftLeft)
+                keyDown(Key.ShiftLeft)
+                pressKey(Key.Enter)
+                keyUp(Key.ShiftLeft)
             }
 
-            performKeyInput { pressKey(key = Key.Enter) }
+            performKeyInput { pressKey(Key.Enter) }
         }
 
         assertEquals(
-            expected = ChatIntent.OnSend,
-            actual = intents.last()
+            ChatIntent.OnSend,
+            intents.last()
         )
 
         assertEquals(
-            expected = 1,
-            actual = intents.count { it == ChatIntent.OnSend }
+            1,
+            intents.count { it == ChatIntent.OnSend }
         )
     }
 
     @Test
     fun `the model in use shows at the field's bottom`() = runComposeUiTest {
         show(
-            state = ChatPreviewData.state.copy(tier = ModelTier.STANDARD),
-            intents = mutableListOf()
+            ChatPreviewData.state.copy(tier = ModelTier.STANDARD),
+            mutableListOf()
         )
 
         assertEquals(
-            expected = 1,
-            actual = onAllNodesWithText(text = "Standard").fetchSemanticsNodes().size
+            1,
+            onAllNodesWithText("Standard").fetchSemanticsNodes().size
         )
     }
 
     @Test
-    fun `a model that failed in a turn leaves the turns shown with their Retry`() =
-        runComposeUiTest {
-            val intents = mutableListOf<ChatIntent>()
+    fun `a model that failed in a turn leaves the turns shown with their Retry`() = runComposeUiTest {
+        val intents = mutableListOf<ChatIntent>()
 
-            val failed = ChatPreviewData.answered.copy(
-                answer = "",
-                outcome = TurnOutcome.FAILED,
-                error = ChatError.Model(error = LlmError.EngineFailed)
-            )
+        val failed = ChatPreviewData.answered.copy(
+            answer = "",
+            outcome = TurnOutcome.FAILED,
+            error = ChatError.Model(LlmError.EngineFailed)
+        )
 
-            show(
-                state = ChatState(model = ModelReadiness.FAILED, entries = listOf(failed)),
-                intents = intents
-            )
+        show(
+            ChatState(model = ModelReadiness.FAILED, entries = listOf(failed)),
+            intents
+        )
 
-            onNodeWithText(text = RETRY).performClick()
+        onNodeWithText(RETRY).performClick()
 
-            assertEquals(
-                expected = listOf<ChatIntent>(ChatIntent.OnRetry(id = failed.id)),
-                actual = intents
-            )
-        }
+        assertEquals(
+            listOf<ChatIntent>(ChatIntent.OnRetry(failed.id)),
+            intents
+        )
+    }
 
     private companion object {
         const val WIDTH_DP = 340

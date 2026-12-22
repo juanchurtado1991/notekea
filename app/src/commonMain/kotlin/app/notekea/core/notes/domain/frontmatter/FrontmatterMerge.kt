@@ -10,12 +10,12 @@ class FrontmatterMerge {
 
     /** [noteHeader] and [templateHeader] as `NoteDocument.header` holds them; the note's header with the template's. */
     fun merge(noteHeader: String, templateHeader: String): String {
-        val template = FrontmatterBlocks.of(header = templateHeader) ?: return noteHeader
+        val template = FrontmatterBlocks.of(templateHeader) ?: return noteHeader
 
         // A note with a byte order mark and no frontmatter keeps its mark before the template's frontmatter.
-        val note = FrontmatterBlocks.of(header = noteHeader)
+        val note = FrontmatterBlocks.of(noteHeader)
             ?: return FrontmatterBlocks.markOf(header = noteHeader) +
-                templateHeader.removePrefix(prefix = FrontmatterBlocks.BYTE_ORDER_MARK)
+                templateHeader.removePrefix(FrontmatterBlocks.BYTE_ORDER_MARK)
 
         val blocks = note.blocks.toMutableList()
 
@@ -29,20 +29,20 @@ class FrontmatterMerge {
                 when {
                     // The comment and blank lines under a property come with it.
                     index < 0 -> {
-                        val notes = notesAfter(template = template, position = position)
+                        val notes = notesAfter(template, position)
                         blocks += listOfNotNull(added, notes)
                     }
 
                     added.key?.lowercase() in LIST_KEYS -> {
                         blocks[index] = withItems(
-                            block = blocks[index],
-                            added = added
+                            blocks[index],
+                            added
                         )
                     }
                 }
             }
 
-        return note.copy(blocks = blocks, endsWithLineBreak = true).toHeader()
+        return note.copy(blocks, endsWithLineBreak = true).toHeader()
     }
 
     /** [block] with the items of [added] it lacks, as a block list; as it is when it lacks none. */
@@ -50,29 +50,29 @@ class FrontmatterMerge {
         block: FrontmatterBlocks.Block,
         added: FrontmatterBlocks.Block
     ): FrontmatterBlocks.Block {
-        val items = itemsOf(block = block) ?: return block
+        val items = itemsOf(block) ?: return block
 
         val missing = itemsOf(block = added).orEmpty().filterNot {
             it in items
         }
 
         if (missing.isEmpty()) return block
-        val written = YamlValues.writtenItems(block = block)
+        val written = YamlValues.writtenItems(block)
 
         val kept = items.map {
-            written[it] ?: YamlValues.written(text = it)
+            written[it] ?: YamlValues.written(it)
         }
 
-        val key = block.lines.first().substringBefore(delimiter = FrontmatterBlocks.KEY_SEPARATOR)
+        val key = block.lines.first().substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
 
         val lines = listOf(key + FrontmatterBlocks.KEY_SEPARATOR) +
             (
-                kept + missing.map { YamlValues.written(text = it) }
-                ).map {
+                kept + missing.map { YamlValues.written(it) }
+            ).map {
                 ITEM_PREFIX + it
             }
 
-        return block.copy(lines = lines)
+        return block.copy(lines)
     }
 
     /** The block of comment and blank lines that follows the property at [position] of [template], or null. */
@@ -81,13 +81,13 @@ class FrontmatterMerge {
         position: Int
     ): FrontmatterBlocks.Block? = template
         .blocks
-        .getOrNull(index = position + 1)
+        .getOrNull(position + 1)
         ?.takeIf { it.key == null }
 
     /** The items of a list [block], each once; null when it holds anything else, which only the source can edit. */
     private fun itemsOf(block: FrontmatterBlocks.Block): List<String>? = (
         reader.valueOf(block = block) as? PropertyValue.Items
-        )?.items?.distinct()
+    )?.items?.distinct()
 
     companion object {
         private const val ITEM_PREFIX = "  - "

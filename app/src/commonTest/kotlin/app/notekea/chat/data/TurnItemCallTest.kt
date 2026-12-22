@@ -8,11 +8,11 @@ import kotlin.test.assertEquals
 class TurnItemCallTest {
     @Test
     fun `a move that prepared a change is kept as one in the history`() {
-        val call = TurnItem.Call(name = "write_note", target = "Perfil", isChange = true)
+        val call = TurnItem.Call("write_note", "Perfil", true)
 
         assertEquals(
-            expected = call,
-            actual = TurnItemMappers.toDomain(dto = TurnItemMappers.toDto(item = call))
+            call,
+            TurnItemMappers.toDomain(TurnItemMappers.toDto(call))
         )
     }
 }

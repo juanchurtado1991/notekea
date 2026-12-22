@@ -11,6 +11,6 @@ interface DocumentReader {
     suspend fun read(
         vaultPath: String,
         path: RelativePath,
-        format: DocumentFormat? = DocumentFormat.of(path = path)
+        format: DocumentFormat? = DocumentFormat.of(path)
     ): Outcome<DocumentText, DocumentError>
 }

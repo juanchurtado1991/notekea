@@ -19,10 +19,10 @@ fun ModelManagerScreen(
     val state by viewModel.state.collectAsState()
 
     ModelManagerContent(
-        state = state,
-        onIntent = viewModel::onIntent,
-        modifier = modifier,
-        spotlight = spotlight
+        state,
+        viewModel::onIntent,
+        modifier,
+        spotlight
     )
 }
 
@@ -30,6 +30,6 @@ fun ModelManagerScreen(
 @Composable
 private fun ModelManagerScreenPreview() {
     NotekeaPreviewThemes {
-        ModelManagerContent(state = ModelManagerSamples.notInstalled, onIntent = {})
+        ModelManagerContent(ModelManagerSamples.notInstalled, {})
     }
 }

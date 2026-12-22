@@ -46,58 +46,58 @@ internal fun ChatTasks(
         isGoing && entry.step == ChatStep.WORKING
     }
 
-    val folded = TaskLines.folded(moves = moves)
+    val folded = TaskLines.folded(moves)
 
     // A reply of the chat's own (a greeting, help) made no move: nothing to fold.
     val isHeaderShown = isGoing || folded.isNotEmpty()
 
     // Saved per entry, so steps opened stay open when the list scrolls them away and back.
-    var isOpen by rememberSaveable(entry.id) { mutableStateOf(value = false) }
+    var isOpen by rememberSaveable(entry.id) { mutableStateOf(false) }
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         memory.forEach { line ->
             ChatMemoryStep(
-                text = taskTextOf(line = line),
-                onForget = { onMemoryForget(line.target) }
+                taskTextOf(line),
+                { onMemoryForget(line.target) }
             )
         }
 
         if (isHeaderShown) {
             TaskHeader(
-                text = headerOf(
-                    entry = entry,
-                    count = folded.size,
-                    isGoing = isGoing,
-                    going = going
+                headerOf(
+                    entry,
+                    folded.size,
+                    isGoing,
+                    going
                 ),
-                isDone = !isGoing,
-                isOpen = isOpen,
-                onToggle = { isOpen = !isOpen }
+                !isGoing,
+                isOpen,
+                { isOpen = !isOpen }
             )
         }
 
         if (isHeaderShown && isOpen) {
             Column(
-                modifier = Modifier.padding(start = NotekeaDimensions.SpacingL),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                Modifier.padding(start = NotekeaDimensions.SpacingL),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
             ) {
                 entry.passed.forEach {
-                    TaskLine(text = stepTextOf(step = it).removeSuffix(suffix = ELLIPSIS))
+                    TaskLine(stepTextOf(step = it).removeSuffix(ELLIPSIS))
                 }
 
                 folded.forEach { (line, times) ->
                     TaskLine(
-                        text = taskTextOf(line = line),
-                        times = times,
-                        isDone = line !== going
+                        taskTextOf(line),
+                        times,
+                        line !== going
                     )
                 }
 
                 val isStepShown = isGoing && going == null
-                if (isStepShown) TaskLine(text = stepTextOf(step = entry.step), isDone = false)
+                if (isStepShown) TaskLine(stepTextOf(entry.step), isDone = false)
             }
         }
     }
@@ -111,10 +111,10 @@ private fun headerOf(
     isGoing: Boolean,
     going: AgentMoveLine?
 ): String {
-    val now = going?.let { taskTextOf(line = it) } ?: stepTextOf(step = entry.step)
+    val now = going?.let { taskTextOf(it) } ?: stepTextOf(entry.step)
     val detail = if (isGoing) now else replyString(Res.string.chat_goal_steps, count)
-    val goal = entry.goal?.let { goalTextOf(goal = it) }
-    return listOfNotNull(goal, detail).joinToString(separator = " · ")
+    val goal = entry.goal?.let { goalTextOf(it) }
+    return listOfNotNull(goal, detail).joinToString(" · ")
 }
 
 @Preview
@@ -122,13 +122,13 @@ private fun headerOf(
 private fun ChatTasksPreview() {
     NotekeaPreviewThemes {
         ChatTasks(
-            entry = ChatPreviewData.writing.copy(
+            ChatPreviewData.writing.copy(
                 step = ChatStep.WORKING,
                 passed = listOf(ChatStep.PLANNING),
                 goal = ChatGoal.LOOK,
                 moves = listOf(
-                    AgentMoveLine(move = SearchTool.NAME, target = "sleep"),
-                    AgentMoveLine(move = ReadTool.NAME, target = "Atomic Habits")
+                    AgentMoveLine(SearchTool.NAME, "sleep"),
+                    AgentMoveLine(ReadTool.NAME, "Atomic Habits")
                 )
             )
         )

@@ -21,17 +21,17 @@ class SyncEngines(
     private val edits: VaultEdits,
     dispatchers: AppDispatchers
 ) : VaultSyncs {
-    private val scope = CoroutineScope(context = SupervisorJob() + dispatchers.io)
+    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val engines = mutableMapOf<String, VaultSync>()
 
-    override fun of(vaultPath: String): VaultSync = engines.getOrPut(key = vaultPath) {
+    override fun of(vaultPath: String): VaultSync = engines.getOrPut(vaultPath) {
         SyncEngine(
-            vaultPath = vaultPath,
-            repository = repository,
-            tokens = tokens,
-            settingsStore = settingsStore,
-            edits = edits,
-            scope = scope
+            vaultPath,
+            repository,
+            tokens,
+            settingsStore,
+            edits,
+            scope
         )
     }
 }

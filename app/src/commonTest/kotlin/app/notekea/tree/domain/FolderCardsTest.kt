@@ -17,18 +17,16 @@ class FolderCardsTest {
             "Recipes/Arepas.md",
             "Recipes/Drinks/Coffee.md",
             "Welcome.md"
-        )
-            .fold(initial = VaultTree.EMPTY) { tree, path ->
-                tree.withNote(
-                    note = NoteEntry(file = file(path = path), metadata = NoteMetadata.NONE)
-                )
-            }
-            .withAttachment(file = file(path = "Recipes/Menu 10.pdf"))
-            .withAttachment(file = file(path = "Recipes/Menu 9.png"))
-            .withFolder(path = RelativePath(value = "Recipes/Breakfast"))
+        ).fold(initial = VaultTree.EMPTY) { tree, path ->
+            tree.withNote(
+                NoteEntry(file(path), NoteMetadata.NONE)
+            )
+        }.withAttachment(file = file("Recipes/Menu 10.pdf"))
+            .withAttachment(file = file("Recipes/Menu 9.png"))
+            .withFolder(RelativePath("Recipes/Breakfast"))
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Recipes/Breakfast" to FolderCard.Kind.FOLDER,
                 "Recipes/Drinks" to FolderCard.Kind.FOLDER,
                 "Recipes/Arepas.md" to FolderCard.Kind.NOTE,
@@ -36,8 +34,8 @@ class FolderCardsTest {
                 "Recipes/Menu 10.pdf" to FolderCard.Kind.FILE,
                 "Recipes/Pasta.md" to FolderCard.Kind.NOTE
             ),
-            actual = FolderCards(naturalNameComparator = NaturalNameComparator())
-                .of(folder = RelativePath(value = "Recipes"), tree = tree)
+            FolderCards(naturalNameComparator = NaturalNameComparator())
+                .of(folder = RelativePath("Recipes"), tree = tree)
                 .map {
                     it.path.value to it.kind
                 }

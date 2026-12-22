@@ -19,11 +19,11 @@ class NotekeaOptionRowTest {
 
         runComposeUiTest {
             setContent {
-                NotekeaTheme(darkTheme = true) {
-                    Box(modifier = Modifier.width(width = widthDp.dp)) {
+                NotekeaTheme(true) {
+                    Box(Modifier.width(widthDp.dp)) {
                         NotekeaOptionRow(
-                            title = "Esta página y sus enlaces",
-                            onClick = {},
+                            "Esta página y sus enlaces",
+                            {},
                             supportingText = "Un nivel: las páginas que enlaza esta página",
                             trailing = "15 páginas",
                             badge = BADGE,
@@ -34,7 +34,7 @@ class NotekeaOptionRowTest {
             }
 
             // Unmerged: the row is one button, and merged the badge is the whole row.
-            height = onNodeWithText(text = BADGE, useUnmergedTree = true)
+            height = onNodeWithText(BADGE, useUnmergedTree = true)
                 .fetchSemanticsNode()
                 .size
                 .height
@@ -46,8 +46,8 @@ class NotekeaOptionRowTest {
     @Test
     fun `the badge stays on one line in a narrow panel`() {
         assertEquals(
-            expected = badgeHeightAt(widthDp = WIDE_DP),
-            actual = badgeHeightAt(widthDp = NARROW_DP)
+            badgeHeightAt(WIDE_DP),
+            badgeHeightAt(NARROW_DP)
         )
     }
 

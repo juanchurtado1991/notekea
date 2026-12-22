@@ -37,7 +37,7 @@ import kotlin.test.assertEquals
 class TurnEndTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     // Fails the first call of the loop's model, then replies as [engine] does.
     private val failingOnce = object : LlmEngine by engine {
@@ -47,20 +47,20 @@ class TurnEndTest {
             messages: List<ChatMessage>,
             options: GenerationOptions
         ): Flow<String> {
-            val isCall = messages.first().text.startsWith(prefix = CALLS)
-            if (!isCall || hasFailed) return engine.generate(messages = messages, options = options)
+            val isCall = messages.first().text.startsWith(CALLS)
+            if (!isCall || hasFailed) return engine.generate(messages, options)
 
             hasFailed = true
 
             return flow {
-                throw LlmException(error = LlmError.EngineFailed)
+                throw LlmException(LlmError.EngineFailed)
             }
         }
     }
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
-            WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()),
+        mapOf(
+            WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()),
             WorkKind.WRITE to listOf(
                 DateTool(),
                 ChangeTools.createNote,
@@ -68,7 +68,7 @@ class TurnEndTest {
                 AnswerTool()
             ),
             WorkKind.ORGANIZE to listOf(
-                ReadTool(noteTextCache = cache),
+                ReadTool(cache),
                 ChangeTools.addTag,
                 ProposeTool(),
                 AnswerTool()
@@ -78,15 +78,15 @@ class TurnEndTest {
 
     // The model makes [calls] in turn, then [last] for every call after them.
     private fun script(work: String, calls: List<String>, last: String, marks: String = "") {
-        val left = ArrayDeque(elements = calls)
+        val left = ArrayDeque(calls)
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: last
-                asked.startsWith(prefix = REVIEW) -> marks
+                asked.startsWith("You say how a request") -> """{"work":"$work","skill":"none"}"""
+                asked.startsWith(CALLS) -> left.removeFirstOrNull() ?: last
+                asked.startsWith(REVIEW) -> marks
                 "template: the words" in asked -> """{"template":"the template","holds":""}"""
                 else -> WRITTEN
             }
@@ -99,182 +99,179 @@ class TurnEndTest {
         language: String? = null,
         notes: List<String> = listOf("Books/Dune.md", "Books/Sapiens.md")
     ): List<AgentStep> = loopTurn(engine = model, cache = cache, toolsets = toolsets)(
-        task = task,
-        vaultPath = VAULT,
-        notes = notes.map { entry(path = it) },
-        context = ActionContext(
-            today = "2026-12-01",
+        task,
+        VAULT,
+        notes.map { entry(it) },
+        ActionContext(
+            "2026-12-01",
             notes = listOf("Books/Dune", "Books/Sapiens"),
             language = language
         ),
-        openNote = null
+        null
     ).toList()
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter { it.first().text.startsWith(prefix = CALLS) }
+        .filter { it.first().text.startsWith(CALLS) }
         .map { it.last().text }
 
     @Test
     fun `changes left when the next call cannot be read are reviewed before the card`() = runTest {
         script(
-            work = "organize",
-            calls = listOf("""{"tool":"add_tag","notes":["Dune","Sapiens"],"tag":"later"}"""),
-            last = "not a call",
-            marks = """{"N1":"yes","N2":"no"}"""
+            "organize",
+            listOf("""{"tool":"add_tag","notes":["Dune","Sapiens"],"tag":"later"}"""),
+            "not a call",
+            """{"N1":"yes","N2":"no"}"""
         )
 
         val card = run(task = "tag the books I rated 4 with later").last() as AgentStep.Proposed
 
         assertEquals(
-            expected = listOf("Dune"),
-            actual = card.steps.single().notes.map { it.nameWithoutExtension }
+            listOf("Dune"),
+            card.steps
+                .single()
+                .notes
+                .map { it.nameWithoutExtension }
         )
     }
 
     // Held-out 20 (2026-12-12): the card's note from a template is dated the day the date tool read, though the
     // note was proposed before the date was read.
     @Test
-    fun `the card's note from a template is dated the day read, whatever the order of the calls`() =
-        runTest {
-            script(
-                work = "write",
-                calls = listOf(
-                    """{"tool":"create_note","title":"Call with Marta","template":"Templates/Meeting"}""",
-                    """{"tool":"date","phrase":"tomorrow"}"""
-                ),
-                last = """{"tool":"propose","summary":""}"""
-            )
+    fun `the card's note from a template is dated the day read, whatever the order of the calls`() = runTest {
+        script(
+            "write",
+            listOf(
+                """{"tool":"create_note","title":"Call with Marta","template":"Templates/Meeting"}""",
+                """{"tool":"date","phrase":"tomorrow"}"""
+            ),
+            """{"tool":"propose","summary":""}"""
+        )
 
-            val card = run(
-                task = "make a meeting note for my call w marta tomorrow, use the template",
-                notes = listOf("Templates/Meeting.md")
-            ).last() as AgentStep.Proposed
+        val card = run(
+            task = "make a meeting note for my call w marta tomorrow, use the template",
+            notes = listOf("Templates/Meeting.md")
+        ).last() as AgentStep.Proposed
 
-            assertEquals(
-                expected = "2026-12-02",
-                actual = card.steps.single().due
-            )
-        }
+        assertEquals(
+            "2026-12-02",
+            card.steps.single().due
+        )
+    }
 
     // The chart probe: a Spanish request's card said "The flowchart … has been created" in English.
     @Test
-    fun `a card's line in another language than the person's is left out, one in theirs kept`() =
-        runTest {
-            val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+    fun `a card's line in another language than the person's is left out, one in theirs kept`() = runTest {
+        val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
 
-            val summaries = listOf(
-                "Added the tag later to Dune.",
-                "Añadí la etiqueta later a Dune, como pediste."
+        val summaries = listOf(
+            "Added the tag later to Dune.",
+            "Añadí la etiqueta later a Dune, como pediste."
+        )
+
+        val said = summaries.map { summary ->
+            script(
+                "organize",
+                listOf(tagged),
+                """{"tool":"propose","summary":"$summary"}"""
             )
 
-            val said = summaries.map { summary ->
-                script(
-                    work = "organize",
-                    calls = listOf(tagged),
-                    last = """{"tool":"propose","summary":"$summary"}"""
-                )
-
-                (
-                    run(
-                        task = "etiqueta Dune con later",
-                        language = "Spanish"
-                    ).last() as AgentStep.Proposed
-                    ).summary
-            }
-
-            assertEquals(
-                expected = listOf("", summaries.last()),
-                actual = said
-            )
+            (
+                run(
+                    task = "etiqueta Dune con later",
+                    language = "Spanish"
+                ).last() as AgentStep.Proposed
+            ).summary
         }
+
+        assertEquals(
+            listOf("", summaries.last()),
+            said
+        )
+    }
 
     // Practice 20 and 22 (2026-12-15): "cuánta agua llevan? y cambia el reposo" showed the change alone. A task of
     // changes alone is given no answer to fill, and a line that quotes an English note is still Spanish.
     @Test
-    fun `a card says the answer to a question asked beside its changes, else its line, quotes and all`() =
-        runTest {
-            val answer = "El libro de Dune lo escribió Frank Herbert."
-            val summary = "Cambié la línea 'The spice is in the sand and this is the note' de Dune."
-            val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+    fun `a card says the answer to a question asked beside its changes, else its line, quotes and all`() = runTest {
+        val answer = "El libro de Dune lo escribió Frank Herbert."
+        val summary = "Cambié la línea 'The spice is in the sand and this is the note' de Dune."
+        val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
 
-            val said = listOf(
-                "quién escribió Dune? y etiquétalo con later" to """"answer":"$answer",""",
-                "etiqueta Dune con later" to ""
-            ).map { (task, answered) ->
-                script(
-                    work = "organize",
-                    calls = listOf(tagged),
-                    last = """{"tool":"propose",$answered"summary":"$summary"}"""
-                )
-
-                val card = run(task = task, language = "Spanish").last() as AgentStep.Proposed
-                card.summary
-            }
-
-            assertEquals(
-                expected = listOf(answer, summary),
-                actual = said
-            )
-        }
-
-    @Test
-    fun `an answer after a refused change is written from what the model concluded, told nothing changed`() =
-        runTest {
-            store.texts[RelativePath(value = "Books/Sapiens.md")] = "# Sapiens\n\ntags: read"
-
+        val said = listOf(
+            "quién escribió Dune? y etiquétalo con later" to """"answer":"$answer",""",
+            "etiqueta Dune con later" to ""
+        ).map { (task, answered) ->
             script(
-                work = "organize",
-                calls = listOf(
-                    """{"tool":"read","note":"Books/Sapiens"}""",
-                    """{"tool":"add_tag","notes":"Books/Nowhere","tag":"read"}""",
-                    """{"tool":"answer","text":"$CONCLUDED"}"""
-                ),
-                last = """{"tool":"answer","text":"$CONCLUDED"}"""
+                "organize",
+                listOf(tagged),
+                """{"tool":"propose",$answered"summary":"$summary"}"""
             )
 
-            run(task = "tag Sapiens with read")
-
-            val written = engine.generated.last().joinToString(separator = "\n") { it.text }
-
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(CONCLUDED in written, TurnEnd.NOTHING_CHANGED in written)
-            )
+            val card = run(task = task, language = "Spanish").last() as AgentStep.Proposed
+            card.summary
         }
+
+        assertEquals(
+            listOf(answer, summary),
+            said
+        )
+    }
 
     @Test
-    fun `a call the model failed to give is asked again without telling it the call could not be read`() =
-        runTest {
-            script(
-                work = "ask",
-                calls = emptyList(),
-                last = """{"tool":"answer","text":"$NONE_READ"}"""
-            )
+    fun `an answer after a refused change is written from what the model concluded, told nothing changed`() = runTest {
+        store.texts[RelativePath("Books/Sapiens.md")] = "# Sapiens\n\ntags: read"
 
-            val last = run(task = "which books have I read?", model = failingOnce).last()
+        script(
+            "organize",
+            listOf(
+                """{"tool":"read","note":"Books/Sapiens"}""",
+                """{"tool":"add_tag","notes":"Books/Nowhere","tag":"read"}""",
+                """{"tool":"answer","text":"$CONCLUDED"}"""
+            ),
+            """{"tool":"answer","text":"$CONCLUDED"}"""
+        )
 
-            assertEquals(
-                expected = listOf<Any>(AgentStep.Finished(summary = NONE_READ), false),
-                actual = listOf(
-                    last,
-                    callPrompts().any {
-                        LoopPrompt.UNREAD in it
-                    }
-                )
-            )
-        }
+        run("tag Sapiens with read")
+
+        val written = engine.generated.last().joinToString("\n") { it.text }
+
+        assertEquals(
+            listOf(true, true),
+            listOf(CONCLUDED in written, TurnEnd.NOTHING_CHANGED in written)
+        )
+    }
 
     @Test
-    fun `a model that failed once and then replied ends a turn that found nothing as stopped, not failed`() =
-        runTest {
-            script(work = "ask", calls = listOf("""{"tool":"nowhere"}"""), last = "not a call")
+    fun `a call the model failed to give is asked again without telling it the call could not be read`() = runTest {
+        script(
+            "ask",
+            emptyList(),
+            """{"tool":"answer","text":"$NONE_READ"}"""
+        )
 
-            assertEquals(
-                expected = AgentStep.Stopped(problem = null),
-                actual = run(task = "which books have I read?", model = failingOnce).last()
+        val last = run("which books have I read?", failingOnce).last()
+
+        assertEquals(
+            listOf<Any>(AgentStep.Finished(NONE_READ), false),
+            listOf(
+                last,
+                callPrompts().any {
+                    LoopPrompt.UNREAD in it
+                }
             )
-        }
+        )
+    }
+
+    @Test
+    fun `a model that failed once and then replied ends a turn that found nothing as stopped, not failed`() = runTest {
+        script("ask", listOf("""{"tool":"nowhere"}"""), "not a call")
+
+        assertEquals(
+            AgentStep.Stopped(null),
+            run("which books have I read?", failingOnce).last()
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

@@ -15,10 +15,10 @@ object MemoryEdit {
 
         val lines = note.ifBlank { "$TITLE\n" }.trimEnd().lines()
 
-        val clash = clashOf(lines = lines, new = line, section = section)
+        val clash = clashOf(lines, line, section)
 
         if (clash != null) {
-            return replacing(lines = lines, at = clash, written = written)
+            return replacing(lines, clash, written)
         }
 
         val heading = lines.indexOfFirst {
@@ -28,13 +28,13 @@ object MemoryEdit {
         if (heading < 0) return (lines + "" + "## ${section.heading}" + written).joined()
 
         val end = (heading + 1 until lines.size).firstOrNull {
-            LineMarks.of(line = lines[it].trim()).isHeading
+            LineMarks.of(lines[it].trim()).isHeading
         }
             ?: lines.size
 
         val last = (heading + 1 until end).lastOrNull { lines[it].isNotBlank() } ?: heading
 
-        return (lines.take(n = last + 1) + written + lines.drop(n = last + 1)).joined()
+        return (lines.take(n = last + 1) + written + lines.drop(last + 1)).joined()
     }
 
     /**
@@ -51,19 +51,19 @@ object MemoryEdit {
         val old = MemoryNote
             .linesOf(text = note)
             .firstOrNull {
-                it.section == section && it.text.startsWith(prefix = prefix)
+                it.section == section && it.text.startsWith(prefix)
             }
 
         // Only [section]'s line is cleared: the same words kept under another heading stay.
-        val cleared = old?.let { forgotten(note = note, line = it.text, section = section) } ?: note
+        val cleared = old?.let { forgotten(note, it.text, section) } ?: note
 
         if (value.isBlank()) return cleared
 
         return remembered(
-            note = cleared,
-            line = prefix + value.trim(),
-            section = section,
-            origin = origin
+            cleared,
+            prefix + value.trim(),
+            section,
+            origin
         )
     }
 
@@ -71,9 +71,8 @@ object MemoryEdit {
     fun fieldOf(note: String, section: MemorySection, prefix: String): String = MemoryNote
         .linesOf(text = note)
         .firstOrNull {
-            it.section == section && it.text.startsWith(prefix = prefix)
-        }
-        ?.text
+            it.section == section && it.text.startsWith(prefix)
+        }?.text
         ?.removePrefix(prefix = prefix)
         .orEmpty()
 
@@ -83,7 +82,7 @@ object MemoryEdit {
      */
     fun forgotten(note: String, line: String, section: MemorySection? = null): String {
         val lines = note.lines()
-        val sections = sectionsOf(lines = lines)
+        val sections = sectionsOf(lines)
 
         val kept = lines.filterIndexed { index, written ->
             val isInSection = section == null || sections[index] == section
@@ -104,28 +103,27 @@ object MemoryEdit {
      * clash: a line of another section was overwritten when it happened to read like one of [section] (bug hunt S9).
      */
     private fun clashOf(lines: List<String>, new: String, section: MemorySection): Int? {
-        val sections = sectionsOf(lines = lines)
+        val sections = sectionsOf(lines)
 
         return lines.indices.firstOrNull {
-            sections[it] == section && isClash(old = lines[it], new = new, section = section)
+            sections[it] == section && isClash(lines[it], new, section)
         }
     }
 
     /** The section each of [lines] is under. */
     private fun sectionsOf(lines: List<String>): List<MemorySection> = lines
         .runningFold(initial = MemorySection.OTHER) { current, written ->
-            MemorySection.ofHeadingLine(line = written) ?: current
-        }
-        .drop(n = 1)
+            MemorySection.ofHeadingLine(written) ?: current
+        }.drop(1)
 
     // A name said again in People and names, whichever of a line's names it is, or the same site again in Sources.
     private fun isClash(old: String, new: String, section: MemorySection): Boolean {
-        val text = textOf(written = old) ?: return false
+        val text = textOf(old) ?: return false
 
         return when (section) {
             MemorySection.PEOPLE -> {
-                val before = namesOf(text = text)
-                val after = namesOf(text = new)
+                val before = namesOf(text)
+                val after = namesOf(new)
 
                 before.any {
                     it in after
@@ -133,9 +131,9 @@ object MemoryEdit {
             }
 
             MemorySection.SOURCES -> {
-                val before = DOMAIN.find(input = text)?.value
-                val after = DOMAIN.find(input = new)?.value
-                before != null && before.equals(other = after, ignoreCase = true)
+                val before = DOMAIN.find(text)?.value
+                val after = DOMAIN.find(new)?.value
+                before != null && before.equals(after, true)
             }
 
             else -> {
@@ -148,13 +146,12 @@ object MemoryEdit {
         section = MemorySection.PEOPLE,
         text = text,
         origin = null
-    )
-        .names
+    ).names
         .map { it.said.lowercase() }
         .toSet()
 
     private fun textOf(written: String): String? = LineMarks
-        .of(line = written.trim())
+        .of(written.trim())
         .bulletText
         ?.replace(regex = ORIGIN, replacement = "")
         ?.trim()
@@ -163,13 +160,13 @@ object MemoryEdit {
         lines: List<String>,
         at: Int,
         written: String
-    ): String = (lines.take(n = at) + written + lines.drop(n = at + 1)).joined()
+    ): String = (lines.take(n = at) + written + lines.drop(at + 1)).joined()
 
     private fun List<String>.joined(): String = joinToString(separator = "\n") + "\n"
 
-    private val ORIGIN = Regex(pattern = "<!--(.*?)-->")
+    private val ORIGIN = Regex("<!--(.*?)-->")
     private val DOMAIN = Regex(
-        pattern = "[a-z0-9*][a-z0-9.-]*\\.[a-z]{2,}",
-        option = RegexOption.IGNORE_CASE
+        "[a-z0-9*][a-z0-9.-]*\\.[a-z]{2,}",
+        RegexOption.IGNORE_CASE
     )
 }

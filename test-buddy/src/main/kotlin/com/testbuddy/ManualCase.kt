@@ -30,10 +30,9 @@ public class ManualCase internal constructor(
                 list.isEmpty() -> listOf(line.trim())
                 else -> list.dropLast(n = 1) + (list.last() + " " + line.trim()).trim()
             }
-        }
-        .filter { it.isNotBlank() }
+        }.filter { it.isNotBlank() }
 
     private companion object {
-        val STEP_NUMBER = Regex(pattern = "^\\s*\\d+\\.\\s+")
+        val STEP_NUMBER = Regex("^\\s*\\d+\\.\\s+")
     }
 }

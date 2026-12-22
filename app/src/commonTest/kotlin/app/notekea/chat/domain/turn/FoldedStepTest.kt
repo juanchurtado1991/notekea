@@ -26,23 +26,24 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The step's prompt shown less on purpose (`docs/agent-step-memory.md`): with a memory, a long result before the
- * last three is folded to its first line, and a read made again gets it back whole, not "its result is above".
+ * The step's prompt shown less on purpose (`docs/agent-loop.md`, "A memory of the turn's steps"): with a memory, a long
+ * result before the last three is folded to its first line, and a read made again gets it back whole, not "its result
+ * is above".
  */
 class FoldedStepTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val lease = RelativePath(value = "Home/Lease.md")
+    private val lease = RelativePath("Home/Lease.md")
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ASK to listOf(
-                    ReadTool(noteTextCache = cache),
+                    ReadTool(cache),
                     CalculateTool(),
                     AnswerTool()
                 )
@@ -54,19 +55,19 @@ class FoldedStepTest {
 
     @Test
     fun `a long old result is folded, and read again it is shown whole`() = runTest {
-        val rent = "The rent is 950 euros a month. ".repeat(n = 30)
+        val rent = "The rent is 950 euros a month. ".repeat(30)
         store.texts[lease] = "# Lease\n\n## Rent\n$rent"
         script()
         run()
 
         val prompts = engine
             .generated
-            .filter { it.first().text.startsWith(prefix = CALLS) }
+            .filter { it.first().text.startsWith(CALLS) }
             .map { it.last().text }
 
         assertEquals(
-            expected = listOf(false, true, true),
-            actual = listOf(
+            listOf(false, true, true),
+            listOf(
                 FOLDED in prompts[3],
                 FOLDED in prompts[4],
                 "its result was kept aside, so here it is whole" in prompts[5]
@@ -76,7 +77,7 @@ class FoldedStepTest {
 
     private fun script() {
         val calls = ArrayDeque(
-            elements = listOf(
+            listOf(
                 """{"tool":"read","note":"Lease"}""",
                 """{"tool":"calculate","expression":"1 + 1"}""",
                 """{"tool":"calculate","expression":"2 + 2"}""",
@@ -90,19 +91,19 @@ class FoldedStepTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = CALLS) -> calls.removeFirst()
+                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(CALLS) -> calls.removeFirst()
                 else -> "The rent is **11,400 euros** a year."
             }
         }
     }
 
     private suspend fun run() = runTurn(
-        task = "how much is the rent a year?",
-        vaultPath = VAULT,
-        notes = listOf(entry(path = lease.value)),
-        context = ActionContext(today = "2026-11-16", notes = listOf("Home/Lease")),
-        openNote = null
+        "how much is the rent a year?",
+        VAULT,
+        listOf(entry(lease.value)),
+        ActionContext("2026-11-16", notes = listOf("Home/Lease")),
+        null
     ).toList()
 
     private companion object {

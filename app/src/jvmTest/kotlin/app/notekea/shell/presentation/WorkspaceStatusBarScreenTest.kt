@@ -28,7 +28,7 @@ class WorkspaceStatusBarScreenTest {
     @Test
     fun `the bar says where the note is, the scan, the cursor in the file, words and save state`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Playground Vault",
                 "Editor",
                 "Tasks and callouts",
@@ -37,7 +37,7 @@ class WorkspaceStatusBarScreenTest {
                 "236 words",
                 "Saved"
             ) to listOf("Playground Vault", "Editor", "Tasks and callouts", "6:6", "Saved"),
-            actual = texts(isPlain = false) to texts(isPlain = true)
+            texts(isPlain = false) to texts(true)
         )
     }
 
@@ -47,7 +47,7 @@ class WorkspaceStatusBarScreenTest {
         val editor = EditorState(
             bodyStartLine = 3,
             info = NoteInfo(
-                stats = NoteStats(
+                NoteStats(
                     words = 236,
                     links = 0,
                     tags = 2,
@@ -58,27 +58,27 @@ class WorkspaceStatusBarScreenTest {
         )
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     WorkspaceStatusBar(
-                        vaultName = VAULT,
-                        isLoading = !isPlain,
-                        onReveal = {},
-                        path = RelativePath(value = NOTE),
+                        VAULT,
+                        !isPlain,
+                        {},
+                        path = RelativePath(NOTE),
                         kind = TabKind.NOTE,
                         editor = editor,
                         buffer = TextFieldState(
-                            initialText = BODY,
-                            initialSelection = TextRange(index = CURSOR)
+                            BODY,
+                            TextRange(CURSOR)
                         )
                     )
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 texts = scene
                     .semanticsOwners
-                    .flatMap { it.getAllSemanticsNodes(mergingEnabled = false) }
+                    .flatMap { it.getAllSemanticsNodes(false) }
                     .mapNotNull { node ->
                         node
                             .config

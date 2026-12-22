@@ -8,14 +8,14 @@ class FakeTool(
     override val effect: ToolEffect = ToolEffect.READS
 ) : ChatTool {
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
-        val note = call.text(name = NOTE)
-        return context.pathOf(name = note) ?: note
+        val note = call.text(NOTE)
+        return context.pathOf(note) ?: note
     }
 
     override suspend fun run(
         call: ToolCall,
         context: ToolContext
-    ): ToolResult = ToolResult(forModel = "$name ${call.text(name = NOTE)}".trim())
+    ): ToolResult = ToolResult("$name ${call.text(NOTE)}".trim())
 
     private companion object {
         const val NOTE = "note"

@@ -10,11 +10,11 @@ class FigureValuesTest {
         val text = "Paid 1,234.50 in May, 38,5 in June, and 2.500."
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("1,234.50", "38,5", "2.500"),
                 listOf(1_234.5, 38.5, 2_500.0)
             ),
-            actual = listOf(FigureValues.writtenIn(text = text), FigureValues.allIn(text = text))
+            listOf(FigureValues.writtenIn(text), FigureValues.allIn(text))
         )
     }
 }

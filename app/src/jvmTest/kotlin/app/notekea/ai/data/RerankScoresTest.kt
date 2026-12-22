@@ -10,8 +10,8 @@ class RerankScoresTest {
             """{"document":"a","index":0,"score":3.25e0,"tokens_evaluated":8}]"""
 
         assertEquals(
-            expected = listOf(3.25f, -2.5f),
-            actual = RerankScores.parse(json = json, count = 2)
+            listOf(3.25f, -2.5f),
+            RerankScores.parse(json, 2)
         )
     }
 
@@ -20,8 +20,8 @@ class RerankScoresTest {
         val json = """[{"document":"say \"index\": 7 and \"score\": 99","index":0,"score":1.5}]"""
 
         assertEquals(
-            expected = listOf(1.5f, Float.NEGATIVE_INFINITY),
-            actual = RerankScores.parse(json = json, count = 2)
+            listOf(1.5f, Float.NEGATIVE_INFINITY),
+            RerankScores.parse(json, 2)
         )
     }
 }

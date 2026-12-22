@@ -6,82 +6,82 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFishingCharterChanges {
     val all = listOf(
         change(
-            task = "add buy 10 bags of ice for the 14th to my to do list",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("To do", "10 bags of ice")
+            "add buy 10 bags of ice for the 14th to my to do list",
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("To do", "10 bags of ice")
         ),
         change(
-            task = "pelican grove paid invoice PG-1108, mark their balance as paid",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("Pelican Grove Realty", "balance")
+            "pelican grove paid invoice PG-1108, mark their balance as paid",
+            Kind.DOCUMENT,
+            listOf("read", "set_property", "propose"),
+            listOf("Pelican Grove Realty", "balance")
         ),
         change(
-            task = "tag marisol's note #rebooked",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_tag", "propose"),
-            holds = listOf("Marisol Vega", "rebooked")
+            "tag marisol's note #rebooked",
+            Kind.DOCUMENT,
+            listOf("read", "add_tag", "propose"),
+            listOf("Marisol Vega", "rebooked")
         ),
         change(
-            task = "make a new note in Clients called Bill Ostrander trips with all his " +
+            "make a new note in Clients called Bill Ostrander trips with all his " +
                 "booked trips from now through next may, date and trip type",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "read", "write_note", "propose"),
-            holds = listOf("Bill Ostrander trips", "offshore", "tarpon"),
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "read", "write_note", "propose"),
+            listOf("Bill Ostrander trips", "offshore", "tarpon"),
             lacks = listOf("Bill Hanley")
         ),
         change(
-            task = "move the waitlist into Admin",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "move", "propose"),
-            holds = listOf("Waitlist", "Admin")
+            "move the waitlist into Admin",
+            Kind.DOCUMENT,
+            listOf("search", "move", "propose"),
+            listOf("Waitlist", "Admin")
         ),
         change(
-            task = "rename Tarpon season 2027 to Tarpon season May 2027",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Tarpon season May 2027")
+            "rename Tarpon season 2027 to Tarpon season May 2027",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Tarpon season May 2027")
         ),
         change(
-            task = "Bill Ostrander just paid the 400 deposit for the 19th, " +
+            "Bill Ostrander just paid the 400 deposit for the 19th, " +
                 "update the november bookings",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("November 2026", "400")
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("November 2026", "400")
         ),
         change(
-            task = "tag every client note whose balance is unpaid with #balance-due",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "add_tag", "add_tag", "propose"),
-            holds = listOf("Pelican Grove Realty", "Whitcomb", "balance-due"),
+            "tag every client note whose balance is unpaid with #balance-due",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "add_tag", "add_tag", "propose"),
+            listOf("Pelican Grove Realty", "Whitcomb", "balance-due"),
             lacks = listOf("Bill Hanley", "Marisol Vega")
         ),
         change(
-            task = "renewed my CPR cert, new expiry is 2028-12-03, update it",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Licenses", "2028-12-03")
+            "renewed my CPR cert, new expiry is 2028-12-03, update it",
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Licenses", "2028-12-03")
         ),
         change(
-            task = "kenny's working the 14th, add a row for him in november crew pay " +
+            "kenny's working the 14th, add a row for him in november crew pay " +
                 "at his rate, not paid yet",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Crew pay November", "200"),
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Crew pay November", "200"),
             lacks = listOf("$180")
         ),
         change(
-            task = "give the 11-08 catch log a rating of 4",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "set_property", "propose"),
-            holds = listOf("2026-11-08", "rating")
+            "give the 11-08 catch log a rating of 4",
+            Kind.DOCUMENT,
+            listOf("search", "set_property", "propose"),
+            listOf("2026-11-08", "rating")
         ),
         change(
-            task = "bookmark the insurance policy",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "bookmark", "propose"),
-            holds = listOf("Insurance policy")
+            "bookmark the insurance policy",
+            Kind.DOCUMENT,
+            listOf("search", "bookmark", "propose"),
+            listOf("Insurance policy")
         )
     )
 }

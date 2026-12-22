@@ -11,16 +11,16 @@ class SettingsUiZoomStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : UiZoomStore {
-    override suspend fun scale(): Float = withContext(context = dispatchers.io) {
+    override suspend fun scale(): Float = withContext(dispatchers.io) {
         UiZoomLevels.clamp(
-            scale = settings.getFloat(key = SCALE_KEY, defaultValue = UiZoomLevels.DEFAULT)
+            settings.getFloat(SCALE_KEY, UiZoomLevels.DEFAULT)
         )
     }
 
-    override suspend fun setScale(scale: Float) = withContext(context = dispatchers.io) {
+    override suspend fun setScale(scale: Float) = withContext(dispatchers.io) {
         settings.putFloat(
-            key = SCALE_KEY,
-            value = UiZoomLevels.clamp(scale = scale)
+            SCALE_KEY,
+            UiZoomLevels.clamp(scale)
         )
     }
 

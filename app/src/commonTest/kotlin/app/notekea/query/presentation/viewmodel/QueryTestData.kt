@@ -51,27 +51,27 @@ internal class KeptQuery : QueryPreferencesStore {
 /** The vault the query tests run on: two books with a rating. */
 internal object QueryTestData {
     const val VAULT = "/vault"
-    val DUNE = RelativePath(value = "Books/Dune.md")
+    val DUNE = RelativePath("Books/Dune.md")
 
     fun note(path: RelativePath, rating: String) = NoteEntry(
-        file = NoteFile(path = path, size = null, modifiedAt = null),
-        metadata = NoteMetadata.NONE.copy(
+        NoteFile(path, null, null),
+        NoteMetadata.NONE.copy(
             properties = listOf(
                 NoteProperty(
-                    key = "rating",
-                    value = PropertyValue.Number(text = rating)
+                    "rating",
+                    PropertyValue.Number(rating)
                 )
             )
         )
     )
 
     fun rating(text: String) = NoteProperty(
-        key = "rating",
-        value = PropertyValue.Number(text = text)
+        "rating",
+        PropertyValue.Number(text)
     )
 
     val NOTES = listOf(
-        note(path = DUNE, rating = "5"),
-        note(path = RelativePath("Books/Emma.md"), rating = "2")
+        note(DUNE, "5"),
+        note(RelativePath("Books/Emma.md"), "2")
     )
 }

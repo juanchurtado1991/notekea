@@ -20,13 +20,13 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalPathApi::class)
 class NoteContentOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
     private val vaultPath = vault.toString()
     private val store = OkioNoteContentStore(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = dispatchers,
-        attributes = NioNoteFileAttributes()
+        FileSystem.SYSTEM,
+        dispatchers,
+        NioNoteFileAttributes()
     )
 
     @AfterTest
@@ -36,7 +36,7 @@ class NoteContentOnDiskTest {
 
     @Test
     fun `a note without read permission is there but unreadable, not gone`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         // Windows has no POSIX permissions to take away.
         if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
@@ -46,55 +46,54 @@ class NoteContentOnDiskTest {
         Files.setPosixFilePermissions(file, emptySet())
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.Unreadable(path = NOTE.value)),
-            actual = store.readText(vaultPath = vaultPath, path = NOTE)
+            Outcome.Failure(NotesError.Unreadable(NOTE.value)),
+            store.readText(vaultPath, NOTE)
         )
     }
 
     @Test
     fun `a note with the longest name the disk takes can be saved`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        val longest = RelativePath(value = "a".repeat(n = 252) + ".md")
+        val longest = RelativePath("a".repeat(n = 252) + ".md")
         Files.writeString(vault.resolve(longest.value), TEXT)
 
-        val saved = store.write(vaultPath = vaultPath, path = longest, content = EDITED)
+        val saved = store.write(vaultPath, longest, EDITED)
 
         assertEquals(
-            expected = Outcome.Success(value = Unit) to EDITED,
-            actual =
+            Outcome.Success(value = Unit) to EDITED,
             saved to store.read(vaultPath, longest)
         )
     }
 
     @Test
     fun `a save keeps the permissions of the note it replaces, and a new note is written as usual`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runTest
 
             val file = vault.resolve(NOTE.value).also { Files.writeString(it, TEXT) }
 
             val permissions = PosixFilePermissions.fromString("rw-r-----")
             Files.setPosixFilePermissions(file, permissions)
-            val created = RelativePath(value = "New.md")
+            val created = RelativePath("New.md")
 
-            store.write(vaultPath = vaultPath, path = NOTE, content = EDITED)
+            store.write(vaultPath, NOTE, EDITED)
 
-            store.write(vaultPath = vaultPath, path = created, content = TEXT)
+            store.write(vaultPath, created, TEXT)
 
             assertEquals(
-                expected = permissions,
-                actual = Files.getPosixFilePermissions(file)
+                permissions,
+                Files.getPosixFilePermissions(file)
             )
 
             assertEquals(
-                expected = EDITED,
-                actual = Files.readString(file)
+                EDITED,
+                Files.readString(file)
             )
 
             assertEquals(
-                expected = TEXT,
-                actual = Files.readString(vault.resolve(created.value))
+                TEXT,
+                Files.readString(vault.resolve(created.value))
             )
         }
 
@@ -102,6 +101,6 @@ class NoteContentOnDiskTest {
         private const val EDITED = "# Arepas\n\nEdited.\n"
         private const val TEMP_PREFIX = "notekea-note-content"
         private const val TEXT = "# Arepas\n"
-        private val NOTE = RelativePath(value = "Arepas.md")
+        private val NOTE = RelativePath("Arepas.md")
     }
 }

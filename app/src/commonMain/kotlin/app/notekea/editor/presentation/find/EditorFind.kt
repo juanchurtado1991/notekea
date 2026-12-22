@@ -13,9 +13,9 @@ internal class EditorFind(private val host: EditorHost) {
 
     fun search(query: String) {
         updateMatches(
-            query = query,
-            body = host.buffer.text.toString(),
-            keepCurrent = false
+            query,
+            host.buffer.text.toString(),
+            false
         )
 
         selectCurrentMatch()
@@ -23,7 +23,7 @@ internal class EditorFind(private val host: EditorHost) {
 
     /** Finds [query] again; after an edit the current match stays the same one when it still exists. */
     fun updateMatches(query: String, body: String, keepCurrent: Boolean) {
-        val matches = noteSearch.matches(text = body, query = query)
+        val matches = noteSearch.matches(body, query)
         val before = searchedBody
         searchedBody = body
 
@@ -31,17 +31,17 @@ internal class EditorFind(private val host: EditorHost) {
             val kept = state.find?.takeIf { keepCurrent }
 
             val previous = kept?.let {
-                currentAfterEdit(find = it, before = before, after = body, matches = matches)
+                currentAfterEdit(it, before, body, matches)
             }
 
             val current = if (matches.isEmpty()) {
                 null
             } else {
-                (previous ?: 0).coerceAtMost(maximumValue = matches.lastIndex)
+                (previous ?: 0).coerceAtMost(matches.lastIndex)
             }
 
             state.copy(
-                find = FindState(query = query, matches = matches, current = current)
+                find = FindState(query, matches, current)
             )
         }
     }
@@ -70,9 +70,9 @@ internal class EditorFind(private val host: EditorHost) {
         after: String,
         matches: List<IntRange>
     ): Int? {
-        val match = find.current?.let { find.matches.getOrNull(index = it) } ?: return null
+        val match = find.current?.let { find.matches.getOrNull(it) } ?: return null
         // Kept by its index, the current match would become an earlier one when text is typed above it.
-        val start = CarriedEdit.offsetAfter(offset = match.first, before = before, after = after)
+        val start = CarriedEdit.offsetAfter(match.first, before, after)
         val next = matches.indexOfFirst { it.first >= start }
         return if (next >= 0) next else matches.lastIndex
     }
@@ -81,12 +81,12 @@ internal class EditorFind(private val host: EditorHost) {
     private fun selectCurrentMatch() {
         val find = host.state.value.find ?: return
 
-        val match = find.current?.let { find.matches.getOrNull(index = it) } ?: return
+        val match = find.current?.let { find.matches.getOrNull(it) } ?: return
 
         host.buffer.edit {
             selection = TextRange(
-                start = match.first,
-                end = match.last + 1
+                match.first,
+                match.last + 1
             )
         }
     }

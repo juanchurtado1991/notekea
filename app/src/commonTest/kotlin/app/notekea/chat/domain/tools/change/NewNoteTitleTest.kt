@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 /** A new note's title that says its folder too (dev, 2026-11-24): the note was created under a name no step found. */
 class NewNoteTitleTest {
-    private val notes = listOf("Diary/2026-11-10.md", "Music/Queen.md").map { entry(path = it) }
+    private val notes = listOf("Diary/2026-11-10.md", "Music/Queen.md").map { entry(it) }
 
     private fun placed(
         title: String,
@@ -19,11 +19,11 @@ class NewNoteTitleTest {
         val inFolder = folder?.let { mapOf(ActionField.FOLDER to it) }.orEmpty()
 
         val step = NewNoteTitle.placed(
-            step = PlannedStep(
-                kind = kind,
-                fields = inFolder + (ActionField.TITLE to title)
+            PlannedStep(
+                kind,
+                inFolder + (ActionField.TITLE to title)
             ),
-            notes = notes
+            notes
         )
 
         return listOf(step[ActionField.TITLE], step[ActionField.FOLDER])
@@ -32,10 +32,10 @@ class NewNoteTitleTest {
     @Test
     fun `a title with its folder is the title in that folder, written with it or alone`() {
         assertEquals(
-            expected = List(size = 2) { listOf<String?>("2026-11-11", "Diary") },
-            actual = listOf(
-                placed(title = "Diary/2026-11-11", folder = "Diary"),
-                placed(title = "Diary/2026-11-11")
+            List(2) { listOf<String?>("2026-11-11", "Diary") },
+            listOf(
+                placed("Diary/2026-11-11", "Diary"),
+                placed("Diary/2026-11-11")
             )
         )
     }
@@ -43,15 +43,15 @@ class NewNoteTitleTest {
     @Test
     fun `a title whose first part is no folder, another folder asked for, and a change of no title stay as written`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("AC/DC tabs", null),
                 listOf("Diary/2026-11-11", "Music"),
                 listOf<String?>("Diary/2026-11-11", null)
             ),
-            actual = listOf(
-                placed(title = "AC/DC tabs"),
-                placed(title = "Diary/2026-11-11", folder = "Music"),
-                placed(title = "Diary/2026-11-11", kind = ActionKind.RENAME)
+            listOf(
+                placed("AC/DC tabs"),
+                placed("Diary/2026-11-11", "Music"),
+                placed("Diary/2026-11-11", kind = ActionKind.RENAME)
             )
         )
     }
@@ -68,16 +68,16 @@ class NewNoteTitleTest {
         ).map { (note, title) ->
             NewNoteTitle.placed(
                 step = PlannedStep(
-                    kind = ActionKind.RENAME,
-                    fields = mapOf(ActionField.NOTE to note, ActionField.TITLE to title)
+                    ActionKind.RENAME,
+                    mapOf(ActionField.NOTE to note, ActionField.TITLE to title)
                 ),
-                notes = notes + entry(path = "Work/Meetings/Call.md")
+                notes = notes + entry("Work/Meetings/Call.md")
             )[ActionField.TITLE]
         }
 
         assertEquals(
-            expected = listOf("First day", "Queen live", "Diary/Queen", "AC/DC", "Stone call"),
-            actual = titles
+            listOf("First day", "Queen live", "Diary/Queen", "AC/DC", "Stone call"),
+            titles
         )
     }
 }

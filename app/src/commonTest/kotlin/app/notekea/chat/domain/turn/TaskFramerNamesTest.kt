@@ -15,15 +15,15 @@ import kotlin.test.assertEquals
 class TaskFramerNamesTest {
     private val engine = FakeLlmEngine()
 
-    private val framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson())
+    private val framer = TaskFramer(engine, GhostModelJson())
 
     private fun candidate(
         path: String,
         words: Set<String> = emptySet()
     ) = FrameCandidates.Candidate(
-        path = RelativePath(value = path),
-        gist = "",
-        entries = emptyList(),
+        RelativePath(path),
+        "",
+        emptyList(),
         words = words
     )
 
@@ -36,10 +36,10 @@ class TaskFramerNamesTest {
         engine.reply = { messages -> replies[messages.first().text].orEmpty() }
 
         return framer.frameOf(
-            task = task,
-            candidates = candidates,
-            memory = emptyList(),
-            isChange = true
+            task,
+            candidates,
+            emptyList(),
+            true
         )
     }
 
@@ -48,47 +48,46 @@ class TaskFramerNamesTest {
     @Test
     fun `a name of three letters tells a thing to add apart`() = runTest {
         val weber = candidate(
-            path = "People/Tom Weber.md",
-            words = setOf("tom", "ibm")
+            "People/Tom Weber.md",
+            setOf("tom", "ibm")
         )
 
         val hale = candidate(
-            path = "People/Tom Hale.md",
-            words = setOf("tom", "acme")
+            "People/Tom Hale.md",
+            setOf("tom", "acme")
         )
 
         val frame = frameOf(
-            task = "add a task to call Tom from IBM",
-            candidates = listOf(weber, hale),
-            replies = mapOf(
+            "add a task to call Tom from IBM",
+            listOf(weber, hale),
+            mapOf(
                 FramePrompts.COUNT to
                     """{"count":"one","words":"a task","which":"to call Tom from IBM","thing":"new"}"""
             )
         )
 
-        assertEquals(expected = weber.path, actual = frame?.meant)
+        assertEquals(weber.path, frame?.meant)
     }
 
     // The code review of 2026-12-01: a name of three letters the task writes made no set of the notes it names, and
     // the one Tom picked was settled of two.
     @Test
-    fun `a note picked that a name of three letters names is open with the others it names`() =
-        runTest {
-            val baird = candidate(path = "People/Tom Baird.md")
-            val reid = candidate(path = "People/Tom Reid.md")
+    fun `a note picked that a name of three letters names is open with the others it names`() = runTest {
+        val baird = candidate("People/Tom Baird.md")
+        val reid = candidate("People/Tom Reid.md")
 
-            val frame = frameOf(
-                task = "add to Tom's note that he came to office hours today",
-                candidates = listOf(baird, reid),
-                replies = mapOf(
-                    FramePrompts.COUNT to """{"count":"one","words":"office hours","thing":"new"}""",
-                    FramePrompts.PICK to """{"pick":"N1"}"""
-                )
+        val frame = frameOf(
+            "add to Tom's note that he came to office hours today",
+            listOf(baird, reid),
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"office hours","thing":"new"}""",
+                FramePrompts.PICK to """{"pick":"N1"}"""
             )
+        )
 
-            assertEquals(
-                expected = listOf(baird.path, reid.path),
-                actual = frame?.openNotes
-            )
-        }
+        assertEquals(
+            listOf(baird.path, reid.path),
+            frame?.openNotes
+        )
+    }
 }

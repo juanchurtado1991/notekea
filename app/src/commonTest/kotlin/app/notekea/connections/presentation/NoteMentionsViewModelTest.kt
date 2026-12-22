@@ -27,90 +27,92 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()
 
     private fun viewModel() = NoteMentionsViewModel(
-        vaultPath = VAULT,
-        findMentions = FindMentionsUseCase(
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            mentionFinder = JetBrainsMarkdownMentionFinder()
+        VAULT,
+        FindMentionsUseCase(
+            JetBrainsMarkdownLinkFinder(),
+            JetBrainsMarkdownMentionFinder()
         ),
-        linkMention = LinkMentionUseCase(
-            noteContentStore = contents,
-            applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
+        LinkMentionUseCase(
+            contents,
+            ApplyLinkUpdatesUseCase(contents)
         ),
-        noteTextCache = NoteTextCache(contentStore = contents),
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        NoteTextCache(contents),
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `opening a note lists the notes that link to it and those that only name it`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = started()
 
         assertEquals(
-            expected = listOf(WELCOME) to listOf(LISBON),
-            actual = viewModel.state.value.mentions.let { found ->
+            listOf(WELCOME) to listOf(LISBON),
+            viewModel.state.value.mentions.let { found ->
                 found.linked.map { it.source } to found.unlinked.map { it.source }
             }
         )
     }
 
     @Test
-    fun `Link turns the mention into a link, and the vault changing moves the note to Linked`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val viewModel = started()
-
-            viewModel.onIntent(
-                intent = NoteMentionsIntent.OnLink(
-                    mention = viewModel.state.value.mentions.unlinked.single()
-                )
-            )
-
-            advanceUntilIdle()
-
-            viewModel.onIntent(
-                intent = NoteMentionsIntent.OnNotesChange(notes = notes(changed = LISBON))
-            )
-
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = Triple(
-                    "We ate [[Arepas|arepas]] by the river.",
-                    listOf(LISBON, WELCOME),
-                    null
-                ),
-                actual = Triple(
-                    contents.texts.getValue(LISBON),
-                    viewModel.state.value.mentions.linked.map { it.source },
-                    viewModel.state.value.linkFailed
-                )
-            )
-        }
-
-    @Test
-    fun `a mention whose note changed meanwhile is not linked, and says so`() = runTest(
-        context = testDispatcher
+    fun `Link turns the mention into a link, and the vault changing moves the note to Linked`() = runTest(
+        testDispatcher
     ) {
         val viewModel = started()
 
-        val mention = viewModel.state.value.mentions.unlinked.single()
+        viewModel.onIntent(
+            NoteMentionsIntent.OnLink(
+                viewModel.state.value.mentions.unlinked
+                    .single()
+            )
+        )
 
-        contents.texts[LISBON] = "Another day, other plans."
+        advanceUntilIdle()
 
-        viewModel.onIntent(intent = NoteMentionsIntent.OnLink(mention = mention))
+        viewModel.onIntent(
+            NoteMentionsIntent.OnNotesChange(notes(LISBON))
+        )
+
         advanceUntilIdle()
 
         assertEquals(
-            expected = LISBON to "Another day, other plans.",
-            actual = viewModel.state.value.linkFailed to contents.texts.getValue(LISBON)
+            Triple(
+                "We ate [[Arepas|arepas]] by the river.",
+                listOf(LISBON, WELCOME),
+                null
+            ),
+            Triple(
+                contents.texts.getValue(LISBON),
+                viewModel.state.value.mentions.linked
+                    .map { it.source },
+                viewModel.state.value.linkFailed
+            )
+        )
+    }
+
+    @Test
+    fun `a mention whose note changed meanwhile is not linked, and says so`() = runTest(
+        testDispatcher
+    ) {
+        val viewModel = started()
+
+        val mention = viewModel.state.value.mentions.unlinked
+            .single()
+
+        contents.texts[LISBON] = "Another day, other plans."
+
+        viewModel.onIntent(NoteMentionsIntent.OnLink(mention))
+        advanceUntilIdle()
+
+        assertEquals(
+            LISBON to "Another day, other plans.",
+            viewModel.state.value.linkFailed to contents.texts.getValue(LISBON)
         )
     }
 
     @Test
     fun `a search that fails says so and keeps what it found, and Try again finds it`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = started()
         val found = viewModel.state.value.mentions
@@ -118,18 +120,18 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
         contents.onRead = { error("The disk went away") }
 
         viewModel.onIntent(
-            intent = NoteMentionsIntent.OnNotesChange(notes = notes(changed = LISBON))
+            NoteMentionsIntent.OnNotesChange(notes(LISBON))
         )
 
         advanceUntilIdle()
         val failed = viewModel.state.value
         contents.onRead = {}
-        viewModel.onIntent(intent = NoteMentionsIntent.OnRetry)
+        viewModel.onIntent(NoteMentionsIntent.OnRetry)
         advanceUntilIdle()
 
         assertEquals(
-            expected = Triple(true, found, false),
-            actual = Triple(
+            Triple(true, found, false),
+            Triple(
                 failed.searchFailed,
                 failed.mentions,
                 viewModel.state.value.searchFailed
@@ -142,8 +144,8 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
         contents.texts[WELCOME] = "Cook [[Arepas]] on Sundays."
         contents.texts[LISBON] = "We ate arepas by the river."
         val viewModel = viewModel()
-        viewModel.onIntent(intent = NoteMentionsIntent.OnNotesChange(notes = notes()))
-        viewModel.onIntent(intent = NoteMentionsIntent.OnNoteChange(note = AREPAS))
+        viewModel.onIntent(NoteMentionsIntent.OnNotesChange(notes()))
+        viewModel.onIntent(NoteMentionsIntent.OnNoteChange(AREPAS))
         advanceUntilIdle()
         return viewModel
     }
@@ -155,16 +157,16 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
         LISBON
     ).associateWith { path ->
         entry(
-            path = path.value,
-            modifiedOffsetMillis = if (path == changed) CHANGE_MILLIS else 0L
+            path.value,
+            if (path == changed) CHANGE_MILLIS else 0L
         )
     }
 
     private companion object {
         const val VAULT = "/home/ana/Notes"
         const val CHANGE_MILLIS = 1_000L
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val WELCOME = RelativePath(value = "Welcome.md")
-        val LISBON = RelativePath(value = "Travel/Lisbon trip.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val WELCOME = RelativePath("Welcome.md")
+        val LISBON = RelativePath("Travel/Lisbon trip.md")
     }
 }

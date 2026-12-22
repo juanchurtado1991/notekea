@@ -18,14 +18,14 @@ class DeleteModelUseCase(
         catalog
             .models
             .firstOrNull { it.size == size }
-            ?.let { storage.delete(file = it.file) }
+            ?.let { storage.delete(it.file) }
 
-        if (activeModelStore.observe().first() == size) activeModelStore.save(size = null)
+        if (activeModelStore.observe().first() == size) activeModelStore.save(null)
 
-        val isServing = ModelFiles.isRerankerServing(storage = storage, catalog = catalog)
-        val isFinished = storage.isInstalled(file = catalog.reranker)
+        val isServing = ModelFiles.isRerankerServing(storage, catalog)
+        val isFinished = storage.isInstalled(catalog.reranker)
         val isKept = isFinished && (keepsInstalledReranker || isServing)
 
-        if (!isKept) storage.delete(file = catalog.reranker)
+        if (!isKept) storage.delete(catalog.reranker)
     }
 }

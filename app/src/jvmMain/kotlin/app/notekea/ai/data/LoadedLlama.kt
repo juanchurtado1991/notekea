@@ -11,8 +11,8 @@ class LoadedLlama(
 ) : AutoCloseable {
     /** The context the chat model's calls share: every slot's tokens as one room. */
     val room = TokenRoom(
-        total = setup.contextTokens * setup.slots,
-        slots = setup.slots
+        setup.contextTokens * setup.slots,
+        setup.slots
     )
 
     override fun close() {

@@ -19,26 +19,30 @@ internal object NewNoteFolder {
         if (!isUnplaced) return step
 
         val folder = context.newNotes
-            ?: templateFolderOf(step = step, context = context)?.value
+            ?: templateFolderOf(step, context)?.value
             ?: return step
 
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
     private fun templateFolderOf(step: PlannedStep, context: ToolContext): RelativePath? {
-        val path = templateOf(step = step, context = context) ?: return null
-        val tags = context.notes.firstOrNull { it.file.path == path }?.metadata?.tags.orEmpty()
+        val path = templateOf(step, context) ?: return null
+        val tags = context.notes
+            .firstOrNull { it.file.path == path }
+            ?.metadata
+            ?.tags
+            .orEmpty()
         if (tags.isEmpty()) return null
 
         // The notes with every tag of the template, as written, outside the templates' folders and the root.
         val folders = context.notes.mapNotNull { note ->
             val folder = note.file.path.parent ?: return@mapNotNull null
-            val isTagged = tags.all { tag -> hasTag(note = note, tag = tag) }
+            val isTagged = tags.all { tag -> hasTag(note, tag) }
 
             val isOwn =
                 isTagged &&
                     !folder.isRoot &&
-                    !context.isTemplate(path = folder)
+                    !context.isTemplate(folder)
 
             folder.takeIf { isOwn }
         }
@@ -49,7 +53,7 @@ internal object NewNoteFolder {
         return counts
             .keys
             .sortedBy { it.value }
-            .maxByOrNull { counts.getValue(key = it) }
+            .maxByOrNull { counts.getValue(it) }
     }
 
     // The template the note is made from: create_note's, or the one note of a templates' folder write_note writes
@@ -58,23 +62,22 @@ internal object NewNoteFolder {
         val template = step[ActionField.TEMPLATE]
 
         if (step.kind == ActionKind.CREATE_NOTE) {
-            return template?.let { context.noteNamed(name = it) }
+            return template?.let { context.noteNamed(it) }
         }
 
         if (step.kind != ActionKind.WRITE_FROM_NOTES) return null
 
         return step
             .notes
-            .mapNotNull { context.noteNamed(name = it) }
+            .mapNotNull { context.noteNamed(it) }
             .distinct()
-            .singleOrNull { context.isTemplate(path = it) }
+            .singleOrNull { context.isTemplate(it) }
     }
 
     // The tag as written: a tag nested under it is another one.
     private fun hasTag(note: NoteEntry, tag: String): Boolean = note.allTags.any {
-        it.equals(other = tag, ignoreCase = true)
+        it.equals(tag, true)
     }
 
-    private val NOTES =
-        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
+    private val NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
 }

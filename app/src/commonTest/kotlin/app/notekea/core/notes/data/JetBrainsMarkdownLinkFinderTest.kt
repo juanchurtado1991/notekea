@@ -13,14 +13,14 @@ class JetBrainsMarkdownLinkFinderTest {
             "![[Garden plan^tasks]] and [[Café con leche.md]]."
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Arepas",
                 "Recipes/Arepas",
                 "Arepas",
                 "Garden plan",
                 "Café con leche.md"
             ),
-            actual = finder.find(markdown = markdown).map { it.target }
+            finder.find(markdown = markdown).map { it.target }
         )
     }
 
@@ -28,26 +28,25 @@ class JetBrainsMarkdownLinkFinderTest {
     fun `the target range points exactly at the target text`() {
         val markdown = "Read [[Reading list|the list]] first."
 
-        val link = finder.find(markdown = markdown).single()
+        val link = finder.find(markdown).single()
 
         assertEquals(
-            expected = "Reading list",
-            actual = markdown.substring(startIndex = link.targetStart, endIndex = link.targetEnd)
+            "Reading list",
+            markdown.substring(link.targetStart, link.targetEnd)
         )
     }
 
     @Test
     fun `markdown links to notes are found in both forms, web links are not`() {
-        val markdown =
-            "[trip](Travel/Lisbon%20trip.md#Day%201), [coffee](<Recipes/Café con leche.md>), " +
-                "[site](https://example.com/notes.md), [image](photo.png)"
+        val markdown = "[trip](Travel/Lisbon%20trip.md#Day%201), [coffee](<Recipes/Café con leche.md>), " +
+            "[site](https://example.com/notes.md), [image](photo.png)"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Travel/Lisbon%20trip.md" to LinkKind.MARKDOWN_ENCODED,
                 "Recipes/Café con leche.md" to LinkKind.MARKDOWN_ANGLE
             ),
-            actual = finder.find(markdown = markdown).map {
+            finder.find(markdown = markdown).map {
                 it.target to it.kind
             }
         )
@@ -58,18 +57,18 @@ class JetBrainsMarkdownLinkFinderTest {
     fun `the backslash of a wiki link's escaped bar in a table is not part of its target`() {
         val markdown = "| [[Note\\|alias]] | ![[Other#Part\\|alias]] |"
 
-        val links = finder.find(markdown = markdown)
+        val links = finder.find(markdown)
 
         assertEquals(
-            expected = listOf("Note", "Other"),
-            actual = links.map { it.target }
+            listOf("Note", "Other"),
+            links.map { it.target }
         )
 
         assertEquals(
-            expected = "Note",
-            actual = markdown.substring(
-                startIndex = links[0].targetStart,
-                endIndex = links[0].targetEnd
+            "Note",
+            markdown.substring(
+                links[0].targetStart,
+                links[0].targetEnd
             )
         )
     }
@@ -78,13 +77,13 @@ class JetBrainsMarkdownLinkFinderTest {
     @Test
     fun `an angle link must be closed, and may carry a title`() {
         assertEquals(
-            expected = emptyList(),
-            actual = finder.find(markdown = "[x](<Target.md>")
+            emptyList(),
+            finder.find("[x](<Target.md>")
         )
 
         assertEquals(
-            expected = listOf("Target.md"),
-            actual = finder.find(markdown = "[x](<Target.md> \"A title\")").map { it.target }
+            listOf("Target.md"),
+            finder.find(markdown = "[x](<Target.md> \"A title\")").map { it.target }
         )
     }
 
@@ -95,8 +94,8 @@ class JetBrainsMarkdownLinkFinderTest {
             "[d](www.example.com), [e](mailto:me), [f](#Steps)"
 
         assertEquals(
-            expected = listOf("Arepas", "Recipes/Menu.md", "Garden plan"),
-            actual = finder.find(markdown = markdown).map { it.target }
+            listOf("Arepas", "Recipes/Menu.md", "Garden plan"),
+            finder.find(markdown = markdown).map { it.target }
         )
     }
 
@@ -104,8 +103,8 @@ class JetBrainsMarkdownLinkFinderTest {
     @Test
     fun `a web page in angle brackets is no note link, even when it ends in md`() {
         assertEquals(
-            expected = emptyList(),
-            actual = finder.find(markdown = "[site](<https://example.com/README.md>)")
+            emptyList(),
+            finder.find("[site](<https://example.com/README.md>)")
         )
     }
 
@@ -116,21 +115,21 @@ class JetBrainsMarkdownLinkFinderTest {
             "[site](https://example.com/pic.png)"
 
         assertEquals(
-            expected = listOf("assets/pic.png", "Files/Plan v2.pdf", "assets/pic.png"),
-            actual = finder.findWithAttachments(markdown = markdown).map { it.target }
+            listOf("assets/pic.png", "Files/Plan v2.pdf", "assets/pic.png"),
+            finder.findWithAttachments(markdown = markdown).map { it.target }
         )
 
         assertEquals(
-            expected = listOf("assets/pic.png"),
-            actual = finder.find(markdown = markdown).map { it.target }
+            listOf("assets/pic.png"),
+            finder.find(markdown = markdown).map { it.target }
         )
     }
 
     @Test
     fun `a label with escaped brackets still makes a link`() {
         assertEquals(
-            expected = listOf("C%5B1%5D.md"),
-            actual = finder.find(markdown = "[C\\[1\\]](C%5B1%5D.md)").map { it.target }
+            listOf("C%5B1%5D.md"),
+            finder.find(markdown = "[C\\[1\\]](C%5B1%5D.md)").map { it.target }
         )
     }
 
@@ -138,8 +137,8 @@ class JetBrainsMarkdownLinkFinderTest {
     @Test
     fun `a target keeps its parentheses, in angle brackets of any kind and without them one level`() {
         assertEquals(
-            expected = listOf("Plan (v2.md", "A (b (c)).md", "Dune_(novel).md"),
-            actual = finder
+            listOf("Plan (v2.md", "A (b (c)).md", "Dune_(novel).md"),
+            finder
                 .find(markdown = "[t](<Plan (v2.md>) [t](<A (b (c)).md>) [t](Dune_(novel).md)")
                 .map { it.target }
         )
@@ -161,8 +160,8 @@ class JetBrainsMarkdownLinkFinderTest {
             """.trimIndent()
 
         assertEquals(
-            expected = listOf("Arepas", "Pasta e fagioli"),
-            actual = finder.find(markdown = markdown).map { it.target }
+            listOf("Arepas", "Pasta e fagioli"),
+            finder.find(markdown = markdown).map { it.target }
         )
     }
 
@@ -171,8 +170,8 @@ class JetBrainsMarkdownLinkFinderTest {
         val markdown = "---\nrelated: \"[[Lisbon trip]]\"\n---\n\n# Packing\n"
 
         assertEquals(
-            expected = listOf("Lisbon trip"),
-            actual = finder.find(markdown = markdown).map { it.target }
+            listOf("Lisbon trip"),
+            finder.find(markdown = markdown).map { it.target }
         )
     }
 }

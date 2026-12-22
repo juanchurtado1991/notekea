@@ -18,25 +18,25 @@ object AnswerMarkdown {
         val fences = FenceTracker()
 
         val lines = text.lines().map { line ->
-            if (fences.read(text = line)) {
+            if (fences.read(line)) {
                 line
             } else {
-                named(line = line)
+                named(line)
             }
         }
 
         val shown = cited(
-            text = lines.joinToString(separator = "\n"),
-            numbers = numbers
+            lines.joinToString("\n"),
+            numbers
         )
 
         // Inside an open block of code a caret would be read as code.
         if (!isWriting || fences.isOpen) return shown
 
-        return shown.trimEnd() + InlineLinks.of(id = CARET, text = "\u200B")
+        return shown.trimEnd() + InlineLinks.of(CARET, "\u200B")
     }
 
-    private fun named(line: String): String = MarkdownPatterns.WIKI_LINK.replace(input = line) {
+    private fun named(line: String): String = MarkdownPatterns.WIKI_LINK.replace(line) {
         "**${it.groups[3]?.value?.ifEmpty { null } ?: it.groupValues[2]}**"
     }
 
@@ -49,22 +49,21 @@ object AnswerMarkdown {
             .of(text = text)
             .filter {
                 it.number in numbers
-            }
-            .forEach { mark ->
-                drawn.appendRange(value = text, startIndex = copied, endIndex = mark.range.first)
+            }.forEach { mark ->
+                drawn.appendRange(text, copied, mark.range.first)
                 val number = mark.number
 
                 drawn.append(
                     InlineLinks.of(
-                        id = CITATION + number,
-                        text = "\\[$number\\]"
+                        CITATION + number,
+                        "\\[$number\\]"
                     )
                 )
 
                 copied = mark.range.last + 1
             }
 
-        drawn.appendRange(value = text, startIndex = copied, endIndex = text.length)
+        drawn.appendRange(text, copied, text.length)
 
         return drawn.toString()
     }

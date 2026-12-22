@@ -31,108 +31,107 @@ fun SuiteBuilder.dailyCases() {
 }
 
 private fun SuiteBuilder.todayButton() {
-    automated(id = "1.10-01", title = "Today makes today's note once, in Journal") {
+    automated("1.10-01", "Today makes today's note once, in Journal") {
         openPlayground()
 
         val today = "$PLAYGROUND/Journal/${LocalDate.now()}.md"
-        clickIcon(label = "Today")
-        expectFile(path = today)
-        clickInTree(text = WELCOME)
-        clickIcon(label = "Today")
-        expectText(text = LocalDate.now().toString())
+        clickIcon("Today")
+        expectFile(today)
+        clickInTree(WELCOME)
+        clickIcon("Today")
+        expectText(LocalDate.now().toString())
 
-        val journal = Files.list(file(path = "$PLAYGROUND/Journal")).use { it.count() }
+        val journal = Files.list(file("$PLAYGROUND/Journal")).use { it.count() }
 
         if (journal != 4L) {
             throw CaseFailure(
-                message = "expected one note for today in Journal, it holds $journal notes"
+                "expected one note for today in Journal, it holds $journal notes"
             )
         }
     }
 }
 
 private fun SuiteBuilder.todayFromAnywhere() {
-    automated(id = "1.10-02", title = "Mod+D opens today's note from the middle of typing") {
+    automated("1.10-02", "Mod+D opens today's note from the middle of typing") {
         openPlayground()
-        clickInTree(text = WELCOME)
-        typeAtEnd(part = "This is a sample vault", text = " Sunny")
-        press(shortcut = Mod + Key.D)
-        expectFile(path = "$PLAYGROUND/Journal/${LocalDate.now()}.md")
-        expectFile(path = "$PLAYGROUND/Welcome.md", containing = "Sunny")
+        clickInTree(WELCOME)
+        typeAtEnd("This is a sample vault", " Sunny")
+        press(Mod + Key.D)
+        expectFile("$PLAYGROUND/Journal/${LocalDate.now()}.md")
+        expectFile("$PLAYGROUND/Welcome.md", containing = "Sunny")
     }
 }
 
 private fun SuiteBuilder.dayArrows() {
     automated(
-        id = "1.10-03",
-        title = "The arrows and Mod+Alt+arrows step through the daily notes"
+        "1.10-03",
+        "The arrows and Mod+Alt+arrows step through the daily notes"
     ) {
         openPlayground()
-        openNote(name = "2026-10-21", shownText = "#travel")
-        clickIcon(label = "Previous daily note")
-        expectText(text = "Planted the last tomato seedlings", substring = true)
-        clickIcon(label = "Next daily note")
-        clickIcon(label = "Next daily note")
-        titleShows(name = "2026-10-22")
-        pressInWindow(shortcut = Mod + Alt + Key.DirectionLeft)
-        titleShows(name = "2026-10-21")
-        pressInWindow(shortcut = Mod + Alt + Key.DirectionRight)
-        titleShows(name = "2026-10-22")
-        openNote(name = WELCOME, shownText = WELCOME)
-        expectNoText(text = "Previous daily note")
+        openNote("2026-10-21", "#travel")
+        clickIcon("Previous daily note")
+        expectText("Planted the last tomato seedlings", true)
+        clickIcon("Next daily note")
+        clickIcon("Next daily note")
+        titleShows("2026-10-22")
+        pressInWindow(Mod + Alt + Key.DirectionLeft)
+        titleShows("2026-10-21")
+        pressInWindow(Mod + Alt + Key.DirectionRight)
+        titleShows("2026-10-22")
+        openNote(WELCOME, WELCOME)
+        expectNoText("Previous daily note")
     }
 }
 
 private fun SuiteBuilder.dailyFromSettings() {
     automated(
-        id = "1.10-04",
-        title = "Obsidian's daily note settings decide the folder, the name and the text"
+        "1.10-04",
+        "Obsidian's daily note settings decide the folder, the name and the text"
     ) {
-        openVault(name = DAILY_VAULT, shownText = "Diary")
+        openVault(DAILY_VAULT, "Diary")
 
-        pressInWindow(shortcut = Mod + Key.D)
+        pressInWindow(Mod + Key.D)
         val today = LocalDate.now()
 
         val note = "$DAILY_VAULT/Diary/${today.year}/${month(
-            date = today
-        )}/${dailyName(date = today)}.md"
+            today
+        )}/${dailyName(today)}.md"
 
-        expectFile(path = note, containing = "# ${dailyName(date = today)}")
+        expectFile(note, containing = "# ${dailyName(today)}")
 
-        expectFile(path = note, containing = "Created at ")
+        expectFile(note, containing = "Created at ")
 
         expectFile(
-            path = note,
+            note,
             containing = "## Plan for ${today.format(
                 DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
             )}"
         )
 
-        expectFile(path = note, containing = "- [ ]")
+        expectFile(note, containing = "- [ ]")
     }
 }
 
 private fun SuiteBuilder.dailyGaps() {
-    automated(id = "1.10-05", title = "Stepping back skips the days without a note") {
-        openVault(name = DAILY_VAULT, shownText = "Diary")
-        pressInWindow(shortcut = Mod + Key.D)
-        expectText(text = dailyName(date = LocalDate.now()))
-        pressInWindow(shortcut = Mod + Alt + Key.DirectionLeft)
-        titleShows(name = "Thursday, October 22nd 2026")
-        pressInWindow(shortcut = Mod + Alt + Key.DirectionLeft)
-        titleShows(name = "Monday, October 19th 2026")
-        openNote(name = "Ideas", shownText = "Ideas")
-        expectNoText(text = "Previous daily note")
+    automated("1.10-05", "Stepping back skips the days without a note") {
+        openVault(DAILY_VAULT, "Diary")
+        pressInWindow(Mod + Key.D)
+        expectText(dailyName(LocalDate.now()))
+        pressInWindow(Mod + Alt + Key.DirectionLeft)
+        titleShows("Thursday, October 22nd 2026")
+        pressInWindow(Mod + Alt + Key.DirectionLeft)
+        titleShows("Monday, October 19th 2026")
+        openNote("Ideas", "Ideas")
+        expectNoText("Previous daily note")
     }
 }
 
 private fun SuiteBuilder.dailyInObsidian() {
-    manual(id = "1.10-06", reason = ManualReason.SYSTEM) {
+    manual("1.10-06", ManualReason.SYSTEM) {
         prepare(DAILY_VAULT)
-        title(text = "Obsidian encuentra la nota diaria que hizo Notekea")
+        title("Obsidian encuentra la nota diaria que hizo Notekea")
 
         steps(
-            text =
             "Si Obsidian no está instalado, pulsa Saltar este caso.\n1. Abre la Daily Vault " +
                 "desde la carpeta Test data en Notekea y pulsa Ctrl+D (Cmd+D en macOS).\n2. Abre " +
                 "la misma Daily Vault en Obsidian, activa el plugin principal Daily notes y " +
@@ -140,7 +139,6 @@ private fun SuiteBuilder.dailyInObsidian() {
         )
 
         expected(
-            text =
             "Obsidian abre la nota que hizo Notekea, con el mismo nombre y carpeta, en lugar " +
                 "de crear otra."
         )
@@ -148,7 +146,7 @@ private fun SuiteBuilder.dailyInObsidian() {
 }
 
 private fun CaseScope.titleShows(name: String) {
-    titleField(name = name)
+    titleField(name)
 }
 
 private fun month(date: LocalDate): String = date.format(
@@ -169,5 +167,5 @@ private fun dailyName(date: LocalDate): String {
 
     val weekday = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH))
 
-    return "$weekday, ${month(date = date)} $day$suffix ${date.year}"
+    return "$weekday, ${month(date)} $day$suffix ${date.year}"
 }

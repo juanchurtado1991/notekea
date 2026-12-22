@@ -19,25 +19,24 @@ import java.nio.file.Path
 object ChatModels {
     private const val FOLDER_PROPERTY = "notekea.autotest.chatModels"
     private const val QA_MODELS = "models"
-    private const val MISSING =
-        "un modelo de chat: descarga Compacto en Ajustes → Modelo de IA de Notekea QA"
+    private const val MISSING = "un modelo de chat: descarga Compacto en Ajustes → Modelo de IA de Notekea QA"
 
     private val catalog: ModelCatalog by lazy {
-        runBlocking { BundledModelCatalogSource(dispatchers = JvmAppDispatchers()).load() }
+        runBlocking { BundledModelCatalogSource(JvmAppDispatchers()).load() }
     }
 
     /** What a case that asks any model needs. */
-    val any = Precondition(missing = MISSING) {
+    val any = Precondition(MISSING) {
         preferred() != null
     }
 
     /** The size a case uses: the smallest there is, as small computers get it, else a larger one. */
-    fun preferred(): ModelSize? = ModelSize.entries.firstOrNull { has(size = it) }
+    fun preferred(): ModelSize? = ModelSize.entries.firstOrNull { has(it) }
 
     /** Puts the files of [size] and the reranker in [folder], as a download would, without copying when it can. */
     fun install(size: ModelSize, folder: Path) {
         Files.createDirectories(folder)
-        filesOf(size = size).forEach { link(file = it, folder = folder) }
+        filesOf(size = size).forEach { link(it, folder) }
     }
 
     private fun has(size: ModelSize): Boolean = filesOf(size = size).all { file ->

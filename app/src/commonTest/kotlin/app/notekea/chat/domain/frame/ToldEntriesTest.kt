@@ -18,14 +18,14 @@ class ToldEntriesTest {
     @Test
     fun `a month the task names keeps the entries dated in it, and one none or all are in keeps them all`() {
         assertEquals(
-            expected = listOf(sessions.take(n = 1), sessions, sessions),
-            actual = listOf(
+            listOf(sessions.take(1), sessions, sessions),
+            listOf(
                 ToldEntries.of(
-                    task = "push jonas becker's december session to 2026-12-12",
-                    entries = sessions
+                    "push jonas becker's december session to 2026-12-12",
+                    sessions
                 ),
-                ToldEntries.of(task = "pasa la sesión de enero", entries = sessions),
-                ToldEntries.of(task = "move the session to friday", entries = sessions)
+                ToldEntries.of("pasa la sesión de enero", sessions),
+                ToldEntries.of("move the session to friday", sessions)
             )
         )
     }
@@ -34,13 +34,13 @@ class ToldEntriesTest {
     @Test
     fun `a code of letters and digits the task writes keeps the entries that write it, a new time does not`() {
         assertEquals(
-            expected = listOf(requests.take(n = 1), sessions),
-            actual = listOf(
+            listOf(requests.take(1), sessions),
+            listOf(
                 ToldEntries.of(
-                    task = "the plumber fixed the leak in 1A, close that request",
-                    entries = requests
+                    "the plumber fixed the leak in 1A, close that request",
+                    requests
                 ),
-                ToldEntries.of(task = "push the session to 17:00", entries = sessions)
+                ToldEntries.of("push the session to 17:00", sessions)
             )
         )
     }
@@ -55,27 +55,27 @@ class ToldEntriesTest {
         )
 
         assertEquals(
-            expected = listOf(priya.take(n = 1), sessions.take(n = 1), priya, sessions),
-            actual = listOf(
+            listOf(priya.take(1), sessions.take(1), priya, sessions),
+            listOf(
                 ToldEntries.of(
-                    task = "change Priya's pickup time to 12:00",
-                    entries = priya,
-                    today = "2026-11-20"
+                    "change Priya's pickup time to 12:00",
+                    priya,
+                    "2026-11-20"
                 ),
                 ToldEntries.of(
-                    task = "move the session to friday",
-                    entries = sessions,
-                    today = "2026-11-20"
+                    "move the session to friday",
+                    sessions,
+                    "2026-11-20"
                 ),
                 ToldEntries.of(
-                    task = "Priya paid, update it",
-                    entries = priya,
-                    today = "2026-11-20"
+                    "Priya paid, update it",
+                    priya,
+                    "2026-11-20"
                 ),
                 ToldEntries.of(
-                    task = "move the session to friday",
-                    entries = sessions,
-                    today = "2026-11-10"
+                    "move the session to friday",
+                    sessions,
+                    "2026-11-10"
                 )
             )
         )
@@ -94,10 +94,10 @@ class ToldEntriesTest {
         )
 
         assertEquals(
-            expected = listOf(boxes.drop(n = 1), open),
-            actual = listOf(
-                ToldEntries.of(task = "marca como hecha la traducción jurada", entries = boxes),
-                ToldEntries.of(task = "marca como hecha la traducción jurada", entries = open)
+            listOf(boxes.drop(1), open),
+            listOf(
+                ToldEntries.of("marca como hecha la traducción jurada", boxes),
+                ToldEntries.of("marca como hecha la traducción jurada", open)
             )
         )
     }
@@ -108,8 +108,8 @@ class ToldEntriesTest {
         val trainings = listOf("- Training — 2026-11-19", "- Training — 2026-12-10")
 
         assertEquals(
-            expected = trainings,
-            actual = ToldEntries.of(task = "push the training back to Dec 3", entries = trainings)
+            trainings,
+            ToldEntries.of("push the training back to Dec 3", trainings)
         )
     }
 
@@ -119,13 +119,13 @@ class ToldEntriesTest {
         val calls = listOf("- Call with Ana — 5pm", "- Call with Ana — 10am")
 
         assertEquals(
-            expected = listOf(calls, sessions.take(n = 1)),
-            actual = listOf(
-                ToldEntries.of(task = "move the call with Ana to 5pm", entries = calls),
+            listOf(calls, sessions.take(1)),
+            listOf(
+                ToldEntries.of("move the call with Ana to 5pm", calls),
                 ToldEntries.of(
-                    task = "push the session to 5 p.m.",
-                    entries = sessions,
-                    today = "2026-11-20"
+                    "push the session to 5 p.m.",
+                    sessions,
+                    "2026-11-20"
                 )
             )
         )
@@ -140,11 +140,11 @@ class ToldEntriesTest {
         )
 
         assertEquals(
-            expected = boxes,
-            actual = ToldEntries.of(
-                task = "desmarca la traducción jurada",
-                entries = boxes,
-                marked = boxes.take(n = 1)
+            boxes,
+            ToldEntries.of(
+                "desmarca la traducción jurada",
+                boxes,
+                marked = boxes.take(1)
             )
         )
     }

@@ -9,7 +9,8 @@ import kotlin.test.assertNull
  * by kind are a heading each with its ideas under it, laid out as a grid of coloured groups, two to a row.
  */
 class ChartGroupsTest {
-    private val swot = """
+    private val swot =
+        """
         ## Fortalezas
         - 5 años en logística
         - Inglés avanzado
@@ -19,11 +20,11 @@ class ChartGroupsTest {
         - Cursos gratuitos
         ## Amenazas
         - Mucha competencia
-    """.trimIndent()
+        """.trimIndent()
 
     @Test
     fun `ideas under headings are groups two to a row, each its colour, its ideas boxes inside it`() {
-        val chart = ChartScript.chartOf(script = swot)
+        val chart = ChartScript.chartOf(swot)
         val groups = chart?.nodes.orEmpty().filter { it.kind == ChartNodeKind.GROUP }
 
         val inside = chart
@@ -39,7 +40,7 @@ class ChartGroupsTest {
             }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Fortalezas 4 0 0",
                 "Debilidades 1 400 0",
                 "Oportunidades 5 0",
@@ -51,7 +52,7 @@ class ChartGroupsTest {
                 "Oportunidades: Cursos gratuitos 5",
                 "Amenazas: Mucha competencia 2"
             ),
-            actual = groups.mapIndexed { at, it ->
+            groups.mapIndexed { at, it ->
                 if (at < 2) {
                     "${it.text} ${it.color} ${it.x} ${it.y}"
                 } else {
@@ -63,7 +64,7 @@ class ChartGroupsTest {
 
     @Test
     fun `the second row starts below the taller group of the first, and no arrow is drawn`() {
-        val chart = ChartScript.chartOf(script = swot)
+        val chart = ChartScript.chartOf(swot)
         val groups = chart?.nodes.orEmpty().filter { it.kind == ChartNodeKind.GROUP }
 
         val first = groups.take(n = 2).maxOf {
@@ -71,46 +72,46 @@ class ChartGroupsTest {
         }
 
         assertEquals(
-            expected = true to emptyList(),
-            actual = (groups.drop(n = 2).all { it.y > first }) to chart?.edges
+            true to emptyList(),
+            (groups.drop(n = 2).all { it.y > first }) to chart?.edges
         )
     }
 
     @Test
     fun `with arrows a heading is no step, and headings with no idea are no chart`() {
-        val flow = ChartScript.chartOf(script = "## Pasos\nPedido -> Envío")
+        val flow = ChartScript.chartOf("## Pasos\nPedido -> Envío")
 
         assertEquals(
-            expected = listOf("Pedido", "Envío"),
-            actual = flow?.nodes?.map { it.text }
+            listOf("Pedido", "Envío"),
+            flow?.nodes?.map { it.text }
         )
 
-        assertNull(actual = ChartScript.chartOf(script = "## Fortalezas\n## Debilidades"))
+        assertNull(ChartScript.chartOf("## Fortalezas\n## Debilidades"))
     }
 
     @Test
     fun `a title over the kinds and a kind with no idea are no groups, and the colours stay in their order`() {
-        val chart = ChartScript.chartOf(script = "# Análisis FODA\nDaniela, 2026\n## Vacío\n$swot")
+        val chart = ChartScript.chartOf("# Análisis FODA\nDaniela, 2026\n## Vacío\n$swot")
         val groups = chart?.nodes.orEmpty().filter { it.kind == ChartNodeKind.GROUP }
 
         assertEquals(
-            expected = listOf("Fortalezas 4", "Debilidades 1", "Oportunidades 5", "Amenazas 2"),
-            actual = groups.map { "${it.text} ${it.color}" }
+            listOf("Fortalezas 4", "Debilidades 1", "Oportunidades 5", "Amenazas 2"),
+            groups.map { "${it.text} ${it.color}" }
         )
     }
 
     @Test
     fun `a title over plain steps is still a flowchart, and a heading written in a list is one`() {
-        val flow = ChartScript.chartOf(script = "## Cómo hacer arepas\nMezclar\nAmasar\nCocinar")
-        val listed = ChartScript.chartOf(script = "1. ## Pros\n- Barato\n2. ## Contras\n- Lento\n#")
+        val flow = ChartScript.chartOf("## Cómo hacer arepas\nMezclar\nAmasar\nCocinar")
+        val listed = ChartScript.chartOf("1. ## Pros\n- Barato\n2. ## Contras\n- Lento\n#")
 
         assertEquals(
-            expected = Triple(
+            Triple(
                 listOf("Mezclar", "Amasar", "Cocinar"),
                 2,
                 listOf("Pros", "Barato", "Contras", "Lento")
             ),
-            actual = Triple(
+            Triple(
                 flow?.nodes?.map { it.text },
                 flow?.edges?.size,
                 listed?.nodes?.map { it.text }

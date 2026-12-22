@@ -47,8 +47,8 @@ internal fun NotekeaTabLabel(
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier.padding(
-            start = NotekeaDimensions.SpacingM,
+        Modifier.padding(
+            NotekeaDimensions.SpacingM,
             end = NotekeaDimensions.SpacingXs
         ),
         verticalAlignment = Alignment.CenterVertically
@@ -58,18 +58,18 @@ internal fun NotekeaTabLabel(
             val tint = if (isLit) colors.primary else tab.iconTint ?: colors.onSurfaceVariant
 
             Icon(
-                imageVector = it,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = tint
+                it,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                tint
             )
 
-            Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingXs))
+            Spacer(Modifier.width(NotekeaDimensions.SpacingXs))
         }
 
         Text(
-            text = tab.label,
-            modifier = Modifier.widthIn(max = LABEL_MAX_WIDTH_DP.dp),
+            tab.label,
+            Modifier.widthIn(max = LABEL_MAX_WIDTH_DP.dp),
             style = MaterialTheme
                 .typography
                 .bodyMedium
@@ -104,16 +104,16 @@ private fun CloseOrDot(
         val isCloseShown = !isDotShown && (look.isSelected || look.isHovered)
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Close,
-            label = closeLabel,
-            onClick = onClose,
-            modifier = Modifier.alpha(alpha = if (isCloseShown) 1f else 0f),
+            NotekeaIcons.Close,
+            closeLabel,
+            onClose,
+            Modifier.alpha(if (isCloseShown) 1f else 0f),
             takesFocus = false
         )
 
         if (isDotShown) {
             Box(
-                modifier = Modifier
+                Modifier
                     .size(size = UNSAVED_DOT_DP.dp)
                     .background(color = MaterialTheme.colorScheme.primary, shape = CircleShape)
                     .semantics { contentDescription = unsavedLabel }
@@ -127,14 +127,14 @@ private fun CloseOrDot(
 private fun NotekeaTabLabelPreview() {
     NotekeaPreviewThemes {
         NotekeaTabLabel(
-            tab = NotekeaTabStripItem(
-                key = PREVIEW_KEY,
-                label = PREVIEW_LABEL,
-                icon = NotekeaIcons.Note
+            NotekeaTabStripItem(
+                PREVIEW_KEY,
+                PREVIEW_LABEL,
+                NotekeaIcons.Note
             ),
-            look = TabLook(isSelected = true, isActive = true, isHovered = false),
-            closeLabel = PREVIEW_CLOSE,
-            onClose = {}
+            TabLook(true, true, false),
+            PREVIEW_CLOSE,
+            {}
         )
     }
 }

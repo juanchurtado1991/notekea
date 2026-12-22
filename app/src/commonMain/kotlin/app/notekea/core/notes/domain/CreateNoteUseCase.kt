@@ -16,19 +16,19 @@ class CreateNoteUseCase(
         folder: RelativePath,
         baseName: String
     ): Outcome<RelativePath, NotesError> = createUnderFreeName(
-        noteFileOperations = noteFileOperations,
-        vaultPath = vaultPath,
-        folder = folder,
-        baseName = baseName,
-        extension = RelativePath.MARKDOWN_EXTENSION
+        noteFileOperations,
+        vaultPath,
+        folder,
+        baseName,
+        RelativePath.MARKDOWN_EXTENSION
     ) { path ->
-        val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
+        val created = noteFileOperations.createFile(vaultPath, path)
 
         // Written after the file exists: a note without them is still a note, so a failure here is not the creation's.
         val header = if (created is Outcome.Success) defaults.header() else ""
 
         if (header.isNotEmpty()) {
-            noteContentStore.write(vaultPath = vaultPath, path = path, content = header)
+            noteContentStore.write(vaultPath, path, header)
         }
 
         created

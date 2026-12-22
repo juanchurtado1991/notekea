@@ -12,8 +12,8 @@ import kotlin.test.assertEquals
 class LinkNotesUseCaseTest {
     private val store = FakeNoteContentStore()
     private val linkNotes = LinkNotesUseCase(
-        noteContentStore = store,
-        applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        store,
+        ApplyLinkUpdatesUseCase(store)
     )
 
     @Test
@@ -23,8 +23,8 @@ class LinkNotesUseCaseTest {
         linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
 
         assertEquals(
-            expected = "---\ntag: food\n---\nSome text.\n\n[[Salsa]]\n",
-            actual = store.texts[SOURCE]
+            "---\ntag: food\n---\nSome text.\n\n[[Salsa]]\n",
+            store.texts[SOURCE]
         )
     }
 
@@ -35,8 +35,8 @@ class LinkNotesUseCaseTest {
         linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
 
         assertEquals(
-            expected = "[[Salsa]]\n",
-            actual = store.texts[SOURCE]
+            "[[Salsa]]\n",
+            store.texts[SOURCE]
         )
     }
 
@@ -48,39 +48,39 @@ class LinkNotesUseCaseTest {
             VAULT,
             SOURCE,
             TARGET,
-            listOf(SOURCE, TARGET, RelativePath(value = "Other/Salsa.md"))
+            listOf(SOURCE, TARGET, RelativePath("Other/Salsa.md"))
         )
 
         assertEquals(
-            expected = "Text\n\n[[Sauces/Salsa]]\n",
-            actual = store.texts[SOURCE]
+            "Text\n\n[[Sauces/Salsa]]\n",
+            store.texts[SOURCE]
         )
     }
 
     // Bug hunt 2026-11-17 (G4): `[[C# notes]]` was written, which leads to the heading "notes" of a note "C".
     @Test
     fun `a note whose name a wiki link cannot hold gets a Markdown link`() = runTest {
-        val target = RelativePath(value = "Code/C# notes.md")
+        val target = RelativePath("Code/C# notes.md")
         store.texts[SOURCE] = "Text"
 
         linkNotes(VAULT, SOURCE, target, listOf(SOURCE, target))
 
         assertEquals(
-            expected = "Text\n\n[C# notes](../Code/C%23%20notes.md)\n",
-            actual = store.texts[SOURCE]
+            "Text\n\n[C# notes](../Code/C%23%20notes.md)\n",
+            store.texts[SOURCE]
         )
     }
 
     @Test
     fun `a note that cannot be read changes nothing`() = runTest {
         assertEquals(
-            expected = null,
-            actual = linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
+            null,
+            linkNotes(VAULT, SOURCE, TARGET, listOf(SOURCE, TARGET))
         )
     }
 
     private companion object {
-        val SOURCE = RelativePath(value = "Recipes/Arepas.md")
-        val TARGET = RelativePath(value = "Sauces/Salsa.md")
+        val SOURCE = RelativePath("Recipes/Arepas.md")
+        val TARGET = RelativePath("Sauces/Salsa.md")
     }
 }

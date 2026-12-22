@@ -59,29 +59,29 @@ internal fun EditorDeckCards(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         deck
             .cards
             .chunked(size = COLUMNS)
             .forEach { row ->
                 Row(
-                    modifier = Modifier.height(intrinsicSize = IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                    Modifier.height(IntrinsicSize.Min),
+                    Arrangement.spacedBy(NotekeaDimensions.SpacingS)
                 ) {
                     row.forEach {
                         DeckCard(
-                            card = it,
-                            textStart = textStart,
-                            onIntent = onIntent,
-                            modifier = Modifier.weight(weight = 1f).fillMaxHeight()
+                            it,
+                            textStart,
+                            onIntent,
+                            Modifier.weight(1f).fillMaxHeight()
                         )
                     }
 
                     // A last card alone keeps a card's width.
-                    repeat(times = COLUMNS - row.size) {
-                        Spacer(modifier = Modifier.weight(weight = 1f))
+                    repeat(COLUMNS - row.size) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -98,43 +98,42 @@ private fun DeckCard(
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
-    val edit = EditorIntent.OnCardEdit(range = card.line.movedBy(offset = textStart))
+    val edit = EditorIntent.OnCardEdit(card.line.movedBy(textStart))
 
     Column(
-        modifier = modifier
+        modifier
             .clip(shape = MaterialTheme.shapes.medium)
             .background(color = colors.surfaceVariant)
             .hoverable(interactionSource = interaction)
             .clickable(
                 role = Role.Button,
                 onClick = { onIntent(edit) }
-            )
-            .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            ).pointerHoverIcon(icon = PointerIcon.Hand)
+            .padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             Text(
-                text = card.card.question,
-                modifier = Modifier.weight(weight = 1f),
+                card.card.question,
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface
             )
 
             DeckCardMenu(
-                edit = edit,
-                whole = card.whole.movedBy(offset = textStart),
-                onIntent = onIntent,
+                edit,
+                card.whole.movedBy(textStart),
+                onIntent,
                 // Kept while it is not seen, as a file's menu is.
-                modifier = Modifier.alpha(alpha = if (isHovered) 1f else 0f)
+                Modifier.alpha(if (isHovered) 1f else 0f)
             )
         }
 
         HorizontalDivider(color = colors.outlineVariant)
 
         Text(
-            text = card.card.answer,
+            card.card.answer,
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant
         )
@@ -151,28 +150,28 @@ private fun DeckCardMenu(
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier
 ) {
-    Box(modifier = modifier) {
+    Box(modifier) {
         NotekeaMenuButton(
-            icon = NotekeaIcons.More,
-            label = stringResource(resource = Res.string.deck_card_menu),
-            sections = listOf(
+            NotekeaIcons.More,
+            stringResource(Res.string.deck_card_menu),
+            listOf(
                 listOf(
                     NotekeaMenuItem(
-                        label = stringResource(resource = Res.string.deck_card_edit),
-                        onClick = { onIntent(edit) },
-                        icon = NotekeaIcons.Rename
+                        stringResource(Res.string.deck_card_edit),
+                        { onIntent(edit) },
+                        NotekeaIcons.Rename
                     ),
                     NotekeaMenuItem(
-                        label = stringResource(resource = Res.string.deck_card_new),
-                        onClick = { onIntent(EditorIntent.OnCardOpen) },
-                        icon = NotekeaIcons.Study
+                        stringResource(Res.string.deck_card_new),
+                        { onIntent(EditorIntent.OnCardOpen) },
+                        NotekeaIcons.Study
                     )
                 ),
                 listOf(
                     NotekeaMenuItem(
-                        label = stringResource(resource = Res.string.card_menu_remove),
-                        onClick = { onIntent(EditorIntent.OnCardRemove(range = whole)) },
-                        icon = NotekeaIcons.Delete
+                        stringResource(Res.string.card_menu_remove),
+                        { onIntent(EditorIntent.OnCardRemove(whole)) },
+                        NotekeaIcons.Delete
                     )
                 )
             ),
@@ -185,8 +184,8 @@ private fun DeckCardMenu(
 @Composable
 private fun EditorDeckCardsPreview() {
     NotekeaPreviewThemes {
-        DeckBlock.of(text = PREVIEW_CARDS)?.let {
-            EditorDeckCards(deck = it, textStart = 0, onIntent = {})
+        DeckBlock.of(PREVIEW_CARDS)?.let {
+            EditorDeckCards(it, 0, {})
         }
     }
 }

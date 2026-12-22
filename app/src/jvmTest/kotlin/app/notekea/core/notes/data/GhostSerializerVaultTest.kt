@@ -20,47 +20,49 @@ class GhostSerializerVaultTest {
         .walkTopDown()
         .filter {
             it.isFile && it.extension == MARKDOWN
-        }
-        .associate {
-            RelativePath(value = it.relativeTo(base = vault).invariantSeparatorsPath) to
+        }.associate {
+            RelativePath(value = it.relativeTo(vault).invariantSeparatorsPath) to
                 it.readText()
         }
 
     @Test
     fun `every wiki link leads to a note of the vault`() {
-        val resolver = LinkResolver(notePaths = notes.keys)
+        val resolver = LinkResolver(notes.keys)
         val finder = JetBrainsMarkdownLinkFinder()
 
-        val unresolved = notes.flatMap { (path, text) ->
-            finder
-                .find(markdown = text)
-                .filter { it.kind == LinkKind.WIKI }
-                .map { it.target }
-                .filter {
-                    resolver.closestWiki(target = it, source = path) == null
-                }
-        }.toSet()
+        val unresolved = notes
+            .flatMap { (path, text) ->
+                finder
+                    .find(markdown = text)
+                    .filter { it.kind == LinkKind.WIKI }
+                    .map { it.target }
+                    .filter {
+                        resolver.closestWiki(target = it, source = path) == null
+                    }
+            }.toSet()
 
-        assertEquals(expected = emptySet(), actual = unresolved)
+        assertEquals(emptySet(), unresolved)
     }
 
     @Test
     fun `every note's properties can be read and every source note has the four sections`() {
         val reader = FrontmatterReader()
 
-        val invalid = notes.filter { (_, text) ->
-            reader.read(
-                header = NoteDocument.fromText(text = text).header
-            ) is FrontmatterContent.Invalid
-        }.keys
+        val invalid = notes
+            .filter { (_, text) ->
+                reader.read(
+                    header = NoteDocument.fromText(text).header
+                ) is FrontmatterContent.Invalid
+            }.keys
 
-        val incomplete = notes.filter { (_, text) ->
-            text.contains(other = SOURCE_PROPERTY) && SECTIONS.any { !text.contains(other = it) }
-        }.keys
+        val incomplete = notes
+            .filter { (_, text) ->
+                text.contains(SOURCE_PROPERTY) && SECTIONS.any { !text.contains(it) }
+            }.keys
 
         assertEquals(
-            expected = emptySet<RelativePath>() to emptySet(),
-            actual = invalid to incomplete
+            emptySet<RelativePath>() to emptySet(),
+            invalid to incomplete
         )
     }
 
@@ -68,7 +70,6 @@ class GhostSerializerVaultTest {
         private const val GHOST_VAULT = "../smoke-data/vaults/Ghost Serializer"
         private const val MARKDOWN = "md"
         private const val SOURCE_PROPERTY = "\nsource: "
-        private val SECTIONS =
-            listOf("## What it is about", "## How it works", "## The code", "## Related")
+        private val SECTIONS = listOf("## What it is about", "## How it works", "## The code", "## Related")
     }
 }

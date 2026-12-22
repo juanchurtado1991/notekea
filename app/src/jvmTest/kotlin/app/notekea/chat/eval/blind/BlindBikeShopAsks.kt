@@ -6,83 +6,83 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindBikeShopAsks {
     val all = listOf(
         ask(
-            task = "change Lars's phone number to 06-28374615",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Bakker", "de Wit")
+            "change Lars's phone number to 06-28374615",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Bakker", "de Wit")
         ),
         ask(
-            task = "add a task to chase Lars about his unpaid invoice",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Bakker", "de Wit")
+            "add a task to chase Lars about his unpaid invoice",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Bakker", "de Wit")
         ),
         ask(
-            task = "push Femke's appointment back an hour",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("fitting", "brake check", "winter service")
+            "push Femke's appointment back an hour",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("fitting", "brake check", "winter service")
         ),
         ask(
-            task = "add a line to the price list: prices go up 5% on 1 January",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("parts", "rental")
+            "add a line to the price list: prices go up 5% on 1 January",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("parts", "rental")
         ),
         ask(
-            task = "add 'helmet' to the checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("rental", "ride")
+            "add 'helmet' to the checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("rental", "ride")
         ),
         ask(
-            task = "the Velo Noord order came in, mark it received",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("PO-231", "PO-234")
+            "the Velo Noord order came in, mark it received",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("PO-231", "PO-234")
         ),
         ask(
-            task = "move the group ride to the saturday before",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Waterland", "Gooi", "Christmas")
+            "move the group ride to the saturday before",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Waterland", "Gooi", "Christmas")
         ),
         ask(
-            task = "mark the e-bike repair ticket as done",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Mol", "de Wit")
+            "mark the e-bike repair ticket as done",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Mol", "de Wit")
         ),
         change(
-            task = "rental price list: e-bike is 34 a day now",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("34")
+            "rental price list: e-bike is 34 a day now",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("34")
         ),
         change(
-            task = "move Femke's brake check to 17:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Femke Jansen", "17:00")
+            "move Femke's brake check to 17:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Femke Jansen", "17:00")
         ),
         change(
-            task = "both Velo Noord orders came in today, mark them received",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("PO-231", "PO-234")
+            "both Velo Noord orders came in today, mark them received",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("PO-231", "PO-234")
         ),
         change(
-            task = "add a frame pump to my ride kit checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("pump"),
+            "add a frame pump to my ride kit checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "propose"),
+            listOf("pump"),
             lacks = listOf("handover")
         ),
         change(
-            task = "add a task to chase the Lars with the cargo bike about his unpaid invoice",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Lars de Wit")
+            "add a task to chase the Lars with the cargo bike about his unpaid invoice",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Lars de Wit")
         )
     )
 }

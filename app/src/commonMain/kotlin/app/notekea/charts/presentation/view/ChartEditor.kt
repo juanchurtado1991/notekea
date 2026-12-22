@@ -62,84 +62,83 @@ fun ChartEditor(
     description: String,
     modifier: Modifier = Modifier
 ) {
-    val current by rememberUpdatedState(newValue = chart)
+    val current by rememberUpdatedState(chart)
 
     val editing = remember {
-        ChartEditing(chart = { current })
+        ChartEditing({ current })
     }
 
-    var size by remember { mutableStateOf(value = Size.Zero) }
-    var origin by remember { mutableStateOf(value = Offset.Zero) }
+    var size by remember { mutableStateOf(Size.Zero) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
     val focus = remember { FocusRequester() }
 
     val boxes = editing
         .chosen
         .filter {
             chart.nodeOf(id = it) != null
-        }
-        .toSet()
+        }.toSet()
 
-    val keys = ChartKeys(editing = editing, actions = actions)
+    val keys = ChartKeys(editing, actions)
 
-    var isFocused by remember { mutableStateOf(value = false) }
+    var isFocused by remember { mutableStateOf(false) }
 
     // The keys work as soon as the chart opens, before anything in it is pressed.
     LaunchedEffect(focus) { focus.requestFocus() }
 
     // Ctrl (Cmd) with D is also the window's Today: while the chart has the keys, it duplicates instead.
     if (isFocused && editing.writing == null) {
-        DUPLICATE_KEYS.forEach { WindowShortcut(shortcut = it, onTrigger = keys::duplicate) }
+        DUPLICATE_KEYS.forEach { WindowShortcut(it, keys::duplicate) }
     }
 
     Box(
-        modifier = modifier
+        modifier
             .fillMaxSize()
             .clipToBounds()
             .background(color = MaterialTheme.colorScheme.surface)
             .onSizeChanged { size = it.toSize() }
             .onGloballyPositioned { origin = it.positionInRoot() }
             .onFocusChanged { isFocused = it.hasFocus }
-            .keyed(focus = focus, keys = keys)
+            .keyed(focus, keys)
     ) {
         ChartCanvas(
-            chart = chart,
-            editing = editing,
-            onEdit = actions.onEdit,
-            onDragEnd = actions.onDragEnd,
-            description = description,
-            modifier = Modifier.fillMaxSize()
+            chart,
+            editing,
+            actions.onEdit,
+            actions.onDragEnd,
+            description,
+            Modifier.fillMaxSize()
         )
 
-        ChartWords(chart = chart, editing = editing, onEdit = actions.onEdit)
+        ChartWords(chart, editing, actions.onEdit)
 
         ChartPalette(
-            onShape = { shape ->
-                editing.middleOf(size = size)?.let { add(shape, it, actions.onEdit) }
+            { shape ->
+                editing.middleOf(size)?.let { add(shape, it, actions.onEdit) }
             },
-            onDrag = { shape, at ->
+            { shape, at ->
                 dragged(
-                    shape = shape,
+                    shape,
                     at = at?.minus(origin),
                     editing = editing,
                     size = size,
                     onEdit = actions.onEdit
                 )
             },
-            modifier = Modifier
+            Modifier
                 .align(alignment = Alignment.CenterStart)
                 .padding(start = NotekeaDimensions.SpacingM)
-                .testTag(tag = TestTags.CHART_SHAPES)
+                .testTag(TestTags.CHART_SHAPES)
         )
 
         ChartBar(
-            chart = chart,
-            boxes = boxes,
-            actions = actions,
-            keys = keys,
-            modifier = Modifier.align(alignment = Alignment.TopStart)
+            chart,
+            boxes,
+            actions,
+            keys,
+            Modifier.align(Alignment.TopStart)
         )
 
-        ChartHint(modifier = Modifier.align(alignment = Alignment.BottomCenter))
+        ChartHint(Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -153,35 +152,34 @@ private fun ChartBar(
     modifier: Modifier = Modifier
 ) {
     ChartToolbar(
-        isChoosing = boxes.isNotEmpty(),
-        painted = paintedOf(chart = chart, boxes = boxes),
+        boxes.isNotEmpty(),
+        painted = paintedOf(chart, boxes),
         onUndo = actions.onUndo,
         onRedo = actions.onRedo,
-        onPaint = { actions.onEdit(ChartEdit.Paint(ids = boxes, color = it)) },
-        onReshape = { actions.onEdit(ChartEdit.Reshape(ids = boxes, shape = it)) },
+        onPaint = { actions.onEdit(ChartEdit.Paint(boxes, it)) },
+        onReshape = { actions.onEdit(ChartEdit.Reshape(boxes, it)) },
         onDuplicate = keys::duplicate,
         onDelete = keys::delete,
         modifier = modifier
             .padding(all = NotekeaDimensions.SpacingM)
-            .testTag(tag = TestTags.CHART_BAR)
+            .testTag(TestTags.CHART_BAR)
     )
 }
 
 @Composable
 private fun ChartHint(modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(resource = Res.string.chart_hint),
-        modifier = modifier.padding(all = NotekeaDimensions.SpacingS),
+        stringResource(Res.string.chart_hint),
+        modifier.padding(NotekeaDimensions.SpacingS),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
 // Duplicate's keys, as the chart's other keys take them: with Ctrl or with Cmd.
-private val DUPLICATE_KEYS: List<Shortcut> =
-    listOf(ShortcutModifier.CONTROL, ShortcutModifier.COMMAND).map {
-        Shortcut(key = ShortcutKey.D, modifiers = setOf(it))
-    }
+private val DUPLICATE_KEYS: List<Shortcut> = listOf(ShortcutModifier.CONTROL, ShortcutModifier.COMMAND).map {
+    Shortcut(ShortcutKey.D, setOf(it))
+}
 
 // The keys go to the editor once it is pressed: its focus is taken before the press reaches anything in it, and a
 // key pressed on one of its bars' buttons reaches it too.
@@ -189,9 +187,8 @@ private fun Modifier.keyed(focus: FocusRequester, keys: ChartKeys): Modifier = t
     .focusRequester(focusRequester = focus)
     .focusable()
     .onKeyEvent { event ->
-        event.type == KeyEventType.KeyDown && keys.pressed(event = event)
-    }
-    .pointerInput(Unit) {
+        event.type == KeyEventType.KeyDown && keys.pressed(event)
+    }.pointerInput(Unit) {
         awaitEachGesture {
             awaitFirstDown(pass = PointerEventPass.Initial)
             focus.requestFocus()
@@ -200,7 +197,7 @@ private fun Modifier.keyed(focus: FocusRequester, keys: ChartKeys): Modifier = t
 
 // The color every chosen box has, or none when they differ.
 private fun paintedOf(chart: Chart, boxes: Set<String>): String? = boxes
-    .map { chart.nodeOf(id = it)?.color }
+    .map { chart.nodeOf(it)?.color }
     .distinct()
     .singleOrNull()
 
@@ -224,10 +221,10 @@ private fun dragged(
 
     val point = editing
         .view
-        ?.canvasOf(screen = where)
+        ?.canvasOf(where)
         ?.takeIf { isInside } ?: return
 
-    add(shape = shape, at = point, onEdit = onEdit)
+    add(shape, point, onEdit)
 }
 
 private fun add(
@@ -236,9 +233,9 @@ private fun add(
     onEdit: (ChartEdit) -> Unit
 ) = onEdit(
     ChartEdit.Add(
-        shape = shape,
-        x = at.x.roundToInt(),
-        y = at.y.roundToInt()
+        shape,
+        at.x.roundToInt(),
+        at.y.roundToInt()
     )
 )
 
@@ -247,9 +244,9 @@ private fun add(
 private fun ChartEditorPreview() {
     NotekeaPreviewThemes {
         ChartEditor(
-            chart = ChartSamples.ORDERS,
-            actions = ChartEditorActions(onEdit = {}),
-            description = "Orders"
+            ChartSamples.ORDERS,
+            ChartEditorActions({}),
+            "Orders"
         )
     }
 }

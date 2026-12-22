@@ -25,35 +25,35 @@ class SidebarSearchButtonTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     VaultTreeContent(
-                        state = TreePreviewData.state(),
-                        vaultName = TreePreviewData.VAULT_NAME,
-                        onIntent = {},
-                        rail = SidebarRailActions(onSearch = {
+                        TreePreviewData.state(),
+                        TreePreviewData.VAULT_NAME,
+                        {},
+                        SidebarRailActions({
                             searches++
                         })
-                    ) { PreviewNoteContent(path = TreePreviewData.state().selectedPath) }
+                    ) { PreviewNoteContent(TreePreviewData.state().selectedPath) }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 listOf(SEARCH_BUTTON, TREE_ROW).forEach { position ->
-                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+                    scene.sendPointerEvent(PointerEventType.Press, position)
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = position
+                        PointerEventType.Release,
+                        position
                     )
 
-                    scene.render(nanoTime = FRAME_NANOS)
+                    scene.render(FRAME_NANOS)
                 }
             }
         }
 
-        assertEquals(expected = 1, actual = searches)
+        assertEquals(1, searches)
     }
 
     companion object {
@@ -61,7 +61,7 @@ class SidebarSearchButtonTest {
         private const val FRAME_NANOS = 16_000_000L
         private const val WINDOW_HEIGHT = 560
         private const val WINDOW_WIDTH = 1_100
-        private val SEARCH_BUTTON = Offset(x = 30f, y = 86f)
-        private val TREE_ROW = Offset(x = 190f, y = 295f)
+        private val SEARCH_BUTTON = Offset(30f, 86f)
+        private val TREE_ROW = Offset(190f, 295f)
     }
 }

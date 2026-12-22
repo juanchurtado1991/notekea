@@ -13,10 +13,10 @@ class KeptSentencesTest {
         val whole = "$recipe\n\nMornings in Lisbon taste like this too."
 
         assertEquals(
-            expected = listOf(listOf("Mornings in Lisbon taste like this too."), emptyList()),
-            actual = listOf(
-                KeptSentences.lostIn(written = recipe, body = body),
-                KeptSentences.lostIn(written = whole, body = body)
+            listOf(listOf("Mornings in Lisbon taste like this too."), emptyList()),
+            listOf(
+                KeptSentences.lostIn(recipe, body),
+                KeptSentences.lostIn(whole, body)
             )
         )
     }
@@ -27,8 +27,8 @@ class KeptSentencesTest {
         val tidied = "## Payment\n\nThe client pays through the site within thirty days."
 
         assertEquals(
-            expected = emptyList(),
-            actual = KeptSentences.lostIn(written = tidied, body = contract)
+            emptyList(),
+            KeptSentences.lostIn(tidied, contract)
         )
     }
 }

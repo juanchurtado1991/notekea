@@ -35,37 +35,37 @@ fun SuggestionSettings(
     modifier: Modifier = Modifier
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_suggestions),
-        modifier = modifier
+        stringResource(Res.string.settings_section_suggestions),
+        modifier
     ) {
         NotekeaSettingsGroup(
-            header = stringResource(resource = Res.string.settings_suggestions_kinds),
+            header = stringResource(Res.string.settings_suggestions_kinds),
             rows = SuggestionKind.entries.map { kind ->
                 {
                     NotekeaSettingsSwitchRow(
-                        label = stringResource(resource = labelOf(kind = kind)),
-                        isOn = kind in preferences.kinds,
-                        onToggle = { onIntent(SuggestionSettingsIntent.OnKindToggle(kind = kind)) }
+                        stringResource(labelOf(kind)),
+                        kind in preferences.kinds,
+                        { onIntent(SuggestionSettingsIntent.OnKindToggle(kind)) }
                     )
                 }
             }
         )
 
         NotekeaSettingsGroup(
-            rows = listOf(
+            listOf(
                 {
                     NotekeaSettingsSwitchRow(
-                        label = stringResource(resource = Res.string.settings_suggestions_tips),
-                        isOn = preferences.showsTips,
-                        onToggle = { onIntent(SuggestionSettingsIntent.OnTipsToggle) }
+                        stringResource(Res.string.settings_suggestions_tips),
+                        preferences.showsTips,
+                        { onIntent(SuggestionSettingsIntent.OnTipsToggle) }
                     )
                 }
             )
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.settings_suggestions_tips_again),
-            onClick = { onIntent(SuggestionSettingsIntent.OnTipsAgain) },
+            stringResource(Res.string.settings_suggestions_tips_again),
+            { onIntent(SuggestionSettingsIntent.OnTipsAgain) },
             style = NotekeaButtonStyle.SECONDARY
         )
     }
@@ -86,6 +86,6 @@ private fun labelOf(kind: SuggestionKind): StringResource = when (kind) {
 @Composable
 private fun SuggestionSettingsPreview() {
     NotekeaPreviewThemes {
-        SuggestionSettings(preferences = SuggestionPreferences(), onIntent = {})
+        SuggestionSettings(SuggestionPreferences(), {})
     }
 }

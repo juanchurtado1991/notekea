@@ -9,50 +9,49 @@ import kotlin.test.assertTrue
 /** The chat model and the reranker install as one, resume, and stop at the first failure. */
 class InstallModelUseCaseTest {
     private val storage = FakeModelStorage()
-    private val downloader = FakeModelDownloader(storage = storage)
-    private val install = InstallModelUseCase(storage = storage, downloader = downloader)
+    private val downloader = FakeModelDownloader(storage)
+    private val install = InstallModelUseCase(storage, downloader)
 
     @Test
-    fun `the reranker and the model download in turn, counted as one total, and both are installed`() =
-        runTest {
-            val progress = install(
-                model = ModelCatalogs.medium,
-                reranker = ModelCatalogs.reranker
-            ).toList()
+    fun `the reranker and the model download in turn, counted as one total, and both are installed`() = runTest {
+        val progress = install(
+            ModelCatalogs.medium,
+            ModelCatalogs.reranker
+        ).toList()
 
-            val done = progress.filterIsInstance<InstallProgress.Downloading>().map {
-                it.doneBytes to it.totalBytes
-            }
-
-            assertEquals(
-                expected = listOf(0L, 20L, 40L, 40L, 140L, 240L),
-                actual = done.map { it.first }
-            )
-
-            assertTrue(
-                actual = done.all { it.second == 240L }
-            )
-
-            assertEquals(
-                expected = InstallProgress.Installed,
-                actual = progress.last()
-            )
-
-            assertEquals(
-                expected = setOf("reranker.gguf", "standard.gguf"),
-                actual = storage.installed
-            )
+        val done = progress.filterIsInstance<InstallProgress.Downloading>().map {
+            it.doneBytes to it.totalBytes
         }
+
+        assertEquals(
+            listOf(0L, 20L, 40L, 40L, 140L, 240L),
+            done.map { it.first }
+        )
+
+        assertTrue(
+            done.all { it.second == 240L }
+        )
+
+        assertEquals(
+            InstallProgress.Installed,
+            progress.last()
+        )
+
+        assertEquals(
+            setOf("reranker.gguf", "standard.gguf"),
+            storage.installed
+        )
+    }
 
     @Test
     fun `a second model skips the installed reranker`() = runTest {
         storage.installed += ModelCatalogs.reranker.fileName
 
-        install(model = ModelCatalogs.small, reranker = ModelCatalogs.reranker).toList()
+        install(ModelCatalogs.small, ModelCatalogs.reranker).toList()
 
         assertEquals(
-            expected = listOf("compact.gguf" to 0L),
-            actual = downloader.calls
+            listOf("compact.gguf" to 0L),
+            downloader.calls
         )
     }
 
@@ -62,18 +61,18 @@ class InstallModelUseCaseTest {
         storage.partial[ModelCatalogs.small.file.fileName] = 60
 
         val progress = install(
-            model = ModelCatalogs.small,
-            reranker = ModelCatalogs.reranker
+            ModelCatalogs.small,
+            ModelCatalogs.reranker
         ).toList()
 
         assertEquals(
-            expected = listOf("compact.gguf" to 60L),
-            actual = downloader.calls
+            listOf("compact.gguf" to 60L),
+            downloader.calls
         )
 
         assertEquals(
-            expected = InstallProgress.Downloading(doneBytes = 60, totalBytes = 100),
-            actual = progress.first()
+            InstallProgress.Downloading(60, 100),
+            progress.first()
         )
     }
 
@@ -83,15 +82,15 @@ class InstallModelUseCaseTest {
         storage.partial[ModelCatalogs.small.file.fileName] = 100
 
         val progress = install(
-            model = ModelCatalogs.small,
-            reranker = ModelCatalogs.reranker
+            ModelCatalogs.small,
+            ModelCatalogs.reranker
         ).toList()
 
-        assertEquals(expected = emptyList(), actual = downloader.calls)
+        assertEquals(emptyList(), downloader.calls)
 
         assertEquals(
-            expected = InstallProgress.Installed,
-            actual = progress.last()
+            InstallProgress.Installed,
+            progress.last()
         )
     }
 
@@ -100,20 +99,20 @@ class InstallModelUseCaseTest {
         storage.freeSpace = 1_000
 
         val progress = install(
-            model = ModelCatalogs.medium,
-            reranker = ModelCatalogs.reranker
+            ModelCatalogs.medium,
+            ModelCatalogs.reranker
         ).toList()
 
         val needed = 240L + 500_000_000L - 1_000L
 
         assertEquals(
-            expected = listOf(
-                InstallProgress.Failed(error = ModelError.NotEnoughDisk(neededBytes = needed))
+            listOf(
+                InstallProgress.Failed(ModelError.NotEnoughDisk(needed))
             ),
-            actual = progress
+            progress
         )
 
-        assertEquals(expected = emptyList(), actual = downloader.calls)
+        assertEquals(emptyList(), downloader.calls)
     }
 
     @Test
@@ -121,23 +120,23 @@ class InstallModelUseCaseTest {
         downloader.failing += ModelCatalogs.reranker.fileName
 
         val progress = install(
-            model = ModelCatalogs.medium,
-            reranker = ModelCatalogs.reranker
+            ModelCatalogs.medium,
+            ModelCatalogs.reranker
         ).toList()
 
         assertEquals(
-            expected = InstallProgress.Failed(error = ModelError.Network),
-            actual = progress.last()
+            InstallProgress.Failed(ModelError.Network),
+            progress.last()
         )
 
         assertEquals(
-            expected = 20L,
-            actual = storage.partial[ModelCatalogs.reranker.fileName]
+            20L,
+            storage.partial[ModelCatalogs.reranker.fileName]
         )
 
         assertEquals(
-            expected = listOf("reranker.gguf" to 0L),
-            actual = downloader.calls
+            listOf("reranker.gguf" to 0L),
+            downloader.calls
         )
     }
 
@@ -147,41 +146,40 @@ class InstallModelUseCaseTest {
         storage.corrupted += ModelCatalogs.small.file.fileName
 
         val progress = install(
-            model = ModelCatalogs.small,
-            reranker = ModelCatalogs.reranker
+            ModelCatalogs.small,
+            ModelCatalogs.reranker
         ).toList()
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 InstallProgress.Verifying,
-                InstallProgress.Failed(error = ModelError.ChecksumMismatch)
+                InstallProgress.Failed(ModelError.ChecksumMismatch)
             ),
-            actual = progress.takeLast(n = 2)
+            progress.takeLast(2)
         )
 
-        assertEquals(expected = setOf("reranker.gguf"), actual = storage.installed)
+        assertEquals(setOf("reranker.gguf"), storage.installed)
     }
 
     @Test
-    fun `a resumed installation counts the files it began with, installed ones as done`() =
-        runTest {
-            storage.installed += ModelCatalogs.reranker.fileName
-            storage.partial[ModelCatalogs.small.file.fileName] = 60
+    fun `a resumed installation counts the files it began with, installed ones as done`() = runTest {
+        storage.installed += ModelCatalogs.reranker.fileName
+        storage.partial[ModelCatalogs.small.file.fileName] = 60
 
-            val progress = install(
-                model = ModelCatalogs.small,
-                reranker = ModelCatalogs.reranker,
-                counted = listOf(ModelCatalogs.reranker, ModelCatalogs.small.file)
-            ).toList()
+        val progress = install(
+            ModelCatalogs.small,
+            ModelCatalogs.reranker,
+            listOf(ModelCatalogs.reranker, ModelCatalogs.small.file)
+        ).toList()
 
-            assertEquals(
-                expected = InstallProgress.Downloading(doneBytes = 100, totalBytes = 140),
-                actual = progress.first()
-            )
+        assertEquals(
+            InstallProgress.Downloading(100, 140),
+            progress.first()
+        )
 
-            assertEquals(
-                expected = listOf("compact.gguf" to 60L),
-                actual = downloader.calls
-            )
-        }
+        assertEquals(
+            listOf("compact.gguf" to 60L),
+            downloader.calls
+        )
+    }
 }

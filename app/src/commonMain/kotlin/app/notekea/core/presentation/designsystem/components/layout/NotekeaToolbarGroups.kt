@@ -37,19 +37,18 @@ fun NotekeaToolbarGroups(
     val shape = MaterialTheme.shapes.medium
 
     Row(
-        modifier = modifier
+        modifier
             .clip(shape = shape)
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = MaterialTheme.colorScheme.outlineVariant,
                 shape = shape
-            )
-            .padding(
-                horizontal = NotekeaDimensions.SpacingXs,
-                vertical = NotekeaDimensions.SpacingXs / 2
+            ).padding(
+                NotekeaDimensions.SpacingXs,
+                NotekeaDimensions.SpacingXs / 2
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         groups.forEachIndexed { index, group ->
             if (index > 0) GroupDivider()
@@ -62,11 +61,11 @@ fun NotekeaToolbarGroups(
 @Composable
 private fun GroupDivider() {
     Box(
-        modifier = Modifier
+        Modifier
             .padding(horizontal = NotekeaDimensions.SpacingXs / 2)
             .width(width = NotekeaDimensions.BorderWidth)
             .height(height = NotekeaDimensions.IconSize + NotekeaDimensions.SpacingXs)
-            .background(color = MaterialTheme.colorScheme.outlineVariant)
+            .background(MaterialTheme.colorScheme.outlineVariant)
     )
 }
 
@@ -75,24 +74,24 @@ private fun GroupDivider() {
 private fun NotekeaToolbarGroupsPreview() {
     NotekeaPreviewThemes {
         NotekeaToolbarGroups(
-            groups = listOf(
+            listOf(
                 {
-                    NotekeaIconButton(icon = NotekeaIcons.Bold, label = PREVIEW_BOLD, onClick = {})
+                    NotekeaIconButton(NotekeaIcons.Bold, PREVIEW_BOLD, {})
 
                     NotekeaIconButton(
-                        icon = NotekeaIcons.Italic,
-                        label = PREVIEW_ITALIC,
-                        onClick = {}
+                        NotekeaIcons.Italic,
+                        PREVIEW_ITALIC,
+                        {}
                     )
                 },
                 {
                     NotekeaIconButton(
-                        icon = NotekeaIcons.NoteLink,
-                        label = PREVIEW_LINK,
-                        onClick = {}
+                        NotekeaIcons.NoteLink,
+                        PREVIEW_LINK,
+                        {}
                     )
                 },
-                { NotekeaIconButton(icon = NotekeaIcons.More, label = PREVIEW_MORE, onClick = {}) }
+                { NotekeaIconButton(NotekeaIcons.More, PREVIEW_MORE, {}) }
             )
         )
     }

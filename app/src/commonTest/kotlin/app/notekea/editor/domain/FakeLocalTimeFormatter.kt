@@ -7,7 +7,7 @@ class FakeLocalTimeFormatter : LocalTimeFormatter {
     override fun compact(instant: Instant): String = instant
         .toString()
         .filter { it.isDigit() }
-        .take(n = COMPACT_LENGTH)
+        .take(COMPACT_LENGTH)
 
     companion object {
         private const val COMPACT_LENGTH = 14

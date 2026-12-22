@@ -21,8 +21,8 @@ class SaveNoteUseCase(private val noteContentStore: NoteContentStore) {
         if (expectedOnDisk != null) {
             val onDisk = when (
                 val read = noteContentStore.readText(
-                    vaultPath = vaultPath,
-                    path = path
+                    vaultPath,
+                    path
                 )
             ) {
                 is Outcome.Failure -> return read
@@ -30,16 +30,17 @@ class SaveNoteUseCase(private val noteContentStore: NoteContentStore) {
             }
 
             if (onDisk != expectedOnDisk) {
-                return Outcome.Failure(error = NotesError.ChangedOnDisk(path = path.value))
+                return Outcome.Failure(NotesError.ChangedOnDisk(path.value))
             }
         }
 
         val text = document.toText()
 
-        return noteContentStore.write(
-            vaultPath = vaultPath,
-            path = path,
-            content = text
-        ).map { text }
+        return noteContentStore
+            .write(
+                vaultPath = vaultPath,
+                path = path,
+                content = text
+            ).map { text }
     }
 }

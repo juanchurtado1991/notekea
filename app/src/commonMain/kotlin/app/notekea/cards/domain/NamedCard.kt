@@ -14,18 +14,18 @@ internal object NamedCard {
 
         val isTitled = CardWords
             .namingOf(text = note.nameWithoutExtension)
-            .all { CardWords.writes(text = card.question, word = it) }
+            .all { CardWords.writes(card.question, it) }
 
         // "Who teaches me Japanese?" of the note People/Kenji Mori: its name before the question would answer it.
         val isAnswered = CardWords
             .namingOf(text = card.answer)
-            .all { CardWords.writes(text = name, word = it) }
+            .all { CardWords.writes(name, it) }
 
         val isLeft =
             card.question.isBlank() ||
                 isTitled ||
                 isAnswered
 
-        return if (isLeft) card else card.copy(question = "$name: ${card.question}")
+        return if (isLeft) card else card.copy("$name: ${card.question}")
     }
 }

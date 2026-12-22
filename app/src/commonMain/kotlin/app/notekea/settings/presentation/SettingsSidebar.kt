@@ -45,27 +45,26 @@ internal fun SettingsSidebar(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
+        modifier
             .width(width = SIDEBAR_WIDTH_DP.dp)
             .fillMaxHeight()
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = TINT_ALPHA)
-            )
-            .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(TINT_ALPHA)
+            ).padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = stringResource(resource = Res.string.settings_title),
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+            stringResource(Res.string.settings_title),
+            Modifier.padding(NotekeaDimensions.SpacingS),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 
         SettingsSection.entries.forEach {
             SectionRow(
-                section = it,
-                isChosen = it == section,
-                onClick = { onSectionChoose(it) }
+                it,
+                it == section,
+                { onSectionChoose(it) }
             )
         }
     }
@@ -73,33 +72,33 @@ internal fun SettingsSidebar(
 
 @Composable
 private fun SectionRow(section: SettingsSection, isChosen: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(size = NotekeaDimensions.ControlRadius)
+    val shape = RoundedCornerShape(NotekeaDimensions.ControlRadius)
     val colors = MaterialTheme.colorScheme
-    val wash = if (isChosen) colors.onSurface.copy(alpha = CHOSEN_ALPHA) else Color.Transparent
+    val wash = if (isChosen) colors.onSurface.copy(CHOSEN_ALPHA) else Color.Transparent
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .clip(shape = shape)
             .focusBorder(color = colors.primary, shape = shape)
             .background(color = wash)
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(
-                horizontal = NotekeaDimensions.SpacingS,
-                vertical = NotekeaDimensions.SpacingXs
+                NotekeaDimensions.SpacingS,
+                NotekeaDimensions.SpacingXs
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = section.icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = if (isChosen) colors.primary else colors.onSurfaceVariant
+            section.icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            if (isChosen) colors.primary else colors.onSurfaceVariant
         )
 
         Text(
-            text = stringResource(resource = section.label),
+            stringResource(section.label),
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = if (isChosen) FontWeight.Medium else FontWeight.Normal
             ),
@@ -112,6 +111,6 @@ private fun SectionRow(section: SettingsSection, isChosen: Boolean, onClick: () 
 @Composable
 private fun SettingsSidebarPreview() {
     NotekeaPreviewThemes {
-        SettingsSidebar(section = SettingsSection.GENERAL, onSectionChoose = {})
+        SettingsSidebar(SettingsSection.GENERAL, {})
     }
 }

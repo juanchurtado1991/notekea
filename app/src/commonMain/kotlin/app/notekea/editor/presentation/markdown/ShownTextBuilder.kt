@@ -13,15 +13,14 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
     private var last: ShownText? = null
 
     fun of(note: CharSequence, window: TextRange, marks: ShownMarks): ShownText {
-        val source = note.substring(startIndex = window.min, endIndex = window.max)
+        val source = note.substring(window.min, window.max)
 
         last
             ?.takeIf {
                 it.source == source &&
                     it.window == window &&
                     marks == lastMarks
-            }
-            ?.let {
+            }?.let {
                 return it
             }
 
@@ -31,12 +30,12 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
 
     private fun build(source: String, window: TextRange, marks: ShownMarks): ShownText {
         val reading = highlighter.read(
-            text = source,
-            hasLineMarks = marks != ShownMarks.HIDDEN_IN_CELL
+            source,
+            marks != ShownMarks.HIDDEN_IN_CELL
         )
 
         if (marks == ShownMarks.WRITTEN) {
-            return ShownText(source = source, window = window, styled = reading.spans)
+            return ShownText(source, window, styled = reading.spans)
         }
 
         val hidden = mutableListOf<IntRange>()
@@ -48,25 +47,25 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         }
 
         reading.lineMarks.forEach {
-            hideLineMark(source = source, mark = it, hidden = hidden, glyphs = glyphs)
+            hideLineMark(source, it, hidden, glyphs)
         }
 
         return ShownText(
-            source = source,
-            window = window,
-            hidden = merged(ranges = hidden).map {
+            source,
+            window,
+            merged(ranges = hidden).map {
                 it.first + window.min..it.last + window.min
             },
-            glyphs = glyphs.map {
+            glyphs.map {
                 IndexedValue(
-                    index = it.index + window.min,
-                    value = it.value
+                    it.index + window.min,
+                    it.value
                 )
             },
-            elements = reading.elements.map { it.movedBy(offset = window.min) },
-            lineMarks = reading.lineMarks.map { it.movedBy(offset = window.min) },
+            reading.elements.map { it.movedBy(window.min) },
+            reading.lineMarks.map { it.movedBy(window.min) },
             // A list's number is the text's color, as it is drawn, and no other mark is left to style.
-            styled = reading.spans.filter { it.kind != HighlightKind.MARKER }
+            reading.spans.filter { it.kind != HighlightKind.MARKER }
         )
     }
 
@@ -90,8 +89,8 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         if (mark.callout != null) {
             ShownText.ICON_ROOM.forEachIndexed { index, glyph ->
                 glyphs += IndexedValue(
-                    index = mark.quoteEnd + index,
-                    value = glyph
+                    mark.quoteEnd + index,
+                    glyph
                 )
             }
 
@@ -104,10 +103,10 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         } ?: return
 
         (mark.quoteEnd until list).forEach {
-            glyphs += IndexedValue(index = it, value = ListGlyphs.INDENT)
+            glyphs += IndexedValue(it, ListGlyphs.INDENT)
         }
 
-        if (!ListGlyphs.isBullet(char = source[list])) return
+        if (!ListGlyphs.isBullet(source[list])) return
 
         val box = source
             .indexOf(char = TASK_BOX_START, startIndex = list)
@@ -116,15 +115,15 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
             }
 
         if (box == null) {
-            glyphs += IndexedValue(index = list, value = ListGlyphs.BULLET)
+            glyphs += IndexedValue(list, ListGlyphs.BULLET)
         } else {
             hidden += list until box
 
             // As the drawn list has it: the box is drawn over the brackets, as wide as they are.
             if (source[box + 1] == 'X') {
                 glyphs += IndexedValue(
-                    index = box + 1,
-                    value = 'x'
+                    box + 1,
+                    'x'
                 )
             }
         }
@@ -137,8 +136,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         ranges
             .filter {
                 !it.isEmpty()
-            }
-            .sortedBy { it.first }
+            }.sortedBy { it.first }
             .forEach { range ->
                 val before = joined.lastOrNull()
 

@@ -54,8 +54,8 @@ internal fun Modifier.treeDrag(
 
         if (!isDragging) {
             drag.start(
-                path = row.path,
-                at = pressedAt + moved.y
+                row.path,
+                pressedAt + moved.y
             )
         } else {
             drag.y += amount.y
@@ -68,8 +68,8 @@ internal fun Modifier.treeDrag(
         }
 
         drag.target = TreeDrop.folderFor(
-            dragged = row.path,
-            over = over?.let { item ->
+            row.path,
+            over?.let { item ->
                 rows().firstOrNull { it.path.value == item.key }
             }
         )
@@ -77,9 +77,9 @@ internal fun Modifier.treeDrag(
 
     // Written by hand: detectDragGestures consumes the move that passes the slop, which is what cancels the click.
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
+        val down = awaitFirstDown(false)
         if (!currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
-        start(offset = down.position)
+        start(down.position)
 
         while (true) {
             val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
@@ -96,8 +96,8 @@ internal fun Modifier.treeDrag(
             }
 
             move(
-                change = change,
-                amount = change.positionChange()
+                change,
+                change.positionChange()
             )
         }
     }

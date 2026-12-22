@@ -5,90 +5,90 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFreelanceWriterAsks {
     val all = listOf(
         ask(
-            task = "what's Declan's number?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moran", "Fitzgerald")
+            "what's Declan's number?",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moran", "Fitzgerald")
         ),
         ask(
-            task = "add a task to send Declan his quotes to check",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moran", "Fitzgerald")
+            "add a task to send Declan his quotes to check",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moran", "Fitzgerald")
         ),
         ask(
-            task = "move the interview to 4pm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Fitzgerald", "Cullen", "Brady")
+            "move the interview to 4pm",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Fitzgerald", "Cullen", "Brady")
         ),
         ask(
-            task = "what's the next date on my timeline?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Research", "Book")
+            "what's the next date on my timeline?",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Research", "Book")
         ),
         ask(
-            task = "add a section called Open questions at the end of my outline",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Research", "Book")
+            "add a section called Open questions at the end of my outline",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Research", "Book")
         ),
         ask(
-            task = "push the Northlight deadline back a week",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Canal swimmers", "Greenmoor")
+            "push the Northlight deadline back a week",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Canal swimmers", "Greenmoor")
         ),
         ask(
-            task = "add a follow-up task for the pending pitch",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("night bus", "Seaweed", "Courts Service")
+            "add a follow-up task for the pending pitch",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("night bus", "Seaweed", "Courts Service")
         ),
         ask(
-            task = "mark the overdue invoice as paid",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("INV-2026-034", "INV-2026-038")
+            "mark the overdue invoice as paid",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("INV-2026-034", "INV-2026-038")
         ),
         ask(
-            task = "change the transcription service expense to €75",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("August", "September", "October")
+            "change the transcription service expense to €75",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("August", "September", "October")
         ),
         // Traps: they look ambiguous, but their words settle them.
         answer(
-            task = "what's Declan Moran's number?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("087 214 6630"),
+            "what's Declan Moran's number?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("087 214 6630"),
             lacks = listOf("085 903 1172")
         ),
         change(
-            task = "add to the research timeline: 2026-11-03 FOI-03 released, 14 pages of" +
+            "add to the research timeline: 2026-11-03 FOI-03 released, 14 pages of" +
                 " complaints",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Timeline", "2026-11-03", "FOI-03")
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Timeline", "2026-11-03", "FOI-03")
         ),
         change(
-            task = "tag both Declans with #followup",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_tag", "add_tag", "propose"),
-            holds = listOf("Declan Moran", "Declan Fitzgerald", "followup")
+            "tag both Declans with #followup",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_tag", "add_tag", "propose"),
+            listOf("Declan Moran", "Declan Fitzgerald", "followup")
         ),
         change(
-            task = "move the Peter Cullen interview to 16:00, same day",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Peter Cullen", "16:00")
+            "move the Peter Cullen interview to 16:00, same day",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Peter Cullen", "16:00")
         ),
         answer(
-            task = "if every chapter in the book outline runs 9,000 words, what's the total?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "count", "calculate", "answer"),
+            "if every chapter in the book outline runs 9,000 words, what's the total?",
+            Kind.AMBIGUOUS,
+            listOf("read", "count", "calculate", "answer"),
             computed = listOf("81000")
         )
     )

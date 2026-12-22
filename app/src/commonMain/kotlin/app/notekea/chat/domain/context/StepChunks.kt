@@ -15,9 +15,9 @@ object StepChunks {
             .split(PARAGRAPH)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .flatMap { it.chunked(size = MOST_CHARS) }
+            .flatMap { it.chunked(MOST_CHARS) }
 
-        val joined = paragraphs.fold(initial = emptyList<String>()) { parts, paragraph ->
+        val joined = paragraphs.fold(emptyList<String>()) { parts, paragraph ->
             val last = parts.lastOrNull()
             val isJoined = last != null && last.length + paragraph.length < MOST_CHARS
             if (isJoined) parts.dropLast(n = 1) + "$last\n\n$paragraph" else parts + paragraph
@@ -32,9 +32,9 @@ object StepChunks {
         .lineSequence()
         .firstOrNull()
         .orEmpty()
-        .take(n = MOST_HEADING)
+        .take(MOST_HEADING)
 
-    private val PARAGRAPH = Regex(pattern = "\\n\\s*\\n")
+    private val PARAGRAPH = Regex("\\n\\s*\\n")
     private const val MOST_CHARS = 700
     private const val MOST_HEADING = 120
 }

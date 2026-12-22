@@ -49,7 +49,7 @@ internal object SmokeRunReport {
         val folder = folder ?: return
         folder.mkdirs()
         val file = File(folder, FILE_NAME)
-        if (!file.exists()) file.writeText(text = HEADER)
+        if (!file.exists()) file.writeText(HEADER)
         val resident = ProcessMemory.residentMegabytes()
 
         val line = listOf(
@@ -64,7 +64,7 @@ internal object SmokeRunReport {
             "%.1f".format(Locale.ROOT, seconds)
         )
 
-        file.appendText(text = line.joinToString(separator = SEPARATOR) + "\n")
+        file.appendText(line.joinToString(separator = SEPARATOR) + "\n")
         lastSample = System.nanoTime()
     }
 }

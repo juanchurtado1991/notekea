@@ -20,55 +20,54 @@ import kotlin.test.assertTrue
 class TextMarksTest {
     @Test
     fun `marks are painted behind the words they name, and follow the state they read`() {
-        val word = mutableStateOf(value = "corn")
+        val word = mutableStateOf("corn")
 
-        val marks = TextMarks(color = Color.Red) { text ->
-            listOf(text.indexOf(string = word.value))
+        val marks = TextMarks(Color.Red) { text ->
+            listOf(text.indexOf(word.value))
                 .filter {
                     word.value.isNotEmpty() && it >= 0
-                }
-                .map {
+                }.map {
                     it until it + word.value.length
                 }
         }
 
         UiThread.run {
             ImageComposeScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
-                NotekeaTheme(darkTheme = false) { NotekeaMarkdown(content = NOTE, marks = marks) }
+                NotekeaTheme(false) { NotekeaMarkdown(NOTE, marks = marks) }
             }.use { scene ->
-                val corn = marked(scene = scene)
+                val corn = marked(scene)
 
                 word.value = "Mix the corn flour"
-                val sentence = marked(scene = scene)
+                val sentence = marked(scene)
 
                 word.value = ""
-                val none = marked(scene = scene)
+                val none = marked(scene)
 
                 assertTrue(
-                    actual = corn > 0,
-                    message = "No mark was painted"
+                    corn > 0,
+                    "No mark was painted"
                 )
 
                 assertTrue(
-                    actual = sentence > corn * 2,
-                    message = "The marks did not follow their state: $corn, then $sentence"
+                    sentence > corn * 2,
+                    "The marks did not follow their state: $corn, then $sentence"
                 )
 
-                assertEquals(expected = 0, actual = none)
+                assertEquals(0, none)
             }
         }
     }
 
     /** How many pixels of the scene are the marks' color. */
     private fun marked(scene: ImageComposeScene): Int {
-        val pixels = IntArray(size = SCENE_WIDTH * SCENE_HEIGHT)
+        val pixels = IntArray(SCENE_WIDTH * SCENE_HEIGHT)
 
-        repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = (frame++) * FRAME_NANOS) }
+        repeat(SETTLE_FRAMES) { scene.render((frame++) * FRAME_NANOS) }
 
         scene
             .render(nanoTime = (frame++) * FRAME_NANOS)
             .toComposeImageBitmap()
-            .readPixels(buffer = pixels)
+            .readPixels(pixels)
 
         return pixels.count {
             Color(color = it) == Color.Red

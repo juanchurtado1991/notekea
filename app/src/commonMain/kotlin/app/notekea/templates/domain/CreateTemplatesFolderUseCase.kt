@@ -24,29 +24,29 @@ class CreateTemplatesFolderUseCase(
         exampleName: String,
         exampleText: String
     ): Outcome<RelativePath, NotesError> {
-        val settings = vaultSettingsReader.templatesOrDefault(vaultPath = vaultPath)
+        val settings = vaultSettingsReader.templatesOrDefault(vaultPath)
 
-        val folder = RelativePath(value = settings.folder)
+        val folder = RelativePath(settings.folder)
 
         createMissingFolders(
-            noteFileOperations = noteFileOperations,
-            vaultPath = vaultPath,
-            folder = folder
-        )
-            ?.let {
-                return it
-            }
+            noteFileOperations,
+            vaultPath,
+            folder
+        )?.let {
+            return it
+        }
 
-        val example = folder.child(name = exampleName + RelativePath.MARKDOWN_EXTENSION)
+        val example = folder.child(exampleName + RelativePath.MARKDOWN_EXTENSION)
 
-        val hasExample = noteFileOperations.exists(vaultPath = vaultPath, path = example)
+        val hasExample = noteFileOperations.exists(vaultPath, example)
 
-        if (hasExample) return Outcome.Success(value = example)
+        if (hasExample) return Outcome.Success(example)
 
-        return noteContentStore.write(
-            vaultPath = vaultPath,
-            path = example,
-            content = exampleText
-        ).map { example }
+        return noteContentStore
+            .write(
+                vaultPath = vaultPath,
+                path = example,
+                content = exampleText
+            ).map { example }
     }
 }

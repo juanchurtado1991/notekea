@@ -10,23 +10,25 @@ import app.notekea.core.notes.domain.YouTubeLinks
 
 /** What Enter makes of a line that only starts an element: the code or the query of a fence, a table or a video. */
 enum class LineCompletion {
-    CODE, TABLE, VIDEO;
+    CODE,
+    TABLE,
+    VIDEO;
 
     companion object {
         /** What the line of [text] that ends at the [cursor] becomes; null when Enter only breaks it. */
         fun of(text: CharSequence, cursor: Int): LineCompletion? {
-            val start = text.lineStartAt(index = cursor)
+            val start = text.lineStartAt(cursor)
             val isAtEnd = cursor > start && text.lineEndAt(index = cursor) == cursor
             if (!isAtEnd) return null
-            val line = text.substring(startIndex = start, endIndex = cursor)
+            val line = text.substring(start, cursor)
 
             val completion = when {
-                MarkdownBlocks.isFenceChar(char = line.first()) -> {
-                    CODE.takeIf { MarkdownSyntax.FENCE_LINE.containsMatchIn(input = line) }
+                MarkdownBlocks.isFenceChar(line.first()) -> {
+                    CODE.takeIf { MarkdownSyntax.FENCE_LINE.containsMatchIn(line) }
                 }
 
-                TableRow.opensRow(text = line) -> {
-                    val isHeader = !isRowAt(text, index = start - 1) && !isRowAt(text, cursor + 1)
+                TableRow.opensRow(line) -> {
+                    val isHeader = !isRowAt(text, start - 1) && !isRowAt(text, cursor + 1)
 
                     TABLE.takeIf {
                         isHeader && tableOf(header = line) != null
@@ -40,7 +42,7 @@ enum class LineCompletion {
                 }
             }
 
-            return completion?.takeUnless { isInCode(text = text, end = start) }
+            return completion?.takeUnless { isInCode(text, start) }
         }
 
         /** The table whose first row is [header], with an empty one; null when [header] is no row with a text. */
@@ -51,9 +53,9 @@ enum class LineCompletion {
             if (!isRow) return null
 
             val table = listOf(MarkdownSyntax.TABLE_DIVIDER_CELL, "")
-                .fold(initial = row) { rows, cell ->
+                .fold(row) { rows, cell ->
                     rows + "\n" + MarkdownSyntax.TABLE_COLUMN +
-                        " $cell ${MarkdownSyntax.TABLE_COLUMN}".repeat(n = columns)
+                        " $cell ${MarkdownSyntax.TABLE_COLUMN}".repeat(columns)
                 }
 
             return table.takeIf {
@@ -63,15 +65,15 @@ enum class LineCompletion {
 
         /** Whether the line that [index] is in is a table's row. */
         private fun isRowAt(text: CharSequence, index: Int): Boolean = index in text.indices &&
-            TableRow.opensRow(text = text, start = text.lineStartAt(index = index))
+            TableRow.opensRow(text, text.lineStartAt(index))
 
         private fun isInCode(text: CharSequence, end: Int): Boolean {
             val fences = FenceTracker()
             var lineStart = 0
 
             while (lineStart < end) {
-                val lineEnd = text.lineEndAt(index = lineStart)
-                fences.read(text = text, start = lineStart, end = lineEnd)
+                val lineEnd = text.lineEndAt(lineStart)
+                fences.read(text, lineStart, lineEnd)
                 lineStart = lineEnd + 1
             }
 

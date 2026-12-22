@@ -14,16 +14,16 @@ internal const val FORMATTING_TEXT = "Plain text to format with the toolbar"
 internal const val FORMATTING_FILE = "$PLAYGROUND/Editor/Formatting practice.md"
 
 // Wide enough for every button of the toolbar outside More, with the sidebar and the side panel shown.
-internal val WIDE_WINDOW = WindowSize(width = 1700, height = 900)
+internal val WIDE_WINDOW = WindowSize(1700, 900)
 
 /** Opens Formatting practice of the Playground Vault. */
 internal fun CaseScope.openFormatting() {
-    openPlaygroundNote(name = FORMATTING, shownText = FORMATTING_TEXT)
+    openPlaygroundNote(FORMATTING, FORMATTING_TEXT)
 }
 
 /** The open note's text field, Formatting practice unless [part] says another. */
 internal fun CaseScope.editor(part: String = FORMATTING_TEXT): SemanticsNodeInteraction = noteText(
-    part = part
+    part
 )
 
 /** The open note's text as the editor holds it. */
@@ -34,14 +34,14 @@ internal fun CaseScope.editorText(part: String = FORMATTING_TEXT): String = edit
 
 /** Selects [words] in the note, as a person dragging over them, or the [range] given. */
 internal fun CaseScope.select(words: String, part: String = FORMATTING_TEXT) {
-    val start = indexOf(words = words, part = part)
+    val start = indexOf(words, part)
 
     selectRange(
-        range = TextRange(
-            start = start,
-            end = start + words.length
+        TextRange(
+            start,
+            start + words.length
         ),
-        part = part
+        part
     )
 }
 
@@ -51,19 +51,19 @@ internal fun CaseScope.cursorAt(
     before: Boolean = false,
     part: String = FORMATTING_TEXT
 ) {
-    val start = indexOf(words = words, part = part)
+    val start = indexOf(words, part)
 
     selectRange(
-        range = TextRange(index = if (before) start else start + words.length),
-        part = part
+        TextRange(if (before) start else start + words.length),
+        part
     )
 }
 
 /** Puts the cursor at the very end of the note. */
 internal fun CaseScope.cursorAtEnd(part: String = FORMATTING_TEXT) {
     selectRange(
-        range = TextRange(index = editorText(part = part).length),
-        part = part
+        TextRange(editorText(part).length),
+        part
     )
 }
 
@@ -72,38 +72,38 @@ internal fun CaseScope.expectInNote(text: String, part: String = FORMATTING_TEXT
     val holds = runCatching {
         ui.waitUntil(timeoutMillis = 10_000) {
             runCatching {
-                text in editorText(part = part)
+                text in editorText(part)
             }.getOrDefault(false)
         }
     }.isSuccess
 
     if (!holds) {
         throw CaseFailure(
-            message = "expected the note to hold \"$text\", it reads \"${editorText(part)}\""
+            "expected the note to hold \"$text\", it reads \"${editorText(part)}\""
         )
     }
 }
 
 /** Fails unless the note's selection is [words]. */
 internal fun CaseScope.expectSelected(words: String, part: String = FORMATTING_TEXT) {
-    val node = editor(part = part).fetchSemanticsNode().config
+    val node = editor(part).fetchSemanticsNode().config
     val range = node[SemanticsProperties.TextSelectionRange]
     val selected = node[SemanticsProperties.EditableText].text.substring(range.min, range.max)
 
     if (selected != words) {
-        throw CaseFailure(message = "expected \"$words\" selected, \"$selected\" is")
+        throw CaseFailure("expected \"$words\" selected, \"$selected\" is")
     }
 }
 
 private fun CaseScope.indexOf(words: String, part: String): Int {
     val index = editorText(part = part).indexOf(words)
-    if (index < 0) throw CaseFailure(message = "expected \"$words\" in the note, it is not there")
+    if (index < 0) throw CaseFailure("expected \"$words\" in the note, it is not there")
     return index
 }
 
 private fun CaseScope.selectRange(range: TextRange, part: String) {
-    val field = editor(part = part)
+    val field = editor(part)
     field.clickWhenStill()
-    field.performTextInputSelection(selection = range)
+    field.performTextInputSelection(range)
     ui.waitForIdle()
 }

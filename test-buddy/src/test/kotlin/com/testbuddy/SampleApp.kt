@@ -46,7 +46,7 @@ import java.nio.file.Files
  */
 @Composable
 internal fun SampleApp(folders: CaseFolders) {
-    SampleColumn(folders = folders)
+    SampleColumn(folders)
 }
 
 @Composable
@@ -61,53 +61,54 @@ private fun SampleColumn(folders: CaseFolders) {
 
     LaunchedEffect(saveLater) {
         if (saveLater) {
-            delay(timeMillis = 500)
+            delay(500)
             Files.writeString(note, text)
             saveLater = false
         }
     }
 
     Column(
-        modifier = Modifier.verticalScroll(
-            state = rememberScrollState()
-        ).onPreviewKeyEvent { event ->
-            val isSave =
-                event.type == KeyEventType.KeyDown &&
-                    event.key == Key.S &&
-                    (event.isCtrlPressed || event.isMetaPressed)
+        Modifier
+            .verticalScroll(
+                state = rememberScrollState()
+            ).onPreviewKeyEvent { event ->
+                val isSave =
+                    event.type == KeyEventType.KeyDown &&
+                        event.key == Key.S &&
+                        (event.isCtrlPressed || event.isMetaPressed)
 
-            if (isSave) Files.writeString(note, text)
-            isSave
-        }
+                if (isSave) Files.writeString(note, text)
+                isSave
+            }
     ) {
         BasicTextField(
-            value = text,
-            onValueChange = { text = it }
+            text,
+            { text = it }
         )
 
         // A hidden twin first, as a panel being replaced keeps its text: clicks must reach the button on screen.
-        Box(modifier = Modifier.size(size = 0.dp)) {
-            Button(onClick = {}) { Text(text = "Clicked $clicks times") }
+        Box(Modifier.size(0.dp)) {
+            Button({}) { Text("Clicked $clicks times") }
         }
 
-        Button(onClick = {
+        Button({
             clicks++
-        }) { Text(text = "Clicked $clicks times") }
+        }) { Text("Clicked $clicks times") }
 
-        Button(onClick = { saveLater = true }) { Text(text = "Save later") }
+        Button({ saveLater = true }) { Text("Save later") }
 
         LateText()
 
         Button(
-            onClick = { clicks += 10 },
-            modifier = Modifier.semantics { contentDescription = "Add ten" }
-        ) { Text(text = "+10") }
+            { clicks += 10 },
+            Modifier.semantics { contentDescription = "Add ten" }
+        ) { Text("+10") }
 
-        if (clicks > 0) Text(text = "Hello again")
+        if (clicks > 0) Text("Hello again")
         LinkAndMenu()
 
-        LazyColumn(modifier = Modifier.height(height = 200.dp)) {
-            items(count = 100) { Text(text = "Row $it") }
+        LazyColumn(Modifier.height(200.dp)) {
+            items(100) { Text("Row $it") }
         }
 
         FarText()
@@ -125,14 +126,14 @@ private fun LateText() {
         if (clicked) {
             // On the real clock, not the test's, which skips a delay as soon as the app is idle. Long enough that a
             // slow runner's click (Windows CI took over 300 ms) ends before it shows, well under the 2 s watch.
-            withContext(Dispatchers.Default) { delay(timeMillis = 1_000) }
+            withContext(Dispatchers.Default) { delay(1_000) }
             shows = true
         }
     }
 
-    Button(onClick = { clicked = true }) { Text(text = "Fail later") }
+    Button({ clicked = true }) { Text("Fail later") }
 
-    if (shows) Text(text = "Something failed")
+    if (shows) Text("Something failed")
 }
 
 /** A link inside a sentence, for clickWords, and a text with a right-click menu, for rightClick. */
@@ -142,20 +143,20 @@ private fun LinkAndMenu() {
     var linked by remember { mutableStateOf(false) }
 
     Text(
-        text = buildAnnotatedString {
+        buildAnnotatedString {
             append("Read the ")
-            withLink(LinkAnnotation.Clickable(tag = "guide") { linked = true }) { append("guide") }
+            withLink(LinkAnnotation.Clickable("guide") { linked = true }) { append("guide") }
             append(" before you start, it is long enough to need a precise click on its words.")
         }
     )
 
-    if (linked) Text(text = "Guide opened")
+    if (linked) Text("Guide opened")
 
     var menu by remember { mutableStateOf(false) }
 
     Text(
-        text = if (menu) "Menu open" else "Right-click me",
-        modifier = Modifier.onPointerEvent(PointerEventType.Press) {
+        if (menu) "Menu open" else "Right-click me",
+        Modifier.onPointerEvent(PointerEventType.Press) {
             if (it.buttons.isSecondaryPressed) menu = true
         }
     )
@@ -166,19 +167,19 @@ private fun LinkAndMenu() {
 private fun FarText() {
     var clicked by remember { mutableStateOf(false) }
 
-    Spacer(modifier = Modifier.height(height = 1200.dp))
+    Spacer(Modifier.height(1200.dp))
 
     Text(
-        text = buildAnnotatedString {
+        buildAnnotatedString {
             append("A line ")
 
             withLink(
-                LinkAnnotation.Clickable(tag = "far") { clicked = true }
+                LinkAnnotation.Clickable("far") { clicked = true }
             ) { append("far below") }
 
             append(" the window.")
         }
     )
 
-    if (clicked) Text(text = "Far text clicked")
+    if (clicked) Text("Far text clicked")
 }

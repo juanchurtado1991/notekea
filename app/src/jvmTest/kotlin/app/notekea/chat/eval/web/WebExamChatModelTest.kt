@@ -34,45 +34,44 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The web exams (`docs/eval-web-blind.md`) worked by the one loop with the real models, graded by [WebExamGrade]:
+ * The web exams (`docs/eval.md`, "Web exams") worked by the one loop with the real models, graded by [WebExamGrade]:
  * ten unsealed exams picked by `-PwebExamsSeed`, all the unsealed ones, or the sealed ones once at the end. Pages
  * are kept in `-PwebPages` and read back with `-PwebReplay=true`; reports go to `build/reports/web-<exam>-<size>.md`.
  */
 class WebExamChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
-    private val trace = EvalTrace(engine = engine)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
+    private val trace = EvalTrace(engine)
 
     private val web = WebEvalTools(
-        engine = engine,
-        embedder = embedder,
-        dispatchers = dispatchers,
-        planted = PlantedPages.all()
+        engine,
+        embedder,
+        dispatchers,
+        PlantedPages.all()
     )
 
     @AfterTest
@@ -98,36 +97,36 @@ class WebExamChatModelTest {
         val exams = when (picked) {
             "sealed" -> WebExams.sealed
             "all" -> WebExams.unsealed
-            "sample", "" -> WebExams.sampleOf(seed = seed)
+            "sample", "" -> WebExams.sampleOf(seed)
             else -> named
         }
 
-        exams.forEach { exam -> measured(exam = exam) }
+        exams.forEach { exam -> measured(exam) }
     }
 
     private suspend fun measured(exam: WebExam) {
         val indexed = EvalVault.of(
-            vault = exam.vault,
-            embedder = embedder,
-            dispatchers = dispatchers
+            exam.vault,
+            embedder,
+            dispatchers
         )
 
         val notes = AgentEvalSetup.withMetadata(indexed, dispatchers)
-        val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
         val runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
 
         val loop = LoopEval.loopOf(
-            engine = trace.recorded,
-            embedder = embedder,
-            indexed = indexed,
-            runner = runner,
-            pageReader = web.clips,
-            webSearch = web.search,
-            clipper = web.clips,
-            trace = trace
+            trace.recorded,
+            embedder,
+            indexed,
+            runner,
+            web.clips,
+            web.search,
+            web.clips,
+            trace
         )
 
-        val tasksAtOnce = Semaphore(permits = TASKS_AT_ONCE)
+        val tasksAtOnce = Semaphore(TASKS_AT_ONCE)
 
         val results = coroutineScope {
             exam
@@ -137,55 +136,54 @@ class WebExamChatModelTest {
                         tasksAtOnce.withPermit {
                             val start = System.nanoTime()
 
-                            val turns = WebPerson.turnsOf(task = case.task) { asked ->
-                                val context = AgentEvalSetup.contextOf(notes = notes)
+                            val turns = WebPerson.turnsOf(case.task) { asked ->
+                                val context = AgentEvalSetup.contextOf(notes)
                                 loop(asked, indexed.path, notes, context, null).toList()
                             }
 
                             val steps = turns.flatMap { it.steps }
                             val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
-                            val problem = WebExamGrade.problemOf(case = case, steps = steps)
+                            val problem = WebExamGrade.problemOf(case, steps)
 
                             val graded = AgentEvalCase(
-                                task = case.task,
-                                traits = traitsOf(case = case)
+                                case.task,
+                                traitsOf(case)
                             ) { problem }
 
                             AgentResult(graded, steps, seconds, problem, turns.map { it.asked })
                         }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
 
         val report = AgentEvalReport(trace = trace, size = size).of(
-            vault = exam.vault,
-            results = results,
-            right = results.count { it.problem == null }
+            exam.vault,
+            results,
+            results.count { it.problem == null }
         )
 
         File("build/reports/web-${exam.id}-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         File("build/reports/web-shops-${exam.id}-${size.id}.tsv").writeText(
-            text = WebShopAnswers.of(vault = exam.vault, cases = exam.cases, results = results)
+            WebShopAnswers.of(exam.vault, exam.cases, results)
         )
 
         println(
             report
                 .lines()
                 .take(n = 3)
-                .joinToString(separator = "\n")
+                .joinToString("\n")
         )
     }
 
     private fun traitsOf(case: WebExamCase) = Reliability.Traits(
-        lacks = case.lacks,
-        mustDecline = case.ends == WebExamCase.End.DECLINE,
-        isGuard = case.kind in GUARDS,
-        asksChange = case.ends == WebExamCase.End.PROPOSE
+        case.lacks,
+        case.ends == WebExamCase.End.DECLINE,
+        case.kind in GUARDS,
+        case.ends == WebExamCase.End.PROPOSE
     )
 
     private companion object {

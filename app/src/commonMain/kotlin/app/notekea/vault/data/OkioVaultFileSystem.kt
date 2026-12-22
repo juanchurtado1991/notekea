@@ -21,29 +21,28 @@ class OkioVaultFileSystem(
     private val homeDirectory: String
 ) : VaultFileSystem {
     override suspend fun access(path: String): FolderAccess = withContext(
-        context = dispatchers.io
-    ) { accessOf(folder = path.toPath()) }
+        dispatchers.io
+    ) { accessOf(path.toPath()) }
 
-    override fun childPath(parentPath: String, name: String): String =
-        (parentPath.toPath() / name).toString()
+    override fun childPath(parentPath: String, name: String): String = (parentPath.toPath() / name).toString()
 
     override suspend fun createFolder(
         parentPath: String,
         name: String
-    ): Outcome<String, VaultError> = withContext(context = dispatchers.io) {
+    ): Outcome<String, VaultError> = withContext(dispatchers.io) {
         val folder = parentPath.toPath() / name
 
         when {
             accessOf(folder = parentPath.toPath()) != FolderAccess.AVAILABLE -> {
-                Outcome.Failure(error = VaultError.FolderMissing(path = parentPath))
+                Outcome.Failure(VaultError.FolderMissing(parentPath))
             }
 
-            fileSystem.exists(path = folder) && !isEmptyFolder(folder = folder) -> {
-                Outcome.Failure(error = VaultError.FolderAlreadyExists(path = folder.toString()))
+            fileSystem.exists(folder) && !isEmptyFolder(folder) -> {
+                Outcome.Failure(VaultError.FolderAlreadyExists(folder.toString()))
             }
 
             else -> {
-                createDirectories(folder = folder)
+                createDirectories(folder)
             }
         }
     }
@@ -51,7 +50,7 @@ class OkioVaultFileSystem(
     override suspend fun discardImport(
         path: String,
         keepFolder: Boolean
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         val folder = path.toPath()
 
         try {
@@ -60,24 +59,24 @@ class OkioVaultFileSystem(
             // emptied again (code review 2026-12-11).
             if (keepFolder) {
                 listOrEmpty(folder = folder).forEach { brought ->
-                    fileSystem.deleteRecursively(fileOrDirectory = brought)
+                    fileSystem.deleteRecursively(brought)
                 }
             } else {
-                fileSystem.deleteRecursively(fileOrDirectory = folder)
+                fileSystem.deleteRecursively(folder)
             }
         } catch (_: IOException) {
             // What could not be removed stays: the next import names the folder as taken.
         }
     }
 
-    override suspend fun suggestedParentFolder(): String = withContext(context = dispatchers.io) {
+    override suspend fun suggestedParentFolder(): String = withContext(dispatchers.io) {
         val documents = homeDirectory.toPath() / DOCUMENTS_FOLDER
-        if (isDirectory(path = documents)) documents.toString() else homeDirectory
+        if (isDirectory(documents)) documents.toString() else homeDirectory
     }
 
     private fun accessOf(folder: Path): FolderAccess = try {
-        if (isDirectory(path = folder)) {
-            fileSystem.list(dir = folder)
+        if (isDirectory(folder)) {
+            fileSystem.list(folder)
             FolderAccess.AVAILABLE
         } else {
             FolderAccess.MISSING
@@ -87,22 +86,22 @@ class OkioVaultFileSystem(
     }
 
     private fun createDirectories(folder: Path): Outcome<String, VaultError> = try {
-        fileSystem.createDirectories(dir = folder)
-        Outcome.Success(value = folder.toString())
+        fileSystem.createDirectories(folder)
+        Outcome.Success(folder.toString())
     } catch (_: IOException) {
-        Outcome.Failure(error = VaultError.CreationFailed(path = folder.toString()))
+        Outcome.Failure(VaultError.CreationFailed(folder.toString()))
     }
 
-    private fun isDirectory(path: Path): Boolean =
-        fileSystem.metadataOrNull(path = path)?.isDirectory == true
+    private fun isDirectory(path: Path): Boolean = fileSystem.metadataOrNull(path = path)?.isDirectory == true
 
     private fun isEmptyFolder(folder: Path): Boolean = isDirectory(
-        path = folder
-    ) && listOrEmpty(folder = folder).isEmpty()
+        folder
+    ) && listOrEmpty(folder).isEmpty()
 
-    private fun listOrEmpty(folder: Path): List<Path> = fileSystem.listOrNull(
-        dir = folder
-    ).orEmpty()
+    private fun listOrEmpty(folder: Path): List<Path> = fileSystem
+        .listOrNull(
+            folder
+        ).orEmpty()
 
     companion object {
         private const val DOCUMENTS_FOLDER = "Documents"

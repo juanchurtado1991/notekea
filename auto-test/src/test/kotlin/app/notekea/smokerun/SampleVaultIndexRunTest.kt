@@ -8,10 +8,10 @@ import kotlin.test.Test
 class SampleVaultIndexRunTest {
     @Test
     fun `memory comes back after the Sample Vault is indexed and searched`() = smokeRun(
-        name = RUN
+        RUN
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        measureIndexing(app = app, run = RUN, vault = SAMPLE_VAULT, notes = NOTES, search = SEARCH)
+        openVault(app, SAMPLE_VAULT, HOME)
+        measureIndexing(app, RUN, SAMPLE_VAULT, NOTES, SEARCH)
     }
 
     companion object {

@@ -77,15 +77,22 @@ class DownloadVerifiedFileTaskTest {
     private fun task(
         url: String,
         sha256: String
-    ): DownloadVerifiedFileTask = ProjectBuilder.builder().build().tasks
-        .register("download", DownloadVerifiedFileTask::class.java).get().also {
+    ): DownloadVerifiedFileTask = ProjectBuilder
+        .builder()
+        .build()
+        .tasks
+        .register("download", DownloadVerifiedFileTask::class.java)
+        .get()
+        .also {
             it.url.set(url)
             it.sha256.set(sha256)
             it.file.set(target)
         }
 
-    private fun sha256Of(text: String): String = MessageDigest.getInstance("SHA-256")
-        .digest(text.toByteArray()).joinToString(separator = "") { "%02x".format(it) }
+    private fun sha256Of(text: String): String = MessageDigest
+        .getInstance("SHA-256")
+        .digest(text.toByteArray())
+        .joinToString(separator = "") { "%02x".format(it) }
 
     private companion object {
         const val PROMISED_BYTES = 1_000L

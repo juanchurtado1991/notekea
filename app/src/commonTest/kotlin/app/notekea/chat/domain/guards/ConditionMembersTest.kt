@@ -35,31 +35,31 @@ import kotlin.test.assertEquals
 class ConditionMembersTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val clients = listOf("Ana", "Ben", "Cy").map { RelativePath(value = "Clients/$it.md") }
+    private val clients = listOf("Ana", "Ben", "Cy").map { RelativePath("Clients/$it.md") }
 
     private val every = TaskFrame(
-        targets = emptyList(),
-        count = FrameCount.EVERY,
-        candidates = emptyList(),
-        words = "the clients who owe"
+        emptyList(),
+        FrameCount.EVERY,
+        emptyList(),
+        "the clients who owe"
     )
 
     // The model tags [tagged] once, then proposes, and again when told; each note meets the request when it owes.
     private fun script(tagged: String) {
-        val calls = ArrayDeque(elements = listOf(tagged, PROPOSE))
+        val calls = ArrayDeque(listOf(tagged, PROPOSE))
 
         engine.reply = { messages ->
             val asked = messages.first().text
             val shown = messages.last().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = MEETS) && OWES in shown -> """{"meets":"yes"}"""
-                asked.startsWith(prefix = MEETS) -> """{"meets":"no"}"""
-                asked.startsWith(prefix = CALLS) && HELD in shown -> PROPOSE
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(MEETS) && OWES in shown -> """{"meets":"yes"}"""
+                asked.startsWith(MEETS) -> """{"meets":"no"}"""
+                asked.startsWith(CALLS) && HELD in shown -> PROPOSE
+                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
                 else -> "Done."
             }
         }
@@ -69,20 +69,20 @@ class ConditionMembersTest {
         engine = engine,
         cache = cache,
         toolsets = Toolsets(
-            byKind = mapOf(
+            mapOf(
                 WorkKind.ORGANIZE to listOf(ChangeTools.addTag, AskUserTool(), ProposeTool())
             )
         ),
         frames = FrameSource { _, _, _, _, _, _, _ -> every }
     )(
-        task = "tag the clients who owe me money with #owes",
-        vaultPath = VAULT,
-        notes = clients.map { entry(path = it.value) },
-        context = ActionContext(
-            today = "2026-12-04",
+        "tag the clients who owe me money with #owes",
+        VAULT,
+        clients.map { entry(it.value) },
+        ActionContext(
+            "2026-12-04",
             notes = clients.map { it.bare() }
         ),
-        openNote = null
+        null
     ).toList().last()
 
     private fun held(): String = engine
@@ -90,11 +90,9 @@ class ConditionMembersTest {
         .map { it.last().text }
         .lastOrNull { text ->
             HELD in text
-        }
-        ?.let { shown ->
-            HELD + shown.substringAfter(delimiter = HELD).substringBefore(delimiter = ")") + ")"
-        }
-        .orEmpty()
+        }?.let { shown ->
+            HELD + shown.substringAfter(delimiter = HELD).substringBefore(")") + ")"
+        }.orEmpty()
 
     // The E4B's blind pool, seed 12, 2026-12-04: of its wrong changes, the most were tags that left out notes meeting
     // the request or added others.
@@ -103,15 +101,15 @@ class ConditionMembersTest {
         runTest {
             store.texts.putAll(clients.zip(listOf(OWES, PAID, OWES)).toMap())
 
-            script(tagged = """{"tool":"add_tag","notes":["Clients/Ana","Clients/Ben"],"tag":"owes"}""")
+            script("""{"tool":"add_tag","notes":["Clients/Ana","Clients/Ben"],"tag":"owes"}""")
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     true,
                     "(Not proposed: read one by one, the notes that meet the request are Clients/Ana; Clients/Cy. " +
                         "Not Clients/Ben: they do not. Make the change to those, each of them, then propose.)"
                 ),
-                actual = listOf(endOf() is AgentStep.Proposed, held())
+                listOf(endOf() is AgentStep.Proposed, held())
             )
         }
 
@@ -119,23 +117,23 @@ class ConditionMembersTest {
     fun `a tag on just the notes that meet the request is proposed at once`() = runTest {
         store.texts.putAll(clients.zip(listOf(OWES, PAID, OWES)).toMap())
 
-        script(tagged = """{"tool":"add_tag","notes":["Clients/Ana","Clients/Cy"],"tag":"owes"}""")
+        script("""{"tool":"add_tag","notes":["Clients/Ana","Clients/Cy"],"tag":"owes"}""")
 
         assertEquals(
-            expected = listOf(true, ""),
-            actual = listOf(endOf() is AgentStep.Proposed, held())
+            listOf(true, ""),
+            listOf(endOf() is AgentStep.Proposed, held())
         )
     }
 
     private val meetings = listOf("Kickoff", "Design review", "Budget", "1-1 Ana").map { name ->
-        RelativePath(value = "Meetings/$name.md")
+        RelativePath("Meetings/$name.md")
     }
 
     // The model reads [reads], answers, and reads and answers again when told; a meeting of October meets the request.
     private suspend fun heldAnswering(
         vararg reads: String,
         answer: String = ANSWER,
-        notes: List<NoteEntry> = meetings.map { entry(path = it.value) },
+        notes: List<NoteEntry> = meetings.map { entry(it.value) },
         held: String = ANSWER_HELD,
         isReadWhenTold: Boolean = true,
         until: String = ")",
@@ -145,19 +143,19 @@ class ConditionMembersTest {
         val texts = listOf(OCTOBER, OCTOBER, budget, "Ana wants focused time.")
         store.texts.putAll(meetings.zip(texts).toMap())
 
-        val read = reads.map { readOf(name = it) }
-        val told = if (isReadWhenTold) listOf(readOf(name = "Budget")) else emptyList()
-        val calls = ArrayDeque(elements = read + answer + told + answer)
+        val read = reads.map { readOf(it) }
+        val told = if (isReadWhenTold) listOf(readOf("Budget")) else emptyList()
+        val calls = ArrayDeque(read + answer + told + answer)
 
         engine.reply = { messages ->
             val asked = messages.first().text
             val shown = messages.last().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = MEETS) && isOctober(shown = shown) -> """{"meets":"yes"}"""
-                asked.startsWith(prefix = MEETS) -> """{"meets":"no"}"""
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: answer
+                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(MEETS) && isOctober(shown) -> """{"meets":"yes"}"""
+                asked.startsWith(MEETS) -> """{"meets":"no"}"""
+                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: answer
                 else -> "Done."
             }
         }
@@ -166,9 +164,9 @@ class ConditionMembersTest {
             engine = engine,
             cache = cache,
             toolsets = Toolsets(
-                byKind = mapOf(
+                mapOf(
                     WorkKind.ORGANIZE to listOf(
-                        ReadTool(noteTextCache = cache),
+                        ReadTool(cache),
                         AnswerTool(),
                         ProposeTool()
                     )
@@ -176,14 +174,14 @@ class ConditionMembersTest {
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            task = "what was decided in the October meetings?",
-            vaultPath = VAULT,
-            notes = notes,
-            context = ActionContext(
-                today = "2026-12-12",
+            "what was decided in the October meetings?",
+            VAULT,
+            notes,
+            ActionContext(
+                "2026-12-12",
                 notes = meetings.map { it.bare() }
             ),
-            openNote = null
+            null
         ).toList()
 
         return engine
@@ -191,15 +189,13 @@ class ConditionMembersTest {
             .map { it.last().text }
             .filter {
                 held in it
-            }
-            .map { shown ->
+            }.map { shown ->
                 val said = shown
                     .substringAfter(delimiter = held)
-                    .substringBefore(delimiter = until)
+                    .substringBefore(until)
 
                 "$held$said)"
-            }
-            .distinct()
+            }.distinct()
             .joinToString()
     }
 
@@ -215,35 +211,33 @@ class ConditionMembersTest {
     // Batch 13, 2026-12-12: "the decisions of the October meetings" answered from the meetings that write "decisions",
     // the Budget meeting never read.
     @Test
-    fun `an answer about every note leaving one unread that meets it is held, naming that one`() =
-        runTest {
-            assertEquals(
-                expected = "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
-                    "meets it too, unread. Read it, then answer from all of them.)",
-                actual = heldAnswering("Kickoff", "Design review")
-            )
-        }
+    fun `an answer about every note leaving one unread that meets it is held, naming that one`() = runTest {
+        assertEquals(
+            "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
+                "meets it too, unread. Read it, then answer from all of them.)",
+            heldAnswering("Kickoff", "Design review")
+        )
+    }
 
     // Suite3 9, 2026-12-13: the Design review and the retro were read, and the answer named only the kickoff and the
     // budget meeting.
     @Test
-    fun `an answer about every note leaving out one it read that meets it is held, naming that one`() =
-        runTest {
-            assertEquals(
-                expected = "(Not done: the task is about every note that meets the request. Read and left out of " +
-                    "the answer: Meetings/Design review. Unread, they meet it too: Meetings/Budget; read them. " +
-                    "Answer from all of them, each named.)",
-                actual = heldAnswering("Kickoff", "Design review", answer = KICKOFF_ONLY)
-            )
-        }
+    fun `an answer about every note leaving out one it read that meets it is held, naming that one`() = runTest {
+        assertEquals(
+            "(Not done: the task is about every note that meets the request. Read and left out of " +
+                "the answer: Meetings/Design review. Unread, they meet it too: Meetings/Budget; read them. " +
+                "Answer from all of them, each named.)",
+            heldAnswering("Kickoff", "Design review", answer = KICKOFF_ONLY)
+        )
+    }
 
     // Suite3 9, batch 19c: held, the Retro October was read and marked, and left out of the next answer again.
     @Test
     fun `a note that meets the request left out again is named once more, alone`() = runTest {
         assertEquals(
-            expected = "(Not done: Meetings/Budget; Meetings/Design review meet the request too, read above, and " +
+            "(Not done: Meetings/Budget; Meetings/Design review meet the request too, read above, and " +
                 "are still not in the answer. Answer from them as well: what each writes of what the task asks.)",
-            actual = heldAnswering(
+            heldAnswering(
                 "Kickoff",
                 "Design review",
                 answer = KICKOFF_ONLY,
@@ -255,27 +249,25 @@ class ConditionMembersTest {
     // Held-out 11, batches 20k and 20m: told the Vendor call met the request, unread, the 12B answered again
     // without reading it, twice. The code reads it and gives it.
     @Test
-    fun `a note that meets the request and is still unread is named once more, and given read`() =
-        runTest {
-            val held = heldAnswering(
-                "Kickoff",
-                "Design review",
-                held = "(Not done: Meetings/Budget meets",
-                isReadWhenTold = false,
-                until = "\u0000"
-            )
+    fun `a note that meets the request and is still unread is named once more, and given read`() = runTest {
+        val held = heldAnswering(
+            "Kickoff",
+            "Design review",
+            held = "(Not done: Meetings/Budget meets",
+            isReadWhenTold = false,
+            until = "\u0000"
+        )
 
-            val told =
-                "(Not done: Meetings/Budget meets the request too, read above, and is still not in the " +
-                    "answer. Answer from it as well: what each writes of what the task asks.)"
+        val told = "(Not done: Meetings/Budget meets the request too, read above, and is still not in the " +
+            "answer. Answer from it as well: what each writes of what the task asks.)"
 
-            val given = "\n\nMeetings/Budget:\n$OCTOBER"
+        val given = "\n\nMeetings/Budget:\n$OCTOBER"
 
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(held.startsWith(prefix = told), given in held)
-            )
-        }
+        assertEquals(
+            listOf(true, true),
+            listOf(held.startsWith(told), given in held)
+        )
+    }
 
     // The second fresh batch, 2026-12-16: the frame kept the condition apart from the noun, every note was asked by the
     // noun alone, and one that does not meet the condition was put in the answer.
@@ -288,9 +280,9 @@ class ConditionMembersTest {
         )
 
         assertEquals(
-            expected = "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
+            "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
                 "meets it too, unread. Read it, then answer from all of them.)",
-            actual = held
+            held
         )
     }
 
@@ -301,8 +293,8 @@ class ConditionMembersTest {
         val dated = NoteMetadata.NONE.copy(
             properties = listOf(
                 NoteProperty(
-                    key = "date",
-                    value = PropertyValue.Text(text = "2026-10-24")
+                    "date",
+                    PropertyValue.Text("2026-10-24")
                 )
             )
         )
@@ -311,31 +303,28 @@ class ConditionMembersTest {
             val isBudget = path.bare() == "Meetings/Budget"
 
             entry(
-                path = path.value,
+                path.value,
                 metadata = if (isBudget) dated else NoteMetadata.NONE
             )
         }
 
         assertEquals(
-            expected = "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
+            "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
                 "meets it too, unread. Read it, then answer from all of them.)",
-            actual = heldAnswering("Kickoff", "Design review", notes = notes)
+            heldAnswering("Kickoff", "Design review", notes = notes)
         )
     }
 
     @Test
-    fun `an answer about every note is not held when one note alone of its folder was read`() =
-        runTest {
-            val held = heldAnswering("Kickoff", answer = KICKOFF_ONLY)
-            assertEquals(expected = "", actual = held)
-        }
+    fun `an answer about every note is not held when one note alone of its folder was read`() = runTest {
+        val held = heldAnswering("Kickoff", answer = KICKOFF_ONLY)
+        assertEquals("", held)
+    }
 
     private companion object {
-        const val ANSWER =
-            """{"tool":"answer","text":"Kickoff: the launch is in November. Design review: none."}"""
+        const val ANSWER = """{"tool":"answer","text":"Kickoff: the launch is in November. Design review: none."}"""
 
-        const val KICKOFF_ONLY =
-            """{"tool":"answer","text":"Kickoff: the launch is in November."}"""
+        const val KICKOFF_ONLY = """{"tool":"answer","text":"Kickoff: the launch is in November."}"""
         const val CONDITION = "Request: the October meetings"
         const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."

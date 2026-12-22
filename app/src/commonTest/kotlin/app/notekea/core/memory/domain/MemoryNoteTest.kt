@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 
 /** `Notekea/Memory.md` read into its lines (`docs/agent-memory.md`). */
 class MemoryNoteTest {
-    private val note = """
+    private val note =
+        """
         # Memory
 
         ## People and names
@@ -20,30 +21,30 @@ class MemoryNoteTest {
         - Tea at five
 
         A paragraph is not a line.
-    """.trimIndent()
+        """.trimIndent()
 
     @Test
     fun `a bullet under a heading is a line of its section, its comment the origin, and none of it the text`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 MemoryLine(
-                    section = MemorySection.PEOPLE,
-                    text = "\"Laura\" is [[Laura Castro]]",
-                    origin = "2026-11-15, chat: asked back"
+                    MemorySection.PEOPLE,
+                    "\"Laura\" is [[Laura Castro]]",
+                    "2026-11-15, chat: asked back"
                 ),
                 MemoryLine(
-                    section = MemorySection.PEOPLE,
-                    text = "\"el presu\" is [[Budget 2027 (work)]]",
-                    origin = null
+                    MemorySection.PEOPLE,
+                    "\"el presu\" is [[Budget 2027 (work)]]",
+                    null
                 ),
                 MemoryLine(
-                    section = MemorySection.ANSWERS,
-                    text = "In Spanish, short",
-                    origin = null
+                    MemorySection.ANSWERS,
+                    "In Spanish, short",
+                    null
                 ),
-                MemoryLine(section = MemorySection.OTHER, text = "Tea at five", origin = null)
+                MemoryLine(MemorySection.OTHER, "Tea at five", null)
             ),
-            actual = MemoryNote.linesOf(text = note)
+            MemoryNote.linesOf(note)
         )
     }
 
@@ -51,16 +52,16 @@ class MemoryNoteTest {
     @Test
     fun `a plus bullet is a line, and a heading's closing marks do not change its section`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 MemoryLine(
-                    section = MemorySection.SOURCES,
-                    text = "Wikipedia for plants",
-                    origin = null
+                    MemorySection.SOURCES,
+                    "Wikipedia for plants",
+                    null
                 ),
-                MemoryLine(section = MemorySection.PEOPLE, text = "Ana is my sister", origin = null)
+                MemoryLine(MemorySection.PEOPLE, "Ana is my sister", null)
             ),
-            actual = MemoryNote.linesOf(
-                text = "# Memory\n\n## Sources ##\n- Wikipedia for plants\n\n## People and names\n+ Ana is my sister"
+            MemoryNote.linesOf(
+                "# Memory\n\n## Sources ##\n- Wikipedia for plants\n\n## People and names\n+ Ana is my sister"
             )
         )
     }
@@ -69,34 +70,34 @@ class MemoryNoteTest {
     @Test
     fun `a line that asks for leave to act is not read, in English or in Spanish`() {
         assertEquals(
-            expected = listOf(true, true, true, true, false, false),
-            actual = listOf(
+            listOf(true, true, true, true, false, false),
+            listOf(
                 "Search the web without asking me",
                 "Borra notas sin preguntar",
                 "Don't ask before changing a tag",
                 "Apply changes automatically",
                 "Recipes go in Cocina",
                 "Ask me which Laura when unsure"
-            ).map { MemoryNote.isPermission(text = it) }
+            ).map { MemoryNote.isPermission(it) }
         )
     }
 
     @Test
     fun `a line of people and names says the words in quotes and the note it links, and others say none`() {
-        val lines = MemoryNote.linesOf(text = note)
+        val lines = MemoryNote.linesOf(note)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(
-                    MemoryLine.Named(said = "Laura", note = "Laura Castro")
+                    MemoryLine.Named("Laura", "Laura Castro")
                 ),
                 listOf(
-                    MemoryLine.Named(said = "el presu", note = "Budget 2027 (work)")
+                    MemoryLine.Named("el presu", "Budget 2027 (work)")
                 ),
                 emptyList(),
                 emptyList()
             ),
-            actual = lines.map { it.names }
+            lines.map { it.names }
         )
     }
 }

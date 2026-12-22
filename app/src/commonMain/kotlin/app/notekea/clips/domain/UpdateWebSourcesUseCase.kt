@@ -26,7 +26,7 @@ class UpdateWebSourcesUseCase(
         target: RelativePath,
         today: String
     ): Flow<UpdateStep> = flow {
-        val sections = sectionsOf(vaultPath = vaultPath, target = target)
+        val sections = sectionsOf(vaultPath, target)
 
         val total = sections.sumOf { it.notes.size }
         var done = 0
@@ -40,10 +40,10 @@ class UpdateWebSourcesUseCase(
                 today = today
             ).run { url ->
                 emit(
-                    value = UpdateStep.Reading(
-                        done = done,
-                        total = total.coerceAtLeast(done + 1),
-                        url = url
+                    UpdateStep.Reading(
+                        done,
+                        total.coerceAtLeast(done + 1),
+                        url
                     )
                 )
 
@@ -51,15 +51,15 @@ class UpdateWebSourcesUseCase(
             }
 
             report = report.copy(
-                updated = report.updated + result.updated,
-                originals = report.originals + result.originals,
-                added = report.added + result.added,
-                unchanged = report.unchanged + result.unchanged,
-                failed = report.failed + result.failed
+                report.updated + result.updated,
+                report.originals + result.originals,
+                report.added + result.added,
+                report.unchanged + result.unchanged,
+                report.failed + result.failed
             )
         }
 
-        emit(value = report)
+        emit(report)
     }
 
     /** The article of the page at [url] as a clip, without notes; null when it cannot be read. */
@@ -73,12 +73,12 @@ class UpdateWebSourcesUseCase(
     internal suspend fun pagesOf(
         url: String,
         levels: Int
-    ): List<String> = findSection(url = url, depth = levels).valueOrNull()?.urls.orEmpty()
+    ): List<String> = findSection(url, levels).valueOrNull()?.urls.orEmpty()
 
     internal suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = noteContentStore.read(vaultPath = vaultPath, path = path)
+    ): String? = noteContentStore.read(vaultPath, path)
 
     internal suspend fun write(
         vaultPath: String,
@@ -92,59 +92,56 @@ class UpdateWebSourcesUseCase(
 
     /** A new note at [path]; false, and nothing written, when something is there already. */
     internal suspend fun create(vaultPath: String, path: RelativePath, text: String): Boolean {
-        path.parent?.let { noteFileOperations.createFolder(vaultPath = vaultPath, path = it) }
-        val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
+        path.parent?.let { noteFileOperations.createFolder(vaultPath, it) }
+        val created = noteFileOperations.createFile(vaultPath, path)
         if (created is Outcome.Failure) return false
-        return write(vaultPath = vaultPath, path = path, text = text)
+        return write(vaultPath, path, text)
     }
 
     // The clipped notes [target] names, by section: a page clipped alone is a section of one, and a note inside a
     // section's folder stands for its whole section, whose pages are cleaned of the site's menus together.
     internal suspend fun sectionsOf(vaultPath: String, target: RelativePath): List<SourceSection> {
-        if (!WebSourcesFolder.holds(path = target)) return emptyList()
+        if (!WebSourcesFolder.holds(target)) return emptyList()
 
-        val files = attachmentStore.files(vaultPath = vaultPath).valueOrNull().orEmpty()
+        val files = attachmentStore.files(vaultPath).valueOrNull().orEmpty()
 
         val notes = files.filter {
-            it.isMarkdown && WebSourcesFolder.holds(path = it)
+            it.isMarkdown && WebSourcesFolder.holds(it)
         }
 
-        val isAll = target.value.equals(other = WebSourcesFolder.PATH.value, ignoreCase = true)
+        val isAll = target.value.equals(WebSourcesFolder.PATH.value, true)
 
         return notes
-            .groupBy { keyOf(path = it) }
+            .groupBy { keyOf(it) }
             .filter { (key, _) ->
-                isAll || key == keyOf(path = target)
-            }
-            .map { (key, paths) ->
+                isAll || key == keyOf(target)
+            }.map { (key, paths) ->
                 val read = paths.mapNotNull { path ->
-                    val text = read(vaultPath = vaultPath, path = path) ?: return@mapNotNull null
-                    val source = WebSourceNote.sourceOf(text = text) ?: return@mapNotNull null
-                    SourceNote(path = path, text = text, source = source)
+                    val text = read(vaultPath, path) ?: return@mapNotNull null
+                    val source = WebSourceNote.sourceOf(text) ?: return@mapNotNull null
+                    SourceNote(path, text, source)
                 }
 
                 SourceSection(
-                    folder = WebSourcesFolder.PATH.child(name = key),
-                    notes = read,
-                    index = read.firstOrNull {
+                    WebSourcesFolder.PATH.child(key),
+                    read,
+                    read.firstOrNull {
                         it.path.parent?.let(WebSourcesFolder::isItself) == true
                     },
-                    names = paths.map { it.nameWithoutExtension.lowercase() }.toSet()
+                    paths.map { it.nameWithoutExtension.lowercase() }.toSet()
                 )
-            }
-            .filter { it.notes.isNotEmpty() }
+            }.filter { it.notes.isNotEmpty() }
     }
 
     // "Web sources/Docs.md" and "Web sources/Docs/Page.md" are both of the section "Docs".
     private fun keyOf(path: RelativePath): String {
-        val inside =
-            path.value.drop(n = WebSourcesFolder.PATH.value.length + RelativePath.SEPARATOR.length)
+        val inside = path.value.drop(WebSourcesFolder.PATH.value.length + RelativePath.SEPARATOR.length)
 
-        val first = inside.substringBefore(delimiter = RelativePath.SEPARATOR)
+        val first = inside.substringBefore(RelativePath.SEPARATOR)
 
         val isInFolder = RelativePath.SEPARATOR in inside
 
-        val note = first.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+        val note = first.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
 
         return if (isInFolder) first else note
     }

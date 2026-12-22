@@ -11,6 +11,6 @@ class RecordingFileRevealer : FileRevealer {
 
     override suspend fun reveal(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         revealed += path
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

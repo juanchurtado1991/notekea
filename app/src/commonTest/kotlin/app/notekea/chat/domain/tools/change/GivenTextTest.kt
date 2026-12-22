@@ -10,9 +10,9 @@ import kotlin.test.assertEquals
 /** A note whose text the task gives is kept as written, never written again from the notes. */
 class GivenTextTest {
     private val step = PlannedStep(
-        kind = ActionKind.WRITE_FROM_NOTES,
-        fields = mapOf(ActionField.TITLE to "Vault Overview"),
-        notes = listOf("Home")
+        ActionKind.WRITE_FROM_NOTES,
+        mapOf(ActionField.TITLE to "Vault Overview"),
+        listOf("Home")
     )
 
     // Held-out 12, batch 20f: "ok save that" under the overview was written again from Home, and cut off halfway.
@@ -21,14 +21,14 @@ class GivenTextTest {
         val answer = "Your vault holds 40 notes:\n- Books: Dune, Sapiens"
         val kept = "ok save that${PastedText.KEPT}$answer"
 
-        val told = ChangeMisuse.givenRewritten(task = kept, step = step).orEmpty()
+        val told = ChangeMisuse.givenRewritten(kept, step).orEmpty()
         // The review: a file attached is written from, its text no note to keep as it is.
         val asked = "write a note summing up this file\n\nChapter 1. The desert planet."
-        val alone = ChangeMisuse.givenRewritten(task = asked, step = step)
+        val alone = ChangeMisuse.givenRewritten(asked, step)
 
         assertEquals(
-            expected = listOf(true, null),
-            actual = listOf("create_note" in told, alone)
+            listOf(true, null),
+            listOf("create_note" in told, alone)
         )
     }
 }

@@ -16,57 +16,57 @@ private const val WAIT_MILLIS = 10_000L
 
 /** A heading's row in the outline: the note itself shows the same words. */
 fun inOutline(heading: String): SemanticsMatcher = hasText(text = heading) and
-    hasAnyAncestor(matcher = hasContentDescription(value = OUTLINE_LABEL))
+    hasAnyAncestor(hasContentDescription(OUTLINE_LABEL))
 
 /** Shows the note's outline: a click on its dashes at the page's right edge opens the headings' card. */
 fun CaseScope.showOutline() {
-    awaitOutline(failure = "expected the outline's dashes at the page's edge") {
-        hasLabel(label = OUTLINE_LABEL) || hasLabel(label = OUTLINE_BUTTON)
+    awaitOutline("expected the outline's dashes at the page's edge") {
+        hasLabel(OUTLINE_LABEL) || hasLabel(OUTLINE_BUTTON)
     }
 
-    if (!hasLabel(label = OUTLINE_LABEL)) clickIcon(label = OUTLINE_BUTTON)
+    if (!hasLabel(OUTLINE_LABEL)) clickIcon(OUTLINE_BUTTON)
 
-    awaitOutline(failure = "expected the outline's card to open from its dashes") {
-        hasLabel(label = OUTLINE_LABEL)
+    awaitOutline("expected the outline's card to open from its dashes") {
+        hasLabel(OUTLINE_LABEL)
     }
 }
 
 /** Waits until a note without headings shows no outline: no dashes and no card. */
 fun CaseScope.expectNoOutline() {
-    step(description = "Expect no outline")
+    step("Expect no outline")
 
-    awaitOutline(failure = "expected no outline for a note without headings") {
-        !hasLabel(label = OUTLINE_LABEL) && !hasLabel(label = OUTLINE_BUTTON)
+    awaitOutline("expected no outline for a note without headings") {
+        !hasLabel(OUTLINE_LABEL) && !hasLabel(OUTLINE_BUTTON)
     }
 }
 
 /** Shows the outline, then waits until it lists [heading]. */
 fun CaseScope.expectInOutline(heading: String) {
     showOutline()
-    step(description = "Expect “$heading” in the outline")
+    step("Expect “$heading” in the outline")
 
     awaitOutline(
-        failure = "expected \"$heading\" in the outline, it did not appear"
-    ) { shown(heading = heading) }
+        "expected \"$heading\" in the outline, it did not appear"
+    ) { shown(heading) }
 }
 
 /** Shows the outline, then clicks [heading] in it. */
 fun CaseScope.clickInOutline(heading: String) {
     showOutline()
-    step(description = "Click “$heading” in the outline")
+    step("Click “$heading” in the outline")
 
-    awaitOutline(failure = "expected \"$heading\" in the outline, it did not appear") {
-        shown(heading = heading)
+    awaitOutline("expected \"$heading\" in the outline, it did not appear") {
+        shown(heading)
     }
 
-    ui.onAllNodes(matcher = inOutline(heading = heading)).onFirst().clickWhenStill()
+    ui.onAllNodes(inOutline(heading)).onFirst().clickWhenStill()
 }
 
 private fun CaseScope.hasLabel(label: String): Boolean =
-    ui.onAllNodes(matcher = hasContentDescription(value = label)).fetchSemanticsNodes().isNotEmpty()
+    ui.onAllNodes(hasContentDescription(label)).fetchSemanticsNodes().isNotEmpty()
 
 private fun CaseScope.shown(heading: String): Boolean {
-    val nodes = ui.onAllNodes(matcher = inOutline(heading = heading))
+    val nodes = ui.onAllNodes(inOutline(heading))
     return (0 until nodes.fetchSemanticsNodes().size).any { nodes[it].isShown() }
 }
 

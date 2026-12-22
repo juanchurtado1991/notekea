@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 
 /** "agenda: go over the inspector panel" wrote a second "## Agenda" under a meeting note's own (held-out 20). */
 class AppendedTextTest {
-    private val meeting = """
+    private val meeting =
+        """
         # Meeting with Marta
 
         ## Agenda
@@ -15,25 +16,25 @@ class AppendedTextTest {
         ## Decisions
 
         -
-    """.trimIndent() + "\n"
+        """.trimIndent() + "\n"
 
     @Test
     fun `a part headed as a section of the note goes at its end, in the empty item a template left`() {
         assertEquals(
-            expected = """
-                # Meeting with Marta
+            """
+            # Meeting with Marta
 
-                ## Agenda
+            ## Agenda
 
-                - Go over the inspector panel
+            - Go over the inspector panel
 
-                ## Decisions
+            ## Decisions
 
-                -
+            -
             """.trimIndent() + "\n",
-            actual = AppendedText.of(
-                before = meeting,
-                added = "## Agenda\n- Go over the inspector panel"
+            AppendedText.of(
+                meeting,
+                "## Agenda\n- Go over the inspector panel"
             )
         )
     }
@@ -46,24 +47,24 @@ class AppendedTextTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 """
-                    # Meeting with Marta
+                # Meeting with Marta
 
-                    ## Agenda
+                ## Agenda
 
-                    - Go over the inspector panel
+                - Go over the inspector panel
 
-                    ## Decisions
+                ## Decisions
 
-                    -
+                -
 
-                    ## Risks
-                    - Late
+                ## Risks
+                - Late
                 """.trimIndent() + "\n",
                 meeting.trimEnd() + "\n\nBring the mockups.\n"
             ),
-            actual = added.map { AppendedText.of(before = meeting, added = it) }
+            added.map { AppendedText.of(meeting, it) }
         )
     }
 
@@ -84,7 +85,7 @@ class AppendedTextTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "## Setup\n${FENCE}bash\n# install\nnpm i\n${FENCE}\n\n- run it\n\n## Agenda\n-\n",
                 "## Setup\n\n${FENCE}bash\n# install\n${FENCE}\n\n## Agenda\n-\n",
                 "## Week 49\n### Notes\n- a\n\n## Week 50\n### Notes\n- x\n",
@@ -95,7 +96,7 @@ class AppendedTextTest {
                 "## Agenda\r\n\r\n- c\r\n",
                 "## Agenda\n${FENCE}\n-\n${FENCE}\n\n- c\n"
             ),
-            actual = cases.map { (note, added) -> AppendedText.of(before = note, added = added) }
+            cases.map { (note, added) -> AppendedText.of(note, added) }
         )
     }
 

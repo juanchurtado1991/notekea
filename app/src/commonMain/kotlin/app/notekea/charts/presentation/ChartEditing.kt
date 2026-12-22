@@ -32,8 +32,8 @@ internal class ChartEditing(
     // A chart no pane shows is saved and let go, read again when it opens: another app may change it meanwhile.
     fun shown(open: Set<RelativePath>) {
         val opened = host.state.value.open.keys
-        (open - opened).forEach { opened(path = it) }
-        (opened - open).forEach { closed(path = it) }
+        (open - opened).forEach { opened(it) }
+        (opened - open).forEach { closed(it) }
     }
 
     // A chart open with no change waiting to be saved shows its file as it is now, its undo starting over: drawn
@@ -46,13 +46,12 @@ internal class ChartEditing(
             .keys
             .filter {
                 it !in dirty
-            }
-            .forEach { path ->
-                host.launchLogged(message = OPEN_FAILED) {
-                    val chart = host.read(path = path) ?: return@launchLogged
+            }.forEach { path ->
+                host.launchLogged(OPEN_FAILED) {
+                    val chart = host.read(path) ?: return@launchLogged
                     val isKept = path in dirty || chart == host.state.value.open[path]
                     if (isKept) return@launchLogged
-                    histories.remove(key = path)
+                    histories.remove(path)
                     host.reduce { it.copy(open = it.open + (path to chart)) }
                 }
             }
@@ -60,18 +59,18 @@ internal class ChartEditing(
 
     private fun closed(path: RelativePath) {
         val chart = host.state.value.open[path]
-        saves.remove(key = path)?.cancel()
-        histories.remove(key = path)
+        saves.remove(path)?.cancel()
+        histories.remove(path)
 
         host.reduce {
             it.copy(
                 open = it.open - path,
-                embedded = embeddedAfter(embedded = it.embedded, path = path, chart = chart)
+                embedded = embeddedAfter(it.embedded, path, chart)
             )
         }
 
-        if (chart != null && dirty.remove(element = path)) {
-            host.launchLogged(message = SAVE_FAILED) { write(path, chart) }
+        if (chart != null && dirty.remove(path)) {
+            host.launchLogged(SAVE_FAILED) { write(path, chart) }
         }
     }
 
@@ -87,9 +86,9 @@ internal class ChartEditing(
     }
 
     fun embed(paths: List<RelativePath>) {
-        host.launchLogged(message = OPEN_FAILED) {
+        host.launchLogged(OPEN_FAILED) {
             val read = paths.mapNotNull { path ->
-                host.read(path = path)?.let {
+                host.read(path)?.let {
                     path to it
                 }
             }
@@ -99,8 +98,8 @@ internal class ChartEditing(
     }
 
     private fun opened(path: RelativePath) {
-        host.launchLogged(message = OPEN_FAILED) {
-            val chart = host.read(path = path)
+        host.launchLogged(OPEN_FAILED) {
+            val chart = host.read(path)
 
             host.reduce { current ->
                 if (chart == null) {
@@ -115,18 +114,18 @@ internal class ChartEditing(
     fun edit(intent: ChartsIntent.OnEdit) {
         val path = intent.path
         val chart = host.state.value.open[path] ?: return
-        val edited = ChartEdits.of(chart = chart, edit = intent.edit)
+        val edited = ChartEdits.of(chart, intent.edit)
         if (edited == chart) return
-        histories.getOrPut(key = path) { ChartHistory() }.record(before = chart, edit = intent.edit)
-        show(path = path, chart = edited)
+        histories.getOrPut(key = path) { ChartHistory() }.record(chart, intent.edit)
+        show(path, edited)
     }
 
-    fun undo(path: RelativePath) = travel(path = path) { history, chart ->
-        history.undo(current = chart)
+    fun undo(path: RelativePath) = travel(path) { history, chart ->
+        history.undo(chart)
     }
 
-    fun redo(path: RelativePath) = travel(path = path) { history, chart ->
-        history.redo(current = chart)
+    fun redo(path: RelativePath) = travel(path) { history, chart ->
+        history.redo(chart)
     }
 
     fun dragEnded(path: RelativePath) {
@@ -136,7 +135,7 @@ internal class ChartEditing(
     private fun travel(path: RelativePath, step: (ChartHistory, Chart) -> Chart?) {
         val chart = host.state.value.open[path] ?: return
         val history = histories[path] ?: return
-        step(history, chart)?.let { show(path = path, chart = it) }
+        step(history, chart)?.let { show(path, it) }
     }
 
     // [chart] shown in its editor, and saved a moment after the last change.
@@ -144,7 +143,7 @@ internal class ChartEditing(
         host.reduce { it.copy(open = it.open + (path to chart)) }
         dirty += path
         saves[path]?.cancel()
-        saves[path] = host.launchLogged(message = SAVE_FAILED) { saveLater(path = path) }
+        saves[path] = host.launchLogged(SAVE_FAILED) { saveLater(path) }
     }
 
     /**
@@ -153,18 +152,18 @@ internal class ChartEditing(
      */
     suspend fun saveNow(path: RelativePath) {
         val chart = host.state.value.open[path] ?: return
-        if (!dirty.remove(element = path)) return
-        saves.remove(key = path)?.cancel()
-        write(path = path, chart = chart)
+        if (!dirty.remove(path)) return
+        saves.remove(path)?.cancel()
+        write(path, chart)
     }
 
     private suspend fun saveLater(path: RelativePath) {
-        delay(timeMillis = ChartsViewModel.SAVE_DELAY_MILLIS)
+        delay(ChartsViewModel.SAVE_DELAY_MILLIS)
         val latest = host.state.value.open[path] ?: return
 
         // Waiting to be saved until written ([reread]), unless edited again meanwhile.
-        write(path = path, chart = latest)
-        if (host.state.value.open[path] === latest) dirty.remove(element = path)
+        write(path, latest)
+        if (host.state.value.open[path] === latest) dirty.remove(path)
     }
 
     // Written whole, even when the window closes meanwhile; a chart whose file is gone (deleted, renamed) is not
@@ -172,13 +171,13 @@ internal class ChartEditing(
     private suspend fun write(
         path: RelativePath,
         chart: Chart
-    ) = withContext(context = NonCancellable) {
-        if (!files.exists(vaultPath = vaultPath, path = path)) return@withContext
+    ) = withContext(NonCancellable) {
+        if (!files.exists(vaultPath, path)) return@withContext
 
         store.write(
-            vaultPath = vaultPath,
-            path = path,
-            content = codec.write(chart = chart)
+            vaultPath,
+            path,
+            codec.write(chart)
         )
     }
 

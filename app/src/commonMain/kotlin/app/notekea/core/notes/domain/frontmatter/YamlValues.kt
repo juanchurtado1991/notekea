@@ -21,15 +21,15 @@ internal object YamlValues {
     private val TYPED_WORDS = setOf("true", "false", "null", "~", "yes", "no", "on", "off")
     val BLOCK_SCALARS = setOf("|", ">", "|-", ">-", "|+", ">+")
     val LIST_KEYS = setOf("tags", "aliases", "cssclasses", "tag", "alias")
-    val NUMBER = Regex(pattern = "-?\\d+(\\.\\d+)?")
+    val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
     /** What YAML reads as a timestamp: a date, alone or with a time and a zone. */
     private val DATE_LIKE = Regex(
-        pattern = "\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
+        "\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
 
     /** Whether [line] is a comment alone: `# …` past its indent. */
-    fun isComment(line: String): Boolean = line.trimStart().startsWith(prefix = COMMENT_MARK)
+    fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
 
     /**
      * [text], a value as written after its key, without the comment that follows it ("draft # for now" is "draft"):
@@ -55,16 +55,23 @@ internal object YamlValues {
             val isEscape = quote == QUOTE && char == ESCAPE
 
             when {
-                isDoubledApostrophe || isEscape -> index++
+                isDoubledApostrophe || isEscape -> {
+                    index++
+                }
 
-                quote != null -> if (char == quote) quote = null
+                quote != null -> {
+                    if (char == quote) quote = null
+                }
 
-                opensQuote(text = text, index = index) -> quote = char
+                opensQuote(text, index) -> {
+                    quote = char
+                }
 
                 char == COMMENT_MARK.first() &&
                     index > 0 &&
-                    text[index - 1].isWhitespace() ->
-                    return text.substring(startIndex = 0, endIndex = index).trim()
+                    text[index - 1].isWhitespace() -> {
+                    return text.substring(0, index).trim()
+                }
             }
 
             index++
@@ -79,7 +86,7 @@ internal object YamlValues {
      */
     private fun opensQuote(text: String, index: Int): Boolean {
         if (text[index] !in QUOTES) return false
-        val before = text.substring(startIndex = 0, endIndex = index).trimEnd()
+        val before = text.substring(0, index).trimEnd()
         return before.isEmpty() || before.last() in ITEM_STARTS
     }
 
@@ -90,14 +97,14 @@ internal object YamlValues {
 
     /** [text] without its quotes, its escapes undone. */
     fun unquoted(text: String): String = when {
-        !isQuoted(text = text) -> text
+        !isQuoted(text) -> text
         text.first() == APOSTROPHE -> text.substring(1, text.lastIndex).replace("''", "'")
-        else -> YamlEscapes.decoded(text = text.substring(1, text.lastIndex))
+        else -> YamlEscapes.decoded(text.substring(1, text.lastIndex))
     }
 
     /** `[a, "b c"]` as its items. */
     fun inlineItems(text: String): List<String> = scalarItems(
-        text = text.removePrefix(prefix = INLINE_OPEN).removeSuffix(suffix = INLINE_CLOSE)
+        text.removePrefix(prefix = INLINE_OPEN).removeSuffix(INLINE_CLOSE)
     )
 
     /** Each item of a list property's [block] as written (quotes included), by its value. */
@@ -106,24 +113,25 @@ internal object YamlValues {
 
         val raw = if (inline.isNotEmpty()) {
             rawItems(
-                text = inline.removePrefix(prefix = INLINE_OPEN).removeSuffix(suffix = INLINE_CLOSE)
+                inline.removePrefix(prefix = INLINE_OPEN).removeSuffix(INLINE_CLOSE)
             )
         } else {
             block
                 .continuation
                 .map { it.trimStart() }
-                .filter { it.startsWith(prefix = ITEM_MARK) }
-                .map { it.removePrefix(prefix = ITEM_MARK).trim() }
+                .filter { it.startsWith(ITEM_MARK) }
+                .map { it.removePrefix(ITEM_MARK).trim() }
                 .filter { it.isNotEmpty() }
         }
 
-        return raw.associateBy { unquoted(text = it) }
+        return raw.associateBy { unquoted(it) }
     }
 
     /** `a, b` as its items. */
-    fun scalarItems(text: String): List<String> = rawItems(text = text).map {
-        unquoted(text = it)
-    }.filter { it.isNotEmpty() }
+    fun scalarItems(text: String): List<String> = rawItems(text = text)
+        .map {
+            unquoted(it)
+        }.filter { it.isNotEmpty() }
 
     /**
      * The items of a comma-separated list as written, split only outside quotes. A quote opens at the start of an item
@@ -141,7 +149,7 @@ internal object YamlValues {
 
             when {
                 quote == null && char == ITEM_SEPARATOR -> {
-                    items += text.substring(startIndex = itemStart, endIndex = index)
+                    items += text.substring(itemStart, index)
                     itemStart = index + 1
                 }
 
@@ -167,7 +175,7 @@ internal object YamlValues {
             index++
         }
 
-        items += text.substring(startIndex = itemStart)
+        items += text.substring(itemStart)
 
         return items.map { it.trim() }.filter { it.isNotEmpty() }
     }
@@ -183,8 +191,8 @@ internal object YamlValues {
      * brace would open or close a list: `see [[Note]]` written bare is no YAML.
      */
     fun writtenInline(text: String, quote: Char? = null): String = written(
-        text = text,
-        quote = quote ?: QUOTE.takeIf {
+        text,
+        quote ?: QUOTE.takeIf {
             text.any {
                 it in FLOW_INDICATORS
             }
@@ -196,33 +204,33 @@ internal object YamlValues {
      * quotes a property already had (`'` or `"`), even where none are needed.
      */
     fun written(text: String, quote: Char? = null): String {
-        if (quote == null && !needsQuotes(text = text)) return text
+        if (quote == null && !needsQuotes(text)) return text
 
-        val fitsApostrophes = quote == APOSTROPHE && !YamlEscapes.needsEscapes(text = text)
+        val fitsApostrophes = quote == APOSTROPHE && !YamlEscapes.needsEscapes(text)
 
         return if (fitsApostrophes) {
             APOSTROPHE + text.replace("'", "''") + APOSTROPHE
         } else {
-            QUOTE + YamlEscapes.encoded(text = text) + QUOTE
+            QUOTE + YamlEscapes.encoded(text) + QUOTE
         }
     }
 
     private fun needsQuotes(text: String): Boolean = text.isNotEmpty() && (
         text != text.trim() ||
             text.lowercase() in TYPED_WORDS ||
-            NUMBER.matches(input = text) ||
-            NUMBER_LIKE.matches(input = text) ||
-            DATE_LIKE.matches(input = text) ||
+            NUMBER.matches(text) ||
+            NUMBER_LIKE.matches(text) ||
+            DATE_LIKE.matches(text) ||
             text.first() in SPECIAL_STARTS ||
             SPECIAL_PARTS.any { it in text } ||
             text.last() == KEY_END ||
-            YamlEscapes.needsEscapes(text = text)
-        )
+            YamlEscapes.needsEscapes(text)
+    )
 
     // What a YAML reader takes for a number though NUMBER does not: "+34600111222", "1e5", ".5", ".inf", "0x1F".
     private val NUMBER_LIKE = Regex(
-        pattern = "[+-]?(\\d[\\d_]*(\\.\\d*)?([eE][+-]?\\d+)?|\\.\\d+([eE][+-]?\\d+)?|\\.(inf|nan)|" +
+        "[+-]?(\\d[\\d_]*(\\.\\d*)?([eE][+-]?\\d+)?|\\.\\d+([eE][+-]?\\d+)?|\\.(inf|nan)|" +
             "0x[0-9a-f]+|0o[0-7]+)",
-        option = RegexOption.IGNORE_CASE
+        RegexOption.IGNORE_CASE
     )
 }

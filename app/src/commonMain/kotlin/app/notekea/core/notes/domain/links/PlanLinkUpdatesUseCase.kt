@@ -22,29 +22,29 @@ class PlanLinkUpdatesUseCase(
         // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
         // and a bare `![[pic.png]]` that two pictures share leads to neither, so it is never rewritten to one.
         val rename = Rename(
-            from = from,
-            to = to,
-            before = LinkResolver(notePaths = notesBefore, attachmentPaths = attachmentsBefore),
-            after = LinkResolver(
-                notePaths = rebased(paths = notesBefore, from = from, to = to),
-                attachmentPaths = rebased(paths = attachmentsBefore, from = from, to = to)
+            from,
+            to,
+            LinkResolver(notesBefore, attachmentsBefore),
+            LinkResolver(
+                rebased(notesBefore, from, to),
+                rebased(attachmentsBefore, from, to)
             ),
-            hasAttachments = attachmentsBefore.isNotEmpty()
+            attachmentsBefore.isNotEmpty()
         )
 
         return notesBefore.mapNotNull { oldSource ->
-            val source = oldSource.rebased(from = from, to = to)
+            val source = oldSource.rebased(from, to)
 
-            val text = noteContentStore.read(vaultPath = vaultPath, path = source)
+            val text = noteContentStore.read(vaultPath, source)
 
             // A note moved to another folder is read whatever it names: its own relative links may break.
             val isMoved = source.parent != oldSource.parent
 
             val mayLink = text != null &&
-                (isMoved || mayName(text = text, name = from.nameWithoutExtension))
+                (isMoved || mayName(text, from.nameWithoutExtension))
 
             if (mayLink) {
-                rewrite(text = text, oldSource = oldSource, source = source, rename = rename)
+                rewrite(text, oldSource, source, rename)
             } else {
                 null
             }
@@ -55,14 +55,14 @@ class PlanLinkUpdatesUseCase(
         paths: Set<RelativePath>,
         from: RelativePath,
         to: RelativePath
-    ): List<RelativePath> = paths.map { it.rebased(from = from, to = to) }
+    ): List<RelativePath> = paths.map { it.rebased(from, to) }
 
     /** Whether [text] holds [name] at all: a Markdown link may only hold it encoded (`My%20Note.md`). */
     private fun mayName(
         text: String,
         name: String
-    ): Boolean = text.contains(other = name, ignoreCase = true) ||
-        percentDecoded(target = text).contains(other = name, ignoreCase = true)
+    ): Boolean = text.contains(name, true) ||
+        percentDecoded(target = text).contains(name, true)
 
     private fun rewrite(
         text: String,
@@ -72,18 +72,18 @@ class PlanLinkUpdatesUseCase(
     ): NoteRewrite? {
         // In a vault with no attachments, a link to anything but a note leads nowhere, so only note links are read.
         val links = if (rename.hasAttachments) {
-            linkFinder.findWithAttachments(markdown = text)
+            linkFinder.findWithAttachments(text)
         } else {
-            linkFinder.find(markdown = text)
+            linkFinder.find(text)
         }
 
         val edits = links.mapNotNull { link ->
             editOf(
-                text = text,
-                link = link,
-                oldSource = oldSource,
-                source = source,
-                rename = rename
+                text,
+                link,
+                oldSource,
+                source,
+                rename
             )
         }
 
@@ -91,15 +91,15 @@ class PlanLinkUpdatesUseCase(
 
         val updated = edits
             .sortedByDescending { it.range.first }
-            .fold(initial = text) { current, edit ->
-                current.replaceRange(range = edit.range, replacement = edit.replacement)
+            .fold(text) { current, edit ->
+                current.replaceRange(edit.range, edit.replacement)
             }
 
         return NoteRewrite(
-            path = source,
-            original = text,
-            updated = updated,
-            linkCount = edits.size
+            source,
+            text,
+            updated,
+            edits.size
         )
     }
 
@@ -114,9 +114,9 @@ class PlanLinkUpdatesUseCase(
         source: RelativePath,
         rename: Rename
     ): Edit? {
-        val resolved = rename.before.resolve(link = link, source = oldSource) ?: return null
+        val resolved = rename.before.resolve(link, oldSource) ?: return null
 
-        if (!resolved.target.isWithin(folder = rename.from)) {
+        if (!resolved.target.isWithin(rename.from)) {
             if (source.parent == oldSource.parent) return null
 
             val stillLeads = rename
@@ -127,23 +127,22 @@ class PlanLinkUpdatesUseCase(
             if (stillLeads) return null
         }
 
-        val target = resolved.target.rebased(from = rename.from, to = rename.to)
+        val target = resolved.target.rebased(rename.from, rename.to)
 
         val written = newLinkTarget(
-            link = link,
-            resolved = resolved,
-            target = target,
-            source = source,
-            after = rename.after
+            link,
+            resolved,
+            target,
+            source,
+            rename.after
         )
 
         // A wiki link cannot name a note whose name holds `#`, `^`, `|` or brackets: it becomes a Markdown link.
-        val isUnwritableWiki = link.kind == LinkKind.WIKI && !isWikiLinkable(target = written)
+        val isUnwritableWiki = link.kind == LinkKind.WIKI && !isWikiLinkable(written)
 
         // In angle brackets a `#` starts the heading and a `>` ends the target, so such a name is written encoded
         // without them: `<C# basics.md>` would lead to "C".
-        val isUnwritableAngle =
-            link.kind == LinkKind.MARKDOWN_ANGLE && !isAngleLinkable(target = written)
+        val isUnwritableAngle = link.kind == LinkKind.MARKDOWN_ANGLE && !isAngleLinkable(written)
 
         return when {
             written == link.target -> {
@@ -152,27 +151,27 @@ class PlanLinkUpdatesUseCase(
 
             isUnwritableAngle -> {
                 Edit(
-                    range = angleSpan(body = text, link = link),
-                    replacement = angleAsEncoded(body = text, link = link, written = written)
+                    angleSpan(text, link),
+                    angleAsEncoded(text, link, written)
                 )
             }
 
             isUnwritableWiki -> {
                 Edit(
-                    range = linkSpan(body = text, link = link),
-                    replacement = wikiAsMarkdown(
-                        body = text,
-                        link = link,
-                        target = target,
-                        source = source
+                    linkSpan(text, link),
+                    wikiAsMarkdown(
+                        text,
+                        link,
+                        target,
+                        source
                     )
                 )
             }
 
             else -> {
                 Edit(
-                    range = link.targetStart until link.targetEnd,
-                    replacement = written
+                    link.targetStart until link.targetEnd,
+                    written
                 )
             }
         }
@@ -186,11 +185,11 @@ class PlanLinkUpdatesUseCase(
         after: LinkResolver
     ): String = when (link.kind) {
         LinkKind.WIKI -> {
-            newWikiTarget(written = link.target, target = target, source = source, after = after)
+            newWikiTarget(link.target, target, source, after)
         }
 
         LinkKind.MARKDOWN_ANGLE, LinkKind.MARKDOWN_ENCODED -> {
-            newMarkdownTarget(link = link, resolved = resolved, target = target, source = source)
+            newMarkdownTarget(link, resolved, target, source)
         }
     }
 
@@ -201,23 +200,23 @@ class PlanLinkUpdatesUseCase(
         source: RelativePath
     ): String {
         val folder = source.folder
-        val isFromRoot = link.target.startsWith(prefix = RelativePath.SEPARATOR)
+        val isFromRoot = link.target.startsWith(RelativePath.SEPARATOR)
 
         val path = when {
-            resolved.isRelativeToSource -> relativeTo(folder = folder, target = target)
+            resolved.isRelativeToSource -> relativeTo(folder, target)
             isFromRoot -> RelativePath.SEPARATOR + target.value
             else -> target.value
         }
 
         // `[text](Note)` stays without `.md`, as it was written.
         val hasExtension = link.target.endsWith(
-            suffix = RelativePath.MARKDOWN_EXTENSION,
-            ignoreCase = true
+            RelativePath.MARKDOWN_EXTENSION,
+            true
         )
 
-        val kept = if (hasExtension) path else LinkResolver.withoutMarkdownExtension(target = path)
+        val kept = if (hasExtension) path else LinkResolver.withoutMarkdownExtension(path)
 
-        return if (link.kind == LinkKind.MARKDOWN_ENCODED) spacesEncoded(target = kept) else kept
+        return if (link.kind == LinkKind.MARKDOWN_ENCODED) spacesEncoded(kept) else kept
     }
 
     private fun newWikiTarget(
@@ -228,11 +227,11 @@ class PlanLinkUpdatesUseCase(
     ): String {
         val trimmed = written.trim()
         val hasExtension = LinkResolver.withoutMarkdownExtension(target = trimmed) != trimmed
-        val first = trimmed.substringBefore(delimiter = RelativePath.SEPARATOR)
+        val first = trimmed.substringBefore(RelativePath.SEPARATOR)
         val isRelative = first == CURRENT || first == PARENT
 
         val isBare = RelativePath.SEPARATOR !in trimmed &&
-            after.isUniqueName(name = target.nameWithoutExtension)
+            after.isUniqueName(target.nameWithoutExtension)
 
         val text = when {
             isBare -> {
@@ -240,11 +239,11 @@ class PlanLinkUpdatesUseCase(
             }
 
             isRelative -> {
-                relativeWikiTarget(folder = source.folder, target = target)
+                relativeWikiTarget(source.folder, target)
             }
 
             else -> {
-                LinkResolver.withoutMarkdownExtension(target = target.value)
+                LinkResolver.withoutMarkdownExtension(target.value)
             }
         }
 
@@ -254,10 +253,10 @@ class PlanLinkUpdatesUseCase(
     /** `./C` or `../B/C`: a wiki link written relative stays relative, from the note's new folder. */
     private fun relativeWikiTarget(folder: RelativePath, target: RelativePath): String {
         val path = LinkResolver.withoutMarkdownExtension(
-            target = relativeTo(folder = folder, target = target)
+            relativeTo(folder, target)
         )
 
-        val isClimbing = path.startsWith(prefix = PARENT)
+        val isClimbing = path.startsWith(PARENT)
 
         return if (isClimbing) path else CURRENT + RelativePath.SEPARATOR + path
     }

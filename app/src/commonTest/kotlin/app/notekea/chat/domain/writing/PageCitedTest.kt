@@ -10,11 +10,11 @@ import kotlin.test.assertEquals
 class PageCitedTest {
     @Test
     fun `a line whose words are close together on a page cites it, scattered words, properties and code do not`() {
-        val filler = List(size = 30) { "jardín huerta riego compost" }.joinToString(separator = " ")
+        val filler = List(size = 30) { "jardín huerta riego compost" }.joinToString(" ")
 
         val page = ReadPage(
-            address = "https://www.garvillo.com/es/plantas",
-            text = "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles. $filler " +
+            "https://www.garvillo.com/es/plantas",
+            "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles. $filler " +
                 "El maíz crece alto. $filler Protege la cosecha del viento."
         )
 
@@ -27,10 +27,10 @@ class PageCitedTest {
             "```",
             "hinojo segrega fenoles pimiento",
             "```"
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "---",
                 "tags: plantas, pimiento, hinojo, fenoles",
                 "---",
@@ -40,7 +40,7 @@ class PageCitedTest {
                 "hinojo segrega fenoles pimiento",
                 "```"
             ),
-            actual = PageCited.of(text = text, pages = listOf(page)).lines()
+            PageCited.of(text, listOf(page)).lines()
         )
     }
 
@@ -48,12 +48,12 @@ class PageCitedTest {
     fun `a line a page backs cites that page, others stay as written`() {
         val pages = listOf(
             ReadPage(
-                address = "https://www.garvillo.com/es/plantas",
-                text = "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles."
+                "https://www.garvillo.com/es/plantas",
+                "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles."
             ),
             ReadPage(
-                address = "https://kardes.org/pimiento",
-                text = "El cebollino ahuyenta pulgones."
+                "https://kardes.org/pimiento",
+                "El cebollino ahuyenta pulgones."
             )
         )
 
@@ -62,16 +62,16 @@ class PageCitedTest {
             "- Hinojo: segrega fenoles, no plantar cerca del pimiento.",
             "- La luna llena favorece la siembra de cualquier planta.",
             "- Cebollino: ahuyenta pulgones [site](https://kardes.org/pimiento)"
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "## Conflictos",
                 "- Hinojo: segrega fenoles, no plantar cerca del pimiento. ([garvillo.com](https://www.garvillo.com/es/plantas))",
                 "- La luna llena favorece la siembra de cualquier planta.",
                 "- Cebollino: ahuyenta pulgones [site](https://kardes.org/pimiento)"
             ),
-            actual = PageCited.of(text = text, pages = pages).lines()
+            PageCited.of(text, pages).lines()
         )
     }
 
@@ -80,8 +80,8 @@ class PageCitedTest {
     @Test
     fun `a line opened by a number sign is a claim, a tag line and a line with a note's link are not`() {
         val page = ReadPage(
-            address = "https://www.garvillo.com/es/plantas",
-            text = "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles."
+            "https://www.garvillo.com/es/plantas",
+            "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles."
         )
 
         val lines = listOf(
@@ -91,9 +91,9 @@ class PageCitedTest {
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = lines.map {
-                "garvillo.com" in PageCited.of(text = it, pages = listOf(page))
+            listOf(true, false, false),
+            lines.map {
+                "garvillo.com" in PageCited.of(it, listOf(page))
             }
         )
     }
@@ -102,29 +102,29 @@ class PageCitedTest {
     @Test
     fun `a line cites the page that writes its words in another form, a short one sharing two does not`() {
         val page = ReadPage(
-            address = "https://www.gardeningknowhow.com/basil",
-            text = "Pinching the top cluster of leaves on young plants encourages a bushier, more compact plant."
+            "https://www.gardeningknowhow.com/basil",
+            "Pinching the top cluster of leaves on young plants encourages a bushier, more compact plant."
         )
 
         val text = listOf(
             "- Pinch the top cluster of leaves on young plants to encourage a bushier growth.",
             "- Consider companion planting."
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- Pinch the top cluster of leaves on young plants to encourage a bushier growth. " +
                     "([gardeningknowhow.com](https://www.gardeningknowhow.com/basil))",
                 "- Consider companion planting."
             ),
-            actual = PageCited.of(text = text, pages = listOf(page)).lines()
+            PageCited.of(text, listOf(page)).lines()
         )
     }
 
     // Held-out web 5 again (2026-12-15): seventeen plants in a table, and the sites written bare at the end.
     private val kardes = ReadPage(
-        address = "https://kardes.org/pimiento",
-        text = "Las cebollas alejan gusanos, pulgones y babosas. Las caléndulas repelen insectos y nematodos dañinos."
+        "https://kardes.org/pimiento",
+        "Las cebollas alejan gusanos, pulgones y babosas. Las caléndulas repelen insectos y nematodos dañinos."
     )
 
     private val link = "[kardes.org](https://kardes.org/pimiento)"
@@ -138,8 +138,7 @@ class PageCitedTest {
 
     @Test
     fun `a table its pages back links them under it, not in code, nor linked already, nor backed by half`() {
-        val own =
-            listOf("| Ajo | Lo que sembró la abuela Rosa. |", "| Maíz | Cerca del pozo viejo. |")
+        val own = listOf("| Ajo | Lo que sembró la abuela Rosa. |", "| Maíz | Cerca del pozo viejo. |")
 
         val fenced = listOf("```") + table + "```"
         val sourced = table + listOf("", "Fuente: $link")
@@ -154,12 +153,13 @@ class PageCitedTest {
         val linked = table + listOf("", link, "", "Riego regular.")
 
         assertEquals(
-            expected = listOf(linked, fenced, sourced, table + own),
-            actual = texts.map {
-                PageCited.tablesOf(
-                    text = it.joinToString(separator = "\n"),
-                    pages = listOf(kardes)
-                ).lines()
+            listOf(linked, fenced, sourced, table + own),
+            texts.map {
+                PageCited
+                    .tablesOf(
+                        it.joinToString("\n"),
+                        listOf(kardes)
+                    ).lines()
             }
         )
     }
@@ -170,11 +170,11 @@ class PageCitedTest {
     @Test
     fun `a line names a page's title as its words read, without links or emphasis marks`() {
         val book = ReadPage(
-            address = "https://libros.example.org/jemisin",
-            text = "La quinta estación es la primera novela de la trilogía de la Tierra Fragmentada."
+            "https://libros.example.org/jemisin",
+            "La quinta estación es la primera novela de la trilogía de la Tierra Fragmentada."
         )
 
-        val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
+        val other = ReadPage("https://other.example.org", "Nada que ver aquí.")
 
         val lines = listOf(
             "- _La quinta estación_",
@@ -188,9 +188,9 @@ class PageCitedTest {
         )
 
         assertEquals(
-            expected = lines.dropLast(n = 1).map { "$it\n\n[libros.example.org](${book.address})" } + lines.last(),
-            actual = lines.map {
-                PageCited.underOf(text = it, pages = listOf(other), read = listOf(book))
+            lines.dropLast(n = 1).map { "$it\n\n[libros.example.org](${book.address})" } + lines.last(),
+            lines.map {
+                PageCited.underOf(it, listOf(other), listOf(book))
             }
         )
     }
@@ -210,13 +210,13 @@ class PageCitedTest {
     @Test
     fun `a title keeps its own sign and marks, other marks around it left out`() {
         val page = ReadPage(
-            address = "https://books.example.org",
-            text = "Learning curves of new tools. La quinta estación, de N. K. Jemisin. गोदान की कहानियाँ पढ़ें। " +
+            "https://books.example.org",
+            "Learning curves of new tools. La quinta estación, de N. K. Jemisin. गोदान की कहानियाँ पढ़ें। " +
                 "한강의 소년이 온다 는 소설이다. 刘慈欣 三体 II 黑暗森林. Growth of 1000 cells. I ❤️ NY Cookbook. " +
                 "Rock ♥︎ Roll. Top 1️⃣0️⃣ recetas. Notion™️ para todos."
         )
 
-        val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
+        val other = ReadPage("https://other.example.org", "Nada que ver aquí.")
 
         val apart = listOf(
             "- Learning C#",
@@ -260,9 +260,9 @@ class PageCitedTest {
         )
 
         assertEquals(
-            expected = apart + cited.map { "$it\n\n[books.example.org](${page.address})" },
-            actual = (apart + cited).map {
-                PageCited.underOf(text = it, pages = listOf(other), read = listOf(page))
+            apart + cited.map { "$it\n\n[books.example.org](${page.address})" },
+            (apart + cited).map {
+                PageCited.underOf(it, listOf(other), listOf(page))
             }
         )
     }
@@ -272,17 +272,17 @@ class PageCitedTest {
     @Test
     fun `a selector after a title's last letter takes no letter with it`() {
         val page = ReadPage(
-            address = "https://books.example.org",
-            text = "Deep Worry, and 三体 IV in stores."
+            "https://books.example.org",
+            "Deep Worry, and 三体 IV in stores."
         )
 
-        val other = ReadPage(address = "https://other.example.org", text = "Nada que ver aquí.")
+        val other = ReadPage("https://other.example.org", "Nada que ver aquí.")
         val apart = listOf("- Deep Work️", "- 三体 II️")
 
         assertEquals(
-            expected = apart,
-            actual = apart.map {
-                PageCited.underOf(text = it, pages = listOf(other), read = listOf(page))
+            apart,
+            apart.map {
+                PageCited.underOf(it, listOf(other), listOf(page))
             }
         )
     }

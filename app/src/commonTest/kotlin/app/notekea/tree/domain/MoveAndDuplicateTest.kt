@@ -14,89 +14,88 @@ import kotlin.test.assertEquals
 class MoveAndDuplicateTest {
     private val operations = FakeNoteFileOperations()
     private val contents = FakeNoteContentStore()
-    private val move = MoveEntryUseCase(noteFileOperations = operations)
-    private val note = RelativePath(value = "Welcome.md")
-    private val recipes = RelativePath(value = "Recipes")
+    private val move = MoveEntryUseCase(operations)
+    private val note = RelativePath("Welcome.md")
+    private val recipes = RelativePath("Recipes")
 
     private fun folderRow(path: String) = TreeRow.Folder(
-        path = RelativePath(value = path),
-        depth = 0,
-        fileCount = 0,
-        isExpanded = false
+        RelativePath(path),
+        0,
+        0,
+        false
     )
 
     private fun noteRow(path: String) = TreeRow.Note(
-        path = RelativePath(value = path),
-        depth = 0,
-        modifiedAt = null
+        RelativePath(path),
+        0,
+        null
     )
 
     @Test
     fun `an entry dropped on a folder moves into it under its own name`() = runTest {
-        val moved = move(vaultPath = VAULT, path = note, folder = recipes)
+        val moved = move(VAULT, note, recipes)
 
-        val target = RelativePath(value = "Recipes/Welcome.md")
+        val target = RelativePath("Recipes/Welcome.md")
 
         assertEquals(
-            expected = listOf<Any>(Outcome.Success(value = target), listOf(note to target)),
-            actual = listOf<Any>(moved, operations.moves)
+            listOf<Any>(Outcome.Success(target), listOf(note to target)),
+            listOf<Any>(moved, operations.moves)
         )
     }
 
     @Test
-    fun `nothing is written over, nothing moves into itself, and a drop where it is changes nothing`() =
-        runTest {
-            operations.existing += RelativePath(value = "Recipes/Welcome.md")
+    fun `nothing is written over, nothing moves into itself, and a drop where it is changes nothing`() = runTest {
+        operations.existing += RelativePath("Recipes/Welcome.md")
 
-            val taken = move(VAULT, note, recipes)
-            val intoItself = move(VAULT, recipes, RelativePath(value = "Recipes/Soups"))
-            val same = move(VAULT, RelativePath(value = "Recipes/Arepas.md"), recipes)
+        val taken = move(VAULT, note, recipes)
+        val intoItself = move(VAULT, recipes, RelativePath("Recipes/Soups"))
+        val same = move(VAULT, RelativePath("Recipes/Arepas.md"), recipes)
 
-            assertEquals(
-                expected = listOf(
-                    Outcome.Failure(error = NotesError.NameTaken(name = "Welcome.md")),
-                    Outcome.Failure(error = NotesError.InvalidName),
-                    Outcome.Success(value = RelativePath(value = "Recipes/Arepas.md")),
-                    emptyList<Any>()
-                ),
-                actual = listOf<Any>(taken, intoItself, same, operations.moves)
-            )
-        }
+        assertEquals(
+            listOf(
+                Outcome.Failure(NotesError.NameTaken("Welcome.md")),
+                Outcome.Failure(NotesError.InvalidName),
+                Outcome.Success(RelativePath("Recipes/Arepas.md")),
+                emptyList<Any>()
+            ),
+            listOf<Any>(taken, intoItself, same, operations.moves)
+        )
+    }
 
     @Test
     fun `a drop goes into the folder under the pointer, beside a note, or to the root`() {
-        val dragged = RelativePath(value = "Projects/Plan.md")
+        val dragged = RelativePath("Projects/Plan.md")
 
         assertEquals(
-            expected = listOf("Recipes", "Recipes", "", null, null),
-            actual = listOf(
-                TreeDrop.folderFor(dragged, folderRow(path = "Recipes")),
-                TreeDrop.folderFor(dragged, noteRow(path = "Recipes/Arepas.md")),
+            listOf("Recipes", "Recipes", "", null, null),
+            listOf(
+                TreeDrop.folderFor(dragged, folderRow("Recipes")),
+                TreeDrop.folderFor(dragged, noteRow("Recipes/Arepas.md")),
                 TreeDrop.folderFor(dragged, null),
-                TreeDrop.folderFor(dragged, folderRow(path = "Projects")),
-                TreeDrop.folderFor(RelativePath(value = "Projects"), folderRow(path = "Projects/Garden"))
+                TreeDrop.folderFor(dragged, folderRow("Projects")),
+                TreeDrop.folderFor(RelativePath("Projects"), folderRow("Projects/Garden"))
             ).map { it?.value }
         )
     }
 
     @Test
     fun `a copy of a note holds its text, named after it and numbered when taken`() = runTest {
-        val arepas = RelativePath(value = "Recipes/Arepas.md")
+        val arepas = RelativePath("Recipes/Arepas.md")
         contents.texts[arepas] = "# Arepas\n\nTwo cups of flour."
-        operations.existing += RelativePath(value = "Recipes/Arepas copy.md")
+        operations.existing += RelativePath("Recipes/Arepas copy.md")
 
         val duplicate = DuplicateNoteUseCase(
-            noteFileOperations = operations,
-            noteContentStore = contents
+            operations,
+            contents
         )
 
-        val copy = duplicate(vaultPath = VAULT, note = arepas, suffix = "copy")
+        val copy = duplicate(VAULT, arepas, "copy")
 
-        val path = RelativePath(value = "Recipes/Arepas copy 1.md")
+        val path = RelativePath("Recipes/Arepas copy 1.md")
 
         assertEquals(
-            expected = listOf<Any?>(Outcome.Success(value = path), "# Arepas\n\nTwo cups of flour."),
-            actual = listOf<Any?>(copy, contents.texts[path])
+            listOf<Any?>(Outcome.Success(path), "# Arepas\n\nTwo cups of flour."),
+            listOf<Any?>(copy, contents.texts[path])
         )
     }
 }

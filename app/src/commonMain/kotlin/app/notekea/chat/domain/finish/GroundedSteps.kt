@@ -38,9 +38,9 @@ internal object GroundedSteps {
                 when {
                     isFree -> {
                         step.copy(
-                            kind = ActionKind.WRITE_FROM_NOTES,
-                            fields = step.fields + (ActionField.TEXT to whatOf(step = step)),
-                            notes = names
+                            ActionKind.WRITE_FROM_NOTES,
+                            step.fields + (ActionField.TEXT to whatOf(step)),
+                            names
                         )
                     }
 
@@ -62,7 +62,7 @@ internal object GroundedSteps {
         val title = step[ActionField.TITLE].orEmpty()
 
         return step[ActionField.TEXT]?.takeIf {
-            !Placeholders.isIn(text = it, sources = emptyList()) && it.length <= MAX_WHAT
+            !Placeholders.isIn(it, emptyList()) && it.length <= MAX_WHAT
         }
             ?: title
     }

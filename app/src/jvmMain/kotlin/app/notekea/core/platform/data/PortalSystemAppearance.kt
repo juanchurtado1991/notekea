@@ -21,38 +21,39 @@ class PortalSystemAppearance(
     private val operatingSystem: OperatingSystem,
     private val dispatchers: AppDispatchers
 ) : SystemAppearance {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val parser = PortalColorSchemeParser()
 
     override fun observeDarkTheme(): Flow<Boolean?> {
-        if (operatingSystem != OperatingSystem.LINUX) return flowOf(value = null)
+        if (operatingSystem != OperatingSystem.LINUX) return flowOf(null)
 
         return callbackFlow {
-            val monitor = start(command = MONITOR_COMMAND)
+            val monitor = start(MONITOR_COMMAND)
 
-            trySend(element = start(command = READ_COMMAND)?.let { read(process = it) })
+            trySend(start(READ_COMMAND)?.let { read(it) })
 
             launch {
                 monitor?.inputStream?.bufferedReader()?.useLines { lines ->
-                    lines.mapNotNull {
-                        parser.isDark(output = it)
-                    }.forEach { trySend(element = it) }
+                    lines
+                        .mapNotNull {
+                            parser.isDark(it)
+                        }.forEach { trySend(it) }
                 }
             }
 
             awaitClose { monitor?.destroy() }
-        }.flowOn(context = dispatchers.io)
+        }.flowOn(dispatchers.io)
     }
 
     private fun read(process: Process): Boolean? = process
         .inputStream
         .bufferedReader()
-        .use { parser.isDark(output = it.readText()) }
+        .use { parser.isDark(it.readText()) }
 
     private fun start(command: List<String>): Process? = try {
         ProcessBuilder(command).redirectErrorStream(true).start()
     } catch (exception: IOException) {
-        logger.w(throwable = exception) { UNAVAILABLE_MESSAGE }
+        logger.w(exception) { UNAVAILABLE_MESSAGE }
         null
     }
 
@@ -60,8 +61,7 @@ class PortalSystemAppearance(
         private const val DESTINATION = "org.freedesktop.portal.Desktop"
         private const val LOG_TAG = "SystemAppearance"
         private const val OBJECT_PATH = "/org/freedesktop/portal/desktop"
-        private const val UNAVAILABLE_MESSAGE =
-            "The desktop portal cannot be asked for the color scheme"
+        private const val UNAVAILABLE_MESSAGE = "The desktop portal cannot be asked for the color scheme"
         private val MONITOR_COMMAND = listOf(
             "gdbus",
             "monitor",
@@ -72,8 +72,17 @@ class PortalSystemAppearance(
             OBJECT_PATH
         )
         private val READ_COMMAND = listOf(
-            "gdbus", "call", "--session", "--dest", DESTINATION, "--object-path", OBJECT_PATH,
-            "--method", "org.freedesktop.portal.Settings.ReadOne", "org.freedesktop.appearance", "color-scheme"
+            "gdbus",
+            "call",
+            "--session",
+            "--dest",
+            DESTINATION,
+            "--object-path",
+            OBJECT_PATH,
+            "--method",
+            "org.freedesktop.portal.Settings.ReadOne",
+            "org.freedesktop.appearance",
+            "color-scheme"
         )
     }
 }

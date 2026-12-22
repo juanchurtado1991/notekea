@@ -5,15 +5,14 @@ import kotlin.test.assertEquals
 
 /** A note's sections: one per heading, with the titles above it, as the outline nests them. */
 class NoteSectionsTest {
-    private val sections = NoteSections(outlineFinder = OutlineFinder())
+    private val sections = NoteSections(OutlineFinder())
 
     @Test
     fun `each heading starts a section whose path holds the headings of a lower level above it`() {
-        val body =
-            "Intro line\n# Arepas\nCorn.\n## Dough\nKnead.\n### Rest\nWait.\n## Filling\nCheese.\n# Next\nEnd."
+        val body = "Intro line\n# Arepas\nCorn.\n## Dough\nKnead.\n### Rest\nWait.\n## Filling\nCheese.\n# Next\nEnd."
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 emptyList(),
                 listOf("Arepas"),
                 listOf("Arepas", "Dough"),
@@ -21,7 +20,7 @@ class NoteSectionsTest {
                 listOf("Arepas", "Filling"),
                 listOf("Next")
             ),
-            actual = sections.of(body = body).map { it.headingPath }
+            sections.of(body = body).map { it.headingPath }
         )
     }
 
@@ -30,8 +29,8 @@ class NoteSectionsTest {
         val body = "Intro\n# One\nA\n# Two\nB"
 
         assertEquals(
-            expected = listOf("Intro\n", "# One\nA\n", "# Two\nB"),
-            actual = sections.of(body = body).map { body.substring(range = it.range) }
+            listOf("Intro\n", "# One\nA\n", "# Two\nB"),
+            sections.of(body = body).map { body.substring(it.range) }
         )
     }
 
@@ -40,9 +39,9 @@ class NoteSectionsTest {
         val body = "\n\n# Code\n```\n# not a heading\n```\n"
 
         assertEquals(
-            expected = listOf(listOf("Code") to "# Code\n```\n# not a heading\n```\n"),
-            actual = sections.of(body = body).map {
-                it.headingPath to body.substring(range = it.range)
+            listOf(listOf("Code") to "# Code\n```\n# not a heading\n```\n"),
+            sections.of(body = body).map {
+                it.headingPath to body.substring(it.range)
             }
         )
     }
@@ -52,8 +51,8 @@ class NoteSectionsTest {
         val body = "# Top\n### Deep\nText\n## Middle\nText"
 
         assertEquals(
-            expected = listOf(listOf("Top"), listOf("Top", "Deep"), listOf("Top", "Middle")),
-            actual = sections.of(body = body).map { it.headingPath }
+            listOf(listOf("Top"), listOf("Top", "Deep"), listOf("Top", "Middle")),
+            sections.of(body = body).map { it.headingPath }
         )
     }
 }

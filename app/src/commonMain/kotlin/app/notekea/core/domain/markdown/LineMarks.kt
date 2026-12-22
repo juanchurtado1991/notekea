@@ -10,29 +10,32 @@ class LineMarks private constructor(
     private val match: MatchResult
 ) {
     /** The spaces and tabs before anything else. */
-    val indent: String get() = groupOf(index = INDENT)
+    val indent: String get() = groupOf(INDENT)
 
     /** How many quote marks (`>`) open the line. */
     val quoteDepth: Int get() = groupOf(index = QUOTES).count { it == MarkdownSyntax.QUOTE_MARK }
 
     /** Whether a callout's header (`[!note]`) follows the quote marks. */
-    val isCallout: Boolean get() = groupOf(index = CALLOUT).isNotEmpty()
+    val isCallout: Boolean get() = groupOf(CALLOUT).isNotEmpty()
 
     /** A heading's level, 1 to 6; 0 for a line that is no heading. */
-    val headingLevel: Int get() = groupOf(index = HEADING).length
+    val headingLevel: Int get() = groupOf(HEADING).length
 
     /** A list item's marker (`-`, `1.`); empty for a line that is no item. */
-    val marker: String get() = groupOf(index = MARKER)
+    val marker: String get() = groupOf(MARKER)
 
     /** A task's state, what its box holds (`' '`, `'x'`, `'/'`); null for a line that is no task. */
-    val taskState: Char? get() = groupOf(index = STATE).firstOrNull()
+    val taskState: Char? get() = groupOf(STATE).firstOrNull()
 
     /** Whether the line is a table's row: it opens with a pipe. */
-    val isTableRow: Boolean get() = groupOf(index = PIPE).isNotEmpty()
+    val isTableRow: Boolean get() = groupOf(PIPE).isNotEmpty()
 
     /** Where the marks after the quotes start: a heading's, a list item's marker, a table's pipe; or the words. */
     val blockStart: Int
-        get() = match.groups[QUOTES]?.range?.last?.plus(other = 1) ?: indent.length
+        get() = match.groups[QUOTES]
+            ?.range
+            ?.last
+            ?.plus(other = 1) ?: indent.length
 
     /** Past a list item's marker, where its words start with a task's box kept: for a reader that shows the state. */
     val boxStart: Int get() = match.groups[BOX]?.range?.first ?: textStart
@@ -47,7 +50,7 @@ class LineMarks private constructor(
     val itemTextStart: Int get() = if (isHeading || isTableRow) blockStart else textStart
 
     /** The line's own words, past every mark. */
-    val text: String get() = line.substring(startIndex = textStart)
+    val text: String get() = line.substring(textStart)
 
     val isHeading: Boolean get() = headingLevel > 0
 
@@ -80,7 +83,7 @@ class LineMarks private constructor(
 
     /** A heading's title, without the `#` that may close it (`## Rent ##`); empty for a line that is no heading. */
     val headingTitle: String
-        get() = if (isHeading) withoutClosingMarks(text = text).trim() else ""
+        get() = if (isHeading) withoutClosingMarks(text).trim() else ""
 
     /**
      * Whether the line opens, past its indent, with a `#` that is a mark: a section's heading, or a tag's (`#trip`). A
@@ -89,7 +92,7 @@ class LineMarks private constructor(
      */
     val isHeadingOrTag: Boolean
         get() {
-            val tag = MarkdownSyntax.TAG.find(input = line, startIndex = indent.length)
+            val tag = MarkdownSyntax.TAG.find(line, indent.length)
             return isSectionHeading || tag?.range?.first == indent.length
         }
 
@@ -111,14 +114,14 @@ class LineMarks private constructor(
         private const val ESCAPE = "\\"
 
         // Where [escaped] puts its backslash: past the indent and an ordered marker's digits (`1\.`, `\>`, `\[x]`).
-        private val ESCAPE_AT = Regex(pattern = "^[ \\t]*\\d{0,9}")
+        private val ESCAPE_AT = Regex("^[ \\t]*\\d{0,9}")
 
-        private val MARKS = marksOf(boxGap = GAP)
-        private val MARKS_LOOSE_BOX = marksOf(boxGap = BOX_GAP)
-        private val CLOSING_MARKS = Regex(pattern = "(?:^|[ \\t]+)#+[ \\t]*$")
+        private val MARKS = marksOf(GAP)
+        private val MARKS_LOOSE_BOX = marksOf(BOX_GAP)
+        private val CLOSING_MARKS = Regex("(?:^|[ \\t]+)#+[ \\t]*$")
 
         private fun marksOf(boxGap: String): Regex = Regex(
-            pattern = "^([ \\t]*)((?:>[ \\t]*)+(${MarkdownSyntax.CALLOUT_HEADER_PATTERN}[ \\t]*)?)?" +
+            "^([ \\t]*)((?:>[ \\t]*)+(${MarkdownSyntax.CALLOUT_HEADER_PATTERN}[ \\t]*)?)?" +
                 "(?:(#{1,6})$GAP|(${MarkdownSyntax.LIST_MARKER_PATTERN})$GAP" +
                 "(\\[([^\\]\\n])]$boxGap)?|(\\|)[ \\t]*)?"
         )
@@ -128,8 +131,8 @@ class LineMarks private constructor(
          * with [isBoxGapNeeded] false, for what a model writes rather than a note, `- [ ]Buy milk` is a task too.
          */
         fun of(line: String, isBoxGapNeeded: Boolean = true): LineMarks = LineMarks(
-            line = line,
-            match = (if (isBoxGapNeeded) MARKS else MARKS_LOOSE_BOX).find(input = line)
+            line,
+            (if (isBoxGapNeeded) MARKS else MARKS_LOOSE_BOX).find(line)
                 ?: error("every line has marks, if only none")
         )
 
@@ -138,14 +141,14 @@ class LineMarks private constructor(
          * `\> quoted`, `- \[1] Smith`), so they read back whole through [unescaped]; other words stay as written.
          */
         fun escaped(words: String, marks: String = ""): String {
-            if (!isEscapeNeeded(words = words, marks = marks)) return words
+            if (!isEscapeNeeded(words, marks)) return words
 
-            val at = escapeAt(words = words)
+            val at = escapeAt(words)
 
             return words.substring(
                 startIndex = 0,
                 endIndex = at
-            ) + ESCAPE + words.substring(startIndex = at)
+            ) + ESCAPE + words.substring(at)
         }
 
         /**
@@ -153,16 +156,16 @@ class LineMarks private constructor(
          * [escaped] would not have written (`\*Note\*:`, `1\.5 kg`, `\-5 C`) stays.
          */
         fun unescaped(words: String, marks: String = ""): String {
-            val at = escapeAt(words = words)
+            val at = escapeAt(words)
 
-            if (!words.startsWith(prefix = ESCAPE, startIndex = at)) return words
+            if (!words.startsWith(ESCAPE, at)) return words
 
             val written = words.removeRange(
-                startIndex = at,
-                endIndex = at + ESCAPE.length
+                at,
+                at + ESCAPE.length
             )
 
-            val isWritten = isEscapeNeeded(words = written, marks = marks) &&
+            val isWritten = isEscapeNeeded(written, marks) &&
                 escapeAt(words = written) == at
 
             return if (isWritten) written else words
@@ -175,13 +178,13 @@ class LineMarks private constructor(
         private fun isEscapeNeeded(words: String, marks: String): Boolean {
             var read = words
 
-            while (!opensMark(words = read, marks = marks)) {
-                val at = escapeAt(words = read)
-                if (!read.startsWith(prefix = ESCAPE, startIndex = at)) return false
+            while (!opensMark(read, marks)) {
+                val at = escapeAt(read)
+                if (!read.startsWith(ESCAPE, at)) return false
 
                 read = read.removeRange(
-                    startIndex = at,
-                    endIndex = at + ESCAPE.length
+                    at,
+                    at + ESCAPE.length
                 )
 
                 // `\1. Step` is no escape [escaped] writes: it puts the backslash past the digits, `1\. Step`.
@@ -200,7 +203,7 @@ class LineMarks private constructor(
 
         /** Where [escaped] puts its backslash in [words]: past the indent and an ordered marker's digits. */
         private fun escapeAt(words: String): Int = ESCAPE_AT
-            .find(input = words)
+            .find(words)
             ?.range
             ?.last
             ?.plus(other = 1) ?: 0
@@ -210,8 +213,8 @@ class LineMarks private constructor(
          * line outside quotes, a tab or more spaces after the `#`s and closing `#`s too (`##  Pages`, `## Pages ##`).
          */
         fun isHeadingLine(line: String, written: String): Boolean {
-            val heading = of(line = written)
-            val marks = of(line = line)
+            val heading = of(written)
+            val marks = of(line)
 
             return marks.indent.isEmpty() &&
                 marks.quoteDepth == 0 &&
@@ -225,7 +228,7 @@ class LineMarks private constructor(
 
             text.split('\n').forEach { line ->
                 val end = start + line.length
-                if (isHeadingLine(line = line, written = written)) return start until end
+                if (isHeadingLine(line, written)) return start until end
                 start += line.length + 1
             }
 
@@ -237,12 +240,12 @@ class LineMarks private constructor(
          * (`- - `, `- 1. `), then no letter or digit (`**`, `[x]`, `...`). Digits alone (`12345`) are a word.
          */
         fun isOnlyMarks(text: String): Boolean {
-            var marks = of(line = text)
+            var marks = of(text)
             var words = text
 
             while (marks.isMarked) {
                 words = marks.text
-                marks = of(line = words)
+                marks = of(words)
             }
 
             return words.none { it.isLetterOrDigit() }
@@ -250,8 +253,8 @@ class LineMarks private constructor(
 
         /** A heading's [text] without the run of `#` that may close it (`Rent ##`), as [headingTitle] reads it. */
         fun withoutClosingMarks(text: String): String = CLOSING_MARKS.replace(
-            input = text,
-            replacement = ""
+            text,
+            ""
         )
     }
 }

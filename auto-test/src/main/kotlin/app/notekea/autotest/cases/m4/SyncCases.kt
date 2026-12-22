@@ -29,8 +29,7 @@ private const val REMOTE_WAIT_MILLIS = 40_000L
 private const val POLL_MILLIS = 500L
 private val SYNC_TIMEOUT = 2.minutes
 private const val HELP_FIELD = "Ask about a setting…"
-internal const val AI_MODEL_INTRO =
-    "Chat answers from your notes with a model that runs on this computer"
+internal const val AI_MODEL_INTRO = "Chat answers from your notes with a model that runs on this computer"
 private const val FIRST_STEP = "1. Make a free account at github.com."
 private const val TOO_LARGE = "Large vault for GitHub"
 private const val GITHUB_ADDRESS = "https://github.com/ana/notes.git"
@@ -55,79 +54,77 @@ fun SuiteBuilder.syncCases() {
 
 private fun SuiteBuilder.connectAndCommit() {
     automated(
-        id = "4.2-01",
-        title = "Settings → Sync connects the vault to a repository, and an edit reaches it by itself",
-        timeout = SYNC_TIMEOUT
+        "4.2-01",
+        "Settings → Sync connects the vault to a repository, and an edit reaches it by itself",
+        SYNC_TIMEOUT
     ) {
         val remote = bareRemote()
-        connect(remote = remote)
+        connect(remote)
 
-        expectInRemote(remote = remote, path = NOTE) { it != null }
+        expectInRemote(remote, NOTE) { it != null }
 
-        Files.writeString(file(path = "$PLAYGROUND/Synced.md"), "# Synced\n\nWritten on this computer.\n")
+        Files.writeString(file("$PLAYGROUND/Synced.md"), "# Synced\n\nWritten on this computer.\n")
 
-        expectInRemote(remote = remote, path = "Synced.md") {
+        expectInRemote(remote, "Synced.md") {
             it?.contains("this computer") == true
         }
 
-        expectText(text = UP_TO_DATE)
+        expectText(UP_TO_DATE)
     }
 }
 
 private fun SuiteBuilder.conflict() {
     automated(
-        id = "4.2-02",
-        title = "A note changed on both computers shows a banner, both versions, and Keep mine settles it",
-        timeout = SYNC_TIMEOUT
+        "4.2-02",
+        "A note changed on both computers shows a banner, both versions, and Keep mine settles it",
+        SYNC_TIMEOUT
     ) {
         val remote = bareRemote()
-        connect(remote = remote)
+        connect(remote)
 
-        expectInRemote(remote = remote, path = NOTE) { it != null }
+        expectInRemote(remote, NOTE) { it != null }
 
         changeOnOtherComputer(
-            remote = remote,
-            text = "# Welcome\n\nChanged on the other computer.\n"
+            remote,
+            "# Welcome\n\nChanged on the other computer.\n"
         )
 
-        Files.writeString(file(path = "$PLAYGROUND/$NOTE"), "# Welcome\n\nChanged on this computer.\n")
-        click(text = "Sync now")
+        Files.writeString(file("$PLAYGROUND/$NOTE"), "# Welcome\n\nChanged on this computer.\n")
+        click("Sync now")
 
-        expectText(text = "Changed here and on another computer: Welcome")
-        clickIcon(label = "Close")
-        expectNoText(text = "Stop syncing")
-        click(text = "Review")
-        expectText(text = "Welcome changed in two places")
+        expectText("Changed here and on another computer: Welcome")
+        clickIcon("Close")
+        expectNoText("Stop syncing")
+        click("Review")
+        expectText("Welcome changed in two places")
 
-        expectText(text = "Changed on this computer.", substring = true)
+        expectText("Changed on this computer.", true)
 
-        expectText(text = "Changed on the other computer.", substring = true)
+        expectText("Changed on the other computer.", true)
 
-        click(text = "Keep mine")
+        click("Keep mine")
 
-        expectFile(path = "$PLAYGROUND/$NOTE", containing = "Changed on this computer.")
+        expectFile("$PLAYGROUND/$NOTE", containing = "Changed on this computer.")
 
-        expectNoFile(path = "$PLAYGROUND/Welcome (conflict).md")
-        expectNoText(text = "Review")
+        expectNoFile("$PLAYGROUND/Welcome (conflict).md")
+        expectNoText("Review")
 
-        expectInRemote(remote = remote, path = NOTE) {
+        expectInRemote(remote, NOTE) {
             it?.contains("this computer") == true
         }
     }
 }
 
 private fun SuiteBuilder.gitHub() {
-    manual(id = "4.2-03", reason = ManualReason.SYSTEM) {
+    manual("4.2-03", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "La bóveda se sincroniza con un repositorio privado de GitHub mediante un token, " +
                 "en dos computadoras"
         )
 
         steps(
-            text =
             "1. En github.com crea un repositorio privado sin archivos, y un token de acceso " +
                 "personal fine-grained que pueda leer y escribir su contenido.\n2. En Notekea " +
                 "abre la Playground Vault, haz clic en Ajustes (el engranaje abajo en la barra " +
@@ -140,7 +137,6 @@ private fun SuiteBuilder.gitHub() {
         )
 
         expected(
-            text =
             "El paso 2 dice Al día en la barra de estado y el repositorio tiene las notas de " +
                 "la bóveda. El cambio del paso 3 está en el repositorio. El paso 4 trae todas " +
                 "las notas a la segunda bóveda. El paso 5 dice que el repositorio rechazó el " +
@@ -154,44 +150,44 @@ private fun SuiteBuilder.gitHub() {
 // shows the steps; a vault over 1 GB is warned of before GitHub only, never kept on this computer or synced elsewhere.
 private fun SuiteBuilder.helpAndSize() {
     automated(
-        id = "4.2-04",
-        title = "Ask about Settings shows GitHub's steps beside Sync; a vault over 1 GB is warned of for GitHub only"
+        "4.2-04",
+        "Ask about Settings shows GitHub's steps beside Sync; a vault over 1 GB is warned of for GitHub only"
     ) {
-        RandomAccessFile(file(path = "$PLAYGROUND/Trip.mp4").toFile(), "rw").use {
+        RandomAccessFile(file("$PLAYGROUND/Trip.mp4").toFile(), "rw").use {
             it.setLength(LARGE_BYTES)
         }
 
         openPlayground()
 
-        clickIcon(label = "Settings")
-        expectText(text = "Ask about Settings")
+        clickIcon("Settings")
+        expectText("Ask about Settings")
 
-        click(text = "Sync")
+        click("Sync")
 
-        expectText(text = FIRST_STEP, substring = true)
+        expectText(FIRST_STEP, true)
 
         // Kept on this computer, with no address typed: nothing is said (local remotes are in the unit tests).
-        expectNoText(text = TOO_LARGE)
-        click(text = ADDRESS_HINT)
-        type(text = GITHUB_ADDRESS)
-        expectText(text = TOO_LARGE)
+        expectNoText(TOO_LARGE)
+        click(ADDRESS_HINT)
+        type(GITHUB_ADDRESS)
+        expectText(TOO_LARGE)
 
-        expectText(text = "This vault is 1.1 GB.", substring = true)
+        expectText("This vault is 1.1 GB.", true)
     }
 }
 
 private fun SuiteBuilder.helpAnswers() {
     automated(
-        id = "4.2-05",
-        title = "Ask about Settings answers a question on GitHub, beside Sync, in the question's language",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.2-05",
+        "Ask about Settings answers a question on GitHub, beside Sync, in the question's language",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         notekea().useChatModel()
         openSync()
-        clickIcon(label = HELP_FIELD)
-        type(text = "¿qué es un token?")
-        press(key = Key.Enter)
+        clickIcon(HELP_FIELD)
+        type("¿qué es un token?")
+        press(Key.Enter)
         awaitReply()
         expectAnyText("contraseña", "llave", "clave", "GitHub")
     }
@@ -201,56 +197,56 @@ private fun SuiteBuilder.helpAnswers() {
 // intent opens a screen. Since 2026-12-18 a question is only written with a model that can answer, as in the chat.
 private fun SuiteBuilder.helpShows() {
     automated(
-        id = "4.2-06",
-        title = "A question in Ask about Settings opens the section of the setting it names, which Show shows again",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.2-06",
+        "A question in Ask about Settings opens the section of the setting it names, which Show shows again",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         notekea().useChatModel()
         openPlayground()
-        clickIcon(label = "Settings")
-        expectText(text = "Language")
-        clickIcon(label = HELP_FIELD)
-        type(text = "¿dónde pongo el token?")
-        press(key = Key.Enter)
-        expectText(text = "Access token")
-        expectText(text = "Show Access token")
-        expectNoText(text = "Language")
-        click(text = "Appearance")
-        click(text = "Show Access token")
-        expectText(text = "Access token")
+        clickIcon("Settings")
+        expectText("Language")
+        clickIcon(HELP_FIELD)
+        type("¿dónde pongo el token?")
+        press(Key.Enter)
+        expectText("Access token")
+        expectText("Show Access token")
+        expectNoText("Language")
+        click("Appearance")
+        click("Show Access token")
+        expectText("Access token")
     }
 }
 
 // The developer, 2026-12-18: with no model that can answer, the field took a question anyway.
 private fun SuiteBuilder.helpWithoutModel() {
     automated(
-        id = "4.2-09",
-        title = "Without a chat model Ask about Settings has no field: it says so, and Choose a model shows AI model"
+        "4.2-09",
+        "Without a chat model Ask about Settings has no field: it says so, and Choose a model shows AI model"
     ) {
         openPlayground()
 
         // The chat beside the notes offers Choose a model too.
-        clickIcon(label = "Minimize side panel")
+        clickIcon("Minimize side panel")
         expectNoSidePanel()
-        clickIcon(label = "Settings")
-        expectText(text = "No AI model yet")
-        expectNoText(text = HELP_FIELD)
-        click(text = "Choose a model")
-        expectText(text = AI_MODEL_INTRO, substring = true)
+        clickIcon("Settings")
+        expectText("No AI model yet")
+        expectNoText(HELP_FIELD)
+        click("Choose a model")
+        expectText(AI_MODEL_INTRO, true)
     }
 }
 
 /** Opens the Playground Vault and Settings → Sync. */
 private fun CaseScope.openSync() {
     openPlayground()
-    clickIcon(label = "Settings")
-    click(text = "Sync")
+    clickIcon("Settings")
+    click("Sync")
 }
 
 /** A bare repository in the case's data folder, the remote both computers share. */
 internal fun CaseScope.bareRemote(): File {
-    val remote = file(path = REMOTE).toFile()
+    val remote = file(REMOTE).toFile()
 
     Git
         .init()
@@ -266,15 +262,15 @@ internal fun CaseScope.bareRemote(): File {
 /** Opens the Playground Vault and connects it to [remote] in Settings → Sync. */
 internal fun CaseScope.connect(remote: File) {
     openSync()
-    click(text = ADDRESS_HINT)
-    type(text = remote.toURI().toString())
-    click(text = "Connect")
-    expectText(text = "Stop syncing")
+    click(ADDRESS_HINT)
+    type(remote.toURI().toString())
+    click("Connect")
+    expectText("Stop syncing")
 }
 
 /** The other computer: a clone of [remote] whose Welcome note is changed to [text] and pushed. */
 private fun CaseScope.changeOnOtherComputer(remote: File, text: String) {
-    val other = file(path = OTHER).toFile()
+    val other = file(OTHER).toFile()
 
     Git
         .cloneRepository()
@@ -298,17 +294,17 @@ private fun CaseScope.changeOnOtherComputer(remote: File, text: String) {
 
 /** Waits until the file at [path] on [remote]'s branch passes [check] (its text, null while it is not there). */
 internal fun CaseScope.expectInRemote(remote: File, path: String, check: (String?) -> Boolean) {
-    step(description = "Expect “$path” in the repository")
+    step("Expect “$path” in the repository")
     var last: String? = null
     val deadline = System.currentTimeMillis() + REMOTE_WAIT_MILLIS
 
     while (System.currentTimeMillis() < deadline) {
-        last = textInRemote(remote = remote, path = path)
+        last = textInRemote(remote, path)
         if (check(last)) return
-        settle(millis = POLL_MILLIS)
+        settle(POLL_MILLIS)
     }
 
-    throw CaseFailure(message = "expected the repository's \"$path\" to change, it holds: $last")
+    throw CaseFailure("expected the repository's \"$path\" to change, it holds: $last")
 }
 
 private fun textInRemote(remote: File, path: String): String? = Git.open(remote).use { git ->

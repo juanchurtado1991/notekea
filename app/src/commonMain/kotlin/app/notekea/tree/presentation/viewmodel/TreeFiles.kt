@@ -20,7 +20,7 @@ internal class TreeFiles(
         val target = path ?: host.state.value.selectedPath ?: return
 
         host.launch {
-            val outcome = fileOpener.open(vaultPath = vaultPath, path = target)
+            val outcome = fileOpener.open(vaultPath, target)
 
             if (outcome is Outcome.Failure) {
                 host.reduce { it.copy(actionError = outcome.error) }
@@ -32,7 +32,7 @@ internal class TreeFiles(
         val target = path ?: host.state.value.selectedPath ?: return
 
         host.launch {
-            val outcome = fileRevealer.reveal(vaultPath = vaultPath, path = target)
+            val outcome = fileRevealer.reveal(vaultPath, target)
 
             if (outcome is Outcome.Failure) {
                 host.reduce { it.copy(actionError = outcome.error) }

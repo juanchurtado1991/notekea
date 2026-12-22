@@ -22,44 +22,43 @@ internal class InlineMarkdown(
 
     fun read(from: Int): MarkdownReading {
         // Every pattern needs one of these characters: a line without any (most prose) is not searched.
-        val hasMarks = InlineMarks.mayHoldFormat(line = line) || ADDRESS_MARK in line
-        if (hasMarks) find(from = from)
+        val hasMarks = InlineMarks.mayHoldFormat(line) || ADDRESS_MARK in line
+        if (hasMarks) find(from)
 
         return MarkdownReading(
-            spans = spans,
-            elements = elements.map { it.movedBy(offset = offset) },
-            lineMarks = emptyList()
+            spans,
+            elements.map { it.movedBy(offset) },
+            emptyList()
         )
     }
 
     private fun find(from: Int) {
         matches(regex = MarkdownPatterns.INLINE_CODE, from = from).forEach {
-            wrapped(match = it, kind = HighlightKind.CODE_INLINE)
+            wrapped(it, HighlightKind.CODE_INLINE)
             covered += it.range
         }
 
         matches(regex = MarkdownPatterns.WIKI_LINK, from = from).forEach {
-            wikiLink(match = it)
+            wikiLink(it)
             covered += it.range
         }
 
         matches(regex = MarkdownPatterns.MARKDOWN_LINK, from = from).forEach {
-            markdownLink(match = it)
+            markdownLink(it)
         }
 
-        addresses(from = from)
-        val boldItalic = matches(regex = InlineMarks.BOLD_ITALIC, from = from, isFormat = true)
+        addresses(from)
+        val boldItalic = matches(InlineMarks.BOLD_ITALIC, from, true)
         boldItalic.forEach { wrapped(it, HighlightKind.BOLD, HighlightKind.ITALIC) }
 
         FORMATS.forEach { (kind, regex) ->
             matches(regex = regex, from = from, isFormat = true)
                 .filter { match ->
                     boldItalic.none { it.range.first == match.range.first }
-                }
-                .forEach { wrapped(it, kind) }
+                }.forEach { wrapped(it, kind) }
         }
 
-        matches(regex = MarkdownSyntax.TAG, from = from).forEach { tag(match = it) }
+        matches(regex = MarkdownSyntax.TAG, from = from).forEach { tag(it) }
     }
 
     /** Matches from [from] that do not touch what is covered already; a format can hold it whole, as a bold link. */
@@ -77,14 +76,13 @@ internal class InlineMarkdown(
                 val isHeld = it.first >= content.first && it.last <= content.last
                 isTouched && !isHeld
             }
-        }
-        .toList()
+        }.toList()
 
     /** Group 1 is the opening syntax, group 2 the content and group 3 the closing syntax. */
     private fun wrapped(match: MatchResult, kind: HighlightKind, inner: HighlightKind? = null) {
         val content = match.groups[2]!!.range
-        add(match = match, content = content, kind = kind)
-        inner?.let { spans += span(kind = it, range = content) }
+        add(match, content, kind)
+        inner?.let { spans += span(it, content) }
     }
 
     /** A wiki link shows its label, else its target; an embedded file its caption, never the width it asks for. */
@@ -97,24 +95,24 @@ internal class InlineMarkdown(
         val isWidth =
             isEmbed &&
                 written != null &&
-                WIDTH.matches(input = written.value)
+                WIDTH.matches(written.value)
 
         // In a table the `|` before the width is escaped, and its `\` is no part of the name either.
-        val separator = line.substring(
-            startIndex = 0,
-            endIndex = label.first - 1
-        )
-            .removeSuffix(suffix = ESCAPE)
+        val separator = line
+            .substring(
+                startIndex = 0,
+                endIndex = label.first - 1
+            ).removeSuffix(ESCAPE)
 
         val content = if (isWidth) targetStart until separator.length else label
-        val target = line.substring(startIndex = targetStart).substringBefore(delimiter = ']')
-        val isFile = isEmbed && isOtherFile(target = target)
+        val target = line.substring(startIndex = targetStart).substringBefore(']')
+        val isFile = isEmbed && isOtherFile(target)
         add(match, content, HighlightKind.WIKI_LINK, isEmbed, isFile)
     }
 
     /** Whether [target] names a file that is not a picture nor a note: it is read in the text as a link. */
-    private fun isOtherFile(target: String): Boolean = EmbedTarget.isFile(target = target) &&
-        AttachmentKind.of(name = EmbedTarget.nameOf(target = target)) != AttachmentKind.IMAGE
+    private fun isOtherFile(target: String): Boolean = EmbedTarget.isFile(target) &&
+        AttachmentKind.of(name = EmbedTarget.nameOf(target)) != AttachmentKind.IMAGE
 
     /** `[text](target)`: the text is the link; an image without one shows its address. */
     private fun markdownLink(match: MatchResult) {
@@ -123,7 +121,7 @@ internal class InlineMarkdown(
         val hasNothing = written.isBlank() && match.groupValues[3].isBlank()
         if (hasNothing) return
         val isEmbed = match.groupValues[1] == MarkdownPatterns.EMBED_MARK
-        val width = WIDTH_AFTER_TEXT.find(input = written)?.takeIf { isEmbed }
+        val width = WIDTH_AFTER_TEXT.find(written)?.takeIf { isEmbed }
         val shown = written.length - (width?.value?.length ?: 0)
 
         val content = if (shown == 0) {
@@ -148,8 +146,7 @@ internal class InlineMarkdown(
                     links.none {
                         it.start <= match.range.last && match.range.first < it.end
                     }
-                }
-                .forEach { match ->
+                }.forEach { match ->
                     add(match, match.groups.last()!!.range, HighlightKind.LINK)
                     covered += match.range
                 }
@@ -164,34 +161,34 @@ internal class InlineMarkdown(
         isFile: Boolean = false
     ) {
         val element = MarkdownElement(
-            kind = kind,
-            start = match.range.first,
-            contentStart = content.first,
-            contentEnd = content.last + 1,
-            end = match.range.last + 1,
-            isEmbed = isEmbed,
-            isFile = isFile
+            kind,
+            match.range.first,
+            content.first,
+            content.last + 1,
+            match.range.last + 1,
+            isEmbed,
+            isFile
         )
 
         elements += element
-        spans += span(kind = HighlightKind.SYNTAX, range = element.opening)
-        spans += span(kind = kind, range = content)
-        spans += span(kind = HighlightKind.SYNTAX, range = element.closing)
+        spans += span(HighlightKind.SYNTAX, element.opening)
+        spans += span(kind, content)
+        spans += span(HighlightKind.SYNTAX, element.closing)
     }
 
     /** The tag that makes a note a deck is for Notekea, not to read: none of it is shown. */
     private fun tag(match: MatchResult) {
-        spans += span(kind = HighlightKind.TAG, range = match.range)
-        val isDeckTag = match.groupValues[1].equals(other = StudyDeck.TAG, ignoreCase = true)
+        spans += span(HighlightKind.TAG, match.range)
+        val isDeckTag = match.groupValues[1].equals(StudyDeck.TAG, true)
         if (!isDeckTag) return
         val end = match.range.last + 1
         elements += MarkdownElement(HighlightKind.TAG, match.range.first, end, end, end)
     }
 
     private fun span(kind: HighlightKind, range: IntRange): HighlightSpan = HighlightSpan(
-        kind = kind,
-        start = offset + range.first,
-        end = offset + range.last + 1
+        kind,
+        offset + range.first,
+        offset + range.last + 1
     )
 
     private companion object {

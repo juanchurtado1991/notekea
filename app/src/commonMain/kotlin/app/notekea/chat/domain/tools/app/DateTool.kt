@@ -18,30 +18,29 @@ class DateTool : ChatTool {
         "a phrase that names a day, as tomorrow, next Friday, in 3 weeks or end of month; you get its date. " +
             "Never work a date out yourself."
 
-    override val arguments = listOf(ToolArgument(name = PHRASE))
+    override val arguments = listOf(ToolArgument(PHRASE))
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = PHRASE)
+    ): String = call.text(PHRASE)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val phrase = call.text(name = PHRASE)
+        val phrase = call.text(PHRASE)
 
-        val today =
-            context.today ?: return ToolResult(forModel = "date: today's date is not known here.")
+        val today = context.today ?: return ToolResult("date: today's date is not known here.")
 
-        val date = DatePhrases.of(phrase = phrase, today = today)
+        val date = DatePhrases.of(phrase, today)
 
-        val now = DatePhrases.written(date = today)
+        val now = DatePhrases.written(today)
 
-        date?.let { context.work.date(phrase = phrase, day = it) }
+        date?.let { context.work.date(phrase, it) }
 
         return if (date == null) {
-            ToolResult(forModel = "date \"$phrase\": I cannot tell which day that is. Today is $now.")
+            ToolResult("date \"$phrase\": I cannot tell which day that is. Today is $now.")
         } else {
-            ToolResult(forModel = "date \"$phrase\": ${DatePhrases.written(date = date)}. Today is $now.")
+            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}. Today is $now.")
         }
     }
 

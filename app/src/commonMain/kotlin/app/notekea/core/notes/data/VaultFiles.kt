@@ -19,9 +19,9 @@ internal fun FileSystem.inVault(vaultPath: String, path: RelativePath): Path {
         .value
         .split('/')
         .filter { it.isNotEmpty() }
-        .fold(initial = root) { folder, name ->
+        .fold(root) { folder, name ->
             val exact = folder / name
-            if (exists(exact)) exact else sameNameIn(folder = folder, name = name) ?: exact
+            if (exists(exact)) exact else sameNameIn(folder, name) ?: exact
         }
 }
 
@@ -32,7 +32,7 @@ internal fun FileSystem.renamedInVault(vaultPath: String, path: RelativePath): P
 }
 
 private fun FileSystem.sameNameIn(folder: Path, name: String): Path? = try {
-    listOrNull(dir = folder)?.firstOrNull { it.name.equals(other = name, ignoreCase = true) }
+    listOrNull(folder)?.firstOrNull { it.name.equals(name, true) }
 } catch (_: IOException) {
     null
 }

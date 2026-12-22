@@ -19,16 +19,16 @@ class ListTasksUseCase {
     ): TaskList {
         val withTasks = notes.filter { it.metadata.tasks.isNotEmpty() }
 
-        val inView = withTasks.filter { isInView(note = it, view = view) }.sortedWith(
-            comparator = compareBy(names) { it.file.path.nameWithoutExtension }
+        val inView = withTasks.filter { isInView(it, view) }.sortedWith(
+            compareBy(names) { it.file.path.nameWithoutExtension }
         )
 
         val all = inView.flatMap { note ->
             note.metadata.tasks.map {
                 TaskRow(
-                    path = note.file.path,
-                    task = it,
-                    due = whenOf(task = it, today = today)
+                    note.file.path,
+                    it,
+                    whenOf(it, today)
                 )
             }
         }
@@ -38,19 +38,19 @@ class ListTasksUseCase {
         }
 
         val groups = if (view.grouping == TaskGrouping.NOTE) {
-            byNote(rows = shown, all = all)
+            byNote(shown, all)
         } else {
-            byDate(rows = shown)
+            byDate(shown)
         }
 
         return TaskList(
-            groups = groups,
-            open = all.count { !it.task.isDone },
-            total = all.size,
-            folders = withTasks
+            groups,
+            all.count { !it.task.isDone },
+            all.size,
+            withTasks
                 .flatMapTo(destination = HashSet()) { it.folders }
                 .sortedWith(names),
-            tags = withTasks
+            withTasks
                 .flatMapTo(destination = HashSet()) { it.allTags }
                 .sortedWith(names)
         )
@@ -65,13 +65,13 @@ class ListTasksUseCase {
         val ofNote = all.groupBy { it.path }
 
         return rows.groupBy { it.path }.map { (path, found) ->
-            val tasks = ofNote.getValue(key = path)
+            val tasks = ofNote.getValue(path)
 
             TaskGroup.OfNote(
-                path = path,
-                rows = found,
-                done = tasks.count { it.task.isDone },
-                total = tasks.size
+                path,
+                found,
+                tasks.count { it.task.isDone },
+                tasks.size
             )
         }
     }
@@ -82,8 +82,8 @@ class ListTasksUseCase {
         return TaskWhen.entries.mapNotNull { date ->
             groups[date]?.let { found ->
                 TaskGroup.OfDate(
-                    date = date,
-                    rows = found.sortedBy { it.task.date }
+                    date,
+                    found.sortedBy { it.task.date }
                 )
             }
         }
@@ -97,7 +97,7 @@ class ListTasksUseCase {
             date == null -> TaskWhen.NO_DATE
             date < today -> TaskWhen.OVERDUE
             date == today -> TaskWhen.TODAY
-            date <= today.plusDays(days = WEEK_DAYS) -> TaskWhen.THIS_WEEK
+            date <= today.plusDays(WEEK_DAYS) -> TaskWhen.THIS_WEEK
             else -> TaskWhen.LATER
         }
     }

@@ -13,35 +13,34 @@ import app.notekea.core.notes.domain.TextFolder
 internal class DictatedText(private val words: WordsReader) {
     /** [task] with what it dictates after a colon on a line of its own; as it is when it dictates nothing. */
     suspend fun of(task: String): String {
-        val said = task.substringBefore(delimiter = "\n\n")
-        val colon = COLON.find(input = said)
+        val said = task.substringBefore("\n\n")
+        val colon = COLON.find(said)
 
         // The web's offer taken is the app's own sentence, with its colon.
-        val isRead = PastedText.of(request = task) != null || WebAsked.isOfferTaken(task = task)
+        val isRead = PastedText.of(request = task) != null || WebAsked.isOfferTaken(task)
         if (colon == null || isRead) return task
 
-        val text = said.substring(startIndex = colon.range.last)
+        val text = said.substring(colon.range.last)
 
         // What is after the colon whole: "llamada Reunión: martes" names a note, and dictates nothing.
         // Of a long text the words copied are its first ones.
         val dictated = words
-            .of(question = WordsQuestions.DICTATED, text = said)
+            .of(WordsQuestions.DICTATED, said)
             ?.values
             ?.first()
             .orEmpty()
 
-        val isDictated =
-            dictated.isNotEmpty() && foldedOf(text).startsWith(prefix = foldedOf(dictated))
+        val isDictated = dictated.isNotEmpty() && foldedOf(text).startsWith(foldedOf(dictated))
 
         if (!isDictated) return task
 
-        return said.take(n = colon.range.first + 1) + "\n" + text + task.drop(n = said.length)
+        return said.take(n = colon.range.first + 1) + "\n" + text + task.drop(said.length)
     }
 
-    private fun foldedOf(text: String): String = TextFolder.fold(text = text).trim()
+    private fun foldedOf(text: String): String = TextFolder.fold(text).trim()
 
     private companion object {
         // A colon and the words after it: neither an hour nor an address.
-        val COLON = Regex(pattern = ":[ \\t]+\\S")
+        val COLON = Regex(":[ \\t]+\\S")
     }
 }

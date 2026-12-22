@@ -25,68 +25,67 @@ import kotlin.test.assertEquals
 class LoopSkillsTest {
     private val runner = FakeActionRunner()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val arepas = RelativePath(value = "Recipes/Arepas.md")
-    private val lease = RelativePath(value = "Home/Lease.md")
+    private val arepas = RelativePath("Recipes/Arepas.md")
+    private val lease = RelativePath("Home/Lease.md")
 
-    private val table = FoundNotes(columns = listOf("Note"), rows = listOf(FoundRow(note = arepas)))
+    private val table = FoundNotes(listOf("Note"), listOf(FoundRow(arepas)))
 
     private fun contextOf(scope: Set<RelativePath>? = null) = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(entry(path = arepas.value), entry(path = lease.value)),
-        task = "which notes have no tag?",
-        openNote = null,
+        VAULT,
+        listOf(entry(arepas.value), entry(lease.value)),
+        "which notes have no tag?",
+        null,
         scope = scope
     )
 
     private fun callOf(vararg arguments: Pair<String, String>) = ToolCall(
-        name = "",
-        arguments = arguments.toMap()
+        "",
+        arguments.toMap()
     )
 
     @Test
-    fun `list with the tag none and links with no note ask the app's own lists, and their tables are kept`() =
-        runTest {
-            runner.found = table
-            val context = contextOf()
+    fun `list with the tag none and links with no note ask the app's own lists, and their tables are kept`() = runTest {
+        runner.found = table
+        val context = contextOf()
 
-            ListTool(actionRunner = runner).run(
-                call = callOf(ListTool.TAG to ListTool.NO_TAG),
-                context = context
-            )
+        ListTool(actionRunner = runner).run(
+            callOf(ListTool.TAG to ListTool.NO_TAG),
+            context
+        )
 
-            LinksTool(
-                noteTextCache = cache,
-                linkFinder = JetBrainsMarkdownLinkFinder(),
-                actionRunner = runner
-            ).run(call = callOf(), context = context)
+        LinksTool(
+            noteTextCache = cache,
+            linkFinder = JetBrainsMarkdownLinkFinder(),
+            actionRunner = runner
+        ).run(callOf(), context)
 
-            assertEquals(
-                expected = listOf<Any>(
-                    listOf(ActionKind.LIST_UNTAGGED, ActionKind.LIST_BROKEN_LINKS),
-                    listOf(table, table)
-                ),
-                actual = listOf(runner.asked.map { it.kind }, context.tables)
-            )
-        }
+        assertEquals(
+            listOf<Any>(
+                listOf(ActionKind.LIST_UNTAGGED, ActionKind.LIST_BROKEN_LINKS),
+                listOf(table, table)
+            ),
+            listOf(runner.asked.map { it.kind }, context.tables)
+        )
+    }
 
     @Test
     fun `a question of one note looks only in it, and reads no other note`() = runTest {
         store.texts[lease] = "End it with two months' notice."
-        val context = contextOf(scope = setOf(arepas))
+        val context = contextOf(setOf(arepas))
 
         val read = ReadTool(noteTextCache = cache).run(
-            call = callOf(ReadTool.NOTE to "Lease"),
-            context = context
+            callOf(ReadTool.NOTE to "Lease"),
+            context
         )
 
         assertEquals(
-            expected = listOf<Any>(
+            listOf<Any>(
                 listOf(arepas),
                 "read \"Lease\": not in the note or the folder this question is asked of; answer from those only."
             ),
-            actual = listOf(context.looked.map { it.file.path }, read.forModel)
+            listOf(context.looked.map { it.file.path }, read.forModel)
         )
     }
 }

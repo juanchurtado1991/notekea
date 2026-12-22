@@ -57,7 +57,7 @@ internal fun workContextOf(
     }
 
     if (settings != null) {
-        return WorkContext(place = WorkPlace.SETTINGS, name = settings)
+        return WorkContext(WorkPlace.SETTINGS, settings)
     }
 
     val place = kind?.let {
@@ -72,7 +72,7 @@ internal fun workContextOf(
     val name = if (isView) {
         ""
     } else {
-        path?.bare()?.removeSuffix(suffix = ChartFile.EXTENSION).orEmpty()
+        path?.bare()?.removeSuffix(ChartFile.EXTENSION).orEmpty()
     }
 
     val heading = outline.lastOrNull { it.offset <= cursor }?.text
@@ -83,14 +83,13 @@ internal fun workContextOf(
     }
 
     return WorkContext(
-        place = place,
-        name = name,
-        section = section,
-        selected = selected
+        place,
+        name,
+        section,
+        selected
             ?.takeIf {
                 isNote && it.isNotBlank()
-            }
-            ?.take(n = WorkContext.MAX_SELECTED)
+            }?.take(n = WorkContext.MAX_SELECTED)
     )
 }
 
@@ -110,19 +109,20 @@ internal fun FollowWork(
         snapshotFlow {
             val selection = editor.buffer.selection
 
-            val selected = editor.buffer.text.subSequence(selection.min, selection.max).toString()
+            val selected = editor.buffer.text
+                .subSequence(selection.min, selection.max)
+                .toString()
 
             workContextOf(
-                outline = outline,
-                cursor = selection.start,
-                kind = kind,
-                path = path,
-                dialog = dialog,
-                selected = selected
+                outline,
+                selection.start,
+                kind,
+                path,
+                dialog,
+                selected
             )
-        }
-            .debounce(timeoutMillis = SETTLE_MILLIS)
+        }.debounce(timeoutMillis = SETTLE_MILLIS)
             .distinctUntilChanged()
-            .collect { chat.onIntent(intent = ChatIntent.OnWorkChange(working = it)) }
+            .collect { chat.onIntent(ChatIntent.OnWorkChange(it)) }
     }
 }

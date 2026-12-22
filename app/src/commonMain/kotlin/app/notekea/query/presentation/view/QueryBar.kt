@@ -50,39 +50,39 @@ internal fun QueryBar(
     saveTarget: RelativePath?,
     onIntent: (QueryIntent) -> Unit
 ) {
-    var isAdding by remember { mutableStateOf(value = false) }
+    var isAdding by remember { mutableStateOf(false) }
 
     val hasRules = state.query.filters.isNotEmpty() || isAdding
 
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
+    Column(Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
+            Modifier.fillMaxWidth().padding(
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingXs
             ),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-            verticalAlignment = Alignment.CenterVertically
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+            Alignment.CenterVertically
         ) {
             RulesTitle(
-                hasRules = hasRules,
-                onAdd = { isAdding = true }
+                hasRules,
+                { isAdding = true }
             )
 
-            Spacer(modifier = Modifier.weight(weight = 1f))
+            Spacer(Modifier.weight(1f))
 
-            SortMenu(query = state.query, catalog = state.catalog, onIntent = onIntent)
+            SortMenu(state.query, state.catalog, onIntent)
 
-            ColumnsMenu(state = state, onIntent = onIntent)
+            ColumnsMenu(state, onIntent)
 
-            saveTarget?.let { SaveButton(note = it, onIntent = onIntent) }
+            saveTarget?.let { SaveButton(it, onIntent) }
         }
 
         QueryRules(
-            filters = state.query.filters,
-            catalog = state.catalog,
-            isAdding = isAdding,
-            onAddingChange = { isAdding = it },
-            onIntent = onIntent
+            state.query.filters,
+            state.catalog,
+            isAdding,
+            { isAdding = it },
+            onIntent
         )
     }
 }
@@ -92,16 +92,16 @@ internal fun QueryBar(
 private fun RulesTitle(hasRules: Boolean, onAdd: () -> Unit) {
     if (hasRules) {
         Text(
-            text = stringResource(resource = Res.string.query_matching),
+            stringResource(Res.string.query_matching),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     } else {
         NotekeaToolButton(
-            icon = NotekeaIcons.AddRow,
-            text = stringResource(resource = Res.string.query_add_filter),
-            onClick = onAdd,
-            tint = MaterialTheme.colorScheme.primary
+            NotekeaIcons.AddRow,
+            stringResource(Res.string.query_add_filter),
+            onAdd,
+            MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -109,10 +109,10 @@ private fun RulesTitle(hasRules: Boolean, onAdd: () -> Unit) {
 @Composable
 private fun SaveButton(note: RelativePath, onIntent: (QueryIntent) -> Unit) {
     NotekeaToolButton(
-        icon = NotekeaIcons.QuerySave,
-        text = stringResource(resource = Res.string.query_save_in, note.nameWithoutExtension),
-        onClick = { onIntent(QueryIntent.OnSave(path = note)) },
-        tint = MaterialTheme.colorScheme.primary
+        NotekeaIcons.QuerySave,
+        stringResource(resource = Res.string.query_save_in, note.nameWithoutExtension),
+        { onIntent(QueryIntent.OnSave(note)) },
+        MaterialTheme.colorScheme.primary
     )
 }
 
@@ -120,22 +120,22 @@ private fun SaveButton(note: RelativePath, onIntent: (QueryIntent) -> Unit) {
 private fun SortMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryIntent) -> Unit) {
     val sort = query.sort
 
-    val choose = { chosen: QuerySort? -> onIntent(QueryIntent.OnSortChange(sort = chosen)) }
+    val choose = { chosen: QuerySort? -> onIntent(QueryIntent.OnSortChange(chosen)) }
 
     val byName = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.query_sort_name),
-        onClick = { choose(null) },
+        stringResource(Res.string.query_sort_name),
+        { choose(null) },
         isChecked = sort == null
     )
 
     val keys = catalog.keys.map { key ->
         NotekeaMenuItem(
-            label = key.name,
-            onClick = {
+            key.name,
+            {
                 choose(
                     QuerySort(
-                        property = key.name,
-                        isDescending = sort?.isDescending == true
+                        key.name,
+                        sort?.isDescending == true
                     )
                 )
             },
@@ -146,22 +146,22 @@ private fun SortMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryI
     val order = sort?.let { current ->
         listOf(
             NotekeaMenuItem(
-                label = stringResource(resource = Res.string.query_sort_ascending),
-                onClick = { choose(current.copy(isDescending = false)) },
+                stringResource(Res.string.query_sort_ascending),
+                { choose(current.copy(isDescending = false)) },
                 isChecked = !current.isDescending
             ),
             NotekeaMenuItem(
-                label = stringResource(resource = Res.string.query_sort_descending),
-                onClick = { choose(current.copy(isDescending = true)) },
+                stringResource(Res.string.query_sort_descending),
+                { choose(current.copy(isDescending = true)) },
                 isChecked = current.isDescending
             )
         )
     }
 
     NotekeaToolMenu(
-        icon = NotekeaIcons.QuerySort,
-        text = stringResource(resource = Res.string.query_sort),
-        sections = listOfNotNull(listOf(byName) + keys, order)
+        NotekeaIcons.QuerySort,
+        stringResource(Res.string.query_sort),
+        listOfNotNull(listOf(byName) + keys, order)
     )
 }
 
@@ -171,13 +171,13 @@ private fun ColumnsMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
     val catalog = state.catalog
 
     NotekeaToolMenu(
-        icon = NotekeaIcons.QueryColumns,
-        text = stringResource(resource = Res.string.query_columns),
-        sections = listOf(
+        NotekeaIcons.QueryColumns,
+        stringResource(Res.string.query_columns),
+        listOf(
             catalog.keys.map { key ->
                 NotekeaMenuItem(
-                    label = key.name,
-                    onClick = { onIntent(QueryIntent.OnColumnToggle(column = key.name)) },
+                    key.name,
+                    { onIntent(QueryIntent.OnColumnToggle(key.name)) },
                     isChecked = key.name in shown,
                     keepsMenuOpen = true
                 )
@@ -191,9 +191,9 @@ private fun ColumnsMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
 private fun QueryBarPreview() {
     NotekeaPreviewThemes {
         QueryBar(
-            state = QueryPreviewData.state,
-            saveTarget = RelativePath(value = "Books/Reading list.md"),
-            onIntent = {}
+            QueryPreviewData.state,
+            RelativePath("Books/Reading list.md"),
+            {}
         )
     }
 }

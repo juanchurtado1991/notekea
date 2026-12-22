@@ -15,7 +15,7 @@ abstract class CheckShippedLibrariesTask : DefaultTask() {
     @TaskAction
     fun check() {
         val shipped = classpath.files.map { it.name }.filter { name ->
-            TEST_LIBRARIES.any { name.startsWith(prefix = it) }
+            TEST_LIBRARIES.any { name.startsWith(it) }
         }
         if (shipped.isNotEmpty()) {
             throw GradleException(

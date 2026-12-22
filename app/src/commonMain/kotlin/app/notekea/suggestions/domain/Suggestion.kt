@@ -46,8 +46,8 @@ sealed interface Suggestion {
 
             /** The date a date's [id] names; null for another kind's. */
             fun dateOf(id: String): CalendarDate? = id
-                .takeIf { it.startsWith(prefix = ID_PREFIX) }
-                ?.let { CalendarDate.ofIso(text = it.substringAfterLast(delimiter = SEPARATOR)) }
+                .takeIf { it.startsWith(ID_PREFIX) }
+                ?.let { CalendarDate.ofIso(it.substringAfterLast(SEPARATOR)) }
         }
     }
 
@@ -70,8 +70,7 @@ sealed interface Suggestion {
         override val place: IntRange
     ) : Suggestion {
         val targets: List<RelativePath> get() = named.keys.toList()
-        override val id: String get() =
-            "mentions|${path.value}|" + targets.joinToString(separator = ",") { it.value }
+        override val id: String get() = "mentions|${path.value}|" + targets.joinToString(",") { it.value }
         override val kind: SuggestionKind get() = SuggestionKind.MENTIONS
     }
 

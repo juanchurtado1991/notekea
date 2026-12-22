@@ -51,31 +51,29 @@ internal fun ModelCard(
 ) {
     val body: @Composable () -> Unit = {
         val bodyModifier = if (isFeatured) {
-            Modifier.padding(
-                all = NotekeaDimensions.SpacingM
-            )
+            Modifier.padding(NotekeaDimensions.SpacingM)
         } else {
             Modifier
         }
 
         Column(
-            modifier = bodyModifier,
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            bodyModifier,
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             ModelHeading(
-                row = row,
-                isRecommended = row.size == state.recommended
+                row,
+                row.size == state.recommended
             )
 
             Text(
-                text = stringResource(resource = hintOf(size = row.size)),
+                stringResource(hintOf(row.size)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (!row.fits) {
                 Text(
-                    text = stringResource(
+                    stringResource(
                         resource = Res.string.models_too_big,
                         row.minimumMemoryGb,
                         state.memoryGb
@@ -86,20 +84,20 @@ internal fun ModelCard(
             }
 
             ModelActions(
-                row = row,
-                status = state.statusOf(size = row.size),
-                isFeatured = isFeatured,
-                onIntent = onIntent,
-                searchBytes = state.rerankerBytes.takeUnless { state.isRerankerInstalled },
-                modifier = Modifier.fillMaxWidth()
+                row,
+                state.statusOf(row.size),
+                isFeatured,
+                onIntent,
+                state.rerankerBytes.takeUnless { state.isRerankerInstalled },
+                Modifier.fillMaxWidth()
             )
         }
     }
 
     if (isFeatured) {
-        NotekeaCard(modifier = modifier) { body() }
+        NotekeaCard(modifier) { body() }
     } else {
-        Column(modifier = modifier.fillMaxWidth()) { body() }
+        Column(modifier.fillMaxWidth()) { body() }
     }
 }
 
@@ -107,12 +105,12 @@ internal fun ModelCard(
 private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = stringResource(
+            stringResource(
                 resource = Res.string.models_title,
-                stringResource(resource = nameOf(size = row.size)),
+                stringResource(nameOf(row.size)),
                 row.name
             ),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
@@ -121,7 +119,7 @@ private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
 
         if (isRecommended) {
             NotekeaChip(
-                label = stringResource(resource = Res.string.models_recommended),
+                stringResource(Res.string.models_recommended),
                 containerColor = MaterialTheme.colorScheme.primaryContainer
             )
         }
@@ -148,23 +146,23 @@ private fun hintOf(size: ModelSize): StringResource = when (size) {
 private fun ModelCardPreview() {
     NotekeaPreviewThemes {
         Column(
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
             val state = ModelManagerSamples.downloading
 
             ModelCard(
-                row = ModelManagerSamples.medium,
-                state = state,
-                isFeatured = true,
-                onIntent = {}
+                ModelManagerSamples.medium,
+                state,
+                true,
+                {}
             )
 
             ModelCard(
-                row = ModelManagerSamples.large,
-                state = state,
-                isFeatured = false,
-                onIntent = {}
+                ModelManagerSamples.large,
+                state,
+                false,
+                {}
             )
         }
     }

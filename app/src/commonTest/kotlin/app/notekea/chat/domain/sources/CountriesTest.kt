@@ -9,14 +9,14 @@ class CountriesTest {
     @Test
     fun `a country named in English or Spanish, with or without its accents, is its code, and none is null`() {
         assertEquals(
-            expected = listOf("MX", "CO", "ES", "CR", null),
-            actual = listOf(
+            listOf("MX", "CO", "ES", "CR", null),
+            listOf(
                 "where can I buy a French press in Mexico?",
                 "I live in Bogotá, Colombia",
                 "¿dónde compro una cafetera en España?",
                 "precio del café en Costa Rica",
                 "where can I buy a French press?"
-            ).map { Countries.codeIn(text = it) }
+            ).map { Countries.codeIn(it) }
         )
     }
 
@@ -25,15 +25,15 @@ class CountriesTest {
     @Test
     fun `a name that is also a word is a country only after a preposition, and the first named wins`() {
         assertEquals(
-            expected = listOf("CO", null, "CL", "US", "US", "PE"),
-            actual = listOf(
+            listOf("CO", null, "CL", "US", "US", "PE"),
+            listOf(
                 "usa la web para ver el precio del café en Colombia",
                 "una salsa de chile para el chile relleno",
                 "vivo en Chile",
                 "where to buy it in the USA",
                 "precio en EE. UU.",
                 "vuelos de Perú a Colombia"
-            ).map { Countries.codeIn(text = it) }
+            ).map { Countries.codeIn(it) }
         )
     }
 
@@ -43,8 +43,8 @@ class CountriesTest {
     @Test
     fun `a country is known as an address ends with it, the last of the names of one place`() {
         assertEquals(
-            expected = listOf("US", "CL", "GB", "IN", "PA", "CO", "IL", "AU", "GB"),
-            actual = listOf(
+            listOf("US", "CL", "GB", "IN", "PA", "CO", "IL", "AU", "GB"),
+            listOf(
                 "I live near Webster City, Hamilton County, Iowa, USA.",
                 "Vivo en Valparaíso, Chile.",
                 "I live in Edinburgh, Scotland, UK. I work as a university librarian.",
@@ -54,15 +54,15 @@ class CountriesTest {
                 "I live in Haifa, Israel.",
                 "Where can I buy Felco No 2 secateurs in Australia?",
                 "Which UK shops sell the Nintendo Switch 2?"
-            ).map { Countries.codeIn(text = it) }
+            ).map { Countries.codeIn(it) }
         )
     }
 
     @Test
     fun `a name that is also a word or a person's is no country away from a place`() {
         assertEquals(
-            expected = listOf(null, null, null, null, null, "TR", "JO", "US"),
-            actual = listOf(
+            listOf(null, null, null, null, null, "TR", "JO", "US"),
+            listOf(
                 "where can I buy a turkey for Thanksgiving?",
                 "what does Jordan want for his birthday?",
                 "¿dónde compro tomate, chile y cebolla?",
@@ -71,7 +71,7 @@ class CountriesTest {
                 "flights from Turkey",
                 "I live in Amman, Jordan",
                 "where can I buy it in the US?"
-            ).map { Countries.codeIn(text = it) }
+            ).map { Countries.codeIn(it) }
         )
     }
 
@@ -80,38 +80,38 @@ class CountriesTest {
     @Test
     fun `a name after a comma is a country only in an address said as such, and a new place is not the old one`() {
         assertEquals(
-            expected = listOf(null, null, "GE", null, null, "US"),
-            actual = listOf(
+            listOf(null, null, "GE", null, null, "US"),
+            listOf(
                 "Thanks, Jordan, for the list",
                 "invite Ana, Chad and Georgia to the dinner",
                 "I live in Tbilisi, Georgia",
                 "I live in Albuquerque, New Mexico",
                 "Vivo en Santa Fe, Nuevo México",
                 "I live in Santa Fe, New Mexico, USA"
-            ).map { Countries.codeIn(text = it) }
+            ).map { Countries.codeIn(it) }
         )
     }
 
     @Test
     fun `a longer name is not read as the shorter one inside it`() {
         assertEquals(
-            expected = listOf("GQ", "GB", "NG", "PG", "DO", "KP"),
-            actual = listOf(
+            listOf("GQ", "GB", "NG", "PG", "DO", "KP"),
+            listOf(
                 "Vivo en Malabo, Guinea Ecuatorial",
                 "I live in Belfast, Northern Ireland",
                 "I live in Lagos, Nigeria",
                 "I live in Port Moresby, Papua New Guinea",
                 "Vivo en Santiago de los Caballeros, República Dominicana",
                 "noticias de Corea del Norte"
-            ).map { Countries.codeIn(text = it) }
+            ).map { Countries.codeIn(it) }
         )
     }
 
     @Test
     fun `a country's name is the one a search is written with, and a code not known has none`() {
         assertEquals(
-            expected = listOf("Australia", "United Kingdom", "Republica Dominicana", null),
-            actual = listOf("AU", "gb", "DO", "ZZ").map { Countries.nameOf(code = it) }
+            listOf("Australia", "United Kingdom", "Republica Dominicana", null),
+            listOf("AU", "gb", "DO", "ZZ").map { Countries.nameOf(it) }
         )
     }
 
@@ -122,14 +122,14 @@ class CountriesTest {
         val names = CountryNames.BY_CODE.values.flatten()
 
         val unfolded = names.filter {
-            it != TextFolder.fold(text = it)
+            it != TextFolder.fold(it)
         }
 
         val unknown = CountryNames.ALSO_WORDS - names.toSet()
 
         assertEquals(
-            expected = listOf<Any>(names.size, emptyList<String>(), emptySet<String>()),
-            actual = listOf(names.toSet().size, unfolded, unknown)
+            listOf<Any>(names.size, emptyList<String>(), emptySet<String>()),
+            listOf(names.toSet().size, unfolded, unknown)
         )
     }
 }

@@ -52,9 +52,9 @@ fun NotekeaToolRail(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Row(modifier = modifier.fillMaxHeight()) {
+    Row(modifier.fillMaxHeight()) {
         Column(
-            modifier = Modifier
+            Modifier
                 .width(width = NotekeaDimensions.ToolRailWidth)
                 .fillMaxHeight()
                 .background(color = colors.sidebarSurface)
@@ -62,29 +62,29 @@ fun NotekeaToolRail(
                 .semantics { contentDescription = label }
                 .selectableGroup(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             header?.let {
                 it()
-                Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingXs))
+                Spacer(Modifier.height(NotekeaDimensions.SpacingXs))
             }
 
-            items.forEach { RailButton(item = it, takesFocus = false) }
+            items.forEach { RailButton(it, false) }
 
             if (toolItems.isNotEmpty()) RailDivider()
 
-            toolItems.forEach { RailButton(item = it, takesFocus = false) }
+            toolItems.forEach { RailButton(it, false) }
 
-            Spacer(modifier = Modifier.weight(weight = 1f))
+            Spacer(Modifier.weight(1f))
 
-            bottomItems.forEach { RailButton(item = it, takesFocus = true) }
+            bottomItems.forEach { RailButton(it, true) }
         }
 
         Box(
-            modifier = Modifier
+            Modifier
                 .width(width = NotekeaDimensions.BorderWidth)
                 .fillMaxHeight()
-                .background(color = colors.outlineVariant)
+                .background(colors.outlineVariant)
         )
     }
 }
@@ -93,11 +93,11 @@ fun NotekeaToolRail(
 @Composable
 private fun RailDivider() {
     Box(
-        modifier = Modifier
+        Modifier
             .padding(vertical = NotekeaDimensions.SpacingXs)
             .width(width = DIVIDER_WIDTH_DP.dp)
             .height(height = NotekeaDimensions.BorderWidth)
-            .background(color = MaterialTheme.colorScheme.outline)
+            .background(MaterialTheme.colorScheme.outline)
     )
 }
 
@@ -107,21 +107,20 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     Box(
-        modifier = Modifier
+        Modifier
             .background(
                 color = if (item.isSelected) colors.primaryContainer else colors.sidebarSurface,
                 shape = MaterialTheme.shapes.small
-            )
-            .semantics {
+            ).semantics {
                 selected = item.isSelected
                 val said = item.countLabel?.takeIf { item.count > 0 }
                 said?.let { stateDescription = it }
             }
     ) {
         NotekeaIconButton(
-            icon = item.icon,
-            label = item.label,
-            onClick = item.onClick,
+            item.icon,
+            item.label,
+            item.onClick,
             shortcutHint = item.shortcutHint,
             takesFocus = takesFocus,
             isTooltipBeside = true
@@ -129,8 +128,8 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
 
         if (item.count > 0) {
             CountBadge(
-                count = item.count,
-                modifier = Modifier.align(alignment = Alignment.TopEnd)
+                item.count,
+                Modifier.align(Alignment.TopEnd)
             )
         }
     }
@@ -143,14 +142,14 @@ private fun CountBadge(count: Int, modifier: Modifier) {
     val text = if (count > BADGE_MOST) "$BADGE_MOST+" else "$count"
 
     Box(
-        modifier = modifier
+        modifier
             .defaultMinSize(minWidth = BADGE_DP.dp, minHeight = BADGE_DP.dp)
             .background(color = colors.primary, shape = CircleShape)
             .padding(horizontal = BADGE_PADDING_DP.dp),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Text(
-            text = text,
+            text,
             style = MaterialTheme.typography.labelSmall,
             color = colors.onPrimary,
             maxLines = 1
@@ -163,18 +162,18 @@ private fun CountBadge(count: Int, modifier: Modifier) {
 private fun NotekeaToolRailPreview() {
     NotekeaPreviewThemes {
         NotekeaToolRail(
-            items = listOf(
+            listOf(
                 NotekeaToolRailItem(
-                    icon = NotekeaIcons.Files,
-                    label = "Files",
-                    onClick = {},
+                    NotekeaIcons.Files,
+                    "Files",
+                    {},
                     isSelected = true
                 ),
-                NotekeaToolRailItem(icon = NotekeaIcons.Find, label = "Search notes", onClick = {}),
-                NotekeaToolRailItem(icon = NotekeaIcons.NewNote, label = "New note", onClick = {})
+                NotekeaToolRailItem(NotekeaIcons.Find, "Search notes", {}),
+                NotekeaToolRailItem(NotekeaIcons.NewNote, "New note", {})
             ),
-            label = "Sidebar tools",
-            modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)
+            "Sidebar tools",
+            Modifier.height(PREVIEW_HEIGHT_DP.dp)
         )
     }
 }

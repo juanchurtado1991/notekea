@@ -20,53 +20,50 @@ class OkioAttachmentStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
 ) : AttachmentStore {
-    override suspend fun files(vaultPath: String): Outcome<List<RelativePath>, NotesError> =
-        withContext(
-            context = dispatchers.io
-        ) {
-            val root = vaultPath.toPath()
+    override suspend fun files(vaultPath: String): Outcome<List<RelativePath>, NotesError> = withContext(
+        dispatchers.io
+    ) {
+        val root = vaultPath.toPath()
 
-            try {
-                // Listing a folder that is gone gives no files and no error, which is not an empty vault.
-                if (!fileSystem.exists(path = root)) {
-                    return@withContext Outcome.Failure(
-                        error = NotesError.VaultMissing(path = vaultPath)
-                    )
-                }
-
-                val files = fileSystem
-                    .listRecursively(dir = root)
-                    .map {
-                        RelativePath(
-                            value = it
-                                .relativeTo(other = root)
-                                .segments
-                                .joinToString(separator = RelativePath.SEPARATOR)
-                        )
-                    }
-                    .filterNot { it.isHidden }
-                    .filter {
-                        fileSystem.metadataOrNull(path = root / it.value)?.isRegularFile == true
-                    }
-                    .toList()
-
-                Outcome.Success(value = files)
-            } catch (_: IOException) {
-                Outcome.Failure(error = NotesError.OperationFailed(path = vaultPath))
+        try {
+            // Listing a folder that is gone gives no files and no error, which is not an empty vault.
+            if (!fileSystem.exists(root)) {
+                return@withContext Outcome.Failure(
+                    NotesError.VaultMissing(vaultPath)
+                )
             }
+
+            val files = fileSystem
+                .listRecursively(dir = root)
+                .map {
+                    RelativePath(
+                        it
+                            .relativeTo(other = root)
+                            .segments
+                            .joinToString(RelativePath.SEPARATOR)
+                    )
+                }.filterNot { it.isHidden }
+                .filter {
+                    fileSystem.metadataOrNull(path = root / it.value)?.isRegularFile == true
+                }.toList()
+
+            Outcome.Success(files)
+        } catch (_: IOException) {
+            Outcome.Failure(NotesError.OperationFailed(vaultPath))
         }
+    }
 
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<ByteArray, NotesError> = withContext(context = dispatchers.io) {
-        val file = resolve(vaultPath = vaultPath, path = path)
+    ): Outcome<ByteArray, NotesError> = withContext(dispatchers.io) {
+        val file = resolve(vaultPath, path)
 
         try {
-            Outcome.Success(value = fileSystem.read(file = file) { readByteArray() })
+            Outcome.Success(fileSystem.read(file) { readByteArray() })
         } catch (_: IOException) {
             Outcome.Failure(
-                error = fileSystem.readFailureOf(file = file, path = path)
+                fileSystem.readFailureOf(file, path)
             )
         }
     }
@@ -75,41 +72,38 @@ class OkioAttachmentStore(
         vaultPath: String,
         path: RelativePath,
         bytes: ByteArray
-    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { sink ->
-        sink.write(source = bytes)
+    ): Outcome<Unit, NotesError> = create(vaultPath, path) { sink ->
+        sink.write(bytes)
     }
 
-    override suspend fun folders(vaultPath: String): List<RelativePath> =
-        withContext(context = dispatchers.io) {
-            val root = vaultPath.toPath()
+    override suspend fun folders(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
+        val root = vaultPath.toPath()
 
-            try {
-                fileSystem
-                    .listRecursively(dir = root)
-                    .filter {
-                        fileSystem.metadataOrNull(path = it)?.isDirectory == true
-                    }
-                    .map {
-                        RelativePath(
-                            value = it
-                                .relativeTo(other = root)
-                                .segments
-                                .joinToString(separator = RelativePath.SEPARATOR)
-                        )
-                    }
-                    .filterNot { it.isHidden }
-                    .toList()
-            } catch (_: IOException) {
-                emptyList()
-            }
+        try {
+            fileSystem
+                .listRecursively(dir = root)
+                .filter {
+                    fileSystem.metadataOrNull(path = it)?.isDirectory == true
+                }.map {
+                    RelativePath(
+                        it
+                            .relativeTo(other = root)
+                            .segments
+                            .joinToString(RelativePath.SEPARATOR)
+                    )
+                }.filterNot { it.isHidden }
+                .toList()
+        } catch (_: IOException) {
+            emptyList()
         }
+    }
 
     override suspend fun copy(
         vaultPath: String,
         absolutePath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { sink ->
-        fileSystem.read(file = absolutePath.toPath()) { sink.writeAll(source = this) }
+    ): Outcome<Unit, NotesError> = create(vaultPath, path) { sink ->
+        fileSystem.read(absolutePath.toPath()) { sink.writeAll(this) }
     }
 
     override fun pathInVault(vaultPath: String, absolutePath: String): RelativePath? {
@@ -125,46 +119,46 @@ class OkioAttachmentStore(
         if (!isInside) return null
 
         return RelativePath(
-            value = file
+            file
                 .relativeTo(other = root)
                 .segments
-                .joinToString(separator = RelativePath.SEPARATOR)
+                .joinToString(RelativePath.SEPARATOR)
         )
     }
 
     override fun absolutePath(
         vaultPath: String,
         path: RelativePath
-    ): String = resolve(vaultPath = vaultPath, path = path).toString()
+    ): String = resolve(vaultPath, path).toString()
 
     /** Creates [path]'s folders, then the file, written by [writeFile]; a path in use is [NotesError.NameTaken]. */
     private suspend fun create(
         vaultPath: String,
         path: RelativePath,
         writeFile: (BufferedSink) -> Unit
-    ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        val target = resolve(vaultPath = vaultPath, path = path)
+    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
+        val target = resolve(vaultPath, path)
 
         // Only a file this call created is removed on failure: one that appeared after the check above makes
         // `mustCreate` fail, and it is another writer's picture.
         var isCreated = false
 
         try {
-            if (fileSystem.exists(path = target)) {
-                return@withContext Outcome.Failure(error = NotesError.NameTaken(name = path.name))
+            if (fileSystem.exists(target)) {
+                return@withContext Outcome.Failure(NotesError.NameTaken(path.name))
             }
 
-            target.parent?.let { fileSystem.createDirectories(dir = it) }
+            target.parent?.let { fileSystem.createDirectories(it) }
 
-            fileSystem.write(file = target, mustCreate = true) {
+            fileSystem.write(target, true) {
                 isCreated = true
                 writeFile(this)
             }
 
-            Outcome.Success(value = Unit)
+            Outcome.Success(Unit)
         } catch (_: IOException) {
-            if (isCreated) removeHalfWritten(target = target)
-            Outcome.Failure(error = NotesError.OperationFailed(path = path.value))
+            if (isCreated) removeHalfWritten(target)
+            Outcome.Failure(NotesError.OperationFailed(path.value))
         }
     }
 
@@ -174,7 +168,7 @@ class OkioAttachmentStore(
      */
     private fun removeHalfWritten(target: Path) {
         try {
-            fileSystem.delete(path = target, mustExist = false)
+            fileSystem.delete(target, false)
         } catch (_: IOException) {
             // It could not be written, nor removed: the failure the caller returns is what is told.
         }
@@ -183,5 +177,5 @@ class OkioAttachmentStore(
     private fun resolve(
         vaultPath: String,
         path: RelativePath
-    ): Path = fileSystem.inVault(vaultPath = vaultPath, path = path)
+    ): Path = fileSystem.inVault(vaultPath, path)
 }

@@ -26,10 +26,10 @@ import kotlin.test.assertEquals
  * its own action, and only the unsaved note's tab shows the dot that says so.
  */
 class WorkspaceStartScreenTest {
-    private val notes = listOf("Welcome.md", "Ideas.md").map { RelativePath(value = it) }
-    private val tree = notes.fold(initial = VaultTree.EMPTY) { tree, path ->
+    private val notes = listOf("Welcome.md", "Ideas.md").map { RelativePath(it) }
+    private val tree = notes.fold(VaultTree.EMPTY) { tree, path ->
         tree.withNote(
-            note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
+            NoteEntry(file(path.value), NoteMetadata.NONE)
         )
     }
 
@@ -38,10 +38,10 @@ class WorkspaceStartScreenTest {
         val chosen = mutableListOf<String>()
 
         val actions = WorkspaceStartActions(
-            onFindNote = { chosen += FIND },
-            onNewNote = { chosen += NEW },
-            onToday = { chosen += TODAY },
-            onSearchNotes = { chosen += SEARCH }
+            { chosen += FIND },
+            { chosen += NEW },
+            { chosen += TODAY },
+            { chosen += SEARCH }
         )
 
         UiThread.run {
@@ -50,24 +50,24 @@ class WorkspaceStartScreenTest {
                 actions = actions,
                 unsaved = emptySet()
             ).use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 listOf(SEARCH, TODAY, NEW, FIND).forEach {
-                    scene.clickText(text = it) { scene.render(nanoTime = 0L) }
+                    scene.clickText(it) { scene.render(0L) }
                 }
             }
         }
 
         assertEquals(
-            expected = listOf(SEARCH, TODAY, NEW, FIND),
-            actual = chosen
+            listOf(SEARCH, TODAY, NEW, FIND),
+            chosen
         )
     }
 
     @Test
     fun `only the tab of a note with unsaved changes shows the unsaved dot`() {
         var descriptions = emptyList<String>()
-        val workspace = notes.fold(initial = Workspace.EMPTY) { it, path -> it.open(path = path) }
+        val workspace = notes.fold(Workspace.EMPTY) { it, path -> it.open(path) }
 
         UiThread.run {
             scene(
@@ -75,14 +75,14 @@ class WorkspaceStartScreenTest {
                 actions = WorkspaceStartActions(),
                 unsaved = setOf(notes[0])
             ).use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 descriptions = scene.descriptions()
             }
         }
 
         assertEquals(
-            expected = 1,
-            actual = descriptions.count { it == UNSAVED }
+            1,
+            descriptions.count { it == UNSAVED }
         )
     }
 
@@ -90,15 +90,15 @@ class WorkspaceStartScreenTest {
         workspace: Workspace,
         actions: WorkspaceStartActions,
         unsaved: Set<RelativePath>
-    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-        NotekeaTheme(darkTheme = false) {
+    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+        NotekeaTheme(false) {
             WorkspaceContent(
-                state = WorkspaceState(workspace = workspace, tree = tree),
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = {},
-                startActions = actions,
-                unsavedPaths = unsaved
-            ) { _, path, _ -> Text(text = path.value) }
+                WorkspaceState(workspace, tree = tree),
+                PreviewPlatformConventions.linux,
+                {},
+                actions,
+                unsaved
+            ) { _, path, _ -> Text(path.value) }
         }
     }
 

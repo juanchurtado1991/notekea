@@ -20,7 +20,7 @@ object StringPatterns {
     const val ZERO_CHAR = '0'
 
     /** One or more whitespace characters in a row. */
-    val WHITESPACE = Regex(pattern = "\\s+")
+    val WHITESPACE = Regex("\\s+")
 
     /** Whether [char] is a space or a tab, the characters that indent a line. */
     fun isIndent(char: Char): Boolean = char == SPACE_CHAR || char == TAB_CHAR

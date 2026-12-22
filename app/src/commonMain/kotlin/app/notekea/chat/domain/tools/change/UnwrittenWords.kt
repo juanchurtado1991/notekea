@@ -15,7 +15,7 @@ internal object UnwrittenWords {
     /** What [tool] is told of [step]'s word the task does not write; null when there is none, or it was told. */
     fun of(tool: String, step: PlannedStep, context: ToolContext): String? {
         val tag = step[ActionField.TAG]
-            ?.let { MarkdownSyntax.tagNameOf(written = it, isEveryMarkCut = true) }
+            ?.let { MarkdownSyntax.tagNameOf(it, true) }
             ?.takeIf {
                 it.lowercase() !in context.task.lowercase()
             }
@@ -23,15 +23,15 @@ internal object UnwrittenWords {
         // A property is a word of its own: "I finished reading Sapiens, mark it" writes no "read", so none is set
         // beside its finished: false.
         val property = step[ActionField.PROPERTY]?.takeIf {
-            !MemoryLines.says(text = context.task, said = it)
+            !MemoryLines.says(context.task, it)
         }
 
         val unwritten = tag ?: property ?: return null
 
-        if (isHeld(step = step, context = context)) return null
-        if (!context.work.warn(about = "$tool words")) return null
+        if (isHeld(step, context)) return null
+        if (!context.work.warn("$tool words")) return null
 
-        val own = if (tag == null) ownOf(step = step, context = context) else ""
+        val own = if (tag == null) ownOf(step, context) else ""
 
         return "$tool: not added yet. The task does not write \"$unwritten\".$own When the task names it, use its " +
             "words as the task writes them; if the task leaves it to you, call $tool again."
@@ -39,14 +39,13 @@ internal object UnwrittenWords {
 
     // The properties the step's notes have, as one of them may be what the task means.
     private fun ownOf(step: PlannedStep, context: ToolContext): String {
-        val paths = step.notes.mapNotNull { context.noteNamed(name = it) }.toSet()
+        val paths = step.notes.mapNotNull { context.noteNamed(it) }.toSet()
 
         val keys = context
             .notes
             .filter {
                 it.file.path in paths
-            }
-            .flatMap { it.metadata.properties }
+            }.flatMap { it.metadata.properties }
             .map { it.key }
             .distinct()
 
@@ -62,7 +61,7 @@ internal object UnwrittenWords {
         val property = step[ActionField.PROPERTY] ?: return false
 
         return step.notes.isNotEmpty() && step.notes.all { name ->
-            val path = context.noteNamed(name = name)
+            val path = context.noteNamed(name)
 
             context
                 .notes

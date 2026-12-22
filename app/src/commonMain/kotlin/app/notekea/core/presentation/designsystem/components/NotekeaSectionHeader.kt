@@ -46,12 +46,12 @@ fun NotekeaSectionHeader(
     count: Int? = null,
     shortcutHint: String? = null
 ) {
-    Box(modifier = modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
+    Box(modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
         if (shortcutHint == null) {
-            HeaderRow(title = title, isOpen = isOpen, onToggle = onToggle, count = count)
+            HeaderRow(title, isOpen, onToggle, count)
         } else {
-            NotekeaTooltip(label = title, shortcutHint = shortcutHint) {
-                HeaderRow(title = title, isOpen = isOpen, onToggle = onToggle, count = count)
+            NotekeaTooltip(title, shortcutHint) {
+                HeaderRow(title, isOpen, onToggle, count)
             }
         }
     }
@@ -66,7 +66,7 @@ private fun HeaderRow(title: String, isOpen: Boolean, onToggle: (() -> Unit)?, c
     val click = onToggle?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .heightIn(min = NotekeaDimensions.CompactControlSize)
             .focusBorder(color = colors.primary, shape = shape)
@@ -74,29 +74,29 @@ private fun HeaderRow(title: String, isOpen: Boolean, onToggle: (() -> Unit)?, c
             .then(other = click)
             .padding(horizontal = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         if (onToggle != null) {
             Icon(
-                imageVector = if (isOpen) NotekeaIcons.Collapse else NotekeaIcons.Expand,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = muted
+                if (isOpen) NotekeaIcons.Collapse else NotekeaIcons.Expand,
+                null,
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                muted
             )
         } else {
-            Spacer(modifier = Modifier.width(width = NotekeaDimensions.BadgeIconSize))
+            Spacer(Modifier.width(NotekeaDimensions.BadgeIconSize))
         }
 
         Text(
-            text = title,
-            modifier = Modifier.weight(weight = 1f),
+            title,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = muted
         )
 
         count?.let {
             Text(
-                text = it.toString(),
+                it.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = muted
             )
@@ -108,9 +108,9 @@ private fun HeaderRow(title: String, isOpen: Boolean, onToggle: (() -> Unit)?, c
 @Composable
 private fun NotekeaSectionHeaderPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaSectionHeader(title = PREVIEW_BOOKMARKS, onToggle = {}, count = PREVIEW_COUNT)
-            NotekeaSectionHeader(title = PREVIEW_FILES)
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NotekeaSectionHeader(PREVIEW_BOOKMARKS, onToggle = {}, count = PREVIEW_COUNT)
+            NotekeaSectionHeader(PREVIEW_FILES)
         }
     }
 }

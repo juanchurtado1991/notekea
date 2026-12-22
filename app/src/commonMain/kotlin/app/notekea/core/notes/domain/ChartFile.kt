@@ -8,5 +8,5 @@ object ChartFile {
     const val EXTENSION = ".canvas"
     const val EMPTY = "{\"nodes\":[],\"edges\":[]}"
 
-    val FOLDER = RelativePath(value = "charts")
+    val FOLDER = RelativePath("charts")
 }

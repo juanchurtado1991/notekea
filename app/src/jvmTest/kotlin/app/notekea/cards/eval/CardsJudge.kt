@@ -23,13 +23,14 @@ internal class CardsJudge(private val engine: LlmEngine) {
         val shown = "Note: ${card.note}\nSentence: ${card.sentence}\n" +
             "Question: ${card.question}\nAnswer: ${card.answer}"
 
-        val named = fieldsOf(rules = NAMED, schema = NAMED_SCHEMA, shown = shown) ?: return null
-        val worth = fieldsOf(rules = RULES, schema = CARD_SCHEMA, shown = shown) ?: return null
+        val named = fieldsOf(NAMED, NAMED_SCHEMA, shown) ?: return null
+        val worth = fieldsOf(RULES, CARD_SCHEMA, shown) ?: return null
         val fields = named + worth
 
-        return RULE_NAMES.filter { (name, good) ->
-            fields[name] != good
-        }.map { it.first }
+        return RULE_NAMES
+            .filter { (name, good) ->
+                fields[name] != good
+            }.map { it.first }
     }
 
     private suspend fun fieldsOf(
@@ -38,19 +39,19 @@ internal class CardsJudge(private val engine: LlmEngine) {
         shown: String
     ): Map<String, String>? {
         val reply = ReplyText.of(
-            llmEngine = engine,
-            messages = listOf(
-                ChatMessage(role = ChatRole.SYSTEM, text = rules),
-                ChatMessage(role = ChatRole.USER, text = shown)
+            engine,
+            listOf(
+                ChatMessage(ChatRole.SYSTEM, rules),
+                ChatMessage(ChatRole.USER, shown)
             ),
-            options = GenerationOptions(
-                maxTokens = CARD_TOKENS,
-                temperature = 0f,
+            GenerationOptions(
+                CARD_TOKENS,
+                0f,
                 jsonSchema = schema
             )
         )
 
-        return json.fields(json = reply)
+        return json.fields(reply)
     }
 
     /** Which of [sentences] are worth a study card, by their place; null when the reply cannot be read. */
@@ -59,33 +60,32 @@ internal class CardsJudge(private val engine: LlmEngine) {
 
         val listed = sentences
             .mapIndexed { index, sentence -> "${ids[index]}: $sentence" }
-            .joinToString(separator = "\n")
+            .joinToString("\n")
 
         val schema = "{\"type\":\"object\",\"properties\":{" +
-            ids.joinToString(separator = ",") { "\"$it\":{\"enum\":[\"yes\",\"no\"]}" } +
-            "},\"required\":[" + ids.joinToString(separator = ",") { "\"$it\"" } + "]}"
+            ids.joinToString(",") { "\"$it\":{\"enum\":[\"yes\",\"no\"]}" } +
+            "},\"required\":[" + ids.joinToString(",") { "\"$it\"" } + "]}"
 
         val reply = ReplyText.of(
-            llmEngine = engine,
-            messages = listOf(
-                ChatMessage(role = ChatRole.SYSTEM, text = WORTH),
-                ChatMessage(role = ChatRole.USER, text = listed)
+            engine,
+            listOf(
+                ChatMessage(ChatRole.SYSTEM, WORTH),
+                ChatMessage(ChatRole.USER, listed)
             ),
-            options = GenerationOptions(
-                maxTokens = WORTH_TOKENS * ids.size + WORTH_TOKENS,
-                temperature = 0f,
+            GenerationOptions(
+                WORTH_TOKENS * ids.size + WORTH_TOKENS,
+                0f,
                 jsonSchema = schema
             )
         )
 
-        val fields = json.fields(json = reply) ?: return null
+        val fields = json.fields(reply) ?: return null
 
         return ids
             .indices
             .filter {
                 fields[ids[it]] == "yes"
-            }
-            .toSet()
+            }.toSet()
     }
 
     companion object {
@@ -116,13 +116,12 @@ internal class CardsJudge(private val engine: LlmEngine) {
 
         private const val YES_OR_NO = "{\"enum\":[\"yes\",\"no\"]}"
 
-        private val NAMED_SCHEMA =
-            "{\"type\":\"object\",\"properties\":{\"$ABOUT\":{\"type\":\"string\"}," +
-                "\"$NAMES_SUBJECT\":$YES_OR_NO},\"required\":[\"$ABOUT\",\"$NAMES_SUBJECT\"]}"
+        private val NAMED_SCHEMA = "{\"type\":\"object\",\"properties\":{\"$ABOUT\":{\"type\":\"string\"}," +
+            "\"$NAMES_SUBJECT\":$YES_OR_NO},\"required\":[\"$ABOUT\",\"$NAMES_SUBJECT\"]}"
 
         private val CARD_SCHEMA = "{\"type\":\"object\",\"properties\":{" +
-            ASKED_TOGETHER.joinToString(separator = ",") { "\"${it.first}\":$YES_OR_NO" } +
-            "},\"required\":[" + ASKED_TOGETHER.joinToString(separator = ",") { "\"${it.first}\"" } + "]}"
+            ASKED_TOGETHER.joinToString(",") { "\"${it.first}\":$YES_OR_NO" } +
+            "},\"required\":[" + ASKED_TOGETHER.joinToString(",") { "\"${it.first}\"" } + "]}"
 
         private const val STUDIED =
             "Note is where the sentence is from, its folders and title. The person studies the card alone, " +
@@ -196,7 +195,7 @@ internal data class MadeCard(
     val answer: String
 ) {
     fun line(): String = listOf(vault, note, sentence, question, answer)
-        .joinToString(separator = "\t") { clean(it) }
+        .joinToString("\t") { clean(it) }
 
     companion object {
         fun of(line: String): MadeCard? = line

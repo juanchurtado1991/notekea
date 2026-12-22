@@ -12,8 +12,8 @@ import kotlin.test.assertNull
 class SetPropertyUseCaseTest {
     private val store = FakeNoteContentStore()
     private val setProperty = SetPropertyUseCase(
-        noteContentStore = store,
-        applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        store,
+        ApplyLinkUpdatesUseCase(store)
     )
 
     @Test
@@ -24,14 +24,14 @@ class SetPropertyUseCaseTest {
             VAULT,
             NOTE,
             NoteProperty(
-                key = "rating",
-                value = PropertyValue.Number(text = "5")
+                "rating",
+                PropertyValue.Number("5")
             )
         )
 
         assertEquals(
-            expected = "---\n# mine\nrating: 5\nauthor: 'Ana'\n---\nDune\n",
-            actual = store.texts[NOTE]
+            "---\n# mine\nrating: 5\nauthor: 'Ana'\n---\nDune\n",
+            store.texts[NOTE]
         )
     }
 
@@ -44,14 +44,14 @@ class SetPropertyUseCaseTest {
             VAULT,
             NOTE,
             NoteProperty(
-                key = "status",
-                value = PropertyValue.Text(text = "DONE")
+                "status",
+                PropertyValue.Text("DONE")
             )
         )
 
         assertEquals(
-            expected = "---\nStatus: DONE\n---\nDune\n",
-            actual = store.texts[NOTE]
+            "---\nStatus: DONE\n---\nDune\n",
+            store.texts[NOTE]
         )
     }
 
@@ -63,14 +63,14 @@ class SetPropertyUseCaseTest {
             VAULT,
             NOTE,
             NoteProperty(
-                key = "rating",
-                value = PropertyValue.Number(text = "5")
+                "rating",
+                PropertyValue.Number("5")
             )
         )
 
         assertEquals(
-            expected = "---\nrating: 5\n---\nDune\n",
-            actual = store.texts[NOTE]
+            "---\nrating: 5\n---\nDune\n",
+            store.texts[NOTE]
         )
     }
 
@@ -82,14 +82,14 @@ class SetPropertyUseCaseTest {
             VAULT,
             NOTE,
             NoteProperty(
-                key = "finished",
-                value = PropertyValue.Checkbox(isChecked = true)
+                "finished",
+                PropertyValue.Checkbox(true)
             )
         )
 
         assertEquals(
-            expected = "---\nfinished: true\n---\nDune\n",
-            actual = store.texts[NOTE]
+            "---\nfinished: true\n---\nDune\n",
+            store.texts[NOTE]
         )
     }
 
@@ -101,14 +101,14 @@ class SetPropertyUseCaseTest {
             VAULT,
             NOTE,
             NoteProperty(
-                key = "rating",
-                value = PropertyValue.Number(text = "5")
+                "rating",
+                PropertyValue.Number("5")
             )
         )
 
         assertEquals(
-            expected = "---\r\nrating: 5\r\n---\r\nDune\r\nHerbert\r\n",
-            actual = store.texts[NOTE]
+            "---\r\nrating: 5\r\n---\r\nDune\r\nHerbert\r\n",
+            store.texts[NOTE]
         )
     }
 
@@ -118,16 +118,16 @@ class SetPropertyUseCaseTest {
             VAULT,
             NOTE,
             NoteProperty(
-                key = "rating",
-                value = PropertyValue.Number(text = "5")
+                "rating",
+                PropertyValue.Number("5")
             )
         )
 
-        assertNull(actual = rewrite)
+        assertNull(rewrite)
     }
 
     private companion object {
         const val VAULT = "/vault"
-        val NOTE = RelativePath(value = "Books/Dune.md")
+        val NOTE = RelativePath("Books/Dune.md")
     }
 }

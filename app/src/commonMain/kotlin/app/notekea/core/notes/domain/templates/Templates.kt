@@ -12,22 +12,22 @@ class Templates {
     private val comparator = NaturalNameComparator()
 
     fun listing(tree: VaultTree, settings: TemplateSettings): TemplateListing {
-        val wanted = RelativePath(value = settings.folder)
+        val wanted = RelativePath(settings.folder)
 
         // The vault's own folder of that name, whatever its case: "Templates" for the default "templates".
         val folder = if (wanted.isRoot) {
             wanted
         } else {
-            tree.folders.firstOrNull { it.value.equals(other = wanted.value, ignoreCase = true) }
+            tree.folders.firstOrNull { it.value.equals(wanted.value, true) }
                 ?: return TemplateListing.NoFolder
         }
 
         val templates = tree.notes.keys.filter {
-            it.isWithin(folder = folder) && it != folder
+            it.isWithin(folder) && it != folder
         }
 
         return TemplateListing.Found(
-            templates = templates.sortedWith { a, b -> comparator.compare(a.value, b.value) }
+            templates.sortedWith { a, b -> comparator.compare(a.value, b.value) }
         )
     }
 
@@ -36,9 +36,9 @@ class Templates {
         val inside = if (settings.folder.isEmpty()) {
             template.value
         } else {
-            template.value.removePrefix(prefix = settings.folder + RelativePath.SEPARATOR)
+            template.value.removePrefix(settings.folder + RelativePath.SEPARATOR)
         }
 
-        return inside.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+        return inside.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
     }
 }

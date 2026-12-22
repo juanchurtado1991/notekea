@@ -19,47 +19,47 @@ internal object TurnItemMappers {
     fun toDto(item: TurnItem): TurnItemDto = when (item) {
         is TurnItem.Call -> {
             TurnItemDto(
-                type = CALL,
-                name = item.name,
-                target = item.target,
-                isChange = item.isChange
+                CALL,
+                item.name,
+                item.target,
+                item.isChange
             )
         }
 
         is TurnItem.Result -> {
-            TurnItemDto(type = RESULT, text = item.text, origin = item.origin.name)
+            TurnItemDto(RESULT, text = item.text, origin = item.origin.name)
         }
 
         is TurnItem.Text -> {
             TurnItemDto(
-                type = TEXT,
+                TEXT,
                 text = item.text,
                 sources = item.sources.map { source ->
                     AnswerSourceDto(
-                        number = source.number,
-                        note = source.note.value,
+                        source.number,
+                        source.note.value,
                         headingPath = source.headingPath,
                         first = source.range.first,
                         last = source.range.last,
                         text = source.text
                     )
                 },
-                pages = item.pages.map { ReadPageDto(address = it.address, title = it.title) }
+                pages = item.pages.map { ReadPageDto(it.address, it.title) }
             )
         }
 
         is TurnItem.Proposal -> {
             TurnItemDto(
-                type = PROPOSAL,
+                PROPOSAL,
                 outcome = item.outcome.name,
                 problem = item.problem,
                 changes = item.changes.map { change ->
                     ProposedChangeDto(
-                        kind = change.kind.name,
-                        title = change.title,
-                        start = change.start,
-                        notes = change.notes.map { it.value },
-                        property = change.property
+                        change.kind.name,
+                        change.title,
+                        change.start,
+                        change.notes.map { it.value },
+                        change.property
                     )
                 }
             )
@@ -68,14 +68,14 @@ internal object TurnItemMappers {
 
     fun toDomain(dto: TurnItemDto): TurnItem? = when (dto.type) {
         CALL -> {
-            TurnItem.Call(name = dto.name, target = dto.target, isChange = dto.isChange)
+            TurnItem.Call(dto.name, dto.target, dto.isChange)
         }
 
         // Text whose origin is not known is not taken for the person's notes.
         RESULT -> {
             TurnItem.Result(
-                text = dto.text,
-                origin = ToolOrigin.entries.firstOrNull {
+                dto.text,
+                ToolOrigin.entries.firstOrNull {
                     it.name == dto.origin
                 } ?: ToolOrigin.UNTRUSTED
             )
@@ -83,19 +83,19 @@ internal object TurnItemMappers {
 
         TEXT -> {
             TurnItem.Text(
-                text = dto.text,
-                sources = dto.sources.map { sourceOf(dto = it) },
-                pages = dto.pages.map { ReadPage(address = it.address, text = it.title) }
+                dto.text,
+                dto.sources.map { sourceOf(it) },
+                dto.pages.map { ReadPage(it.address, it.title) }
             )
         }
 
         PROPOSAL -> {
             TurnItem.Proposal(
-                changes = dto.changes.mapNotNull { changeOf(dto = it) },
-                outcome = ProposalOutcome.entries.firstOrNull {
+                dto.changes.mapNotNull { changeOf(it) },
+                ProposalOutcome.entries.firstOrNull {
                     it.name == dto.outcome
                 } ?: ProposalOutcome.PROPOSED,
-                problem = dto.problem
+                dto.problem
             )
         }
 
@@ -105,22 +105,22 @@ internal object TurnItemMappers {
     }
 
     fun sourceOf(dto: AnswerSourceDto): AnswerSource = AnswerSource(
-        number = dto.number,
-        note = RelativePath(value = dto.note),
-        headingPath = dto.headingPath,
-        range = dto.first..dto.last,
-        text = dto.text
+        dto.number,
+        RelativePath(dto.note),
+        dto.headingPath,
+        dto.first..dto.last,
+        dto.text
     )
 
     private fun changeOf(dto: ProposedChangeDto): ProposedChange? {
         val kind = ActionKind.entries.firstOrNull { it.name == dto.kind } ?: return null
 
         return ProposedChange(
-            kind = kind,
-            notes = dto.notes.map { RelativePath(value = it) },
-            start = dto.start,
-            title = dto.title,
-            property = dto.property
+            kind,
+            dto.notes.map { RelativePath(it) },
+            dto.start,
+            dto.title,
+            dto.property
         )
     }
 }

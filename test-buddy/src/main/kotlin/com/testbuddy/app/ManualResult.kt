@@ -34,46 +34,46 @@ internal fun ManualResult(
     header: @Composable ColumnScope.() -> Unit,
     otherCases: @Composable ColumnScope.() -> Unit
 ) {
-    var isFailing by remember(case.id) { mutableStateOf(value = false) }
+    var isFailing by remember(case.id) { mutableStateOf(false) }
 
-    var note by remember(case.id) { mutableStateOf(value = "") }
+    var note by remember(case.id) { mutableStateOf("") }
 
-    var screenshot by remember(case.id) { mutableStateOf<Path?>(value = null) }
+    var screenshot by remember(case.id) { mutableStateOf<Path?>(null) }
     val texts = LocalTesterTexts.current
 
-    TabLayout(actions = {
+    TabLayout({
         if (isFailing) {
             Button(
-                onClick = { actions.onFail(note, screenshot) },
+                { actions.onFail(note, screenshot) },
                 enabled = note.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
-            ) { Text(text = texts.saveAndNext) }
+            ) { Text(texts.saveAndNext) }
         } else {
             OutlinedButton(
-                onClick = actions.onPreviousStep,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(text = texts.backToSteps) }
+                actions.onPreviousStep,
+                Modifier.fillMaxWidth()
+            ) { Text(texts.backToSteps) }
         }
 
         otherCases()
     }) {
         header()
-        SectionLabel(text = texts.shouldHaveSeen)
+        SectionLabel(texts.shouldHaveSeen)
 
-        Text(text = case.expected, fontSize = 13.sp)
+        Text(case.expected, fontSize = 13.sp)
 
         Answers(
-            case = case,
-            actions = actions,
-            onFail = { isFailing = true }
+            case,
+            actions,
+            { isFailing = true }
         )
 
         if (isFailing) {
             WhatYouSaw(
-                note = note,
-                hasScreenshot = screenshot != null,
-                onNote = { note = it },
-                onPickScreenshot = {
+                note,
+                screenshot != null,
+                { note = it },
+                {
                     actions.onPickScreenshot()?.let { screenshot = it }
                 }
             )
@@ -83,18 +83,18 @@ internal fun ManualResult(
 
 @Composable
 private fun Answers(case: ManualCase, actions: ManagerActions, onFail: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = actions.onPass,
-            colors = ButtonDefaults.buttonColors(containerColor = AutoTestColors.Passed),
-            modifier = Modifier.weight(weight = 1f)
-        ) { Text(text = case.passLabel) }
+            actions.onPass,
+            colors = ButtonDefaults.buttonColors(AutoTestColors.Passed),
+            modifier = Modifier.weight(1f)
+        ) { Text(case.passLabel) }
 
         Button(
-            onClick = onFail,
-            colors = ButtonDefaults.buttonColors(containerColor = AutoTestColors.Failed),
-            modifier = Modifier.weight(weight = 1f)
-        ) { Text(text = case.failLabel) }
+            onFail,
+            colors = ButtonDefaults.buttonColors(AutoTestColors.Failed),
+            modifier = Modifier.weight(1f)
+        ) { Text(case.failLabel) }
     }
 }
 
@@ -107,25 +107,25 @@ private fun WhatYouSaw(
     onPickScreenshot: () -> Unit
 ) {
     OutlinedTextField(
-        value = note,
-        onValueChange = onNote,
-        label = { Text(text = LocalTesterTexts.current.whatDidYouSee) },
-        modifier = Modifier.fillMaxWidth().height(height = 96.dp)
+        note,
+        onNote,
+        label = { Text(LocalTesterTexts.current.whatDidYouSee) },
+        modifier = Modifier.fillMaxWidth().height(96.dp)
     )
 
     val texts = LocalTesterTexts.current
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        OutlinedButton(onClick = onPickScreenshot) {
+        OutlinedButton(onPickScreenshot) {
             Text(
-                text = if (hasScreenshot) texts.screenshotAdded else texts.addScreenshot,
+                if (hasScreenshot) texts.screenshotAdded else texts.addScreenshot,
                 fontSize = 12.sp
             )
         }
 
-        Text(text = texts.lastStepsAdded, fontSize = 10.sp, color = AutoTestColors.Muted)
+        Text(texts.lastStepsAdded, fontSize = 10.sp, color = AutoTestColors.Muted)
     }
 }

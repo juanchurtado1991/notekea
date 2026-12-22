@@ -25,7 +25,7 @@ class FakeIndexStateStore : IndexStateStore {
 
     override suspend fun clear(vaultPath: String): Boolean {
         if (isClearRefused) return false
-        states.remove(key = vaultPath)
+        states.remove(vaultPath)
         return true
     }
 }

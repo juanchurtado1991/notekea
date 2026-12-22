@@ -55,23 +55,23 @@ internal fun FileDetails(
 ) {
     val path = preview.file.path
 
-    val open = { onIntent(VaultTreeIntent.OnFileOpen(path = path)) }
+    val open = { onIntent(VaultTreeIntent.OnFileOpen(path)) }
 
     Column(
-        modifier = Modifier
+        Modifier
             .verticalScroll(state = rememberScrollState())
             .widthIn(max = CONTENT_MAX_WIDTH_DP.dp)
             .padding(
-                horizontal = NotekeaDimensions.SpacingXxl,
-                vertical = NotekeaDimensions.SpacingXxl + NotekeaDimensions.SpacingL
+                NotekeaDimensions.SpacingXxl,
+                NotekeaDimensions.SpacingXxl + NotekeaDimensions.SpacingL
             ),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
-            Text(text = path.name, style = MaterialTheme.typography.headlineSmall)
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
+            Text(path.name, style = MaterialTheme.typography.headlineSmall)
 
             Text(
-                text = detailLine(preview = preview),
+                detailLine(preview),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -80,22 +80,22 @@ internal fun FileDetails(
         val image = preview.image
 
         if (image != null) {
-            NotekeaAttachmentImage(bitmap = image, contentDescription = path.name)
+            NotekeaAttachmentImage(image, path.name)
         } else if (preview.isUnreadable) {
-            Text(text = stringResource(resource = Res.string.file_panel_unreadable))
+            Text(stringResource(Res.string.file_panel_unreadable))
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.file_panel_open),
-                onClick = open
+                stringResource(Res.string.file_panel_open),
+                open
             )
 
             NotekeaButton(
-                text = stringResource(
-                    resource = revealLabel(operatingSystem = platformConventions.operatingSystem)
+                stringResource(
+                    revealLabel(platformConventions.operatingSystem)
                 ),
-                onClick = { onIntent(VaultTreeIntent.OnRevealRequest(path = path)) },
+                { onIntent(VaultTreeIntent.OnRevealRequest(path)) },
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
@@ -105,13 +105,15 @@ internal fun FileDetails(
 /** The folder the file is in, and the size of a picture: `attachments · Image · 480 × 240`. */
 @Composable
 private fun detailLine(preview: FilePreview): String {
-    val folder = preview.file.path.parent?.takeUnless { it.isRoot }?.value
+    val folder = preview.file.path.parent
+        ?.takeUnless { it.isRoot }
+        ?.value
 
     val size = preview.image?.let {
         stringResource(Res.string.file_panel_image_size, it.width, it.height)
     }
 
-    return listOfNotNull(folder, size).joinToString(separator = DETAIL_SEPARATOR)
+    return listOfNotNull(folder, size).joinToString(DETAIL_SEPARATOR)
 }
 
 private const val DETAIL_SEPARATOR = " · "
@@ -121,26 +123,27 @@ private const val DETAIL_SEPARATOR = " · "
 private fun FileDetailsPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.width(
-                width = PREVIEW_PANEL_WIDTH_DP.dp
-            ).height(height = PREVIEW_PANEL_HEIGHT_DP.dp)
+            Modifier
+                .width(
+                    width = PREVIEW_PANEL_WIDTH_DP.dp
+                ).height(PREVIEW_PANEL_HEIGHT_DP.dp)
         ) {
             FileDetails(
-                preview = FilePreview(
-                    file = NoteFile(
-                        path = RelativePath(value = "attachments/Arepas plate.png"),
-                        size = null,
-                        modifiedAt = null
+                FilePreview(
+                    NoteFile(
+                        RelativePath("attachments/Arepas plate.png"),
+                        null,
+                        null
                     ),
-                    kind = AttachmentKind.IMAGE,
-                    image = ImageBitmap(
-                        width = PREVIEW_WIDTH,
-                        height = PREVIEW_HEIGHT,
-                        config = ImageBitmapConfig.Argb8888
+                    AttachmentKind.IMAGE,
+                    ImageBitmap(
+                        PREVIEW_WIDTH,
+                        PREVIEW_HEIGHT,
+                        ImageBitmapConfig.Argb8888
                     )
                 ),
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = {}
+                PreviewPlatformConventions.linux,
+                {}
             )
         }
     }

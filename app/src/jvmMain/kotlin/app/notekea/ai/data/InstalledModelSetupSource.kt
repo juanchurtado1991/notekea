@@ -23,30 +23,29 @@ class InstalledModelSetupSource(
     private val folder: ModelFolder
 ) : ModelSetupSource {
     override suspend fun current(): Outcome<ModelSetup, LlmError> {
-        val size =
-            activeModelStore.observe().first() ?: return Outcome.Failure(error = LlmError.NoModel)
+        val size = activeModelStore.observe().first() ?: return Outcome.Failure(LlmError.NoModel)
 
         val catalog = catalogSource.load()
 
         val model = catalog.models.firstOrNull { it.size == size }
-            ?: return Outcome.Failure(error = LlmError.NoModel)
+            ?: return Outcome.Failure(LlmError.NoModel)
 
         val isInstalled = ModelFiles
-            .missing(storage = storage, model = model, reranker = catalog.reranker)
+            .missing(storage, model, catalog.reranker)
             .isEmpty()
 
-        if (!isInstalled) return Outcome.Failure(error = LlmError.NoModel)
+        if (!isInstalled) return Outcome.Failure(LlmError.NoModel)
 
         val hardware = hardwareProbe.probe()
-        val fits = model.fits(hardware = hardware)
-        if (!fits) return Outcome.Failure(error = LlmError.NotEnoughMemory)
+        val fits = model.fits(hardware)
+        if (!fits) return Outcome.Failure(LlmError.NotEnoughMemory)
 
         return Outcome.Success(
-            value = ModelSetup.of(
-                model = model,
-                hardware = hardware,
-                modelPath = folder.installed(file = model.file).toString(),
-                rerankerPath = folder.installed(file = catalog.reranker).toString()
+            ModelSetup.of(
+                model,
+                hardware,
+                folder.installed(model.file).toString(),
+                folder.installed(catalog.reranker).toString()
             )
         )
     }

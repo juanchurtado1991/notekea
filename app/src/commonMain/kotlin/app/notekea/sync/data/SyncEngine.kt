@@ -44,8 +44,8 @@ class SyncEngine(
     private val scope: CoroutineScope,
     private val commitAfter: Duration = 10.seconds
 ) : VaultSync {
-    private val mutableStatus = MutableStateFlow<SyncStatus>(value = SyncStatus.NotConfigured)
-    private val mutableLeftOut = MutableStateFlow<List<RelativePath>>(value = emptyList())
+    private val mutableStatus = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
+    private val mutableLeftOut = MutableStateFlow<List<RelativePath>>(emptyList())
     private val cycle = Mutex()
     private val notice = Mutex()
     private var jobs: List<Job> = emptyList()
@@ -59,13 +59,13 @@ class SyncEngine(
     override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
 
     override suspend fun acknowledgeLeftOut() = notice.withLock {
-        repository.acknowledgeLeftOut(vaultPath = vaultPath, files = mutableLeftOut.value)
-        mutableLeftOut.value = repository.leftOut(vaultPath = vaultPath)
+        repository.acknowledgeLeftOut(vaultPath, mutableLeftOut.value)
+        mutableLeftOut.value = repository.leftOut(vaultPath)
     }
 
     // Whatever committed (a cycle, connecting, settling a conflict) may have left a file out: read after each.
     private suspend fun readLeftOut() = notice.withLock {
-        mutableLeftOut.value = repository.leftOut(vaultPath = vaultPath)
+        mutableLeftOut.value = repository.leftOut(vaultPath)
     }
 
     override fun start() {
@@ -73,7 +73,7 @@ class SyncEngine(
 
         jobs = listOf(
             scope.launch {
-                val settings = settingsStore.read(vaultPath = vaultPath) ?: return@launch
+                val settings = settingsStore.read(vaultPath) ?: return@launch
 
                 launch {
                     edits
@@ -82,7 +82,7 @@ class SyncEngine(
                         .collect { afterEdits() }
                 }
 
-                syncNow(settings = settings)
+                syncNow(settings)
                 tick()
             }
         )
@@ -94,20 +94,20 @@ class SyncEngine(
     }
 
     override suspend fun syncNow() {
-        val settings = settingsStore.read(vaultPath = vaultPath) ?: return run {
+        val settings = settingsStore.read(vaultPath) ?: return run {
             mutableStatus.value = NOT_SET
         }
 
-        syncNow(settings = settings)
+        syncNow(settings)
     }
 
     override suspend fun connect(
         settings: SyncSettings,
         token: String?
     ): Outcome<Unit, SyncError> = connectTo(
-        address = RemoteAddress.of(written = settings.remoteUrl),
-        written = settings,
-        token = token
+        RemoteAddress.of(settings.remoteUrl),
+        settings,
+        token
     )
 
     // The address without the token it may carry, which is kept as the token when none was typed.
@@ -115,61 +115,62 @@ class SyncEngine(
         address: RemoteAddress,
         written: SyncSettings,
         token: String?
-    ): Outcome<Unit, SyncError> = cycle.withLock {
-        val settings = written.copy(remoteUrl = address.url)
-        val before = mutableStatus.value
-        mutableStatus.value = SyncStatus.Syncing
+    ): Outcome<Unit, SyncError> = cycle
+        .withLock {
+            val settings = written.copy(address.url)
+            val before = mutableStatus.value
+            mutableStatus.value = SyncStatus.Syncing
 
-        // Whatever ends connecting (a token that could not be saved, or something else thrown), the ring stops
-        // turning and the status is what it was, as a cycle's is.
-        try {
-            // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
-            if (isInterrupted()) return@withLock Outcome.Failure(error = SyncError.Interrupted)
+            // Whatever ends connecting (a token that could not be saved, or something else thrown), the ring stops
+            // turning and the status is what it was, as a cycle's is.
+            try {
+                // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
+                if (isInterrupted()) return@withLock Outcome.Failure(SyncError.Interrupted)
 
-            val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
+                val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
 
-            typed?.let {
-                tokens.save(remoteUrl = settings.remoteUrl, token = it)
-                typedToken = settings.remoteUrl to it
-            }
-
-            val saved = tokenOf(remoteUrl = settings.remoteUrl)
-
-            val connected = repository.connect(vaultPath, settings.remoteUrl, saved)
-            readLeftOut()
-
-            when (connected) {
-                is Outcome.Success -> {
-                    settingsStore.write(vaultPath = vaultPath, settings = settings)
-                    mutableStatus.value = settled()
-                    Outcome.Success(value = Unit)
+                typed?.let {
+                    tokens.save(settings.remoteUrl, it)
+                    typedToken = settings.remoteUrl to it
                 }
 
-                is Outcome.Failure -> {
-                    // A token just typed that the remote refused is not kept: left there it would be sent again when
-                    // the field was later left empty, for a repository that needs none.
-                    val isRefused = typed != null && connected.error == SyncError.AuthFailed
-                    if (isRefused) forget(remoteUrl = settings.remoteUrl)
-                    mutableStatus.value = statusOf(error = connected.error)
-                    Outcome.Failure(error = connected.error)
+                val saved = tokenOf(settings.remoteUrl)
+
+                val connected = repository.connect(vaultPath, settings.remoteUrl, saved)
+                readLeftOut()
+
+                when (connected) {
+                    is Outcome.Success -> {
+                        settingsStore.write(vaultPath, settings)
+                        mutableStatus.value = settled()
+                        Outcome.Success(Unit)
+                    }
+
+                    is Outcome.Failure -> {
+                        // A token just typed that the remote refused is not kept: left there it would be sent again when
+                        // the field was later left empty, for a repository that needs none.
+                        val isRefused = typed != null && connected.error == SyncError.AuthFailed
+                        if (isRefused) forget(settings.remoteUrl)
+                        mutableStatus.value = statusOf(connected.error)
+                        Outcome.Failure(connected.error)
+                    }
                 }
+            } finally {
+                if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
             }
-        } finally {
-            if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+        }.also {
+            if (it is Outcome.Success) start()
         }
-    }.also {
-        if (it is Outcome.Success) start()
-    }
 
     override suspend fun disconnect() {
         stop()
-        settingsStore.read(vaultPath = vaultPath)?.let { forget(remoteUrl = it.remoteUrl) }
-        settingsStore.write(vaultPath = vaultPath, settings = null)
+        settingsStore.read(vaultPath)?.let { forget(it.remoteUrl) }
+        settingsStore.write(vaultPath, null)
         mutableStatus.value = NOT_SET
     }
 
     override suspend fun change(settings: SyncSettings) {
-        settingsStore.write(vaultPath = vaultPath, settings = settings)
+        settingsStore.write(vaultPath, settings)
         start()
     }
 
@@ -185,7 +186,7 @@ class SyncEngine(
 
         // A conflict that could not be settled says why, as a repair that failed does.
         if (resolved is Outcome.Failure) {
-            mutableStatus.value = statusOf(error = resolved.error)
+            mutableStatus.value = statusOf(resolved.error)
             return
         }
 
@@ -193,11 +194,11 @@ class SyncEngine(
     }
 
     override suspend fun repair(choice: RepairChoice) {
-        val repaired = cycle.withLock { repository.repair(vaultPath = vaultPath, choice = choice) }
+        val repaired = cycle.withLock { repository.repair(vaultPath, choice) }
 
         // A repair that failed says why, rather than the vault showing as interrupted again with no reason.
         if (repaired is Outcome.Failure) {
-            mutableStatus.value = statusOf(error = repaired.error)
+            mutableStatus.value = statusOf(repaired.error)
             return
         }
 
@@ -206,17 +207,17 @@ class SyncEngine(
 
     private suspend fun tick() {
         while (scope.isActive) {
-            val settings = settingsStore.read(vaultPath = vaultPath) ?: return
-            delay(duration = settings.intervalMinutes.minutes)
-            if (settings.isAuto) syncNow(settings = settings)
+            val settings = settingsStore.read(vaultPath) ?: return
+            delay(settings.intervalMinutes.minutes)
+            if (settings.isAuto) syncNow(settings)
         }
     }
 
     private suspend fun afterEdits() {
-        val settings = settingsStore.read(vaultPath = vaultPath) ?: return
+        val settings = settingsStore.read(vaultPath) ?: return
 
         if (settings.isAuto) {
-            syncNow(settings = settings)
+            syncNow(settings)
         } else {
             mutableStatus.value = settled()
         }
@@ -229,9 +230,9 @@ class SyncEngine(
         // Whatever ends the cycle (stopped half way, or something thrown), the ring stops turning.
         try {
             if (isInterrupted()) return@withLock
-            val token = tokenOf(remoteUrl = settings.remoteUrl)
-            val error = SyncCycle.run(repository = repository, vaultPath = vaultPath, token = token)
-            mutableStatus.value = error?.let { statusOf(error = it) } ?: settled()
+            val token = tokenOf(settings.remoteUrl)
+            val error = SyncCycle.run(repository, vaultPath, token)
+            mutableStatus.value = error?.let { statusOf(it) } ?: settled()
         } finally {
             if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
             readLeftOut()
@@ -240,10 +241,10 @@ class SyncEngine(
 
     // The keychain's token, or the one typed this run when the keychain keeps none.
     private suspend fun tokenOf(remoteUrl: String): String? =
-        tokens.read(remoteUrl = remoteUrl) ?: typedToken?.takeIf { it.first == remoteUrl }?.second
+        tokens.read(remoteUrl) ?: typedToken?.takeIf { it.first == remoteUrl }?.second
 
     private suspend fun forget(remoteUrl: String) {
-        tokens.delete(remoteUrl = remoteUrl)
+        tokens.delete(remoteUrl)
         typedToken = null
     }
 
@@ -252,23 +253,23 @@ class SyncEngine(
      * as a commit would hold Git's conflict marks.
      */
     private suspend fun isInterrupted(): Boolean {
-        val unfinished = repository.unfinished(vaultPath = vaultPath) ?: return false
-        mutableStatus.value = SyncStatus.Interrupted(changedHere = unfinished.changedHere)
+        val unfinished = repository.unfinished(vaultPath) ?: return false
+        mutableStatus.value = SyncStatus.Interrupted(unfinished.changedHere)
         return true
     }
 
     /** Where the vault stands once a cycle went through: a conflict, changes not pushed, or up to date. */
     private suspend fun settled(): SyncStatus {
-        repository.unfinished(vaultPath = vaultPath)?.let {
-            return SyncStatus.Interrupted(changedHere = it.changedHere)
+        repository.unfinished(vaultPath)?.let {
+            return SyncStatus.Interrupted(it.changedHere)
         }
 
-        val conflicts = repository.conflicts(vaultPath = vaultPath)
-        if (conflicts.isNotEmpty()) return SyncStatus.Conflict(notes = conflicts)
+        val conflicts = repository.conflicts(vaultPath)
+        if (conflicts.isNotEmpty()) return SyncStatus.Conflict(conflicts)
 
-        val pending = repository.pendingChanges(vaultPath = vaultPath)
+        val pending = repository.pendingChanges(vaultPath)
 
-        return if (pending > 0) SyncStatus.Pending(changes = pending) else SyncStatus.UpToDate
+        return if (pending > 0) SyncStatus.Pending(pending) else SyncStatus.UpToDate
     }
 
     private suspend fun statusOf(error: SyncError): SyncStatus = when (error) {
@@ -281,20 +282,20 @@ class SyncEngine(
         }
 
         SyncError.BadAddress -> {
-            SyncStatus.Failed(message = BAD_ADDRESS)
+            SyncStatus.Failed(BAD_ADDRESS)
         }
 
         SyncError.Interrupted -> {
-            val unfinished = repository.unfinished(vaultPath = vaultPath)
-            SyncStatus.Interrupted(changedHere = unfinished?.changedHere.orEmpty())
+            val unfinished = repository.unfinished(vaultPath)
+            SyncStatus.Interrupted(unfinished?.changedHere.orEmpty())
         }
 
         is SyncError.Failed -> {
             repository
                 .conflicts(vaultPath = vaultPath)
                 .takeIf { it.isNotEmpty() }
-                ?.let { SyncStatus.Conflict(notes = it) }
-                ?: SyncStatus.Failed(message = error.message)
+                ?.let { SyncStatus.Conflict(it) }
+                ?: SyncStatus.Failed(error.message)
         }
     }
 

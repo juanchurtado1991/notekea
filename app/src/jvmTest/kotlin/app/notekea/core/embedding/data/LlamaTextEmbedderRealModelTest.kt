@@ -47,42 +47,41 @@ class LlamaTextEmbedderRealModelTest {
         val (question, recipe, vendor) = (embedder.embed(texts = texts) as Outcome.Success).value
 
         assertEquals(
-            expected = listOf(384, 384, 384),
-            actual = listOf(question.size, recipe.size, vendor.size)
+            listOf(384, 384, 384),
+            listOf(question.size, recipe.size, vendor.size)
         )
 
         assertTrue(
-            actual = listOf(question, recipe, vendor).all {
+            listOf(question, recipe, vendor).all {
                 abs(dot(it, it) - 1f) < TOLERANCE
             }
         )
 
         assertTrue(
-            actual = dot(question, recipe) > dot(question, vendor) + MARGIN,
-            message = "${dot(question, recipe)}"
+            dot(question, recipe) > dot(question, vendor) + MARGIN,
+            "${dot(question, recipe)}"
         )
     }
 
     @Test
-    fun `a text longer than the model reads is refused with its place and size, never cut`() =
-        runBlocking {
-            val embedder = embedder()
+    fun `a text longer than the model reads is refused with its place and size, never cut`() = runBlocking {
+        val embedder = embedder()
 
-            val outcome = embedder.embed(
-                texts = listOf(
-                    "short",
-                    List(size = 600) { "word" }.joinToString(separator = " ")
-                )
+        val outcome = embedder.embed(
+            listOf(
+                "short",
+                List(size = 600) { "word" }.joinToString(" ")
             )
+        )
 
-            val error = (outcome as Outcome.Failure).error
+        val error = (outcome as Outcome.Failure).error
 
-            assertTrue(
-                actual = error is EmbeddingError.TextTooLong &&
-                    error.index == 1 &&
-                    error.tokens > embedder.maxTokens
-            )
-        }
+        assertTrue(
+            error is EmbeddingError.TextTooLong &&
+                error.index == 1 &&
+                error.tokens > embedder.maxTokens
+        )
+    }
 
     // Quitting while indexing cancels the call: it stops as cancelled and logs nothing, as the model has not failed.
     @Test
@@ -104,28 +103,28 @@ class LlamaTextEmbedderRealModelTest {
         )
 
         try {
-            val call = launch(context = Dispatchers.Default) {
-                embedder.embed(texts = List(size = 300) { "Note $it" })
+            val call = launch(Dispatchers.Default) {
+                embedder.embed(List(300) { "Note $it" })
             }
 
-            delay(timeMillis = CANCEL_AFTER_MILLIS)
+            delay(CANCEL_AFTER_MILLIS)
             call.cancelAndJoin()
         } finally {
             Logger.setLogWriters(platformLogWriter())
         }
 
-        assertEquals(expected = emptyList(), actual = errors)
+        assertEquals(emptyList(), errors)
     }
 
     @Test
     fun `a missing model file is named`() = runBlocking {
-        val embedder = embedder(modelPath = "/no/model.gguf")
+        val embedder = embedder("/no/model.gguf")
 
         assertEquals(
-            expected = Outcome.Failure(
-                error = EmbeddingError.ModelMissing(path = "/no/model.gguf")
+            Outcome.Failure(
+                EmbeddingError.ModelMissing("/no/model.gguf")
             ),
-            actual = embedder.embed(texts = listOf("anything"))
+            embedder.embed(listOf("anything"))
         )
     }
 
@@ -133,16 +132,16 @@ class LlamaTextEmbedderRealModelTest {
     fun `the model is let go once it has been idle`() = runBlocking {
         val embedder = embedder(idleMillis = IDLE_MILLIS)
 
-        embedder.embed(texts = listOf("Tomato soup"))
+        embedder.embed(listOf("Tomato soup"))
         val loadedAfterUse = embedder.isLoaded
 
-        withTimeout(timeMillis = WAIT_MILLIS) {
-            while (embedder.isLoaded) delay(timeMillis = POLL_MILLIS)
+        withTimeout(WAIT_MILLIS) {
+            while (embedder.isLoaded) delay(POLL_MILLIS)
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(loadedAfterUse, embedder.isLoaded)
+            listOf(true, false),
+            listOf(loadedAfterUse, embedder.isLoaded)
         )
     }
 
@@ -152,34 +151,34 @@ class LlamaTextEmbedderRealModelTest {
     fun `the model is let go after a cancelled call too`() = runBlocking {
         val embedder = embedder(idleMillis = IDLE_MILLIS)
 
-        val call = launch(context = Dispatchers.Default) {
-            embedder.embed(texts = List(size = 300) { "Note $it" })
+        val call = launch(Dispatchers.Default) {
+            embedder.embed(List(300) { "Note $it" })
         }
 
-        withTimeout(timeMillis = WAIT_MILLIS) {
-            while (!embedder.isLoaded) delay(timeMillis = POLL_MILLIS)
+        withTimeout(WAIT_MILLIS) {
+            while (!embedder.isLoaded) delay(POLL_MILLIS)
         }
 
         call.cancelAndJoin()
 
-        withTimeout(timeMillis = WAIT_MILLIS) {
-            while (embedder.isLoaded) delay(timeMillis = POLL_MILLIS)
+        withTimeout(WAIT_MILLIS) {
+            while (embedder.isLoaded) delay(POLL_MILLIS)
         }
 
-        assertEquals(expected = false, actual = embedder.isLoaded)
+        assertEquals(false, embedder.isLoaded)
     }
 
     @Test
     fun `closing lets the model go at once`() = runBlocking {
         val embedder = embedder()
-        embedder.embed(texts = listOf("Tomato soup"))
+        embedder.embed(listOf("Tomato soup"))
         val loadedAfterUse = embedder.isLoaded
 
         embedder.close()
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(loadedAfterUse, embedder.isLoaded)
+            listOf(true, false),
+            listOf(loadedAfterUse, embedder.isLoaded)
         )
     }
 
@@ -189,11 +188,11 @@ class LlamaTextEmbedderRealModelTest {
         assumeTrue(Files.exists(STATUS_FILE))
         val embedder = embedder(idleMillis = IDLE_MILLIS)
 
-        val resident = List(size = CYCLES) {
-            embedder.embed(texts = listOf("Tomato soup"))
+        val resident = List(CYCLES) {
+            embedder.embed(listOf("Tomato soup"))
 
-            withTimeout(timeMillis = WAIT_MILLIS) {
-                while (embedder.isLoaded) delay(timeMillis = POLL_MILLIS)
+            withTimeout(WAIT_MILLIS) {
+                while (embedder.isLoaded) delay(POLL_MILLIS)
             }
 
             residentMegabytes()
@@ -202,8 +201,8 @@ class LlamaTextEmbedderRealModelTest {
         val growth = resident.last() - resident.first()
 
         assertTrue(
-            actual = growth < MAX_GROWTH_MB,
-            message = "$resident"
+            growth < MAX_GROWTH_MB,
+            "$resident"
         )
     }
 
@@ -220,11 +219,11 @@ class LlamaTextEmbedderRealModelTest {
 
         LlamaModel.setLogger(LogFormat.TEXT, capture)
 
-        embedder().embed(texts = listOf(PRIVATE_WORD))
+        embedder().embed(listOf(PRIVATE_WORD))
 
         assertEquals(
-            expected = emptyList(),
-            actual = lines.filter {
+            emptyList(),
+            lines.filter {
                 PRIVATE_WORD in it
             }
         )
@@ -232,14 +231,14 @@ class LlamaTextEmbedderRealModelTest {
 
     private fun residentMegabytes(): Long = Files
         .readAllLines(STATUS_FILE)
-        .first { it.startsWith(prefix = "VmRSS") }
+        .first { it.startsWith("VmRSS") }
         .filter(Char::isDigit)
         .toLong() / KILOBYTES
 
     private fun embedder(
         modelPath: String = this.modelPath,
         idleMillis: Long = DEFAULT_IDLE_MILLIS
-    ) = LlamaTextEmbedder(modelPath = modelPath, nativeFolder = natives, idleMillis = idleMillis)
+    ) = LlamaTextEmbedder(modelPath, natives, idleMillis)
 
     private fun dot(
         first: FloatArray,

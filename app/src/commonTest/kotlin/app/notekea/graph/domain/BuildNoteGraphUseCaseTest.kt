@@ -26,30 +26,30 @@ class BuildNoteGraphUseCaseTest {
         store.texts[LONE] = "No links."
 
         val build = BuildNoteGraphUseCase(
-            noteTextCache = NoteTextCache(contentStore = store),
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            dispatchers = FakeAppDispatchers(dispatcher = dispatcher)
+            NoteTextCache(store),
+            JetBrainsMarkdownLinkFinder(),
+            FakeAppDispatchers(dispatcher)
         )
 
         val graph = build(
             VAULT,
-            listOf(AREPAS, SOUP, LONE).map { entry(path = it.value) }
+            listOf(AREPAS, SOUP, LONE).map { entry(it.value) }
         )
 
         assertEquals(
-            expected = listOf(GraphEdge.between(AREPAS, SOUP)),
-            actual = graph.edges
+            listOf(GraphEdge.between(AREPAS, SOUP)),
+            graph.edges
         )
 
         assertEquals(
-            expected = listOf(1, 1, 0),
-            actual = graph.nodes.map { it.links }
+            listOf(1, 1, 0),
+            graph.nodes.map { it.links }
         )
     }
 
     private companion object {
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val SOUP = RelativePath(value = "Soup.md")
-        val LONE = RelativePath(value = "Lone.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val SOUP = RelativePath("Soup.md")
+        val LONE = RelativePath("Lone.md")
     }
 }

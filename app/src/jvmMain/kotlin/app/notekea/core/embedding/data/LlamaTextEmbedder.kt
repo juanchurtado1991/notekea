@@ -40,13 +40,13 @@ class LlamaTextEmbedder(
     private val idleMillis: Long = IDLE_MILLIS
 ) : TextEmbedder,
     AutoCloseable {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val mutex = Mutex()
-    private val modelThread = Executors.newSingleThreadExecutor {
-        Thread(it, THREAD_NAME).apply { isDaemon = true }
-    }
-        .asCoroutineDispatcher()
-    private val scope = CoroutineScope(context = SupervisorJob() + modelThread)
+    private val modelThread = Executors
+        .newSingleThreadExecutor {
+            Thread(it, THREAD_NAME).apply { isDaemon = true }
+        }.asCoroutineDispatcher()
+    private val scope = CoroutineScope(SupervisorJob() + modelThread)
 
     @Volatile
     private var model: LlamaModel? = null
@@ -65,24 +65,23 @@ class LlamaTextEmbedder(
     /** Whether it was closed. */
     val isClosed: Boolean get() = !scope.isActive
 
-    override suspend fun embed(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> =
-        withContext(
-            context = modelThread
-        ) {
-            mutex.withLock {
-                release?.cancel()
+    override suspend fun embed(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> = withContext(
+        modelThread
+    ) {
+        mutex.withLock {
+            release?.cancel()
 
-                try {
-                    embedAll(texts = texts)
-                } finally {
-                    releaseWhenIdle()
-                }
+            try {
+                embedAll(texts)
+            } finally {
+                releaseWhenIdle()
             }
         }
+    }
 
     /** Stops the idle timer and lets the model go, waiting a moment for a call still running. */
     override fun close() {
-        freed(within = CLOSE_WAIT)
+        freed(CLOSE_WAIT)
     }
 
     /**
@@ -93,7 +92,7 @@ class LlamaTextEmbedder(
         scope.cancel()
 
         val isGone = runBlocking {
-            withTimeoutOrNull(timeout = within) {
+            withTimeoutOrNull(within) {
                 mutex.withLock { unload() }
                 true
             }
@@ -108,44 +107,43 @@ class LlamaTextEmbedder(
         if (isClosed) return unload()
 
         release = scope.launch {
-            delay(timeMillis = idleMillis)
+            delay(idleMillis)
             mutex.withLock { unload() }
         }
     }
 
-    private suspend fun embedAll(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> =
-        try {
-            val loaded = model ?: load()
-                ?: return Outcome.Failure(error = EmbeddingError.ModelMissing(path = modelPath))
+    private suspend fun embedAll(texts: List<String>): Outcome<List<FloatArray>, EmbeddingError> = try {
+        val loaded = model ?: load()
+            ?: return Outcome.Failure(EmbeddingError.ModelMissing(modelPath))
 
-            val vectors = ArrayList<FloatArray>(texts.size)
+        val vectors = ArrayList<FloatArray>(texts.size)
 
-            texts.forEachIndexed { index, text ->
-                coroutineContext.ensureActive()
-                val tokens = loaded.encode(text).size
-                val tooLong = EmbeddingError.TextTooLong(index = index, tokens = tokens)
-                if (tokens > maxTokens) return Outcome.Failure(error = tooLong)
-                vectors += normalized(vector = loaded.embed(text))
-            }
-
-            Outcome.Success(value = vectors)
-        } catch (cancellation: CancellationException) {
-            // A cancelled call (the vault closed, a new run) is not the model failing.
-            throw cancellation
-        } catch (exception: RuntimeException) {
-            // java-llama.cpp's LlamaException and its kin: a model that fails to load or to embed.
-            logger.e(throwable = exception) { ENGINE_FAILED_MESSAGE }
-            Outcome.Failure(error = EmbeddingError.EngineFailed)
-        } catch (error: LinkageError) {
-            // The native library does not load on this system: search goes on with keywords.
-            logger.e(throwable = error) { ENGINE_FAILED_MESSAGE }
-            Outcome.Failure(error = EmbeddingError.EngineFailed)
+        texts.forEachIndexed { index, text ->
+            coroutineContext.ensureActive()
+            val tokens = loaded.encode(text).size
+            val tooLong = EmbeddingError.TextTooLong(index, tokens)
+            if (tokens > maxTokens) return Outcome.Failure(tooLong)
+            vectors += normalized(loaded.embed(text))
         }
+
+        Outcome.Success(vectors)
+    } catch (cancellation: CancellationException) {
+        // A cancelled call (the vault closed, a new run) is not the model failing.
+        throw cancellation
+    } catch (exception: RuntimeException) {
+        // java-llama.cpp's LlamaException and its kin: a model that fails to load or to embed.
+        logger.e(exception) { ENGINE_FAILED_MESSAGE }
+        Outcome.Failure(EmbeddingError.EngineFailed)
+    } catch (error: LinkageError) {
+        // The native library does not load on this system: search goes on with keywords.
+        logger.e(error) { ENGINE_FAILED_MESSAGE }
+        Outcome.Failure(EmbeddingError.EngineFailed)
+    }
 
     private fun load(): LlamaModel? {
         if (!Files.isRegularFile(Path.of(modelPath))) return null
 
-        LlamaParameters.extractTo(nativeFolder = nativeFolder)
+        LlamaParameters.extractTo(nativeFolder)
 
         // On the CPU always: the vectors stay the ones indexed, and the GPU is left to the chat model.
         val parameters = LlamaParameters
@@ -168,7 +166,7 @@ class LlamaTextEmbedder(
     private fun normalized(vector: FloatArray): FloatArray {
         val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat()
 
-        return FloatArray(size = vector.size) {
+        return FloatArray(vector.size) {
             vector[it] / length
         }
     }

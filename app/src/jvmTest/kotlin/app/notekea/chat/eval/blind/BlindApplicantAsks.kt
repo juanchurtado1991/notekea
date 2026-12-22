@@ -5,83 +5,83 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindApplicantAsks {
     val all = listOf(
         ask(
-            task = "add 'ask Dad to proofread' to my checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Application", "Scholarship")
+            "add 'ask Dad to proofread' to my checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Application", "Scholarship")
         ),
         ask(
-            task = "add a \$60 line for train tickets to my budget",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "ask_user"),
-            holds = listOf("Visit", "Financial Aid")
+            "add a \$60 line for train tickets to my budget",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "ask_user"),
+            listOf("Visit", "Financial Aid")
         ),
         ask(
-            task = "delete the parking line from my budget",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "ask_user"),
-            holds = listOf("Visit", "Financial Aid")
+            "delete the parking line from my budget",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "ask_user"),
+            listOf("Visit", "Financial Aid")
         ),
         ask(
-            task = "move my meeting with Ms. Lee to 15:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "ask_user"),
-            holds = listOf("Grace Lee", "Hannah Lee")
+            "move my meeting with Ms. Lee to 15:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "ask_user"),
+            listOf("Grace Lee", "Hannah Lee")
         ),
         ask(
-            task = "add to Ms. Lee's note that she's out sick next week",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Grace Lee", "Hannah Lee")
+            "add to Ms. Lee's note that she's out sick next week",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Grace Lee", "Hannah Lee")
         ),
         ask(
-            task = "push the interview to 17:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Northbridge", "Harbor Bay")
+            "push the interview to 17:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Northbridge", "Harbor Bay")
         ),
         ask(
-            task = "change the campus visit time to 10:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Evergreen Ridge", "Olympic Coast", "Sound Valley")
+            "change the campus visit time to 10:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Evergreen Ridge", "Olympic Coast", "Sound Valley")
         ),
         ask(
-            task = "mark the why-us supplement as second draft",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Olympic Coast", "Evergreen Ridge")
+            "mark the why-us supplement as second draft",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Olympic Coast", "Evergreen Ridge")
         ),
         change(
-            task = "add 'request final transcript' to my applications checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Application", "request final transcript")
+            "add 'request final transcript' to my applications checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "propose"),
+            listOf("Application", "request final transcript")
         ),
         change(
-            task = "move the olympic coast interview to 19:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Olympic Coast", "19:00")
+            "move the olympic coast interview to 19:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Olympic Coast", "19:00")
         ),
         answer(
-            task = "how much is parking in both my budgets together?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
+            "how much is parking in both my budgets together?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "calculate", "answer"),
             computed = listOf("252")
         ),
         change(
-            task = "move my session with hannah lee to 18:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Hannah Lee", "18:00"),
+            "move my session with hannah lee to 18:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Hannah Lee", "18:00"),
             lacks = listOf("grace lee")
         ),
         answer(
-            task = "what did ms lee, my counselor at lakeview, say about ED?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("net price calculator"),
+            "what did ms lee, my counselor at lakeview, say about ED?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("net price calculator"),
             lacks = listOf("41%")
         )
     )

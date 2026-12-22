@@ -9,16 +9,16 @@ class NoteBlocksTest {
         val cards = "Q one::A one\n\n- Q two::A two\n<!--SR:!2026-12-01,3,250-->\n\n"
 
         assertEquals(
-            expected = listOf("#flashcards\n\n", cards, "After the cards.\n"),
-            actual = blocksOf(text = "#flashcards\n\n${cards}After the cards.\n", isDeck = true)
+            listOf("#flashcards\n\n", cards, "After the cards.\n"),
+            blocksOf("#flashcards\n\n${cards}After the cards.\n", true)
         )
     }
 
     @Test
     fun `lines with the card's mark stay apart in a note that is no deck, as Dataview's fields`() {
         assertEquals(
-            expected = listOf("Owner:: Ana\n\n", "Call std::move first.\n"),
-            actual = blocksOf(text = "Owner:: Ana\n\nCall std::move first.\n")
+            listOf("Owner:: Ana\n\n", "Call std::move first.\n"),
+            blocksOf("Owner:: Ana\n\nCall std::move first.\n")
         )
     }
 
@@ -27,41 +27,41 @@ class NoteBlocksTest {
         val code = "```\nkey::value\n```\n\n"
 
         assertEquals(
-            expected = listOf("Q::A\n", "## Setup::Linux\n\n", code, "Q::A\n"),
-            actual = blocksOf(text = "Q::A\n## Setup::Linux\n\n${code}Q::A\n", isDeck = true)
+            listOf("Q::A\n", "## Setup::Linux\n\n", code, "Q::A\n"),
+            blocksOf("Q::A\n## Setup::Linux\n\n${code}Q::A\n", true)
         )
     }
 
     @Test
     fun `in a deck, text right under a card is a block of its own`() {
         assertEquals(
-            expected = listOf("Q::A\n", "After\n"),
-            actual = blocksOf(text = "Q::A\nAfter\n", isDeck = true)
+            listOf("Q::A\n", "After\n"),
+            blocksOf("Q::A\nAfter\n", true)
         )
     }
 
     @Test
     fun `the line being typed is not yet a card, and its fence does not take the rest of the note`() {
         assertEquals(
-            expected = listOf("Q::A\n", "R::B\n", "One\n\n", "```\n", "Two\n"),
-            actual = blocksOf(text = "Q::A\nR::B\n", isDeck = true, written = 5) +
-                blocksOf(text = "One\n\n```\nTwo\n", written = 5)
+            listOf("Q::A\n", "R::B\n", "One\n\n", "```\n", "Two\n"),
+            blocksOf(text = "Q::A\nR::B\n", isDeck = true, written = 5) +
+                blocksOf("One\n\n```\nTwo\n", written = 5)
         )
     }
 
     @Test
     fun `a note is cut at its blank lines and each block keeps the blank lines after it`() {
         assertEquals(
-            expected = listOf("# Arepas\n\n", "Mix the flour.\nAdd water.\n\n\n", "Rest the dough.\n"),
-            actual = blocksOf(text = "# Arepas\n\nMix the flour.\nAdd water.\n\n\nRest the dough.\n")
+            listOf("# Arepas\n\n", "Mix the flour.\nAdd water.\n\n\n", "Rest the dough.\n"),
+            blocksOf("# Arepas\n\nMix the flour.\nAdd water.\n\n\nRest the dough.\n")
         )
     }
 
     @Test
     fun `a divider is a block of its own, and dashes right under a text are its title's`() {
         assertEquals(
-            expected = listOf("One\n", "***\n", "Two\n\n", "---\n", "# Three\n", "---\n", "Four\n---\n"),
-            actual = blocksOf(text = "One\n***\nTwo\n\n---\n# Three\n---\nFour\n---\n")
+            listOf("One\n", "***\n", "Two\n\n", "---\n", "# Three\n", "---\n", "Four\n---\n"),
+            blocksOf("One\n***\nTwo\n\n---\n# Three\n---\nFour\n---\n")
         )
     }
 
@@ -69,8 +69,8 @@ class NoteBlocksTest {
     @Test
     fun `dashes under a list item or a quote, and spaced dashes, are a divider, as CommonMark reads them`() {
         assertEquals(
-            expected = listOf("- One\n", "---\n", "> Two\n", "---\n", "Three\n", "- - -\n", "Four\n---\n"),
-            actual = blocksOf(text = "- One\n---\n> Two\n---\nThree\n- - -\nFour\n---\n")
+            listOf("- One\n", "---\n", "> Two\n", "---\n", "Three\n", "- - -\n", "Four\n---\n"),
+            blocksOf("- One\n---\n> Two\n---\nThree\n- - -\nFour\n---\n")
         )
     }
 
@@ -86,16 +86,16 @@ class NoteBlocksTest {
         )
 
         assertEquals(
-            expected = tables.map { listOf(it, "---\n", "after\n") },
-            actual = tables.map { blocksOf(text = "$it---\nafter\n") }
+            tables.map { listOf(it, "---\n", "after\n") },
+            tables.map { blocksOf("$it---\nafter\n") }
         )
     }
 
     @Test
     fun `an empty note and a note of blank lines are one block`() {
         assertEquals(
-            expected = listOf(listOf(""), listOf("\n\n"), listOf("\n\nArepas")),
-            actual = listOf("", "\n\n", "\n\nArepas").map { blocksOf(text = it) }
+            listOf(listOf(""), listOf("\n\n"), listOf("\n\nArepas")),
+            listOf("", "\n\n", "\n\nArepas").map { blocksOf(it) }
         )
     }
 
@@ -105,8 +105,8 @@ class NoteBlocksTest {
         val tildes = "~~~\none\n\ntwo\n~~~\n\n"
 
         assertEquals(
-            expected = listOf("Before\n\n", code, tildes, "After"),
-            actual = blocksOf(text = "Before\n\n$code${tildes}After")
+            listOf("Before\n\n", code, tildes, "After"),
+            blocksOf("Before\n\n$code${tildes}After")
         )
     }
 
@@ -115,8 +115,8 @@ class NoteBlocksTest {
         val code = "```sh\n# a comment\n```\n"
 
         assertEquals(
-            expected = listOf("Intro\n", "## Dough\nMix.\n", "###### Rest\n", code, "#hashtag and ####### seven\n"),
-            actual = blocksOf(text = "Intro\n## Dough\nMix.\n###### Rest\n$code\n#hashtag and ####### seven\n")
+            listOf("Intro\n", "## Dough\nMix.\n", "###### Rest\n", code, "#hashtag and ####### seven\n"),
+            blocksOf(text = "Intro\n## Dough\nMix.\n###### Rest\n$code\n#hashtag and ####### seven\n")
                 .map {
                     it.trimEnd('\n') + "\n"
                 }
@@ -129,8 +129,8 @@ class NoteBlocksTest {
         val long = "````\n```\n\ntext\n````\n\n"
 
         assertEquals(
-            expected = listOf("Before\n\n", tildes, long, "After"),
-            actual = blocksOf(text = "Before\n\n$tildes${long}After")
+            listOf("Before\n\n", tildes, long, "After"),
+            blocksOf("Before\n\n$tildes${long}After")
         )
     }
 
@@ -139,8 +139,8 @@ class NoteBlocksTest {
         val code = "```\none\n\ntwo\n```\n"
 
         assertEquals(
-            expected = listOf("Text\n", "![[a.png]]\n", "![[b.pdf]]\n", code, "More\n"),
-            actual = blocksOf(text = "Text\n![[a.png]]\n![[b.pdf]]\n${code}More\n")
+            listOf("Text\n", "![[a.png]]\n", "![[b.pdf]]\n", code, "More\n"),
+            blocksOf("Text\n![[a.png]]\n![[b.pdf]]\n${code}More\n")
         )
     }
 
@@ -153,17 +153,17 @@ class NoteBlocksTest {
         )
 
         assertEquals(
-            expected = texts.map { listOf(it) },
-            actual = texts.map { blocksOf(text = it) }
+            texts.map { listOf(it) },
+            texts.map { blocksOf(it) }
         )
     }
 
     @Test
     fun `two cuts are equal when their blocks are the same`() {
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf("One\n\nTwo", "One\n\nTwo!", "On\n\nTwoo").map {
-                NoteBlocks.of(text = it) == NoteBlocks.of(text = "One\n\nTwo")
+            listOf(true, false, false),
+            listOf("One\n\nTwo", "One\n\nTwo!", "On\n\nTwoo").map {
+                NoteBlocks.of(text = it) == NoteBlocks.of("One\n\nTwo")
             }
         )
     }
@@ -173,43 +173,43 @@ class NoteBlocksTest {
         val list = "- Buy flour\n\n    The yellow one.\n\n"
 
         assertEquals(
-            expected = listOf(list, "- Buy cheese\n"),
-            actual = blocksOf(text = "$list- Buy cheese\n")
+            listOf(list, "- Buy cheese\n"),
+            blocksOf("$list- Buy cheese\n")
         )
     }
 
     @Test
     fun `the block of an offset is the one holding that character, and the last one at the end of the text`() {
-        val blocks = NoteBlocks.of(text = TEXT)
+        val blocks = NoteBlocks.of(TEXT)
 
         assertEquals(
-            expected = listOf(0, 0, 0, 1, 1, 2, 2),
-            actual = listOf(0, 1, 4, 5, 9, 10, TEXT.length).map { blocks.at(offset = it) }
+            listOf(0, 0, 0, 1, 1, 2, 2),
+            listOf(0, 1, 4, 5, 9, 10, TEXT.length).map { blocks.at(it) }
         )
     }
 
     @Test
     fun `the window is the blocks the selection touches`() {
-        val blocks = NoteBlocks.of(text = TEXT)
+        val blocks = NoteBlocks.of(TEXT)
 
         assertEquals(
-            expected = listOf(1..1, 0..1, 0..2, 2..2),
-            actual = listOf(5 to 5, 4 to 5, 0 to TEXT.length, 12 to 12).map { (min, max) ->
-                blocks.window(selectionMin = min, selectionMax = max)
+            listOf(1..1, 0..1, 0..2, 2..2),
+            listOf(5 to 5, 4 to 5, 0 to TEXT.length, 12 to 12).map { (min, max) ->
+                blocks.window(min, max)
             }
         )
     }
 
     @Test
     fun `the window's text leaves out the line break of its last blank line, except in the note's last block`() {
-        val blocks = NoteBlocks.of(text = TEXT)
+        val blocks = NoteBlocks.of(TEXT)
 
         assertEquals(
-            expected = listOf("One\n", "One\n\nTwo\n", "Three"),
-            actual = listOf(0..0, 0..1, 2..2).map { window ->
+            listOf("One\n", "One\n\nTwo\n", "Three"),
+            listOf(0..0, 0..1, 2..2).map { window ->
                 TEXT.substring(
-                    startIndex = blocks.start(index = window.first),
-                    endIndex = blocks.textEnd(window = window)
+                    blocks.start(window.first),
+                    blocks.textEnd(window)
                 )
             }
         )
@@ -220,8 +220,8 @@ class NoteBlocksTest {
     @Test
     fun `a heading after a tab opens a block, an indented or a quoted one does not`() {
         assertEquals(
-            expected = listOf("Intro\n", "#\tTab\n  # Indented\n> # Quoted\n", "# \nEnd\n"),
-            actual = blocksOf(text = "Intro\n#\tTab\n  # Indented\n> # Quoted\n# \nEnd\n")
+            listOf("Intro\n", "#\tTab\n  # Indented\n> # Quoted\n", "# \nEnd\n"),
+            blocksOf("Intro\n#\tTab\n  # Indented\n> # Quoted\n# \nEnd\n")
         )
     }
 
@@ -230,19 +230,19 @@ class NoteBlocksTest {
         isDeck: Boolean = false,
         written: Int? = null
     ): List<String> {
-        val blocks = NoteBlocks.of(text = text, isDeck = isDeck, written = written)
+        val blocks = NoteBlocks.of(text, isDeck, written)
 
-        return List(size = blocks.size) {
+        return List(blocks.size) {
             text.substring(
-                startIndex = blocks.start(index = it),
-                endIndex = blocks.end(index = it)
+                blocks.start(it),
+                blocks.end(it)
             )
         }
     }
 
     // The base's reading (a76cab840), the sub-cases of tests the thirteenth review deleted that hold as CommonMark
-    // and GFM read them. Left out, a limit of the base (docs/code-review-2026-12-20.md, thirteenth and fourteenth
-    // reviews): `| a | b |⏎---` and `| [[a|b]] | c |⏎|---|---|⏎| 1 | 2 |⏎---`, titles in GFM, and indented code.
+    // and GFM read them. Left out, a limit of the base:
+    // `| a | b |⏎---` and `| [[a|b]] | c |⏎|---|---|⏎| 1 | 2 |⏎---`, titles in GFM, and indented code.
     @Test
     fun `the base's reading, dashes under a table or a list's lazy row are a divider, under a paragraph a title`() {
         val rules = listOf(
@@ -259,11 +259,11 @@ class NoteBlocksTest {
             "- | a | b |\n  | - | - |\nmore\n===\nafter\n"
         )
 
-        val read = rules.map { blocksOf(text = "$it---\nafter\n") }
+        val read = rules.map { blocksOf("$it---\nafter\n") }
 
         assertEquals(
-            expected = rules.map { listOf(it, "---\n", "after\n") } + titles.map { listOf(it) },
-            actual = read + titles.map { blocksOf(text = it) }
+            rules.map { listOf(it, "---\n", "after\n") } + titles.map { listOf(it) },
+            read + titles.map { blocksOf(it) }
         )
     }
 

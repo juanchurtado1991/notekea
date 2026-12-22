@@ -23,8 +23,8 @@ internal object ChatParameters {
         .setParallel(setup.slots)
         .setCtxSize(setup.contextTokens * setup.slots)
         .setKvUnified(true)
-        .setGpuLayers(gpuLayersOf(setup = setup))
-        .setLoadMode(loadModeOf(setup = setup))
+        .setGpuLayers(gpuLayersOf(setup))
+        .setLoadMode(loadModeOf(setup))
 
     fun rerankerOf(setup: ModelSetup): ModelParameters = LlamaParameters
         .of(modelPath = setup.rerankerPath, isOnGpu = setup.onGpu)
@@ -33,7 +33,7 @@ internal object ChatParameters {
         .setBatchSize(RERANKER_CONTEXT)
         .setUbatchSize(RERANKER_CONTEXT)
         .setGpuLayers(if (setup.onGpu) ALL_LAYERS else 0)
-        .setLoadMode(loadModeOf(setup = setup))
+        .setLoadMode(loadModeOf(setup))
 
     /** The chat model can think before it answers, unless told not to: the answers here need no thinking (3.0). */
     fun inferenceOf(messages: List<ChatMessage>, options: GenerationOptions): InferenceParameters {
@@ -45,8 +45,7 @@ internal object ChatParameters {
                         it.text
                     )
                 }
-            )
-            .withNPredict(options.maxTokens)
+            ).withNPredict(options.maxTokens)
             .withTemperature(options.temperature)
             .withSeed(options.seed)
             .withChatTemplateKwargs(mapOf(THINKING_KEY to THINKING_OFF))
@@ -73,7 +72,7 @@ internal object ChatParameters {
         }
 
         else -> {
-            GgufLayers.of(path = setup.modelPath)?.let {
+            GgufLayers.of(setup.modelPath)?.let {
                 (it * setup.gpuShare).toInt()
             } ?: ALL_LAYERS
         }

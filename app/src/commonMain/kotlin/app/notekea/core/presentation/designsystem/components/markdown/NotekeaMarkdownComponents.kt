@@ -50,8 +50,8 @@ private const val DONE_STATE = 'x'
 /** A longer code takes long enough to color to hold a frame. */
 private const val MAX_CODE_AT_ONCE = 4_000
 private val NO_LINK_EDITING = LinkEditing(
-    isEditable = { false },
-    onEdit = { _, _ -> }
+    { false },
+    { _, _ -> }
 )
 
 /**
@@ -72,26 +72,26 @@ internal fun notekeaMarkdownComponents(
             EditableLinksText(it.content, it.node, it.typography.paragraph, linkEditing)
         }
     },
-    heading1 = { Title(model = it, style = it.typography.h1, linkEditing = linkEditing) },
-    heading2 = { Title(model = it, style = it.typography.h2, linkEditing = linkEditing) },
-    heading3 = { Title(model = it, style = it.typography.h3, linkEditing = linkEditing) },
-    heading4 = { Title(model = it, style = it.typography.h4, linkEditing = linkEditing) },
-    heading5 = { Title(model = it, style = it.typography.h5, linkEditing = linkEditing) },
-    heading6 = { Title(model = it, style = it.typography.h6, linkEditing = linkEditing) },
+    heading1 = { Title(it, it.typography.h1, linkEditing) },
+    heading2 = { Title(it, it.typography.h2, linkEditing) },
+    heading3 = { Title(it, it.typography.h3, linkEditing) },
+    heading4 = { Title(it, it.typography.h4, linkEditing) },
+    heading5 = { Title(it, it.typography.h5, linkEditing) },
+    heading6 = { Title(it, it.typography.h6, linkEditing) },
     codeBlock = {
-        val depth = quoteDepth(node = it.node)
+        val depth = quoteDepth(it.node)
 
         MarkdownCodeBlock(it.content, it.node, it.typography.code) { code, language, style ->
-            val unquoted = readingMarkdown.unquoted(code = code, depth = depth)
-            HighlightedCode(unquoted, style, isDark, isAtOnce = isAsWritten, language = language)
+            val unquoted = readingMarkdown.unquoted(code, depth)
+            HighlightedCode(unquoted, style, isDark, isAsWritten, language)
         }
     },
     codeFence = {
-        val depth = quoteDepth(node = it.node)
+        val depth = quoteDepth(it.node)
 
         MarkdownCodeFence(it.content, it.node, it.typography.code) { code, language, style ->
-            val unquoted = readingMarkdown.unquoted(code = code, depth = depth)
-            HighlightedCode(unquoted, style, isDark, isAtOnce = isAsWritten, language = language)
+            val unquoted = readingMarkdown.unquoted(code, depth)
+            HighlightedCode(unquoted, style, isDark, isAsWritten, language)
         }
     },
     checkbox = {
@@ -99,22 +99,22 @@ internal fun notekeaMarkdownComponents(
             MarkdownCheckBox(it.content, it.node, it.typography.text)
         } else {
             TaskBox(
-                content = it.content,
-                node = it.node,
-                lineHeight = it.typography.text.lineHeight,
-                onClick = onTaskClick
+                it.content,
+                it.node,
+                it.typography.text.lineHeight,
+                onTaskClick
             )
         }
     },
-    blockQuote = { MarkdownQuoteOrCallout(it.content, it.node, isAsWritten = isAsWritten) },
-    alert = { MarkdownQuoteOrCallout(it.content, it.node, isAsWritten = isAsWritten) },
+    blockQuote = { MarkdownQuoteOrCallout(it.content, it.node, isAsWritten) },
+    alert = { MarkdownQuoteOrCallout(it.content, it.node, isAsWritten) },
     orderedList = { List(it, isAsWritten, linkEditing, onTaskClick) },
     unorderedList = { List(it, isAsWritten, linkEditing, onTaskClick) },
     horizontalRule = {
-        if (isAsWritten) Divider(lineHeight = it.typography.text.lineHeight) else MarkdownDivider()
+        if (isAsWritten) Divider(it.typography.text.lineHeight) else MarkdownDivider()
     },
     table = {
-        NotekeaMarkdownTable(content = it.content, node = it.node, style = it.typography.table)
+        NotekeaMarkdownTable(it.content, it.node, it.typography.table)
     }
 )
 
@@ -130,16 +130,16 @@ private fun List(
 
     if (isAsWritten) {
         NotekeaMarkdownList(
-            content = model.content,
-            node = model.node,
-            style = model.typography.text,
-            linkEditing = linkEditing ?: NO_LINK_EDITING,
-            onTaskClick = onTaskClick ?: { _, _ -> }
+            model.content,
+            model.node,
+            model.typography.text,
+            linkEditing ?: NO_LINK_EDITING,
+            onTaskClick ?: { _, _ -> }
         )
     } else if (model.node.type == MarkdownElementTypes.ORDERED_LIST) {
-        MarkdownOrderedList(model.content, model.node, model.typography.ordered, depth = depth)
+        MarkdownOrderedList(model.content, model.node, model.typography.ordered, depth)
     } else {
-        MarkdownBulletList(model.content, model.node, model.typography.bullet, depth = depth)
+        MarkdownBulletList(model.content, model.node, model.typography.bullet, depth)
     }
 }
 
@@ -149,28 +149,28 @@ private fun Divider(lineHeight: TextUnit) {
     val height = with(LocalDensity.current) { lineHeight.toDp() }
 
     Box(
-        modifier = Modifier.height(height = height),
-        contentAlignment = Alignment.Center
-    ) { MarkdownDivider(modifier = Modifier.fillMaxWidth()) }
+        Modifier.height(height),
+        Alignment.Center
+    ) { MarkdownDivider(Modifier.fillMaxWidth()) }
 }
 
 /** A heading of the note as the renderer draws it, its links edited by their button ([linkEditing]). */
 @Composable
 private fun Title(model: MarkdownComponentModel, style: TextStyle, linkEditing: LinkEditing?) {
-    val text = model.node.findChildOfType(type = MarkdownTokenTypes.ATX_CONTENT)
+    val text = model.node.findChildOfType(MarkdownTokenTypes.ATX_CONTENT)
 
     if (linkEditing == null || text == null) {
-        MarkdownHeader(content = model.content, node = model.node, style = style)
+        MarkdownHeader(model.content, model.node, style)
     } else {
         EditableLinksText(
-            content = model.content,
-            node = model.node,
+            model.content,
+            model.node,
             // The text's own line, as the editor's field writes a title in it.
-            style = model.typography.paragraph,
-            editing = linkEditing,
-            modifier = Modifier.semantics { heading() },
-            textNode = text,
-            titleStyle = SpanStyle(fontSize = style.fontSize, fontWeight = FontWeight.SemiBold)
+            model.typography.paragraph,
+            linkEditing,
+            Modifier.semantics { heading() },
+            text,
+            SpanStyle(fontSize = style.fontSize, fontWeight = FontWeight.SemiBold)
         )
     }
 }
@@ -186,25 +186,25 @@ private fun TaskBox(
     lineHeight: TextUnit,
     onClick: (index: Int, count: Int) -> Unit
 ) {
-    val boxes = remember(node) { nodesOf(node = node, types = setOf(GFMTokenTypes.CHECK_BOX)) }
+    val boxes = remember(node) { nodesOf(node, setOf(GFMTokenTypes.CHECK_BOX)) }
 
     val isDone = node
         .getTextInNode(allFileText = content)
-        .contains(char = DONE_STATE, ignoreCase = true)
+        .contains(DONE_STATE, true)
 
     val line = with(LocalDensity.current) { lineHeight.toDp() }
 
     Box(
-        modifier = Modifier
+        Modifier
             .height(height = line)
             .padding(end = NotekeaDimensions.SpacingXs),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         NotekeaCheckbox(
-            checked = isDone,
-            onClick = { onClick(boxes.indexOf(element = node), boxes.size) },
-            label = stringResource(resource = Res.string.editor_task),
-            modifier = Modifier.pointerHoverIcon(icon = PointerIcon.Hand)
+            isDone,
+            { onClick(boxes.indexOf(node), boxes.size) },
+            stringResource(Res.string.editor_task),
+            Modifier.pointerHoverIcon(PointerIcon.Hand)
         )
     }
 }
@@ -223,14 +223,14 @@ private fun HighlightedCode(
     language: String?
 ) {
     val highlights = remember(code, isDark) {
-        Highlights.Builder().theme(SyntaxThemes.default(darkMode = isDark))
+        Highlights.Builder().theme(SyntaxThemes.default(isDark))
     }
 
     MarkdownHighlightedCode(
-        code = code,
-        language = language,
-        style = style,
-        highlightsBuilder = highlights,
+        code,
+        language,
+        style,
+        highlights,
         immediate = isAtOnce && code.length <= MAX_CODE_AT_ONCE
     )
 }

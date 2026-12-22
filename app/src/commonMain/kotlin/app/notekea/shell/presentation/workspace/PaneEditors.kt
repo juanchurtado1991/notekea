@@ -27,12 +27,13 @@ internal class PaneEditors(
         val path = state.workspace.activePath ?: return
 
         if (state.kindOf(path = path) == TabKind.NOTE) {
-            panes.getOrNull(index = state.workspace.activePane)?.foot?.reveal()
+            panes.getOrNull(state.workspace.activePane)?.foot?.reveal()
         }
     }
 
     /** The editor of the pane that shows, or is about to show, the note at [path]. */
     fun of(path: RelativePath): EditorViewModel = editors[
-        workspace.state.value.workspace.paneOpening(path = path)
+        workspace.state.value.workspace
+            .paneOpening(path)
     ]
 }

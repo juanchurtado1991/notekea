@@ -58,36 +58,36 @@ internal fun EditorBanners(
     onIntent: (EditorIntent) -> Unit
 ) {
     Column(
-        modifier = Modifier.padding(
-            horizontal = NotekeaDimensions.SpacingM,
-            vertical = NotekeaDimensions.SpacingXs
+        Modifier.padding(
+            NotekeaDimensions.SpacingM,
+            NotekeaDimensions.SpacingXs
         ),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         if (state.loadError != null) {
-            ErrorBanner(message = stringResource(resource = Res.string.editor_load_failed)) {
-                BannerAction(text = stringResource(resource = Res.string.editor_retry)) {
+            ErrorBanner(stringResource(Res.string.editor_load_failed)) {
+                BannerAction(stringResource(Res.string.editor_retry)) {
                     onIntent(EditorIntent.OnRetryOpen)
                 }
             }
         }
 
-        if (state.hasConflict) ConflictBanner(onIntent = onIntent)
-        if (state.isDeleted) DeletedBanner(onIntent = onIntent)
+        if (state.hasConflict) ConflictBanner(onIntent)
+        if (state.isDeleted) DeletedBanner(onIntent)
 
         state.saveError?.let { error ->
             ErrorBanner(
-                message = stringResource(
+                stringResource(
                     Res.string.editor_save_failed,
-                    notesErrorMessage(error = error, platformConventions = platformConventions)
+                    notesErrorMessage(error, platformConventions)
                 )
             )
         }
 
         state.videoCompression?.let { compression ->
             CompressionBanner(
-                compression = compression,
-                onCancel = { onIntent(EditorIntent.OnVideoCompressionCancel) }
+                compression,
+                { onIntent(EditorIntent.OnVideoCompressionCancel) }
             )
         }
 
@@ -97,8 +97,8 @@ internal fun EditorBanners(
                 CompressError.Failed -> Res.string.video_compress_failed
             }
 
-            ErrorBanner(message = stringResource(resource = message)) {
-                BannerAction(text = stringResource(resource = Res.string.editor_close)) {
+            ErrorBanner(stringResource(message)) {
+                BannerAction(stringResource(Res.string.editor_close)) {
                     onIntent(EditorIntent.OnCompressErrorDismiss)
                 }
             }
@@ -106,12 +106,12 @@ internal fun EditorBanners(
 
         state.actionError?.let { error ->
             ErrorBanner(
-                message = notesErrorMessage(
-                    error = error,
-                    platformConventions = platformConventions
+                notesErrorMessage(
+                    error,
+                    platformConventions
                 )
             ) {
-                BannerAction(text = stringResource(resource = Res.string.editor_close)) {
+                BannerAction(stringResource(Res.string.editor_close)) {
                     onIntent(EditorIntent.OnActionErrorDismiss)
                 }
             }
@@ -123,47 +123,47 @@ internal fun EditorBanners(
 @Composable
 private fun CompressionBanner(compression: VideoCompression, onCancel: () -> Unit) {
     val label = if (compression.isDownloading) {
-        stringResource(resource = Res.string.video_compress_downloading)
+        stringResource(Res.string.video_compress_downloading)
     } else {
         stringResource(resource = Res.string.video_compress_progress, compression.name)
     }
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(
-            modifier = Modifier.weight(weight = 1f),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            Modifier.weight(1f),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             Text(
-                text = label,
+                label,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             NotekeaProgressBar(
-                label = label,
-                fraction = compression.fraction,
-                modifier = Modifier.fillMaxWidth()
+                label,
+                compression.fraction,
+                Modifier.fillMaxWidth()
             )
         }
 
         BannerAction(
-            text = stringResource(resource = Res.string.video_compress_cancel),
-            onClick = onCancel
+            stringResource(Res.string.video_compress_cancel),
+            onCancel
         )
     }
 }
 
 @Composable
 private fun ConflictBanner(onIntent: (EditorIntent) -> Unit) {
-    ErrorBanner(message = stringResource(resource = Res.string.editor_conflict_message)) {
-        BannerAction(text = stringResource(resource = Res.string.editor_load_theirs)) {
+    ErrorBanner(stringResource(Res.string.editor_conflict_message)) {
+        BannerAction(stringResource(Res.string.editor_load_theirs)) {
             onIntent(EditorIntent.OnLoadTheirs)
         }
 
-        BannerAction(text = stringResource(resource = Res.string.editor_keep_mine)) {
+        BannerAction(stringResource(Res.string.editor_keep_mine)) {
             onIntent(EditorIntent.OnKeepMine)
         }
     }
@@ -171,12 +171,12 @@ private fun ConflictBanner(onIntent: (EditorIntent) -> Unit) {
 
 @Composable
 private fun DeletedBanner(onIntent: (EditorIntent) -> Unit) {
-    ErrorBanner(message = stringResource(resource = Res.string.editor_deleted_message)) {
-        BannerAction(text = stringResource(resource = Res.string.editor_close)) {
+    ErrorBanner(stringResource(Res.string.editor_deleted_message)) {
+        BannerAction(stringResource(Res.string.editor_close)) {
             onIntent(EditorIntent.OnCloseDeleted)
         }
 
-        BannerAction(text = stringResource(resource = Res.string.editor_restore)) {
+        BannerAction(stringResource(Res.string.editor_restore)) {
             onIntent(EditorIntent.OnRestore)
         }
     }
@@ -185,10 +185,10 @@ private fun DeletedBanner(onIntent: (EditorIntent) -> Unit) {
 @Composable
 private fun BannerAction(text: String, onClick: () -> Unit) {
     NotekeaButton(
-        text = text,
-        onClick = onClick,
-        modifier = Modifier.padding(start = NotekeaDimensions.SpacingS),
-        style = NotekeaButtonStyle.SECONDARY
+        text,
+        onClick,
+        Modifier.padding(start = NotekeaDimensions.SpacingS),
+        NotekeaButtonStyle.SECONDARY
     )
 }
 
@@ -196,16 +196,16 @@ private fun BannerAction(text: String, onClick: () -> Unit) {
 @Composable
 private fun EditorBannersPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             EditorBanners(
-                state = EditorPreviewData.state().copy(
-                    loadError = NotesError.OperationFailed(path = EditorPreviewData.path.value),
+                EditorPreviewData.state().copy(
+                    loadError = NotesError.OperationFailed(EditorPreviewData.path.value),
                     hasConflict = true,
                     isDeleted = true,
-                    saveError = NotesError.OperationFailed(path = EditorPreviewData.path.value)
+                    saveError = NotesError.OperationFailed(EditorPreviewData.path.value)
                 ),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                EditorPreviewData.platformConventions,
+                {}
             )
         }
     }

@@ -17,30 +17,30 @@ private const val FILM_BYTES = 101L * 1024 * 1024
  */
 internal fun SuiteBuilder.largeFileCases() {
     automated(
-        id = "4.2-08",
-        title = "A file over 100 MB is left out of the repository, stays in the vault, and a dialog names it",
-        timeout = 2.minutes
+        "4.2-08",
+        "A file over 100 MB is left out of the repository, stays in the vault, and a dialog names it",
+        2.minutes
     ) {
         val remote = bareRemote()
-        connect(remote = remote)
-        clickIcon(label = "Close")
+        connect(remote)
+        clickIcon("Close")
 
-        RandomAccessFile(file(path = "$PLAYGROUND/$FILM").toFile(), "rw").use {
+        RandomAccessFile(file("$PLAYGROUND/$FILM").toFile(), "rw").use {
             it.setLength(FILM_BYTES)
         }
 
         // The commit comes ten seconds after this edit: the note reaching the repository says it was made.
-        Files.writeString(file(path = "$PLAYGROUND/Next.md"), "# Next\n\nWritten beside the film.\n")
+        Files.writeString(file("$PLAYGROUND/Next.md"), "# Next\n\nWritten beside the film.\n")
 
-        expectInRemote(remote = remote, path = "Next.md") { it != null }
+        expectInRemote(remote, "Next.md") { it != null }
 
-        expectText(text = "Files too large to sync")
-        expectText(text = FILM)
+        expectText("Files too large to sync")
+        expectText(FILM)
 
-        expectInRemote(remote = remote, path = FILM) { it == null }
+        expectInRemote(remote, FILM) { it == null }
 
-        click(text = "OK")
-        expectNoText(text = "Files too large to sync")
-        expectFile(path = "$PLAYGROUND/$FILM")
+        click("OK")
+        expectNoText("Files too large to sync")
+        expectFile("$PLAYGROUND/$FILM")
     }
 }

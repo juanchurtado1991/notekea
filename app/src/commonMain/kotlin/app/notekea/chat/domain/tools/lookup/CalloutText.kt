@@ -18,7 +18,7 @@ internal object CalloutText {
         var index = 0
 
         while (index < lines.size) {
-            val head = headOf(line = lines[index])
+            val head = headOf(lines[index])
 
             if (head == null) {
                 written += lines[index]
@@ -29,24 +29,27 @@ internal object CalloutText {
             val body = mutableListOf<String>()
             index++
 
-            while (isQuoted(lines = lines, index = index)) {
-                val marks = LineMarks.of(line = lines[index])
-                body += lines[index].substring(startIndex = marks.blockStart).trim()
+            while (isQuoted(lines, index)) {
+                val marks = LineMarks.of(lines[index])
+                body += lines[index].substring(marks.blockStart).trim()
                 index++
             }
 
-            written += lineOf(title = head, body = body)
+            written += lineOf(head, body)
         }
 
-        return written.joinToString(separator = "\n")
+        return written.joinToString("\n")
     }
 
     // The title a callout's first line shows ([CalloutParser]: its kind, capitalized, when it has none); null when
     // the line opens no callout.
     private fun headOf(line: String): String? {
-        if (!LineMarks.of(line = line).isCallout) return null
-        val quote = MarkdownSyntax.QUOTE_PREFIX.find(input = line)?.value.orEmpty()
-        return parser.header(line = line.substring(startIndex = quote.length))?.title
+        if (!LineMarks.of(line).isCallout) return null
+        val quote = MarkdownSyntax.QUOTE_PREFIX
+            .find(line)
+            ?.value
+            .orEmpty()
+        return parser.header(line.substring(quote.length))?.title
     }
 
     private fun isQuoted(lines: List<String>, index: Int): Boolean =
@@ -56,7 +59,7 @@ internal object CalloutText {
     private fun lineOf(title: String, body: List<String>): String {
         val text = body
             .filter { it.isNotEmpty() }
-            .joinToString(separator = " ")
+            .joinToString(" ")
 
         return "$title: $text".trimEnd()
     }

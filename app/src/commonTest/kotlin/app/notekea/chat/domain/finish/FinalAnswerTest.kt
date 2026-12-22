@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
  */
 class FinalAnswerTest {
     private val engine = FakeLlmEngine()
-    private val finalAnswer = AgentFinalAnswer(llmEngine = engine)
+    private val finalAnswer = AgentFinalAnswer(engine)
 
     @Test
     fun `what the budget kept aside and a result shown again are answered from, the loop's own lines are not`() =
@@ -26,34 +26,34 @@ class FinalAnswerTest {
 
             val answers = listOf(kept, again, above).map {
                 finalAnswer.written(
-                    task = "how much is the rent?",
-                    found = foundOf(it),
-                    summary = SUMMARY,
-                    memory = emptyList(),
-                    onText = {}
+                    "how much is the rent?",
+                    foundOf(it),
+                    SUMMARY,
+                    emptyList(),
+                    {}
                 )
             }
 
             assertEquals(
-                expected = listOf("The rent is 950 euros.", "The rent is 950 euros.", SUMMARY),
-                actual = answers.map { it.text }
+                listOf("The rent is 950 euros.", "The rent is 950 euros.", SUMMARY),
+                answers.map { it.text }
             )
         }
 
     // The first batch's web 3 (2026-12-15): a recipe with its page linked in every line was cut in its third step.
     @Test
     fun `an answer from the web has room for its links`() = runTest {
-        val long = "Mix the flour. ".repeat(n = 270).trim()
+        val long = "Mix the flour. ".repeat(270).trim()
         engine.reply = { long }
         engine.cutsReplies = true
 
         val whole = listOf(true, false).map { isFromWeb ->
             val answer = finalAnswer.written(
-                task = "how are they made?",
-                found = foundOf("read Arepas:\nMix the flour."),
-                summary = SUMMARY,
-                memory = emptyList(),
-                onText = {},
+                "how are they made?",
+                foundOf("read Arepas:\nMix the flour."),
+                SUMMARY,
+                emptyList(),
+                {},
                 isFromWeb = isFromWeb
             )
 
@@ -61,8 +61,8 @@ class FinalAnswerTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = whole
+            listOf(true, false),
+            whole
         )
     }
 
@@ -71,7 +71,7 @@ class FinalAnswerTest {
         runTest {
             // Asked whether it answers, the model says no; asked for the answer, it would apologize in its own words.
             engine.reply = { messages ->
-                val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+                val isQuestion = messages.first().text.startsWith("Say how much")
 
                 if (isQuestion) {
                     "{\"holds\": \"nothing\"}"
@@ -81,69 +81,68 @@ class FinalAnswerTest {
             }
 
             val answer = finalAnswer.written(
-                task = "¿En qué Juegos Olímpicos debutó el triatlón?",
-                found = foundOf("read Carrera/Mi primer triatlón:\nNadé 750 m en 16 minutos."),
-                summary = SUMMARY,
-                memory = emptyList(),
-                onText = {}
+                "¿En qué Juegos Olímpicos debutó el triatlón?",
+                foundOf("read Carrera/Mi primer triatlón:\nNadé 750 m en 16 minutos."),
+                SUMMARY,
+                emptyList(),
+                {}
             )
 
             assertEquals(
-                expected = FoundAnswer(text = "", held = Held.NOTHING),
-                actual = answer
+                FoundAnswer("", Held.NOTHING),
+                answer
             )
         }
 
     // Pool 11 (2026-12-16): "does anyone keep a dog?" over many notes that write of none was said to find nothing, and
     // the answer already worked out was thrown away.
     @Test
-    fun `an answer that says there is none is kept, one that says it is not known is the not found one`() =
-        runTest {
-            val none = "No one has a dog; Ana keeps two cats."
-            val unknown = "The notes do not say who has a dog."
+    fun `an answer that says there is none is kept, one that says it is not known is the not found one`() = runTest {
+        val none = "No one has a dog; Ana keeps two cats."
+        val unknown = "The notes do not say who has a dog."
 
-            // The review of 2026-12-16: made up, it answers as well as a true one.
-            val invented = "It is old Bernardo who has a dog."
+        // The review of 2026-12-16: made up, it answers as well as a true one.
+        val invented = "It is old Bernardo who has a dog."
 
-            engine.reply = { messages ->
-                when {
-                    messages.first().text.startsWith(prefix = "Say how much") -> {
-                        """{"holds":"nothing"}"""
-                    }
+        engine.reply = { messages ->
+            when {
+                messages.first().text.startsWith("Say how much") -> {
+                    """{"holds":"nothing"}"""
+                }
 
-                    messages.first().text.startsWith(prefix = "You are given what") -> {
-                        if (unknown in messages.last().text) {
-                            """{"told":"no"}"""
-                        } else {
-                            """{"told":"yes"}"""
-                        }
-                    }
-
-                    else -> {
-                        none
+                messages.first().text.startsWith("You are given what") -> {
+                    if (unknown in messages.last().text) {
+                        """{"told":"no"}"""
+                    } else {
+                        """{"told":"yes"}"""
                     }
                 }
-            }
 
-            val answers = listOf(none, unknown, invented).map {
-                finalAnswer.written(
-                    task = "does anyone keep a dog?",
-                    found = foundOf("read Neighbours/Ana:\nTwo cats."),
-                    summary = it,
-                    memory = emptyList(),
-                    onText = {}
-                )
+                else -> {
+                    none
+                }
             }
+        }
 
-            assertEquals(
-                expected = listOf(
-                    FoundAnswer(text = none, held = Held.ALL),
-                    FoundAnswer(text = "", held = Held.NOTHING),
-                    FoundAnswer(text = "", held = Held.NOTHING)
-                ),
-                actual = answers
+        val answers = listOf(none, unknown, invented).map {
+            finalAnswer.written(
+                "does anyone keep a dog?",
+                foundOf("read Neighbours/Ana:\nTwo cats."),
+                it,
+                emptyList(),
+                {}
             )
         }
+
+        assertEquals(
+            listOf(
+                FoundAnswer(none, Held.ALL),
+                FoundAnswer("", Held.NOTHING),
+                FoundAnswer("", Held.NOTHING)
+            ),
+            answers
+        )
+    }
 
     // Held-out 11 again (2026-12-16): told of the call left out, the answer written again left it out too.
     @Test
@@ -154,7 +153,7 @@ class FinalAnswerTest {
             val invented = "In Kickoff, the launch. In Vendor call, quartz for 900."
 
             engine.reply = { messages ->
-                if (messages.first().text.startsWith(prefix = "Say how much")) {
+                if (messages.first().text.startsWith("Say how much")) {
                     """{"holds":"all"}"""
                 } else {
                     some
@@ -163,22 +162,22 @@ class FinalAnswerTest {
 
             val answers = listOf(backed, invented).map { summary ->
                 finalAnswer.written(
-                    task = "october's meetings, quick summary",
-                    found = foundOf(
+                    "october's meetings, quick summary",
+                    foundOf(
                         "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
                         "search \"october\":\n- Vendor call: Quartz."
                     ),
-                    summary = summary,
-                    memory = emptyList(),
-                    onText = {},
+                    summary,
+                    emptyList(),
+                    {},
                     isOfEach = true,
                     short = "quick summary"
                 )
             }
 
             assertEquals(
-                expected = listOf(backed, some),
-                actual = answers.map { it.text }
+                listOf(backed, some),
+                answers.map { it.text }
             )
         }
 
@@ -188,24 +187,24 @@ class FinalAnswerTest {
         val some = "Kickoff: the launch."
 
         engine.reply = { messages ->
-            val isAsked = messages.first().text.startsWith(prefix = "Say how much")
+            val isAsked = messages.first().text.startsWith("Say how much")
             if (isAsked) """{"holds":"all"}""" else some
         }
 
         val answer = finalAnswer.written(
-            task = "october's meetings, quick summary",
-            found = foundOf(
+            "october's meetings, quick summary",
+            foundOf(
                 "read \"Kickoff\" (2 words):\nThe launch.",
                 "read \"Vendor call\" (1 word):\nQuartz."
             ),
-            summary = "In Vendor call, quartz.",
-            memory = emptyList(),
-            onText = {},
+            "In Vendor call, quartz.",
+            emptyList(),
+            {},
             isOfEach = true,
             short = "quick summary"
         )
 
-        assertEquals(expected = some, actual = answer.text)
+        assertEquals(some, answer.text)
     }
 
     // Held-out 11 (2026-12-16): "resumen rapido" of October's meetings lost the vendor call its conclusion told.
@@ -217,7 +216,7 @@ class FinalAnswerTest {
 
             engine.reply = { messages ->
                 when {
-                    messages.first().text.startsWith(prefix = "Say how much") -> """{"holds":"all"}"""
+                    messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
                     "left out Vendor call," in messages.last().text -> all
                     else -> some
                 }
@@ -225,22 +224,22 @@ class FinalAnswerTest {
 
             val answers = listOf(true, false).map { isOfEach ->
                 finalAnswer.written(
-                    task = "october's meetings, quick summary",
-                    found = foundOf(
+                    "october's meetings, quick summary",
+                    foundOf(
                         "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
                         "read \"Vendor call\" (2 words):\nQuartz."
                     ),
-                    summary = "In Kickoff, the launch. In Vendor call, quartz counters.",
-                    memory = emptyList(),
-                    onText = {},
+                    "In Kickoff, the launch. In Vendor call, quartz counters.",
+                    emptyList(),
+                    {},
                     isOfEach = isOfEach,
                     short = "quick summary"
                 )
             }
 
             assertEquals(
-                expected = listOf(all, some),
-                actual = answers.map { it.text }
+                listOf(all, some),
+                answers.map { it.text }
             )
         }
 
@@ -251,18 +250,18 @@ class FinalAnswerTest {
         engine.reply = { "{\"holds\": \"all\"}" }
 
         finalAnswer.written(
-            task = "move the lease to Archive",
-            found = foundOf("read Lease:\nThe rent is 950 euros."),
-            summary = "There is no Archive folder, so the lease cannot be moved.",
-            memory = emptyList(),
-            onText = {}
+            "move the lease to Archive",
+            foundOf("read Lease:\nThe rent is 950 euros."),
+            "There is no Archive folder, so the lease cannot be moved.",
+            emptyList(),
+            {}
         )
 
-        val asked = engine.generated.first().joinToString(separator = "\n") { it.text }
+        val asked = engine.generated.first().joinToString("\n") { it.text }
 
         assertEquals(
-            expected = true,
-            actual = "There is no Archive folder" in asked
+            true,
+            "There is no Archive folder" in asked
         )
     }
 
@@ -270,54 +269,53 @@ class FinalAnswerTest {
     @Test
     fun `a not found answer from what was said to answer leaves the move's own answer`() = runTest {
         engine.reply = { messages ->
-            val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+            val isQuestion = messages.first().text.startsWith("Say how much")
             if (isQuestion) "{\"holds\": \"all\"}" else "NOT_FOUND"
         }
 
         val answers = listOf("Dune, by Frank Herbert, rated 5.", "").map { summary ->
             finalAnswer.written(
-                task = "summarize my book notes",
-                found = foundOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
-                summary = summary,
-                memory = emptyList(),
-                onText = {},
+                "summarize my book notes",
+                foundOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
+                summary,
+                emptyList(),
+                {},
                 conclusion = summary.ifEmpty { "A held draft." }
             )
         }
 
         assertEquals(
-            expected = listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"),
-            actual = answers.map { it.text }
+            listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"),
+            answers.map { it.text }
         )
     }
 
     // How much was found goes with the answer: the web is offered under one that lacks something, whatever its words
     // and its language ("**Garden plan** does not specify when to plant" offered none, the second batch, 2026-12-16).
     @Test
-    fun `an answer says how much of the task was found, as the model says and not as it is worded`() =
-        runTest {
-            val held = listOf("all", "part", "some").map { said ->
-                engine.reply = { messages ->
-                    val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
-                    if (isQuestion) "{\"holds\": \"$said\"}" else LACKING
-                }
-
-                finalAnswer.written(
-                    task = "when do I plant the tomatoes?",
-                    found = foundOf("read Garden plan:\nTomatoes: bed 2"),
-                    summary = SUMMARY,
-                    memory = emptyList(),
-                    onText = {}
-                )
+    fun `an answer says how much of the task was found, as the model says and not as it is worded`() = runTest {
+        val held = listOf("all", "part", "some").map { said ->
+            engine.reply = { messages ->
+                val isQuestion = messages.first().text.startsWith("Say how much")
+                if (isQuestion) "{\"holds\": \"$said\"}" else LACKING
             }
 
-            assertEquals(
-                expected = listOf(Held.ALL, Held.PART, null).map {
-                    FoundAnswer(text = LACKING, held = it)
-                },
-                actual = held
+            finalAnswer.written(
+                "when do I plant the tomatoes?",
+                foundOf("read Garden plan:\nTomatoes: bed 2"),
+                SUMMARY,
+                emptyList(),
+                {}
             )
         }
+
+        assertEquals(
+            listOf(Held.ALL, Held.PART, null).map {
+                FoundAnswer(LACKING, it)
+            },
+            held
+        )
+    }
 
     // Fresh web 2 (2026-12-16): "a week in April" of a trip's note was told as the best time to visit Sintra: the
     // answer that did not say April was asked to be written again with it.
@@ -327,16 +325,16 @@ class FinalAnswerTest {
             engine.generated.clear()
 
             engine.reply = { messages ->
-                val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+                val isQuestion = messages.first().text.startsWith("Say how much")
                 if (isQuestion) "{\"holds\": \"part\"}" else LACKING
             }
 
             finalAnswer.written(
-                task = "when is the best time to visit Sintra?",
-                found = foundOf("read Trip to Lisbon:\nFrom 2027-04-03 to 2027-04-09. A day in Sintra."),
-                summary = "The best time is 2027-04-03, as Trip to Lisbon says.",
-                memory = emptyList(),
-                onText = {},
+                "when is the best time to visit Sintra?",
+                foundOf("read Trip to Lisbon:\nFrom 2027-04-03 to 2027-04-09. A day in Sintra."),
+                "The best time is 2027-04-03, as Trip to Lisbon says.",
+                emptyList(),
+                {},
                 isOfNoNote = isOfNoNote
             )
 
@@ -344,8 +342,8 @@ class FinalAnswerTest {
         }
 
         assertEquals(
-            expected = listOf(2, 3),
-            actual = asked
+            listOf(2, 3),
+            asked
         )
     }
 
