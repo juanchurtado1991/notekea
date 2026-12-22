@@ -1,5 +1,7 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
@@ -94,6 +96,26 @@ class ReplacedCardTest : ViewModelTestBase() {
         assertEquals(
             ActionStatus.PROPOSED,
             statusesAfter("yes").first()
+        )
+    }
+
+    // The joined request kept on the failed turn, its Retry took it for one of its own: the old card stayed pressable.
+    @Test
+    fun `a follow-up that failed and is tried again still replaces the waiting card`() = runTest(testDispatcher) {
+        failsSecond = true
+        val viewModel = started("yes")
+        listOf("create a note Groceries", "do it").forEach { ask(viewModel, it) }
+        val failed = viewModel.state.value.entries
+            .last()
+
+        failsSecond = false
+        calls = 2
+        send(viewModel, ChatIntent.OnRetry(failed.id))
+
+        assertEquals(
+            listOf<Any?>(TurnOutcome.FAILED, ActionStatus.REPLACED, ActionStatus.PROPOSED),
+            listOf<Any?>(failed.outcome) + viewModel.state.value.entries
+                .map { it.action?.status }
         )
     }
 

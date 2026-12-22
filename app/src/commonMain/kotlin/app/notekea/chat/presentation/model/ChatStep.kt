@@ -14,6 +14,5 @@ enum class ChatStep {
     COMPOSING,
 
     /** Agent mode works on a task, move after move. */
-    WORKING,
-    DONE
+    WORKING
 }

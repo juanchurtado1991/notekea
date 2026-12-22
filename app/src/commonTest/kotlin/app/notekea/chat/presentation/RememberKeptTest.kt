@@ -1,5 +1,12 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.actions.ActionProblem
+import app.notekea.chat.presentation.model.ChatIntent
+import co.touchlab.kermit.LogWriter
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
+import co.touchlab.kermit.platformLogWriter
+import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ActionStatus
@@ -33,6 +40,10 @@ class RememberKeptTest : ViewModelTestBase() {
 
                 asked.startsWith(LOOP_PROMPT) -> {
                     if (calls++ == 0) change else PROPOSE
+                }
+
+                asked == WordsQuestions.UNKEPT.system -> {
+                    """{"private":"","guess":""}"""
                 }
 
                 else -> {
@@ -79,6 +90,30 @@ class RememberKeptTest : ViewModelTestBase() {
             ),
             listOf(remembered, created, runner.ran.size, replies.first())
         )
+    }
+
+    // Remember, Forget and Trust that failed showed nothing and left no trace.
+    @Test
+    fun `a line that could not be kept is logged`() = runTest(testDispatcher) {
+        val logged = mutableListOf<String>()
+
+        Logger.setLogWriters(
+            object : LogWriter() {
+                override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
+                    logged += message
+                }
+            }
+        )
+
+        try {
+            runner.refusal = ActionProblem.NotWritten("Memory")
+            val viewModel = ready(chatViewModel(FakeLlmEngine(), runner = runner), emptyList())
+            send(viewModel, ChatIntent.OnRemember("Laura is Laura Castro"))
+        } finally {
+            Logger.setLogWriters(platformLogWriter())
+        }
+
+        assertEquals(1, logged.count { "The chat's memory was not changed" in it })
     }
 
     private companion object {

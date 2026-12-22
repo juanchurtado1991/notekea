@@ -17,7 +17,7 @@ class EntryFeedbackTest {
         1,
         "¿qué tareas tengo pendientes?",
         ChatScope.VAULT,
-        ChatStep.DONE,
+        ChatStep.WRITING,
         "Book the flights.",
         emptyList(),
         null,

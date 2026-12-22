@@ -167,10 +167,6 @@ private fun QuestionBubble(text: String) {
 
 @Composable
 private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
-    val onSourceClick = { source: AnswerSource ->
-        onIntent(ChatIntent.OnSourceClick(source))
-    }
-
     val isWriting = entry.step == ChatStep.WRITING && entry.isAnswering
 
     // The answer reads as the note's own text under its question.
@@ -180,12 +176,7 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
             { onIntent(ChatIntent.OnMemoryForget(it)) }
         )
 
-        AnswerContent(
-            entry,
-            isWriting,
-            onIntent,
-            onSourceClick
-        )
+        AnswerContent(entry, isWriting, onIntent)
 
         if (EntryFeedback.isJudged(entry)) {
             // An answer from the notes may be kept as a note; the web's has its own offer.
@@ -205,20 +196,7 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
         }
 
         if (entry.foundSources.isNotEmpty()) {
-            ChatFoundSources(
-                entry.foundSources,
-                entry.pickedSources,
-                entry.omittedSources,
-                {
-                    onIntent(
-                        ChatIntent.OnSourceToggle(entry.id, it)
-                    )
-                },
-                { domain, isTrusted ->
-                    onIntent(ChatIntent.OnSourceTrust(domain, isTrusted))
-                },
-                { onIntent(ChatIntent.OnSourcesRead(entry.id)) }
-            )
+            ChatFoundSources(entry, onIntent)
         }
     }
 }
@@ -227,8 +205,7 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 private fun AnswerContent(
     entry: ChatEntry,
     isWriting: Boolean,
-    onIntent: (ChatIntent) -> Unit,
-    onSourceClick: (AnswerSource) -> Unit
+    onIntent: (ChatIntent) -> Unit
 ) {
     val action = entry.action
 
@@ -285,17 +262,7 @@ private fun AnswerContent(
         }
 
         else -> {
-            Written(
-                entry,
-                isWriting,
-                onSourceClick,
-                { onIntent(ChatIntent.OnOfferedClick(entry.id)) },
-                { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
-                { onIntent(ChatIntent.OnWebSearch(entry.id, it)) },
-                { onIntent(ChatIntent.OnRemember(it)) },
-                { onIntent(ChatIntent.OnWebSave(entry.id, it)) },
-                { onIntent(ChatIntent.OnWebSaveClose(entry.id)) }
-            )
+            Written(entry, isWriting, onIntent)
         }
     }
 }
@@ -304,14 +271,9 @@ private fun AnswerContent(
 private fun Written(
     entry: ChatEntry,
     isWriting: Boolean,
-    onSourceClick: (AnswerSource) -> Unit,
-    onOfferedClick: () -> Unit,
-    onOptionChoose: (String) -> Unit,
-    onWebSearch: (String) -> Unit,
-    onRemember: (String) -> Unit,
-    onWebSave: (String) -> Unit,
-    onWebSaveClose: () -> Unit
+    onIntent: (ChatIntent) -> Unit
 ) {
+    val onSourceClick = { source: AnswerSource -> onIntent(ChatIntent.OnSourceClick(source)) }
     val isDone = !entry.isAnswering && (entry.sources.isNotEmpty() || entry.pages.isNotEmpty())
 
     val isWebOffered =
@@ -340,15 +302,15 @@ private fun Written(
             ChatAskedOptions(
                 entry.options,
                 remembering = entry.remembering,
-                onChoose = onOptionChoose,
-                onRemember = onRemember
+                onChoose = { onIntent(ChatIntent.OnFollowUp(entry.id, it)) },
+                onRemember = { onIntent(ChatIntent.OnRemember(it)) }
             )
         }
 
         if (isOffered) {
             NotekeaButton(
                 replyString(Res.string.chat_do_it_for_me),
-                onOfferedClick,
+                { onIntent(ChatIntent.OnOfferedClick(entry.id)) },
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -368,7 +330,7 @@ private fun Written(
         if (isWebOffered) {
             ChatWebOffer(
                 entry.question,
-                onWebSearch,
+                { onIntent(ChatIntent.OnWebSearch(entry.id, it)) },
                 entry.webTopic ?: entry.question
             )
         }
@@ -383,8 +345,8 @@ private fun Written(
             ChatWebSave(
                 entry.question,
                 entry.pages,
-                onWebSave,
-                onWebSaveClose
+                { onIntent(ChatIntent.OnWebSave(entry.id, it)) },
+                { onIntent(ChatIntent.OnWebSaveClose(entry.id)) }
             )
         }
     }

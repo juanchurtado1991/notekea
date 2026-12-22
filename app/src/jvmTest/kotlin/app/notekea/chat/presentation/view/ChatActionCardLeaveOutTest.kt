@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.view
 
+import app.notekea.chat.presentation.model.ChatIntent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,11 +28,9 @@ class ChatActionCardLeaveOutTest {
         setContent {
             NotekeaTheme(false) {
                 ChatActionCard(
+                    1,
                     action,
-                    {},
-                    {},
-                    {},
-                    onToggle = { action = toggled(action, it) }
+                    { if (it is ChatIntent.OnActionStepToggle) action = toggled(action, it.step) }
                 )
             }
         }
