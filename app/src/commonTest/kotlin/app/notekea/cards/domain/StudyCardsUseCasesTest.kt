@@ -67,7 +67,7 @@ class StudyCardsUseCasesTest {
                 3,
                 "#flashcards\n\nA new first line\nCapital of Peru::Lima <!--SR:!2026-11-14,3,250-->"
             ),
-            listOf(answered?.card?.line, store.texts[note])
+            listOf(answered?.line, store.texts[note])
         )
     }
 

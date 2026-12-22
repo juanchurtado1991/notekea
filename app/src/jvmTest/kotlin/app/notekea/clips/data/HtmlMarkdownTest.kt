@@ -2,6 +2,7 @@ package app.notekea.clips.data
 
 import app.notekea.clips.domain.FetchedPage
 import app.notekea.core.domain.Outcome
+import org.jsoup.Jsoup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -87,6 +88,20 @@ class HtmlMarkdownTest {
                 "[Columns](https://x.com/docs/columns)"
             ),
             article.value.paragraphs
+        )
+    }
+
+    // Any short raised text was taken for a footnote: "10<sup>6</sup>" was clipped as "10".
+    @Test
+    fun `an exponent stays raised, and a footnote's number is left out`() {
+        val texts = listOf(
+            "10<sup>6</sup> m<sup>2</sup>, 10<sup>-3</sup>, the 4<sup>th</sup>",
+            "Bees dance<sup>[12]</sup> and sleep<sup><a href='#note-3'>3</a></sup>."
+        ).map { HtmlInline.of(Jsoup.parseBodyFragment(it).body()) }
+
+        assertEquals(
+            listOf("10⁶ m², 10⁻³, the 4th", "Bees dance and sleep."),
+            texts
         )
     }
 }

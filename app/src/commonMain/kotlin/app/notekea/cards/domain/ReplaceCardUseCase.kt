@@ -12,7 +12,7 @@ class ReplaceCardUseCase(private val noteContentStore: NoteContentStore) {
         vaultPath: String,
         card: StudyCard,
         with: ProposedCard
-    ): AnsweredCard? = changeCard(noteContentStore, vaultPath, card) { text, found ->
+    ): StudyCard? = changeCard(noteContentStore, vaultPath, card) { text, found ->
         val content = CardFormat.replaced(text, found, with)
         content to CardFormat.cardsOf(card.note, content).firstOrNull { it.line == found.line }
     }

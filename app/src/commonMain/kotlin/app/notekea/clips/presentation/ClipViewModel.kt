@@ -62,9 +62,7 @@ class ClipViewModel(
             }
 
             is ClipIntent.OnUrlChange -> {
-                reduceDialog {
-                    it.copy(url = intent.url, error = null, hasWriteFailed = false, section = null)
-                }
+                changeUrl(intent.url)
             }
 
             ClipIntent.OnClip -> {
@@ -115,6 +113,11 @@ class ClipViewModel(
 
     private fun reduceUpdate(change: (ClipUpdateState) -> ClipUpdateState) = reduce {
         it.copy(update = change(it.update))
+    }
+
+    // The address stays the one being clipped until the clip ends: every step of it reads it.
+    private fun changeUrl(url: String) = reduceDialog {
+        if (it.isBusy) it else it.copy(url = url, error = null, hasWriteFailed = false, section = null)
     }
 
     private val url: String get() = state.value.dialog.url
@@ -193,7 +196,8 @@ class ClipViewModel(
             updateWebSources(
                 vaultPath = vaultPath,
                 target = path,
-                today = CalendarDate.today(localCalendar, clock).iso
+                today = CalendarDate.today(localCalendar, clock).iso,
+                onRewritten = { emit(ClipEffect.Rewritten(it)) }
             ).collect { step ->
                 reduceUpdate { it.copy(step = step) }
                 if (step is UpdateStep.Done) finished(step)
@@ -204,13 +208,9 @@ class ClipViewModel(
         }
     }
 
-    // The editors read the rewritten notes again, and the automatic update's next turn counts from a run that read
-    // at least one page: offline, it is tried again the next time it is looked at.
+    // The automatic update's next turn counts from a run that read at least one page: offline, it is tried again the
+    // next time it is looked at.
     private suspend fun finished(done: UpdateStep.Done) {
-        if (done.originals.isNotEmpty()) {
-            emit(ClipEffect.Rewritten(done.originals))
-        }
-
         val read = done.updated.size + done.added.size + done.unchanged
         if (read > 0 || done.failed == 0) automatic.done(vaultPath)
         reduceUpdate { it.copy(hasFailed = read == 0 && done.failed > 0) }

@@ -150,7 +150,7 @@ class TasksViewModelTest : ViewModelTestBase() {
             )
 
             assertEquals(
-                TasksEffect.NoteRewritten(PATH, TEXT),
+                TasksEffect.NoteRewritten(PATH),
                 effect
             )
 

@@ -61,8 +61,8 @@ object MemoryLines {
 
     /** Whether the note link [link] ("Goals", "Work/Goals.md") leads to the note at [path], any case. */
     fun isLinkTo(link: String, path: String): Boolean {
-        val wanted = link.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
-        val bare = path.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
+        val wanted = RelativePath.withoutMarkdownExtension(link).lowercase()
+        val bare = RelativePath.withoutMarkdownExtension(path).lowercase()
         return if ('/' in wanted) bare == wanted else bare.substringAfterLast('/') == wanted
     }
 

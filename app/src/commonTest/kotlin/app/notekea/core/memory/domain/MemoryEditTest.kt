@@ -88,13 +88,36 @@ class MemoryEditTest {
         val lau = remembered("\"Lau\" is [[Laura Méndez]]", MemorySection.PEOPLE, twoSections)
 
         assertEquals(
-            listOf(true, true, false, true),
+            listOf(true, true, true, true),
             listOf(
                 "- \"work\" is [[Work]]" in work,
                 "[[Ana Work]]" in work,
-                "[[Laura Castro]]" in lau,
+                "- \"Laura\" are [[Laura Castro]] <!-- 2026-11-15, chat: asked back -->" in lau,
                 "[[Laura Méndez]]" in lau
             )
+        )
+    }
+
+    // The whole older line was replaced, and only its first site was looked at.
+    @Test
+    fun `a site said again leaves its older line, and the others on it stay`() {
+        val sources = "# Memory\n\n## Sources\n"
+        val origin = "<!-- 2026-11-16, chat: you said -->"
+        val prose = "- Compare fao.org with who.int"
+
+        assertEquals(
+            listOf(
+                "$sources- Trusted: who.int <!-- mine -->\n- Not trusted: fao.org $origin\n",
+                "$sources- Not trusted: a.org\n- Trusted: b.org $origin\n",
+                "$sources- Trusted: fao.org $origin\n",
+                "$sources$prose\n- Trusted: fao.org $origin\n"
+            ),
+            listOf(
+                "- Trusted: fao.org, who.int <!-- mine -->" to "Not trusted: fao.org",
+                "- Not trusted: a.org, b.org" to "Trusted: b.org",
+                "- Trusted: fao.org\n- Not trusted: FAO.org" to "Trusted: fao.org",
+                prose to "Trusted: fao.org"
+            ).map { (old, new) -> remembered(new, MemorySection.SOURCES, "$sources$old\n") }
         )
     }
 

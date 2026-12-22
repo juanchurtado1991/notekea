@@ -61,9 +61,55 @@ class StudyViewModelTest : ViewModelTestBase() {
         )
     }
 
-    // The code review of 2026-11-22: the effect named the note only, so unsaved edits dropped the card's schedule.
+    // The card left the sitting as reviewed though its note was never written, and nothing said so.
     @Test
-    fun `an answer tells the editors the note's text before it, to carry their unsaved edits over`() =
+    fun `an answer the note refuses brings its card back, not reviewed, and is said until the next`() =
+        runTest(testDispatcher) {
+            engine.readiness = Outcome.Failure(LlmError.NoModel)
+            val viewModel = started()
+
+            fun answered(): List<Any?> {
+                viewModel.onIntent(StudyIntent.OnReveal)
+                viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
+                advanceUntilIdle()
+                val state = viewModel.state.value
+                return listOf(state.current?.answer, state.reviewed, state.hasFailed)
+            }
+
+            store.refused += note
+            val refused = answered()
+            store.refused -= note
+
+            assertEquals(
+                listOf(listOf<Any?>("Lima", 0, true), listOf<Any?>("Santiago", 1, false)),
+                listOf(refused, answered())
+            )
+        }
+
+    // "Use the new one" did nothing at all when the note could not be written.
+    @Test
+    fun `a new wording the note refuses is said, and stays to be tried again`() = runTest(testDispatcher) {
+        engine.reply = { messages ->
+            if ("rewrite" in messages.first().text) REWRITE else WRONG_PERU
+        }
+
+        val viewModel = started(HARD_DECK)
+        viewModel.onIntent(StudyIntent.OnRewrite)
+        advanceUntilIdle()
+
+        store.refused += note
+        viewModel.onIntent(StudyIntent.OnUseRewrite)
+        advanceUntilIdle()
+        val state = viewModel.state.value
+
+        assertEquals(
+            listOf<Any?>(true, "Which city is Peru's capital?"),
+            listOf(state.hasFailed, state.shown.rewrite?.question)
+        )
+    }
+
+    @Test
+    fun `an answer tells the editors its note was rewritten, to carry their unsaved edits over`() =
         runTest(testDispatcher) {
             engine.readiness = Outcome.Failure(LlmError.NoModel)
             val viewModel = started()
@@ -80,7 +126,7 @@ class StudyViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 listOf<StudyEffect>(
-                    StudyEffect.NoteRewritten(note, DECK)
+                    StudyEffect.NoteRewritten(note)
                 ),
                 effects
             )

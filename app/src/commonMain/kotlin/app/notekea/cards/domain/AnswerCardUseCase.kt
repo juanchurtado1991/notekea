@@ -13,7 +13,7 @@ class AnswerCardUseCase(private val noteContentStore: NoteContentStore) {
         card: StudyCard,
         answer: CardAnswer,
         today: CalendarDate
-    ): AnsweredCard? = changeCard(noteContentStore, vaultPath, card) { text, found ->
+    ): StudyCard? = changeCard(noteContentStore, vaultPath, card) { text, found ->
         val scheduled = CardSchedule.after(found, answer, today)
         CardFormat.scheduled(text, scheduled) to scheduled
     }

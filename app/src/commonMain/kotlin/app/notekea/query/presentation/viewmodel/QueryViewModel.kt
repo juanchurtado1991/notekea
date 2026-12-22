@@ -135,12 +135,7 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnCardMove -> {
-                val value = PropertyValue.Text(intent.value)
-
-                write(
-                    intent.path,
-                    NoteProperty(state.value.groupBy, value)
-                )
+                move(intent.path, intent.value)
             }
 
             is QueryIntent.OnCardAdd -> {
@@ -309,6 +304,21 @@ class QueryViewModel(
         return runQuery.withColumns(result, (query.properties + keys).distinct(), notes)
     }
 
+    // A list is on the column of its first item: that one gives way to [value], the rest stay.
+    private fun move(path: RelativePath, value: String) {
+        val groupBy = state.value.groupBy
+        val entry = notes.firstOrNull { it.file.path == path }
+        val old = entry?.metadata?.propertyNamed(groupBy)?.value
+
+        val moved = if (old is PropertyValue.Items) {
+            PropertyValue.Items((listOf(value) + old.items.drop(1)).distinct())
+        } else {
+            PropertyValue.Text(value)
+        }
+
+        write(path, NoteProperty(groupBy, moved))
+    }
+
     // A cell changes its note, whose row shows the new value at once.
     private fun write(path: RelativePath, property: NoteProperty) {
         launchGuarded(::showFailure) {
@@ -389,9 +399,7 @@ class QueryViewModel(
             return false
         }
 
-        emit(
-            QueryEffect.NoteRewritten(rewrite.path, rewrite.original)
-        )
+        emit(QueryEffect.NoteRewritten(rewrite.path))
 
         return true
     }

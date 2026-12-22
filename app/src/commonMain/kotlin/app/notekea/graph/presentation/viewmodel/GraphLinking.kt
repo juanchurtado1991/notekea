@@ -31,9 +31,7 @@ internal class GraphLinking(
             if (link != null) {
                 host.graph = host.graph?.withLink(source, target)
 
-                host.emit(
-                    GraphEffect.NoteRewritten(source, link.original)
-                )
+                host.emit(GraphEffect.NoteRewritten(source))
             }
 
             host.change {
@@ -59,13 +57,7 @@ internal class GraphLinking(
             if (isUndone) {
                 host.graph = host.graph?.withoutLink(rewrite.path, target)
 
-                // The undo starts from the text the link wrote.
-                host.emit(
-                    GraphEffect.NoteRewritten(
-                        rewrite.path,
-                        rewrite.updated
-                    )
-                )
+                host.emit(GraphEffect.NoteRewritten(rewrite.path))
             }
 
             lastLink = null

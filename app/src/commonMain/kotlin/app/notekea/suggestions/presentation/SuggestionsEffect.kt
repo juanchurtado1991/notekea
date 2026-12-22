@@ -29,11 +29,8 @@ sealed interface SuggestionsEffect {
         val folder: RelativePath
     ) : SuggestionsEffect
 
-    /** The note at [path] was written from [original]: an editor that has it open takes the new text. */
-    data class NoteRewritten(
-        val path: RelativePath,
-        val original: String
-    ) : SuggestionsEffect
+    /** The note at [path] was written: an editor that has it open takes the new text. */
+    data class NoteRewritten(val path: RelativePath) : SuggestionsEffect
 
     data class TryTip(val tip: Tip) : SuggestionsEffect
 }

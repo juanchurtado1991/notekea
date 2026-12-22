@@ -7,13 +7,14 @@ import kotlinx.coroutines.flow.flow
 /**
  * Updates the web sources under a folder or note: each clipped page is read again and, when its article changed, the
  * note's original text is replaced, keeping what was written above it; new section pages become notes in its folder and
- * index. Unreadable pages are left.
+ * index. Unreadable pages are left. Each note rewritten is told, also when the update is stopped.
  */
 class UpdateWebSourcesUseCase(private val notes: WebSourceNotes) {
     operator fun invoke(
         vaultPath: String,
         target: RelativePath,
-        today: String
+        today: String,
+        onRewritten: (path: RelativePath) -> Unit = {}
     ): Flow<UpdateStep> = flow {
         val sections = notes.sectionsOf(vaultPath, target)
 
@@ -22,7 +23,7 @@ class UpdateWebSourcesUseCase(private val notes: WebSourceNotes) {
         var report = UpdateStep.Done()
 
         sections.forEach { section ->
-            val result = UpdatedSection(section, notes, vaultPath, today).run { url ->
+            val result = UpdatedSection(section, notes, vaultPath, today, onRewritten).run { url ->
                 emit(
                     UpdateStep.Reading(
                         done,
@@ -36,7 +37,6 @@ class UpdateWebSourcesUseCase(private val notes: WebSourceNotes) {
 
             report = report.copy(
                 report.updated + result.updated,
-                report.originals + result.originals,
                 report.added + result.added,
                 report.unchanged + result.unchanged,
                 report.failed + result.failed

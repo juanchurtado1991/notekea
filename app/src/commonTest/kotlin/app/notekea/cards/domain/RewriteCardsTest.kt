@@ -107,14 +107,12 @@ class RewriteCardsTest {
             listOf<Any?>(
                 "#flashcards\n- Which city is Peru's capital?::Lima <!--source: $sentence-->\nNext",
                 true,
-                sentence,
-                "#flashcards\n- Capital of Peru::Lima <!--source: $sentence-->\n<!--SR:!2026-11-20,1,170-->\nNext"
+                sentence
             ),
             listOf(
                 store.texts[note],
-                replaced?.card?.isNew,
-                replaced?.card?.source,
-                replaced?.original
+                replaced?.isNew,
+                replaced?.source
             )
         )
     }

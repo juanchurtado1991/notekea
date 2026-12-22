@@ -34,6 +34,7 @@ import app.notekea.core.presentation.readableDate
 import app.notekea.resources.Res
 import app.notekea.resources.study_done
 import app.notekea.resources.study_empty
+import app.notekea.resources.study_failed
 import app.notekea.resources.study_next
 import app.notekea.resources.study_title
 import org.jetbrains.compose.resources.stringResource
@@ -89,6 +90,13 @@ fun StudyContent(
                     state.allDue,
                     { onIntent(StudyIntent.OnDeckChoose(it)) },
                     state.deck
+                )
+            }
+
+            if (state.hasFailed) {
+                NotekeaMutedText(
+                    stringResource(Res.string.study_failed),
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
 

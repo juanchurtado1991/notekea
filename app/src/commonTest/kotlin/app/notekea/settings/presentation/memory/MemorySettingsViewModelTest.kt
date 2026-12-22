@@ -129,6 +129,20 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
         )
     }
 
+    // A note that could not be read was taken for a missing one, and a field replaced all of it.
+    @Test
+    fun `a memory note that cannot be read is left as it is, and said`() = runTest(testDispatcher) {
+        store.texts[MemoryNote.PATH] = note
+        store.unreadable += MemoryNote.PATH
+        val viewModel = viewModelOf()
+
+        viewModel.onIntent(MemorySettingsIntent.OnFieldCommit(MemoryField.COUNTRY, "Colombia"))
+        advanceUntilIdle()
+
+        assertEquals(note, store.texts[MemoryNote.PATH])
+        assertEquals(true, viewModel.state.value.hasFailed)
+    }
+
     // Both edits read and wrote the whole note at once, so one was lost.
     @Test
     fun `a learnt line forgotten while a field is saved keeps both changes`() = runTest(testDispatcher) {

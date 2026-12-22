@@ -3,8 +3,8 @@ package app.notekea.core.memory.domain
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
- * Lines put into or taken out of the memory note. A line that says what a name means replaces the one before, so two
- * lines never disagree.
+ * Lines put into or taken out of the memory note. What a line says of a name or a site replaces what was said of it
+ * before, so two lines never disagree; the others on the older line stay.
  */
 object MemoryEdit {
     const val TITLE = "# Memory"
@@ -15,10 +15,16 @@ object MemoryEdit {
 
         val lines = note.ifBlank { "$TITLE\n" }.trimEnd().lines()
 
-        val clash = clashOf(lines, line, section)
+        val sections = MemoryNote.sectionsOf(lines)
+
+        val cleared = lines.mapIndexed { index, old ->
+            if (sections[index] == section) without(old, line, section) else old
+        }
+
+        val clash = lines.indices.firstOrNull { cleared[it] != lines[it] }
 
         if (clash != null) {
-            return replacing(lines, clash, written)
+            return (cleared.take(clash + 1) + written + cleared.drop(clash + 1)).filterNotNull().joined()
         }
 
         val heading = lines.indexOfFirst {
@@ -91,62 +97,36 @@ object MemoryEdit {
         return if (kept.size == lines.size) note else kept.joined()
     }
 
-    /**
-     * The index of the line of [section] that [new] says again, or null; only a line under the same heading can clash.
-     */
-    private fun clashOf(lines: List<String>, new: String, section: MemorySection): Int? {
-        val sections = MemoryNote.sectionsOf(lines)
+    // [old] without what [new] says again: its names in People and names, its site in Sources; null when it says
+    // nothing else.
+    private fun without(old: String, new: String, section: MemorySection): String? {
+        val text = textOf(old) ?: return old
 
-        return lines.indices.firstOrNull {
-            sections[it] == section && isClash(lines[it], new, section)
-        }
-    }
-
-    // A name said again in People and names, whichever of a line's names it is, or the same site again in Sources.
-    private fun isClash(old: String, new: String, section: MemorySection): Boolean {
-        val text = textOf(old) ?: return false
-
-        return when (section) {
+        val kept = when (section) {
             MemorySection.PEOPLE -> {
-                val before = namesOf(text)
-                val after = namesOf(new)
-
-                before.any {
-                    it in after
-                }
+                lineOf(text).without(lineOf(new).names.map { it.said.lowercase() }.toSet())
             }
 
             MemorySection.SOURCES -> {
-                val before = SiteLine.namedIn(text).firstOrNull()
-                val after = SiteLine.namedIn(new).firstOrNull()
-                before != null && before.equals(after, true)
+                val site = SiteLine.namedIn(new).firstOrNull() ?: return old
+                SiteLine.without(text, site)
             }
 
             else -> {
-                false
+                text
             }
         }
+
+        return kept?.let { old.replaceFirst(text, it) }
     }
 
-    private fun namesOf(text: String): Set<String> = MemoryLine(
-        section = MemorySection.PEOPLE,
-        text = text,
-        origin = null
-    ).names
-        .map { it.said.lowercase() }
-        .toSet()
+    private fun lineOf(text: String): MemoryLine = MemoryLine(MemorySection.PEOPLE, text, null)
 
     private fun textOf(written: String): String? = LineMarks
         .of(written.trim())
         .bulletText
         ?.replace(regex = MemoryNote.ORIGIN, replacement = "")
         ?.trim()
-
-    private fun replacing(
-        lines: List<String>,
-        at: Int,
-        written: String
-    ): String = (lines.take(n = at) + written + lines.drop(at + 1)).joined()
 
     private fun List<String>.joined(): String = joinToString(separator = "\n") + "\n"
 }
