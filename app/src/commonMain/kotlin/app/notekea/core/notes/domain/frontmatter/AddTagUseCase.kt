@@ -9,7 +9,8 @@ import app.notekea.core.notes.domain.links.RewriteProblem
 
 /**
  * Adds a tag to those the note's text holds now, not an index that may lag, under their key in any case, so two tags
- * added in a row both stay. Null when the note has the tag already.
+ * added in a row both stay. Null when the note has the tag already; tags written in a way only the source can edit are
+ * left as they are.
  */
 class AddTagUseCase(
     private val noteContentStore: NoteContentStore,
@@ -27,11 +28,9 @@ class AddTagUseCase(
             .of(NoteDocument.fromText(original).header)
             ?.blockNamed(key = KnownProperty.TAGS.key)
 
-        val held = when (val value = block?.let { FrontmatterReader().valueOf(it) }) {
-            is PropertyValue.Items -> value.items
-            is PropertyValue.Text -> listOf(value.text)
-            else -> emptyList()
-        }.filter { it.isNotBlank() }
+        val value = block?.let { FrontmatterReader().valueOf(it) }
+        if (value is PropertyValue.Other) return Outcome.Failure(RewriteProblem.Unreadable)
+        val held = (value as? PropertyValue.Items)?.items.orEmpty().filter { it.isNotBlank() }
 
         if (held.any { it.equals(tag, true) }) return Outcome.Success(null)
 

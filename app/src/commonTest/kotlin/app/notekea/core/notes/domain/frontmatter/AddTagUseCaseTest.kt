@@ -4,6 +4,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
+import app.notekea.core.notes.domain.links.RewriteProblem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,6 +57,35 @@ class AddTagUseCaseTest {
         assertEquals(
             "---\ntags:\n  - scifi\n---\nDune\n",
             store.texts[NOTE]
+        )
+    }
+
+    // Tags Prettier wraps over two lines read as none, so the one added took their place.
+    @Test
+    fun `tags in a list over several lines keep theirs, their quotes and the new one`() = runTest {
+        store.texts[NOTE] = "---\ntags: [\n  reading, # mine\n  \"to read\"\n]\nrating: 4\n---\nDune\n"
+
+        addTag(VAULT, NOTE, "scifi")
+
+        assertEquals(
+            "---\ntags: [reading, \"to read\", scifi]\nrating: 4\n---\nDune\n",
+            store.texts[NOTE]
+        )
+    }
+
+    @Test
+    fun `tags only the source can edit are left as they are, and it is said`() = runTest {
+        val notes = listOf("tags:\n  - reading\n  - a long\n    one", "tags: |\n  reading")
+            .map { "---\n$it\n---\nDune\n" }
+
+        val left = notes.map { note ->
+            store.texts[NOTE] = note
+            addTag(VAULT, NOTE, "scifi") to store.texts[NOTE]
+        }
+
+        assertEquals(
+            notes.map { Outcome.Failure(RewriteProblem.Unreadable) to it },
+            left
         )
     }
 
