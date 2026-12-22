@@ -1,17 +1,12 @@
 package app.notekea.ktlint.rules
 
 import app.notekea.ktlint.rules.NotekeaRuleSetProvider.Companion.RULE_SET_ID
-import app.notekea.ktlint.rules.NotekeaRuleSetProvider.Companion.RULE_SET_MAINTAINER
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.EQ
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.FUN
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.PROPERTY
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.PROPERTY_ACCESSOR
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.STRING_TEMPLATE
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.WHITE_SPACE
-import com.pinterest.ktlint.rule.engine.core.api.Rule
-import com.pinterest.ktlint.rule.engine.core.api.Rule.VisitorModifier.RunAfterRule.Mode.REGARDLESS_WHETHER_RUN_AFTER_RULE_IS_LOADED_OR_DISABLED
-import com.pinterest.ktlint.rule.engine.core.api.RuleAutocorrectApproveHandler
-import com.pinterest.ktlint.rule.engine.core.api.RuleId
 import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfig
 import com.pinterest.ktlint.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import com.pinterest.ktlint.rule.engine.core.api.ifAutocorrectAllowed
@@ -22,19 +17,7 @@ import org.jetbrains.kotlin.com.intellij.lang.ASTNode
  * its first line fits, on the next line otherwise. Three or more operands of `&&` or `||` always start on the next
  * line, and a comment or a raw string of several lines stays where it is.
  */
-class ExpressionOnAssignmentLineRule :
-    Rule(
-        RuleId(RULE_ID),
-        About(RULE_SET_MAINTAINER),
-        setOf(
-            VisitorModifier.RunAfterRule(
-                RuleId("$RULE_SET_ID:parameters-layout"),
-                REGARDLESS_WHETHER_RUN_AFTER_RULE_IS_LOADED_OR_DISABLED
-            )
-        ),
-        setOf(MAX_LINE_LENGTH_PROPERTY)
-    ),
-    RuleAutocorrectApproveHandler {
+class ExpressionOnAssignmentLineRule : NotekeaRule(RULE_ID, setOf(MAX_LINE_LENGTH_PROPERTY)) {
     private val assignmentOwners = setOf(
         FUN,
         PROPERTY,

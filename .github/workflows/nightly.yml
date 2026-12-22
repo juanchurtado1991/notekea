@@ -31,10 +31,7 @@ jobs:
       # check, and the tests that load the bundled embedding model, which pull requests skip (ARCHITECTURE.md).
       - name: Lint, test and coverage
         shell: bash
-        # macOS runners have 7 GB: the Kotlin daemon (2 GB) ran out compiling androidMain beside Gradle's 4 GB, so
-        # there the compiler runs inside Gradle's daemon.
-        env:
-          KOTLIN_STRATEGY: ${{ runner.os == 'macOS' && '-Pkotlin.compiler.execution.strategy=in-process' || '' }}
+        # KOTLIN_STRATEGY: set by the setup action on macOS.
         run: ./gradlew $KOTLIN_STRATEGY check koverVerify :app:modelTest --continue --console=plain
 
       - name: Smoke runs with memory

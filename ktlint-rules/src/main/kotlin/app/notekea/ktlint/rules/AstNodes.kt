@@ -2,25 +2,11 @@ package app.notekea.ktlint.rules
 
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.ANDAND
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.BINARY_EXPRESSION
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.BLOCK
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.BLOCK_COMMENT
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.CLASS_BODY
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.CONDITION
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.DOT_QUALIFIED_EXPRESSION
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.EOL_COMMENT
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.FUNCTION_LITERAL
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.KDOC
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.LOOP_RANGE
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.OPERATION_REFERENCE
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.OROR
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.SAFE_ACCESS_EXPRESSION
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.STRING_TEMPLATE
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.VALUE_ARGUMENT
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.VALUE_ARGUMENT_NAME
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.WHEN
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.WHEN_CONDITION_IN_RANGE
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.WHEN_CONDITION_WITH_EXPRESSION
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.WHEN_ENTRY
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.WHITE_SPACE
 import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.com.intellij.psi.impl.source.tree.LeafPsiElement
@@ -30,39 +16,15 @@ internal const val INDENT = "    "
 internal const val LINE_BREAK = "\n"
 internal const val MIN_LOGICAL_OPERANDS = 3
 
-internal val chainTypes = setOf(
-    DOT_QUALIFIED_EXPRESSION,
-    SAFE_ACCESS_EXPRESSION
-)
 internal val commentTypes = setOf(
     BLOCK_COMMENT,
     EOL_COMMENT,
     KDOC
 )
-private val callbackName = Regex("on[A-Z0-9]\\w*")
-private val conditionTypes = setOf(
-    CONDITION,
-    LOOP_RANGE,
-    WHEN_CONDITION_IN_RANGE,
-    WHEN_CONDITION_WITH_EXPRESSION
-)
-private val conditionBoundaries = setOf(
-    BLOCK,
-    CLASS_BODY,
-    FUNCTION_LITERAL
-)
 private val logicalOperators = setOf(
     ANDAND,
     OROR
 )
-
-internal fun ASTNode.ancestors(): Sequence<ASTNode> = generateSequence(treeParent) {
-    it.treeParent
-}
-
-internal fun ASTNode.codeChildren(): List<ASTNode> = getChildren(null).filter {
-    it.elementType != WHITE_SPACE && it.elementType !in commentTypes
-}
 
 internal fun ASTNode.firstLeaf(): ASTNode = generateSequence(this) {
     it.firstChildNode
@@ -90,10 +52,6 @@ internal fun ASTNode.lineIndent(): String {
     return lineBreak?.text?.substringAfterLast(LINE_BREAK).orEmpty()
 }
 
-internal fun ASTNode.isInsideString(): Boolean = ancestors().any {
-    it.elementType == STRING_TEMPLATE
-}
-
 internal fun ASTNode.isLogicalExpression(): Boolean = elementType == BINARY_EXPRESSION &&
     findChildByType(OPERATION_REFERENCE)?.firstChildNode?.elementType in logicalOperators
 
@@ -104,13 +62,6 @@ internal fun ASTNode.logicalOperators(): List<ASTNode> = getChildren(null).flatM
         child.isLogicalExpression() -> child.logicalOperators()
         else -> emptyList()
     }
-}
-
-/** Whether the lambda is the value of a named argument that is a callback: `onClick = { … }`. */
-internal fun ASTNode.isCallbackLambda(): Boolean {
-    val argument = treeParent?.treeParent?.takeIf { it.elementType == VALUE_ARGUMENT }
-    val name = argument?.findChildByType(VALUE_ARGUMENT_NAME)?.text.orEmpty()
-    return callbackName.matches(name)
 }
 
 internal fun ASTNode.fileNode(): ASTNode = generateSequence(this) { it.treeParent }.last()
@@ -129,58 +80,23 @@ internal fun ASTNode.lineLengthUpToEnd(): Int {
         )
 }
 
-/** The length of the node's first line before the node starts. */
-internal fun ASTNode.lineLengthBefore(): Int = firstLeaf().lineLengthUpToEnd() - firstLeaf().textLength
-
 /** The text that follows the node on the line it ends on. */
 internal fun ASTNode.restOfLine(): String {
     val end = startOffset + textLength
     return fileNode().text.substring(startIndex = end).substringBefore(LINE_BREAK)
 }
 
-/**
- * Whether the node is part of a condition: of an `if`, a loop or a `when`, or an operand of `&&` or `||`.
- * A lambda or a block inside the condition starts ordinary code again.
- */
-internal fun ASTNode.isInCondition(): Boolean {
-    var child = this
-    ancestors().forEach { ancestor ->
-        val isSubject = ancestor.elementType == WHEN && child.elementType != WHEN_ENTRY
-        when {
-            ancestor.elementType in conditionBoundaries -> return false
-            ancestor.elementType in conditionTypes || isSubject || ancestor.isLogicalExpression() -> return true
-        }
-        child = ancestor
-    }
-    return false
-}
-
-/**
- * How many lines of [text] hold code or words: a blank line and a line of brackets alone do not count, so a limit
- * on length does not depend on how the code is laid out.
- */
-internal fun codeLineCount(text: String): Int = text
-    .lineSequence()
-    .count { line -> line.any(Char::isLetterOrDigit) }
-
 /** Puts the node at the start of a new line indented by [indent]. */
 internal fun ASTNode.moveToNewLine(indent: String) {
     setWhiteSpaceBefore(LINE_BREAK + indent)
 }
 
-/** Joins the node to what stands before it, leaving [text] between them (nothing by default). */
-internal fun ASTNode.setWhiteSpaceBefore(text: String = "") {
-    val leaf = firstLeaf()
-    val previous = leaf.previousLeaf()
-    when {
-        previous?.elementType == WHITE_SPACE && text.isEmpty() -> previous.treeParent.removeChild(
-            previous
-        )
-
-        previous?.elementType == WHITE_SPACE -> (previous as LeafPsiElement).rawReplaceWithText(
-            text
-        )
-
-        text.isNotEmpty() -> treeParent.addChild(PsiWhiteSpaceImpl(text), this)
+/** Puts [text] (never empty) between the node and what stands before it. */
+internal fun ASTNode.setWhiteSpaceBefore(text: String) {
+    val previous = firstLeaf().previousLeaf()
+    if (previous?.elementType == WHITE_SPACE) {
+        (previous as LeafPsiElement).rawReplaceWithText(text)
+    } else {
+        treeParent.addChild(PsiWhiteSpaceImpl(text), this)
     }
 }
