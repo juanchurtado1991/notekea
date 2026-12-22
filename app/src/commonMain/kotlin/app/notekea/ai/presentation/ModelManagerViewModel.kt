@@ -9,6 +9,7 @@ import app.notekea.ai.domain.ModelInstaller
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.ai.domain.ModelStorage
 import app.notekea.ai.domain.RecommendModelUseCase
+import app.notekea.core.domain.Outcome
 import app.notekea.core.presentation.BaseViewModel
 
 /**
@@ -134,7 +135,8 @@ class ModelManagerViewModel(
             // Review 2026-12-11: deleting the last model during another size's download took the reranker, which
             // that download had skipped as installed, and it finished without one.
             val isInstalling = installer.session.value != null
-            deleteModel(size, isInstalling)
+            val deleted = deleteModel(size, isInstalling)
+            reduce { it.copy(hasChangeFailed = deleted is Outcome.Failure) }
             load()
         }
     }

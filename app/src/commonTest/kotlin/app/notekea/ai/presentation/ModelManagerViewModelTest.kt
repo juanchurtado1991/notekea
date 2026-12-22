@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Settings → AI model: the recommended size first, then what the person does with each size. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -173,6 +174,20 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
             ModelStatus.NotInstalled,
             viewModel.state.value.statusOf(ModelSize.STANDARD)
         )
+    }
+
+    @Test
+    fun `a model that cannot be deleted says the change failed`() = runTest(testDispatcher) {
+        storage.installed += ModelCatalogs.medium.file.fileName
+        storage.locked += ModelCatalogs.medium.file.fileName
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(ModelManagerIntent.OnDeleteAsk(ModelSize.STANDARD))
+        viewModel.onIntent(ModelManagerIntent.OnDeleteConfirm)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.hasChangeFailed)
     }
 
     @Test

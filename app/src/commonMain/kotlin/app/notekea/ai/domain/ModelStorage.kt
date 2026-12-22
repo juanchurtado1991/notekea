@@ -21,6 +21,6 @@ interface ModelStorage {
     /** Checks the downloaded bytes against [ModelFile.sha256] and installs them, or deletes them when they differ. */
     suspend fun verifyAndInstall(file: ModelFile): Outcome<Unit, ModelError>
 
-    /** Deletes [file], installed or partly downloaded. */
-    suspend fun delete(file: ModelFile)
+    /** Deletes [file], installed or partly downloaded; a failure when the disk keeps it, as one in use on Windows. */
+    suspend fun delete(file: ModelFile): Outcome<Unit, ModelError>
 }

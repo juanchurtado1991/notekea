@@ -68,10 +68,14 @@ class NioModelStorage(
         }
     }
 
-    override suspend fun delete(file: ModelFile) {
-        withContext(dispatchers.io) {
+    override suspend fun delete(file: ModelFile): Outcome<Unit, ModelError> = withContext(dispatchers.io) {
+        try {
             Files.deleteIfExists(modelFolder.installed(file))
             Files.deleteIfExists(modelFolder.partial(file))
+            Outcome.Success(Unit)
+        } catch (exception: IOException) {
+            logger.w(exception) { "Could not delete ${file.fileName}" }
+            Outcome.Failure(ModelError.Storage)
         }
     }
 

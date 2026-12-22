@@ -108,6 +108,27 @@ class CoroutineModelInstallerTest {
         assertNull(activeModelStore.kept.value)
     }
 
+    // Windows keeps a file in use: the failure went past the port, uncaught, and closed the app.
+    @Test
+    fun `cancelling a download whose file cannot be deleted ends it, and another can start`() = runTest(
+        testDispatcher
+    ) {
+        downloader.held += ModelCatalogs.small.file.fileName
+        storage.locked += ModelCatalogs.small.file.fileName
+        installer.start(ModelCatalogs.small)
+        advanceUntilIdle()
+        installer.cancel()
+        advanceUntilIdle()
+        val cancelled = installer.session.value
+        installer.start(ModelCatalogs.medium)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(null, ModelSize.STANDARD),
+            listOf(cancelled, activeModelStore.kept.value)
+        )
+    }
+
     @Test
     fun `a failure stays on show until the next try`() = runTest(testDispatcher) {
         downloader.failing += ModelCatalogs.reranker.fileName
