@@ -3,6 +3,7 @@ package app.notekea.editor.presentation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,6 +20,8 @@ import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.KeepBeforeWindowClose
+import app.notekea.core.presentation.platform.LocalWindowCloseGuard
+import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.model.EditorEffect
@@ -63,7 +66,11 @@ fun EditorScreen(
         viewModel::onIntent
     }
 
+    // The title and properties half typed in the header, committed before their note gives way to another.
+    val drafts = remember(viewModel) { WindowCloseGuard() }
+
     LaunchedEffect(notePath) {
+        drafts.beforeClose()
         callbacks.onBeforeOpen(notePath)
         viewModel.onIntent(EditorIntent.OnOpen(notePath))
     }
@@ -89,26 +96,29 @@ fun EditorScreen(
     }
 
     KeepBeforeWindowClose {
+        val isDraftKept = drafts.beforeClose()
         val flushed = CompletableDeferred<Boolean>()
         viewModel.onIntent(EditorIntent.OnFlushRequest(flushed))
-        flushed.await()
+        flushed.await() && isDraftKept
     }
 
-    EditorContent(
-        state,
-        viewModel.buffer,
-        platformConventions,
-        onIntent,
-        modifier,
-        textFocusRequester,
-        pane.tracker,
-        outlineFocus.takeIf { isActive },
-        footer.takeIf { isActive },
-        pane.foot,
-        dayNeighbors,
-        isBookmarked,
-        pane.scrollMemory
-    )
+    CompositionLocalProvider(LocalWindowCloseGuard provides drafts) {
+        EditorContent(
+            state,
+            viewModel.buffer,
+            platformConventions,
+            onIntent,
+            modifier,
+            textFocusRequester,
+            pane.tracker,
+            outlineFocus.takeIf { isActive },
+            footer.takeIf { isActive },
+            pane.foot,
+            dayNeighbors,
+            isBookmarked,
+            pane.scrollMemory
+        )
+    }
 }
 
 @Composable

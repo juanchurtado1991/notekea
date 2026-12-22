@@ -88,6 +88,8 @@ internal fun PropertiesView(
     val properties = (content as? FrontmatterContent.Properties)?.properties.orEmpty()
     val keys = properties.map(NoteProperty::key)
 
+    fun edit(edit: PropertyIntent) = onIntent(PropertyIntent.OnFormEdit(state.visit, edit))
+
     FlowRow(
         modifier.fillMaxWidth(),
         Arrangement.spacedBy(NotekeaDimensions.SpacingS),
@@ -101,7 +103,7 @@ internal fun PropertiesView(
                     it,
                     keys,
                     state.propertyPreferences.statuses,
-                    onIntent,
+                    ::edit,
                     state.today
                 )
             }
@@ -109,7 +111,7 @@ internal fun PropertiesView(
 
         AddPropertyRow(
             state.propertyChoices,
-            onIntent,
+            ::edit,
             { onIntent(PropertyIntent.OnSourceToggle) }
         )
     }

@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.memory.domain.MemoryField
@@ -84,11 +83,8 @@ internal fun MemorySettings(
     // Read again each time the page shows: the chat may have remembered something since.
     LaunchedEffect(Unit) { onIntent(MemorySettingsIntent.OnShown) }
 
-    val focusManager = LocalFocusManager.current
-
-    // A field commits as it loses the focus, which closing the window alone does not take from it.
+    // Registered before the fields', so it runs after them: what they commit is written.
     BeforeWindowClose {
-        focusManager.clearFocus()
         val done = CompletableDeferred<Unit>()
         onIntent(MemorySettingsIntent.OnFlushRequest(done))
         done.await()

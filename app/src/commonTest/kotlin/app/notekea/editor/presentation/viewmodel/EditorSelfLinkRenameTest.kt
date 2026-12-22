@@ -175,8 +175,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
     /** The title renames the note, then the tree updates the links to it, its own included. */
     private fun TestScope.rename() {
-        viewModel.onIntent(EditorIntent.OnTitleCommit("Reina"))
-        runCurrent()
+        commitTitle("Reina")
         store.texts[RENAMED] = store.texts.getValue(RENAMED).replace("Arepas", "Reina")
         viewModel.onIntent(EditorIntent.OnNoteRewritten(RENAMED))
         runCurrent()

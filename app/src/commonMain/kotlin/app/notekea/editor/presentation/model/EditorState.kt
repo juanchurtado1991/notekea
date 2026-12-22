@@ -48,7 +48,9 @@ data class EditorState(
     // What the note the quick switcher picks is for, while it is open for the editor.
     val pickerPurpose: PickerPurpose? = null,
     // A note tagged as a deck shows its study cards as cards.
-    val isDeck: Boolean = false
+    val isDeck: Boolean = false,
+    // Counts the notes opened: what is typed in the title or a property belongs to one visit, a rename included.
+    val visit: Int = 0
 ) {
     /** What "Add property" offers: the note's property names, as its frontmatter has them, and the custom ones. */
     val propertyChoices: PropertyChoices

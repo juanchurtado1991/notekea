@@ -7,6 +7,12 @@ import app.notekea.core.preferences.domain.CustomProperty
 
 /** What the user did in the properties above the note. */
 sealed interface PropertyIntent : EditorIntent {
+    /** [edit] was made in the form shown in [visit]; ignored once another note is open. */
+    data class OnFormEdit(
+        val visit: Int,
+        val edit: PropertyIntent
+    ) : PropertyIntent
+
     /** A property's value was edited. */
     data class OnValueChange(
         val key: String,
