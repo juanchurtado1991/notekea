@@ -40,6 +40,17 @@ class WindowCloseGuardTest {
     }
 
     @Test
+    fun `a window that failed is never asked, and a question it was showing no longer holds the close`() = runTest {
+        guard.register { false }
+        val asking = async { guard.mayClose() }
+        runCurrent()
+
+        guard.stopAsking()
+
+        assertEquals(true to true, asking.await() to guard.mayClose())
+    }
+
+    @Test
     fun `closing asks only when a handler could not keep its text, and does as answered`() = runTest {
         var isKept = true
         guard.register { isKept }

@@ -20,6 +20,9 @@ class WindowCloseGuard {
     var question by mutableStateOf<CompletableDeferred<Boolean>?>(null)
         private set
 
+    // Whether nobody can answer [question]: the window that shows it failed.
+    private var isUnanswerable = false
+
     /** Runs every registered handler, the most recent first; false when one could not keep the person's text. */
     suspend fun beforeClose(): Boolean = handlers
         .asReversed()
@@ -29,7 +32,7 @@ class WindowCloseGuard {
 
     /** [beforeClose], asking when text would be lost: whether to close. */
     suspend fun mayClose(): Boolean {
-        if (beforeClose()) return true
+        if (beforeClose() || isUnanswerable) return true
         val asked = CompletableDeferred<Boolean>()
         question = asked
 
@@ -38,6 +41,12 @@ class WindowCloseGuard {
         } finally {
             question = null
         }
+    }
+
+    /** The window failed and can draw nothing: a close asks no more, and one already asking goes on. */
+    fun stopAsking() {
+        isUnanswerable = true
+        question?.complete(true)
     }
 
     /** [handler] says whether it kept everything it holds. */
