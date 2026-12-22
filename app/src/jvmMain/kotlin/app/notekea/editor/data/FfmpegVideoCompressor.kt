@@ -11,6 +11,7 @@ import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
@@ -19,7 +20,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
-import kotlinx.coroutines.flow.catch
 
 /**
  * [VideoCompressor] with FFmpeg ([FfmpegTool], installed by [FfmpegInstaller] in its tools folder the first time):
