@@ -97,6 +97,16 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `an address written with its token shows without it, and the token as saved`() = runTest(testDispatcher) {
+        val state = connect(viewModel(), "https://secret@example.com/notes.git")
+
+        assertEquals(
+            listOf<Any?>(URL, true, "secret"),
+            listOf(state.url, state.hasToken, tokens.tokens[URL])
+        )
+    }
+
+    @Test
     fun `a refused token is told, and Stop syncing forgets the vault's settings`() = runTest(testDispatcher) {
         repository.connectError = SyncError.AuthFailed
         val viewModel = viewModel()
