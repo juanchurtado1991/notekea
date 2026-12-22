@@ -152,17 +152,19 @@ internal class EditorVideos(
             it.copy(videoCompression = VideoCompression(name), compressError = null)
         }
 
-        coroutineScope {
-            compression = launch {
-                tools
-                    .videoCompressor
-                    .compress(source = source.absolutePath, maxBytes = FileLimits.MAX_SYNCED_BYTES)
-                    .collect { step -> small = onCompressStep(step) ?: small }
+        try {
+            coroutineScope {
+                compression = launch {
+                    tools
+                        .videoCompressor
+                        .compress(source = source.absolutePath, maxBytes = FileLimits.MAX_SYNCED_BYTES)
+                        .collect { step -> small = onCompressStep(step) ?: small }
+                }
             }
+        } finally {
+            compression = null
+            host.reduce { it.copy(videoCompression = null) }
         }
-
-        compression = null
-        host.reduce { it.copy(videoCompression = null) }
 
         return small
     }

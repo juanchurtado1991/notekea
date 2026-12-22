@@ -1,6 +1,7 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.FakeAppDispatchers
+import app.notekea.editor.domain.CompressError
 import app.notekea.editor.domain.CompressStep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -42,6 +43,15 @@ class FfmpegVideoCompressorTest {
     }
 
     @Test
+    fun `an FFmpeg that cannot start is a failed compression`() = whereShellRuns {
+        val compressor = compressorWith(TOO_BIG, isRunnable = false)
+
+        val steps = runBlocking { compressor.compress(source.toString(), MAX_BYTES).toList() }
+
+        assertEquals(listOf<CompressStep>(CompressStep.Failed(CompressError.Failed)), steps)
+    }
+
+    @Test
     fun `a cancelled compression stops FFmpeg and leaves no copy`() = whereShellRuns {
         val compressor = compressorWith(SLOW_THEN_WRITES)
 
@@ -79,13 +89,13 @@ class FfmpegVideoCompressorTest {
         test()
     }
 
-    private fun compressorWith(script: String): FfmpegVideoCompressor {
+    private fun compressorWith(script: String, isRunnable: Boolean = true): FfmpegVideoCompressor {
         val tools = root.resolve("tools")
         val installed = Files.createDirectories(tools.resolve(FfmpegTool.VERSION))
         val program = installed.resolve(PROGRAM)
 
         Files.writeString(program, script)
-        assertTrue(program.toFile().setExecutable(true))
+        assertTrue(program.toFile().setExecutable(isRunnable))
         Files.writeString(installed.resolve(INSTALLED_MARK), "stand-in")
 
         return FfmpegVideoCompressor(
