@@ -16,10 +16,9 @@ internal object JGitCommit {
     private const val AUTHOR = "Notekea"
     private const val AUTHOR_EMAIL = "notekea@localhost"
 
-    /** False when there was nothing to commit. */
-    fun all(git: Git, message: String): Boolean {
+    fun all(git: Git, message: String) {
         val status = git.status().call()
-        if (status.isClean) return false
+        if (status.isClean) return
 
         LargeFiles.leaveOut(
             git,
@@ -36,19 +35,18 @@ internal object JGitCommit {
             .addFilepattern(ALL)
             .call()
 
-        return commit(git, message)
+        commit(git, message)
     }
 
-    private fun commit(git: Git, message: String): Boolean {
+    private fun commit(git: Git, message: String) {
         val config = git.repository.config
         val name = config.getString(USER, null, NAME) ?: AUTHOR
         val email = config.getString(USER, null, EMAIL) ?: AUTHOR_EMAIL
 
-        // A status that was not clean may still leave nothing to commit (only what was just left out, or a nested
-        // repository with changes of its own): no empty commit then. A merge's commit is made whatever it holds.
+        // A merge's commit is made whatever it holds.
         val isMerging = git.repository.repositoryState != RepositoryState.SAFE
 
-        return try {
+        try {
             git
                 .commit()
                 .setMessage(message)
@@ -56,10 +54,8 @@ internal object JGitCommit {
                 .setCommitter(name, email)
                 .setAllowEmpty(isMerging)
                 .call()
-
-            true
         } catch (_: EmptyCommitException) {
-            false
+            // Only what was just left out had changed, or a nested repository: nothing to commit.
         }
     }
 }

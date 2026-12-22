@@ -111,7 +111,7 @@ internal class JGitRepair(private val git: Git) {
             trash
         )
 
-        val remote = repository.resolve("${JGitPending.REMOTE_PREFIX}${repository.branch}") ?: return
+        val remote = repository.resolve("${JGitBranches.REMOTE_REFS}${repository.branch}") ?: return
 
         git
             .reset()
