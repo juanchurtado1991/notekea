@@ -121,6 +121,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An attached document whose name has accents is read when a note names it encoded (`%C3%B3`).
 - On Windows the study card and chart piece dialogs have their buttons in the system's order; progress rings, quiz
   choices and the import panel tell a screen reader what they are.
+- Text that could not be saved in its note is kept in Notekea's own folder and comes back when the note is opened again;
+  if that fails too, closing the window or the vault asks first. A property typed in Source while the note is being
+  saved, or while it asks about another change, is no longer lost.
+- Undo in the chat takes back the folders and the theme too, says so when something could not be taken back, and is not
+  shown when nothing can. Retry keeps the card of the message before.
+- A tag the disk refused, a study answer or a chart that could not be saved are said, never shown as done.
+- Dragging a card of the board to another column changes only that value: a note's other authors or tags stay.
+- A chart is saved in one place: a refused change stays and says so, and a rename waits for it.
+- What a memory line says is private is asked of the model, in any language; when it cannot be told, it is not kept. A
+  site is trusted only by a "Trusted:" line, and an unreadable memory note is never written over.
+- Clipping a page keeps exponents (10⁶, m²); a section whose folder differs only in case is one section, not two.
+- Merging a sync conflict no longer stays stuck when nothing is left to merge, and sync stops with its vault.
+- Notekea uses less memory: a vault's texts are held once, pictures are read at the size shown and let go when hidden,
+  and a PDF is let go with its tab.
+- The language you chose is used from the first frame, and in the notice after a crash.
+- Compare puts the two notes side by side when both were in one pane.
 - Fixes of the code review of 2026-12-11, replayed on main (`docs/history.md`, "Review 2026-12-11 replayed"):
   - Settings → Chat memory: Forget everything moves Memory.md to the system's trash, else the vault's `.trash`; it
     failed in a vault with no `.trash` folder. A field waiting to be saved keeps what was typed.
