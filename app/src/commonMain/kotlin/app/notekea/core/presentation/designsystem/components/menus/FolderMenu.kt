@@ -3,8 +3,8 @@ package app.notekea.core.presentation.designsystem.components.menus
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 /**
- * The menu of where something goes, the one every folder choice uses: the vault's root ([root], written `""`) and then
- * [folders], each with its icon, [folder] checked (none when null).
+ * The folder menu every folder choice uses: the vault's root (written `""`) then [folders], with [folder] checked (none
+ * when null).
  */
 fun folderMenuOf(
     folders: List<String>,

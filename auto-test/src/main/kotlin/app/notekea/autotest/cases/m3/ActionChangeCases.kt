@@ -19,7 +19,7 @@ private const val CAFE_NOTE = "$RECIPES/Café con leche.md"
 private const val FOOD = "food"
 private const val CHANGE_MILLIS = 10_000L
 
-/** The cases of 3.9 whose actions change the vault or the window (`MVP_SMOKE_TEST.md`), with a chat model. */
+/** The action cases that change the vault or the window, with a chat model. */
 internal fun SuiteBuilder.actionChangeCases() {
     tagFolder()
     moveKeepsLinks()

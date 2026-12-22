@@ -20,9 +20,9 @@ import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 /**
- * FFmpeg on this computer: in [folder] once installed, else downloaded the first time a video needs it (#141) from
- * Maven Central, checked against [FfmpegTool.sha256] and its size, and only then unpacked; a download that does not
- * match is thrown away. [tool] is this system's, null where there is none (then no video is compressed).
+ * FFmpeg on this computer: in [folder] once installed, else downloaded the first time a video needs it from Maven
+ * Central, checked against [FfmpegTool.sha256] and its size, and only then unpacked; a download that does not match is
+ * thrown away. [tool] is this system's, null where there is none (then no video is compressed).
  */
 internal class FfmpegInstaller(
     private val client: HttpClient,

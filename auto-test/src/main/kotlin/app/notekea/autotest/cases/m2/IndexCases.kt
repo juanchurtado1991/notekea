@@ -14,7 +14,7 @@ private const val SAMPLE_READY = "41 notes ready to search"
 private const val GHOST_READY = "371 notas listas para buscar"
 private const val OPEN_GHOST = "1. En Notekea, abre la bóveda Ghost Serializer (mira DATOS DE PRUEBA arriba)."
 
-/** The cases of 2.3, the hybrid index (`MVP_SMOKE_TEST.md`): the index follows the vault's notes. */
+/** The index cases: the index follows the vault's notes. */
 fun SuiteBuilder.indexCases() {
     vaultReady()
     editedNote()

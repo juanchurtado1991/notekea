@@ -10,12 +10,11 @@ sealed interface ChatEffect {
         val range: IntRange
     ) : ChatEffect
 
-    /** Opens Settings → AI model. */
     data object OpenModelSettings : ChatEffect
 
     /** Opens [note], as a note the chat made or a row it found. */
     data class Open(val note: RelativePath) : ChatEffect
 
-    /** Does what [step] shows (a note, a panel, the theme...): the window carries it out (3.9). */
+    /** Does what [step] shows (a note, a panel, the theme…); the window carries it out. */
     data class Show(val step: ActionStep) : ChatEffect
 }

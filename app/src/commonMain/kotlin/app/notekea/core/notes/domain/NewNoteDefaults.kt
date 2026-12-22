@@ -10,9 +10,8 @@ import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
 
 /**
- * The properties every new note starts with, made by hand or by the chat: those chosen in Settings → Properties (by
- * default the day it was `created`, which the file's dates lose when a vault is copied or synced; `tags` only when
- * default tags are set), then the custom properties turned on. A note that already has properties keeps its.
+ * The properties every new note starts with, as chosen in Settings → Properties, then the custom ones turned on. A note
+ * that already has properties keeps its own.
  */
 class NewNoteDefaults(
     private val localCalendar: LocalCalendar,
@@ -21,7 +20,7 @@ class NewNoteDefaults(
 ) {
     private val patch = FrontmatterPatch()
 
-    /** The frontmatter of a note created now; empty when no property is chosen. */
+    /** Empty when no property is chosen. */
     suspend fun header(): String {
         val today = CalendarDate.today(localCalendar, clock)
         val kept = preferences?.observe()?.first() ?: PropertyPreferences()
@@ -47,7 +46,7 @@ class NewNoteDefaults(
         }
     }
 
-    /** [text] as a new note's: with the default properties unless it brings its own. */
+    /** [text] with the default properties unless it brings its own. */
     suspend fun on(
         text: String
     ): String = if (FrontmatterBlocks.closingLineOf(lines = text.lines()) != null) {

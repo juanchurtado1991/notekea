@@ -19,8 +19,8 @@ private const val PREVIEW_HEIGHT = 120
 private const val PREVIEW_WIDTH = 480
 
 /**
- * An image attached to a note, at its own size or the [width] the note asks for, never wider than the space it is
- * given, keeping its proportions, with the control's rounded corners. [contentDescription] is its alt text.
+ * An attached image at its own size or [width], never wider than its space, proportions kept; [contentDescription] is
+ * its alt text.
  */
 @Composable
 fun NotekeaAttachmentImage(

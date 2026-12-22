@@ -135,7 +135,7 @@ internal fun ShortcutKey.composeKey(): Key = when (this) {
     ShortcutKey.W -> Key.W
 }
 
-/** How keys with a name of their own are written; the others are written as their letter or digit. */
+/** How keys with a name of their own are written; the others as their letter or digit. */
 private val KEY_NAMES = mapOf(
     ShortcutKey.BACKSLASH to BACKSLASH_NAME,
     ShortcutKey.BACKSPACE to BACKSPACE_NAME,
@@ -150,7 +150,7 @@ private val KEY_NAMES = mapOf(
     ShortcutKey.TAB to TAB_NAME
 )
 
-/** How macOS writes keys as symbols; the others as on every system. */
+/** How macOS writes keys as symbols. */
 private val MAC_KEY_SYMBOLS = mapOf(
     ShortcutKey.BACKSPACE to MAC_BACKSPACE_SYMBOL,
     ShortcutKey.DELETE to MAC_DELETE_SYMBOL,

@@ -1,12 +1,12 @@
 package app.notekea.core.web.domain
 
-/** One result of a web search: the page's [title], its [url], and the provider's [snippet] of it. */
+/** One web search result; [snippet] is the provider's. */
 data class WebResult(
     val title: String,
     val url: String,
     val snippet: String
 ) {
-    /** The site the page is on, as [WebHost] reads it: "fao.org". */
+    /** The site the page is on: "fao.org". */
     val domain: String
         get() = WebHost.of(url)
 }

@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What "add them" means is everything the last answer named (the first batch's web 6, 2026-12-16). */
+/** What "add them" means is everything the last answer named. */
 class AnswerItemsLostTest {
     private val answer = "After *Deep Work*:\n* **Digital Minimalism** (2019)\n* **Slow Productivity** (2024)\n" +
         "He also published **The Time-Block Planner** (2020)."

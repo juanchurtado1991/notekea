@@ -40,9 +40,8 @@ private val NAMES: Map<WebUpdateEvery, StringResource> = mapOf(
 )
 
 /**
- * Settings → General, first: the web sources. How often they
- * are updated on their own, never unless chosen; and, with a vault open, when they were last updated and Update now,
- * the update the Web sources folder's menu offers.
+ * Settings → General's web sources: how often they update on their own (never unless chosen) and, with a vault open,
+ * when they were last updated and Update now.
  */
 @Composable
 internal fun WebUpdateSetting(preferences: AppPreferences, onIntent: (PreferencesIntent) -> Unit) {

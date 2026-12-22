@@ -1,6 +1,5 @@
 package app.notekea.sync.domain
 
-/** Each vault's sync settings, in memory. */
 class FakeSyncSettingsStore : SyncSettingsStore {
     val settings = mutableMapOf<String, SyncSettings>()
 

@@ -9,9 +9,8 @@ import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.memory.domain.MemorySection
 
 /**
- * The chat's memory and the sources found on the web, as the chat acts on them (`docs/agent-memory.md`,
- * `docs/agent-web.md`): a line kept or forgotten at once, the click its approval; a source ticked, trusted or not;
- * the ticked ones read by asking the request again with their addresses ([onAsk]), as a turn that follows its own.
+ * Acts on the chat's memory and web sources: a line kept or forgotten at once, the click its approval; a source ticked
+ * or trusted; the ticked ones read by asking the request again with their addresses ([onAsk]).
  */
 internal class ChatRemembering(
     private val vaultPath: String,

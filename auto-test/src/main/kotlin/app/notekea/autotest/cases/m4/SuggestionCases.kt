@@ -13,9 +13,8 @@ private const val GRANDMA = "Abuela Rosa"
 private const val VISIT_NOTE = "0 Visita.md"
 
 /**
- * The cases of 4.11, suggestions and tips (`MVP_SMOKE_TEST.md`): a link to a missing note found and its note made,
- * a name written without a link linked, and Settings → Suggestions; the rail's dot, Move to today, a tip's Try it
- * and what the model suggests are manual.
+ * The suggestion and tip cases: a link to a missing note found and its note made, a name written without a link linked,
+ * and Settings → Suggestions; the rail's dot, Move to today, a tip's Try it and what the model suggests are manual.
  */
 fun SuiteBuilder.suggestionCases() {
     automated(

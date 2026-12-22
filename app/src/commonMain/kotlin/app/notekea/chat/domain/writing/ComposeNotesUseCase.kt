@@ -24,9 +24,9 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Writes the text a step will add before its card is shown (3.9), so the person confirms the real text: a new note's
- * body from the request, a note written from other notes (long notes read as digests first, so 30 notes fit), or a
- * pasted text turned into linked notes with an index. Steps that write nothing come back as they were.
+ * Writes the text a step will add before its card is shown, so the person confirms the real text: a new note's body, a
+ * note written from other notes (long ones digested first), or a pasted text turned into linked notes with an index.
+ * Steps that write nothing come back as they were.
  */
 class ComposeNotesUseCase(
     private val llmEngine: LlmEngine,
@@ -207,8 +207,8 @@ class ComposeNotesUseCase(
     }
 
     /**
-     * The study cards of the step's note, to add at its end (4.6), made from it with the documents it attaches (a
-     * pasted PDF has its cards in the PDF), or from what an [earlier] step of the turn writes it with.
+     * The study cards of the step's note, to add at its end, made from it with its attached documents, or from what an
+     * [earlier] step of the turn writes it with.
      */
     private suspend fun withCards(
         step: ActionStep,
@@ -240,7 +240,7 @@ class ComposeNotesUseCase(
         }?.content
         ?.joinToString(separator = "\n\n") { it.text }
 
-    /** A web page clipped as it is written (4.4): its note is the page's, never cleaned like the model's notes. */
+    /** A web page clipped as written: its note is the page's, never cleaned like the model's notes. */
     // The page alone, or with the pages it links under its path when the request says so; asked when it says neither
     // of the one page it pastes.
     private suspend fun clipped(
@@ -371,8 +371,8 @@ class ComposeNotesUseCase(
     }
 
     /**
-     * [text] as a note: its own title only (models add one of theirs, or stray `# A # B` lines), and links only to
-     * notes that exist or are written with it ([known]); a link to a note that is not there reads as its words.
+     * [text] as a note: its own title only (models add their own or stray `# A # B` lines), and links only to notes
+     * that exist or are written with it ([known]); others read as plain words.
      */
     private fun cleaned(text: String, known: Set<String>): String {
         val lines = text.lines()

@@ -9,9 +9,8 @@ import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Flashcards made from a note (4.6), a long one part by part ([NoteParts]), each call to the model doing one thing:
- * one chooses the lines ([WorthPrompt]), one a line writes its cards ([CardsPrompt]), one a card says what kind of
- * thing it asks ([CardKinds]). The code numbers the lines, takes each card's sentence, and checks it named.
+ * Flashcards made from a note, a long one part by part ([NoteParts]), each model call doing one thing: choosing lines
+ * ([WorthPrompt]), writing a line's cards ([CardsPrompt]), sorting a card's kind ([CardKinds]).
  */
 class MakeCardsUseCase(
     private val llmEngine: LlmEngine,

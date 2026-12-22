@@ -18,9 +18,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What only the planner did, now the loop's tools' (`docs/agent-loop.md`, "Step 6, finished"): the notes with no tag
- * and the broken links listed as the app lists them, the tables found kept for the answer, and a question of a note or
- * a folder that looks only there.
+ * The notes with no tag and the broken links listed as the app lists them, the tables found kept for the answer, and a
+ * question of a note or a folder that looks only there.
  */
 class LoopSkillsTest {
     private val runner = FakeActionRunner()

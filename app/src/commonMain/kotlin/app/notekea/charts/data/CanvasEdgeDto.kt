@@ -2,7 +2,6 @@ package app.notekea.charts.data
 
 import com.ghost.serialization.annotations.GhostSerialization
 
-/** An edge from one node to another, an arrow at its end. */
 @GhostSerialization
 data class CanvasEdgeDto(
     val id: String,

@@ -8,9 +8,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Where a new note goes when the task names no folder: the folder the person set for new notes, else, for a note made
- * from a template (create_note's, or a templates' note write_note writes from), where most notes with all its
- * tags are, as the meeting notes are in Meetings.
+ * Where a new note goes when the task names no folder: the folder set for new notes, else, for a note made from a
+ * template, where most notes with all its tags are.
  */
 internal object NewNoteFolder {
     /** [step] placed, when it creates a note and names no folder; as it is otherwise. */

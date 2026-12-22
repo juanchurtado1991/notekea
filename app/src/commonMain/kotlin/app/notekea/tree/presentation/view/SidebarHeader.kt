@@ -40,9 +40,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 260
 
 /**
- * Top of the sidebar, as in an IDE's project panel: the vault's name (its folder in the tooltip), then the actions on
- * the tree, each with a tooltip naming it and its shortcut: the sort (its icon shows the current one), expand all and
- * collapse all folders, and minimize, which hides the sidebar and leaves its tool rail.
+ * Top of the sidebar: the vault's name, then the sort, expand all, collapse all and minimize, which leaves the tool
+ * rail.
  */
 @Composable
 internal fun SidebarHeader(
@@ -92,10 +91,7 @@ internal fun SidebarHeader(
     }
 }
 
-/**
- * The vault's name, cut with an ellipsis when long; its folder shows in the tooltip, since the status bar already says
- * which vault is open.
- */
+/** Its folder shows in the tooltip, since the status bar already says which vault is open. */
 @Composable
 private fun VaultName(
     vaultName: String,

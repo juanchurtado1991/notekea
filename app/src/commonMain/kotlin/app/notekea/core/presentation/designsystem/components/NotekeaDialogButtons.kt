@@ -14,9 +14,8 @@ private const val PREVIEW_CANCEL = "Cancel"
 private const val PREVIEW_CLIP = "Clip"
 
 /**
- * The buttons that end a dialog, at its end and in the platform's order (`PLATFORM_GUIDELINES.md` §5): [buttons] are
- * written from the one that cancels to the primary one, and with [DialogButtonOrder.PRIMARY_THEN_CANCEL] (Windows)
- * they show the other way round. The one that cancels is a secondary button, the choices between a text or secondary.
+ * [buttons] are written from cancel to primary; with [DialogButtonOrder.PRIMARY_THEN_CANCEL] (Windows) they show
+ * reversed.
  */
 @Composable
 fun NotekeaDialogButtons(

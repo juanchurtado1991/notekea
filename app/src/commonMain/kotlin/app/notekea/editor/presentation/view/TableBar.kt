@@ -29,7 +29,6 @@ import app.notekea.resources.table_row_below
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** What the table's bar and its menu offer, in groups: each action with its icon and its name. */
 private val TABLE_ACTIONS: List<List<Triple<TableAction, ImageVector, StringResource>>> = listOf(
     listOf(
         Triple(TableAction.ROW_ABOVE, NotekeaIcons.RowAbove, Res.string.table_row_above),
@@ -62,7 +61,7 @@ private val TABLE_ACTIONS: List<List<Triple<TableAction, ImageVector, StringReso
     )
 )
 
-/** The bar over the table the cursor is in: rows and columns added from its cell or deleted, its column aligned. */
+/** The bar over the table at the cursor: add or delete rows and columns, align the column. */
 @Composable
 internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +79,7 @@ internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Mod
     }
 }
 
-/** The bar's actions on a right click anywhere in the table ([content]); the keyboard stays in the cell. */
+/** The bar's actions on a right click anywhere in [content]; the keyboard stays in the cell. */
 @Composable
 internal fun TableMenuArea(onIntent: (EditorIntent) -> Unit, content: @Composable () -> Unit) {
     NotekeaContextMenuArea(

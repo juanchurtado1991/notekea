@@ -27,10 +27,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val PREVIEW_HINT = "Open with its app"
 private const val PREVIEW_NAME = "Menu for the week.pdf"
 
-/**
- * A file attached to a note that Notekea does not show itself (a PDF, audio, an unreadable image): a paperclip, its
- * [name] and, smaller, what a click does ([hint]); clicking opens the file with the system's app ([onOpen]).
- */
+/** A file attached to a note that Notekea does not show itself; a click opens it in the system's app. */
 @Composable
 fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

@@ -27,10 +27,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's clip of two pages, 2026-12-07: one could not be kept and the whole proposal failed. A change that
- * cannot be written is left out and said under the card; the others are still proposed.
- */
+/** A change that cannot be written is left out and said under the card; the others are still proposed. */
 class ProposalLeftOutTest {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String): Outcome<NoteDraft, PageProblem> = if (url == DOCS) {

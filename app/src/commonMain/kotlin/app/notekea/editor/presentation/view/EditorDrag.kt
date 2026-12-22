@@ -10,9 +10,8 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
 
 /**
- * On the editor's list: a selection dragged out of the text field goes on over the blocks drawn around it. The field
- * selects inside itself; once the pointer leaves it, the list takes the drag (before the field sees it, which ends the
- * field's own) and selects from where the drag started to the block under the pointer, which the field then shows.
+ * A selection dragged out of the text field goes on over the blocks around it: once the pointer leaves the field, the
+ * list takes the drag and selects up to the block under the pointer.
  */
 internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = pointerInput(page) {
     awaitEachGesture {
@@ -72,9 +71,8 @@ private fun EditorPageState.isOnToolbar(y: Float): Boolean {
 }
 
 /**
- * The character a drag at [position], in the list, selects up to: the one under the pointer inside the text field;
- * above the field, the start of the block under the pointer; below it, the end of that block. Null while the
- * field's layout is not the one of its text.
+ * The character a drag at [position] selects up to: the one under the pointer in the field, else the start (above) or
+ * end (below) of the block under it; null while the field's layout is stale.
  */
 private fun EditorPageState.dragTarget(position: Offset): Int? {
     val window = items.window

@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Reading the deck, answering a card and making cards with the model (4.6), over fakes. */
+/** Reading the deck, answering a card and making cards with the model, over fakes. */
 class StudyCardsUseCasesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

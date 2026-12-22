@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Held-out 16 (batch 17b, 2026-12-12): "can u make it a proper recipe" of the café con leche note was a new note of
- * its name written from it, which failed as already there. A note written over itself is sent to rewrite_note.
- */
+/** A note written over itself is sent to rewrite_note. */
 class WrittenOverItselfTest {
     @Test
     fun `a note over its source goes to rewrite_note, another title or folder not`() = runTest {

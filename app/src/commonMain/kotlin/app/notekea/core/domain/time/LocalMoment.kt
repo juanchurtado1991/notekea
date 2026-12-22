@@ -3,14 +3,14 @@ package app.notekea.core.domain.time
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** A moment as the user's clock on the wall shows it: a [date] and the [hour] (0 to 23), [minute] and [second]. */
+/** [hour] from 0 to 23. */
 data class LocalMoment(
     val date: CalendarDate,
     val hour: Int = 0,
     val minute: Int = 0,
     val second: Int = 0
 ) {
-    /** How long until the next midnight on that clock: when "today" changes for a list that shows it. */
+    /** How long until the next local midnight: when "today" changes. */
     val untilNextMidnight: Duration
         get() = (SECONDS_IN_DAY - hour * SECONDS_IN_HOUR - minute * SECONDS_IN_MINUTE - second).seconds
 

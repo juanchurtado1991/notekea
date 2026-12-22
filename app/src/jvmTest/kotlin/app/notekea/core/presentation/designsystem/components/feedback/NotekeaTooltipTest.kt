@@ -11,7 +11,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** A tooltip inside selectable text, as a citation of a chat answer is (crash report of 2026-11-14). */
+/** A tooltip inside selectable text, as a citation of a chat answer is. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaTooltipTest {
     @Test

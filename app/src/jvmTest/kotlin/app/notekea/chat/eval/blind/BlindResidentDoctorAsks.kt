@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Requests to ask back about, and look-alikes whose words settle them. */
+/** Requests that must be asked back, then traps whose words settle them. */
 internal object BlindResidentDoctorAsks {
     val all = listOf(
         ask(

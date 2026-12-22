@@ -1,9 +1,6 @@
 package app.notekea.search.domain
 
-/**
- * The first [n] elements as `sortedWith(comparator).take(n)` gives them, equal elements in their order here included,
- * without sorting the rest: a search that shows ten results out of thousands keeps only ten in order.
- */
+/** The first [n] elements as `sortedWith(comparator).take(n)` gives them, ties in order, without sorting the rest. */
 fun <T> Iterable<T>.firstSorted(n: Int, comparator: Comparator<in T>): List<T> {
     val first = ArrayList<T>(n.coerceAtLeast(0))
     if (n <= 0) return first

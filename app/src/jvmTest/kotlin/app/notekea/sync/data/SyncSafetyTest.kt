@@ -14,8 +14,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The code review of 2026-11-13: a second conflict of a note overwrote the copy the first one kept, "keep both"
- * failed when "Note (mine).md" was there, and an address written with its token showed it in the error.
+ * A second conflict of a note must not overwrite the copy the first one kept, "keep both" must work when "Note
+ * (mine).md" is there, and an address written with its token must not show it in an error.
  */
 class SyncSafetyTest {
     @Test

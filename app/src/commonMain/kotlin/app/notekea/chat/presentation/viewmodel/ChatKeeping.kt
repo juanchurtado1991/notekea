@@ -17,9 +17,8 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /**
- * What the chat keeps: its conversation in the vault's history ([historyStore], the last [MAX_TURNS] turns, from the
- * moment each is asked) and what the model is given of it ([memory]), which the last answer fills and which is
- * compacted by itself once full, when asked, or before a question asked after a while, as a new session starts.
+ * What the chat keeps: its conversation in the vault's history ([historyStore], the last [MAX_TURNS] turns) and what
+ * the model is given of it ([memory]), compacted when full, when asked, or before a question after a while.
  */
 internal class ChatKeeping(
     private val vaultPath: String,
@@ -104,9 +103,8 @@ internal class ChatKeeping(
     }
 
     /**
-     * The chat so far written into its summary before a question asked after a while: the one compaction running, so
-     * another asked meanwhile waits for none of its own: set in [compaction], so no second one runs beside it and
-     * clears Compacting early.
+     * Compacts the chat so far into its summary before a question asked after a while; one compaction runs at a time
+     * ([compaction]), so another waits and Compacting does not clear early.
      */
     suspend fun compactIfIdle() {
         loaded.await()
@@ -129,7 +127,9 @@ internal class ChatKeeping(
         keep()
     }
 
-    /** The conversation written as it stands, a turn under way with it: closed now, the app shows it as stopped. */
+    /**
+     * Writes the conversation as it stands, a turn under way included, so if the app closes now it shows as stopped.
+     */
     fun keep() {
         host.launch {
             writing.withLock {

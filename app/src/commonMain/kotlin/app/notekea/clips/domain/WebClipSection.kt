@@ -43,8 +43,8 @@ object WebClipSection {
     fun isCleanable(pages: Int): Boolean = pages >= MIN_SHARED
 
     /**
-     * [done] without what every page repeats (the site's menu, read as text on some sites) and without the site's
-     * name after each title ("Axiom - traceloop"), as the Traceloop docs have.
+     * [done] without what every page repeats (the site's menu, read as text on some sites) and without the site's name
+     * after each title ("Axiom - traceloop").
      */
     fun cleaned(done: SectionStep.Done): SectionStep.Done {
         val clips = listOf(done.main) + done.pages

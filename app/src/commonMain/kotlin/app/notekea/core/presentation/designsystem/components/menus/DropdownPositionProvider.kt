@@ -7,8 +7,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.PopupPositionProvider
 
 /**
- * Places a dropdown under its anchor, its start edge on the anchor's, as desktop pickers do: above the anchor when the
- * window has no room below, and moved left as far as needed to stay inside the window.
+ * Places a dropdown under its anchor, start edges aligned; above it when there is no room below, and shifted left to
+ * stay inside the window.
  */
 class DropdownPositionProvider(private val gap: Int = 0) : PopupPositionProvider {
     override fun calculatePosition(

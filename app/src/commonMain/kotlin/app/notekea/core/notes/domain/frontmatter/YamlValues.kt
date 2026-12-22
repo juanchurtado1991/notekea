@@ -28,13 +28,11 @@ internal object YamlValues {
         "\\d{4}-\\d{2}-\\d{2}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
 
-    /** Whether [line] is a comment alone: `# …` past its indent. */
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
 
     /**
-     * [text], a value as written after its key, without the comment that follows it ("draft # for now" is "draft"):
-     * a "#" after a space and outside quotes starts one, as YAML reads it. Left in the value, it would make it no
-     * number, date or checkbox. A value that begins with "#" is kept whole.
+     * [text] without its trailing comment ("draft # for now" is "draft"): a `#` after a space and outside quotes starts
+     * one, as YAML reads it. A value that begins with `#` is kept whole.
      */
 
     fun withoutComment(text: String): String {
@@ -81,8 +79,8 @@ internal object YamlValues {
     }
 
     /**
-     * Whether [index] of [text] is a quote that opens a quoted value: at the value's start, or an inline list item's.
-     * The apostrophe in "Don't" is text, and opening a quote there kept the comment after it (bug hunt S7).
+     * Whether [index] is a quote opening a value: at the value's start or an inline list item's, so the apostrophe in
+     * "Don't" is text.
      */
     private fun opensQuote(text: String, index: Int): Boolean {
         if (text[index] !in QUOTES) return false
@@ -95,7 +93,7 @@ internal object YamlValues {
             text.first() == text.last() &&
             (text.first() == QUOTE || text.first() == APOSTROPHE)
 
-    /** [text] without its quotes, its escapes undone. */
+    /** Its escapes undone. */
     fun unquoted(text: String): String = when {
         !isQuoted(text) -> text
         text.first() == APOSTROPHE -> text.substring(1, text.lastIndex).replace("''", "'")
@@ -107,7 +105,7 @@ internal object YamlValues {
         text.removePrefix(prefix = INLINE_OPEN).removeSuffix(INLINE_CLOSE)
     )
 
-    /** Each item of a list property's [block] as written (quotes included), by its value. */
+    /** Each item of a list [block] as written (quotes included), by its value. */
     fun writtenItems(block: FrontmatterBlocks.Block): Map<String, String> {
         val inline = block.inlineValue
 
@@ -133,10 +131,7 @@ internal object YamlValues {
             unquoted(it)
         }.filter { it.isNotEmpty() }
 
-    /**
-     * The items of a comma-separated list as written, split only outside quotes. A quote opens at the start of an item
-     * and nowhere else, so the apostrophe in `it's` is text.
-     */
+    /** Split only outside quotes; a quote opens only at an item's start, so the apostrophe in `it's` is text. */
     private fun rawItems(text: String): List<String> {
         val items = mutableListOf<String>()
         var itemStart = 0
@@ -187,8 +182,8 @@ internal object YamlValues {
     ): Boolean = (start until end).all { text[it].isWhitespace() }
 
     /**
-     * [text] as an item of an inline list, where a comma that is not in quotes would split it in two and a bracket or
-     * brace would open or close a list: `see [[Note]]` written bare is no YAML.
+     * [text] as an inline list item, quoted when a comma, bracket or brace would break it: `see [[Note]]` bare is no
+     * YAML.
      */
     fun writtenInline(text: String, quote: Char? = null): String = written(
         text,
@@ -200,8 +195,8 @@ internal object YamlValues {
     )
 
     /**
-     * [text] as YAML writes it: as it is when that reads back the same text, otherwise quoted. [quote] keeps the
-     * quotes a property already had (`'` or `"`), even where none are needed.
+     * As it is when that reads back the same, else quoted. [quote] keeps the quotes a property already had, even where
+     * none are needed.
      */
     fun written(text: String, quote: Char? = null): String {
         if (quote == null && !needsQuotes(text)) return text

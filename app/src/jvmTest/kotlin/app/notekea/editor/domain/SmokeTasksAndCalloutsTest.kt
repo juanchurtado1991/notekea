@@ -11,10 +11,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The tasks and callouts cases of `MVP_SMOKE_TEST.md` (1.7) on the smoke note itself: every task and callout the
- * smoke guide promises is checked here against the file the Playground Vault gets.
- */
+/** Every task and callout the smoke guide promises, checked against the file the Playground Vault gets. */
 class SmokeTasksAndCalloutsTest {
     private val note = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body
 

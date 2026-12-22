@@ -7,9 +7,8 @@ import androidx.compose.ui.input.pointer.isTertiaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 
 /**
- * A click with the middle mouse button, which browsers and editors use for tabs: it closes a tab
- * and opens a link or a file in a new tab behind the current one. The press is consumed so nothing else sees it; the
- * other buttons are left to the element.
+ * A middle mouse button click, as browsers and editors use for tabs; the press is consumed, other buttons are left to
+ * the element.
  */
 fun Modifier.onMiddleClick(onClick: () -> Unit): Modifier = pointerInput(onClick) {
     awaitPointerEventScope {

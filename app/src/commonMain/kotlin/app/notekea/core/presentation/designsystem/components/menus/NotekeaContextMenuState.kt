@@ -7,8 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 
 /**
- * Whether a [NotekeaContextMenuArea] is open and where, held in composition like a drawer state. A right click opens
- * it at the pointer; the keyboard (Shift+F10, the Menu key) opens it at the top start of its area with [open], and
+ * Whether a [NotekeaContextMenuArea] is open and where. The keyboard opens it at its area's top start with [open], and
  * the menu then takes the keyboard ([isByKeyboard]).
  */
 @Stable

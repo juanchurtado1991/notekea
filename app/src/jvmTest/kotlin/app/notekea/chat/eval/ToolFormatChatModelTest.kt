@@ -6,9 +6,9 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * Step 0 of `docs/agent-loop.md`: the requests of `smoke-data/eval/actions.json` asked of the Medium model in each
- * format a tool call may take, graded on the first step as it comes, with none of the planner's repairs. A tool
- * to read, not a pass or fail: it writes `build/reports/tool-format.md` and a `.tsv` of each format's replies.
+ * The requests of `smoke-data/eval/actions.json` asked of the Medium model in each format a tool call may take, graded
+ * on the first step as it comes, with none of the planner's repairs. A tool to read, not a pass or fail: it writes
+ * `build/reports/tool-format.md` and a `.tsv` of each format's replies.
  */
 class ToolFormatChatModelTest {
     @Test

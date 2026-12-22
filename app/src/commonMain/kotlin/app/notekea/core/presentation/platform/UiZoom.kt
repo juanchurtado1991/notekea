@@ -21,9 +21,8 @@ import org.koin.compose.viewmodel.koinViewModel
 private const val PREVIEW_TEXT = "Zoomed text"
 
 /**
- * [content], the whole window, drawn at the app's zoom: the platform's zoom shortcuts make it larger, smaller or back
- * to the system's size, one [UiZoomLevels] step at a time. [UiZoomViewModel] holds the zoom and keeps it. [LocalUiZoom]
- * tells the screens the zoom and how to reset it.
+ * [content], the whole window, drawn at the app's zoom, changed by the platform's zoom shortcuts one [UiZoomLevels]
+ * step at a time.
  */
 @Composable
 fun UiZoom(
@@ -80,7 +79,7 @@ private fun ZoomedContent(
     )
 }
 
-/** The window's zoom, for what shows it (the status bar); 100 % outside [UiZoom]. */
+/** The window's zoom; 100 % outside [UiZoom]. */
 val LocalUiZoom = staticCompositionLocalOf { UiZoomState() }
 
 @Preview

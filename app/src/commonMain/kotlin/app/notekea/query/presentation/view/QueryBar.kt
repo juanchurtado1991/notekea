@@ -41,8 +41,8 @@ import app.notekea.resources.query_sort_name
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The query above its table: a toolbar with Sort, Columns and, with a note at hand,
- * saving it in [saveTarget], over its filters as [QueryRules]. With no filter, Add filter starts the first.
+ * The query above its table: Sort, Columns and, with a note at hand, saving it in [saveTarget], over its filters. With
+ * no filter, Add filter starts the first.
  */
 @Composable
 internal fun QueryBar(

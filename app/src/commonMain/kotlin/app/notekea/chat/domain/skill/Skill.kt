@@ -3,9 +3,8 @@ package app.notekea.chat.domain.skill
 import app.notekea.chat.domain.understand.WorkKind
 
 /**
- * Short instructions for one kind of work (`docs/agent-loop.md`): its [name], a [description] the router chooses it
- * by, the [instructions] given only when it is chosen, the [work] whose tools it needs, the [tools] a turn is
- * given only when it is chosen, those it is never given then ([instead]), and what an append of its turn holds.
+ * Instructions for one kind of work: the router chooses it by [description]; [instructions] and [tools] are given only
+ * when it is chosen, [instead] never then.
  */
 data class Skill(
     val name: String,

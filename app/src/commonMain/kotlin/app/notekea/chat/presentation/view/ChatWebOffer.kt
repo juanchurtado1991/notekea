@@ -10,9 +10,8 @@ import app.notekea.resources.chat_web_search_hint
 import app.notekea.resources.chat_web_search_request
 
 /**
- * The web offered for [question] (`docs/agent-web.md`): under a question the notes did not hold, and under an answer
- * from them alone, since the chat goes to the web only when asked; [onSearch] sends the request that asks it. The
- * offer names its [topic]: a note's subject ("Ranas"), not the request for it.
+ * The web offered for [question], under a question the notes did not hold or an answer from them alone, since the chat
+ * goes to the web only when asked. It names its [topic], a note's subject rather than the request.
  */
 @Composable
 internal fun ChatWebOffer(question: String, onSearch: (String) -> Unit, topic: String = question) {

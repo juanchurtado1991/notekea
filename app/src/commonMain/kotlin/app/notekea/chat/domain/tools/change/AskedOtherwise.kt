@@ -22,8 +22,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A change that is not what the request asks, by what its reading says it does (`Asked`): a task added where a tag is
- * asked, a property set where a note is tagged. Nothing is said when the reading names no change.
+ * A change that is not what the request asks, by the request's reading: a task added where a tag is asked. Nothing is
+ * said when the reading names no change.
  */
 internal object AskedOtherwise {
     // The changes asked that a call of each kind answers: a task is written as text as often, and a line as a task.
@@ -136,8 +136,8 @@ internal object AskedOtherwise {
     }
 
     /**
-     * What the model is told, each time, when the proposal holds a change [asked] among those [made] and one of [kind]
-     * answers none: "añade la tarea: buscar vuelos" given its task, then a tag for its note.
+     * What the model is told each time the proposal holds a change [asked] among those [made] and one of [kind] answers
+     * none; else null.
      */
     fun besideOf(kind: ActionKind, asked: Set<AskedChange>, made: Set<ActionKind>): String? {
         val answers = BESIDE[kind] ?: return null

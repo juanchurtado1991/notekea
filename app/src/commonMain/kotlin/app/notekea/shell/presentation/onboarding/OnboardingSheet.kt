@@ -64,8 +64,8 @@ private const val PREVIEW_MODEL = "Compact"
 private const val PREVIEW_SIZE = "6.4 GB"
 
 /**
- * The first-run welcome's sheet (5.1), as Apple's welcome windows: a big mark, a title, the step's rows, and its
- * buttons at the bottom with "n of 3". The steps follow each other in place.
+ * The first-run welcome's sheet: a big mark, a title, the step's rows, and its buttons at the bottom with "n of 3". The
+ * steps follow each other in place.
  */
 @Composable
 internal fun OnboardingSheet(

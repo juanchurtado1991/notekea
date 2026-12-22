@@ -11,7 +11,6 @@ object QaAppData {
         it.resolveSibling(it.fileName.toString() + SUFFIX)
     }
 
-    /** This machine's Notekea QA data folder. */
     fun current(): Path = of(
         ResolvePlatformConventionsUseCase(
             JvmSystemEnvironment()

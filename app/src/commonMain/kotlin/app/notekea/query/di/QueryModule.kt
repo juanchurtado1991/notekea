@@ -14,7 +14,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** The vault's queries: their results from the note cache, their writes to notes and one view model per vault. */
 val queryModule = module {
     single<QueryPreferencesStore> {
         SettingsQueryPreferencesStore(settings = get(), queryYaml = get(), dispatchers = get())

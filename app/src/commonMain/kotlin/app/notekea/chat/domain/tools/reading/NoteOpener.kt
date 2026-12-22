@@ -5,15 +5,15 @@ import app.notekea.chat.domain.writing.AttachedTexts
 import app.notekea.core.notes.domain.NoteTextCache
 
 /**
- * A note opened by the name the model gave it, with the text of the documents attached to it; what a turn reads this
- * way is what a note it writes is written from ([ToolContext.reads]).
+ * Opens a note by the name the model gave, with its attached documents' text; what it reads is what a note the turn
+ * writes is written from ([ToolContext.reads]).
  */
 internal class NoteOpener(noteTextCache: NoteTextCache) {
     private val attachedTexts = AttachedTexts(noteTextCache)
 
     /**
-     * The note [name] names, noted as read, or only glanced at when [isRead] is false (an outline shows headings, not
-     * what the note says); null when the vault has none or the name is a folder or a view.
+     * The note [name] names, marked as read, or only glanced at when [isRead] is false; null when the vault has none or
+     * the name is a folder or a view.
      */
     suspend fun open(name: String, context: ToolContext, isRead: Boolean = true): OpenedNote? {
         val path = context.lookedNamed(name) ?: return null

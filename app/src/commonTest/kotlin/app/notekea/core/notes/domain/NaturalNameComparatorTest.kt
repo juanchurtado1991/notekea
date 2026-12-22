@@ -98,8 +98,7 @@ class NaturalNameComparatorTest {
     )
 
     /**
-     * The comparison before 1.18, with its pattern, kept to prove the faster one orders names the same way; only
-     * ASCII digits are numbers, as its pattern reads them.
+     * The older pattern-based comparison, kept to prove the faster one orders names the same; only ASCII digits count.
      */
     private fun referenceCompare(a: String, b: String): Int {
         val chunksA = CHUNK

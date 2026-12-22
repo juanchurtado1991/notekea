@@ -15,7 +15,7 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Web clips (4.4): a page the user named, clipped with notes the article backs. */
+/** Web clips: a page the user named, clipped with notes the article backs. */
 val clipsModule = module {
     factoryOf(::SupportCheck)
     factoryOf(::ClipWebPageUseCase)

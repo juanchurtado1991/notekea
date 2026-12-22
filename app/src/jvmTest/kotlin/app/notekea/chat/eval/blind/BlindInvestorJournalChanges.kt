@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Investor Journal vault that the words and the notes settle. */
 internal object BlindInvestorJournalChanges {
     val all = listOf(
         change(

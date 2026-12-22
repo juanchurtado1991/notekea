@@ -24,8 +24,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The tools that read no more than is needed (`docs/agent-loop.md`, step 4): a long note seen by its outline and
- * read by its section, a folder listed, a note's links, and long documents digested outside the turn's context.
+ * The tools that read no more than is needed: a long note seen by its outline and read by its section, a folder listed,
+ * a note's links, and long documents digested outside the turn's context.
  */
 class ReadingToolsTest {
     private val engine = FakeLlmEngine()

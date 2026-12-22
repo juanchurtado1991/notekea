@@ -5,7 +5,7 @@ import app.notekea.core.appearance.domain.ColorTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Any accent a person picks in the system keeps every text readable, in every theme and mode (redesign 4B). */
+/** Any accent a person picks in the system keeps every text readable, in every theme and mode. */
 class AccentSchemesTest {
     @Test
     fun `every system accent reads at WCAG AA on every theme in both modes`() {

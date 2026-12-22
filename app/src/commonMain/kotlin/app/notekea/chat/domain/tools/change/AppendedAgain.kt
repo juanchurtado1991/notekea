@@ -6,17 +6,15 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 
 /**
- * Text appended to a note again in a turn: every line of it that has a letter or a digit already in an earlier append
- * to that note. The append it puts right may lose a line, said once: three books, then the first of them alone, would
- * leave one on the card.
+ * Text appended to a note again in a turn: every line with a letter or digit already in an earlier append to that note.
  */
 internal object AppendedAgain {
     private const val LEFT_OUT = "lines left out"
     private val WORDED = Regex("[\\p{L}\\p{N}]")
 
     /**
-     * What [tool] says instead of adding [step], whose text an earlier append holds; null for any other step. The
-     * [earlier] append it rewrites from the same start is held once, when the correction leaves a line out.
+     * What [tool] says instead of adding [step], whose text an earlier append holds; null for any other step. A rewrite
+     * of [earlier] from the same start that leaves a line out is held once.
      */
     fun heldOf(
         step: PlannedStep,

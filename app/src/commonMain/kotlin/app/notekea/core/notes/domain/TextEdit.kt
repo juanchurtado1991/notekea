@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain
 
 /**
- * One change to a note's text: [start] until [end] is replaced by [replacement], then [selectionStart] until
- * [selectionEnd] (in the new text) is selected. One edit, so a toolbar button is undone in one step.
+ * [start] until [end] becomes [replacement], then [selectionStart] until [selectionEnd] (in the new text) is selected;
+ * one step to undo.
  */
 data class TextEdit(
     val start: Int,

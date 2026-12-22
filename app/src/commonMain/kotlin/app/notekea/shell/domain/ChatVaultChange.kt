@@ -3,8 +3,8 @@ package app.notekea.shell.domain
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a chat action did to a vault's entries or bookmarks, so the window follows it as it follows the tree's own:
- * the tabs, the editors and the bookmarks heard nothing of the chat's moves (code review 2026-12-11).
+ * What a chat action did to a vault's entries or bookmarks, so the window's tabs, editors and bookmarks follow it as
+ * they follow the tree.
  */
 sealed interface ChatVaultChange {
     val vaultPath: String
@@ -18,7 +18,6 @@ sealed interface ChatVaultChange {
         val originals: Map<RelativePath, String> = emptyMap()
     ) : ChatVaultChange
 
-    /** [path] went to the trash. */
     data class Trashed(
         override val vaultPath: String,
         val path: RelativePath

@@ -19,11 +19,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 16 on the 12B at 4 bits (batch 17t, 2026-12-13): "hazme tarjetas de estudio de la receta de arepas" framed
- * as one entry of three ingredients; the cards proposed were held back and the model asked which ingredient to
- * change. Cards study the note whole: an entry left open holds back no cards, and still holds back a changed line.
- */
+/** Cards study the note whole: an entry left open holds back no cards, and still holds back a changed line. */
 class UnsettledEndTest {
     private fun stateOf(step: PlannedStep): TurnState {
         val state = TurnState(

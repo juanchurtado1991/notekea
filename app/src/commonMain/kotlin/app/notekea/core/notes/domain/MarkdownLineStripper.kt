@@ -5,9 +5,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * One line of Markdown as a reader sees it, without the block marker at its start, a callout's kind (`[!note]`), wiki
- * link brackets, the address of Markdown links and images, code backticks, emphasis marks and comments; `#tags` stay.
- * Highlight ranges move with the text they cover; one whose characters were all removed is dropped.
+ * A Markdown line as a reader sees it: without block marker, callout kind, link brackets and addresses, backticks,
+ * emphasis and comments; `#tags` stay. Highlight ranges follow the text; one fully removed is dropped.
  */
 class MarkdownLineStripper {
     fun strip(line: String, ranges: List<IntRange>): PlainLine {

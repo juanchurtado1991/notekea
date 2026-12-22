@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A new note's title that says its folder too (dev, 2026-11-24): the note was created under a name no step found. */
+/** A new note's title that says its folder too. */
 class NewNoteTitleTest {
     private val notes = listOf("Diary/2026-11-10.md", "Music/Queen.md").map { entry(it) }
 

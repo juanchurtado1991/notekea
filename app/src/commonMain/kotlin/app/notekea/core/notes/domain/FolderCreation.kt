@@ -7,7 +7,7 @@ import app.notekea.core.domain.Outcome
  * one is created from the top down; one made meanwhile by another app is fine.
  */
 
-/** Creates [folder] and the folders above it that are missing; a failure, or null when they all exist. */
+/** Creates [folder] and its missing parents; a failure, or null when all exist. */
 suspend fun createMissingFolders(
     noteFileOperations: NoteFileOperations,
     vaultPath: String,

@@ -14,10 +14,7 @@ import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/**
- * The developer's screenshot of 2026-12-07: fifteen lines of steps, "Looked at the tasks" seven times, in English in
- * a Spanish chat. They fold under one line with the goal, in the chat's language, a move made again counted.
- */
+/** Repeated steps fold under one line with the goal, in the chat's language, a move made again counted. */
 @OptIn(ExperimentalTestApi::class)
 class ChatTasksTest {
     @Test

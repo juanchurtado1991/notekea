@@ -22,9 +22,8 @@ internal object SavedAnswer {
     }
 
     /**
-     * Whether a typed message can ask to keep [entry] as a note: a finished answer, no question back nor choice. A web
-     * page's keeps its links, so "save that to a new note" has a page to write from,
-     * and an overview of the vault, which cites no note, is kept too.
+     * Whether a typed message can ask to keep [entry] as a note: a finished answer with no question back nor choice; a
+     * web answer and a vault overview count too.
      */
     fun isKeepable(entry: ChatEntry): Boolean {
         val isAnswer = entry.outcome == TurnOutcome.ANSWERED && entry.answer.isNotBlank()
@@ -36,8 +35,8 @@ internal object SavedAnswer {
     }
 
     /**
-     * [request] with [entry]'s answer under it after a blank line, the text a new note is made of (`PastedText`) and
-     * none of the person's own words; the request's markers it may hold lose their blank line, so none cuts it.
+     * [request] with [entry]'s answer under it after a blank line, as the text a new note is made of; markers in the
+     * request lose their blank line so none cuts it.
      */
     fun requestOf(request: String, entry: ChatEntry): String {
         val sources = entry

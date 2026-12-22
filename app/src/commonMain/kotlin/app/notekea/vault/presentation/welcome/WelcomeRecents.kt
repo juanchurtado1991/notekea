@@ -53,7 +53,6 @@ internal fun RecentVaultsSection(state: WelcomeState, onIntent: (WelcomeIntent) 
     }
 }
 
-/** One row per recent vault, most recent first. */
 @Composable
 private fun RecentRows(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     state.recentVaults.forEach { recentVault ->

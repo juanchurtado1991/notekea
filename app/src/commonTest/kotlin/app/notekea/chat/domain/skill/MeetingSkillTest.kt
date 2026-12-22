@@ -4,9 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Held-out 20 on batch 9 (2026-12-12): a call still to come was routed to the meeting skill, which filled its
- * sections from other meetings and invented. The instructions write only from the notes the request writes or
- * names; with none, as in held-out 20 on batch 17, the note is made from the template, nothing written in it.
+ * The meeting skill writes only from the notes the request writes or names; with none, the note is made from the
+ * template with nothing written in it.
  */
 class MeetingSkillTest {
     @Test

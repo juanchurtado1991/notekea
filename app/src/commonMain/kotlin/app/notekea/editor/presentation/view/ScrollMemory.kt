@@ -3,8 +3,7 @@ package app.notekea.editor.presentation.view
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Where the view was in each note shown in one pane, so going back to a note's tab shows the same
- * part of it. In memory only: a note opened in a new run starts at the top.
+ * Where the view was in each note shown in one pane, so going back to a note's tab shows the same part. In memory only.
  */
 class ScrollMemory {
     private val places = mutableMapOf<RelativePath, Place>()

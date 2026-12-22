@@ -13,10 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite of 2026-12-09: "now format that note with a table", after a summary of Dune was written, rewrote
- * Books/Dune itself. A whole note is written again only when the person points at it.
- */
+/** A whole note is written again only when the person points at it. */
 class PointedRewriteTest {
     private val told = mutableListOf<String>()
 

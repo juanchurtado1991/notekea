@@ -8,6 +8,6 @@ enum class ShownMarks {
     /** None: the text reads as it does drawn. */
     HIDDEN,
 
-    /** None, in a table's cell, where a `- ` or a `# ` is text. */
+    /** None, in a table cell, where a `- ` or a `# ` is text. */
     HIDDEN_IN_CELL
 }

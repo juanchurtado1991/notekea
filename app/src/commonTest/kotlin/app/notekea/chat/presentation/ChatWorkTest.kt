@@ -22,7 +22,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat knows where the person is when they say so (chips; the place only once added, 2026-12-14). */
+/** The chat knows where the person is when they say so. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatWorkTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

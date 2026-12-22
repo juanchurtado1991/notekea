@@ -9,7 +9,7 @@ private const val OPEN_AI_MODEL =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Haz clic en Ajustes (el " +
         "engranaje abajo en la barra estrecha de la izquierda) y luego en Modelo de IA en la lista de la izquierda."
 
-/** The cases of 3.1, the model manager (`MVP_SMOKE_TEST.md`): Settings → AI model. */
+/** The model manager cases: Settings → AI model. */
 fun SuiteBuilder.modelManagerCases() {
     recommendedSize()
     startPauseAndCancel()

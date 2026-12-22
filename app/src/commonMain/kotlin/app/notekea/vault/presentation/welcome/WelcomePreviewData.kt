@@ -5,7 +5,6 @@ import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConvent
 import app.notekea.vault.domain.RecentVaultStatus
 import app.notekea.vault.domain.Vault
 
-/** Sample values shared by the welcome flow's previews, so every preview shows the same believable vaults. */
 internal object WelcomePreviewData {
     private const val ARCHIVE_MONTHS = 3
     private const val ARCHIVE_PATH = "/home/ana/Old/Archive"

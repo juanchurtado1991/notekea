@@ -4,8 +4,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * The speed of one download, as browsers show it: the bytes that arrived over the last second or more, so a short
- * burst does not make the number jump. Null until the first second has passed.
+ * The bytes that arrived over the last second or more, so a short burst does not make the number jump; null until then.
  */
 class DownloadSpeedMeter(private val clock: Clock) {
     private var windowStart: Instant? = null

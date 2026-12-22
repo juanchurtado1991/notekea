@@ -3,8 +3,8 @@ package app.notekea.core.appearance.domain
 import kotlin.math.roundToInt
 
 /**
- * How large the whole app is drawn, as browsers and editors zoom: [DEFAULT] is the system's size,
- * and each step makes it [STEP] larger or smaller, between [MIN] and [MAX].
+ * How large the whole app is drawn: [DEFAULT] is the system's size, each step [STEP] larger or smaller, within [MIN]
+ * and [MAX].
  */
 object UiZoomLevels {
     const val DEFAULT = 1f

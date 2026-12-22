@@ -1,8 +1,8 @@
 package app.notekea.core.presentation.designsystem.components.menus
 
 /**
- * How a menu row's submenu is driven: whether it [isOpen] and, open, [hasKeyboard]; [onHover] runs as the pointer comes
- * to the row (or clicks it), [onEnter] when the keyboard goes in and [onLeave] when it comes back.
+ * How a menu row's submenu is driven: [onHover] runs as the pointer reaches the row (or clicks it), [onEnter] when the
+ * keyboard goes in and [onLeave] when it comes back.
  */
 internal class SubmenuControl(
     val isOpen: Boolean,
@@ -12,7 +12,7 @@ internal class SubmenuControl(
     val onLeave: () -> Unit
 ) {
     companion object {
-        /** A row of a submenu, which opens none of its own. */
+        /** A submenu row, which opens no submenu of its own. */
         val NONE = SubmenuControl(
             false,
             false,

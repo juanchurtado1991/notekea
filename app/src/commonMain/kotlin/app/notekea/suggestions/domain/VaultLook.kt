@@ -6,11 +6,7 @@ import app.notekea.core.notes.domain.NoteText
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 
-/**
- * The vault as the finders see it on [today]: its [notes] and their [texts], the [attachments] a link may point to,
- * where its daily notes are ([daily]), and the [templatesFolder], whose notes are left out (they are not the
- * person's notes yet).
- */
+/** The vault as the finders see it on [today]; notes in [templatesFolder] are left out. */
 data class VaultLook(
     val notes: Collection<NoteEntry>,
     val texts: Map<RelativePath, NoteText>,
@@ -19,10 +15,8 @@ data class VaultLook(
     val daily: DailyNoteSettings,
     val templatesFolder: String?
 ) {
-    /** The notes the person wrote: the templates' left out. */
     val written: Collection<NoteEntry> = notes.filterNot { isTemplate(it.file.path) }
 
-    /** Whether [path] is a template's: in the templates' folder. */
     fun isTemplate(path: RelativePath): Boolean {
         val folder = templatesFolder?.trim('/')?.takeIf { it.isNotEmpty() } ?: return false
 

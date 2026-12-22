@@ -3,10 +3,7 @@ package app.notekea.chat.domain.prompt
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
-/**
- * The tools' own words out of an answer, where a source is named by the result it was read in: "according to the note
- * `read "Atomic Habits" (13 words)`" is that note, and "(show_tasks)" says nothing.
- */
+/** Removes the tools' own words from an answer; a source is named by the result it was read in. */
 internal object ToolTraces {
     /** [answer] with each result it cites named by its note, or left out when it names none. */
     fun without(answer: String): String = answer

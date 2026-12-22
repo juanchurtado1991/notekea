@@ -3,7 +3,7 @@ package app.notekea.clips.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A clipped page's YouTube videos become cards in its note (the developer's request of 2026-11-11). */
+/** A clipped page's YouTube videos become cards in its note. */
 class PageVideosTest {
     @Test
     fun `YouTube players and lite-youtube are found with their titles, once each, other players are not`() {

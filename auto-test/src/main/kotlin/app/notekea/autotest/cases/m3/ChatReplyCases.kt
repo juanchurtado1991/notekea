@@ -13,7 +13,7 @@ private const val FOLLOW_UP = "and how long does it rest?"
 private const val OPINION = "¿qué opinas de este viaje?"
 private const val TRIPS = "what trips do I have?"
 
-/** The cases of 3.3 on what the chat replies (`MVP_SMOKE_TEST.md`), with a chat model on the machine. */
+/** The cases on what the chat replies, with a chat model on the machine. */
 internal fun SuiteBuilder.chatReplyCases() {
     notFound()
     talkAndFollowUps()

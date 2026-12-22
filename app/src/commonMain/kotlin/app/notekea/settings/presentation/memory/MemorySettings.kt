@@ -71,9 +71,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val FIELD_WIDTH_DP = 200
 
 /**
- * Settings → Chat memory (`docs/agent-memory.md`, "How the person sets it up"), drawn as macOS's System Settings
- * draws a pane: the switch, "About you" with its simple fields, and what the
- * chat learnt, a row a line, Forget on hover and on right-click; Forget everything… at the bottom, confirmed first.
+ * Settings → Chat memory: the switch, "About you" with its simple fields, and what the chat learnt, a row a line with
+ * Forget on hover and right-click; Forget everything… at the bottom, confirmed first.
  */
 @Composable
 internal fun MemorySettings(

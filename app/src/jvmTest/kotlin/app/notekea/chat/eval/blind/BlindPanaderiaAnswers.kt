@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions for the bakery vault: facts, sums, dates, long notes and three it cannot answer. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindPanaderiaAnswers {
     val all = listOf(
         answer(

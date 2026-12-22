@@ -65,9 +65,8 @@ private const val MAX_SEMANTIC_DOTS = 120
 private const val LABEL_BACKGROUND_ALPHA = 0.82f
 
 /**
- * The map of the graph: drag to pan, scroll to zoom, a click selects and a double click opens. Hovering a note lights
- * up its neighbors. Notes farther from the center are smaller, fainter and move a little less, for a sense of depth,
- * and every change moves notes to their new places ([GraphMotion]), unless motion is reduced.
+ * The graph's map: drag to pan, scroll to zoom, click selects, double click opens, hover lights up neighbors. Farther
+ * notes are smaller and fainter, and changes animate ([GraphMotion]) unless motion is reduced.
  */
 @Composable
 internal fun GraphCanvas(
@@ -134,7 +133,6 @@ internal fun GraphCanvas(
     }
 }
 
-/** Drag to pan, scroll to zoom, a click selects, a double click opens, and hovering says which note is under. */
 private fun Modifier.mapGestures(
     hit: (Offset) -> RelativePath?,
     onIntent: (GraphIntent) -> Unit,
@@ -172,7 +170,7 @@ private fun zoomedBy(
     MAX_ZOOM
 )
 
-/** Moving to a note found by search also takes the map back to the middle, at its usual zoom. */
+/** Moving to a note found by search also recenters the map at its usual zoom. */
 @Composable
 private fun RevealNote(
     reveals: Int,
@@ -196,7 +194,7 @@ private fun RevealNote(
     }
 }
 
-/** The scale that fits the notes, moving to a new one, except from the first, when the map had no size yet. */
+/** The scale that fits the notes, animated to a new one, except the first, before the map had a size. */
 @Composable
 private fun rememberFit(target: Float): Float {
     val fit = remember { Animatable(target) }
@@ -214,7 +212,7 @@ private fun rememberFit(target: Float): Float {
     return fit.value
 }
 
-/** The move that goes on now, a new one each time the notes change. */
+/** The current move, a new one each time the notes change. */
 @Composable
 private fun rememberMotion(state: GraphState): GraphMotion {
     var last by remember { mutableStateOf<GraphMotion?>(null) }
@@ -232,7 +230,7 @@ private fun rememberMotion(state: GraphState): GraphMotion {
     return motion
 }
 
-/** Where each note is drawn now, those leaving too. */
+/** Where each note is drawn now, leaving ones included. */
 private fun placesOf(
     dots: List<GraphDot>,
     motion: GraphMotion,
@@ -251,14 +249,14 @@ private fun placesOf(
     }
 }
 
-/** The scale that fits every note in [size], never above their own size. */
+/** The scale that fits every note in [size], never above 1. */
 private fun fitOf(state: GraphState, size: IntSize): Float {
     val reach = state.dots.maxOfOrNull { max(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) } ?: 1f
     val scaleToFit = if (reach <= 0f) 1f else min(size.width, size.height) * FIT_MARGIN / reach
     return min(scaleToFit, 1f)
 }
 
-/** The note under [point]: the dot drawn on top of the others there, as [drawOrderOf] paints them. */
+/** The note under [point]: the topmost dot there, as [drawOrderOf] paints them. */
 internal fun noteAt(
     point: Offset,
     dots: List<GraphDot>,
@@ -320,10 +318,9 @@ private fun Map(
     }
 }
 
-/** The dots from the farthest to the center, the order they are drawn in, so the center ends on top. */
+/** The dots from farthest to the center, the draw order, so the center ends on top. */
 private fun drawOrderOf(dots: List<GraphDot>): List<GraphDot> = dots.sortedByDescending { it.depth }
 
-/** The color of [folder] in the graph and its legend. */
 internal fun folderColor(folder: String, folders: List<String>, root: Color): Color = folders
     .indexOf(element = folder)
     .takeIf { it >= 0 }
@@ -334,7 +331,7 @@ private fun neighborhoodOf(path: RelativePath, lines: List<GraphLine>): Set<Rela
         it.first == path || it.second == path
     }.flatMapTo(hashSetOf(path)) { listOf(it.first, it.second) }
 
-/** What a screen reader finds on the map, one target per note, in place: a canvas has no elements of its own. */
+/** One accessibility target per note, in place: a canvas has no elements of its own. */
 @Composable
 private fun NoteTargets(
     state: GraphState,

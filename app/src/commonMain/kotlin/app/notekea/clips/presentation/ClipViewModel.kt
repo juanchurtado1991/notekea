@@ -22,9 +22,9 @@ import kotlinx.coroutines.Job
 import kotlin.time.Clock
 
 /**
- * "Clip web page…" (4.4) for the vault at [vaultPath]: the page the user typed is downloaded first; when it links pages
- * under its own path the dialog asks whether to clip only it or them too ([ClipSectionUseCase]). The notes are written
- * to `Web sources/` under names no other note has, then opened; a failure writes nothing.
+ * "Clip web page…" for the vault at [vaultPath]: the page is downloaded first; when it links pages under its own path
+ * the dialog asks whether to clip them too ([ClipSectionUseCase]). Notes go to `Web sources/` under unused names, then
+ * open; a failure writes nothing.
  */
 class ClipViewModel(
     private val vaultPath: String,

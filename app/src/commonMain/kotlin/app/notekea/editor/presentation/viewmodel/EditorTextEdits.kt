@@ -19,9 +19,8 @@ import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.PickerPurpose
 
 /**
- * The edits the editor makes to the text itself, each one edit undone in one step and saved like typing: a task
- * checked or unchecked, a toolbar format, a key in a list, a table's change, and the selection kept
- * while a picker (a note to link, a tag, a template, a file) has the keyboard, so what it chooses goes there.
+ * Edits the editor makes to the text itself, each one undoable edit saved like typing: tasks, toolbar formats, list
+ * keys, table changes, and the selection kept while a picker has the keyboard.
  */
 internal class EditorTextEdits(private val host: EditorHost) {
     private val taskFinder = TaskFinder()
@@ -34,8 +33,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
     private var pickerSelection: TextRange? = null
 
     /**
-     * Checks or unchecks the task whose state is at [stateIndex], by editing the text like a keystroke would, so it is
-     * saved as any edit and can be undone. Nothing happens when that character is no longer a task's state.
+     * Checks or unchecks the task whose state is at [stateIndex] like a keystroke would, so it saves and undoes as any
+     * edit; nothing when that character is no longer a task's state.
      */
     fun toggleTask(stateIndex: Int) {
         val text = host.buffer.text.toString()
@@ -68,8 +67,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
     }
 
     /**
-     * Applies a toolbar [action] to the selection as one edit (undone in one step, saved like typing), selects what it
-     * says, and gives the keyboard back to the text, which the toolbar button took.
+     * Applies a toolbar [action] to the selection as one edit, selects what it says, and gives the keyboard back to the
+     * text.
      */
     fun format(action: FormatAction) {
         if (!host.state.value.isEditable) return
@@ -86,7 +85,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         host.emit(EditorEffect.FocusText)
     }
 
-    /** A key in a list item, as in other editors: the edit replaces what the key would have typed. */
+    /** A key in a list item: the edit replaces what the key would have typed. */
     fun editList(action: ListAction) {
         if (!host.state.value.isEditable) return
         val selection = host.buffer.selection
@@ -101,7 +100,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         apply(edit)
     }
 
-    /** A table changed from the cursor's cell: a row or a column added or deleted, a column aligned. */
+    /** A table changed from the cursor's cell: a row or column added or deleted, a column aligned. */
     fun editTable(action: TableAction) {
         if (!host.state.value.isEditable) return
 
@@ -114,7 +113,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         apply(edit)
     }
 
-    /** Makes [edit] in the text as one edit, undone in one step, and selects what it says. */
+    /** Makes [edit] as one undoable edit and selects what it says. */
     fun apply(edit: TextEdit) {
         host.buffer.edit {
             replace(edit.start, edit.end, edit.replacement)
@@ -140,8 +139,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
     }
 
     /**
-     * Writes [replacement] at [range] unless the text there is no longer what was [written] (the note changed since it
-     * was read); nothing when they are the same. Whether it was written.
+     * Writes [replacement] at [range] unless the text there is no longer [written]; nothing when they are equal.
+     * Returns whether it was written.
      */
     fun replaceIfStill(range: IntRange, written: String, replacement: String): Boolean {
         val isWritten = textAt(range = range) == written && written != replacement
@@ -158,15 +157,14 @@ internal class EditorTextEdits(private val host: EditorHost) {
         return true
     }
 
-    /** The selected text, as it is written. */
     fun selectedText(): String {
         val selection = host.buffer.selection
         return host.buffer.text.substring(selection.min, selection.max)
     }
 
     /**
-     * A picker is opened ([effect]) and will take the keyboard: the selection is kept for what it chooses, and a note
-     * the quick switcher picks goes where [purpose] says.
+     * A picker is opened ([effect]) and will take the keyboard: the selection is kept for its choice, and a note the
+     * quick switcher picks goes where [purpose] says.
      */
     fun requestPicker(effect: EditorEffect, purpose: PickerPurpose? = null) {
         if (!host.state.value.isEditable) return
@@ -180,7 +178,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         pickerSelection = host.buffer.selection
     }
 
-    /** The selection a picker found, within the text as it is now, or the current one; the picker's is used once. */
+    /** The selection a picker found, clamped to the current text, or the current one; the picker's is used once. */
     fun takePickerSelection(): TextRange {
         val length = host.buffer.text.length
 
@@ -223,9 +221,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         return TextRange(under)
     }
 
-    /**
-     * A picker closed without a choice ([isCancelled]): the text gets back the selection it had; else it is dropped.
-     */
+    /** A picker closed: without a choice ([isCancelled]) the text gets its selection back; else it is dropped. */
     fun releasePickerSelection(isCancelled: Boolean) {
         pickerSelection
             ?.takeIf {

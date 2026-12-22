@@ -28,10 +28,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "I do not have it, shall I look for it?" (the developer's request of 2026-11-13): a question the notes do not
- * answer is offered the site of the vault's web sources, its pages are listed, and only the ticked ones are clipped.
- */
+/** A question the notes do not answer is offered the site of the vault's web sources; only ticked pages are clipped. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatSiteSearchTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

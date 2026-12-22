@@ -9,9 +9,8 @@ import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.editor.presentation.attachments.AttachmentView
 
 /**
- * A piece of a note as it is drawn: Markdown for the renderer, a file embedded on a line of its own, which
- * Notekea draws itself, or a query block drawn as its table. Files embedded inside a paragraph stay in the Markdown, as
- * links.
+ * A piece of a note as drawn: Markdown for the renderer, a file embedded on its own line, or a query block drawn as its
+ * table. Files inside a paragraph stay in the Markdown as links.
  */
 sealed interface ReadingSegment {
     /** Markdown [text] that starts [start] characters into the text it was cut from. */
@@ -29,9 +28,9 @@ sealed interface ReadingSegment {
 
     companion object {
         /**
-         * [text] cut at the lines that hold only an embedded file of [attachments], around its query blocks, and
-         * before every line of [headings]; blank pieces are left out. [text] is the note's from [offset] on (a block
-         * of the editor), and the embedded files are placed in the whole note: the ones outside [text] are left out.
+         * [text] cut at lines holding only an embedded file of [attachments], around its query blocks, and before every
+         * line of [headings]; blank pieces are left out. [text] is the note's from [offset] on, and embedded files
+         * outside it are left out.
          */
         fun of(
             text: String,
@@ -97,7 +96,7 @@ sealed interface ReadingSegment {
             return (files + titles + queriesOf(text)).sortedBy { it.lineStart }
         }
 
-        /** The ```` ```query ```` blocks of [text], whole: a block that is not closed is no query yet. */
+        /** The closed ```` ```query ```` blocks of [text]; an unclosed block is no query yet. */
         private fun queriesOf(text: String): List<Cut> {
             if (!MarkdownBlocks.mayHoldQuery(text)) return emptyList()
             val tracker = FenceTracker()

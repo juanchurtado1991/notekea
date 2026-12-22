@@ -6,7 +6,7 @@ import app.notekea.core.web.domain.WebResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Whether a page's site is trusted (`docs/agent-web.md`, "The pieces"). */
+/** Whether a page's site is trusted. */
 class SourceTrustTest {
     private fun line(text: String) = MemoryLine(
         MemorySection.SOURCES,

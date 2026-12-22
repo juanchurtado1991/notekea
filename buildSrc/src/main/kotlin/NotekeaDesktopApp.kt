@@ -54,8 +54,8 @@ fun JvmApplication.notekeaDesktopApp(project: Project) {
 }
 
 /**
- * The options 2.9 and 5.4 measured to cost no speed (`docs/performance.md`): two compiler threads, a collection when
- * idle, a heap that gives back what it does not use, and on Linux a trim of the native heap. Built on each system.
+ * JVM options that cost no speed: two compiler threads, a collection when idle, a heap that gives back what it does not
+ * use, and on Linux a trim of the native heap. Built on each system.
  */
 private fun memoryJvmArgs(): List<String> {
     val everywhere = listOf(

@@ -3,9 +3,9 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.domain.skill.Skill
 
 /**
- * What the router chose for a request. [isWeb] as research written into a note asks for the web whatever its kind;
- * [isPrivate] when that is of a private person; [withheld], the tools of the skills not chosen; [asked], null when
- * it could not be read; [aboutPerson], whether it is about a private person when the router asked, else null.
+ * What the router chose for a request: [isWeb] asks for the web whatever the kind ([isPrivate] when about a private
+ * person), [withheld] are the tools of the skills not chosen, [asked] is null when unreadable, [aboutPerson] null when
+ * not asked.
  */
 data class TurnRoute(
     val kind: WorkKind,

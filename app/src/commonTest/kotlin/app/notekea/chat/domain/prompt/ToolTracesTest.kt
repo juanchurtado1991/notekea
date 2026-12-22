@@ -3,7 +3,7 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An answer names its notes, never the results of the tools they were read in (the practice of 2026-12-15). */
+/** An answer names its notes, never the results of the tools they were read in. */
 class ToolTracesTest {
     @Test
     fun `a result cited is its note's name, and a listing's is left out`() {

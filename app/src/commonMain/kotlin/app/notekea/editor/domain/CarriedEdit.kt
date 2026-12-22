@@ -2,11 +2,11 @@ package app.notekea.editor.domain
 
 import app.notekea.core.notes.domain.TextEdit
 
-/** What a rewrite of a note made outside the editor becomes on the unsaved text, when it can be carried. */
+/** Carries a rewrite of a note made outside the editor onto the unsaved text, when it can be. */
 object CarriedEdit {
     /**
-     * The change from [base] to [theirs], made again on [mine] ([base] with the person's own edits): the edit to
-     * apply to [mine], or null when both reach the same part of [base], which only the person can settle.
+     * The change from [base] to [theirs], redone on [mine] ([base] plus the user's edits); null when both changed the
+     * same part, which only the user can settle.
      */
     fun of(base: String, theirs: String, mine: String): TextEdit? {
         // A rewrite of the properties alone leaves nothing to carry, however the text was edited.
@@ -44,8 +44,8 @@ object CarriedEdit {
     }
 
     /**
-     * Where [offset] of [before] is in [after], carried through the one part that changed: before it, it stays; after
-     * it, it moves with the text; inside it, it goes to the end of the new part.
+     * Where [offset] of [before] lands in [after]: before the one changed part it stays, after it it moves with the
+     * text, inside it it goes to the end of the new part.
      */
     fun offsetAfter(offset: Int, before: String, after: String): Int {
         val change = changeOf(before, after)

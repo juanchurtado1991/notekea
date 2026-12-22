@@ -14,8 +14,8 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 private const val PREVIEW_TEXT = "Ctrl+O is handled while this is shown"
 
 /**
- * Registers [shortcut] with the window's [ShortcutDispatcher] while this is in the composition, so it works whatever
- * has focus; [onTrigger] always runs its latest version. It draws nothing.
+ * Registers [shortcut] with the window's [ShortcutDispatcher] while in the composition; the latest [onTrigger] always
+ * runs.
  */
 @Composable
 fun WindowShortcut(shortcut: Shortcut, onTrigger: () -> Unit) {

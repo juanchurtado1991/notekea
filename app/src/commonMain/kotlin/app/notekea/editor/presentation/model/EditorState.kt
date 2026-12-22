@@ -14,9 +14,9 @@ import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.noteinfo.NoteInfo
 
 /**
- * State of the note editor. The text is not here: it lives in the ViewModel's text buffer, which the text field edits
- * directly, so a keystroke does not copy the whole note. Autosave waits while [hasConflict] or [isDeleted] is shown, so
- * nothing is overwritten without the user's answer. [bodyStartLine] counts the frontmatter's lines.
+ * State of the note editor. The text lives in the ViewModel's text buffer, which the field edits directly, so a
+ * keystroke does not copy the whole note. Autosave waits while [hasConflict] or [isDeleted] is shown; [bodyStartLine]
+ * counts the frontmatter's lines.
  */
 data class EditorState(
     val notePath: RelativePath? = null,
@@ -53,7 +53,7 @@ data class EditorState(
     // A note tagged as a deck shows its study cards as cards.
     val isDeck: Boolean = false
 ) {
-    /** What "Add property" offers: the names of the note's properties, as its frontmatter has them, and the custom. */
+    /** What "Add property" offers: the note's property names, as its frontmatter has them, and the custom ones. */
     val propertyChoices: PropertyChoices
         get() = PropertyChoices(
             (properties as? FrontmatterContent.Properties)
@@ -63,7 +63,7 @@ data class EditorState(
             customProperties
         )
 
-    /** Whether the text can be changed now: a note is open and loaded; one that failed to load is not. */
+    /** Whether the text can be changed now: a note is open and loaded, not failed. */
     val isEditable: Boolean get() =
         notePath != null &&
             !isLoading &&
@@ -72,6 +72,6 @@ data class EditorState(
     /** Whether nothing may be written until the user answers: the file changed outside, or is gone. */
     val isSaveBlocked: Boolean get() = hasConflict || isDeleted
 
-    /** Whether [path] is the note open, loaded and editable. */
+    /** Whether [path] is the open note, loaded and editable. */
     fun isOpen(path: RelativePath): Boolean = notePath == path && isEditable
 }

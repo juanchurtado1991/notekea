@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The cards of a note as Obsidian's Spaced Repetition plugin reads and writes them (4.6). */
+/** A note's cards as Obsidian's Spaced Repetition plugin reads and writes them. */
 class CardFormatTest {
     private val note = RelativePath("Capitals.md")
 

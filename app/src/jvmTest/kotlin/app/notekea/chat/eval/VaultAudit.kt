@@ -3,9 +3,8 @@ package app.notekea.chat.eval
 import java.io.File
 
 /**
- * What a probe's conversation lost of the vault it started with (the goal of 2026-12-08: zero data lost): files gone
- * and not moved, notes emptied, properties removed, lines taken out. Read with the conversation's expectation, as a
- * change asked for removes a line too.
+ * What a probe's conversation lost of the vault it started with: files gone and not moved, notes emptied, properties
+ * removed, lines taken out. Read with the conversation's expectation, as a change asked for removes a line too.
  */
 internal object VaultAudit {
     private val PROPERTY = Regex("(?m)^([A-Za-z][\\w -]*):")

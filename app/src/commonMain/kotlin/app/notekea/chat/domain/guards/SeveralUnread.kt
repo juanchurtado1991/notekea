@@ -6,8 +6,8 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * An answer about several notes, or every one a condition picks, with some unread or only outlined
- * (`docs/agent-frame.md`): "which of my two budgets is larger?" answered from one. Held once, told which.
+ * An answer about several notes, or every one a condition picks, with some unread or only outlined: "which of my two
+ * budgets is larger?" answered from one. Held once, told which.
  */
 internal object SeveralUnread {
     fun heldOf(state: TurnState): String? {

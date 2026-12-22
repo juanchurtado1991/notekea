@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the Tasks tab lists. */
 class ListTasksUseCaseTest {
     private val list = ListTasksUseCase()
 

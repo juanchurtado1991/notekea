@@ -3,10 +3,7 @@ package app.notekea.chat.domain.replies
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * The app's guide (`files/guide/guide.md`) as [HelpTopic]s: one per `# ` heading, with its `words:` and `try:`
- * lines; the topics a question is about are those whose title and words share the most with it.
- */
+/** The app's guide as [HelpTopic]s, one per `# ` heading with its `words:` and `try:` lines. */
 class HelpGuide(val topics: List<HelpTopic>) {
     /** Up to [max] topics about [question], the closest first; none when nothing matches. */
     fun about(question: String, max: Int = MAX_TOPICS): List<HelpTopic> {

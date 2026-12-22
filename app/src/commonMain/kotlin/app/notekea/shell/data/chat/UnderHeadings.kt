@@ -7,8 +7,8 @@ import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * Text added under a heading the note has goes at the end of that section, its heading not written twice: "## Agenda"
- * goes in a meeting template's own empty Agenda, not below it. The first section of a title wins.
+ * Text added under a heading the note has goes at the end of that section, without writing the heading twice. The first
+ * section of a title wins.
  */
 internal object UnderHeadings {
     // CommonMark's: a heading indented four spaces or a tab is code.
@@ -16,8 +16,8 @@ internal object UnderHeadings {
     private val LINE_END = Regex("\\r?\\n")
 
     /**
-     * [added] after [before]: each of its top parts headed as a section of [before] at that section's end, the rest
-     * by [atEnd] at the note's end, as all of it was before when none is.
+     * [added] after [before]: each top part whose heading [before] has goes at that section's end, the rest by [atEnd]
+     * at the note's end.
      */
     fun placed(before: String, added: String, atEnd: (String, String) -> String): String {
         val parts = partsOf(added.trim())

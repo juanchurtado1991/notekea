@@ -35,11 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_SEARCH_SHARE = 6
 private const val PREVIEW_WIDTH_DP = 420
 
-/**
- * What can be done with [row] in its [status]: download it (with its size, and the reranker's the first time), follow
- * its installation, try again after a failure, use it, or delete it. The [isFeatured] card's download is the primary
- * button; the other sizes' are quieter.
- */
+/** What can be done with [row] in its [status]; the [isFeatured] card's download is the primary button. */
 @Composable
 internal fun ModelActions(
     row: ModelRow,

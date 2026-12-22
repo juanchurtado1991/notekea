@@ -11,11 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 15 and a fresh batch's 13, 2026-12-13: the cards of the garden plan had none for "season: spring" and
- * "status: planning", as the model chose its body's lines alone. A property of the note's own is studied by the
- * code's choice; Obsidian's own (tags) are not.
- */
+/** A property of the note's own ("season: spring") is studied by the code's choice; Obsidian's own (tags) are not. */
 class PropertyCardsTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

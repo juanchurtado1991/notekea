@@ -1,9 +1,8 @@
 package app.notekea.chat.domain.context
 
 /**
- * What a turn's steps found, kept outside the model's context and handed back in parts by what the task needs
- * (`docs/agent-loop.md`, "A memory of the turn's steps"): a result the context no longer holds is not lost, its parts
- * that match come back.
+ * What a turn's steps found, kept outside the model's context: a result the context no longer holds is not lost, its
+ * matching parts come back.
  */
 interface StepMemory {
     /** Keeps the [chunks] of the [entry]th result of the turn [space]. */

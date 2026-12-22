@@ -15,8 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A person's report of 2026-12-04: study cards of a note that is a pasted PDF failed, or gave one card, as only the
- * embed's line was read. The chat makes them from the note with the documents it attaches, as it reads it.
+ * Study cards of a note that embeds documents are made from the note with the documents it attaches, as the chat reads
+ * it.
  */
 class AttachedCardsTest {
     private val store = FakeNoteContentStore()

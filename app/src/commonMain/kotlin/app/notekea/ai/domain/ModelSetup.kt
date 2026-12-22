@@ -14,7 +14,7 @@ data class ModelSetup(
     val gpuShare: Float = 1f
 ) {
     companion object {
-        /** A slot's context: the pipeline uses about 2k tokens (docs/history.md, "LLM parallel spike"). */
+        /** A slot's context; the pipeline uses about 2k tokens. */
         const val CONTEXT_TOKENS = 4_096
         private const val GPU_SLOTS = 4
         private const val LARGE_MEMORY_GB = 16

@@ -12,9 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The developer's strategy for the web (2026-12-02): the pages a turn reads are kept as passages in a temporary index
- * and searched as the notes are. The model reads each page's start, and past it the parts of all of them closest to
- * the task, in their own words.
+ * The pages a turn reads are kept as passages in a temporary index and searched as the notes are: each page's start,
+ * then the parts of all closest to the task.
  */
 class PagePassagesTest {
     private val engine = FakeLlmEngine()

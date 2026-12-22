@@ -1,6 +1,5 @@
 package app.notekea.vault.domain
 
-/** In-memory [RecentVaultsStore]. */
 class FakeRecentVaultsStore : RecentVaultsStore {
     var recentVaults: List<RecentVault> = emptyList()
 

@@ -15,7 +15,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The pop-up button's menu opens under it (the developer's choice of 2026-11-23): it opened over the button. */
+/** The pop-up button's menu opens under it, not over the button. */
 @OptIn(ExperimentalTestApi::class)
 class NotekeaPopUpButtonTest {
     @Test

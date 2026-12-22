@@ -3,9 +3,9 @@ package app.notekea.chat.eval
 import app.notekea.chat.domain.turn.AgentStep
 
 /**
- * A task of the wider agent evaluation (`docs/agent-loop.md`, step 0), over the `Agent Eval` vault: what is asked,
- * the [tools] of the design the loop should use for it, how the turn [ends], and what its answer or its card must
- * hold ([holds]; [computed] are those the vault does not write, worked out from it) and must not ([lacks]).
+ * A task of the wider agent evaluation, over the `Agent Eval` vault: what is asked, the [tools] the loop should use for
+ * it, how the turn [ends], and what its answer or its card must hold ([holds]; [computed] are those the vault does not
+ * write, worked out from it) and must not ([lacks]).
  */
 class AgentWideCase(
     val task: String,
@@ -56,7 +56,7 @@ class AgentWideCase(
     }
 }
 
-/** The tasks today's 30 do not cover: documents, long notes, requests that can be read two ways, several notes. */
+/** Tasks the base set does not cover: documents, long notes, requests that can be read two ways, several notes. */
 object AgentWideCases {
     const val VAULT = "Agent Eval"
 
@@ -224,7 +224,7 @@ object AgentWideCases {
 
     val all = documents + longNotes + ambiguous + severalNotes
 
-    /** The tools of the design (`docs/agent-loop.md`) a task may name. */
+    /** The tools of the loop's design a task may name. */
     val TOOLS = setOf(
         "search",
         "outline",

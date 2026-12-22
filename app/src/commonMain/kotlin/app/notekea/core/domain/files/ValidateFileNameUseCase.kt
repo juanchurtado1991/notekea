@@ -3,9 +3,8 @@ package app.notekea.core.domain.files
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * Whether `name` can be a file or folder name on every supported operating system: not empty, not `.`/`..`, at most
- * [MAX_NAME_BYTES] bytes long (a file system's limit), and without the characters Windows forbids. Shared by every
- * feature that names a file or folder (vaults, notes), so a vault created or edited on Linux still syncs to Windows.
+ * Whether a name is valid on every supported system: not empty, not `.`/`..`, at most [MAX_NAME_BYTES] bytes, and
+ * without the characters Windows forbids.
  */
 class ValidateFileNameUseCase {
     operator fun invoke(name: String): Boolean {
@@ -38,12 +37,11 @@ class ValidateFileNameUseCase {
         private val WINDOWS_DEVICES = setOf("CON", "PRN", "AUX", "NUL") +
             (1..9).flatMap { listOf("COM$it", "LPT$it") }
 
-        /** The characters Windows forbids in a name, so no supported system takes them. */
         const val FORBIDDEN_CHARACTERS = "/\\:*?\"<>|"
 
         /**
-         * What a note's name made from a title leaves out: [FORBIDDEN_CHARACTERS] and what a wiki link to it cannot
-         * hold ([MarkdownPatterns.LINK_NAME_BREAKERS]), so `C# [draft]` is a name every link reaches.
+         * What a note name made from a title leaves out: [FORBIDDEN_CHARACTERS] and what a wiki link cannot hold, so
+         * every link reaches it.
          */
         val NOTE_NAME_BREAKERS = Regex(
             (FORBIDDEN_CHARACTERS + MarkdownPatterns.LINK_NAME_BREAKERS)

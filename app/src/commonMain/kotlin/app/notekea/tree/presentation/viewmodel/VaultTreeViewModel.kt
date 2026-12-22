@@ -26,9 +26,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.TimeSource
 
 /**
- * Vault sidebar: shows the vault tree, kept up to date by the file watcher, and runs the actions on its entries. The
- * expanded folders and the sort are restored when the vault opens and saved on every change; the rows are flattened
- * again whenever they or the tree change. Bookmarks, daily notes, templates and renaming are parts of their own.
+ * Vault sidebar: the vault tree, kept up to date by the file watcher, and the actions on its entries; expanded folders
+ * and sort are restored on open and saved on every change.
  */
 class VaultTreeViewModel(
     private val vaultPath: String,

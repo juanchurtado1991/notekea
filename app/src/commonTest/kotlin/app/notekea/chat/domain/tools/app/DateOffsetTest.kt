@@ -4,10 +4,7 @@ import app.notekea.core.domain.time.CalendarDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A span before or after a written day: the loop's eighth run asked for "una semana antes de 2026-04-03" and got
- * 2026-04-03 itself, so the task to change euros a week before leaving was dated the day of the trip.
- */
+/** A span before or after a written day, never the day itself. */
 class DateOffsetTest {
     private val today = CalendarDate(2026, 11, 17)
 

@@ -13,8 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Updating the web sources (the developer's request of 2026-11-13): a changed page gets its new text under
- * what was written above it, a section's new page becomes a note, and what did not change is left alone.
+ * A changed page gets its new text under what was written above it, a new section page becomes a note, the rest stays.
  */
 class UpdateWebSourcesTest {
     private val engine = FakeLlmEngine().apply {

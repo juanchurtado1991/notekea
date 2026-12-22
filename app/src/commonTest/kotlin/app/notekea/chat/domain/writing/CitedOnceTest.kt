@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** "[[Arepas]]" after every line of a recipe written from Arepas alone (the user suite of 2026-12-08). */
+/** A source cited once, not after every line of a note written from it alone. */
 class CitedOnceTest {
     private val written =
         """

@@ -3,15 +3,15 @@ package app.notekea.core.notes.domain
 import kotlin.jvm.JvmInline
 
 /**
- * A file or folder inside a vault, relative to the vault folder, with `/` as the separator on every operating system
- * so paths compare equal everywhere and can be stored as they are. The vault folder itself is [ROOT] (`""`).
+ * Relative to the vault folder, `/`-separated on every system so paths compare equal and store as they are. The vault
+ * folder is [ROOT] (`""`).
  */
 @JvmInline
 value class RelativePath(val value: String) {
     val isMarkdown: Boolean
         get() = value.endsWith(MARKDOWN_EXTENSION, true)
 
-    /** A JSON Canvas chart's file, whatever case its extension is written in. */
+    /** Whatever case its extension is written in. */
     val isChart: Boolean
         get() = value.endsWith(ChartFile.EXTENSION, true)
 
@@ -19,9 +19,8 @@ value class RelativePath(val value: String) {
         get() = value.isEmpty()
 
     /**
-     * False for a path that would leave the vault it is relative to: one that climbs ("..", "."), starts at the
-     * disk's root, names a drive or holds an empty segment. What writes a path made of words a model or a page
-     * wrote checks it first.
+     * False for a path that would leave the vault: one that climbs (`..`, `.`), starts at the root, names a drive or
+     * holds an empty segment. Check it before writing model-made paths.
      */
     val isInside: Boolean
         get() {
@@ -36,15 +35,15 @@ value class RelativePath(val value: String) {
             return isRoot || (!isClimbing && ':' !in segments.first())
         }
 
-    /** The last segment: the file or folder name as it is on disk. */
+    /** As it is on disk. */
     val name: String
         get() = value.substringAfterLast(SEPARATOR)
 
-    /** The name without the Markdown extension, as notes are shown and linked (`Tomato plan`). */
+    /** As notes are shown and linked (`Tomato plan`). */
     val nameWithoutExtension: String
         get() = if (isMarkdown) name.dropLast(MARKDOWN_EXTENSION.length) else name
 
-    /** The containing folder; [ROOT] for top-level entries and null for [ROOT] itself. */
+    /** [ROOT] for top-level entries and null for [ROOT] itself. */
     val parent: RelativePath?
         get() = when {
             isRoot -> {
@@ -62,11 +61,11 @@ value class RelativePath(val value: String) {
             }
         }
 
-    /** The folder holding this entry: [ROOT] for a top-level entry, and for [ROOT] itself. */
+    /** [ROOT] for a top-level entry, and for [ROOT] itself. */
     val folder: RelativePath
         get() = parent ?: ROOT
 
-    /** The top-level folder this entry is in, or [ROOT] for a top-level entry: `Work` for `Work/Projects/Plan.md`. */
+    /** `Work` for `Work/Projects/Plan.md`; [ROOT] for a top-level entry. */
     val topFolder: RelativePath
         get() = if (SEPARATOR in value) {
             RelativePath(value.substringBefore(SEPARATOR))
@@ -74,11 +73,11 @@ value class RelativePath(val value: String) {
             ROOT
         }
 
-    /** True when the entry or a folder it is in is hidden, named with a dot first: `.obsidian`, `.trash/Old.md`. */
+    /** The entry or a folder it is in starts with a dot: `.obsidian`, `.trash/Old.md`. */
     val isHidden: Boolean
         get() = value.split(SEPARATOR).any { it.startsWith(HIDDEN_PREFIX) }
 
-    /** The path without its `.md`, as wikilinks and the chat name a note: `Projects/Plan`. */
+    /** Without `.md`, as wiki links name a note: `Projects/Plan`. */
     fun bare(): String = value.removeSuffix(MARKDOWN_EXTENSION)
 
     fun child(name: String): RelativePath = if (isRoot) {
@@ -87,7 +86,7 @@ value class RelativePath(val value: String) {
         RelativePath(value + SEPARATOR + name)
     }
 
-    /** True when this path is [folder] itself or anything inside it; every path is inside [ROOT]. */
+    /** Whether this is [folder] itself or inside it; every path is inside [ROOT]. */
     fun isWithin(folder: RelativePath): Boolean =
         folder.isRoot ||
             value == folder.value ||
@@ -99,15 +98,15 @@ value class RelativePath(val value: String) {
             )
 
     /**
-     * [isWithin], whatever the case of [folder]'s names: Notekea's own folders are named in lowercase, a vault's may
-     * not be ("Journal"), and the files are found in them all the same.
+     * [isWithin] ignoring the case of [folder]'s names, as Notekea's lowercase folders may be named otherwise in a
+     * vault.
      */
     fun isWithinIgnoringCase(folder: RelativePath): Boolean =
         folder.isRoot ||
             value.equals(folder.value, true) ||
             value.startsWith(folder.value + SEPARATOR, true)
 
-    /** This path after [from] was renamed or moved to [to]; paths outside [from] stay as they are. */
+    /** Paths outside [from] stay as they are. */
     fun rebased(from: RelativePath, to: RelativePath): RelativePath = if (isWithin(from)) {
         RelativePath(to.value + value.removePrefix(from.value))
     } else {

@@ -17,11 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat's steps as the code review of 2026-12-11 found them: Done or Undone said of a property or a folder never
- * written, the bookmarks and the window told nothing of the chat's moves, and a rename to a name taken said the note
- * was not found.
- */
+/** Done or Undone only for what was written, bookmarks and window follow the chat's moves, and a taken name says so. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatStepsDoneTest {
     private val fixture = ChatRunnerFixture()

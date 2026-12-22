@@ -1,6 +1,6 @@
 package app.notekea.core.preferences.domain
 
-/** The language of Notekea's own words, by its [id]: the computer's ([SYSTEM]), English or Spanish (5.2). */
+/** The language of Notekea's own words; [SYSTEM] follows the computer. */
 enum class AppLanguage(val id: String) {
     SYSTEM("system"),
     ENGLISH("en"),

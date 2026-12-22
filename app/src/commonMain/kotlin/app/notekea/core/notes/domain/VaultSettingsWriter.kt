@@ -3,20 +3,19 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.Outcome
 
 /**
- * Settings → Files (5.2) writes the vault's settings where Obsidian keeps them, the files [VaultSettingsReader] reads,
- * so both apps agree; every other setting in those files is kept as it was.
+ * Writes the vault settings where Obsidian keeps them, so both apps agree; every other setting in those files is kept.
  */
 interface VaultSettingsWriter {
-    /** The `attachmentFolderPath` of `.obsidian/app.json`. */
+    /** `attachmentFolderPath` of `.obsidian/app.json`. */
     suspend fun setAttachmentFolder(vaultPath: String, folder: String): Outcome<Unit, NotesError>
 
-    /** The `folder` and `format` of `.obsidian/daily-notes.json`. */
+    /** `folder` and `format` of `.obsidian/daily-notes.json`. */
     suspend fun setDailyNotes(
         vaultPath: String,
         folder: String,
         format: String
     ): Outcome<Unit, NotesError>
 
-    /** The `folder` of `.obsidian/templates.json`. */
+    /** `folder` of `.obsidian/templates.json`. */
     suspend fun setTemplatesFolder(vaultPath: String, folder: String): Outcome<Unit, NotesError>
 }

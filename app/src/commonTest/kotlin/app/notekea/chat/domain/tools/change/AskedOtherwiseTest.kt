@@ -15,10 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A call that is not the change asked is told so, by the reading of the request and no list of verbs: both models set
- * status to tracked on every project for "tag the notes that have a status property with tracked" (the fifth run).
- */
+/** A call that is not the change asked is told so, by the reading of the request and no list of verbs. */
 class AskedOtherwiseTest {
     private fun toldOf(kind: ActionKind, vararg asked: AskedChange): Boolean = AskedOtherwise.of(
         kind = kind,

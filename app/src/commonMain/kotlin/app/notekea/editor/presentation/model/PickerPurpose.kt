@@ -1,8 +1,8 @@
 package app.notekea.editor.presentation.model
 
-/** What the note the quick switcher picks for the editor is for ([EditorIntent.OnNotePicked]). */
+/** What the note the quick switcher picks for the editor is for. */
 enum class PickerPurpose {
-    /** A link to it, in place of the selection: the toolbar's Link to a note (`Mod+K`). */
+    /** A link to it in place of the selection (`Mod+K`). */
     NOTE_LINK,
 
     /** The note shown inside this one: More › Embed a note. */

@@ -12,9 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A long note read whole shows, after its first part, the headings of the rest and the paragraphs that write the
- * task's words: the loop's eighth run said "the agreement does not say what happens to the data" from the first
- * 2,500 of 8,685 characters.
+ * A long note read whole shows, after its first part, the headings of the rest and the paragraphs that write the task's
+ * words.
  */
 class LongNoteTest {
     private val store = FakeNoteContentStore()

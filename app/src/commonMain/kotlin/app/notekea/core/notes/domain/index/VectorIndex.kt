@@ -4,12 +4,11 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The search index of a vault's notes: each note's chunks ([NoteChunk]) with their vectors, found by
- * meaning (nearest vectors) and by keywords (BM25), the two rankings merged. It lives in the app's data, never inside
- * the vault; a change is on disk when the call returns, so an interrupted run resumes without losing it.
+ * A vault's chunk vectors, searched by meaning and by keywords (BM25), rankings merged. Stored in app data, never in
+ * the vault; each change is on disk when the call returns, so an interrupted run resumes.
  */
 interface VectorIndex {
-    /** Replaces what the index holds of [note] with its [chunks], one vector each, in order. */
+    /** Replaces [note]'s chunks, one vector each, in order. */
     suspend fun put(
         vaultPath: String,
         note: RelativePath,
@@ -19,20 +18,16 @@ interface VectorIndex {
 
     suspend fun remove(vaultPath: String, note: RelativePath): Outcome<Unit, IndexError>
 
-    /** Forgets every note of the vault (Rebuild index). */
     suspend fun clear(vaultPath: String): Outcome<Unit, IndexError>
 
-    /** The [limit] chunks closest in meaning to [vector] alone, best first: the related notes of a passage (2.4). */
+    /** By [vector] alone, best first. */
     suspend fun nearest(
         vaultPath: String,
         vector: FloatArray,
         limit: Int
     ): Outcome<List<SearchHit>, IndexError>
 
-    /**
-     * The [limit] chunks closest to the question, by its [text] and its [vector] together, best first, among the notes
-     * [only] names, or all of them when null.
-     */
+    /** By [text] and [vector] together, best first, among the notes in [only], or all when null. */
     suspend fun search(
         vaultPath: String,
         text: String,

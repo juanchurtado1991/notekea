@@ -5,9 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The answer's instructions carry no example figures: the 4B and the 9B wrote "(17 of 24 read, 7 left)", the
- * example the prompt gave, into their answers as if it were a source (the web's evaluation, 2026-11-16). A page is
- * cited by its link, not "page 1", and is not called a note (the third run: "las notas no contienen…" of pages read).
+ * The answer's instructions carry no example figures, which small models copied into answers as sources; a page is
+ * cited by its link, not "page 1", and is not called a note.
  */
 class FoundAnswerPromptTest {
     @Test

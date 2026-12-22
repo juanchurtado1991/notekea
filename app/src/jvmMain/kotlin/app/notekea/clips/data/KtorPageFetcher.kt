@@ -21,8 +21,8 @@ import java.net.URI
 import java.net.UnknownHostException
 
 /**
- * [PageFetcher] with Ktor (`GUIDELINES.md` §13): http and https only; every address, the first and each redirect's,
- * is resolved and refused when it is on this computer or its local network; at most [MAX_BYTES] in [TIMEOUT_MILLIS].
+ * [PageFetcher] with Ktor: http and https only; every address, the first and each redirect's, is refused when it is on
+ * this computer or its local network; at most [MAX_BYTES] in [TIMEOUT_MILLIS].
  */
 class KtorPageFetcher(
     private val client: HttpClient,

@@ -22,8 +22,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What the app does itself and does not ask of the model (`docs/agent-loop.md`, step 4): sums, counts and dates,
- * which a small model gets wrong with confidence.
+ * What the app does itself and does not ask of the model: sums, counts and dates, which a small model gets wrong with
+ * confidence.
  */
 class AppToolsTest {
     private val store = FakeNoteContentStore()

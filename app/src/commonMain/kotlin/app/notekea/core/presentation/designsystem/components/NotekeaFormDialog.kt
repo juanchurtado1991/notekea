@@ -19,10 +19,7 @@ private const val PREVIEW_TITLE = "Files too large to sync"
 private const val PREVIEW_EXPLANATION = "These files stay on this computer and are no longer synced."
 private const val PREVIEW_FILE = "Videos/Lisbon trip.mp4"
 
-/**
- * A [NotekeaDialog] that says or asks something: its [title], an [explanation] under it in the muted color, and
- * [content] below (fields, choices, the buttons that end it), spaced as every such dialog is.
- */
+/** A [NotekeaDialog] with a [title], a muted [explanation] and [content] below, spaced as every such dialog is. */
 @Composable
 fun NotekeaFormDialog(
     title: String,

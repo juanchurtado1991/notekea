@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The vault's text for whoever reads it (the index, the chat, search snippets): a note as it is stored ([notes]), a
- * document as the Markdown [documents] read out of it (4.5). A document is never written: Notekea only reads them.
+ * The vault's text for its readers: a note as stored, a document as the Markdown read out of it. Documents are never
+ * written.
  */
 class DocumentAwareContentStore(
     private val notes: NoteContentStore,

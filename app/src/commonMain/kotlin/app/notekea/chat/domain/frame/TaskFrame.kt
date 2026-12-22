@@ -4,8 +4,8 @@ import app.notekea.chat.domain.finish.Remembering
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a task is about (`docs/agent-frame.md`): every note, and entry inside one, of those shown ([candidates]) the
- * task's words fit, how many it means ([count]) and what settled it ([reason]). One meant and several fitting is open.
+ * What a task is about: every note, and entry inside one, of those shown ([candidates]) the task's words fit, how many
+ * it means ([count]) and what settled it ([reason]). One meant and several fitting is open.
  */
 data class TaskFrame(
     val targets: List<FrameTarget>,
@@ -72,8 +72,8 @@ data class TaskFrame(
     }
 
     /**
-     * What the question about [openNotes] can be remembered as, once the person picks one (`docs/agent-memory.md`):
-     * the task's own [words] that meant them, when the task writes them. Never for entries, which are no names.
+     * What the question about [openNotes] can be remembered as, once the person picks one: the task's own [words] that
+     * meant them, when the task writes them. Never for entries, which are no names.
      */
     fun rememberingOf(task: String): Remembering? {
         val said = words?.trim()?.takeIf {

@@ -13,8 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Ask about Settings with a model that cannot answer (the developer, 2026-12-18): the chat's notice takes the place
- * of the field, and Choose a model shows Settings → AI model.
+ * Ask about Settings with a model that cannot answer: the chat's notice takes the place of the field, and Choose a
+ * model shows Settings → AI model.
  */
 @OptIn(ExperimentalTestApi::class)
 class SettingsHelpBarTest {

@@ -4,14 +4,13 @@ import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * What of the memory a turn is given (`docs/agent-memory.md`, "How it is read"), with no model call: *How I like
- * answers* and *About me* always, *Sources* in web work, and the other lines only when a word of the task matches
- * what they name. [MOST_CHARS] at most, so the memory never crowds the loop's prompt.
+ * What of the memory a turn is given, without a model call: *How I like answers* and *About me* always, *Sources* in
+ * web work, other lines only when a task word matches. At most [MOST_CHARS].
  */
 object MemoryLines {
     const val MOST_CHARS = 1_500
 
-    /** The step a turn shows for a line it was given because the task matched it: "From your memory: …". */
+    /** The step a turn shows for a line given because the task matched it. */
     const val MOVE = "memory"
 
     fun relevantTo(lines: List<MemoryLine>, task: String, isWeb: Boolean): List<MemoryLine> {
@@ -47,12 +46,12 @@ object MemoryLines {
         }
     }
 
-    /** The lines a task matched: those the turn shows it used, as the always-read ones would show at every turn. */
+    /** The lines a task matched, those the turn shows it used. */
     fun matched(lines: List<MemoryLine>): List<MemoryLine> = lines.filter {
         it.section !in ALWAYS
     }
 
-    /** Whether a line of [text]'s words says each word of [said], in order or not: "Laura" in "call Laura". */
+    /** Whether [text] holds each word of [said], in any order. */
     fun says(text: String, said: String): Boolean {
         val words = TextFolder.words(text).toSet()
         val wanted = TextFolder.words(said)
@@ -73,8 +72,7 @@ object MemoryLines {
     }
 
     /**
-     * The words a quoted name is said by: a name of one word whatever its length ("JP" was never matched), the
-     * telling words of a longer one. The linked note's words are not the name: "Castro" brought in "Laura"'s line.
+     * A one-word name whatever its length, the telling words of a longer one; the linked note's words are not the name.
      */
     private fun nameKeysOf(said: String): List<String> {
         val words = TextFolder.words(said)

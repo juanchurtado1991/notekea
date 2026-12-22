@@ -3,9 +3,9 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.lineEndAt
 
 /**
- * A note's text cut into blocks at its blank lines and its headings, so the editor lays out only the blocks on screen;
- * a file's line, a divider and a code block are blocks of their own ([NoteCard]), and so are a deck's study cards, one
- * after another. A block holds the blank lines after it: every character of the note is in one block.
+ * A note's text cut into blocks at blank lines and headings, so the editor lays out only the blocks on screen; cards
+ * ([NoteCard]) and a deck's study cards are blocks of their own. A block holds the blank lines after it, so every
+ * character is in one block.
  */
 class NoteBlocks private constructor(
     private val starts: IntArray,
@@ -15,7 +15,7 @@ class NoteBlocks private constructor(
 
     fun start(index: Int): Int = starts[index]
 
-    /** Where the block ends, not included: the start of the next block, or the end of the text. */
+    /** Where the block ends, exclusive: the start of the next block, or the end of the text. */
     fun end(index: Int): Int = starts.getOrElse(index + 1) { textLength }
 
     /** The block holding the character at [offset]; the last one for the end of the text. */
@@ -38,8 +38,8 @@ class NoteBlocks private constructor(
     ): IntRange = at(offset = selectionMin)..at(selectionMax)
 
     /**
-     * Where the text of the blocks of [window] ends, not included. The line break that ends the last block's blank
-     * line stays out, or the text would show one empty line too many; the note's last block has none to leave out.
+     * Where the text of [window]'s blocks ends, exclusive. The line break ending the last block's blank line stays out,
+     * or the text would show one empty line too many.
      */
     fun textEnd(window: IntRange): Int = end(index = window.last).let { end ->
         if (end < textLength) end - 1 else end
@@ -55,7 +55,10 @@ class NoteBlocks private constructor(
     companion object {
         private const val HASH_PRIME = 31
 
-        /** The blocks of [text]; the line [written] starts is being typed: not a study card, nor code's fence, yet. */
+        /**
+         * The blocks of [text]; the line starting at [written] is being typed, so it is not yet a study card or a code
+         * fence.
+         */
         fun of(text: CharSequence, isDeck: Boolean = false, written: Int? = null): NoteBlocks {
             val starts = mutableListOf(0)
             val reader = BlockReader(text, isDeck, written)

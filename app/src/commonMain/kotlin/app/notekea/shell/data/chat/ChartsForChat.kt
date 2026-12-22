@@ -13,8 +13,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.freePathOf
 
 /**
- * The chat's [ChartMaker], made of the charts feature: the script laid out and written as JSON Canvas, under its
- * name; a chart the chat drew under it is read as it is, so drawing it again changes it.
+ * The chat's [ChartMaker]: the script laid out and written as JSON Canvas under its name; a chart the chat drew under
+ * it is read as is, so drawing it again changes it.
  */
 class ChartsForChat(
     private val codec: ChartCodec,

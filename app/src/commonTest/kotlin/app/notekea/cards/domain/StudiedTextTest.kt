@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The developer's reviews of 2026-12-01 and 2026-12-02: of eighty cards, the fourteen made from a task or from a row
- * that starts with a date were all not worth studying. And the model points at a line where it copied a sentence.
+ * Cards from a task or from a row that starts with a date are not worth studying, and the model points at the line it
+ * copied a sentence from.
  */
 class StudiedTextTest {
     @Test

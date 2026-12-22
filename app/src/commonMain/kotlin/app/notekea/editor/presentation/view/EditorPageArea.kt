@@ -26,9 +26,8 @@ private const val PREVIEW_HEIGHT_DP = 520
 private const val PREVIEW_WIDTH_DP = 1000
 
 /**
- * The note's page with its outline at the right edge ([OutlineRail]), over the page rather than beside it; a note
- * without headings has none. [outlineFocus] is the active pane's, which `Mod+Shift+O` reaches, as
- * are its [footer] and the requests to show it ([foot]).
+ * The note's page with its outline over its right edge, none without headings. [outlineFocus], [footer] and [foot] are
+ * the active pane's.
  */
 @Composable
 internal fun EditorPageArea(

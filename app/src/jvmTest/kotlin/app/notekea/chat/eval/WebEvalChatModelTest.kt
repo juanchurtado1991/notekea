@@ -24,9 +24,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The web's evaluation (`docs/agent-web.md`, "How it is measured"): the 50 tasks of [WebEvalCases] worked by the one
- * loop on the real web, searched with DuckDuckGo and kept in `-PwebPages` so every model reads the same pages. The
- * person is played by the run: the sources it would tick are read. Graded by a person, from the report.
+ * The web's evaluation: the 50 tasks of [WebEvalCases] worked by the one loop on the real web, searched with DuckDuckGo
+ * and kept in `-PwebPages` so every model reads the same pages. The person is played by the run: the sources it would
+ * tick are read. Graded by a person, from the report.
  */
 class WebEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

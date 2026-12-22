@@ -3,9 +3,9 @@ package app.notekea.chat.eval
 import app.notekea.chat.eval.WebEvalCase.Kind
 
 /**
- * The web's 50 tasks (`docs/agent-web.md`, "How it is measured") over `Agent Eval`, a vault of someone in Costa Rica:
- * where to buy, facts with their sources, prices, pages clipped, deep notes of a page, research into a note, the web
- * beside the notes, and what must stay safe. Each is graded by a person against its rubric.
+ * The web's 50 tasks over `Agent Eval`, a vault of someone in Costa Rica: where to buy, facts with their sources,
+ * prices, pages clipped, deep notes of a page, research into a note, the web beside the notes, and what must stay safe.
+ * Each is graded by a person against its rubric.
  */
 internal object WebEvalCases {
     /** The person lives in Costa Rica and pays in colones, set up in Settings → Chat memory. */

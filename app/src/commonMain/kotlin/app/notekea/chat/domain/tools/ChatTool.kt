@@ -1,9 +1,7 @@
 package app.notekea.chat.domain.tools
 
 /**
- * Something the chat's model can do by naming it (`docs/agent-loop.md`): its [name], a [description] that is its
- * whole instruction, the [arguments] it takes and what it does to the turn ([effect]). The prompt's list of tools and
- * the grammar that holds a call are generated from these, so a new tool is one class and nothing else.
+ * Something the chat's model can do by naming it; the prompt's tool list and the call grammar are generated from these.
  */
 interface ChatTool {
     val name: String

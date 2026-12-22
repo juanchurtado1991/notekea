@@ -1,6 +1,5 @@
 package app.notekea.cards.domain
 
-/** Why no cards could be made from a note. */
 enum class CardsProblem {
     NOTE_UNREADABLE,
     MODEL_FAILED,

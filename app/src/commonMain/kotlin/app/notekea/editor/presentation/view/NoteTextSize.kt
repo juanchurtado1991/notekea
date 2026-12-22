@@ -15,8 +15,8 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalAppPreferences
 
 /**
- * [content], the note's page, with its text at Settings → Editor's size: every style of the theme scaled by it, so
- * headings, code and the body keep their proportions. At the default size nothing changes.
+ * [content] with its text at the editor's text size: every theme style scaled, so headings, code and body keep their
+ * proportions.
  */
 @Composable
 internal fun NoteTextSize(content: @Composable () -> Unit) {

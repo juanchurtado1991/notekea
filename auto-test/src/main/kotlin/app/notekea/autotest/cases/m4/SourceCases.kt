@@ -15,9 +15,9 @@ private const val QUESTION = "Capital of Portugal"
 private const val ANSWER = "Lisbon"
 
 /**
- * The cases of M4b without a model (`MVP_SMOKE_TEST.md`): a document in the vault opens read-only (4.5), a clip of an
- * address on this computer is refused before anything is downloaded (4.4), and study cards written in a note are
- * reviewed in Study cards with their next date written back (4.6).
+ * The source cases without a model: a document in the vault opens read-only, a clip of an address on this computer is
+ * refused before anything is downloaded, and study cards written in a note are reviewed in Study cards with their next
+ * date written back.
  */
 fun SuiteBuilder.sourceCases() {
     document()

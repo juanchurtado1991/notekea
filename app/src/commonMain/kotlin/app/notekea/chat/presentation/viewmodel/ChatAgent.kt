@@ -28,9 +28,8 @@ import app.notekea.core.preferences.domain.AppPreferencesStore
 import kotlinx.coroutines.flow.first
 
 /**
- * The agent in the chat (4.7), for [ChatViewModel]: every request worked on by the one loop, move after move, each
- * move listed on its entry, and its end shown as the usual card (its plan, confirmed before anything changes) or as
- * what it found. What a message asks before its turn starts is asked of the [router].
+ * The agent in the chat for [ChatViewModel]: every request goes through the one loop, each move listed on its entry,
+ * ending in the usual card or what it found. What a message asks is first asked of the [router].
  */
 internal class ChatAgent(
     private val vaultPath: String,
@@ -41,9 +40,9 @@ internal class ChatAgent(
     private val preferencesStore: AppPreferencesStore
 ) {
     /**
-     * The entry worked on by the loop, its end to come; asked of a note or a folder, its [scope] is those notes. The
-     * reply of the chat's own that the loop hands back (talk, help, the overview), null when the turn ended here. The
-     * turn speaks the language of the person's [message], whatever language its [task] is worded in.
+     * Works on the entry with the loop, scoped to [scope] when asked of a note or folder; returns the chat's own reply
+     * the loop hands back (talk, help, the overview), or null. The turn speaks the language of [message], whatever
+     * [task] is worded in.
      */
     suspend fun takeOver(
         id: Long,

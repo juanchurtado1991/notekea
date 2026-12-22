@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note's link to a page the model retyped as `…-a-lisbo.html` (the live web suite, 2026-12-12). */
+/** A note's link to a page whose address the model retyped wrong. */
 class PageLinksTest {
     private val flights = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
     private val train = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/"

@@ -8,7 +8,7 @@ import java.nio.charset.Charset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A page's body as text, read from its stream with no network (the bug hunt of 2026-11-17, E5 and E11). */
+/** A page's body as text, read from its stream with no network. */
 class PageBodyTest {
     private suspend fun read(
         bytes: ByteArray,

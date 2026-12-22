@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
 
 /**
  * The Small chat model and the reranker of the catalog through java-llama.cpp, on the GPU when Vulkan finds one: run by
- * hand with `./gradlew :app:chatModelTest -PchatModels=<folder>` (`app/build.gradle.kts`), skipped without the files.
+ * hand with `./gradlew :app:chatModelTest -PchatModels=<folder>`, skipped without the files.
  */
 class LlamaLlmEngineChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())

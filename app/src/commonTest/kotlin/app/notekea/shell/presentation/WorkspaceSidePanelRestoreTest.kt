@@ -6,7 +6,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The side panel when what was stored of it cannot be read (the code review of 2026-11-22). */
+/** The side panel when what was stored of it cannot be read. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceSidePanelRestoreTest : WorkspaceViewModelTestBase() {
     @Test

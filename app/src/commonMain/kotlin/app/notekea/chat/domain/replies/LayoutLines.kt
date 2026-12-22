@@ -3,10 +3,7 @@ package app.notekea.chat.domain.replies
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A layout's lines the vault itself shows wrong, left out by the code: a note sent to the folder it is already
- * in, and a line said again: Reading list moved "to Books" when it is there, a recipe moved to Recipes twice.
- */
+/** Drops layout lines the vault shows wrong: a note sent to the folder it is already in, and a repeated line. */
 internal class LayoutLines(notes: Collection<NoteEntry>) {
     // Each note by its plain name and its folder; a note at the root is in no folder to be sent to.
     private val placed = notes.mapNotNull { note ->
@@ -22,7 +19,6 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
             Regex("(?<![\\p{L}\\p{N}])${Regex.escape(folder)}(?![\\p{L}\\p{N}])")
         }
 
-    /** [text] without the lines that name one note, then the folder it is already in, nor a line twice. */
     fun kept(text: String): String {
         val seen = HashSet<String>()
 

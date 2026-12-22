@@ -26,8 +26,8 @@ import kotlin.test.Test
 
 /**
  * The where-to-buy answers of a web run that named no shop of their exam's list ([WebShopAnswers], the run's
- * `web-shops-*.tsv` in `-PwebShops=<folder>`), judged by this run's model, the 12B: one passes when a page it cites,
- * read back from `-PwebPages` with no network, is a shop of the person's country selling the thing.
+ * `web-shops-*.tsv` in `-PwebShops=<folder>`), judged by the model: one passes when a page it cites, read back from
+ * `-PwebPages` with no network, is a shop of the person's country selling the thing.
  */
 class WebShopJudgeChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

@@ -11,8 +11,8 @@ import okio.Path
 import okio.Path.Companion.toPath
 
 /**
- * [VaultSettingsWriter] on Obsidian's files in `.obsidian/`, each field set in place with [JsonFields] so the rest of
- * the file stays as Obsidian wrote it; a missing file or folder is made.
+ * Each field is set in place with [JsonFields], so the rest stays as Obsidian wrote it; a missing file or folder is
+ * made.
  */
 class ObsidianVaultSettingsWriter(
     private val fileSystem: FileSystem,

@@ -8,9 +8,9 @@ import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.OutlineHeading
 
 /**
- * The part of a note an embed shows, as Obsidian does: the whole note without its frontmatter, one section (`#Heading`,
- * down to the next heading of the same level or higher; headings compare without letter case, punctuation and extra
- * spaces) or one block (`#^id`, shown without its marker). Null for a heading or block the note does not have.
+ * The part of a note an embed shows, as Obsidian does: the whole note without frontmatter, one section (`#Heading`, to
+ * the next heading of the same or higher level, compared loosely) or one block (`#^id`, without its marker). Null when
+ * the note has no such heading or block.
  */
 class EmbeddedNoteText {
     private val outlineFinder = OutlineFinder()
@@ -39,8 +39,8 @@ class EmbeddedNoteText {
     }
 
     /**
-     * The block marked `^id`, without its marker; null when no line carries it. An id alone on its line names the
-     * block above it, across one blank line at most, as Obsidian writes it under a table or a quote.
+     * The block marked `^id`, without its marker; null when no line carries it. An id alone on its line names the block
+     * above it, across one blank line at most.
      */
     private fun block(body: String, id: String): String? {
         val marker = blockMarker(id)

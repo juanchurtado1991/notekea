@@ -4,8 +4,8 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 
 /**
- * The tip shown on a day: the one shown since an earlier day while it is not learnt; else the first not learnt, from
- * the basics up, but at most one new tip a day (`docs/suggestions.md`, "Tips"). Null when there is none today.
+ * The tip of a day: the one shown since an earlier day while not learnt, else the first not learnt, at most one new tip
+ * a day; null when none.
  */
 object NextTip {
     fun of(preferences: SuggestionPreferences, today: CalendarDate): Tip? {

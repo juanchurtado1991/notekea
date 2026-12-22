@@ -22,7 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** The overview's reply is never given more room than the context leaves after its prompt (review 2026-12-19, L6). */
+/** The overview's reply is never given more room than the context leaves after its prompt. */
 class OverviewRoomTest {
     private val engine = FakeLlmEngine()
 

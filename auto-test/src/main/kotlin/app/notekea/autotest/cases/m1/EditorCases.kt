@@ -21,7 +21,7 @@ private const val SHARED_TEXT = "Another app changes or deletes this note"
 private const val SHARED_FILE = "$PLAYGROUND/Editor/Shared note.md"
 private const val OUTSIDE_PAUSE_MILLIS = 1_500L
 
-/** The cases of 1.5 that write and save notes (`MVP_SMOKE_TEST.md`). */
+/** The editor cases that write and save notes. */
 fun SuiteBuilder.editorCases() {
     typingIsSaved()
     savedOnLeaving()

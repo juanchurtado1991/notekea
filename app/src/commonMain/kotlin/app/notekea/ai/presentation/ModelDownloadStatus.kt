@@ -23,10 +23,7 @@ private const val PERCENT = 100
 private const val PREVIEW_DONE = 420L
 private const val PREVIEW_TOTAL = 1_000L
 
-/**
- * The chat model's installation in the status bar: "AI model · 42 %" with a ring while it downloads, paused, checked
- * or failed; nothing when no model installs. A click opens Settings → AI model ([ModelDownloadIntent.OnOpen]).
- */
+/** The model installation in the status bar, a click opens Settings → AI model; nothing when no model installs. */
 @Composable
 fun ModelDownloadStatus(state: ModelDownloadState, onIntent: (ModelDownloadIntent) -> Unit) {
     val session = state.session ?: return

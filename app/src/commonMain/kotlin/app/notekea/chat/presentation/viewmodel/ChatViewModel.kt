@@ -29,9 +29,8 @@ import app.notekea.core.presentation.ViewModelHost
 import kotlin.time.Clock
 
 /**
- * The chat of the vault at [vaultPath]: requests worked on by the agent's loop ([RunTurnUseCase]) one at a time, the
- * answer shown as it is written, kept in the vault's history ([historyStore]); the model in use is looked at when the
- * chat shows, so it can offer Settings → AI model instead of a question field that cannot answer.
+ * The chat of the vault at [vaultPath]: requests worked on one at a time by the agent's loop ([RunTurnUseCase]), kept
+ * in the vault's history ([historyStore]); without a usable model it offers Settings → AI model.
  */
 class ChatViewModel(
     private val vaultPath: String,

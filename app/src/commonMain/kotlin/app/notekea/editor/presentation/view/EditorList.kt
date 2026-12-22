@@ -80,8 +80,8 @@ private val SKELETON_WIDTHS = listOf(0.9f, 0.75f, 0.85f, 0.6f, 0.8f, 0.4f)
 internal const val TOOLBAR_KEY = "toolbar"
 
 /**
- * The page's width as the pane allows and Settings → Editor asks ([lineWidth]): wide, [PAGE_SHARE] of it between
- * [PAGE_MIN_WIDTH_DP] and [PAGE_MAX_WIDTH_DP]; readable, at most [READABLE_WIDTH_DP]; or the whole pane.
+ * The page's width for [lineWidth]: wide ([PAGE_SHARE] of the pane, clamped), readable (at most [READABLE_WIDTH_DP]),
+ * or the whole pane.
  */
 private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier = layout { measurable, constraints ->
     val wide = (constraints.maxWidth * PAGE_SHARE).roundToInt().coerceIn(
@@ -105,8 +105,8 @@ private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier = layout { me
 }
 
 /**
- * Find's matches for the blocks drawn as they read, or null while Find is closed. The query is read when a
- * block is painted, so typing it paints the blocks again without laying them out.
+ * Find's matches for the drawn blocks, or null while Find is closed; the query is read at paint time, so typing it only
+ * repaints.
  */
 @Composable
 private fun rememberFindMarks(find: FindState?): TextMarks? {
@@ -122,9 +122,8 @@ private fun rememberFindMarks(find: FindState?): TextMarks? {
 }
 
 /**
- * The note's page as a list, so only what is in view is composed: the sticky toolbar, its header, the note's blocks
- * (drawn as they read except the ones the cursor is in, the text field [EditorWindow]; a block's place is its key,
- * having no identity of its own), then its [footer], which [foot] asks to show.
+ * The note's page as a lazy list: sticky toolbar, header, the blocks (drawn as they read, except the ones in the text
+ * field [EditorWindow]), then [footer]. A block's index is its key.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -238,8 +237,8 @@ private fun rememberFooterItem(
 }
 
 /**
- * The note's blocks, then room below its last line (less above a footer), where a click puts the cursor at its end.
- * The first block is left out while [isTitleHidden] says it is the title's heading alone ([TitleHeading]).
+ * The note's blocks, then room below the last line where a click puts the cursor at the end. The first block is skipped
+ * while [isTitleHidden].
  */
 private fun LazyListScope.blocks(
     state: EditorState,
@@ -311,7 +310,7 @@ private fun LazyListScope.blocks(
     }
 }
 
-/** Room of the page with no text, [height] dp high, where a click puts the cursor at the note's end. */
+/** Empty room [height] dp high where a click puts the cursor at the note's end. */
 private fun LazyListScope.endRoom(
     key: String,
     height: Int,
@@ -336,8 +335,8 @@ private fun LazyListScope.endRoom(
 }
 
 /**
- * Scrolls to the note's foot, the first item after its blocks and the room below them, each time [foot] asks. A note
- * just opened gets its connections a moment later, so it waits for them, but not for long: it may have none.
+ * Scrolls to the note's foot each time [foot] asks, waiting briefly for a just-opened note's connections, which may
+ * never come.
  */
 @Composable
 private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: FootReveal?) {
@@ -361,10 +360,7 @@ private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: F
     }
 }
 
-/**
- * One item of the page, centred at a readable width with [inset] at its sides; what scrolls inside it does so as usual
- * ([bringIntoView]).
- */
+/** One item of the page, centred at a readable width with [inset] at its sides. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PageItem(
@@ -398,8 +394,8 @@ private fun EditorSkeleton() {
 }
 
 /**
- * Whether the note's first block is the [title]'s heading alone and out of the cursor's way, so it is not drawn; a
- * derived state, so the blocks hear only when that changes, not every key typed.
+ * Whether the note's first block is the [title]'s heading alone and away from the cursor, so it is not drawn; derived
+ * so the blocks only hear changes.
  */
 @Composable
 private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Boolean> = remember(page, title) {

@@ -36,10 +36,10 @@ sealed interface ActionProblem {
     /** No open task of the note reads like [text]. */
     data class UnknownTask(val text: String) : ActionProblem
 
-    /** No line of the note, or several alike, reads like [text] (4.2). */
+    /** No line of the note, or several alike, reads like [text]. */
     data class UnknownLine(val text: String) : ActionProblem
 
-    /** The request in plain words could not be turned into a query of the vault's properties (3.8). */
+    /** The request in plain words could not be turned into a query of the vault's properties. */
     data class UnknownQuery(val property: String?) : ActionProblem
 
     /** A pasted text longer than the notes it can become ([words] in it). */
@@ -48,10 +48,10 @@ sealed interface ActionProblem {
     /** The model or the notes failed while the step's text was written. */
     data class Failed(val error: ChatError) : ActionProblem
 
-    /** Agent mode ran out of moves or time, or its model failed, before it could propose or finish (4.7). */
+    /** Agent mode ran out of moves or time, or its model failed, before it could propose or finish. */
     data object AgentStopped : ActionProblem
 
-    /** No study card could be made from the note: the note backs none the model proposed (4.6). */
+    /** No study card could be made from the note: the note backs none the model proposed. */
     data object NoCards : ActionProblem
 
     /** The notes to write from hold no text Notekea can read (a scanned PDF): nothing is written, not a guess. */
@@ -81,7 +81,7 @@ sealed interface ActionProblem {
     /** What was done can no longer be taken back: the app was closed since, or a step of the undo failed. */
     data object CannotUndo : ActionProblem
 
-    /** A web page could not be clipped (4.4), for [reason]; no note was written of it, named by its [url]. */
+    /** A web page could not be clipped, for [reason]; no note was written of it, named by its [url]. */
     data class PageFailed(
         val reason: PageProblem,
         val url: String? = null

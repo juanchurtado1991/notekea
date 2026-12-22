@@ -4,9 +4,9 @@ import app.notekea.cards.domain.ProposedCard
 import app.notekea.chat.eval.AnswerGrade
 
 /**
- * How a kept card is judged by the code, with no model (`docs/history.md`, "Gemma plan", section 8): whether its
- * sentence holds its answer, word for word and figure for figure, and where in the note its sentence is. A card whose
- * answer its own sentence does not hold was made up, or taken from elsewhere in the note.
+ * How a kept card is judged by the code, with no model: whether its sentence holds its answer, word for word and figure
+ * for figure, and where in the note its sentence is. A card whose answer its own sentence does not hold was made up, or
+ * taken from elsewhere in the note.
  */
 internal object CardsGrade {
     /** Whether [card]'s sentence holds every word and figure of its answer, accents and case aside. */
@@ -28,9 +28,8 @@ internal object CardsGrade {
     }
 
     /**
-     * Whether [card]'s question is worded from [text], in any language: half or more of its words of four letters
-     * or more are the note's. A question translated from the note shares few: "Was war ein Problem nach dem Lauf"
-     * for an English note (a round of 2026-11-26).
+     * Whether [card]'s question is worded from [text], in any language: half or more of its words of four letters or
+     * more are the note's. A question translated from the note shares few.
      */
     fun isWorded(card: ProposedCard, text: String): Boolean {
         val note = wordsOf(text)

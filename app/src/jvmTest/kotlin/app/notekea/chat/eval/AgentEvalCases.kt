@@ -15,8 +15,8 @@ class AgentEvalCase(
 )
 
 /**
- * The tasks agent mode is measured on (4.7), over the committed Sample Vault: each needs a look-up before it knows what
- * to change or say. A task that changes notes must end on a card that names them; one that asks must say the answer.
+ * The tasks agent mode is measured on, over the committed Sample Vault: each needs a look-up before it knows what to
+ * change or say. A task that changes notes must end on a card that names them; one that asks must say the answer.
  */
 object AgentEvalCases {
     private val VENEZUELAN = setOf("Arepas", "Black beans")

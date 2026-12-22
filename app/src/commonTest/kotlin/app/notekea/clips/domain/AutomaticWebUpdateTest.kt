@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** When the web sources are updated on their own (the developer's request of 2026-11-13). */
+/** When the web sources are updated on their own. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutomaticWebUpdateTest {
     private var now = Instant.parse("2026-11-13T09:00:00Z")

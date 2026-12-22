@@ -77,8 +77,8 @@ private const val HEAD = "head"
 private const val ROW = "row"
 
 /**
- * The Tasks tab: the vault's open tasks in groups, one per note or per date ([TaskGroupHead]), with what limits
- * them above and how many at the foot. A box checks its task in its note, and a task's text opens it there.
+ * The Tasks tab: the vault's open tasks in groups, one per note or per date; a box checks its task in its note and a
+ * task's text opens it there.
  */
 @Composable
 fun TasksContent(

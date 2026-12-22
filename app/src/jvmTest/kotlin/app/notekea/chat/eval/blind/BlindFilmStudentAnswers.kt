@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions the Blind Film Student notes answer, or do not. */
+/** Questions on the vault, some of which the notes do not answer. */
 internal object BlindFilmStudentAnswers {
     val all = listOf(
         answer(

@@ -18,10 +18,7 @@ private const val MORE_THAN = "more than"
 private const val RATING_EN = "notes with a rating of 4 or more"
 private const val RATING_ES = "notas con calificación de más de 3"
 
-/**
- * The cases of 3.8 and 3.9 (`MVP_SMOKE_TEST.md`): plain-word queries and actions, with a chat model on the machine
- * ([ChatModels]); the actions that change notes are in `ActionChangeCases.kt`.
- */
+/** Plain-word queries and actions, with a chat model on the machine ([ChatModels]). */
 fun SuiteBuilder.actionCases() {
     describeQuery()
     describeWithoutModel()

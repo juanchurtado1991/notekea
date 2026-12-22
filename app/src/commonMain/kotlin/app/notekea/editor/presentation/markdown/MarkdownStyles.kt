@@ -11,9 +11,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import app.notekea.editor.presentation.view.NO_LIGATURES
 
 /**
- * How the editor shows each [HighlightKind], from the theme: headings on the type scale, code in the bundled monospaced
- * face on a subtle background, links and tags in the primary color, as the drawn blocks show them, and Markdown syntax
- * muted so the text reads first. Find in note marks every match, the current one more strongly.
+ * How the editor shows each [HighlightKind]: headings on the type scale, code monospaced on a subtle background, links
+ * and tags in the primary color, syntax muted. Find marks every match, the current one more strongly.
  */
 class MarkdownStyles(
     private val byKind: Map<HighlightKind, SpanStyle>,
@@ -26,7 +25,7 @@ class MarkdownStyles(
         private const val CURRENT_FIND_MATCH_ALPHA = 0.55f
         private const val FIND_MATCH_ALPHA = 0.22f
 
-        /** What is painted behind each of Find's matches, in the text field and in the drawn blocks. */
+        /** What is painted behind each Find match, in the text field and in drawn blocks. */
         fun findMatchColor(colorScheme: ColorScheme): Color = colorScheme.tertiary.copy(FIND_MATCH_ALPHA)
 
         fun from(

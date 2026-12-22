@@ -25,7 +25,7 @@ import app.notekea.graph.presentation.view.GraphCanvas
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The graph stays in its area: zoomed in and dragged, it never paints over the tabs (the smoke of 2026-12-14). */
+/** The graph stays in its area: zoomed in and dragged, it never paints over the tabs. */
 @OptIn(ExperimentalTestApi::class)
 class GraphCanvasClipTest {
     @Test

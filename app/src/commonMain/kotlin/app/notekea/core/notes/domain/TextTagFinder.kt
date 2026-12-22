@@ -5,9 +5,8 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * The `#tags` written in a note's text, as Obsidian reads them, each once in the order they first appear (the rule is
- * `MarkdownSyntax.TAG`). Code (fenced blocks and inline code), wiki links, link targets and addresses are not text,
- * so `[[#Heading]]`, `(#anchor)` and `https://a.b/#top` are not tags.
+ * The `#tags` of a note's text as Obsidian reads them, each once in first order. Code, wiki links, link targets and
+ * addresses are not text, so `[[#Heading]]` and `https://a.b/#top` are not tags.
  */
 class TextTagFinder {
     fun tags(lines: Sequence<String>): List<String> {
@@ -23,10 +22,7 @@ class TextTagFinder {
         return tags.toList()
     }
 
-    /**
-     * The `#tags` of a [line] outside fenced code, each match at its place in the line, its name in group 1. Most lines
-     * have no tag: the cheap character check skips the regexes.
-     */
+    /** The `#tags` of a [line] outside fenced code, each match in place, its name in group 1. */
     fun tagsIn(line: String): Sequence<MatchResult> = if (MarkdownSyntax.mayHoldTag(line)) {
         MarkdownSyntax.TAG.findAll(MarkdownPatterns.proseOf(line))
     } else {

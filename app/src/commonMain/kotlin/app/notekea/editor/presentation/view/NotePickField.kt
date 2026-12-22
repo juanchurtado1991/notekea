@@ -32,7 +32,7 @@ import app.notekea.resources.piece_note
 import app.notekea.resources.piece_note_pick
 import org.jetbrains.compose.resources.stringResource
 
-/** The note a link leads to ([address]), chosen in the quick switcher and never typed: a wrong name breaks the link. */
+/** The note a link leads to ([address]), picked in the quick switcher and never typed: a wrong name breaks the link. */
 @Composable
 internal fun NotePickField(address: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

@@ -32,10 +32,7 @@ private const val PREVIEW_CHAT = "The chat"
 private const val PREVIEW_HEIGHT_DP = 480
 private const val PREVIEW_WIDTH_DP = 300
 
-/**
- * The panel on the right of the editor, the chat's (a note's outline is at its edge, its connections at its foot and
- * its info under its title): a header with the button that minimizes it ([onHide]), then the [chat].
- */
+/** The panel on the right of the editor: a header that minimizes it ([onHide]), then the [chat]. */
 @Composable
 fun SidePanel(
     platformConventions: PlatformConventions,
@@ -54,7 +51,6 @@ fun SidePanel(
     }
 }
 
-/** The panel's title and the button that minimizes it. */
 @Composable
 private fun PanelHeader(platformConventions: PlatformConventions, onHide: () -> Unit) {
     Row(

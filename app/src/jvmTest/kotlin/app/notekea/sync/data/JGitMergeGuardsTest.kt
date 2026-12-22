@@ -14,8 +14,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The bug hunt of 2026-11-17, on real repositories: a merge that did not happen was a pull that worked, and a note
- * against a folder of its name was committed with one side only.
+ * On real repositories: a merge that did not happen must not pass for a pull that worked, nor a note against a folder
+ * of its name be committed with one side only.
  */
 class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
     private suspend fun bothConnected() {

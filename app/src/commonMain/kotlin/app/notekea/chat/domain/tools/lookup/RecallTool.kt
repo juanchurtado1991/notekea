@@ -8,8 +8,8 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
 /**
- * The parts of the turn's earlier results that are no longer shown, about what the model asks (`docs/agent-loop.md`, "A
- * memory of the turn's steps"): it does not have to keep in mind what it read, it asks for it back.
+ * Gives back the parts of the turn's earlier results no longer shown, about what the model asks, so it need not keep
+ * them in mind.
  */
 class RecallTool : ChatTool {
     override val name = NAME

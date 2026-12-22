@@ -15,9 +15,8 @@ import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * One turn of the loop as it goes, held inside [RunTurnUseCase]'s flow and nowhere else: what its calls gave back
- * ([found]), the calls [made], the ones made again ([repeated]) and what the budget [dropped], and what the task
- * means ([frame], `docs/agent-frame.md`): null when no frame was made, and nothing is then held back for one.
+ * One turn of the loop as it goes, held only inside [RunTurnUseCase]'s flow: what its calls gave back ([found]), the
+ * calls [made] and [repeated], what the budget [dropped], and the task's [frame] (null when none was made).
  */
 internal class TurnState(
     val task: String,
@@ -89,8 +88,8 @@ internal class TurnState(
     val mustEnd: Boolean get() = repeated.size >= MOST_REPEATS
 
     /**
-     * Twice that many: the turn may only end, no change tool offered. Two refused changes can take turns without
-     * end, as a change tool is still an ending call.
+     * Twice that many: the turn may only end, with no change tool offered, as two refused changes could alternate
+     * without end.
      */
     val mustStop: Boolean get() = repeated.size >= MOST_REPEATS * 2
 

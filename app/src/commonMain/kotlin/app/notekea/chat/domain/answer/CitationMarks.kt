@@ -3,8 +3,8 @@ package app.notekea.chat.domain.answer
 import app.notekea.core.domain.markdown.MarkdownCode
 
 /**
- * What in an answer is a citation `[n]`: the one rule of the check of a stopped answer ([AnswerCitations]), the chat's
- * drawing of it and its follow-ups, so a citation renumbered is the citation drawn (code review 2026-12-11).
+ * What in an answer is a citation `[n]`: one rule for checking a stopped answer ([AnswerCitations]), drawing it and its
+ * follow-ups, so a renumbered citation is the one drawn.
  */
 // A citation numbers an excerpt from 1, up to three digits ("[202311081234]" is a note's own number, "[0]" an index),
 // and is no link the model wrote ("[1](https://…)"), nothing in code, and no index of a name only code

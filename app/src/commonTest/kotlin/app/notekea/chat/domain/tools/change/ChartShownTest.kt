@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tools.change
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A chain of four steps on one line was told as "0 steps and 1 arrows" (the suite, 2026-12-16). */
+/** A chain of steps on one line is counted as its steps and arrows. */
 class ChartShownTest {
     @Test
     fun `a chart's steps are counted by name, on one line or several`() {

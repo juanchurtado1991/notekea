@@ -19,9 +19,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.TemplateSettings
 
 /**
- * What one turn's tools work on: the vault, its [notes], the [task], what it read, found and works on. A question of
- * the open note or its folder has those notes as its [scope]: the looking tools see only them ([looked]), the changing
- * ones the whole vault ("move this note to Archive"). The web's country and trust, and the [frame], are said apart.
+ * What one turn's tools work on. With a [scope] (the open note or its folder), the looking tools see only those notes,
+ * the changing ones the whole vault.
  */
 class ToolContext(
     val vaultPath: String,
@@ -88,7 +87,7 @@ class ToolContext(
         text: String = PastedText.wordsOf(task)
     ): String? = fieldsFor(question, text)?.values?.first()
 
-    /** The same, of every field of [question] by its name. */
+    /** Like [wordsFor], for every field of [question] by its name. */
     suspend fun fieldsFor(
         question: WordsQuestion,
         text: String = PastedText.wordsOf(task)

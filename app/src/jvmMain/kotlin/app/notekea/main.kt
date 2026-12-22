@@ -223,7 +223,7 @@ private fun rememberSystemIntegration(host: WindowHost): WindowQuit {
     return quit
 }
 
-/** Fails the window on purpose after a few seconds, so the smoke test sees a crash report (`NOTEKEA_CRASH_TEST=1`). */
+/** Fails the window on purpose after a few seconds, to check crash reports (`NOTEKEA_CRASH_TEST=1`). */
 @Composable
 private fun CrashTest() {
     var isTime by remember { mutableStateOf(false) }

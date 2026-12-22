@@ -7,14 +7,14 @@ sealed interface DocumentViewerIntent {
         val count: Int
     ) : DocumentViewerIntent
 
-    /** Page [page] (from 0) came into view: it is drawn if it is not yet. */
+    /** Page [page] (from 0) came into view and is drawn if it is not yet. */
     data class OnPageShown(val page: Int) : DocumentViewerIntent
 
     data object OnOpenInApp : DocumentViewerIntent
 
     /**
-     * Its tab left the screen (another tab, or closed): the drawn pages and the open PDF are let go, as the tab's
-     * ViewModel stays while the vault is open; they are drawn again when it comes back.
+     * Its tab left the screen: the drawn pages and the open PDF are released, as the ViewModel lives while the vault is
+     * open; they are drawn again when it comes back.
      */
     data object OnHidden : DocumentViewerIntent
 }

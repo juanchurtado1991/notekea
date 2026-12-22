@@ -4,8 +4,8 @@ import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.llm.domain.LlmEngine
 
 /**
- * The checks a card the model writes must pass against its sentence, whether made new or written anew: every figure
- * of its answer is the sentence's, and the reranker finds the sentence backs it, as 3.5 checks answers.
+ * The checks a card the model writes must pass against its sentence: its figures are the sentence's, and the reranker
+ * finds the sentence backs it.
  */
 class CardChecks(private val llmEngine: LlmEngine) {
     /** Every figure of [card]'s answer is its sentence's, or one worked from them. */

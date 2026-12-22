@@ -29,14 +29,14 @@ import org.intellij.markdown.ast.findChildOfType
 import org.intellij.markdown.ast.getTextInNode
 import org.intellij.markdown.flavours.gfm.GFMTokenTypes
 
-/** A link with a text of its own, and an address alone, with and without `<` and `>` around it. */
+/** Links with text of their own, and bare addresses with and without `<` and `>`. */
 private val LINKS = setOf(
     GFMTokenTypes.GFM_AUTOLINK,
     MarkdownElementTypes.AUTOLINK,
     MarkdownElementTypes.INLINE_LINK
 )
 
-/** What a link in is not one to edit: a picture, or the text or the address of another link. */
+/** Nodes whose links are not edited: a picture, or the text or address of another link. */
 private val HOLDERS = setOf(
     MarkdownElementTypes.AUTOLINK,
     MarkdownElementTypes.IMAGE,
@@ -46,9 +46,8 @@ private val HOLDERS = setOf(
 private const val PREVIEW_TEXT = "See [the recipe](https://example.com)."
 
 /**
- * A paragraph or a heading ([textNode] of [node], a title's text without its marks, in [titleStyle]) as the renderer
- * draws it, with the button that edits each of its links ([editing]). A list item's starts with its marks, [prefix],
- * and what goes over them is drawn by [overlay], with the text's layout.
+ * A paragraph or heading as the renderer draws it, with an edit button for each of its links; a list item's text starts
+ * with its [prefix] marks, under [overlay].
  */
 @Composable
 internal fun EditableLinksText(
@@ -120,7 +119,7 @@ internal fun EditableLinksText(
     }
 }
 
-/** The characters of every link of the laid out [text] that can be edited. */
+/** The character ranges of every editable link in the laid out [text]. */
 private fun linksOf(text: TextLayoutResult?, isEditable: (String) -> Boolean): List<IntRange> {
     val shown = text?.layoutInput?.text ?: return emptyList()
 
@@ -155,7 +154,7 @@ private fun linkAt(layout: TextLayoutResult, links: List<IntRange>, at: Offset):
     }
 }
 
-/** The links written in the document [node] is in, in the text's order, as [linksOf] takes them. */
+/** The links of [node]'s document, in text order, as [linksOf] takes them. */
 private fun linkNodes(node: ASTNode, content: String, editing: LinkEditing): List<ASTNode> =
     nodesOf(node = node, types = LINKS).filter { link ->
         val (address, text) = partsOf(link, content)
@@ -165,7 +164,7 @@ private fun linkNodes(node: ASTNode, content: String, editing: LinkEditing): Lis
             editing.isEditable(address)
     }
 
-/** Where [link] leads and the text it shows: the same for an address alone. */
+/** Where [link] leads and the text it shows; both are the address for a bare one. */
 private fun partsOf(link: ASTNode, content: String): Pair<String, String> {
     if (link.type != MarkdownElementTypes.INLINE_LINK) {
         val alone = MarkdownPatterns.unbracketed(

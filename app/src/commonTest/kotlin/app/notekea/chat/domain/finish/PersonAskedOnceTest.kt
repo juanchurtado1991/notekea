@@ -25,8 +25,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Review of 2026-12-19, step 9: whether a request is about a private person was asked up to three times a turn. The
- * router's answer carries to the turn's end, and the end asks it only when nobody did, once.
+ * Whether a request is about a private person is asked once a turn: the router's answer carries to the turn's end,
+ * which asks only when nobody did.
  */
 class PersonAskedOnceTest {
     private val engine = FakeLlmEngine()

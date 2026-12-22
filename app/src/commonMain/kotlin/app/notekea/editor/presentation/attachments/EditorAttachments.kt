@@ -27,9 +27,8 @@ import app.notekea.editor.domain.YouTubeDetails
 import kotlinx.coroutines.withContext
 
 /**
- * The files and notes embedded in the open note of the vault at [vaultPath]: it finds them in the text, resolves them
- * among the vault's files, decodes the images (kept until their files change), reads the text an embedded note shows,
- * three notes deep at most, and attaches new files, giving the embed to write.
+ * The files and notes embedded in the open note: finds them in the text, resolves them, decodes the images (kept until
+ * their files change), reads embedded notes three deep at most, and attaches new files.
  */
 class EditorAttachments(
     private val vaultPath: String,
@@ -56,8 +55,8 @@ class EditorAttachments(
     private var noteResolverFiles: List<RelativePath>? = null
 
     /**
-     * The files and notes embedded in [text] of [note], resolved, with the images read and each embedded note's own
-     * embeds inside it, down to [EmbedProblem.MAX_EMBED_DEPTH] notes.
+     * The files and notes embedded in [text] of [note], resolved, each embedded note with its own embeds, down to
+     * [EmbedProblem.MAX_EMBED_DEPTH] notes.
      */
     suspend fun viewsOf(note: RelativePath, text: String): List<AttachmentView> {
         val current = ++reading
@@ -140,7 +139,7 @@ class EditorAttachments(
         }
     }
 
-    /** The vault's notes as links resolve them, built again only when the vault's files were listed again. */
+    /** The vault's notes as links resolve them, rebuilt only when the files were listed again. */
     private fun noteResolverOf(files: List<RelativePath>): LinkResolver = noteResolver?.takeIf {
         noteResolverFiles === files
     }
@@ -179,8 +178,7 @@ class EditorAttachments(
     }
 
     /**
-     * The note [embed] shows inside the last note of [chain], with its text and that text's own embeds, or why it
-     * cannot show it: missing, without the section, already in [chain] or too deep. Null for an embed of a section
+     * The note [embed] shows inside the last note of [chain], or why it cannot be shown. Null for an embed of a section
      * of the same note (`![[#Heading]]`), which stays a link.
      */
     private suspend fun noteView(
@@ -231,7 +229,7 @@ class EditorAttachments(
         )
     }
 
-    /** [bytes] as text; null when they are not UTF-8, as for the note itself. */
+    /** [bytes] as text; null when they are not UTF-8. */
     private fun textOf(bytes: ByteArray): String? = try {
         bytes.decodeToString(throwOnInvalidSequence = true)
     } catch (_: CharacterCodingException) {
@@ -239,9 +237,8 @@ class EditorAttachments(
     }
 
     /**
-     * Attaches [source] to [note] and gives the embed to write for it, `![[name.png]]` or with its path, with [width]
-     * when given. A new image ([withDefaultWidth]) gets a width the user sees and can change: its own, at most
-     * [DEFAULT_IMAGE_WIDTH], so a small picture is never stretched.
+     * Attaches [source] to [note] and gives the embed to write. A new image ([withDefaultWidth]) gets a visible width:
+     * its own, at most [DEFAULT_IMAGE_WIDTH], so a small picture is never stretched.
      */
     suspend fun attach(
         note: RelativePath,
@@ -281,10 +278,10 @@ class EditorAttachments(
         null
     }
 
-    /** The vault's files other than notes, listed again: one may have been added outside Notekea. */
+    /** The vault's files other than notes, listed again, as one may have been added outside Notekea. */
     suspend fun files(): List<RelativePath> = vaultFiles(true)
 
-    /** The embed of the vault's file [path], `![[name]]` or with its path when another file has its name. */
+    /** The embed of the vault's file [path]: `![[name]]`, or with its path when another file has its name. */
     suspend fun embedOf(path: RelativePath): String {
         val embeds = EmbedText(vaultFiles())
         return embeds.of(path)
@@ -293,7 +290,7 @@ class EditorAttachments(
     /** A pasted image, named as Obsidian names it. */
     fun pastedImage(bytes: ByteArray): AttachmentSource = attachFile.pastedImage(bytes)
 
-    /** Lists the vault's files again, and forgets the pictures, after the vault changed outside Notekea. */
+    /** Lists the vault's files again and forgets the pictures, after the vault changed outside Notekea. */
     fun forgetFiles() {
         files = null
         images.clear()
@@ -314,8 +311,8 @@ class EditorAttachments(
     }
 
     /**
-     * Makes the pictures [views] are still without: a PDF's first page, a video's frame ([FilePosters], slow the first
-     * time). True when one was made, so the note's embeds are read again to show it.
+     * Makes the posters [views] still lack ([FilePosters], slow the first time); true when one was made, so the embeds
+     * are read again to show it.
      */
     suspend fun makePosters(views: List<AttachmentView>): Boolean {
         val missing = views
@@ -350,7 +347,7 @@ class EditorAttachments(
         }
     }
 
-    /** The picture at [path], decoded once and kept while the notes read use it (null when it cannot be read). */
+    /** The YouTube picture of [id], decoded once and kept while notes use it; null when it cannot be read. */
     private suspend fun youTubePictureOf(id: String): ImageBitmap? {
         // A picture not there yet (its title and picture are still on their way) is asked for again next time.
         val image = youTubePictures[id]?.image ?: youTubeDetails
@@ -390,7 +387,7 @@ class EditorAttachments(
     )
 
     companion object {
-        /** The widest a new image is embedded, in the note's units (dp), so it fits beside the text it belongs to. */
+        /** The widest a new image is embedded, in dp, so it fits beside its text. */
         const val DEFAULT_IMAGE_WIDTH = 400
 
         // As wide as a picture is ever drawn on a dense screen: an embedded image, and a card's small one.

@@ -6,7 +6,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The web exams hold to their brief (`docs/eval.md`, "Web exams") on every build, as the blind pool's do. */
+/** The web exams hold to their brief on every build. */
 class WebExamsTest {
     private val vaults = File("../smoke-data/vaults")
     private val planted = PlantedPages.all().keys

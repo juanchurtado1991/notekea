@@ -11,9 +11,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * A value of the settings file, read once on the first [observe] and then held, so every window sees each [save] at
- * once. Saves go one at a time, in the order asked: two quick changes never leave the file on one and the windows
- * on the other.
+ * Read once on the first [observe] and then held, so every window sees each [save] at once. Saves run one at a time in
+ * order, so the file and the windows never disagree.
  */
 class HeldSetting<T : Any>(
     private val dispatchers: AppDispatchers,
@@ -40,8 +39,8 @@ class HeldSetting<T : Any>(
     }
 
     /**
-     * The value [change]d from the one held at the time, in turn with the other saves, so two windows' changes both
-     * stay; nothing is written when it does not change.
+     * Applies [change] to the value held at the time, serialized with other saves so two windows' changes both stay;
+     * writes nothing when unchanged.
      */
     suspend fun update(change: (T) -> T) = saving.withLock {
         val held = current.value ?: withContext(dispatchers.io) { read() }

@@ -6,11 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The Mac's probe of 2026-12-08: rewrite_note called three times on one recipe, each asked a little differently; Do
- * it wrote the first and found the note changed for the second. A note written again once more takes the earlier
- * one's place; another note's is its own.
- */
+/** A note written again once more takes the earlier one's place; another note's is its own. */
 class RewrittenNoteTest {
     private fun rewritten(note: String, text: String) = PlannedStep(
         ActionKind.REWRITE_NOTE,

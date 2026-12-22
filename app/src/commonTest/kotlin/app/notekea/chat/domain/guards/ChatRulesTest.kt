@@ -27,8 +27,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /**
- * No rule of the chat works against another (the developer, 2026-12-16). The app's list is checked whole, whatever is
- * added to it; then the contradictions found in it that day, each by the turn that showed it.
+ * No rule of the chat works against another: the app's list is checked whole, then each contradiction once found in it,
+ * by the turn that showed it.
  */
 class ChatRulesTest {
     private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))

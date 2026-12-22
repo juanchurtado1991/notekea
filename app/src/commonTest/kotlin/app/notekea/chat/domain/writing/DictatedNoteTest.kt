@@ -16,10 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The dictated diary note (dev exam Familia, the developer's choice of 2026-12-02): a note with nothing to be written
- * from stopped the turn; it is what the person dictated, written by the code as they said it.
- */
+/** A dictated note is written by the code as the person said it, not stopped for lack of sources. */
 class DictatedNoteTest {
     private val engine = FakeLlmEngine()
     private val request = "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1"

@@ -13,7 +13,7 @@ import app.notekea.core.presentation.platform.WindowWebSources
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Settings → General on screen: each group says what its own rows do (smoke of 5.2, 2026-11-11). */
+/** Settings → General on screen: each group says what its own rows do. */
 @OptIn(ExperimentalTestApi::class)
 class GeneralSettingsTest {
     @Test

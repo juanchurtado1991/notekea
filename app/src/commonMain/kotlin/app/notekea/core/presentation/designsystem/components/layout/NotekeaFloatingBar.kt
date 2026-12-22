@@ -27,10 +27,7 @@ private const val PREVIEW_UNDO = "Undo"
 private const val PREVIEW_REDO = "Redo"
 private const val PREVIEW_DELETE = "Delete"
 
-/**
- * A bar of tools floating over a canvas, raised on a shadow: [groups] of related tools separated by thin lines, in a
- * column when [isVertical], else in a row.
- */
+/** A floating tool bar of [groups] separated by thin lines, vertical when [isVertical]. */
 @Composable
 fun NotekeaFloatingBar(
     groups: List<@Composable () -> Unit>,

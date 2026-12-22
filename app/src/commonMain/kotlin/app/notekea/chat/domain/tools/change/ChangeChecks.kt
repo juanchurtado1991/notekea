@@ -17,9 +17,8 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a change tool checks of a call beyond the plan's own check: a value as written,
- * a refusal said in words, a change the vault cannot take answered before the card and not at Do it, and a change
- * that corrects one already added.
+ * What a change tool checks beyond the plan's own check: a value as written, a refusal in words, a change the vault
+ * cannot take caught before the card, and a change that corrects one already added.
  */
 internal object ChangeChecks {
     private const val MOST_TASKS = 15
@@ -33,8 +32,8 @@ internal object ChangeChecks {
     )
 
     /**
-     * A tag, a property or a value as written, without the braces and quotes of a call that broke ("{2}", "}"); an
-     * object-shaped one is its value first, as trimming its braces left `value": 2` (E1).
+     * A tag, property or value as written, without the braces and quotes of a broken call ("{2}", "}"); an
+     * object-shaped one is its value first.
      */
     fun writtenOf(text: String): String {
         val inner = OBJECT
@@ -45,7 +44,7 @@ internal object ChangeChecks {
         return inner.trim('{', '}', '"', '\'', ' ')
     }
 
-    /** Why a step is not added, in words that name what is wrong, not a data class's text (E3). */
+    /** Why a step is not added, in words that name what is wrong rather than a data class's text. */
     fun said(problem: ActionProblem, call: ToolCall): String = when (problem) {
         is ActionProblem.Missing -> {
             val field = problem.field.written
@@ -98,8 +97,8 @@ internal object ChangeChecks {
     }
 
     /**
-     * A change of a note that names a chart: a chart's step is added by drawing it again, or the step went into the
-     * note the chart was drawn from ("agrégale al gráfico un paso" would append to the recipe).
+     * A change of a note that names a chart: a chart's step is added by drawing it again, not by changing the note it
+     * was drawn from.
      */
     fun chartNamed(problem: ActionProblem, kind: ActionKind, context: ToolContext): String? {
         val named = (problem as? ActionProblem.UnknownNote)?.name ?: return null
@@ -146,9 +145,8 @@ internal object ChangeChecks {
     )
 
     /**
-     * create_note from a note that is no template: "Lista de compras" made from another note was a copy of it, and
-     * passed as one the task says what to hold (T3). A template is one the task calls so ([isAsked]), or one in the
-     * vault's templates folder.
+     * create_note from a note that is no template, which would copy it; a template is one the task calls so ([isAsked])
+     * or one in the vault's templates folder.
      */
     fun notTemplate(step: PlannedStep, context: ToolContext, isAsked: Boolean): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
@@ -166,8 +164,8 @@ internal object ChangeChecks {
         ?.let { context.isTemplate(it) } == true
 
     /**
-     * A change the vault cannot take, said before the card: a new note where one is, a task no open task of the note
-     * reads like (T7). [checked] is the step the plan's check found, [before] the steps before it, [tool] the tool.
+     * A change the vault cannot take, told before the card: a new note where one exists, a task matching no open task
+     * of the note. [checked] is the step the plan's check found, [before] the steps before it.
      */
     fun impossible(
         checked: ActionStep,
@@ -286,9 +284,8 @@ internal object ChangeChecks {
     }
 
     /**
-     * The change [step] corrects: one of the same kind and fields whose notes it takes some from or adds some to
-     * ("set status on A", then "on A and B"), or the new note of the same title. It is put in that one's place, not
-     * beside it (L11).
+     * The change [step] corrects, put in its place rather than beside it: one of the same kind and fields whose notes
+     * it narrows or widens ("set status on A", then "on A and B"), or the new note of the same title.
      */
     fun corrected(
         step: PlannedStep,

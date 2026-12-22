@@ -6,9 +6,8 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * Text appended from the web cites its pages, by the code, never left to the model. A line the last answer backs gets
- * the link of the page that line cited ([PageCited]); with no line linked, the page that backs the whole text is
- * linked under it.
+ * Text appended from the web cites its pages by code, never by the model: a line the last answer backs gets that line's
+ * page link ([PageCited]), else the page backing the whole text is linked under it.
  */
 internal object AnswerCited {
     /** [steps] with each text appended cited from [answer] and the pages [read] for [task], or as they are. */
@@ -48,8 +47,8 @@ internal object AnswerCited {
     }
 
     /**
-     * An answer from the pages [read], its links set to their addresses as they are, as a retyped one leads nowhere;
-     * with no link at all, the page that backs each line linked after it.
+     * An answer from the pages [read] with its links set to their real addresses, since a retyped one leads nowhere;
+     * with no link at all, each line's page is linked after it.
      */
     fun inAnswer(answer: String, read: List<ReadPage>): String {
         val linked = PageLinks.kept(answer, read)

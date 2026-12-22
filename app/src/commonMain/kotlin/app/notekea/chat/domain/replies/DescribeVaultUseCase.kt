@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
 /**
- * What the person asks of the whole vault, in the question's language: what it holds or how its folders could be, told
- * from its map ([OverviewPrompt]), or how it could be better, told from what the app finds in it ([VaultFindings]).
+ * Answers questions about the whole vault: what it holds, from its map, or how it could be better, from
+ * [VaultFindings].
  */
 class DescribeVaultUseCase(
     private val llmEngine: LlmEngine,

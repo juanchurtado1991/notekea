@@ -3,8 +3,8 @@ package app.notekea.documents.presentation
 import app.notekea.documents.domain.PageMark
 
 /**
- * The passage asked for ([range] of the document's text), the [page] of a PDF it is on (from 0) and its [marks] there;
- * [count] tells the same passage asked again, to scroll to it again.
+ * The requested passage: [range] of the document's text, the PDF [page] it is on (from 0) and its [marks] there;
+ * [count] tells a repeated request apart.
  */
 data class ShownPassage(
     val range: IntRange,

@@ -29,7 +29,7 @@ import app.notekea.core.web.domain.WebSearchProvider
 import app.notekea.search.eval.EvalVault
 import kotlin.time.Clock
 
-/** The one loop (`docs/agent-loop.md`, step 5) over an evaluation vault, with the real models; offline by default. */
+/** The one loop over an evaluation vault, with the real models; offline by default. */
 internal object LoopEval {
     fun loopOf(
         engine: LlmEngine,

@@ -4,7 +4,7 @@ import app.notekea.core.documents.domain.DocumentError
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
-/** A PDF of the vault as real pages (PDFBox on desktop): how many, each as a PNG, and where a passage is on one. */
+/** A vault PDF as real pages: how many, each as a PNG, and where a passage is on one. */
 interface PdfPages {
     suspend fun count(vaultPath: String, path: RelativePath): Outcome<Int, DocumentError>
 
@@ -16,7 +16,7 @@ interface PdfPages {
         scale: Float
     ): Outcome<ByteArray, DocumentError>
 
-    /** Where [passage] lies on page [page]: one mark per line it covers; none when it is not found there. */
+    /** Where [passage] lies on page [page]: one mark per line it covers; none when it is not there. */
     suspend fun marks(
         vaultPath: String,
         path: RelativePath,
@@ -24,6 +24,6 @@ interface PdfPages {
         passage: String
     ): List<PageMark>
 
-    /** The PDF at [path] is no longer shown: whatever it holds open is let go (its tab closed). */
+    /** The PDF at [path] is no longer shown: whatever it holds open is released. */
     fun release(vaultPath: String, path: RelativePath)
 }

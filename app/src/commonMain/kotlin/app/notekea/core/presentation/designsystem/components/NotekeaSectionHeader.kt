@@ -32,11 +32,7 @@ private const val PREVIEW_COUNT = 4
 private const val PREVIEW_FILES = "Files"
 private const val PREVIEW_WIDTH_DP = 280
 
-/**
- * A section's header as macOS's sidebars draw it (2A): its [title] small, bold and muted, with a chevron showing
- * whether it [isOpen] when it folds ([onToggle]), and [count] at the end. Only a header with a [shortcutHint] has a
- * tooltip: one repeating the title would cover the section's first row.
- */
+/** Only a header with a [shortcutHint] has a tooltip: one repeating the title would cover the section's first row. */
 @Composable
 fun NotekeaSectionHeader(
     title: String,

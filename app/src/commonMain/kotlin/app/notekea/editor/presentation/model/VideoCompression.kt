@@ -1,8 +1,7 @@
 package app.notekea.editor.presentation.model
 
 /**
- * A video over GitHub's limit being made smaller before it is attached: its [name], whether FFmpeg is still being
- * downloaded ([isDownloading]) and how far that step is ([fraction], null until it starts).
+ * A video over the size limit being compressed before it is attached; [fraction] is null until the current step starts.
  */
 data class VideoCompression(
     val name: String,

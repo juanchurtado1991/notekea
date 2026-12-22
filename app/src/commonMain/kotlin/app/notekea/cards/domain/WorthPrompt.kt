@@ -4,9 +4,9 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to choose the lines of a note worth a flashcard (4.6), its one task in that call: the note,
- * a number before each line a card can come from, and the developer's rule of what is worth studying.
- * It replies with the note's language and the lines' numbers, JSON ([SCHEMA]); each card is written in a call apart.
+ * What the model is given to choose the lines of a note worth a flashcard: the note, a number before each line a card
+ * can come from, and the rule of what is worth studying. It replies with the note's language and the line numbers, JSON
+ * ([SCHEMA]).
  */
 object WorthPrompt {
     // A note's cards cover all of it, so a part has room for more than the few lines a short note holds: parts of

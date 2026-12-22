@@ -2,7 +2,7 @@ package app.notekea.chat.domain.guards
 
 /**
  * The rules that would work against each other, found by what they declare before any turn runs: the build fails with
- * them (`ChatRulesTest`), and the app's own list is checked when it is made.
+ * them, and the app's own list is checked when it is made.
  */
 internal object RuleClash {
     /** A line for each clash, empty when the rules agree. */

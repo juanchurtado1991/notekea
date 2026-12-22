@@ -9,10 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The code review of PR B and the Mac's probe: a folder the task does not write is asked about, never swapped for the
- * open note; beside a note it is left out (the E4B's cards of a new note "in Biologia").
- */
+/** A folder the task does not write is asked about, never swapped for the open note; beside a note it is left out. */
 class FolderCardsTest {
     private val notes = listOf(entry("Desserts/Flan.md"), entry("Recipes/Arepas.md"))
 

@@ -7,7 +7,7 @@ import app.notekea.chat.domain.loop.LoopPrompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The typed entries answer as the text prefixes did before they were typed, a tool's bracketed note included. */
+/** The typed entries read as their text prefixes, a tool's bracketed note included. */
 class FoundTest {
     private val entries = listOf(
         FoundOrigin.RESULT to "read \"Lease\":\nThe rent is 950.",

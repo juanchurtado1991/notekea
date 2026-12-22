@@ -14,17 +14,17 @@ sealed interface QuickSwitcherIntent {
     /** `Tab`: switches between searching names and content, keeping the text. */
     data object OnModeSwitch : QuickSwitcherIntent
 
-    /** The vault's notes, sent when the palette is shown and again whenever the tree changes. */
+    /** The vault's notes, sent when the palette is shown and whenever the tree changes. */
     data class OnNotesChange(val notes: Collection<NoteEntry>) :
         QuickSwitcherIntent,
         FeedIntent
 
-    /** Whether the search index holds the vault, sent as it changes: content search says when it does not. */
+    /** Whether the search index holds the vault; content search says when it does not. */
     data class OnIndexChange(val isReady: Boolean) :
         QuickSwitcherIntent,
         FeedIntent
 
-    /** `Mod+P`, `Mod+Shift+F` or a clicked `#tag`, which opens content search with the tag already typed. */
+    /** `Mod+P`, `Mod+Shift+F` or a clicked `#tag`, which opens content search with the tag typed. */
     data class OnOpen(
         val mode: QuickSwitcherMode,
         val query: String = "",

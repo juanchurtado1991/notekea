@@ -3,9 +3,9 @@ package app.notekea.chat.domain.tools.app
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 
-/** What the app shows at once, one tool a kind of step (`docs/agent-loop.md`, step 6): the *app* toolset's ends. */
+/** Tools that show something in the app at once, one per kind of step; they end the turn. */
 object ShowTools {
-    /** The tool that changes the theme: the app's themes are named to the work given it alone. */
+    /** The tool that changes the theme; only it is told the app's theme names. */
     const val SET_THEME = "set_theme"
 
     /** The tools, [setTheme] changing the theme and saying whether it knows the one named. */

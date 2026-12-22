@@ -67,9 +67,8 @@ private val RING_REACH = 64.dp
 private val FIELD_ROOM = 140.dp
 
 /**
- * Over the chat while a drag carrying files is over it ([isOver]): the chat dims under a glow, rings pulse from a
- * file and the kinds it takes are named. Dropped ([isLanding]), the file flies down to where its card appears; a
- * drag that leaves only fades.
+ * Shown while a drag with files is over the chat ([isOver]): the chat dims, rings pulse and the accepted kinds are
+ * named; once dropped ([isLanding]), the file flies to where its card appears.
  */
 @Composable
 internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifier = Modifier) {

@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
-/** Every color theme in light and dark reads at WCAG AA. */
 class ColorThemeSchemesTest {
     @Test
     fun `every text of every theme and mode reads on its background at WCAG AA`() {

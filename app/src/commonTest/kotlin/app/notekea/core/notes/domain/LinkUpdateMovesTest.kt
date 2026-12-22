@@ -8,7 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Link updates found by the bug hunt of 2026-11-17: moved notes, attachments and names a wiki link cannot hold. */
+/** Link updates for moved notes, attachments and names a wiki link cannot hold. */
 class LinkUpdateMovesTest {
     private val store = FakeNoteContentStore()
     private val planLinkUpdates = PlanLinkUpdatesUseCase(

@@ -5,9 +5,8 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks.Companion.BYTE_ORDER_MARK
 
 /**
- * A note split for editing: the [header] (byte order mark and frontmatter, exactly as stored), which the editor never
- * touches, and the [body] the user edits, always with `\n` line breaks. [usesCrLf] remembers that the file used `\r\n`
- * throughout, so [toText] writes them back; a body that mixes line breaks is kept as it is.
+ * [header] (byte order mark and frontmatter, as stored) is never touched by the editor; [body] always uses `\n`.
+ * [usesCrLf] when the file used `\r\n` throughout, so [toText] writes them back.
  */
 data class NoteDocument(
     val header: String,
@@ -15,9 +14,8 @@ data class NoteDocument(
     val usesCrLf: Boolean
 ) {
     /**
-     * The note's full text, as it must be written to disk. A header whose closing `---` ended the file gets the file's
-     * line break before a body that was typed after it; otherwise the body would join that line and the frontmatter
-     * would stop being one.
+     * A header whose closing `---` ended the file gets a line break before a body typed after it, so the frontmatter
+     * stays one.
      */
     fun toText(): String {
         val text = if (usesCrLf) {
@@ -47,9 +45,8 @@ data class NoteDocument(
         private const val LF = "\n"
 
         /**
-         * Splits a note's [text]. Frontmatter is recognized as Obsidian does: the first line is `---` and a later line
-         * is `---` (trailing spaces allowed); anything else (no closing line, `...`, `----`, a `---` further down) is
-         * body.
+         * Frontmatter as Obsidian reads it: the first line is `---` and a later line is `---` (trailing spaces
+         * allowed); anything else is body.
          */
         fun fromText(text: String): NoteDocument {
             val start = if (text.startsWith(BYTE_ORDER_MARK)) BYTE_ORDER_MARK.length else 0
@@ -95,7 +92,7 @@ data class NoteDocument(
             return count
         }
 
-        /** Where the frontmatter block that starts at [start] ends (after its closing line's break), or null. */
+        /** Where the frontmatter starting at [start] ends (after its closing line's break), or null. */
         private fun frontmatterEnd(text: String, start: Int): Int? {
             var lineStart = start
             var lineIndex = 0

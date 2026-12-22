@@ -1,9 +1,8 @@
 package app.notekea.ai.domain
 
 /**
- * A chat model of the catalog: its [size], the [name] shown and its [file]. A machine can chat with it when it has
- * [minimumMemoryGb] of RAM, or [minimumMemoryWithGpuGb] with a GPU of [minimumVideoMemoryGb] or one that holds half of
- * it ([gpuShareOn]). Only a model Notekea measured ([isTested]) is recommended.
+ * A machine can chat with it with [minimumMemoryGb] of RAM, or [minimumMemoryWithGpuGb] with a GPU of
+ * [minimumVideoMemoryGb] or one that holds half of it ([gpuShareOn]). Only an [isTested] model is recommended.
  */
 data class ChatModel(
     val size: ModelSize,
@@ -14,10 +13,7 @@ data class ChatModel(
     val minimumVideoMemoryGb: Int,
     val isTested: Boolean = true
 ) {
-    /**
-     * Whether [hardware] can chat with this model, on the CPU or on its GPU: one holding half of it or more, or one
-     * that shares the RAM (Apple silicon), as [ModelSetup.of] runs it.
-     */
+    /** Whether [hardware] runs this model on the CPU, or on a GPU that holds half of it or more or shares the RAM. */
     fun fits(hardware: Hardware): Boolean {
         // Review 2026-12-11: a Mac reports no video memory, so its shared GPU never counted and a 24 GB Mac was
         // told it lacked memory for a model ModelSetup runs on Metal from 16 GB.
@@ -29,10 +25,7 @@ data class ChatModel(
         return hardware.memoryGb >= minimumMemoryGb || fitsGpu
     }
 
-    /**
-     * The share of this model's layers [hardware]'s GPU holds once the reranker and the buffers no share makes smaller
-     * are on it: half of them or more, else none. Half on the GPU is 1.6 times slower than all (the 12B).
-     */
+    /** The share of layers [hardware]'s GPU holds after the reranker and fixed buffers: half or more, else none. */
     fun gpuShareOn(hardware: Hardware): Float {
         val free = (hardware.videoMemoryGb ?: 0) - FIXED_VIDEO_GB
         val share = free.toFloat() / (minimumVideoMemoryGb - FIXED_VIDEO_GB)

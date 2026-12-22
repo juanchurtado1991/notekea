@@ -10,8 +10,8 @@ import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConvent
 private const val PREVIEW_TEXT = "Close window and Quit are handled while this is shown"
 
 /**
- * The system's quit shortcut and Close window (`PLATFORM_GUIDELINES.md` §3). Notekea has one window, so both end up in
- * [onClose], the same path as the window's close button, which lets the [WindowCloseGuard] finish. It draws nothing.
+ * The system's quit and Close window shortcuts; Notekea has one window, so both go to [onClose], which lets the
+ * [WindowCloseGuard] finish.
  */
 @Composable
 fun WindowCloseShortcuts(platformConventions: PlatformConventions, onClose: () -> Unit) {

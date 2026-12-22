@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A rewrite keeps every sentence of the note, in other words or marks: held-out 16 lost its Lisbon line. */
+/** A rewrite keeps every sentence of the note, in other words or marks. */
 class KeptSentencesTest {
     private val body = "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
 

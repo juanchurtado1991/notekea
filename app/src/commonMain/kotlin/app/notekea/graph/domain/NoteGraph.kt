@@ -2,7 +2,7 @@ package app.notekea.graph.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** The notes of a vault and how they connect. Tags and attachments are never part of it. */
+/** The notes of a vault and how they connect; tags and attachments are never part of it. */
 data class NoteGraph(
     val nodes: List<GraphNode>,
     val edges: List<GraphEdge>
@@ -21,7 +21,6 @@ data class NoteGraph(
         return depths
     }
 
-    /** Only the notes in [paths], and the edges between them. */
     fun only(paths: Set<RelativePath>): NoteGraph = NoteGraph(
         nodes.filter {
             it.path in paths
@@ -43,7 +42,6 @@ data class NoteGraph(
         )
     }
 
-    /** Without the notes that no edge reaches. */
     fun withoutOrphans(): NoteGraph {
         val joined = edges.flatMapTo(HashSet()) { listOf(it.first, it.second) }
 
@@ -52,7 +50,7 @@ data class NoteGraph(
         )
     }
 
-    /** This graph with [related] added, each joined to [center]; a pair already linked stays a link. */
+    /** This graph with [related] each joined to [center]; a pair already linked stays a link. */
     fun withRelated(center: RelativePath, related: List<RelativePath>): NoteGraph {
         val known = edges.mapTo(HashSet()) {
             it.first to it.second
@@ -73,7 +71,6 @@ data class NoteGraph(
         edges + GraphEdge.between(one, other)
     )
 
-    /** This graph without the link between [one] and [other]. */
     fun withoutLink(one: RelativePath, other: RelativePath): NoteGraph = copy(
         shifted(
             one,
@@ -91,7 +88,6 @@ data class NoteGraph(
         if (it.path == one || it.path == other) it.copy(links = it.links + by) else it
     }
 
-    /** Each note and the notes an edge joins it to. */
     fun neighbors(): Map<RelativePath, List<RelativePath>> {
         val neighbors = HashMap<RelativePath, MutableList<RelativePath>>()
 

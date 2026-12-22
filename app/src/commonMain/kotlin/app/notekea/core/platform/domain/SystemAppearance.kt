@@ -3,9 +3,8 @@ package app.notekea.core.platform.domain
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Whether the system asks for a dark theme, where Compose cannot tell (on Linux it always answers light): true for
- * dark, false for light, null when the system does not say, so the theme falls back to Compose's own answer. It emits
- * again when the user changes the setting.
+ * Where Compose cannot tell (on Linux it always answers light): null when the system does not say, so Compose's answer
+ * is used. Emits again when the setting changes.
  */
 interface SystemAppearance {
     fun observeDarkTheme(): Flow<Boolean?>

@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Homestead notes, each settled by the words and the notes. */
 internal object BlindHomesteadChanges {
     val all = listOf(
         change(

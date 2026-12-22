@@ -5,10 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a probe of fifteen real sites found (2026-11-13): the search for a section stopped on an empty link, a wiki's
- * article offered hundreds of other subjects, and a link written with ".." or left by a template became a page.
- */
+/** Clipping real sites: an empty link, a wiki's many subjects, and ".." or template links are not pages. */
 class RobustClipTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {

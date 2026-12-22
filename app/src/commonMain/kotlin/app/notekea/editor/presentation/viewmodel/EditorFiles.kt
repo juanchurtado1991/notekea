@@ -21,9 +21,9 @@ import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.withContext
 
 /**
- * The files of the open note: what it embeds, read once typing pauses; pasted, dropped or picked files attached where
- * the selection was (a big video compressed first, [EditorVideos]); a file opened with its app; a missing one located.
- * The clipboard, the picker and copying take time: when another note opened meanwhile, the edit is dropped.
+ * The files of the open note: its embeds, read once typing pauses; pasted, dropped or picked files attached at the
+ * selection (big videos compressed first); opening and locating files. When another note opens during a slow step, its
+ * edit is dropped.
  */
 internal class EditorFiles(
     private val host: EditorHost,
@@ -68,8 +68,8 @@ internal class EditorFiles(
     fun forgetFiles() = attachments.forgetFiles()
 
     /**
-     * Reads the files that [body], the open note's text once typing paused, embeds: resolved, then the pictures of its
-     * PDFs and videos, each made once. Shown only if the same note is still open.
+     * Reads the files [body] embeds, then the pictures of its PDFs and videos, each made once; shown only if the same
+     * note is still open.
      */
     suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
@@ -87,7 +87,7 @@ internal class EditorFiles(
         }
     }
 
-    /** Mod+V: a copied image is attached and embedded; copied text replaces the selection, as a paste does. */
+    /** Mod+V: a copied image is attached and embedded; copied text replaces the selection. */
     private fun paste() {
         val note = host.state.value.notePath ?: return
         if (!host.state.value.isEditable) return
@@ -171,7 +171,7 @@ internal class EditorFiles(
         }
     }
 
-    /** Image or file: the system's picker takes the keyboard, so the selection is kept for the embed. */
+    /** The system's picker takes the keyboard, so the selection is kept for the embed. */
     private fun pick() {
         val note = host.state.value.notePath ?: return
         if (!host.state.value.isEditable) return
@@ -193,7 +193,7 @@ internal class EditorFiles(
 
     /**
      * Attaches every source to [note] and writes their embeds, one per line, in place of the selection; images get a
-     * width. The files stay attached if another note opened meanwhile, but no embed goes in it.
+     * width. If another note opened meanwhile, the files stay attached but no embed is written.
      */
     private suspend fun attachAndEmbed(note: RelativePath, sources: List<AttachmentSource>) {
         val embeds = mutableListOf<String>()
@@ -236,7 +236,7 @@ internal class EditorFiles(
         }
     }
 
-    /** Locate…: the chosen file, copied into the vault when it is outside it, takes the missing embed's place. */
+    /** The chosen file, copied into the vault when outside it, takes the missing embed's place. */
     private fun locate(embed: Embed) {
         val note = host.state.value.notePath ?: return
 

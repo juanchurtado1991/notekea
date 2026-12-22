@@ -19,8 +19,8 @@ import app.notekea.editor.presentation.reading.ReadLink
 import app.notekea.editor.presentation.reading.ReadModeLinks
 
 /**
- * A click on a link of the text field opens what it leads to ([onLink]), as it does in the blocks drawn around the
- * field; the cursor does not move there. Shift+click still selects, and in Source a link is text.
+ * A click on a link of the text field opens it ([onLink]) without moving the cursor. Shift+click still selects, and in
+ * Source a link is text.
  */
 internal fun Modifier.linkClicks(
     page: EditorPageState,
@@ -43,10 +43,7 @@ internal fun Modifier.linkClicks(
     }
 }
 
-/**
- * Tells [onOverLink] whether the pointer is over a link the field draws, as it moves, so the field shows a hand there
- * ([linkHand]) as a link does everywhere else.
- */
+/** Tells [onOverLink] whether the pointer is over a link the field draws, so the field can show a hand ([linkHand]). */
 internal fun Modifier.linkHovers(
     page: EditorPageState,
     onOverLink: (Boolean) -> Unit
@@ -62,7 +59,7 @@ internal fun Modifier.linkHovers(
     }
 }
 
-/** The hand over a link, in place of the text field's own I-beam, while [isOverLink]. */
+/** The hand over a link, in place of the field's I-beam, while [isOverLink]. */
 internal fun Modifier.linkHand(isOverLink: Boolean): Modifier = if (isOverLink) {
     pointerHoverIcon(PointerIcon.Hand, true)
 } else {
@@ -76,10 +73,10 @@ private fun EditorPageState.linkAt(
     ReadModeLinks().linkOf(shown.written(it))
 }
 
-/** The link of the character under [position], in the field: none past a line's end or below the text. */
+/** The link of the character under [position] in the field: none past a line's end or below the text. */
 internal fun EditorPageState.elementAt(position: Offset): MarkdownElement? = elementInText(position - textInset)
 
-/** The characters of the link at [position] of the field's text that a button edits, as the field shows them. */
+/** The characters of the link at [position] that a button edits, as the field shows them. */
 internal fun EditorPageState.editableLinkAt(position: Offset): IntRange? {
     val link = elementInText(position) ?: return null
     val shown = shown

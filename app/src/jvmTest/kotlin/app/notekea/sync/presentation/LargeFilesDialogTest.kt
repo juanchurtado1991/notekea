@@ -10,7 +10,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The dialog naming the files a sync left out for their size (the code review of 2026-11-22), on screen. */
+/** The dialog naming the files a sync left out for their size, on screen. */
 @OptIn(ExperimentalTestApi::class)
 class LargeFilesDialogTest {
     @Test

@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the food bank vault that the words and the notes make clear. */
 internal object BlindFoodBankChanges {
     val all = listOf(
         change(

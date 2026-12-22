@@ -6,7 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A person's first use, 2026-12-04: asked "crea una carpeta", the E4B named the folder after a color theme. */
+/** A folder the task does not name is asked for, never named by the model. */
 class FolderNameTest {
     private fun folder(name: String) = PlannedStep(
         ActionKind.CREATE_FOLDER,

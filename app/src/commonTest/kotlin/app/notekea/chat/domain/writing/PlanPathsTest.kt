@@ -16,11 +16,7 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Where a plan's later steps find what its earlier ones made or moved, and how it writes a tag and picks a task (the
- * bug hunt of 2026-11-17, T4, A6, A7, A12): a new note was registered under its raw title, a written note not at all,
- * a moved note at its old path, and a tag with a space broke a tag list.
- */
+/** Where a plan's later steps find what its earlier ones made or moved, and how it writes a tag and picks a task. */
 class PlanPathsTest {
     private val check = CheckPlanUseCase()
 

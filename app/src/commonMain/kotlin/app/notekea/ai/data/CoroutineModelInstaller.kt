@@ -29,8 +29,8 @@ import okio.IOException
 import kotlin.time.Clock
 
 /**
- * [ModelInstaller] on a coroutine of its own scope, which outlives every window and dialog until [close]. Pausing
- * cancels the coroutine and keeps the downloaded bytes, so starting the same model again resumes it.
+ * [ModelInstaller] on a coroutine scope of its own that outlives every window until [close]. Pausing keeps the
+ * downloaded bytes, so starting the same model again resumes it.
  */
 class CoroutineModelInstaller(
     private val install: InstallModelUseCase,

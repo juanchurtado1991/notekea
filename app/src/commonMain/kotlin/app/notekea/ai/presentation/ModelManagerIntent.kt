@@ -2,7 +2,6 @@ package app.notekea.ai.presentation
 
 import app.notekea.ai.domain.ModelSize
 
-/** What the person does in Settings → AI model. */
 sealed interface ModelManagerIntent {
     /** Download, resume or try again. */
     data class OnInstall(val size: ModelSize) : ModelManagerIntent

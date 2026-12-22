@@ -4,9 +4,9 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to write the flashcards of one line of a note (4.6), its one task in that call: the note's
- * name, the headings the line is under, the note's language and the line. Which lines get a card is chosen in a call
- * apart ([WorthPrompt]): one thing a call, as a small model does one well and several badly. JSON ([SCHEMA]).
+ * What the model is given to write the flashcards of one line of a note: the note's name, the headings above the line,
+ * the note's language and the line. Lines are chosen in another call ([WorthPrompt]): a small model does one thing
+ * well.
  */
 object CardsPrompt {
     // A line with two facts gets a card for each: a start and an end, an amount and its deadline.

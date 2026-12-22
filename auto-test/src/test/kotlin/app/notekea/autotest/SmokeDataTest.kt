@@ -5,10 +5,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's PC of 2026-12-11 spent 12 s emptying its temp folder while it started: each Auto-Test process left
- * its copy of the test data there, 10,000 files. A process that built the data leaves nothing when it ends.
- */
+/** A process that built the test data leaves nothing in the temp folder when it ends. */
 class SmokeDataTest {
     @Test
     fun `the test data a process built is gone when it ends`() {

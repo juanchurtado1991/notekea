@@ -6,7 +6,6 @@ import com.testbuddy.SuiteBuilder
 
 private const val TITLE_WAIT_MILLIS = 10_000L
 
-/** The cases of 1.1 about the window itself (`MVP_SMOKE_TEST.md`). */
 internal fun SuiteBuilder.windowCases() {
     windowTitle()
     windowKept()

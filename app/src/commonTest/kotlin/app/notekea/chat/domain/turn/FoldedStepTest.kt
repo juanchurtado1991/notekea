@@ -26,9 +26,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The step's prompt shown less on purpose (`docs/agent-loop.md`, "A memory of the turn's steps"): with a memory, a long
- * result before the last three is folded to its first line, and a read made again gets it back whole, not "its result
- * is above".
+ * With a memory, a long result before the last three is folded to its first line, and a read made again gets it back
+ * whole.
  */
 class FoldedStepTest {
     private val engine = FakeLlmEngine()

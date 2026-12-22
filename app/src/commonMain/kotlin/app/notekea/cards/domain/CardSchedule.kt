@@ -4,9 +4,8 @@ import app.notekea.core.domain.time.CalendarDate
 import kotlin.math.roundToInt
 
 /**
- * When a card comes back (4.6), after the SM-2 rules of the Spaced Repetition plugin: Good times the ease, Easy also
- * 1.3, Hard half; a new card at one, three or four days. Not the plugin's exact dates, which it spreads at random and
- * moves for a late review.
+ * When a card comes back, after the SM-2 rules of the Spaced Repetition plugin: Good times the ease, Easy also 1.3,
+ * Hard half; a new card at one, three or four days. The plugin's random spread and late-review shift are left out.
  */
 object CardSchedule {
     const val START_EASE = 250

@@ -22,9 +22,8 @@ import app.notekea.resources.video_tab_cannot_play
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A video's tab: the video at [location] played over the whole tab, with its
- * volume and full screen. One this system cannot play, or where there is no player, says so over its [details],
- * which open it with its app.
+ * A video's tab: the video at [location] over the whole tab, with volume and full screen. One that cannot be played
+ * says so over its [details], which open it with its app.
  */
 @Composable
 internal fun VideoTab(path: RelativePath, location: String, details: @Composable () -> Unit) {

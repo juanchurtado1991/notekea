@@ -3,7 +3,7 @@ package app.notekea.shell.data.chat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** "agenda: go over the inspector panel" wrote a second "## Agenda" under a meeting note's own (held-out 20). */
+/** Text added under a note's heading of the same name does not write the heading twice. */
 class AppendedTextTest {
     private val meeting =
         """

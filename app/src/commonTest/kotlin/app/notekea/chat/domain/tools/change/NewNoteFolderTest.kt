@@ -13,8 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The user suite of 2026-12-09: a meeting note made from the meeting template went to the vault's root, as the task
- * named no folder. It goes to the folder set for new notes, else where the notes with all the template's tags are.
+ * A new note from a template goes to the folder set for new notes, else where the notes with all the template's tags
+ * are, not the vault's root.
  */
 class NewNoteFolderTest {
     private val notes = listOf(

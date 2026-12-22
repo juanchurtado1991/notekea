@@ -17,9 +17,8 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
 /**
- * The first call of a turn, a cheap one: which kind of work the request is, so the loop is given only that work's
- * tools, which skill fits it, and whether it needs the web, which a request about a private person never gets
- * (`docs/agent-loop.md`). An unread reply is [WorkKind.ASK].
+ * A turn's first, cheap call: the request's kind of work, so the loop gets only its tools, its skill, and whether it
+ * needs the web, never for a private person. An unread reply is [WorkKind.ASK].
  */
 class TurnRouter(
     private val llmEngine: LlmEngine,
@@ -28,8 +27,8 @@ class TurnRouter(
     private val reader = RequestReader(llmEngine, modelJson)
 
     /**
-     * The request a turn works on: [task], or the [earlier] one and [task] when [task] only goes on with it ("créala"
-     * after "…quiero guardarlas en una nota nueva" made an empty note).
+     * The request a turn works on: [task], or the [earlier] one and [task] when [task] only continues it ("créala"
+     * after asking for a new note).
      */
     suspend fun requestOf(task: String, earlier: String?): String {
         if (earlier.isNullOrBlank()) return task

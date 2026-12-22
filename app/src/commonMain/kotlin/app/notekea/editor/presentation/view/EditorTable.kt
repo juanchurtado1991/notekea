@@ -21,9 +21,8 @@ import app.notekea.editor.presentation.reading.ReadingView
 private const val PREVIEW_TABLE = "| Item | Qty |\n| :-- | --: |\n| Corn flour | 2 |\n| Salt | 1 |"
 
 /**
- * A block of the note that is one table, drawn for the editor: [text] starts [textStart] into the note, every cell
- * takes [cells] (its clicks) and the room over the table is the [bar]'s, kept while it is empty so nothing moves
- * when the cursor comes in.
+ * A table block drawn for the editor: [text] starts [textStart] into the note, every cell takes [cells], and the
+ * [bar]'s room over the table is kept while empty so nothing moves when the cursor comes in.
  */
 @Composable
 internal fun EditorTable(
@@ -51,8 +50,8 @@ internal fun EditorTable(
 }
 
 /**
- * A press on a table's cell: [onPress] gets how far into the cell's text it was. The press is the cell's alone,
- * unless it is the right button's and [isMenuKept], which leaves it for the table's menu.
+ * A press on a table cell: [onPress] gets how far into the cell's text it was. A right-button press is left for the
+ * table's menu while [isMenuKept].
  */
 internal fun Modifier.cellPress(
     isMenuKept: Boolean,

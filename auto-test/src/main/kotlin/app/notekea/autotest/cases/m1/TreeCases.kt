@@ -17,7 +17,7 @@ import com.testbuddy.SuiteBuilder
 
 private const val RECIPES = "Recipes"
 
-/** The cases of 1.4 that browse the tree: opening, the keyboard, sorting and making notes (`MVP_SMOKE_TEST.md`). */
+/** The cases that browse the tree: opening, the keyboard, sorting and making notes. */
 fun SuiteBuilder.treeCases() {
     treeOpensTabs()
     treeKeyboard()

@@ -1,9 +1,8 @@
 package app.notekea.cards.domain
 
 /**
- * What a card asks, by the developer's rule of what is worth studying: knowledge, what was set or agreed,
- * a matter of health and what stays true of someone or something are; the rest is not. The model sorts each card
- * (it reads [told] and writes [id]); the code decides by [isStudied].
+ * What a card asks. Knowledge, what was set or agreed, health and what stays true of someone or something are worth
+ * studying; the rest is not. The model sorts each card (reads [told], writes [id]); the code decides by [isStudied].
  */
 enum class CardKind(
     val isStudied: Boolean,

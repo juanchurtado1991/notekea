@@ -93,8 +93,8 @@ private val ACTIONS = listOf(
 )
 
 /**
- * The file dropped on the chat, above the field: its name, kind and size in words, × to take it off, and what to make
- * of it, asked in the chat's [language] when it has one; while it is read, a line; and what to say of the drop.
+ * The file dropped on the chat, above the field: its name, kind and size, × to remove it, and what to make of it in the
+ * chat's [language] when it has one; a line while it is read, and any problem with the drop.
  */
 @Composable
 internal fun ChatAttachedFile(

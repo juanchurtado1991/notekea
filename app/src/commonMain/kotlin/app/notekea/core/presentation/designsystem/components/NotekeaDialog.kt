@@ -27,9 +27,8 @@ private const val PREVIEW_TEXT = "About Notekea"
 private const val PREVIEW_WIDTH_DP = 360
 
 /**
- * A modal panel over the window (About, Settings): the window dims behind it, and Esc or a click outside closes it
- * ([onDismiss]). [content] lays itself out at the size [modifier] gives it; a [side] card as tall, [sideWidth] or what
- * the window leaves (not under [MIN_SIDE_DP], else left out), beside it; both centered together.
+ * A modal panel: Esc or a click outside calls [onDismiss]. A [side] card beside [content], as tall, [sideWidth] wide or
+ * what the window leaves (left out under [MIN_SIDE_DP]), both centered together.
  */
 @Composable
 fun NotekeaDialog(
@@ -81,7 +80,6 @@ fun NotekeaDialog(
     }
 }
 
-/** The dialog's card: the large shape, the surface color, a hairline and a shadow. */
 @Composable
 private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(

@@ -4,9 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * One action of a [NotekeaContextMenuArea]: [isChecked] a choice of a set, [isCurrent] the one in use; [keepsMenuOpen]
- * stays open after a click; [submenu] and [items] open a panel beside the menu, and [isHeading] makes the row only
- * the small title of the section that follows (its [onClick] is never called).
+ * One menu action: [isChecked] is a choice of a set, [isCurrent] the one in use; [isHeading] makes it a section title
+ * whose [onClick] is never called.
  */
 data class NotekeaMenuItem(
     val label: String,

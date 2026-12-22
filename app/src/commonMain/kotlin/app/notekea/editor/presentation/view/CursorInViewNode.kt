@@ -8,7 +8,6 @@ import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import app.notekea.editor.presentation.view.EditorPageState.Companion.LEADING_ITEMS
 import kotlin.math.roundToInt
 
-/** What [cursorInView] does when the text field asks for its cursor. */
 internal class CursorInViewNode(
     var page: EditorPageState
 ) : Modifier.Node(), BringIntoViewModifierNode {

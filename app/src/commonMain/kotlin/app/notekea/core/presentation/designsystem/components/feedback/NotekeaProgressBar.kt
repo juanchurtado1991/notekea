@@ -22,8 +22,8 @@ private const val PREVIEW_LABEL = "Downloading"
 private const val PREVIEW_WIDTH_DP = 240
 
 /**
- * A thin bar of how much of a long job is done (a download): [fraction] from 0 to 1, or a moving bar when it is null
- * (the size is not known yet, or the job checks what it did). [label] is what a screen reader announces.
+ * A thin progress bar; [fraction] runs from 0 to 1, or is null for an indeterminate bar. [label] is announced to screen
+ * readers.
  */
 @Composable
 fun NotekeaProgressBar(label: String, fraction: Float?, modifier: Modifier = Modifier) {

@@ -7,8 +7,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 /**
- * The pages a page has under its own path, before clipping: from the site's
- * llms.txt first, which lists its pages as Markdown for machines, then its sitemap.xml, then the page's own links.
+ * The pages under a page's own path, before clipping: from the site's llms.txt first, then its sitemap.xml, then the
+ * page's own links.
  */
 class FindSectionUseCase(
     private val fetcher: PageFetcher,

@@ -24,7 +24,6 @@ internal class TreeTemplates(
         host.reduce { it.copy(templatesFolder = settings.folder) }
     }
 
-    /** The template picker opens for a new note in the selected folder. */
     fun choose() {
         host.emit(
             VaultTreeEffect.ChooseTemplate(targetFolder(host.state.value))

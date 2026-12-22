@@ -3,9 +3,9 @@ package app.notekea.core.notes.domain.links
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Resolves links the way Obsidian does, among [notePaths] and [attachmentPaths], ignoring letter case. A wiki link with
- * a folder must match a path or the end of one ([wikiPath]); a bare name must match one note's name, the linking note's
- * folder winning. A Markdown link is read from the linking note's folder (not when it starts with `/`), then the root.
+ * Resolves links as Obsidian does, ignoring case. A wiki link with a folder matches a path or its end; a bare name
+ * matches one note, the linking note's folder winning. A Markdown link is read from the linking note's folder (unless
+ * it starts with `/`), then the root.
  */
 class LinkResolver(
     notePaths: Collection<RelativePath>,
@@ -35,8 +35,8 @@ class LinkResolver(
     }
 
     /**
-     * The note [link] leads to when read, not rewritten: the one [resolve] finds, or for a wiki link to a name several
-     * notes share, the closest ([closestWiki]). Following it, backlinks and "Already linked" all agree on this note.
+     * The note [link] opens: [resolve]'s, or for a name several notes share, [closestWiki]'s, so following, backlinks
+     * and "Already linked" agree.
      */
     fun closest(
         link: NoteLink,
@@ -45,9 +45,8 @@ class LinkResolver(
         ?: closestWiki(target = link.target, source = source).takeIf { link.kind == LinkKind.WIKI }
 
     /**
-     * The note a wiki link to [target] leads to when [resolve] finds no single one because several notes share its
-     * name: the one in [source]'s folder, else the one closest to the vault root, else the first by path. Null when no
-     * note matches. Only for reading a link: an ambiguous link is still never rewritten.
+     * Among notes sharing [target]'s name: the one in [source]'s folder, else the closest to the root, else the first
+     * by path; null for none. For reading only: an ambiguous link is never rewritten.
      */
     fun closestWiki(target: String, source: RelativePath): RelativePath? {
         val name = wikiPath(target, source)?.value?.lowercase() ?: return null
@@ -78,7 +77,7 @@ class LinkResolver(
         )
     }
 
-    /** How a new wiki link to [path] is written: its name when that is unique in the vault, else its path. */
+    /** Its name when unique in the vault, else its path. */
     fun wikiTarget(path: RelativePath): String = if (isUniqueName(path.nameWithoutExtension)) {
         path.nameWithoutExtension
     } else {
@@ -116,8 +115,7 @@ class LinkResolver(
     }
 
     /**
-     * The note or attachment [target] names read from [folder]: exactly as written, else ignoring letter case, and
-     * for a target with no extension, the note it names (`[text](Note)` opens `Note.md`, as Obsidian does).
+     * Exactly as written, else ignoring case; a target without extension names a note (`[text](Note)` opens `Note.md`).
      */
     private fun fileAt(folder: RelativePath, target: String): RelativePath? {
         val path = resolvedFrom(folder, target) ?: return null
@@ -157,7 +155,7 @@ class LinkResolver(
         return candidates.singleOrNull() ?: candidates.singleOrNull { it.parent == source.parent }
     }
 
-    /** The attachment a wiki link or embed names, its extension written: `![[pic.png]]`, `![[assets/pic.png]]`. */
+    /** Its extension written: `![[pic.png]]`, `![[assets/pic.png]]`. */
     private fun resolveWikiAttachment(name: String): RelativePath? {
         if (RelativePath.SEPARATOR !in name) return attachmentsByLowerName[name]?.singleOrNull()
 

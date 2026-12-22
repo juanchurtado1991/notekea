@@ -3,8 +3,8 @@ package app.notekea.chat.domain.writing
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A note as the chat reads it to work from: its [text] with the text of the documents it attaches, the [attached]
- * documents read, and the files [unread] it attaches that hold no text Notekea can read (a scanned PDF, a picture).
+ * A note as the chat reads it: its [text] with that of its [attached] documents, and the files it attaches that hold no
+ * readable text ([unread]).
  */
 data class ReadNote(
     val text: String,
@@ -12,9 +12,8 @@ data class ReadNote(
     val unread: List<String> = emptyList()
 ) {
     /**
-     * Whether the note at [path] holds text Notekea cannot read: a document (a scanned PDF), or a note of documents
-     * none of which has text. A note with nothing written in it is no such note: it is empty, and holds nothing of
-     * what is asked, and is never said to be a scanned PDF.
+     * Whether the note at [path] holds text Notekea cannot read: a document such as a scanned PDF, or a note of
+     * documents none of which has text. A note with nothing written is empty, not unreadable.
      */
     fun isUnreadable(
         path: RelativePath

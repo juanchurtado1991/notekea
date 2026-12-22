@@ -18,10 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Held-out 2 (batches 13 to 17g, 2026-12-13): "ok ponle un total a la tabla", organizing Budget 2026, wrote a new
- * note Budget Summary from it. A new note where the turn organizes the one note it means is held once.
- */
+/** A new note where the turn organizes the one note it means is held once. */
 class NewNoteOfTargetTest {
     private val budget = RelativePath("Projects/Budget 2026.md")
 

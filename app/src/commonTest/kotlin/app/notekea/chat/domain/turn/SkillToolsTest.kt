@@ -14,11 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Dogfood of 2026-12-07: after make_cards made twice the E4B drew a chart nobody asked for, and after make_chart it
- * made cards ("crea tarjetas de estudio sobre ghost", bubble sort's chart, the arepas' chart). Cards and charts are
- * given to the turn whose skill makes them alone.
- */
+/** Cards and charts are given only to the turn whose skill makes them. */
 class SkillToolsTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(FakeNoteContentStore())

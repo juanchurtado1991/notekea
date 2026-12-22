@@ -32,8 +32,8 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
- * Builds the real desktop dependency graph (no global Koin) and resolves its root bindings. The settings file is
- * and database are replaced by in-memory ones and the main dispatcher is never advanced, so nothing touches the user's
+ * Builds the real desktop dependency graph (no global Koin) and resolves its root bindings. The settings file and
+ * database are replaced by in-memory ones and the main dispatcher is never advanced, so nothing touches the user's
  * data.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

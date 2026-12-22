@@ -5,8 +5,8 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * A call that names a note by a bare name several notes share (Home/Budget 2026, Work/Budget 2026): what the model
- * is told, from what the task's frame says it means (`docs/agent-frame.md`): the note meant, each of them, or ask.
+ * A call that names a note by a bare name several notes share (Home/Budget 2026, Work/Budget 2026): what the model is
+ * told, from what the task's frame says it means: the note meant, each of them, or ask.
  */
 internal object SharedNames {
     /** What the model is told when [call] names a note by a bare name several notes share; else null. */

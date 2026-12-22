@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain.index
 
 /**
- * How many tokens a text is for the embedding model, estimated without its tokenizer: one every two letters, one per
- * digit, sign or character of a script written without spaces, and at least two per word, whichever is larger. It
- * never undercounts the bundled model's tokenizer (`docs/history.md`, "Embedding models spike").
+ * Tokens a text is for the embedding model, estimated without its tokenizer: one per two letters, one per digit, sign
+ * or spaceless-script character, at least two per word. Never undercounts the bundled model.
  */
 object TokenEstimate {
     fun of(text: String): Int {

@@ -113,7 +113,6 @@ internal fun ASTNode.isCallbackLambda(): Boolean {
     return callbackName.matches(name)
 }
 
-/** The root of the file's tree. */
 internal fun ASTNode.fileNode(): ASTNode = generateSequence(this) { it.treeParent }.last()
 
 /** The length the node's line has up to and including the node's last character. */

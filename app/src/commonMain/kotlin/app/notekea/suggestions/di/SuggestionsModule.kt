@@ -15,7 +15,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Suggestions and tips: what the code finds in the notes, each vault's marks, one view model per vault. */
 val suggestionsModule = module {
     factoryOf(::FindSuggestionsUseCase)
     factoryOf(::MoveTasksToTodayUseCase)

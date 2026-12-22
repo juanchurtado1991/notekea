@@ -14,9 +14,8 @@ import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
- * The notes closest in meaning to the open note, from its [text] as the editor has it: each of its chunks is embedded
- * and its nearest chunks found ([VectorIndex.nearest]); a note scores its closest chunk, and the [LIMIT] best are kept,
- * each with the passage that matched ([PassageSnippet]). The notes it links already come apart.
+ * The notes closest in meaning to the open note's [text]: each of its chunks is embedded and matched, a note scores its
+ * closest chunk, and the [LIMIT] best are kept with their matching passage. Linked notes come apart.
  */
 class FindRelatedNotesUseCase(
     private val chunkNote: ChunkNoteUseCase,
@@ -77,7 +76,7 @@ class FindRelatedNotesUseCase(
         )
     }
 
-    /** What the model refusing the note means: a note too long to compare is no failing model. */
+    /** A note too long to compare is not a failing model. */
     private fun refused(
         error: EmbeddingError,
         linked: List<RelativePath>
@@ -119,7 +118,7 @@ class FindRelatedNotesUseCase(
         return best.values.sortedByDescending { it.score }
     }
 
-    /** The notes [text]'s links lead to when clicked ([LinkResolver.closest]) among [notes], once each, in order. */
+    /** The notes [text]'s links lead to ([LinkResolver.closest]) among [notes], once each, in order. */
     private fun linkedNotes(
         note: RelativePath,
         text: String,
@@ -134,7 +133,7 @@ class FindRelatedNotesUseCase(
             .distinct()
     }
 
-    /** [hit]'s note with the passage that matched, read from its body; null when it can no longer be read. */
+    /** Null when the note can no longer be read. */
     private suspend fun relatedOf(
         vaultPath: String,
         hit: SearchHit,
@@ -156,7 +155,7 @@ class FindRelatedNotesUseCase(
         return RelatedNote(hit.note, hit.score, snippet)
     }
 
-    /** [line] as a reader sees it, without its Markdown marks; in a deck, nor its tag nor its cards' separator. */
+    /** [line] without its Markdown marks; in a deck, also without its tag and card separator. */
     private fun plainLine(line: String, isDeck: Boolean): String {
         val text = stripper.strip(line, emptyList()).text
         if (!isDeck) return text
@@ -166,7 +165,6 @@ class FindRelatedNotesUseCase(
     }
 
     companion object {
-        /** How many related notes the panel shows. */
         const val LIMIT = 8
 
         // The nearest chunks of each of the open note's chunks: enough for eight notes after the linked ones go.

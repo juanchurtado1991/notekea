@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.flow
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Brings a vault's search index up to date with its [notes], as [PlanIndexUseCase] decides: a note read is chunked,
- * embedded and indexed only when its text changed ([ContentHash]), then marked done, so a stopped run resumes with the
- * notes left. A model or index failure stops the run; an unexpected failure on one note only skips it.
+ * Brings a vault's search index up to date with its [notes] as [PlanIndexUseCase] decides: a note is embedded only when
+ * its text changed ([ContentHash]), then marked done, so a stopped run resumes. A model or index failure stops the run;
+ * an unexpected failure on one note only skips it.
  */
 class IndexVaultUseCase(
     private val planIndex: PlanIndexUseCase,
@@ -79,7 +79,7 @@ class IndexVaultUseCase(
         emit(progress.copy(isFinished = true))
     }
 
-    /** [indexNote], where what nobody expected from one note skips it instead of ending the run for every other. */
+    /** [indexNote], where an unexpected failure on one note skips it instead of ending the run. */
     private suspend fun indexGuarded(
         vaultPath: String,
         file: NoteFile,
@@ -127,7 +127,7 @@ class IndexVaultUseCase(
         return if (isTooLong) leftOut(vaultPath, file, hash, SkipReason.TOO_LONG) else step
     }
 
-    /** Takes [file] out of the index, for what it held of it before, and remembers why until the file changes. */
+    /** Takes [file] out of the index and remembers why until the file changes. */
     private suspend fun leftOut(
         vaultPath: String,
         file: NoteFile,
@@ -204,7 +204,6 @@ class IndexVaultUseCase(
         is NoteStep.Failed -> copy(error = step.error)
     }
 
-    /** What one note's turn did. */
     private sealed interface NoteStep {
         data object Indexed : NoteStep
 
@@ -219,7 +218,7 @@ class IndexVaultUseCase(
     }
 
     companion object {
-        /** A note larger than this (5 MB) is left out: an export or a log, not a note to search. */
+        /** A note larger than this is left out: an export or a log, not a note to search. */
         const val MAX_NOTE_BYTES = 5L * 1024 * 1024
 
         // The hash of a note left out without reading it.

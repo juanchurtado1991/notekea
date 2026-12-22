@@ -24,9 +24,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * Whether the router says a request needs the web, on ten unsealed exams of the chat's pool (none needs it) and ten
- * of the web's (all but those their notes answer and those about a private person), each picked by its seed:
- * minutes, with no loop. The report: `build/reports/web-need-<size>.md`.
+ * Whether the router says a request needs the web, on ten unsealed exams of the chat's pool (none needs it) and ten of
+ * the web's (all but those their notes answer and those about a private person). The report:
+ * `build/reports/web-need-<size>.md`.
  */
 class WebNeedEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())

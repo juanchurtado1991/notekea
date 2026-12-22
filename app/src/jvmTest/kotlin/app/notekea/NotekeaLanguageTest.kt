@@ -27,7 +27,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A language picked in Settings shows at once, everywhere, without losing what the screens remember (5.2). */
+/** A language picked in Settings shows at once, everywhere, without losing what the screens remember. */
 class NotekeaLanguageTest {
     private val store = FakeAppPreferencesStore(AppPreferences(AppLanguage.ENGLISH))
     private val shown = mutableListOf<String>()

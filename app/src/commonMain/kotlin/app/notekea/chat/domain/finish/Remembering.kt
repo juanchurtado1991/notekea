@@ -3,9 +3,8 @@ package app.notekea.chat.domain.finish
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a question back can be remembered as (`docs/agent-memory.md`, "How a line is written"): the task's words
- * that meant any of [notes] ([said], "Laura"), so the answer chosen becomes `"Laura" is [[Laura Castro]]`, built by
- * the app and never by the model.
+ * What a question back can be remembered as: the task's words that meant any of [notes] ([said], "Laura"), so the
+ * answer chosen becomes `"Laura" is [[Laura Castro]]`, built by the app and never by the model.
  */
 data class Remembering(
     val said: String,

@@ -17,9 +17,9 @@ import app.notekea.editor.presentation.markdown.MarkdownElement
 import app.notekea.editor.presentation.markdown.ShownText
 
 /**
- * The keys beside the marks the field hides, where the field itself finds nothing to move over or to delete: Right
- * leaves a format at its end, Left leaves a line at its text's start, Backspace there removes what the line is (a
- * heading, an item, a quote), and Enter inside a format ends it on its line and goes on with it on the next.
+ * The keys beside the marks the field hides, where the field finds nothing to move over or delete: Right leaves a
+ * format at its end, Left leaves a line at its text's start, Backspace there removes the line's kind (heading, item,
+ * quote), and Enter inside a format ends it and reopens it on the next line.
  */
 internal class MarkKeys(private val page: EditorPageState) {
     /** False for a key that is not for the marks, or that another has still to handle. */
@@ -67,7 +67,7 @@ internal class MarkKeys(private val page: EditorPageState) {
         return end != cursor
     }
 
-    /** Where the formats that end at the [cursor] end with their marks. */
+    /** Where the formats that end at the [cursor] end, with their marks. */
     private fun outside(shown: ShownText, cursor: Int): Int = shown
         .elements
         .sortedBy { it.end }

@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What the plan may name, by name only (3.9): [today], the [openNote], [folders], the [notes] closest to the request,
+ * What the plan may name, by name only: [today], the [openNote], [folders], the [notes] closest to the request,
  * [properties], [tags], [themes], the chat so far ([history]), its last answer's notes ([lastNotes]), where the person
  * is ([working]) and whether pages found wait for them ([asksBeforePages]).
  */

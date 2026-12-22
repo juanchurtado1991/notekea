@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line changed by the chat (4.2): written in place at Do it, written back by Undo, and never a guess. */
+/** A line changed by the chat: written in place at Do it, written back by Undo, and never a guess. */
 class VaultActionRunnerLineTest {
     private val fixture = ChatRunnerFixture()
     private val store = fixture.store

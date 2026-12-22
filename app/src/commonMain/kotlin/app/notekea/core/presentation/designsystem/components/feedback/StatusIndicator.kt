@@ -3,7 +3,7 @@ package app.notekea.core.presentation.designsystem.components.feedback
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** State shown by the dot of a `StatusBarItem` (indexing, model, sync). */
+/** State shown by the dot of a status bar item. */
 enum class StatusIndicator {
     ACTIVE,
     ERROR,

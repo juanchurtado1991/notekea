@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.time.Clock
 
-/** A vault brought from a Git repository, from the welcome screen (the developer's request of 2026-11-14). */
+/** A vault brought from a Git repository, from the welcome screen. */
 class ImportVaultUseCaseTest {
     private val fileSystem = FakeVaultFileSystem()
     private val recents = FakeRecentVaultsStore()

@@ -3,7 +3,6 @@ package app.notekea.core.domain.markdown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The one line grammar every reader shares: headings, list items, tasks and the prefix of quotes. */
 class MarkdownSyntaxTest {
     @Test
     fun `a heading is one to six marks opening the line and a space or tab, as the editor shows it`() {

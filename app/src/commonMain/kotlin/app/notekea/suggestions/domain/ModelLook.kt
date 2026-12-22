@@ -1,11 +1,10 @@
 package app.notekea.suggestions.domain
 
-/** Where the look with the model is: not asked, asking, or why it could not answer. */
 enum class ModelLook {
     READY,
     LOOKING,
 
-    /** No model past the small one: the small one told agreeing facts as contradicting (measured). */
+    /** No model past the small one, which reports agreeing facts as contradicting. */
     NO_MODEL,
 
     FAILED

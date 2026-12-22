@@ -28,8 +28,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A question asked of the open note keeps that note (the code review of 2026-12-01): its Retry and the requests that
- * follow it are asked of it, though another note is open now.
+ * A question asked of the open note keeps that note for its Retry and the requests that follow, though another is open.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatScopeKeptTest : ViewModelTestBase() {

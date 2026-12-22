@@ -18,8 +18,8 @@ private const val STEP_MILLIS = 60_000L
 private val STEPS = listOf("Read Recipes/Arepas", "Searched the notes", "Listed notes")
 
 /**
- * The cases of 4.7, the agent (`MVP_SMOKE_TEST.md`), with Medium: a task that needs a look-up lists its steps, ends on
- * the card, and changes the note only once Do it is clicked.
+ * The agent cases, with Medium: a task that needs a look-up lists its steps, ends on the card, and changes the note
+ * only once Do it is clicked.
  */
 fun SuiteBuilder.agentCases() {
     agentWorks()

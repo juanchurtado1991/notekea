@@ -14,9 +14,9 @@ import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
- * Links in a drawn note. [prepare] rewrites what the renderer does not know as Markdown links: a wiki link to
- * `notekea:<target>`, a tag to `notekea-tag:<tag>`, an embedded note as a plain link and a file embedded in a paragraph
- * or table cell as an image or link. [classify] turns a clicked link back into a note, a tag, a file or an address.
+ * Links in a drawn note. [prepare] rewrites what the renderer does not know as Markdown links (a wiki link to
+ * `notekea:<target>`, a tag to `notekea-tag:<tag>`, an inline file to an image or link); [classify] turns a clicked
+ * link back into a note, a tag, a file or an address.
  */
 class ReadModeLinks {
     fun prepare(body: String): String {
@@ -63,7 +63,7 @@ class ReadModeLinks {
         }
     }
 
-    /** Where one link leads, as a note writes it ([written], with its marks); null for a heading of the same note. */
+    /** Where one link leads, as a note writes it with its marks; null for a heading of the same note. */
     fun linkOf(written: String): ReadLink? {
         val alone = MarkdownPatterns.unbracketed(written)
         if (WebAddress.BARE.matches(alone)) return ReadLink.External(alone)
@@ -111,7 +111,7 @@ class ReadModeLinks {
         }
     }
 
-    /** Rewrites each `#tag` of one line as a link, leaving alone those inside code, links and web addresses. */
+    /** Rewrites each `#tag` of one line as a link, except inside code, links and web addresses. */
     private fun tagLine(line: String): String {
         val protected = listOf(
             MarkdownPatterns.INLINE_CODE,
@@ -170,9 +170,8 @@ class ReadModeLinks {
     }
 
     /**
-     * A file embedded in a paragraph or a table cell: an image becomes a Markdown image (`photo.png|80` →
-     * `![photo.png](notekea-file:photo.png?width=80)`), drawn at that width; any other file a link that
-     * opens it (`menu.pdf|The menu` → `[The menu](notekea-file:menu.pdf)`).
+     * A file embedded in a paragraph or table cell: an image becomes a Markdown image (`photo.png|80` →
+     * `![photo.png](notekea-file:photo.png?width=80)`), any other file a link that opens it.
      */
     private fun fileEmbed(target: String, afterPipe: String?): String {
         val option = afterPipe?.trim() ?: target
@@ -200,7 +199,7 @@ class ReadModeLinks {
         )
     }
 
-    /** The file and the width a file address of [prepare] names, from `notekea-file:photo.png?width=80`. */
+    /** The file and width a [prepare] file address names, from `notekea-file:photo.png?width=80`. */
     fun fileOf(address: String): Pair<String, Int?> {
         val written = address.removePrefix(FILE_SCHEME)
         val target = percentDecoded(written.substringBefore(WIDTH_QUERY))
@@ -213,7 +212,6 @@ class ReadModeLinks {
         return target to width.toIntOrNull()
     }
 
-    /** A Markdown link `[text](address)`. */
     private fun link(
         text: String,
         address: String
@@ -242,13 +240,13 @@ class ReadModeLinks {
     companion object {
         private const val TARGET_GROUP = 3
 
-        /** The address scheme of a link to a note, as rewritten by [prepare]. */
+        /** The address scheme of a link to a note. */
         const val SCHEME = "notekea:"
 
-        /** The address scheme of a link to a file embedded in a paragraph, as rewritten by [prepare]. */
+        /** The address scheme of a link to a file embedded in a paragraph. */
         const val FILE_SCHEME = "notekea-file:"
 
-        /** The address scheme of a link to search a tag, as rewritten by [prepare]. */
+        /** The address scheme of a link that searches a tag. */
         const val TAG_SCHEME = "notekea-tag:"
         private const val BYTE_MASK = 0xFF
         private const val WIDTH_HEIGHT_SEPARATOR = "x"

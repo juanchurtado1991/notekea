@@ -3,10 +3,7 @@ package app.notekea.cards.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The 12B's cards of 2026-12-02: one in eight came from a piece of a paragraph its editor had cut at the width, and
- * asked for half a sentence ("Where has her housing reporting run?", "The Dublin").
- */
+/** Cards come from whole lines, never from a piece of a paragraph its editor cut at the width. */
 class WholeLinesTest {
     @Test
     fun `a paragraph cut at its width is one line again, the line its writer ended stays apart`() {

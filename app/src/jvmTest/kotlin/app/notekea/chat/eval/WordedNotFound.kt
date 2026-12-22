@@ -2,7 +2,7 @@ package app.notekea.chat.eval
 
 import app.notekea.chat.domain.prompt.AnswerPrompt
 
-/** How the exams grade a reply as not found, by its words, as they always have: the app itself reads none. */
+/** How the exams grade a reply as not found, by its words: the app itself reads none. */
 internal object WordedNotFound {
     // A short reply that only says the excerpts do not tell, in words of its own: "No se menciona en los extractos…".
     private val SAYS_NOT_FOUND = Regex(

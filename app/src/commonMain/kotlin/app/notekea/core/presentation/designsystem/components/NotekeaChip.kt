@@ -31,9 +31,8 @@ private const val PREVIEW_REMOVE = "Remove"
 private val PREVIEW_ITEMS = listOf("recipe", "venezuelan", "breakfast")
 
 /**
- * One item of a list shown as a pill (a tag, an alias): its [label] on the theme's soft surface ([containerColor], to
- * stand out on a background that is already soft), and a small ✕ when [onRemove] is given, named [removeLabel] for
- * screen readers. The ✕ is not a focus stop: the list's field is.
+ * A list item as a pill (a tag, an alias), with a small ✕ when [onRemove] is given, named [removeLabel] for screen
+ * readers. The ✕ is not a focus stop: the list's field is.
  */
 @Composable
 fun NotekeaChip(
@@ -69,7 +68,6 @@ fun NotekeaChip(
 
 private const val FULL_ROUND = 50
 
-/** The chip's small ✕. */
 @Composable
 private fun ChipRemove(onRemove: () -> Unit, removeLabel: String?) {
     val shape = RoundedCornerShape(FULL_ROUND)

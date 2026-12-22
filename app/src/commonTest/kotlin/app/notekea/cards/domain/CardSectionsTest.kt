@@ -13,8 +13,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The review of 2026-12-11 of the cards named by their sections: the note's name is its outermost heading with no
- * "# " line, and a section that tells what its siblings tell of other things is named by every card of it.
+ * Cards named by their sections: the note's name is its outermost heading with no "# " line, and a section that tells
+ * what its siblings tell of other things is named by every card of it.
  */
 class CardSectionsTest {
     private val store = FakeNoteContentStore()

@@ -11,12 +11,10 @@ import app.notekea.editor.domain.TableAction
 import app.notekea.editor.presentation.reading.ReadLink
 import kotlinx.coroutines.CompletableDeferred
 
-/** What the user (or the window around the editor) asked of the note editor. */
 sealed interface EditorIntent {
     /** The note's text: tasks, formats, lists, tables, pickers and templates. */
     sealed interface Edit : EditorIntent
 
-    /** Find in the note. */
     sealed interface Find : EditorIntent
 
     /** The note itself: opening, saving, its file on the disk, its title and Source. */
@@ -55,8 +53,8 @@ sealed interface EditorIntent {
     ) : Navigation
 
     /**
-     * Asks for the keyboard in the text of [path] (the note open now when null), as soon as it is open: after the
-     * quick switcher opens a note, typing goes on in the one just chosen.
+     * Asks for the keyboard in the text of [path] (the open note when null) as soon as it is open, so typing goes on in
+     * the note the quick switcher just opened.
      */
     data class OnFocusRequest(val path: RelativePath? = null) : Navigation
 
@@ -66,46 +64,43 @@ sealed interface EditorIntent {
     /** `Mod+Enter`: the task on the cursor's line, if any, is checked or unchecked. */
     data object OnTaskToggleShortcut : Edit
 
-    /** A formatting toolbar button or shortcut: [action] is applied to the selection. */
     data class OnFormat(val action: FormatAction) : Edit
 
-    /** The toolbar's Link to a note (`Mod+K`): the window lets the person pick the note to link. */
+    /** `Mod+K`: the window lets the user pick the note to link. */
     data object OnNoteLinkRequest : Edit
 
     /** The quick switcher picked the note the editor asked for: [link] goes where its [PickerPurpose] says. */
     data class OnNotePicked(val link: FormatAction.NoteLink) : Edit
 
     /**
-     * A picker the editor opened (a note, a tag or a template) closed with nothing chosen: the dialog it came from is
-     * back, or the text gets the keyboard and the selection it had.
+     * A picker the editor opened closed with nothing chosen: the dialog it came from is back, or the text gets the
+     * keyboard and its selection back.
      */
     data object OnPickerDismissed : Edit
 
     /** Enter at the end of a line that starts an element ([LineCompletion]): it becomes the whole element. */
     data object OnLineComplete : Piece
 
-    /** More › Embed a note: the window lets the person pick the note, which is shown inside this one. */
+    /** More › Embed a note: the window lets the user pick the note to show inside this one. */
     data object OnNoteEmbedRequest : Piece
 
-    /** A `#tag` clicked: it is searched in all notes. */
     data class OnTagClick(val tag: String) : Navigation
 
     /** Esc in the find bar: close it, leaving the current match selected in the text. */
     data object OnFindClose : Find
 
-    /** Enter in the find bar, or its down arrow: the next match, after the last one the first. */
+    /** The next match, wrapping to the first after the last. */
     data object OnFindNext : Find
 
-    /** Mod+F: open the find bar (it keeps the last query while the note stays open). */
+    /** Mod+F: open the find bar, which keeps the last query while the note stays open. */
     data object OnFindOpen : Find
 
-    /** Shift+Enter in the find bar, or its up arrow: the previous match, before the first one the last. */
+    /** The previous match, wrapping to the last before the first. */
     data object OnFindPrevious : Find
 
-    /** The text searched for changed. */
     data class OnFindQueryChange(val query: String) : Find
 
-    /** The text left the keyboard focus (the user clicked the tree, for instance): save now. */
+    /** The text lost keyboard focus: save now. */
     data object OnFocusLost : Note
 
     /** Overwrite the outside change with the editor's text. */
@@ -118,8 +113,8 @@ sealed interface EditorIntent {
     data class OnNoteMoved(val path: RelativePath) : Note
 
     /**
-     * Notekea rewrote the note at [path] (links, a task, a query's result); [original] is its text before, when the
-     * sender knows it, so unsaved edits get the same change instead of undoing it on the next save.
+     * Notekea rewrote the note at [path]; [original] is its text before, when known, so unsaved edits get the same
+     * change instead of undoing it on the next save.
      */
     data class OnNoteRewritten(
         val path: RelativePath,
@@ -129,22 +124,19 @@ sealed interface EditorIntent {
     /** Open [path], saving the current note first; null closes the editor. */
     data class OnOpen(val path: RelativePath?) : Note
 
-    /** Enter, Tab, Shift+Tab or Backspace in a list item or a quote, which edit the list (`ListEditing`). */
+    /** Enter, Tab, Shift+Tab or Backspace in a list item or a quote. */
     data class OnListKey(val action: ListAction) : Edit
 
-    /** A table changed from the cursor's cell: its bar, its menu, or a key that needs a new row (`TableEditing`). */
+    /** A table change from the cursor's cell: its bar, its menu, or a key that needs a new row. */
     data class OnTableEdit(val action: TableAction) : Edit
 
-    /** The toolbar's Tag button: choose a tag in the tag picker. */
     data object OnTagRequest : Edit
 
-    /** `Mod+T` or the toolbar's Insert template: the window opens the template picker, then sends a template. */
+    /** `Mod+T` or Insert template: the window opens the template picker, then sends a template. */
     data object OnTemplateRequest : Edit
 
-    /** The star beside the title: bookmarks the note, or removes its bookmark. */
     data object OnBookmarkToggle : Navigation
 
-    /** The note's folder on the toolbar's line was clicked: the window shows that folder in the tree. */
     data object OnFolderReveal : Navigation
 
     /** The [template] chosen in the picker: filled in and inserted at the cursor, or as the whole of an empty note. */
@@ -153,10 +145,10 @@ sealed interface EditorIntent {
     /** Mod+V in the text: a copied image is attached and embedded at the cursor, copied text is pasted. */
     data object OnPaste : Attachment
 
-    /** Files dropped on the text, by their paths on the computer: each is attached and embedded at the cursor. */
+    /** Files dropped on the text, by their paths: each is attached and embedded at the cursor. */
     data class OnFilesDrop(val paths: List<String>) : Attachment
 
-    /** The toolbar's Image or file: a file chosen in the system's picker is attached and embedded at the cursor. */
+    /** A file chosen in the system's picker is attached and embedded at the cursor. */
     data object OnAttachmentPick : Attachment
 
     /** More › Chart: the vault's charts are offered, or a name for a new one asked. */
@@ -170,7 +162,6 @@ sealed interface EditorIntent {
 
     data object OnChartPickDismiss : ChartPicking
 
-    /** A file chip was clicked: open the file with the system's app. */
     data class OnAttachmentOpen(val path: RelativePath) : Attachment
 
     /** Locate… on a missing file: the file chosen in the picker takes the embed's place. */
@@ -178,12 +169,12 @@ sealed interface EditorIntent {
 
     data object OnActionErrorDismiss : Attachment
 
-    /** Cancel, beside a video being made smaller: it stops, and the video is not attached. */
+    /** Cancels shrinking a video; the video is not attached. */
     data object OnVideoCompressionCancel : Attachment
 
     data object OnCompressErrorDismiss : Attachment
 
-    /** The toolbar's Source button or Mod+E: show the whole note as written, or as it looks again. */
+    /** Mod+E: toggle between the note as written and as it looks. */
     data object OnSourceModeToggle : Note
 
     /** Write the deleted note back with the editor's text. */
@@ -194,13 +185,12 @@ sealed interface EditorIntent {
     /** Mod+S: save at once instead of waiting for the autosave. */
     data object OnSaveShortcut : Note
 
-    /** A heading of the outline was clicked or chosen with Enter: the editor goes to the [index]th heading. */
+    /** An outline heading was chosen: the editor goes to the [index]th heading. */
     data class OnHeadingClick(val index: Int) : Navigation
 
     /**
-     * A mention was chosen in Connections: [range] of [path]'s body is selected once it is open. A passage only
-     * shown ([isShownOnly], a source cited in the chat) is selected to be read: its lines keep their Markdown marks
-     * hidden and the keyboard stays where it was.
+     * [range] of [path]'s body is selected once it is open. A passage only shown ([isShownOnly], a source cited in the
+     * chat) keeps its Markdown marks hidden and leaves the keyboard where it was.
      */
     data class OnRevealRequest(
         val path: RelativePath,
@@ -208,19 +198,18 @@ sealed interface EditorIntent {
         val isShownOnly: Boolean = false
     ) : Navigation
 
-    /** The header's arrows of a daily note: the daily note before ([step] -1) or after ([step] 1) is opened. */
+    /** The daily note before ([step] -1) or after ([step] 1) is opened. */
     data class OnDayStep(val step: Int) : Navigation
 
-    /** The title field was confirmed with [name]: rename the note, and the links to it. */
+    /** The title was confirmed with [name]: rename the note and update the links to it. */
     data class OnTitleCommit(val name: String) : Note
 
     /** The title is being edited again after a refused name. */
     data object OnTitleErrorDismiss : Note
 
-    /** More › Study card: its dialog opens, the selection as its answer. */
+    /** More › Study card: its dialog opens with the selection as its answer. */
     data object OnCardOpen : Card
 
-    /** The card's dialog closed without a card. */
     data object OnCardClose : Card
 
     /** The study card whose line is at [range] of the text: its dialog opens with it. */
@@ -235,27 +224,26 @@ sealed interface EditorIntent {
     /** The toolbar's Code block and Query: [content] is written in the dialog, then put where the cursor was. */
     data class OnPieceAdd(val content: PieceContent) : Piece
 
-    /** The Edit button of the code, query, link or video title at [range] of the text: its dialog opens. */
+    /** Edit on the code, query, link or video title at [range] of the text: its dialog opens. */
     data class OnPieceEdit(val range: IntRange) : Piece
 
-    /** The piece's dialog closed with no change. */
     data object OnPieceClose : Piece
 
-    /** The piece's dialog saved: [content] takes the piece's place, or goes where the cursor was when it is new. */
+    /** The piece's dialog saved: [content] replaces the piece, or goes where the cursor was when it is new. */
     data class OnPieceSave(val content: PieceContent) : Piece
 
-    /** The note [link] leads to is looked for in the quick switcher; its text, as it is now, is kept meanwhile. */
+    /** The note [link] leads to is looked for in the quick switcher; its current text is kept meanwhile. */
     data class OnLinkNotePick(val link: PieceContent.Link) : Piece
 
     /** The link being edited becomes the text it shows. */
     data object OnLinkRemove : Piece
 
-    /** An image's menu: the embed at [range] asks for a [width] in dp, or for the image's own when null. */
+    /** The embed at [range] asks for a [width] in dp, or for the image's own when null. */
     data class OnEmbedResize(
         val range: IntRange,
         val width: Int?
     ) : Piece
 
-    /** A card's menu: it goes from the note with its line; its file stays in the vault. */
+    /** The card leaves the note with its line; its file stays in the vault. */
     data class OnCardRemove(val range: IntRange) : Piece
 }

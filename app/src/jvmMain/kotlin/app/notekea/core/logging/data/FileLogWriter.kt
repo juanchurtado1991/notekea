@@ -71,7 +71,7 @@ class FileLogWriter(
     }
 
     companion object {
-        /** As in crash reports: a long error message is cut, so the log never carries much text from a note. */
+        /** A long error message is cut, so the log never carries much text from a note. */
         const val MAX_LINE_LENGTH = 300
     }
 }

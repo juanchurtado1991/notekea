@@ -3,7 +3,7 @@ package app.notekea.chat.domain.writing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A line added to a note that ends in a list is its next item (the second batch's web, 2026-12-16). */
+/** A line added to a note that ends in a list is its next item. */
 class ListedLineTest {
     @Test
     fun `a short line under a list is its next item, its page linked in it`() {

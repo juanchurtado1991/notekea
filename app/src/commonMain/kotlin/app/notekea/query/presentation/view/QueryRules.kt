@@ -46,9 +46,9 @@ import org.jetbrains.compose.resources.stringResource
 private const val POPUP_WIDTH_DP = 120
 
 /**
- * The query's filters as rules, one a row, as a Finder smart folder writes them. A rule
- * is edited in place and reaches the query only once it is whole ([QueryRuleDrafts] decides what a rule may be);
- * [isAdding] shows a new one after the last. A value that does not fit its property is outlined in red and not taken.
+ * The query's filters as rules, one a row. A rule is edited in place and reaches the query only once whole
+ * ([QueryRuleDrafts]); [isAdding] shows a new one after the last. A value that does not fit its property is outlined in
+ * red and not taken.
  */
 @Composable
 internal fun QueryRules(
@@ -175,7 +175,7 @@ private fun fieldLabel(filter: QueryFilter): String = when (filter.condition) {
     else -> filter.property
 }
 
-/** Folder and Tag, when the vault has any, then its properties; another one waits for its value. */
+/** Folder and Tag, when the vault has any, then its properties. */
 @Composable
 private fun fieldSections(
     catalog: QueryCatalog,
@@ -210,7 +210,7 @@ private fun fieldSections(
     return listOf(noteItems, keyItems).filter { it.isNotEmpty() }
 }
 
-/** What the rule's kind can do; a folder or a tag can only be one. */
+/** What the rule's kind can test; a folder or a tag only one thing. */
 @Composable
 private fun conditionItems(
     draft: QueryFilter,
@@ -228,7 +228,7 @@ private fun conditionItems(
     }
 }
 
-/** The rule's value: chosen from the vault's folders or tags, yes or no for a checkbox, or typed. */
+/** The rule's value: picked from the vault's folders or tags, yes or no for a checkbox, or typed. */
 @Composable
 private fun RuleValue(
     draft: QueryFilter,

@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions the wine shop owner asks about her notes; three the notes do not answer. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindVinotecaAnswers {
     val all = listOf(
         answer(

@@ -19,10 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-/**
- * The developer's note about frogs, 2026-12-14: the notes held nothing on them, and the card proposed a note that only
- * said so. A note the notes hold nothing for is no card: the turn says it found nothing and offers the web.
- */
+/** A note the notes hold nothing for is no card: the turn says it found nothing and offers the web. */
 class ProposalNotInNotesTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

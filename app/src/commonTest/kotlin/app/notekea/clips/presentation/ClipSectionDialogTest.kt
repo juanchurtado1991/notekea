@@ -34,8 +34,7 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
- * "Clip a web page" on a documentation page (the developer's request of 2026-11-11): it asks whether to clip only the
- * page or the pages it links under its path too, and writes one note, or the page as the index of a folder of notes.
+ * "Clip a web page" on a docs page asks whether to clip the page alone or its linked pages too, and writes the notes.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClipSectionDialogTest : ViewModelTestBase() {

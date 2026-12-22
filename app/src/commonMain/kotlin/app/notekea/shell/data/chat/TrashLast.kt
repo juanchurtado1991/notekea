@@ -6,8 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 
 /**
- * Orders a plan's steps so what goes to the trash goes last, in one step: the system's trash cannot give an entry
- * back, so a plan that failed after trashing could not be taken back whole; a step that fails before it rolls back.
+ * Orders a plan's steps so trashing goes last, in one step: the system's trash cannot give an entry back, so a plan
+ * failing after trashing could not be undone whole.
  */
 internal object TrashLast {
     fun ordered(steps: List<ActionStep>): List<ActionStep> {

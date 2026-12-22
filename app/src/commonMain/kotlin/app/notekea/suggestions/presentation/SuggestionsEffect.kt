@@ -3,9 +3,7 @@ package app.notekea.suggestions.presentation
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.suggestions.domain.Tip
 
-/** What the window does for the Suggestions tab. */
 sealed interface SuggestionsEffect {
-    /** The note at [path] opened, at [place] of its body. */
     data class OpenNote(
         val path: RelativePath,
         val place: IntRange
@@ -17,7 +15,6 @@ sealed interface SuggestionsEffect {
         val target: String
     ) : SuggestionsEffect
 
-    /** The note at [path] and the [other] opened side by side. */
     data class Compare(
         val path: RelativePath,
         val other: RelativePath
@@ -38,6 +35,5 @@ sealed interface SuggestionsEffect {
         val original: String
     ) : SuggestionsEffect
 
-    /** What [tip] teaches, opened. */
     data class TryTip(val tip: Tip) : SuggestionsEffect
 }

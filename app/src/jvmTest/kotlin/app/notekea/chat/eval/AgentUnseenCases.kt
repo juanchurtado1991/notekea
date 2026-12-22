@@ -4,9 +4,8 @@ import app.notekea.chat.eval.AgentWideCase.End
 import app.notekea.chat.eval.AgentWideCase.Kind
 
 /**
- * Tasks the loop's checks were not written against (`docs/agent-loop.md`, items 3 and 4), over the `Agent Eval`
- * vault: half can mean several notes and should ask back, half look like them and should not. Written before the
- * checks were run on them, and not to be tuned on.
+ * Tasks the loop's checks were not written against, over the `Agent Eval` vault: half can mean several notes and should
+ * ask back, half look like them and should not. Not to be tuned on.
  */
 internal object AgentUnseenCases {
     private val READ = listOf("search", "read", "answer")

@@ -2,18 +2,14 @@ package app.notekea.core.notes.domain.frontmatter
 
 import app.notekea.core.domain.time.CalendarDate
 
-/**
- * The properties Notekea knows: offered first by "Add property", each with the [key] it
- * is written under, which Obsidian and the queries read, and the value it starts with. New notes start with those the
- * person chose in Settings → Properties.
- */
+/** Properties offered first by "Add property", each with the [key] Obsidian and queries read it under. */
 enum class KnownProperty(val key: String) {
     CREATED("created"),
     TAGS("tags"),
     DUE("due"),
     STATUS("status");
 
-    /** The value it starts with: a date [today], the [tags] given, or the [status] new ones start at. */
+    /** A date [today], the [tags] given, or the [status] new ones start at. */
     fun startValue(
         today: CalendarDate,
         status: String,
@@ -25,7 +21,6 @@ enum class KnownProperty(val key: String) {
     }
 
     companion object {
-        /** Whether [key] names the status, whose value is one of the person's statuses. */
         fun isStatus(key: String): Boolean = key.lowercase() == STATUS.key
     }
 }

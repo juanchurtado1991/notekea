@@ -18,7 +18,6 @@ sealed interface VaultError {
     /** The repository refused the token, or needs one. */
     data object RepositoryRefused : VaultError
 
-    /** The repository could not be reached. */
     data object RepositoryOffline : VaultError
 
     /** Anything else Git reported while the repository was brought, as it said it. */

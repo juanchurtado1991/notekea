@@ -5,9 +5,9 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 
 /**
- * The line of a note a change's words mean (4.2), found as [TaskMatch] finds a task, each line without its marks
- * ([LineEdit]) and Markdown; a task box written says which of lines told apart by theirs. Lines alike that differ are
- * [Several], never the first of them; identical lines are the first, as changing either reads the same.
+ * The line of a note a change's words mean, found as [TaskMatch] finds a task, each line without its marks ([LineEdit])
+ * and Markdown; a task box written says which of lines told apart by theirs. Lines alike that differ are [Several],
+ * never the first of them; identical lines are the first, as changing either reads the same.
  */
 sealed interface LineMatch {
     /** The line at index [at] of the lines looked in, as the note writes it. */

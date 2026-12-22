@@ -26,7 +26,6 @@ private const val CHAT_STOP = "Stop"
 private const val CHAT_CITATIONS = 2
 private const val PROMPT_WIDTH_DP = 360
 
-/** The chat's pieces: an answer's citation chips, and the question field, which sends and, while running, stops. */
 @Composable
 internal fun ChatSection() {
     Text(CHAT_TITLE, style = MaterialTheme.typography.titleMedium)

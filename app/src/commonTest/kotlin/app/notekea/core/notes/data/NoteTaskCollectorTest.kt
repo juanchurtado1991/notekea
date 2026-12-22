@@ -5,7 +5,6 @@ import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The tasks a note's lines give the cache. */
 class NoteTaskCollectorTest {
     private fun tasksOf(text: String): List<NoteTask> = NoteTaskCollector()
         .apply {

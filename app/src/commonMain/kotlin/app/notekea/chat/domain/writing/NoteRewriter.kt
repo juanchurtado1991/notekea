@@ -15,8 +15,8 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.OutlineFinder
 
 /**
- * A note's own text written again as asked (`rewrite_note`), from its body, kept in [ActionStep.line] so Do it sees
- * whether the note changed since. What the note holds survives ([RewriteKept]), or [ActionProblem.NotKept].
+ * Rewrites a note's own text as asked (`rewrite_note`), kept in [ActionStep.line] so Do it sees whether the note
+ * changed since; what the note holds must survive ([RewriteKept]), else [ActionProblem.NotKept].
  */
 internal class NoteRewriter(
     private val llmEngine: LlmEngine,

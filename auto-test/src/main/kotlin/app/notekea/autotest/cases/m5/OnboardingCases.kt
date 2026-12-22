@@ -7,10 +7,7 @@ import com.testbuddy.SuiteBuilder
 
 private const val WELCOME_TITLE = "Welcome to Notekea"
 
-/**
- * The cases of 5.1, the first-run welcome (`MVP_SMOKE_TEST.md`, the developer's design of 2026-11-11): its steps with
- * the sample vault, automatic; its look and the AI download, by eye.
- */
+/** The first-run welcome cases: its steps with the sample vault, automatic; its look and the AI download, by eye. */
 fun SuiteBuilder.onboardingCases() {
     welcomeWithSample()
     welcomeLook()

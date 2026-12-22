@@ -24,10 +24,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The chat's work is written from what it read (the developer's smoke of 2026-11-14: asked for a table of a pasted
- * contract's pros and cons, it read the note that only embeds the document and wrote examples to replace).
- */
+/** The chat's work is written from what it read, not from a note that only embeds the document. */
 class GroundedWorkTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

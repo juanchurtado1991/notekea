@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.tools.lookup
 
 /**
- * A part of a page a turn read, in the page's own words ([text]): the page's [address], the [headings] the part is
- * under, outermost first, and where in the page it [start]s.
+ * A part of a page a turn read, in its own words: the [headings] it is under, outermost first, and where in the page it
+ * [start]s.
  */
 data class PagePassage(
     val address: String,

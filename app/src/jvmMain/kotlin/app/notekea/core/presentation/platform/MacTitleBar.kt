@@ -16,9 +16,9 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowState
 
 /**
- * macOS's unified title bar (redesign 1A): the window's content runs under its title bar, which turns transparent and
- * hides the title, so the sidebar reaches the top and the tabs share the row with the traffic lights. The traffic
- * lights stay the system's own; Windows and Linux keep their title bar.
+ * macOS's unified title bar: the window's content runs under its title bar, which turns transparent and hides the
+ * title, so the sidebar reaches the top and the tabs share the row with the traffic lights. The traffic lights stay the
+ * system's own; Windows and Linux keep their title bar.
  */
 object MacTitleBar {
     private const val FULL_CONTENT = "apple.awt.fullWindowContent"

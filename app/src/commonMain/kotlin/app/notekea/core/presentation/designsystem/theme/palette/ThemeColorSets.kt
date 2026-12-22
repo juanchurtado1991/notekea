@@ -3,10 +3,7 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 import app.notekea.core.appearance.domain.ColorTheme
 
-/**
- * The light and dark colors of the six themes beside Harbor (`docs/history.md`, "Premium themes"). Every text, link and
- * button reaches WCAG AA (`ColorThemeSchemesTest`).
- */
+/** The light and dark colors of the themes beside Harbor; every text, link and button reaches WCAG AA. */
 internal object ThemeColorSets {
     val light: Map<ColorTheme, ThemeColors> = mapOf(
         ColorTheme.PAPER to ThemeColors(

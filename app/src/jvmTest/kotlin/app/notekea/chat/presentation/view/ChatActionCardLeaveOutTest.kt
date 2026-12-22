@@ -17,7 +17,7 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 
-/** Each of a card's changes has a box: unchecked, Do it says how many it makes, and none disables it (design C). */
+/** Each of a card's changes has a box: unchecked, Do it says how many it makes, and none disables it. */
 @OptIn(ExperimentalTestApi::class)
 class ChatActionCardLeaveOutTest {
     @Test

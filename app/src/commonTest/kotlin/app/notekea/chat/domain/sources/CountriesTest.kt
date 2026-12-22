@@ -4,7 +4,7 @@ import app.notekea.core.notes.domain.TextFolder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The country a web search is made in (`docs/agent-web.md`, "The region"). */
+/** The country a web search is made in. */
 class CountriesTest {
     @Test
     fun `a country named in English or Spanish, with or without its accents, is its code, and none is null`() {

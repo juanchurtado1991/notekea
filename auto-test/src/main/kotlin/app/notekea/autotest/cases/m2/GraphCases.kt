@@ -13,7 +13,7 @@ private const val OPEN_GRAPH =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y pulsa Ctrl+G (Cmd+G en macOS)."
 
-/** The cases of 2.7, the graph (`MVP_SMOKE_TEST.md`): its tab, opened around a note or on the whole vault. */
+/** The graph cases: its tab, opened around a note or on the whole vault. */
 fun SuiteBuilder.graphCases() {
     graphFromNote()
     aroundANote()

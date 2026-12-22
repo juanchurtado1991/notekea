@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes for the bakery vault: tasks, properties, tags, appends, new notes, moves and renames. */
 internal object BlindPanaderiaChanges {
     val all = listOf(
         change(

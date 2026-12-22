@@ -23,10 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A turn that ends on what it has, its answer held, writes the answer with its last draft as the conclusion (batch
- * 14, 2026-12-12: the two overdue tasks the held drafts named were answered as none).
- */
+/** A turn that ends on what it has, its answer held, writes the answer with its last draft as the conclusion. */
 class DraftedConclusionTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

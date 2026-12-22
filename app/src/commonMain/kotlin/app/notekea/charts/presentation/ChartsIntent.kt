@@ -59,7 +59,6 @@ sealed interface ChartsIntent {
     /** A note shows the chart at [path]: read once, and again when the vault's files change. */
     data class OnEmbed(val path: RelativePath) : ChartsIntent
 
-    /** Undo in the chart at [path]'s editor. */
     data class OnUndo(val path: RelativePath) : ChartsIntent
 
     data class OnRedo(val path: RelativePath) : ChartsIntent

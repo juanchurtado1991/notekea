@@ -5,9 +5,9 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * An answer given while notes about the same topic as the ones read, that write the task's words, are still unread
- * (`docs/agent-loop.md`, "Figures and topics"): "papá is not allergic to anything", with his penicillin allergy in the
- * care plan. Held back once, the model told to read them first.
+ * An answer given while notes about the same topic as the ones read, that write the task's words, are still unread:
+ * "papá is not allergic to anything", with his penicillin allergy in the care plan. Held back once, the model told to
+ * read them first.
  */
 internal object TopicUnread {
     fun heldOf(state: TurnState): String? {

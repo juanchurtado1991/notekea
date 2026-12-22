@@ -5,9 +5,8 @@ import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.suggestions.domain.SuggestionKind
 
 /**
- * What the code is sure to find in the person's notes, of the [kinds] turned on, by the code alone: open tasks left
- * last week, dates coming, links to missing notes, notes almost the same, names written without a link and notes with
- * no cards (`docs/suggestions.md`); what the model is asked comes apart, asked by the person. The kinds in order.
+ * Suggestions the code alone finds, of the [kinds] turned on, in order: tasks left last week, dates coming, links to
+ * missing notes, near duplicates, unlinked names and notes with no cards.
  */
 class FindSuggestionsUseCase(
     linkFinder: LinkFinder,

@@ -7,9 +7,9 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Writes the editor's [NoteDocument] back to its note, never over a change made elsewhere: when the file no longer
- * holds `expectedOnDisk` nothing is written ([NotesError.ChangedOnDisk]); a file that is gone is not recreated and one
- * that cannot be read is not replaced. Null skips the check ("Restore"). Returns the text written.
+ * Writes the editor's [NoteDocument] back, never over a change made elsewhere: when the file no longer holds
+ * `expectedOnDisk` nothing is written ([NotesError.ChangedOnDisk]); a missing file is not recreated, an unreadable one
+ * not replaced. Null skips the check. Returns the text written.
  */
 class SaveNoteUseCase(private val noteContentStore: NoteContentStore) {
     suspend operator fun invoke(

@@ -12,10 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A note written from pages lists the ones its text does not link (the live web suite, batch 12, 2026-12-12: the
- * Sintra note named "Rome2rio.com" as plain text and left out the page most of it came from).
- */
+/** A note written from pages lists the ones its text does not link. */
 class PageSourcesTest {
     private val sintra = "https://www.sintra-portugal.com/horarios"
     private val train = "https://www.rome2rio.com/s/Lisboa/Sintra"

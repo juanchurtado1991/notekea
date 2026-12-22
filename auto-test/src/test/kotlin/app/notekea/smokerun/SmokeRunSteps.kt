@@ -42,10 +42,7 @@ internal fun ComposeUiTest.waitForText(
     timeoutMillis
 )
 
-/**
- * Leaves the open vault: the rail's Open another vault, then the dialog's own Open another vault (the developer's
- * request of 2026-11-13: the rail's button asks first).
- */
+/** Leaves the open vault: the rail's Open another vault, then the dialog's own Open another vault. */
 internal fun ComposeUiTest.leaveVault() {
     onNode(hasContentDescription(SWITCH_VAULT)).performClick()
     waitForText("Open another vault?")

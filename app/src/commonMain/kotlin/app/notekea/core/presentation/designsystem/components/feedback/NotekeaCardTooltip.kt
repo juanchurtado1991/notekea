@@ -21,10 +21,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val PREVIEW_DETAIL = "Words 412 · Links 3"
 private const val PREVIEW_LINE = "Edited today · 412 words"
 
-/**
- * [content] with a card on hover, below it: [card] in the surface color with an outline and a shadow, for detail too
- * rich for a plain tooltip's line (a note's info as a small table).
- */
+/** [content] with a [card] below it on hover, for detail too rich for a plain tooltip. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotekeaCardTooltip(card: @Composable () -> Unit, content: @Composable () -> Unit) {

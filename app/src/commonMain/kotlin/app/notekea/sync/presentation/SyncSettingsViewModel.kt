@@ -14,9 +14,8 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 
 /**
- * Settings → Sync (4.2) for the vault at [vaultPath], or none when no vault is open: the address and token connect it
- * through its [VaultSync], whose status it shows; auto-sync and the interval change the engine's timer at once. The
- * vault's size ([VaultSizes]) warns before a GitHub remote that it may be too large for GitHub's free account.
+ * Settings → Sync for the vault at [vaultPath] (null with none); the vault's size ([VaultSizes]) warns before a GitHub
+ * remote that it may be too large for GitHub's free account.
  */
 class SyncSettingsViewModel(
     engines: VaultSyncs,

@@ -19,8 +19,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 /**
- * What long notes or documents say about a question, read part by part in calls of their own: the heavy reading
- * happens outside the turn's context, which gets only what matters of each part (`docs/agent-loop.md`, step 4).
+ * What long notes or documents say about a question, read part by part in separate calls, so the turn's context gets
+ * only what matters of each part.
  */
 class DigestTool(
     private val llmEngine: LlmEngine,

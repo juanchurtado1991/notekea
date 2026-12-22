@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open note's file changing under the editor */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorFileChangesTest : EditorViewModelTestBase() {
     @Test

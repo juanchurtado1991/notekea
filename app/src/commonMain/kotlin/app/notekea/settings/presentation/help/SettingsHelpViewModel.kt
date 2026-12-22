@@ -13,9 +13,8 @@ import app.notekea.settings.domain.SettingsHelpStep
 import kotlinx.coroutines.Job
 
 /**
- * Ask about Settings: a question is answered by the [helper] about the section open, with the earlier ones, and the
- * setting it names (or else its reply names) is shown at once, as an intent opens a screen; Show shows it again.
- * Whether a question can be asked follows [modelReadiness], as the chat does.
+ * Ask about Settings: the [helper] answers a question about the open section with the earlier ones, and the setting it
+ * names is shown at once; Show shows it again. Asking follows [modelReadiness], as the chat does.
  */
 class SettingsHelpViewModel(
     private val helper: SettingsHelpSource,

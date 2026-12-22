@@ -51,8 +51,8 @@ private const val HEADING_ROW = "heading"
 private val LIST_PADDING = PaddingValues(NotekeaDimensions.SpacingXs)
 
 /**
- * The headings, indented by their depth. A row a click chose leaves the keyboard where it was (the editor takes it);
- * the keyboard's own row starts at the current heading each time the list takes focus.
+ * The headings, indented by depth. A row chosen by click leaves the keyboard where it was; the keyboard row starts at
+ * the current heading each time the list takes focus.
  */
 @Composable
 internal fun OutlineList(
@@ -128,7 +128,6 @@ internal fun OutlineList(
     }
 }
 
-/** A heading, indented by its depth, with its menu. */
 @Composable
 private fun OutlineRow(
     heading: OutlineHeading,
@@ -155,7 +154,7 @@ private fun OutlineRow(
     }
 }
 
-/** The outline is one focus stop that handles its own keys ([onKey]); [onFocusChange] says whether it has focus. */
+/** The outline is one focus stop that handles its own keys; [onFocusChange] says whether it has focus. */
 private fun Modifier.outlineInput(
     focusRequester: FocusRequester,
     onFocusChange: (Boolean) -> Unit,
@@ -165,7 +164,7 @@ private fun Modifier.outlineInput(
     .focusable()
     .onKeyEvent(onKey)
 
-/** Keeps the row at [index] (the current heading, or the keyboard's row) in view when it changes. */
+/** Keeps the row at [index] in view when it changes. */
 @Composable
 private fun FollowCurrent(listState: LazyListState, index: () -> Int) {
     val reduceMotion = LocalReduceMotion.current
@@ -185,8 +184,8 @@ private fun FollowCurrent(listState: LazyListState, index: () -> Int) {
 }
 
 /**
- * The outline's keys: Up, Down, Home and End move the keyboard's row ([onMove]); Enter chooses it ([onChoose]) and Esc
- * leaves the list ([onLeave]). Returns whether the key was handled, so other keys reach the window's shortcuts.
+ * The outline's keys: Up, Down, Home and End move the keyboard row, Enter chooses it and Esc leaves. Returns whether
+ * the key was handled, so other keys reach the window's shortcuts.
  */
 private fun outlineKey(
     event: KeyEvent,

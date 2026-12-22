@@ -14,8 +14,8 @@ import kotlinx.coroutines.Job
 
 /**
  * The open note's file, watched: the editor's own saves are recognized; an outside change reloads a note with nothing
- * unsaved and otherwise asks; a deleted file offers Restore ([onDeleted] stops a pending autosave); a note moved in
- * Notekea is followed. Only a file that is really gone counts as deleted: one that cannot be read is a failed save.
+ * unsaved, otherwise asks; a deleted file offers Restore ([onDeleted] stops a pending autosave); a move in Notekea is
+ * followed. A file that cannot be read is a failed save, not a deletion.
  */
 internal class EditorDisk(
     private val host: EditorHost,
@@ -32,7 +32,7 @@ internal class EditorDisk(
     // an outside change that came first by it.
     private var conflictText: String? = null
 
-    /** The note at [path] as its file holds it now, split into the header kept untouched and the body edited. */
+    /** The note at [path] as its file holds it now, split into the untouched header and the edited body. */
     suspend fun read(path: RelativePath): Outcome<NoteDocument, NotesError> = noteContentStore
         .readText(vaultPath = vaultPath, path = path)
         .map { NoteDocument.fromText(it) }
@@ -57,7 +57,7 @@ internal class EditorDisk(
         watch(path)
     }
 
-    /** Overwrites the outside change: the file's current text is what the save now expects to replace. */
+    /** Overwrites the outside change: the file's current text is what the save expects to replace. */
     suspend fun keepMine() {
         val path = host.state.value.notePath ?: return
         val document = saving.opened ?: return
@@ -105,7 +105,7 @@ internal class EditorDisk(
 
     /**
      * Notekea itself rewrote the open note at [path] from [original] (null when unknown): the editor takes the new
-     * text, or keeps its own edits on top of it, so the next save is no conflict; one raised on other text stays.
+     * text, or keeps its edits on top of it, so the next save is no conflict.
      */
     suspend fun followRewrite(path: RelativePath, original: String? = null) {
         if (host.state.value.notePath != path) return
@@ -142,8 +142,8 @@ internal class EditorDisk(
     }
 
     /**
-     * Makes the rewrite from [original] to [document] on the unsaved text too, or asks, as for an outside change,
-     * when the person edited the same part: their text is never dropped and the rewrite never silently undone.
+     * Applies the rewrite from [original] to [document] to the unsaved text too, or asks when the person edited the
+     * same part: their text is never dropped and the rewrite never silently undone.
      */
     private fun carryRewrite(original: String, document: NoteDocument): Boolean {
         val edit = CarriedEdit.of(
@@ -190,7 +190,7 @@ internal class EditorDisk(
         )
     }
 
-    /** Whether [outcome] failed with the file still there: that is shown as a failed save. */
+    /** Whether [outcome] failed with the file still there, shown as a failed save. */
     private fun isUnreadable(outcome: Outcome<NoteDocument, NotesError>): Boolean {
         val error = outcome.errorOrNull()
         if (error == null || error is NotesError.EntryMissing) return false
@@ -199,9 +199,8 @@ internal class EditorDisk(
     }
 
     /**
-     * The editor's own saves are recognized and ignored; anything else reloads or asks. A change can also be the file
-     * read before the editor's last save and reported after it (quick saves, a busy computer): the file is read again,
-     * and one that holds the last save is no outside change.
+     * The editor's own saves are ignored; anything else reloads or asks. A change read before the editor's last save
+     * and reported after it is read again: a file that holds the last save is no outside change.
      */
     private suspend fun onChange(change: NoteDiskChange) {
         when (change) {

@@ -5,8 +5,8 @@ import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.presentation.model.EditorEffect
 
 /**
- * The title renames the note. It saves first ([saveNow]), so the file that moves holds every edit; the links to the
- * note follow the new name, and the watch of the file on disk ([EditorDisk]) moves to the new path.
+ * Renames the note from its title. It saves first ([saveNow]) so the moved file holds every edit; links follow the new
+ * name, and the disk watch ([EditorDisk]) moves to the new path.
  */
 internal class EditorRenaming(
     private val host: EditorHost,

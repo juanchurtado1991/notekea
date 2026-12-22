@@ -1,6 +1,5 @@
 package app.notekea.chat.eval.blind
 
-/** The blind pool's last 25 exams, founder to yoga-studio: [BlindPool] holds them after [BlindPoolFirst]. */
 internal object BlindPoolSecond {
     val all = listOf(
         // A seed-stage logistics founder in Austin.

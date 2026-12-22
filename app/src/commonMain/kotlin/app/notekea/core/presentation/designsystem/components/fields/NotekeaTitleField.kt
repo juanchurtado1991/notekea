@@ -42,9 +42,8 @@ private const val PREVIEW_TITLE = "Tomato plan"
 private const val PREVIEW_WIDTH_DP = 420
 
 /**
- * A page title that edits in place (the note's name above the editor), with a line under it only while focused or
- * refused. Enter or leaving the field commits a changed text through [onCommit]; Esc puts [value] back. [onEdit] runs
- * when the user types after a commit, to clear a refusal; [label] names the field for screen readers.
+ * A title edited in place: Enter or leaving commits a change, Esc restores [value]; [onEdit] runs on typing after a
+ * commit, to clear a refusal.
  */
 @Composable
 fun NotekeaTitleField(

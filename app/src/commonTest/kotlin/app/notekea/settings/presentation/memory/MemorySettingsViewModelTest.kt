@@ -20,7 +20,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
-/** Settings → Chat memory reads and writes `Notekea/Memory.md` (`docs/agent-memory.md`). */
+/** Settings → Chat memory reads and writes `Notekea/Memory.md`. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemorySettingsViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()

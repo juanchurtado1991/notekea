@@ -11,8 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A page read only from an address the request writes (`GUIDELINES.md` §13): one the model cut at its query (seen on
- * the 9B, 2026-11-16, a shop's `&pid=`) is read whole, and a piece of one cut anywhere else is still refused.
+ * A page is read only from an address the request writes: one the model cut at its query is read whole, and a piece of
+ * one cut anywhere else is still refused.
  */
 class FetchToolTest {
     private val read = mutableListOf<String>()

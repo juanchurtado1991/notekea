@@ -81,8 +81,8 @@ private const val RING_SLOT_DP = 36
 private const val PREVIEW_HEIGHT_DP = 560
 
 /**
- * The side panel's Chat: the scope and the history's menu above the conversation, the question field
- * below it, which [inputFocus] gives the keyboard to (`Mod+L`). Without a model it offers Settings → AI model.
+ * The side panel's Chat: the scope and history menu above the conversation and the question field below it, which
+ * [inputFocus] focuses (`Mod+L`). Without a model it offers Settings → AI model.
  */
 @Composable
 fun ChatPanel(
@@ -375,8 +375,8 @@ private fun ChatInput(
 }
 
 /**
- * Under the field, at its right as in Claude Code: the model ([tier]), then the chat's memory ([usage]), centered in
- * height on the model and in width between the model's end and the field's.
+ * Under the field, at its right: the model ([tier]), then the chat's memory ([usage]), centered in height on the model
+ * and in width between the model's end and the field's.
  */
 @Composable
 private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelTier?) {

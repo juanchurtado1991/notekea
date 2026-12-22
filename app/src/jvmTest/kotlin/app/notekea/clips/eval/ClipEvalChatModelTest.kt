@@ -22,8 +22,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Web clips (4.4) with the real model on the 20 saved pages of `smoke-data/eval/web-pages`: the article without the
- * site's menu, notes written, every kept sentence backed by the article's words. By hand; `build/reports/clip-eval.md`.
+ * Web clips with the real model on the saved pages of `smoke-data/eval/web-pages`: the article without the site's menu,
+ * notes written, every kept sentence backed by the article's words. By hand; `build/reports/clip-eval.md`.
  */
 class ClipEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

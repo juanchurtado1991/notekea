@@ -3,10 +3,7 @@ package app.notekea.core.domain.figures
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The figures a written note may hold: those its sources write and those worked out from them. Dev, 2026-11-25: a
- * right total was taken for a made-up one, and the note written again without it.
- */
+/** The figures a written note may hold: those its sources write and those worked out from them. */
 class BackedFiguresTest {
     private val sources = listOf(
         "Rent: 1,250.00, due 12.03.2026",

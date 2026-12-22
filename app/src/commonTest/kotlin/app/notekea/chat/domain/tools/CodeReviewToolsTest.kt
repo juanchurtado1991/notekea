@@ -21,7 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat tools' findings of the code review of 2026-11-22, each as the rule that fixes it. */
+/** Edge cases of the tasks, count and digest tools, each test named by the rule it holds. */
 class CodeReviewToolsTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

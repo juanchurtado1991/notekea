@@ -4,7 +4,7 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.presentation.viewmodel.EditorHost
 
-/** Find in note: the matches of the query in the text, the current one selected in it. */
+/** Find in note: the query's matches in the text, the current one selected. */
 internal class EditorFind(private val host: EditorHost) {
     private val noteSearch = NoteSearch()
 
@@ -63,7 +63,7 @@ internal class EditorFind(private val host: EditorHost) {
         host.reduce { it.copy(find = null) }
     }
 
-    /** The match that was current in [before], found by its place in [after], which moves with the edit. */
+    /** The match that was current before the edit, found by its place after it, which moves with the edit. */
     private fun currentAfterEdit(
         find: FindState,
         before: String,

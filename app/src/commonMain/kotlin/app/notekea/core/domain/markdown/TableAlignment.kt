@@ -1,6 +1,6 @@
 package app.notekea.core.domain.markdown
 
-/** How a table's column lines its cells up, as its cell of the delimiter row says; [mark] is how Notekea writes it. */
+/** [mark] is how Notekea writes it. */
 enum class TableAlignment(val mark: String) {
     NONE("---"),
     LEFT(":--"),
@@ -12,8 +12,8 @@ enum class TableAlignment(val mark: String) {
         private val DELIMITER = Regex(":?-+:?")
 
         /**
-         * How each column of a table lines up, as its [delimiterRow] says (`| --- | :-: |`, outer pipes or not); a
-         * cell that is no delimiter is [NONE].
+         * How each column lines up, as [delimiterRow] says (`| --- | :-: |`, outer pipes or not); a non-delimiter cell
+         * is [NONE].
          */
         fun ofRow(delimiterRow: String): List<TableAlignment> = delimiterRow
             .trim()
@@ -23,7 +23,7 @@ enum class TableAlignment(val mark: String) {
                 of(it) ?: NONE
             }
 
-        /** What a delimiter row's cell says ([delimiterCell]: `---`, `:--`, `:-:`, `--:`); null if it is not one. */
+        /** `---`, `:--`, `:-:` or `--:`; null if [delimiterCell] is not one. */
         fun of(delimiterCell: String): TableAlignment? {
             val cell = delimiterCell.trim()
 

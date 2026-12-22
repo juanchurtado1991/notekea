@@ -3,7 +3,7 @@ package app.notekea.core.notes.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A YouTube video's address in each form people paste, and what is not one (the developer's request, 2026-11-11). */
+/** A YouTube video's address in each form people paste, and what is not one. */
 class YouTubeLinksTest {
     @Test
     fun `every form of a video's address gives its id, other addresses none`() {

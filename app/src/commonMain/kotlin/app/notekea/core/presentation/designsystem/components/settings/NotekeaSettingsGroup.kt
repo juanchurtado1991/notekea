@@ -25,8 +25,8 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val PREVIEW_WIDTH_DP = 480
 
 /**
- * A group of settings, as macOS's System Settings draws them: an optional [header], then an outlined box with no
- * fill, a row each with a line between, then [footnote].
+ * A group of settings as macOS draws them: an optional [header], an outlined box of rows with lines between, then
+ * [footnote].
  */
 @Composable
 fun NotekeaSettingsGroup(

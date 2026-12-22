@@ -5,7 +5,7 @@ import app.notekea.settings.presentation.files.DateFormatChoice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The code review of 2026-11-13: on 3 April, "03-04-2026" and "04-03-2026" did not say which was which. */
+/** A date format's example tells day from month, unlike "03-04-2026" on 3 April. */
 class DateFormatChoiceTest {
     @Test
     fun `day first and month first are told apart whatever today is`() {

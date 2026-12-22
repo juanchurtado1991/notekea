@@ -35,7 +35,7 @@ import app.notekea.editor.presentation.markdown.ShownText
 import app.notekea.editor.presentation.model.EditorPreviewData
 import kotlin.math.roundToInt
 
-/** The margins of a text that is one quote, as it is drawn: beside its bar, or all around in a callout's card. */
+/** The margins of a text that is one quote: beside its bar, or all around in a callout's card. */
 internal fun quoteMargins(quote: ShownQuote?): PaddingValues = when {
     quote == null -> PaddingValues()
     quote.header == null -> PaddingValues(start = NotekeaDimensions.SpacingM)
@@ -43,8 +43,8 @@ internal fun quoteMargins(quote: ShownQuote?): PaddingValues = when {
 }
 
 /**
- * What is drawn behind the quotes of the text the field shows ([shown]), placed with its [layout]: a plain quote's bar
- * and a callout's tinted card. A quote among other blocks has no margins of its own, so it goes out of the text's.
+ * A plain quote's bar and a callout's tinted card behind the quotes in [shown]. A quote among other blocks has no
+ * margins of its own, so it goes out of the text's.
  */
 @Composable
 internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: () -> ShownText) {
@@ -94,7 +94,7 @@ internal fun BoxScope.QuoteBackgrounds(layout: () -> TextLayoutResult?, shown: (
     }
 }
 
-/** The icon of every callout, in the room its first line leaves, and its type's name while it has no title. */
+/** Every callout's icon in the room its first line leaves, and its type's name while it has no title. */
 @Composable
 internal fun CalloutTitles(layout: () -> TextLayoutResult?, shown: () -> ShownText) {
     val result = layout() ?: return

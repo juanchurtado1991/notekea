@@ -43,9 +43,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One embedded file as the note shows it: a picture at its width, a chart drawn whole, a file chip that opens
- * the file with its app, its path and Locate… for a file that cannot be found, or an embedded note's text in a frame
- * whose title opens the note; a note that cannot be shown says why ([EmbedNoticeBlock]).
+ * One embedded file as the note shows it: a picture, a chart, a file chip, a missing file with Locate…, or an embedded
+ * note; a note that cannot be shown says why.
  */
 @Composable
 fun AttachmentBlock(
@@ -122,10 +121,7 @@ fun AttachmentBlock(
     }
 }
 
-/**
- * A YouTube video in the note: its card, with the title the note gives it, which opens it in the system's browser.
- * Showing the card never goes on the network; only a click does.
- */
+/** A YouTube video card that opens the video in the browser; showing it never uses the network, only a click does. */
 @Composable
 private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbnail: ImageBitmap?) {
     val browser = LocalUriHandler.current
@@ -141,7 +137,7 @@ private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbna
     )
 }
 
-/** A video in the note: its card, whose play opens the video in a tab of its own, where it plays. */
+/** A video card whose play button opens the video in a tab of its own. */
 @Composable
 private fun VideoEmbed(
     path: RelativePath,
@@ -162,8 +158,8 @@ private fun VideoEmbed(
 }
 
 /**
- * An embedded note: its name (and section), its text rendered as Preview renders a note, with working links and the
- * files and notes it embeds in turn ([nested]), and a click on the title opens it.
+ * An embedded note: its title (a click opens it) and its rendered text, with working links and its own embeds
+ * ([nested]).
  */
 @Composable
 private fun EmbeddedNote(

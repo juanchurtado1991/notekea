@@ -3,9 +3,8 @@ package app.notekea.core.preferences.domain
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 
 /**
- * The person's choices about properties, the same in every vault: those every new note starts with ([newNote]),
- * made by hand or by the chat, its default [tags] (the note gets `tags` only when the switch is on and there are
- * some) and the [statuses] the status property offers, in their order.
+ * The same in every vault: [newNote] properties new notes start with, default [tags] (written only when the switch is
+ * on and there are some), and the [statuses] offered, in order.
  */
 data class PropertyPreferences(
     val newNote: Set<KnownProperty> = DEFAULT_NEW_NOTE,
@@ -16,19 +15,18 @@ data class PropertyPreferences(
     // The one a new status starts at ([startStatus]): the first when none is chosen or it was removed.
     val defaultStatus: String? = null
 ) {
-    /** The status a new status property starts at. */
     val startStatus: String
         get() = defaultStatus?.takeIf {
             it in statuses
         } ?: statuses.firstOrNull().orEmpty()
 
-    /** The properties a new note starts with, in their order: tags only when there are default ones. */
+    /** In order; tags only when there are default ones. */
     val chosen: List<KnownProperty>
         get() = KnownProperty.entries.filter {
             it in newNote && (it != KnownProperty.TAGS || tags.isNotEmpty())
         }
 
-    /** The custom properties a new note starts with, in their order. */
+    /** In order. */
     val customChosen: List<CustomProperty>
         get() = custom.filter { it.start != null }
 

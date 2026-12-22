@@ -19,10 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "créala" after "…quiero guardarlas en una nota nueva" made an empty note (dogfood 2026-12-08): a message that only
- * goes on with the request before it is worked on with that request.
- */
+/** A message that only goes on with the request before it is worked on with that request. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FollowedRequestTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

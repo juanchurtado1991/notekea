@@ -9,7 +9,7 @@ import app.notekea.graph.domain.GraphPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** [GraphPreferencesStore] on Multiplatform Settings: one key per vault, the folders left out, one per line. */
+/** One key per vault; the excluded folders one per line. */
 class SettingsGraphPreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

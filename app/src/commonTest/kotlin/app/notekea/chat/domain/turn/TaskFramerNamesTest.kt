@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The names a task writes, which tell one note of a set from another (`docs/agent-frame.md`), short ones too. */
+/** The names a task writes, short ones too, which tell one note of a set from another. */
 class TaskFramerNamesTest {
     private val engine = FakeLlmEngine()
 

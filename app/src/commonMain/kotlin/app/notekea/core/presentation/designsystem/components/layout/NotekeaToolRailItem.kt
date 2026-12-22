@@ -3,10 +3,7 @@ package app.notekea.core.presentation.designsystem.components.layout
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/**
- * One button of a [NotekeaToolRail]: its [icon], the [label] its tooltip says, the [shortcutHint] shown beside it, what
- * a click does, whether it [isSelected] (its panel is open), and the [count] waiting behind it, [countLabel] said.
- */
+/** One button of a [NotekeaToolRail]; [isSelected] means its panel is open, and [count] is what waits behind it. */
 @Immutable
 data class NotekeaToolRailItem(
     val icon: ImageVector,

@@ -4,23 +4,16 @@ import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
-/**
- * What the model is given to write a note's body for an action (3.9): the request, what to write, and the notes to
- * write it from, if any; the length asked for grows with the notes read ([wordsFor]), so a summary of 30 notes is
- * longer than one of 3, never endless.
- */
+/** Prompt to write a note's body for an action; the length asked for grows with the notes read ([wordsFor]). */
 object WritePrompt {
-    /**
-     * The Markdown the editor draws, the formatting toolbar's, so a written note reads like one a person made with it;
-     * the shape follows the content (steps numbered, a comparison as a table), never every format at once.
-     */
+    /** The Markdown the editor draws; the shape follows the content, never every format at once. */
     const val FORMATTING =
         "Format it with the Markdown the app draws, choosing what fits the content: ## and ### headings, **bold** " +
             "for key words, *italic*, - bulleted lists, 1. numbered lists for steps, - [ ] tasks for things to do, " +
             "> quotes, callouts like > [!note] or > [!tip] for what stands out, | tables | for comparisons and data, " +
             "[[Note name]] links to notes of the vault and #tags. Do not use every format at once."
 
-    /** The line before the part of a note that the notes do not hold, which the request asked for. */
+    /** The line before the part of a note the request asked for that the notes do not hold. */
     const val GENERAL_MARK = "@@general@@"
 
     // Only for notes of the vault, never pages: notes about something else are no note of it ("el origen de las
@@ -69,10 +62,8 @@ object WritePrompt {
     private const val MAX_WORDS = 600
     private const val FREE_WORDS = 250
 
-    /** What was wrong with a body: placeholders in place of the notes' content. */
     const val PLACEHOLDERS = "Your text held placeholders or examples to replace."
 
-    /** What was wrong with a body: these figures, which the notes do not write. */
     const val FIGURES = "Your text held figures the notes do not write: "
 
     /** Said when a body's last check found a [problem], before it is written again. */
@@ -82,10 +73,7 @@ object WritePrompt {
             "them; leave out what they do not say."
     )
 
-    /**
-     * How long a note written from [notes] notes of [chars] characters should be: 120 words, 20 more per note and
-     * one more per [CHARS_PER_WORD] characters read, at most 600.
-     */
+    /** Words asked for a note written from [notes] notes of [chars] characters; grows with both, up to [MAX_WORDS]. */
     fun wordsFor(
         notes: Int,
         chars: Int = 0
@@ -93,15 +81,14 @@ object WritePrompt {
         .coerceAtMost(MAX_WORDS)
 
     /**
-     * The length a note of at most [words] is asked for when what it is written from holds [chars] characters: no
-     * more words than they are, [LEAST_WORDS] at least: a note asked for more words than its sources hold is filled
-     * with what none says ("meetings are necessary for coordination").
+     * Caps [words] at what the sources hold ([LEAST_WORDS] at least): asked for more, the model fills the note with
+     * what no source says.
      */
     fun askedFor(words: Int, chars: Int): Int = (chars / CHARS_A_WORD)
         .coerceAtLeast(minimumValue = LEAST_WORDS)
         .coerceAtMost(words)
 
-    /** A body written from [sources] (each as the note cites it, a note or a page, and its text or digest). */
+    /** A body written from [sources], each as the note cites it, with its text or digest. */
     fun fromNotes(
         request: String,
         what: String,

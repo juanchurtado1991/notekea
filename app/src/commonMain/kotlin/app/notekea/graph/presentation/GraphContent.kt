@@ -70,9 +70,9 @@ private const val LEGEND_DOT_DP = 8
 private const val EXCLUDED_ALPHA = 0.45f
 
 /**
- * The graph tab: a compact toolbar, the map and the legend of folders, which also leaves a folder out when clicked. The
- * keyboard walks the map in the pane it is in ([isActive]): arrows move between connected notes, `Enter` opens one,
- * `Space` shows or hides the selected note's card, `Esc` goes back to the note and `Mod+F` finds a note.
+ * The graph tab: toolbar, map and folder legend (a click leaves a folder out). Keys work in the active pane
+ * ([isActive]): arrows move between connected notes, `Enter` opens, `Space` toggles the card, `Esc` goes back to the
+ * note, `Mod+F` finds.
  */
 @Composable
 fun GraphContent(
@@ -115,7 +115,6 @@ fun GraphContent(
     }
 }
 
-/** The map, with what the tab has to say over it, and the search. */
 @Composable
 private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     Box(modifier) {
@@ -171,7 +170,7 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
     }
 }
 
-/** The selected note's card over the map, its inspector (Finder's, for a file): it stays until hidden. */
+/** The selected note's card over the map; it stays until hidden. */
 @Composable
 private fun InspectorCard(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     Surface(
@@ -269,7 +268,7 @@ private fun matchCount(
     count: Int
 ): String = stringResource(Res.string.editor_find_count, index + 1, count)
 
-/** The legend, and what the graph has to say: the index is not ready, or the vault is too large. */
+/** The legend, and notices: the index is not ready, or the vault is too large. */
 @Composable
 private fun Footer(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     val message = when {

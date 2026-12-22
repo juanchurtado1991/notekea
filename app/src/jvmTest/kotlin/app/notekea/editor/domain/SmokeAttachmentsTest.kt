@@ -9,9 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The images and attachments cases of `MVP_SMOKE_TEST.md` (1.8) on the smoke data itself: the note's embeds are found
- * and resolved in the Playground Vault as `smoke.sh prepare` builds it (Personal Notes plus the smoke attachments), and
- * the image files decode as the guide says, so the guide never promises what the data does not hold.
+ * The images and attachments smoke cases on the smoke data: the note's embeds are found and resolved in the Playground
+ * Vault as `smoke.sh prepare` builds it, and the image files decode as the smoke guide says.
  */
 class SmokeAttachmentsTest {
     private val note = RelativePath("Editor/Images and files.md")

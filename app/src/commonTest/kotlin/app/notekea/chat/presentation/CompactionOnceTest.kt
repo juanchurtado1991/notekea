@@ -38,10 +38,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/**
- * The chat compacted before a question asked after a while is the one compaction running (the review of 2026-12-19,
- * P7): Compact asked meanwhile starts no second one beside it, and Compacting clears when it ends.
- */
+/** A compaction before a late question is the only one: Compact asked meanwhile starts none, and Compacting clears. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CompactionOnceTest {
     private val fake = FakeLlmEngine().apply {

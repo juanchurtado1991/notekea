@@ -29,7 +29,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.test.Test
 
-/** The chat follows the answer as it is written (the developer's smoke of 2026-11-13: it stayed where it was). */
+/** The chat follows the answer as it is written. */
 @OptIn(ExperimentalTestApi::class)
 class ChatFollowingTest {
     private val entry = ChatPreviewData.writing.copy(step = ChatStep.WRITING, sources = emptyList())

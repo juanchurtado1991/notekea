@@ -29,9 +29,8 @@ import app.notekea.editor.presentation.markdown.ShownText
 import app.notekea.editor.presentation.model.EditorIntent
 
 /**
- * A clickable checkbox over the `[ ]` / `[x]` of every task of the text the field shows ([shown]), placed with that
- * text's [layout] and covering the brackets; a click toggles the character in the note and leaves the focus in the
- * text. It recomposes on every keystroke, which only moves these boxes.
+ * A checkbox over the brackets of every task in [shown], placed with [layout]; a click toggles the character in the
+ * note and keeps the focus in the text.
  */
 @Composable
 private fun TaskCheckboxes(
@@ -65,8 +64,8 @@ private fun TaskCheckboxes(
 }
 
 /**
- * What is drawn with the text the [page]'s field shows: behind it, its code's and its quotes' backgrounds; over it, the
- * tasks' checkboxes and the callouts' icons. A text that is one quote keeps the margins it is drawn with.
+ * What is drawn with the [page]'s field text: code and quote backgrounds behind it, task checkboxes and callout icons
+ * over it.
  */
 internal fun decoratorOf(
     page: EditorPageState,
@@ -106,8 +105,8 @@ internal fun decoratorOf(
 }
 
 /**
- * The background of every fenced code block, behind its whole lines from one fence to the other and a little beyond
- * the text on each side, as a block: shading only the characters left a ragged edge and hid the spaces ending a line.
+ * Each fenced code block's background, behind its whole lines from fence to fence: shading only the characters leaves a
+ * ragged edge.
  */
 @Composable
 private fun BoxScope.CodeBlockBackgrounds(layout: () -> TextLayoutResult?, shown: () -> ShownText) {

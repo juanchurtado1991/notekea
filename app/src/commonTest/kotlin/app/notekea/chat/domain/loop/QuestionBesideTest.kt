@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Practice 22 (2026-12-16): a question asked beside a change was never answered. */
+/** A question asked beside a change is answered. */
 class QuestionBesideTest {
     private suspend fun isIn(task: String, kind: WorkKind = WorkKind.ORGANIZE): Boolean = QuestionBeside.isIn(
         ToolContext(

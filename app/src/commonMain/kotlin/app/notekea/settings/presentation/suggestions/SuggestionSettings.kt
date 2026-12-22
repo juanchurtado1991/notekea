@@ -27,7 +27,7 @@ import app.notekea.resources.settings_suggestions_tips_again
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Settings → Suggestions: what the Suggestions tab looks for, a switch a kind, and its tips. */
+/** Settings → Suggestions: a switch per kind the Suggestions tab looks for, and its tips. */
 @Composable
 fun SuggestionSettings(
     preferences: SuggestionPreferences,

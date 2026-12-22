@@ -33,8 +33,8 @@ internal class ChatModelCheck(
     }
 
     /**
-     * A turn that ended with [error], when it is not the model's: a model that failed answers again, so the chat is
-     * ready. Only a failure is lifted; a missing model or one too big stays as it was found.
+     * Notes a turn that ended with [error]: a model that answers again after failing makes the chat ready; a missing or
+     * too-big model stays as found.
      */
     fun noteEnded(error: ChatError?) {
         if (error is ChatError.Model) return

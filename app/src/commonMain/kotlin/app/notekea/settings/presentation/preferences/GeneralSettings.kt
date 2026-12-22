@@ -35,7 +35,7 @@ import app.notekea.resources.settings_show_welcome_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Settings → General: the language, the last vault at startup and the welcome shown again (5.2). */
+/** Settings → General: the language, the last vault at startup and the welcome shown again. */
 @Composable
 internal fun GeneralSettings(
     preferences: AppPreferences,

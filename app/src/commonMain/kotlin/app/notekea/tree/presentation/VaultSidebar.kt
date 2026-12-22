@@ -76,9 +76,8 @@ private val SKELETON_ROWS = listOf(
 )
 
 /**
- * The vault sidebar: header with the vault's name and the tree actions, then the tree in one of its states (skeleton
- * while the first scan runs, the error with Retry, the empty vault with a New note action, or the notes); another vault
- * opens from the tool rail. Action errors and notices sit above the tree until dismissed.
+ * The vault sidebar: header with the vault's name and the tree actions, then the tree in its current state; action
+ * errors and notices sit above it until dismissed.
  */
 @Composable
 internal fun VaultSidebar(
@@ -241,7 +240,7 @@ private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -
     }
 }
 
-/** Up to three note names (`Welcome, 2026-10-20, Read mode`), then how many more. */
+/** Up to three note names, then how many more. */
 @Composable
 private fun namedNotes(notes: List<String>): String {
     val shown = notes.take(n = NAMED_NOTES).joinToString(NAME_SEPARATOR)

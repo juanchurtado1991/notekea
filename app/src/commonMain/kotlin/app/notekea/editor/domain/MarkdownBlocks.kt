@@ -7,10 +7,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.TextEdit
 
-/**
- * The blocks the formatting toolbar writes: a callout, a table, a divider or an embedded file, always on lines of
- * their own, holding the selection when there is one ([MarkdownFormatter]).
- */
+/** The blocks the formatting toolbar writes, always on lines of their own and holding the selection if any. */
 class MarkdownBlocks {
     /** How a block action builds its text from the selection; null for other actions. */
     fun of(action: FormatAction): ((String?) -> Pair<String, IntRange>)? = when (action) {
@@ -41,8 +38,8 @@ class MarkdownBlocks {
     }
 
     /**
-     * A block on lines of its own, holding the selection if any; [build] gives its text and what to select in it. With
-     * [isCursorUnder], for a block with nothing to type in, the cursor goes under it, past a blank line.
+     * A block on lines of its own, holding the selection if any; [build] gives its text and what to select. With
+     * [isCursorUnder] the cursor goes under it, past a blank line.
      */
     fun edit(
         text: String,

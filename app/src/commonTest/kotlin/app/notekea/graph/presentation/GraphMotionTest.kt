@@ -7,7 +7,6 @@ import app.notekea.graph.presentation.view.GraphMotion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** How the map moves between two sets of notes. */
 class GraphMotionTest {
     @Test
     fun `the first notes arrive at once`() {

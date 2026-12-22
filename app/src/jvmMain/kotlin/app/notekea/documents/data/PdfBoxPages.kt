@@ -31,7 +31,6 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     // Where a release closes the PDF, after any page being drawn: a closed tab does not wait for it.
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
 
-    /** How many PDFs are open now. */
     internal val openCount: Int get() = open.size
 
     // The few PDFs last read, by file, size and date, so two tabs side by side never close each other's at every

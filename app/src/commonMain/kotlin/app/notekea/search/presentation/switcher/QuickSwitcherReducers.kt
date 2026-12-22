@@ -25,7 +25,7 @@ internal fun reduceOpened(
     purpose = purpose
 )
 
-/** Moves the selection by [step], wrapping around at both ends as `Enter` / `Shift+Enter` do in Find in note. */
+/** Moves the selection by [step], wrapping around at both ends. */
 internal fun reduceSelectionMove(state: QuickSwitcherState, step: Int): QuickSwitcherState {
     if (state.rows.isEmpty()) return state
     return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
@@ -79,9 +79,8 @@ internal fun passageRowOf(result: PassageResult): QuickSwitcherRow {
 }
 
 /**
- * The hybrid search answered: its passages come first, then the notes only the exact words found, and the row that was
- * selected stays selected. A note with every searched word always stays: passages found only by meaning give way to it.
- * A search that could not run leaves the exact words, and says so.
+ * The hybrid search answered: its passages come first, then the notes only the exact words found, keeping the selected
+ * row. A note with every searched word always stays. A search that could not run keeps the exact words and says so.
  */
 internal fun reduceHybridAnswer(
     state: QuickSwitcherState,

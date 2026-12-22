@@ -10,7 +10,7 @@ import app.notekea.vault.domain.VaultError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The welcome screen's import panel (the developer's choice of 2026-11-14): each problem under its own field. */
+/** The welcome screen's import panel: each problem under its own field. */
 @OptIn(ExperimentalTestApi::class)
 class ImportVaultPanelTest {
     @Test

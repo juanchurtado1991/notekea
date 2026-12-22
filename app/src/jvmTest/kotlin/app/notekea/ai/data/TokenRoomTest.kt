@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The context the model's calls share (`docs/agent-loop.md`, step 2). Measured on 2026-11-14: calls that together
- * pass the context all fail in llama.cpp, the short ones with the long one, so the engine makes them wait.
+ * Calls that together pass the shared context all fail in llama.cpp, the short with the long, so the engine makes them
+ * wait.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TokenRoomTest {

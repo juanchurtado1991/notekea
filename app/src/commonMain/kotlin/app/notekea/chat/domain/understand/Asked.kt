@@ -3,9 +3,8 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.domain.actions.ActionStep
 
 /**
- * What a request asks for, as the model read it ([RequestReader]), in whatever language it is written: the words that
- * ask for the web ([web]) and that say how short its answer must be ([short]), the person's own or empty when none do,
- * and what it asks done to the notes ([changes]).
+ * What a request asks for, as the model read it ([RequestReader]) in any language: the person's words asking for the
+ * web ([web]) or a short answer ([short]), empty when none, and the [changes] asked to the notes.
  */
 data class Asked(
     val web: String,

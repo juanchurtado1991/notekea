@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** A card names its subject and its answer says only what its sentence or subject says (4.6). */
+/** A card names its subject and its answer says only what its sentence or subject says. */
 class CardChecksTest {
     private val checks = CardChecks(FakeLlmEngine())
 

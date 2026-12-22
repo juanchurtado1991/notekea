@@ -3,9 +3,9 @@ package app.notekea.search.domain
 import app.notekea.core.notes.domain.NoteFile
 
 /**
- * Decides what the search index must do for a vault's [notes]: a note it does not hold, holds from another [version],
- * or whose size or date changed (or are unknown) is read; one that is gone is removed; the rest are left. Reading does
- * not mean indexing again: the run compares the text's hash first. Notes are read in path order.
+ * Decides what the index must do for a vault's [notes]: a note it does not hold, holds from another [version], or whose
+ * size or date changed (or are unknown) is read; one that is gone is removed. Reading does not mean reindexing: the run
+ * compares the text's hash first.
  */
 class PlanIndexUseCase {
     operator fun invoke(

@@ -4,24 +4,22 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * `Notekea/Memory.md` read into its lines (`docs/agent-memory.md`): a bullet under a `##` heading is a line, its
- * trailing HTML comment its origin. A line that reads as a permission is left out: the memory holds meanings and
- * preferences, never leave to act (layer 6).
+ * The memory note read into lines: a bullet under a `##` heading, its trailing HTML comment the origin. A line reading
+ * as a permission is left out.
  */
 object MemoryNote {
     /** Notekea's own folder in a vault: the memory, the vault's instructions and the person's skills. */
     val FOLDER = RelativePath("notekea")
 
-    /** Where the memory is kept: beside the vault's instructions, in Notekea's own folder. */
     val PATH = RelativePath("notekea/Memory.md")
 
-    /** Whether [path] is in Notekea's own folder: the chat's, never one of the person's notes to work on. */
+    /** Whether [path] is in Notekea's own folder, never a note of the person's to work on. */
     fun isOwn(path: RelativePath): Boolean = path.value.startsWith(
         "${FOLDER.value}/",
         true
     )
 
-    /** Whether [path] is the memory, in a vault's "Notekea" too, as it was named before 2026-12-14. */
+    /** Whether [path] is the memory, in any case, so one in an older "Notekea" folder counts too. */
     fun isMemory(path: RelativePath): Boolean = path.value.equals(
         PATH.value,
         true

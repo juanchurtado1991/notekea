@@ -4,9 +4,8 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.tree.domain.TagSearch
 
 /**
- * The tag picker: a search over the vault's tags, in the frontmatter or in the text, the most used shown first. Typing
- * filters them, and a name the vault lacks is offered as a new tag. The tags come from the vault tree
- * ([TagPickerIntent.OnTagsChange]), so the picker never reads the vault itself.
+ * A search over the vault's tags, most used first; the tags come from the vault tree ([TagPickerIntent.OnTagsChange]),
+ * so the picker never reads the vault.
  */
 class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPickerEffect>(
     TagPickerState()

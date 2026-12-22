@@ -3,11 +3,7 @@ package app.notekea.tree.domain
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
 
-/**
- * How the user left the vault sidebar: which folders were open, how notes are sorted, how wide the sidebar is
- * (between [MIN_SIDEBAR_WIDTH_DP] and [MAX_SIDEBAR_WIDTH_DP]) and whether it is hidden. Folders are per vault; the
- * rest is the same for every vault.
- */
+/** How the user left the vault sidebar; expanded folders are per vault, the rest is shared by every vault. */
 data class TreePreferences(
     val expandedFolders: Set<RelativePath>,
     val sort: TreeSort,
