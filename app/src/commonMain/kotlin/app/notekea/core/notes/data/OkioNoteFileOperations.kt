@@ -42,6 +42,16 @@ class OkioNoteFileOperations(
         }
     }
 
+    // The disk itself refuses to delete a folder that holds anything, hidden files included.
+    override suspend fun deleteEmptyFolder(
+        vaultPath: String,
+        path: RelativePath
+    ): Boolean = withContext(dispatchers.io) {
+        val folder = resolve(vaultPath, path)
+        if (isFolder(folder)) attempt(path) { fileSystem.delete(folder) }
+        !existsOnDisk(folder)
+    }
+
     override suspend fun createFolder(
         vaultPath: String,
         path: RelativePath

@@ -10,6 +10,9 @@ interface NoteFileOperations {
     /** Removes the file at [path] only if it is still empty. */
     suspend fun deleteEmptyFile(vaultPath: String, path: RelativePath)
 
+    /** Removes the folder at [path] only if nothing is in it; whether it is gone. */
+    suspend fun deleteEmptyFolder(vaultPath: String, path: RelativePath): Boolean
+
     /** Its parent must exist. */
     suspend fun createFolder(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError>
 

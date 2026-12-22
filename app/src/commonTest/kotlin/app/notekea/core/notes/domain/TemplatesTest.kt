@@ -32,6 +32,17 @@ class TemplatesTest {
         )
     }
 
+    // Found in any case, the folder stayed in the names when the vault wrote it otherwise.
+    @Test
+    fun `a template is named without its folder in whatever case the vault writes it`() {
+        assertEquals(
+            listOf("Work/Weekly", "Templates/Work/Weekly"),
+            listOf(TemplateSettings.DEFAULT, TemplateSettings.DEFAULT.copy("")).map {
+                templates.nameOf(RelativePath("Templates/Work/Weekly.MD"), it)
+            }
+        )
+    }
+
     @Test
     fun `a missing folder, an empty one and the vault root as the folder are told apart`() {
         val elsewhere = TemplateSettings.DEFAULT.copy("Snippets")

@@ -39,12 +39,8 @@ class Templates {
 
     /** `Meeting notes`, or `Work/Weekly review` in a subfolder. */
     fun nameOf(template: RelativePath, settings: TemplateSettings): String {
-        val inside = if (settings.folder.isEmpty()) {
-            template.value
-        } else {
-            template.value.removePrefix(settings.folder + RelativePath.SEPARATOR)
-        }
-
-        return inside.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
+        // By its length: the vault's folder may be written in another case than the settings'.
+        val inside = template.value.drop(settings.folder.length).removePrefix(RelativePath.SEPARATOR)
+        return RelativePath.withoutMarkdownExtension(inside)
     }
 }

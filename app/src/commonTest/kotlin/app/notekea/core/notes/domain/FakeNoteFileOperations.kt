@@ -25,6 +25,13 @@ class FakeNoteFileOperations : NoteFileOperations {
         existing -= path
     }
 
+    override suspend fun deleteEmptyFolder(vaultPath: String, path: RelativePath): Boolean {
+        gate.pass()
+        if (existing.any { it != path && it.isWithin(path) }) return false
+        existing -= path
+        return true
+    }
+
     override suspend fun createFolder(
         vaultPath: String,
         path: RelativePath

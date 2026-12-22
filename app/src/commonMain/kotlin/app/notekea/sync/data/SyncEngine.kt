@@ -47,7 +47,9 @@ class SyncEngine(
     private val mutableLeftOut = MutableStateFlow<List<RelativePath>>(emptyList())
     private val cycle = Mutex()
     private val notice = Mutex()
-    private var jobs: List<Job> = emptyList()
+
+    // Null while the vault is closed: what changes its settings then starts nothing.
+    private var running: Job? = null
 
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
 
@@ -66,26 +68,28 @@ class SyncEngine(
     override fun start() {
         stop()
 
-        jobs = listOf(
-            scope.launch {
-                if (settingsStore.read(vaultPath) == null) return@launch
+        running = scope.launch {
+            if (settingsStore.read(vaultPath) == null) return@launch
 
-                launch {
-                    edits
-                        .of(vaultPath = vaultPath)
-                        .debounce(timeout = commitAfter)
-                        .collect { afterEdits() }
-                }
-
-                syncNow()
-                tick()
+            launch {
+                edits
+                    .of(vaultPath = vaultPath)
+                    .debounce(timeout = commitAfter)
+                    .collect { afterEdits() }
             }
-        )
+
+            syncNow()
+            tick()
+        }
     }
 
     override fun stop() {
-        jobs.forEach { it.cancel() }
-        jobs = emptyList()
+        running?.cancel()
+        running = null
+    }
+
+    private fun restartIfOpen() {
+        if (running != null) start()
     }
 
     override suspend fun syncNow() {
@@ -156,11 +160,12 @@ class SyncEngine(
                 if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
             }
         }.also {
-            if (it is Outcome.Success) start()
+            if (it is Outcome.Success) restartIfOpen()
         }
 
     override suspend fun disconnect() {
-        stop()
+        // Not [stop]: the vault is still open, and connecting it again starts its sync.
+        running?.cancel()
 
         // After a sync asked for by hand, which stopping does not end and which would write its own status.
         cycle.withLock {
@@ -172,7 +177,7 @@ class SyncEngine(
 
     override suspend fun change(settings: SyncSettings) {
         settingsStore.write(vaultPath, settings)
-        start()
+        restartIfOpen()
     }
 
     override suspend fun resolve(note: RelativePath, choice: ConflictChoice) {

@@ -6,8 +6,8 @@ sealed interface TreeNotice {
     data class MovedToVaultTrash(val name: String) : TreeNotice
 
     /**
-     * What could not be saved of the note named [note] was kept in the note named [copy], or by the editor until the
-     * note opens again when even that could not be written (null).
+     * What could not be saved of the note named [note] was kept in the note named [copy], or apart until the note opens
+     * again when even that could not be written (null).
      */
     data class UnsavedKept(
         val note: String,

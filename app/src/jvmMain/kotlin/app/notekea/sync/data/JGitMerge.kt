@@ -98,14 +98,7 @@ internal class JGitMerge(
             )
         }
 
-        git.add().addFilepattern(ALL).call()
-
-        git
-            .add()
-            .setUpdate(true)
-            .addFilepattern(ALL)
-            .call()
-
+        // Staged by the commit: staged here, notes left as they were would show nothing to commit and end no merge.
         commit("$MERGE_MESSAGE, both versions kept of ${clashing.size}")
     }
 
@@ -172,7 +165,6 @@ internal class JGitMerge(
 
     companion object {
         const val HEAD = "HEAD"
-        const val ALL = "."
         const val MERGE_MESSAGE = "Notekea: sync"
         const val NOT_MERGED = "The remote's changes could not be brought in"
         const val FILE_AND_FOLDER =

@@ -171,6 +171,50 @@ class JGitCommitTest {
         )
     }
 
+    // Only ever added to the exclude file, what was left out once was never synced again.
+    @Test
+    fun `a file compressed below the limit and a folder no longer a repository are synced again`() = runBlocking {
+        val exclude = File(vault, ".git/info/exclude")
+        val film = File(vault, "Film [1].mp4")
+        val nested = File(vault, "Code/.git")
+
+        started()
+
+        // The person's own line stays, though its file is small.
+        exclude.appendText("/Mine.md\n")
+        write("Mine.md", "Only here.\n")
+        write("Code/README.md", "# Code\n")
+
+        Git
+            .init()
+            .setDirectory(nested.parentFile)
+            .call()
+            .use {
+                it.add().addFilepattern(".").call()
+                it.commit().setMessage("code").call()
+            }
+
+        RandomAccessFile(film, "rw").use { it.setLength(FileLimits.MAX_SYNCED_BYTES + 1) }
+
+        val paths = listOf(film.name, "Code/README.md", "Mine.md")
+
+        commit()
+        val whileLeftOut = paths.map { committed(it) }
+        val excluded = exclude.readText()
+
+        commit()
+        val excludedAgain = exclude.readText()
+
+        RandomAccessFile(film, "rw").use { it.setLength(1) }
+        nested.renameTo(File(vault, ".git/no-longer-nested"))
+        commit()
+
+        assertEquals(
+            listOf(listOf(false, false, false), listOf(true, true, false), excluded),
+            listOf(whileLeftOut, paths.map { committed(it) }, excludedAgain)
+        )
+    }
+
     @Test
     fun `a lock left by a sync killed minutes ago is removed, a fresh one is not`() = runBlocking {
         started()

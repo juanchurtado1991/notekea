@@ -31,11 +31,7 @@ class UpdateLinksAfterRenameUseCaseTest {
         assertEquals(
             LinkUpdateResult(
                 listOf(RelativePath(WELCOME), RelativePath(JOURNAL)),
-                emptyList(),
-                mapOf(
-                    RelativePath(value = WELCOME) to "Cook [[Arepas]].",
-                    RelativePath(value = JOURNAL) to "Ate [[Arepas]] again."
-                )
+                emptyList()
             ),
             result
         )

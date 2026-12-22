@@ -38,8 +38,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(
                 VaultTreeIntent.OnEntryRenamed(
                     path(WELCOME),
-                    path("Start here.md"),
-                    null
+                    path("Start here.md")
                 )
             )
 

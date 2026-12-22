@@ -16,21 +16,22 @@ interface VaultSync {
     /** The person read which files were left out: [leftOut] is empty until a commit leaves out another. */
     suspend fun acknowledgeLeftOut()
 
-    /** Starts syncing as the vault's settings say: nothing for a vault that does not sync. */
+    /** The vault opened: syncs as its settings say until [stop]; nothing for a vault that does not sync. */
     fun start()
 
+    /** The vault closed. */
     fun stop()
 
     suspend fun syncNow()
 
-    /** Connects the vault to [remote], keeping its secret in the keychain, and starts syncing. */
+    /** Connects the vault to [remote], keeping its secret in the keychain; an open vault starts syncing. */
     suspend fun connect(
         remote: RemoteAddress,
         isAuto: Boolean = true,
         intervalMinutes: Int = SyncSettings.DEFAULT_INTERVAL_MINUTES
     ): Outcome<Unit, SyncError>
 
-    /** Stops syncing: the settings and the token go; the folder and its history stay as they are. */
+    /** Ends syncing: the settings and the token go; the folder and its history stay as they are. */
     suspend fun disconnect()
 
     suspend fun change(settings: SyncSettings)

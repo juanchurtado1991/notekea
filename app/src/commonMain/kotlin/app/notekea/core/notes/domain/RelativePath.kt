@@ -86,7 +86,7 @@ value class RelativePath(val value: String) {
         get() = value.split(SEPARATOR).any { it.startsWith(HIDDEN_PREFIX) }
 
     /** Without `.md`, as wiki links name a note: `Projects/Plan`. */
-    fun bare(): String = value.removeSuffix(MARKDOWN_EXTENSION)
+    fun bare(): String = withoutMarkdownExtension(value)
 
     fun child(name: String): RelativePath = if (isRoot) {
         RelativePath(name)

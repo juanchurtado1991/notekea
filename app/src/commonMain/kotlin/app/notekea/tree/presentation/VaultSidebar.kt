@@ -44,7 +44,7 @@ import app.notekea.resources.tree_new_folder
 import app.notekea.resources.tree_new_note
 import app.notekea.resources.tree_notice_dismiss
 import app.notekea.resources.tree_retry
-import app.notekea.resources.tree_unsaved_in_memory
+import app.notekea.resources.tree_unsaved_draft
 import app.notekea.resources.tree_unsaved_kept
 import app.notekea.resources.tree_untitled_folder
 import app.notekea.resources.tree_untitled_note
@@ -271,7 +271,7 @@ private fun noticeText(notice: TreeNotice): String = when (notice) {
 
     is TreeNotice.UnsavedKept -> {
         notice.copy?.let { stringResource(Res.string.tree_unsaved_kept, notice.note, it) }
-            ?: stringResource(Res.string.tree_unsaved_in_memory, notice.note)
+            ?: stringResource(Res.string.tree_unsaved_draft, notice.note)
     }
 }
 

@@ -62,6 +62,7 @@ class SyncEngineTest {
     fun `connecting keeps the token in the keychain, and an edit is committed, pulled and pushed after 10 s`() =
         runTest {
             val engine = engine()
+            engine.start()
 
             engine.connect(RemoteAddress(URL, TOKEN))
 
@@ -86,6 +87,44 @@ class SyncEngineTest {
                 listOf(tokens.tokens[URL], early, repository.calls, engine.status.value)
             )
         }
+
+    // Settings outlive the vault: a slow connection that ended after it closed watched and synced it from then on.
+    @Test
+    fun `a vault closed while it connects, or changed once closed, is not watched nor synced`() = runTest {
+        val engine = engine()
+        engine.start()
+        settle()
+
+        val connecting = backgroundScope.launch { engine.connect(RemoteAddress(URL, TOKEN)) }
+        runCurrent()
+        engine.stop()
+        connecting.join()
+        engine.change(SyncSettings(URL, intervalMinutes = 1))
+        repository.calls.clear()
+        advanceTimeBy(5.minutes)
+        settle()
+
+        assertEquals(
+            listOf<Any?>(SyncSettings(URL, intervalMinutes = 1), 0, emptyList<String>()),
+            listOf(settings.settings[VAULT], edits.subscriptionCount.value, repository.calls)
+        )
+    }
+
+    @Test
+    fun `an open vault disconnected and connected again syncs again`() = runTest {
+        val engine = engine()
+        engine.start()
+        engine.connect(RemoteAddress(URL, TOKEN))
+        settle()
+        engine.disconnect()
+        settle()
+        val disconnected = edits.subscriptionCount.value
+
+        engine.connect(RemoteAddress(URL, TOKEN))
+        settle()
+
+        assertEquals(0 to 1, disconnected to edits.subscriptionCount.value)
+    }
 
     @Test
     fun `with auto-sync off an edit is only counted, and Sync now sends it`() = runTest {

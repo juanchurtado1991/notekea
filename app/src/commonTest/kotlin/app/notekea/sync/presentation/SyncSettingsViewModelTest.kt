@@ -176,14 +176,20 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
                 viewModel.state.value.isTooLargeForGitHub
             }
 
+        // Stop syncing keeps the size: it is read once, when the vault opens.
+        viewModel.onIntent(SyncSettingsIntent.OnDisconnect)
+        runCurrent()
+        viewModel.onIntent(SyncSettingsIntent.OnUrlChange(URL_ON_GITHUB))
+        val afterDisconnect = viewModel.state.value.isTooLargeForGitHub
+
         vaultBytes = 900_000_000L
         val small = viewModel()
         runCurrent()
         small.onIntent(SyncSettingsIntent.OnUrlChange(URL_ON_GITHUB))
 
         assertEquals(
-            listOf(false, false, false, true, false),
-            warned + small.state.value.isTooLargeForGitHub
+            listOf(false, false, false, true, true, false),
+            warned + afterDisconnect + small.state.value.isTooLargeForGitHub
         )
     }
 

@@ -12,8 +12,10 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.BeforeWindowClose
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
 import app.notekea.core.presentation.platform.WindowCloseGuard
+import app.notekea.core.presentation.platform.WindowCloseQuestion
 import kotlinx.coroutines.launch
 
 private const val PREVIEW_TEXT = "A vault's workspace"
@@ -43,15 +45,14 @@ fun VaultScope(
     val close = remember(vaultGuard) {
         { then: () -> Unit ->
             scope.launch {
-                vaultGuard.beforeClose()
-                then()
+                if (vaultGuard.mayClose()) then()
             }
 
             Unit
         }
     }
 
-    BeforeWindowClose { vaultGuard.beforeClose() }
+    KeepBeforeWindowClose { vaultGuard.beforeClose() }
 
     DisposableEffect(store) {
         onDispose { store.clear() }
@@ -61,6 +62,8 @@ fun VaultScope(
         LocalViewModelStoreOwner provides owner,
         LocalWindowCloseGuard provides vaultGuard
     ) { content(close) }
+
+    WindowCloseQuestion(vaultGuard)
 }
 
 @Preview

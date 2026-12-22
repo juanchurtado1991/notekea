@@ -24,6 +24,7 @@ import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
 import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
 val coreNotesModule = module {
@@ -41,7 +42,7 @@ val coreNotesModule = module {
     factoryOf(::FuzzyMatcher)
     factoryOf(::MarkdownLineStripper)
     factoryOf(::NaturalNameComparator)
-    factoryOf(::NoteTextCache)
+    singleOf(::NoteTextCache)
     factoryOf(::PlanLinkUpdatesUseCase)
     factoryOf(::FindLinkersUseCase)
     factoryOf(::UpdateLinksAfterRenameUseCase)

@@ -17,6 +17,9 @@ internal object JGitCommit {
     private const val AUTHOR_EMAIL = "notekea@localhost"
 
     fun all(git: Git, message: String) {
+        // What nothing keeps out any more (a film compressed, a folder no longer a repository) is synced again.
+        JGitExclude.review(git) { LargeFiles.isOver(it) || NestedRepositories.isNested(it) }
+
         val status = git.status().call()
         if (status.isClean) return
 

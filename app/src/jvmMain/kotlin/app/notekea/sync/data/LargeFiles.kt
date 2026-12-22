@@ -23,7 +23,7 @@ internal object LargeFiles {
         val workTree = git.repository.workTree
 
         val over = changed.filter {
-            File(workTree, it).length() > maxBytes
+            isOver(File(workTree, it), maxBytes)
         }
 
         if (over.isEmpty()) return emptyList()
@@ -43,6 +43,8 @@ internal object LargeFiles {
 
         return large
     }
+
+    fun isOver(file: File, maxBytes: Long = FileLimits.MAX_SYNCED_BYTES): Boolean = file.length() > maxBytes
 
     // An exclude never untracks a file: one the repository already holds leaves its index, so this commit drops it
     // there and the other devices stop getting it.

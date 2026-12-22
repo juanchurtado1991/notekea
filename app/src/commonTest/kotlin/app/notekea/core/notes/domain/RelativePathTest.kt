@@ -37,6 +37,11 @@ class RelativePathTest {
             listOf("Welcome", "README", "shopping.txt", "md"),
             paths.map { it.nameWithoutExtension }
         )
+
+        assertEquals(
+            listOf("Work/Plan", "Work/Plan", "Work/plan.txt"),
+            listOf("Work/Plan.md", "Work/Plan.MD", "Work/plan.txt").map { RelativePath(it).bare() }
+        )
     }
 
     @Test

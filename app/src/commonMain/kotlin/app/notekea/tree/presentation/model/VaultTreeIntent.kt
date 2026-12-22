@@ -2,8 +2,8 @@ package app.notekea.tree.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkKind
-import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.tree.domain.TreeSort
+import kotlinx.coroutines.CompletableDeferred
 
 /** Actions without a path apply to the selected entry. */
 sealed interface VaultTreeIntent {
@@ -44,12 +44,14 @@ sealed interface VaultTreeIntent {
     /** Deletes [path] alone, already confirmed outside the tree (a chart, in its tab). */
     data class OnDelete(val path: RelativePath) : VaultTreeIntent
 
-    /** The note editor renamed [from] to [to] and updated the links to it as [links] says. */
+    /** The note editor renamed [from] to [to]: the tabs, the bookmarks and the links to it follow. */
     data class OnEntryRenamed(
         val from: RelativePath,
-        val to: RelativePath,
-        val links: LinkUpdateResult?
+        val to: RelativePath
     ) : VaultTreeIntent
+
+    /** The vault or the window closes: [done] completes once the links of every rename made are updated. */
+    data class OnFlushRequest(val done: CompletableDeferred<Unit>) : VaultTreeIntent
 
     data object OnErrorDismiss : VaultTreeIntent
 
@@ -95,7 +97,7 @@ sealed interface VaultTreeIntent {
     /** Something unexpected went wrong around the tree (the tabs): the sidebar's banner says so. */
     data object OnUnexpectedError : VaultTreeIntent
 
-    /** The editor kept what it could not save of [note]: in [copy], or in memory when even that failed (null). */
+    /** The editor kept what it could not save of [note]: in [copy], or apart when even that failed (null). */
     data class OnUnsavedKept(
         val note: RelativePath,
         val copy: RelativePath?

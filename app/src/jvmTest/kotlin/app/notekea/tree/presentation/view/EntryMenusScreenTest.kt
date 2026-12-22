@@ -59,6 +59,7 @@ class EntryMenusScreenTest {
                 emptyMap(),
                 {},
                 { _, _ -> },
+                {},
                 { card, content ->
                     EntryMenuArea(
                         card,

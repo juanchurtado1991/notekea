@@ -86,7 +86,39 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
         )
     }
 
+    // A merge that left the notes as they were here was never committed: every sync after it stopped as interrupted.
+    @Test
+    fun `a note deleted on one side and edited on the other stays, and the merge ends`() = runBlocking {
+        val outcomes = listOf(laptop to desktop, desktop to laptop).map { (deleting, editing) ->
+            laptop.write("Ideas.md", "# Ideas\n")
+            bothConnected()
+
+            File(deleting, "Plan.md").delete()
+            git.commitAll(deleting.path, "work")
+            git.push(deleting.path, null)
+
+            editing.write("Plan.md", EDITED)
+            git.commitAll(editing.path, "work")
+
+            val pulled = git.pull(editing.path, null)
+            val state = editing.state()
+            val pushed = git.push(editing.path, null)
+
+            git.pull(deleting.path, null)
+
+            listOf(pulled, state, pushed, editing.read("Plan.md"), deleting.read("Plan.md"))
+        }
+
+        assertEquals(
+            List(2) {
+                listOf<Any?>(Outcome.Success(Unit), RepositoryState.SAFE, Outcome.Success(Unit), EDITED, EDITED)
+            },
+            outcomes
+        )
+    }
+
     private companion object {
+        const val EDITED = "# Plan\n\nEdited where it was not deleted.\n"
         const val WRITTEN_MEANWHILE = "# Plan\n\nWritten between the commit and the pull.\n"
         const val IDEA = "# Idea\n"
         const val NOTE = "A note named like the remote's folder.\n"

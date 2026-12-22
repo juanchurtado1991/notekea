@@ -71,12 +71,7 @@ class RenameEntryUseCase(
         private fun baseNameOf(path: RelativePath, newName: String): String {
             val trimmed = newName.trim()
             if (!path.isMarkdown) return trimmed
-            return trimmed.removeSuffixIgnoringCase(RelativePath.MARKDOWN_EXTENSION)
-        }
-
-        private fun String.removeSuffixIgnoringCase(suffix: String): String {
-            val hasSuffix = endsWith(suffix, true)
-            return if (hasSuffix) dropLast(suffix.length) else this
+            return RelativePath.withoutMarkdownExtension(trimmed)
         }
     }
 }

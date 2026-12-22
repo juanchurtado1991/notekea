@@ -147,7 +147,7 @@ class SyncSettingsViewModel(
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             engine.disconnect()
-            reduce { SyncSettingsState(true) }
+            reduce { SyncSettingsState(true, vaultBytes = it.vaultBytes) }
         }
     }
 
