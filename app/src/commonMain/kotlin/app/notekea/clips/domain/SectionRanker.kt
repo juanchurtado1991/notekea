@@ -1,6 +1,5 @@
 package app.notekea.clips.domain
 
-import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.TextEmbedder
 
 /**
@@ -13,17 +12,13 @@ class SectionRanker(private val textEmbedder: TextEmbedder) {
         val query = "${titleOf(page)} ${SectionLinks.wordsOf(page.url)}".trim()
         val texts = links.urls.map { links.aboutOf(it) }
 
-        val vectors = textEmbedder.embed(listOf(query) + texts).valueOrNull()
-            ?: return null
-
-        val asked = vectors.first()
+        val scores = scoresOf(textEmbedder, query, texts) ?: return null
 
         return links
             .urls
-            .zip(vectors.drop(1))
-            .sortedByDescending { (_, vector) ->
-                asked.indices.sumOf { (asked[it] * vector[it]).toDouble() }
-            }.map { it.first }
+            .zip(scores)
+            .sortedByDescending { it.second }
+            .map { it.first }
     }
 
     private fun titleOf(page: FetchedPage): String = TITLE

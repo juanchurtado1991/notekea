@@ -60,7 +60,7 @@ class StudyViewModel(
             }
 
             StudyIntent.OnReveal -> {
-                reduce { it.copy(isShown = it.current != null && it.choices == null) }
+                if (state.value.current != null) reduceShown { it.copy(isAnswerShown = it.choices == null) }
             }
 
             is StudyIntent.OnAnswer -> {
@@ -84,20 +84,11 @@ class StudyViewModel(
             }
 
             StudyIntent.OnKeepCard -> {
-                reduce { it.copy(rewrite = null, isRewriteFailed = false) }
+                reduceShown { it.copy(rewrite = null, isRewriteFailed = false) }
             }
 
             is StudyIntent.OnDeckChoose -> {
-                reduce {
-                    it.copy(
-                        deck = intent.folder,
-                        reviewed = 0,
-                        isShown = false,
-                        choices = null,
-                        chosen = null
-                    )
-                }
-
+                reduce { it.copy(deck = intent.folder, reviewed = 0, shown = ShownCard()) }
                 load()
             }
 
@@ -116,7 +107,7 @@ class StudyViewModel(
         loading?.cancel()
 
         loading = launchLogged(FAILED_MESSAGE, Severity.Warn) {
-            val today = today()
+            val today = CalendarDate.today(localCalendar, clock)
 
             // After an answer being written, never beside it: read a moment before, the deck still has the card
             // as due and it comes back to be answered again.
@@ -138,18 +129,13 @@ class StudyViewModel(
                 val due = StudyDecks.inDeck(allDue, deck)
 
                 // The card on screen stays as it is (its answer, its choice) when only another card changed.
-                val shown = it.current?.let(::keyOf)
-                val isSame = shown != null && due.firstOrNull()?.let(::keyOf) == shown
+                val current = it.current?.let(::keyOf)
+                val isSame = current != null && due.firstOrNull()?.let(::keyOf) == current
 
                 it.copy(
                     false,
                     due,
-                    isSame && it.isShown,
-                    choices = if (isSame) it.choices else null,
-                    chosen = if (isSame) it.chosen else null,
-                    rewrite = if (isSame) it.rewrite else null,
-                    isRewriting = isSame && it.isRewriting,
-                    isRewriteFailed = isSame && it.isRewriteFailed,
+                    if (isSame) it.shown else ShownCard(),
                     total = cards.size,
                     deck = deck,
                     decks = decks,
@@ -167,11 +153,11 @@ class StudyViewModel(
 
     // The current card's choices, made now if they are not yet, and the next card's made meanwhile.
     private fun askCurrent() {
-        val current = state.value
-        val card = current.current ?: return
-        if (current.choices != null || current.isShown) return
+        val card = state.value.current ?: return
+        val shown = state.value.shown
+        if (shown.choices != null || shown.isAnswerShown) return
 
-        reduce { it.copy(isMakingChoices = true) }
+        reduceShown { it.copy(isMakingChoices = true) }
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val choices = try {
@@ -186,12 +172,10 @@ class StudyViewModel(
             // Choices that could not be made (the model was not ready) are asked again next time, not kept as none.
             if (choices == null) made.remove(keyOf(card))
 
-            reduce {
-                val isStill = it.current?.let(::keyOf) == keyOf(card) && !it.isShown
-
+            reduceShown(card) {
                 it.copy(
                     isMakingChoices = false,
-                    choices = if (isStill) choices else it.choices
+                    choices = if (it.isAnswerShown) it.choices else choices
                 )
             }
 
@@ -209,7 +193,7 @@ class StudyViewModel(
         }
 
     private fun choose(index: Int) {
-        reduce {
+        reduceShown {
             val choices = it.choices
 
             if (choices == null ||
@@ -218,34 +202,28 @@ class StudyViewModel(
             ) {
                 it
             } else {
-                it.copy(chosen = index, isShown = true)
+                it.copy(chosen = index, isAnswerShown = true)
             }
         }
     }
 
     private fun next() {
-        val current = state.value
-        val chosen = current.chosen ?: return
-        val isCorrect = current.choices?.isCorrect(chosen = chosen) == true
+        val shown = state.value.shown
+        val chosen = shown.chosen ?: return
+        val isCorrect = shown.choices?.isCorrect(chosen = chosen) == true
         answer(if (isCorrect) CardAnswer.GOOD else CardAnswer.HARD)
     }
 
     private fun answer(answer: CardAnswer) {
         val card = state.value.current ?: return
-        val isAnswerShown = state.value.isShown
-        if (!isAnswerShown) return
+        if (!state.value.shown.isAnswerShown) return
 
         made.remove(keyOf(card))
 
         reduce {
             it.copy(
                 due = it.due.drop(1),
-                isShown = false,
-                choices = null,
-                chosen = null,
-                rewrite = null,
-                isRewriting = false,
-                isRewriteFailed = false,
+                shown = ShownCard(),
                 reviewed = it.reviewed + 1
             )
         }
@@ -254,7 +232,7 @@ class StudyViewModel(
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val answered = writing.withLock {
-                answerCard(vaultPath, card, answer, today())
+                answerCard(vaultPath, card, answer, CalendarDate.today(localCalendar, clock))
             }
 
             // With the text before: without it, unsaved edits take the schedule out again.
@@ -276,44 +254,27 @@ class StudyViewModel(
 
     // The hard card shown written anew; what comes back is kept only while that card still shows.
     private fun rewrite() {
-        val current = state.value
-        val card = current.current ?: return
+        val card = state.value.current ?: return
+        val shown = state.value.shown
+        if (!card.isStruggling || shown.isRewriting || shown.rewrite != null) return
 
-        if (!card.isStruggling ||
-            current.isRewriting ||
-            current.rewrite != null
-        ) {
-            return
-        }
-
-        reduce { it.copy(isRewriting = true, isRewriteFailed = false) }
+        reduceShown { it.copy(isRewriting = true, isRewriteFailed = false) }
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val written = try {
                 rewriteCard(card)
             } finally {
-                reduce { it.copy(isRewriting = false) }
+                reduceShown(card) { it.copy(isRewriting = false) }
             }
 
-            reduce {
-                val isStill = it.current?.let(::keyOf) == keyOf(card)
-
-                if (isStill) {
-                    it.copy(
-                        rewrite = written,
-                        isRewriteFailed = written == null
-                    )
-                } else {
-                    it
-                }
-            }
+            reduceShown(card) { it.copy(rewrite = written, isRewriteFailed = written == null) }
         }
     }
 
     // The new wording written over the card in its note, and asked at once as the new card it now is.
     private fun useRewrite() {
         val card = state.value.current ?: return
-        val with = state.value.rewrite ?: return
+        val with = state.value.shown.rewrite ?: return
 
         launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val replaced = writing.withLock {
@@ -327,30 +288,25 @@ class StudyViewModel(
             )
 
             reduce {
-                val isStill = it.current?.let(::keyOf) == keyOf(card)
-                if (!isStill) return@reduce it
-
-                it.copy(
-                    due = listOf(replaced.card) + it.due.drop(1),
-                    isShown = false,
-                    choices = null,
-                    chosen = null,
-                    rewrite = null,
-                    isRewriteFailed = false
-                )
+                if (!isCurrent(it, card)) return@reduce it
+                it.copy(due = listOf(replaced.card) + it.due.drop(1), shown = ShownCard())
             }
 
             askCurrent()
         }
     }
 
+    private fun reduceShown(change: (ShownCard) -> ShownCard) = reduce { it.copy(shown = change(it.shown)) }
+
+    // What comes late for [card] is dropped once another card is on screen.
+    private fun reduceShown(card: StudyCard, change: (ShownCard) -> ShownCard) = reduce {
+        if (isCurrent(it, card)) it.copy(shown = change(it.shown)) else it
+    }
+
+    private fun isCurrent(state: StudyState, card: StudyCard) = state.current?.let(::keyOf) == keyOf(card)
+
     // A card is the same card while its question and answer are, whatever its schedule says.
     private fun keyOf(card: StudyCard): Pair<String, String> = card.question to card.answer
-
-    private fun today(): CalendarDate = CalendarDate.today(
-        localCalendar,
-        clock
-    )
 
     private companion object {
         const val FAILED_MESSAGE = "The study cards could not be read or scheduled"

@@ -1,8 +1,9 @@
 package app.notekea.clips.data
 
-import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.Outcome
+import app.notekea.core.web.domain.PageProblem
+import app.notekea.core.web.domain.WebHost
 import app.notekea.core.web.domain.WebResult
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
@@ -95,18 +96,15 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
 
         val isPage = address.startsWith("https://") || address.startsWith("http://")
 
-        val isOwn = address
-            .substringAfter(delimiter = "://")
-            .substringBefore(delimiter = '/')
-            .endsWith("duckduckgo.com")
+        val isOwn = WebHost.of(address).endsWith("duckduckgo.com")
 
         return address.takeIf {
             isPage && !isOwn
         }
     }
 
-    private fun problemOf(error: ClipError): WebSearchProblem = when (error) {
-        is ClipError.Refused -> WebSearchProblem.BLOCKED
+    private fun problemOf(error: PageProblem): WebSearchProblem = when (error) {
+        PageProblem.REFUSED -> WebSearchProblem.BLOCKED
         else -> WebSearchProblem.OFFLINE
     }
 

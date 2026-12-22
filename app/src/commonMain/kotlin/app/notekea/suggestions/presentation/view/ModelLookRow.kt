@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -29,11 +30,7 @@ internal fun ModelLookRow(look: ModelLook, onLook: () -> Unit, modifier: Modifie
         modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
         Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
-        Text(
-            stringResource(Res.string.suggestions_model_about),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(Res.string.suggestions_model_about))
 
         if (look == ModelLook.LOOKING) {
             Text(

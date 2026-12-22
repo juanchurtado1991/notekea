@@ -5,8 +5,8 @@ import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.domain.GraphNode
-import app.notekea.graph.presentation.model.GraphLine
 import app.notekea.graph.presentation.model.GraphPreview
 
 /** The inspector's view of a note: a few plain-text lines from its body, and what the map joins it to. */
@@ -17,15 +17,12 @@ internal class GraphPreviews(
 ) {
     suspend fun of(
         entry: NoteEntry,
-        lines: List<GraphLine>,
+        lines: List<GraphEdge>,
         suggested: List<RelativePath>
     ): GraphPreview {
         val path = entry.file.path
 
-        val body = noteTextCache
-            .textsOf(vaultPath = vaultPath, notes = listOf(entry))[path]
-            ?.body
-            .orEmpty()
+        val body = noteTextCache.bodyOf(vaultPath, entry).orEmpty()
 
         return GraphPreview(
             path,

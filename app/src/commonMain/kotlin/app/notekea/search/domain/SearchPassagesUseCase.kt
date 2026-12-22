@@ -33,11 +33,7 @@ class SearchPassagesUseCase(
         notes: Collection<NoteEntry>,
         query: String
     ): Outcome<List<PassageResult>, IndexRunError> {
-        val (tags, words) = query
-            .trim()
-            .split(WHITESPACE)
-            .filter { it.isNotEmpty() }
-            .partition { MarkdownSyntax.isTagWritten(it) }
+        val (tags, words) = SearchTerms.of(query)
 
         if (words.isEmpty()) return Outcome.Success(emptyList())
         val text = words.joinToString(WORD_SEPARATOR)
@@ -244,16 +240,7 @@ class SearchPassagesUseCase(
 
         val parts = words.mapNotNull { foundPart(folded, it) }
 
-        val ranges = parts.flatMap { word ->
-            generateSequence(seed = folded.indexOf(word)) {
-                folded.indexOf(
-                    word,
-                    it + word.length
-                )
-            }.takeWhile { it >= 0 }.map {
-                it until it + word.length
-            }
-        }
+        val ranges = parts.flatMap { SearchTerms.occurrencesOf(folded, it) }
 
         return snippet to ranges.sortedBy { it.first }
     }
@@ -273,6 +260,5 @@ class SearchPassagesUseCase(
         const val ELLIPSIS = "…"
         const val WORD_SEPARATOR = " "
         val LINE = Regex(".+")
-        val WHITESPACE = Regex("\\s+")
     }
 }

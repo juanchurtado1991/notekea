@@ -1,12 +1,16 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.embedding.domain.EmbeddingError
+import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeNoteScanner
+import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -20,7 +24,8 @@ class UpdateWebSourcesTest {
         readiness = Outcome.Failure(LlmError.NoModel)
     }
     private val contents = FakeNoteContentStore()
-    private val files = FakeAttachmentStore()
+    private val scanner = FakeNoteScanner()
+    private val operations = FakeNoteFileOperations()
 
     private val articles = mutableMapOf(
         "https://x.com/docs" to "Intro, rewritten this week.",
@@ -42,7 +47,7 @@ class UpdateWebSourcesTest {
                 FetchedPage(url, links)
             )
         } else {
-            Outcome.Failure(ClipError.Refused(404))
+            Outcome.Failure(PageProblem.REFUSED)
         }
     }
 
@@ -51,34 +56,28 @@ class UpdateWebSourcesTest {
     private val clipWebPage = ClipWebPageUseCase(
         fetcher,
         { page ->
-            Outcome.Success(
-                Article(
-                    page
-                        .url
-                        .substringAfterLast(delimiter = '/')
-                        .replaceFirstChar { it.uppercase() },
-                    listOf(articles.getValue(page.url))
-                )
-            )
+            Outcome.Success(articleOf(page, articles.getValue(page.url)))
         },
         engine,
         SupportCheck(engine)
     )
 
-    private val update = UpdateWebSourcesUseCase(
+    private val notes = WebSourceNotes(
         clipWebPage,
-        FindSectionUseCase(fetcher),
-        files,
+        findSectionWith(fetcher),
+        scanner,
         contents,
-        FakeNoteFileOperations()
+        operations
     )
+
+    private val update = UpdateWebSourcesUseCase(notes)
 
     private fun note(path: String, source: String, original: String, above: String = "") {
         val text = "---\nsource: \"$source\"\nclipped: 2026-10-01\n---\n\n# Title\n\n$above" +
             "## Original text\n\n$original\n"
 
         contents.texts[RelativePath(path)] = text
-        files.contents[RelativePath(path)] = byteArrayOf()
+        scanner.addNote(NoteFile(RelativePath(path), null, null))
     }
 
     private fun textOf(path: String): String = contents.texts.getValue(RelativePath(path))
@@ -239,7 +238,7 @@ class UpdateWebSourcesTest {
 
         val mine = RelativePath("web sources/Docs/Datadog.md")
         contents.texts[mine] = "My own note on Datadog."
-        files.contents[mine] = byteArrayOf()
+        scanner.addNote(NoteFile(mine, null, null))
 
         val done = update(
             vaultPath = "/vault",
@@ -350,6 +349,55 @@ class UpdateWebSourcesTest {
             "# Docs\n\n## Pages\n\n- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]\n\n" +
                 "## Original text\n\n- [[not a page]]\n",
             WebSourceNote.withPages(index, listOf("Docs/Datadog|Datadog"))
+        )
+    }
+
+    // The redundancy review of 2026-12-21: a new page's note the disk refused stayed as an empty note.
+    @Test
+    fun `a new page whose note cannot be written leaves no empty note`() = runTest {
+        note(
+            "web sources/Docs.md",
+            "https://x.com/docs",
+            "Intro, rewritten this week.",
+            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+        )
+
+        note("web sources/Docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+
+        val refused = RelativePath("web sources/Docs/Datadog.md")
+        contents.refused += refused
+
+        val done = update("/vault", RelativePath("web sources"), "2026-11-13").toList().last() as UpdateStep.Done
+
+        assertEquals(
+            listOf<Any>(emptyList<RelativePath>(), false),
+            listOf(done.added, refused in operations.existing)
+        )
+    }
+
+    // The words were split without folding accents: "integración" missed the address's "integracion".
+    @Test
+    fun `without the model a page is found by the question's words, accents aside`() = runTest {
+        links = "<a href=/docs/axiom>Axiom</a> <a href=/docs/integracion-datadog>Datadog</a>"
+
+        note(
+            "web sources/Docs.md",
+            "https://x.com/docs",
+            "Intro, rewritten this week.",
+            "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
+        )
+
+        note("web sources/Docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+
+        val search = WebSourceSearch(
+            notes,
+            findSectionWith(fetcher),
+            FakeTextEmbedder().apply { failure = EmbeddingError.EngineFailed }
+        )
+
+        assertEquals(
+            listOf("https://x.com/docs/integracion-datadog"),
+            search.pages("/vault", "¿Cómo va la integración?").map { it.url }
         )
     }
 

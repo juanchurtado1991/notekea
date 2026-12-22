@@ -1,7 +1,7 @@
 package app.notekea.tasks.presentation
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.tasks.domain.ListTasksUseCase
@@ -9,12 +9,11 @@ import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tasks.domain.TaskRow
 import app.notekea.tasks.domain.TaskView
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /**
  * The Tasks tab for the vault at [vaultPath]: every change lists the tasks again off the UI thread, and so does the
@@ -24,15 +23,14 @@ class TasksViewModel(
     private val vaultPath: String,
     private val listTasks: ListTasksUseCase,
     private val setTaskDone: SetTaskDoneUseCase,
-    private val clock: Clock,
-    private val localCalendar: LocalCalendar,
+    private val days: Flow<CalendarDate>,
     private val dispatchers: AppDispatchers
 ) : BaseViewModel<TasksState, TasksIntent, TasksEffect>(TasksState()) {
     private val writes = Mutex()
     private var notes: Collection<NoteEntry> = emptyList()
     private var isShown = false
     private var refreshJob: Job? = null
-    private var midnightJob: Job? = null
+    private var dayJob: Job? = null
 
     override fun handleIntent(intent: TasksIntent) {
         when (intent) {
@@ -42,8 +40,7 @@ class TasksViewModel(
             }
 
             is TasksIntent.OnShownChange -> {
-                isShown = intent.isShown
-                refresh()
+                shownChanged(intent.isShown)
             }
 
             is TasksIntent.OnGroupingChange -> {
@@ -88,36 +85,24 @@ class TasksViewModel(
         refresh()
     }
 
+    // Listed when the tab shows, and again each day it stays open, so "today" does not go stale overnight.
+    private fun shownChanged(isNowShown: Boolean) {
+        isShown = isNowShown
+        dayJob?.cancel()
+        if (isShown) dayJob = launchLogged(UNEXPECTED_ERROR) { days.collect { refresh() } }
+    }
+
     private fun refresh() {
-        if (!isShown) {
-            midnightJob?.cancel()
-            return
-        }
+        if (!isShown) return
 
         val view = state.value.view
         val shown = notes
-        val now = clock.now()
-        val today = localCalendar.momentOf(now).date
         refreshJob?.cancel()
 
-        followMidnight(now)
-
         refreshJob = launchLogged(UNEXPECTED_ERROR) {
+            val today = days.first()
             val list = withContext(dispatchers.default) { listTasks(view, shown, today) }
             reduce { it.copy(list = list, isLoading = false) }
-        }
-    }
-
-    /**
-     * Lists the tasks again at the next local midnight after [now], so "today" does not go stale overnight; a clock
-     * that has not moved (a fixed one) lists none.
-     */
-    private fun followMidnight(now: Instant) {
-        midnightJob?.cancel()
-
-        midnightJob = launchLogged(UNEXPECTED_ERROR) {
-            delay(localCalendar.momentOf(now).untilNextMidnight)
-            if (clock.now() > now) refresh()
         }
     }
 

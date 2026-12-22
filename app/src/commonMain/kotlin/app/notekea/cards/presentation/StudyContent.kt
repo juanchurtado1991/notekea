@@ -56,7 +56,7 @@ fun StudyContent(
     val focus = remember { FocusRequester() }
 
     // An option clicked takes the focus and loses it once it is disabled: the tab takes it back so Enter goes on.
-    LaunchedEffect(state.current, state.choices, state.chosen) {
+    LaunchedEffect(state.current, state.shown.choices, state.shown.chosen) {
         runCatching { focus.requestFocus() }
     }
 
@@ -142,20 +142,20 @@ private fun keyOf(key: Key, state: StudyState, onIntent: (StudyIntent) -> Unit):
             null
         }
 
-        state.chosen != null -> {
+        state.shown.chosen != null -> {
             StudyIntent.OnNext.takeIf {
                 key in NEXT_KEYS
             }
         }
 
-        state.choices != null -> {
+        state.shown.choices != null -> {
             CHOICE_KEYS
                 .indexOf(element = key)
                 .takeIf { it >= 0 }
                 ?.let { StudyIntent.OnChoose(it) }
         }
 
-        state.isShown -> {
+        state.shown.isAnswerShown -> {
             ANSWER_KEYS[key]?.let { StudyIntent.OnAnswer(it) }
         }
 
@@ -188,14 +188,16 @@ private fun StudyContentPreview() {
                         "Line 28"
                     )
                 ),
-                reviewed = 2,
-                isShown = true,
-                total = 6,
-                choices = CardChoices(
-                    listOf("Line 15", "Line 28", "Line 12", "Line 24"),
-                    1
+                ShownCard(
+                    true,
+                    CardChoices(
+                        listOf("Line 15", "Line 28", "Line 12", "Line 24"),
+                        1
+                    ),
+                    2
                 ),
-                chosen = 2
+                2,
+                6
             ),
             {}
         )

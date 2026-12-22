@@ -3,6 +3,7 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -11,7 +12,7 @@ import kotlin.test.assertEquals
 /** A web page clipped: notes kept only where the article backs them, the article alone without a model. */
 class ClipWebPageUseCaseTest {
     private val engine = FakeLlmEngine()
-    private var fetched: Outcome<FetchedPage, ClipError> = Outcome.Success(
+    private var fetched: Outcome<FetchedPage, PageProblem> = Outcome.Success(
         FetchedPage(URL, "<p/>")
     )
 
@@ -48,10 +49,10 @@ class ClipWebPageUseCaseTest {
         engine.readiness = Outcome.Failure(LlmError.NoModel)
         val alone = last() as ClipStep.Done
 
-        fetched = Outcome.Failure(ClipError.Offline)
+        fetched = Outcome.Failure(PageProblem.OFFLINE)
 
         assertEquals(
-            listOf<Any?>("", ARTICLE, ClipStep.Failed(ClipError.Offline)),
+            listOf<Any?>("", ARTICLE, ClipStep.Failed(PageProblem.OFFLINE)),
             listOf(alone.clip.notes, alone.clip.article, last())
         )
     }

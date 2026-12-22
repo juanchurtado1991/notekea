@@ -1,5 +1,6 @@
 package app.notekea.clips.data
 
+import app.notekea.core.domain.StringPatterns
 import org.jsoup.nodes.Document
 
 /**
@@ -17,14 +18,13 @@ internal object PageDescription {
 
     private val LD_DESCRIPTION = Regex("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
     private val ESCAPE = Regex("\\\\(u[0-9a-fA-F]{4}|.)")
-    private val SPACE = Regex("\\s+")
 
     /** The descriptions of [document], longest first, none another says; none when its body shows text. */
     fun of(document: Document): List<String> {
         val shown = document
             .body()
             .text()
-            .split(SPACE)
+            .split(StringPatterns.WHITESPACE)
             .count { it.isNotBlank() }
 
         val isShell = shown < SHELL_WORDS && document.select("form").isEmpty()

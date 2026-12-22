@@ -48,16 +48,12 @@ class BuildBoardUseCase {
 
     // The value a card is grouped by: a list's first item; blank, nested or missing, none.
     private fun valueOf(entry: NoteEntry, key: String): String? {
-        val property = entry
-            .metadata
-            .properties
-            .firstOrNull { it.key.equals(key, true) }
+        val property = entry.metadata.propertyNamed(key)
 
         val value = property?.value ?: return null
         if (value is PropertyValue.Other || values.isEmpty(value)) return null
 
-        return values
-            .textsOf(value)
+        return value.texts
             .firstOrNull()
             ?.trim()
             ?.takeIf { it.isNotEmpty() }

@@ -3,10 +3,12 @@ package app.notekea.clips.domain
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.FakeNoteScanner
+import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -18,7 +20,7 @@ class UpdateSectionCleaningTest {
         readiness = Outcome.Failure(LlmError.NoModel)
     }
     private val contents = FakeNoteContentStore()
-    private val files = FakeAttachmentStore()
+    private val scanner = FakeNoteScanner()
 
     // Datadog's page is offline; every page ends with the site's footer, which the clip took out.
     private val articles = mapOf(
@@ -30,28 +32,30 @@ class UpdateSectionCleaningTest {
         if (url in articles) {
             Outcome.Success(FetchedPage(url, LINKS))
         } else {
-            Outcome.Failure(ClipError.Offline)
+            Outcome.Failure(PageProblem.OFFLINE)
         }
     }
 
     private val update = UpdateWebSourcesUseCase(
-        ClipWebPageUseCase(
-            fetcher,
-            { page ->
-                Outcome.Success(
-                    Article(
-                        page.url.substringAfterLast('/'),
-                        listOf(articles.getValue(page.url), FOOTER)
+        WebSourceNotes(
+            ClipWebPageUseCase(
+                fetcher,
+                { page ->
+                    Outcome.Success(
+                        Article(
+                            page.url.substringAfterLast('/'),
+                            listOf(articles.getValue(page.url), FOOTER)
+                        )
                     )
-                )
-            },
-            engine,
-            SupportCheck(engine)
-        ),
-        FindSectionUseCase(fetcher),
-        files,
-        contents,
-        FakeNoteFileOperations()
+                },
+                engine,
+                SupportCheck(engine)
+            ),
+            findSectionWith(fetcher),
+            scanner,
+            contents,
+            FakeNoteFileOperations()
+        )
     )
 
     private fun note(path: String, source: String, original: String) {
@@ -59,7 +63,7 @@ class UpdateSectionCleaningTest {
             "## Original text\n\n$original\n"
 
         contents.texts[RelativePath(path)] = text
-        files.contents[RelativePath(path)] = byteArrayOf()
+        scanner.addNote(NoteFile(RelativePath(path), null, null))
     }
 
     // The code review of 2026-12-11: with one page offline, the two read were compared uncleaned, and both notes

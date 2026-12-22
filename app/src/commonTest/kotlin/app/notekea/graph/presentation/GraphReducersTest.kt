@@ -1,9 +1,9 @@
 package app.notekea.graph.presentation
 
+import app.notekea.core.domain.Point
 import app.notekea.core.notes.domain.FuzzyMatcher
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.graph.domain.GraphNode
-import app.notekea.graph.domain.GraphPoint
 import app.notekea.graph.domain.NoteGraph
 import app.notekea.graph.presentation.viewmodel.dotsOf
 import app.notekea.graph.presentation.viewmodel.matchesOf
@@ -23,7 +23,7 @@ class GraphReducersTest {
                 paths.map { GraphNode(it, 4) },
                 emptyList()
             ),
-            paths.associateWith { GraphPoint(0f, 0f) },
+            paths.associateWith { Point(0f, 0f) },
             mapOf(NEAR to 1, FAR to 2)
         )
 

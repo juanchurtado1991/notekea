@@ -10,14 +10,19 @@ import app.notekea.cards.domain.ReplaceCardUseCase
 import app.notekea.cards.domain.RewriteCardUseCase
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
+import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.GenerationOptions
+import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -90,7 +95,7 @@ class StudyViewModelTest : ViewModelTestBase() {
 
             val viewModel = started()
             val peru = viewModel.state.value
-            val peruChoices = peru.choices!!
+            val peruChoices = peru.shown.choices!!
 
             viewModel.onIntent(StudyIntent.OnChoose(peruChoices.correct))
             val chosen = viewModel.state.value
@@ -98,7 +103,7 @@ class StudyViewModelTest : ViewModelTestBase() {
             advanceUntilIdle()
 
             val chile = viewModel.state.value
-            val chileChoices = chile.choices!!
+            val chileChoices = chile.shown.choices!!
 
             val wrong = chileChoices.options.indices.first { it != chileChoices.correct }
 
@@ -115,13 +120,52 @@ class StudyViewModelTest : ViewModelTestBase() {
                 ),
                 listOf(
                     peruChoices.options.sorted(),
-                    chosen.isShown && chosen.chosen == peruChoices.correct,
+                    chosen.shown.isAnswerShown && chosen.shown.chosen == peruChoices.correct,
                     engine.generated.size,
                     Regex(pattern = ",(\\d+)-->")
                         .findAll(input = store.texts.getValue(note))
                         .map {
                             it.groupValues[1]
                         }.toList()
+                )
+            )
+        }
+
+    @Test
+    fun `a card answered while its choices are being made leaves the next card's own being made`() =
+        runTest(testDispatcher) {
+            val peruMade = CompletableDeferred<Unit>()
+            val chileMade = CompletableDeferred<Unit>()
+
+            val slow = object : LlmEngine by engine {
+                override fun generate(messages: List<ChatMessage>, options: GenerationOptions) = flow {
+                    val isPeru = "Lima" in messages.last().text
+                    if (isPeru) peruMade.await() else chileMade.await()
+                    emit(if (isPeru) WRONG_PERU else WRONG_CHILE)
+                }
+            }
+
+            val viewModel = started(choicesEngine = slow)
+            viewModel.onIntent(StudyIntent.OnReveal)
+            viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
+            advanceUntilIdle()
+
+            peruMade.complete(Unit)
+            advanceUntilIdle()
+            val meanwhile = viewModel.state.value
+
+            chileMade.complete(Unit)
+            advanceUntilIdle()
+            val after = viewModel.state.value.shown
+
+            assertEquals(
+                listOf<Any?>("Santiago", true, null, false, true),
+                listOf(
+                    meanwhile.current?.answer,
+                    meanwhile.shown.isMakingChoices,
+                    meanwhile.shown.choices,
+                    after.isMakingChoices,
+                    after.choices?.options?.contains("Santiago")
                 )
             )
         }
@@ -138,7 +182,7 @@ class StudyViewModelTest : ViewModelTestBase() {
 
             viewModel.onIntent(StudyIntent.OnRewrite)
             advanceUntilIdle()
-            val proposed = viewModel.state.value.rewrite
+            val proposed = viewModel.state.value.shown.rewrite
                 ?.question
             viewModel.onIntent(StudyIntent.OnKeepCard)
             val kept = store.texts.getValue(note)
@@ -196,7 +240,8 @@ class StudyViewModelTest : ViewModelTestBase() {
 
     private fun TestScope.started(
         deck: String = DECK,
-        others: Map<RelativePath, String> = emptyMap()
+        others: Map<RelativePath, String> = emptyMap(),
+        choicesEngine: LlmEngine = engine
     ): StudyViewModel {
         store.texts[note] = deck
         store.texts.putAll(others)
@@ -206,7 +251,7 @@ class StudyViewModelTest : ViewModelTestBase() {
             VAULT,
             ReadDeckUseCase(store),
             AnswerCardUseCase(store),
-            MakeChoicesUseCase(engine, GhostChoicesReader()),
+            MakeChoicesUseCase(choicesEngine, GhostChoicesReader()),
             RewriteCardUseCase(engine, GhostCardsReader()),
             ReplaceCardUseCase(store),
             FakeLocalCalendar(),

@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.charts.presentation.ChartsState
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -101,11 +102,7 @@ private fun Header(count: Int, find: String, onFind: (String) -> Unit, onCreate:
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Text(
-                pluralStringResource(Res.plurals.charts_count, count, count),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(pluralStringResource(Res.plurals.charts_count, count, count))
         }
 
         NotekeaTextField(
@@ -125,10 +122,9 @@ private fun ChartsGrid(state: ChartsState, actions: ChartCardActions) {
     val isNoneFound = found.isEmpty() && state.find.isNotBlank()
 
     if (isNoneFound) {
-        Text(
+        NotekeaMutedText(
             stringResource(resource = Res.string.charts_found_none, state.find.trim()),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.bodyMedium
         )
 
         return

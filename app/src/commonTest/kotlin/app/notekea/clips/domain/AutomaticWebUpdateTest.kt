@@ -1,5 +1,6 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.preferences.domain.AppPreferences
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
@@ -12,7 +13,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -20,11 +20,7 @@ import kotlin.time.Instant
 /** When the web sources are updated on their own. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AutomaticWebUpdateTest {
-    private var now = Instant.parse("2026-11-13T09:00:00Z")
-
-    private val clock = object : Clock {
-        override fun now(): Instant = now
-    }
+    private val clock = FakeClock(Instant.parse("2026-11-13T09:00:00Z"))
 
     private val calendar = FakeLocalCalendar()
 
@@ -43,7 +39,7 @@ class AutomaticWebUpdateTest {
         val never = automatic.daysSinceLast("/vault")
         automatic.done("/vault")
         val today = automatic.daysSinceLast("/vault")
-        now = Instant.parse("2026-11-16T09:00:00Z")
+        clock.currentTime = Instant.parse("2026-11-16T09:00:00Z")
 
         assertEquals(
             listOf(null, 0, 3),
@@ -75,7 +71,7 @@ class AutomaticWebUpdateTest {
         runCurrent()
         val never = turns
 
-        store.save(AppPreferences(webUpdate = WebUpdateEvery.WEEKLY))
+        store.update { it.copy(webUpdate = WebUpdateEvery.WEEKLY) }
         advanceTimeBy(1.hours)
         runCurrent()
         val first = turns
@@ -84,12 +80,12 @@ class AutomaticWebUpdateTest {
         runCurrent()
         val retried = turns
 
-        now += 6.days
+        clock.currentTime += 6.days
         advanceTimeBy(1.hours)
         runCurrent()
         val beforeAWeek = turns
 
-        now += 1.days
+        clock.currentTime += 1.days
         advanceTimeBy(1.hours)
         runCurrent()
         job.cancel()
@@ -104,7 +100,7 @@ class AutomaticWebUpdateTest {
     @Test
     fun `the days since the last update are the person's own days`() = runTest {
         calendar.offsetHours = -5
-        now = Instant.parse("2026-11-13T03:00:00Z")
+        clock.currentTime = Instant.parse("2026-11-13T03:00:00Z")
 
         val automatic = AutomaticWebUpdate(
             FakeAppPreferencesStore(AppPreferences()),
@@ -114,7 +110,7 @@ class AutomaticWebUpdateTest {
         )
 
         automatic.done("/vault")
-        now = Instant.parse("2026-11-13T06:00:00Z")
+        clock.currentTime = Instant.parse("2026-11-13T06:00:00Z")
 
         assertEquals(
             1,

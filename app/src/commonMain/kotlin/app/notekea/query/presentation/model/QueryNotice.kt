@@ -1,6 +1,7 @@
 package app.notekea.query.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.query.domain.QueryTranslation
 
 sealed interface QueryNotice {
     /** The query is now a block at the end of the note at [path]. */
@@ -12,21 +13,6 @@ sealed interface QueryNotice {
     /** The note could not be written, as when it changed meanwhile. */
     data object WriteFailed : QueryNotice
 
-    /** The description named [property], which no note has; [suggestions] are the closest the vault has. */
-    data class UnknownProperty(
-        val property: String,
-        val suggestions: List<String>
-    ) : QueryNotice
-
-    /** The description named [folder], which the vault lacks; [suggestions] are the closest folders. */
-    data class UnknownFolder(
-        val folder: String,
-        val suggestions: List<String>
-    ) : QueryNotice
-
-    /** No chat model is in use to read a description. */
-    data object NoModel : QueryNotice
-
-    /** The model failed or wrote no query. */
-    data object NotUnderstood : QueryNotice
+    /** The description could not become a query. */
+    data class NotTranslated(val failure: QueryTranslation.Failure) : QueryNotice
 }

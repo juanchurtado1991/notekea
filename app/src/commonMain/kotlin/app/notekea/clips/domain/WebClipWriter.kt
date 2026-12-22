@@ -5,7 +5,9 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createUnderFreeName
+import app.notekea.core.notes.domain.fillCreated
 
 /**
  * Writes a clip to `Web sources/` under the first free name, numbered as every new note is ("Overview 1"); returns the
@@ -25,7 +27,8 @@ class WebClipWriter(
         ) ?: return null
 
         val text = WebClipNote.textOf(clip, today)
-        return path.takeIf { isFilled(vaultPath, path, text) }
+        val written = fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
+        return path.takeIf { written is Outcome.Success }
     }
 
     /** The page as the index of its folder of pages, both under a name no note or folder has yet. */
@@ -39,7 +42,7 @@ class WebClipWriter(
 
         val index = createdUnder(
             vaultPath,
-            WebClipSection.nameOf(done),
+            WebClipNote.nameOf(done.main.title),
             true
         ) ?: return null
 
@@ -54,8 +57,13 @@ class WebClipWriter(
         noteFileOperations.createFolder(vaultPath, folder)
 
         val isWritten = notes.all { (path, text) ->
-            val isCreated = path == index || isCreated(vaultPath, path)
-            isCreated && isFilled(vaultPath, path, text)
+            val written = if (path == index) {
+                fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
+            } else {
+                createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
+            }
+
+            written is Outcome.Success
         }
 
         return index.takeIf { isWritten }
@@ -86,16 +94,5 @@ class WebClipWriter(
         }
 
         return (created as? Outcome.Success)?.value
-    }
-
-    private suspend fun isCreated(vaultPath: String, path: RelativePath): Boolean =
-        noteFileOperations.createFile(vaultPath = vaultPath, path = path) is Outcome.Success
-
-    // A note the disk refused is not written: its empty file goes, and the dialog says so.
-    private suspend fun isFilled(vaultPath: String, path: RelativePath, text: String): Boolean {
-        val saved = noteContentStore.write(vaultPath, path, text)
-        if (saved is Outcome.Success) return true
-        noteFileOperations.deleteEmptyFile(vaultPath, path)
-        return false
     }
 }

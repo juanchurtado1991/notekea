@@ -2,11 +2,12 @@ package app.notekea.clips.domain
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.last
 
 /**
- * Clips a page and the pages it links under its own path ([SectionLinks]) one by one, reporting progress; a linked page
- * that fails is skipped and named, the main page must not fail. Notes are written only [withNotes], as hundreds of
- * pages take hours.
+ * Clips a page and the pages it links under its own path ([SectionLinks]) one by one, reporting progress, without what
+ * the site repeats on them ([WebClipSection.cleaned]); a linked page that fails is skipped and named, the main page
+ * must not fail. Notes are written only [withNotes], as hundreds of pages take hours.
  */
 class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
     operator fun invoke(
@@ -23,11 +24,7 @@ class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
                 SectionStep.Clipping(index, total, page)
             )
 
-            var last: ClipStep = ClipStep.Fetching
-
-            clipWebPage(url = page, withNotes = withNotes).collect { last = it }
-
-            when (val step = last) {
+            when (val step = clipWebPage(url = page, withNotes = withNotes).last()) {
                 is ClipStep.Done -> {
                     clips += step.clip
                 }
@@ -43,10 +40,12 @@ class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
             }
         }
 
+        val cleaned = WebClipSection.cleaned(clips)
+
         emit(
             SectionStep.Done(
-                clips.first(),
-                clips.drop(1),
+                cleaned.first(),
+                cleaned.drop(1),
                 skipped,
                 links.about
             )

@@ -40,9 +40,11 @@ class StudyContentTest {
                         "Tagus"
                     )
                 ),
-                choices = CardChoices(
-                    listOf("Douro", "Tagus", "Minho", "Sado"),
-                    1
+                ShownCard(
+                    choices = CardChoices(
+                        listOf("Douro", "Tagus", "Minho", "Sado"),
+                        1
+                    )
                 )
             )
         )
@@ -51,7 +53,7 @@ class StudyContentTest {
             intents += intent
 
             if (intent is StudyIntent.OnChoose) {
-                state = state.copy(chosen = intent.index, isShown = true)
+                state = state.copy(shown = state.shown.copy(chosen = intent.index, isAnswerShown = true))
             }
         }
 
@@ -145,7 +147,7 @@ class StudyContentTest {
                 .fetchSemanticsNodes()
                 .size
 
-            state = state.copy(isShown = true)
+            state = state.copy(shown = ShownCard(true))
             waitForIdle()
 
             onNodeWithText("“The 28 tram climbs to Alfama.”").assertExists()
@@ -173,7 +175,7 @@ class StudyContentTest {
         val intents = mutableListOf<StudyIntent>()
 
         var state by mutableStateOf(
-            StudyState(false, listOf(card), true)
+            StudyState(false, listOf(card), ShownCard(true))
         )
 
         setContent {
@@ -189,10 +191,13 @@ class StudyContentTest {
         onNodeWithText("Write it anew").performClick()
 
         state = state.copy(
-            rewrite = ProposedCard(
-                "Which tram goes up to Alfama?",
-                "The 28",
-                "The 28 tram climbs to Alfama."
+            shown = ShownCard(
+                true,
+                rewrite = ProposedCard(
+                    "Which tram goes up to Alfama?",
+                    "The 28",
+                    "The 28 tram climbs to Alfama."
+                )
             )
         )
 

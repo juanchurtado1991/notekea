@@ -5,6 +5,7 @@ import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -60,11 +61,11 @@ class ClipWebPageUseCase(
     }
 
     // A page served as Markdown (an llms.txt entry) is read as such; a web page goes to the extractor.
-    private fun extractedOf(page: FetchedPage): Outcome<Article, ClipError> {
+    private fun extractedOf(page: FetchedPage): Outcome<Article, PageProblem> {
         if (!MarkdownArticle.isMarkdown(page.html)) return extractor.extract(page)
 
         return MarkdownArticle.of(page.html)?.let { Outcome.Success(it) }
-            ?: Outcome.Failure(ClipError.NotArticle)
+            ?: Outcome.Failure(PageProblem.NOT_ARTICLE)
     }
 
     // "https://x.com/docs/a" read from "https://x.com/docs/a.md" when the site serves one; null when it does not.

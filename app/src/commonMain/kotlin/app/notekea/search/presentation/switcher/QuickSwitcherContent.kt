@@ -1,27 +1,23 @@
 package app.notekea.search.presentation.switcher
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPalette
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteItem
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaPaletteList
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTab
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabRow
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -48,7 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_HEIGHT_DP = 520
 private const val PREVIEW_WIDTH_DP = 760
 private const val RESULTS_MAX_HEIGHT_DP = 440
-private const val ROW_CONTENT_TYPE = "result"
 
 /**
  * The quick switcher palette while [QuickSwitcherState.isOpen]: tabs for names and content (Tab switches), the search
@@ -82,15 +77,7 @@ fun QuickSwitcherContent(
         state.query,
         { onIntent(QuickSwitcherIntent.OnQueryChange(it)) },
         stringResource(placeholderOf(state)),
-        { step ->
-            onIntent(
-                if (step > 0) {
-                    QuickSwitcherIntent.OnSelectNext
-                } else {
-                    QuickSwitcherIntent.OnSelectPrevious
-                }
-            )
-        },
+        { onIntent(QuickSwitcherIntent.OnSelectionMove(it)) },
         { onIntent(QuickSwitcherIntent.OnConfirm) },
         { onIntent(QuickSwitcherIntent.OnClose) },
         modifier,
@@ -135,11 +122,9 @@ private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherInte
 
 @Composable
 private fun ExactWordsNote() {
-    Text(
+    NotekeaMutedText(
         stringResource(Res.string.switcher_exact_words),
-        Modifier.padding(NotekeaDimensions.SpacingS),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        Modifier.padding(NotekeaDimensions.SpacingS)
     )
 }
 
@@ -189,40 +174,21 @@ private fun Results(
     selectedIndex: Int,
     onIntent: (QuickSwitcherIntent) -> Unit
 ) {
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(selectedIndex, rows) {
-        val visible = listState.layoutInfo.visibleItemsInfo
-
-        val isFullyVisible = visible.any { item ->
-            item.index == selectedIndex &&
-                item.offset >= 0 &&
-                item.offset + item.size <= listState.layoutInfo.viewportEndOffset
-        }
-
-        if (!isFullyVisible) listState.scrollToItem(selectedIndex)
-    }
-
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxWidth().heightIn(max = RESULTS_MAX_HEIGHT_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
-    ) {
-        itemsIndexed(
-            rows,
-            { _, row -> row.path.value },
-            { _, _ -> ROW_CONTENT_TYPE }
-        ) { index, row ->
-            NotekeaPaletteItem(
-                row.name,
-                { onIntent(QuickSwitcherIntent.OnRowClick(row.path)) },
-                titleHighlights = row.nameRanges,
-                detailHighlights = row.detailRanges,
-                selected = index == selectedIndex,
-                supportingText = row.folder,
-                detail = row.detail
-            )
-        }
+    NotekeaPaletteList(
+        rows,
+        selectedIndex,
+        RESULTS_MAX_HEIGHT_DP.dp,
+        { it.path.value }
+    ) { index, row ->
+        NotekeaPaletteItem(
+            row.name,
+            { onIntent(QuickSwitcherIntent.OnRowClick(row.path)) },
+            titleHighlights = row.nameRanges,
+            detailHighlights = row.detailRanges,
+            selected = index == selectedIndex,
+            supportingText = row.folder,
+            detail = row.detail
+        )
     }
 }
 

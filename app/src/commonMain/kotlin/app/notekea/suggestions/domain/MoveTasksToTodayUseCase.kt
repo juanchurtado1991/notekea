@@ -104,21 +104,12 @@ class MoveTasksToTodayUseCase(
     ): NoteRewrite? {
         val original = noteContentStore.read(vaultPath, today).orEmpty()
         val document = NoteDocument.fromText(original)
-        val kept = document.body.trimEnd()
-
-        val before = if (kept.isEmpty()) {
-            kept
-        } else {
-            kept + StringPatterns.NEW_LINE + StringPatterns.NEW_LINE
-        }
-
         val tasks = lines.joinToString(StringPatterns.NEW_LINE)
-        val body = before + tasks + StringPatterns.NEW_LINE
 
         val rewrite = NoteRewrite(
             today,
             original,
-            document.copy(body = body).toText()
+            document.withAppended(tasks).toText()
         )
 
         return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)

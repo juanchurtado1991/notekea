@@ -1,12 +1,12 @@
 package app.notekea.suggestions.di
 
+import app.notekea.core.domain.time.days
 import app.notekea.core.presentation.IntentTrail
 import app.notekea.suggestions.data.SettingsSuggestionMarksStore
 import app.notekea.suggestions.domain.FactCheck
 import app.notekea.suggestions.domain.FactLines
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.FolderChoice
-import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.ModelLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarksStore
@@ -18,7 +18,6 @@ import org.koin.dsl.module
 val suggestionsModule = module {
     factoryOf(::FindSuggestionsUseCase)
     factoryOf(::MoveTasksToTodayUseCase)
-    factoryOf(::LinkMentionsUseCase)
     factoryOf(::FactLines)
     factoryOf(::FactCheck)
     factoryOf(::FolderChoice)
@@ -35,14 +34,13 @@ val suggestionsModule = module {
             vaultPath = parameters.get(),
             findSuggestions = get(),
             moveTasksToToday = get(),
-            linkMentions = get(),
+            linkMention = get(),
             modelLooks = get(),
             marksStore = get(),
             preferencesStore = get(),
             noteTextCache = get(),
             vaultSettingsReader = get(),
-            clock = get(),
-            localCalendar = get(),
+            days = days(clock = get(), localCalendar = get()),
             dispatchers = get(),
             steps = IntentTrail.steps
         )

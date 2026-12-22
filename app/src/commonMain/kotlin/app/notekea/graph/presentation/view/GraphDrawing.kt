@@ -12,8 +12,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.graph.domain.GraphEdge
 import app.notekea.graph.presentation.model.GraphDot
-import app.notekea.graph.presentation.model.GraphLine
 
 private const val DIMMED = 0.18f
 private const val DEPTH_FADE = 0.2f
@@ -26,7 +26,7 @@ private const val LINK_WIDTH = 1.4f
 private const val RELATED_WIDTH = 1.2f
 private val RELATED_DASH = floatArrayOf(4f, 6f)
 
-internal fun DrawScope.drawLines(lines: List<GraphLine>, paint: GraphPaint) {
+internal fun DrawScope.drawLines(lines: List<GraphEdge>, paint: GraphPaint) {
     lines.forEach { line ->
         val start = paint.places[line.first]
         val end = paint.places[line.second]

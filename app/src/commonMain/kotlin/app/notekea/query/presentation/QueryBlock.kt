@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.NotekeaChip
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMarkdown
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -134,11 +135,7 @@ private fun Chips(query: VaultQuery, count: Int?) {
         query.filters.forEach { NotekeaChip(filterLabel(it)) }
 
         count?.let {
-            Text(
-                noteCountLabel(it),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(noteCountLabel(it))
         }
     }
 }
@@ -158,15 +155,13 @@ private fun FoundRows(query: VaultQuery, result: QueryResult, onIntent: (QueryIn
         }
 
     if (result.rows.size > MAX_ROWS) {
-        Text(
+        NotekeaMutedText(
             stringResource(
                 resource = Res.string.query_more_rows,
                 MAX_ROWS,
                 result.rows.size
             ),
-            Modifier.padding(NotekeaDimensions.SpacingS),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            Modifier.padding(NotekeaDimensions.SpacingS)
         )
     }
 }

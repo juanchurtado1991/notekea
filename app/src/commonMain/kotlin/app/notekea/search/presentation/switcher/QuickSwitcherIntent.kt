@@ -35,7 +35,6 @@ sealed interface QuickSwitcherIntent {
 
     data class OnRowClick(val path: RelativePath) : QuickSwitcherIntent
 
-    data object OnSelectNext : QuickSwitcherIntent
-
-    data object OnSelectPrevious : QuickSwitcherIntent
+    /** Up or Down in the palette: the selection moves by [step], wrapping around. */
+    data class OnSelectionMove(val step: Int) : QuickSwitcherIntent
 }
