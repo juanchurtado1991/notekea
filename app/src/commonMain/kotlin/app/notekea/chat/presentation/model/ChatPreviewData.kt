@@ -37,7 +37,7 @@ internal object ChatPreviewData {
         1,
         "How do I make the arepa dough?",
         ChatScope.VAULT,
-        ChatStep.DONE,
+        ChatStep.WRITING,
         "Mix the flour with warm water and salt [1], then rest it five minutes [2].",
         sources,
         null,

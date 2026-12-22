@@ -17,7 +17,7 @@ class SavedAnswerTest {
         1,
         "q libros tengo?",
         ChatScope.VAULT,
-        ChatStep.DONE,
+        ChatStep.WRITING,
         "Tienes 2 libros: Dune [1] y Sapiens [2].",
         listOf(
             source(1, "Books/Dune.md"),

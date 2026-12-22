@@ -1,5 +1,9 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.ChatError
+import app.notekea.chat.domain.answer.AnswerStep
+import app.notekea.chat.domain.writing.PageProgress
+import app.notekea.chat.presentation.viewmodel.stopped
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
@@ -50,6 +54,18 @@ class AgentEntryStepsTest {
         assertEquals(
             listOf(TurnOutcome.NOT_FOUND, "", TurnOutcome.NOT_FOUND, ""),
             endedOn(summary = " ") + endedOn(AnswerPrompt.NOT_FOUND)
+        )
+    }
+
+    // A clip stopped at 30 of 176 and started again showed the old count first.
+    @Test
+    fun `a turn stopped or failed says no more how far it was`() {
+        val clipping = asked.copy(answer = "So far", progress = PageProgress(30, 176))
+        val failed = clipping.after(AnswerStep.Failed(ChatError.Search))
+
+        assertEquals(
+            listOf(null, null, "So far", TurnOutcome.STOPPED),
+            listOf(failed.progress, clipping.stopped().progress, clipping.stopped().answer, clipping.stopped().outcome)
         )
     }
 

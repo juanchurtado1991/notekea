@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.view
 
+import app.notekea.chat.presentation.model.ChatIntent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -69,12 +70,9 @@ private const val LEFT_OUT_ALPHA = 0.45f
  */
 @Composable
 internal fun ChatActionCard(
+    entryId: Long,
     action: ChatAction,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    onUndo: () -> Unit,
-    onPlace: (step: Int, folder: RelativePath) -> Unit = { _, _ -> },
-    onToggle: (step: Int) -> Unit = {}
+    onIntent: (ChatIntent) -> Unit
 ) {
     val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
@@ -109,13 +107,13 @@ internal fun ChatActionCard(
 
             StepLine(
                 step,
-                { folder: RelativePath -> onPlace(index, folder) }.takeIf {
+                { folder: RelativePath -> onIntent(ChatIntent.OnActionPlace(entryId, index, folder)) }.takeIf {
                     isProposed &&
                         isChecked &&
                         NewNotePlace.isChosenFor(step)
                 },
                 isChecked.takeIf { isChoosing },
-                { onToggle(index) }
+                { onIntent(ChatIntent.OnActionStepToggle(entryId, index)) }
             )
         }
 
@@ -132,9 +130,9 @@ internal fun ChatActionCard(
             CardFooter(
                 status,
                 action.chosen.size to action.steps.size,
-                onConfirm,
-                onCancel,
-                onUndo
+                { onIntent(ChatIntent.OnActionConfirm(entryId)) },
+                { onIntent(ChatIntent.OnActionCancel(entryId)) },
+                { onIntent(ChatIntent.OnActionUndo(entryId)) }
             )
         }
     }
@@ -486,9 +484,8 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
 private fun ChatActionCardPreview() {
     NotekeaPreviewThemes {
         ChatActionCard(
+            1,
             ChatPreviewData.proposed,
-            {},
-            {},
             {}
         )
     }

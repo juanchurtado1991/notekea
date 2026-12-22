@@ -26,12 +26,6 @@ internal class ChatModelCheck(
         host.reduce { it.copy(model = status) }
     }
 
-    /** What a failed answer says of the model, when it is the model's failure. */
-    fun noteOf(error: ChatError) {
-        val model = (error as? ChatError.Model)?.error ?: return
-        host.reduce { it.copy(model = ModelReadiness.of(model)) }
-    }
-
     /**
      * Notes a turn that ended with [error]: a model that answers again after failing makes the chat ready; a missing or
      * too-big model stays as found.

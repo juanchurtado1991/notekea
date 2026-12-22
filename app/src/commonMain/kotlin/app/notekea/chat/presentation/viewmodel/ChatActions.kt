@@ -9,7 +9,6 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.toggled
-import app.notekea.core.notes.domain.NoteEntry
 
 /** The action card for [ChatViewModel]: its steps left out or placed, Do it, Cancel and Undo. */
 internal class ChatActions(
@@ -20,7 +19,7 @@ internal class ChatActions(
     private val undoing = mutableSetOf<Long>()
 
     /** Do it: the card's steps are carried out; the first note made opens. */
-    suspend fun confirm(entry: ChatEntry, notes: Collection<NoteEntry>) {
+    suspend fun confirm(entry: ChatEntry) {
         val proposed = entry.proposed ?: return
         if (proposed.chosen.isEmpty()) return
 
@@ -30,7 +29,7 @@ internal class ChatActions(
         host.update(entry.id) { it.copy(action = action.copy(ActionStatus.RUNNING)) }
 
         when (
-            val done = actionRunner.run(vaultPath, action.steps, notes)
+            val done = actionRunner.run(vaultPath, action.steps, host.notes)
         ) {
             is Outcome.Success -> {
                 host.update(entry.id) {

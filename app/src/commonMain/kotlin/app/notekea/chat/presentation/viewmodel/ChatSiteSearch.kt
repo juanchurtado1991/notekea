@@ -22,7 +22,6 @@ internal class ChatSiteSearch(
     private val answerFromPages: AnswerFromPagesUseCase,
     private val host: ChatHost,
     private val onAnswered: () -> Unit,
-    private val onModelFailed: (ChatError) -> Unit,
     private val sourceSites: SourceSites
 ) {
     /** What [intent] asks of the search; the work it starts, which Stop and Clear end, when it writes an answer. */
@@ -132,7 +131,8 @@ internal class ChatSiteSearch(
                 answerFromPages(question = entry.question, pages = clipped).collect { step ->
                     if (step is AnswerStep.Failed) {
                         failure = step.error
-                        onModelFailed(step.error)
+                        // A clip's model failure shows on the model as a turn's does.
+                        host.noteFailure(step.error)
                     }
 
                     if (step !is AnswerStep.Writing) return@collect

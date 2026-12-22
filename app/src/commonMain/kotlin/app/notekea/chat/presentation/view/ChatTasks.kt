@@ -36,7 +36,7 @@ internal fun ChatTasks(
     onMemoryForget: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val isGoing = entry.isAnswering && entry.step != ChatStep.DONE
+    val isGoing = entry.isAnswering
 
     // A line of the memory the task matched stays in sight, with its Forget.
     val (memory, moves) = entry.moves.partition { it.move == MemoryLines.MOVE }

@@ -1,11 +1,11 @@
 package app.notekea.chat.presentation
 
+import app.notekea.core.presentation.ViewModelHost
+import co.touchlab.kermit.Logger
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.presentation.model.ChatEffect
@@ -18,9 +18,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -76,7 +74,7 @@ class CompactionOnceTest {
             history,
             ConversationMemory(CompactChatUseCase(engine)),
             Clock.System,
-            host
+            ChatHost(host, Logger.withTag("test"))
         )
 
         host.state.value = ChatState(keeping.load())
@@ -99,7 +97,7 @@ class CompactionOnceTest {
             it,
             "question $it",
             ChatScope.VAULT,
-            ChatStep.DONE,
+            ChatStep.WRITING,
             "A long answer about the notes. ".repeat(20),
             emptyList(),
             null,
@@ -108,12 +106,8 @@ class CompactionOnceTest {
         )
     }
 
-    private class Host(private val scope: CoroutineScope) : ChatHost {
+    private class Host(private val scope: CoroutineScope) : ViewModelHost<ChatState, ChatEffect> {
         override val state = MutableStateFlow(ChatState())
-        override val notes: Collection<NoteEntry> = emptyList()
-        override val charts: Collection<RelativePath> = emptyList()
-        override val activeNote: RelativePath? = null
-        override val working: WorkContext? = null
 
         override fun reduce(
             transform: (ChatState) -> ChatState
@@ -121,11 +115,10 @@ class CompactionOnceTest {
 
         override fun emit(effect: ChatEffect) = Unit
 
-        override fun launch(block: suspend () -> Unit): Job = scope.launch { block() }
-
-        override fun update(id: Long, change: (ChatEntry) -> ChatEntry) = Unit
-
-        override fun follow(id: Long, step: AnswerStep) = Unit
+        override fun launch(
+            onError: ((Throwable) -> Unit)?,
+            block: suspend () -> Unit
+        ): Job = scope.launch { block() }
     }
 
     private companion object {

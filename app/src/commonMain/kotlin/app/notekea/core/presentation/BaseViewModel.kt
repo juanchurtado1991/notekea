@@ -65,18 +65,18 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
         block
     )
 
-    /** This ViewModel as a [ViewModelHost] whose [ViewModelHost.launch] hands failures to [onError]. */
-    protected fun hostOf(onError: (Throwable) -> Unit): ViewModelHost<S, E> = object : ViewModelHost<S, E> {
+    /** This ViewModel as a [ViewModelHost] whose [ViewModelHost.launch] hands failures to [onUnhandled] by default. */
+    protected fun hostOf(onUnhandled: (Throwable) -> Unit): ViewModelHost<S, E> = object : ViewModelHost<S, E> {
         override val state: StateFlow<S> get() = this@BaseViewModel.state
 
         override fun reduce(transform: (S) -> S) = this@BaseViewModel.reduce(transform)
 
         override fun emit(effect: E) = this@BaseViewModel.emit(effect)
 
-        override fun launch(block: suspend () -> Unit): Job = launchGuarded(
-            onError,
-            block
-        )
+        override fun launch(
+            onError: ((Throwable) -> Unit)?,
+            block: suspend () -> Unit
+        ): Job = launchGuarded(onError ?: onUnhandled, block)
     }
 
     protected fun reduce(transform: (S) -> S) {

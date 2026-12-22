@@ -20,8 +20,11 @@ internal class ChatAnswering(
     /** [entry] answered, the loop working on [task]: their own message, or the request a button they chose words. */
     suspend fun answer(entry: ChatEntry, task: TurnTask) {
         val id = entry.id
-        val asked = followedOf(entry, task)
-        val replaced = if (asked != task) replacedBefore(id) else null
+        val (asked, follows) = entry.follows?.let { task to it } ?: followedOf(entry, task)
+
+        // The card of the request gone on with, if it still waits, is replaced by the one this turn makes: else "créala"
+        // with it waiting is told it was proposed already, and nothing is made.
+        val replaced = follows?.takeIf { markOf(it, ActionStatus.PROPOSED, ActionStatus.REPLACED) }
         val history = keeping.historyBefore(id)
         val openNote = entry.place ?: host.activeNote
 
@@ -34,8 +37,8 @@ internal class ChatAnswering(
                 history,
                 keeping.lastNotesBefore(id),
                 keeping.lastPropertiesBefore(id),
-                if (asked != task) stepsBefore(id, ActionStatus.DONE) else emptyList(),
-                if (replaced != null) stepsBefore(id, ActionStatus.REPLACED) else emptyList(),
+                stepsOf(ActionStatus.DONE, follows),
+                stepsOf(ActionStatus.REPLACED, replaced),
                 openNote,
                 notesOf(entry.scope, host.notes, openNote)
             )
@@ -69,9 +72,10 @@ internal class ChatAnswering(
 
     // A message that only goes on with the request before it ("créala") is worked on with that
     // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file. One
-    // that asks to keep the answer before it ("ok save that") does what Save as note does.
-    private suspend fun followedOf(entry: ChatEntry, task: TurnTask): TurnTask {
-        if (task.choice != null || task.text != entry.question) return task
+    // that asks to keep the answer before it ("ok save that") does what Save as note does. With it, the turn gone on
+    // with, null for none.
+    private suspend fun followedOf(entry: ChatEntry, task: TurnTask): Pair<TurnTask, Long?> {
+        if (task.choice != null || task.text != entry.question) return task to null
         val earlier = keeping.lastKeptBefore(entry.id)
 
         // A request that only showed a note is not gone on with: "conecta las notas relacionadas" after "abre la nota
@@ -82,13 +86,14 @@ internal class ChatAnswering(
             ?: savedOf(entry.question, earlier)
             ?: router.requestOf(task, going?.task)
 
-        if (asked != task) host.update(entry.id) { it.copy(task = asked) }
-        return asked
+        val follows = earlier?.id.takeIf { asked != task }
+        host.update(entry.id) { it.copy(task = asked, follows = follows) }
+        return asked to follows
     }
 
-    // The steps of the card of the request before [id], when it stands as [status].
-    private fun stepsBefore(id: Long, status: ActionStatus): List<ActionStep> = keeping
-        .lastKeptBefore(id)
+    // The steps of the card of turn [id], when it stands as [status].
+    private fun stepsOf(status: ActionStatus, id: Long?): List<ActionStep> = id
+        ?.let { host.state.value.entryOf(it) }
         ?.action
         ?.takeIf { it.status == status }
         ?.steps
@@ -107,21 +112,6 @@ internal class ChatAnswering(
         val kept = earlier?.takeIf { SavedAnswer.isKeepable(it) } ?: return null
         val isAsked = router.isSaveAsked(message, kept.answer)
         return SavedAnswer.requestOf(request = message, entry = kept).takeIf { isAsked }
-    }
-
-    // The card of the request entry [id] goes on with, if it still waits, is replaced by the one this turn makes:
-    // else "créala" with it waiting is told it was proposed already, and nothing is made.
-    // Its id, or null when it waits no more (done meanwhile, or none).
-    private fun replacedBefore(id: Long): Long? {
-        val earlier = keeping.lastKeptBefore(id) ?: return null
-
-        val isReplaced = markOf(
-            earlier.id,
-            ActionStatus.PROPOSED,
-            ActionStatus.REPLACED
-        )
-
-        return earlier.id.takeIf { isReplaced }
     }
 
     // Entry [id]'s card marked [to], only if it is [from] as it stands now (a Do it may have run meanwhile).

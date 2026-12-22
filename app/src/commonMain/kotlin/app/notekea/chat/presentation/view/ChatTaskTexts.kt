@@ -43,7 +43,7 @@ internal fun stepTextOf(step: ChatStep): String = when (step) {
     ChatStep.PLANNING -> replyString(Res.string.chat_step_planning)
     ChatStep.COMPOSING -> replyString(Res.string.chat_step_composing)
     ChatStep.WORKING -> replyString(Res.string.chat_step_working)
-    ChatStep.WRITING, ChatStep.DONE -> replyString(Res.string.chat_step_writing)
+    ChatStep.WRITING -> replyString(Res.string.chat_step_writing)
 }
 
 /** A move by what it does: a look-up named by its tool, else a change prepared, a look, or a figure worked out. */

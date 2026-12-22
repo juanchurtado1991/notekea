@@ -27,8 +27,7 @@ class ChatTasksTest {
             true
         )
 
-        val entry = ChatPreviewData.writing.copy(
-            step = ChatStep.DONE,
+        val entry = ChatPreviewData.answered.copy(
             passed = listOf(ChatStep.PLANNING),
             moves = listOf(read, read, read, written),
             goal = ChatGoal.WRITE
@@ -55,8 +54,7 @@ class ChatTasksTest {
     // The review of 2026-12-07: a greeting got "What I did · 2 steps". A reply that made no move folds nothing.
     @Test
     fun `a reply that made no move shows no steps`() = runComposeUiTest {
-        val entry = ChatPreviewData.writing.copy(
-            step = ChatStep.DONE,
+        val entry = ChatPreviewData.answered.copy(
             passed = listOf(ChatStep.PLANNING, ChatStep.WRITING)
         )
 

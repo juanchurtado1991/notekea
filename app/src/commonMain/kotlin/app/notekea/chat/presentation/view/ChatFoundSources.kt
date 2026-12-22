@@ -1,5 +1,8 @@
 package app.notekea.chat.presentation.view
 
+import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.presentation.model.ChatIntent
+import app.notekea.chat.presentation.model.ChatPreviewData
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,15 +49,14 @@ private const val INITIAL_DP = 18
  */
 @Composable
 internal fun ChatFoundSources(
-    sources: List<FoundSource>,
-    picked: Set<String>,
-    omitted: Int,
-    onToggle: (String) -> Unit,
-    onTrust: (domain: String, isTrusted: Boolean) -> Unit,
-    onRead: () -> Unit,
-    modifier: Modifier = Modifier
+    entry: ChatEntry,
+    onIntent: (ChatIntent) -> Unit
 ) {
-    NotekeaCard(modifier.fillMaxWidth()) {
+    val sources = entry.foundSources
+    val picked = entry.pickedSources
+    val omitted = entry.omittedSources
+
+    NotekeaCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             Text(
                 replyString(Res.string.chat_sources_found, sources.size),
@@ -68,8 +70,8 @@ internal fun ChatFoundSources(
                 SourceRow(
                     source,
                     source.result.url in picked,
-                    { onToggle(source.result.url) },
-                    { onTrust(source.result.domain, it) }
+                    { onIntent(ChatIntent.OnSourceToggle(entry.id, source.result.url)) },
+                    { onIntent(ChatIntent.OnSourceTrust(source.result.domain, it)) }
                 )
             }
 
@@ -88,7 +90,7 @@ internal fun ChatFoundSources(
 
                 NotekeaButton(
                     replyString(Res.string.chat_sources_read, picked.size),
-                    onRead,
+                    { onIntent(ChatIntent.OnSourcesRead(entry.id)) },
                     enabled = picked.isNotEmpty(),
                     style = NotekeaButtonStyle.PRIMARY
                 )
@@ -176,20 +178,20 @@ private fun Initial(domain: String) {
 private fun ChatFoundSourcesPreview() {
     NotekeaPreviewThemes {
         ChatFoundSources(
-            listOf(
-                FoundSource(
-                    WebResult("Tomato under glass", "https://www.fao.org/tomato", ""),
-                    SourceTrust.Trust.TRUSTED
+            ChatPreviewData.answered.copy(
+                foundSources = listOf(
+                    FoundSource(
+                        WebResult("Tomato under glass", "https://www.fao.org/tomato", ""),
+                        SourceTrust.Trust.TRUSTED
+                    ),
+                    FoundSource(
+                        WebResult("Drip irrigation", "https://www.ucr.ac.cr/drip", ""),
+                        SourceTrust.Trust.NEW
+                    )
                 ),
-                FoundSource(
-                    WebResult("Drip irrigation", "https://www.ucr.ac.cr/drip", ""),
-                    SourceTrust.Trust.NEW
-                )
+                pickedSources = setOf("https://www.fao.org/tomato"),
+                omittedSources = 2
             ),
-            setOf("https://www.fao.org/tomato"),
-            2,
-            {},
-            { _, _ -> },
             {}
         )
     }

@@ -8,12 +8,10 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.Job
 
 /**
  * How [ChatViewModel] starts a turn: what is typed, a reply to a question back, a button's request or a Retry, each
- * a new entry answered by [answering]. [launchTurn] starts its work with the given failure handler, [log] logs one,
- * [onEnded] is told of each turn answered as it ended.
+ * a new entry answered by [answering]. [onEnded] is told of each turn answered as it ended.
  */
 internal class ChatAsking(
     private val host: ChatHost,
@@ -22,8 +20,6 @@ internal class ChatAsking(
     private val siteSearch: ChatSiteSearch,
     private val attaching: ChatAttaching,
     private val work: ChatTurnWork,
-    private val launchTurn: (onError: (Throwable) -> Unit, block: suspend () -> Unit) -> Job,
-    private val log: (throwable: Throwable, message: String) -> Unit,
     private val onEnded: (entry: ChatEntry?) -> Unit
 ) {
     // The turns read from the history take the ids below it ([ChatKeeping.load]), however late the read ends.
@@ -105,7 +101,7 @@ internal class ChatAsking(
             )
         }
 
-        askAfter(failed, failed.task, failed.question)
+        askAfter(failed, failed.task, failed.question, failed.follows)
     }
 
     // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
@@ -144,7 +140,12 @@ internal class ChatAsking(
      * [task] asked of the note or folder [from] was asked of, though another note is open now; a turn of an earlier
      * session no longer knows its note, and is asked of the whole vault. [message] is what it shows.
      */
-    fun askAfter(from: ChatEntry, task: TurnTask, message: String = task.text) {
+    fun askAfter(
+        from: ChatEntry,
+        task: TurnTask,
+        message: String = task.text,
+        follows: Long? = null
+    ) {
         val isPlaceKnown = from.scope == ChatScope.VAULT || from.place != null
 
         ask(
@@ -152,7 +153,8 @@ internal class ChatAsking(
             if (isPlaceKnown) from.scope else ChatScope.VAULT,
             from.scopeName.takeIf { isPlaceKnown },
             from.place,
-            task
+            task,
+            follows
         )
     }
 
@@ -162,7 +164,8 @@ internal class ChatAsking(
         scope: ChatScope,
         scopeName: String?,
         place: RelativePath?,
-        task: TurnTask = TurnTask(message)
+        task: TurnTask = TurnTask(message),
+        follows: Long? = null
     ) {
         val id = newId()
 
@@ -178,13 +181,14 @@ internal class ChatAsking(
             null,
             place = place,
             language = keeping.languageOf(message, id),
-            task = task
+            task = task,
+            follows = follows
         )
 
         host.reduce { it.copy(it.entries + entry) }
         keeping.keep()
 
-        val turn = launchTurn({ failed(id, it) }) {
+        val turn = host.launch({ failed(id, it) }) {
             keeping.compactIfIdle()
             answering.answer(entry, task)
             onEnded(host.state.value.entryOf(id))
@@ -203,10 +207,10 @@ internal class ChatAsking(
             .entryOf(id = id)
             ?.isAnswering == true
         val message = if (isAnswering) UNEXPECTED_ERROR_MESSAGE else AFTER_TURN_FAILED_MESSAGE
-        log(throwable, message)
+        host.logger.e(throwable) { message }
 
         if (isAnswering) {
-            host.update(id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
+            host.update(id) { it.ended(TurnOutcome.FAILED) }
         }
 
         keeping.save()

@@ -28,7 +28,8 @@ import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.presentation.ResourceReplyLines
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import org.koin.core.module.dsl.factoryOf
-import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 /** The chat: the agent's loop on the whole vault, answers from a note or a folder, and its panel. */
@@ -37,17 +38,7 @@ val chatModule = module {
     factoryOf(::PassageSearch)
     factoryOf(::CheckPlanUseCase)
 
-    factory {
-        ComposeNotesUseCase(
-            llmEngine = get(),
-            noteTextCache = get(),
-            notesReader = get(),
-            clipper = get(),
-            cardMaker = get(),
-            chartMaker = get()
-        )
-    }
-
+    factoryOf(::ComposeNotesUseCase)
     factoryOf(::ConverseUseCase)
     factoryOf(::AnswerFromPagesUseCase)
     factoryOf(::VaultGuide)
@@ -61,7 +52,7 @@ val chatModule = module {
         )
     }
 
-    factoryOf(::PagePassages)
+    singleOf(::PagePassages)
     factoryOf(::LoopTools)
     factory { get<LoopTools>().toolsets() }
     factoryOf(::TaskFramer)
@@ -95,27 +86,5 @@ val chatModule = module {
     factory<ModelJson> { GhostModelJson() }
     single<HelpGuideSource> { BundledHelpGuideSource(dispatchers = get()) }
 
-    viewModel { parameters ->
-        ChatViewModel(
-            vaultPath = parameters.get(),
-            converse = get(),
-            answerHelp = get(),
-            describeVault = get(),
-            conventions = get(),
-            compactChat = get(),
-            actionRunner = get(),
-            localCalendar = get(),
-            clock = get(),
-            historyStore = get(),
-            clipboard = get(),
-            llmEngine = get(),
-            answerFromPages = get(),
-            runTurn = get(),
-            router = get(),
-            preferencesStore = get(),
-            replyLines = get(),
-            sourceSites = get(),
-            documentReader = get()
-        )
-    }
+    viewModelOf(::ChatViewModel)
 }

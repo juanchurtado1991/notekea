@@ -78,6 +78,8 @@ data class ChatEntry(
     val language: ReplyLanguage = ReplyLanguage.of(question),
     // The request the loop worked on: the question, unless a button or an earlier question back worded it.
     val task: TurnTask = TurnTask(question),
+    // The turn this one goes on with, whose card its own replaces; a Retry goes on with it too.
+    val follows: Long? = null,
     // What the turn asked the person back, which the next message answers.
     val askedBack: String? = null,
     // What the turn sets out to do, the title of its folded steps; null until routed, and for an earlier session.
@@ -136,7 +138,7 @@ data class ChatEntry(
             id,
             turn.question,
             turn.scope,
-            ChatStep.DONE,
+            ChatStep.WRITING,
             turn.answer,
             turn.sources,
             pages = turn.pages,

@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.answer.AnswerCitations
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.presentation.model.ChatEntry
@@ -16,33 +17,29 @@ internal fun ChatEntry.after(step: AnswerStep): ChatEntry = when (step) {
     }
 
     is AnswerStep.Done -> {
-        copy(
-            step = ChatStep.DONE,
-            answer = step.answer.text,
-            sources = step.answer.sources,
-            outcome = TurnOutcome.ANSWERED
-        )
+        ended(TurnOutcome.ANSWERED).copy(answer = step.answer.text, sources = step.answer.sources)
     }
 
     is AnswerStep.Failed -> {
-        copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED, error = step.error)
+        ended(TurnOutcome.FAILED).copy(error = step.error)
     }
 }
 
 /** The entry over, on [outcome]; what it said is set beside. */
-internal fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
-    step = ChatStep.DONE,
-    progress = null,
-    outcome = outcome
-)
+internal fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(progress = null, outcome = outcome)
+
+/** This answer stopped where it was: its text so far stays, with the citations it already holds. */
+internal fun ChatEntry.stopped(): ChatEntry {
+    val kept = AnswerCitations.of(answer, sources)
+    return ended(TurnOutcome.STOPPED).copy(answer = kept.text, sources = kept.sources)
+}
 
 /**
- * The entry after [change], remembering the step it left when it moved on to another, so the chat lists what was done
+ * The entry after [change], remembering the step it left when it moved on to another or ended, so the chat lists what was done
  * with a check and what is going on under it.
  */
 internal fun ChatEntry.changedBy(change: (ChatEntry) -> ChatEntry): ChatEntry {
     val changed = change(this)
-    val isSameStep = changed.step == step || step == ChatStep.DONE
-    if (isSameStep) return changed
-    return changed.copy(passed = changed.passed + step)
+    val hasLeft = isAnswering && (changed.step != step || !changed.isAnswering)
+    return if (hasLeft) changed.copy(passed = changed.passed + step) else changed
 }

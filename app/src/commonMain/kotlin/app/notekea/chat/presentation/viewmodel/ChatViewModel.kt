@@ -5,8 +5,6 @@ import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.NewNotePlace
-import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.chat.domain.replies.ConverseUseCase
@@ -24,12 +22,10 @@ import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.logging.domain.TextClipboard
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
-import app.notekea.core.presentation.ViewModelHost
 import kotlin.time.Clock
 
 /**
@@ -58,31 +54,10 @@ class ChatViewModel(
     documentReader: DocumentReader
 ) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(ChatState()) {
 
-    private val host = object :
-        ChatHost,
-        ViewModelHost<ChatState, ChatEffect> by hostOf(
-            {
-                logger.e(it) { UNEXPECTED_ERROR_MESSAGE }
-            }
-        ) {
-        override val notes: Collection<NoteEntry> get() = this@ChatViewModel.notes
-        override var charts: Collection<RelativePath> = emptyList()
-        override val activeNote: RelativePath? get() = this@ChatViewModel.activeNote
-        override val working: WorkContext? get() = state.value.shared
-
-        override fun update(
-            id: Long,
-            change: (ChatEntry) -> ChatEntry
-        ) = this@ChatViewModel.update(id, change)
-
-        override fun follow(
-            id: Long,
-            step: AnswerStep
-        ) = this@ChatViewModel.follow(id, step)
-    }
-
-    private var notes: Collection<NoteEntry> = emptyList()
-    private var activeNote: RelativePath? = null
+    private val host = ChatHost(
+        hostOf { logger.e(it) { UNEXPECTED_ERROR_MESSAGE } },
+        logger
+    )
 
     private val modelCheck = ChatModelCheck(llmEngine, host)
 
@@ -104,8 +79,6 @@ class ChatViewModel(
         answerFromPages,
         host,
         keeping::save,
-        // A clip's model failure shows on the model as a turn's does.
-        modelCheck::noteOf,
         sourceSites
     )
 
@@ -147,10 +120,6 @@ class ChatViewModel(
         siteSearch,
         attaching,
         work,
-        { onError, block -> launchGuarded(onError, block) },
-        { throwable, message ->
-            logger.e(throwable) { message }
-        },
         { modelCheck.noteEnded(it?.error) }
     )
 
@@ -212,7 +181,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.FeedbackIntent -> {
-                EntryFeedback.on(intent, ::update, keeping::keep)
+                EntryFeedback.on(intent, host::update, keeping::keep)
             }
 
             is ChatIntent.CardIntent -> {
@@ -257,7 +226,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnNotesChange -> {
-                notes = intent.notes
+                host.notes = intent.notes
                 reduce { it.copy(folders = NewNotePlace.foldersOf(intent.notes, intent.folders)) }
                 host.charts = intent.charts
             }
@@ -275,7 +244,7 @@ class ChatViewModel(
     private fun handleCard(intent: ChatIntent.CardIntent) {
         when (intent) {
             is ChatIntent.OnActionConfirm -> {
-                changeKept(intent.id) { actions.confirm(it, notes) }
+                changeKept(intent.id) { actions.confirm(it) }
             }
 
             is ChatIntent.OnActionPlace -> {
@@ -310,12 +279,6 @@ class ChatViewModel(
         super.onCleared()
     }
 
-    // The turn is written to the history once, when its work ends.
-    private fun follow(id: Long, step: AnswerStep) {
-        update(id) { it.after(step) }
-        if (step is AnswerStep.Failed) modelCheck.noteOf(step.error)
-    }
-
     private fun clear() {
         work.endAll()
         keeping.clear()
@@ -327,7 +290,7 @@ class ChatViewModel(
     }
 
     private fun changeActiveNote(path: RelativePath?) {
-        activeNote = path
+        host.activeNote = path
 
         reduce {
             it.copy(
@@ -335,10 +298,6 @@ class ChatViewModel(
                 folderName = path?.parent?.takeUnless { folder -> folder.isRoot }?.name
             )
         }
-    }
-
-    private fun update(id: Long, change: (ChatEntry) -> ChatEntry) {
-        reduce { it.withEntry(id, change) }
     }
 
     private companion object {

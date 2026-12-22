@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.core.domain.Outcome
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
@@ -55,7 +56,8 @@ internal class ChatRemembering(
         )
 
         host.launch {
-            actionRunner.run(vaultPath, listOf(step), host.notes)
+            val done = actionRunner.run(vaultPath, listOf(step), host.notes)
+            if (done is Outcome.Failure) host.logger.w { "$NOT_KEPT_MESSAGE: ${done.error}" }
         }
     }
 
@@ -72,5 +74,9 @@ internal class ChatRemembering(
             entry,
             TurnTask(entry.question, pages = picked.map { it.result.url })
         )
+    }
+
+    private companion object {
+        const val NOT_KEPT_MESSAGE = "The chat's memory was not changed"
     }
 }
