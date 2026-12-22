@@ -39,9 +39,8 @@ import app.notekea.resources.related_open_beside
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * At the note's foot, "Related": a row per note related by meaning (name, folder, the passage that matched) with Open
- * to the side and Insert link on hover, a click opening it; or the error that keeps them from showing; then "Already
- * linked", folded unless opened. Left out while it has neither; [page] draws each item at the page's width.
+ * The note's Related items: notes related by meaning, or the error that hides them, then "Already linked", folded
+ * unless opened; omitted when it has neither.
  */
 fun LazyListScope.relatedItems(
     state: RelatedNotesState,
@@ -75,7 +74,6 @@ fun LazyListScope.relatedItems(
     linkedItems(state, onIntent, actions, page)
 }
 
-/** Why the related notes cannot show: the search model or the index failed. */
 @Composable
 private fun errorText(error: IndexRunError?): String? = when (error) {
     IndexRunError.Model -> stringResource(Res.string.related_error_model)
@@ -121,7 +119,6 @@ private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
     }
 }
 
-/** "Already linked", folded unless opened: the notes the open note links, each opening on a click. */
 private fun LazyListScope.linkedItems(
     state: RelatedNotesState,
     onIntent: (RelatedNotesIntent) -> Unit,

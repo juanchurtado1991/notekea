@@ -58,8 +58,8 @@ private const val PREVIEW_MONTH = 12
 private const val PREVIEW_YEAR = 2026
 
 /**
- * A note on the board in column [column]: a click opens it; a drag hands it to [drag], which draws it above the board
- * while it stays faint in its place, and [onDrop] gets the column it is dropped on. A value changed goes to [onChange].
+ * A note on the board in [column]: a click opens it; a drag hands it to [drag], which draws it above the board while it
+ * stays faint in place, and [onDrop] gets the column it lands on.
  */
 @Composable
 internal fun KanbanCard(
@@ -131,7 +131,7 @@ private suspend fun PointerInputScope.cardDrags(
     )
 }
 
-/** What a card shows: the note's name, its properties one per line, editable there, and tags. */
+/** A card's content: the note's name, its properties one per line (editable), and tags. */
 @Composable
 internal fun CardBody(
     card: BoardCard,
@@ -168,7 +168,7 @@ internal fun CardBody(
     }
 }
 
-/** A property: its type's icon and name, muted, then its value, changed in place. */
+/** A property: its type's icon and name, muted, then its value, editable in place. */
 @Composable
 private fun PropertyLine(property: NoteProperty, onChange: (NoteProperty) -> Unit) {
     val colors = MaterialTheme.colorScheme

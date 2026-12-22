@@ -12,7 +12,7 @@ class FakeWorkspaceStore : WorkspaceStore {
     val gate = Gate()
     val writeMillis = ArrayDeque<Long>()
 
-    /** Thrown by every write, as a bug in the store would. */
+    /** Thrown by every write when set. */
     var failure: Throwable? = null
 
     override suspend fun read(vaultPath: String): Workspace? {

@@ -1,6 +1,6 @@
 package app.notekea.editor.domain
 
-/** What [BlockReader] knows after a line of a note: whether a block starts there, and what decides it for the next. */
+/** What [BlockReader] knows after a line: whether a block starts there, and the state that decides the next. */
 internal data class LineRead(
     val opensBlock: Boolean = false,
     val hasContent: Boolean = false,

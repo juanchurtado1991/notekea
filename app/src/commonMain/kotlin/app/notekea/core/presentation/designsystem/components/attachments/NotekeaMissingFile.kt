@@ -28,8 +28,8 @@ private const val PREVIEW_PATH = "attachments/plate.png"
 private const val PREVIEW_TITLE = "This file is missing"
 
 /**
- * The place of a file a note embeds but that cannot be found: [title], the [path] as the note writes it, and a button
- * ([locateLabel]) to choose the file ([onLocate]), which then takes the embed's place.
+ * Placeholder for an embedded file that cannot be found, with a button to choose it, which then takes the embed's
+ * place.
  */
 @Composable
 fun NotekeaMissingFile(

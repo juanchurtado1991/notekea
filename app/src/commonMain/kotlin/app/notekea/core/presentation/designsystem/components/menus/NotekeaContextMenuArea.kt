@@ -46,9 +46,8 @@ private const val PREVIEW_ROW = "Right-click here"
 private const val PREVIEW_WIDTH_DP = 320
 
 /**
- * Wraps [content] with a context menu of [sections] that opens on a right click ([onOpenByPointer] runs first, to
- * select the clicked item), Shift+F10 or the Menu key; nested areas open only the innermost. Choosing an action closes
- * it unless it [NotekeaMenuItem.keepsMenuOpen]. With [takesFocus] false the keyboard stays where it was.
+ * Wraps [content] with a context menu that opens on right click ([onOpenByPointer] runs first), Shift+F10 or the Menu
+ * key; nested areas open only the innermost. With [takesFocus] false the keyboard stays where it was.
  */
 @Composable
 fun NotekeaContextMenuArea(
@@ -69,7 +68,7 @@ fun NotekeaContextMenuArea(
     )
 }
 
-/** A [NotekeaContextMenuArea] whose sections are built ([menu]) only while it is open, for lists of many rows. */
+/** A [NotekeaContextMenuArea] whose sections are built only while it is open, for lists of many rows. */
 @Composable
 fun NotekeaContextMenuArea(
     menu: @Composable () -> List<List<NotekeaMenuItem>>,
@@ -117,7 +116,6 @@ fun NotekeaContextMenuArea(
     }
 }
 
-/** The rows of the menu's [sections], one submenu open at most. */
 @Composable
 private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit) {
     // The label of the item whose submenu is open; hovering another item closes it, moving into the submenu does
@@ -152,7 +150,7 @@ private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit
     }
 }
 
-/** The menu is laid out below its anchor, so the pointer position is turned into an offset from the anchor's bottom. */
+/** The menu is laid out below its anchor, so the pointer position becomes an offset from the anchor's bottom. */
 @Composable
 private fun menuOffset(position: Offset, areaHeight: Int): DpOffset = with(LocalDensity.current) {
     DpOffset(

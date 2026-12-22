@@ -1,9 +1,8 @@
 package app.notekea.core.platform.domain
 
 /**
- * Maps the raw [SystemEnvironment] to the [PlatformConventions] defined in `PLATFORM_GUIDELINES.md`: the primary
- * modifier (Cmd on macOS, Ctrl elsewhere) and every shortcut built on it, the dialog button order, the user's home
- * folder and the per-user application data directory, honoring `APPDATA` and `XDG_DATA_HOME` when they are set.
+ * Maps [SystemEnvironment] to [PlatformConventions]: the primary modifier (Cmd on macOS, Ctrl elsewhere) and its
+ * shortcuts, the dialog button order, home and app data folders, honoring `APPDATA` and `XDG_DATA_HOME`.
  */
 class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnvironment) {
     private val macosNamePattern = Regex(MACOS_NAME_MARKERS)
@@ -12,7 +11,6 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
         detectOperatingSystem(systemEnvironment.operatingSystemName)
     )
 
-    /** The shortcuts and conventions of [operatingSystem]: most shortcuts use its primary modifier (Cmd or Ctrl). */
     private fun conventionsFor(operatingSystem: OperatingSystem): PlatformConventions {
         val primaryModifier = primaryModifierFor(operatingSystem)
 
@@ -62,14 +60,13 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
         )
     }
 
-    /** Ctrl+Tab on every system, macOS included, as browsers and editors do; with Shift ([extra]) the other way. */
+    /** Ctrl+Tab on every system, macOS included, as browsers do; with Shift ([extra]) the other way. */
     private fun controlTab(extra: ShortcutModifier?): Shortcut = shortcut(
         ShortcutKey.TAB,
         ShortcutModifier.CONTROL,
         extra
     )
 
-    /** [key] with [modifier], and [extra] when there is one. */
     private fun shortcut(
         key: ShortcutKey,
         modifier: ShortcutModifier,

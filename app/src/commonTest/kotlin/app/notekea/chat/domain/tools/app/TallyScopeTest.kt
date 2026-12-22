@@ -11,10 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A tally with no note read yet checks its figures against the notes the question is asked of, not the whole vault
- * (the code review of 2026-12-01).
- */
+/** A tally with no note read yet checks its figures against the notes the question is asked of, not the whole vault. */
 class TallyScopeTest {
     private val home = RelativePath("Home.md")
     private val trip = RelativePath("Trip.md")

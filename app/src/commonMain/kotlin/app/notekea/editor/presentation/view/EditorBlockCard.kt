@@ -41,14 +41,13 @@ import app.notekea.resources.piece_edit_code
 import app.notekea.resources.piece_edit_query
 import org.jetbrains.compose.resources.stringResource
 
-/** Study cards have a menu each. */
+/** Cards with no corner button: a deck, whose study cards have menus of their own, and a divider. */
 private val WITHOUT_BUTTON = setOf(CardKind.DECK, CardKind.DIVIDER)
 private const val PREVIEW_TEXT = "```kotlin\nval servings = 6\n```"
 
 /**
- * A [card] of the note, always drawn from its [text]: framed while [isSelected], with its button at its corner then
- * or under the pointer: Edit for code and a query, a file's menu, and none for a divider. Its last blank lines keep
- * their height.
+ * A [card] of the note, drawn from its [text]: framed while [isSelected], with its button (none for a deck or a
+ * divider) at its corner then or under the pointer.
  */
 @Composable
 internal fun EditorBlockCard(

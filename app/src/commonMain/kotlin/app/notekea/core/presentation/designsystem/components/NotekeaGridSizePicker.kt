@@ -31,9 +31,8 @@ private const val PREVIEW_ROWS = 6
 private const val SELECTED_ALPHA = 0.25f
 
 /**
- * Picks a size on a grid of [columns] × [rows] small cells, as word processors pick a table's size: moving the pointer
- * over the grid fills the cells from the top left corner to the one under it, [label] says the size below the grid, and
- * a click picks it ([onPick] with the columns and rows). It starts on [initialColumns] × [initialRows].
+ * Picks a table size on a [columns] × [rows] grid, filling cells from the top left to the one under the pointer; starts
+ * on [initialColumns] × [initialRows].
  */
 @Composable
 fun NotekeaGridSizePicker(

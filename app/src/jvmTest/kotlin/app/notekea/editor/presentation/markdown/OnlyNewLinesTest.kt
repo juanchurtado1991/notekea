@@ -9,7 +9,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text the field takes by itself, as its own Paste menu and Shift+Insert do, skips the editor's Mod+V (audit 32). */
+/** Text the field takes by itself, as its own Paste menu and Shift+Insert do, skips the editor's Mod+V. */
 @OptIn(ExperimentalTestApi::class)
 class OnlyNewLinesTest {
     @Test

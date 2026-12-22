@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Fishing Charter vault, each one settled by its words and the notes. */
 internal object BlindFishingCharterChanges {
     val all = listOf(
         change(

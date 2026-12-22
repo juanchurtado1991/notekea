@@ -19,9 +19,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The drag area of macOS's unified title bar (smoke of #142): a press on it must still reach the window's drag, which
- * waits for a press no one consumed, as `WindowDraggableArea` does, and a double click (the system's click count)
- * zooms. The drag here is that gesture, since the real one needs a window, which a headless test cannot open.
+ * The drag area of macOS's unified title bar: a press on it must still reach the window's drag, which waits for a press
+ * no one consumed, as `WindowDraggableArea` does, and a double click (the system's click count) zooms. The drag here is
+ * that gesture, since the real one needs a window, which a headless test cannot open.
  */
 class MacTitleBarTest {
     @Test

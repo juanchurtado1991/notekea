@@ -16,8 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The line under a note's title, which holds Note info since 2026-12-18: words, reading time and tasks done when it
- * has tasks; hovering it shows all of Note info.
+ * The line under a note's title: words, reading time and tasks done when it has tasks; hovering it shows all of Note
+ * info.
  */
 @OptIn(ExperimentalTestApi::class)
 class NoteMetaLineScreenTest {

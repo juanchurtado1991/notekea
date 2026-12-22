@@ -20,8 +20,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What the chat probe of 2026-11-11 found, each as the rule that fixes it: the reply's language, a sum written out,
- * the properties a question names, and a move into a folder.
+ * The reply's language, a sum written out, the properties a question names and a move into a folder, each as the rule
+ * that fixes it.
  */
 class ChatProbeRulesTest {
     @Test

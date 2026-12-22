@@ -20,7 +20,7 @@ private const val MARKDOWN_OPEN = '['
 private const val WIKI_CLOSE = "]]"
 private const val WIKI_OPEN = "[["
 
-/** The whole of [link] in [body], from its first bracket (or the `!` of an embed) to its last. */
+/** From its first bracket (or an embed's `!`) to its last. */
 fun linkSpan(body: String, link: NoteLink): IntRange = when (link.kind) {
     LinkKind.WIKI -> {
         val open = body.lastIndexOf(WIKI_OPEN, link.targetStart)
@@ -40,8 +40,8 @@ fun linkSpan(body: String, link: NoteLink): IntRange = when (link.kind) {
 }
 
 /**
- * The wiki [link] in [body] as a Markdown link from [source] to [target], keeping its embed, heading or block and
- * alias: `![[C# notes#Steps|the notes]]` becomes `![the notes](C%23%20notes.md#Steps)`.
+ * The wiki [link] as a Markdown link from [source] to [target], keeping embed, heading or block and alias: `![[C#
+ * notes#Steps|the notes]]` becomes `![the notes](C%23%20notes.md#Steps)`.
  */
 fun wikiAsMarkdown(
     body: String,
@@ -80,17 +80,17 @@ fun wikiAsMarkdown(
     return if (body[span.first] == EMBED) EMBED + markdown else markdown
 }
 
-/** Whether an angle-bracket link can hold [target] as it is: none of its characters ends the target. */
+/** None of [target]'s characters ends an angle-bracket target. */
 fun isAngleLinkable(target: String): Boolean = !target.contains(HEADING) &&
     !target.contains(ANGLE_CLOSE)
 
-/** The angle-bracket [link]'s target in [body] with its brackets and heading: `<Note.md#Steps>`. */
+/** With its brackets and heading: `<Note.md#Steps>`. */
 fun angleSpan(body: String, link: NoteLink): IntRange =
     (link.targetStart - 1)..body.indexOf(ANGLE_CLOSE, link.targetEnd)
 
 /**
- * What replaces [angleSpan] when the target [written] cannot stand in angle brackets: the target and its heading
- * encoded, with no brackets, so `<Old.md#My steps>` becomes `C%23%20basics.md#My%20steps`.
+ * What replaces [angleSpan] when [written] cannot stand in angle brackets: target and heading encoded, without
+ * brackets.
  */
 fun angleAsEncoded(body: String, link: NoteLink, written: String): String {
     val span = angleSpan(body, link)
@@ -104,7 +104,7 @@ fun angleAsEncoded(body: String, link: NoteLink, written: String): String {
     return spacesEncoded(target = written) + fragment
 }
 
-/** The `[` that opens a Markdown link's text ending [before], skipping brackets escaped inside the text. */
+/** Skips brackets escaped inside the text. */
 private fun openingBracket(body: String, before: Int): Int {
     var index = before + 1
 

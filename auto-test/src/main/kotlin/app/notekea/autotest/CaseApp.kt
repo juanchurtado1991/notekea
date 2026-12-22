@@ -106,7 +106,6 @@ class CaseApp(
     val closeGuard: WindowCloseGuard get() = host.closeGuard
     val shortcuts: ShortcutDispatcher get() = host.shortcuts
 
-    /** The title the app's window shows now. */
     val windowTitle: String get() = host.title
 
     /**
@@ -151,7 +150,6 @@ class CaseApp(
     /** The sync of the vault [name], for the performance runs that time it without the UI. */
     fun syncOf(name: String): VaultSync = koin.get<VaultSyncs>().of(vaultPath = vaultPath(name = name))
 
-    /** Where the vault [name] is. */
     fun vaultPath(name: String): String = vaults.resolve(name).toString()
 
     @Composable

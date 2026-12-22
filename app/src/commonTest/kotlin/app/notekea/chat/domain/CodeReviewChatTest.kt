@@ -6,7 +6,7 @@ import app.notekea.chat.domain.writing.TextParts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat domain's findings of the code review of 2026-11-13, each as the rule that fixes it. */
+/** Sums in an answer are checked, a long pasted text is read whole, a long number in brackets is no citation. */
 class CodeReviewChatTest {
     @Test
     fun `a right sum keeps its thousands marks, a wrong one is done again, and a decimal total reads as one`() {

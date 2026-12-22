@@ -3,7 +3,7 @@ package app.notekea.chat.domain.actions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The addresses a request writes, without what ends its sentence: a pasted "…" left the page refused. */
+/** The addresses a request writes, without what ends its sentence (a pasted "…"). */
 class UrlsNamedTest {
     @Test
     fun `an address keeps none of the punctuation or ellipsis written after it`() {

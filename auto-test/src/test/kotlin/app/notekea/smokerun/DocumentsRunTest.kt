@@ -10,8 +10,8 @@ import java.io.File
 import kotlin.test.Test
 
 /**
- * The documents run of 4.8: large documents dropped into the open Sample Vault (a PDF of 300 pages and an HTML page of
- * 2 MB of text), the time until they are ready to search, and memory once they are and after the app sits idle.
+ * The documents run: large documents dropped into the open Sample Vault (a PDF of 300 pages and an HTML page of 2 MB of
+ * text), the time until they are ready to search, and memory once they are and after the app sits idle.
  */
 @OptIn(ExperimentalTestApi::class)
 class DocumentsRunTest {

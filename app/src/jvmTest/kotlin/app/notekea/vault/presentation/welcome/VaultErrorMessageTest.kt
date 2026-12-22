@@ -11,7 +11,7 @@ import app.notekea.vault.domain.VaultError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Why a repository could not be brought, in plain words (import a vault from a repository, 2026-11-14). */
+/** Why a repository could not be brought, in plain words. */
 @OptIn(ExperimentalTestApi::class)
 class VaultErrorMessageTest {
     @Test

@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
 /**
- * Each time the chat's model may have changed while the chat shows: another one put in use, or an installation that
- * ended (downloaded, or cancelled). What they were when it starts is not one.
+ * Emits each time the chat's model may have changed: another one put in use, or an installation that ended. The
+ * starting values do not emit.
  */
 fun modelChangesOf(models: ActiveModelStore, installer: ModelInstaller): Flow<Unit> {
     val used = models

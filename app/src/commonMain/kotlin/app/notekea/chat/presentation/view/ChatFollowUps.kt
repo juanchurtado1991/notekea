@@ -36,8 +36,8 @@ private const val HOVER_ALPHA = 0.06f
 private const val ARROW = "→"
 
 /**
- * Under the chat's last answer, what to ask next ([FollowUps]): a quiet line each, asked with a click ([onAsk]).
- * A heading that is itself a question is asked as it is, any other as "Tell me more about …".
+ * Under the last answer, what to ask next ([FollowUps]), a line each asked on click ([onAsk]); a heading that is a
+ * question is asked as is, any other as "Tell me more about …".
  */
 @Composable
 internal fun ChatFollowUps(

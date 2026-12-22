@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered from the tattoo studio vault, three the notes cannot answer. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindTattooStudioAnswers {
     val all = listOf(
         answer(

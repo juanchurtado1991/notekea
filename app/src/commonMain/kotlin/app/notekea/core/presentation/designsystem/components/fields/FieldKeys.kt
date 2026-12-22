@@ -7,10 +7,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 
-/** The keys that submit a field: Enter, on the keyboard and on the number pad. */
 internal val SUBMIT_KEYS = setOf(Key.Enter, Key.NumPadEnter)
 
-/** Enter submits ([onSubmit]) and Escape cancels ([onCancel]); the field sees neither key, and every other. */
+/** Enter submits ([onSubmit]) and Escape cancels ([onCancel]); the field never sees either key. */
 internal fun Modifier.submitOrCancelOnKeys(
     onSubmit: () -> Unit,
     onCancel: () -> Unit

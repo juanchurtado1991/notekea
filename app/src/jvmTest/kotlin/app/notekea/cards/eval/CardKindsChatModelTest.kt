@@ -25,9 +25,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The maker's word on what a card asks ([CardKinds]) against the developer's reviews of 40 cards each
- * (`resources/cards`): how many it leaves out of those he found not worth studying, and keeps of those he did. Minutes
- * with any size's model, before the hours a cards run and its judge take.
+ * The maker's word on what a card asks ([CardKinds]) against 40 hand-reviewed cards each (`resources/cards`): how many
+ * it leaves out of those not worth studying, and keeps of those that are.
  */
 class CardKindsChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

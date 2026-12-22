@@ -13,9 +13,9 @@ import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
 
 /**
- * Turns an unlinked mention into `[[target]]`, or `[[target|words]]` when the words are written differently (the `|`
- * escaped in a table), the target as short as stays unambiguous ([LinkResolver.wikiTarget]); a Markdown link for a name
- * a wiki link cannot hold. Written only if the words are still [note]'s name or an alias and the file is unchanged.
+ * Turns an unlinked mention into `[[target]]`, or `[[target|words]]` when written differently, as short as stays
+ * unambiguous; a Markdown link for a name a wiki link cannot hold. Written only if the words still name [note] and the
+ * file is unchanged.
  */
 class LinkMentionUseCase(
     private val noteContentStore: NoteContentStore,
@@ -66,7 +66,7 @@ class LinkMentionUseCase(
         return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite) != null
     }
 
-    /** `[[target|words]]`, or for a name that would end a wiki link early (`C# notes`), `[words](C%23%20notes.md)`. */
+    /** For a name that would end a wiki link early (`C# notes`), `[words](C%23%20notes.md)`. */
     private fun linkTo(
         target: RelativePath,
         words: String,

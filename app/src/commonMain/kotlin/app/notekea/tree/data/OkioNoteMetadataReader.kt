@@ -134,7 +134,6 @@ class OkioNoteMetadataReader(
         return start
     }
 
-    /** The lines left in [source], up to [MAX_TEXT_CHARACTERS]. */
     private fun linesOf(source: BufferedSource): Sequence<String> {
         var read = 0
 

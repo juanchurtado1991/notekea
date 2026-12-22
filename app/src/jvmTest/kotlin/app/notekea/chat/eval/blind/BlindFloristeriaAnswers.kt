@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions answered from the Blind Floristeria notes, three of them not answered by any note. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindFloristeriaAnswers {
     val all = listOf(
         answer(

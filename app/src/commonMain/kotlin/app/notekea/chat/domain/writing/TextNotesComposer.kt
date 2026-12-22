@@ -11,8 +11,8 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
 
 /**
- * A pasted text turned into linked notes (`notes_from_text`): the model writes them a part of the text at a time,
- * and the code writes the index, the folder's note, that links them.
+ * A pasted text turned into linked notes (`notes_from_text`): the model writes them part by part, and the code writes
+ * the index note that links them.
  */
 internal class TextNotesComposer(
     private val llmEngine: LlmEngine,

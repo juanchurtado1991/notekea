@@ -5,9 +5,8 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmModelInfo
 
 /**
- * What the model in use allows the chat's loop (`docs/agent-loop.md`): the tokens one call may take when it runs
- * alone ([contextTokens]) and how many of them a turn's prompt is given ([loopTokens]). The loop reads this and
- * nothing else knows the model's limits: a larger model is another profile, not another design.
+ * What the model in use allows the chat's loop: the tokens one call may take alone ([contextTokens]) and how many a
+ * turn's prompt gets ([loopTokens]). Nothing else knows the model's limits: a larger model is another profile.
  */
 data class ModelProfile(
     val contextTokens: Int,

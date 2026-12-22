@@ -17,7 +17,7 @@ import app.notekea.resources.settings_section_suggestions
 import app.notekea.resources.settings_section_sync
 import org.jetbrains.compose.resources.StringResource
 
-/** The sections of Settings, in the order of its sidebar, by their [label] and [icon]; asked about as [topic]. */
+/** The sections of Settings in sidebar order; asked about as [topic]. */
 enum class SettingsSection(
     val label: StringResource,
     val icon: ImageVector,
@@ -80,7 +80,6 @@ enum class SettingsSection(
     );
 
     companion object {
-        /** The section a question about [topic] opens. */
         fun of(topic: SettingsTopic): SettingsSection = entries.first { it.topic == topic }
     }
 }

@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Streamer notes, each one clear from its words and the notes. */
 internal object BlindStreamerChanges {
     val all = listOf(
         change(

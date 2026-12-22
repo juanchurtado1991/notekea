@@ -4,8 +4,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Held-out 7 (batches 13 to 15, 2026-12-12): a FODA of the kitchen notes was answered not found, the model looking
- * for strengths and threats written as such. The skill says the sorting is the model's own, from the notes' facts.
+ * A grouped chart's sorting (a SWOT's strengths and threats) is the model's own, from the notes' facts, not words
+ * written as such.
  */
 class GroupedChartSkillTest {
     @Test

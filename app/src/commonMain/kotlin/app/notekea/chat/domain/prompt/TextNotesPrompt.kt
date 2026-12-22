@@ -4,8 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to turn a pasted text into notes (`notes_from_text`, 3.9): one part of the text at a time,
- * a note per topic, each rewritten in its own words and nothing invented; the reply is JSON shaped by [SCHEMA].
+ * Prompt to turn a pasted text into notes, one part at a time and a note per topic; the reply is JSON shaped by
+ * [SCHEMA].
  */
 object TextNotesPrompt {
     const val MAX_NOTES_PER_PART = 6

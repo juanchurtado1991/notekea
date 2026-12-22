@@ -5,9 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Held-out 14 and fresh 22, batch 20p: asked how the folders could be laid out, the 12B moved Reading list "to
- * Books", where it is, and said lines twice. The code leaves those lines out, the folder told after a colon and the
- * reason after it too ("Reading list: Move to Books (with the others)", 2026-12-15).
+ * Layout lines that move a note where it already is, or say a line twice, are left out; the folder is told after a
+ * colon and the reason after it ("Reading list: Move to Books (with the others)").
  */
 class LayoutLinesTest {
     private val notes = listOf(

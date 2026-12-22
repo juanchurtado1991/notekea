@@ -33,10 +33,7 @@ private const val PAGE_RATIO = 3f / 4f
 private const val PREVIEW_NAME = "menu.pdf"
 private const val PREVIEW_HINT = "Opens in a tab"
 
-/**
- * A document in a note (a PDF) with a picture of its first page ([page]) beside its [name] and, smaller, what a click
- * does ([hint]), so a PDF shows what it is; a click opens it ([onOpen]).
- */
+/** A PDF in a note: a picture of its first [page] beside its [name] and [hint]; a click opens it. */
 @Composable
 fun NotekeaDocumentCard(
     name: String,

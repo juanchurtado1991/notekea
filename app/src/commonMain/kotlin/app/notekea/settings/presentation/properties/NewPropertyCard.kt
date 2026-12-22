@@ -51,9 +51,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "+ New property" under the cards; a click opens a short form in plain words: what it is
- * called, what it holds (words, a number or a date, with an example) and Create, which a name a known or custom
- * property already has keeps off.
+ * "+ New property" under the cards: a click opens a short form for its name, what it holds (words, a number or a date)
+ * and Create, disabled for a name a property already has.
  */
 @Composable
 internal fun NewPropertyCard(

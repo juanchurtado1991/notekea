@@ -3,17 +3,13 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 
-/** A note that holds study cards: one tagged as a deck, as Obsidian's Spaced Repetition plugin tags them. */
+/** A note tagged as a deck, as the Spaced Repetition plugin tags them. */
 object StudyDeck {
-    /** The deck's tag, without its `#`. */
     const val TAG = "flashcards"
 
     fun isDeck(note: NoteEntry): Boolean = note.hasTag(TAG)
 
-    /**
-     * Whether a note's [text] tags it as a deck, or a tag nested under it, in its words or its properties, read as
-     * every tag is read: `[[Decks#Flashcards]]` is a link, no tag.
-     */
+    /** Whether [text] tags its note as a deck, or nested under it, in its words or properties. */
     fun isTagged(text: String): Boolean {
         val document = NoteDocument.fromText(text)
 

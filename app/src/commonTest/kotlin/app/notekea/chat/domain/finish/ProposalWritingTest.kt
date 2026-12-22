@@ -21,8 +21,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A proposal written out for its card, as the planner did before the loop took its place (`docs/agent-loop.md`,
- * "Step 6, finished"): the writing said as a step, and cards asked of several notes made from the ones that back any.
+ * A proposal written out for its card: the writing said as a step, and cards asked of several notes made from the ones
+ * that back any.
  */
 class ProposalWritingTest {
     private val wordpress = RelativePath("Work/WordPress.md")

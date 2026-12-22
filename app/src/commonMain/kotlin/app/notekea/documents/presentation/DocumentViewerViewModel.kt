@@ -15,9 +15,8 @@ import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
 
 /**
- * A document of the vault at [vaultPath] in a read-only tab (4.5): a PDF as its real pages, drawn as they come into
- * view, any other document as its text; a cited passage is scrolled to and marked, on its page for a PDF. "Open in the
- * system's app" opens it with [fileOpener].
+ * A vault document in a read-only tab: a PDF as its real pages, drawn as they come into view, any other as its text; a
+ * cited passage is scrolled to and marked.
  */
 class DocumentViewerViewModel(
     private val vaultPath: String,

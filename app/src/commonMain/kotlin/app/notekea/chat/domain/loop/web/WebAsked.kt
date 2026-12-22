@@ -4,11 +4,9 @@ import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.writing.PastedText
 
-/**
- * What a request asks of the web by what it writes (`docs/agent-web.md`): the pages whose address it writes.
- */
+/** What a request asks of the web by what it writes: the pages whose address it writes. */
 internal object WebAsked {
-    /** The request the web's offer makes of [question], in the words of its button (`chat_web_search_request`). */
+    /** The request the web's offer makes of [question], in the words of its button. */
     fun offerOf(question: String): String = "${OFFERS.first()}$question"
 
     /** Whether [task] is the web's offer taken, by its button or by the person's yes. */

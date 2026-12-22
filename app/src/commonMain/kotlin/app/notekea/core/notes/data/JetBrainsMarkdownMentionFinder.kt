@@ -6,9 +6,8 @@ import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.mentions.MentionFinder
 
 /**
- * [MentionFinder] with patterns: each name as a whole word in any letter case (no letter, digit, `_` or `#` right
- * before it, no letter, digit or `_` right after), outside code ([MarkdownCodeRanges]), links, embeds and web
- * addresses. When names overlap ("Arepas" and an alias "Arepas reina"), the longer one at a place wins.
+ * Each name as a whole word in any case, outside code, links, embeds and web addresses. When names overlap, the longer
+ * wins.
  */
 class JetBrainsMarkdownMentionFinder : MentionFinder {
     private val codeRanges = MarkdownCodeRanges()

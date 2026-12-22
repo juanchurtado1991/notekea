@@ -16,10 +16,6 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 private const val PREVIEW_WIDTH_DP = 520
 private const val PREVIEW_HEIGHT_DP = 340
 
-/**
- * A video playing in its tab: the [video] over all the room there is, dark behind it, and its [controls] under it
- * ([NotekeaVideoControls]).
- */
 @Composable
 fun NotekeaVideoFrame(
     controls: @Composable () -> Unit,

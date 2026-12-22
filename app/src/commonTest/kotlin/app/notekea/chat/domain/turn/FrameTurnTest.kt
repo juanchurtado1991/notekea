@@ -29,8 +29,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The loop held to its frame (`docs/agent-frame.md`), whatever the task's words: an open frame is asked, a settled
- * one is not, and a task about several is answered only once each note is read. No word list decides any of it.
+ * The loop held to its frame, whatever the task's words: an open frame is asked, a settled one is not, and a task about
+ * several is answered only once each note is read; no word list decides.
  */
 class FrameTurnTest {
     private val engine = FakeLlmEngine()

@@ -3,9 +3,8 @@ package app.notekea.clips.domain
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * One section of web sources updated ([UpdateWebSourcesUseCase]): its pages read again, cleaned together of what the
- * site repeats on each, compared with the notes as they are when each is written, and the pages its index now links
- * that no note came from clipped as new, without the model.
+ * One section of web sources updated: its pages read again, cleaned together of what the site repeats, compared with
+ * the notes as they are when each is written, and new pages its index links clipped without the model.
  */
 internal class UpdatedSection(
     private val section: SourceSection,

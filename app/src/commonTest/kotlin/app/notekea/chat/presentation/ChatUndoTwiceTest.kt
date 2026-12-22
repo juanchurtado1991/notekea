@@ -17,7 +17,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A card's Undo clicked twice takes the plan back once (the code review of 2026-11-22). */
+/** A card's Undo clicked twice takes the plan back once. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatUndoTwiceTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

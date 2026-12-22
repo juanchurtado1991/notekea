@@ -9,6 +9,6 @@ sealed interface QuerySave {
     /** The note already holds this query, so nothing was written. */
     data object AlreadyThere : QuerySave
 
-    /** The note could not be read or written, as one that changed meanwhile. */
+    /** The note could not be read or written, as when it changed meanwhile. */
     data object Failed : QuerySave
 }

@@ -45,9 +45,8 @@ private const val MINUTE = 60
 private const val SUMMARIZED_PAGES = 40
 
 /**
- * "I found 23 links on this page": always the same ways to go on, a row
- * each with what it clips and how much: only the page, its links, a level deeper, or the whole documentation. Once
- * a deep choice was counted, the question is to confirm it. [onChoose] says which.
+ * "I found 23 links on this page": a row per way to go on, with what it clips and how much (the page, its links, a
+ * level deeper, the whole documentation); a counted deep choice is asked to confirm. [onChoose] says which.
  */
 @Composable
 internal fun ChatSectionQuestion(

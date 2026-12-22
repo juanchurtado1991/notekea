@@ -20,7 +20,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The sidebar's edits */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     @Test

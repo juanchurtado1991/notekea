@@ -28,9 +28,8 @@ import app.notekea.editor.presentation.toolbar.ActiveFormats
 import app.notekea.editor.presentation.toolbar.ToolbarFormat
 
 /**
- * What the pieces of the editor's page share: the note's text ([buffer]) cut into the list's [items], the list, and
- * the text field over the cursor's blocks, with its layout and its place, which clicks, keys and drags need to move
- * the cursor from one block to another. What the field is over is its [mode].
+ * What the pieces of the editor's page share: the note's text ([buffer]) cut into the list's [items], the list, and the
+ * text field over the cursor's blocks with its layout and place. What the field is over is its [mode].
  */
 @Stable
 internal class EditorPageState(
@@ -43,7 +42,7 @@ internal class EditorPageState(
     private val shownTexts = ShownTextBuilder()
     private val formats = ActiveFormats()
 
-    /** The line last typed in, by its start and its text: while the cursor is in it, it is not yet an element. */
+    /** The line last typed in, by its start and text: while the cursor is in it, it is not yet an element. */
     var typedLine: IndexedValue<String>? by mutableStateOf(null)
 
     /** Where the line being written starts; null once the cursor leaves it, or it changes in another way. */
@@ -70,7 +69,7 @@ internal class EditorPageState(
         BlockItems(blocks, window)
     }
 
-    /** The cursor's block if it is one table and nothing else, to edit by cells; never in Source. */
+    /** The cursor's block if it is one table and nothing else, edited by cells; never in Source. */
     private val blockTable: TableText? by derivedStateOf {
         val window = items.window
         val block = window.first
@@ -83,7 +82,7 @@ internal class EditorPageState(
         )
     }
 
-    /** The cursor's block if it is always drawn, as a card; never in Source, nor with several blocks selected. */
+    /** The cursor's block if it is always drawn as a card; never in Source, nor with several blocks selected. */
     private val blockCard: NoteCard? by derivedStateOf {
         val window = items.window
         val block = window.first
@@ -91,7 +90,6 @@ internal class EditorPageState(
         cardOf(block)
     }
 
-    /** What the text field is over: the cursor's blocks, a table's cell, the text under a block or a card. */
     val mode: FieldMode by derivedStateOf {
         val shown = items.shown
         val under = underStart()
@@ -125,8 +123,8 @@ internal class EditorPageState(
     val isBlockDrawn: Boolean get() = mode !is FieldMode.Blocks
 
     /**
-     * Where the field starts while the cursor is under its block's text, past the blank line that ends it: the block
-     * is then drawn as it reads, and what is typed goes under it. Null in a window of several blocks and in Source.
+     * Where the field starts while the cursor is under its block's text, past the blank line that ends it; null in a
+     * window of several blocks and in Source.
      */
     private fun underStart(): Int? {
         val window = items.window
@@ -160,10 +158,9 @@ internal class EditorPageState(
             }
     }
 
-    /** Whether the text field has the keyboard. */
     var hasFocus: Boolean by mutableStateOf(false)
 
-    /** The toolbar's formats the cursor is in, which mark their buttons; none while the text has no keyboard. */
+    /** The toolbar's formats at the cursor; none while the text has no keyboard. */
     val activeFormats: Set<ToolbarFormat> by derivedStateOf {
         if (hasFocus) {
             formats.at(buffer.text, buffer.selection.start)
@@ -192,16 +189,15 @@ internal class EditorPageState(
     var placement: Placement? by mutableStateOf(null)
         private set
 
-    /** The height of the toolbar stuck at the top of the list, set when it is laid out; read only while scrolling. */
+    /** The height of the sticky toolbar, set when laid out; read only while scrolling. */
     var toolbarHeight: Float = 0f
 
     var fieldPlace: LayoutCoordinates? = null
     var listPlace: LayoutCoordinates? = null
 
-    /** Where the text is, inside the field: further in when all of it is a quote, drawn with its margins. */
+    /** Where the text is inside the field: further in when all of it is a quote, drawn with its margins. */
     var textPlace: LayoutCoordinates? = null
 
-    /** How far the text is from the field's corner. */
     val textInset: Offset
         get() {
             val field = fieldPlace?.takeIf { it.isAttached } ?: return Offset.Zero
@@ -209,7 +205,7 @@ internal class EditorPageState(
             return field.localPositionOf(text, Offset.Zero)
         }
 
-    /** The field's layout if it is the one of the text shown now: right after the window moves it is the old one. */
+    /** The field's layout if it matches the text shown now: right after the window moves it is the old one. */
     fun currentLayout(): TextLayoutResult? {
         val text = shown.text
 
@@ -220,9 +216,9 @@ internal class EditorPageState(
     }
 
     /**
-     * Puts the cursor in [block], drawn until now, at the [position] clicked in its text, which was drawn [drawnHeight]
-     * tall; [isExtending] (Shift) selects from where the cursor was. The cursor goes to the block's start first, so
-     * the text field shows it, and to the place clicked once the field has laid the block out ([place]).
+     * Puts the cursor in drawn [block] at the [position] clicked, drawn [drawnHeight] tall; [isExtending] (Shift)
+     * selects. The cursor goes to the block's start first, then to the click once the field has laid the block out
+     * ([place]).
      */
     fun click(block: Int, position: Offset, drawnHeight: Float, isExtending: Boolean) {
         val start = items.blocks.start(block)
@@ -240,7 +236,7 @@ internal class EditorPageState(
         )
     }
 
-    /** Puts the cursor in the cell at [row] and [column] of the table that [block] is, [x] into the cell's text. */
+    /** Puts the cursor in the cell at [row] and [column] of the table [block] is, [x] into the cell's text. */
     fun clickCell(block: Int, row: Int, column: Int, x: Float) {
         val table = TableText.of(
             items.textOf(buffer.text, block),
@@ -259,8 +255,8 @@ internal class EditorPageState(
     }
 
     /**
-     * Where the cursor goes when it is alone in its cell's row but outside its text (in the pipes or the spaces
-     * around it, where an arrow, an undo or a click on the table's edge left it); null when it is in place.
+     * Where the cursor goes when it is alone in its cell's row but outside its text (in the pipes or spaces); null when
+     * it is in place.
      */
     fun strayCursor(): Int? {
         val cell = (mode as? FieldMode.InCell)?.cell ?: return null
@@ -274,7 +270,7 @@ internal class EditorPageState(
             }
     }
 
-    /** The selection of the whole card the field is over, when it is only part of it; null when it is in place. */
+    /** The selection of the whole card the field is over when it holds only part of it; null when it is in place. */
     fun strayCardSelection(): TextRange? {
         val card = (mode as? FieldMode.OnCard)?.card ?: return null
         val selection = buffer.selection
@@ -282,7 +278,6 @@ internal class EditorPageState(
         return TextRange(start = card.start, end = card.end).takeUnless { isWhole }
     }
 
-    /** The card that the character at [offset] is of. */
     fun cardAt(offset: Int): NoteCard? {
         val hasCards = !isSource() && offset in buffer.text.indices
         if (!hasCards) return null
@@ -353,7 +348,7 @@ internal class EditorPageState(
     }
 
     /**
-     * How far below the top of its list [item] the character at [offset] is: only the text field knows, of its text.
+     * How far below the top of its list [item] the character at [offset] is; only the text field knows, for its text.
      */
     fun topIn(item: Int, offset: Int): Float {
         val layout = currentLayout()?.takeIf {
@@ -365,7 +360,10 @@ internal class EditorPageState(
         )
     }
 
-    /** Ends the [placement] waiting, with the field's [layout] of the clicked block: the cursor goes where it was. */
+    /**
+     * Ends the waiting [placement] with the field's [layout] of the clicked block: the cursor goes where it was
+     * clicked.
+     */
     fun place(waiting: Placement, layout: TextLayoutResult) {
         val shown = shown
         val reference = shown.toShown(waiting.reference)
@@ -399,8 +397,8 @@ internal class EditorPageState(
     }
 
     /**
-     * A click on a drawn block: [position] is where, from the line of [reference]; [anchor] is kept with Shift. The
-     * block's text, [textLength] characters, was drawn [drawnHeight] tall (zero when nothing was drawn).
+     * A click on a drawn block: [position] is from the line of [reference]; [anchor] is kept with Shift. The block's
+     * text, [textLength] characters, was drawn [drawnHeight] tall (zero when nothing was drawn).
      */
     data class Placement(
         val reference: Int,
@@ -410,9 +408,8 @@ internal class EditorPageState(
         val textLength: Int = 0
     ) {
         /**
-         * How far down the click is in the text field, which shows the same text [fieldHeight] tall: a list is drawn
-         * looser than the field writes it, so the click keeps its share of the text's height, not its distance. Both
-         * leave [inset] above and below their text.
+         * How far down the click is in the field, which shows the same text [fieldHeight] tall: a list is drawn looser,
+         * so the click keeps its share of the text's height, not its distance. Both leave [inset] above and below.
          */
         fun yIn(fieldHeight: Float, inset: Float = 0f): Float {
             val y = position.y - inset

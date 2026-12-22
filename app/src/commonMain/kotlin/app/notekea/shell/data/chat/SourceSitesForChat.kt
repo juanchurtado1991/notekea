@@ -12,7 +12,7 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.time.Clock
 
-/** The chat's [SourceSites], made of the clips feature: the sites of the vault's web sources, searched and clipped. */
+/** The chat's [SourceSites]: the sites of the vault's web sources, searched and clipped. */
 class SourceSitesForChat(
     private val search: WebSourceSearch,
     private val noteContentStore: NoteContentStore,

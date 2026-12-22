@@ -46,8 +46,8 @@ private const val LOGO_SIZE_DP = 64
 private const val REPOSITORY_URL = "https://github.com/juanchurtado1991/notekea"
 
 /**
- * Settings → About (5.2): the logo, name, version and tagline, then Copy diagnostics for a report, and the privacy
- * promise and the licenses, with the project on GitHub.
+ * Settings → About: the logo, name, version and tagline, then Copy diagnostics, the privacy promise, the licenses and
+ * the project on GitHub.
  */
 @Composable
 internal fun AboutSettings(

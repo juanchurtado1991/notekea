@@ -54,9 +54,8 @@ private val PREVIEW_SELECTED = CalendarDate(2026, 10, 14)
 private val PREVIEW_TODAY = CalendarDate(2026, 10, 27)
 
 /**
- * A compact month calendar for picking a day, weeks starting on Monday: the month and year with arrows that move it,
- * the weekday initials, then the days, [selected] filled with the primary color and [today] ringed. A click on a day
- * goes to [onPick]; "Today", shown when [today] is known, picks it. It opens on [selected]'s month.
+ * A month calendar with weeks starting on Monday; it opens on [selected]'s month and offers "Today" when [today] is
+ * known.
  */
 @Composable
 fun NotekeaCalendar(
@@ -101,7 +100,6 @@ fun NotekeaCalendar(
     }
 }
 
-/** The month and year, with the arrows that show the previous and the next month. */
 @Composable
 private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
     val name = stringArrayResource(resource = Res.array.calendar_months)[month.month - 1]
@@ -162,7 +160,7 @@ private fun WeekdayRow() {
     }
 }
 
-/** One day: a circle filled while it is the [isSelected] day and ringed while it is today; null is an empty cell. */
+/** One day; null is an empty cell. */
 @Composable
 private fun DayCell(
     isSelected: Boolean,
@@ -209,7 +207,6 @@ private fun DayCell(
     }
 }
 
-/** A hairline, then "Today", which picks today. */
 @Composable
 private fun TodayFooter(onPick: () -> Unit) {
     Box(
@@ -227,7 +224,7 @@ private fun TodayFooter(onPick: () -> Unit) {
     )
 }
 
-/** The days of [month]'s weeks, Monday to Sunday, with null before its first day and after its last. */
+/** [month]'s weeks, Monday to Sunday, padded with null before its first day and after its last. */
 private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
     val leading = month.dayOfWeek - 1
 

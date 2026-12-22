@@ -41,9 +41,8 @@ private const val PROGRESS_WIDTH_DP = 56
 private const val PREVIEW_WIDTH_DP = 300
 
 /**
- * Note info's rows as a compact table, each label with its value beside it: words, reading
- * time, links, tags and, when the note has any, tasks done of all; then when the file was created and modified, where
- * known.
+ * Note info's rows as a compact table: words, reading time, links, tags, tasks when there are any, then the file's
+ * times where known.
  */
 @Composable
 internal fun NoteInfoRows(info: NoteInfo) {
@@ -100,8 +99,8 @@ private fun StatsRows(stats: NoteStats) {
 }
 
 /**
- * One row, as an inspector's table: [label] in the muted color in a column of its own, [value] in ink beside it, or
- * muted too when it says nothing ([isMuted]: no links, no tags), and a thin bar of how much is done ([progress]).
+ * One inspector row: muted [label] in its own column and [value] beside it, muted too when [isMuted], with an optional
+ * [progress] bar.
  */
 @Composable
 private fun InfoRow(

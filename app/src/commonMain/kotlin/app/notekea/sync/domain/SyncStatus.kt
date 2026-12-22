@@ -2,7 +2,6 @@ package app.notekea.sync.domain
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** Where a vault's sync stands, as the status bar shows it. */
 sealed interface SyncStatus {
     /** No remote is set: the status bar shows nothing. */
     data object NotConfigured : SyncStatus

@@ -10,10 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * What a vault tells the chat about itself (`docs/agent-loop.md`, step 4): its instructions note, and the person's
- * own skills beside the app's.
- */
+/** What a vault tells the chat about itself: its instructions note, and the person's own skills beside the app's. */
 class VaultGuideTest {
     private val store = FakeNoteContentStore()
     private val guide = VaultGuide(

@@ -7,10 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * An answer that lost the dates and figures its conclusion drafted from what was found is written again once (batch
- * 13, 2026-12-12: "tengo algo pendiente con fecha?" drafted two overdue tasks, answered "none").
- */
+/** An answer that lost the dates and figures its drafted conclusion had is written again once. */
 class AnswerFactsTest {
     private val found = listOf(
         "tasks:\n- \"Projects/Notekea launch\" Write the announcement 2026-10-30 (overdue)\n" +

@@ -13,7 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A pasted text turned into notes (3.9): a note per topic and the folder's index, each path written once. */
+/** A pasted text turned into notes: a note per topic and the folder's index, each path written once. */
 class NotesFromTextIndexTest {
     private val engine = FakeLlmEngine()
 

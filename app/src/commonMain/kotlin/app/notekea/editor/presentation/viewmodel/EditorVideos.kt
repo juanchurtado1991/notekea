@@ -18,9 +18,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.math.abs
 
 /**
- * The note's videos: a YouTube video written in the note gets its title and picture once ([onDescribed] then reads
- * the note's embeds again), and a video file over GitHub's 100 MB is compressed before it is attached, its progress
- * shown above the note and cancellable.
+ * The note's videos: a YouTube video written in the note gets its title and picture once ([onDescribed] then rereads
+ * the embeds), and a video file over 100 MB is compressed before it is attached, with a cancellable progress above the
+ * note.
  */
 internal class EditorVideos(
     private val host: EditorHost,
@@ -39,7 +39,7 @@ internal class EditorVideos(
         host.reduce { it.copy(compressError = null) }
     }
 
-    /** Puts [video], of YouTube, in the note as pasting its address does: without a title, it gets its own. */
+    /** Puts YouTube [video] in the note as pasting its address does; without a title, it gets its own. */
     fun add(video: PieceContent.Title) {
         textEdits.format(
             FormatAction.Embed(PieceText.write(video))
@@ -49,8 +49,8 @@ internal class EditorVideos(
     }
 
     /**
-     * Asks YouTube once for the title and picture of a [video] just written in the note, and puts the title in its
-     * embed when it has none, as long as the same note is open and the embed is still there as written.
+     * Asks YouTube once for the title and picture of a [video] just written, and puts the title in its embed if it has
+     * none, while the same note is open and the embed is unchanged.
      */
     fun describe(video: PieceContent.Title) {
         val note = host.state.value.notePath ?: return
@@ -72,8 +72,7 @@ internal class EditorVideos(
     }
 
     /**
-     * Puts [title] in [video]'s embed: the copy that ends nearest to [writtenAt], the cursor once it was written, as
-     * the same untitled embed can be in the note already (one whose title never came).
+     * Puts [title] in [video]'s embed nearest to [writtenAt], as the same untitled embed can already be in the note.
      */
     private fun giveTitle(video: PieceContent.Title, title: String, writtenAt: Int) {
         val embed = PieceText.write(video)
@@ -111,8 +110,8 @@ internal class EditorVideos(
     }
 
     /**
-     * [source], or a copy of it under GitHub's 100 MB when it is a bigger video, compressed with its progress above
-     * the note; null when that fails or is cancelled, and the video is then not attached.
+     * [source], or a compressed copy under 100 MB when it is a bigger video; null when that fails or is cancelled, and
+     * nothing is attached.
      */
     suspend fun smallEnough(source: AttachmentSource): AttachmentSource? {
         if (source !is AttachmentSource.File) return source
@@ -135,7 +134,7 @@ internal class EditorVideos(
         return compressing.withLock { compressed(source, name) }
     }
 
-    /** Lets go of [small], the compressed copy of [source] once it is attached; the video it came from stays. */
+    /** Deletes [small], the compressed copy of [source], once it is attached; the original stays. */
     suspend fun discardCopy(small: AttachmentSource, source: AttachmentSource) {
         val copy = (small as? AttachmentSource.File)?.takeIf { small != source } ?: return
         tools.videoCompressor.discard(copy.absolutePath)

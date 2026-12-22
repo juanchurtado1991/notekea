@@ -26,8 +26,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * What the one reading of a request says it asks written, in six languages: a list of verbs knew two, and only the
- * verbs it held (the developer, 2026-12-16). Seconds, with no loop. Report: `build/reports/writes-<size>.md`.
+ * What the one reading of a request says it asks written, in six languages, with no loop. Report:
+ * `build/reports/writes-<size>.md`.
  */
 class WritesEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())

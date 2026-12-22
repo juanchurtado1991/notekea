@@ -23,9 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The quick switcher cases of `MVP_SMOKE_TEST.md` (1.6) that can run headless, on the `Personal Notes` smoke vault
- * with the production scanner, frontmatter reader and content store: every result the smoke guide promises is checked
- * here against the real data, so the guide never states a value the vault does not hold.
+ * The quick switcher smoke cases that can run headless, on the `Personal Notes` smoke vault with the production
+ * scanner, frontmatter reader and content store, so the smoke guide never states a value the vault does not hold.
  */
 class SmokeQuickSwitcherTest {
     private val testDispatcher = StandardTestDispatcher()

@@ -39,9 +39,8 @@ private const val PREVIEW_SHORTCUT = "Ctrl+N"
 private const val PREVIEW_SORT = "Sort by name"
 
 /**
- * Compact icon-only button for dense toolbars. The tooltip and screen readers say [label], then [shortcutHint]. With
- * [takesFocus] false a click leaves the keyboard where it was. [isMarked] says what the button turns on is on now:
- * the theme's color on a wash of it, a color the icon also takes under the pointer with [isColoredOnHover].
+ * Tooltip and screen readers say [label], then [shortcutHint]. With [takesFocus] false a click leaves the keyboard
+ * focus where it was. [isMarked] shows its toggle is on.
  */
 @Composable
 fun NotekeaIconButton(

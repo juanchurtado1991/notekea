@@ -11,10 +11,7 @@ import app.notekea.chat.domain.understand.Writes
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
-/**
- * A new note written from the one note an organizing turn means, held back: "ok ponle un total a la tabla" of Budget
- * 2026 is no note Budget Summary written from it. What is asked goes in it.
- */
+/** Holds back a new note written from the one note an organizing turn means: what is asked goes in that note. */
 internal object NewNoteOfTarget {
     /** What [tool] says instead of adding [step], sent to the note the task means once; null for any other step. */
     suspend fun heldOf(step: PlannedStep, context: ToolContext, tool: String): String? {

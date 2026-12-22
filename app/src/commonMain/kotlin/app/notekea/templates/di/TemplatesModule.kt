@@ -6,9 +6,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * The template picker and its settings.
- */
 val templatesModule = module {
     factoryOf(::CreateTemplatesFolderUseCase)
 

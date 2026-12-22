@@ -171,7 +171,6 @@ class FindRelatedNotesUseCaseTest {
         )
     }
 
-    /** Writes the notes and indexes them as the app does. */
     private suspend fun indexed(vararg notes: Pair<RelativePath, String>) {
         val files = notes.map { (path, text) ->
             contents.texts[path] = text

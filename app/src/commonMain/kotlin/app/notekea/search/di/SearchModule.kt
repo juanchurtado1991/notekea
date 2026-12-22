@@ -13,9 +13,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * The search index and the quick switcher.
- */
 val searchModule = module {
     single<IndexStateStore> { SqlDelightIndexStateStore(database = get(), dispatchers = get()) }
 

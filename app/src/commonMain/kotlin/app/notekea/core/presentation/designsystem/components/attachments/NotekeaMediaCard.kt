@@ -31,8 +31,8 @@ private const val PREVIEW_TITLE = "menu.pdf"
 private const val PREVIEW_SUBTITLE = "Opens in a tab"
 
 /**
- * A file in a note as a card: a picture of it ([lead]) beside its [title] and, smaller, a [subtitle]; a click on any
- * of it acts ([onClick], which [clickLabel] names for screen readers). What a document and a video share.
+ * A file in a note as a card: a picture ([lead]), [title] and [subtitle]; [clickLabel] names the click for screen
+ * readers.
  */
 @Composable
 fun NotekeaMediaCard(

@@ -4,9 +4,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.FeedIntent
 
-/** What the Suggestions tab is told: the vault changed or shows, and the person's buttons. */
 sealed interface SuggestionsIntent {
-    /** The vault's [notes] and the [attachments] a link may point to. */
     data class OnVaultChange(
         val notes: Collection<NoteEntry>,
         val attachments: Collection<RelativePath>

@@ -33,10 +33,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/**
- * What the chat finds and checks in the vault (the bug hunt of 2026-11-17): "Pay rent" checked the task "Pay", as
- * the first task whose words the step's held was taken; and a request no property answers came back as every note.
- */
+/** What the chat finds in the vault: a task by all its words, and no property answer is not every note. */
 class VaultActionFinderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

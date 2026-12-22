@@ -1,8 +1,8 @@
 package app.notekea.editor.data
 
 /**
- * The FFmpeg Notekea downloads for a system (#141): bytedeco's LGPL build on Maven Central, its jar's [size] and
- * SHA-256 ([sha256], taken when this version was chosen) and the folder of its files inside the jar ([folder]).
+ * The FFmpeg Notekea downloads for a system: bytedeco's LGPL build on Maven Central, its jar's [size] and [sha256], and
+ * the folder of its files inside the jar ([folder]).
  */
 internal data class FfmpegTool(
     val folder: String,

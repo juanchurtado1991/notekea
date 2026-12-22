@@ -13,9 +13,8 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * `change_line` (4.2): the line is found in the note as it is now ([LineMatch]) before the change is added, from the
- * frame's entry or the line written, so the card shows the note's own line and the one written in its place. A line
- * the note does not write, several alike, or a line already as asked is said to the model, never proposed.
+ * `change_line`: the line is found in the note as it is now ([LineMatch]), so the card shows the note's own line and
+ * its replacement. A missing, ambiguous or unchanged line is told to the model, never proposed.
  */
 class ChangeLineTool(
     private val noteTextCache: NoteTextCache,

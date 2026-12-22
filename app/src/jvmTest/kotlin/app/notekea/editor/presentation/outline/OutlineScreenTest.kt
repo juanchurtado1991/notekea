@@ -40,9 +40,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The outline at the page's right edge (design A, 2026-12-18): its dashes open the headings' card on hover, on a click
- * or on the shortcut's request; a click or Enter goes to a heading and Esc gives the keyboard back; a note without
- * headings has none.
+ * The outline at the page's right edge: its dashes open the headings' card on hover, on a click or on the shortcut's
+ * request; a click or Enter goes to a heading and Esc gives the keyboard back; a note without headings has none.
  */
 @OptIn(ExperimentalTestApi::class)
 class OutlineScreenTest {

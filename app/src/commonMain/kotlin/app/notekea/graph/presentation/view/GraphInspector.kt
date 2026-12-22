@@ -47,9 +47,8 @@ private const val MAX_CONNECTED = 6
 private const val MAX_SUGGESTED = 5
 
 /**
- * The graph's card of the selected note, as Finder's inspector shows a file: its name and a few lines, then what it
- * connects to and what it could link to, under section headers, with Open always in reach at its foot. A link just
- * made can be undone here.
+ * The selected note's card: its name and a few lines, then what it connects to and could link to, with Open always at
+ * its foot. A link just made can be undone here.
  */
 @Composable
 fun GraphInspector(
@@ -155,7 +154,7 @@ private fun Suggested(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
         }
 }
 
-/** A note's name, which selects it, and what can be done with it at the end. */
+/** A note's name, which selects it, with its actions at the end. */
 @Composable
 private fun NoteRow(
     path: RelativePath,
@@ -183,7 +182,7 @@ private fun NoteRow(
     }
 }
 
-/** A small action at a row's end, the size of the row's own text. */
+/** A small action at a row's end, the size of the row's text. */
 @Composable
 private fun TextAction(text: String, onClick: () -> Unit) {
     Text(

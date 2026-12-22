@@ -16,8 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Kanban's "Describe what you want" with a model that cannot answer (the developer, 2026-12-18): one line says why,
- * with no field to write in, and Choose a model asks for Settings → AI model.
+ * Kanban's "Describe what you want" with a model that cannot answer: one line says why, with no field to write in, and
+ * Choose a model asks for Settings → AI model.
  */
 @OptIn(ExperimentalTestApi::class)
 class KanbanModelLineTest {

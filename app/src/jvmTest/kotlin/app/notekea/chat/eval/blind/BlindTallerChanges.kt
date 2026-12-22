@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Taller notes that the words make clear. */
 internal object BlindTallerChanges {
     val all = listOf(
         change(

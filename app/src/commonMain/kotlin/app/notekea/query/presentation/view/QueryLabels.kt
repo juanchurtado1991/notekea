@@ -61,7 +61,6 @@ internal fun conditionLabel(condition: QueryCondition): String = when (condition
     }
 }
 
-/** What a chip says about [filter]. */
 @Composable
 internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) {
     QueryCondition.IN_FOLDER -> {
@@ -95,7 +94,6 @@ internal fun noteCountLabel(count: Int): String = if (count == 1) {
     stringResource(resource = Res.string.query_count_many, count)
 }
 
-/** Which line of a query block cannot be read, and why. */
 @Composable
 internal fun invalidLabel(invalid: QueryParse.Invalid): String = when (invalid.problem) {
     QueryProblem.UNKNOWN_KEY -> {

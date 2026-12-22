@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The chat's answers compared with Claude's own, read from the same Sample Vault (2026-11-11), each difference as the
- * rule that fixes it: the books' properties, the notes marked with a priority and the language of the answer.
+ * Rules from comparing the chat's answers with Claude's on the same vault: the books' properties, notes marked with a
+ * priority and the answer's language.
  */
 class ChatComparisonTest {
     @Test

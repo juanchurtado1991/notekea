@@ -3,8 +3,7 @@ package app.notekea.core.documents.domain
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The documents Notekea reads (4.5), by extension: indexed like notes and shown in a read-only tab, never edited.
- * [isPaged] documents (PDF) show their real pages; the others show their text.
+ * Read-only documents, by extension: indexed like notes, never edited. [isPaged] documents (PDF) show their real pages.
  */
 enum class DocumentFormat(
     val extensions: Set<String>,
@@ -18,7 +17,6 @@ enum class DocumentFormat(
     EXCEL(setOf("xlsx", "xls")),
     HTML(setOf("html", "htm")),
 
-    /** Plain text read as it is: no library needed. */
     TEXT(setOf("txt", "rst", "org", "csv", "json"));
 
     companion object {

@@ -16,10 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The held-out suite of 2026-12-09: "recuerda que soy alergico al mani" was appended to Home, a note nobody named.
- * Text is added to a note the person points at: named, open, the last answer's, the frame's, or one the turn made.
- */
+/** Text is added to a note the person points at: named, open, the last answer's, the frame's, or one the turn made. */
 class PointedAppendTest {
     // How many changes the proposal holds after text is added to [note] for [task], the frame meaning [framed].
     private suspend fun addedTo(

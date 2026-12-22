@@ -4,7 +4,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note the chat is talking about is marked to the frame's model; with none marked, the notes read as before. */
+/** A note the chat is talking about is marked to the frame's model; with none marked, nothing is. */
 class FrameShownTest {
     private fun candidate(path: String, isTalkedAbout: Boolean = false) = FrameCandidates.Candidate(
         RelativePath(path),

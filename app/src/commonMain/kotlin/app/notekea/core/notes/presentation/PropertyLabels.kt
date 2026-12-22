@@ -14,7 +14,6 @@ import app.notekea.resources.properties_type_number
 import app.notekea.resources.properties_type_text
 import org.jetbrains.compose.resources.StringResource
 
-/** The names and icons of the known properties and of the types a custom one can have, the same everywhere. */
 object PropertyLabels {
     fun iconOf(type: PropertyType): ImageVector = when (type) {
         PropertyType.TEXT -> NotekeaIcons.PropertyText

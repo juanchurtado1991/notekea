@@ -17,9 +17,9 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A change to the vault as a tool (step 5): it only adds a step of [kind] to the proposal confirmed on the card. A
- * step the vault cannot take (a note not there, a field left out) is not added and the result says why; nor, once,
- * a call the task's words say another tool is for ([misuse]); nor ever a change the task does not ask ([unasked]).
+ * A change to the vault as a tool: it only adds a step of [kind] to the proposal on the card. A step the vault cannot
+ * take, a call meant for another tool ([misuse], once) or a change the task does not ask ([unasked]) is not added and
+ * the result says why.
  */
 class ChangeTool(
     override val name: String,

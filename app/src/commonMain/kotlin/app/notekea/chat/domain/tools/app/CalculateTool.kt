@@ -7,10 +7,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
-/**
- * A sum done by the app: the model writes the expression with the figures it read, and gets what it comes to, which
- * it would otherwise make up (`docs/agent-loop.md`, step 4).
- */
+/** Lets the model compute an expression with the figures it read instead of making the result up. */
 class CalculateTool : ChatTool {
     override val name = NAME
 

@@ -14,7 +14,7 @@ import app.notekea.core.embedding.domain.TextEmbedder
 
 private const val HEADING_JOIN = " › "
 
-/** [chunks] with their vectors, without those too long; [EmbeddingError.TextTooLong] when none can be read. */
+/** Skips chunks too long to embed; [EmbeddingError.TextTooLong] when none can be read. */
 suspend fun embedChunks(
     textEmbedder: TextEmbedder,
     title: String,
@@ -45,7 +45,7 @@ suspend fun embedChunks(
     }
 }
 
-/** [chunk] after its [title] and headings, those cut to what [maxTokens] leaves: a character is at most a token. */
+/** [chunk] after its [title] and headings, cut to fit [maxTokens]: a character is at most a token. */
 private fun embeddingText(title: String, chunk: NoteChunk, maxTokens: Int): String {
     val heading = (listOf(title) + chunk.headingPath).joinToString(HEADING_JOIN)
     val room = maxTokens - chunk.tokens - 1

@@ -6,17 +6,15 @@ import app.notekea.core.domain.markdown.ListLine
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * A way to start a line in Markdown, which a toolbar button adds or removes: a heading of a level, a bulleted or
- * numbered list item, a checklist item or a quote. A list item style replaces another list marker on the line.
+ * A way to start a line in Markdown, which a toolbar button adds or removes; a list item style replaces another list
+ * marker on the line.
  */
 sealed interface LineStyle {
-    /** Whether [line] already starts this way. */
     fun matches(line: String): Boolean
 
     /** [line] starting this way, as item [number] of the lines changed together. */
     fun add(line: String, number: Int): String
 
-    /** [line] without this start. */
     fun remove(line: String): String
 
     data class Heading(val level: Int) : LineStyle {

@@ -41,8 +41,8 @@ private val SETTINGS = mapOf(
 )
 
 /**
- * Where the person is, as the chat is told: Settings when it is open, else the
- * active tab's [kind] at [path]; in a note the heading of [outline] the [cursor] is under, and the text [selected].
+ * Where the person is, for the chat: Settings when open, else the active tab's [kind] at [path]; in a note, the heading
+ * of [outline] the [cursor] is under, and the [selected] text.
  */
 internal fun workContextOf(
     outline: List<OutlineHeading>,
@@ -93,8 +93,10 @@ internal fun workContextOf(
     )
 }
 
-/** The chat follows where the person is: the active tab ([kind] at [path]), Settings ([dialog]), the [editor]'s
- * cursor and selection. */
+/**
+ * The chat follows where the person is: the active tab ([kind] at [path]), Settings ([dialog]), the [editor]'s cursor
+ * and selection.
+ */
 @OptIn(FlowPreview::class)
 @Composable
 internal fun FollowWork(

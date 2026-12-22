@@ -23,10 +23,7 @@ import app.notekea.sync.domain.SyncStatus
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The vault's sync in the status bar: up to date, syncing (a ring turns), changes pending, offline, or a problem in
- * the error color; nothing for a vault that does not sync. A click opens Settings → Sync ([onClick]).
- */
+/** Nothing for a vault that does not sync; a click opens Settings → Sync ([onClick]). */
 @Composable
 fun SyncStatusItem(status: SyncStatus, onClick: () -> Unit) {
     if (status == SyncStatus.NotConfigured) return

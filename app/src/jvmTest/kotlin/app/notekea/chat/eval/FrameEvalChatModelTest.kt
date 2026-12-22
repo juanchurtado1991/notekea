@@ -30,9 +30,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The frame alone, without the loop: for each task that has an end, whether the
- * frame is open when the task must be asked back and settled when it must not. Minutes, not the loop's hour.
- * Never on the fresh vault or the pool, whose tasks are read by cause only.
+ * The frame alone, without the loop: for each task that has an end, whether the frame is open when the task must be
+ * asked back and settled when it must not. Never on the fresh vault or the pool, whose tasks are read by cause only.
  */
 class FrameEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

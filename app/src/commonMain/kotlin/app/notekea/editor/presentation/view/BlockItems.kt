@@ -4,8 +4,8 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.editor.domain.NoteBlocks
 
 /**
- * The note's [blocks] as the items of the editor's list: one item per block, except the blocks of the [window] (the
- * ones the selection touches), which share one item, the text field.
+ * The note's [blocks] as list items: one per block, except the blocks of the [window], which share the text field's
+ * item.
  */
 internal data class BlockItems(
     val blocks: NoteBlocks,
@@ -15,7 +15,6 @@ internal data class BlockItems(
 
     val count: Int get() = blocks.size - span
 
-    /** The part of the note's text the text field shows. */
     val shown: TextRange
         get() = TextRange(
             blocks.start(window.first),

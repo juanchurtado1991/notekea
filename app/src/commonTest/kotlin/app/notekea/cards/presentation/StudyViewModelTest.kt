@@ -26,7 +26,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** The Study tab (4.6): the cards due, one at a time, each answer written in its note, as multiple choice. */
+/** The Study tab: the cards due, one at a time, each answer written in its note, as multiple choice. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class StudyViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()

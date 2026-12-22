@@ -39,8 +39,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The one loop with a scripted model (`docs/agent-loop.md`, step 5), replies that are wrong on purpose among them: an
- * unknown tool, a call cut short, a call made again. The loop feeds the error back and recovers.
+ * The one loop with a scripted model, some replies wrong on purpose (an unknown tool, a call cut short, a call made
+ * again): the loop feeds the error back and recovers.
  */
 class RunTurnTest {
     private val engine = FakeLlmEngine()

@@ -28,9 +28,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The note a task of the web means, read by the loop with the page. The web exams of 2026-12-02: the E2B answered 26
- * of its 50 requests of a note and the web from the page alone, and each one the 12B got right with a page had read
- * both.
+ * The note a web task means is read by the loop with the page, so an answer about a note and the web is not given from
+ * the page alone.
  */
 class ReadAheadTest {
     private val engine = FakeLlmEngine()

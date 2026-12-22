@@ -7,9 +7,9 @@ import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.presentation.model.EditorEffect
 
 /**
- * What the editor could not save on leaving a note or closing (an outside change, a deleted file, a failed write)
- * goes to a copy beside it ([KeepUnsavedTextUseCase]); when even that fails this pane keeps it ([takeDraft]) and shows
- * it when the note opens again, asking first when the file changed since.
+ * What the editor could not save on leaving a note goes to a copy beside it ([KeepUnsavedTextUseCase]); when that
+ * fails, this pane keeps it ([takeDraft]) and shows it when the note opens again, asking first if the file changed
+ * since.
  */
 internal class EditorUnsaved(
     private val host: EditorHost,
@@ -20,8 +20,8 @@ internal class EditorUnsaved(
     private var lastKept: Pair<RelativePath, String>? = null
 
     /**
-     * Keeps [document], the note at [path] with what could not be saved, written over the file's text [basedOn]; the
-     * same text is kept only once.
+     * Keeps [document], the unsaved note at [path], written over the file's text [basedOn]; the same text is kept only
+     * once.
      */
     suspend fun keep(path: RelativePath, document: NoteDocument, basedOn: String?) {
         val text = document.toText()
@@ -47,8 +47,8 @@ internal class EditorUnsaved(
     }
 
     /**
-     * The text kept in memory for [path], if any; it goes back to the editor once. When the file, now [onDisk], no
-     * longer holds the text the draft was kept over, it changed outside: the conflict is raised so no save replaces it.
+     * The text kept in memory for [path], returned once. When the file, now [onDisk], no longer holds the text the
+     * draft was kept over, the conflict is raised so no save replaces it.
      */
     fun takeDraft(path: RelativePath, onDisk: String?): String? {
         val draft = drafts.remove(path) ?: return null

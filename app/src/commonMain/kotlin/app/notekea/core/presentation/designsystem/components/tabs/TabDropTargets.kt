@@ -7,19 +7,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 
 /**
- * Where a [NotekeaTabStrip]'s [row] and each of its tabs ([places]) are in the window, and the tab being dragged
- * ([drag]), to slide the other tabs aside while it moves along the row, keep it on the row's line there, and tell a tab
- * dropped on the row (a new place among the others) from one dropped elsewhere (another pane).
+ * Where a [NotekeaTabStrip]'s row and tabs are in the window, to slide other tabs aside during a drag and to tell a
+ * drop on the row from one elsewhere (another pane).
  */
 internal class TabDropTargets {
     var row: Rect = Rect.Zero
     val places = mutableMapOf<Int, Rect>()
     var drag by mutableStateOf<TabDrag?>(null)
 
-    /** The drag that still moves the tabs of [keys]: none once they took the new order it asked for. */
+    /** The drag that still moves the tabs of [keys]; null once they took its order. */
     fun dragOf(keys: List<Any>): TabDrag? = drag?.takeIf { it.keys == keys }
 
-    /** The place among the [TabDrag.keys] the dragged tab takes if let go now (its own when off the row) or took. */
+    /** The slot among [TabDrag.keys] the dragged tab takes if let go now (its own when off the row), or took. */
     fun slotOf(drag: TabDrag): Int {
         drag.landing?.let {
             return it
@@ -34,7 +33,7 @@ internal class TabDropTargets {
             .count { it.center.x < drag.pointer.x }
     }
 
-    /** How far sideways the tab at [index] moves to open the dragged tab's place: by the dragged tab's width. */
+    /** How far sideways the tab at [index] moves to open the dragged tab's place. */
     fun shiftOf(index: Int, drag: TabDrag): Float {
         val slot = slotOf(drag)
         val width = places[drag.index]?.width ?: 0f
@@ -47,8 +46,8 @@ internal class TabDropTargets {
     }
 
     /**
-     * Where the dragged tab is drawn: following the pointer, but held on the row's line while the pointer is on it, as
-     * if the row held it like a magnet; once let go, where its glide has taken it.
+     * Where the dragged tab is drawn: following the pointer but held on the row's line while the pointer is on the row;
+     * once let go, where its glide has taken it.
      */
     fun offsetOf(drag: TabDrag): Offset = when {
         drag.landing != null || !row.contains(drag.pointer) -> drag.travel

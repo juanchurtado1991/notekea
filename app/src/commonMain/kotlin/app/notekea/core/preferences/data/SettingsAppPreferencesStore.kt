@@ -16,10 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * [AppPreferencesStore] on Multiplatform Settings, `app.*` keys beside the appearance's; read on the first
- * [observe] and then held, so every window sees each [save] at once.
- */
+/** `app.*` keys; read on the first [observe] and then held, so every window sees each [save] at once. */
 class SettingsAppPreferencesStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

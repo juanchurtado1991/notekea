@@ -16,11 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's choice of 2026-12-09: "crea una nota con la receta de arepas de queso" had no cheese, as the notes
- * have none. What the request asks and the notes lack is written apart, under "No viene de tus notas", and its
- * figures are not checked against the notes.
- */
+/** What the request asks and the notes lack is written apart, under "No viene de tus notas", its figures unchecked. */
 class GeneralPartTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()

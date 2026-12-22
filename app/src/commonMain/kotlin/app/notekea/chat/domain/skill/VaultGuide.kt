@@ -8,9 +8,8 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a vault tells the chat about itself (`docs/agent-loop.md`): its instructions, one note always read (where new
- * notes go, the tags in use, the language: what CLAUDE.md is to Claude Code), and the person's own skills, a note
- * each in a folder.
+ * What a vault tells the chat about itself: an instructions note always read, and the person's own skills, a note each
+ * in a folder.
  */
 class VaultGuide(private val noteTextCache: NoteTextCache) {
     /** The text of the vault's instructions note at [note]; null when the vault has none or it is empty. */
@@ -29,7 +28,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
             ?.takeIf { it.isNotBlank() }
     }
 
-    /** The lines of the chat's memory (`docs/agent-memory.md`); empty when the vault has none. */
+    /** The lines of the chat's memory; empty when the vault has none. */
     suspend fun memoryOf(vaultPath: String, notes: Collection<NoteEntry>): List<MemoryLine> {
         val entry = notes.firstOrNull {
             it.file.path.value
@@ -42,8 +41,8 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
     }
 
     /**
-     * The skills to choose from: the app's, and the notes of [folder], each a skill named as its note, described by
-     * its first line and instructed by the rest. One named as a skill of the app replaces it.
+     * The app's skills plus the notes of [folder], each a skill named as its note and described by its first line; a
+     * same-named one replaces the app's.
      */
     suspend fun skillsOf(
         vaultPath: String,
@@ -108,10 +107,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         .mapValues { it.value.body.trim() }
 
     companion object {
-        /**
-         * Where the vault's instructions and the person's skills are looked for until a setting says otherwise. The
-         * instructions live in a folder of Notekea's own, where the chat's memory is meant to go too.
-         */
+        /** Default place of the vault's instructions note, in Notekea's own folder. */
         val INSTRUCTIONS = RelativePath("notekea/Notekea.md")
         val MEMORY = MemoryNote.PATH
         const val SKILLS_FOLDER = "notekea/skills"

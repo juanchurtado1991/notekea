@@ -92,7 +92,7 @@ fun CaseScope.openVault(name: String, shownText: String, waitsForIndex: Boolean 
 
 /**
  * Leaves the open vault for the screen that picks one: the rail's Open another vault, then the dialog's own Open
- * another vault (the developer's request of 2026-11-13: the rail's button asks first).
+ * another vault.
  */
 fun CaseScope.leaveVault() {
     clickIcon(OPEN_ANOTHER_VAULT)
@@ -216,8 +216,7 @@ fun CaseScope.rightClickInTree(text: String) {
 
 /**
  * Waits for the name of a new note or folder to be ready to type, as a person sees it before pressing Enter: the file
- * is on disk a moment before its name is (a new note's properties are written in between, 2026-11-14), and an Enter
- * pressed in that moment went to the tree, leaving the name open for the next click to close.
+ * is on disk a moment before its name is, and an Enter pressed in that moment goes to the tree.
  */
 fun CaseScope.expectNaming() {
     ui.waitUntilAtLeastOneExists(
@@ -235,8 +234,8 @@ fun CaseScope.renameInTree(name: String, newName: String) {
 }
 
 /**
- * Clicks the menu's [item] until a text field has the keyboard. On a busy macOS runner a click on Rename as its menu
- * opened did nothing, and the menu stayed open (1.4-05): while the item still shows, it is clicked again.
+ * Clicks the menu's [item] until a text field has the keyboard: on a busy machine a click as the menu opens may do
+ * nothing, so while the item still shows, it is clicked again.
  */
 private fun CaseScope.clickUntilEditing(item: String) {
     repeat(MENU_TRIES) {

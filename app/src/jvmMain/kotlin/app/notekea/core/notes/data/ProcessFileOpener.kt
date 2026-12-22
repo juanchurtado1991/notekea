@@ -12,9 +12,9 @@ import kotlin.io.path.Path
 import kotlin.io.path.exists
 
 /**
- * [FileOpener] with each system's own command, as a double click in the file manager: `open` on macOS, the
- * file handler on Windows and `xdg-open` on Linux. A file that no longer exists is reported instead.
- * [runCommand] runs a command and returns its exit code, or null when it could not run (see `ProcessCommands.kt`).
+ * [FileOpener] with each system's own command, as a double click in the file manager: `open` on macOS, the file handler
+ * on Windows and `xdg-open` on Linux. A file that no longer exists is reported instead. [runCommand] runs a command and
+ * returns its exit code, or null when it could not run.
  */
 class ProcessFileOpener(
     private val operatingSystem: OperatingSystem,

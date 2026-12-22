@@ -4,8 +4,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * An article's Markdown blocks without what a site writes around every page (fifteen
- * sites): the trail of links above it ("Docs", "Get started"), and its buttons' words ("Back to top", "Edit").
+ * An article's Markdown blocks without what a site writes around every page: the breadcrumb links above it and button
+ * words ("Back to top", "Edit").
  */
 object ArticleBlocks {
     // The words of a button, alone in its block or as a heading ("## Contents"), or a link's ("[Edit](…)").
@@ -29,8 +29,8 @@ object ArticleBlocks {
     )
 
     /**
-     * A page's title without its site's name after it: "Create pages | Documentation | WordPress.org" is "Create
-     * pages", so a section's notes are not all named after their site.
+     * A page's title without its site's name ("Create pages | Documentation | WordPress.org" is "Create pages"), so a
+     * section's notes are not all named after the site.
      */
     fun titleOf(title: String): String = title
         .substringBefore(delimiter = " | ")

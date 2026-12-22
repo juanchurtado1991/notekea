@@ -46,9 +46,8 @@ private const val PREVIEW_WIDTH_DP = 420
 private const val PREVIEW_HEIGHT_DP = 520
 
 /**
- * Ask about Settings, the bar beside the dialog: what it answers, or Sync's five steps while [isSync] (no model
- * needed), each question and its reply scrolling over a one-line field. When the model cannot answer, the chat's
- * notice takes the place of both (Sync's steps stay), and Choose a model shows Settings → AI model.
+ * Ask about Settings, the bar beside the dialog: replies, or Sync's five steps while [isSync] (no model needed), over a
+ * one-line field. When the model cannot answer, the chat's notice replaces both (Sync's steps stay).
  */
 @Composable
 internal fun SettingsHelpBar(

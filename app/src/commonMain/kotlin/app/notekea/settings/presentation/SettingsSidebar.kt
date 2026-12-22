@@ -35,8 +35,8 @@ private const val TINT_ALPHA = 0.4f
 private const val CHOSEN_ALPHA = 0.08f
 
 /**
- * Settings' sidebar, as macOS's System Settings: "Settings", then each section with its icon; the chosen one on a
- * faint wash, its icon in the accent.
+ * Settings' sidebar: "Settings", then each section with its icon; the chosen one on a faint wash, its icon in the
+ * accent.
  */
 @Composable
 internal fun SettingsSidebar(

@@ -11,8 +11,8 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.TurnState
 
 /**
- * The loop's side of the memory of the turn's steps (`docs/agent-loop.md`, "A memory of the turn's steps"): with one,
- * the model is given [RecallTool] and asks back what it read instead of keeping it in mind.
+ * The loop's side of the memory of the turn's steps: with one, the model is given [RecallTool] and asks back what it
+ * read instead of keeping it in mind.
  */
 internal object StepRecall {
     fun toolsOf(tools: ToolRegistry, memory: StepMemory?): ToolRegistry =

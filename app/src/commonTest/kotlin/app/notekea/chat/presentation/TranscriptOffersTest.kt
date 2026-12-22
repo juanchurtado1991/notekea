@@ -16,10 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The third held-out batch, 2026-12-10: a copied chat did not say whether keeping the web's answer or a search was
- * offered, so no report could tell. The transcript names the buttons left under an answer.
- */
+/** The transcript names the buttons left under an answer. */
 class TranscriptOffersTest {
     @Test
     fun `the transcript names the buttons left under an answer`() {

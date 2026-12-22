@@ -7,8 +7,8 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
- * A note's text with a task added after its last open task (else its last task) and the lines of that item, in its
- * quote or callout; every other line as it was. At the note's end ([AppendedText]) when it has no task.
+ * A note's text with a task added after its last open task (else its last task) and that item's lines, in its quote or
+ * callout. At the note's end ([AppendedText]) when it has no task.
  */
 internal object TaskInserted {
     // What is before a line's text: its indent and the quote marks of a quote or callout.

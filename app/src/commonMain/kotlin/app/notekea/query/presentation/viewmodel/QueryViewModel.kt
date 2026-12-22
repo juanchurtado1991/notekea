@@ -38,7 +38,6 @@ import kotlin.time.Clock
 /**
  * The Kanban tab for the vault at [vaultPath], and the writes of its notes' query blocks. The query, kept between runs,
  * runs off the UI thread on each change, never while the tab is closed; [QueryState.notesVersion] reruns the blocks.
- * The board groups what was found ([buildBoard]); a card moved sets its note's value, a new one starts in its column.
  */
 class QueryViewModel(
     private val vaultPath: String,
@@ -154,7 +153,6 @@ class QueryViewModel(
         }
     }
 
-    /** The intents of the query's own controls. */
     private fun onQueryChange(intent: QueryIntent) {
         when (intent) {
             is QueryIntent.OnFilterAdd -> {
@@ -195,7 +193,7 @@ class QueryViewModel(
         }
     }
 
-    /** Turns [request] into the query's controls; nothing changes when it cannot, and the notice says why. */
+    /** Turns [request] into the query's controls; when it cannot, nothing changes and the notice says why. */
     private fun describe(request: String) {
         val isIgnored =
             request.isBlank() ||
@@ -247,7 +245,7 @@ class QueryViewModel(
         }
     }
 
-    /** The columns with [column] shown or hidden; choosing the first keeps the ones the table shows until now. */
+    /** The columns with [column] toggled; choosing the first keeps the ones the table shows until now. */
     private fun toggled(query: VaultQuery, column: String): VaultQuery {
         val shown = query.columns ?: state.value.result.columns
         return query.copy(columns = if (column in shown) shown - column else shown + column)
@@ -405,7 +403,7 @@ class QueryViewModel(
         }
     }
 
-    /** Tells the editors of the note written, or the person that none was; whether it was. */
+    /** Tells the editors about the note written, or the person that none was; returns whether it was. */
     private fun finishWrite(rewrite: NoteRewrite?): Boolean {
         if (rewrite == null) {
             reduce { it.copy(notice = QueryNotice.WriteFailed) }

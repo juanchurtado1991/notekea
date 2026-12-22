@@ -6,9 +6,8 @@ import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
 
 /**
- * The where-to-buy answers that named no shop of their exam's list, kept for [WebShopJudgeChatModelTest]: a shop the
- * list missed passes when the judge reads, on a page the answer cites, a shop of the person's country selling the
- * thing (the developer, 2026-12-01). A line a task: its vault, its task and its answer, on one line each.
+ * The where-to-buy answers that named no shop of their exam's list, kept for [WebShopJudgeChatModelTest]. A line a
+ * task: its vault, its task and its answer, on one line each.
  */
 internal object WebShopAnswers {
     fun of(vault: String, cases: List<WebExamCase>, results: List<AgentResult>): String = cases

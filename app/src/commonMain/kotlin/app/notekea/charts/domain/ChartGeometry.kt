@@ -115,7 +115,6 @@ object ChartGeometry {
         ChartLayout.HEIGHT.toFloat()
     )
 
-    /** A point of the canvas. */
     data class Point(
         val x: Float,
         val y: Float
@@ -127,7 +126,6 @@ object ChartGeometry {
         val end: Point
     )
 
-    /** A frame of the canvas. */
     data class Frame(
         val left: Float,
         val top: Float,

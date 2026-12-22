@@ -5,7 +5,6 @@ import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.view.SidebarRailActions
 
-/** The rail's actions: search, the tools, the side panel, another vault, and About or Settings, with [onDialog]. */
 internal fun railActionsOf(
     viewModels: WorkspaceViewModels,
     sidePanel: SidePanelHost,

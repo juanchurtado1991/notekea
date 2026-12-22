@@ -11,8 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A router that fails (the review of 2026-12-19, L7): the turn is asked as a question, as when no skill is chosen,
- * and no skill's own tools are offered to it.
+ * A router that fails: the turn is asked as a question, as when no skill is chosen, and no skill's own tools are
+ * offered.
  */
 class RouterFailureTest {
     private val engine = FakeLlmEngine()

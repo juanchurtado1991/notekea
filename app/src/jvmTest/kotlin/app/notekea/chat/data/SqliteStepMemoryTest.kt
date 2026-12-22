@@ -5,10 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The turn's steps in SQLite's full-text table (`docs/agent-loop.md`, "A memory of the turn's steps"), ranked
- * by BM25.
- */
+/** The turn's steps in SQLite's full-text table, ranked by BM25. */
 class SqliteStepMemoryTest {
     private val memory = SqliteStepMemory()
 

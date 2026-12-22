@@ -8,9 +8,8 @@ import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The folder a note belongs in, chosen by the model among the vault's folders, each shown by a few of its notes'
- * names: the code lists them and reads a number back, the model only chooses; none when no folder fits well, or
- * when asked again with the folders the other way round it chooses another (measured: 77 % right once, 84 % twice).
+ * The folder a note belongs in, chosen by the model from the vault's folders shown by a few note names; none when no
+ * folder fits or a second ask with the folders reversed disagrees.
  */
 class FolderChoice(private val llmEngine: LlmEngine) {
     suspend fun of(

@@ -16,8 +16,8 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
- * Notes, words or tasks counted by the app, in the vault, a folder, a tag or one note: asked how many, the model
- * gets the number and does not guess it (`docs/agent-loop.md`, step 4).
+ * Counts notes, words or tasks in the vault, a folder, a tag or one note, so the model gets the number instead of
+ * guessing it.
  */
 class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override val name = NAME

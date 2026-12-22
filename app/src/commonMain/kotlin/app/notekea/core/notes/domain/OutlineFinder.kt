@@ -6,9 +6,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * The headings of a note's body in text order: every line that starts with one to six `#` and a
- * space, as the editor highlights them, outside fenced code blocks. Their text is shown as it reads
- * ([MarkdownLineStripper]); a closing run of `#` is dropped, and a heading with no text is left out.
+ * Headings in text order: one to six `#` and a space, outside fenced code. Text as a reader sees it; closing `#`s
+ * dropped; empty headings left out.
  */
 class OutlineFinder {
     private val stripper = MarkdownLineStripper()
@@ -45,7 +44,7 @@ class OutlineFinder {
         return headings
     }
 
-    /** The heading on [line], one step deeper than the lower levels still open above it; null for any other line. */
+    /** One step deeper than the lower levels still open above it; null for a non-heading line. */
     private fun headingOf(line: String, offset: Int, openLevels: ArrayDeque<Int>): OutlineHeading? {
         val match = MarkdownSyntax.HEADING.matchEntire(line) ?: return null
         val marks = match.groupValues[1]

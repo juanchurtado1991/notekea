@@ -9,9 +9,9 @@ import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.memory.domain.MemoryLine
 
 /**
- * The frame's questions to the model (`docs/agent-frame.md`), each a small choice under a grammar: how many things
- * a task means; which notes of a set, or entries of a note, it could be about, each marked; which note; which
- * several. Asked to pick one, a model never says "unclear": so it marks each one, and the code counts.
+ * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which notes of
+ * a set, or entries of a note, it could be about, each marked; which note; which several. Asked to pick one, a model
+ * never says "unclear": so it marks each one, and the code counts.
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,

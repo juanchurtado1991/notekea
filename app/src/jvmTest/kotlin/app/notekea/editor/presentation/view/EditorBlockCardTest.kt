@@ -29,7 +29,7 @@ import kotlin.test.assertFalse
 
 /**
  * An embedded file, code and a query are always cards: the keys select one whole, go past it, add a line under it or
- * take it out of the note, and its button edits it. Asked for by the developer on 2026-12-18.
+ * take it out of the note, and its button edits it.
  */
 @OptIn(ExperimentalTestApi::class)
 class EditorBlockCardTest {

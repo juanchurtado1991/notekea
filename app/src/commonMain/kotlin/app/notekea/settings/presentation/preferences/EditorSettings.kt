@@ -28,7 +28,7 @@ import app.notekea.resources.settings_text_size_points
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Settings → Editor: the note's text size and how wide its lines go (5.2). */
+/** Settings → Editor: the note's text size and line width. */
 @Composable
 internal fun EditorSettings(
     preferences: AppPreferences,

@@ -16,9 +16,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * The note being edited: saving, watching its file, attachments and properties, one view model per pane.
- */
 val editorModule = module {
     single<EditorPreferencesStore> {
         SettingsEditorPreferencesStore(settings = get(), dispatchers = get())

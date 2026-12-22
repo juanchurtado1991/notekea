@@ -27,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val PICTURE_DP = 280
 
-/** A chart embedded in a note, drawn whole ([picture]) over its name; a click opens it in its editor ([onOpen]). */
+/** A chart embedded in a note, drawn whole over its name; a click opens it in its editor. */
 @Composable
 internal fun ChartEmbed(
     path: RelativePath,

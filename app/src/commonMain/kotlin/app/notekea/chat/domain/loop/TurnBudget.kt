@@ -6,7 +6,7 @@ import app.notekea.chat.domain.context.StepMemory
 import app.notekea.core.llm.domain.LlmEngine
 import kotlin.random.Random
 
-/** What one turn's context holds (`ContextBudget`): the model's room for the loop, the prompt it always reads. */
+/** What one turn's context holds: the model's room for the loop and the prompt it always reads. */
 internal object TurnBudget {
     suspend fun of(
         llmEngine: LlmEngine,

@@ -19,9 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The templates cases of `MVP_SMOKE_TEST.md` (1.12) on the smoke data itself: the Playground Vault without a templates
- * folder, and the Templates Vault's Obsidian settings, templates and notes, so the guide never promises a template, a
- * date or a property the data does not give.
+ * The templates smoke cases on the smoke data: the Playground Vault without a templates folder, and the Templates
+ * Vault's Obsidian settings, templates and notes, so the smoke guide never promises what the data does not give.
  */
 class SmokeTemplatesTest {
     private val testDispatcher = StandardTestDispatcher()

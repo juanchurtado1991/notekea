@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Suite3 33, batches 13 to 17 and again with each word changed (2026-12-15): one folder was asked for, and all were
- * laid out. The code finds the folders a message may name; the model says which one it means.
+ * The code finds the folders a message may name and the model says which one it means, so asking for one folder does
+ * not lay out all.
  */
 class VaultAskReaderTest {
     private val engine = FakeLlmEngine()

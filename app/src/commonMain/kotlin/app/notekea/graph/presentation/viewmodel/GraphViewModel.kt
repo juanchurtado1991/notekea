@@ -29,9 +29,9 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 
 /**
- * The graph tab for the vault at [vaultPath]. It opens on the note it was opened from and its neighbors, on rings; with
- * no note it asks for one. Choosing a note around another moves it to the center. Every change replaces the work under
- * way, the layout runs off the UI thread, and nothing runs while its tab is closed.
+ * The graph tab for the vault at [vaultPath]: it opens around the note it was opened from, on rings, and asks for one
+ * without it. Every change replaces the work under way, the layout runs off the UI thread, and nothing runs while the
+ * tab is closed.
  */
 class GraphViewModel(
     private val vaultPath: String,
@@ -262,7 +262,7 @@ class GraphViewModel(
         refresh()
     }
 
-    /** Draws the graph for the current state again, replacing any work still running; with its tab closed, nothing. */
+    /** Draws the graph again, replacing any work still running; nothing with the tab closed. */
     private fun refresh() {
         if (!isShown) return
         previewJob?.cancel()
@@ -333,7 +333,7 @@ class GraphViewModel(
         return dotsOf(graph = shown, points = points, depths = emptyMap()) to linesOf(shown)
     }
 
-    /** The notes around [center], on rings; those close in meaning go on the ring outside the last. */
+    /** The notes around [center], on rings; those close in meaning go on a ring outside the last. */
     private suspend fun aroundOf(
         graph: NoteGraph,
         center: RelativePath
@@ -378,7 +378,9 @@ class GraphViewModel(
         previewJob = launchGuarded(::logUnexpectedError) { showPreview() }
     }
 
-    /** The selected note, or the center, in the inspector at once; what it could link to follows, from the model. */
+    /**
+     * Shows the selected note, or the center, in the inspector at once; what it could link to follows from the model.
+     */
     private suspend fun showPreview() {
         val current = state.value
         val path = current.selected ?: current.center

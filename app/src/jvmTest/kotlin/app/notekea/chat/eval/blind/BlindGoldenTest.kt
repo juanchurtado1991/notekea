@@ -7,9 +7,8 @@ import kotlin.test.assertEquals
 import kotlin.test.fail
 
 /**
- * The blind exams as the logged runs measured them: every exam's id, vault and seal, and each case's fields, in order.
- * `BlindPool.sampleOf` shuffles the list by its seed, so a case moved or
- * changed makes the runs no longer comparable: this file is the guard for any rewrite of their source.
+ * Pins every blind exam's fields in order: `BlindPool.sampleOf` shuffles them by seed, so a moved or changed case makes
+ * runs no longer comparable.
  */
 class BlindGoldenTest {
     private val golden = File("src/jvmTest/resources/eval/blind-exams.txt")

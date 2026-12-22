@@ -22,9 +22,8 @@ private const val PREVIEW_SORT = "Sort notes: name"
 private const val PREVIEW_WIDTH_DP = 260
 
 /**
- * An icon button that opens a menu of [sections] below itself, for a setting with a few choices (the tree's sort):
- * [icon] and [label] show the current choice, and items with [NotekeaMenuItem.isChecked] mark it in the menu. With
- * [takesFocus] false neither the button nor its menu take the keyboard, so a text keeps its selection.
+ * An icon button that opens a menu below itself, for a setting with a few choices. With [takesFocus] false neither the
+ * button nor its menu takes the keyboard, so a text keeps its selection.
  */
 @Composable
 fun NotekeaMenuButton(

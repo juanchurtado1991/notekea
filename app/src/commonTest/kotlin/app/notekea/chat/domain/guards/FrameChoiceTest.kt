@@ -25,8 +25,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A change to another note than the one the frame says the task means, or an answer with it unread
- * (`docs/agent-frame.md`): held once when the words settled the frame, never when it is the model's guess.
+ * A change to another note than the one the frame says the task means, or an answer with it unread: held once when the
+ * words settled the frame, never when it is the model's guess.
  */
 class FrameChoiceTest {
     private val engine = FakeLlmEngine()

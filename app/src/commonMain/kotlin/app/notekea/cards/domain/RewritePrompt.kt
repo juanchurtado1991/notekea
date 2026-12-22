@@ -4,8 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to write a hard card anew (4.6): the note's sentence it comes from and the card as it is,
- * and up to [VERSIONS] other wordings of it from that sentence only. The reply is the cards' JSON ([SCHEMA]).
+ * What the model is given to write a hard card anew: its sentence, the card, and up to [VERSIONS] other wordings from
+ * that sentence only. The reply is the cards' JSON ([SCHEMA]).
  */
 object RewritePrompt {
     const val VERSIONS = 3

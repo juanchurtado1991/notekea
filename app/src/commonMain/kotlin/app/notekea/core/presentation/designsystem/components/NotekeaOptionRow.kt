@@ -34,11 +34,7 @@ private const val TINT_ALPHA = 0.10f
 private const val HOVER_ALPHA = 0.05f
 private const val PREVIEW_WIDTH_DP = 380
 
-/**
- * One of a few ways to go on, as a row of a list: its [title], what it means under it ([supportingText]), what it
- * amounts to at its end ([trailing], "24 pages"), and a [badge] beside the title ("Recommended"). The one the
- * interface suggests [isSuggested] takes the theme's color; the whole row is the button.
- */
+/** One of a few ways to go on; the [isSuggested] one takes the theme's color. The whole row is the button. */
 @Composable
 fun NotekeaOptionRow(
     title: String,

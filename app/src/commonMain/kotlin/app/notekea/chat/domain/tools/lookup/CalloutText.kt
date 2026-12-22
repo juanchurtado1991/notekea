@@ -5,8 +5,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
- * A note's callouts as the model reads them: "> [!warning] Waiting" over "> Nothing starts…" becomes "Waiting: Nothing
- * starts…", a line of prose, since a model reads past the marks and says only the status a callout waits on.
+ * A note's callouts written as prose ("Waiting: Nothing starts…"), since a model reads past the marks and gives only
+ * the callout's title.
  */
 internal object CalloutText {
     private val parser = CalloutParser()

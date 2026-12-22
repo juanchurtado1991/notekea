@@ -20,7 +20,6 @@ class WindowSizes(
     private val usableArea: () -> DpSize?,
     private val screens: () -> List<DpRect> = { emptyList() }
 ) {
-    /** The window's size as it opens the first time. */
     val initial: DpSize
         get() {
             val area = usableArea() ?: return WINDOW

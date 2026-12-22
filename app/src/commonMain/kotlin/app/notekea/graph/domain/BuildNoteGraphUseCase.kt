@@ -10,8 +10,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
- * The vault's notes as a graph: each link that a click would follow to another note is one edge,
- * however many times two notes link each other. Texts come from [NoteTextCache], so only changed notes are read again.
+ * The vault's notes as a graph: each link a click would follow to another note is one edge, however many times two
+ * notes link. Texts come from [NoteTextCache], so only changed notes are read again.
  */
 class BuildNoteGraphUseCase(
     private val noteTextCache: NoteTextCache,

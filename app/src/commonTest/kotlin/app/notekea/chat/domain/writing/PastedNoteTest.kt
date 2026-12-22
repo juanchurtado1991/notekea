@@ -14,10 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The review of 2026-12-19 (T4): a note made of a pasted text went through the cleaning of the model's notes, which
- * dropped its `# ` lines (its headings, a comment in its code) and unlinked its links to notes not written yet.
- */
+/** A note made of a pasted text keeps its `# ` lines and its links to notes not written yet. */
 class PastedNoteTest {
     private val pasted = "# Setup\n\n```sh\n# install it first\nmake install\n```\n\nSee [[Deploy guide]]."
 

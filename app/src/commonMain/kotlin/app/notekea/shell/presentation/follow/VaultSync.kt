@@ -45,8 +45,8 @@ internal fun SyncStatusOf(sync: SyncStatusViewModel) {
 }
 
 /**
- * The status bar's entries of the open vault: the update of its web sources ([LocalVaultClips]), its sync, then the
- * AI model's download and the search index.
+ * The status bar's entries of the open vault: the web sources update, its sync, then the AI model's download and the
+ * search index.
  */
 @Composable
 internal fun VaultStatusOf(
@@ -63,7 +63,7 @@ internal fun VaultStatusOf(
     AiStatusOf(searchIndex, modelDownload)
 }
 
-/** Over the workspace while notes changed in two places: the banner, and the review of one side by side. */
+/** Over the workspace while notes changed in two places: the banner, and the side-by-side review of one. */
 @Composable
 internal fun SyncConflictsOf(sync: SyncStatusViewModel, platformConventions: PlatformConventions) {
     val state by sync.state.collectAsState()

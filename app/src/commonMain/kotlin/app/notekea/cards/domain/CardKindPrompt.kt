@@ -4,8 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to say what kind of thing one card asks (4.6), its one task in that call: the card, its
- * sentence and its note's name, and the kinds to choose among ([CardKind]). It replies with one, JSON ([SCHEMA]).
+ * What the model is given to say what kind of thing one card asks: the card, its sentence, its note's name and the
+ * kinds to choose among ([CardKind]). It replies with one, JSON ([SCHEMA]).
  */
 object CardKindPrompt {
     val SCHEMA = "{\"type\":\"object\",\"properties\":{\"kind\":{\"enum\":[" +

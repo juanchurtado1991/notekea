@@ -33,10 +33,7 @@ private const val PREVIEW_NAME = "Arepas.md"
 private const val PREVIEW_TOOL = "wl-clipboard"
 private const val PREVIEW_VAULT = "/home/ana/Notes"
 
-/**
- * A [NotesError] in plain language. Entries are named by their path inside the vault (`Recipes/Arepas.md`); the vault
- * folder is written the way users read paths (`~/Notes`).
- */
+/** Entries are named by their vault path (`Recipes/Arepas.md`); the vault folder as users read paths (`~/Notes`). */
 @Composable
 internal fun notesErrorMessage(
     error: NotesError,

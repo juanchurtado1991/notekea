@@ -6,10 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The code review of 2026-12-11: "mark this note and Ideas as done" set the status of the open note (no note named)
- * and then of Ideas; the second took the first's place, and the open note was left out of the card.
- */
+/** A change of the open note stays beside one of named notes, never replaced by it. */
 class RenotedChangeTest {
     private fun done(notes: List<String>) = PlannedStep(
         ActionKind.SET_PROPERTY,

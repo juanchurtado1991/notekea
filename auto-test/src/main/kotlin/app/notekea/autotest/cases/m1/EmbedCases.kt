@@ -23,7 +23,6 @@ private const val CIRCULAR = "Circular embed: this note is already shown above, 
 private const val OPEN_NOTE = "Open note"
 private const val SCROLL_RESTORE_MILLIS = 500L
 
-/** The cases of 1.15, notes embedded in notes (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.embedCases() {
     embedsInOrder()
     nestedEmbeds()
@@ -216,9 +215,9 @@ private fun CaseScope.noteColumn() = ui.onAllNodes(
 )[0]
 
 /**
- * Scrolls the open note, a step at a time from its top, until [text] is drawn on screen in it: the note draws only
- * the blocks on screen. An embedded note is read once its frame is on screen, and a slow machine scrolls past the
- * frame before its text shows (macOS's runner did, in 1.15-03 and 1.15-04): a second pass waits at every step.
+ * Scrolls the open note, a step at a time from its top, until [text] is drawn on screen in it: the note draws only the
+ * blocks on screen. An embedded note is read once its frame is on screen, and a slow machine scrolls past the frame
+ * before its text shows: a second pass waits at every step.
  */
 internal fun CaseScope.scrollNoteTo(text: String) {
     val isFound = scrollPassTo(

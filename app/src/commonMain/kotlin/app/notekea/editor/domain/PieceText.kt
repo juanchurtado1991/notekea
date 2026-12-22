@@ -62,7 +62,7 @@ object PieceText {
         }
     }
 
-    /** [content] as a note writes it; [isInTable] for a link in a table's row, where its `|` is escaped. */
+    /** [content] as a note writes it; [isInTable] escapes a link's `|` for a table row. */
     fun write(content: PieceContent, isInTable: Boolean = false): String = when (content) {
         is PieceContent.Code -> {
             fenced(
@@ -153,7 +153,7 @@ object PieceText {
             MarkdownSyntax.WIKI_LINK_CLOSE
     }
 
-    /** `[text](address)`, without what would end either part early; `<address>` when that is all it shows. */
+    /** `[text](address)` without what would end either part early; `<address>` when that is all it shows. */
     private fun webLink(text: String, address: String): String {
         val trimmed = address.trim()
         val isOwnText = text.isNotBlank() && text.trim() != trimmed

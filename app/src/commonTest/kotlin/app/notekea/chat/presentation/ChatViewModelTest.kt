@@ -36,7 +36,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** The chat panel over the real answer, with fakes of the index, the models and the history. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()

@@ -7,8 +7,8 @@ import androidx.compose.runtime.setValue
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The passage of a document to show (4.5): a citation, a search result or a related card asks for it, and the
- * document's tab scrolls to it and marks it; [DocumentReveal.count] tells the same passage asked again.
+ * The passage of a document to show, asked for by a citation, a search result or a related card; [DocumentReveal.count]
+ * tells the same passage asked again.
  */
 @Stable
 internal class DocumentFocus {

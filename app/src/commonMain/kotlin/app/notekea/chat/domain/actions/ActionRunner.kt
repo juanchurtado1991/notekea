@@ -5,8 +5,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Carries out checked steps with the use cases the app already has (3.9). The app composes it from the features (the
- * chat depends on none of them); the chat only asks. A plan that was done can be [undo]ne at once.
+ * Carries out checked steps with the use cases the app already has. The app composes it from the features (the chat
+ * depends on none of them); the chat only asks. A plan that was done can be [undo]ne at once.
  */
 interface ActionRunner {
     /** The notes or tasks a [ActionKind.FIND_NOTES], [ActionKind.SHOW_TASKS] or list step finds, as a table. */

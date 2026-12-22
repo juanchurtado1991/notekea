@@ -21,7 +21,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Going to entries from elsewhere */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
     @Test

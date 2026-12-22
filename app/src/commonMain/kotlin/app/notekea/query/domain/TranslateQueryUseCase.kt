@@ -8,9 +8,8 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelQuestion
 
 /**
- * Turns a request in plain words into a query of the vault (3.8): the model only writes the query, which is checked
- * against the [QueryCatalog] before it runs, and the query tab or the chat shows it so it can be corrected. A property
- * the vault does not have is not guessed: it comes back with the closest ones, to ask which was meant.
+ * Turns a request in plain words into a vault query: the model only writes the query, which is checked against the
+ * [QueryCatalog] before it runs. An unknown property is not guessed: it comes back with the closest ones.
  */
 class TranslateQueryUseCase(
     private val llmEngine: LlmEngine,

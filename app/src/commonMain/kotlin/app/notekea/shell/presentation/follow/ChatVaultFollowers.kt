@@ -12,11 +12,7 @@ import app.notekea.tree.presentation.model.VaultTreeEffect
 import kotlinx.coroutines.flow.filter
 import org.koin.compose.koinInject
 
-/**
- * The chat's moves, trashes and bookmarks in the vault at [vaultPath], followed as the tree's own are: only its
- * `opened` note reached the window, so an open editor took a moved note for deleted and its Restore made it twice
- * (code review 2026-12-11).
- */
+/** The chat's moves, trashes and bookmarks in the vault at [vaultPath], followed as the tree's own are. */
 @Composable
 internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceViewModels) {
     val changes = koinInject<ChatVaultChanges>()
@@ -32,7 +28,7 @@ internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceView
     }
 }
 
-/** One change of the chat's, told to the tabs, the editors and the graph as the tree's effect would be. */
+/** One chat change, told to the tabs, the editors and the graph as the tree's effect would be. */
 internal fun followChatVaultChange(change: ChatVaultChange, viewModels: WorkspaceViewModels) {
     when (change) {
         is ChatVaultChange.Moved -> {

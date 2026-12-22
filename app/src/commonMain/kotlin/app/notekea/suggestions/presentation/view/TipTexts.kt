@@ -44,7 +44,6 @@ import app.notekea.resources.tip_works_in_obsidian_title
 import app.notekea.suggestions.domain.Tip
 import org.jetbrains.compose.resources.StringResource
 
-/** A tip's title, as its card says it. */
 fun titleOf(tip: Tip): StringResource = when (tip) {
     Tip.NOTE_WITH_CHAT -> Res.string.tip_note_with_chat_title
     Tip.LINK_NOTES -> Res.string.tip_link_notes_title
@@ -66,7 +65,6 @@ fun titleOf(tip: Tip): StringResource = when (tip) {
     Tip.WORKS_IN_OBSIDIAN -> Res.string.tip_works_in_obsidian_title
 }
 
-/** What a tip teaches, in a sentence or two. */
 fun bodyOf(tip: Tip): StringResource = when (tip) {
     Tip.NOTE_WITH_CHAT -> Res.string.tip_note_with_chat_body
     Tip.LINK_NOTES -> Res.string.tip_link_notes_body

@@ -8,7 +8,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A vault brought from a repository through the sync feature (the developer's request of 2026-11-14). */
 class SyncVaultImporterTest {
     private val sync = FakeVaultSync()
     private val asked = mutableListOf<String>()

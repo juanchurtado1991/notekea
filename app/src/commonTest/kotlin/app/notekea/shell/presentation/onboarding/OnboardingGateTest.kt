@@ -3,7 +3,7 @@ package app.notekea.shell.presentation.onboarding
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The first-run welcome waits for the program to finish loading (the developer's smoke of 2026-11-12). */
+/** The first-run welcome waits for the program to finish loading. */
 class OnboardingGateTest {
     @Test
     fun `the welcome waits for the startup and for the opened vault's first scan, then shows`() {

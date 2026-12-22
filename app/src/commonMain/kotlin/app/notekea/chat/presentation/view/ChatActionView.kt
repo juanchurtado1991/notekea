@@ -76,8 +76,8 @@ import app.notekea.resources.chat_shown_theme
 private const val CELL_SEPARATOR = " · "
 
 /**
- * What the chat did for a request that is not a question (3.8, 3.9): the notes or tasks it found, each row opening its
- * note, a line for each thing it showed, the card of what it will write, or why it could not.
+ * What the chat did for a request that is not a question: the notes or tasks it found, a line per thing it showed, the
+ * card of what it will write, or why it could not.
  */
 @Composable
 internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIntent) -> Unit) {

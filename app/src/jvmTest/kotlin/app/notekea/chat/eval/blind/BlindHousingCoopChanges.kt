@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Housing Coop vault, each clear from the words and the notes. */
 internal object BlindHousingCoopChanges {
     val all = listOf(
         change(

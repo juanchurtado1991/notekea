@@ -36,9 +36,8 @@ private const val PREVIEW_TEXT = "Soak the corn flour for ten minutes, then shap
 private const val PREVIEW_TITLE = "Arepas › Dough"
 
 /**
- * A note shown inside another (`![[Other note]]`, as Obsidian embeds it): a bar in the accent color down its left
- * side, its [title] with what a click on it does ([openHint], [onOpen] opens the note), then its [content], the
- * rendered text of the note or of one of its sections.
+ * A note embedded in another (`![[Other note]]`): an accent bar, its [title] (a click opens it) and its rendered
+ * [content].
  */
 @Composable
 fun NotekeaEmbeddedNote(

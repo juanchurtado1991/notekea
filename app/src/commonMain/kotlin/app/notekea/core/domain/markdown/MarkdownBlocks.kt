@@ -1,8 +1,7 @@
 package app.notekea.core.domain.markdown
 
-/** Lines read and written whole by their marks, for every reader: fences, query blocks, rules, embeds alone. */
+/** Lines read and written whole by their marks: fences, query blocks, rules, lone embeds. */
 object MarkdownBlocks {
-    /** What a fence is a run of: backticks or tildes. */
     const val FENCE_CHARS = "`~"
     private const val BACKTICK = '`'
     private const val RULE_CHARS = "-*_"
@@ -11,32 +10,28 @@ object MarkdownBlocks {
     private val HARD_BREAK = Regex("(?: {2,}|\\\\)$")
     private const val LINE_BREAK = "\n"
 
-    /** How an embed opens, a wiki one or a Markdown one: `![`. */
     const val EMBED_OPEN = MarkdownPatterns.EMBED_MARK + MarkdownSyntax.LINK_TEXT_OPEN
 
-    /** Whether [char] may make a fence. */
     fun isFenceChar(char: Char): Boolean = char in FENCE_CHARS
 
-    /** Whether [text] opens with a fence of backticks. */
     fun opensFence(text: CharSequence): Boolean = text.startsWith(MarkdownSyntax.FENCE)
 
-    /** Whether [text] may still become a fence of backticks as more is written: "`" and "``" may. */
+    /** Whether [text] may still become a backtick fence as more is written: "`" and "``" may. */
     fun mayBecomeFence(text: CharSequence): Boolean = MarkdownSyntax.FENCE.startsWith(text)
 
-    /** Whether [char] may belong to the end of a fence of backticks, blanks included. */
+    /** Whether [char] may belong to the end of a backtick fence, blanks included. */
     fun isFenceEnd(char: Char): Boolean = char == BACKTICK || char.isWhitespace()
 
-    /** [text] without the fence of backticks that closes it. */
     fun withoutClosingFence(text: String): String = text.trimEnd().removeSuffix(MarkdownSyntax.FENCE).trimEnd()
 
-    /** [code] in a fenced block, of [language] if named: tildes fence it when it holds a fence of backticks. */
+    /** Tildes fence [code] when it holds a backtick fence. */
     fun fenced(code: String, language: String = ""): String {
         val isFenceHeld = MarkdownSyntax.FENCE in code
         val fence = if (isFenceHeld) MarkdownSyntax.TILDE_FENCE else MarkdownSyntax.FENCE
         return fence + language + LINE_BREAK + code + LINE_BREAK + fence
     }
 
-    /** A fence of backticks for [code], longer than any fence of backticks in it, which would close it early. */
+    /** Longer than any backtick fence in [code], which would close it early. */
     fun backtickFenceFor(code: String): String {
         val longest = code
             .split(LINE_BREAK)
@@ -52,27 +47,22 @@ object MarkdownBlocks {
         return BACKTICK.toString().repeat(maxOf(MarkdownSyntax.FENCE.length, longest + 1))
     }
 
-    /** Whether [text] may hold a query block: the cheap check before reading its fences. */
+    /** The cheap check before reading fences. */
     fun mayHoldQuery(text: CharSequence): Boolean = MarkdownSyntax.QUERY_FENCE in text
 
-    /** Whether [line] opens a query block: ```` ```query ```` alone. */
     fun isQueryOpening(line: String): Boolean = line.trim() == MarkdownSyntax.QUERY_FENCE
 
-    /**
-     * Whether [line] is a rule: three or more `-`, `*` or `_` alone ([MarkdownSyntax.RULE_LINE]). Without
-     * [isIndentAllowed], a rule opens the line, as a block the editor draws whole starts there.
-     */
+    /** Without [isIndentAllowed], a rule must open the line. */
     fun isRule(line: String, isIndentAllowed: Boolean = true): Boolean {
         val isIndented = line.firstOrNull()?.isWhitespace() == true
         return MarkdownSyntax.RULE_LINE.matches(line) && (isIndentAllowed || !isIndented)
     }
 
-    /** Whether [char] may make a rule: `-`, `*` or `_`. */
     fun isRuleChar(char: Char): Boolean = char in RULE_CHARS
 
     /**
-     * The level of the setext heading [line] underlines, as CommonMark reads one: 1 under a run of `=`, 2 under one of
-     * `-`, up to three spaces before it and blanks after; 0 for none. The line above must be [isSetextText].
+     * The setext level [line] underlines, as CommonMark reads it: 1 for `=`, 2 for `-`; 0 for none. The line above must
+     * be [isSetextText].
      */
     fun setextLevelOf(line: CharSequence): Int {
         val run = SETEXT_UNDERLINE
@@ -84,8 +74,8 @@ object MarkdownBlocks {
     }
 
     /**
-     * Whether [line], a paragraph's, may be a setext heading's text: not blank, opening with no mark. With
-     * [isTagLineText] false a line of tags is none (`#recipe` over `---`), as notes write their tags over a rule.
+     * Whether [line] may be a setext heading's text: not blank, no opening mark. With [isTagLineText] false a line of
+     * tags is not (`#recipe` over `---`).
      */
     fun isSetextText(line: String, isTagLineText: Boolean = true): Boolean {
         val marks = LineMarks.of(line)
@@ -96,12 +86,10 @@ object MarkdownBlocks {
             !isTagLine
     }
 
-    /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */
     fun endsInHardBreak(line: String): Boolean = HARD_BREAK.containsMatchIn(line)
 
-    /** Whether [text] opens an embed at [startIndex], wiki or Markdown: `![[file]]`, `![alt](path)`. */
     fun opensEmbed(text: CharSequence, startIndex: Int = 0): Boolean = text.startsWith(EMBED_OPEN, startIndex)
 
-    /** Whether [text] may hold a wiki embed: the cheap check before reading its links. */
+    /** The cheap check before reading links. */
     fun mayHoldWikiEmbed(text: CharSequence): Boolean = MarkdownPatterns.WIKI_EMBED_OPEN in text
 }

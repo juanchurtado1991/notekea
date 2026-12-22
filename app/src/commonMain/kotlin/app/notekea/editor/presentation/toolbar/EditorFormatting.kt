@@ -37,11 +37,7 @@ import app.notekea.resources.format_tag
 import app.notekea.resources.format_template
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The formatting buttons, in groups: Heading, Bold, Italic · Link to a note, Tag · Checklist, Bulleted
- * list · Insert template · More, which holds the rest (Web link, Numbered list, Callout, Code block, Image or file,
- * Quote, Divider, Table), so the bar stays short and calm. The groups [fit] leaves out open from the top of More.
- */
+/** The formatting buttons in groups; the groups [fit] leaves out open from the top of More. */
 @Composable
 internal fun FormattingGroups(
     fit: ToolbarFit,
@@ -98,7 +94,6 @@ internal fun FormattingGroups(
     )
 }
 
-/** Link to a note (chosen in the quick switcher) and Tag (chosen in the tag picker). */
 @Composable
 private fun LinkGroup(
     active: Set<ToolbarFormat>,
@@ -123,7 +118,6 @@ private fun LinkGroup(
     )
 }
 
-/** Checklist and Bulleted list, the lists used most. */
 @Composable
 private fun ListGroup(
     actions: FormatActions,
@@ -145,7 +139,6 @@ private fun ListGroup(
     )
 }
 
-/** Insert template, which opens the template picker. */
 @Composable
 private fun TemplateButton(
     platformConventions: PlatformConventions,
@@ -166,7 +159,6 @@ internal fun PlatformConventions.shortcutLabel(shortcut: Shortcut): String = sho
     operatingSystem
 )
 
-/** Heading (a menu of six sizes), Bold and Italic. */
 @Composable
 private fun TextGroup(
     actions: FormatActions,

@@ -27,9 +27,8 @@ private const val HEADING_MARGIN_DP = 8
 private const val MATCH_SCROLL_MARGIN_DP = 96
 
 /**
- * Where the list is scrolled to. A note shown again goes back to where it was ([memory]), unless a place of it was
- * just selected, which is shown instead. The text field is laid out once even when it is out of view, so it can take
- * the keyboard. And when the cursor goes to a block out of view (a heading chosen, a mention opened), the list follows.
+ * Where the list is scrolled: a note shown again returns to [memory] unless a place was just selected; the text field
+ * is laid out even out of view to take the keyboard; the list follows the cursor to a block out of view.
  */
 @Composable
 internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: ScrollMemory?) {
@@ -64,10 +63,7 @@ internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: Scr
     }
 }
 
-/**
- * Keeps the page still when the cursor goes to another block: the list follows the key of its first item in view, and
- * the text field's key goes with the cursor, so the page would jump with it.
- */
+/** Keeps the page still when the cursor moves to another block, whose key change would otherwise make it jump. */
 @Composable
 internal fun FollowWindow(page: EditorPageState) {
     val items = page.items
@@ -97,9 +93,8 @@ internal fun FollowWindow(page: EditorPageState) {
 }
 
 /**
- * Follows the view for the outline: the [tracker]'s current heading is the last one at or above the top of the view
- * (below the toolbar), or the first one while its block is in view below it. A heading the outline asks for is scrolled
- * to the top at once and stays the current one while the view stays there, even when the note ends too soon.
+ * Tracks the outline's current heading in [tracker]: the last one at or above the top of the view, or the first while
+ * its block is in view. A heading the outline asks for scrolls to the top and stays current while the view stays.
  */
 @Composable
 internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: OutlineTracker) {
@@ -137,10 +132,7 @@ internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: O
     }
 }
 
-/**
- * Scrolls so the current match of [find] sits a little below the top of the editor, whenever it changes: to its line
- * inside the text field, to the top of its block when the block is drawn.
- */
+/** Scrolls the current match of [find] a little below the top of the editor whenever it changes. */
 @Composable
 internal fun FollowMatch(page: EditorPageState, find: FindState?) {
     val margin = with(LocalDensity.current) { MATCH_SCROLL_MARGIN_DP.dp.toPx() }
@@ -159,8 +151,8 @@ private fun EditorPageState.place(): ScrollMemory.Place = ScrollMemory.Place(
 )
 
 /**
- * The note's items that are in view below [top] pixels of the list. An item kept composed out of view (the text field)
- * is in the list's own count of visible items, so each one's place decides.
+ * The note's items in view below [top] pixels; the text field, kept composed out of view, counts as visible, so each
+ * item's place decides.
  */
 private fun EditorPageState.seen(top: Float = 0f): List<LazyListItemInfo> {
     val info = listState.layoutInfo
@@ -201,8 +193,8 @@ private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Bo
 }
 
 /**
- * Brings the text field into view when it is out of it: its first line at the bottom when it is the item right below
- * the view (the cursor walked down into it), else the cursor's line near the top, below the toolbar.
+ * Brings the text field into view: its first line at the bottom when it is just below the view, else the cursor's line
+ * near the top.
  */
 private suspend fun EditorPageState.showCursor(margin: Float) {
     // What calls this follows state the list writes while it measures, and a list cannot be scrolled then.
@@ -231,9 +223,8 @@ private suspend fun EditorPageState.showCursor(margin: Float) {
 }
 
 /**
- * The index of the heading of [outline] whose section is at [line] pixels below the top of the list: the last heading
- * at or above that line, else the first one once its block is in view, else [OutlineTracker.NONE]. A drawn block
- * counts whole, as only the text field knows where its lines are.
+ * The index of the heading of [outline] whose section is at [line]: the last one at or above it, else the first once in
+ * view, else [OutlineTracker.NONE]. A drawn block counts whole.
  */
 private fun EditorPageState.headingAt(outline: List<OutlineHeading>, line: Float): Int {
     val padding = listState.layoutInfo.beforeContentPadding

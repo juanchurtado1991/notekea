@@ -47,9 +47,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 720
 
 /**
- * The editor's questions and problems, above the note: a note that could not be opened (Try again), an outside change
- * over unsaved edits (Keep mine / Load theirs), a note that disappeared (Restore / Close), a save that failed (the next
- * edit or Save tries again), or a file that could not be attached, opened or located (Close).
+ * The editor's questions and problems above the note: a note that could not be opened, an outside change over unsaved
+ * edits, a deleted note, a failed save, a file that could not be attached, opened or located.
  */
 @Composable
 internal fun EditorBanners(

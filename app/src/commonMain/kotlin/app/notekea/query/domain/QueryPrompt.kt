@@ -4,9 +4,8 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
 /**
- * What the model is given to turn a request in plain words into a query (3.8): the vault's properties with what they
- * hold, its folders and tags, today's date and the request; the reply is JSON shaped by [SCHEMA], conditions only those
- * the query tab offers.
+ * What the model is given to turn a request in plain words into a query: the vault's properties with what they hold,
+ * its folders and tags, today's date and the request; the reply is JSON shaped by [SCHEMA].
  */
 object QueryPrompt {
     private val CONDITIONS = QueryCondition.entries.joinToString(",") { "\"${it.written}\"" }

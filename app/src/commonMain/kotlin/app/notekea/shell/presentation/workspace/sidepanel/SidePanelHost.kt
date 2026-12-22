@@ -11,9 +11,7 @@ import app.notekea.editor.presentation.outline.OutlineFocus
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 
 /**
- * How the screen holds the side panel: the active pane's [outline] and the [chatFocus] that `Mod+Shift+O` and `Mod+L`
- * give the keyboard to, and whether a narrow window floats it over the notes ([isOverlay]), open only while used
- * ([isOverlayOpen]). [chat] draws the chat.
+ * Whether a narrow window floats the side panel over the notes ([isOverlay]), open only while used ([isOverlayOpen]).
  */
 @Stable
 class SidePanelHost(
@@ -25,24 +23,17 @@ class SidePanelHost(
     var isOverlay by mutableStateOf(false)
     var isOverlayOpen by mutableStateOf(false)
 
-    /**
-     * Sends a side panel request through [send], except showing or hiding the panel while it floats, which only
-     * opens or closes it here: the panel the user keeps beside the notes is the tabs'.
-     */
+    /** Sends [intent] through [send], except toggling a floating panel, which only opens or closes it here. */
     fun onIntent(intent: WorkspaceIntent.SidePanel) {
         val isOverlayToggle = intent == WorkspaceIntent.OnSidePanelToggle && isOverlay
         if (isOverlayToggle) isOverlayOpen = !isOverlayOpen else send(intent)
     }
 
-    /** Opens the active pane's outline at the note's edge and gives it the keyboard. */
     suspend fun focusOutline() {
         outline.focus()
     }
 
-    /**
-     * Opens the panel if it floats, then gives the chat's question field the keyboard once it is laid out, which may
-     * take a few frames when the panel was hidden.
-     */
+    /** Opens a floating panel, then focuses the question field once laid out, which may take a few frames. */
     suspend fun focusChat() {
         if (isOverlay) isOverlayOpen = true
         chatFocus.requestFocusWhenLaidOut(FOCUS_FRAMES)

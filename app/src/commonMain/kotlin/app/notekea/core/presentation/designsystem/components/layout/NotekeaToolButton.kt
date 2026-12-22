@@ -32,7 +32,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val PREVIEW_TEXT = "Sort"
 
-/** A toolbar button with its [icon] and [text], as the Mac labels them; [tint] marks the one that writes. */
+/** A toolbar button with its [icon] and [text]; [tint] marks the one that writes. */
 @Composable
 fun NotekeaToolButton(
     icon: ImageVector,

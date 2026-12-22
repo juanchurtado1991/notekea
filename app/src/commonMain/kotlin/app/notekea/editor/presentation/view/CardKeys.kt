@@ -16,9 +16,8 @@ import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.presentation.model.EditorIntent
 
 /**
- * The keys of a selected card, which is never edited as text: an arrow leaves it (with Shift it selects on), Enter
- * adds a line under it, and Backspace or Delete takes it out of the note with its line, as its menu does
- * ([EditorIntent.OnCardRemove]).
+ * The keys of a selected card, never edited as text: an arrow leaves it (Shift selects on), Enter adds a line under it,
+ * Backspace or Delete removes it with its line.
  */
 internal class CardKeys(
     private val page: EditorPageState,

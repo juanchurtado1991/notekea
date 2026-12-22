@@ -1,6 +1,6 @@
 package app.notekea.core.domain.time
 
-/** How long ago something happened, in the largest whole unit people use in conversation ("3 days ago"). */
+/** In the largest whole unit ("3 days ago"). */
 sealed interface ElapsedTime {
     data class Days(val count: Int) : ElapsedTime
 

@@ -47,8 +47,8 @@ private const val DIALOG_WIDTH_DP = 440
 private const val PREVIEW_ANSWER = "650 USD"
 
 /**
- * A study card written by hand: its question and its answer (the selection, when there was one), added at the note's
- * end with [onAdd], or the note's own card, saved with it; a field left empty is said, and nothing is written.
+ * A hand-written study card, added at the note's end with [onAdd] or saved as the note's own card; an empty field is
+ * reported and nothing is written.
  */
 @Composable
 internal fun CardDialog(

@@ -12,9 +12,9 @@ import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.mentions.NoteMention
 
 /**
- * The notes that name [note], read from [texts]: those with a link that leads to it ([LinkResolver.closest]) and those
- * that only write its name or an alias as plain text ([MentionFinder]), never both, the note itself left out. Only
- * notes whose text holds the name are parsed, which keeps large vaults fast.
+ * The notes that name [note], read from [texts]: by a link to it ([LinkResolver.closest]) or only as plain text
+ * ([MentionFinder]), never both, the note itself left out. Only texts holding the name are parsed, for speed in large
+ * vaults.
  */
 class FindMentionsUseCase(
     private val linkFinder: LinkFinder,

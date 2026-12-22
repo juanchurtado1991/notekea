@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.tools.reading
 
 /**
- * A part of a text under one heading, its subheadings with it: the [heading] as it reads, its [level] (1 for `#`),
- * and where it [start]s and [end]s in the text. The part before the first heading has level 0 and no heading.
+ * A part of a text under one [heading], its subheadings included; [level] is 1 for `#`, and the part before the first
+ * heading has level 0 and no heading.
  */
 data class OutlinePart(
     val heading: String,

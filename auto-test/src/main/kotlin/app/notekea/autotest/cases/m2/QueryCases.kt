@@ -20,7 +20,7 @@ private const val STATE_BLOCKS = "\n\n```query\nfilters:\n  - property: rating\n
 private const val OPEN_QUERY =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. Haz clic en Kanban en la barra de la izquierda, luego en Tabla y en Filtros."
 
-/** The cases of 2.10, vault queries (`MVP_SMOKE_TEST.md`): the Query tab and the query blocks of notes. */
+/** The vault query cases: the Query tab and the query blocks of notes. */
 fun SuiteBuilder.queryCases() {
     queryTab()
     booksByRating()

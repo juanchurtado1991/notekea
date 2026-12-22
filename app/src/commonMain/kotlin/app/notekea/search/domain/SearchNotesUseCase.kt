@@ -7,9 +7,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
- * The notes the quick switcher lists for `query`, best first: each matches by its name, an alias or its frontmatter
- * title ([FuzzyMatcher]), the name winning a tie; a search with a `/` also matches the path. Equal scores put shorter
- * names first, then names in natural order. An empty search lists the most recently modified notes.
+ * The notes the quick switcher lists for `query`, best first: matched by name, alias or frontmatter title
+ * ([FuzzyMatcher]), the name winning a tie; a search with a `/` also matches the path. Equal scores put shorter names
+ * first, then natural order. An empty search lists the most recently modified notes.
  */
 class SearchNotesUseCase(
     private val fuzzyMatcher: FuzzyMatcher,
@@ -110,7 +110,6 @@ class SearchNotesUseCase(
     )
 
     companion object {
-        /** The palette shows up to 10 results. */
         const val DEFAULT_LIMIT = 10
         private const val NAME_BONUS = 4
     }

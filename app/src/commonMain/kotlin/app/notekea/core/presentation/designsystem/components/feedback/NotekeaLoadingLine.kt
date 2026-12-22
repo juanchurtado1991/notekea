@@ -20,8 +20,7 @@ private const val PREVIEW_LABEL = "Working"
 private const val PREVIEW_WIDTH_DP = 240
 
 /**
- * A hairline that moves while something unmeasured works (a request read by the model), in place of a divider: no
- * track, only the accent passing. [label] is what a screen reader announces.
+ * A moving hairline in place of a divider while work of unknown length runs; [label] is announced to screen readers.
  */
 @Composable
 fun NotekeaLoadingLine(label: String, modifier: Modifier = Modifier) {

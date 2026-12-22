@@ -14,9 +14,9 @@ private const val NOTE_NAME = "From the repository"
 private val IMPORT_TIMEOUT = 3.minutes
 
 /**
- * Import a vault from a repository, on the welcome screen (the developer's request of 2026-11-14): a repository on
- * disk made by the case (`file://`), so no account or network is needed. What is no address is said under the
- * address; the real one brings the notes into a new folder, which opens as the vault, already syncing.
+ * Import a vault from a repository, on the welcome screen: a repository on disk made by the case (`file://`), so no
+ * account or network is needed. What is no address is said under the address; the real one brings the notes into a new
+ * folder, which opens as the vault, already syncing.
  */
 internal fun SuiteBuilder.importCases() {
     automated(

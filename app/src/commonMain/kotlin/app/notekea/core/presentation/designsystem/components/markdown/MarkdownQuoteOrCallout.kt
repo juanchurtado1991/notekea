@@ -41,19 +41,18 @@ private const val PREVIEW_MARKDOWN = "> [!tip] Soak the beans\n>\n> Overnight, i
     "> [!warning]- Hot oil\n>\n> Never add water.\n\n> A plain quote.\n"
 private const val PREVIEW_WIDTH_DP = 480
 
-/** The width of a plain quote's bar, here and behind its text in the editor. */
+/** The width of a plain quote's bar, in rendered Markdown and in the editor. */
 internal const val QUOTE_BAR_DP = 3
 
-/** Quotes inside a quote, drawn by [MarkdownQuoteOrCallout] again: plain ones and GitHub-style alerts. */
+/** Nested quotes that [MarkdownQuoteOrCallout] draws again: plain ones and GitHub-style alerts. */
 private val QUOTES = setOf(MarkdownElementTypes.BLOCK_QUOTE, GFMElementTypes.ALERT)
 
-/** What a quote holds besides its blocks: line ends and the `>` marks. */
+/** What a quote holds besides its blocks. */
 private val QUOTE_MARKS = setOf(MarkdownTokenTypes.EOL, MarkdownTokenTypes.BLOCK_QUOTE)
 
 /**
- * A Markdown quote in [NotekeaMarkdown]: an Obsidian callout (`> [!type]`) when its first paragraph is a callout
- * header, drawn as a [NotekeaCallout] that folds with `-` / `+`; otherwise a plain quote with a bar, at any depth. The
- * header must be a paragraph of its own, as [ReadingMarkdown] leaves it; GitHub-style alerts are drawn as callouts too.
+ * A Markdown quote: an Obsidian callout (`> [!type]`) when its first paragraph is a callout header, otherwise a plain
+ * quote with a bar. GitHub-style alerts are drawn as callouts too.
  */
 @Composable
 internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten: Boolean = false) {
@@ -111,8 +110,8 @@ internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode, isAsWritten:
 }
 
 /**
- * The blocks of a quote, without its `>` marks and the [skipped] header; nested quotes recurse. They are a little
- * apart, or as many empty lines as the note has between them when [isAsWritten].
+ * The blocks of a quote without its marks and the [skipped] header; [isAsWritten] keeps the note's empty lines between
+ * them.
  */
 @Composable
 private fun QuoteChildren(content: String, node: ASTNode, isAsWritten: Boolean, skipped: ASTNode?) {
@@ -153,7 +152,7 @@ private fun QuoteChildren(content: String, node: ASTNode, isAsWritten: Boolean, 
     }
 }
 
-/** Callouts are colored by how much they ask for attention; the icon tells the type apart. */
+/** Callouts are colored by how much attention they ask for; the icon tells the type apart. */
 internal fun calloutColor(kind: CalloutKind, colors: ColorScheme): Color = when (kind) {
     CalloutKind.WARNING -> colors.tertiary
     CalloutKind.DANGER, CalloutKind.FAILURE, CalloutKind.BUG -> colors.error

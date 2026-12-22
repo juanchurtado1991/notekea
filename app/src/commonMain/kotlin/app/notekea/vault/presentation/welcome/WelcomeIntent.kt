@@ -1,15 +1,12 @@
 package app.notekea.vault.presentation.welcome
 
-/** What the user did on the welcome flow. */
 sealed interface WelcomeIntent {
-    /** The panel of Import from a repository ([WelcomeImport]). */
     sealed interface Import : WelcomeIntent
 
     data class OnCreateVaultClick(val suggestedName: String) : WelcomeIntent
 
     data object OnErrorDismiss : WelcomeIntent
 
-    /** Import from a repository: its panel opens. */
     data object OnImportClick : Import
 
     /** Cancel on the import panel: an import under way stops, else the panel closes. */

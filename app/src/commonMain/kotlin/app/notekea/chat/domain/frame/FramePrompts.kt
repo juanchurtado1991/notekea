@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.frame
 
-/** What the frame's model is told for each of its questions (`docs/agent-frame.md`, `FrameQuestions`). */
+/** What the frame's model is told for each question of [FrameQuestions]. */
 internal object FramePrompts {
     // The notes or entries shown to be marked at most: a mark is about eight tokens of JSON.
     const val MOST_MARKED = 12

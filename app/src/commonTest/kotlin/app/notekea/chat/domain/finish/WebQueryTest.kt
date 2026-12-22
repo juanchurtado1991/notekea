@@ -7,8 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What the web offer searches for (the developer, 2026-12-14): a question whole, a note's or a research's subject
- * without what is asked done with it, and never words the request does not write.
+ * What the web offer searches for: a question whole, a note's or a research's subject without what is asked done with
+ * it, never words the request does not write.
  */
 class WebQueryTest {
     private val engine = FakeLlmEngine()

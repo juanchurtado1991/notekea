@@ -3,8 +3,8 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.markdown.FenceTracker
 
 /**
- * A note cut into parts none longer than the model is given, for its cards or its text written again: its sections in
- * order, as many in a part as fit, and a section too long for one cut at its paragraphs, then at [max].
+ * A note cut into parts no longer than [max]: whole sections as many as fit, a too long one cut at its paragraphs, then
+ * at [max].
  */
 object NoteParts {
     fun of(text: String, sections: List<NoteSection>, max: Int): List<String> {

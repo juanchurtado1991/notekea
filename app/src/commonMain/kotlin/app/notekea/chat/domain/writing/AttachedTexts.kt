@@ -7,8 +7,8 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.WebSourcesFolder
 
 /**
- * A note read with the documents it attaches (`![[contract.pdf]]`, a link to one): the chat works from what a pasted
- * PDF says, not from the line that embeds it, which would leave it nothing to work from but made-up facts.
+ * A note read with the documents it attaches (`![[contract.pdf]]`), so the chat works from what a pasted PDF says
+ * rather than the embed line.
  */
 internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     /** [note]'s text and, under a heading each, the text of the documents among [notes] it attaches. */

@@ -62,9 +62,8 @@ private const val PREVIEW_MINUTES = 42
 private const val PREVIEW_TOOK_SECONDS = 108
 
 /**
- * The search index's details, in the status bar's popover: while a run goes on its bar, how
- * many notes of how many and the time left; then when the last run was, how long it took, the notes it skipped (the
- * first five, with why) and Rebuild index; why the last run stopped, if it did.
+ * The search index's details in the status bar's popover: a running run's bar, count and time left; then the last run's
+ * time, duration, skipped notes and Rebuild index; and why the last run stopped, if it did.
  */
 @Composable
 internal fun ColumnScope.SearchIndexDetails(
@@ -153,7 +152,7 @@ private fun ErrorText(error: IndexRunError) {
     )
 }
 
-/** How many notes were skipped, then the first [SHOWN_SKIPPED] of them with why, and how many more. */
+/** How many notes were skipped, then the first [SHOWN_SKIPPED] with why, and how many more. */
 @Composable
 private fun Skipped(skipped: List<SkippedNote>) {
     if (skipped.isEmpty()) return

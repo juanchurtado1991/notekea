@@ -8,10 +8,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val PREVIEW_LABEL = "Close"
 
-/**
- * The X that closes a dialog (Settings, About), in the muted gray of every other icon button; it sits on the title's
- * row so it is found there. Esc closes too, so it takes no focus.
- */
+/** Esc closes too, so it takes no focus. */
 @Composable
 fun NotekeaCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     NotekeaIconButton(

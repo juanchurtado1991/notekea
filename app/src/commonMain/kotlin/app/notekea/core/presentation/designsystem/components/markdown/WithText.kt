@@ -10,8 +10,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 
 /**
- * What is drawn over or behind a text of the same box, placed with the text's layout ([content]): it is composed once
- * the text is measured, in the same frame, or a checkbox or a background would come one frame after its text.
+ * Content placed with a sibling text's layout, composed in the same frame the text is measured so it never lags a frame
+ * behind.
  */
 @Composable
 internal fun BoxScope.WithText(content: @Composable BoxScope.() -> Unit) {

@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.tree.presentation.filepreview.FilePreview
 
-/** Reads and decodes the files of the vault at [vaultPath] that the tree shows beside it ([FilePreview]). */
+/** Reads and decodes the vault files the tree shows previews of ([FilePreview]). */
 class TreeFilePreviews(
     private val vaultPath: String,
     private val attachmentStore: AttachmentStore,

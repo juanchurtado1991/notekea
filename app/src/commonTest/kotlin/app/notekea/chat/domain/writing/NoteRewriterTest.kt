@@ -13,11 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's use of 2026-12-07: "hace bonita la nota y formateala" of a CV could only write a new note, which
- * was there already. The note's own text is written again, its lists numbered as the formatting likes, and a figure
- * it does not write fails it.
- */
+/** A note is rewritten from its own text, its lists numbered, and a figure it does not write fails it. */
 class NoteRewriterTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()

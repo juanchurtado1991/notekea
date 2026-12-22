@@ -16,8 +16,7 @@ private const val SIZE_DP = 16
 private const val STROKE_DP = 2
 
 /**
- * Small inline spinner shown next to the content it is working on (never over it), for operations that take a moment,
- * such as counting the notes of a large vault. [label] is what a screen reader announces.
+ * Small inline spinner shown next to the content it works on, never over it; [label] is announced to screen readers.
  */
 @Composable
 fun NotekeaProgressIndicator(label: String, modifier: Modifier = Modifier) {

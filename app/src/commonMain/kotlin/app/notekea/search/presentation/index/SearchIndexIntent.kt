@@ -12,12 +12,11 @@ sealed interface SearchIndexIntent {
     ) : SearchIndexIntent,
         FeedIntent
 
-    /** The status bar's index status: opens or closes its details. */
     data object OnDetailsToggle : SearchIndexIntent
 
     data object OnDetailsDismiss : SearchIndexIntent
 
-    /** The details' Rebuild index: forgets the index and reads every note again. */
+    /** Rebuild index: forgets the index and reads every note again. */
     data object OnRebuildClick : SearchIndexIntent
 
     data object OnNoticeDismiss : SearchIndexIntent

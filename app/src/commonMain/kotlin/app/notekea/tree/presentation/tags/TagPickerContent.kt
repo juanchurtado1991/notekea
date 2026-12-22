@@ -33,9 +33,7 @@ private const val ROWS_MAX_HEIGHT_DP = 320
 private const val TAG_MARK = "#"
 
 /**
- * The tag picker palette over the workspace, while [TagPickerState.isOpen]: "Find or create a
- * tag", the matching tags as `#tag`, and "New tag: #name" for a name the vault lacks. An empty vault explains that
- * typing a name creates one; text that matches nothing and is not a valid tag says so.
+ * Over the workspace while [TagPickerState.isOpen]: matching tags, then "New tag: #name" for a name the vault lacks.
  */
 @Composable
 fun TagPickerContent(

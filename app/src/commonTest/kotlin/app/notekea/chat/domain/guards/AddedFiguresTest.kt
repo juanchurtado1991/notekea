@@ -17,10 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Held-out 2, batch 18u: "ok ponle un total a la tabla" added "| Total | 2950 | 360 |" under a table whose columns
- * sum 7050 and 760, and again once held (18w). A figure added to a note is held back unless a tool gave it.
- */
+/** A figure added to a note is held back unless a tool gave it (a table's made-up total). */
 class AddedFiguresTest {
     private fun stateOf(): TurnState = TurnState(
         task = TASK,

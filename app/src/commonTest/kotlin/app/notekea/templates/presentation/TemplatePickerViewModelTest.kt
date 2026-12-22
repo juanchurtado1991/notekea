@@ -23,7 +23,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The template picker over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TemplatePickerViewModelTest : ViewModelTestBase() {
     private val settings = FakeVaultSettingsReader()

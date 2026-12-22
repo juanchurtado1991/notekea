@@ -11,9 +11,8 @@ import app.notekea.chat.presentation.model.ChatStep
 import kotlinx.coroutines.Job
 
 /**
- * "I do not have it, shall I look for it?": a question the notes do not
- * answer is offered the sites of the vault's web sources; their pages closest to it are listed, and the ones the
- * person ticks are clipped into their section and the question answered from them. Nothing is clipped unasked.
+ * "I do not have it, shall I look for it?": a question the notes do not answer is offered the vault's web source sites;
+ * the pages the person ticks are clipped into their section and answer it. Nothing is clipped unasked.
  */
 internal class ChatSiteSearch(
     private val vaultPath: String,

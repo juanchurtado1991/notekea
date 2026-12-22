@@ -6,7 +6,6 @@ import app.notekea.core.domain.AppDispatchers
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
-/** [UiZoomStore] on Multiplatform Settings, the same for every vault: `app.ui_scale`. */
 class SettingsUiZoomStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers

@@ -7,9 +7,9 @@ import app.notekea.editor.domain.TitleHeading
 import app.notekea.editor.presentation.model.EditorEffect
 
 /**
- * Where the keyboard and the cursor go in the editor: a focus request gives the keyboard to the text once its note is
- * open, each note left in this pane gets its cursor back when it opens again, an outline heading chosen is scrolled to,
- * and a mention or passage chosen elsewhere is selected once its note opens.
+ * Where the keyboard and cursor go: a focus request gives the text the keyboard once its note is open, each note gets
+ * its cursor back when it opens again in this pane, and a mention or passage chosen elsewhere is selected once its note
+ * opens.
  */
 internal class EditorFocus(
     private val host: EditorHost,
@@ -35,8 +35,8 @@ internal class EditorFocus(
     }
 
     /**
-     * [path] is open: its cursor comes back, or the first time goes under the heading that repeats its name, which then
-     * stays hidden under the title ([TitleHeading]).
+     * [path] is open: its cursor comes back, or the first time goes under the heading that repeats its name, which
+     * stays hidden under the title.
      */
     fun arrive(path: RelativePath) {
         val underTitle = TitleHeading
@@ -55,13 +55,13 @@ internal class EditorFocus(
         }
     }
 
-    /** Called once the open note is shown: the text takes the keyboard when a request waited for it. */
+    /** Called once the open note is shown: the text takes the keyboard if a request waited for it. */
     fun onShown(path: RelativePath) {
         revealed?.takeIf { it.first == path }?.let { (_, range) -> select(range) }
         if (pending == path) focusText()
     }
 
-    /** [range] of [path]'s body is selected, so the text scrolls to it, now if the note is open or once it opens. */
+    /** Selects [range] of [path]'s body and scrolls to it, now if the note is open or once it opens. */
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         textEdits.releasePickerSelection(false)
 
@@ -92,10 +92,7 @@ internal class EditorFocus(
         if (host.state.value.isOpen(target)) focusText() else pending = target
     }
 
-    /**
-     * An outline heading was chosen: the editor scrolls to it and puts the cursor at the end of its line
-     * and takes the keyboard, so typing goes on there.
-     */
+    /** Scrolls to the chosen outline heading and puts the cursor, with the keyboard, at the end of its line. */
     fun revealHeading(index: Int) {
         val heading = host.state.value.outline
             .getOrNull(index) ?: return

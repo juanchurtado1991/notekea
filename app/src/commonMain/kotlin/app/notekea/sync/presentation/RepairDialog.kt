@@ -36,9 +36,8 @@ private const val DIALOG_WIDTH_DP = 520
 private const val MAX_NAMES = 6
 
 /**
- * A vault left in the middle of a merge, and the two ways to put it right ([onChoose]), each saying what happens to
- * what was written: keeping the changes made here is the one suggested, since it loses nothing. [changedHere] names
- * the files going back to the repository would replace. Esc, a click outside or Not now leave it as it is.
+ * The two ways to put right a vault left mid-merge ([onChoose]); keeping the changes made here is suggested, since it
+ * loses nothing. [changedHere] names the files going back to the repository would replace.
  */
 @Composable
 fun RepairDialog(

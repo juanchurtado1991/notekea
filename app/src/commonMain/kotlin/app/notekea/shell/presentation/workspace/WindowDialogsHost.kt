@@ -19,8 +19,8 @@ import app.notekea.settings.presentation.about.AboutDialog
 private const val PREVIEW_TEXT = "About or Settings open over this"
 
 /**
- * About or Settings over the window while [dialogs] says so, with a vault open or on the welcome screen; Settings
- * shows [aiModelSection] and [syncSection] as its AI model and Sync sections.
+ * About or Settings over the window while [dialogs] says so; Settings shows [aiModelSection] and [syncSection] as its
+ * AI model and Sync sections.
  */
 @Composable
 fun WindowDialogsHost(

@@ -31,10 +31,7 @@ private const val WIDTH_LARGE_DP = 600
 private const val WIDTH_MEDIUM_DP = 400
 private const val WIDTH_SMALL_DP = 200
 
-/**
- * The ⋯ menu of an embedded file's [card]: open it, put another file in its place, a YouTube video's title, a
- * picture's width, and take it out of the note. What was read of the file ([view]) says which of them it has.
- */
+/** The ⋯ menu of an embedded file's [card]; what was read of the file ([view]) decides which items it has. */
 @Composable
 internal fun AttachmentMenu(
     card: NoteCard,
@@ -84,7 +81,7 @@ internal fun AttachmentMenu(
     )
 }
 
-/** What opens the file, the note or the video of [view]; null for one that is missing. */
+/** What opens the file, the note or the video of [view]; null when it is missing. */
 private fun openOf(
     view: AttachmentView,
     browser: UriHandler,
@@ -112,7 +109,7 @@ private fun openOf(
     }
 }
 
-/** Width: the sizes beside the menu, with the one the note asks for marked. */
+/** The width submenu, with the one the note asks for checked. */
 @Composable
 private fun widthItem(
     card: NoteCard,

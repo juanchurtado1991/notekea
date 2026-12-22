@@ -4,9 +4,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Work that must finish before the window closes (the editor saving the note being typed). The window asks
- * [beforeClose] when the user closes it and exits afterwards; screens register a handler while they are shown. Each
- * handler gets [HANDLER_TIMEOUT], so a stuck disk never keeps the app from closing. Used on the UI thread only.
+ * Work that must finish before the window closes (the editor saving a note). Each handler gets [HANDLER_TIMEOUT], so a
+ * stuck disk never keeps the app from closing. UI thread only.
  */
 class WindowCloseGuard {
     private val handlers = mutableListOf<suspend () -> Unit>()
@@ -18,7 +17,6 @@ class WindowCloseGuard {
         }
     }
 
-    /** Adds [handler] and returns the function that removes it. */
     fun register(handler: suspend () -> Unit): () -> Unit {
         handlers += handler
         return { handlers -= handler }

@@ -18,8 +18,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * The bug hunt of 2026-11-17, on real repositories: a repository inside the vault was committed as a gitlink, a
- * change that left nothing to commit made an empty commit, and a lock left by a killed sync blocked it for good.
+ * On real repositories: a repository inside the vault must not be committed as a gitlink, a change that leaves nothing
+ * to commit must make no empty commit, and a lock left by a killed sync must not block it for good.
  */
 class JGitCommitTest {
     private val vault = Files.createTempDirectory("notekea-commit").toFile()

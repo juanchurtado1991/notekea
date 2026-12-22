@@ -9,9 +9,9 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
 /**
- * An end made where the task's frame is open (`docs/agent-frame.md`): the task means one note, or one entry of a
- * note, and its words fit several. Held back once, and the next call may only ask the person which; an end that
- * covers them all is a guess too, as the task means one ("Laura's phone" answered with both Lauras' phones).
+ * An end made where the task's frame is open: the task means one note, or one entry of a note, and its words fit
+ * several. Held back once, and the next call may only ask the person which; an end that covers them all is a guess too,
+ * as the task means one ("Laura's phone" answered with both Lauras' phones).
  */
 internal object UnsettledEnd {
     /** What the model is told when the turn ends without asking what the frame left open, else null. */

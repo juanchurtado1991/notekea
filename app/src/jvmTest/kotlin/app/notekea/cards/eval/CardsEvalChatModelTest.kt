@@ -34,9 +34,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The study cards measured (`docs/history.md`, "Gemma plan", section 8, step 1): cards made from every note of the nine
- * dev vaults long enough to study, and from the long notes of the other vaults, read by counts (`CardsEvalReport`). Run
- * as `measure.sh <label> cards <size>`.
+ * Study cards made from every dev-vault note long enough to study and from the other vaults' long notes, read by counts
+ * (`CardsEvalReport`). Run as `measure.sh <label> cards <size>`.
  */
 class CardsEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

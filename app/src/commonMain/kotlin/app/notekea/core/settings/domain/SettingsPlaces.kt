@@ -7,7 +7,7 @@ object SettingsPlaces {
     private val MARKS = Regex("[¿?¡!.,:;\"'()]")
     private val SPACES = Regex("\\s+")
 
-    /** The place among [places] [text] names, or null; on a tie, one of [topic], the section open. */
+    /** The place among [places] that [text] names, or null; a tie goes to one of [topic], the section open. */
     fun named(
         text: String,
         topic: SettingsTopic? = null,

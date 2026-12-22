@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 
 /**
  * The cursor under its block's text, past a blank line: the block is drawn as it reads again (a list, a callout, a
- * picture), and what is typed goes under it. Found in the smoke of One editing mode: the block stayed as written.
+ * picture), and what is typed goes under it.
  */
 @OptIn(ExperimentalTestApi::class)
 class EditorUnderBlockTest {

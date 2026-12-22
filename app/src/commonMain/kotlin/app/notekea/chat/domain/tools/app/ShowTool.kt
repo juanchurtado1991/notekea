@@ -14,8 +14,8 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.Outcome
 
 /**
- * Something the app shows at once as the turn's end (`docs/agent-loop.md`, step 6): a note or today's note opened,
- * a panel, a search, the theme. Nothing in the notes changes, so no card; a note it cannot find is told, to correct.
+ * Something the app shows at once as the turn's end: a note opened, a panel, a search, the theme; nothing changes, so
+ * no card.
  */
 class ShowTool(
     override val name: String,
@@ -46,8 +46,8 @@ class ShowTool(
     ): ToolResult = ToolResult("$name: shown.")
 
     /**
-     * The step [call] shows, checked against the vault, or what is wrong with it for the model: in brackets, the
-     * loop's own line, as a held call's is, never a result the answer is written from.
+     * The step [call] shows, checked against the vault, or what is wrong with it, bracketed as the loop's own line
+     * rather than a result.
      */
     suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, String> {
         val step = PlannedStep(

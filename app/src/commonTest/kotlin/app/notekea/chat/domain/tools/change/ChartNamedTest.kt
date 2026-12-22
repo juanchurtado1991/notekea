@@ -8,10 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite of 2026-12-08: "agrégale al gráfico un paso" called append on the chart, was told no note has its
- * name, and appended the step to the recipe instead. A change of a note that names a chart says how a chart changes.
- */
+/** A change of a note that names a chart says how a chart changes. */
 class ChartNamedTest {
     @Test
     fun `a change of a note that names a chart is told to draw the chart again, and nothing is added`() = runTest {

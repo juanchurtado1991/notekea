@@ -8,9 +8,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The vault's bookmarks, changed by the sidebar, the star and their entries' renames and deletions, saved one change
- * at a time. A change is made to the saved list as it is then, never to the copy shown: the chat writes bookmarks
- * too, and saving the copy lost them (code review 2026-12-11).
+ * The vault's bookmarks, saved one change at a time; a change is applied to the saved list, never to the copy shown,
+ * since the chat writes bookmarks too.
  */
 internal class TreeBookmarks(
     private val host: TreeHost,

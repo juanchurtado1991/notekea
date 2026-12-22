@@ -39,10 +39,7 @@ import app.notekea.resources.chat_feedback_wrong_note
 import app.notekea.resources.chat_feedback_wrong_note_es
 import org.jetbrains.compose.resources.StringResource
 
-/**
- * The thumbs under a finished turn: up or down, quiet; a thumbs down
- * asks once what was expected, which may be skipped, and thanks the person for the answer.
- */
+/** The thumbs under a finished turn; a thumbs down asks once, skippably, what was expected, and thanks the person. */
 @Composable
 internal fun ChatFeedback(
     onRate: (Boolean) -> Unit,

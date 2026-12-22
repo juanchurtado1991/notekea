@@ -2,7 +2,6 @@ package app.notekea.tree.presentation.tags
 
 import app.notekea.core.presentation.FeedIntent
 
-/** What the user did in the tag picker, plus the vault's tags as they change. */
 sealed interface TagPickerIntent {
     /** The toolbar's Tag button, with the selected text as the first search. */
     data class OnOpen(val query: String = "") : TagPickerIntent

@@ -12,9 +12,8 @@ import app.notekea.editor.presentation.viewmodel.EditorReadings
 import kotlinx.coroutines.withContext
 
 /**
- * What the editor tells about the open note besides its text: its outline, and what it holds and when
- * its file was created and modified for Note info. The outline and the counts are read once typing pauses
- * ([EditorReadings] decides when), so typing is never held up.
+ * What the editor tells about the open note besides its text: its outline and Note info, read once typing pauses so
+ * typing is never held up.
  */
 internal class EditorNoteInfo(
     private val host: EditorHost,
@@ -25,8 +24,8 @@ internal class EditorNoteInfo(
     private val outlineFinder = OutlineFinder()
 
     /**
-     * Reads [body], the open note's text once typing paused: its headings and whether it is a deck's, then what it
-     * holds, counted away from the UI thread (links are parsed). Shown only if the same note is still open.
+     * Reads [body] once typing paused: its headings and whether it is a deck, then its stats off the UI thread. Shown
+     * only if the same note is still open.
      */
     suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
@@ -50,7 +49,6 @@ internal class EditorNoteInfo(
         }
     }
 
-    /** Reads when the note's file was created and modified. */
     fun readTimes() {
         val note = host.state.value.notePath ?: return
 

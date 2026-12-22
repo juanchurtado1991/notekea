@@ -4,8 +4,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 
 /**
- * Makes an element accept files dropped from the system's file manager: given its [FileDropHandlers], it returns the
- * modifier that listens for them. The desktop window provides it; elsewhere nothing can be dropped.
+ * Turns [FileDropHandlers] into a modifier that accepts files dropped from the system's file manager; only the desktop
+ * window provides it.
  */
 val LocalFileDrop = staticCompositionLocalOf<(FileDropHandlers) -> Modifier> {
     { Modifier }

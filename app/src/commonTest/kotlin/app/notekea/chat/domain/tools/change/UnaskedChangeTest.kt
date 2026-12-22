@@ -16,11 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A change is what the task asks, in the task's words (the loop's seventh run, 2026-11-17): the 4B added "Task to tag
- * home renovation notes with house" to a note it was asked to tag, tagged with "travel" for "con viaje" after being
- * told once, and set a priority of "{2}".
- */
+/** A change is what the task asks, in the task's words. */
 class UnaskedChangeTest {
     private fun contextOf(
         task: String,

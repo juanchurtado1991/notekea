@@ -6,7 +6,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** GUIDELINES §8: every expected value of the blind exams is checked against the vault it runs on. */
+/** Every expected value of the blind exams is checked against the vault it runs on. */
 class BlindExamsTest {
     // The nine first exams and the 50 of the pool, by id, vault and cases.
     private val everyExam = BlindExams

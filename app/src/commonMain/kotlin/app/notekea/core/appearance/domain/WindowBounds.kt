@@ -1,8 +1,8 @@
 package app.notekea.core.appearance.domain
 
 /**
- * Where the main window was left: its size and position while not maximized (null when it had none yet) and whether it
- * was maximized, so a maximized window still goes back to its own size.
+ * The size and position are those while not maximized (null when none yet), so a maximized window goes back to its own
+ * size.
  */
 data class WindowBounds(
     val widthDp: Int,

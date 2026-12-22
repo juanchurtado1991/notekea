@@ -19,7 +19,6 @@ data class AttachedFile(
 
         private val WORD = Regex("[\\p{L}\\p{N}]+")
 
-        /** The file [name] of text [read]. */
         fun of(name: String, read: String): AttachedFile {
             val text = read.trim()
 

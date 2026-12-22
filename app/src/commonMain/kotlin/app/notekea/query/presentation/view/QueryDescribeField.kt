@@ -20,8 +20,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 480
 
 /**
- * "Describe what you want" (3.8): a request in plain words ("books I rated 4 or more") that the local model turns into
- * the rules below, which stay there to be checked and corrected before the table is trusted. Enter fills them.
+ * "Describe what you want": a plain-words request the local model turns into the rules below, which stay to be checked
+ * before the table is trusted. Enter fills them.
  */
 @Composable
 internal fun QueryDescribeField(

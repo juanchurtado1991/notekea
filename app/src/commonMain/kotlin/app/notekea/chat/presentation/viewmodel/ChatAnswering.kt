@@ -6,8 +6,8 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 
 /**
- * A question answered for [ChatViewModel]: worked on by the agent's loop, of the whole vault or of the note or folder
- * it was asked of; talk, help and the overview the loop hands back are written by the chat's own replies.
+ * Answers a question for [ChatViewModel] through the agent's loop, of the whole vault or the note or folder asked of;
+ * talk, help and the overview it hands back are written by the chat's own replies.
  */
 internal class ChatAnswering(
     private val keeping: ChatKeeping,

@@ -8,7 +8,7 @@ import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphState
 import kotlinx.coroutines.Job
 
-/** Linking the previewed note to another from the graph, and undoing the last link, one at a time. */
+/** Links the previewed note to another and undoes the last link, one at a time. */
 internal class GraphLinking(
     private val vaultPath: String,
     private val linkNotes: LinkNotesUseCase,

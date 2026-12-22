@@ -22,9 +22,9 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * The memory of chatting (3.7), as an 8 GB computer chats: Small on the CPU with one slot, on the Sample Vault. The
- * process's resident memory before the model, its peak over ten answers, and after the model is let go; and the time
- * to the first words; 5.4's budget is 2.5 GB, 3.7 measured 3.3. Run by hand like [AgentEvalChatModelTest].
+ * The memory of chatting as an 8 GB computer chats: Small on the CPU with one slot, on the Sample Vault. The process's
+ * resident memory before the model, its peak over ten answers, and after the model is let go; and the time to the first
+ * words. Run by hand like [AgentEvalChatModelTest].
  */
 class ChatMemoryChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())

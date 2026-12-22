@@ -5,11 +5,10 @@ import app.notekea.core.notes.domain.NoteText
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What the code alone finds to mend in the vault, for a summary asked how the vault could be better: a line each.
- * The model is given what is true, as asked alone it calls a note with text empty and a right line wrong.
+ * What the code alone finds to mend in the vault, a line each, so the model is given facts instead of guessing them.
  */
 fun interface VaultFindings {
-    /** The lines found today in the [notes] of the vault at [vaultPath], whose [texts] are given. */
+    /** The lines found in [notes] of the vault at [vaultPath], whose [texts] are given. */
     suspend fun of(
         vaultPath: String,
         notes: Collection<NoteEntry>,
@@ -17,7 +16,7 @@ fun interface VaultFindings {
     ): List<String>
 
     companion object {
-        /** The most notes a vault has for what the app finds in it to be told; a bigger one is not read whole. */
+        /** The most notes a vault may have to be checked; a bigger one is not read whole. */
         const val MOST_NOTES = 1000
     }
 }

@@ -16,9 +16,8 @@ import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
- * The notes a note links to and the notes that link to it, as following a link and the backlinks panel find them:
- * how the person's notes hang together, for "what is related to…" (`docs/agent-loop.md`, step 4). With no note, the
- * vault's links that lead to no note, as the app lists them.
+ * The notes a note links to and those linking to it, for "what is related to…"; with no note, the vault's links that
+ * lead to no note.
  */
 class LinksTool(
     private val noteTextCache: NoteTextCache,

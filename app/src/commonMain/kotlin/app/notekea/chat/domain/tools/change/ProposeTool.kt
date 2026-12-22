@@ -8,9 +8,8 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 
 /**
- * The turn's end when it changes the vault: the changes added so far go on the card for the person's Do it, with a
- * line of what they are for. With no change added, the line is the turn's answer (`docs/agent-loop.md`, step 5). A
- * task that asks a question beside its changes ([isAsked]) has it answered here, as the card showed the changes alone.
+ * The turn's end when it changes the vault: the changes added go on the card with a line of what they are for; with
+ * none, the line is the answer. A question asked beside the changes ([isAsked]) is answered here.
  */
 class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
     override val name = NAME

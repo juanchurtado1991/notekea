@@ -16,7 +16,7 @@ private const val OPEN_AREPAS =
     "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba) y espera a que la barra de abajo " +
         "diga \"41 notas listas para buscar\".\n2. Abre Recipes/Arepas y baja hasta Related, al pie de la nota."
 
-/** The cases of 2.4, related notes (`MVP_SMOKE_TEST.md`): Related at the note's foot. */
+/** The related notes cases: Related at the note's foot. */
 fun SuiteBuilder.relatedCases() {
     linkedLeftOut()
     newLinkLeftOut()

@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain.links
 
 /**
- * A link found in a note's text. [targetStart] and [targetEnd] (exclusive) cover only the target, so rewriting it keeps
- * the alias, heading, block reference and link text around it untouched.
+ * [targetStart] and [targetEnd] (exclusive) cover only the target, so a rewrite keeps alias, heading, block and link
+ * text untouched.
  */
 data class NoteLink(
     val targetStart: Int,

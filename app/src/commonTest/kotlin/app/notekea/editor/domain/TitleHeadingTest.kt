@@ -3,7 +3,7 @@ package app.notekea.editor.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** "Arepas" showed twice, as the note's title and as its first heading. */
+/** A note's first heading equal to its title is not shown twice. */
 class TitleHeadingTest {
     @Test
     fun `the text after a heading that repeats the note's name starts past the blank lines under it`() {

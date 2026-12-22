@@ -22,7 +22,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-/** A search index over in-memory stores, and the notes its tests write. */
 abstract class IndexVaultTestBase {
     protected val contents = FakeNoteContentStore()
     protected val embedder = FakeTextEmbedder()

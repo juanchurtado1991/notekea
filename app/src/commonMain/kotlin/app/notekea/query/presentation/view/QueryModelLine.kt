@@ -29,8 +29,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 640
 
 /**
- * In place of "Describe what you want" while the model cannot answer ([readiness]): one quiet line that says why, in
- * the field's outline, with Choose a model ([onChooseModel]). The rules under Filters still work without a model.
+ * Replaces "Describe what you want" while the model cannot answer ([readiness]): one quiet line saying why, with Choose
+ * a model. The rules still work without a model.
  */
 @Composable
 internal fun QueryModelLine(

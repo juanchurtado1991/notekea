@@ -4,7 +4,7 @@ import app.notekea.documents.presentation.DocumentViewerViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** Documents (4.5): each one's read-only tab. Reading them is core's ([app.notekea.core.documents.domain]). */
+/** Documents: each one's read-only tab. */
 val documentsModule = module {
     viewModel { parameters ->
         DocumentViewerViewModel(

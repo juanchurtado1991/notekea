@@ -3,8 +3,8 @@ package app.notekea.core.memory.domain
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
- * A line put into the memory's note or taken out of it (`docs/agent-memory.md`, "How a line is written"). A line
- * that says what a name already said means replaces it, so two lines never disagree.
+ * Lines put into or taken out of the memory note. A line that says what a name means replaces the one before, so two
+ * lines never disagree.
  */
 object MemoryEdit {
     const val TITLE = "# Memory"
@@ -37,10 +37,7 @@ object MemoryEdit {
         return (lines.take(n = last + 1) + written + lines.drop(last + 1)).joined()
     }
 
-    /**
-     * [note] with the line of [section] that starts with [prefix] made [value] (`"$prefix$value"`), or taken out when
-     * [value] is blank: one of Settings' simple fields (the person's country, currency), written as a line of its own.
-     */
+    /** [note] with the line of [section] starting with [prefix] set to [value], or removed when [value] is blank. */
     fun withField(
         note: String,
         section: MemorySection,
@@ -67,7 +64,7 @@ object MemoryEdit {
         )
     }
 
-    /** The value of the line of [section] that starts with [prefix] in [note]; empty when there is none. */
+    /** Empty when there is none. */
     fun fieldOf(note: String, section: MemorySection, prefix: String): String = MemoryNote
         .linesOf(text = note)
         .firstOrNull {
@@ -76,10 +73,7 @@ object MemoryEdit {
         ?.removePrefix(prefix = prefix)
         .orEmpty()
 
-    /**
-     * [note] without the line whose text is [line], its origin aside, in any section or only in [section]; [note] as
-     * it was when none is.
-     */
+    /** [note] without the line whose text is [line], ignoring its origin, in any section or only in [section]. */
     fun forgotten(note: String, line: String, section: MemorySection? = null): String {
         val lines = note.lines()
         val sections = sectionsOf(lines)
@@ -99,8 +93,7 @@ object MemoryEdit {
     }
 
     /**
-     * The index of the line of [section] that [new] says again, or null. Only a line under the same `##` heading can
-     * clash: a line of another section was overwritten when it happened to read like one of [section] (bug hunt S9).
+     * The index of the line of [section] that [new] says again, or null; only a line under the same heading can clash.
      */
     private fun clashOf(lines: List<String>, new: String, section: MemorySection): Int? {
         val sections = sectionsOf(lines)
@@ -110,7 +103,6 @@ object MemoryEdit {
         }
     }
 
-    /** The section each of [lines] is under. */
     private fun sectionsOf(lines: List<String>): List<MemorySection> = lines
         .runningFold(initial = MemorySection.OTHER) { current, written ->
             MemorySection.ofHeadingLine(written) ?: current

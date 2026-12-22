@@ -14,10 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Changes that could not be done were answered "added" and failed at Do it, and a note used as a template made a copy
- * of it (the bug hunt of 2026-11-17, T3, T7, T12): they are refused before the card, saying why.
- */
+/** Changes that cannot be done, and a note used as a template copied whole, are refused before the card, saying why. */
 class ImpossibleChangeTest {
     private val home = entry(
         "Home.md",

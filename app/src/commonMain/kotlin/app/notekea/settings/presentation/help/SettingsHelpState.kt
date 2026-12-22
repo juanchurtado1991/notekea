@@ -6,9 +6,9 @@ import app.notekea.settings.domain.SettingsHelpError
 import app.notekea.settings.domain.SettingsHelpExchange
 
 /**
- * Ask about Settings, beside the dialog: the questions asked and their replies ([exchanges], the last one being
- * written while [isAnswering]), the question being typed ([draft]), why the last one got no reply ([error]), the
- * setting to show ([spotlight]) and whether the model can answer ([model]): when it cannot, no question is written.
+ * Ask about Settings: the [exchanges] (the last one written while [isAnswering]), the typed [draft], why the last got
+ * no reply ([error]), the setting to show ([spotlight]) and whether the [model] can answer; when it cannot, no question
+ * is written.
  */
 data class SettingsHelpState(
     val exchanges: List<SettingsHelpExchange> = emptyList(),

@@ -19,7 +19,7 @@ private const val CAP_SPACING_DP = 3
 private const val CAP_VERTICAL_PADDING_DP = 1
 private val PREVIEW_KEYS = listOf("Ctrl", "Shift", "O")
 
-/** A shortcut as keycaps, one small outlined cap per key of [keys] (`Ctrl` `Shift` `O`, or `⇧` `⌘` `O` on macOS). */
+/** One small outlined cap per key (`Ctrl` `Shift` `O`, or `⇧` `⌘` `O` on macOS). */
 @Composable
 fun NotekeaKeycaps(keys: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

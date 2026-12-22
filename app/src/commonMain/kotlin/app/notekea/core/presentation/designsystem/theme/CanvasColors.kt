@@ -3,11 +3,11 @@ package app.notekea.core.presentation.designsystem.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * The colors a chart's box may have, as JSON Canvas names them ("1" red to "6" purple, or a hex code another app
- * wrote): mid tones that read on light and dark surfaces alike, as the graph's.
+ * The colors a canvas box may have, as JSON Canvas names them ("1" red to "6" purple, or a hex code): mid tones that
+ * read on light and dark surfaces.
  */
 object CanvasColors {
-    /** The presets in their order, by the name the file writes. */
+    /** The presets in order, by the name the file writes. */
     val presets: List<Pair<String, Color>> = listOf(
         "1" to Color(0xFFD9645E),
         "2" to Color(0xFFD98A4E),
@@ -21,7 +21,7 @@ object CanvasColors {
     private const val HEX_RADIX = 16
     private const val OPAQUE = 0xFF000000
 
-    /** The color [written] names; null for none, or for a name this app does not know. */
+    /** The color [written] names; null for none or an unknown name. */
     fun of(written: String?): Color? {
         if (written == null) return null
         val preset = presets.firstOrNull { it.first == written }?.second

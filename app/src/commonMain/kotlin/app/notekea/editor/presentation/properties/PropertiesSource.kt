@@ -30,8 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The YAML as written, edited as text: typed, it replaces the frontmatter once typing pauses; left, at once. Unreadable
- * YAML says where it fails, and the warning goes as soon as the fix is saved. [onEditingChange] says whether it is
- * being typed in.
+ * YAML says where it fails until the fix is saved.
  */
 @Composable
 internal fun PropertiesSource(
@@ -68,9 +67,8 @@ internal fun PropertiesSource(
 }
 
 /**
- * The YAML of the source view, edited as text: each change goes to [onEdit], and once the field is left it goes to
- * [onCommit] when it differs from [source]. What is typed is kept while the field is focused, even when the saved
- * [source] comes back written slightly differently; once the field is left, [source] is shown again.
+ * The source view's YAML field: each change goes to [onEdit], and on leaving it goes to [onCommit] when it differs from
+ * [source]. While focused it keeps what was typed even if the saved [source] comes back written slightly differently.
  */
 @Composable
 private fun PropertiesSourceField(

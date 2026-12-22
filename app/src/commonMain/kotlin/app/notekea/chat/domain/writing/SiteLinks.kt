@@ -4,9 +4,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * A site a note from the web names as its source links the page of it that was read: the model writes sites bare, or
- * as notes (`[[garvillo.com]]`) whose brackets go as no such note exists. Of two pages of one site nothing says which,
- * so it stays as written.
+ * Links a site a web note names as its source to the page read from it, as the model writes sites bare or as
+ * `[[site]]`; with two pages of one site it stays as written.
  */
 internal object SiteLinks {
     /** [text] with each site of [pages] written as a note, or alone on its line, made the link to its page. */

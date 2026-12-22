@@ -26,7 +26,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The agent in the chat (4.7): the loop works every request of the whole vault, its moves listed, its end a card. */
+/** The agent in the chat: the loop works every request of the whole vault, its moves listed, its end a card. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatAgentTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()

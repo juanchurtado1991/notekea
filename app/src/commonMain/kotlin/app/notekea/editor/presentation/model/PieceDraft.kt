@@ -3,9 +3,8 @@ package app.notekea.editor.presentation.model
 import app.notekea.editor.domain.PieceContent
 
 /**
- * A code block, a query, a link or a video's title being edited in its dialog: [content] as it was, and the [range] of
- * the text it was [written] in; a null range is a new one, which goes where the cursor was. While the quick switcher
- * picks the note a link leads to ([PickerPurpose.PIECE_LINK]), it has the dialog's place.
+ * A code block, query, link or video title being edited in its dialog; a null [range] is a new piece, which goes where
+ * the cursor was. While the quick switcher picks a link's note, it holds the dialog's place.
  */
 data class PieceDraft(
     val content: PieceContent,

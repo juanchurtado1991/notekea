@@ -3,8 +3,8 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 
 /**
- * Colors that stay the same in every theme: the brand's cobalt and tangerine, which keep the logo Notekea's own, and
- * what has a meaning of its own, as files, bookmarks, warnings and what went well. Only the theme package reads them.
+ * Colors that stay the same in every theme: the brand's cobalt and tangerine, and colors with a meaning of their own.
+ * Only the theme package reads them.
  */
 internal object FixedPalette {
     val AccentLight = Color(0xFFFF7A45)

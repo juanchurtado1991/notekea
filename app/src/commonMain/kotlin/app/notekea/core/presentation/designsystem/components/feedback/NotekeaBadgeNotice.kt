@@ -26,10 +26,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val BADGE_DP = 44
 private const val BADGE_ALPHA = 0.14f
 
-/**
- * A panel's message in its middle, in place of what it cannot show yet: [icon] on a soft disc of the theme's color,
- * [title], [message] and, with an [actionLabel], the button that does something about it ([onAction]).
- */
+/** A panel's centered message in place of content it cannot show yet, with an optional action button. */
 @Composable
 fun NotekeaBadgeNotice(
     icon: ImageVector,
@@ -67,7 +64,6 @@ fun NotekeaBadgeNotice(
     }
 }
 
-/** The notice's icon on a soft disc of the theme's color. */
 @Composable
 private fun Badge(icon: ImageVector) {
     Box(

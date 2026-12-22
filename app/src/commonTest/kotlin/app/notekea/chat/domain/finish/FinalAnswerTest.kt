@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What the answer is written from (the bug hunt of 2026-11-17, L7): every entry that began with "(" was dropped,
- * also what the budget kept aside of the dropped results and a result shown again, so the answer had nothing.
+ * What the answer is written from: entries that begin with "(", what the budget kept aside and a result shown again are
+ * not dropped.
  */
 class FinalAnswerTest {
     private val engine = FakeLlmEngine()

@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A web search as a tool of the loop (`docs/agent-web.md`, #144). */
+/** A web search as a tool of the loop. */
 class WebSearchToolTest {
     private val sent = mutableListOf<Pair<String, String?>>()
 

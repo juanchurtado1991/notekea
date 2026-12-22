@@ -18,6 +18,5 @@ internal class WebEvalResult(
     val end: AgentStep
         get() = turns.last().steps.last()
 
-    /** Every step of every turn. */
     val steps: List<AgentStep> get() = turns.flatMap { it.steps }
 }

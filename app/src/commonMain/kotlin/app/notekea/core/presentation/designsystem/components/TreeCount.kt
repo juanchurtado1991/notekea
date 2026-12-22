@@ -13,7 +13,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_COUNT = "12"
 
-/** How many a folder holds, at the end of its row: [text] in the row's muted [color], as macOS's source list (2A). */
+/** A folder's item count at the end of its row, in the row's muted [color]. */
 @Composable
 internal fun TreeCount(text: String, color: Color) {
     Spacer(Modifier.width(NotekeaDimensions.SpacingS))

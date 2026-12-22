@@ -20,7 +20,7 @@ private const val SHOWN = "Buy corn flour"
 private const val OPEN_TASKS =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Tasks and callouts."
 
-/** The cases of 1.7, tasks and callouts (`MVP_SMOKE_TEST.md`). */
+/** The cases of tasks and callouts. */
 fun SuiteBuilder.taskCases() {
     tasksShowAsCheckboxes()
     checkboxClick()

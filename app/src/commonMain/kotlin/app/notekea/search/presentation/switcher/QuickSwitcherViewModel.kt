@@ -14,9 +14,9 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Quick switcher palette for the vault at [vaultPath]: names and aliases are found at once; content waits for a short
- * pause in typing, the exact words showing first and the hybrid search reordering them when it answers. Every new
- * search cancels the one before; `Enter` opens a result of the text typed. The notes come from the vault tree.
+ * Quick switcher for the vault at [vaultPath]: names and aliases are found at once; content waits for a short pause,
+ * showing the exact words first and reordering when the hybrid search answers. Every new search cancels the previous
+ * one.
  */
 class QuickSwitcherViewModel(
     private val vaultPath: String,
@@ -200,7 +200,7 @@ class QuickSwitcherViewModel(
         }
     }
 
-    /** The exact words at once, then the same results by meaning and keywords, which keep the row selected. */
+    /** The exact words at once, then the same results by meaning and keywords, keeping the row selected. */
     private suspend fun searchContent(
         notes: Collection<NoteEntry>,
         query: String,
@@ -226,7 +226,7 @@ class QuickSwitcherViewModel(
     }
 
     companion object {
-        /** Content search waits for this pause in typing, so it does not run for every keystroke. */
+        /** Content search waits for this pause in typing, so it does not run on every keystroke. */
         private val CONTENT_DEBOUNCE = 150.milliseconds
         private const val UNEXPECTED_ERROR_MESSAGE = "Unexpected error in the quick switcher"
     }

@@ -146,8 +146,8 @@ import com.composables.icons.lucide.Zap
 import com.composables.icons.lucide.ZoomIn
 
 /**
- * Every icon of the app, named by what it means rather than how it looks, so a screen asks for [NewNote] and the
- * glyph can change here alone. They come from Lucide, the set Obsidian users already know (`LIBRARIES.md` §2).
+ * Every icon of the app, named by meaning rather than look, so the glyph changes here alone; they come from Lucide, the
+ * set Obsidian users know.
  */
 object NotekeaIcons {
     private const val BOOKMARKED_NAME = "Bookmarked"
@@ -166,7 +166,6 @@ object NotekeaIcons {
     val Attachment: ImageVector get() = Lucide.Paperclip
     val Bookmark: ImageVector get() = Lucide.Star
 
-    /** The bookmark star filled, for what is bookmarked: Lucide's star drawn with a fill. */
     val Bookmarked: ImageVector by lazy {
         ImageVector
             .Builder(
@@ -217,7 +216,7 @@ object NotekeaIcons {
     val Delete: ImageVector get() = Lucide.Trash2
     val Divider: ImageVector get() = Lucide.SeparatorHorizontal
 
-    /** The choice others start at, such as the status new notes get: the filled star. */
+    /** The choice others start at, such as the status new notes get. */
     val StartChoice: ImageVector get() = Bookmarked
 
     val Expand: ImageVector get() = Lucide.ChevronRight

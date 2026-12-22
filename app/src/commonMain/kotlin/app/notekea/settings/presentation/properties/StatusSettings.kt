@@ -44,8 +44,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val NEW_STATUS_WIDTH_DP = 120
 
 /**
- * The statuses the status property offers, in their order: pills in their colors, the one new
- * notes start at starred; a click on one makes it the start one or removes it, and a new one is typed at the end.
+ * The status property's statuses in order: colored pills, the start one starred; a click makes one the start one or
+ * removes it, and a new one is typed at the end.
  */
 @Composable
 internal fun StatusesGroup(

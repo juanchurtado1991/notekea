@@ -35,7 +35,6 @@ import app.notekea.resources.format_table_column
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The [FormatActions] in the app's language. */
 @Composable
 fun formatActions(): FormatActions {
     val headingPlaceholder = stringResource(Res.string.format_heading_placeholder)

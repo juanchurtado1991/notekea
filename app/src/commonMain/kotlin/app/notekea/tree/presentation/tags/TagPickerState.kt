@@ -1,9 +1,6 @@
 package app.notekea.tree.presentation.tags
 
-/**
- * State of the tag picker: the vault's tags matching [query] as [rows], the most used first, and
- * the typed text as a new tag last when the vault lacks it; [selectedIndex] is the one `Enter` adds.
- */
+/** [rows] are the tags matching [query], most used first, then the typed text as a new tag when the vault lacks it. */
 data class TagPickerState(
     val isOpen: Boolean = false,
     val query: String = "",

@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.createUnderFreeName
 
 /**
- * A clip written to `Web sources/` under the first name free, numbered as every new note is ("Overview",
- * "Overview 1"…): the note it opens on, or null when the disk refused one, said in the clip's dialog.
+ * Writes a clip to `Web sources/` under the first free name, numbered as every new note is ("Overview 1"); returns the
+ * note to open, or null when the disk refused it.
  */
 class WebClipWriter(
     private val noteFileOperations: NoteFileOperations,

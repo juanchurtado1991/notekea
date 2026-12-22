@@ -21,9 +21,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Settings → Chat memory (`docs/agent-memory.md`, "How the person sets it up") for the vault at [vaultPath]: the
- * memory read from `Notekea/Memory.md` and written back to it, so the note stays what is kept and this page only
- * shows it. A field is saved a moment after it is typed; Forget everything moves the note to the trash.
+ * Settings → Chat memory for the vault at [vaultPath]: read from `Notekea/Memory.md` and written back to it, so the
+ * note stays what is kept and this page only shows it. A field is saved a moment after it is typed; Forget everything
+ * moves the note to the trash.
  */
 class MemorySettingsViewModel(
     private val noteContentStore: NoteContentStore,

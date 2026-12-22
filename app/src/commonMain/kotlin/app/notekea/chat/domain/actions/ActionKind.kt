@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.actions
 
 /**
- * What the chat can do for a request (3.9), as the model names it ([written]); [needs] are the fields a step fills.
- * Showing is done at once; writing ([isWriting]) or organizing ([isOrganizing]) is confirmed first, on one card; a
- * step [isComposed] has its text written out before the card.
+ * What the chat can do for a request, as the model names it ([written]); [needs] are the fields a step fills. Showing
+ * is done at once; writing ([isWriting]) or organizing ([isOrganizing]) is confirmed first, on one card; a step
+ * [isComposed] has its text written out before the card.
  */
 enum class ActionKind(
     val written: String,

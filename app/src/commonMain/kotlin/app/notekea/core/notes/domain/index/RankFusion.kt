@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain.index
 
 /**
- * Merges rankings of the same items into one, by reciprocal rank fusion: an item scores 1 / ([CONSTANT] + its rank) in
- * each ranking it is in, and the highest total comes first. Only the ranks count, so closeness in meaning and keyword
- * matches weigh the same; ties keep the order in which items first appear.
+ * Reciprocal rank fusion: an item scores 1 / ([CONSTANT] + rank) in each ranking, highest total first. Only ranks
+ * count; ties keep first appearance order.
  */
 object RankFusion {
     fun <K> merge(rankings: List<List<K>>): List<Pair<K, Float>> {

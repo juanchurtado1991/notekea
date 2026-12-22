@@ -5,8 +5,8 @@ import kotlin.math.pow
 import kotlin.math.round
 
 /**
- * Arithmetic done by the app, not asked of the model, which gets sums wrong: numbers with `+ - * / ^`, parentheses
- * and percents ("15% of 240"), read as written with the usual precedence.
+ * Arithmetic done by the app, since the model gets sums wrong: `+ - * / ^`, parentheses and percents ("15% of 240"),
+ * with the usual precedence.
  */
 internal object Arithmetic {
     private val PERCENT_OF = Regex("(\\d+(?:\\.\\d+)?)%\\s*of\\s*")

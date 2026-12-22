@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The sets of notes a task fits alike, found by the notes' own names, and those the names alone settle
- * (`docs/agent-frame.md`): no list of words about what a task means.
+ * The sets of notes a task fits alike, found by the notes' own names, and those the names alone settle; no word list
+ * about what a task means.
  */
 class FrameGroupsTest {
     private fun candidate(path: String) = FrameCandidates.Candidate(

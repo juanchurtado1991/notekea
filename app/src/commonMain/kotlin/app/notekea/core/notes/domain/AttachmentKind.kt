@@ -3,21 +3,20 @@ package app.notekea.core.notes.domain
 import app.notekea.core.domain.StringPatterns
 
 /**
- * What an embed shows: an image Notekea can draw, a video it plays in place, any other file, shown as a chip that opens
- * with the system's app (PDF, audio, SVG), or a note shown in place. [of] tells a file's kind from its extension.
+ * An image Notekea draws, a video played in place, a note shown in place, or any other file as a chip opened with the
+ * system's app. [of] tells by extension.
  */
 enum class AttachmentKind {
     IMAGE,
     VIDEO,
     OTHER,
 
-    /** A note embedded in another (`![[Other note]]`), whose text is shown in place. */
     NOTE,
 
-    /** A YouTube video (`![Title](https://youtu.be/…)`), shown as its card and opened in the browser. */
+    /** Shown as its card and opened in the browser. */
     YOUTUBE,
 
-    /** A chart (`![[Flow.canvas]]`, JSON Canvas), drawn in place and opened in its editor. */
+    /** A JSON Canvas chart, drawn in place and opened in its editor. */
     CHART;
 
     companion object {

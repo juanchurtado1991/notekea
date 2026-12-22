@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What a turn's prompt holds, counted in tokens (`docs/agent-loop.md`, step 2). The fake model counts four
- * characters a token, so an entry of 400 characters is 100 tokens.
+ * What a turn's prompt holds, counted in tokens; the fake model counts four characters a token, so 400 characters are
+ * 100 tokens.
  */
 class ContextBudgetTest {
     private val engine = FakeLlmEngine()

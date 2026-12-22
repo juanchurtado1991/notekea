@@ -6,10 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 web 5 (2026-12-13): "actually add it to my garden plan instead" of a web answer whose tips each cite their
- * page appended the tips with no link. A line the answer backs gets its page's link; a line of its own does not.
- */
+/** A line the answer backs gets its page's link; a line of its own does not. */
 class AnswerCitedTest {
     @Test
     fun `text appended from the last answer cites the page each line came from`() {

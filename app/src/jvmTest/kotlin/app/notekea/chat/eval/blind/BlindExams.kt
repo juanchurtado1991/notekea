@@ -1,9 +1,8 @@
 package app.notekea.chat.eval.blind
 
 /**
- * The nine exams written blind on 2026-11-17 (`docs/eval.md`, "Blind exams"), each a vault of one invented person and
- * the tasks a person like them would type. Never tuned on: they are measured before a change to the loop and after it,
- * and their failures are read only by kind.
+ * The first nine blind exams: each a vault of one invented person and the tasks they would type. Never tuned on; their
+ * failures are read only by kind.
  */
 internal object BlindExams {
     val all = listOf(

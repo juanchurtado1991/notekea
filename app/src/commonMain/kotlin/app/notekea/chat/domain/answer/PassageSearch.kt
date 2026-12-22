@@ -20,9 +20,7 @@ class PassageSearch(
     private val noteTextCache: NoteTextCache,
     private val llmEngine: LlmEngine
 ) {
-    /**
-     * The passages the reranker scores best for [query] (none under [GATE]), numbered from 1.
-     */
+    /** The passages the reranker scores best for [query] (none under [GATE]), numbered from 1. */
     suspend fun excerpts(
         vaultPath: String,
         notes: Collection<NoteEntry>,
@@ -139,7 +137,7 @@ class PassageSearch(
     }
 
     companion object {
-        /** Under this best reranker score the notes do not answer: −5 turned away answerable questions (3.0). */
+        /** Under this best reranker score the notes do not answer the question. */
         const val GATE = -8f
 
         private const val CANDIDATES = 20

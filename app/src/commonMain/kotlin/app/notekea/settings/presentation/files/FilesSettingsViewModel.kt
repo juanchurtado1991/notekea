@@ -15,9 +15,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Settings → Files (5.2) for the vault at [vaultPath], read from and written to its `.obsidian/` files ([reader],
- * [writer]) so Obsidian and Notekea agree; a choice is saved a moment after it is made. The folders offered are the
- * vault's own ([attachmentStore]).
+ * Settings → Files for the vault at [vaultPath], read from and written to its `.obsidian/` files so Obsidian and
+ * Notekea agree; a choice is saved a moment after it is made.
  */
 class FilesSettingsViewModel(
     private val reader: VaultSettingsReader,

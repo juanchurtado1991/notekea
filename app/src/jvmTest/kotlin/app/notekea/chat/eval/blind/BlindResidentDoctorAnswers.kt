@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions for the resident doctor vault, answered from the notes. */
 internal object BlindResidentDoctorAnswers {
     val all = listOf(
         answer(

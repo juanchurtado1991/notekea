@@ -12,10 +12,7 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The developer's design B (2026-12-10): Save as note under an answer asks for a note of the answer, word for word,
- * its citations leading to their notes; "ok save that" had saved nothing (the held-out suite).
- */
+/** Save as note asks for a note of the answer word for word, its citations leading to their notes. */
 class SavedAnswerTest {
     private val answered = ChatEntry(
         1,

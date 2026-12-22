@@ -23,9 +23,8 @@ import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.toolbar.FormatActions
 
 /**
- * The keys pressed in the text that the editor handles itself: the formatting shortcuts and the list keys, sent as
- * intents, and the keys that leave the blocks the text field shows: at the window's edges an arrow stops and
- * Backspace deletes nothing, so those keys move the cursor, or delete, across the edge here.
+ * The text keys the editor handles itself: formatting shortcuts, list keys, and the keys that cross the edges of the
+ * shown blocks, where the text field stops.
  */
 internal class EditorKeys(
     private val page: EditorPageState,
@@ -66,7 +65,6 @@ internal class EditorKeys(
         return moveAcross(event) || deleteAcross(event)
     }
 
-    /** The toolbar action of a formatting shortcut (bold, italic, links), or null for any other key. */
     private fun formatShortcut(event: KeyEvent): EditorIntent? = when {
         platformConventions.boldShortcut.matches(event) -> {
             EditorIntent.OnFormat(formats.bold)
@@ -109,10 +107,7 @@ internal class EditorKeys(
         return completion?.let { EditorIntent.OnLineComplete }
     }
 
-    /**
-     * Enter, Tab, Shift+Tab or Backspace where they edit a list (`ListEditing`); null where the key types as usual, so
-     * the text field handles it.
-     */
+    /** Enter, Tab, Shift+Tab or Backspace where they edit a list; null where the key types as usual. */
     private fun listKey(event: KeyEvent): EditorIntent? {
         val isIgnored =
             event.type != KeyEventType.KeyDown ||
@@ -211,7 +206,6 @@ internal class EditorKeys(
         }
     }
 
-    /** Whether the cursor is on the first line the field shows, or on the last one. */
     private fun isOnLine(isLast: Boolean): Boolean {
         val layout = page.currentLayout() ?: return false
 

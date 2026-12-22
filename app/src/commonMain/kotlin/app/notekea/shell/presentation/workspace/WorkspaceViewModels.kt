@@ -17,10 +17,7 @@ import app.notekea.templates.presentation.TemplatePickerIntent
 import app.notekea.tree.presentation.tags.TagPickerIntent
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 
-/**
- * The view models the vault workspace is drawn from, given together, one editor per pane ([editors]) among them, and
- * what every tool tab does with them, written once ([openNote], [noteRewritten], [isShown]).
- */
+/** The vault workspace's view models, one editor per pane, and what every tool tab does with them. */
 internal class WorkspaceViewModels(
     val graph: GraphViewModel,
     val query: QueryViewModel,
@@ -49,7 +46,7 @@ internal class WorkspaceViewModels(
         editors.forEach { it.onIntent(rewritten) }
     }
 
-    /** Whether a pane has the tab of the tool at [tool] in front ([Workspace.GRAPH]…). */
+    /** Whether a pane shows the tab of the tool at [tool] in front. */
     @Composable
     fun isShown(tool: RelativePath): Boolean {
         val tabs by workspace.state.collectAsState()

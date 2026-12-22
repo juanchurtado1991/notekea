@@ -55,8 +55,8 @@ private const val TICK_STEP_DP = 5
 
 /**
  * The note's outline at the page's right edge, taking no room from the text: a dash per heading, shorter the deeper.
- * Hovering them shows the headings in a card over the note; a click or [focus]'s request (`Mod+Shift+O`) holds it
- * open with the keyboard in it, until a heading is chosen, Esc or the keyboard goes elsewhere.
+ * Hovering shows the headings in a card; a click or [focus]'s request holds it open with the keyboard in it, until a
+ * heading is chosen, Esc or focus leaves.
  */
 @Composable
 internal fun OutlineRail(
@@ -95,7 +95,7 @@ internal fun OutlineRail(
     }
 }
 
-/** Holds the card open each time [focus] asks (its count of requests changes), not for the requests made before. */
+/** Holds the card open each time [focus] asks, not for requests made before. */
 @Composable
 private fun HoldOnRequest(focus: OutlineFocus?, onHold: () -> Unit) {
     val opens = focus?.opens ?: 0
@@ -161,8 +161,8 @@ private fun OutlineTick(depth: Int, isCurrent: () -> Boolean) {
 }
 
 /**
- * The headings in a card over the note. Held open ([isHeld]), it takes the keyboard, and lets go ([onRelease]) when a
- * heading is chosen, on Esc or when the keyboard leaves it.
+ * The headings in a card over the note. Held open ([isHeld]) it takes the keyboard, and lets go when a heading is
+ * chosen, on Esc or when focus leaves.
  */
 @Composable
 private fun OutlineCard(

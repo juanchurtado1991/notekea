@@ -9,8 +9,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Keeps whole the marks the field hides ([shown]), as [MarkEditing] says: the field takes them for part of the text
- * beside them, so a key there would select them, or delete one and leave its pair alone in the note.
+ * Keeps the hidden marks whole, as [MarkEditing] says: the field takes them for part of the text beside them, so a key
+ * there would select them, or delete one and leave its pair alone.
  */
 internal class KeepMarks(private val shown: () -> ShownText) : InputTransformation {
     @OptIn(ExperimentalFoundationApi::class)

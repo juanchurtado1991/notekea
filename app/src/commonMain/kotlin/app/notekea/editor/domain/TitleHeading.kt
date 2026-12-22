@@ -4,8 +4,8 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
- * A note's first line when it repeats the note's name as its heading ("# Arepas" in `Arepas.md`): the title above the
- * text says it already, so the editor shows it only while the cursor is on it.
+ * A note's first line when it repeats the note's name as its heading ("# Arepas" in `Arepas.md`): the title above
+ * already says it, so the editor shows it only while the cursor is on it.
  */
 object TitleHeading {
     /**
@@ -31,6 +31,6 @@ object TitleHeading {
         return lineStart ?: text.length
     }
 
-    /** Whether [block], a block of the note, is the heading alone: hiding it hides nothing else. */
+    /** Whether [block] is the heading alone, so hiding it hides nothing else. */
     fun isAlone(block: CharSequence, title: String): Boolean = endOf(text = block, title = title) == block.length
 }

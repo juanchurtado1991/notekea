@@ -17,7 +17,7 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A note dragged onto a folder in the tree (the developer's request of 2026-11-14). */
+/** A note dragged onto a folder in the tree. */
 @OptIn(ExperimentalTestApi::class)
 class TreeDragTest {
     @Test

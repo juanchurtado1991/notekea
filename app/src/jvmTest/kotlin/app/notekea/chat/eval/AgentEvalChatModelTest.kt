@@ -27,8 +27,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The agent's evaluation (4.7): the tasks of each set worked by the one loop on its vault with the real models, its
- * moves and end written to `build/reports/<name>-<size>.md`. Run by hand, with `--tests '*AgentEval*'`.
+ * The agent's evaluation: the tasks of each set worked by the one loop on its vault with the real models, its moves and
+ * end written to `build/reports/<name>-<size>.md`. Run by hand, with `--tests '*AgentEval*'`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AgentEvalChatModelTest {

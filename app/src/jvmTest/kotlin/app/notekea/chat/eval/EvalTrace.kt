@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Every model call of an evaluation's tasks, kept by task: the route, each step's call as the model wrote it and what
- * the tools and the loop gave back before it, so a report says why a task went wrong (`docs/agent-loop.md`, step 6).
+ * the tools and the loop gave back before it, so a report says why a task went wrong.
  */
 internal class EvalTrace(private val engine: LlmEngine) {
     private val calls = ConcurrentHashMap<String, MutableList<TracedCall>>()
@@ -51,7 +51,6 @@ internal class EvalTrace(private val engine: LlmEngine) {
             }
         }
 
-    /** The frame built for [task], or null when it had none. */
     fun frameOf(task: String): TaskFrame? = frames[task]
 
     fun of(task: String): List<TracedCall> = synchronized(callsOf(task)) {

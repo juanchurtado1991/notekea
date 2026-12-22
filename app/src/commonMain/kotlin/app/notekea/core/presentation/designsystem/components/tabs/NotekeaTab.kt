@@ -20,8 +20,8 @@ private const val PREVIEW_BADGE_COUNT = 12
 private const val PREVIEW_RELATED = "Related"
 
 /**
- * Tab for the right panel (Related, Backlinks, Outline, Chat) with an optional count badge. In a narrow panel the
- * label is ellipsized first; the badge number never wraps.
+ * A right panel tab with an optional count badge; in a narrow panel the label is ellipsized first, and the badge never
+ * wraps.
  */
 @Composable
 fun NotekeaTab(

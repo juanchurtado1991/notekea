@@ -3,8 +3,8 @@ package app.notekea.chat.domain.writing
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
- * A note written from pages links to them by their own address: one the model retypes (`…-a-lisbo.html`) leads
- * nowhere. An address a few letters off a page's is set back to it.
+ * A note written from pages links them by their own address, since one the model retypes leads nowhere; an address a
+ * few letters off a page's is set back to it.
  */
 internal object PageLinks {
     /** [text] with each web address that no page holds, but is a tenth or less off one of [pages], set back to it. */

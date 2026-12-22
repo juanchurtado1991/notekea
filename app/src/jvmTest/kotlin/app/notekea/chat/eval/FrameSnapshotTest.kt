@@ -15,9 +15,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The frame's recorded decisions on the exams, replayed in seconds with no model (`docs/history.md`, "Loop-frame plan",
- * step 1): it lists every task whose frame decides otherwise now, or asks the model something it was never asked. It
- * judges nothing right or wrong; a change that is meant is recorded again with [FrameSnapshotChatModelTest].
+ * The frame's recorded decisions on the exams, replayed with no model: it lists every task whose frame decides
+ * otherwise now, or asks the model something it was never asked. It judges nothing right or wrong; a change that is
+ * meant is recorded again with [FrameSnapshotChatModelTest].
  */
 class FrameSnapshotTest {
     private val vaults = File("../smoke-data/vaults")

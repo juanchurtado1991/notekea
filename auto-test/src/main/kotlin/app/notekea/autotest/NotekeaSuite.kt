@@ -57,7 +57,7 @@ import com.testbuddy.only
 import com.testbuddy.testBuddy
 import java.nio.file.Files
 
-/** Notekea's Auto-Test suite: every smoke case of `MVP_SMOKE_TEST.md` written so far. */
+/** Notekea's Auto-Test suite: the smoke cases that run as code. */
 object NotekeaSuite {
     private const val APP_NAME = "Notekea"
     private const val VERSION_PROPERTY = "notekea.version"

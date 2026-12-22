@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain
 
 /**
- * One heading of a note's outline: its [level] (1 for `#`, up to 6), its [text] as a reader sees it, the [offset] where
- * its line starts in the note's body, and its [depth] in the outline tree: how many earlier headings of a lower level
- * hold it, so a `###` right under a `#` is one step in, as in Obsidian.
+ * [level] 1 to 6; [offset] where its line starts in the body; [depth] counts the earlier lower-level headings holding
+ * it, so a `###` under a `#` is one step in.
  */
 data class OutlineHeading(
     val level: Int,

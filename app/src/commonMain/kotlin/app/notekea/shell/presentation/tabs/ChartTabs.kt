@@ -47,7 +47,7 @@ import org.koin.core.parameter.parametersOf
 
 /**
  * The Charts tab: the vault's charts, each opening in its own tab; New chart asks for a name, and Delete asks first,
- * saying the notes that show the chart.
+ * naming the notes that show the chart.
  */
 @Composable
 internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventions) {
@@ -96,7 +96,7 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
     }
 }
 
-/** A chart in its editor, once read; one that is no JSON Canvas says so. Another chart is another editor. */
+/** A chart in its editor, once read; one that is no JSON Canvas says so. */
 @Composable
 internal fun ChartTab(path: RelativePath, vaultPath: String) {
     key(path) { ChartPane(path, vaultPath) }
@@ -162,7 +162,7 @@ private fun actionsOf(charts: ChartsViewModel, path: RelativePath) = ChartEditor
     { charts.onIntent(ChartsIntent.OnDragEnd(path)) }
 )
 
-/** The chart at [path] as a note shows it: the open one's as it is being edited, else as its file has it. */
+/** The chart at [path] as a note shows it: the open one as it is being edited, else as its file has it. */
 @Composable
 internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modifier) {
     val charts = chartsOf(vaultPath)
@@ -189,8 +189,8 @@ internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modi
 }
 
 /**
- * What the charts follow while the vault is open: its `.canvas` files, whether the list shows and which charts are
- * open in a pane; a chart to open goes to a tab.
+ * What the charts follow while the vault is open: its `.canvas` files, whether the list shows and which charts are open
+ * in a pane; a chart to open goes to a tab.
  */
 @Composable
 internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState) {

@@ -1,6 +1,9 @@
 package app.notekea.editor.domain
 
-/** What a [NoteCard] shows: a file, an image, a video or a note ([FILE]), code, study cards, a query, a line across. */
+/**
+ * What a [NoteCard] shows: [FILE] is a file, image, video or note; the others are code, study cards, a query or a
+ * divider.
+ */
 enum class CardKind {
     CODE,
     DECK,

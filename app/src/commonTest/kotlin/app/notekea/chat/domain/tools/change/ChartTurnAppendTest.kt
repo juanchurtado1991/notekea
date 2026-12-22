@@ -9,10 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The user suite on main, 2026-12-09: "agrégale al gráfico un paso" drew the chart again and appended the step to the
- * recipe as well. A chart's turn appends only the chart's embed.
- */
+/** A chart's turn appends only the chart's embed. */
 class ChartTurnAppendTest {
     private suspend fun addedOf(text: String): Int {
         val context = ToolContext(

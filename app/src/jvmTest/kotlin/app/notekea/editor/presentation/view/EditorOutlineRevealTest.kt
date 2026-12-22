@@ -16,8 +16,8 @@ import kotlin.test.assertEquals
 
 /**
  * A heading chosen in the outline is scrolled to the top of the editor, below the toolbar, and its line takes the
- * cursor and the keyboard. The list keeps the cursor below its toolbar by itself: the editor counted the toolbar a
- * second time, so the page moved again and the outline marked the heading before the one chosen.
+ * cursor and the keyboard. The list keeps the cursor below its toolbar by itself, so the editor must not count the
+ * toolbar again.
  */
 @OptIn(ExperimentalTestApi::class)
 class EditorOutlineRevealTest {

@@ -8,8 +8,8 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 
 /**
- * An entry with the person's thumbs on it (the same thumb again takes it back, and only a thumbs down expects), and
- * the offer to keep what the web said answered.
+ * Puts the person's thumbs on an entry (the same thumb again takes it back; only a thumbs down asks what was expected)
+ * and answers the offer to keep what the web said.
  */
 internal object EntryFeedback {
     /** [intent], when it is the thumbs or what was expected, put on its entry by [update] and [keep]t at once. */

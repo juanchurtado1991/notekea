@@ -26,16 +26,16 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.model.VaultTreeState
 
-/** The side panel's host, with the vault's [chat]; its requests go to the tabs ([workspace]). */
+/** The side panel's host with the vault's [chat]; its requests go to the tabs ([workspace]). */
 internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost = SidePanelHost(
     workspace::onIntent,
     { inputFocus -> VaultChatPanel(chat, inputFocus) }
 )
 
 /**
- * The active note's connections under a line that ends it: "Linked from" and "Mentioned without a link" ([mentions]),
- * then "Related" ([related]), read from their [states]. A row opens its note (a mention where it names the open one),
- * opens it beside, or links to it at the active editor's cursor, among the vault's [notes].
+ * The active note's connections at its foot: "Linked from" and "Mentioned without a link" ([mentions]), then "Related"
+ * ([related]). A row opens its note (a mention where it names the open one), opens it beside, or links to it at the
+ * active editor's cursor.
  */
 internal fun connectionsFooter(
     workspace: WorkspaceViewModel,
@@ -105,8 +105,8 @@ internal fun connectionActions(
 }
 
 /**
- * Connections follow the vault: Related the active [editor]'s note, its edits and the index's
- * runs ([isIndexReady]); Linked and Unlinked the note and the [tree]'s notes, whatever the index does.
+ * Connections follow the vault: Related the active [editor]'s note, its edits and the index's runs; Linked and Unlinked
+ * the note and the [tree]'s notes, whatever the index does.
  */
 @Composable
 fun FollowConnections(

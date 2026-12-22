@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes proposed to the Blind Interior Design vault. */
 internal object BlindInteriorDesignChanges {
     val all = listOf(
         change(

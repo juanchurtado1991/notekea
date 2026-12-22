@@ -36,11 +36,7 @@ private const val CORNER_DP = 3
 private const val DEFAULT_SIZE_DP = 16
 private const val PREVIEW_LABEL = "Buy flour"
 
-/**
- * A small square checkbox: an outlined box when unchecked, filled with the primary color and a check mark when
- * [checked]. Clicking it calls [onClick]; it has the same focus border as every clickable component and is read by
- * screen readers as a checkbox named [label] with its state.
- */
+/** A small square checkbox, read by screen readers as a checkbox named [label]. */
 @Composable
 fun NotekeaCheckbox(
     checked: Boolean,

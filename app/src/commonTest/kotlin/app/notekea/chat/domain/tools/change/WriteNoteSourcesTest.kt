@@ -14,10 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A new note's notes are what it is written from, not what it changes: the loop's fifth run asked which garden note
- * for "a note Garden budget", and the review dropped every source of eight notes the 4B wrote, so none was written.
- */
+/** A new note's notes are what it is written from, not what it changes. */
 class WriteNoteSourcesTest {
     private val context = ToolContext(
         VAULT,

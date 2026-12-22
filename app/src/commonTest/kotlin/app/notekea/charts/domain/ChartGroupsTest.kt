@@ -5,8 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /**
- * "Creame un gráfico del CV con su FODA" (dogfood 2026-12-07) drew a flowchart of boxes shared by three branches: ideas
- * by kind are a heading each with its ideas under it, laid out as a grid of coloured groups, two to a row.
+ * Ideas by kind are a heading each with its ideas under it, laid out as a grid of coloured groups, two to a row, not a
+ * flowchart.
  */
 class ChartGroupsTest {
     private val swot =

@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * What a frame says the turn must do (`docs/agent-frame.md`): one thing meant and several fitting is open, one
- * fitting is settled, several meant is never asked; only the task's own words become a line of the memory.
+ * What a frame says the turn must do: one thing meant and several fitting is open, one fitting is settled, several
+ * meant is never asked; only the task's own words become a memory line.
  */
 class TaskFrameTest {
     private val home = RelativePath("Home/Budget.md")

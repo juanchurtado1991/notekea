@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * "Agrégale a esa nota la etiqueta lectura" after an answer about Deep Work (the Mac probe, 2026-12-08): words that
- * name no note are asked first of the notes the chat is on; shown every note, the E4B took Reading list.
+ * Words that name no note are asked first of the notes the chat is on ("add the tag to that note" after an answer about
+ * one).
  */
 class TalkedAboutTest {
     private val engine = FakeLlmEngine()

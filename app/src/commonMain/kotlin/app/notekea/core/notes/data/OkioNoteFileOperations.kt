@@ -13,9 +13,8 @@ import okio.Path
 import okio.Path.Companion.toPath
 
 /**
- * [NoteFileOperations] on Okio. Creation uses `mustCreate`, so a file that appears between the check and the write is
- * never truncated, moves are atomic renames, and a path that leaves the vault changes nothing. On case-insensitive
- * disks the target of a case-only rename is the same file, so it is not a name in use.
+ * Creation uses `mustCreate` so nothing is truncated, moves are atomic, and a path leaving the vault changes nothing.
+ * On case-insensitive disks a case-only rename target is the same file, not a name in use.
  */
 class OkioNoteFileOperations(
     private val fileSystem: FileSystem,
@@ -140,8 +139,8 @@ class OkioNoteFileOperations(
     }
 
     /**
-     * Whether [file]'s folder lists it by that exact name. A disk that ignores letter case finds `Foo.md` when only
-     * `foo.md` exists, the same file; on one that does not, a listed `Foo.md` is another note, never to be replaced.
+     * Whether [file]'s folder lists it by that exact name; a case-insensitive disk finds `Foo.md` when only `foo.md`
+     * exists.
      */
     private fun isListed(file: Path): Boolean = file
         .parent

@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What count says of tasks and of a property's figures (the code review of 2026-12-01). */
+/** What count says of tasks and of a property's figures. */
 class CountToolTest {
     private val count = CountTool(NoteTextCache(FakeNoteContentStore()))
 

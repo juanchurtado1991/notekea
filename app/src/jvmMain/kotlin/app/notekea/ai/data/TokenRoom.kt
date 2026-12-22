@@ -5,9 +5,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 
 /**
- * The room the model's calls share: [total] tokens of one context among [slots] calls at most. A call waits while
- * its tokens and those of the calls running would pass the total; llama.cpp does not, and then fails them all,
- * the short with the long (`docs/agent-loop.md`, step 0).
+ * The room the model's calls share: [total] tokens of one context among [slots] calls at most. A call waits while its
+ * tokens and those running would pass the total; llama.cpp does not, and then fails them all.
  */
 class TokenRoom(
     private val total: Int,

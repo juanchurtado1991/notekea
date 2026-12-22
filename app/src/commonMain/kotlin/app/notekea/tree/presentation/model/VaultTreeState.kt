@@ -11,9 +11,8 @@ import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.domain.TreeSort
 
 /**
- * State of the vault sidebar. [isLoading] covers the first scan only; later changes keep the rows on screen. [rows] are
- * [tree] flattened with [expandedFolders] and [sort]. A refused rename stays in [renaming]; [dayNeighbors] is a
- * selected daily note's date and neighbors; [marked] are entries chosen beside the selected one, acted on together.
+ * [isLoading] covers the first scan only; [rows] are [tree] flattened with [expandedFolders] and [sort]; [marked] are
+ * entries chosen beside the selected one, acted on together.
  */
 data class VaultTreeState(
     val vaultPath: String,
@@ -43,7 +42,6 @@ data class VaultTreeState(
     val chosen: Set<RelativePath>
         get() = marked + listOfNotNull(selectedPath)
 
-    /** Whether [path] is one of the entries chosen. */
     fun isChosen(path: RelativePath): Boolean = path == selectedPath || path in marked
 
     /**

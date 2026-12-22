@@ -11,8 +11,8 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
 /**
- * [BookmarkStore] on Multiplatform Settings: one key per vault (`bookmarks.<hash>`, [VaultKeyHash]) holding the
- * bookmarked paths, one per line, in their order. No bookmarks removes the key.
+ * One key per vault (`bookmarks.<hash>`, [VaultKeyHash]), the paths one per line in order; no bookmarks removes the
+ * key.
  */
 class SettingsBookmarkStore(
     private val settings: Settings,

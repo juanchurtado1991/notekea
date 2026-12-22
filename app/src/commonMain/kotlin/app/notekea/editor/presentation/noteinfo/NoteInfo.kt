@@ -4,8 +4,8 @@ import app.notekea.core.domain.time.LocalMoment
 import app.notekea.editor.domain.NoteStats
 
 /**
- * The side panel's Note info for the open note: what it holds ([stats], null until first counted) and when its file
- * was created and last modified, where the user is (null where the file system does not say).
+ * The side panel's Note info: [stats] is null until first counted; file times are null where the file system does not
+ * say.
  */
 data class NoteInfo(
     val stats: NoteStats? = null,

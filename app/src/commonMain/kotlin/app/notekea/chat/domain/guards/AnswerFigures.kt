@@ -16,8 +16,7 @@ import app.notekea.core.domain.figures.FigureValues
 
 /**
  * An answer, or a text added to a note, giving a figure (two digits or more) that no tool gave and the task does not
- * write, a sum the model did itself or made up (`docs/agent-loop.md`, "Figures and topics"): held back once, to work it
- * out or leave it.
+ * write, a sum the model did itself or made up: held back once, to work it out or leave it.
  */
 internal object AnswerFigures {
     fun heldOf(call: ToolCall, state: TurnState): String? {

@@ -32,8 +32,8 @@ private const val BOX_RATIO = 0.8f
 private const val PREVIEW_TASK = "[x] Buy flour"
 
 /**
- * A task's checkbox over its brackets, the first of them at [boxStart] in the text laid out as [layout]: in the
- * editor's text field and in a drawn list alike, so it stays in its place. [background] hides what is under it.
+ * A task's checkbox over its brackets, starting at [boxStart], in the editor and in drawn lists alike; [background]
+ * hides what is under it.
  */
 @Composable
 internal fun TaskBoxOver(

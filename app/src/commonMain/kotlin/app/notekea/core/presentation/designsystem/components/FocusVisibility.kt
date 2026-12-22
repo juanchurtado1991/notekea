@@ -4,10 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-/**
- * Whether the keyboard moves the focus now, as a browser's :focus-visible: a key makes it so, a click undoes it, so a
- * clicked control does not keep a focus ring ([focusBorder]) that no key put there.
- */
+/** Like a browser's :focus-visible: a key turns it on, a click off, so a clicked control keeps no focus ring. */
 class FocusVisibility {
     var isKeyboard by mutableStateOf(true)
         internal set

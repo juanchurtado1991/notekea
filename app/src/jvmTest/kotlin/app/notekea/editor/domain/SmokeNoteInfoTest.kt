@@ -10,7 +10,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Note info case of `MVP_SMOKE_TEST.md` (1.14) on the smoke data itself: what `Tasks and callouts` holds. */
+/** The Note info smoke case on the smoke data: what `Tasks and callouts` holds. */
 class SmokeNoteInfoTest {
     @Test
     fun `1_14-08 Note info counts the words, links, tags and tasks of Tasks and callouts`() {

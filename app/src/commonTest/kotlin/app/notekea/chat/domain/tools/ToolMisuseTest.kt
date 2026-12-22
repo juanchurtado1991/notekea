@@ -19,8 +19,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The fixes of "Why the loop fails" (`docs/agent-loop.md`, 2026-11-15): a change tool called for what another one
- * does is told once which to call, and the tasks tool gives each task's date and keeps those of a range.
+ * A change tool called for what another one does is told once which to call, and the tasks tool gives each task's date
+ * and keeps those of a range.
  */
 class ToolMisuseTest {
     private val runner = FakeActionRunner()

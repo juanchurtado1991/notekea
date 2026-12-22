@@ -17,7 +17,6 @@ internal class ChartPaint(
     val textStyle: TextStyle
 ) {
     companion object {
-        /** The colors and type of the theme in use. */
         @Composable
         fun current(): ChartPaint {
             val colors = MaterialTheme.colorScheme

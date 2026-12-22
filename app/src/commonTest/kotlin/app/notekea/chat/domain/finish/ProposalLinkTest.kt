@@ -18,10 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * "Linkea notas relacionadas" proposed "Reparación de iPhone → Precios de la RAM" and a note linked to itself (the
- * developer, 2026-12-14): a link the [LinkCheck] finds unrelated is left out, and none joins a note to itself.
- */
+/** A link the [LinkCheck] finds unrelated is left out, and none joins a note to itself. */
 class ProposalLinkTest {
     private val store = FakeNoteContentStore()
 

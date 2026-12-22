@@ -39,8 +39,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Clock
 
 /**
- * The loop's checks before a turn ends (`docs/agent-loop.md`, "Why the loop fails", items 3 and 4): a task that can
- * mean several notes is asked back, and each note of a change to several is marked before the card.
+ * The loop's checks before a turn ends: a task that can mean several notes is asked back, and each note of a change to
+ * several is marked before the card.
  */
 class TurnVerifierTest {
     private val engine = FakeLlmEngine()

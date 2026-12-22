@@ -8,10 +8,7 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.notes.domain.NoteTextCache
 
-/**
- * A note's headings and how long each part is, with the documents attached to it: what a long note holds, seen
- * before reading any of it, so only the part that matters is read (`docs/agent-loop.md`, step 4).
- */
+/** A note's headings and each part's length, attached documents included, so only the part that matters is read. */
 class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
     private val opener = NoteOpener(noteTextCache)
 

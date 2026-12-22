@@ -14,11 +14,7 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path.Companion.toPath
 
-/**
- * [VaultSettingsReader] on Obsidian's `.obsidian/app.json`, `.obsidian/daily-notes.json` and
- * `.obsidian/templates.json`, decoded with Ghost. A vault without a file, or with one that cannot be read, simply has
- * no setting: Notekea falls back to its defaults.
- */
+/** A missing or unreadable file means no setting: Notekea falls back to its defaults. */
 class ObsidianVaultSettingsReader(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
@@ -81,9 +77,7 @@ class ObsidianVaultSettingsReader(
         )
     }
 
-    /**
-     * [decode]s the settings file [fileName] of the vault's `.obsidian` folder; null when it is missing or unreadable.
-     */
+    /** Null when the file is missing or unreadable. */
     private suspend fun <T> readJson(
         vaultPath: String,
         fileName: String,

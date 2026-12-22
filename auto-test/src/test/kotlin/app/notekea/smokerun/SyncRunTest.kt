@@ -11,9 +11,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The sync run of 4.3: the Sample Vault and the Ghost Serializer vault (371 notes) connected to a repository on disk,
- * their first sync timed, a note changed every two seconds for 20 s as typing saves it (auto-commit), a Sync now with
- * one change, then the app idle with sync on; memory sampled after each.
+ * The sync run: the Sample Vault and the Ghost Serializer vault connected to a repository on disk, their first sync
+ * timed, a note changed every two seconds for 20 s as typing saves it (auto-commit), a Sync now with one change, then
+ * the app idle with sync on; memory sampled after each.
  */
 @OptIn(ExperimentalTestApi::class)
 class SyncRunTest {

@@ -10,9 +10,7 @@ import app.notekea.core.domain.markdown.ListLine
 import app.notekea.core.notes.domain.TextEdit
 
 /**
- * Lists and quotes as other editors edit them, one [TextEdit] per key, or null where the key keeps its usual meaning.
- * Enter adds the next item (or ends the list on an empty one) and continues a quote; Tab makes the selected items
- * children of the item above and Shift+Tab takes them back; Backspace right after a marker removes it.
+ * Lists and quotes edited as other editors do, one [TextEdit] per key, or null where the key keeps its usual meaning.
  */
 class ListEditing {
     fun edit(text: String, selectionStart: Int, selectionEnd: Int, action: ListAction): TextEdit? {
@@ -187,7 +185,7 @@ class ListEditing {
         return if (above.indent == item.indent) above.indent + above.textOffset else null
     }
 
-    /** The level of the item's parent: the nearest item above that is less indented, or the left margin. */
+    /** The level of the item's parent: the nearest less indented item above, or the left margin. */
     private fun parentIndent(lines: List<String>, index: Int): Int {
         val item = ListLine.of(lines[index])
 
@@ -197,7 +195,7 @@ class ListEditing {
         ).firstOrNull { it.indent < item.indent }?.indent ?: 0
     }
 
-    /** The items above [index] of the same list, nearest first: the list ends at a line that is not an item. */
+    /** The items above [index] of the same list, nearest first; the list ends at a line that is not an item. */
     private fun itemsAbove(lines: List<String>, index: Int): List<ListLine> = (index - 1 downTo 0)
         .map { ListLine.of(lines[it]) }
         .takeWhile { it.isItem }
@@ -210,7 +208,7 @@ class ListEditing {
         return quote + item.substring(minOf(-step, removable))
     }
 
-    /** [offset] in the text after the shift: moved with its line, and never into the indentation it lost. */
+    /** [offset] after the shift: moved with its line, never into the indentation it lost. */
     private fun mapOffset(
         text: String,
         lines: List<String>,
@@ -251,10 +249,7 @@ class ListEditing {
         it.length + 1
     }
 
-    /**
-     * Whether line [index] of [text] is inside a fenced code block, between its fence lines, where list keys type as
-     * usual. The lines are read in place.
-     */
+    /** Whether line [index] is inside a fenced code block, where list keys type as usual. */
     private fun isInCode(text: String, index: Int): Boolean {
         val fences = FenceTracker()
         var isInside = false

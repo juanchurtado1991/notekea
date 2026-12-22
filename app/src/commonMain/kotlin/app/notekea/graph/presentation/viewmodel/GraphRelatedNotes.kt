@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.graph.domain.NoteGraph
 
 /**
- * The notes close in meaning to one note, for the map and the inspector, which both ask: the last answer is remembered
- * until [forget], as finding them runs the model. Only what is at least [MIN_CLOSENESS] close counts.
+ * The notes close in meaning to one note: the last answer is remembered until [forget], as finding them runs the model.
+ * Only [MIN_CLOSENESS] or closer counts.
  */
 internal class GraphRelatedNotes(
     private val vaultPath: String,

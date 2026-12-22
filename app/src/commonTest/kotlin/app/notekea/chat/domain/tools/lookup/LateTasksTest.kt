@@ -13,10 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 29 (batches 13 to 16, 2026-12-12): "tengo algo pendiente con fecha?" was asked from today and kept none,
- * and the two late tasks were answered as none. From today is from now on, and a late task is still open.
- */
+/** From today is from now on, and a late task is still open. */
 class LateTasksTest {
     private val runner = FakeActionRunner()
     private val today = CalendarDate(2026, 12, 12)

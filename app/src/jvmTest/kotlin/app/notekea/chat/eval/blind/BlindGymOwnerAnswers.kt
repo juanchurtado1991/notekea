@@ -2,7 +2,7 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Questions the gym owner's notes answer, and three they do not. */
+/** Questions on the vault, three of which the notes do not answer. */
 internal object BlindGymOwnerAnswers {
     val all = listOf(
         answer(

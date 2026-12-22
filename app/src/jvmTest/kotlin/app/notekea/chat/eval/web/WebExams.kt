@@ -1,6 +1,6 @@
 package app.notekea.chat.eval.web
 
-/** The web exams (`docs/eval.md`, "Web exams"), each written and checked blind. */
+/** The web exams, each written and checked blind. */
 internal object WebExams {
     val all = listOf(
         WebExamNurseTriathlon.exam,

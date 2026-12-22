@@ -46,9 +46,8 @@ private const val SCRIM_ALPHA = 0.7f
 private const val SCRIM_START = 0.45f
 
 /**
- * A card of a grid of files: a rectangle with the [label] at its bottom. With an [image] the picture fills the card,
- * cropped, under a dark shade that keeps the label readable; without one the card shows [icon] on the surface. A click
- * goes to [onClick]; the card draws the focus ring when it has the keyboard.
+ * With an [image] the picture fills the card, cropped, under a shade that keeps the label readable; without one it
+ * shows [icon].
  */
 @Composable
 fun NotekeaGridCard(

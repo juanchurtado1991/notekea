@@ -7,9 +7,8 @@ import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Whether the task names the place a change goes. A folder the vault does not have is named only where the request
- * says something goes ("in Drinks"): "make me some flashcards" names no folder "Flashcards", which the model may make
- * up and then ask where to put the cards when the vault has none.
+ * Whether the task names the place a change goes; a folder the vault lacks is named only where the request says
+ * something goes ("in Drinks").
  */
 internal object PlaceNamed {
     /** Whether the task names [value], the [field] of a step titled [title]. */

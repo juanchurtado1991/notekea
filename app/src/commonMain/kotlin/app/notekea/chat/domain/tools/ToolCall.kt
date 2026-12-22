@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools
 
-/** A tool as the model called it: its [name] and the [arguments] it wrote, each by its name. */
 data class ToolCall(
     val name: String,
     val arguments: Map<String, String> = emptyMap()

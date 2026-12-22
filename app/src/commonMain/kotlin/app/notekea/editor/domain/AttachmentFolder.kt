@@ -4,9 +4,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.resolvedFrom
 
 /**
- * Where new attachments of a note are saved, as Obsidian's `attachmentFolderPath` setting says:
- * `/` the vault root, `./` the note's own folder, `./images` a folder inside the note's folder, any other path a fixed
- * folder of the vault. Without the setting, Notekea uses `attachments/` at the vault root.
+ * Where a note's new attachments go, per Obsidian's `attachmentFolderPath`: `/` the vault root, `./` the note's folder,
+ * `./images` a folder inside it, any other path a fixed vault folder. Without the setting, `attachments/` at the root.
  */
 class AttachmentFolder(private val setting: String?) {
     fun folderFor(note: RelativePath): RelativePath {

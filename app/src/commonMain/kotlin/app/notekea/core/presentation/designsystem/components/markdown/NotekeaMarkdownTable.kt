@@ -36,15 +36,12 @@ private const val PREVIEW_TABLE =
 private const val PREVIEW_WIDTH_DP = 520
 
 /**
- * What a table's cells get on top of their own look, by row (the header is 0) and column, from who draws the table:
- * the editor takes their clicks with it. None, and the cells are only drawn.
+ * A modifier for each table cell by row (header is 0) and column, so the editor can take their clicks; null draws plain
+ * cells.
  */
 val LocalMarkdownTableCells = compositionLocalOf<((row: Int, column: Int) -> Modifier)?> { null }
 
-/**
- * A table of the Markdown, with each column lined up as its delimiter cell says (`:--`, `:-:`, `--:`) and every cell
- * taking [LocalMarkdownTableCells].
- */
+/** A Markdown table with each column aligned as its delimiter cell says (`:--`, `:-:`, `--:`). */
 @Composable
 internal fun NotekeaMarkdownTable(content: String, node: ASTNode, style: TextStyle) {
     val alignments = remember(content, node) { alignmentsOf(content, node) }
@@ -119,7 +116,6 @@ private fun TableRow(
     }
 }
 
-/** How each column of [table] lines up: what its delimiter row says, the row between the header and the rest. */
 private fun alignmentsOf(content: String, table: ASTNode): List<TableAlignment> = table
     .children
     .firstOrNull { it.type == GFMTokenTypes.TABLE_SEPARATOR }

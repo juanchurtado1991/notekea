@@ -21,7 +21,6 @@ private const val WELCOME_FILE = "$PLAYGROUND/Welcome.md"
 private const val REMOVE_PROPERTY = "Remove property"
 private const val ADD_PROPERTY = "Add property"
 
-/** The cases of 1.14 about a note's properties (`MVP_SMOKE_TEST.md`). */
 fun SuiteBuilder.propertyCases() {
     propertiesShown()
     propertiesEdited()

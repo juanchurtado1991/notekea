@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.actions
 
 /**
- * A web page is clipped only from an address the request writes (`GUIDELINES.md` §13): a clip step's URL that the
- * request does not hold is replaced by the one it does, or left out, so the card asks for it; a request that names
- * an address and asks nothing else of the vault is a clip of it.
+ * A web page is clipped only from an address the request writes: a clip step's URL the request does not hold is
+ * replaced by the one it does, or left out so the card asks for it; a request that only names an address is a clip of
+ * it.
  */
 internal object UrlsNamed {
     private val URL = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)

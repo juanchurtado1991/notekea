@@ -2,7 +2,6 @@ package app.notekea.chat.eval.blind
 
 import app.notekea.chat.eval.AgentWideCase.Kind
 
-/** Changes to the Blind Hostal notes that the words and the notes make clear. */
 internal object BlindHostalChanges {
     val all = listOf(
         change(

@@ -9,10 +9,7 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A fresh batch, 2026-12-13: "make me some flashcards from my garden plan" put the cards in a folder "Flashcards" the
- * vault does not have, then asked where to save them. A new folder is named only where the request says it goes.
- */
+/** A new folder is named only where the request says it goes. */
 class PlaceNamedTest {
     private fun isNamed(task: String, folder: String, place: String?): Boolean = PlaceNamed.of(
         ActionField.FOLDER,

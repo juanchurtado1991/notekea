@@ -4,10 +4,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 
-/**
- * For each of [targets], the notes whose links or embeds lead to it, as following them would: those a deletion leaves
- * showing it as missing, sorted by path. A target no note leads to has none.
- */
+/** For each of [targets], the notes whose links or embeds resolve to it, sorted by path. */
 class FindLinkersUseCase(
     private val noteTextCache: NoteTextCache,
     private val linkFinder: LinkFinder

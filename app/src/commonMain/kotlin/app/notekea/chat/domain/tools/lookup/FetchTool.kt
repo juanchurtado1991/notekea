@@ -14,8 +14,8 @@ import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
 
 /**
- * A web page's article, only from an address the person's request writes whole (`GUIDELINES.md` §13): a note or a
- * page read on the way cannot have the chat fetch an address of its own. What comes back is someone else's text.
+ * A web page's article, only from an address the person's request writes whole: a note or page read on the way cannot
+ * make the chat fetch its own. The text is someone else's.
  */
 class FetchTool(
     private val pageReader: PageReader,

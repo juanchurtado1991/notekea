@@ -26,7 +26,7 @@ private const val TASKS_TEXT = "Buy corn flour"
 private const val OUTLINE_LIST = "Headings of this note"
 private const val WELCOME_TEXT = "This is a sample vault"
 
-/** The cases of 1.14 about the side panel, the status bar and the zoom (`MVP_SMOKE_TEST.md`). */
+/** The cases about the side panel, the status bar and the zoom. */
 fun SuiteBuilder.workspaceLookCases() {
     noteInfo()
     chatPanel()

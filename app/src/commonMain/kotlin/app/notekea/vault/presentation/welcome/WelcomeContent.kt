@@ -53,9 +53,9 @@ private const val PREVIEW_HEIGHT_DP = 640
 private const val TWO_COLUMNS_MIN_WIDTH_DP = 820
 
 /**
- * Stateless welcome flow: nothing but the wordmark while the last vault is restored, the open vault once there is one
- * (drawn by [openedVaultContent], which the app provides so this feature does not depend on the notes one, with the
- * error over it when another vault fails to open from it), and otherwise the welcome screen.
+ * Stateless welcome flow: only the wordmark while the last vault is restored, the open vault once there is one
+ * ([openedVaultContent], provided by the app so this feature does not depend on the notes one), otherwise the welcome
+ * screen.
  */
 @Composable
 fun WelcomeContent(
@@ -111,8 +111,8 @@ fun WelcomeContent(
 }
 
 /**
- * The welcome screen in two columns (one, stacked, in a narrow window): the logo, the actions and any error on the
- * start side; on the end side the recent vaults, or a sample note while there are none.
+ * The welcome screen in two columns, stacked in a narrow window: the actions on the start side, the recent vaults or a
+ * sample note on the end side.
  */
 @Composable
 private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
@@ -172,10 +172,6 @@ private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) 
     }
 }
 
-/**
- * The logo, the name and the tagline, any error, then Open folder, Create vault and Import or a form, and what Notekea
- * is while there is no recent vault.
- */
 @Composable
 private fun WelcomeStartColumn(
     state: WelcomeState,
@@ -216,7 +212,6 @@ private fun WelcomeStartColumn(
     }
 }
 
-/** The recent vaults, or a sample note while there are none. */
 @Composable
 private fun WelcomeEndColumn(
     state: WelcomeState,

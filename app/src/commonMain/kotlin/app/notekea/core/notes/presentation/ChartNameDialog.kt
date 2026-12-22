@@ -50,8 +50,8 @@ private const val DIALOG_WIDTH_DP = 420
 private const val LIST_MAX_DP = 220
 
 /**
- * A chart's name, the one dialog for it: a new chart's, which Create needs, or with its [current] name a chart's new
- * one, which Rename takes. With the vault's [charts] it is Insert chart, where one is picked instead ([onPick]).
+ * Names a new chart, or renames one with its [current] name; with the vault's [charts] it is Insert chart, where one is
+ * picked instead ([onPick]).
  */
 @Composable
 fun ChartNameDialog(

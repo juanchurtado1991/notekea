@@ -8,7 +8,7 @@ import app.notekea.shell.presentation.tabs.TabKind
 
 /**
  * One editor per pane of the [workspace], read from its current tabs, so a request sent right after opening a note
- * reaches the pane that shows it, not the one that was active a moment ago.
+ * reaches the pane that shows it.
  */
 internal class PaneEditors(
     private val workspace: WorkspaceViewModel,

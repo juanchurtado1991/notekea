@@ -25,8 +25,7 @@ import app.notekea.suggestions.domain.Tip
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The tip of the day, quieter than a suggestion (no card): what it teaches, Try it ([onTry]) when something can be
- * opened for it, and Got it ([onDone]).
+ * The tip of the day, quieter than a suggestion (no card); Try it ([onTry]) only when something can be opened for it.
  */
 @Composable
 internal fun TipCard(

@@ -10,10 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * The held-out suite of 2026-12-09: "pasa los libros de 5 estrellas a favoritos", then "sapiens también", rated
- * Sapiens 5 besides moving it. A follow-up carries on the earlier change, not the value it chose notes by.
- */
+/** A follow-up carries on the earlier change, not the value it chose notes by. */
 class FollowedValueTest {
     // How many changes the proposal holds after Sapiens is rated 5 for [task], the last answer having set [set].
     private suspend fun rated(task: String, set: List<String> = emptyList()): Int {

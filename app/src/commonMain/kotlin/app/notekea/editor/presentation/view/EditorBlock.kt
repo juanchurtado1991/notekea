@@ -32,9 +32,8 @@ import app.notekea.editor.presentation.reading.ReadingView
 private const val PREVIEW_TEXT = "Mix the **corn flour** with warm water.\n"
 
 /**
- * A block the cursor is not in, drawn as it reads with Find's [marks], [textStart] into the note. [onClick] (where,
- * drawn how tall, with Shift) puts the cursor in it; [onCellClick] in a table's cell.
- * A deck's ([isDeck]) study cards are cards. Its last blank lines keep their height; links take their clicks.
+ * A block the cursor is not in, drawn as it reads with Find's [marks]; [textStart] is its offset in the note. A deck's
+ * ([isDeck]) study cards are cards.
  */
 @Composable
 internal fun EditorBlock(

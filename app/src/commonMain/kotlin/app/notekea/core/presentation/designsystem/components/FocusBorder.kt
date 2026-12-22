@@ -7,9 +7,8 @@ import androidx.compose.ui.unit.Dp
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 /**
- * Keyboard focus as the component's own border, the one focus style of the design system: while the focus target that
- * follows this modifier has focus, a solid [width] stroke is drawn just inside [shape], over the content, without
- * changing the layout. Place it after size and before clip and click. [color] is usually primary.
+ * Keyboard focus drawn as a [width] stroke just inside [shape], over the content, without changing the layout, while
+ * the focus target after it is focused. Place it after size and before clip and click.
  */
 fun Modifier.focusBorder(
     color: Color,

@@ -9,8 +9,8 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 
 /**
- * Saves a query at the end of a note as a ```` ```query ```` block, written only if the note does
- * not change meanwhile. A note that already holds that very block is left as it is, so a second click adds nothing.
+ * Saves a query at the end of a note as a ```` ```query ```` block, written only if the note does not change meanwhile.
+ * A note that already holds that very block is left as it is.
  */
 class SaveQueryUseCase(
     private val noteContentStore: NoteContentStore,

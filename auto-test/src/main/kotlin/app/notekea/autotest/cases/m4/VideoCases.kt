@@ -12,8 +12,8 @@ private const val TRIP = "Trip video"
 private const val YOUTUBE = "Arepas video"
 
 /**
- * The cases of 4.9, videos in notes (`MVP_SMOKE_TEST.md`, the developer's request of 2026-11-11): the cards a video and
- * a YouTube link show, without the network, and a clipped page's videos; playing, pasting and compressing are manual.
+ * The video cases: the cards a video and a YouTube link show, without the network, and a clipped page's videos;
+ * playing, pasting and compressing are manual.
  */
 fun SuiteBuilder.videoCases() {
     videoCard()

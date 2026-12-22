@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The tools a turn is given (`docs/agent-loop.md`, step 1): what the model is told of them and the grammar that
- * holds its call come from the tools themselves, so a new tool is one class.
+ * What the model is told of a turn's tools and the grammar that holds its call come from the tools themselves, so a new
+ * tool is one class.
  */
 class ToolRegistryTest {
     private val read = FakeTool(

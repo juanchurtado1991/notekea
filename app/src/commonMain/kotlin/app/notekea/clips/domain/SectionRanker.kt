@@ -4,8 +4,8 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.TextEmbedder
 
 /**
- * The pages of a section most like the page pasted, first: by their meaning, with the embedding model the notes are
- * searched with, from what the site says each is ([SectionLinks.about]) or the words of its address.
+ * Ranks a section's pages by meaning, most like the pasted page first, with the notes' embedding model, from what the
+ * site says of each ([SectionLinks.about]) or its address words.
  */
 class SectionRanker(private val textEmbedder: TextEmbedder) {
     /** [links]' addresses, the closest to [page] first; null when the model cannot say. */

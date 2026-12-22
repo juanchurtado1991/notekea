@@ -21,9 +21,8 @@ private const val PREVIEW_WIDTH_DP = 260
 private val PREVIEW_ROWS = listOf(0 to 0.55f, 1 to 0.7f, 1 to 0.45f, 0 to 0.6f)
 
 /**
- * Placeholder for a row that is still loading, the height of a tree row so nothing moves when the content arrives.
- * [widthFraction] varies the bar so a column of skeletons reads as text; [depth] indents it like a tree row. It is
- * static on purpose: no shimmer to flash on screen, nothing to switch off for reduced motion.
+ * Placeholder for a loading row, a tree row's height; static on purpose, so there is no shimmer to disable for reduced
+ * motion.
  */
 @Composable
 fun NotekeaSkeletonRow(widthFraction: Float, modifier: Modifier = Modifier, depth: Int = 0) {

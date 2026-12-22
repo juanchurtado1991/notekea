@@ -3,7 +3,7 @@ package app.notekea.chat.domain.guards
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Practice 21 (2026-12-15): 180 left of a budget's row was held back, though the row says 300 and 120. */
+/** What is left of a budget's row (300 and 120 leave 180) is worked out of that one line, never of two. */
 class LineFiguresTest {
     @Test
     fun `what is left of a row is worked out of its line, never of two lines or of a line of many figures`() {

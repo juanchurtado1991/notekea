@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The window's zoom lives in a view model: it comes back, is kept, and a failing store breaks nothing (audit 60). */
+/** The window's zoom comes back, is kept, and a failing store breaks nothing. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class UiZoomViewModelTest : ViewModelTestBase() {
     private val store = SettingsUiZoomStore(

@@ -64,9 +64,6 @@ internal fun TabsSection() {
     }
 }
 
-/**
- * Document tabs above a pane, a tool rail, grid cards and a toolbar: the workspace's pieces.
- */
 @Composable
 internal fun DocumentTabsSection() {
     var documents by remember { mutableStateOf(SAMPLE_DOCUMENTS) }
@@ -124,7 +121,7 @@ internal fun DocumentTabsSection() {
     )
 }
 
-/** The palette inside a card instead of over the window; arrows move the selection, Enter and Esc do nothing here. */
+/** The palette inside a card instead of over the window; Enter and Esc do nothing here. */
 @Composable
 internal fun PaletteSection() {
     var query by remember { mutableStateOf("") }

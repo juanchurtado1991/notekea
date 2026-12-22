@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.notekea.core.notes.domain.RelativePath
 
-/** An entry of the tree being dragged: which one ([dragged]) and the folder it would drop into ([target]). */
 internal class TreeDragState {
     var dragged by mutableStateOf<RelativePath?>(null)
         private set

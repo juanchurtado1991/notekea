@@ -29,8 +29,8 @@ private const val SHEET_WIDTH_DP = 460
 private const val SHEET_HEIGHT_DP = 440
 
 /**
- * The first-run welcome over the window (5.1): a sheet the app shows until it is finished or skipped; its notes step
- * acts through the welcome screen's own view model, and its AI step through Settings → AI model's.
+ * The first-run welcome sheet over the window until finished or skipped; its notes step acts through the welcome
+ * screen's view model, its AI step through Settings → AI model's.
  */
 @Composable
 fun OnboardingHost(

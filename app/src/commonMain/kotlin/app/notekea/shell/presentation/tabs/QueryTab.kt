@@ -38,9 +38,8 @@ internal fun FollowTools(
 }
 
 /**
- * What queries follow while the vault is open: its notes and whether their tab shows, as they run only then. A note
- * chosen in a table opens in a tab with the keyboard in its text, and a note a table wrote reaches the editor that has
- * it open.
+ * What queries follow while the vault is open: its notes and whether their tab shows, as they run only then. A note a
+ * table wrote reaches the editor that has it open.
  */
 @Composable
 private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) {

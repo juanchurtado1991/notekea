@@ -75,10 +75,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val FIELD_WIDTH_DP = 300
 private const val PREVIEW_BYTES = 1_400_000_000L
 
-/**
- * Settings → Sync: what it does, the repository's address and token, auto-sync and how often it looks for changes,
- * then Connect, Sync now and Stop syncing; the vault's status beside them and the last error over them.
- */
 @Composable
 fun SyncSettingsContent(
     state: SyncSettingsState,

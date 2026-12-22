@@ -23,7 +23,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 
-/** The pictures of the PDFs and videos a note embeds (the developer's smoke of 2026-11-13: none had one). */
+/** The pictures of the PDFs and videos a note embeds. */
 @OptIn(ExperimentalPathApi::class)
 class EmbedPostersTest {
     private val testDispatcher = StandardTestDispatcher()

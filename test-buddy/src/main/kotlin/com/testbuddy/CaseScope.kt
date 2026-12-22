@@ -200,7 +200,6 @@ public class CaseScope internal constructor(
         ui.onNode(matcher = typed).performTextInput(text)
     }
 
-    /** Empties the focused text field. */
     public fun clearText() {
         step("Clear the field")
         val field = isFocused() and hasSetTextAction()

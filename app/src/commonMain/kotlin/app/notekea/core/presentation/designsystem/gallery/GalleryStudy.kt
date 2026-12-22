@@ -21,7 +21,6 @@ private val STUDY_OPTIONS = listOf("Line 15", "Line 28", "Line 12", "Line 24")
 private const val STUDY_CORRECT = 1
 private const val STUDY_WIDTH_DP = 360
 
-/** A study card's options: click one to see it marked right or wrong. */
 @Composable
 internal fun StudySection() {
     Text(STUDY_TITLE, style = MaterialTheme.typography.titleMedium)

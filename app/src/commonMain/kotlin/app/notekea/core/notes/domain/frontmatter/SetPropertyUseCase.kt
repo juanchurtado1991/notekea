@@ -10,9 +10,8 @@ import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
 
 /**
- * Sets a property of a note, adding it when the note has none, with the same patch as the properties view, so the
- * rest of the note stays byte for byte: a query's table, the Kanban board and the chat write through it. The note is
- * written only if it does not change meanwhile. Returns what was written, or null if nothing was; [written] says why.
+ * Sets a property, adding it when missing, with the properties view's patch so the rest of the note stays byte for
+ * byte. Written only if the note does not change meanwhile; null if nothing was, [written] says why.
  */
 class SetPropertyUseCase(
     private val noteContentStore: NoteContentStore,
@@ -26,9 +25,7 @@ class SetPropertyUseCase(
         property: NoteProperty
     ): NoteRewrite? = written(vaultPath, path, property).valueOrNull()
 
-    /**
-     * What was written, or why nothing was: the note changed (or went away) meanwhile, or the disk refused the write.
-     */
+    /** What was written, or why nothing was: the note changed or went away meanwhile, or the disk refused the write. */
     suspend fun written(
         vaultPath: String,
         path: RelativePath,

@@ -19,9 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * How a turn of the loop ends, now that it is the chat's only way (`docs/agent-loop.md`, "Step 6, finished"): its
- * answer shown as it is written and ended with the sources of the notes it names, and a model that cannot be run said
- * as the model's failure, not as a turn that stopped.
+ * How a loop turn ends: its answer shown as written and ended with the sources of the notes it names, and a model that
+ * cannot run said as the model's failure, not as a turn that stopped.
  */
 class LoopEndTest {
     private val engine = FakeLlmEngine()

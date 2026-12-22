@@ -1,9 +1,8 @@
 package app.notekea.core.notes.domain
 
 /**
- * Splits a note's body into its [NoteSection]s by its headings, as the outline finds them ([OutlineFinder]: one to six
- * `#`, never inside a code block). A heading's path holds the open headings of a lower level above it, as the outline
- * nests them; a body with nothing but blank text before its first heading has no section there.
+ * Splits a body by its outline headings; a heading's path holds the lower-level headings still open above it. Blank
+ * text before the first heading makes no section.
  */
 class NoteSections(private val outlineFinder: OutlineFinder) {
     fun of(body: String): List<NoteSection> {

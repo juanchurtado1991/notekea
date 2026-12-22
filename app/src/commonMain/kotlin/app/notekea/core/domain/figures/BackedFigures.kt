@@ -1,9 +1,8 @@
 package app.notekea.core.domain.figures
 
 /**
- * The figures of a text written from notes that the notes do not hold, checked as its last step: a price made up reads
- * as true as one copied. One-digit numbers (counts, list numbers) and what the copied ones add up to ([WorkedFigures])
- * are left out: a right total would be taken for a made-up one and written out of the note.
+ * Figures of a text written from notes that the notes do not hold. One-digit numbers and sums of copied figures
+ * ([WorkedFigures]) are left out, so a right total is not taken for a made-up one.
  */
 internal object BackedFigures {
     private val FIGURE = Regex("\\d[\\d.,]*")

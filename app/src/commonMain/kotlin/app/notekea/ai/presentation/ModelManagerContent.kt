@@ -46,11 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_HEIGHT_DP = 560
 private const val PREVIEW_WIDTH_DP = 560
 
-/**
- * Settings → AI model: what the chat model is, the size for this computer as a card
- * with its download, the other sizes folded under "Other sizes", and where the models are kept. It scrolls when the
- * dialog is too short for it.
- */
+/** Settings → AI model: the featured size as a card, the others folded under "Other sizes"; scrolls when short. */
 @Composable
 fun ModelManagerContent(
     state: ModelManagerState,

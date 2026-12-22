@@ -6,8 +6,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The notes and entries the frame's model is shown (`docs/agent-frame.md`): found by the code, with no word list
- * about what the task means; the model only says which of them it means.
+ * The notes and entries the frame's model is shown are found by the code, with no word list about what the task means;
+ * the model only says which it means.
  */
 class FrameCandidatesTest {
     private val notes = listOf(

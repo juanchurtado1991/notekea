@@ -6,7 +6,6 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 
-/** The rules of how code is laid out in files */
 class FileStructureTest : ArchitectureTestBase() {
 
     @Test

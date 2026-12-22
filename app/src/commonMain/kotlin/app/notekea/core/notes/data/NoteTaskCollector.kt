@@ -13,9 +13,8 @@ import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
 
 /**
- * Collects the [tasks] of a note's body read line by line ([TaskFinder]), each with the heading above it and its date:
- * the Tasks plugin's `📅 2026-11-02`, or else a date written in its text. It sees a note's lines as they pass and keeps
- * its place between them, so it lives in data, held only inside one read.
+ * Collects a note's [tasks] line by line, each with the heading above it and its date: the Tasks plugin's `📅
+ * 2026-11-02`, else a date in its text. Lives within one read.
  */
 class NoteTaskCollector {
     private val finder = TaskFinder()
@@ -74,8 +73,8 @@ class NoteTaskCollector {
     }
 
     /**
-     * The text of [line] where a written date may be its due date: without links, addresses and the Tasks plugin's
-     * other dates (created, start, scheduled, done, cancelled), which were read as due dates.
+     * [line]'s text where a written date may be its due date: without links, addresses and the Tasks plugin's other
+     * dates.
      */
     private fun plainTextOf(line: String): String = MarkdownPatterns
         .proseOf(line = line)

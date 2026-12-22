@@ -31,9 +31,8 @@ private const val PREVIEW_PRICING = "Pricing ideas"
 private const val PREVIEW_WIDTH_DP = 360
 
 /**
- * Selectable row with a title and optional supporting text; selection uses the primary container. A row that is not
- * [enabled] cannot be clicked and shows its title muted; [trailingContent] holds secondary text or actions at the end
- * of the row; [onClickLabel] tells screen readers what a click does ("Open vault").
+ * A row that is not [enabled] cannot be clicked and shows its title muted; [onClickLabel] tells screen readers what a
+ * click does.
  */
 @Composable
 fun NotekeaListItem(

@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * A web page the user named, clipped (4.4): downloaded, its article taken out, notes written about it by the model and
- * kept only where the article backs them ([SupportCheck]). Without a model the article is clipped alone.
+ * Clips a web page the user named: downloads it, takes out its article, and keeps the model's notes only where the
+ * article backs them ([SupportCheck]); without a model the article is clipped alone.
  */
 class ClipWebPageUseCase(
     private val fetcher: PageFetcher,

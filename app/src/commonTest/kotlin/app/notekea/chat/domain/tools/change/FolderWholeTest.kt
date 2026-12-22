@@ -11,10 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Suite3 34 (4-bit batch 17e, 2026-12-12): "mueve las ideas a la carpeta Projects" was framed as one note, and the
- * move of both notes of Ideas was held to ask which. A folder the task names means all of its notes.
- */
+/** A folder the task names means all of its notes. */
 class FolderWholeTest {
     private val notes = listOf(
         "Ideas/Local AI.md",

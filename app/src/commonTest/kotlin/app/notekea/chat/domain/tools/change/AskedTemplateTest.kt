@@ -13,8 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * "Crea una nota de reunión con Ana para hoy usando la plantilla de reuniones" left Templates/Meeting out, as the task
- * did not write its name, and the E4B wrote the note from another meeting instead (the user suite of 2026-12-08).
+ * A template the request asks for by kind ("use the meeting template") is used though the task does not write its name.
  */
 class AskedTemplateTest {
     // What the tool says of the new note the model asked for with Templates/Meeting, for [task].

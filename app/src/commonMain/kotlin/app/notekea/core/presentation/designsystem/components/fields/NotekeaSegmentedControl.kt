@@ -30,10 +30,7 @@ private const val PREVIEW_INSPECTOR = "Inspector"
 private const val SEGMENT_ICON_DP = 14
 private const val SEGMENT_VERTICAL_PADDING_DP = 4
 
-/**
- * A few exclusive choices side by side on a soft track, each with its icon and label: the [selectedIndex] one in bold
- * on a wash of the brand's blue, in it. A click, or Enter on a segment, goes to [onSelect] with its index.
- */
+/** A few exclusive choices side by side on a track; the [selectedIndex] one is bold on the brand's wash. */
 @Composable
 fun NotekeaSegmentedControl(
     segments: List<NotekeaSegment>,

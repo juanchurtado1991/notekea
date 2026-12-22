@@ -17,7 +17,6 @@ class FakeTextEmbedder(
     val embedded = mutableListOf<String>()
     var failure: EmbeddingError? = null
 
-    /** How long each text takes, as the real model takes milliseconds; none by default. */
     var millisPerText = 0L
 
     override val dimensions: Int = DIMENSIONS

@@ -36,9 +36,9 @@ import app.notekea.tasks.domain.TaskWhen
 import kotlin.time.Clock
 
 /**
- * What the chat's actions find and the writes that go through the features' own use cases (3.8, 3.9): notes by
- * their properties through the query of 2.10, tasks through the Tasks tab's list of 2.11, notes without tags and broken
- * links from the note cache, a property or a tag set, a task checked.
+ * What the chat's actions find, and the writes that go through the features' own use cases: notes by property query,
+ * tasks from the Tasks tab's list, untagged notes and broken links from the note cache, setting a property or tag,
+ * checking a task.
  */
 class VaultActionFinder(
     private val translateQuery: TranslateQueryUseCase,
@@ -237,8 +237,8 @@ class VaultActionFinder(
     }
 
     /**
-     * Sets the step's property, and returns what was written or why nothing was; or adds its tag to the note's tags,
-     * and returns what was written, or null when nothing was (a tag the note had gives no answer).
+     * Sets the step's property and returns what was written or why nothing was; or adds its tag and returns what was
+     * written, or null when the note already had it.
      */
     suspend fun setProperty(
         vaultPath: String,
@@ -263,8 +263,8 @@ class VaultActionFinder(
     }
 
     /**
-     * Checks the open task of [tasks], the note's as it is now, that the card's words mean ([TaskMatch]), and returns
-     * what was written. Several that read alike are no choice of the app's: the first of them was ticked (A7).
+     * Checks the open task of [tasks] (the note's current ones) that the card's words mean ([TaskMatch]) and returns
+     * what was written; among several that read alike, the first is ticked.
      */
     suspend fun completeTask(
         vaultPath: String,

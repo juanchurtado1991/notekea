@@ -35,7 +35,6 @@ object EmbeddingModel {
             file.set(file(project))
         }
 
-    /** Where the model is downloaded. */
     fun file(
         project: Project
     ): RegularFile = project.rootProject.layout.projectDirectory

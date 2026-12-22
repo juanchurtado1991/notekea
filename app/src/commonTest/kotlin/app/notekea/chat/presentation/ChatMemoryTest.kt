@@ -17,8 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The chat's memory compacted (the developer's goal of 2026-11-11, and what the Auto-Test on the real app found): a
- * summary that fits the model, never longer than what it replaces, and a failure that does not leave it full.
+ * The chat's memory compacted: a summary that fits the model, never longer than what it replaces, and safe on failure.
  */
 class ChatMemoryTest {
     private val engine = FakeLlmEngine().apply {

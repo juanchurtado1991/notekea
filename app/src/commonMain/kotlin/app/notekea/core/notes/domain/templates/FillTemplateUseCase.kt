@@ -11,9 +11,8 @@ import app.notekea.core.notes.domain.VaultSettingsReader
 import kotlin.time.Clock
 
 /**
- * Reads the `template` note and fills it in for a note named `title`: `{{date}}` and `{{time}}` are
- * now, where the user is, in the vault's Templates formats ([TemplateSettings]); the result is split into frontmatter
- * and body. A template that cannot be read fails with [NotesError.EntryMissing].
+ * Fills the `template` note for a note named `title` with the vault's Templates formats, split into frontmatter and
+ * body. An unreadable template is [NotesError.EntryMissing].
  */
 class FillTemplateUseCase(
     private val vaultSettingsReader: VaultSettingsReader,

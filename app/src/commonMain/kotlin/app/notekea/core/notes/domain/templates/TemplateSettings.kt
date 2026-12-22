@@ -3,9 +3,8 @@ package app.notekea.core.notes.domain.templates
 import app.notekea.core.domain.time.MomentFormat
 
 /**
- * Where templates live and how their dates and times are written, as Obsidian's Templates plugin
- * keeps them in `.obsidian/templates.json`: the [folder] in the vault, and the Moment.js [dateFormat] and [timeFormat]
- * of `{{date}}` and `{{time}}`. A vault without the file uses [DEFAULT]: `Templates`, `YYYY-MM-DD` and `HH:mm`.
+ * As Obsidian's Templates plugin keeps them: Moment.js [dateFormat] and [timeFormat] for `{{date}}` and `{{time}}`. A
+ * vault without the file uses [DEFAULT].
  */
 data class TemplateSettings(
     val folder: String,

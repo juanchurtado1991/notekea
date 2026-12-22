@@ -4,8 +4,8 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * The day a phrase names, counted from today by the app: "tomorrow", "next Friday", "in 3 weeks", "end of month",
- * in English or Spanish. The model gets weekdays and month lengths wrong; the calendar does not.
+ * The day a phrase names ("tomorrow", "next Friday", "in 3 weeks"), counted from today, in English or Spanish; the
+ * model gets calendars wrong.
  */
 internal object DatePhrases {
     private const val WEEK = 7L
@@ -55,8 +55,7 @@ internal object DatePhrases {
     )
 
     /**
-     * The day [phrase] names, counted from [today]; null when it names none this reads. A day written whole
-     * (2026-12-06) is read with no [today].
+     * The day [phrase] names counted from [today]; null when it names none. A full date (2026-12-06) needs no [today].
      */
     fun of(phrase: String, today: CalendarDate?): CalendarDate? {
         val said = TextFolder.fold(phrase)

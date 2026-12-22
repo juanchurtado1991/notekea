@@ -8,8 +8,8 @@ import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A change tool called for what another one does, read from the task's words (`docs/agent-loop.md`, "Why the loop
- * fails"): what to call instead, told once, or null when the call fits the task.
+ * A change tool called for what another one does, read from the task's words: what to call instead, told once, or null
+ * when the call fits.
  */
 internal object ChangeMisuse {
     /** create_note for a note the task says what to hold, in its own [words]: it would be made empty. */
@@ -30,8 +30,8 @@ internal object ChangeMisuse {
     }
 
     /**
-     * write_note for an answer the person asks to keep ([PastedText.KEPT]): "ok save that" under the overview is not
-     * written again from Home. A file or a page given may be written from.
+     * write_note for an answer the person asks to keep ([PastedText.KEPT]), which is not written again from the notes;
+     * a file or page given may be written from.
      */
     fun givenRewritten(task: String, step: PlannedStep): String? {
         if (PastedText.KEPT !in task) return null
@@ -47,10 +47,7 @@ internal object ChangeMisuse {
         return "The task does not name the folder. Ask the person for its name with ask_user."
     }
 
-    /**
-     * make_cards with neither a note nor a folder, nothing to make them from; or of a folder the task does not name,
-     * which the person names.
-     */
+    /** make_cards with nothing to make them from, or of a folder the task does not name. */
     fun cardsUnasked(task: String, step: PlannedStep): String? {
         val isNamed =
             step[ActionField.NOTE] != null ||
@@ -62,8 +59,8 @@ internal object ChangeMisuse {
     }
 
     /**
-     * Whether every word of [value] is a word of [task]'s own, accents aside: a name the person wrote, not one made up
-     * nor one of the text pasted in it (cards in a folder named after the attached file's title).
+     * Whether every word of [value] is one of [task]'s own, accents aside: a name the person wrote, not made up nor
+     * taken from pasted text.
      */
     fun isWritten(value: String, task: String): Boolean {
         val written = wordsOf(PastedText.wordsOf(task)).toSet()
@@ -72,8 +69,8 @@ internal object ChangeMisuse {
     }
 
     /**
-     * Whether the task names [value] as a place, its words written once more than the new note's [title] writes them:
-     * "a new note called Focus" names no folder "Focus".
+     * Whether [task] names [value] as a place, its words written once more than the new note's [title] writes them ("a
+     * new note called Focus" names no folder).
      */
     fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
         val written = wordsOf(PastedText.wordsOf(task))
@@ -96,10 +93,7 @@ internal object ChangeMisuse {
 
     private fun wordsOf(text: String): List<String> = TextFolder.words(text)
 
-    /**
-     * clip of an address the task does not write: a page is clipped only from one the person wrote (`GUIDELINES.md`
-     * §13), so its card would fail with no address. "si, guárdalo" under flight prices does not clip the page read.
-     */
+    /** clip of an address the task does not write: a page is clipped only from an address the person wrote. */
     fun unwrittenClipped(task: String, step: PlannedStep): String? {
         // Any address the task writes stands for the clip's, written a little otherwise ("…/a/" for "…/a").
         val isWritten = UrlsNamed.writtenIn(task).isNotEmpty()

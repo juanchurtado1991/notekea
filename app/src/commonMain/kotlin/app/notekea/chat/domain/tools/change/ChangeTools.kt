@@ -4,8 +4,8 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 
 /**
- * The changes the loop may propose, each one of 3.9's actions under the name and with the arguments the model is
- * given (`docs/agent-loop.md`, "The tools"): the app carries them out after the card's Do it, as it always did.
+ * The changes the loop may propose, each an action under the name and arguments the model is given; the app carries
+ * them out after the card's Do it.
  */
 object ChangeTools {
     val writeNote = ChangeTool(

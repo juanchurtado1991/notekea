@@ -1,9 +1,6 @@
 package app.notekea.ai.domain
 
-/**
- * The chat model sizes, by the [id] kept in the settings, smallest first. The 26B and 31B have ids of their own:
- * "large" named the 12B before 2026-12-10, and a kept one is read as none.
- */
+/** The chat model sizes by the [id] kept in settings, smallest first; an unknown kept id ("large") reads as none. */
 enum class ModelSize(val id: String) {
     COMPACT("compact"),
     STANDARD("standard"),

@@ -12,9 +12,8 @@ import com.russhwolf.settings.Settings
 import kotlinx.coroutines.withContext
 
 /**
- * [TreePreferencesStore] on Multiplatform Settings. The sort and the sidebar's width and visibility are one key each
- * for all vaults; a vault's expanded folders are one key named after a hash of its path ([VaultKeyHash]), holding
- * relative paths one per line. An unknown sort falls back to sorting by name and a width out of bounds is clamped.
+ * The sort and the sidebar's width and visibility are one key each for all vaults; a vault's expanded folders are one
+ * key ([VaultKeyHash]). An unknown sort falls back to by name and an out-of-bounds width is clamped.
  */
 class SettingsTreePreferencesStore(
     private val settings: Settings,

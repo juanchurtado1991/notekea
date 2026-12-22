@@ -22,7 +22,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The open note's outline, over real use cases and fakes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorOutlineTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(testDispatcher)

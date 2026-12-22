@@ -30,9 +30,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val COLUMNS = 2
 
 /**
- * Settings → Properties: a card for each property, the ones Notekea
- * knows then the person's, two a row, each with the switch that puts it in new notes and the value it starts at;
- * "+ New property" under them, then the statuses. The page scrolls as the cards grow.
+ * Settings → Properties: a card per property, the known ones then the person's, two a row, then "+ New property" and
+ * the statuses. The page scrolls as the cards grow.
  */
 @Composable
 fun PropertySettings(

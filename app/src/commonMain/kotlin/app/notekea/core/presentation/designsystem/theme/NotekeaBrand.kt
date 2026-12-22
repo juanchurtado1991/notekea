@@ -8,9 +8,8 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.theme.palette.FixedPalette
 
 /**
- * Notekea's logo, as vectors drawn at any size: a kea and an "N" on a note with a folded corner, the note in the
- * primary container color, the mark in the primary color and the corner in the accent. [Logo], the window's icon, has
- * Cobalt Tangerine's light colors; [logoOf] gives it in a color theme's.
+ * Notekea's logo as vectors: a kea and an "N" on a note with a folded corner. [Logo], the window's icon, has the
+ * default theme's light colors; [logoOf] takes others.
  */
 object NotekeaBrand {
     private const val LOGO_NAME = "NotekeaLogo"
@@ -59,7 +58,6 @@ object NotekeaBrand {
         )
     }
 
-    /** The logo with its [note], [mark] and folded corner ([fold]) in these colors. */
     fun logoOf(note: Color, mark: Color, fold: Color): ImageVector {
         val markFill = SolidColor(mark)
 

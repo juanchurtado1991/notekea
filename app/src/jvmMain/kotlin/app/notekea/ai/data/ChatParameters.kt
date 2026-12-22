@@ -15,8 +15,8 @@ internal object ChatParameters {
     const val RERANKER_CONTEXT = 4_096
 
     /**
-     * The slots share one context (`docs/agent-loop.md`, step 0): a lone call may use it whole, and
-     * [TokenRoom] keeps the calls side by side within it. The CPU reads the weights without mmap.
+     * The slots share one context: a lone call may use it whole, and [TokenRoom] keeps the calls side by side within
+     * it.
      */
     fun chatOf(setup: ModelSetup): ModelParameters = LlamaParameters
         .of(modelPath = setup.modelPath, isOnGpu = setup.onGpu)
@@ -35,7 +35,7 @@ internal object ChatParameters {
         .setGpuLayers(if (setup.onGpu) ALL_LAYERS else 0)
         .setLoadMode(loadModeOf(setup))
 
-    /** The chat model can think before it answers, unless told not to: the answers here need no thinking (3.0). */
+    /** The chat model can think before it answers, unless told not to. */
     fun inferenceOf(messages: List<ChatMessage>, options: GenerationOptions): InferenceParameters {
         val parameters = InferenceParameters("")
             .withMessages(

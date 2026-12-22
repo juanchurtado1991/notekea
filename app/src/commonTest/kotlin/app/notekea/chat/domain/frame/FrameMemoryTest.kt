@@ -7,8 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The note of a set the person's memory says the task's words mean, settled by the code (`docs/agent-memory.md`):
- * the loop's run of 2026-11-17 asked "which Laura?" with "Laura" is [[Laura Méndez]] in the memory.
+ * The note of a set that the person's memory says the task's words mean is settled by the code ("Laura" is [[Laura
+ * Méndez]] in the memory).
  */
 class FrameMemoryTest {
     private fun candidate(path: String) = FrameCandidates.Candidate(

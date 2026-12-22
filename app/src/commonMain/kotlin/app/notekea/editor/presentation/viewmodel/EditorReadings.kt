@@ -15,9 +15,8 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * What is read from the open note's text once typing pauses for [PAUSE], so typing is never held up: Note info (the
- * outline, whether it is a deck, the counts) and the files it embeds. A new note, new properties or [readAgain] read
- * it again; a reading still running when the next one starts is dropped.
+ * What is read from the open note once typing pauses for [PAUSE]: Note info and the files it embeds. A new note, new
+ * properties or [readAgain] read it again; a reading still running when the next starts is dropped.
  */
 internal class EditorReadings(
     private val host: EditorHost,
@@ -26,14 +25,14 @@ internal class EditorReadings(
 ) {
     private val rereads = MutableStateFlow(0)
 
-    /** Reads the same text again: what it embeds changed (a video's picture came). */
+    /** Reads the same text again, after what it embeds changed (a video's picture came). */
     fun readAgain() {
         rereads.update {
             it + 1
         }
     }
 
-    /** Reads the note each time its text, its path or its properties pause changing; runs while the editor lives. */
+    /** Reads the note each time its text, path or properties pause changing; runs while the editor lives. */
     @OptIn(FlowPreview::class)
     suspend fun readOnPause() {
         combine(

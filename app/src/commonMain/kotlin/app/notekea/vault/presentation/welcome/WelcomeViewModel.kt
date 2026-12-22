@@ -20,9 +20,8 @@ import app.notekea.vault.domain.VaultFileSystem
 import kotlinx.coroutines.flow.first
 
 /**
- * Welcome flow, the MVI reference screen (`ARCHITECTURE.md` §10): restores the last vault at startup unless General
- * says not to, opens, creates and locates vaults, and keeps the recent list fresh; it has no one-shot effects. Picking
- * a folder is a suspend call to the native dialog; editing the new vault form clears its error.
+ * Welcome flow: restores the last vault at startup unless General says not to, opens, creates and locates vaults and
+ * keeps the recent list fresh; it has no one-shot effects.
  */
 class WelcomeViewModel(
     platformConventions: PlatformConventions,

@@ -8,13 +8,13 @@ import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
- * A note written from web pages has each line that says something cite its page, by the code, as the model leaves
- * lines with no link. Only a line a page backs is cited.
+ * A note written from web pages has each line that says something cite its page, by code, as the model leaves lines
+ * unlinked; only a line a page backs is cited.
  */
 internal object PageCited {
     /**
-     * [text] with each line that links nothing given the link of the page of [pages] that writes its words close
-     * together. A page cited so links in the note, so it is not listed again under its sources ([PageSources]).
+     * [text] with each unlinked line given the link of the page of [pages] that writes its words close together; a page
+     * cited so is not listed again under its sources ([PageSources]).
      */
     fun of(text: String, pages: List<ReadPage>): String {
         if (pages.isEmpty()) return text
@@ -33,9 +33,8 @@ internal object PageCited {
     }
 
     /**
-     * [text] with each table that links nothing given, under it, the links of the pages that back more than half of its
-     * rows, so a table from one page is not left with no source. Never where a line after it links already, nor in
-     * code.
+     * [text] with each unlinked table followed by the links of the pages that back more than half its rows; never where
+     * a following line links already, nor in code.
      */
     fun tablesOf(text: String, pages: List<ReadPage>): String {
         val read = readOf(pages)
@@ -107,9 +106,8 @@ internal object PageCited {
         }
 
     /**
-     * [text] with the link of the page that backs it whole under it, when it links none and is no table, which a line
-     * under it would end: a line of opening hours says too little to be cited alone. A page [read] in the turn backs
-     * it by its figures too, the ones the person's [task] writes aside.
+     * [text] with the page that backs it whole linked under it, when it links none and is no table. A page [read] this
+     * turn backs it by its figures too, those the person's [task] writes aside.
      */
     fun underOf(
         text: String,

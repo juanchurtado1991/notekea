@@ -36,8 +36,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The chat's memory ring on screen, over the real [ChatViewModel] (the developer's goal of 2026-11-11, a ring like
- * Claude Code's): it fills as the chat talks, and Compact chat in the ⋯ menu empties it into a summary.
+ * The chat's memory ring on screen, over the real [ChatViewModel]: it fills as the chat talks, and Compact chat in the
+ * ⋯ menu empties it into a summary.
  */
 @OptIn(ExperimentalTestApi::class)
 class ChatMemoryRingUiTest {

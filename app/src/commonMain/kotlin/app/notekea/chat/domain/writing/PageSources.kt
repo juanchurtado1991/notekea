@@ -4,8 +4,8 @@ import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.core.domain.markdown.LineMarks
 
 /**
- * A note written from web pages lists, by the code, the pages it was written from that its text does not link: the
- * model names them as plain sites ("Rome2rio.com") or leaves one out.
+ * A note written from web pages lists, by code, the pages it does not link, as the model names them as bare sites or
+ * leaves one out.
  */
 internal object PageSources {
     /**
