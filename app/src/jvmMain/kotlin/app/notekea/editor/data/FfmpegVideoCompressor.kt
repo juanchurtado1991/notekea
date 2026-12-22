@@ -19,6 +19,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
+import kotlinx.coroutines.flow.catch
 
 /**
  * [VideoCompressor] with FFmpeg ([FfmpegTool], installed by [FfmpegInstaller] in its tools folder the first time):
@@ -87,6 +88,11 @@ class FfmpegVideoCompressor internal constructor(
                 withContext(NonCancellable) { discard(target.toString()) }
             }
         }
+    }.catch { error ->
+        // FFmpeg that cannot start, or a disk that takes no copy.
+        if (error !is IOException) throw error
+        logger.w(error) { FAILED_MESSAGE }
+        emit(CompressStep.Failed(CompressError.Failed))
     }.flowOn(dispatchers.io)
 
     /** Encodes [source] into [target], a little smaller each attempt; true once it fits in [maxBytes] and is sent. */
@@ -186,6 +192,7 @@ class FfmpegVideoCompressor internal constructor(
 
     private companion object {
         const val LOG_TAG = "FfmpegVideoCompressor"
+        const val FAILED_MESSAGE = "A video could not be compressed"
         const val MP4 = ".mp4"
         const val THREADS = "4"
         const val ATTEMPTS = 3
