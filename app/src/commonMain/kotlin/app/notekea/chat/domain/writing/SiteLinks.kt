@@ -16,27 +16,27 @@ internal object SiteLinks {
             .groupBy { it.host }
             .mapValues { (_, read) -> read.singleOrNull() }
 
-        return text.lines().joinToString(separator = "\n") { line ->
-            linkedIn(line = line, sites = sites)
+        return text.lines().joinToString("\n") { line ->
+            linkedIn(line, sites)
         }
     }
 
     // [line] with a site written as a note ("[[site.org]]") made a link, or a site alone on it, in a list or not.
     private fun linkedIn(line: String, sites: Map<String, ReadPage?>): String {
-        val noted = MarkdownPatterns.WIKI_LINK.replace(input = line) { link ->
+        val noted = MarkdownPatterns.WIKI_LINK.replace(line) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
 
             val isSite =
                 link.groups[MarkdownPatterns.LABEL_GROUP] == null &&
                     link.groupValues[MarkdownPatterns.EMBED_GROUP].isEmpty() &&
-                    SITE.matches(input = target)
+                    SITE.matches(target)
 
-            pageOf(site = target, sites = sites)?.takeIf { isSite }?.let(::linkOf) ?: link.value
+            pageOf(target, sites)?.takeIf { isSite }?.let(::linkOf) ?: link.value
         }
 
         if (noted != line) return noted
 
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
         val alone = marks.text.trimEnd()
 
         val isItemOrText =
@@ -44,19 +44,19 @@ internal object SiteLinks {
                 !marks.isHeading &&
                 !marks.isTask
 
-        val page = pageOf(site = alone, sites = sites)?.takeIf {
+        val page = pageOf(alone, sites)?.takeIf {
             isItemOrText && !marks.isTableRow
         }
 
-        if (page == null || !SITE.matches(input = alone)) return line
-        return line.substring(startIndex = 0, endIndex = marks.textStart) + linkOf(page = page)
+        if (page == null || !SITE.matches(alone)) return line
+        return line.substring(startIndex = 0, endIndex = marks.textStart) + linkOf(page)
     }
 
     private fun pageOf(site: String, sites: Map<String, ReadPage?>): ReadPage? =
-        sites[site.lowercase().removePrefix(prefix = "www.")]
+        sites[site.lowercase().removePrefix("www.")]
 
     private fun linkOf(page: ReadPage): String = "[${page.host}](${page.address})"
 
     // A site's name: "garvillo.com", "www.cp.pt".
-    private val SITE = Regex(pattern = "[\\w.-]+\\.\\w{2,}")
+    private val SITE = Regex("[\\w.-]+\\.\\w{2,}")
 }

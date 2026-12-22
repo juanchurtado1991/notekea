@@ -29,32 +29,30 @@ fun SuiteBuilder.memoryCases() {
 }
 
 private fun SuiteBuilder.savedOnSwitchingVault() {
-    automated(id = "1.18-01", title = "A word typed just before switching vaults is saved") {
-        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
-        typeAtEnd(part = AREPAS_FLOUR, text = "\nLast word.")
+    automated("1.18-01", "A word typed just before switching vaults is saved") {
+        openPlaygroundNote("Arepas", AREPAS_FLOUR)
+        typeAtEnd(AREPAS_FLOUR, "\nLast word.")
         leaveVault()
-        expectText(text = "Open folder…")
-        click(text = PLAYGROUND)
-        expectText(text = WELCOME)
-        openNote(name = "Arepas", shownText = "Last word.")
-        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "Last word.")
+        expectText("Open folder…")
+        click(PLAYGROUND)
+        expectText(WELCOME)
+        openNote("Arepas", "Last word.")
+        expectFile("$PLAYGROUND/Recipes/Arepas.md", containing = "Last word.")
     }
 }
 
 private fun SuiteBuilder.sharpPictures() {
-    manual(id = "1.18-02", reason = ManualReason.EYES) {
+    manual("1.18-02", ManualReason.EYES) {
         prepare(PLAYGROUND)
-        title(text = "Las tarjetas de una carpeta y una imagen abierta se ven nítidas")
+        title("Las tarjetas de una carpeta y una imagen abierta se ven nítidas")
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Haz " +
                 "clic en la carpeta de adjuntos en la lista de la izquierda y mira la tarjeta de " +
                 "Market photo.jpg.\n3. Haz clic en esa tarjeta."
         )
 
         expected(
-            text =
             "La tarjeta muestra la foto recortada a la tarjeta y nítida: arriba se lee " +
                 "\"Market photo 4000 x 3000\". La foto se abre en una pestaña y se ve entera y " +
                 "nítida."
@@ -63,29 +61,29 @@ private fun SuiteBuilder.sharpPictures() {
 }
 
 private fun SuiteBuilder.picturesComeBack() {
-    automated(id = "1.18-03", title = "A note's pictures show again when its tab comes back") {
-        openPlaygroundNote(name = IMAGES, shownText = "A picture at its own size")
+    automated("1.18-03", "A note's pictures show again when its tab comes back") {
+        openPlaygroundNote(IMAGES, "A picture at its own size")
         cursorToNoteStart()
-        expectPictures(atLeast = 2)
-        openNote(name = "Arepas", shownText = AREPAS_FLOUR)
-        tab(name = IMAGES).clickWhenStill()
-        expectPictures(atLeast = 2)
+        expectPictures(2)
+        openNote("Arepas", AREPAS_FLOUR)
+        tab(IMAGES).clickWhenStill()
+        expectPictures(2)
     }
 }
 
 private fun SuiteBuilder.namesInOrder() {
     automated(
-        id = "1.18-04",
-        title = "Names with numbers are listed in order, in the quick switcher and the tree"
+        "1.18-04",
+        "Names with numbers are listed in order, in the quick switcher and the tree"
     ) {
-        openPlaygroundNote(name = WELCOME, shownText = "This is a sample vault")
-        pressInWindow(shortcut = Mod + Key.P)
-        type(text = "2026-10")
-        JOURNAL_DAYS.forEach { waitForResult(name = it) }
-        expectOrderOnScreen(texts = JOURNAL_DAYS)
-        press(key = Key.Escape)
-        clickInTree(text = "Journal")
-        expectOrderOnScreen(texts = JOURNAL_DAYS)
+        openPlaygroundNote(WELCOME, "This is a sample vault")
+        pressInWindow(Mod + Key.P)
+        type("2026-10")
+        JOURNAL_DAYS.forEach { waitForResult(it) }
+        expectOrderOnScreen(JOURNAL_DAYS)
+        press(Key.Escape)
+        clickInTree("Journal")
+        expectOrderOnScreen(JOURNAL_DAYS)
     }
 }
 
@@ -93,11 +91,11 @@ private fun CaseScope.expectPictures(atLeast: Int) {
     val holds = runCatching {
         ui.waitUntil(timeoutMillis = 10_000) {
             ui
-                .onAllNodes(matcher = hasContentDescription(value = PLATE))
+                .onAllNodes(matcher = hasContentDescription(PLATE))
                 .fetchSemanticsNodes()
                 .size >= atLeast
         }
     }.isSuccess
 
-    if (!holds) throw CaseFailure(message = "expected the pictures of $IMAGES to show")
+    if (!holds) throw CaseFailure("expected the pictures of $IMAGES to show")
 }

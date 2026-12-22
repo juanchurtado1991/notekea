@@ -10,21 +10,20 @@ import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
  */
 abstract class ArchitectureTestBase {
     protected val allCodeScope = Konsist.scopeFromModule(moduleName = MODULE_NAME) +
-        Konsist.scopeFromModule(moduleName = KTLINT_RULES_MODULE_NAME) +
-        Konsist.scopeFromModule(moduleName = TEST_BUDDY_MODULE_NAME) +
-        Konsist.scopeFromModule(moduleName = TEST_BUDDY_CRASH_MODULE_NAME) +
-        Konsist.scopeFromModule(moduleName = AUTO_TEST_MODULE_NAME) +
-        Konsist.scopeFromModule(moduleName = BUILD_SRC_MODULE_NAME)
-    protected val productionScope = Konsist.scopeFromProduction(moduleName = MODULE_NAME)
+        Konsist.scopeFromModule(KTLINT_RULES_MODULE_NAME) +
+        Konsist.scopeFromModule(TEST_BUDDY_MODULE_NAME) +
+        Konsist.scopeFromModule(TEST_BUDDY_CRASH_MODULE_NAME) +
+        Konsist.scopeFromModule(AUTO_TEST_MODULE_NAME) +
+        Konsist.scopeFromModule(BUILD_SRC_MODULE_NAME)
+    protected val productionScope = Konsist.scopeFromProduction(MODULE_NAME)
 
     /** What reaches the people who use Notekea: the app and the crash reporting it ships. */
-    protected val shippedScope =
-        productionScope + Konsist.scopeFromProduction(moduleName = TEST_BUDDY_CRASH_MODULE_NAME)
+    protected val shippedScope = productionScope + Konsist.scopeFromProduction(TEST_BUDDY_CRASH_MODULE_NAME)
 
     /** Everything that runs outside a test task, the Auto-Test and Test Buddy included. */
     protected val runningCodeScope = shippedScope +
-        Konsist.scopeFromProduction(moduleName = TEST_BUDDY_MODULE_NAME) +
-        Konsist.scopeFromProduction(moduleName = AUTO_TEST_MODULE_NAME)
+        Konsist.scopeFromProduction(TEST_BUDDY_MODULE_NAME) +
+        Konsist.scopeFromProduction(AUTO_TEST_MODULE_NAME)
 
     protected val designSystemOnlyImports = listOf(
         "AlertDialog",
@@ -86,15 +85,14 @@ abstract class ArchitectureTestBase {
         "org.koin."
     )
 
-    protected fun topLevelTypeCount(file: KoFileDeclaration): Int =
-        file.classes(includeNested = false).size +
-            file.interfaces(includeNested = false).size +
-            file.objects(includeNested = false).size
+    protected fun topLevelTypeCount(file: KoFileDeclaration): Int = file.classes(includeNested = false).size +
+        file.interfaces(false).size +
+        file.objects(false).size
 
     /** The feature a package belongs to (`vault`, `editor`…), or null for core, the app root and generated code. */
     protected fun featureOf(packageName: String?): String? {
         val segments = packageName
-            ?.removePrefix(prefix = APP_PACKAGE_PREFIX)
+            ?.removePrefix(APP_PACKAGE_PREFIX)
             ?.takeIf { it != packageName }
             ?.split(".")
 
@@ -107,12 +105,12 @@ abstract class ArchitectureTestBase {
     }
 
     protected fun filesInLayer(layer: String): List<KoFileDeclaration> =
-        productionScope.files.filter { isInLayer(file = it, layer = layer) }
+        productionScope.files.filter { isInLayer(it, layer) }
 
     protected fun importsLayer(
         importName: String,
         layers: List<String>
-    ): Boolean = layers.any { importName.split(".").contains(element = it) }
+    ): Boolean = layers.any { importName.split(".").contains(it) }
 
     protected fun isInLayer(file: KoFileDeclaration, layer: String): Boolean = file
         .packagee
@@ -155,8 +153,7 @@ abstract class ArchitectureTestBase {
         const val FOLLOWER_PREFIX = "Follow"
         const val THEME_PACKAGE = "app.notekea.core.presentation.designsystem.theme"
         val NON_FEATURE_PACKAGES = setOf("architecture", "core", "db", "di", "resources", "shell")
-        val DESIGN_SYSTEM_PACKAGES =
-            listOf("app.notekea.core.presentation.designsystem.components", THEME_PACKAGE)
+        val DESIGN_SYSTEM_PACKAGES = listOf("app.notekea.core.presentation.designsystem.components", THEME_PACKAGE)
 
         // Theme functions, the preview helper and the developer gallery are tooling, not UI elements.
         val PREVIEW_EXEMPT_PACKAGES = listOf(

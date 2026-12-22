@@ -27,8 +27,7 @@ data class WorkspaceState(
             .activePath
             ?.takeIf {
                 it !in Workspace.TOOL_TABS
-            }
-            ?.let {
+            }?.let {
                 if (kindOf(path = it) == TabKind.NOTE) it.nameWithoutExtension else it.name
             }
 

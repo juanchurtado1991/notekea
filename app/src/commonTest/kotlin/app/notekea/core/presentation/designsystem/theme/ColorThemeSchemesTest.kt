@@ -17,25 +17,23 @@ class ColorThemeSchemesTest {
                 val mode = if (dark) "dark" else "light"
 
                 pairsOf(
-                    scheme = ColorThemeSchemes.of(theme = theme, darkTheme = dark)
-                )
-                    .filter { (_, text, background) ->
-                        contrastOf(text, background) < WCAG_AA
-                    }
-                    .map { (name, text, background) ->
-                        "$theme $mode $name %.2f".format(contrastOf(text, background))
-                    }
+                    scheme = ColorThemeSchemes.of(theme, dark)
+                ).filter { (_, text, background) ->
+                    contrastOf(text, background) < WCAG_AA
+                }.map { (name, text, background) ->
+                    "$theme $mode $name %.2f".format(contrastOf(text, background))
+                }
             }
         }
 
-        assertEquals(expected = emptyList(), actual = failures)
+        assertEquals(emptyList(), failures)
     }
 
     @Test
     fun `Sky is the default, and every theme paints its sidebar and tabs apart from the page`() {
         val flat = ColorTheme.entries.flatMap { theme ->
             listOf(false, true).mapNotNull { dark ->
-                val scheme = ColorThemeSchemes.of(theme = theme, darkTheme = dark)
+                val scheme = ColorThemeSchemes.of(theme, dark)
 
                 theme.takeIf {
                     scheme.sidebarSurface == scheme.background ||
@@ -45,28 +43,29 @@ class ColorThemeSchemesTest {
         }
 
         assertEquals(
-            expected = ColorTheme.SKY to emptyList(),
-            actual = ColorTheme.DEFAULT to flat
+            ColorTheme.SKY to emptyList(),
+            ColorTheme.DEFAULT to flat
         )
     }
 
     @Test
     fun `Harbor keeps its own palette`() {
         assertSame(
-            expected = HarborSchemes.light,
-            actual = ColorThemeSchemes.of(ColorTheme.HARBOR, darkTheme = false)
+            HarborSchemes.light,
+            ColorThemeSchemes.of(ColorTheme.HARBOR, false)
         )
 
         assertSame(
-            expected = HarborSchemes.dark,
-            actual = ColorThemeSchemes.of(ColorTheme.HARBOR, darkTheme = true)
+            HarborSchemes.dark,
+            ColorThemeSchemes.of(ColorTheme.HARBOR, true)
         )
     }
 
     /** The lightest a card's label sits on: a white picture under the bottom of its shade. */
-    private fun shadeOverWhite(scrim: Color): Color = scrim.copy(
-        alpha = CARD_SHADE_ALPHA
-    ).compositeOver(background = Color.White)
+    private fun shadeOverWhite(scrim: Color): Color = scrim
+        .copy(
+            alpha = CARD_SHADE_ALPHA
+        ).compositeOver(Color.White)
 
     /** The texts the app draws and what they are drawn on: the page, panes, selection, buttons, tags and links. */
     private fun pairsOf(scheme: ColorScheme) = with(scheme) {
@@ -77,18 +76,18 @@ class ColorThemeSchemesTest {
             Triple("muted on page", onSurfaceVariant, background),
             Triple(
                 "missing bookmark",
-                missingEntry.compositeOver(background = background),
+                missingEntry.compositeOver(background),
                 background
             ),
             Triple(
                 "missing selected bookmark",
-                missingEntry.compositeOver(background = surfaceVariant),
+                missingEntry.compositeOver(surfaceVariant),
                 surfaceVariant
             ),
             Triple(
                 "card label on a white picture",
                 NotekeaColors.onImage,
-                shadeOverWhite(scrim = scrim)
+                shadeOverWhite(scrim)
             ),
             Triple("muted on surface", onSurfaceVariant, surface),
             Triple("muted on variant", onSurfaceVariant, surfaceVariant),

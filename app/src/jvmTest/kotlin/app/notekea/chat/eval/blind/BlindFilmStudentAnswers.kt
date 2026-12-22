@@ -6,111 +6,111 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFilmStudentAnswers {
     val all = listOf(
         answer(
-            task = "how much do I still owe on the rentals?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much do I still owe on the rentals?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("335")
         ),
         answer(
-            task = "total rental cost if I don't count the dolly since it got refunded?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "total rental cost if I don't count the dolly since it got refunded?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("1625")
         ),
         answer(
-            task = "am I over the rentals line in the production budget? by how much",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
+            "am I over the rentals line in the production budget? by how much",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "calculate", "answer"),
             computed = listOf("125")
         ),
         answer(
-            task = "how much am I paying in entry fees for the festivals I'm actually entering?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much am I paying in entry fees for the festivals I'm actually entering?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("130")
         ),
         answer(
-            task = "how many days do I have left until the grant deadline?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days do I have left until the grant deadline?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("34 days")
         ),
         answer(
-            task = "how many days from our first shoot day to the Night Owl deadline?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "date", "answer"),
+            "how many days from our first shoot day to the Night Owl deadline?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "date", "answer"),
             computed = listOf("56 days")
         ),
         answer(
-            task = "where does the crew park on the diner days?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("church lot")
+            "where does the crew park on the diner days?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
+            listOf("church lot")
         ),
         answer(
-            task = "how much is crew parking at the diner going to cost me in total?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
+            "how much is crew parking at the diner going to cost me in total?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "calculate", "answer"),
             computed = listOf("144")
         ),
         answer(
-            task = "does Bea have any food restrictions?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("vegan")
+            "does Bea have any food restrictions?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "answer"),
+            listOf("vegan")
         ),
         answer(
-            task = "what's the radio station's call sign in draft 3?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("KSLT")
+            "what's the radio station's call sign in draft 3?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("KSLT")
         ),
         answer(
-            task = "where did I say I'd do the free community screening in the grant app?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Westport Public Library")
+            "where did I say I'd do the free community screening in the grant app?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("Westport Public Library")
         ),
         answer(
-            task = "who's my fiscal sponsor on the grant?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Harborlight Arts Collective")
+            "who's my fiscal sponsor on the grant?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("Harborlight Arts Collective")
         ),
         answer(
-            task = "what's the average day rate of my DP, sound mixer and gaffer?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "read", "calculate", "answer"),
+            "what's the average day rate of my DP, sound mixer and gaffer?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "read", "calculate", "answer"),
             computed = listOf("210")
         ),
         answer(
-            task = "what's still open on my wrap checklist?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "tasks", "answer"),
-            holds = listOf("Sound Cave", "thank-you cards", "diner keys")
+            "what's still open on my wrap checklist?",
+            Kind.DOCUMENT,
+            listOf("read", "tasks", "answer"),
+            listOf("Sound Cave", "thank-you cards", "diner keys")
         ),
         answer(
-            task = "how much is Dev charging for the edit?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("750")
+            "how much is Dev charging for the edit?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
+            listOf("750")
         ),
         answer(
-            task = "what's Taylor Brooks' email?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "what's Taylor Brooks' email?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("@")
         ),
         answer(
-            task = "what's Mrs. Liang's phone number?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "what's Mrs. Liang's phone number?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("555-0")
         ),
         answer(
-            task = "what's Lumen's late fee if we bring the gear back late?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "what's Lumen's late fee if we bring the gear back late?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("lumen charges $25", "lumen's late fee is $25")
         )
     )

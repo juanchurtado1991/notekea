@@ -30,47 +30,47 @@ class NotekeaMarkdownCalloutTest {
 
         UiThread.run {
             markdownScene(content = FOLDED_CALLOUT, height = SMALL_HEIGHT).use { scene ->
-                settle(scene = scene)
-                frames += image(scene = scene)
+                settle(scene)
+                frames += image(scene)
 
-                repeat(times = 2) { click ->
+                repeat(2) { click ->
                     // Clicks a second apart, as a person folds and unfolds; the pointer then leaves the title.
                     val time = (click + 1) * CLICK_GAP_MILLIS
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = CALLOUT_TITLE,
+                        PointerEventType.Press,
+                        CALLOUT_TITLE,
                         timeMillis = time
                     )
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = CALLOUT_TITLE,
+                        PointerEventType.Release,
+                        CALLOUT_TITLE,
                         timeMillis = time
                     )
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Move,
-                        position = OUTSIDE,
+                        PointerEventType.Move,
+                        OUTSIDE,
                         timeMillis = time
                     )
 
-                    scene.render(nanoTime = time * NANOS_PER_MILLI)
-                    frames += image(scene = scene)
+                    scene.render(time * NANOS_PER_MILLI)
+                    frames += image(scene)
                 }
             }
         }
 
         assertNotEquals(
-            illegal = frames[0],
-            actual = frames[1],
-            message = "Clicking the title did not open the callout"
+            frames[0],
+            frames[1],
+            "Clicking the title did not open the callout"
         )
 
         assertEquals(
-            expected = frames[0],
-            actual = frames[2],
-            message = "A second click did not fold it again"
+            frames[0],
+            frames[2],
+            "A second click did not fold it again"
         )
     }
 
@@ -82,19 +82,19 @@ class NotekeaMarkdownCalloutTest {
             markdownScene(
                 content = note,
                 height = TALL_HEIGHT
-            ).use { scene -> settle(scene = scene) }
+            ).use { scene -> settle(scene) }
         }
     }
 
     private fun markdownScene(content: String, height: Int): ImageComposeScene = ImageComposeScene(
-        width = WIDTH,
-        height = height,
-        density = Density(density = DENSITY)
+        WIDTH,
+        height,
+        Density(DENSITY)
     ) {
-        NotekeaTheme(darkTheme = false) {
+        NotekeaTheme(false) {
             Surface {
-                Box(modifier = Modifier.padding(all = PADDING_DP.dp)) {
-                    NotekeaMarkdown(content = content)
+                Box(Modifier.padding(PADDING_DP.dp)) {
+                    NotekeaMarkdown(content)
                 }
             }
         }
@@ -102,8 +102,8 @@ class NotekeaMarkdownCalloutTest {
 
     /** The renderer parses in the background, so a few frames with short pauses come first. */
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) {
-            scene.render(nanoTime = it * FRAME_NANOS)
+        repeat(SETTLE_FRAMES) {
+            scene.render(it * FRAME_NANOS)
             Thread.sleep(PARSE_PAUSE_MILLIS)
         }
     }
@@ -128,7 +128,7 @@ class NotekeaMarkdownCalloutTest {
         private const val SMOKE_NOTE = "../smoke-data/notes/Tasks and callouts.md"
         private const val TALL_HEIGHT = 4_200
         private const val WIDTH = 1_000
-        private val CALLOUT_TITLE = Offset(x = 200f, y = 62f)
-        private val OUTSIDE = Offset(x = 990f, y = 290f)
+        private val CALLOUT_TITLE = Offset(200f, 62f)
+        private val OUTSIDE = Offset(990f, 290f)
     }
 }

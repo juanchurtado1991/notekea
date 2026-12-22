@@ -8,39 +8,38 @@ object InlineMarks {
     private const val HIGHLIGHT_MARKS = "=="
     private const val FORMAT_CHARS = "`[*_#~="
 
-    val BOLD = paired(marks = BOLD_MARKS)
+    val BOLD = paired(BOLD_MARKS)
 
     /** Bold's marks alone, `**` or `__`, to read its words as words. */
-    val BOLD_MARK = Regex(pattern = BOLD_MARKS)
-    val STRIKETHROUGH = paired(marks = STRIKETHROUGH_MARKS)
-    val HIGHLIGHT = paired(marks = HIGHLIGHT_MARKS)
+    val BOLD_MARK = Regex(BOLD_MARKS)
+    val STRIKETHROUGH = paired(STRIKETHROUGH_MARKS)
+    val HIGHLIGHT = paired(HIGHLIGHT_MARKS)
 
     /** Bold, strikethrough or highlight read as plain text reads them: a mark after a `\` opens one too. */
     val PAIRED_PLAIN = paired(
-        marks = "$BOLD_MARKS|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS",
-        isEscapeRead = false
+        "$BOLD_MARKS|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS",
+        false
     )
 
-    private val LABEL = Regex(pattern = "^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
+    private val LABEL = Regex("^[*_]*([^:*_|]{1,40}?)[*_]*:[*_]*\\s+\\S")
 
-    val BOLD_ITALIC =
-        Regex(pattern = "(?<!\\\\)(\\*\\*\\*)(?=[^\\s*])(.+?)(?<=[^\\s*\\\\])(\\*\\*\\*)")
+    val BOLD_ITALIC = Regex("(?<!\\\\)(\\*\\*\\*)(?=[^\\s*])(.+?)(?<=[^\\s*\\\\])(\\*\\*\\*)")
 
-    val ITALIC = italic(isPlainRead = false)
+    val ITALIC = italic(false)
 
     /**
      * Italic as plain text reads it, to drop its marks: `*` or `_`, neither mark just inside it, no `*` around it.
      */
-    val ITALIC_PLAIN = italic(isPlainRead = true)
+    val ITALIC_PLAIN = italic(true)
 
     /**
      * Whether [line] is words, bold or not (`**Dune**`), a link (`[[Dune]]`) or what opens with one of [openers]
      * (`"Dune"`): none of a heading, a row, a picture, a tag or a callout opens it.
      */
     fun isWords(line: String, openers: String): Boolean {
-        val opener = openers.map { Regex.escape(literal = it.toString()) }
-        val opening = (listOf(BOLD_STARS, "\\[") + opener).joinToString(separator = "|")
-        return Regex(pattern = "^(?:$opening)*[\\p{L}\\p{N}].*").matches(input = line)
+        val opener = openers.map { Regex.escape(it.toString()) }
+        val opening = (listOf(BOLD_STARS, "\\[") + opener).joinToString("|")
+        return Regex(pattern = "^(?:$opening)*[\\p{L}\\p{N}].*").matches(line)
     }
 
     /**
@@ -48,7 +47,7 @@ object InlineMarks {
      * "Rent: 870 €" and of "**Rooms:** 3"; a few words at most, null for none.
      */
     fun labelOf(text: String): String? = LABEL
-        .find(input = text)
+        .find(text)
         ?.groupValues
         ?.get(index = 1)
 
@@ -57,16 +56,16 @@ object InlineMarks {
      * reads "*Dune"; marks inside stay (`**_Dune_**` is "_Dune_").
      */
     fun boldWordsIn(text: String): List<String> {
-        val boldItalic = BOLD_ITALIC.findAll(input = text).toList()
+        val boldItalic = BOLD_ITALIC.findAll(text).toList()
 
-        val rest = boldItalic.fold(initial = text) { blanked, span ->
+        val rest = boldItalic.fold(text) { blanked, span ->
             blanked.replaceRange(
-                range = span.range,
-                replacement = " ".repeat(n = span.value.length)
+                span.range,
+                " ".repeat(span.value.length)
             )
         }
 
-        return (boldItalic + BOLD.findAll(input = rest))
+        return (boldItalic + BOLD.findAll(rest))
             .sortedBy { it.range.first }
             .map {
                 it.groupValues[2]
@@ -84,7 +83,7 @@ object InlineMarks {
      */
     fun dropped(isSingleDropped: Boolean = false): Regex {
         val stars = if (isSingleDropped) "[*`]+" else "\\*{2,}"
-        return Regex(pattern = "$stars|_{2,}|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS")
+        return Regex("$stars|_{2,}|$STRIKETHROUGH_MARKS|$HIGHLIGHT_MARKS")
     }
 
     /**
@@ -94,30 +93,30 @@ object InlineMarks {
     fun isWrapped(selected: String, mark: String): Boolean {
         val isMarked =
             selected.length > 2 * mark.length &&
-                selected.startsWith(prefix = mark) &&
-                selected.endsWith(suffix = mark)
+                selected.startsWith(mark) &&
+                selected.endsWith(mark)
 
         val isBoldOnly =
             mark == MarkdownSyntax.ITALIC &&
-                selected.startsWith(prefix = MarkdownSyntax.BOLD) &&
-                !selected.startsWith(prefix = MarkdownSyntax.BOLD_ITALIC)
+                selected.startsWith(MarkdownSyntax.BOLD) &&
+                !selected.startsWith(MarkdownSyntax.BOLD_ITALIC)
 
         return isMarked && !isBoldOnly
     }
 
     // [marks] around words with no blank just inside them; with [isEscapeRead], a mark after a `\` is text.
     private fun paired(marks: String, isEscapeRead: Boolean = true): Regex = if (isEscapeRead) {
-        Regex(pattern = "(?<!\\\\)($marks)(?=\\S)(.+?)(?<=[^\\s\\\\])(\\1)")
+        Regex("(?<!\\\\)($marks)(?=\\S)(.+?)(?<=[^\\s\\\\])(\\1)")
     } else {
-        Regex(pattern = "($marks)(?=\\S)(.+?)(?<=\\S)\\1")
+        Regex("($marks)(?=\\S)(.+?)(?<=\\S)\\1")
     }
 
     // Italic's two readings: the editor's and the reading's, and plain text's ([ITALIC_PLAIN]).
     private fun italic(isPlainRead: Boolean): Regex = if (isPlainRead) {
-        Regex(pattern = "(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
+        Regex("(?<![\\w*\\\\])([*_])(?=[^\\s*_])(.+?)(?<=[^\\s*_])\\1(?![\\w*])")
     } else {
         Regex(
-            pattern = "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
+            "((?<![*\\w\\\\])\\*(?![*\\s])|(?<![_\\w\\\\])_(?![_\\s]))(.+?)((?<=[^\\s\\\\])\\1(?!\\w|\\1))"
         )
     }
 }

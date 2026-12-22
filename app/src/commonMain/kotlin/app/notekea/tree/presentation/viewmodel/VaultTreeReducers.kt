@@ -27,10 +27,10 @@ internal fun targetFolder(state: VaultTreeState): RelativePath {
 }
 
 internal fun preferencesOf(state: VaultTreeState): TreePreferences = TreePreferences(
-    expandedFolders = state.expandedFolders,
-    sort = state.sort,
-    sidebarWidthDp = state.sidebarWidthDp,
-    isSidebarCollapsed = state.isSidebarCollapsed
+    state.expandedFolders,
+    state.sort,
+    state.sidebarWidthDp,
+    state.isSidebarCollapsed
 )
 
 internal fun restorePreferences(
@@ -56,7 +56,7 @@ internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTree
     }
 
     // Entries chosen that are gone (deleted or moved by another app) are no longer acted on.
-    val marked = state.marked.filterTo(destination = mutableSetOf()) {
+    val marked = state.marked.filterTo(mutableSetOf()) {
         it in tree.folders ||
             it in tree.notes ||
             it in tree.attachments
@@ -88,7 +88,7 @@ internal fun reduceToggleFolder(state: VaultTreeState, folder: RelativePath): Va
 
     // A selection hidden inside the folder being collapsed moves up to the folder, so it stays visible.
     val isSelectionHidden = isExpanded &&
-        state.selectedPath?.let { it != folder && it.isWithin(folder = folder) } == true
+        state.selectedPath?.let { it != folder && it.isWithin(folder) } == true
 
     return state.copy(
         expandedFolders = expanded,
@@ -100,7 +100,7 @@ internal fun reduceRowClick(state: VaultTreeState, path: RelativePath): VaultTre
     val selected = state.copy(selectedPath = path, marked = emptySet())
 
     return if (path in state.tree.folders) {
-        reduceToggleFolder(state = selected, folder = path)
+        reduceToggleFolder(selected, path)
     } else {
         selected
     }
@@ -114,7 +114,7 @@ internal fun reduceSelectionMove(state: VaultTreeState, step: Int): VaultTreeSta
     val next = if (current < 0) {
         0
     } else {
-        (current + step).coerceIn(minimumValue = 0, maximumValue = state.rows.lastIndex)
+        (current + step).coerceIn(0, state.rows.lastIndex)
     }
 
     return state.copy(
@@ -168,7 +168,7 @@ internal fun reduceRenameStart(
     path: RelativePath
 ): VaultTreeState = state.copy(
     selectedPath = path,
-    renaming = RenameDraft(path = path, text = path.nameWithoutExtension),
+    renaming = RenameDraft(path, path.nameWithoutExtension),
     actionError = null
 )
 
@@ -185,10 +185,10 @@ internal fun reduceRenameOutcome(
         val to = outcome.value
 
         state.copy(
-            tree = state.tree.renamed(from = from, to = to),
+            tree = state.tree.renamed(from, to),
             expandedFolders = state
                 .expandedFolders
-                .map { it.rebased(from = from, to = to) }
+                .map { it.rebased(from, to) }
                 .toSet(),
             selectedPath = to,
             // What was chosen stays chosen, at its new paths, the renamed entry now the selected one.
@@ -196,9 +196,8 @@ internal fun reduceRenameOutcome(
                 .marked
                 .takeIf { it.isNotEmpty() }
                 ?.let { _ ->
-                    state.chosen.map { it.rebased(from = from, to = to) }.toSet() - to
-                }
-                .orEmpty(),
+                    state.chosen.map { it.rebased(from, to) }.toSet() - to
+                }.orEmpty(),
             renaming = null
         )
     }
@@ -217,17 +216,17 @@ internal fun reduceCreated(
         val path = outcome.value
 
         val tree = if (isFolder) {
-            state.tree.withFolder(path = path)
+            state.tree.withFolder(path)
         } else {
-            state.tree.withNote(note = placeholderNote(path = path))
+            state.tree.withNote(placeholderNote(path))
         }
 
         reduceRenameStart(
-            state = reduceReveal(
-                state = state.copy(tree = tree),
-                path = path
+            reduceReveal(
+                state.copy(tree = tree),
+                path
             ),
-            path = path
+            path
         )
     }
 }
@@ -245,15 +244,15 @@ internal fun reduceFollowedLink(
 
         val tree = if (followed.isNew) {
             state.tree.withNote(
-                note = placeholderNote(path = followed.path)
+                placeholderNote(followed.path)
             )
         } else {
             state.tree
         }
 
         reduceReveal(
-            state = state.copy(tree = tree),
-            path = followed.path
+            state.copy(tree = tree),
+            followed.path
         )
     }
 }
@@ -273,12 +272,12 @@ internal fun reduceDeleted(
         }
 
         state.copy(
-            tree = state.tree.without(path = path),
+            tree = state.tree.without(path),
             expandedFolders = state
                 .expandedFolders
-                .filterNot { it.isWithin(folder = path) }
+                .filterNot { it.isWithin(path) }
                 .toSet(),
-            selectedPath = neighborOf(rows = state.rows, path = path),
+            selectedPath = neighborOf(state.rows, path),
             pendingDelete = emptyList(),
             notice = notice
         )
@@ -290,16 +289,15 @@ internal fun reduceLinksUpdated(
     result: LinkUpdateResult
 ): VaultTreeState = state.copy(
     notice = TreeNotice.LinksUpdated(
-        notes = result.updated.map { it.nameWithoutExtension }.sorted(),
-        skippedCount = result.skipped.size
+        result.updated.map { it.nameWithoutExtension }.sorted(),
+        result.skipped.size
     )
 )
 
-internal fun unsavedNotice(intent: VaultTreeIntent.OnUnsavedKept): TreeNotice =
-    TreeNotice.UnsavedKept(
-        note = intent.note.nameWithoutExtension,
-        copy = intent.copy?.nameWithoutExtension
-    )
+internal fun unsavedNotice(intent: VaultTreeIntent.OnUnsavedKept): TreeNotice = TreeNotice.UnsavedKept(
+    intent.note.nameWithoutExtension,
+    intent.copy?.nameWithoutExtension
+)
 
 /** The row a selection moves to when [path] goes away: the next one outside it, else the one before it. */
 private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {
@@ -308,14 +306,14 @@ private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {
     if (index < 0) return null
 
     val after = rows.drop(n = index + 1).firstOrNull {
-        !it.path.isWithin(folder = path)
+        !it.path.isWithin(path)
     }
 
-    return (after ?: rows.getOrNull(index = index - 1))?.path
+    return (after ?: rows.getOrNull(index - 1))?.path
 }
 
 /** A note just created, shown at once; the watcher replaces it with the real file within moments. */
 private fun placeholderNote(path: RelativePath): NoteEntry = NoteEntry(
-    file = NoteFile(path = path, size = null, modifiedAt = null),
-    metadata = NoteMetadata.NONE
+    NoteFile(path, null, null),
+    NoteMetadata.NONE
 )

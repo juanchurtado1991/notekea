@@ -6,13 +6,13 @@ enum class GraphDirection(
     val dy: Int
 ) {
     LEFT(
-        dx = -1,
-        dy = 0
+        -1,
+        0
     ),
-    RIGHT(dx = 1, dy = 0),
+    RIGHT(1, 0),
     UP(
-        dx = 0,
-        dy = -1
+        0,
+        -1
     ),
-    DOWN(dx = 0, dy = 1)
+    DOWN(0, 1)
 }

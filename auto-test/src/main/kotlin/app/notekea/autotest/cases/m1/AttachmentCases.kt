@@ -29,40 +29,40 @@ fun SuiteBuilder.attachmentCases() {
 }
 
 private fun SuiteBuilder.embedsInEdit() {
-    automated(id = "1.8-02", title = "Embed lines keep their text and move with it") {
-        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
+    automated("1.8-02", "Embed lines keep their text and move with it") {
+        openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
 
-        val original = Files.readString(file(path = IMAGES_FILE))
+        val original = Files.readString(file(IMAGES_FILE))
 
         listOf("![[Arepas plate.png|200]]", "![[Weekly menu.pdf]]", "![[Lost photo.png]]").forEach {
-            expectText(text = it, substring = true)
+            expectText(it, true)
         }
 
-        val field = noteText(part = IMAGES_SHOWN)
+        val field = noteText(IMAGES_SHOWN)
         // The note opens with a title, whose mark is not seen: Enter at its start makes a line over it.
         cursorToNoteStart()
-        press(key = Key.Enter)
-        press(key = Key.DirectionUp)
-        type(text = "A line at the top.")
+        press(Key.Enter)
+        press(Key.DirectionUp)
+        type("A line at the top.")
 
-        expectFile(path = IMAGES_FILE, content = "A line at the top.\n$original")
+        expectFile(IMAGES_FILE, "A line at the top.\n$original")
 
         val body = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 
         if (!body.startsWith("A line at the top.")) {
-            throw com.testbuddy.CaseFailure(message = "expected the new line first")
+            throw com.testbuddy.CaseFailure("expected the new line first")
         }
     }
 }
 
 private fun SuiteBuilder.attachmentFiles() {
     automated(
-        id = "1.8-12",
-        title = "The attachments folder lists every file, each opening in a tab"
+        "1.8-12",
+        "The attachments folder lists every file, each opening in a tab"
     ) {
         openPlayground()
 
-        clickInTree(text = "attachments")
+        clickInTree("attachments")
 
         listOf(
             "Arepas plate.png",
@@ -70,46 +70,46 @@ private fun SuiteBuilder.attachmentFiles() {
             "broken.png",
             "shopping.txt",
             "Market photo.jpg"
-        ).forEach { expectText(text = it) }
+        ).forEach { expectText(it) }
 
-        clickInTree(text = "Arepas plate.png")
+        clickInTree("Arepas plate.png")
 
-        expectText(text = "Image · 480 × 240", substring = true)
+        expectText("Image · 480 × 240", true)
 
-        clickInTree(text = "Weekly menu.pdf")
+        clickInTree("Weekly menu.pdf")
         // A PDF opens as its pages (4.5), with the system's app one click away.
-        expectText(text = "Open in the system’s app")
-        clickInTree(text = "broken.png")
+        expectText("Open in the system’s app")
+        clickInTree("broken.png")
 
-        expectText(text = "Notekea can’t show this file here.", substring = true)
+        expectText("Notekea can’t show this file here.", true)
 
-        renameInTree(name = "shopping.txt", newName = "groceries.txt")
+        renameInTree("shopping.txt", "groceries.txt")
 
-        expectFile(path = "$PLAYGROUND/attachments/groceries.txt")
-        expectNoFile(path = "$PLAYGROUND/attachments/shopping.txt")
+        expectFile("$PLAYGROUND/attachments/groceries.txt")
+        expectNoFile("$PLAYGROUND/attachments/shopping.txt")
     }
 }
 
 private fun SuiteBuilder.embeddedNotes() {
-    automated(id = "1.8-13", title = "A note, and a section of it, shown inside another note") {
-        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
+    automated("1.8-13", "A note, and a section of it, shown inside another note") {
+        openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
 
         cursorToNoteStart()
 
-        scrollToEmbedded(text = "What the kitchen always needs.")
+        scrollToEmbedded("What the kitchen always needs.")
 
-        expectText(text = "What the kitchen always needs.", substring = true)
+        expectText("What the kitchen always needs.", true)
 
-        scrollTo(text = "Shopping basics › Dairy")
-        expectText(text = "Shopping basics › Dairy")
+        scrollTo("Shopping basics › Dairy")
+        expectText("Shopping basics › Dairy")
 
-        expectNoText(text = "tags: [shopping]", substring = true)
+        expectNoText("tags: [shopping]", true)
 
-        click(text = "Shopping basics › Dairy")
+        click("Shopping basics › Dairy")
 
         ui.waitUntilAtLeastOneExists(
-            matcher = hasSetTextAction() and hasText(text = "Shopping basics"),
-            timeoutMillis = 10_000
+            hasSetTextAction() and hasText("Shopping basics"),
+            10_000
         )
     }
 }
@@ -119,11 +119,11 @@ private fun SuiteBuilder.embeddedNotes() {
  * text (macOS's runner failed 1.8-13 that way on a busy machine): the scroll is tried again for a while.
  */
 internal fun CaseScope.scrollToEmbedded(text: String) {
-    repeat(times = EMBED_TRIES - 1) {
-        val isFound = runCatching { scrollTo(text = text, substring = true) }.isSuccess
+    repeat(EMBED_TRIES - 1) {
+        val isFound = runCatching { scrollTo(text, true) }.isSuccess
         if (isFound) return
-        settle(millis = EMBED_WAIT_MILLIS)
+        settle(EMBED_WAIT_MILLIS)
     }
 
-    scrollTo(text = text, substring = true)
+    scrollTo(text, true)
 }

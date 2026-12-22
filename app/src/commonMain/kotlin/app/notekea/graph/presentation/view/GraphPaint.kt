@@ -25,7 +25,7 @@ internal class GraphPaint(
             matches != null &&
                 path !in matches &&
                 path != selected
-            )
+        )
 
     /** A few matches say their names; many would cover the map. */
     fun isNamedMatch(path: RelativePath): Boolean =

@@ -22,48 +22,49 @@ internal class NoteRewriter(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache
 ) {
-    private val sections = NoteSections(outlineFinder = OutlineFinder())
+    private val sections = NoteSections(OutlineFinder())
 
     suspend fun of(step: ActionStep, vaultPath: String, notes: Collection<NoteEntry>): ActionStep {
         val note = notes.firstOrNull {
             it.file.path == step.notes.firstOrNull()
         }
 
-        val name = step.notes.firstOrNull()?.nameWithoutExtension.orEmpty()
-        if (note == null) throw ComposeProblem(problem = ActionProblem.UnknownNote(name = name))
+        val name = step.notes
+            .firstOrNull()
+            ?.nameWithoutExtension
+            .orEmpty()
+        if (note == null) throw ComposeProblem(ActionProblem.UnknownNote(name))
 
         val body = noteTextCache
             .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
             ?.body
             ?.takeIf { it.isNotBlank() }
-            ?: throw ComposeProblem(problem = ActionProblem.NothingToRead(names = listOf(name)))
+            ?: throw ComposeProblem(ActionProblem.NothingToRead(listOf(name)))
 
-        val parts = partsOf(body = body)
+        val parts = partsOf(body)
 
         val drafted = parts
             .mapIndexed { index, part ->
                 val place = if (parts.size > 1) index + 1 to parts.size else null
 
                 val rewritten = keptOf(
-                    text = part,
-                    what = step.text.orEmpty(),
-                    place = place
+                    part,
+                    step.text.orEmpty(),
+                    place
                 )
 
                 // A part left out or cut short by the reply's limit is text lost, which no figure may show: of a note
                 // in parts, one written in under half its length is refused.
-                val isWhole =
-                    place == null || rewritten.length * SHORTEST_SHARE >= part.trim().length
+                val isWhole = place == null || rewritten.length * SHORTEST_SHARE >= part.trim().length
 
-                if (!isWhole) throw ComposeProblem(problem = ActionProblem.NotKept)
+                if (!isWhole) throw ComposeProblem(ActionProblem.NotKept)
                 rewritten
-            }
-            .joinToString(separator = PARAGRAPH)
+            }.joinToString(PARAGRAPH)
 
         // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
         val written = RewriteKept.restored(
-            written = RewriteKept.boxed(written = drafted, body = body),
-            body = body
+            RewriteKept.boxed(drafted, body),
+            body
         )
 
         // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
@@ -74,19 +75,19 @@ internal class NoteRewriter(
         val isKept =
             written.isNotEmpty() &&
                 !isUndone &&
-                BackedFigures.missingIn(text = written, sources = listOf(body)).isEmpty() &&
-                RewriteKept.isKept(written = written, body = body) &&
-                KeptSentences.lostIn(written = written, body = body).isEmpty()
+                BackedFigures.missingIn(written, listOf(body)).isEmpty() &&
+                RewriteKept.isKept(written, body) &&
+                KeptSentences.lostIn(written, body).isEmpty()
 
-        if (!isKept) throw ComposeProblem(problem = ActionProblem.NotKept)
+        if (!isKept) throw ComposeProblem(ActionProblem.NotKept)
 
         return step.copy(
-            dropped = BackedFigures.missingIn(text = body, sources = listOf(written)),
+            dropped = BackedFigures.missingIn(body, listOf(written)),
             line = body,
             content = listOf(
                 NoteDraft(
-                    path = note.file.path,
-                    text = written + "\n"
+                    note.file.path,
+                    written + "\n"
                 )
             )
         )
@@ -95,31 +96,31 @@ internal class NoteRewriter(
     // The note in parts the context holds, each written again apart, as a long contract is too long whole. Its
     // sections in order, as many in a part as fit.
     private suspend fun partsOf(body: String): List<String> {
-        val tokens = llmEngine.countTokens(text = body)
+        val tokens = llmEngine.countTokens(body)
         val room = ModelProfile.of(llmEngine = llmEngine).loopTokens / ROOM_SHARE
         if (tokens <= room) return listOf(body)
 
         val chars = body.length.toLong() * room / tokens
 
         return NoteParts.of(
-            text = body,
-            sections = sections.of(body = body),
-            max = chars.toInt()
+            body,
+            sections.of(body),
+            chars.toInt()
         )
     }
 
     // A part's text written again, and once more when it left sentences out, named this time, rather than refused.
     private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
-        val first = rewrittenOf(text = text, what = what, place = place)
+        val first = rewrittenOf(text, what, place)
 
-        val lost = KeptSentences.lostIn(written = first, body = text)
+        val lost = KeptSentences.lostIn(first, text)
         if (lost.isEmpty()) return first
 
-        val second = rewrittenOf(text = text, what = what, place = place, lost = lost)
+        val second = rewrittenOf(text, what, place, lost)
 
         // Left out again, the rest of the note is not written: the rewrite is refused.
-        if (KeptSentences.lostIn(written = second, body = text).isNotEmpty()) {
-            throw ComposeProblem(problem = ActionProblem.NotKept)
+        if (KeptSentences.lostIn(second, text).isNotEmpty()) {
+            throw ComposeProblem(ActionProblem.NotKept)
         }
 
         return second
@@ -134,16 +135,16 @@ internal class NoteRewriter(
         lost: List<String> = emptyList()
     ): String {
         val reply = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = RewritePrompt.messages(text = text, what = what, place = place, lost = lost),
-            options = GenerationOptions(
-                maxTokens = llmEngine.countTokens(text = text) * GROWTH + MORE_TOKENS,
-                temperature = 0f
+            llmEngine,
+            RewritePrompt.messages(text, what, place, lost),
+            GenerationOptions(
+                llmEngine.countTokens(text = text) * GROWTH + MORE_TOKENS,
+                0f
             )
         )
 
         val isFenced = RewriteKept.unwrapped(text = text) != text.trim()
-        return if (isFenced) reply.trim() else RewriteKept.unwrapped(text = reply)
+        return if (isFenced) reply.trim() else RewriteKept.unwrapped(reply)
     }
 
     private companion object {

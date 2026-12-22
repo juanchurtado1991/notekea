@@ -14,7 +14,7 @@ internal class VideoPoster(private val frameAt: suspend (seconds: Int) -> ByteAr
 
         for (seconds in TIMES) {
             val frame = frameAt(seconds) ?: break
-            if (!isDark(png = frame)) return frame
+            if (!isDark(frame)) return frame
             first = first ?: frame
         }
 
@@ -44,8 +44,7 @@ internal class VideoPoster(private val frameAt: suspend (seconds: Int) -> ByteAr
 
             for (column in 0 until STEPS) {
                 for (row in 0 until STEPS) {
-                    val pixel =
-                        image.getRGB(column * image.width / STEPS, row * image.height / STEPS)
+                    val pixel = image.getRGB(column * image.width / STEPS, row * image.height / STEPS)
 
                     val red = pixel shr RED_SHIFT and CHANNEL
                     val green = pixel shr GREEN_SHIFT and CHANNEL

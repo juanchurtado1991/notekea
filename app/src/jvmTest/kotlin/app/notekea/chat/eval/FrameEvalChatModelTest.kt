@@ -30,38 +30,37 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * The frame alone, without the loop (`docs/loop-goal-plan.md`, step 1.2): for each task that has an end, whether the
+ * The frame alone, without the loop: for each task that has an end, whether the
  * frame is open when the task must be asked back and settled when it must not. Minutes, not the loop's hour.
  * Never on the fresh vault or the pool, whose tasks are read by cause only.
  */
 class FrameEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
     // The model, its replies kept on disk when a round asks for it (`ReplyCache`).
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
 
     @AfterTest
     fun tearDown() {
@@ -90,9 +89,9 @@ class FrameEvalChatModelTest {
 
         val development = BlindExams.all.flatMap { framed(it.vault, it.cases) }
 
-        write(name = "frame-tuned", verdicts = tuned)
+        write("frame-tuned", tuned)
 
-        write(name = "frame-dev", verdicts = development)
+        write("frame-dev", development)
     }
 
     // Each task's frame on [vault], built as a turn builds it: routed, its memory, then the frame.
@@ -101,29 +100,29 @@ class FrameEvalChatModelTest {
         cases: List<AgentWideCase>,
         written: Map<String, String> = emptyMap()
     ): List<FrameVerdict> {
-        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
+        val indexed = EvalVault.of(vault, embedder, dispatchers)
 
         val notes = AgentEvalSetup.withWritten(
-            indexed = indexed,
-            notes = AgentEvalSetup.withMetadata(indexed, dispatchers),
-            written = written
+            indexed,
+            AgentEvalSetup.withMetadata(indexed, dispatchers),
+            written
         )
 
-        val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
 
         // A trace of each set's own, as the memory's sets ask the unseen tasks again.
-        val trace = EvalTrace(engine = engine)
-        val vaultGuide = VaultGuide(noteTextCache = cache)
+        val trace = EvalTrace(engine)
+        val vaultGuide = VaultGuide(cache)
 
-        val router = TurnRouter(llmEngine = trace.recorded, modelJson = GhostModelJson())
+        val router = TurnRouter(trace.recorded, GhostModelJson())
 
         val frames = TurnFrames(
-            framer = TaskFramer(llmEngine = trace.recorded, modelJson = GhostModelJson()),
-            passageSearch = PassageSearch(embedder, indexed.index, cache, engine),
-            vaultGuide = vaultGuide
+            TaskFramer(trace.recorded, GhostModelJson()),
+            PassageSearch(embedder, indexed.index, cache, engine),
+            vaultGuide
         )
 
-        val slots = Semaphore(permits = SLOTS)
+        val slots = Semaphore(SLOTS)
 
         return coroutineScope {
             cases
@@ -131,8 +130,8 @@ class FrameEvalChatModelTest {
                     async {
                         slots.withPermit {
                             val route = router.route(
-                                task = case.task,
-                                skills = vaultGuide.skillsOf(indexed.path, notes)
+                                case.task,
+                                vaultGuide.skillsOf(indexed.path, notes)
                             )
 
                             val remembered = vaultGuide.memoryOf(indexed.path, notes)
@@ -142,46 +141,45 @@ class FrameEvalChatModelTest {
                                 null
                             } else {
                                 TurnSetup.frameOf(
-                                    task = case.task,
-                                    vaultPath = indexed.path,
-                                    notes = notes,
-                                    memory = relevant,
-                                    kind = route.kind,
+                                    case.task,
+                                    indexed.path,
+                                    notes,
+                                    relevant,
+                                    route.kind,
                                     frames = frames,
-                                    context = AgentEvalSetup.contextOf(notes = notes),
+                                    context = AgentEvalSetup.contextOf(notes),
                                     openNote = null
                                 )
                             }
 
                             FrameVerdict(
-                                task = case.task,
-                                mustAsk = case.ends == AgentWideCase.End.ASK,
+                                case.task,
+                                case.ends == AgentWideCase.End.ASK,
                                 frame = frame,
-                                calls = trace.of(task = case.task)
+                                calls = trace.of(case.task)
                             )
                         }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
     }
 
     private fun write(name: String, verdicts: List<FrameVerdict>) {
         val report = FrameEvalReport.of(
-            title = "The frame alone, $name (${size.id})",
-            verdicts = verdicts
+            "The frame alone, $name (${size.id})",
+            verdicts
         )
 
         File("build/reports/$name-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         println(
             report
                 .lines()
                 .take(n = 4)
-                .joinToString(separator = "\n")
+                .joinToString("\n")
         )
     }
 

@@ -32,8 +32,8 @@ import kotlin.time.Duration.Companion.seconds
 class DirectoryWatcherFileWatcherTest {
     private val vault: Path = Files.createTempDirectory(TEMP_PREFIX)
     private val watcher = DirectoryWatcherFileWatcher(
-        dispatchers = JvmAppDispatchers(),
-        rootCheckInterval = ROOT_CHECK_INTERVAL
+        JvmAppDispatchers(),
+        ROOT_CHECK_INTERVAL
     )
 
     @AfterTest
@@ -45,68 +45,67 @@ class DirectoryWatcherFileWatcherTest {
     fun `notes and folders that change are reported relative to the vault`() = watching { changes ->
         vault.resolve(IDEAS).createDirectories()
 
-        awaitChange(changes = changes) {
-            it == VaultChange.Created(path = RelativePath(value = IDEAS), isFolder = true)
+        awaitChange(changes) {
+            it == VaultChange.Created(RelativePath(IDEAS), true)
         }
 
-        vault.resolve(NEW_NOTE).writeText(text = CONTENT)
+        vault.resolve(NEW_NOTE).writeText(CONTENT)
 
-        awaitChange(changes = changes) { isCreatedOrModified(change = it, path = NEW_NOTE) }
+        awaitChange(changes) { isCreatedOrModified(it, NEW_NOTE) }
 
-        vault.resolve(NEW_NOTE).writeText(text = CONTENT + CONTENT)
+        vault.resolve(NEW_NOTE).writeText(CONTENT + CONTENT)
 
-        awaitChange(changes = changes) {
-            it == VaultChange.Modified(path = RelativePath(value = NEW_NOTE))
+        awaitChange(changes) {
+            it == VaultChange.Modified(RelativePath(NEW_NOTE))
         }
 
         vault.resolve(NEW_NOTE).deleteIfExists()
 
-        awaitChange(changes = changes) {
-            it == VaultChange.Deleted(path = RelativePath(value = NEW_NOTE))
+        awaitChange(changes) {
+            it == VaultChange.Deleted(RelativePath(NEW_NOTE))
         }
     }
 
     @Test
     fun `hidden entries are not reported, files that are not notes are`() = watching { changes ->
         vault.resolve(OBSIDIAN).createDirectories()
-        vault.resolve("$OBSIDIAN/workspace.md").writeText(text = CONTENT)
-        vault.resolve(".draft.md").writeText(text = CONTENT)
-        vault.resolve("image.png").writeText(text = CONTENT)
-        vault.resolve(SENTINEL).writeText(text = CONTENT)
+        vault.resolve("$OBSIDIAN/workspace.md").writeText(CONTENT)
+        vault.resolve(".draft.md").writeText(CONTENT)
+        vault.resolve("image.png").writeText(CONTENT)
+        vault.resolve(SENTINEL).writeText(CONTENT)
 
         val beforeSentinel = mutableListOf<VaultChange>()
 
-        awaitChange(changes = changes) { change ->
+        awaitChange(changes) { change ->
             isCreatedOrModified(change = change, path = SENTINEL).also {
                 if (!it) beforeSentinel += change
             }
         }
 
         assertEquals(
-            expected = setOf(RelativePath(value = "image.png")),
-            actual = beforeSentinel
-                .filterNot { isCreatedOrModified(change = it, path = PROBE) }
+            setOf(RelativePath("image.png")),
+            beforeSentinel
+                .filterNot { isCreatedOrModified(it, PROBE) }
                 .mapNotNull {
                     (it as? VaultChange.Created)?.path ?: (it as? VaultChange.Modified)?.path
-                }
-                .toSet()
+                }.toSet()
         )
     }
 
     @Test
     fun `a vault folder moved away while watched asks for a rescan`() = watching { changes ->
-        vault.moveTo(target = vault.resolveSibling(vault.fileName.toString() + MOVED_SUFFIX))
+        vault.moveTo(vault.resolveSibling(vault.fileName.toString() + MOVED_SUFFIX))
 
         try {
-            awaitChange(changes = changes) { it == VaultChange.Overflow }
+            awaitChange(changes) { it == VaultChange.Overflow }
         } finally {
-            vault.resolveSibling(vault.fileName.toString() + MOVED_SUFFIX).moveTo(target = vault)
+            vault.resolveSibling(vault.fileName.toString() + MOVED_SUFFIX).moveTo(vault)
         }
     }
 
     @Test
     fun `a vault that cannot be watched asks for a rescan`() = runBlocking {
-        val changes = Channel<VaultChange>(capacity = Channel.UNLIMITED)
+        val changes = Channel<VaultChange>(Channel.UNLIMITED)
 
         val collection = launch {
             watcher.watch(vaultPath = vault.resolve("Missing").toString()).collect {
@@ -115,8 +114,8 @@ class DirectoryWatcherFileWatcherTest {
         }
 
         assertEquals(
-            expected = VaultChange.Overflow,
-            actual = withTimeout(timeout = TIMEOUT) { changes.receive() }
+            VaultChange.Overflow,
+            withTimeout(TIMEOUT) { changes.receive() }
         )
 
         collection.cancel()
@@ -126,7 +125,7 @@ class DirectoryWatcherFileWatcherTest {
         changes: Channel<VaultChange>,
         matches: (VaultChange) -> Boolean
     ) {
-        withTimeout(timeout = TIMEOUT) {
+        withTimeout(TIMEOUT) {
             while (!matches(changes.receive())) {
                 // Skip the events of earlier steps until the expected one arrives.
             }
@@ -135,31 +134,30 @@ class DirectoryWatcherFileWatcherTest {
 
     private fun CoroutineScope.startProbe(): Job = launch {
         while (true) {
-            vault.resolve(PROBE).writeText(text = CONTENT)
-            delay(duration = PROBE_INTERVAL)
+            vault.resolve(PROBE).writeText(CONTENT)
+            delay(PROBE_INTERVAL)
         }
     }
 
     private fun isCreatedOrModified(change: VaultChange, path: String): Boolean =
-        change == VaultChange.Created(path = RelativePath(value = path), isFolder = false) ||
-            change == VaultChange.Modified(path = RelativePath(value = path))
+        change == VaultChange.Created(RelativePath(path), false) ||
+            change == VaultChange.Modified(RelativePath(path))
 
-    private fun watching(block: suspend CoroutineScope.(Channel<VaultChange>) -> Unit) =
-        runBlocking {
-            val changes = Channel<VaultChange>(capacity = Channel.UNLIMITED)
+    private fun watching(block: suspend CoroutineScope.(Channel<VaultChange>) -> Unit) = runBlocking {
+        val changes = Channel<VaultChange>(Channel.UNLIMITED)
 
-            val collection = launch(context = JvmAppDispatchers().io) {
-                watcher.watch(vaultPath = vault.toString()).collect { changes.send(it) }
-            }
-
-            val probe = startProbe()
-
-            awaitChange(changes = changes) { isCreatedOrModified(change = it, path = PROBE) }
-
-            probe.cancel()
-            block(changes)
-            collection.cancel()
+        val collection = launch(JvmAppDispatchers().io) {
+            watcher.watch(vaultPath = vault.toString()).collect { changes.send(it) }
         }
+
+        val probe = startProbe()
+
+        awaitChange(changes) { isCreatedOrModified(it, PROBE) }
+
+        probe.cancel()
+        block(changes)
+        collection.cancel()
+    }
 
     companion object {
         private const val CONTENT = "# Note\n"

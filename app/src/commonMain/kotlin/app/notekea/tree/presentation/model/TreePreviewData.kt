@@ -17,9 +17,9 @@ internal object TreePreviewData {
     const val VAULT_PATH = "/home/ana/Notes"
     private const val MODIFIED_MILLIS = 1_800_000_000_000L
     private const val SIZE = 512L
-    private val GARDEN = RelativePath(value = "Projects/Garden")
-    private val PROJECTS = RelativePath(value = "Projects")
-    private val TOMATO_PLAN = RelativePath(value = "Projects/Garden/Tomato plan.md")
+    private val GARDEN = RelativePath("Projects/Garden")
+    private val PROJECTS = RelativePath("Projects")
+    private val TOMATO_PLAN = RelativePath("Projects/Garden/Tomato plan.md")
     private val PATHS = listOf(
         "Welcome.md",
         "Ideas/Reading list.md",
@@ -31,16 +31,16 @@ internal object TreePreviewData {
         "Travel/Lisbon trip.md"
     )
     private val TOMATO_METADATA = NoteMetadata(
-        tags = listOf("garden", "plans"),
-        aliases = listOf("Tomatoes"),
-        title = "Tomato plan 2026"
+        listOf("garden", "plans"),
+        listOf("Tomatoes"),
+        "Tomato plan 2026"
     )
 
-    val tree: VaultTree = PATHS.fold(initial = VaultTree.EMPTY) { tree, path ->
+    val tree: VaultTree = PATHS.fold(VaultTree.EMPTY) { tree, path ->
         val file = NoteFile(
-            path = RelativePath(value = path),
-            size = SIZE,
-            modifiedAt = Instant.fromEpochMilliseconds(epochMilliseconds = MODIFIED_MILLIS)
+            RelativePath(path),
+            SIZE,
+            Instant.fromEpochMilliseconds(MODIFIED_MILLIS)
         )
 
         val metadata = if (file.path == TOMATO_PLAN) {
@@ -50,7 +50,7 @@ internal object TreePreviewData {
         }
 
         tree.withNote(
-            note = NoteEntry(file = file, metadata = metadata)
+            NoteEntry(file, metadata)
         )
     }
 
@@ -58,20 +58,20 @@ internal object TreePreviewData {
         expanded: Set<RelativePath> = setOf(PROJECTS, GARDEN),
         selected: RelativePath? = TOMATO_PLAN
     ): VaultTreeState = VaultTreeState(
-        vaultPath = VAULT_PATH,
-        platformConventions = PreviewPlatformConventions.linux,
-        isLoading = false,
-        tree = tree,
-        rows = FlattenTreeUseCase(naturalNameComparator = NaturalNameComparator())(
-            tree = tree,
-            expandedFolders = expanded,
-            sort = TreeSort.NAME
+        VAULT_PATH,
+        PreviewPlatformConventions.linux,
+        false,
+        tree,
+        FlattenTreeUseCase(naturalNameComparator = NaturalNameComparator())(
+            tree,
+            expanded,
+            TreeSort.NAME
         ),
-        expandedFolders = expanded,
+        expanded,
         selectedPath = selected
     )
 
     fun renamingState(): VaultTreeState = state().copy(
-        renaming = RenameDraft(path = TOMATO_PLAN, text = "Tomato plan 2027")
+        renaming = RenameDraft(TOMATO_PLAN, "Tomato plan 2027")
     )
 }

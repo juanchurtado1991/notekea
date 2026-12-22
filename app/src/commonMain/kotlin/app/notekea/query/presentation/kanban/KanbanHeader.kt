@@ -53,69 +53,68 @@ internal fun KanbanHeader(
 ) {
     var areFiltersOpen by rememberSaveable {
         mutableStateOf(
-            value = state.query.filters.isNotEmpty()
+            state.query.filters.isNotEmpty()
         )
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         FiltersButton(
-            count = state.query.filters.size,
-            isOpen = areFiltersOpen,
-            onClick = { areFiltersOpen = !areFiltersOpen }
+            state.query.filters.size,
+            areFiltersOpen,
+            { areFiltersOpen = !areFiltersOpen }
         )
 
         if (state.model.canAsk) {
             QueryDescribeField(
-                isDescribing = state.isDescribing,
-                onDescribe = { onIntent(QueryIntent.OnDescribe(request = it)) },
-                onStop = { onIntent(QueryIntent.OnDescribeStop) },
-                modifier = Modifier.weight(weight = 1f)
+                state.isDescribing,
+                { onIntent(QueryIntent.OnDescribe(it)) },
+                { onIntent(QueryIntent.OnDescribeStop) },
+                Modifier.weight(1f)
             )
         } else {
             QueryModelLine(
-                readiness = state.model,
-                onChooseModel = { onIntent(QueryIntent.OnModelSettingsOpen) },
-                modifier = Modifier.weight(weight = 1f)
+                state.model,
+                { onIntent(QueryIntent.OnModelSettingsOpen) },
+                Modifier.weight(1f)
             )
         }
 
         if (!state.isLoading) {
             val result = state.result
 
-            val count =
-                stringResource(resource = Res.string.query_count_of, result.rows.size, result.total)
+            val count = stringResource(resource = Res.string.query_count_of, result.rows.size, result.total)
 
             Text(
-                text = count,
+                count,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        if (state.view == QueryView.BOARD) GroupMenu(state = state, onIntent = onIntent)
+        if (state.view == QueryView.BOARD) GroupMenu(state, onIntent)
 
-        ViewToggle(view = state.view, onIntent = onIntent)
+        ViewToggle(state.view, onIntent)
     }
 
-    if (areFiltersOpen) QueryBar(state = state, saveTarget = saveTarget, onIntent = onIntent)
+    if (areFiltersOpen) QueryBar(state, saveTarget, onIntent)
 }
 
 /** Filters, with how many there are, in the accent while they are open or there are any. */
 @Composable
 private fun FiltersButton(count: Int, isOpen: Boolean, onClick: () -> Unit) {
-    val filters = stringResource(resource = Res.string.kanban_filters)
+    val filters = stringResource(Res.string.kanban_filters)
     val colors = MaterialTheme.colorScheme
     val isAccented = isOpen || count > 0
 
     NotekeaToolButton(
-        icon = NotekeaIcons.QueryFilters,
-        text = if (count == 0) filters else "$filters · $count",
-        onClick = onClick,
-        tint = if (isAccented) colors.primary else colors.onSurface
+        NotekeaIcons.QueryFilters,
+        if (count == 0) filters else "$filters · $count",
+        onClick,
+        if (isAccented) colors.primary else colors.onSurface
     )
 }
 
@@ -123,29 +122,28 @@ private fun FiltersButton(count: Int, isOpen: Boolean, onClick: () -> Unit) {
 @Composable
 private fun GroupMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
     val status = KnownProperty.STATUS.key
-    val statusLabel = stringResource(resource = Res.string.properties_known_status)
+    val statusLabel = stringResource(Res.string.properties_known_status)
 
     val texts = state
         .catalog
         .keys
         .filter {
-            it.kind == QueryValueKind.TEXT && !KnownProperty.isStatus(key = it.name)
-        }
-        .map { it.name }
+            it.kind == QueryValueKind.TEXT && !KnownProperty.isStatus(it.name)
+        }.map { it.name }
 
     val labelOf = { key: String ->
-        if (KnownProperty.isStatus(key = key)) statusLabel else key
+        if (KnownProperty.isStatus(key)) statusLabel else key
     }
 
     NotekeaToolMenu(
-        icon = NotekeaIcons.Kanban,
-        text = stringResource(resource = Res.string.kanban_columns, labelOf(state.groupBy)),
-        sections = listOf(
+        NotekeaIcons.Kanban,
+        stringResource(resource = Res.string.kanban_columns, labelOf(state.groupBy)),
+        listOf(
             (listOf(status) + texts).map { key ->
                 NotekeaMenuItem(
-                    label = labelOf(key),
-                    onClick = { onIntent(QueryIntent.OnGroupChange(property = key)) },
-                    isChecked = key.equals(other = state.groupBy, ignoreCase = true)
+                    labelOf(key),
+                    { onIntent(QueryIntent.OnGroupChange(key)) },
+                    isChecked = key.equals(state.groupBy, true)
                 )
             }
         )
@@ -161,9 +159,9 @@ private fun ViewToggle(view: QueryView, onIntent: (QueryIntent) -> Unit) {
             Triple(QueryView.TABLE, NotekeaIcons.Query, Res.string.kanban_table)
         ).forEach { (each, icon, label) ->
             NotekeaIconButton(
-                icon = icon,
-                label = stringResource(resource = label),
-                onClick = { onIntent(QueryIntent.OnViewChange(view = each)) },
+                icon,
+                stringResource(label),
+                { onIntent(QueryIntent.OnViewChange(each)) },
                 tint = if (each == view) MaterialTheme.colorScheme.primary else null
             )
         }
@@ -174,6 +172,6 @@ private fun ViewToggle(view: QueryView, onIntent: (QueryIntent) -> Unit) {
 @Composable
 private fun KanbanHeaderPreview() {
     NotekeaPreviewThemes {
-        KanbanHeader(state = QueryPreviewData.state, saveTarget = null, onIntent = {})
+        KanbanHeader(QueryPreviewData.state, null, {})
     }
 }

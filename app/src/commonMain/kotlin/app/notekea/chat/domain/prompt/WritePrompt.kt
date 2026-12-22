@@ -40,14 +40,15 @@ object WritePrompt {
             "a line with $GENERAL_MARK alone, once."
 
     // Two things or more listed after a colon, on its line.
-    private val LISTS = Regex(pattern = "\\p{L}: *[^:\\n]+[,;][^:\\n]+")
+    private val LISTS = Regex("\\p{L}: *[^:\\n]+[,;][^:\\n]+")
 
     private const val FROM_NOTES =
         "You write the body of a Markdown note for a notes app, in the language of the request. Use only what the " +
             "notes below say; never invent: every fact, name, number and table row comes from them, never an " +
             "example or a row to fill in later, and never tell the reader to read the document themselves. What " +
             "the notes do not say, leave out.%g Write what the request asks for and little else: a " +
-            "table asked for is the note, with at most two sentences before it. Write about %d words, with short headings and lists where they help, " +
+            "table asked for is the note, with at most two sentences before it. Write about %d words, with short " +
+            "headings and lists where they help, " +
             "in your own words (do not paste whole paragraphs). After each point, name the note or page it comes " +
             "from as its heading links it, like [[Note name]] or [site](https://…). Do not write a title. " +
             "$FORMATTING"
@@ -76,8 +77,8 @@ object WritePrompt {
 
     /** Said when a body's last check found a [problem], before it is written again. */
     fun again(problem: String): ChatMessage = ChatMessage(
-        role = ChatRole.USER,
-        text = "$problem Write it again with only what the notes above say, each point and figure taken from " +
+        ChatRole.USER,
+        "$problem Write it again with only what the notes above say, each point and figure taken from " +
             "them; leave out what they do not say."
     )
 
@@ -89,7 +90,7 @@ object WritePrompt {
         notes: Int,
         chars: Int = 0
     ): Int = (BASE_WORDS + WORDS_PER_NOTE * notes + chars / CHARS_PER_WORD)
-        .coerceAtMost(maximumValue = MAX_WORDS)
+        .coerceAtMost(MAX_WORDS)
 
     /**
      * The length a note of at most [words] is asked for when what it is written from holds [chars] characters: no
@@ -98,48 +99,48 @@ object WritePrompt {
      */
     fun askedFor(words: Int, chars: Int): Int = (chars / CHARS_A_WORD)
         .coerceAtLeast(minimumValue = LEAST_WORDS)
-        .coerceAtMost(maximumValue = words)
+        .coerceAtMost(words)
 
     /** A body written from [sources] (each as the note cites it, a note or a page, and its text or digest). */
     fun fromNotes(
         request: String,
         what: String,
         sources: List<Pair<String, String>>,
-        words: Int = wordsFor(notes = sources.size),
+        words: Int = wordsFor(sources.size),
         isGeneral: Boolean = false
     ): List<ChatMessage> = listOf(
         ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = FROM_NOTES
+            ChatRole.SYSTEM,
+            FROM_NOTES
                 .replace("%d", words.toString())
-                .replace("%g", generalOf(request = request, isGeneral = isGeneral))
+                .replace("%g", generalOf(request, isGeneral))
         ),
         ChatMessage(
-            role = ChatRole.USER,
-            text = "Request: $request\nWhat to write: $what\n\nNotes:\n" +
-                sources.joinToString(separator = "\n\n") { (cited, text) -> "### $cited\n$text" }
+            ChatRole.USER,
+            "Request: $request\nWhat to write: $what\n\nNotes:\n" +
+                sources.joinToString("\n\n") { (cited, text) -> "### $cited\n$text" }
         )
     )
 
     // What the writer is told of what the notes lack: nothing when it writes from pages.
     private fun generalOf(request: String, isGeneral: Boolean): String = when {
         !isGeneral -> ""
-        LISTS.containsMatchIn(input = PastedText.wordsOf(request = request)) -> GIVEN
+        LISTS.containsMatchIn(PastedText.wordsOf(request)) -> GIVEN
         else -> GENERAL
     }
 
     /** A body written from the request alone (a note "with a simple recipe"). */
     fun fromRequest(request: String, what: String): List<ChatMessage> = listOf(
         ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = FROM_REQUEST.replace("%d", FREE_WORDS.toString())
+            ChatRole.SYSTEM,
+            FROM_REQUEST.replace("%d", FREE_WORDS.toString())
         ),
-        ChatMessage(role = ChatRole.USER, text = "Request: $request\nWhat to write: $what")
+        ChatMessage(ChatRole.USER, "Request: $request\nWhat to write: $what")
     )
 
     /** A short digest of one note, when the notes together are too long to be read at once. */
     fun digest(request: String, name: String, text: String): List<ChatMessage> = listOf(
-        ChatMessage(role = ChatRole.SYSTEM, text = DIGEST),
-        ChatMessage(role = ChatRole.USER, text = "Request: $request\n\n### $name\n$text")
+        ChatMessage(ChatRole.SYSTEM, DIGEST),
+        ChatMessage(ChatRole.USER, "Request: $request\n\n### $name\n$text")
     )
 }

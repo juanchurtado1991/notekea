@@ -12,7 +12,7 @@ import app.notekea.chat.domain.tools.ToolContext
  */
 internal object AppendedAgain {
     private const val LEFT_OUT = "lines left out"
-    private val WORDED = Regex(pattern = "[\\p{L}\\p{N}]")
+    private val WORDED = Regex("[\\p{L}\\p{N}]")
 
     /**
      * What [tool] says instead of adding [step], whose text an earlier append holds; null for any other step. The
@@ -27,32 +27,32 @@ internal object AppendedAgain {
         if (step.kind != ActionKind.APPEND_TEXT) return null
 
         val note = step[ActionField.NOTE]
-        val lines = linesOf(step = step)
+        val lines = linesOf(step)
         if (lines.isEmpty()) return null
 
-        val start = ChangeChecks.startOf(step = step)
+        val start = ChangeChecks.startOf(step)
 
         val rewritten = earlier?.takeIf { corrected ->
             ChangeChecks.startOf(step = corrected) == start
         }
 
         val left = rewritten
-            ?.let { linesOf(step = it) }
-            ?.takeIf { it.containsAll(elements = lines) }
+            ?.let { linesOf(it) }
+            ?.takeIf { it.containsAll(lines) }
             .orEmpty() - lines
 
-        val isShorter = left.isNotEmpty() && context.work.warn(about = "$LEFT_OUT $note")
+        val isShorter = left.isNotEmpty() && context.work.warn("$LEFT_OUT $note")
 
         if (isShorter) {
             return "$tool: not added yet, its text is in the proposal already, with more that it leaves out: " +
-                "${left.joinToString(separator = "; ")}. To take those lines out, call $tool again with it; else go on."
+                "${left.joinToString("; ")}. To take those lines out, call $tool again with it; else go on."
         }
 
         val holder = context.work.changes.firstOrNull { other ->
             other.kind == ActionKind.APPEND_TEXT &&
                 other != rewritten &&
-                ChangeChecks.isSameNote(one = other[ActionField.NOTE], other = note) &&
-                linesOf(step = other).containsAll(elements = lines)
+                ChangeChecks.isSameNote(other[ActionField.NOTE], note) &&
+                linesOf(step = other).containsAll(lines)
         } ?: return null
 
         return "$tool: not added, its text is in the proposal already, in the append to $note: " +
@@ -65,6 +65,6 @@ internal object AppendedAgain {
         .orEmpty()
         .lines()
         .map { it.trim() }
-        .filter { WORDED.containsMatchIn(input = it) }
+        .filter { WORDED.containsMatchIn(it) }
         .toSet()
 }

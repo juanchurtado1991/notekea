@@ -11,11 +11,11 @@ class WebSourceNoteTest {
         val note = "## Pages ##\n- [[Docs/Rows|Rows]]\n\n##  Original text\n\nThe article.\n"
 
         assertEquals(
-            expected = listOf<Any>(true, "The article.", listOf("Rows")),
-            actual = listOf(
-                WebSourceNote.hasPages(text = note),
-                WebSourceNote.originalOf(text = note),
-                WebSourceNote.pagesOf(text = note)
+            listOf<Any>(true, "The article.", listOf("Rows")),
+            listOf(
+                WebSourceNote.hasPages(note),
+                WebSourceNote.originalOf(note),
+                WebSourceNote.pagesOf(note)
             )
         )
     }

@@ -17,27 +17,27 @@ class RenameEntryUseCase(
         path: RelativePath,
         newName: String
     ): Outcome<RelativePath, NotesError> {
-        val baseName = baseNameOf(path = path, newName = newName)
-        val target = targetOf(path = path, newName = newName)
+        val baseName = baseNameOf(path, newName)
+        val target = targetOf(path, newName)
         val fileName = target.name
 
         return when {
-            !validateFileName(name = baseName.trimEnd()) || !validateFileName(name = fileName) -> {
-                Outcome.Failure(error = NotesError.InvalidName)
+            !validateFileName(baseName.trimEnd()) || !validateFileName(fileName) -> {
+                Outcome.Failure(NotesError.InvalidName)
             }
 
-            fileName.startsWith(prefix = HIDDEN_PREFIX) -> {
+            fileName.startsWith(HIDDEN_PREFIX) -> {
                 Outcome.Failure(
-                    error = NotesError.HiddenName
+                    NotesError.HiddenName
                 )
             }
 
             target == path -> {
-                Outcome.Success(value = path)
+                Outcome.Success(path)
             }
 
             else -> {
-                moveTo(vaultPath = vaultPath, path = path, target = target)
+                moveTo(vaultPath, path, target)
             }
         }
     }
@@ -46,18 +46,19 @@ class RenameEntryUseCase(
         vaultPath: String,
         path: RelativePath,
         target: RelativePath
-    ): Outcome<RelativePath, NotesError> = noteFileOperations.move(
-        vaultPath = vaultPath,
-        from = path,
-        to = target
-    ).map { target }
+    ): Outcome<RelativePath, NotesError> = noteFileOperations
+        .move(
+            vaultPath = vaultPath,
+            from = path,
+            to = target
+        ).map { target }
 
     companion object {
         private const val HIDDEN_PREFIX = "."
 
         /** Where [path] renamed to [newName] goes: in its folder, a note's `.md` added once. */
         fun targetOf(path: RelativePath, newName: String): RelativePath {
-            val baseName = baseNameOf(path = path, newName = newName)
+            val baseName = baseNameOf(path, newName)
 
             val fileName = if (path.isMarkdown) {
                 baseName.trimEnd() + RelativePath.MARKDOWN_EXTENSION
@@ -65,18 +66,18 @@ class RenameEntryUseCase(
                 baseName
             }
 
-            return path.folder.child(name = fileName)
+            return path.folder.child(fileName)
         }
 
         private fun baseNameOf(path: RelativePath, newName: String): String {
             val trimmed = newName.trim()
             if (!path.isMarkdown) return trimmed
-            return trimmed.removeSuffixIgnoringCase(suffix = RelativePath.MARKDOWN_EXTENSION)
+            return trimmed.removeSuffixIgnoringCase(RelativePath.MARKDOWN_EXTENSION)
         }
 
         private fun String.removeSuffixIgnoringCase(suffix: String): String {
-            val hasSuffix = endsWith(suffix = suffix, ignoreCase = true)
-            return if (hasSuffix) dropLast(n = suffix.length) else this
+            val hasSuffix = endsWith(suffix, true)
+            return if (hasSuffix) dropLast(suffix.length) else this
         }
     }
 }

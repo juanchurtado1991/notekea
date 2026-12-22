@@ -56,17 +56,17 @@ class ChatTurnFailureTest : ViewModelTestBase() {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith(prefix = ROUTER) -> ASK
-                    asked.startsWith(prefix = CALLS) -> NOT_FOUND_CALL
+                    asked.startsWith(ROUTER) -> ASK
+                    asked.startsWith(CALLS) -> NOT_FOUND_CALL
                     else -> "NOT_FOUND"
                 }
             }
 
-            val state = asked(question = "how do I open a store?").state.value
+            val state = asked("how do I open a store?").state.value
 
             assertEquals(
-                expected = TurnOutcome.NOT_FOUND to ModelReadiness.READY,
-                actual = state.entries.single().outcome to state.model
+                TurnOutcome.NOT_FOUND to ModelReadiness.READY,
+                state.entries.single().outcome to state.model
             )
         }
 
@@ -78,17 +78,19 @@ class ChatTurnFailureTest : ViewModelTestBase() {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith(prefix = ROUTER) -> ASK
-                    asked.startsWith(prefix = CALLS) -> NOT_FOUND_CALL
+                    asked.startsWith(ROUTER) -> ASK
+                    asked.startsWith(CALLS) -> NOT_FOUND_CALL
                     else -> "NOT_FOUND"
                 }
             }
 
-            asked(question = "how do I open a store?")
+            asked("how do I open a store?")
 
             assertEquals(
-                expected = listOf(TurnOutcome.NOT_FOUND),
-                actual = history.turns.values.single().map { it.outcome }
+                listOf(TurnOutcome.NOT_FOUND),
+                history.turns.values
+                    .single()
+                    .map { it.outcome }
             )
         }
 
@@ -97,30 +99,30 @@ class ChatTurnFailureTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             engine.reply = { error(UNREADABLE) }
 
-            val state = asked(question = "how do I open a store?").state.value
+            val state = asked("how do I open a store?").state.value
 
             assertEquals(
-                expected = TurnOutcome.FAILED to ModelReadiness.READY,
-                actual = state.entries.single().outcome to state.model
+                TurnOutcome.FAILED to ModelReadiness.READY,
+                state.entries.single().outcome to state.model
             )
         }
 
     private fun TestScope.asked(question: String): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = history,
-            clipboard = FakeTextClipboard(),
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            history,
+            FakeTextClipboard(),
             sourceSites = sites
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
 
         return viewModel

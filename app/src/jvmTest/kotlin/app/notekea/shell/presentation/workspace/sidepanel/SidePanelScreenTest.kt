@@ -23,29 +23,29 @@ class SidePanelScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     SidePanel(
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onHide = {
+                        PreviewPlatformConventions.linux,
+                        {
                             hidden++
                         },
-                        chat = { Text(text = CHAT_TEXT) }
+                        chat = { Text(CHAT_TEXT) }
                     )
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
                 texts = scene.texts()
 
-                scene.clickDescription(description = "Minimize side panel") {
-                    clock.settle(scene = scene)
+                scene.clickDescription("Minimize side panel") {
+                    clock.settle(scene)
                 }
             }
         }
 
         assertEquals(
-            expected = listOf(true, false, true),
-            actual = listOf(CHAT_TEXT in texts, "Note info" in texts, hidden == 1)
+            listOf(true, false, true),
+            listOf(CHAT_TEXT in texts, "Note info" in texts, hidden == 1)
         )
     }
 

@@ -36,36 +36,36 @@ class EditorAttachmentsScreenTest {
     @Test
     fun `in edit mode the chip of a file away from the cursor opens it, mod+v pastes and more picks a file`() {
         val intents = render { scene ->
-            scene.clickText(text = MENU_CHIP) { settle(scene = scene) }
-            scene.clickText(text = "The plate:") { settle(scene = scene) }
-            scene.sendKeyEvent(event = ctrlV())
-            scene.clickDescription(description = "More") { settle(scene = scene) }
-            scene.clickText(text = "Image or file") { settle(scene = scene) }
+            scene.clickText(MENU_CHIP) { settle(scene) }
+            scene.clickText("The plate:") { settle(scene) }
+            scene.sendKeyEvent(ctrlV())
+            scene.clickDescription("More") { settle(scene) }
+            scene.clickText("Image or file") { settle(scene) }
         }
 
         assertEquals(
-            expected = listOf(
-                EditorIntent.OnAttachmentOpen(path = MENU),
+            listOf(
+                EditorIntent.OnAttachmentOpen(MENU),
                 EditorIntent.OnPaste,
                 EditorIntent.OnAttachmentPick
             ),
-            actual = intents.filterNot { it == EditorIntent.OnFocusLost }
+            intents.filterNot { it == EditorIntent.OnFocusLost }
         )
     }
 
     @Test
     fun `in preview the chip opens the file and a missing one offers locate`() {
         val intents = render { scene ->
-            scene.clickText(text = MENU_CHIP) { settle(scene = scene) }
-            scene.clickText(text = "Locate…") { settle(scene = scene) }
+            scene.clickText(MENU_CHIP) { settle(scene) }
+            scene.clickText("Locate…") { settle(scene) }
         }
 
         assertEquals(
-            expected = listOf(
-                EditorIntent.OnAttachmentOpen(path = MENU),
-                EditorIntent.OnAttachmentLocate(embed = EmbedFinder().embeds(text = TEXT)[2])
+            listOf(
+                EditorIntent.OnAttachmentOpen(MENU),
+                EditorIntent.OnAttachmentLocate(EmbedFinder().embeds(text = TEXT)[2])
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -76,21 +76,21 @@ class EditorAttachmentsScreenTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = NOTE, attachments = views()),
-                        buffer = TextFieldState(
-                            initialText = TEXT,
-                            initialSelection = TextRange(index = 0)
+                        EditorState(NOTE, attachments = views()),
+                        TextFieldState(
+                            TEXT,
+                            TextRange(0)
                         ),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = { intents += it }
+                        PreviewPlatformConventions.linux,
+                        { intents += it }
                     )
                 }
             }.use { scene ->
-                settle(scene = scene)
+                settle(scene)
                 actions(scene)
             }
         }
@@ -99,31 +99,31 @@ class EditorAttachmentsScreenTest {
     }
 
     private fun views(): List<AttachmentView> {
-        val embeds = EmbedFinder().embeds(text = TEXT)
+        val embeds = EmbedFinder().embeds(TEXT)
 
         val picture = ImageBitmap(width = IMAGE_WIDTH, height = IMAGE_HEIGHT).also {
             Canvas(image = it).drawRect(
-                rect = Rect(left = 0f, top = 0f, right = 600f, bottom = 300f),
-                paint = Paint()
+                Rect(0f, 0f, 600f, 300f),
+                Paint()
             )
         }
 
         return listOf(
             AttachmentView(
-                embed = embeds[0],
-                kind = AttachmentKind.IMAGE,
-                path = RelativePath(value = PLATE),
-                image = picture
+                embeds[0],
+                AttachmentKind.IMAGE,
+                RelativePath(PLATE),
+                picture
             ),
             AttachmentView(
-                embed = embeds[1],
-                kind = AttachmentKind.OTHER,
-                path = MENU
+                embeds[1],
+                AttachmentKind.OTHER,
+                MENU
             ),
             AttachmentView(
-                embed = embeds[2],
-                kind = AttachmentKind.IMAGE,
-                path = null
+                embeds[2],
+                AttachmentKind.IMAGE,
+                null
             )
         )
     }
@@ -131,17 +131,17 @@ class EditorAttachmentsScreenTest {
     private var frame = 0L
 
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) {
+        repeat(SETTLE_FRAMES) {
             frame += FRAME_NANOS
-            scene.render(nanoTime = frame)
+            scene.render(frame)
             Thread.sleep(PARSE_PAUSE_MILLIS)
         }
     }
 
     @OptIn(InternalComposeUiApi::class)
     private fun ctrlV(): KeyEvent = KeyEvent(
-        key = Key.V,
-        type = KeyEventType.KeyDown,
+        Key.V,
+        KeyEventType.KeyDown,
         isCtrlPressed = true
     )
 
@@ -158,7 +158,7 @@ class EditorAttachmentsScreenTest {
             "# Arepas\n\nThe plate:\n![[plate.png|300]]\nThe menu:\n![[menu.pdf]]\n![[gone.png]]\nEnd.\n"
         private const val WINDOW_HEIGHT = 900
         private const val WINDOW_WIDTH = 1200
-        private val MENU = RelativePath(value = "Recipes/menu.pdf")
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val MENU = RelativePath("Recipes/menu.pdf")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

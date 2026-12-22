@@ -6,122 +6,122 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindVinotecaAnswers {
     val all = listOf(
         answer(
-            task = "¿cuántas botellas de tinto de Cerro Alto tengo en stock?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuántas botellas de tinto de Cerro Alto tengo en stock?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("55")
         ),
         answer(
-            task = "¿cuántas botellas me entran en total con los pedidos pendientes?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuántas botellas me entran en total con los pedidos pendientes?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("168")
         ),
         answer(
-            task = "¿cuánto le debo a Cerro Azul?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
-            holds = listOf("1.020.000"),
+            "¿cuánto le debo a Cerro Azul?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
+            listOf("1.020.000"),
             lacks = listOf("1.865.000")
         ),
         answer(
-            task = "¿en qué mes de este año vendí más vino?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
-            holds = listOf("Septiembre")
+            "¿en qué mes de este año vendí más vino?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
+            listOf("Septiembre")
         ),
         answer(
-            task = "en total, contando también las que ya entregué, " +
+            "en total, contando también las que ya entregué, " +
                 "¿cuántas botellas llevan las cajas del club de noviembre?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("37")
         ),
         answer(
-            task = "¿cuántos días faltan para la degustación de espumantes?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "date", "answer"),
+            "¿cuántos días faltan para la degustación de espumantes?",
+            Kind.DOCUMENT,
+            listOf("read", "date", "answer"),
             computed = listOf("31 días")
         ),
         answer(
-            task = "¿cuántos días pasan entre que le hice el pedido a Cerro Azul " +
+            "¿cuántos días pasan entre que le hice el pedido a Cerro Azul " +
                 "y la entrega estimada?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "date", "answer"),
+            Kind.DOCUMENT,
+            listOf("read", "date", "answer"),
             computed = listOf("21 días")
         ),
         answer(
-            task = "¿hay algún problema con el Blend de Altura 2019?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "links", "read", "answer"),
-            holds = listOf("corcho")
+            "¿hay algún problema con el Blend de Altura 2019?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "links", "read", "answer"),
+            listOf("corcho")
         ),
         answer(
-            task = "¿a qué dirección le mando la caja del club a Valeria?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "links", "read", "answer"),
-            holds = listOf("Rioja 1182")
+            "¿a qué dirección le mando la caja del club a Valeria?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "links", "read", "answer"),
+            listOf("Rioja 1182")
         ),
         answer(
-            task = "según el reglamento de importación, " +
+            "según el reglamento de importación, " +
                 "¿cuántas botellas de muestra puedo traer por envío?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("18 botellas")
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("18 botellas")
         ),
         answer(
-            task = "¿quién va a ser mi contacto en Cerro Azul desde enero?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Inés Calvo")
+            "¿quién va a ser mi contacto en Cerro Azul desde enero?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("Inés Calvo")
         ),
         answer(
-            task = "¿cuántas cajas regalo corporativas tengo comprometidas para fin de año?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuántas cajas regalo corporativas tengo comprometidas para fin de año?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("97")
         ),
         answer(
-            task = "¿cuánta gente vino en total a las tres degustaciones que hice este año?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "read", "calculate", "answer"),
+            "¿cuánta gente vino en total a las tres degustaciones que hice este año?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "read", "calculate", "answer"),
             computed = listOf("39")
         ),
         answer(
-            task = "¿cuántas botellas de Vientos del Este tengo entre tintos, " +
+            "¿cuántas botellas de Vientos del Este tengo entre tintos, " +
                 "blancos y espumantes?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "calculate", "answer"),
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "calculate", "answer"),
             computed = listOf("117")
         ),
         answer(
-            task = "¿cuántas botellas vendí por mes en promedio en julio, agosto y septiembre?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuántas botellas vendí por mes en promedio en julio, agosto y septiembre?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("513")
         ),
         answer(
-            task = "¿cuál es el pedido mínimo de Cerro Alto?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
-            holds = listOf("4 cajas")
+            "¿cuál es el pedido mínimo de Cerro Alto?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
+            listOf("4 cajas")
         ),
         answer(
-            task = "pasame el teléfono de Martín Ferreyra",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
+            "pasame el teléfono de Martín Ferreyra",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
             lacks = listOf("el teléfono de martín ferreyra es")
         ),
         answer(
-            task = "¿cuántas botellas vendí en noviembre?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
+            "¿cuántas botellas vendí en noviembre?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
             lacks = listOf("en noviembre vendiste")
         ),
         answer(
-            task = "¿qué puntaje le puse al Petit Verdot de Cerro Alto?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "¿qué puntaje le puse al Petit Verdot de Cerro Alto?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("el petit verdot tiene un puntaje")
         )
     )

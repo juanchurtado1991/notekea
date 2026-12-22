@@ -66,8 +66,8 @@ fun ModelManagerContent(
     }
 
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_ai),
-        modifier = modifier
+        stringResource(Res.string.settings_section_ai),
+        modifier
     ) {
         when {
             state.isLoading -> {
@@ -75,31 +75,31 @@ fun ModelManagerContent(
             }
 
             state.hasLoadFailed -> {
-                ErrorBanner(message = stringResource(resource = Res.string.models_load_failed))
+                ErrorBanner(stringResource(Res.string.models_load_failed))
             }
 
             else -> {
-                val changeFailed = stringResource(resource = Res.string.models_change_failed)
-                if (state.hasChangeFailed) ErrorBanner(message = changeFailed)
-                Models(state = state, onIntent = onIntent, spotlight = spotlight)
+                val changeFailed = stringResource(Res.string.models_change_failed)
+                if (state.hasChangeFailed) ErrorBanner(changeFailed)
+                Models(state, onIntent, spotlight)
             }
         }
     }
 
-    state.pendingDelete?.let { DeleteDialog(size = it, state = state, onIntent = onIntent) }
+    state.pendingDelete?.let { DeleteDialog(it, state, onIntent) }
 }
 
 @Composable
 private fun Checking() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        val label = stringResource(resource = Res.string.models_checking)
-        NotekeaProgressIndicator(label = label)
+        val label = stringResource(Res.string.models_checking)
+        NotekeaProgressIndicator(label)
 
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -121,7 +121,7 @@ private fun Models(
         .partition { it.isTested }
 
     Text(
-        text = stringResource(resource = Res.string.models_intro),
+        stringResource(Res.string.models_intro),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -131,9 +131,9 @@ private fun Models(
         .firstOrNull { it.size == state.recommended }
         ?.let {
             Text(
-                text = stringResource(
+                stringResource(
                     resource = Res.string.models_fits,
-                    stringResource(resource = nameOf(size = it.size)),
+                    stringResource(nameOf(it.size)),
                     state.memoryGb
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -143,47 +143,47 @@ private fun Models(
 
     featured?.let {
         NotekeaSpotlight(
-            shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_SIZE)
+            spotlight?.serialFor(SettingsPlace.AI_MODEL_SIZE)
         ) {
             ModelCard(
-                row = it,
-                state = state,
-                isFeatured = true,
-                onIntent = onIntent,
-                modifier = Modifier.fillMaxWidth()
+                it,
+                state,
+                true,
+                onIntent,
+                Modifier.fillMaxWidth()
             )
         }
     }
 
     NotekeaSpotlight(
-        shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_OTHER_SIZES)
+        spotlight?.serialFor(SettingsPlace.AI_MODEL_OTHER_SIZES)
     ) {
         ModelFold(
-            title = stringResource(resource = Res.string.models_other_sizes),
-            models = others,
-            isOpen = state.isOtherSizesShown,
-            onToggle = { onIntent(ModelManagerIntent.OnOtherSizesToggle) },
-            state = state,
-            onIntent = onIntent
+            stringResource(Res.string.models_other_sizes),
+            others,
+            state.isOtherSizesShown,
+            { onIntent(ModelManagerIntent.OnOtherSizesToggle) },
+            state,
+            onIntent
         )
     }
 
     if (powerful.isNotEmpty()) {
         ModelFold(
-            title = stringResource(resource = Res.string.models_powerful),
-            models = powerful,
-            isOpen = state.isPowerfulShown,
-            onToggle = { onIntent(ModelManagerIntent.OnPowerfulToggle) },
-            state = state,
-            onIntent = onIntent
+            stringResource(Res.string.models_powerful),
+            powerful,
+            state.isPowerfulShown,
+            { onIntent(ModelManagerIntent.OnPowerfulToggle) },
+            state,
+            onIntent
         )
     }
 
     NotekeaSpotlight(
-        shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_FOLDER)
+        spotlight?.serialFor(SettingsPlace.AI_MODEL_FOLDER)
     ) {
         Text(
-            text = stringResource(resource = Res.string.models_folder, state.folder),
+            stringResource(resource = Res.string.models_folder, state.folder),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -202,19 +202,19 @@ private fun ModelFold(
 ) {
     Column {
         NotekeaSectionHeader(
-            title = title,
+            title,
             isOpen = isOpen,
             onToggle = onToggle,
             count = models.size
         )
 
-        NotekeaFold(isOpen = isOpen) {
+        NotekeaFold(isOpen) {
             Column(
-                modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+                Modifier.padding(top = NotekeaDimensions.SpacingS),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingL)
             ) {
                 models.forEach {
-                    ModelCard(row = it, state = state, isFeatured = false, onIntent = onIntent)
+                    ModelCard(it, state, false, onIntent)
                 }
             }
         }
@@ -230,19 +230,19 @@ private fun DeleteDialog(
     val row = state.models.firstOrNull { it.size == size } ?: return
 
     NotekeaConfirmDialog(
-        title = stringResource(
+        stringResource(
             resource = Res.string.models_delete_title,
-            stringResource(resource = nameOf(size = size))
+            stringResource(nameOf(size))
         ),
-        message = stringResource(
+        stringResource(
             resource = Res.string.models_delete_message,
-            formatBytes(bytes = state.freedBy(row = row))
+            formatBytes(state.freedBy(row))
         ),
-        confirmLabel = stringResource(resource = Res.string.models_delete),
-        cancelLabel = stringResource(resource = Res.string.models_cancel),
-        buttonOrder = state.buttonOrder,
-        onConfirm = { onIntent(ModelManagerIntent.OnDeleteConfirm) },
-        onDismiss = { onIntent(ModelManagerIntent.OnDeleteDismiss) },
+        stringResource(Res.string.models_delete),
+        stringResource(Res.string.models_cancel),
+        state.buttonOrder,
+        { onIntent(ModelManagerIntent.OnDeleteConfirm) },
+        { onIntent(ModelManagerIntent.OnDeleteDismiss) },
         isDestructive = true,
         isStacked = state.stacksAlertButtons
     )
@@ -254,17 +254,17 @@ private fun ModelManagerContentPreview() {
     NotekeaPreviewThemes {
         listOf(
             ModelManagerState(),
-            ModelManagerState(isLoading = false, hasLoadFailed = true),
+            ModelManagerState(false, true),
             ModelManagerSamples.notInstalled,
             ModelManagerSamples.downloading,
             ModelManagerSamples.inUse,
             ModelManagerSamples.inUse.copy(hasChangeFailed = true)
         ).forEach {
             ModelManagerContent(
-                state = it,
-                onIntent = {
+                it,
+                {
                 },
-                modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+                Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
             )
         }
     }

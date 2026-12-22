@@ -6,81 +6,81 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFamiliaChanges {
     val all = listOf(
         change(
-            task = "agrégale a Valentina la tarea: plan de mejoramiento de química " +
+            "agrégale a Valentina la tarea: plan de mejoramiento de química " +
                 "para el 20 de nov",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Valentina - Colegio", "plan de mejoramiento")
+            Kind.DOCUMENT,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Valentina - Colegio", "plan de mejoramiento")
         ),
         change(
-            task = "Add insect repellent to the packing list",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Lista de equipaje")
+            "Add insect repellent to the packing list",
+            Kind.DOCUMENT,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Lista de equipaje")
         ),
         change(
-            task = "Valentina ya entregó el laboratorio de química, márcalo",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "tasks", "edit_note", "propose"),
-            holds = listOf("laboratorio de química")
+            "Valentina ya entregó el laboratorio de química, márcalo",
+            Kind.DOCUMENT,
+            listOf("search", "tasks", "edit_note", "propose"),
+            listOf("laboratorio de química")
         ),
         change(
-            task = "ya pagué la pensión de noviembre de Lucía, actualízalo",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Pensiones", "pagado")
+            "ya pagué la pensión de noviembre de Lucía, actualízalo",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Pensiones", "pagado")
         ),
         change(
-            task = "ponle a la nota del abuelo Hernando la propiedad proxima_cita: 2026-11-27",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "set_property", "propose"),
-            holds = listOf("Abuelo Hernando", "2026-11-27")
+            "ponle a la nota del abuelo Hernando la propiedad proxima_cita: 2026-11-27",
+            Kind.DOCUMENT,
+            listOf("search", "set_property", "propose"),
+            listOf("Abuelo Hernando", "2026-11-27")
         ),
         change(
-            task = "ponle el tag #reprobó a cada boletín que tenga una materia por debajo de 65",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "add_tag", "propose"),
-            holds = listOf("Boletín Valentina 3er periodo"),
+            "ponle el tag #reprobó a cada boletín que tenga una materia por debajo de 65",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "add_tag", "propose"),
+            listOf("Boletín Valentina 3er periodo"),
             lacks = listOf("Boletín Samuel")
         ),
         change(
-            task = "hazme una nota Resumen salud Samuel con su alergia, sus medicamentos " +
+            "hazme una nota Resumen salud Samuel con su alergia, sus medicamentos " +
                 "y sus próximas citas de pediatra y odontólogo",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "read", "read", "write_note", "propose"),
-            holds = listOf("Resumen salud Samuel", "maní", "2026-11-26", "2026-11-14")
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "read", "read", "write_note", "propose"),
+            listOf("Resumen salud Samuel", "maní", "2026-11-26", "2026-11-14")
         ),
         change(
-            task = "mueve la nota de Gloria Pineda a la carpeta Abuelos",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "move", "propose"),
-            holds = listOf("Gloria Pineda", "Abuelos")
+            "mueve la nota de Gloria Pineda a la carpeta Abuelos",
+            Kind.DOCUMENT,
+            listOf("search", "move", "propose"),
+            listOf("Gloria Pineda", "Abuelos")
         ),
         change(
-            task = "Rename the Cartagena trip plan to Cartagena 2026",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Plan Cartagena diciembre", "Cartagena 2026")
+            "Rename the Cartagena trip plan to Cartagena 2026",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Plan Cartagena diciembre", "Cartagena 2026")
         ),
         change(
-            task = "la cita de odontología de Lucía pásala al 2026-12-05 a la misma hora",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Citas odontólogo", "2026-12-05", "10:20")
+            "la cita de odontología de Lucía pásala al 2026-12-05 a la misma hora",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Citas odontólogo", "2026-12-05", "10:20")
         ),
         change(
-            task = "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1",
-            kind = Kind.DOCUMENT,
-            tools = listOf("list", "date", "write_note", "propose"),
-            holds = listOf("Diario", "3 a 1"),
-            computed = listOf("2026-11-11")
+            "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1",
+            Kind.DOCUMENT,
+            listOf("list", "date", "write_note", "propose"),
+            listOf("Diario", "3 a 1"),
+            listOf("2026-11-11")
         ),
         change(
-            task = "Add a to-do in Pendientes de la casa to replace Samuel's adrenaline " +
+            "Add a to-do in Pendientes de la casa to replace Samuel's adrenaline " +
                 "autoinjector before it expires, with the expiry date",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Pendientes de la casa", "2027")
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Pendientes de la casa", "2027")
         )
     )
 }

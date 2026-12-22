@@ -9,35 +9,35 @@ internal enum class FoundOrigin(
     val isBracketed: Boolean?
 ) {
     /** A tool's result, recall's included: its own notes in brackets ("(no note named …)") count as the loop's. */
-    RESULT(isResult = null, isBracketed = null),
+    RESULT(null, null),
 
     /** What the model is told in place of a call held, or of a show that failed. */
-    HELD(isResult = null, isBracketed = null),
+    HELD(null, null),
 
     /** The sums of the columns of a table read, worked out by the app for a row added under it. */
-    WORKED(isResult = true, isBracketed = false),
+    WORKED(true, false),
 
     /** A name several notes share, told the first time it is called. */
-    SHARED(isResult = false, isBracketed = true),
+    SHARED(false, true),
 
     /** A call made again, a shared name called again, or a change refused again as it was. */
-    MADE_AGAIN(isResult = false, isBracketed = true),
+    MADE_AGAIN(false, true),
 
     /** A call that could not be read. */
-    UNREAD(isResult = false, isBracketed = true),
+    UNREAD(false, true),
 
     /** A result kept aside and made again, shown whole once more: a result, though its text opens with a bracket. */
-    SHOWN_AGAIN(isResult = true, isBracketed = true),
+    SHOWN_AGAIN(true, true),
 
     /** In a fit only: the parts of the dropped results the budget kept, a result opening with a bracket too. */
-    KEPT_ASIDE(isResult = true, isBracketed = true),
+    KEPT_ASIDE(true, true),
 
     /** In a fit only: the line said in place of the dropped results. */
-    DROPPED(isResult = false, isBracketed = true),
+    DROPPED(false, true),
 
     /** In a fit only: the newest entry, cut to the room, read as it was cut. */
-    CUT(isResult = null, isBracketed = null),
+    CUT(null, null),
 
     /** Told to the answer of a turn that tried to change the notes and changed nothing. */
-    NO_CHANGE(isResult = true, isBracketed = false)
+    NO_CHANGE(true, false)
 }

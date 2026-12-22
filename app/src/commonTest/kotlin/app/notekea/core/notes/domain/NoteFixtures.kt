@@ -13,10 +13,9 @@ object NoteFixtures {
         modifiedOffsetMillis: Long = 0L,
         size: Long? = SIZE
     ): NoteFile = NoteFile(
-        path = RelativePath(value = path),
-        size = size,
-        modifiedAt = Instant.fromEpochMilliseconds(
-            epochMilliseconds =
+        RelativePath(path),
+        size,
+        Instant.fromEpochMilliseconds(
             BASE_MILLIS + modifiedOffsetMillis
         )
     )
@@ -26,9 +25,9 @@ object NoteFixtures {
         modifiedOffsetMillis: Long = 0L,
         metadata: NoteMetadata = NoteMetadata.NONE
     ): NoteEntry = NoteEntry(
-        file = file(path = path, modifiedOffsetMillis = modifiedOffsetMillis),
-        metadata = metadata
+        file(path, modifiedOffsetMillis),
+        metadata
     )
 
-    fun tags(vararg values: String): NoteMetadata = NoteMetadata.NONE.copy(tags = values.toList())
+    fun tags(vararg values: String): NoteMetadata = NoteMetadata.NONE.copy(values.toList())
 }

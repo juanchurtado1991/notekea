@@ -59,46 +59,47 @@ fun NotekeaFindBar(
     onPrevious: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = stringResource(resource = Res.string.find_bar_placeholder)
+    placeholder: String = stringResource(Res.string.find_bar_placeholder)
 ) {
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
     Surface(
-        modifier = modifier,
+        modifier,
         color = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.small
     ) {
         Row(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingXs),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.padding(NotekeaDimensions.SpacingXs),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+            Alignment.CenterVertically
         ) {
             FindField(
-                query = query,
-                placeholder = placeholder,
-                onQueryChange = onQueryChange,
-                modifier = Modifier.focusRequester(
-                    focusRequester = focusRequester
-                ).onPreviewKeyEvent { event ->
-                    handleFindKey(
-                        event = event,
-                        onNext = onNext,
-                        onPrevious = onPrevious,
-                        onClose = onClose
-                    )
-                }
+                query,
+                placeholder,
+                onQueryChange,
+                Modifier
+                    .focusRequester(
+                        focusRequester = focusRequester
+                    ).onPreviewKeyEvent { event ->
+                        handleFindKey(
+                            event,
+                            onNext,
+                            onPrevious,
+                            onClose
+                        )
+                    }
             )
 
             Text(
-                text = matchLabel,
-                modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingS),
+                matchLabel,
+                Modifier.padding(horizontal = NotekeaDimensions.SpacingS),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            FindButtons(onNext = onNext, onPrevious = onPrevious, onClose = onClose)
+            FindButtons(onNext, onPrevious, onClose)
         }
     }
 }
@@ -106,21 +107,21 @@ fun NotekeaFindBar(
 @Composable
 private fun FindButtons(onNext: () -> Unit, onPrevious: () -> Unit, onClose: () -> Unit) {
     NotekeaIconButton(
-        icon = NotekeaIcons.FindPrevious,
-        label = stringResource(resource = Res.string.find_bar_previous),
-        onClick = onPrevious
+        NotekeaIcons.FindPrevious,
+        stringResource(Res.string.find_bar_previous),
+        onPrevious
     )
 
     NotekeaIconButton(
-        icon = NotekeaIcons.FindNext,
-        label = stringResource(resource = Res.string.find_bar_next),
-        onClick = onNext
+        NotekeaIcons.FindNext,
+        stringResource(Res.string.find_bar_next),
+        onNext
     )
 
     NotekeaIconButton(
-        icon = NotekeaIcons.Close,
-        label = stringResource(resource = Res.string.find_bar_close),
-        onClick = onClose
+        NotekeaIcons.Close,
+        stringResource(Res.string.find_bar_close),
+        onClose
     )
 }
 
@@ -134,30 +135,29 @@ private fun FindField(
     val colors = MaterialTheme.colorScheme
 
     BasicTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier.width(width = FIELD_WIDTH_DP.dp).semantics {
+        query,
+        onQueryChange,
+        modifier.width(width = FIELD_WIDTH_DP.dp).semantics {
             contentDescription =
                 placeholder
         },
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
         singleLine = true,
-        cursorBrush = SolidColor(value = colors.primary),
+        cursorBrush = SolidColor(colors.primary),
         decorationBox = { field ->
             Box(
-                modifier = Modifier
+                Modifier
                     .height(height = NotekeaDimensions.CompactControlSize)
                     .border(
                         width = NotekeaDimensions.BorderWidth,
                         color = colors.primary,
                         shape = MaterialTheme.shapes.small
-                    )
-                    .padding(horizontal = NotekeaDimensions.SpacingS),
-                contentAlignment = Alignment.CenterStart
+                    ).padding(horizontal = NotekeaDimensions.SpacingS),
+                Alignment.CenterStart
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = placeholder,
+                        placeholder,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant
                     )
@@ -192,12 +192,12 @@ private fun handleFindKey(
 private fun NotekeaFindBarPreview() {
     NotekeaPreviewThemes {
         NotekeaFindBar(
-            query = PREVIEW_QUERY,
-            onQueryChange = {},
-            matchLabel = PREVIEW_COUNT,
-            onNext = {},
-            onPrevious = {},
-            onClose = {}
+            PREVIEW_QUERY,
+            {},
+            PREVIEW_COUNT,
+            {},
+            {},
+            {}
         )
     }
 }

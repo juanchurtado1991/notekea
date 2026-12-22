@@ -30,31 +30,30 @@ import kotlin.test.Test
  */
 class CardsJudgeChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.LARGE
     private val judged = File(System.getProperty("notekea.cards.judged").orEmpty())
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
 
-    private val judge = CardsJudge(engine = engine)
-    private val slots = Semaphore(permits = SLOTS)
+    private val judge = CardsJudge(engine)
+    private val slots = Semaphore(SLOTS)
 
     @AfterTest
     fun tearDown() {
@@ -71,15 +70,15 @@ class CardsJudgeChatModelTest {
         val reviews = File(REVIEWS)
             .listFiles()
             .orEmpty()
-            .filter { it.name.startsWith(prefix = "review-") }
+            .filter { it.name.startsWith("review-") }
             .sortedBy { it.name }
 
         val report = "# The judge's rules against the developer's reviews\n" +
-            reviews.map { comparedOf(review = it) }.joinToString(separator = "")
+            reviews.map { comparedOf(it) }.joinToString("")
 
         File("build/reports/cards-review-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         println(
@@ -87,8 +86,7 @@ class CardsJudgeChatModelTest {
                 .lines()
                 .filter {
                     " agree" in it
-                }
-                .joinToString(separator = "\n")
+                }.joinToString("\n")
         )
     }
 
@@ -97,18 +95,17 @@ class CardsJudgeChatModelTest {
         runBlocking {
             assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)) && judged.isFile)
 
-            val cards = judged.readLines().mapNotNull { MadeCard.of(line = it) }
+            val cards = judged.readLines().mapNotNull { MadeCard.of(it) }
 
             val failed = coroutineScope {
                 cards
                     .map { card ->
                         async {
                             slots.withPermit {
-                                card to judge.failedOf(card = card)
+                                card to judge.failedOf(card)
                             }
                         }
-                    }
-                    .awaitAll()
+                    }.awaitAll()
             }
 
             val notes = cards.groupBy {
@@ -121,20 +118,19 @@ class CardsJudgeChatModelTest {
                         async {
                             slots.withPermit {
                                 coverOf(
-                                    vault = place.first,
-                                    note = place.second,
-                                    passing = made.filter { card ->
+                                    place.first,
+                                    place.second,
+                                    made.filter { card ->
                                         failed.first { it.first == card }.second?.isEmpty() == true
                                     }
                                 )
                             }
                         }
-                    }
-                    .awaitAll()
+                    }.awaitAll()
                     .filterNotNull()
             }
 
-            write(failed = failed, covers = covers)
+            write(failed, covers)
         }
 
     // A note's sentences worth a card, and how many of them a passing card was made from; null when unread.
@@ -148,27 +144,25 @@ class CardsJudgeChatModelTest {
             .entries
             .firstOrNull {
                 it.key.bare() == note
-            }
-            ?.value ?: return null
+            }?.value ?: return null
 
-        val sentences = NoteSentences.of(text = text)
+        val sentences = NoteSentences.of(text)
 
         val worth = sentences
             .chunked(size = BATCH)
             .mapIndexed { batch, part ->
-                judge.worthOf(sentences = part)?.map {
+                judge.worthOf(part)?.map {
                     batch * BATCH + it
                 } ?: emptyList()
-            }
-            .flatten()
+            }.flatten()
             .map {
                 sentences[it]
             }
 
-        val made = passing.map { FairText.plain(text = it.sentence) }
+        val made = passing.map { FairText.plain(it.sentence) }
 
         val covered = worth.count { sentence ->
-            val plain = FairText.plain(text = sentence)
+            val plain = FairText.plain(sentence)
 
             made.any {
                 it.isNotEmpty() && (it in plain || plain in it)
@@ -186,8 +180,7 @@ class CardsJudgeChatModelTest {
         val byRule = read
             .flatMap {
                 it.second!!
-            }
-            .groupingBy { it }
+            }.groupingBy { it }
             .eachCount()
 
         val covered = covers.sumOf { it.first }
@@ -214,7 +207,7 @@ class CardsJudgeChatModelTest {
         }
 
         // The developer's sample: 40 cards at random, without the judge's word, kept apart to compare after.
-        val sample = read.shuffled(random = Random(seed = 1)).take(n = SAMPLE)
+        val sample = read.shuffled(random = Random(1)).take(SAMPLE)
 
         val sheet = buildString {
             appendLine("# 40 study cards to judge ($name)")
@@ -232,17 +225,17 @@ class CardsJudgeChatModelTest {
 
         File("build/reports/cards-judge-$name.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
-        File("build/reports/cards-sample-$name.md").writeText(text = sheet)
-        File("build/reports/cards-key-$name.md").writeText(text = key.joinToString(separator = "\n"))
+        File("build/reports/cards-sample-$name.md").writeText(sheet)
+        File("build/reports/cards-key-$name.md").writeText(key.joinToString("\n"))
 
         println(
             report
                 .lines()
                 .take(n = 3)
-                .joinToString(separator = "\n")
+                .joinToString("\n")
         )
     }
 
@@ -255,16 +248,15 @@ class CardsJudgeChatModelTest {
             it in CardsJudge.RULES_JUDGED
         }
 
-        val rows = lines.drop(n = 1).map { header.zip(other = it.split('\t')).toMap() }
+        val rows = lines.drop(n = 1).map { header.zip(it.split('\t')).toMap() }
 
         val judged = coroutineScope {
             rows
                 .map { row ->
                     async {
-                        slots.withPermit { judge.failedOf(card = cardOf(row = row)).orEmpty() }
+                        slots.withPermit { judge.failedOf(cardOf(row)).orEmpty() }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
 
         // Each card's word on every rule, as a review writes it: yes when the judge passes the card on it.
@@ -302,11 +294,11 @@ class CardsJudgeChatModelTest {
     }
 
     private fun cardOf(row: Map<String, String>): MadeCard = MadeCard(
-        vault = "",
-        note = row["note"].orEmpty(),
-        sentence = row["sentence"].orEmpty(),
-        question = row["question"].orEmpty(),
-        answer = row["answer"].orEmpty()
+        "",
+        row["note"].orEmpty(),
+        row["sentence"].orEmpty(),
+        row["question"].orEmpty(),
+        row["answer"].orEmpty()
     )
 
     private fun percent(part: Int, whole: Int): Int = if (whole == 0) 0 else part * PERCENT / whole

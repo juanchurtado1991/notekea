@@ -11,22 +11,21 @@ class WriteGivenTest {
             what = "the note",
             sources = listOf("[[Arepas]]" to "Corn flour and water."),
             isGeneral = isGeneral
-        )
-        .first()
+        ).first()
         .text
-        .contains(other = "The request itself lists")
+        .contains("The request itself lists")
 
     @Test
     fun `only a request that lists its things is told to write them all, never from pages`() {
         val listing = "creame una receta de guacamole: 3 aguacates, 1 limon, cilantro"
 
         assertEquals(
-            expected = listOf(true, false, false, false),
-            actual = listOf(
-                isGiven(request = listing),
-                isGiven(request = "make a note about focus and meetings"),
-                isGiven(request = "recuérdamelo a las 10:30, por favor"),
-                isGiven(request = listing, isGeneral = false)
+            listOf(true, false, false, false),
+            listOf(
+                isGiven(listing),
+                isGiven("make a note about focus and meetings"),
+                isGiven("recuérdamelo a las 10:30, por favor"),
+                isGiven(listing, false)
             )
         )
     }

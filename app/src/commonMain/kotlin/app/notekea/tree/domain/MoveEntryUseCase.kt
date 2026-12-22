@@ -16,28 +16,29 @@ class MoveEntryUseCase(private val noteFileOperations: NoteFileOperations) {
         path: RelativePath,
         folder: RelativePath
     ): Outcome<RelativePath, NotesError> {
-        val target = folder.child(name = path.name)
-        val isInside = folder == path || (!folder.isRoot && folder.isWithin(folder = path))
+        val target = folder.child(path.name)
+        val isInside = folder == path || (!folder.isRoot && folder.isWithin(path))
 
         return when {
             folder == path.folder -> {
-                Outcome.Success(value = path)
+                Outcome.Success(path)
             }
 
             isInside -> {
-                Outcome.Failure(error = NotesError.InvalidName)
+                Outcome.Failure(NotesError.InvalidName)
             }
 
-            noteFileOperations.exists(vaultPath = vaultPath, path = target) -> {
-                Outcome.Failure(error = NotesError.NameTaken(name = path.name))
+            noteFileOperations.exists(vaultPath, target) -> {
+                Outcome.Failure(NotesError.NameTaken(path.name))
             }
 
             else -> {
-                noteFileOperations.move(
-                    vaultPath = vaultPath,
-                    from = path,
-                    to = target
-                ).map { target }
+                noteFileOperations
+                    .move(
+                        vaultPath = vaultPath,
+                        from = path,
+                        to = target
+                    ).map { target }
             }
         }
     }

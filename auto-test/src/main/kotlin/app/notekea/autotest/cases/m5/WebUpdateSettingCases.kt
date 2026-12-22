@@ -20,73 +20,73 @@ private const val ASK_PAGES = "Ask before reading web pages"
  */
 internal fun SuiteBuilder.webUpdateSettingCases() {
     automated(
-        id = "5.2-06",
-        title = "Update web sources every week, in Settings, updates a clipped note when the vault opens again"
+        "5.2-06",
+        "Update web sources every week, in Settings, updates a clipped note when the vault opens again"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-4")
+        val page = StandInDocsSite.ADDRESS.replace("intro", "page-4")
 
-        Files.createDirectories(file(path = "$PLAYGROUND/web sources"))
+        Files.createDirectories(file("$PLAYGROUND/web sources"))
 
         Files.writeString(
-            file(path = NOTE),
+            file(NOTE),
             "---\nsource: \"$page\"\nclipped: 2026-10-01\n---\n\n# Page 4\n\n## Original text\n\nAs it was.\n"
         )
 
         openPlayground()
 
-        pressInWindow(shortcut = Mod + Key.Comma)
-        expectText(text = "Update on their own")
-        click(text = "Never")
-        click(text = "Every week")
-        press(key = Key.Escape)
+        pressInWindow(Mod + Key.Comma)
+        expectText("Update on their own")
+        click("Never")
+        click("Every week")
+        press(Key.Escape)
         relaunch()
 
-        expectFile(path = NOTE, containing = "Page 4 explains one part of the guide")
+        expectFile(NOTE, containing = "Page 4 explains one part of the guide")
 
-        expectNoText(text = "Reading page")
+        expectNoText("Reading page")
     }
 
     automated(
-        id = "5.2-07",
-        title = "Update now, in Settings, updates the web sources at once and says when they were last updated"
+        "5.2-07",
+        "Update now, in Settings, updates the web sources at once and says when they were last updated"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-4")
+        val page = StandInDocsSite.ADDRESS.replace("intro", "page-4")
 
-        Files.createDirectories(file(path = "$PLAYGROUND/web sources"))
+        Files.createDirectories(file("$PLAYGROUND/web sources"))
 
         Files.writeString(
-            file(path = NOTE),
+            file(NOTE),
             "---\nsource: \"$page\"\nclipped: 2026-10-01\n---\n\n# Page 4\n\n## Original text\n\nAs it was.\n"
         )
 
         openPlayground()
 
-        pressInWindow(shortcut = Mod + Key.Comma)
-        expectText(text = "Web sources")
-        expectText(text = "Never")
-        click(text = "Update now")
+        pressInWindow(Mod + Key.Comma)
+        expectText("Web sources")
+        expectText("Never")
+        click("Update now")
 
-        expectFile(path = NOTE, containing = "Page 4 explains one part of the guide")
+        expectFile(NOTE, containing = "Page 4 explains one part of the guide")
 
-        expectText(text = "Today")
+        expectText("Today")
     }
 
     automated(
-        id = "5.2-09",
-        title = "Ask before reading web pages, in Settings → Chat memory, is off, and stays on once turned on"
+        "5.2-09",
+        "Ask before reading web pages, in Settings → Chat memory, is off, and stays on once turned on"
     ) {
         openPlayground()
-        pressInWindow(shortcut = Mod + Key.Comma)
-        click(text = "Chat memory")
-        expectSwitchOff(label = ASK_PAGES)
-        clickIcon(label = ASK_PAGES)
-        expectSwitchOn(label = ASK_PAGES)
+        pressInWindow(Mod + Key.Comma)
+        click("Chat memory")
+        expectSwitchOff(ASK_PAGES)
+        clickIcon(ASK_PAGES)
+        expectSwitchOn(ASK_PAGES)
         relaunch()
-        pressInWindow(shortcut = Mod + Key.Comma)
-        click(text = "Chat memory")
-        expectSwitchOn(label = ASK_PAGES)
+        pressInWindow(Mod + Key.Comma)
+        click("Chat memory")
+        expectSwitchOn(ASK_PAGES)
         // Off again: a QA run keeps its settings, and the next run starts from off.
-        clickIcon(label = ASK_PAGES)
-        expectSwitchOff(label = ASK_PAGES)
+        clickIcon(ASK_PAGES)
+        expectSwitchOff(ASK_PAGES)
     }
 }

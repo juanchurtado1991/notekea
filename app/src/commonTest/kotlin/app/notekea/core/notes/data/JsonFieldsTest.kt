@@ -11,25 +11,25 @@ class JsonFieldsTest {
             "{\n  \"alwaysUpdateLinks\": true,\n  \"attachmentFolderPath\": \"Assets\",\n  \"theme\": \"moonstone\"\n}"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "{\n  \"alwaysUpdateLinks\": true,\n  \"attachmentFolderPath\": \"files/img\",\n  \"theme\": \"moonstone\"\n}",
                 "{\n  \"theme\": \"moonstone\",\n  \"attachmentFolderPath\": \"a \\\"b\\\"\"\n}",
                 "{\n  \"folder\": \"Journal\"\n}",
                 "{\n  \"folder\": \"Journal\"\n}"
             ),
-            actual = listOf(
+            listOf(
                 JsonFields.withText(
-                    json = obsidian,
-                    name = "attachmentFolderPath",
-                    value = "files/img"
+                    obsidian,
+                    "attachmentFolderPath",
+                    "files/img"
                 ),
                 JsonFields.withText(
-                    json = "{\n  \"theme\": \"moonstone\"\n}",
-                    name = "attachmentFolderPath",
-                    value = "a \"b\""
+                    "{\n  \"theme\": \"moonstone\"\n}",
+                    "attachmentFolderPath",
+                    "a \"b\""
                 ),
-                JsonFields.withText(json = "", name = "folder", value = "Journal"),
-                JsonFields.withText(json = "{}", name = "folder", value = "Journal")
+                JsonFields.withText("", "folder", "Journal"),
+                JsonFields.withText("{}", "folder", "Journal")
             )
         )
     }

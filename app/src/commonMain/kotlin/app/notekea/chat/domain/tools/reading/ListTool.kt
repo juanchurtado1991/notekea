@@ -19,7 +19,7 @@ import app.notekea.core.notes.domain.RelativePath
  * neither is given: the vault seen as its tree shows it, without reading any note (`docs/agent-loop.md`, step 4).
  */
 class ListTool(actionRunner: ActionRunner) : ChatTool {
-    private val foundRows = FoundRows(actionRunner = actionRunner)
+    private val foundRows = FoundRows(actionRunner)
 
     override val name = NAME
 
@@ -28,8 +28,8 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
             "its tags and its open tasks. Tag $NO_TAG: the notes with no tag. With neither, the notes changed last."
 
     override val arguments = listOf(
-        ToolArgument(name = FOLDER, isRequired = false),
-        ToolArgument(name = TAG, isRequired = false)
+        ToolArgument(FOLDER, false),
+        ToolArgument(TAG, false)
     )
 
     override val effect = ToolEffect.READS
@@ -37,14 +37,14 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = FOLDER).ifEmpty { call.text(name = TAG) }
+    ): String = call.text(name = FOLDER).ifEmpty { call.text(TAG) }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         // The app's own list of the notes with no tag, a table the person can open them from.
         if (call.text(name = TAG).lowercase() == NO_TAG) {
             return foundRows.of(
-                step = ActionStep(kind = ActionKind.LIST_UNTAGGED),
-                context = context
+                ActionStep(ActionKind.LIST_UNTAGGED),
+                context
             )
         }
 
@@ -52,10 +52,10 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val asked = call.text(name = FOLDER).trim('/')
 
         // "Tags/idea", "#idea", or a folder no note is in that is a tag: the 9B listed "Tags/idea" three times.
-        val named = MarkdownSyntax.tagNameOf(written = asked).substringAfter(delimiter = "Tags/")
-        val isTagged = notes.any { it.hasTag(tag = named) }
+        val named = MarkdownSyntax.tagNameOf(written = asked).substringAfter("Tags/")
+        val isTagged = notes.any { it.hasTag(named) }
 
-        val isFolder = notes.any { isIn(note = it.file.path, folder = asked) }
+        val isFolder = notes.any { isIn(it.file.path, asked) }
 
         val isTag =
             asked.isNotEmpty() &&
@@ -63,30 +63,29 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
                 isTagged
 
         val folder = if (isTag) "" else asked
-        val tag = if (isTag) named else call.text(name = TAG)
+        val tag = if (isTag) named else call.text(TAG)
         val isRecent = folder.isEmpty() && tag.isEmpty()
 
         val (where, found) = when {
             folder.isNotEmpty() -> {
-                "in \"$folder\"" to notes.filter { isIn(note = it.file.path, folder = folder) }
+                "in \"$folder\"" to notes.filter { isIn(it.file.path, folder) }
             }
 
             tag.isNotEmpty() -> {
-                "tagged $tag" to notes.filter { it.hasTag(tag = tag) }
+                "tagged $tag" to notes.filter { it.hasTag(tag) }
             }
 
             else -> {
-                "changed last" to recent(notes = notes)
+                "changed last" to recent(notes)
             }
         }
 
-        if (found.isEmpty()) return ToolResult(forModel = "list: no note $where.")
+        if (found.isEmpty()) return ToolResult("list: no note $where.")
 
         val names = found
             .let { entries ->
                 if (isRecent) entries else entries.sortedBy { it.file.path.value }
-            }
-            .map { nameOf(note = it) }
+            }.map { nameOf(it) }
 
         val more = (names.size - MAX_NAMES)
             .takeIf { it > 0 }
@@ -94,8 +93,8 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
             .orEmpty()
 
         return ToolResult(
-            forModel = "list, ${names.size} notes $where:\n" +
-                names.take(n = MAX_NAMES).joinToString(separator = "\n") + more
+            "list, ${names.size} notes $where:\n" +
+                names.take(n = MAX_NAMES).joinToString("\n") + more
         )
     }
 
@@ -121,26 +120,26 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
             "$open open tasks".takeIf { open > 0 }
         )
 
-        return if (held.isEmpty()) name else "$name (${held.joinToString(separator = "; ")})"
+        return if (held.isEmpty()) name else "$name (${held.joinToString("; ")})"
     }
 
     private fun recent(notes: List<NoteEntry>): List<NoteEntry> = notes
         .filter { it.file.modifiedAt != null }
         .sortedByDescending { it.file.modifiedAt }
-        .take(n = RECENT)
+        .take(RECENT)
 
     // A folder is named by its path or by its last name alone, whatever its case.
     private fun isIn(note: RelativePath, folder: String): Boolean {
         val parent = note
             .value
-            .substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
+            .substringBeforeLast('/', "")
             .lowercase()
 
         val wanted = folder.lowercase()
 
         return parent == wanted ||
-            parent.startsWith(prefix = "$wanted/") ||
-            parent.endsWith(suffix = "/$wanted") ||
+            parent.startsWith("$wanted/") ||
+            parent.endsWith("/$wanted") ||
             "/$wanted/" in "/$parent/"
     }
 

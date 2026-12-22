@@ -22,13 +22,12 @@ data class ModelProfile(
             val context = info?.contextTokens ?: LlmModelInfo.DEFAULT_CONTEXT_TOKENS
 
             return ModelProfile(
-                contextTokens = context,
-                loopTokens = context.coerceAtMost(maximumValue = MOST_LOOP_TOKENS)
+                context,
+                context.coerceAtMost(MOST_LOOP_TOKENS)
             )
         }
 
         /** The profile of the model [llmEngine] has in use now; the narrowest one when it has none. */
-        suspend fun of(llmEngine: LlmEngine): ModelProfile =
-            of(info = llmEngine.readiness().valueOrNull())
+        suspend fun of(llmEngine: LlmEngine): ModelProfile = of(llmEngine.readiness().valueOrNull())
     }
 }

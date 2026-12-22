@@ -15,27 +15,26 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class NotekeaMarkdownHighlightTest {
     @Test
-    fun `highlighted words are drawn on the theme's color, without their marks`() =
-        runComposeUiTest {
-            var background = Color.Unspecified
+    fun `highlighted words are drawn on the theme's color, without their marks`() = runComposeUiTest {
+        var background = Color.Unspecified
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    background = MaterialTheme.colorScheme.secondaryContainer
-                    NotekeaMarkdown(content = "Use ==fresh corn== today")
-                }
+        setContent {
+            NotekeaTheme(false) {
+                background = MaterialTheme.colorScheme.secondaryContainer
+                NotekeaMarkdown("Use ==fresh corn== today")
             }
-
-            val shown = onNodeWithText(text = "Use fresh corn today")
-                .fetchSemanticsNode()
-                .config[SemanticsProperties.Text]
-                .first()
-
-            val marked = shown.spanStyles.filter { it.item.background == background }
-
-            assertEquals(
-                expected = listOf("fresh corn"),
-                actual = marked.map { shown.text.substring(it.start, it.end) }
-            )
         }
+
+        val shown = onNodeWithText(text = "Use fresh corn today")
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .first()
+
+        val marked = shown.spanStyles.filter { it.item.background == background }
+
+        assertEquals(
+            listOf("fresh corn"),
+            marked.map { shown.text.substring(it.start, it.end) }
+        )
+    }
 }

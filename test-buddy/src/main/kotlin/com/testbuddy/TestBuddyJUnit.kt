@@ -14,16 +14,16 @@ import java.nio.file.Path
 public abstract class TestBuddyJUnit(private val suite: Suite) {
     @TestFactory
     public fun automatedCases(): List<DynamicTest> {
-        val runner = SuiteRunner(suite = suite, workFolder = workFolder())
+        val runner = SuiteRunner(suite, workFolder())
 
         return suite.automated.map { case ->
             DynamicTest.dynamicTest("${case.id} ${case.title}") {
                 assumeTrue(case.canRun()) { "Skipped: it needs ${case.precondition?.missing}" }
-                val result = runner.run(case = case)
+                val result = runner.run(case)
 
                 if (result is CaseResult.Failed) {
                     throw AssertionError(
-                        failureMessage(result = result)
+                        failureMessage(result)
                     )
                 }
             }

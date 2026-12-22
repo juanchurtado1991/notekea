@@ -24,7 +24,7 @@ class FenceTracker {
 
         // A fence inside a quote (`> ````) or indented under a list item is code too: its sample tasks and tags
         // counted as the note's own (bug hunt K5). The quote marks and the indentation are read before the fence.
-        val quoteEnd = quoteEndOf(text = text, start = start, end = end)
+        val quoteEnd = quoteEndOf(text, start, end)
 
         val contentStart = (quoteEnd until end).firstOrNull {
             !text[it].isWhitespace()
@@ -32,23 +32,23 @@ class FenceTracker {
 
         if (open == null) {
             followList(
-                text = text,
-                at = contentStart,
-                end = end,
-                indent = contentStart - quoteEnd
+                text,
+                contentStart,
+                end,
+                contentStart - quoteEnd
             )
         }
 
-        val hasFence = (contentStart until end).any { MarkdownBlocks.isFenceChar(char = text[it]) }
+        val hasFence = (contentStart until end).any { MarkdownBlocks.isFenceChar(text[it]) }
 
         if (!hasFence) return open != null
 
-        val line = text.subSequence(startIndex = contentStart, endIndex = end)
+        val line = text.subSequence(contentStart, end)
 
         val indent = contentStart - quoteEnd
 
         val mark = MarkdownSyntax.FENCE_LINE
-            .find(input = line)
+            .find(line)
             ?.groupValues
             ?.get(index = 1)
 
@@ -59,7 +59,7 @@ class FenceTracker {
             fence = mark?.takeIf { isOpening }
             fenceIndent = indent
         } else if (mark != null) {
-            val isClosing = closes(line = line, mark = mark, open = open, indent = indent)
+            val isClosing = closes(line, mark, open, indent)
             if (isClosing) fence = null
         }
 
@@ -71,7 +71,7 @@ class FenceTracker {
         if (at >= end) return
 
         val marker = LIST_MARKER.find(
-            input = text.subSequence(startIndex = at, endIndex = end)
+            text.subSequence(at, end)
         )
 
         listContent = when {
@@ -109,6 +109,6 @@ class FenceTracker {
 
     private companion object {
         const val MAX_CLOSING_INDENT = 3
-        val LIST_MARKER = Regex(pattern = "^${MarkdownSyntax.LIST_MARKER_PATTERN}[ \\t]+")
+        val LIST_MARKER = Regex("^${MarkdownSyntax.LIST_MARKER_PATTERN}[ \\t]+")
     }
 }

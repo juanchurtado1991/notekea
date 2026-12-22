@@ -20,38 +20,38 @@ class WebQuery(
 ) {
     /** The query [task] asks the web for, in its own words; null when the model's is not made of them. */
     suspend fun of(task: String): String? {
-        val said = PastedText.wordsOf(request = task)
-        val reply = "{\n  \"$QUERY\": \"${said.take(n = MOST_CHARS)}\"\n}"
+        val said = PastedText.wordsOf(task)
+        val reply = "{\n  \"$QUERY\": \"${said.take(MOST_CHARS)}\"\n}"
 
         // A model that failed has no query, as one whose query is not made of the request's words.
         val fields = ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = messagesOf(task = said),
-            maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
-            schema = SCHEMA
+            llmEngine,
+            modelJson,
+            messagesOf(said),
+            llmEngine.countTokens(text = reply) + SPARE_TOKENS,
+            SCHEMA
         )
 
         val query = fields?.get(QUERY)?.trim().orEmpty()
 
-        val asked = wordsOf(text = said).toSet()
+        val asked = wordsOf(said).toSet()
         val isTheirs = query.isNotEmpty() && wordsOf(text = query).all { it in asked }
 
         return query.takeIf { isTheirs }
     }
 
-    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text)
 
     private fun messagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "You say what a request to a notes app would search the web for. Reply with JSON. query: what " +
+            ChatRole.SYSTEM,
+            "You say what a request to a notes app would search the web for. Reply with JSON. query: what " +
                 "the person wants to find out, in the request's own words and language, without what it asks " +
                 "done with it (write a note, research, look up, search): \"crea una nota sobre las ranas\" is " +
                 "\"ranas\", \"investiga sobre la fotosíntesis\" is \"la fotosíntesis\". A question is kept " +
                 "whole, as it was asked."
         ),
-        ChatMessage(role = ChatRole.USER, text = "Request: $task")
+        ChatMessage(ChatRole.USER, "Request: $task")
     )
 
     private companion object {

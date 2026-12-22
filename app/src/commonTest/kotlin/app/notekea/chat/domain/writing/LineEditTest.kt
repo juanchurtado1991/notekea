@@ -8,39 +8,38 @@ class LineEditTest {
     @Test
     fun `a new line keeps the marks of the old one when it writes none of its own`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- 16:00 Interview with Ana",
                 "  - [x] call mom",
                 "| 3 | Day trip to Cascais |",
                 "## Friday"
             ),
-            actual = listOf(
+            listOf(
                 LineEdit.written(
-                    old = "- 10:00 Interview with Ana",
-                    new = "16:00 Interview with Ana"
+                    "- 10:00 Interview with Ana",
+                    "16:00 Interview with Ana"
                 ),
-                LineEdit.written(old = "  - [ ] call mom", new = "- [x] call mom"),
+                LineEdit.written("  - [ ] call mom", "- [x] call mom"),
                 LineEdit.written(
-                    old = "| 3 | Day trip to Sintra |",
-                    new = " | 3 | Day trip to Cascais | "
+                    "| 3 | Day trip to Sintra |",
+                    " | 3 | Day trip to Cascais | "
                 ),
-                LineEdit.written(old = "## Thursday", new = "Friday")
+                LineEdit.written("## Thursday", "Friday")
             )
         )
     }
 
     @Test
     fun `the line its words mean is changed, never the frontmatter, and the note keeps its line endings`() {
-        val note =
-            "---\nslot: 10:00 Interview with Ana\n---\n# Day\r\n- 10:00 Interview with Ana\r\n- 12:00 Lunch\n"
+        val note = "---\nslot: 10:00 Interview with Ana\n---\n# Day\r\n- 10:00 Interview with Ana\r\n- 12:00 Lunch\n"
 
         assertEquals(
-            expected = "---\nslot: 10:00 Interview with Ana\n---\n# Day\r\n- 16:00 Interview with Ana\r\n" +
+            "---\nslot: 10:00 Interview with Ana\n---\n# Day\r\n- 16:00 Interview with Ana\r\n" +
                 "- 12:00 Lunch\n",
-            actual = LineEdit.changed(
-                text = note,
-                old = "10:00 interview with Ana",
-                new = "16:00 Interview with Ana"
+            LineEdit.changed(
+                note,
+                "10:00 interview with Ana",
+                "16:00 Interview with Ana"
             )
         )
     }
@@ -50,12 +49,12 @@ class LineEditTest {
         val note = "# Calls\n- Call mom\n- Call dad\n- Call mom\n"
 
         assertEquals(
-            expected = listOf(null, null, "# Calls\n- Call mom tonight\n- Call dad\n- Call mom\n"),
-            actual = listOf(
-                LineEdit.changed(text = note, old = "call", new = "x"),
-                LineEdit.changed(text = note, old = "Lunch", new = "x"),
+            listOf(null, null, "# Calls\n- Call mom tonight\n- Call dad\n- Call mom\n"),
+            listOf(
+                LineEdit.changed(note, "call", "x"),
+                LineEdit.changed(note, "Lunch", "x"),
                 // Identical lines are one: the first is changed, as changing either reads the same.
-                LineEdit.changed(text = note, old = "Call mom", new = "Call mom tonight")
+                LineEdit.changed(note, "Call mom", "Call mom tonight")
             )
         )
     }
@@ -66,10 +65,10 @@ class LineEditTest {
         val note = "# Calls\n- [x] Call mom\n- [ ] Call mom\n"
 
         assertEquals(
-            expected = listOf(null, "# Calls\n- [x] Call mom\n- [ ] Call mom tonight\n"),
-            actual = listOf(
-                LineEdit.changed(text = note, old = "Call mom", new = "Call mom tonight"),
-                LineEdit.changed(text = note, old = "- [ ] Call mom", new = "Call mom tonight")
+            listOf(null, "# Calls\n- [x] Call mom\n- [ ] Call mom tonight\n"),
+            listOf(
+                LineEdit.changed(note, "Call mom", "Call mom tonight"),
+                LineEdit.changed(note, "- [ ] Call mom", "Call mom tonight")
             )
         )
     }
@@ -80,17 +79,17 @@ class LineEditTest {
         val note = "# Shopping\n- Buy paint\n"
 
         assertEquals(
-            expected = listOf(null, "# Shopping\n- Buy paint and brushes at noon\n"),
-            actual = listOf(
+            listOf(null, "# Shopping\n- Buy paint and brushes at noon\n"),
+            listOf(
                 LineEdit.changed(
-                    text = note,
-                    old = "- Buy paint and brushes",
-                    new = "- Buy paint and brushes at noon"
+                    note,
+                    "- Buy paint and brushes",
+                    "- Buy paint and brushes at noon"
                 ),
                 LineEdit.changed(
-                    text = note,
-                    old = "Buy paint",
-                    new = "- Buy paint and brushes at noon"
+                    note,
+                    "Buy paint",
+                    "- Buy paint and brushes at noon"
                 )
             )
         )
@@ -103,11 +102,11 @@ class LineEditTest {
         val note = "> [!warning] Waiting\n> Nothing starts before the vendor confirms."
 
         assertEquals(
-            expected = null,
-            actual = LineEdit.changed(
-                text = note,
-                old = "Waiting: Nothing starts before the vendor confirms.",
-                new = "Waiting: Nothing starts before June."
+            null,
+            LineEdit.changed(
+                note,
+                "Waiting: Nothing starts before the vendor confirms.",
+                "Waiting: Nothing starts before June."
             )
         )
     }
@@ -128,10 +127,10 @@ class LineEditTest {
             Triple("Lunch with Leo", lunch, "13:00 Lunch with Leo"),
             Triple("Budget", "- Budget: 300 €", "Budget: 400 €"),
             Triple("Salad", "| Tuesday | Beans | Salad |", "Arepas")
-        ).map { (part, old, new) -> LineEdit.inPlaceOf(part = part, old = old, new = new) }
+        ).map { (part, old, new) -> LineEdit.inPlaceOf(part, old, new) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Water early. Harvest in autumn.",
                 "Water early. Harvest in autumn.",
                 "Harvest in autumn.",
@@ -141,19 +140,18 @@ class LineEditTest {
                 null,
                 null
             ),
-            actual = read
+            read
         )
     }
 
     // The review of 2026-12-16: the line gone since the card, "Milk chocolate" was taken out for "Milk".
     @Test
     fun `only the very line the card showed is taken out, never one like it nor one of two`() {
-        val texts =
-            listOf("# A\n- Milk\n- Milk chocolate", "# A\n- Milk chocolate", "# A\n- Milk\n# B\n- Milk")
+        val texts = listOf("# A\n- Milk\n- Milk chocolate", "# A\n- Milk chocolate", "# A\n- Milk\n# B\n- Milk")
 
         assertEquals(
-            expected = listOf("# A\n- Milk chocolate", null, null),
-            actual = texts.map { LineEdit.removed(text = it, old = "- Milk") }
+            listOf("# A\n- Milk chocolate", null, null),
+            texts.map { LineEdit.removed(it, "- Milk") }
         )
     }
 
@@ -161,10 +159,10 @@ class LineEditTest {
     @Test
     fun `a task box written alone takes the old line's box, its list mark kept`() {
         assertEquals(
-            expected = listOf("- [x] Restock gloves", "  1. [ ] Sweep"),
-            actual = listOf(
-                LineEdit.written(old = "- [ ] Restock gloves", new = "[x] Restock gloves"),
-                LineEdit.written(old = "  1. [x] Sweep", new = "[ ] Sweep")
+            listOf("- [x] Restock gloves", "  1. [ ] Sweep"),
+            listOf(
+                LineEdit.written("- [ ] Restock gloves", "[x] Restock gloves"),
+                LineEdit.written("  1. [x] Sweep", "[ ] Sweep")
             )
         )
     }

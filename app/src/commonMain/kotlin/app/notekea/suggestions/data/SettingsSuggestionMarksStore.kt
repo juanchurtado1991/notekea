@@ -20,14 +20,14 @@ class SettingsSuggestionMarksStore(
 ) : SuggestionMarksStore {
     override suspend fun read(
         vaultPath: String
-    ): SuggestionMarks = withContext(context = dispatchers.io) {
-        val lines = settings.getLines(key = keyOf(vaultPath = vaultPath))
+    ): SuggestionMarks = withContext(dispatchers.io) {
+        val lines = settings.getLines(keyOf(vaultPath))
 
         SuggestionMarks(
-            dismissed = idsOf(lines = lines, mark = DISMISSED),
-            snoozed = lines
-                .filter { it.startsWith(prefix = SNOOZED + SEPARATOR) }
-                .mapNotNull { snoozeOf(line = it) }
+            idsOf(lines, DISMISSED),
+            lines
+                .filter { it.startsWith(SNOOZED + SEPARATOR) }
+                .mapNotNull { snoozeOf(it) }
                 .toMap()
         )
     }
@@ -35,7 +35,7 @@ class SettingsSuggestionMarksStore(
     override suspend fun write(
         vaultPath: String,
         marks: SuggestionMarks
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         val lines = marks.dismissed.map {
             DISMISSED + SEPARATOR + it
         } +
@@ -43,26 +43,23 @@ class SettingsSuggestionMarksStore(
                 SNOOZED + SEPARATOR + until.iso + SEPARATOR + id
             }
 
-        settings.putLinesOrRemove(key = keyOf(vaultPath = vaultPath), lines = lines)
+        settings.putLinesOrRemove(keyOf(vaultPath), lines)
     }
 
     private fun idsOf(lines: List<String>, mark: String): Set<String> = lines
-        .filter { it.startsWith(prefix = mark + SEPARATOR) }
-        .map { it.removePrefix(prefix = mark + SEPARATOR) }
+        .filter { it.startsWith(mark + SEPARATOR) }
+        .map { it.removePrefix(mark + SEPARATOR) }
         .toSet()
 
     private fun snoozeOf(line: String): Pair<String, CalendarDate>? {
-        val rest = line.removePrefix(prefix = SNOOZED + SEPARATOR)
-
-        val until =
-            CalendarDate.ofIso(text = rest.substringBefore(delimiter = SEPARATOR)) ?: return null
-
-        return rest.substringAfter(delimiter = SEPARATOR) to until
+        val rest = line.removePrefix(SNOOZED + SEPARATOR)
+        val until = CalendarDate.ofIso(rest.substringBefore(SEPARATOR)) ?: return null
+        return rest.substringAfter(SEPARATOR) to until
     }
 
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        prefix = KEY_PREFIX,
-        vaultPath = vaultPath
+        KEY_PREFIX,
+        vaultPath
     )
 
     private companion object {

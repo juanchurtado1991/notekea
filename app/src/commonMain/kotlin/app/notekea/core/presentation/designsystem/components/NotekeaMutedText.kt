@@ -21,8 +21,8 @@ fun NotekeaMutedText(
     maxLines: Int = Int.MAX_VALUE
 ) {
     Text(
-        text = text,
-        modifier = modifier,
+        text,
+        modifier,
         style = style,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = maxLines,
@@ -33,5 +33,5 @@ fun NotekeaMutedText(
 @Preview
 @Composable
 private fun NotekeaMutedTextPreview() {
-    NotekeaPreviewThemes { NotekeaMutedText(text = "No notes link here yet") }
+    NotekeaPreviewThemes { NotekeaMutedText("No notes link here yet") }
 }

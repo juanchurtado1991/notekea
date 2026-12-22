@@ -60,14 +60,14 @@ fun FolderGrid(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface
     ) {
-        Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)) {
-            Text(text = folder.name, style = MaterialTheme.typography.headlineSmall)
+        Column(Modifier.padding(NotekeaDimensions.SpacingXl)) {
+            Text(folder.name, style = MaterialTheme.typography.headlineSmall)
 
             Text(
-                text = pluralStringResource(
+                pluralStringResource(
                     Res.plurals.note_panel_folder_notes,
                     fileCount,
                     fileCount
@@ -78,21 +78,21 @@ fun FolderGrid(
 
             if (cards.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopCenter
+                    Modifier.fillMaxSize(),
+                    Alignment.TopCenter
                 ) {
                     EmptyState(
-                        title = stringResource(resource = Res.string.folder_empty_title),
-                        message = stringResource(resource = Res.string.folder_empty_message)
+                        stringResource(Res.string.folder_empty_title),
+                        stringResource(Res.string.folder_empty_message)
                     )
                 }
             } else {
                 Cards(
-                    cards = cards,
-                    covers = covers,
-                    onOpen = onOpen,
-                    onCoverNeeded = onCoverNeeded,
-                    cardMenu = cardMenu
+                    cards,
+                    covers,
+                    onOpen,
+                    onCoverNeeded,
+                    cardMenu
                 )
             }
         }
@@ -110,20 +110,20 @@ private fun Cards(
     // The largest a card is drawn, in pixels: below twice the narrowest card, or the grid would fit another column.
     val coverSize = with(LocalDensity.current) {
         IntSize(
-            width = CARD_MAX_WIDTH_DP.dp.roundToPx(),
-            height = (CARD_MAX_WIDTH_DP / CARD_RATIO).dp.roundToPx()
+            CARD_MAX_WIDTH_DP.dp.roundToPx(),
+            (CARD_MAX_WIDTH_DP / CARD_RATIO).dp.roundToPx()
         )
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = CARD_MIN_WIDTH_DP.dp),
+        GridCells.Adaptive(CARD_MIN_WIDTH_DP.dp),
         contentPadding = PaddingValues(top = NotekeaDimensions.SpacingL),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
         items(
-            items = cards,
-            key = { it.path.value }
+            cards,
+            { it.path.value }
         ) { card ->
             val hasCover = card.kind == FolderCard.Kind.NOTE || card.kind == FolderCard.Kind.IMAGE
 
@@ -135,9 +135,9 @@ private fun Cards(
 
             cardMenu(card) {
                 NotekeaGridCard(
-                    label = if (isNote) card.path.nameWithoutExtension else card.path.name,
-                    icon = iconOf(kind = card.kind),
-                    onClick = { onOpen(card.path) },
+                    if (isNote) card.path.nameWithoutExtension else card.path.name,
+                    iconOf(card.kind),
+                    { onOpen(card.path) },
                     image = covers[card.path]
                 )
             }
@@ -157,24 +157,24 @@ private fun iconOf(kind: FolderCard.Kind): ImageVector = when (kind) {
 private fun FolderGridPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             FolderGrid(
-                folder = RelativePath(value = "Recipes"),
-                fileCount = 3,
-                cards = listOf("Recipes/Breakfast", "Recipes/Arepas.md", "Recipes/Menu.pdf").map {
+                RelativePath("Recipes"),
+                3,
+                listOf("Recipes/Breakfast", "Recipes/Arepas.md", "Recipes/Menu.pdf").map {
                     val kind = when {
-                        it.endsWith(suffix = ".md") -> FolderCard.Kind.NOTE
-                        it.endsWith(suffix = ".pdf") -> FolderCard.Kind.FILE
+                        it.endsWith(".md") -> FolderCard.Kind.NOTE
+                        it.endsWith(".pdf") -> FolderCard.Kind.FILE
                         else -> FolderCard.Kind.FOLDER
                     }
 
-                    FolderCard(path = RelativePath(value = it), kind = kind)
+                    FolderCard(RelativePath(it), kind)
                 },
-                covers = emptyMap(),
-                onOpen = {},
-                onCoverNeeded = { _, _ -> },
-                cardMenu = { _, card -> card() }
+                emptyMap(),
+                {},
+                { _, _ -> },
+                { _, card -> card() }
             )
         }
     }
@@ -185,16 +185,16 @@ private fun FolderGridPreview() {
 private fun FolderGridEmptyPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             FolderGrid(
-                folder = RelativePath(value = "Empty"),
-                fileCount = 0,
-                cards = emptyList(),
-                covers = emptyMap(),
-                onOpen = {},
-                onCoverNeeded = { _, _ -> },
-                cardMenu = { _, card -> card() }
+                RelativePath("Empty"),
+                0,
+                emptyList(),
+                emptyMap(),
+                {},
+                { _, _ -> },
+                { _, card -> card() }
             )
         }
     }

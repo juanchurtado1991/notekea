@@ -25,7 +25,7 @@ class MemoryTool private constructor(
     private val kind: ActionKind
 ) : ChatTool {
     override val arguments = listOfNotNull(
-        ToolArgument(name = LINE),
+        ToolArgument(LINE),
         ToolArgument(name = SECTION).takeIf { kind == ActionKind.REMEMBER }
     )
 
@@ -34,56 +34,60 @@ class MemoryTool private constructor(
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = LINE)
+    ): String = call.text(LINE)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val line = call.text(name = LINE).trim()
-        val section = sectionOf(written = call.text(name = SECTION))
+        val line = call.text(LINE).trim()
+        val section = sectionOf(call.text(SECTION))
 
         // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
         // chat's memory, and so is "si guárdalo" under a train's price.
         val isUnasked = kind == ActionKind.REMEMBER &&
             context.wordsFor(question = WordsQuestions.REMEMBER) == ""
 
-        if (isUnasked) return ToolResult(forModel = UNASKED)
+        if (isUnasked) return ToolResult(UNASKED)
 
         // Held already: "gracias!!" after "recuerda que soy alergico al mani" does not remember it again.
-        val held = context.remembered.firstOrNull { sameFact(one = it, other = line) }
+        val held = context.remembered.firstOrNull { sameFact(it, line) }
 
         if (kind == ActionKind.REMEMBER && held != null) {
-            return ToolResult(forModel = "$name: not added, the memory already holds \"$held\". Nothing to do for it.")
+            return ToolResult("$name: not added, the memory already holds \"$held\". Nothing to do for it.")
         }
 
         val problem = if (kind == ActionKind.REMEMBER) {
             MemoryCheck.problemOf(
-                line = line,
-                said = context.task,
-                notes = context.notes.map { it.file.path.bare() },
-                folders = context.notes.mapNotNull { it.file.path.parent?.value }.distinct()
+                line,
+                context.task,
+                context.notes.map { it.file.path.bare() },
+                context.notes
+                    .mapNotNull {
+                        it.file.path.parent
+                            ?.value
+                    }.distinct()
             )
         } else {
             "a line to forget cannot be empty".takeIf { line.isEmpty() }
         }
 
-        if (problem != null) return ToolResult(forModel = "$name: not added, $problem.")
+        if (problem != null) return ToolResult("$name: not added, $problem.")
 
         context.work.change(
-            step = PlannedStep(
-                kind = kind,
-                fields = mapOf(
+            PlannedStep(
+                kind,
+                mapOf(
                     ActionField.TEXT to line,
                     ActionField.PROPERTY to section.heading,
-                    ActionField.VALUE to originOf(context = context)
+                    ActionField.VALUE to originOf(context)
                 )
             )
         )
 
-        return ToolResult(forModel = "$name: added to the proposal. Call propose when the task asks nothing more.")
+        return ToolResult("$name: added to the proposal. Call propose when the task asks nothing more.")
     }
 
     // One fact however it is written: the same words, case and accents aside.
     private fun sameFact(one: String, other: String): Boolean {
-        val words = TextFolder.words(text = other).toSet()
+        val words = TextFolder.words(other).toSet()
         return words.isNotEmpty() && TextFolder.words(text = one).toSet() == words
     }
 
@@ -116,20 +120,20 @@ class MemoryTool private constructor(
                 "fact they only say needs nothing."
 
         val remember = MemoryTool(
-            name = "remember",
-            description = "a line the person asked the chat to remember from now on (\"remember…\", \"recuerda…\", " +
+            "remember",
+            "a line the person asked the chat to remember from now on (\"remember…\", \"recuerda…\", " +
                 "\"from now on…\"): the line in the person's own words, a name as \"Laura\" is [[Laura Castro]], " +
                 "a folder in backticks; and its section: people, places, areas, answers, about or sources. Only " +
                 "when the person asks: never a guess, never what a note or a page says, never what they ask to " +
                 "write or note down (a note).",
-            kind = ActionKind.REMEMBER
+            ActionKind.REMEMBER
         )
 
         val forget = MemoryTool(
-            name = "forget",
-            description = "a line of the person's memory taken out, when they ask to forget it: the line as the " +
+            "forget",
+            "a line of the person's memory taken out, when they ask to forget it: the line as the " +
                 "memory writes it.",
-            kind = ActionKind.FORGET
+            ActionKind.FORGET
         )
     }
 }

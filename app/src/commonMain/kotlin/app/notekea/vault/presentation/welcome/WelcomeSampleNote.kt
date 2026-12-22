@@ -43,48 +43,48 @@ private const val PREVIEW_WIDTH_DP = 360
  */
 @Composable
 internal fun WelcomeSampleNote(modifier: Modifier = Modifier) {
-    val label = stringResource(resource = Res.string.welcome_sample_label)
+    val label = stringResource(Res.string.welcome_sample_label)
 
-    NotekeaCard(modifier = modifier.clearAndSetSemantics { contentDescription = label }) {
+    NotekeaCard(modifier.clearAndSetSemantics { contentDescription = label }) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.padding(NotekeaDimensions.SpacingXl),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             val typography = MaterialTheme.typography
             val heading = typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_folder),
+                stringResource(Res.string.welcome_sample_folder),
                 style = typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_title),
+                stringResource(Res.string.welcome_sample_title),
                 style = typography.displaySmall
             )
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_ingredients_heading),
+                stringResource(Res.string.welcome_sample_ingredients_heading),
                 style = heading
             )
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_ingredients)
+                stringResource(resource = Res.string.welcome_sample_ingredients)
                     .lines()
-                    .joinToString(separator = "\n") { line ->
+                    .joinToString("\n") { line ->
                         BULLET + line
                     },
                 style = typography.bodyLarge
             )
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_steps_heading),
+                stringResource(Res.string.welcome_sample_steps_heading),
                 style = heading
             )
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_steps),
+                stringResource(Res.string.welcome_sample_steps),
                 style = typography.bodyLarge
             )
 
@@ -98,29 +98,29 @@ private fun SampleAnswer() {
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier
+        Modifier
             .padding(top = NotekeaDimensions.SpacingS)
             .fillMaxWidth()
             .background(color = colors.primaryContainer, shape = MaterialTheme.shapes.small)
-            .padding(all = NotekeaDimensions.SpacingM),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            .padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Icon(
-            imageVector = NotekeaIcons.Chat,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = colors.onPrimaryContainer
+            NotekeaIcons.Chat,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            colors.onPrimaryContainer
         )
 
         Column {
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_question),
+                stringResource(Res.string.welcome_sample_question),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onPrimaryContainer
             )
 
             Text(
-                text = stringResource(resource = Res.string.welcome_sample_answer),
+                stringResource(Res.string.welcome_sample_answer),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onPrimaryContainer
             )
@@ -132,6 +132,6 @@ private fun SampleAnswer() {
 @Composable
 private fun WelcomeSampleNotePreview() {
     NotekeaPreviewThemes {
-        WelcomeSampleNote(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp))
+        WelcomeSampleNote(Modifier.width(PREVIEW_WIDTH_DP.dp))
     }
 }

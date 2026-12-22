@@ -20,38 +20,36 @@ import kotlin.time.Duration.Companion.seconds
  */
 class ModelsAtExitTest {
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Failure(error = LlmError.NoModel) },
-        nativeFolder = System.getProperty("java.io.tmpdir"),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Failure(LlmError.NoModel) },
+        System.getProperty("java.io.tmpdir"),
+        JvmAppDispatchers()
     )
 
     @Test
-    fun `models nobody uses leave at once with no halt, and the closed engine refuses a new reply`() =
-        runTest {
-            var halts = 0
+    fun `models nobody uses leave at once with no halt, and the closed engine refuses a new reply`() = runTest {
+        var halts = 0
 
-            ModelsAtExit.release(
-                engine = engine,
-                embedder = null,
-                within = 1.seconds,
-                halt = {
-                    halts++
-                }
-            )
-
-            assertFailsWith<LlmException> {
-                engine
-                    .generate(
-                        messages = listOf(
-                            ChatMessage(role = ChatRole.USER, text = "hello")
-                        )
-                    )
-                    .toList()
+        ModelsAtExit.release(
+            engine,
+            null,
+            1.seconds,
+            {
+                halts++
             }
+        )
 
-            assertEquals(
-                expected = listOf<Any>(0, false),
-                actual = listOf(halts, engine.isLoaded)
-            )
+        assertFailsWith<LlmException> {
+            engine
+                .generate(
+                    listOf(
+                        ChatMessage(ChatRole.USER, "hello")
+                    )
+                ).toList()
         }
+
+        assertEquals(
+            listOf<Any>(0, false),
+            listOf(halts, engine.isLoaded)
+        )
+    }
 }

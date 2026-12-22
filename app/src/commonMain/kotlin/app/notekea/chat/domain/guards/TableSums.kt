@@ -15,14 +15,14 @@ internal object TableSums {
      * read of that note; a total row already under the table is not summed again. Null with no such table.
      */
     fun of(text: String, note: String, found: List<String>): String? {
-        val row = text.lines().firstNotNullOfOrNull { TableRow.cellsOf(line = it) } ?: return null
-        val name = note.substringAfterLast(delimiter = '/').removeSuffix(suffix = ".md")
+        val row = text.lines().firstNotNullOfOrNull { TableRow.cellsOf(it) } ?: return null
+        val name = note.substringAfterLast(delimiter = '/').removeSuffix(".md")
         val read = "read \"$name\""
 
         val table = found
             .asReversed()
-            .filter { it.startsWith(prefix = read) }
-            .firstNotNullOfOrNull { tableIn(text = it, width = row.size) }
+            .filter { it.startsWith(read) }
+            .firstNotNullOfOrNull { tableIn(it, row.size) }
             ?: return null
 
         val (header, all) = table
@@ -36,31 +36,30 @@ internal object TableSums {
         if (columns.isEmpty()) return null
 
         // A last row that is the sum of those above is the table's total, already there.
-        val above = all.dropLast(n = 1)
+        val above = all.dropLast(1)
 
         val isTotal = above.isNotEmpty() && columns.all { column ->
-            val sum = sumOf(rows = above, column = column)
+            val sum = sumOf(above, column)
 
             val last = valueOf(
-                row = all.last(),
-                column = column
+                all.last(),
+                column
             ) ?: 0.0
 
-            FigureValues.isSame(one = sum, other = last)
+            FigureValues.isSame(sum, last)
         }
 
         val rows = if (isTotal) above else all
 
         return columns.joinToString(prefix = PREFIX, separator = "; ") { column ->
-            "${header[column]} ${writtenOf(sum = sumOf(rows = rows, column = column))}"
+            "${header[column]} ${writtenOf(sumOf(rows, column))}"
         }
     }
 
-    private fun valueOf(row: List<String>, column: Int): Double? =
-        FigureValues.valueOf(written = row[column])
+    private fun valueOf(row: List<String>, column: Int): Double? = FigureValues.valueOf(row[column])
 
     private fun sumOf(rows: List<List<String>>, column: Int): Double = rows.sumOf { row ->
-        valueOf(row = row, column = column) ?: 0.0
+        valueOf(row, column) ?: 0.0
     }
 
     // The last table of [text] with [width] cells a line: its header and its rows.
@@ -69,12 +68,12 @@ internal object TableSums {
         var current = mutableListOf<List<String>>()
 
         text.lines().forEach { line ->
-            val cells = TableRow.cellsOf(line = line)
+            val cells = TableRow.cellsOf(line)
 
             if (cells == null) {
                 if (current.isNotEmpty()) tables += current
                 current = mutableListOf()
-            } else if (!TableRow.isDelimiterRow(line = line)) {
+            } else if (!TableRow.isDelimiterRow(line)) {
                 current += cells
             }
         }
@@ -85,7 +84,7 @@ internal object TableSums {
             rows.size >= 2 && rows.all { it.size == width }
         } ?: return null
 
-        return table.first() to table.drop(n = 1)
+        return table.first() to table.drop(1)
     }
 
     // To the cent, as the cells are written: 0.1 + 0.2 is 0.3, never 0.30000000000000004.

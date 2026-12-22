@@ -14,14 +14,14 @@ class WelcomeReducersTest {
     @Test
     fun `a successful open shows the vault and closes the form`() {
         assertEquals(
-            expected = busy.copy(
+            busy.copy(
                 isBusy = false,
                 openedVault = WelcomePreviewData.openedVault,
                 newVaultForm = null
             ),
-            actual = reduceOpenOutcome(
-                state = busy,
-                outcome = Outcome.Success(value = WelcomePreviewData.openedVault)
+            reduceOpenOutcome(
+                busy,
+                Outcome.Success(WelcomePreviewData.openedVault)
             )
         )
     }
@@ -29,10 +29,10 @@ class WelcomeReducersTest {
     @Test
     fun `a failed open keeps the form and shows the error`() {
         assertEquals(
-            expected = busy.copy(isBusy = false, error = VaultError.InvalidName),
-            actual = reduceOpenOutcome(
-                state = busy,
-                outcome = Outcome.Failure(error = VaultError.InvalidName)
+            busy.copy(isBusy = false, error = VaultError.InvalidName),
+            reduceOpenOutcome(
+                busy,
+                Outcome.Failure(VaultError.InvalidName)
             )
         )
     }

@@ -15,15 +15,14 @@ class FolderCards(private val naturalNameComparator: NaturalNameComparator) {
             .folders
             .filter {
                 it.parent == folder && !it.isRoot
-            }
-            .sortedWith(comparator = compareBy(comparator = naturalNameComparator) { it.name })
-            .map { FolderCard(path = it, kind = FolderCard.Kind.FOLDER) }
+            }.sortedWith(comparator = compareBy(naturalNameComparator) { it.name })
+            .map { FolderCard(it, FolderCard.Kind.FOLDER) }
 
         val notes = tree
             .notes
             .keys
             .filter { it.parent == folder }
-            .map { FolderCard(path = it, kind = FolderCard.Kind.NOTE) }
+            .map { FolderCard(it, FolderCard.Kind.NOTE) }
 
         val files = tree
             .attachments
@@ -33,13 +32,13 @@ class FolderCards(private val naturalNameComparator: NaturalNameComparator) {
                 val isImage = AttachmentKind.of(name = path.name) == AttachmentKind.IMAGE
 
                 FolderCard(
-                    path = path,
-                    kind = if (isImage) FolderCard.Kind.IMAGE else FolderCard.Kind.FILE
+                    path,
+                    if (isImage) FolderCard.Kind.IMAGE else FolderCard.Kind.FILE
                 )
             }
 
         val entries = (notes + files).sortedWith(
-            comparator = compareBy(comparator = naturalNameComparator) { card ->
+            compareBy(naturalNameComparator) { card ->
                 if (card.kind == FolderCard.Kind.NOTE) {
                     card.path.nameWithoutExtension
                 } else {

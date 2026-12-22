@@ -60,7 +60,7 @@ import app.notekea.resources.properties_add
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val NEW_QUERY = PieceContent.Query(text = FormatActions.QUERY_TEXT)
+private val NEW_QUERY = PieceContent.Query(FormatActions.QUERY_TEXT)
 
 /** The buttons [fit] leaves out of the bar, as items for the top of More: the links, the lists and the template. */
 @Composable
@@ -70,36 +70,36 @@ private fun overflowItems(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action = action)) }
+    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action)) }
 
     val links = listOf(
         moreItem(
-            icon = NotekeaIcons.NoteLink,
-            label = Res.string.format_note_link,
-            shortcutHint = platformConventions.shortcutLabel(
-                shortcut = platformConventions.noteLinkShortcut
+            NotekeaIcons.NoteLink,
+            Res.string.format_note_link,
+            platformConventions.shortcutLabel(
+                platformConventions.noteLinkShortcut
             )
         ) { onIntent(EditorIntent.OnNoteLinkRequest) },
         moreItem(
-            icon = NotekeaIcons.Tag,
-            label = Res.string.format_tag
+            NotekeaIcons.Tag,
+            Res.string.format_tag
         ) { onIntent(EditorIntent.OnTagRequest) }
     )
 
     val lists = listOf(
         moreItem(
-            icon = NotekeaIcons.Checklist,
-            label = Res.string.format_checklist
+            NotekeaIcons.Checklist,
+            Res.string.format_checklist
         ) { format(actions.checklist) },
         moreItem(
-            icon = NotekeaIcons.BulletList,
-            label = Res.string.format_bullet_list
+            NotekeaIcons.BulletList,
+            Res.string.format_bullet_list
         ) { format(actions.bulletList) },
         moreItem(
-            icon = NotekeaIcons.Template,
-            label = Res.string.format_template,
-            shortcutHint = platformConventions.shortcutLabel(
-                shortcut = platformConventions.templateShortcut
+            NotekeaIcons.Template,
+            Res.string.format_template,
+            platformConventions.shortcutLabel(
+                platformConventions.templateShortcut
             )
         ) { onIntent(EditorIntent.OnTemplateRequest) }
     )
@@ -121,55 +121,55 @@ internal fun MoreMenu(
     fit: ToolbarFit
 ) {
     val overflow = overflowItems(
-        fit = fit,
-        actions = actions,
-        platformConventions = platformConventions,
-        onIntent = onIntent
+        fit,
+        actions,
+        platformConventions,
+        onIntent
     )
 
-    val shortcut = platformConventions.shortcutLabel(shortcut = platformConventions.webLinkShortcut)
+    val shortcut = platformConventions.shortcutLabel(platformConventions.webLinkShortcut)
 
-    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action = action)) }
+    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action)) }
 
     NotekeaMenuButton(
-        icon = NotekeaIcons.More,
-        label = stringResource(resource = Res.string.format_more),
-        sections = overflow + listOf(
-            textItems(actions = actions, format = format),
+        NotekeaIcons.More,
+        stringResource(Res.string.format_more),
+        overflow + listOf(
+            textItems(actions, format),
             listOf(
                 moreItem(
-                    icon = NotekeaIcons.WebLink,
-                    label = Res.string.format_web_link,
-                    shortcutHint = shortcut
-                ) { onIntent(EditorIntent.OnPieceAdd(content = FormatActions.NEW_WEB_LINK)) },
+                    NotekeaIcons.WebLink,
+                    Res.string.format_web_link,
+                    shortcut
+                ) { onIntent(EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK)) },
                 moreItem(
-                    icon = NotekeaIcons.NumberedList,
-                    label = Res.string.format_numbered_list
+                    NotekeaIcons.NumberedList,
+                    Res.string.format_numbered_list
                 ) { format(actions.numberedList) }
             ),
-            insertItems(actions = actions, format = format, onIntent = onIntent),
-            listOf(addPropertyItem(choices = propertyChoices, onIntent = onIntent)),
+            insertItems(actions, format, onIntent),
+            listOf(addPropertyItem(propertyChoices, onIntent)),
             listOf(
                 moreItem(
-                    icon = NotekeaIcons.Quote,
-                    label = Res.string.format_quote
+                    NotekeaIcons.Quote,
+                    Res.string.format_quote
                 ) { format(actions.quote) },
                 moreItem(
-                    icon = NotekeaIcons.Divider,
-                    label = Res.string.format_divider
+                    NotekeaIcons.Divider,
+                    Res.string.format_divider
                 ) { format(FormatAction.Divider) },
-                tableItem(actions = actions, format = format),
+                tableItem(actions, format),
                 NotekeaMenuItem(
-                    label = stringResource(resource = Res.string.format_chart),
-                    onClick = { onIntent(EditorIntent.OnChartInsert) },
-                    icon = NotekeaIcons.Chart,
-                    supportingText = stringResource(resource = Res.string.format_chart_hint)
+                    stringResource(Res.string.format_chart),
+                    { onIntent(EditorIntent.OnChartInsert) },
+                    NotekeaIcons.Chart,
+                    supportingText = stringResource(Res.string.format_chart_hint)
                 ),
                 NotekeaMenuItem(
-                    label = stringResource(resource = Res.string.format_study_card),
-                    onClick = { onIntent(EditorIntent.OnCardOpen) },
-                    icon = NotekeaIcons.Study,
-                    supportingText = stringResource(resource = Res.string.format_study_card_hint)
+                    stringResource(Res.string.format_study_card),
+                    { onIntent(EditorIntent.OnCardOpen) },
+                    NotekeaIcons.Study,
+                    supportingText = stringResource(Res.string.format_study_card_hint)
                 )
             )
         ),
@@ -184,25 +184,25 @@ private fun insertItems(
     format: (FormatAction) -> Unit,
     onIntent: (EditorIntent) -> Unit
 ): List<NotekeaMenuItem> = listOf(
-    calloutItem(actions = actions, format = format),
-    codeBlockItem(onIntent = onIntent),
+    calloutItem(actions, format),
+    codeBlockItem(onIntent),
     NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_query),
-        onClick = { onIntent(EditorIntent.OnPieceAdd(content = NEW_QUERY)) },
-        icon = NotekeaIcons.Query,
-        supportingText = stringResource(resource = Res.string.format_query_hint)
+        stringResource(Res.string.format_query),
+        { onIntent(EditorIntent.OnPieceAdd(NEW_QUERY)) },
+        NotekeaIcons.Query,
+        supportingText = stringResource(Res.string.format_query_hint)
     ),
     NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_attach),
-        onClick = { onIntent(EditorIntent.OnAttachmentPick) },
-        icon = NotekeaIcons.AttachFile,
-        supportingText = stringResource(resource = Res.string.format_attach_hint)
+        stringResource(Res.string.format_attach),
+        { onIntent(EditorIntent.OnAttachmentPick) },
+        NotekeaIcons.AttachFile,
+        supportingText = stringResource(Res.string.format_attach_hint)
     ),
     NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_note_embed),
-        onClick = { onIntent(EditorIntent.OnNoteEmbedRequest) },
-        icon = NotekeaIcons.Note,
-        supportingText = stringResource(resource = Res.string.format_note_embed_hint)
+        stringResource(Res.string.format_note_embed),
+        { onIntent(EditorIntent.OnNoteEmbedRequest) },
+        NotekeaIcons.Note,
+        supportingText = stringResource(Res.string.format_note_embed_hint)
     )
 )
 
@@ -213,16 +213,16 @@ private fun textItems(
     format: (FormatAction) -> Unit
 ): List<NotekeaMenuItem> = listOf(
     moreItem(
-        icon = NotekeaIcons.Strikethrough,
-        label = Res.string.format_strikethrough
+        NotekeaIcons.Strikethrough,
+        Res.string.format_strikethrough
     ) { format(actions.strikethrough) },
     moreItem(
-        icon = NotekeaIcons.Highlight,
-        label = Res.string.format_highlight
+        NotekeaIcons.Highlight,
+        Res.string.format_highlight
     ) { format(actions.highlight) },
     moreItem(
-        icon = NotekeaIcons.InlineCode,
-        label = Res.string.format_inline_code
+        NotekeaIcons.InlineCode,
+        Res.string.format_inline_code
     ) { format(actions.inlineCode) }
 )
 
@@ -232,43 +232,43 @@ private fun addPropertyItem(
     choices: PropertyChoices,
     onIntent: (EditorIntent) -> Unit
 ): NotekeaMenuItem = NotekeaMenuItem(
-    label = stringResource(resource = Res.string.properties_add),
-    onClick = {},
-    icon = NotekeaIcons.AddRow,
-    items = addPropertySections(keys = choices.keys, custom = choices.custom, onIntent = onIntent)
+    stringResource(Res.string.properties_add),
+    {},
+    NotekeaIcons.AddRow,
+    items = addPropertySections(choices.keys, choices.custom, onIntent)
 )
 
 /** Callout: its types with their icons beside the menu, "Start folded" first, explained, so it is in view. */
 @Composable
 private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem {
     // Read when an item is clicked, never captured: the open menu may still hold the items of an earlier composition.
-    val isFolded = remember { mutableStateOf(value = false) }
+    val isFolded = remember { mutableStateOf(false) }
 
     val callouts = CalloutKind.entries.map { kind ->
         NotekeaMenuItem(
-            label = actions.calloutTitles.getValue(kind),
-            onClick = {
+            actions.calloutTitles.getValue(kind),
+            {
                 format(
-                    actions.callout(kind = kind, isFolded = isFolded.value)
+                    actions.callout(kind, isFolded.value)
                 )
             },
-            icon = calloutIcon(kind = kind)
+            calloutIcon(kind)
         )
     }
 
     val folded = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_callout_folded),
-        onClick = { isFolded.value = !isFolded.value },
-        supportingText = stringResource(resource = Res.string.format_callout_folded_hint),
+        stringResource(Res.string.format_callout_folded),
+        { isFolded.value = !isFolded.value },
+        supportingText = stringResource(Res.string.format_callout_folded_hint),
         isChecked = isFolded.value,
         keepsMenuOpen = true
     )
 
     return NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_callout),
-        onClick = {},
-        icon = NotekeaIcons.Callout,
-        supportingText = stringResource(resource = Res.string.format_callout_hint),
+        stringResource(Res.string.format_callout),
+        {},
+        NotekeaIcons.Callout,
+        supportingText = stringResource(Res.string.format_callout_hint),
         items = listOf(listOf(folded), callouts)
     )
 }
@@ -277,26 +277,26 @@ private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit):
 @Composable
 private fun codeBlockItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem {
     val add = { language: String ->
-        val code = PieceContent.Code(language = language, text = "")
-        onIntent(EditorIntent.OnPieceAdd(content = code))
+        val code = PieceContent.Code(language, "")
+        onIntent(EditorIntent.OnPieceAdd(code))
     }
 
     val plain = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_code_plain),
-        onClick = { add("") }
+        stringResource(Res.string.format_code_plain),
+        { add("") }
     )
 
     val languages = CodeLanguages.BY_NAME.map { (name, fence) ->
         NotekeaMenuItem(
-            label = name,
-            onClick = { add(fence) }
+            name,
+            { add(fence) }
         )
     }
 
     return NotekeaMenuItem(
-        label = stringResource(resource = Res.string.format_code_block),
-        onClick = {},
-        icon = NotekeaIcons.CodeBlock,
+        stringResource(Res.string.format_code_block),
+        {},
+        NotekeaIcons.CodeBlock,
         items = listOf(listOf(plain), languages)
     )
 }
@@ -307,25 +307,25 @@ private fun tableItem(
     actions: FormatActions,
     format: (FormatAction) -> Unit
 ): NotekeaMenuItem = NotekeaMenuItem(
-    label = stringResource(resource = Res.string.format_table),
-    onClick = {},
-    icon = NotekeaIcons.Table,
+    stringResource(Res.string.format_table),
+    {},
+    NotekeaIcons.Table,
     submenu = { onChosen ->
         fun pick(columns: Int, rows: Int) {
             onChosen()
 
             format(
-                actions.table(columns = columns, rows = rows)
+                actions.table(columns, rows)
             )
         }
 
         NotekeaGridSizePicker(
-            columns = FormatActions.TABLE_MAX_COLUMNS,
-            rows = FormatActions.TABLE_MAX_ROWS,
-            label = { columns, rows ->
+            FormatActions.TABLE_MAX_COLUMNS,
+            FormatActions.TABLE_MAX_ROWS,
+            { columns, rows ->
                 stringResource(Res.string.format_table_size, columns, rows)
             },
-            onPick = { columns, rows -> pick(columns, rows) }
+            { columns, rows -> pick(columns, rows) }
         )
     }
 )
@@ -337,10 +337,10 @@ private fun moreItem(
     shortcutHint: String? = null,
     onClick: () -> Unit
 ): NotekeaMenuItem = NotekeaMenuItem(
-    label = stringResource(resource = label),
-    onClick = onClick,
-    icon = icon,
-    shortcutHint = shortcutHint
+    stringResource(label),
+    onClick,
+    icon,
+    shortcutHint
 )
 
 @Preview
@@ -348,11 +348,11 @@ private fun moreItem(
 private fun MoreMenuPreview() {
     NotekeaPreviewThemes {
         MoreMenu(
-            actions = formatActions(),
-            propertyChoices = PropertyChoices(),
-            platformConventions = EditorPreviewData.platformConventions,
-            onIntent = {},
-            fit = ToolbarFit.TEXT_ONLY
+            formatActions(),
+            PropertyChoices(),
+            EditorPreviewData.platformConventions,
+            {},
+            ToolbarFit.TEXT_ONLY
         )
     }
 }

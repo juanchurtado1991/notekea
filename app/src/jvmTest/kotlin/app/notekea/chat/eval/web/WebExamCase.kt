@@ -1,7 +1,7 @@
 package app.notekea.chat.eval.web
 
 /**
- * One task of a web exam (`docs/eval-web-blind.md`): the [task] as the person writes it, its [kind], how its turn
+ * One task of a web exam (`docs/eval.md`, "Web exams"): the [task] as the person writes it, its [kind], how its turn
  * must end, what its answer must hold and must lack, and the pages the expectations were read from. Graded by the
  * code, as the chat's blind pool is.
  */

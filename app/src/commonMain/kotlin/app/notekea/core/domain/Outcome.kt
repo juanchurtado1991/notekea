@@ -17,7 +17,7 @@ sealed class Outcome<out T, out E> {
 
     /** This outcome with [transform] applied to its value; a failure stays as it is. */
     inline fun <R> map(transform: (T) -> R): Outcome<R, E> = when (this) {
-        is Success -> Success(value = transform(value))
+        is Success -> Success(transform(value))
         is Failure -> this
     }
 }

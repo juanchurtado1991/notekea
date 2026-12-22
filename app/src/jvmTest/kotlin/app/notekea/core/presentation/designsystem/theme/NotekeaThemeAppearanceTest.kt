@@ -32,13 +32,13 @@ class NotekeaThemeAppearanceTest {
         }
 
         assertEquals(
-            expected = listOf(
-                ColorThemeSchemes.of(theme = ColorTheme.FOREST, darkTheme = true),
-                ColorThemeSchemes.of(theme = ColorTheme.GRAPHITE, darkTheme = false),
-                ColorThemeSchemes.of(theme = ColorTheme.SEPIA, darkTheme = true),
-                ColorThemeSchemes.of(theme = ColorTheme.SKY, darkTheme = false)
+            listOf(
+                ColorThemeSchemes.of(ColorTheme.FOREST, true),
+                ColorThemeSchemes.of(ColorTheme.GRAPHITE, false),
+                ColorThemeSchemes.of(ColorTheme.SEPIA, true),
+                ColorThemeSchemes.of(ColorTheme.SKY, false)
             ),
-            actual = drawn
+            drawn
         )
     }
 
@@ -46,7 +46,7 @@ class NotekeaThemeAppearanceTest {
         var scheme: ColorScheme? = null
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 CompositionLocalProvider(
                     LocalAppearance provides appearance,
                     LocalSystemDarkTheme provides isSystemDark

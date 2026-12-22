@@ -40,15 +40,14 @@ internal data class EvalTool(
         val required = named + kind.needs.map { "\"${it.written}\"" }
 
         return "{\"type\":\"object\",\"properties\":{" +
-            (listOfNotNull(leading) + properties).joinToString(separator = ",") +
+            (listOfNotNull(leading) + properties).joinToString(",") +
             "},\"required\":[" +
-            required.joinToString(separator = ",") +
+            required.joinToString(",") +
             "],\"additionalProperties\":false}"
     }
 
     private companion object {
-        const val NOTES_SCHEMA =
-            "\"notes\":{\"type\":\"array\",\"maxItems\":12,\"items\":{\"type\":\"string\"}}"
+        const val NOTES_SCHEMA = "\"notes\":{\"type\":\"array\",\"maxItems\":12,\"items\":{\"type\":\"string\"}}"
     }
 }
 
@@ -56,74 +55,74 @@ internal data class EvalTool(
 internal object EvalTools {
     val ALL = listOf(
         EvalTool(
-            kind = ActionKind.FIND_NOTES,
-            description = "List notes chosen by the values of their properties (rating, status, finished, " +
+            ActionKind.FIND_NOTES,
+            "List notes chosen by the values of their properties (rating, status, finished, " +
                 "dates, author), never by topic. request: the request.",
-            fields = listOf(REQUEST)
+            listOf(REQUEST)
         ),
         EvalTool(
-            kind = ActionKind.WRITE_FROM_NOTES,
-            description = "Write a new note from other notes or documents (a summary, a comparison, a table, " +
+            ActionKind.WRITE_FROM_NOTES,
+            "Write a new note from other notes or documents (a summary, a comparison, a table, " +
                 "a plan). title; text: what to write; the notes to read: notes, folder, tag or note.",
-            fields = listOf(TITLE, TEXT, NOTES, FOLDER, TAG, NOTE)
+            listOf(TITLE, TEXT, NOTES, FOLDER, TAG, NOTE)
         ),
         EvalTool(
-            kind = ActionKind.SHOW_TASKS,
-            description = "Show tasks. folder, tag and period (overdue, today, this week, later, no date, " +
+            ActionKind.SHOW_TASKS,
+            "Show tasks. folder, tag and period (overdue, today, this week, later, no date, " +
                 "done) are optional.",
-            fields = listOf(FOLDER, TAG, PERIOD)
+            listOf(FOLDER, TAG, PERIOD)
         ),
-        EvalTool(kind = ActionKind.LIST_UNTAGGED, description = "List the notes without tags."),
+        EvalTool(ActionKind.LIST_UNTAGGED, "List the notes without tags."),
         EvalTool(
-            kind = ActionKind.LIST_BROKEN_LINKS,
-            description = "List the links to notes that do not exist."
+            ActionKind.LIST_BROKEN_LINKS,
+            "List the links to notes that do not exist."
         ),
         EvalTool(
-            kind = ActionKind.OPEN_NOTE,
-            description = "Open a note. text: a heading to go to, optional.",
-            fields = listOf(NOTE, TEXT)
+            ActionKind.OPEN_NOTE,
+            "Open a note. text: a heading to go to, optional.",
+            listOf(NOTE, TEXT)
         ),
-        EvalTool(kind = ActionKind.OPEN_TODAY, description = "Open today's daily note."),
+        EvalTool(ActionKind.OPEN_TODAY, "Open today's daily note."),
         EvalTool(
-            kind = ActionKind.SEARCH,
-            description = "Find words in the notes, the notes about a topic or the notes linking to a note. " +
+            ActionKind.SEARCH,
+            "Find words in the notes, the notes about a topic or the notes linking to a note. " +
                 "text: the words to find.",
-            fields = listOf(TEXT)
+            listOf(TEXT)
         ),
         EvalTool(
-            kind = ActionKind.SHOW_PANEL,
-            description = "Show a panel: files, outline, related, backlinks, chat, graph, tasks, query or " +
+            ActionKind.SHOW_PANEL,
+            "Show a panel: files, outline, related, backlinks, chat, graph, tasks, query or " +
                 "bookmarks.",
-            fields = listOf(PANEL)
+            listOf(PANEL)
         ),
-        EvalTool(kind = ActionKind.SPLIT_PANE, description = "Split the editor in two panes."),
+        EvalTool(ActionKind.SPLIT_PANE, "Split the editor in two panes."),
         EvalTool(
-            kind = ActionKind.CLOSE_OTHER_TABS,
-            description = "Close every tab but the current one."
-        ),
-        EvalTool(
-            kind = ActionKind.TOGGLE_SOURCE,
-            description = "Show the note as written in Markdown, or back."
+            ActionKind.CLOSE_OTHER_TABS,
+            "Close every tab but the current one."
         ),
         EvalTool(
-            kind = ActionKind.SET_THEME,
-            description = "Change the color theme.",
-            fields = listOf(THEME)
+            ActionKind.TOGGLE_SOURCE,
+            "Show the note as written in Markdown, or back."
         ),
         EvalTool(
-            kind = ActionKind.CREATE_NOTE,
-            description = "Create a note. title; folder, template and text (what to write in it) are optional.",
-            fields = listOf(TITLE, FOLDER, TEMPLATE, TEXT)
+            ActionKind.SET_THEME,
+            "Change the color theme.",
+            listOf(THEME)
         ),
         EvalTool(
-            kind = ActionKind.MAKE_CARDS,
-            description = "Make study cards (flashcards) from a note and add them to it.",
-            fields = listOf(NOTE)
+            ActionKind.CREATE_NOTE,
+            "Create a note. title; folder, template and text (what to write in it) are optional.",
+            listOf(TITLE, FOLDER, TEMPLATE, TEXT)
         ),
         EvalTool(
-            kind = ActionKind.CLIP_URL,
-            description = "Save a web page as a note. url: an http or https address the request writes.",
-            fields = listOf(URL)
+            ActionKind.MAKE_CARDS,
+            "Make study cards (flashcards) from a note and add them to it.",
+            listOf(NOTE)
+        ),
+        EvalTool(
+            ActionKind.CLIP_URL,
+            "Save a web page as a note. url: an http or https address the request writes.",
+            listOf(URL)
         )
     ) + EvalChangeTools.ALL
 
@@ -137,25 +136,25 @@ internal object EvalTools {
 
     /** [tools] as the model's own format takes them (`tools` of the request). */
     fun native(tools: List<EvalTool>): String = tools.joinToString(
-        separator = ",",
-        prefix = "[",
-        postfix = "]"
+        ",",
+        "[",
+        "]"
     ) {
         "{\"type\":\"function\",\"function\":{\"name\":\"${it.name}\",\"description\":" +
-            "\"${it.description.replace(oldValue = "\"", newValue = "\\\"")}\",\"parameters\":${it.schema()}}}"
+            "\"${it.description.replace("\"", "\\\"")}\",\"parameters\":${it.schema()}}}"
     }
 
     /** One call in our JSON: the name of one of [tools], then only that tool's fields. */
     fun call(tools: List<EvalTool>): String = tools.joinToString(
-        separator = ",",
-        prefix = "{\"anyOf\":[",
-        postfix = "]}"
-    ) { it.schema(leading = "\"$NAMED\":{\"const\":\"${it.name}\"}") }
+        ",",
+        "{\"anyOf\":[",
+        "]}"
+    ) { it.schema("\"$NAMED\":{\"const\":\"${it.name}\"}") }
 
     /** [tools] as lines of a prompt, for our JSON: what the model's own format writes by itself. */
     fun listed(tools: List<EvalTool>): String = tools.joinToString(
-        separator = "\n",
-        prefix = "Reply with JSON: \"$NAMED\", the tool, and its fields.\nTools:\n"
+        "\n",
+        "Reply with JSON: \"$NAMED\", the tool, and its fields.\nTools:\n"
     ) { tool ->
         val fields = tool.fields.joinToString {
             it.written + if (it in tool.kind.needs) "" else "?"
@@ -169,64 +168,64 @@ internal object EvalTools {
 private object EvalChangeTools {
     val ALL = listOf(
         EvalTool(
-            kind = ActionKind.NOTES_FROM_TEXT,
-            description = "Turn a long text pasted in the request into notes. folder: a short name for them.",
-            fields = listOf(FOLDER)
+            ActionKind.NOTES_FROM_TEXT,
+            "Turn a long text pasted in the request into notes. folder: a short name for them.",
+            listOf(FOLDER)
         ),
         EvalTool(
-            kind = ActionKind.APPEND_TEXT,
-            description = "Add text to the end of a note. note: empty for today's daily note.",
-            fields = listOf(NOTE, TEXT)
+            ActionKind.APPEND_TEXT,
+            "Add text to the end of a note. note: empty for today's daily note.",
+            listOf(NOTE, TEXT)
         ),
         EvalTool(
-            kind = ActionKind.SET_PROPERTY,
-            description = "Set a property of a note, of several notes or of every note in a folder.",
-            fields = listOf(PROPERTY, VALUE, NOTE, NOTES, FOLDER)
+            ActionKind.SET_PROPERTY,
+            "Set a property of a note, of several notes or of every note in a folder.",
+            listOf(PROPERTY, VALUE, NOTE, NOTES, FOLDER)
         ),
         EvalTool(
-            kind = ActionKind.ADD_TAG,
-            description = "Add a tag (never a property) to a note, to several notes or to every note in a folder.",
-            fields = listOf(TAG, NOTE, NOTES, FOLDER)
+            ActionKind.ADD_TAG,
+            "Add a tag (never a property) to a note, to several notes or to every note in a folder.",
+            listOf(TAG, NOTE, NOTES, FOLDER)
         ),
         EvalTool(
-            kind = ActionKind.ADD_TASK,
-            description = "Add a task to a note (empty for today's daily note). due: YYYY-MM-DD, optional.",
-            fields = listOf(TEXT, NOTE, DUE)
+            ActionKind.ADD_TASK,
+            "Add a task to a note (empty for today's daily note). due: YYYY-MM-DD, optional.",
+            listOf(TEXT, NOTE, DUE)
         ),
         EvalTool(
-            kind = ActionKind.COMPLETE_TASK,
-            description = "Mark a task of a note as done. text: the task.",
-            fields = listOf(NOTE, TEXT)
+            ActionKind.COMPLETE_TASK,
+            "Mark a task of a note as done. text: the task.",
+            listOf(NOTE, TEXT)
         ),
         EvalTool(
-            kind = ActionKind.LINK_NOTES,
-            description = "Link a note to another. target: the note to link to.",
-            fields = listOf(NOTE, TARGET)
+            ActionKind.LINK_NOTES,
+            "Link a note to another. target: the note to link to.",
+            listOf(NOTE, TARGET)
         ),
         EvalTool(
-            kind = ActionKind.BOOKMARK,
-            description = "Bookmark a note or a folder.",
-            fields = listOf(NOTE, FOLDER)
+            ActionKind.BOOKMARK,
+            "Bookmark a note or a folder.",
+            listOf(NOTE, FOLDER)
         ),
         EvalTool(
-            kind = ActionKind.CREATE_FOLDER,
-            description = "Create a folder.",
-            fields = listOf(FOLDER)
+            ActionKind.CREATE_FOLDER,
+            "Create a folder.",
+            listOf(FOLDER)
         ),
         EvalTool(
-            kind = ActionKind.RENAME,
-            description = "Rename a note or a folder. title: the new name.",
-            fields = listOf(NOTE, FOLDER, TITLE)
+            ActionKind.RENAME,
+            "Rename a note or a folder. title: the new name.",
+            listOf(NOTE, FOLDER, TITLE)
         ),
         EvalTool(
-            kind = ActionKind.MOVE,
-            description = "Move a note, several notes or a folder's notes. target: the folder to move to.",
-            fields = listOf(NOTE, NOTES, FOLDER, TARGET)
+            ActionKind.MOVE,
+            "Move a note, several notes or a folder's notes. target: the folder to move to.",
+            listOf(NOTE, NOTES, FOLDER, TARGET)
         ),
         EvalTool(
-            kind = ActionKind.TRASH,
-            description = "Move a note, several notes or a folder to the trash; a plain \"delete\" is this.",
-            fields = listOf(NOTE, NOTES, FOLDER)
+            ActionKind.TRASH,
+            "Move a note, several notes or a folder to the trash; a plain \"delete\" is this.",
+            listOf(NOTE, NOTES, FOLDER)
         )
     )
 }

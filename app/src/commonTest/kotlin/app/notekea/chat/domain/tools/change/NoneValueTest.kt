@@ -15,35 +15,34 @@ import kotlin.test.assertEquals
 class NoneValueTest {
     private suspend fun said(task: String): String {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Home.md")),
-            task = task,
-            openNote = null
+            VAULT,
+            listOf(entry("Home.md")),
+            task,
+            null
         )
 
         return ChangeTools
             .setProperty
             .run(
                 call = ToolCall(
-                    name = ChangeTools.setProperty.name,
-                    arguments = mapOf("notes" to "Home", "property" to "priority", "value" to "none")
+                    ChangeTools.setProperty.name,
+                    mapOf("notes" to "Home", "property" to "priority", "value" to "none")
                 ),
                 context = context
-            )
-            .forModel
-            .substringBefore(delimiter = ".")
+            ).forModel
+            .substringBefore(".")
     }
 
     @Test
     fun `a none the task writes is the value, one it does not write is no value`() = runTest {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "set_property: added",
                 "set_property: not added, the value \"none\" says no value"
             ),
-            actual = listOf(
-                said(task = "set the priority of Home to none"),
-                said(task = "set a priority on Home")
+            listOf(
+                said("set the priority of Home to none"),
+                said("set a priority on Home")
             )
         )
     }

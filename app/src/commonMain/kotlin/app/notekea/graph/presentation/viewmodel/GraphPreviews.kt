@@ -28,25 +28,23 @@ internal class GraphPreviews(
             .orEmpty()
 
         return GraphPreview(
-            path = path,
-            name = path.nameWithoutExtension,
-            folder = GraphNode(path = path, links = 0).folder,
-            snippet = snippetOf(body = body),
-            connected = connectedTo(path = path, lines = lines),
-            suggested = suggested
+            path,
+            path.nameWithoutExtension,
+            GraphNode(path, 0).folder,
+            snippetOf(body),
+            connectedTo(path, lines),
+            suggested
         )
     }
 
     private fun snippetOf(body: String): String = body
         .lineSequence()
         .filter {
-            it.isNotBlank() && !LineMarks.of(line = it).isHeadingOrTag
-        }
-        .take(n = SNIPPET_LINES)
+            it.isNotBlank() && !LineMarks.of(it).isHeadingOrTag
+        }.take(n = SNIPPET_LINES)
         .joinToString(separator = " ") {
-            markdownLineStripper.strip(line = it, ranges = emptyList()).text
-        }
-        .take(n = MAX_SNIPPET)
+            markdownLineStripper.strip(it, emptyList()).text
+        }.take(MAX_SNIPPET)
 
     private companion object {
         const val MAX_SNIPPET = 220

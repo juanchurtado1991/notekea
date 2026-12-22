@@ -23,15 +23,15 @@ import kotlin.test.assertTrue
 class EditorBlockClickTest {
     @Test
     fun `a click on a line of a drawn list puts the cursor on that line`() = runComposeUiTest {
-        val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
+        val buffer = TextFieldState(BODY, TextRange(0))
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = NOTE)),
-                    buffer = buffer,
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = {}
+                    EditorState(RelativePath(NOTE)),
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    {}
                 )
             }
         }
@@ -48,8 +48,8 @@ class EditorBlockClickTest {
         }
 
         assertTrue(
-            actual = buffer.selection.collapsed && buffer.selection.start in line,
-            message = "The cursor is at ${buffer.selection}, the line clicked is $line"
+            buffer.selection.collapsed && buffer.selection.start in line,
+            "The cursor is at ${buffer.selection}, the line clicked is $line"
         )
     }
 
@@ -58,7 +58,8 @@ class EditorBlockClickTest {
         const val NOTE = "Recipes/Arepas.md"
 
         const val BODY =
-            "# Arepas\n\n- Mix the corn flour\n- Add the warm water\n- Knead the dough\n- Rest it\n- Shape the arepas\n" +
+            "# Arepas\n\n- Mix the corn flour\n- Add the warm water\n- Knead the dough\n- Rest it\n- Shape the " +
+                "arepas\n" +
                 "- Grill both sides\n- $CLICKED\n- Fill with cheese\n"
     }
 }

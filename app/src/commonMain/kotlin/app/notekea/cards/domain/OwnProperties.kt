@@ -9,17 +9,17 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
  */
 internal object OwnProperties {
     /** The index of the line that closes the properties of [lines]; 0 in a note with no properties. */
-    fun endOf(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines = lines) ?: 0
+    fun endOf(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines) ?: 0
 
     /** The indexes of [lines] that write one of those properties; none in a note with no properties. */
     fun of(lines: List<String>): Set<Int> {
-        val end = endOf(lines = lines)
+        val end = endOf(lines)
         var isOwn = false
 
         // A line with no name of its own goes on with the property above it: an item of its list.
-        return (1 until end).filterTo(destination = HashSet()) { index ->
+        return (1 until end).filterTo(HashSet()) { index ->
             val name = NAME
-                .find(input = lines[index])
+                .find(lines[index])
                 ?.groupValues
                 ?.get(index = 1)
 
@@ -28,5 +28,5 @@ internal object OwnProperties {
         }
     }
 
-    private val NAME = Regex(pattern = "^([\\w-]+)\\s*:")
+    private val NAME = Regex("^([\\w-]+)\\s*:")
 }

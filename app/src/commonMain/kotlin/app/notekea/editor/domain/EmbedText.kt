@@ -11,14 +11,15 @@ import app.notekea.core.notes.domain.links.LinkResolver
  * the rule of [LinkResolver.wikiTarget]; a `width` is kept as `|300`.
  */
 class EmbedText(files: Collection<RelativePath>) {
-    private val resolver = LinkResolver(notePaths = emptyList(), attachmentPaths = files)
+    private val resolver = LinkResolver(emptyList(), files)
 
     fun of(path: RelativePath, width: Int? = null): String {
-        val target = resolver.wikiTarget(path = path)
+        val target = resolver.wikiTarget(path)
 
-        val size = width?.let {
-            MarkdownSyntax.LINK_LABEL_SEPARATOR + it
-        }.orEmpty()
+        val size = width
+            ?.let {
+                MarkdownSyntax.LINK_LABEL_SEPARATOR + it
+            }.orEmpty()
 
         return MarkdownPatterns.WIKI_EMBED_OPEN + target + size +
             MarkdownSyntax.WIKI_LINK_CLOSE

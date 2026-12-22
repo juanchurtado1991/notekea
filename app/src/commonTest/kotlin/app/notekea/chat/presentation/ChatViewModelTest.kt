@@ -54,263 +54,274 @@ class ChatViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a question is answered with its sources, kept in the history, and the field empties`() =
-        runTest(
-            testDispatcher
-        ) {
-            indexed(path = AREPAS, body = AREPAS_BODY)
+    fun `a question is answered with its sources, kept in the history, and the field empties`() = runTest(
+        testDispatcher
+    ) {
+        indexed(AREPAS, AREPAS_BODY)
 
-            looked(query = "dough", note = "Arepas", answer = DOUGH)
+        looked("dough", "Arepas", DOUGH)
 
-            val viewModel = started()
+        val viewModel = started()
 
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "What goes in the dough?"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnQuestionChange("What goes in the dough?"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
 
-            val entry = viewModel.state.value.entries.single()
+        val entry = viewModel.state.value.entries
+            .single()
 
-            assertEquals(
-                expected = listOf(TurnOutcome.ANSWERED, DOUGH, AREPAS, ""),
-                actual = listOf(
-                    entry.outcome,
-                    entry.answer,
-                    entry.sources.single().note,
-                    viewModel.state.value.question
-                )
+        assertEquals(
+            listOf(TurnOutcome.ANSWERED, DOUGH, AREPAS, ""),
+            listOf(
+                entry.outcome,
+                entry.answer,
+                entry.sources.single().note,
+                viewModel.state.value.question
             )
+        )
 
-            assertEquals(
-                expected = "What goes in the dough?",
-                actual = history.turns.getValue(VAULT).single().question
-            )
-        }
+        assertEquals(
+            "What goes in the dough?",
+            history.turns
+                .getValue(VAULT)
+                .single()
+                .question
+        )
+    }
 
     @Test
-    fun `Copy chat puts each question, its answer and the passages it read on the clipboard`() =
-        runTest(
-            testDispatcher
-        ) {
-            indexed(path = AREPAS, body = AREPAS_BODY)
+    fun `Copy chat puts each question, its answer and the passages it read on the clipboard`() = runTest(
+        testDispatcher
+    ) {
+        indexed(AREPAS, AREPAS_BODY)
 
-            looked(query = "dough", note = "Arepas", answer = DOUGH)
+        looked("dough", "Arepas", DOUGH)
 
-            val viewModel = started()
+        val viewModel = started()
 
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "What goes in the dough?"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
-            viewModel.onIntent(intent = ChatIntent.OnCopyChat)
+        viewModel.onIntent(ChatIntent.OnQuestionChange("What goes in the dough?"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnCopyChat)
 
-            val copied = clipboard.copied.single()
+        val copied = clipboard.copied.single()
 
-            assertEquals(
-                expected = listOf(true, true, true),
-                actual = listOf(
-                    "## What goes in the dough?" in copied,
-                    DOUGH in copied,
-                    "[1] Recipes/Arepas.md: $AREPAS_BODY" in copied
-                )
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                "## What goes in the dough?" in copied,
+                DOUGH in copied,
+                "[1] Recipes/Arepas.md: $AREPAS_BODY" in copied
             )
-        }
+        )
+    }
 
     @Test
-    fun `without a model the chat cannot send, offers the settings, and looks again when shown`() =
-        runTest(
-            testDispatcher
-        ) {
-            engine.readiness = Outcome.Failure(error = LlmError.NoModel)
-            val viewModel = started()
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "Hi"))
-            advanceUntilIdle()
+    fun `without a model the chat cannot send, offers the settings, and looks again when shown`() = runTest(
+        testDispatcher
+    ) {
+        engine.readiness = Outcome.Failure(LlmError.NoModel)
+        val viewModel = started()
+        viewModel.onIntent(ChatIntent.OnQuestionChange("Hi"))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = ModelReadiness.NO_MODEL to false,
-                actual = viewModel.state.value.model to viewModel.state.value.canSend
-            )
+        assertEquals(
+            ModelReadiness.NO_MODEL to false,
+            viewModel.state.value.model to viewModel.state.value.canSend
+        )
 
-            viewModel.onIntent(intent = ChatIntent.OnModelSettingsOpen)
+        viewModel.onIntent(ChatIntent.OnModelSettingsOpen)
 
-            assertEquals(
-                expected = ChatEffect.OpenModelSettings,
-                actual = viewModel.effects.first()
-            )
+        assertEquals(
+            ChatEffect.OpenModelSettings,
+            viewModel.effects.first()
+        )
 
-            engine.readiness = Outcome.Success(value = LlmModelInfo(tier = ModelTier.COMPACT))
-            viewModel.onIntent(intent = ChatIntent.OnShown)
-            advanceUntilIdle()
+        engine.readiness = Outcome.Success(LlmModelInfo(ModelTier.COMPACT))
+        viewModel.onIntent(ChatIntent.OnShown)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = ModelReadiness.READY to ModelTier.COMPACT,
-                actual = viewModel.state.value.model to viewModel.state.value.tier
-            )
-        }
-
-    @Test
-    fun `This note asks only the open note, and a citation opens its passage`() =
-        runTest(testDispatcher) {
-            indexed(path = AREPAS, body = AREPAS_BODY)
-
-            indexed(path = BEANS, body = BEANS_BODY)
-
-            looked(
-                query = "flour",
-                note = "Black beans",
-                answer = "The Black beans note says to soak them overnight [1]."
-            )
-
-            val viewModel = started()
-
-            viewModel.onIntent(intent = ChatIntent.OnActiveNoteChange(path = BEANS))
-            viewModel.onIntent(intent = ChatIntent.OnScopeSelect(scope = ChatScope.NOTE))
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "flour beans"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
-
-            val entry = viewModel.state.value.entries.single()
-
-            assertEquals(
-                expected = listOf(BEANS) to "Black beans",
-                actual = entry.sources.map { it.note } to entry.scopeName
-            )
-
-            // The search of the note's turn sees only the open note: no prompt holds the arepas' corn.
-            assertFalse(
-                actual = engine.generated.any { messages ->
-                    messages.any {
-                        "corn" in it.text
-                    }
-                }
-            )
-
-            viewModel.onIntent(intent = ChatIntent.OnSourceClick(source = entry.sources.single()))
-
-            assertEquals(
-                expected = ChatEffect.Reveal(note = BEANS, range = BEANS_BODY.indices),
-                actual = viewModel.effects.first()
-            )
-        }
+        assertEquals(
+            ModelReadiness.READY to ModelTier.COMPACT,
+            viewModel.state.value.model to viewModel.state.value.tier
+        )
+    }
 
     @Test
-    fun `a failing model shows on the question and on the chat, and Retry asks again`() =
-        runTest(testDispatcher) {
-            indexed(path = AREPAS, body = AREPAS_BODY)
+    fun `This note asks only the open note, and a citation opens its passage`() = runTest(testDispatcher) {
+        indexed(AREPAS, AREPAS_BODY)
 
-            val viewModel = started()
-            engine.failure = LlmError.EngineFailed
+        indexed(BEANS, BEANS_BODY)
 
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "Flour?"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
+        looked(
+            "flour",
+            "Black beans",
+            "The Black beans note says to soak them overnight [1]."
+        )
 
-            val failed = viewModel.state.value.entries.single()
+        val viewModel = started()
 
-            assertEquals(
-                expected = TurnOutcome.FAILED to ModelReadiness.FAILED,
-                actual = failed.outcome to viewModel.state.value.model
-            )
+        viewModel.onIntent(ChatIntent.OnActiveNoteChange(BEANS))
+        viewModel.onIntent(ChatIntent.OnScopeSelect(ChatScope.NOTE))
+        viewModel.onIntent(ChatIntent.OnQuestionChange("flour beans"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
 
-            engine.failure = null
+        val entry = viewModel.state.value.entries
+            .single()
 
-            engine.reply = { messages ->
-                val isRoute = messages.first().text.startsWith(prefix = ROUTER)
-                if (isRoute) TALK else "Corn flour [1]."
-            }
+        assertEquals(
+            listOf(BEANS) to "Black beans",
+            entry.sources.map { it.note } to entry.scopeName
+        )
 
-            viewModel.onIntent(intent = ChatIntent.OnRetry(id = failed.id))
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = listOf(TurnOutcome.ANSWERED),
-                actual = viewModel.state.value.entries.map { it.outcome }
-            )
-        }
-
-    @Test
-    fun `the history comes back when the chat opens, and Clear history empties it`() =
-        runTest(testDispatcher) {
-            history.turns[VAULT] = listOf(
-                ChatTurn(
-                    question = "Old question",
-                    scope = ChatScope.VAULT,
-                    outcome = TurnOutcome.NOT_FOUND,
-                    answer = "",
-                    sources = emptyList(),
-                    scopeName = null
-                )
-            )
-
-            val viewModel = started()
-
-            assertEquals(
-                expected = listOf("Old question"),
-                actual = viewModel.state.value.entries.map { it.question }
-            )
-
-            viewModel.onIntent(intent = ChatIntent.OnClearHistory)
-            advanceUntilIdle()
-
-            assertTrue(actual = viewModel.state.value.entries.isEmpty() && VAULT !in history.turns)
-        }
-
-    @Test
-    fun `a request to write is proposed on a card, done with Do it and taken back with Undo`() =
-        runTest(
-            testDispatcher
-        ) {
-            val calls = ArrayDeque(elements = listOf(CREATE, PROPOSE))
-
-            engine.reply = { messages ->
-                val asked = messages.first().text
-
-                when {
-                    asked.startsWith(prefix = ROUTER) -> WRITE
-                    asked.startsWith(prefix = CALLS) -> calls.removeFirst()
-                    else -> "A short note."
+        // The search of the note's turn sees only the open note: no prompt holds the arepas' corn.
+        assertFalse(
+            engine.generated.any { messages ->
+                messages.any {
+                    "corn" in it.text
                 }
             }
+        )
 
-            val viewModel = started()
+        viewModel.onIntent(ChatIntent.OnSourceClick(entry.sources.single()))
 
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "create a note Groceries"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
+        assertEquals(
+            ChatEffect.Reveal(BEANS, BEANS_BODY.indices),
+            viewModel.effects.first()
+        )
+    }
 
-            val proposed = viewModel.state.value.entries.last()
+    @Test
+    fun `a failing model shows on the question and on the chat, and Retry asks again`() = runTest(testDispatcher) {
+        indexed(AREPAS, AREPAS_BODY)
 
-            val step = proposed.action?.steps?.single()
+        val viewModel = started()
+        engine.failure = LlmError.EngineFailed
 
-            viewModel.onIntent(intent = ChatIntent.OnActionConfirm(id = proposed.id))
-            advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnQuestionChange("Flour?"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
 
-            val done = viewModel.state.value.entries.last().action?.status
+        val failed = viewModel.state.value.entries
+            .single()
 
-            viewModel.onIntent(intent = ChatIntent.OnActionUndo(id = proposed.id))
-            advanceUntilIdle()
+        assertEquals(
+            TurnOutcome.FAILED to ModelReadiness.FAILED,
+            failed.outcome to viewModel.state.value.model
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    ActionStatus.PROPOSED,
-                    "Groceries",
-                    ActionStatus.DONE,
-                    ActionStatus.UNDONE,
-                    1
-                ),
-                actual = listOf(
-                    proposed.action?.status,
-                    step?.title,
-                    done,
-                    viewModel.state.value.entries.last().action?.status,
-                    runner.undone.size
-                )
-            )
+        engine.failure = null
+
+        engine.reply = { messages ->
+            val isRoute = messages.first().text.startsWith(ROUTER)
+            if (isRoute) TALK else "Corn flour [1]."
         }
+
+        viewModel.onIntent(ChatIntent.OnRetry(failed.id))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(TurnOutcome.ANSWERED),
+            viewModel.state.value.entries
+                .map { it.outcome }
+        )
+    }
+
+    @Test
+    fun `the history comes back when the chat opens, and Clear history empties it`() = runTest(testDispatcher) {
+        history.turns[VAULT] = listOf(
+            ChatTurn(
+                "Old question",
+                ChatScope.VAULT,
+                TurnOutcome.NOT_FOUND,
+                "",
+                emptyList(),
+                null
+            )
+        )
+
+        val viewModel = started()
+
+        assertEquals(
+            listOf("Old question"),
+            viewModel.state.value.entries
+                .map { it.question }
+        )
+
+        viewModel.onIntent(ChatIntent.OnClearHistory)
+        advanceUntilIdle()
+
+        assertTrue(
+            viewModel.state.value.entries
+                .isEmpty() && VAULT !in history.turns
+        )
+    }
+
+    @Test
+    fun `a request to write is proposed on a card, done with Do it and taken back with Undo`() = runTest(
+        testDispatcher
+    ) {
+        val calls = ArrayDeque(listOf(CREATE, PROPOSE))
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ROUTER) -> WRITE
+                asked.startsWith(CALLS) -> calls.removeFirst()
+                else -> "A short note."
+            }
+        }
+
+        val viewModel = started()
+
+        viewModel.onIntent(ChatIntent.OnQuestionChange("create a note Groceries"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
+
+        val proposed = viewModel.state.value.entries
+            .last()
+
+        val step = proposed.action?.steps?.single()
+
+        viewModel.onIntent(ChatIntent.OnActionConfirm(proposed.id))
+        advanceUntilIdle()
+
+        val done = viewModel.state.value.entries
+            .last()
+            .action
+            ?.status
+
+        viewModel.onIntent(ChatIntent.OnActionUndo(proposed.id))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Any?>(
+                ActionStatus.PROPOSED,
+                "Groceries",
+                ActionStatus.DONE,
+                ActionStatus.UNDONE,
+                1
+            ),
+            listOf(
+                proposed.action?.status,
+                step?.title,
+                done,
+                viewModel.state.value.entries
+                    .last()
+                    .action
+                    ?.status,
+                runner.undone.size
+            )
+        )
+    }
 
     // The loop of a question: routed as one, a search for [query], the [note] it found read, then the [answer],
     // which is also the one written.
     private fun looked(query: String, note: String, answer: String) {
         val calls = ArrayDeque(
-            elements = listOf(
+            listOf(
                 """{"tool":"search","query":"$query"}""",
                 """{"tool":"read","note":"$note"}""",
                 """{"tool":"answer","text":"$answer"}"""
@@ -321,8 +332,8 @@ class ChatViewModelTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = ROUTER) -> ASK
-                asked.startsWith(prefix = CALLS) -> calls.removeFirst()
+                asked.startsWith(ROUTER) -> ASK
+                asked.startsWith(CALLS) -> calls.removeFirst()
                 else -> answer
             }
         }
@@ -330,17 +341,17 @@ class ChatViewModelTest : ViewModelTestBase() {
 
     private fun TestScope.started(): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = store,
-            index = index,
-            embedder = embedder,
-            runner = runner,
-            history = history,
-            clipboard = clipboard
+            engine,
+            store,
+            index,
+            embedder,
+            runner,
+            history,
+            clipboard
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         return viewModel
@@ -348,8 +359,8 @@ class ChatViewModelTest : ViewModelTestBase() {
 
     private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
-        notes += entry(path = path.value)
-        val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, tokens = 8)
+        notes += entry(path.value)
+        val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, 8)
         val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()
         index.put(VAULT, path, listOf(chunk), listOf(vector))
     }
@@ -363,8 +374,8 @@ class ChatViewModelTest : ViewModelTestBase() {
         const val WRITE = """{"work":"write","skill":"none"}"""
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""
         const val PROPOSE = """{"tool":"propose","summary":"A note Groceries."}"""
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val BEANS = RelativePath(value = "Recipes/Black beans.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val BEANS = RelativePath("Recipes/Black beans.md")
         const val AREPAS_BODY = "Mix corn flour with warm water and salt."
         const val BEANS_BODY = "Soak the beans overnight, then cook them with flour of plantain."
     }

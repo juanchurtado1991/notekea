@@ -13,29 +13,29 @@ object ChartSides {
         return when (side) {
             ChartSide.TOP -> {
                 ChartGeometry.Point(
-                    x = middleX,
-                    y = node.y.toFloat()
+                    middleX,
+                    node.y.toFloat()
                 )
             }
 
             ChartSide.RIGHT -> {
                 ChartGeometry.Point(
-                    x = (node.x + node.width).toFloat(),
-                    y = middleY
+                    (node.x + node.width).toFloat(),
+                    middleY
                 )
             }
 
             ChartSide.BOTTOM -> {
                 ChartGeometry.Point(
-                    x = middleX,
-                    y = (node.y + node.height).toFloat()
+                    middleX,
+                    (node.y + node.height).toFloat()
                 )
             }
 
             ChartSide.LEFT -> {
                 ChartGeometry.Point(
-                    x = node.x.toFloat(),
-                    y = middleY
+                    node.x.toFloat(),
+                    middleY
                 )
             }
         }
@@ -47,11 +47,11 @@ object ChartSides {
         x: Float,
         y: Float
     ): ChartSide = ChartSide.entries.minBy { side ->
-        val point = pointOf(node = node, side = side)
+        val point = pointOf(node, side)
 
         distance(
-            x = x - point.x,
-            y = y - point.y
+            x - point.x,
+            y - point.y
         )
     }
 
@@ -63,11 +63,9 @@ object ChartSides {
         .nodes
         .filter {
             it.id != except && it.kind != ChartNodeKind.GROUP
-        }
-        .map {
-            it to gapOf(node = it, x = x, y = y)
-        }
-        .filter { (_, gap) -> gap <= reach }
+        }.map {
+            it to gapOf(it, x, y)
+        }.filter { (_, gap) -> gap <= reach }
         .minByOrNull { (_, gap) -> gap }
         ?.first
 
@@ -75,7 +73,7 @@ object ChartSides {
     private fun gapOf(node: ChartNode, x: Float, y: Float): Float {
         val dx = max(max(node.x - x, 0f), x - (node.x + node.width))
         val dy = max(max(node.y - y, 0f), y - (node.y + node.height))
-        return distance(x = dx, y = dy)
+        return distance(dx, dy)
     }
 
     private fun distance(x: Float, y: Float): Float = sqrt(x * x + y * y)

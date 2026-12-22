@@ -20,15 +20,14 @@ class MarkdownStyles(
     val findMatch: SpanStyle,
     val currentFindMatch: SpanStyle
 ) {
-    fun of(kind: HighlightKind): SpanStyle = byKind.getValue(key = kind)
+    fun of(kind: HighlightKind): SpanStyle = byKind.getValue(kind)
 
     companion object {
         private const val CURRENT_FIND_MATCH_ALPHA = 0.55f
         private const val FIND_MATCH_ALPHA = 0.22f
 
         /** What is painted behind each of Find's matches, in the text field and in the drawn blocks. */
-        fun findMatchColor(colorScheme: ColorScheme): Color =
-            colorScheme.tertiary.copy(alpha = FIND_MATCH_ALPHA)
+        fun findMatchColor(colorScheme: ColorScheme): Color = colorScheme.tertiary.copy(FIND_MATCH_ALPHA)
 
         fun from(
             colorScheme: ColorScheme,
@@ -53,7 +52,7 @@ class MarkdownStyles(
             ).map { SpanStyle(fontSize = it.fontSize, fontWeight = FontWeight.SemiBold) }
 
             return MarkdownStyles(
-                byKind = mapOf(
+                mapOf(
                     HighlightKind.BOLD to SpanStyle(fontWeight = FontWeight.Bold),
                     HighlightKind.CALLOUT_TITLE to SpanStyle(fontWeight = FontWeight.SemiBold),
                     // A code block's background is drawn behind its whole lines, as a block, by the editor.
@@ -68,22 +67,22 @@ class MarkdownStyles(
                     HighlightKind.HEADING_6 to headings[5],
                     // The colors the Markdown renderer gives a highlight, so it looks the same in a drawn block.
                     HighlightKind.HIGHLIGHT to SpanStyle(
-                        color = colorScheme.onSecondaryContainer,
+                        colorScheme.onSecondaryContainer,
                         background = colorScheme.secondaryContainer
                     ),
                     HighlightKind.ITALIC to SpanStyle(fontStyle = FontStyle.Italic),
-                    HighlightKind.LINK to SpanStyle(color = colorScheme.primary),
-                    HighlightKind.MARKER to SpanStyle(color = colorScheme.onSurfaceVariant),
+                    HighlightKind.LINK to SpanStyle(colorScheme.primary),
+                    HighlightKind.MARKER to SpanStyle(colorScheme.onSurfaceVariant),
                     HighlightKind.STRIKETHROUGH to SpanStyle(
                         textDecoration = TextDecoration.LineThrough
                     ),
-                    HighlightKind.SYNTAX to SpanStyle(color = colorScheme.onSurfaceVariant),
-                    HighlightKind.TAG to SpanStyle(color = colorScheme.primary),
-                    HighlightKind.WIKI_LINK to SpanStyle(color = colorScheme.primary)
+                    HighlightKind.SYNTAX to SpanStyle(colorScheme.onSurfaceVariant),
+                    HighlightKind.TAG to SpanStyle(colorScheme.primary),
+                    HighlightKind.WIKI_LINK to SpanStyle(colorScheme.primary)
                 ),
-                findMatch = SpanStyle(background = findMatchColor(colorScheme = colorScheme)),
-                currentFindMatch = SpanStyle(
-                    background = colorScheme.tertiary.copy(alpha = CURRENT_FIND_MATCH_ALPHA)
+                SpanStyle(background = findMatchColor(colorScheme)),
+                SpanStyle(
+                    background = colorScheme.tertiary.copy(CURRENT_FIND_MATCH_ALPHA)
                 )
             )
         }

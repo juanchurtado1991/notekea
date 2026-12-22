@@ -20,19 +20,19 @@ class DocumentAwareContentStore(
         path: RelativePath
     ): Outcome<String, NotesError> {
         if (DocumentFormat.of(path = path) == null) {
-            return notes.readText(vaultPath = vaultPath, path = path)
+            return notes.readText(vaultPath, path)
         }
 
-        return when (val read = documents.read(vaultPath = vaultPath, path = path)) {
-            is Outcome.Success -> Outcome.Success(value = read.value.text)
-            is Outcome.Failure -> Outcome.Failure(error = NotesError.OpenFailed(path = path.value))
+        return when (val read = documents.read(vaultPath, path)) {
+            is Outcome.Success -> Outcome.Success(read.value.text)
+            is Outcome.Failure -> Outcome.Failure(NotesError.OpenFailed(path.value))
         }
     }
 
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = readText(vaultPath = vaultPath, path = path).valueOrNull()
+    ): String? = readText(vaultPath, path).valueOrNull()
 
     override suspend fun write(
         vaultPath: String,
@@ -40,8 +40,8 @@ class DocumentAwareContentStore(
         content: String
     ): Outcome<Unit, NotesError> {
         val isDocument = DocumentFormat.of(path = path) != null
-        val refused = NotesError.OperationFailed(path = path.value)
-        if (isDocument) return Outcome.Failure(error = refused)
-        return notes.write(vaultPath = vaultPath, path = path, content = content)
+        val refused = NotesError.OperationFailed(path.value)
+        if (isDocument) return Outcome.Failure(refused)
+        return notes.write(vaultPath, path, content)
     }
 }

@@ -29,42 +29,42 @@ internal class WebEvalTools(
     planted: Map<String, String> = emptyMap()
 ) {
     private val pages = RecordedPageFetcher(
-        real = KtorPageFetcher(
-            client = KtorPageFetcher.client(),
-            dispatchers = dispatchers
+        KtorPageFetcher(
+            KtorPageFetcher.client(),
+            dispatchers
         ),
-        folder = File(
+        File(
             System
                 .getProperty("notekea.web.pages")
                 .orEmpty()
                 .ifEmpty { "build/web-pages" }
         ),
-        isReplayOnly = System.getProperty("notekea.web.replay") == "true",
-        planted = planted
+        System.getProperty("notekea.web.replay") == "true",
+        planted
     )
 
     private val extractor = ReadabilityArticleExtractor()
 
-    val search = DuckDuckGoSearch(fetcher = pages)
+    val search = DuckDuckGoSearch(pages)
 
     val clips = ClipsForChat(
-        clipWebPage = clipperOf(engine = engine),
-        findSection = FindSectionUseCase(
-            fetcher = pages,
-            ranker = SectionRanker(textEmbedder = embedder)
+        clipperOf(engine),
+        FindSectionUseCase(
+            pages,
+            SectionRanker(embedder)
         ),
-        clipSection = ClipSectionUseCase(clipWebPage = clipperOf(engine = engine)),
-        describeSection = DescribeSectionUseCase(llmEngine = engine),
-        fetcher = pages,
-        extractor = extractor,
-        localCalendar = JvmLocalCalendar(),
-        clock = Clock.System
+        ClipSectionUseCase(clipperOf(engine)),
+        DescribeSectionUseCase(engine),
+        pages,
+        extractor,
+        JvmLocalCalendar(),
+        Clock.System
     )
 
     private fun clipperOf(engine: LlmEngine) = ClipWebPageUseCase(
-        fetcher = pages,
-        extractor = extractor,
-        llmEngine = engine,
-        supportCheck = SupportCheck(llmEngine = engine)
+        pages,
+        extractor,
+        engine,
+        SupportCheck(engine)
     )
 }

@@ -21,11 +21,11 @@ class MentionsFinder(
     private val dailyNotes = DailyNotes()
 
     fun of(look: VaultLook): List<Suggestion.Mentions> {
-        val names = namesOf(look = look)
+        val names = namesOf(look)
 
         val resolver = LinkResolver(
-            notePaths = look.notes.map { it.file.path },
-            attachmentPaths = look.attachments
+            look.notes.map { it.file.path },
+            look.attachments
         )
 
         return look.written.mapNotNull { note ->
@@ -33,16 +33,15 @@ class MentionsFinder(
             val body = look.texts[path]?.body ?: return@mapNotNull null
 
             val linked = linkFinder.find(markdown = body).mapNotNull {
-                resolver.closest(link = it, source = path)
+                resolver.closest(it, path)
             }
 
             val candidates = candidatesOf(
                 text = body.lowercase(),
                 names = names
-            )
-                .filterKeys {
-                    it != path && it !in linked
-                }
+            ).filterKeys {
+                it != path && it !in linked
+            }
 
             val named = firstMentions(
                 body = body,
@@ -51,13 +50,13 @@ class MentionsFinder(
 
             if (named.isEmpty()) return@mapNotNull null
             val first = named.first().second
-            val line = body.lineNumberAt(index = first.first)
+            val line = body.lineNumberAt(first.first)
 
             Suggestion.Mentions(
-                path = path,
-                named = named.toMap(),
-                line = line,
-                place = first
+                path,
+                named.toMap(),
+                line,
+                first
             )
         }
     }
@@ -67,26 +66,23 @@ class MentionsFinder(
         .written
         .filter {
             dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
-        }
-        .flatMap { note ->
+        }.flatMap { note ->
             namesOf(note = note).map {
                 keyOf(name = it) to (note.file.path to it)
             }
-        }
-        .groupBy(
+        }.groupBy(
             keySelector = { it.first },
             valueTransform = { it.second }
         )
         // A name two notes have could be either: it is left out. A note's alias that repeats its name is not two.
         .filterValues { named ->
             named.map { it.first }.distinct().size == 1
-        }
-        .mapValues { it.value.first() }
+        }.mapValues { it.value.first() }
 
     private fun namesOf(note: NoteEntry): List<String> =
         (listOf(note.file.path.nameWithoutExtension) + note.metadata.aliases)
             .map { it.trim() }
-            .filter { isDistinct(name = it) }
+            .filter { isDistinct(it) }
 
     private fun isDistinct(name: String): Boolean {
         val words = name.split(WHITESPACE).filter { it.isNotEmpty() }
@@ -111,9 +107,8 @@ class MentionsFinder(
                 it
                     .value
                     .removeSuffix(suffix = "'s")
-                    .removeSuffix(suffix = "’s")
-            }
-            .toList()
+                    .removeSuffix("’s")
+            }.toList()
 
         val found = mutableMapOf<RelativePath, String>()
 
@@ -121,10 +116,11 @@ class MentionsFinder(
             for (length in 1..MOST_WORDS) {
                 if (start + length > words.size) break
 
-                val phrase = words.subList(
-                    fromIndex = start,
-                    toIndex = start + length
-                ).joinToString(separator = " ")
+                val phrase = words
+                    .subList(
+                        fromIndex = start,
+                        toIndex = start + length
+                    ).joinToString(" ")
 
                 names[phrase]?.let { (path, written) -> found[path] = written }
             }
@@ -149,22 +145,19 @@ class MentionsFinder(
             .find(
                 markdown = body,
                 names = candidates.values.toList()
-            )
-            .mapNotNull { range ->
-                val words = body.substring(range = range)
-                val (path, written) = byKey[keyOf(name = words)] ?: return@mapNotNull null
+            ).mapNotNull { range ->
+                val words = body.substring(range)
+                val (path, written) = byKey[keyOf(words)] ?: return@mapNotNull null
                 val isCapital = words == written && !isSentenceStart(body, range.first)
 
                 (path to range).takeIf {
-                    written.contains(char = ' ') || isCapital
+                    written.contains(' ') || isCapital
                 }
-            }
-            .distinctBy { it.first }
+            }.distinctBy { it.first }
     }
 
     // A name as its words, lower-cased: "Dr. Who" and "dr who" are one.
-    private fun keyOf(name: String): String =
-        WORD.findAll(input = name.lowercase()).joinToString(separator = " ") { it.value }
+    private fun keyOf(name: String): String = WORD.findAll(input = name.lowercase()).joinToString(" ") { it.value }
 
     // A word that starts a sentence, a line or a list item has its capital from there, not from its name.
     private fun isSentenceStart(body: String, index: Int): Boolean {
@@ -172,18 +165,18 @@ class MentionsFinder(
             it == ' ' || it == '\t'
         }
 
-        val line = before.substringAfterLast(delimiter = '\n').trimStart()
+        val line = before.substringAfterLast('\n').trimStart()
 
         return before.isEmpty() ||
             before.last() in SENTENCE_ENDS ||
-            LineMarks.isOnlyMarks(text = line)
+            LineMarks.isOnlyMarks(line)
     }
 
     private companion object {
         const val LEAST_LETTERS = 4
         const val MOST_WORDS = 5
         const val SENTENCE_ENDS = ".!?:\n"
-        val WHITESPACE = Regex(pattern = "\\s+")
-        val WORD = Regex(pattern = "[\\p{L}\\p{N}'’-]+")
+        val WHITESPACE = Regex("\\s+")
+        val WORD = Regex("[\\p{L}\\p{N}'’-]+")
     }
 }

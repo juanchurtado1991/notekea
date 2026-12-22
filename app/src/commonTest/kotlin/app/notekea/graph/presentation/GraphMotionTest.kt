@@ -12,74 +12,74 @@ class GraphMotionTest {
     @Test
     fun `the first notes arrive at once`() {
         val motion = GraphMotion.after(
-            dots = listOf(dotAt(A, x = 40f)),
-            previous = null,
-            center = null
+            listOf(dotAt(A, 40f)),
+            null,
+            null
         )
 
         assertEquals(
-            expected = Offset(x = 40f, y = 0f),
-            actual = motion.placeOf(dot = dotAt(A, x = 40f))
+            Offset(40f, 0f),
+            motion.placeOf(dotAt(A, 40f))
         )
     }
 
     @Test
     fun `a note found on the vault leads its neighbors out of its place, and the rest fade`() {
         val vault = GraphMotion.after(
-            listOf(dotAt(A, x = 300f), dotAt(B, x = -80f)),
+            listOf(dotAt(A, 300f), dotAt(B, -80f)),
             null,
-            center = null
+            null
         )
 
-        val dots = listOf(dotAt(A, x = 0f), dotAt(C, x = 170f))
+        val dots = listOf(dotAt(A, 0f), dotAt(C, 170f))
 
-        val around = GraphMotion.after(dots = dots, previous = vault, center = A)
-
-        assertEquals(
-            expected = Offset(x = 300f, y = 0f),
-            actual = around.placeOf(dot = dotAt(A, x = 0f))
-        )
+        val around = GraphMotion.after(dots, vault, A)
 
         assertEquals(
-            expected = Offset(x = 300f, y = 0f),
-            actual = around.placeOf(dot = dotAt(C, x = 170f))
+            Offset(300f, 0f),
+            around.placeOf(dotAt(A, 0f))
         )
 
         assertEquals(
-            expected = listOf(B),
-            actual = around.leaving.map { it.path }
+            Offset(300f, 0f),
+            around.placeOf(dotAt(C, 170f))
+        )
+
+        assertEquals(
+            listOf(B),
+            around.leaving.map { it.path }
         )
     }
 
     @Test
     fun `notes come out of the middle when nothing was on the map`() {
-        val empty = GraphMotion.after(dots = emptyList(), previous = null, center = null)
+        val empty = GraphMotion.after(emptyList(), null, null)
 
         val around = GraphMotion.after(
-            dots = listOf(dotAt(C, x = 170f)),
-            previous = empty,
-            center = A
+            listOf(dotAt(C, 170f)),
+            empty,
+            A
         )
 
         assertEquals(
-            expected = Offset.Zero,
-            actual = around.placeOf(dot = dotAt(C, x = 170f))
+            Offset.Zero,
+            around.placeOf(dotAt(C, 170f))
         )
     }
 
     private fun dotAt(path: RelativePath, x: Float) = GraphDot(
         path,
-        name = path.nameWithoutExtension,
-        folder = "",
-        x = x,
-        y = 0f,
-        radius = 10f,
-        depth = 0
+        path.nameWithoutExtension,
+        "",
+        x,
+        0f,
+        10f,
+        0
     )
 
     private companion object {
-        val A = RelativePath(value = "A.md")
-        val B = RelativePath(value = "B.md")
-        val C = RelativePath(value = "C.md")
+        val A = RelativePath("A.md")
+        val B = RelativePath("B.md")
+        val C = RelativePath("C.md")
     }
 }

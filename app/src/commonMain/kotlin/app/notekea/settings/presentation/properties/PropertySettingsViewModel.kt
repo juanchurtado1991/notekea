@@ -15,10 +15,10 @@ import app.notekea.core.presentation.BaseViewModel
 class PropertySettingsViewModel(
     private val store: PropertyPreferencesStore
 ) : BaseViewModel<PropertyPreferences, PropertySettingsIntent, Nothing>(
-    initialState = PropertyPreferences()
-) {
+        PropertyPreferences()
+    ) {
     init {
-        launchLogged(message = READ_FAILED) {
+        launchLogged(READ_FAILED) {
             store.observe().collect { preferences ->
                 reduce { preferences }
             }
@@ -37,12 +37,12 @@ class PropertySettingsViewModel(
                         it.newNote + intent.property
                     }
 
-                    it.copy(newNote = newNote)
+                    it.copy(newNote)
                 }
             }
 
             is PropertySettingsIntent.OnTagsChange -> {
-                save { it.copy(tags = tagsOf(text = intent.text)) }
+                save { it.copy(tags = tagsOf(intent.text)) }
             }
 
             is PropertySettingsIntent.OnStatusAdd -> {
@@ -51,7 +51,7 @@ class PropertySettingsViewModel(
                 if (status.isNotEmpty()) {
                     save { preferences ->
                         val isThere = preferences.statuses.any {
-                            it.equals(other = status, ignoreCase = true)
+                            it.equals(status, true)
                         }
 
                         if (isThere) {
@@ -73,12 +73,12 @@ class PropertySettingsViewModel(
 
             is PropertySettingsIntent.OnCustomAdd -> {
                 val made = CustomProperty(
-                    name = intent.name.trim(),
-                    type = intent.type
+                    intent.name.trim(),
+                    intent.type
                 )
 
                 save {
-                    if (CustomNames.isFree(made.name, preferences = it)) {
+                    if (CustomNames.isFree(made.name, it)) {
                         it.copy(custom = it.custom + made)
                     } else {
                         it
@@ -93,20 +93,20 @@ class PropertySettingsViewModel(
             }
 
             is PropertySettingsIntent.OnCustomToggle -> {
-                saveCustom(name = intent.name) {
+                saveCustom(intent.name) {
                     it.copy(start = if (it.start == null) "" else null)
                 }
             }
 
             is PropertySettingsIntent.OnCustomStart -> {
-                saveCustom(name = intent.name) { it.copy(start = intent.text.trim()) }
+                saveCustom(intent.name) { it.copy(start = intent.text.trim()) }
             }
         }
     }
 
     private fun tagsOf(text: String): List<String> = text
         .split(SEPARATORS)
-        .map { MarkdownSyntax.tagNameOf(written = it) }
+        .map { MarkdownSyntax.tagNameOf(it) }
         .filter { it.isNotBlank() }
         .distinct()
 
@@ -125,12 +125,12 @@ class PropertySettingsViewModel(
     }
 
     private fun save(change: (PropertyPreferences) -> PropertyPreferences) {
-        launchLogged(message = SAVE_FAILED) { store.update(change = change) }
+        launchLogged(SAVE_FAILED) { store.update(change) }
     }
 
     private companion object {
         const val READ_FAILED = "The properties' settings could not be read"
         const val SAVE_FAILED = "The properties' settings could not be saved"
-        val SEPARATORS = Regex(pattern = "[,\\s]+")
+        val SEPARATORS = Regex("[,\\s]+")
     }
 }

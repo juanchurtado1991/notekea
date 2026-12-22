@@ -9,5 +9,5 @@ import androidx.compose.runtime.setValue
  * and read by what must not show over a window still loading (the first-run welcome).
  */
 class WindowLoading {
-    var loadedVault: String? by mutableStateOf(value = null)
+    var loadedVault: String? by mutableStateOf(null)
 }

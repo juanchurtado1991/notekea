@@ -41,7 +41,7 @@ internal class MarkKeys(private val page: EditorPageState) {
             }
 
             Key.DirectionLeft -> {
-                (isCollapsed || event.isShiftPressed) && leaveLine(event = event)
+                (isCollapsed || event.isShiftPressed) && leaveLine(event)
             }
 
             Key.Backspace -> {
@@ -62,8 +62,8 @@ internal class MarkKeys(private val page: EditorPageState) {
 
     private fun leaveFormat(): Boolean {
         val cursor = page.buffer.selection.end
-        val end = outside(shown = page.shown, cursor = cursor)
-        if (end != cursor) go(to = end)
+        val end = outside(page.shown, cursor)
+        if (end != cursor) go(end)
         return end != cursor
     }
 
@@ -71,18 +71,18 @@ internal class MarkKeys(private val page: EditorPageState) {
     private fun outside(shown: ShownText, cursor: Int): Int = shown
         .elements
         .sortedBy { it.end }
-        .fold(initial = cursor) { place, element ->
+        .fold(cursor) { place, element ->
             if (place in element.contentEnd until element.end) element.end else place
         }
 
     private fun leaveLine(event: KeyEvent): Boolean {
         val cursor = page.buffer.selection.end
-        val mark = page.shown.lineMarkAt(offset = cursor) ?: return false
+        val mark = page.shown.lineMarkAt(cursor) ?: return false
 
         if (mark.start > 0) {
             go(
-                to = mark.start - 1,
-                isExtending = event.isShiftPressed
+                mark.start - 1,
+                event.isShiftPressed
             )
         }
 
@@ -92,12 +92,12 @@ internal class MarkKeys(private val page: EditorPageState) {
     private fun removeLineMark(): Boolean {
         val shown = page.shown
         val cursor = page.buffer.selection.end
-        val mark = shown.lineMarkAt(offset = cursor) ?: return false
-        val range = removed(shown = shown, mark = mark)
+        val mark = shown.lineMarkAt(cursor) ?: return false
+        val range = removed(shown, mark)
 
         page.buffer.edit {
-            delete(start = range.min, end = range.max)
-            selection = TextRange(index = mark.end - range.length)
+            delete(range.min, range.max)
+            selection = TextRange(mark.end - range.length)
         }
 
         return true
@@ -115,21 +115,22 @@ internal class MarkKeys(private val page: EditorPageState) {
                 !shown.source[it - window.min].isWhitespace()
             }
 
-            return TextRange(start = marker, end = mark.end)
+            return TextRange(marker, mark.end)
         }
 
         val isUnderQuote = shown.lineMarks.any {
             it.quoteEnd > it.start &&
                 it.start < mark.start &&
-                shown.source.substring(
-                    startIndex = it.start - window.min,
-                    endIndex = mark.start - window.min
-                ).count { char -> char == NEW_LINE_CHAR } == 1
+                shown.source
+                    .substring(
+                        startIndex = it.start - window.min,
+                        endIndex = mark.start - window.min
+                    ).count { char -> char == NEW_LINE_CHAR } == 1
         }
 
         return TextRange(
-            start = if (isUnderQuote) mark.start - 1 else mark.start,
-            end = mark.end
+            if (isUnderQuote) mark.start - 1 else mark.start,
+            mark.end
         )
     }
 
@@ -142,21 +143,20 @@ internal class MarkKeys(private val page: EditorPageState) {
             .elements
             .filter {
                 it.kind.isFormat && cursor in it.contentStart..it.contentEnd
-            }
-            .sortedBy { it.start }
+            }.sortedBy { it.start }
 
         val link = shown.elements.firstOrNull {
             it.isLink && cursor in it.start + 1 until it.end
         }
 
         val start = around.firstOrNull { cursor == it.contentStart }?.start
-        val end = outside(shown = shown, cursor = cursor)
+        val end = outside(shown, cursor)
 
         when {
-            link != null -> go(to = outside(shown = shown, cursor = link.end))
-            end != cursor -> go(to = end)
-            start != null -> go(to = start)
-            around.isNotEmpty() -> split(shown = shown, around = around, cursor = cursor)
+            link != null -> go(outside(shown, link.end))
+            end != cursor -> go(end)
+            start != null -> go(start)
+            around.isNotEmpty() -> split(shown, around, cursor)
         }
 
         return false
@@ -164,28 +164,28 @@ internal class MarkKeys(private val page: EditorPageState) {
 
     private fun split(shown: ShownText, around: List<MarkdownElement>, cursor: Int) {
         fun written(range: IntRange) = shown.source.substring(
-            startIndex = range.first - shown.window.min,
-            endIndex = range.last + 1 - shown.window.min
+            range.first - shown.window.min,
+            range.last + 1 - shown.window.min
         )
 
-        val closing = around.asReversed().joinToString(separator = "") { written(it.closing) }
-        val opening = around.joinToString(separator = "") { written(it.opening) }
+        val closing = around.asReversed().joinToString("") { written(it.closing) }
+        val opening = around.joinToString("") { written(it.opening) }
 
         page.buffer.edit {
             replace(
-                start = cursor,
-                end = cursor,
-                text = closing + opening
+                cursor,
+                cursor,
+                closing + opening
             )
 
-            selection = TextRange(index = cursor + closing.length)
+            selection = TextRange(cursor + closing.length)
         }
     }
 
     private fun go(to: Int, isExtending: Boolean = false) = page.buffer.edit {
         selection = TextRange(
-            start = if (isExtending) selection.start else to,
-            end = to
+            if (isExtending) selection.start else to,
+            to
         )
     }
 }

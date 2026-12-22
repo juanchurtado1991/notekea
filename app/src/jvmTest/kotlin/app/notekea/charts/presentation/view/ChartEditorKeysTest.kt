@@ -30,32 +30,31 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChartEditorKeysTest {
     @Test
-    fun `Ctrl Z undoes as the chart opens and after a bar's button is clicked`() =
-        runComposeUiTest {
-            var undone = 0
+    fun `Ctrl Z undoes as the chart opens and after a bar's button is clicked`() = runComposeUiTest {
+        var undone = 0
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    ChartEditor(
-                        chart = ChartSamples.ORDERS,
-                        actions = ChartEditorActions(
-                            onEdit = {},
-                            onUndo = {
-                                undone++
-                            }
-                        ),
-                        description = DESCRIPTION
-                    )
-                }
+        setContent {
+            NotekeaTheme(false) {
+                ChartEditor(
+                    ChartSamples.ORDERS,
+                    ChartEditorActions(
+                        {},
+                        {
+                            undone++
+                        }
+                    ),
+                    DESCRIPTION
+                )
             }
-
-            waitForIdle()
-            command(key = Key.Z)
-            assertEquals(expected = 1, actual = undone)
-            onNodeWithContentDescription(label = "Undo").performClick()
-            command(key = Key.Z)
-            assertEquals(expected = 3, actual = undone)
         }
+
+        waitForIdle()
+        command(Key.Z)
+        assertEquals(1, undone)
+        onNodeWithContentDescription("Undo").performClick()
+        command(Key.Z)
+        assertEquals(3, undone)
+    }
 
     @Test
     fun `Ctrl X cuts the boxes chosen and Ctrl V pastes them`() = runComposeUiTest {
@@ -63,31 +62,31 @@ class ChartEditorKeysTest {
         val edits = mutableListOf<ChartEdit>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChartEditor(
-                    chart = chart,
-                    actions = ChartEditorActions(onEdit = { edits.add(it) }),
-                    description = DESCRIPTION
+                    chart,
+                    ChartEditorActions({ edits.add(it) }),
+                    DESCRIPTION
                 )
             }
         }
 
         waitForIdle()
-        command(key = Key.A)
-        command(key = Key.X)
-        command(key = Key.V)
+        command(Key.A)
+        command(Key.X)
+        command(Key.V)
         val ids = chart.nodes.map { it.id }.toSet()
 
         assertEquals(
-            expected = ChartEdit.Remove(ids = ids),
-            actual = edits.first()
+            ChartEdit.Remove(ids),
+            edits.first()
         )
 
         val pasted = edits.filterIsInstance<ChartEdit.Paste>().single()
 
         assertEquals(
-            expected = ids,
-            actual = pasted.nodes.map { it.id }.toSet()
+            ids,
+            pasted.nodes.map { it.id }.toSet()
         )
     }
 
@@ -101,22 +100,21 @@ class ChartEditorKeysTest {
             setContent {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
                     WindowShortcut(
-                        shortcut = TODAY,
-                        onTrigger = {
+                        TODAY,
+                        {
                             today++
                         }
                     )
 
-                    NotekeaTheme(darkTheme = false) {
+                    NotekeaTheme(false) {
                         // As the window does, every key reaches its shortcuts first.
-                        val window =
-                            Modifier.onPreviewKeyEvent(onPreviewKeyEvent = dispatcher::dispatch)
+                        val window = Modifier.onPreviewKeyEvent(dispatcher::dispatch)
 
-                        Box(modifier = window) {
+                        Box(window) {
                             ChartEditor(
-                                chart = ChartSamples.ORDERS,
-                                actions = ChartEditorActions(onEdit = { edits.add(it) }),
-                                description = DESCRIPTION
+                                ChartSamples.ORDERS,
+                                ChartEditorActions({ edits.add(it) }),
+                                DESCRIPTION
                             )
                         }
                     }
@@ -124,13 +122,13 @@ class ChartEditorKeysTest {
             }
 
             waitForIdle()
-            command(key = Key.A)
-            command(key = Key.D)
-            assertEquals(expected = 0, actual = today)
+            command(Key.A)
+            command(Key.D)
+            assertEquals(0, today)
 
             assertEquals(
-                expected = 1,
-                actual = edits.filterIsInstance<ChartEdit.Paste>().size
+                1,
+                edits.filterIsInstance<ChartEdit.Paste>().size
             )
         }
 
@@ -138,7 +136,7 @@ class ChartEditorKeysTest {
     private fun ComposeUiTest.command(key: Key) {
         // The first root is the window's: a tooltip shown over a button is a root of its own.
         onAllNodes(matcher = isRoot()).onFirst().performKeyInput {
-            withKeyDown(key = Key.CtrlLeft) { pressKey(key = key) }
+            withKeyDown(Key.CtrlLeft) { pressKey(key) }
         }
 
         waitForIdle()
@@ -146,6 +144,6 @@ class ChartEditorKeysTest {
 
     private companion object {
         const val DESCRIPTION = "Orders"
-        val TODAY = Shortcut(key = ShortcutKey.D, modifiers = setOf(ShortcutModifier.CONTROL))
+        val TODAY = Shortcut(ShortcutKey.D, setOf(ShortcutModifier.CONTROL))
     }
 }

@@ -40,19 +40,19 @@ fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> 
         when {
             state.isRunning && state.progress != null -> {
                 NotekeaStatusLabel(
-                    text = stringResource(
+                    stringResource(
                         Res.string.search_index_indexing,
                         (state.fraction * PERCENT).toInt()
                     ),
                     tooltip = tooltip,
                     onClick = toggle,
-                    leading = { NotekeaStatusRing(fraction = state.fraction) }
+                    leading = { NotekeaStatusRing(state.fraction) }
                 )
             }
 
             state.error == IndexRunError.Model -> {
                 NotekeaStatusLabel(
-                    text = stringResource(Res.string.search_index_unavailable),
+                    stringResource(Res.string.search_index_unavailable),
                     icon = NotekeaIcons.FeatureAi,
                     tooltip = tooltip,
                     onClick = toggle
@@ -61,10 +61,10 @@ fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> 
 
             ready != null -> {
                 NotekeaStatusLabel(
-                    text = pluralStringResource(
+                    pluralStringResource(
                         Res.plurals.search_index_ready,
                         ready,
-                        grouped(count = ready)
+                        grouped(ready)
                     ),
                     icon = NotekeaIcons.FeatureAi,
                     tooltip = tooltip,
@@ -78,8 +78,8 @@ fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> 
         }
 
         if (state.isDetailsOpen) {
-            NotekeaPopover(onDismiss = { onIntent(SearchIndexIntent.OnDetailsDismiss) }) {
-                SearchIndexDetails(state = state, onIntent = onIntent)
+            NotekeaPopover({ onIntent(SearchIndexIntent.OnDetailsDismiss) }) {
+                SearchIndexDetails(state, onIntent)
             }
         }
     }
@@ -89,14 +89,14 @@ fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> 
 @Composable
 private fun SearchIndexStatusPreview() {
     val running = SearchIndexState(
-        isRunning = true,
-        progress = IndexProgress(total = PREVIEW_TOTAL, done = 1)
+        true,
+        IndexProgress(PREVIEW_TOTAL, 1)
     )
 
     NotekeaPreviewThemes {
         Column {
-            SearchIndexStatus(state = running, onIntent = {})
-            SearchIndexStatus(state = SearchIndexState(readyNotes = PREVIEW_READY), onIntent = {})
+            SearchIndexStatus(running, {})
+            SearchIndexStatus(SearchIndexState(readyNotes = PREVIEW_READY), {})
         }
     }
 }

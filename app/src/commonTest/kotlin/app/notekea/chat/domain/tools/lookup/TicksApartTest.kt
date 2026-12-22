@@ -14,28 +14,27 @@ import kotlin.test.assertEquals
 
 /** The practice of 2026-12-19: "what's left on my reading list?" was answered from the books' property alone. */
 class TicksApartTest {
-    private val list =
-        listOf("Dune" to false, "Sapiens" to false, "Call the library" to true).let { lines ->
-            entry(
-                path = "Books/Reading list.md",
-                metadata = NoteMetadata.NONE.copy(
-                    tasks = lines.map { (text, isDone) ->
-                        NoteTask(stateIndex = 0, endIndex = 0, text = text, isDone = isDone)
-                    }
-                )
+    private val list = listOf("Dune" to false, "Sapiens" to false, "Call the library" to true).let { lines ->
+        entry(
+            "Books/Reading list.md",
+            metadata = NoteMetadata.NONE.copy(
+                tasks = lines.map { (text, isDone) ->
+                    NoteTask(0, 0, text, isDone)
+                }
             )
-        }
+        )
+    }
 
     private val dune = book(name = "Dune", "finished" to true)
     private val sapiens = book(name = "Sapiens", "finished" to false)
 
     private fun book(name: String, vararg checked: Pair<String, Boolean>): NoteEntry = entry(
-        path = "Books/$name.md",
+        "Books/$name.md",
         metadata = NoteMetadata.NONE.copy(
             properties = checked.map { (key, isChecked) ->
                 NoteProperty(
-                    key = key,
-                    value = PropertyValue.Checkbox(isChecked = isChecked)
+                    key,
+                    PropertyValue.Checkbox(isChecked)
                 )
             }
         )
@@ -46,12 +45,12 @@ class TicksApartTest {
         notes: List<NoteEntry> = listOf(list, dune, sapiens),
         routed: WorkKind = WorkKind.ASK
     ): String = TicksApart.of(
-        note = note,
-        context = ToolContext(
-            vaultPath = VAULT,
-            notes = notes,
-            task = "what's left on my reading list?",
-            openNote = null,
+        note,
+        ToolContext(
+            VAULT,
+            notes,
+            "what's left on my reading list?",
+            null,
             routed = routed
         )
     )
@@ -61,34 +60,34 @@ class TicksApartTest {
         val told = "Dune is not ticked in Books/Reading list, its own note says finished: true"
 
         assertEquals(
-            expected = listOf(true, true, false),
-            actual = listOf(list, dune, sapiens).map {
-                told in saidOf(note = it)
+            listOf(true, true, false),
+            listOf(list, dune, sapiens).map {
+                told in saidOf(it)
             }
         )
 
         assertEquals(
-            expected = false,
-            actual = "Sapiens" in saidOf(note = list)
+            false,
+            "Sapiens" in saidOf(list)
         )
     }
 
     @Test
     fun `nothing is told to a change, of a note with two such properties, or of a name two notes share`() {
         val twice = book(name = "Dune", "finished" to true, "owned" to true)
-        val other = entry(path = "Films/Dune.md", metadata = dune.metadata)
+        val other = entry("Films/Dune.md", metadata = dune.metadata)
 
         assertEquals(
-            expected = listOf("", "", ""),
-            actual = listOf(
-                saidOf(note = list, routed = WorkKind.ORGANIZE),
+            listOf("", "", ""),
+            listOf(
+                saidOf(list, routed = WorkKind.ORGANIZE),
                 saidOf(
-                    note = list,
-                    notes = listOf(list, twice)
+                    list,
+                    listOf(list, twice)
                 ),
                 saidOf(
-                    note = list,
-                    notes = listOf(list, dune, other)
+                    list,
+                    listOf(list, dune, other)
                 )
             )
         )

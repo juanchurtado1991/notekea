@@ -9,9 +9,9 @@ class PlaceholdersTest {
     @Test
     fun `words in brackets in code of any run of backticks are no slot`() {
         assertEquals(
-            expected = listOf(null, null, "[Sowing Month]"),
-            actual = listOf("Plant in `` `[Sowing Month]` ``", "Plant in `[Sowing Month]`", "Plant in [Sowing Month]")
-                .map { Placeholders.slotIn(text = it, sources = emptyList()) }
+            listOf(null, null, "[Sowing Month]"),
+            listOf("Plant in `` `[Sowing Month]` ``", "Plant in `[Sowing Month]`", "Plant in [Sowing Month]")
+                .map { Placeholders.slotIn(it, emptyList()) }
         )
     }
 
@@ -27,8 +27,8 @@ class PlaceholdersTest {
         )
 
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = rows.map { Placeholders.isIn(text = it, sources = emptyList()) }
+            listOf(true, true, false, false),
+            rows.map { Placeholders.isIn(it, emptyList()) }
         )
     }
 
@@ -42,8 +42,8 @@ class PlaceholdersTest {
         )
 
         assertEquals(
-            expected = listOf(true, true, true),
-            actual = texts.map { Placeholders.isIn(text = it, sources = emptyList()) }
+            listOf(true, true, true),
+            texts.map { Placeholders.isIn(it, emptyList()) }
         )
     }
 }

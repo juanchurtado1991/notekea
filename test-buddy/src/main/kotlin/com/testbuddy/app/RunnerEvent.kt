@@ -21,9 +21,9 @@ internal sealed class RunnerEvent {
     fun line(): String = PREFIX + when (this) {
         is Started -> listOf(STARTED, id)
         is Step -> listOf(STEP, text)
-        is Ended -> resultFields(result = result)
+        is Ended -> resultFields(result)
         Done -> listOf(DONE)
-    }.joinToString(separator = SEPARATOR) { LineEscape.escape(text = it) }
+    }.joinToString(SEPARATOR) { LineEscape.escape(it) }
 
     companion object {
         const val PREFIX = "TEST-BUDDY\t"
@@ -37,9 +37,9 @@ internal sealed class RunnerEvent {
                 .map(LineEscape::unescape)
 
             return when (fields.firstOrNull()) {
-                STARTED -> fields.getOrNull(1)?.let { Started(id = it) }
-                STEP -> fields.getOrNull(1)?.let { Step(text = it) }
-                ENDED -> parseResult(fields = fields.drop(n = 1))?.let { Ended(result = it) }
+                STARTED -> fields.getOrNull(1)?.let { Started(it) }
+                STEP -> fields.getOrNull(1)?.let { Step(it) }
+                ENDED -> parseResult(fields.drop(1))?.let { Ended(it) }
                 DONE -> Done
                 else -> null
             }
@@ -78,24 +78,24 @@ internal sealed class RunnerEvent {
 
             return when (fields.getOrNull(1)) {
                 PASSED -> {
-                    duration?.let { CaseResult.Passed(id = id, duration = it) }
+                    duration?.let { CaseResult.Passed(id, it) }
                 }
 
                 SKIPPED -> {
-                    CaseResult.Skipped(id = id)
+                    CaseResult.Skipped(id)
                 }
 
                 FAILED -> {
                     duration?.let {
                         CaseResult.Failed(
-                            id = id,
-                            message = fields.getOrElse(3) { "" },
-                            duration = it,
-                            screenshot = fields
+                            id,
+                            fields.getOrElse(3) { "" },
+                            it,
+                            fields
                                 .getOrNull(4)
                                 ?.takeIf(String::isNotBlank)
                                 ?.let(Path::of),
-                            steps = fields.drop(n = 5)
+                            fields.drop(5)
                         )
                     }
                 }

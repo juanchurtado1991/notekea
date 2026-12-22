@@ -12,21 +12,21 @@ import app.notekea.core.domain.markdown.WebAddress
 object PieceText {
     private const val QUERY_LANGUAGE = "query"
     private const val SCHEME_END = "://"
-    private val BRACKETS = Regex(pattern = "[\\[\\]|]")
-    private val LINK_TITLE = Regex(pattern = "\\s+(?:\"[^\"]*\"|'[^']*')$")
+    private val BRACKETS = Regex("[\\[\\]|]")
+    private val LINK_TITLE = Regex("\\s+(?:\"[^\"]*\"|'[^']*')$")
 
     /** What [written] holds; null when it is none of them. */
     fun read(written: String): PieceContent? {
         val isCode = written.firstOrNull()?.let(MarkdownBlocks::isFenceChar) == true
-        if (isCode) return codeOf(written = written)
+        if (isCode) return codeOf(written)
 
-        val alone = MarkdownPatterns.unbracketed(written = written)
+        val alone = MarkdownPatterns.unbracketed(written)
 
-        if (WebAddress.BARE.matches(input = alone)) {
-            return PieceContent.Link(text = alone, address = alone, isNote = false)
+        if (WebAddress.BARE.matches(alone)) {
+            return PieceContent.Link(alone, alone, false)
         }
 
-        val markdown = MarkdownPatterns.MARKDOWN_LINK.matchEntire(input = written)
+        val markdown = MarkdownPatterns.MARKDOWN_LINK.matchEntire(written)
         val isEmbed = markdown?.groupValues?.get(index = 1) == MarkdownPatterns.EMBED_MARK
 
         if (markdown != null &&
@@ -34,30 +34,30 @@ object PieceText {
             markdown.groupValues[3].isNotEmpty()
         ) {
             return PieceContent.Title(
-                title = markdown.groupValues[2],
-                address = markdown.groupValues[3]
+                markdown.groupValues[2],
+                markdown.groupValues[3]
             )
         }
 
         MarkdownPatterns.WIKI_LINK
-            .matchEntire(input = written)
+            .matchEntire(written)
             ?.takeIf { it.groupValues[1].isEmpty() }
             ?.let { match ->
                 // In a table the `|` before the label is escaped, so the target ends with the `\`.
-                val target = match.groupValues[2].removeSuffix(suffix = "\\").trim()
+                val target = match.groupValues[2].removeSuffix("\\").trim()
 
                 return PieceContent.Link(
-                    text = match.groupValues[3].ifEmpty { target },
-                    address = target,
-                    isNote = true
+                    match.groupValues[3].ifEmpty { target },
+                    target,
+                    true
                 )
             }
 
         return markdown?.takeIf { !isEmbed }?.let { match ->
             PieceContent.Link(
-                text = match.groupValues[2],
-                address = match.groupValues[3],
-                isNote = false
+                match.groupValues[2],
+                match.groupValues[3],
+                false
             )
         }
     }
@@ -66,48 +66,50 @@ object PieceText {
     fun write(content: PieceContent, isInTable: Boolean = false): String = when (content) {
         is PieceContent.Code -> {
             fenced(
-                language = content.language.trim(),
-                text = content.text
+                content.language.trim(),
+                content.text
             )
         }
 
         is PieceContent.Query -> {
-            fenced(language = QUERY_LANGUAGE, text = content.text)
+            fenced(QUERY_LANGUAGE, content.text)
         }
 
         is PieceContent.Title -> {
-            MarkdownPatterns.EMBED_MARK + labelled(text = content.title, address = content.address)
+            MarkdownPatterns.EMBED_MARK + labelled(content.title, content.address)
         }
 
         is PieceContent.Link -> {
             val isNoteLink = content.isNote && SCHEME_END !in content.address
 
             if (isNoteLink) {
-                noteLink(link = content, isInTable = isInTable)
+                noteLink(content, isInTable)
             } else {
-                webLink(text = content.text, address = content.address)
+                webLink(content.text, content.address)
             }
         }
     }
 
     /** The embed [written] asking for a [width] in dp, or for the image's own when null. */
     fun withWidth(written: String, width: Int?): String {
-        val option = width?.let {
-            MarkdownSyntax.LINK_LABEL_SEPARATOR + it
-        }.orEmpty()
+        val option = width
+            ?.let {
+                MarkdownSyntax.LINK_LABEL_SEPARATOR + it
+            }.orEmpty()
 
-        MarkdownPatterns.WIKI_EMBED.matchEntire(input = written)?.let { match ->
+        MarkdownPatterns.WIKI_EMBED.matchEntire(written)?.let { match ->
             return MarkdownPatterns.WIKI_EMBED_OPEN + match.groupValues[2] + option +
                 MarkdownSyntax.WIKI_LINK_CLOSE
         }
 
-        val match = MarkdownPatterns.MARKDOWN_EMBED.matchEntire(input = written)
+        val match = MarkdownPatterns.MARKDOWN_EMBED
+            .matchEntire(written)
             ?.takeIf { it.groupValues[3].isNotEmpty() }
             ?: return written
 
         val alt = match.groupValues[2].replace(
-            regex = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT,
-            replacement = ""
+            MarkdownPatterns.EMBED_SIZE_AFTER_TEXT,
+            ""
         )
 
         return "${MarkdownPatterns.EMBED_MARK}[$alt$option](${match.groupValues[3]})"
@@ -121,25 +123,24 @@ object PieceText {
             .subList(
                 fromIndex = 1,
                 toIndex = maxOf(1, lines.size - 1)
-            )
-            .joinToString(separator = NEW_LINE)
+            ).joinToString(NEW_LINE)
 
         return if (language == QUERY_LANGUAGE) {
-            PieceContent.Query(text = text)
+            PieceContent.Query(text)
         } else {
-            PieceContent.Code(language = language, text = text)
+            PieceContent.Code(language, text)
         }
     }
 
     /** A fence longer than any fence line of the text, which would close it early. */
     private fun fenced(language: String, text: String): String {
-        val fence = MarkdownBlocks.backtickFenceFor(code = text)
+        val fence = MarkdownBlocks.backtickFenceFor(text)
         return fence + language + NEW_LINE + text.trimEnd() + NEW_LINE + fence
     }
 
     private fun noteLink(link: PieceContent.Link, isInTable: Boolean): String {
-        val target = link.address.replace(regex = BRACKETS, replacement = "").trim()
-        val label = link.text.replace(regex = BRACKETS, replacement = "").trim()
+        val target = link.address.replace(BRACKETS, "").trim()
+        val label = link.text.replace(BRACKETS, "").trim()
         val isPlain = label.isEmpty() || label == target
 
         val separator = if (isInTable) {
@@ -156,27 +157,27 @@ object PieceText {
     private fun webLink(text: String, address: String): String {
         val trimmed = address.trim()
         val isOwnText = text.isNotBlank() && text.trim() != trimmed
-        val isAlone = !isOwnText && WebAddress.BARE.matches(input = trimmed)
+        val isAlone = !isOwnText && WebAddress.BARE.matches(trimmed)
         if (isAlone) return "<$trimmed>"
 
         return labelled(
-            text = text.ifBlank { address },
-            address = address
+            text.ifBlank { address },
+            address
         )
     }
 
     private fun labelled(text: String, address: String): String {
-        val shown = text.replace(regex = BRACKETS, replacement = StringPatterns.SPACE).trim()
+        val shown = text.replace(BRACKETS, StringPatterns.SPACE).trim()
 
         // `[text](address "title")`: the title's spaces are its own.
-        val title = LINK_TITLE.find(input = address.trim())?.value.orEmpty()
+        val title = LINK_TITLE.find(address.trim())?.value.orEmpty()
 
         val target = address
             .trim()
             .removeSuffix(suffix = title)
             .replace(oldValue = StringPatterns.SPACE, newValue = "%20")
             .replace(oldValue = "(", newValue = "%28")
-            .replace(oldValue = ")", newValue = "%29")
+            .replace(")", "%29")
 
         return "[$shown]($target$title)"
     }

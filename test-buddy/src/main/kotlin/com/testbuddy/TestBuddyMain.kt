@@ -18,24 +18,24 @@ import kotlin.system.exitProcess
 public fun testBuddyMain(
     args: Array<String>,
     suite: Suite,
-    folders: AutoTestFolders = AutoTestFolders.default(appName = suite.appName),
+    folders: AutoTestFolders = AutoTestFolders.default(suite.appName),
     runApp: (manager: @Composable ApplicationScope.() -> Unit) -> Unit
 ) {
     if (AppProcess.RUNNER_FLAG in args) {
         runAutomatedCases(
-            suite = suite,
-            workFolder = folders.work.resolve(RUNS)
+            suite,
+            folders.work.resolve(RUNS)
         )
 
-        exitProcess(status = 0)
+        exitProcess(0)
     }
 
     folders.create()
-    OutputCapture.start(file = folders.report.resolve(OUTPUT))
+    OutputCapture.start(folders.report.resolve(OUTPUT))
 
-    val session = ManagerSession(suite = suite, folders = folders)
+    val session = ManagerSession(suite, folders)
 
-    runApp { ManagerWindow(suite = suite, session = session, folders = folders) }
+    runApp { ManagerWindow(suite, session, folders) }
 }
 
 private const val RUNS = "runs"

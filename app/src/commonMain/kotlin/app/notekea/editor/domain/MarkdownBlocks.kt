@@ -15,11 +15,11 @@ class MarkdownBlocks {
     /** How a block action builds its text from the selection; null for other actions. */
     fun of(action: FormatAction): ((String?) -> Pair<String, IntRange>)? = when (action) {
         is FormatAction.Callout -> {
-            { selected -> callout(action = action, selected = selected) }
+            { selected -> callout(action, selected) }
         }
 
         is FormatAction.Table -> {
-            { _ -> table(action = action) }
+            { _ -> table(action) }
         }
 
         is FormatAction.Embed -> {
@@ -60,12 +60,12 @@ class MarkdownBlocks {
             else -> StringPatterns.EMPTY
         }
 
-        val rest = text.substring(startIndex = end)
+        val rest = text.substring(end)
 
         val after = when {
-            rest.startsWith(prefix = BLANK_LINE) -> StringPatterns.EMPTY
+            rest.startsWith(BLANK_LINE) -> StringPatterns.EMPTY
             rest.isEmpty() && isCursorUnder -> BLANK_LINE
-            rest.startsWith(prefix = NEW_LINE) || rest.isEmpty() -> NEW_LINE
+            rest.startsWith(NEW_LINE) || rest.isEmpty() -> NEW_LINE
             else -> BLANK_LINE
         }
 
@@ -93,7 +93,7 @@ class MarkdownBlocks {
 
         val body = (selected ?: action.placeholder)
             .split(NEW_LINE_CHAR)
-            .joinToString(separator = NEW_LINE) {
+            .joinToString(NEW_LINE) {
                 MarkdownSyntax.QUOTE + it
             }
 
@@ -106,15 +106,15 @@ class MarkdownBlocks {
     private fun table(action: FormatAction.Table): Pair<String, IntRange> {
         val line = { cells: List<String> ->
             cells.joinToString(
-                separator = MarkdownSyntax.TABLE_CELL_SEPARATOR,
-                prefix = MarkdownSyntax.TABLE_ROW_START,
-                postfix = MarkdownSyntax.TABLE_ROW_END
+                MarkdownSyntax.TABLE_CELL_SEPARATOR,
+                MarkdownSyntax.TABLE_ROW_START,
+                MarkdownSyntax.TABLE_ROW_END
             )
         }
 
         val divider = line(action.columnNames.map { MarkdownSyntax.TABLE_DIVIDER_CELL })
         val row = line(action.columnNames.map { action.cellText })
-        val lines = listOf(line(action.columnNames), divider) + List(size = action.rows) { row }
+        val lines = listOf(line(action.columnNames), divider) + List(action.rows) { row }
         val headerStart = MarkdownSyntax.TABLE_ROW_START.length
 
         val firstHeader = action.columnNames.firstOrNull().orEmpty()

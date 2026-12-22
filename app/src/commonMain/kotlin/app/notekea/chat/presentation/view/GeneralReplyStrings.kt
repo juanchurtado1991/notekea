@@ -217,7 +217,7 @@ import app.notekea.resources.chat_stopped
 import app.notekea.resources.chat_stopped_es
 import org.jetbrains.compose.resources.StringResource
 
-// The chat's replies in Spanish, the other language its models are evaluated in (docs/answer-quality.md).
+// The chat's replies in Spanish, the other language its models are evaluated in.
 internal val GENERAL_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_not_found to Res.string.chat_not_found_es,
     Res.string.chat_person_withheld to Res.string.chat_person_withheld_es,

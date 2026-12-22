@@ -16,27 +16,27 @@ class ModelChangesTest {
         val installer = FakeModelInstaller()
         var changes = 0
 
-        backgroundScope.launch(context = UnconfinedTestDispatcher(scheduler = testScheduler)) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             modelChangesOf(models = models, installer = installer).collect {
                 changes++
             }
         }
 
         val atStart = changes
-        installer.current.value = session(progress = InstallProgress.Verifying)
-        installer.current.value = session(progress = InstallProgress.Installed)
+        installer.current.value = session(InstallProgress.Verifying)
+        installer.current.value = session(InstallProgress.Installed)
         val whileInstalling = changes
         installer.current.value = null
-        models.save(size = ModelSize.STANDARD)
+        models.save(ModelSize.STANDARD)
 
         assertEquals(
-            expected = listOf(0, 0, 2),
-            actual = listOf(atStart, whileInstalling, changes)
+            listOf(0, 0, 2),
+            listOf(atStart, whileInstalling, changes)
         )
     }
 
     private fun session(progress: InstallProgress) = InstallSession(
-        size = ModelSize.STANDARD,
-        progress = progress
+        ModelSize.STANDARD,
+        progress
     )
 }

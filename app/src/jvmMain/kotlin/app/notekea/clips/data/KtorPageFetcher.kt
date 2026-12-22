@@ -29,40 +29,38 @@ class KtorPageFetcher(
     private val dispatchers: AppDispatchers
 ) : PageFetcher {
 
-    override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> =
-        withContext(context = dispatchers.io) {
-            var current = url
+    override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> = withContext(dispatchers.io) {
+        var current = url
 
-            repeat(times = MAX_REDIRECTS) {
-                checked(url = current)?.let {
-                    return@withContext Outcome.Failure(error = it)
-                }
-
-                // Streamed, not `get`: a `get` holds the whole body in memory before the cap could be checked.
-                val step = try {
-                    client
-                        .prepareGet(urlString = current) {
-                            header(HttpHeaders.UserAgent, USER_AGENT)
-                        }
-                        .execute { stepOf(response = it, url = current) }
-                } catch (exception: Exception) {
-                    if (exception is kotlinx.coroutines.CancellationException) throw exception
-                    return@withContext Outcome.Failure(error = errorOf(exception = exception))
-                }
-
-                when (step) {
-                    is Step.Redirect -> current = step.to
-                    is Step.Done -> return@withContext step.outcome
-                }
+        repeat(MAX_REDIRECTS) {
+            checked(current)?.let {
+                return@withContext Outcome.Failure(it)
             }
 
-            Outcome.Failure(error = ClipError.Refused(status = TOO_MANY_REDIRECTS))
+            // Streamed, not `get`: a `get` holds the whole body in memory before the cap could be checked.
+            val step = try {
+                client
+                    .prepareGet(urlString = current) {
+                        header(HttpHeaders.UserAgent, USER_AGENT)
+                    }.execute { stepOf(it, current) }
+            } catch (exception: Exception) {
+                if (exception is kotlinx.coroutines.CancellationException) throw exception
+                return@withContext Outcome.Failure(errorOf(exception))
+            }
+
+            when (step) {
+                is Step.Redirect -> current = step.to
+                is Step.Done -> return@withContext step.outcome
+            }
         }
+
+        Outcome.Failure(ClipError.Refused(TOO_MANY_REDIRECTS))
+    }
 
     private suspend fun stepOf(response: HttpResponse, url: String): Step {
         val status = response.status.value
-        val refusal = Outcome.Failure(error = ClipError.Refused(status = status))
-        val refused = Step.Done(outcome = refusal)
+        val refusal = Outcome.Failure(ClipError.Refused(status))
+        val refused = Step.Done(refusal)
 
         val location = response.headers[HttpHeaders.Location]?.takeIf {
             status in REDIRECTS
@@ -76,13 +74,13 @@ class KtorPageFetcher(
                 return refused
             }
 
-            return Step.Redirect(to = next)
+            return Step.Redirect(next)
         }
 
         if (status !in OK) return refused
 
         val html = PageBody.read(
-            channel = response.bodyAsChannel(),
+            response.bodyAsChannel(),
             declaredLength = response.contentLength(),
             declaredCharset = response.charset(),
             maxBytes = MAX_BYTES
@@ -90,11 +88,11 @@ class KtorPageFetcher(
 
         val outcome = html?.let {
             Outcome.Success(
-                value = FetchedPage(url = url, html = it)
+                FetchedPage(url, it)
             )
-        } ?: Outcome.Failure(error = ClipError.TooLarge)
+        } ?: Outcome.Failure(ClipError.TooLarge)
 
-        return Step.Done(outcome = outcome)
+        return Step.Done(outcome)
     }
 
     // An address Notekea may fetch: http or https to a host on the internet.
@@ -110,7 +108,7 @@ class KtorPageFetcher(
             return ClipError.Offline
         }
 
-        val isLocal = addresses.any { LocalRefusingDns.isLocal(address = it) }
+        val isLocal = addresses.any { LocalRefusingDns.isLocal(it) }
 
         return if (isLocal) ClipError.LocalAddress else null
     }
@@ -138,7 +136,7 @@ class KtorPageFetcher(
 
     companion object {
         /** The client it is made for: no address on this computer or its network, no redirect followed. */
-        fun client(): HttpClient = HttpClient(engineFactory = OkHttp) {
+        fun client(): HttpClient = HttpClient(OkHttp) {
             engine {
                 config { dns(LocalRefusingDns()) }
             }

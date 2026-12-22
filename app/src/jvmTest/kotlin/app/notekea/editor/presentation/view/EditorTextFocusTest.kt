@@ -34,34 +34,34 @@ class EditorTextFocusTest {
 
         UiThread.run {
             ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     Column {
                         Box(
-                            modifier = Modifier
+                            Modifier
                                 .size(size = OTHER_SIZE_DP.dp)
                                 .focusRequester(elsewhere)
                                 .focusable()
                         )
 
                         EditorContent(
-                            state = EditorState(notePath = RelativePath(value = NOTE)),
-                            buffer = TextFieldState(initialText = BODY),
-                            platformConventions = PreviewPlatformConventions.linux,
-                            onIntent = { intents += it },
+                            EditorState(RelativePath(NOTE)),
+                            TextFieldState(BODY),
+                            PreviewPlatformConventions.linux,
+                            { intents += it },
                             textFocusRequester = text
                         )
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 text.requestFocus()
-                scene.render(nanoTime = FRAME_NANOS)
+                scene.render(FRAME_NANOS)
                 elsewhere.requestFocus()
-                scene.render(nanoTime = 2 * FRAME_NANOS)
+                scene.render(2 * FRAME_NANOS)
             }
         }
 
-        assertEquals(expected = listOf<EditorIntent>(EditorIntent.OnFocusLost), actual = intents)
+        assertEquals(listOf<EditorIntent>(EditorIntent.OnFocusLost), intents)
     }
 
     companion object {

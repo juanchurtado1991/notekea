@@ -25,12 +25,12 @@ import kotlin.test.assertTrue
 class EditorFindMarksScreenTest {
     @Test
     fun `a match in a block the cursor is not in is marked`() {
-        val matches = NoteSearch().matches(text = BODY, query = QUERY)
+        val matches = NoteSearch().matches(BODY, QUERY)
 
-        val plain = rows(find = null)
+        val plain = rows(null)
 
         val found = rows(
-            find = FindState(query = QUERY, matches = matches, current = 0)
+            FindState(QUERY, matches, 0)
         )
 
         val changed = plain.indices.filter {
@@ -39,58 +39,57 @@ class EditorFindMarksScreenTest {
 
         // Without marks in the drawn blocks only the cursor's line changes, which is one line tall.
         assertTrue(
-            actual = changed.isNotEmpty() && changed.last() - changed.first() > BLOCKS_APART_PX,
-            message = "The rows that changed are $changed"
+            changed.isNotEmpty() && changed.last() - changed.first() > BLOCKS_APART_PX,
+            "The rows that changed are $changed"
         )
     }
 
     /** The page's rows of pixels, with the cursor on the first match and [find] open or not. */
     private fun rows(find: FindState?): List<List<Int>> {
-        val first = BODY.indexOf(string = QUERY)
+        val first = BODY.indexOf(QUERY)
 
         val page = EditorPageState(
-            buffer = TextFieldState(
-                initialText = BODY,
-                initialSelection = TextRange(index = first)
+            TextFieldState(
+                BODY,
+                TextRange(first)
             ),
-            listState = LazyListState(),
-            focusRequester = FocusRequester(),
-            isSource = { false }
+            LazyListState(),
+            FocusRequester(),
+            { false }
         )
 
-        val pixels = IntArray(size = WINDOW_WIDTH * WINDOW_HEIGHT)
+        val pixels = IntArray(WINDOW_WIDTH * WINDOW_HEIGHT)
 
         UiThread.run {
             ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     EditorList(
-                        state = EditorState(
-                            notePath = RelativePath(value = "Recipes/Arepas.md"),
+                        EditorState(
+                            RelativePath("Recipes/Arepas.md"),
                             find = find
                         ),
-                        page = page,
-                        header = EditorHeaderData(dayNeighbors = null),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
+                        page,
+                        EditorHeaderData(null),
+                        PreviewPlatformConventions.linux,
+                        {}
                     )
                 }
             }.use { scene ->
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
 
                 scene
                     .render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
                     .toComposeImageBitmap()
-                    .readPixels(buffer = pixels)
+                    .readPixels(pixels)
             }
         }
 
-        return pixels.toList().chunked(size = WINDOW_WIDTH)
+        return pixels.toList().chunked(WINDOW_WIDTH)
     }
 
     companion object {
         private const val BLOCKS_APART_PX = 60
-        private const val BODY =
-            "# Arepas\n\nMix the corn flour.\n\nRest the dough.\n\nServe with corn."
+        private const val BODY = "# Arepas\n\nMix the corn flour.\n\nRest the dough.\n\nServe with corn."
         private const val FRAME_NANOS = 160_000_000L
         private const val QUERY = "corn"
         private const val SETTLE_FRAMES = 4

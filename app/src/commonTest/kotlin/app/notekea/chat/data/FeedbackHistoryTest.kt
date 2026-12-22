@@ -12,34 +12,34 @@ import kotlin.test.assertEquals
 /** The thumbs are kept with their turn in the vault's chat history, and read back as they were. */
 class FeedbackHistoryTest {
     private fun turn(feedback: AnswerFeedback?) = ChatTurn(
-        question = "cuántas notas tengo?",
-        scope = ChatScope.VAULT,
-        outcome = TurnOutcome.ANSWERED,
-        items = emptyList(),
-        scopeName = null,
-        feedback = feedback
+        "cuántas notas tengo?",
+        ChatScope.VAULT,
+        TurnOutcome.ANSWERED,
+        emptyList(),
+        null,
+        feedback
     )
 
     @Test
     fun `a turn's thumbs and what was expected are read back from the history`() {
         val kept = listOf(
             turn(
-                feedback = AnswerFeedback(
-                    isGood = false,
-                    expected = FeedbackExpected.NOT_UNDERSTOOD
+                AnswerFeedback(
+                    false,
+                    FeedbackExpected.NOT_UNDERSTOOD
                 )
             ),
-            turn(feedback = AnswerFeedback(isGood = true)),
-            turn(feedback = null)
+            turn(AnswerFeedback(true)),
+            turn(null)
         )
 
         val read = ChatHistoryMappers.toDomain(
-            dto = ChatHistoryMappers.toDto(conversation = Conversation(turns = kept))
+            ChatHistoryMappers.toDto(Conversation(kept))
         )
 
         assertEquals(
-            expected = kept.map { it.feedback },
-            actual = read.turns.map { it.feedback }
+            kept.map { it.feedback },
+            read.turns.map { it.feedback }
         )
     }
 }

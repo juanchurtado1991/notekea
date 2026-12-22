@@ -22,22 +22,22 @@ class VaultActionRunnerRewriteTest {
         store.texts[CV] = before
 
         val done = fixture.run(
-            listOf(entry(path = CV.value)),
+            listOf(entry(CV.value)),
             ActionStep(
-                kind = ActionKind.REWRITE_NOTE,
-                notes = listOf(CV),
+                ActionKind.REWRITE_NOTE,
+                listOf(CV),
                 text = "formatéala",
                 line = "Daniela. Proyectos web.\n",
-                content = listOf(NoteDraft(path = CV, text = "## Perfil\n\n- Proyectos web\n"))
+                content = listOf(NoteDraft(CV, "## Perfil\n\n- Proyectos web\n"))
             )
         )
 
         val after = store.texts[CV]
-        fixture.undo(done = done)
+        fixture.undo(done)
 
         assertEquals(
-            expected = listOf("---\nauthor: Daniela\n---\n## Perfil\n\n- Proyectos web\n", before),
-            actual = listOf(after, store.texts[CV])
+            listOf("---\nauthor: Daniela\n---\n## Perfil\n\n- Proyectos web\n", before),
+            listOf(after, store.texts[CV])
         )
     }
 
@@ -48,22 +48,22 @@ class VaultActionRunnerRewriteTest {
         store.texts[CV] = edited
 
         val done = fixture.run(
-            listOf(entry(path = CV.value)),
+            listOf(entry(CV.value)),
             ActionStep(
-                kind = ActionKind.REWRITE_NOTE,
-                notes = listOf(CV),
+                ActionKind.REWRITE_NOTE,
+                listOf(CV),
                 line = "Daniela. Proyectos web.\n",
-                content = listOf(NoteDraft(path = CV, text = "## Perfil\n"))
+                content = listOf(NoteDraft(CV, "## Perfil\n"))
             )
         )
 
         assertEquals(
-            expected = listOf<Any?>(Outcome.Failure(error = ActionProblem.NoteChanged(name = "CV Daniela")), edited),
-            actual = listOf(done, store.texts[CV])
+            listOf<Any?>(Outcome.Failure(ActionProblem.NoteChanged("CV Daniela")), edited),
+            listOf(done, store.texts[CV])
         )
     }
 
     private companion object {
-        val CV = RelativePath(value = "CV Daniela.md")
+        val CV = RelativePath("CV Daniela.md")
     }
 }

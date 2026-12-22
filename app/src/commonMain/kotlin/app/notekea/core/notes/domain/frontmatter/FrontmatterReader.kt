@@ -12,17 +12,17 @@ class FrontmatterReader {
     private val momentFormat = MomentFormat()
 
     fun read(header: String): FrontmatterContent {
-        val frontmatter = FrontmatterBlocks.of(header = header) ?: return FrontmatterContent.None
+        val frontmatter = FrontmatterBlocks.of(header) ?: return FrontmatterContent.None
 
-        invalidLine(frontmatter = frontmatter)?.let {
-            return FrontmatterContent.Invalid(line = it)
+        invalidLine(frontmatter)?.let {
+            return FrontmatterContent.Invalid(it)
         }
 
         val properties = frontmatter.blocks.mapNotNull { block ->
-            block.key?.let { NoteProperty(key = it, value = valueOf(block = block)) }
+            block.key?.let { NoteProperty(it, valueOf(block)) }
         }
 
-        return FrontmatterContent.Properties(properties = properties)
+        return FrontmatterContent.Properties(properties)
     }
 
     /**
@@ -31,21 +31,20 @@ class FrontmatterReader {
      * A list gives its items; text is split, tags at commas and spaces, aliases at commas; tags lose their `#`.
      */
     fun metadataOf(header: String): NoteMetadata {
-        val blocks = FrontmatterBlocks.of(header = header)?.blocks.orEmpty()
+        val blocks = FrontmatterBlocks.of(header)?.blocks.orEmpty()
 
         val tags = valuesOf(blocks = blocks, keys = TAG_KEYS, separators = TAG_SEPARATORS)
-            .map { it.removePrefix(prefix = YamlValues.COMMENT_MARK).trim() }
+            .map { it.removePrefix(YamlValues.COMMENT_MARK).trim() }
             .filter { it.isNotEmpty() }
             .distinct()
 
         return NoteMetadata(
-            tags = tags,
-            aliases = valuesOf(blocks = blocks, keys = ALIAS_KEYS, separators = ALIAS_SEPARATORS),
-            title = blockOf(blocks = blocks, keys = TITLE_KEYS)
+            tags,
+            valuesOf(blocks, ALIAS_KEYS, ALIAS_SEPARATORS),
+            blockOf(blocks, TITLE_KEYS)
                 ?.let {
                     yamlOf(block = it) as? YamlNode.Text
-                }
-                ?.text
+                }?.text
                 ?.trim()
                 ?.ifBlank { null }
         )
@@ -56,7 +55,7 @@ class FrontmatterReader {
         keys: Set<String>,
         separators: Regex
     ): List<String> {
-        val node = blockOf(blocks = blocks, keys = keys)?.let { yamlOf(block = it) }
+        val node = blockOf(blocks, keys)?.let { yamlOf(it) }
 
         val values = when (node) {
             is YamlNode.Items -> node.items
@@ -80,26 +79,26 @@ class FrontmatterReader {
     /** A property's [block] as YAML reads it: a list, a text, or null for anything else. */
     private fun yamlOf(block: FrontmatterBlocks.Block): YamlNode? {
         val inline = block.inlineValue
-        val continuation = block.continuation.filter { isValueLine(line = it) }
+        val continuation = block.continuation.filter { isValueLine(it) }
 
         return when {
             inline in YamlValues.BLOCK_SCALARS -> {
-                val separator = if (inline.startsWith(prefix = LITERAL_MARK)) NL else SPACE
-                YamlNode.Text(text = continuation.joinToString(separator = separator) { it.trim() })
+                val separator = if (inline.startsWith(LITERAL_MARK)) NL else SPACE
+                YamlNode.Text(continuation.joinToString(separator) { it.trim() })
             }
 
             continuation.isNotEmpty() -> {
-                continuationNode(inline = inline, continuation = continuation)
+                continuationNode(inline, continuation)
             }
 
-            inline.startsWith(prefix = YamlValues.INLINE_OPEN) -> {
-                YamlNode.Items(items = YamlValues.inlineItems(text = inline)).takeIf {
-                    inline.endsWith(suffix = YamlValues.INLINE_CLOSE)
+            inline.startsWith(YamlValues.INLINE_OPEN) -> {
+                YamlNode.Items(items = YamlValues.inlineItems(inline)).takeIf {
+                    inline.endsWith(YamlValues.INLINE_CLOSE)
                 }
             }
 
             else -> {
-                scalarOf(text = inline)?.let { YamlNode.Text(text = it) }
+                scalarOf(inline)?.let { YamlNode.Text(it) }
             }
         }
     }
@@ -107,24 +106,24 @@ class FrontmatterReader {
     // Items under the key, or a plain text that goes on over several lines; a nested map is neither.
     private fun continuationNode(inline: String, continuation: List<String>): YamlNode? {
         val lines = continuation.map { it.trim() }
-        val isItems = inline.isEmpty() && lines.all { it.startsWith(prefix = YamlValues.ITEM_MARK) }
+        val isItems = inline.isEmpty() && lines.all { it.startsWith(YamlValues.ITEM_MARK) }
 
         if (isItems) {
             // An empty item, or one that is only a comment, is no item.
             val items = lines.mapNotNull {
-                scalarOf(text = it.removePrefix(prefix = YamlValues.ITEM_MARK).trim())
+                scalarOf(it.removePrefix(YamlValues.ITEM_MARK).trim())
             }
 
-            return YamlNode.Items(items = items)
+            return YamlNode.Items(items)
         }
 
         val isText = lines.none {
-            it.startsWith(prefix = YamlValues.ITEM_MARK) || KEY_PART in it
+            it.startsWith(YamlValues.ITEM_MARK) || KEY_PART in it
         }
 
-        val text = (listOf(inline) + lines).joinToString(separator = SPACE)
+        val text = (listOf(inline) + lines).joinToString(SPACE)
 
-        return if (isText) scalarOf(text = text)?.let { YamlNode.Text(text = it) } else null
+        return if (isText) scalarOf(text)?.let { YamlNode.Text(it) } else null
     }
 
     /**
@@ -132,10 +131,10 @@ class FrontmatterReader {
      * a comment (`tags: #recipe` holds none) or plain text YAML refuses (`a: b`).
      */
     private fun scalarOf(text: String): String? = when {
-        YamlValues.isQuoted(text = text) -> YamlValues.unquoted(text = text)
+        YamlValues.isQuoted(text) -> YamlValues.unquoted(text)
         text.lowercase() in YAML_NULLS -> null
-        text.startsWith(prefix = YamlValues.COMMENT_MARK) -> null
-        text.startsWith(prefix = MAP_OPEN) || KEY_PART in text -> null
+        text.startsWith(YamlValues.COMMENT_MARK) -> null
+        text.startsWith(MAP_OPEN) || KEY_PART in text -> null
         else -> text
     }
 
@@ -151,32 +150,32 @@ class FrontmatterReader {
         val inline = block.inlineValue
 
         // A comment line under a property is no part of its value: it made the value unreadable (bug hunt S6).
-        val continuation = block.continuation.filter { isValueLine(line = it) }
+        val continuation = block.continuation.filter { isValueLine(it) }
 
         val isList = block.key?.lowercase() in YamlValues.LIST_KEYS
 
         return when {
             continuation.isNotEmpty() -> {
-                continuationValue(block = block, inline = inline, continuation = continuation)
+                continuationValue(block, inline, continuation)
             }
 
             inline in YamlValues.BLOCK_SCALARS -> {
                 PropertyValue.Other(
-                    source = block.lines.joinToString(separator = NL)
+                    block.lines.joinToString(NL)
                 )
             }
 
-            inline.startsWith(prefix = YamlValues.INLINE_OPEN) &&
-                inline.endsWith(suffix = YamlValues.INLINE_CLOSE) -> {
-                PropertyValue.Items(items = YamlValues.inlineItems(text = inline))
+            inline.startsWith(YamlValues.INLINE_OPEN) &&
+                inline.endsWith(YamlValues.INLINE_CLOSE) -> {
+                PropertyValue.Items(YamlValues.inlineItems(inline))
             }
 
             isList -> {
-                PropertyValue.Items(items = YamlValues.scalarItems(text = inline))
+                PropertyValue.Items(YamlValues.scalarItems(inline))
             }
 
             else -> {
-                scalarValue(text = inline)
+                scalarValue(inline)
             }
         }
     }
@@ -188,17 +187,17 @@ class FrontmatterReader {
         continuation: List<String>
     ): PropertyValue {
         val isItems = inline.isEmpty() &&
-            continuation.all { it.trimStart().startsWith(prefix = YamlValues.ITEM_MARK) }
+            continuation.all { it.trimStart().startsWith(YamlValues.ITEM_MARK) }
 
-        if (!isItems) return PropertyValue.Other(source = block.lines.joinToString(separator = NL))
+        if (!isItems) return PropertyValue.Other(block.lines.joinToString(NL))
 
         val items = continuation.map {
             YamlValues.unquoted(
-                text = it.trimStart().removePrefix(YamlValues.ITEM_MARK).trim()
+                it.trimStart().removePrefix(YamlValues.ITEM_MARK).trim()
             )
         }
 
-        return PropertyValue.Items(items = items.filter { it.isNotEmpty() })
+        return PropertyValue.Items(items.filter { it.isNotEmpty() })
     }
 
     /** The value that [text] shows on a key's line: a checkbox, a number, a date or text. */
@@ -206,24 +205,25 @@ class FrontmatterReader {
         val lowered = text.lowercase()
 
         return when {
-            YamlValues.isQuoted(text = text) -> {
+            YamlValues.isQuoted(text) -> {
                 PropertyValue.Text(
-                    text = YamlValues.unquoted(text = text)
+                    YamlValues.unquoted(text)
                 )
             }
 
             lowered == YamlValues.TRUE || lowered == YamlValues.FALSE -> {
-                PropertyValue.Checkbox(isChecked = lowered == YamlValues.TRUE)
+                PropertyValue.Checkbox(lowered == YamlValues.TRUE)
             }
 
-            YamlValues.NUMBER.matches(input = text) -> {
-                PropertyValue.Number(text = text)
+            YamlValues.NUMBER.matches(text) -> {
+                PropertyValue.Number(text)
             }
 
             else -> {
-                momentFormat.parseDate(text = text, pattern = MomentFormat.ISO_DATE)
-                    ?.let { PropertyValue.Date(date = it) }
-                    ?: PropertyValue.Text(text = text)
+                momentFormat
+                    .parseDate(text, MomentFormat.ISO_DATE)
+                    ?.let { PropertyValue.Date(it) }
+                    ?: PropertyValue.Text(text)
             }
         }
     }
@@ -238,7 +238,7 @@ class FrontmatterReader {
                 line++
                 val isKeyLine = index == 0 && block.key != null
                 val isDuplicate = isKeyLine && !keys.add(block.key)
-                val isBadLine = isDuplicate || (!isKeyLine && !isContinuation(line = text))
+                val isBadLine = isDuplicate || (!isKeyLine && !isContinuation(text))
                 if (isBadLine) return line
             }
         }
@@ -247,15 +247,15 @@ class FrontmatterReader {
     }
 
     private fun isValueLine(line: String): Boolean {
-        val isComment = YamlValues.isComment(line = line)
+        val isComment = YamlValues.isComment(line)
         return line.isNotBlank() && !isComment
     }
 
     private fun isContinuation(line: String): Boolean =
         line.isBlank() ||
             line.first().isWhitespace() ||
-            line.startsWith(prefix = YamlValues.ITEM_MARK) ||
-            line.startsWith(prefix = YamlValues.COMMENT_MARK)
+            line.startsWith(YamlValues.ITEM_MARK) ||
+            line.startsWith(YamlValues.COMMENT_MARK)
 
     private companion object {
         const val KEY_PART = ": "
@@ -264,9 +264,9 @@ class FrontmatterReader {
         const val NL = "\n"
         const val SPACE = " "
         val ALIAS_KEYS = setOf("aliases", "alias")
-        val ALIAS_SEPARATORS = Regex(pattern = ",")
+        val ALIAS_SEPARATORS = Regex(",")
         val TAG_KEYS = setOf("tags", "tag")
-        val TAG_SEPARATORS = Regex(pattern = "[,\\s]+")
+        val TAG_SEPARATORS = Regex("[,\\s]+")
         val TITLE_KEYS = setOf("title")
         val YAML_NULLS = setOf("", "null", "~")
     }

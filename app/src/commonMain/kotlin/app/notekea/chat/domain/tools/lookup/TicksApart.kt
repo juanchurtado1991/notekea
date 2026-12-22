@@ -19,8 +19,7 @@ internal object TicksApart {
         val apart = apartIn(notes = context.looked)
             .filter {
                 it.list == note || it.named == note
-            }
-            .take(n = MOST)
+            }.take(MOST)
 
         if (apart.isEmpty()) return ""
 
@@ -32,22 +31,21 @@ internal object TicksApart {
         val byName = notes
             .filter {
                 checkedOf(note = it) != null
-            }
-            .groupBy { it.file.path.nameWithoutExtension.lowercase() }
-            .mapNotNull { (name, sharing) ->
+            }.groupBy {
+                it.file.path.nameWithoutExtension
+                    .lowercase()
+            }.mapNotNull { (name, sharing) ->
                 sharing.singleOrNull()?.let {
                     name to it
                 }
-            }
-            .toMap()
+            }.toMap()
 
         return notes.flatMap { list ->
             list.metadata.tasks.mapNotNull { task ->
                 byName[task.text.trim().lowercase()]
                     ?.takeIf {
                         checkedOf(note = it)?.second != task.isDone
-                    }
-                    ?.let { Apart(list = list, named = it, isTicked = task.isDone) }
+                    }?.let { Apart(list, it, task.isDone) }
             }
         }
     }
@@ -60,8 +58,7 @@ internal object TicksApart {
             (property.value as? PropertyValue.Checkbox)?.let {
                 property.key to it.isChecked
             }
-        }
-        .singleOrNull()
+        }.singleOrNull()
 
     private class Apart(
         val list: NoteEntry,
@@ -70,7 +67,7 @@ internal object TicksApart {
     ) {
         fun written(): String {
             val box = if (isTicked) "ticked" else "not ticked"
-            val property = checkedOf(note = named)?.let { (key, isChecked) -> "$key: $isChecked" }
+            val property = checkedOf(named)?.let { (key, isChecked) -> "$key: $isChecked" }
 
             return "${named.file.path.nameWithoutExtension} is $box in ${list.file.path.bare()}, its own note " +
                 "says $property"

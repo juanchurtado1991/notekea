@@ -29,14 +29,13 @@ import kotlin.test.assertEquals
 
 /** A language picked in Settings shows at once, everywhere, without losing what the screens remember (5.2). */
 class NotekeaLanguageTest {
-    private val store =
-        FakeAppPreferencesStore(initial = AppPreferences(language = AppLanguage.ENGLISH))
+    private val store = FakeAppPreferencesStore(AppPreferences(AppLanguage.ENGLISH))
     private val shown = mutableListOf<String>()
     private val remembered = mutableSetOf<Any>()
 
     @AfterTest
     fun tearDown() {
-        AppLocale.apply(language = AppLanguage.SYSTEM)
+        AppLocale.apply(AppLanguage.SYSTEM)
     }
 
     @Test
@@ -44,30 +43,30 @@ class NotekeaLanguageTest {
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 NotekeaAppLocals(
-                    environment = environment(),
-                    initialAppearance = Appearance(),
-                    content = { LanguageLabel() }
+                    environment(),
+                    Appearance(),
+                    { LanguageLabel() }
                 )
             }.use { scene ->
-                renderFrames(scene = scene, from = 0)
+                renderFrames(scene, 0)
 
                 runBlocking {
-                    store.save(preferences = AppPreferences(language = AppLanguage.SPANISH))
+                    store.save(AppPreferences(AppLanguage.SPANISH))
                 }
 
-                renderFrames(scene = scene, from = FRAMES)
+                renderFrames(scene, FRAMES)
             }
         }
 
         assertEquals(
-            expected = listOf("Language", "Idioma", "1"),
-            actual = listOf(shown.first(), shown.last(), remembered.size.toString())
+            listOf("Language", "Idioma", "1"),
+            listOf(shown.first(), shown.last(), remembered.size.toString())
         )
     }
 
     @Composable
     private fun LanguageLabel() {
-        val text = stringResource(resource = Res.string.settings_language)
+        val text = stringResource(Res.string.settings_language)
         val kept = remember { Any() }
 
         SideEffect {
@@ -77,12 +76,12 @@ class NotekeaLanguageTest {
     }
 
     private fun renderFrames(scene: ImageComposeScene, from: Int) {
-        repeat(times = FRAMES) { scene.render(nanoTime = (from + it) * FRAME_NANOS) }
+        repeat(FRAMES) { scene.render((from + it) * FRAME_NANOS) }
     }
 
     private fun environment() = AppEnvironment(
-        systemAppearance = object : SystemAppearance {
-            override fun observeDarkTheme(): Flow<Boolean?> = flowOf(value = false)
+        object : SystemAppearance {
+            override fun observeDarkTheme(): Flow<Boolean?> = flowOf(false)
         },
         systemAccent = object : SystemAccent {
             override suspend fun read(): Long? = null
@@ -91,10 +90,10 @@ class NotekeaLanguageTest {
             override suspend fun isReduced(): Boolean = false
         },
         systemEnvironment = FakeSystemEnvironment(
-            operatingSystemName = "Linux",
-            userHome = "/home/ana"
+            "Linux",
+            "/home/ana"
         ),
-        appearanceStore = FakeAppearanceStore(initial = Appearance()),
+        appearanceStore = FakeAppearanceStore(Appearance()),
         preferencesStore = store
     )
 

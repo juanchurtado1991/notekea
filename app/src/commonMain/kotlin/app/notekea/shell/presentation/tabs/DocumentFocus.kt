@@ -12,14 +12,14 @@ import app.notekea.core.notes.domain.RelativePath
  */
 @Stable
 internal class DocumentFocus {
-    var request by mutableStateOf<DocumentReveal?>(value = null)
+    var request by mutableStateOf<DocumentReveal?>(null)
         private set
 
     fun reveal(path: RelativePath, range: IntRange) {
         request = DocumentReveal(
-            path = path,
-            range = range,
-            count = (request?.count ?: 0) + 1
+            path,
+            range,
+            (request?.count ?: 0) + 1
         )
     }
 }

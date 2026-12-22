@@ -17,17 +17,17 @@ data class AttachedFile(
         // About four thousand tokens: room for the turn's instructions, the notes it reads and its answer.
         const val MOST_CHARS = 16_000
 
-        private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+        private val WORD = Regex("[\\p{L}\\p{N}]+")
 
         /** The file [name] of text [read]. */
         fun of(name: String, read: String): AttachedFile {
             val text = read.trim()
 
             return AttachedFile(
-                name = name,
-                text = text.take(n = MOST_CHARS),
-                words = WORD.findAll(input = text).count(),
-                isCut = text.length > MOST_CHARS
+                name,
+                text.take(MOST_CHARS),
+                WORD.findAll(text).count(),
+                text.length > MOST_CHARS
             )
         }
     }

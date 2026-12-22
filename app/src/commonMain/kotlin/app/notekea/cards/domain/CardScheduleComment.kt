@@ -27,27 +27,26 @@ internal object CardScheduleComment {
                 .map { it.toInt() }
 
             Part(
-                due = CalendarDate(
-                    year = values[0],
-                    month = values[1],
-                    day = values[2]
+                CalendarDate(
+                    values[0],
+                    values[1],
+                    values[2]
                 ),
-                interval = values[3],
-                ease = values[4]
+                values[3],
+                values[4]
             )
-        }
-        .toList()
+        }.toList()
 
     /**
      * [comment] (null when the card has none) with [card]'s part written in place of the one its side had; a side
      * not answered yet adds its part after the others', as the plugin does.
      */
     fun written(card: StudyCard, due: CalendarDate, comment: String?): String {
-        val parts = comment?.let { partsOf(comment = it) }.orEmpty().toMutableList()
-        val part = Part(due = due, interval = card.interval, ease = card.ease)
+        val parts = comment?.let { partsOf(it) }.orEmpty().toMutableList()
+        val part = Part(due, card.interval, card.ease)
         if (card.side < parts.size) parts[card.side] = part else parts += part
 
-        val written = parts.joinToString(separator = "") {
+        val written = parts.joinToString("") {
             "!${it.due.iso},${it.interval},${it.ease}"
         }
 

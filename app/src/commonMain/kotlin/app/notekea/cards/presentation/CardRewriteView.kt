@@ -43,18 +43,18 @@ internal fun CardRewrite(
 
     when {
         rewrite != null -> {
-            Proposal(rewrite = rewrite, onUse = onUse, onKeep = onKeep)
+            Proposal(rewrite, onUse, onKeep)
         }
 
         isRewriting -> {
-            Said(text = stringResource(resource = Res.string.study_rewriting))
+            Said(stringResource(Res.string.study_rewriting))
         }
 
         else -> {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-                verticalAlignment = Alignment.CenterVertically
+                Modifier.fillMaxWidth(),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+                Alignment.CenterVertically
             ) {
                 val said = if (isRewriteFailed) {
                     Res.string.study_rewrite_failed
@@ -63,16 +63,16 @@ internal fun CardRewrite(
                 }
 
                 Text(
-                    text = stringResource(resource = said),
-                    modifier = Modifier.weight(weight = 1f),
+                    stringResource(said),
+                    Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 if (!isRewriteFailed) {
                     NotekeaButton(
-                        text = stringResource(resource = Res.string.study_rewrite),
-                        onClick = onRewrite,
+                        stringResource(Res.string.study_rewrite),
+                        onRewrite,
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }
@@ -83,26 +83,26 @@ internal fun CardRewrite(
 
 @Composable
 private fun Proposal(rewrite: ProposedCard, onUse: () -> Unit, onKeep: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = stringResource(resource = Res.string.study_new_version),
+            stringResource(Res.string.study_new_version),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Text(text = rewrite.question, style = MaterialTheme.typography.titleSmall)
+        Text(rewrite.question, style = MaterialTheme.typography.titleSmall)
 
-        Text(text = rewrite.answer, style = MaterialTheme.typography.bodyMedium)
+        Text(rewrite.answer, style = MaterialTheme.typography.bodyMedium)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.study_use_new),
-                onClick = onUse
+                stringResource(Res.string.study_use_new),
+                onUse
             )
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.study_keep_old),
-                onClick = onKeep,
+                stringResource(Res.string.study_keep_old),
+                onKeep,
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -112,7 +112,7 @@ private fun Proposal(rewrite: ProposedCard, onUse: () -> Unit, onKeep: () -> Uni
 @Composable
 private fun Said(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -122,26 +122,26 @@ private fun Said(text: String) {
 @Composable
 private fun CardRewritePreview() {
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
             CardRewrite(
-                isRewriting = false,
-                isRewriteFailed = false,
-                onRewrite = {},
-                onUse = {},
-                onKeep = {},
-                rewrite = null
+                false,
+                false,
+                {},
+                {},
+                {},
+                null
             )
 
             CardRewrite(
-                isRewriting = false,
-                isRewriteFailed = false,
-                onRewrite = {},
-                onUse = {},
-                onKeep = {},
-                rewrite = ProposedCard(
-                    question = "Which tram goes up to Alfama?",
-                    answer = "The 28",
-                    sentence = "The 28 tram climbs from Baixa up to Alfama."
+                false,
+                false,
+                {},
+                {},
+                {},
+                ProposedCard(
+                    "Which tram goes up to Alfama?",
+                    "The 28",
+                    "The 28 tram climbs from Baixa up to Alfama."
                 )
             )
         }

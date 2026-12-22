@@ -18,14 +18,14 @@ class JvmLocalCalendar(
         val local = instant.toJavaInstant().atZone(zone()).toLocalDateTime()
 
         return LocalMoment(
-            date = CalendarDate(
-                year = local.year,
-                month = local.monthValue,
-                day = local.dayOfMonth
+            CalendarDate(
+                local.year,
+                local.monthValue,
+                local.dayOfMonth
             ),
-            hour = local.hour,
-            minute = local.minute,
-            second = local.second
+            local.hour,
+            local.minute,
+            local.second
         )
     }
 }

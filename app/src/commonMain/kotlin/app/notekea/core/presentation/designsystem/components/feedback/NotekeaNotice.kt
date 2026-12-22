@@ -42,31 +42,31 @@ fun NotekeaNotice(
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = modifier
+        modifier
             .clip(shape = MaterialTheme.shapes.medium)
             .background(color = colors.primaryContainer)
             .padding(horizontal = NotekeaDimensions.SpacingM, vertical = NotekeaDimensions.SpacingS)
             .semantics { liveRegion = LiveRegionMode.Polite },
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = colors.primary
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            colors.primary
         )
 
         Text(
-            text = message,
-            modifier = Modifier.weight(weight = 1f),
+            message,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onPrimaryContainer
         )
 
         NotekeaButton(
-            text = dismissLabel,
-            onClick = onDismiss,
+            dismissLabel,
+            onDismiss,
             style = NotekeaButtonStyle.SECONDARY
         )
     }
@@ -77,10 +77,10 @@ fun NotekeaNotice(
 private fun NotekeaNoticePreview() {
     NotekeaPreviewThemes {
         NotekeaNotice(
-            message = PREVIEW_MESSAGE,
-            icon = NotekeaIcons.FeatureAi,
-            dismissLabel = PREVIEW_DISMISS,
-            onDismiss = {}
+            PREVIEW_MESSAGE,
+            NotekeaIcons.FeatureAi,
+            PREVIEW_DISMISS,
+            {}
         )
     }
 }

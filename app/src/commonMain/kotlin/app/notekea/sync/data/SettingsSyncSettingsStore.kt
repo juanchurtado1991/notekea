@@ -12,57 +12,56 @@ class SettingsSyncSettingsStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : SyncSettingsStore {
-    override suspend fun read(vaultPath: String): SyncSettings? =
-        withContext(context = dispatchers.io) {
-            val key = keyOf(vaultPath = vaultPath)
-            val url = settings.getStringOrNull(key = key + URL) ?: return@withContext null
+    override suspend fun read(vaultPath: String): SyncSettings? = withContext(dispatchers.io) {
+        val key = keyOf(vaultPath)
+        val url = settings.getStringOrNull(key + URL) ?: return@withContext null
 
-            SyncSettings(
-                remoteUrl = url,
-                isAuto = settings.getBoolean(
-                    key = key + AUTO,
-                    defaultValue = true
-                ),
-                intervalMinutes = settings.getInt(
-                    key = key + INTERVAL,
-                    defaultValue = SyncSettings.DEFAULT_INTERVAL_MINUTES
-                )
+        SyncSettings(
+            url,
+            settings.getBoolean(
+                key + AUTO,
+                true
+            ),
+            settings.getInt(
+                key + INTERVAL,
+                SyncSettings.DEFAULT_INTERVAL_MINUTES
             )
-        }
+        )
+    }
 
     override suspend fun write(
         vaultPath: String,
         settings: SyncSettings?
-    ) = withContext(context = dispatchers.io) {
-        val key = keyOf(vaultPath = vaultPath)
+    ) = withContext(dispatchers.io) {
+        val key = keyOf(vaultPath)
 
         if (settings == null) {
             listOf(URL, AUTO, INTERVAL).forEach {
-                this@SettingsSyncSettingsStore.settings.remove(key = key + it)
+                this@SettingsSyncSettingsStore.settings.remove(key + it)
             }
 
             return@withContext
         }
 
         this@SettingsSyncSettingsStore.settings.putString(
-            key = key + URL,
-            value = settings.remoteUrl
+            key + URL,
+            settings.remoteUrl
         )
 
         this@SettingsSyncSettingsStore.settings.putBoolean(
-            key = key + AUTO,
-            value = settings.isAuto
+            key + AUTO,
+            settings.isAuto
         )
 
         this@SettingsSyncSettingsStore.settings.putInt(
-            key = key + INTERVAL,
-            value = settings.intervalMinutes
+            key + INTERVAL,
+            settings.intervalMinutes
         )
     }
 
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        prefix = KEY_PREFIX,
-        vaultPath = vaultPath
+        KEY_PREFIX,
+        vaultPath
     )
 
     private companion object {

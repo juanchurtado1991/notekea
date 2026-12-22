@@ -17,37 +17,37 @@ internal object WelcomePreviewData {
 
     val platformConventions = PreviewPlatformConventions.linux
 
-    val openedVault = Vault.fromPath(path = NOTES_PATH)
+    val openedVault = Vault.fromPath(NOTES_PATH)
 
     val recentVaults = listOf(
         RecentVaultStatus(
-            vault = Vault.fromPath(path = NOTES_PATH),
-            lastOpened = ElapsedTime.Days(count = RECENT_DAYS),
-            isMissing = false
+            Vault.fromPath(NOTES_PATH),
+            ElapsedTime.Days(RECENT_DAYS),
+            false
         ),
         RecentVaultStatus(
-            vault = Vault.fromPath(path = WORK_PATH),
-            lastOpened = ElapsedTime.Weeks(count = 1),
-            isMissing = false
+            Vault.fromPath(WORK_PATH),
+            ElapsedTime.Weeks(1),
+            false
         ),
         RecentVaultStatus(
-            vault = Vault.fromPath(path = ARCHIVE_PATH),
-            lastOpened = ElapsedTime.Months(count = ARCHIVE_MONTHS),
-            isMissing = true
+            Vault.fromPath(ARCHIVE_PATH),
+            ElapsedTime.Months(ARCHIVE_MONTHS),
+            true
         )
     )
 
-    val newVaultForm = NewVaultForm(name = NEW_VAULT_NAME, parentPath = DOCUMENTS_PATH)
+    val newVaultForm = NewVaultForm(NEW_VAULT_NAME, DOCUMENTS_PATH)
 
     val importForm = ImportVaultForm(
-        url = "https://github.com/ana/notes.git",
-        token = "",
-        name = "notes",
-        parentPath = DOCUMENTS_PATH
+        "https://github.com/ana/notes.git",
+        "",
+        "notes",
+        DOCUMENTS_PATH
     )
 
     fun state(): WelcomeState = WelcomeState(
-        platformConventions = platformConventions,
-        isLoading = false
+        platformConventions,
+        false
     )
 }

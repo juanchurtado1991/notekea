@@ -30,13 +30,13 @@ sealed interface LineStyle {
             line: String,
             number: Int
         ): String = MarkdownSyntax.HEADING_MARK.repeat(n = level) + StringPatterns.SPACE +
-            remove(line = line)
+            remove(line)
 
         override fun remove(line: String): String = MarkdownSyntax.HEADING
-            .find(input = line)
+            .find(line)
             ?.groups
             ?.get(index = 2)
-            ?.let { line.substring(startIndex = it.range.first) }
+            ?.let { line.substring(it.range.first) }
             ?: line
     }
 
@@ -50,32 +50,31 @@ sealed interface LineStyle {
         override fun add(
             line: String,
             number: Int
-        ): String = listItem(line = line, marker = MarkdownSyntax.BULLET)
+        ): String = listItem(line, MarkdownSyntax.BULLET)
 
-        override fun remove(line: String): String = withoutListMarker(line = line)
+        override fun remove(line: String): String = withoutListMarker(line)
     }
 
     data object Numbered : LineStyle {
         override fun matches(line: String): Boolean = ListLine.of(line = line).number != null
 
         override fun add(line: String, number: Int): String = listItem(
-            line = line,
-            marker =
+            line,
             number.toString() + MarkdownSyntax.NUMBER_DELIMITER + StringPatterns.SPACE
         )
 
-        override fun remove(line: String): String = withoutListMarker(line = line)
+        override fun remove(line: String): String = withoutListMarker(line)
     }
 
     data object Checklist : LineStyle {
-        override fun matches(line: String): Boolean = ListLine.of(line = line).isTask
+        override fun matches(line: String): Boolean = ListLine.of(line).isTask
 
         override fun add(line: String, number: Int): String = listItem(
-            line = line,
-            marker = MarkdownSyntax.BULLET + MarkdownSyntax.TASK_BOX
+            line,
+            MarkdownSyntax.BULLET + MarkdownSyntax.TASK_BOX
         )
 
-        override fun remove(line: String): String = withoutListMarker(line = line)
+        override fun remove(line: String): String = withoutListMarker(line)
     }
 
     data object Quote : LineStyle {
@@ -85,8 +84,8 @@ sealed interface LineStyle {
 
         override fun add(line: String, number: Int): String = MarkdownSyntax.QUOTE + line
 
-        override fun remove(line: String): String = if (matches(line = line)) {
-            line.drop(n = 1).removePrefix(prefix = StringPatterns.SPACE)
+        override fun remove(line: String): String = if (matches(line)) {
+            line.drop(n = 1).removePrefix(StringPatterns.SPACE)
         } else {
             line
         }
@@ -94,7 +93,7 @@ sealed interface LineStyle {
 
     companion object {
         private fun listItem(line: String, marker: String): String {
-            val item = ListLine.of(line = line)
+            val item = ListLine.of(line)
             return item.prefix + marker + item.content.trimStart()
         }
 

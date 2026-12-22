@@ -10,32 +10,31 @@ import kotlin.test.assertEquals
 class VaultTreeStateTest {
     @Test
     fun `only the folders the selected note is inside hold the selection, not the folder selected itself`() {
-        val paths =
-            listOf("Recipes", "Recipes/Breakfast", "Recipes/Breakfast/Arepas.md", "Projects")
+        val paths = listOf("Recipes", "Recipes/Breakfast", "Recipes/Breakfast/Arepas.md", "Projects")
 
         val rows = (paths + "Recipe")
-            .map { RelativePath(value = it) }
+            .map { RelativePath(it) }
             .map { path ->
                 if (path.isMarkdown) {
-                    TreeRow.Note(path = path, depth = 0, modifiedAt = null)
+                    TreeRow.Note(path, 0, null)
                 } else {
-                    TreeRow.Folder(path = path, depth = 0, fileCount = 1, isExpanded = true)
+                    TreeRow.Folder(path, 0, 1, true)
                 }
             }
 
         val holding = listOf("Recipes/Breakfast/Arepas.md", "Recipes", null).map { selected ->
             val state = VaultTreeState(
-                vaultPath = "/vault",
-                platformConventions = PreviewPlatformConventions.linux,
-                selectedPath = selected?.let { RelativePath(value = it) }
+                "/vault",
+                PreviewPlatformConventions.linux,
+                selectedPath = selected?.let { RelativePath(it) }
             )
 
-            rows.filter { state.holdsSelection(row = it) }.map { it.path.value }
+            rows.filter { state.holdsSelection(it) }.map { it.path.value }
         }
 
         assertEquals(
-            expected = listOf(listOf("Recipes", "Recipes/Breakfast"), emptyList(), emptyList()),
-            actual = holding
+            listOf(listOf("Recipes", "Recipes/Breakfast"), emptyList(), emptyList()),
+            holding
         )
     }
 }

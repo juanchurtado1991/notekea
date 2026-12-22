@@ -15,41 +15,41 @@ import app.notekea.chat.domain.conversation.TurnItem
 internal object EntryTurns {
     fun turnOf(entry: ChatEntry): ChatTurn {
         val calls = entry.moves.map { line ->
-            TurnItem.Call(name = line.move, target = line.target, isChange = line.isChange)
+            TurnItem.Call(line.move, line.target, line.isChange)
         }
 
-        val proposal = entry.action?.let { proposalOf(action = it) } ?: entry.proposal
+        val proposal = entry.action?.let { proposalOf(it) } ?: entry.proposal
 
         val said = ChatTurn.saidOf(
-            answer = entry.answer,
-            sources = entry.sources,
-            pages = entry.pages
+            entry.answer,
+            entry.sources,
+            entry.pages
         )
 
         // Still being answered when it is kept: closed there, the app shows it as stopped.
         return ChatTurn(
-            question = entry.question,
-            scope = entry.scope,
-            outcome = entry.outcome ?: TurnOutcome.STOPPED,
-            items = calls + listOfNotNull(proposal) + said,
-            scopeName = entry.scopeName,
-            feedback = entry.feedback
+            entry.question,
+            entry.scope,
+            entry.outcome ?: TurnOutcome.STOPPED,
+            calls + listOfNotNull(proposal) + said,
+            entry.scopeName,
+            entry.feedback
         )
     }
 
     fun entryOf(turn: ChatTurn, id: Long): ChatEntry = ChatEntry(
-        id = id,
-        question = turn.question,
-        scope = turn.scope,
-        step = ChatStep.DONE,
-        answer = turn.answer,
-        sources = turn.sources,
+        id,
+        turn.question,
+        turn.scope,
+        ChatStep.DONE,
+        turn.answer,
+        turn.sources,
         pages = turn.pages,
         scopeName = turn.scopeName,
         outcome = turn.outcome,
         error = null,
         moves = turn.calls.map { call ->
-            AgentMoveLine(move = call.name, target = call.target, isChange = call.isChange)
+            AgentMoveLine(call.name, call.target, call.isChange)
         },
         proposal = turn.proposal,
         feedback = turn.feedback
@@ -69,9 +69,9 @@ internal object EntryTurns {
         }
 
         return TurnItem.Proposal(
-            changes = action.steps.map { changeOf(step = it) },
-            outcome = outcome,
-            problem = action.problem?.toString()
+            action.steps.map { changeOf(it) },
+            outcome,
+            action.problem?.toString()
         )
     }
 
@@ -84,14 +84,14 @@ internal object EntryTurns {
         val lineBreak = if (isChart) CHAINS else " "
 
         return ProposedChange(
-            kind = step.kind,
-            notes = notes,
-            start = written
+            step.kind,
+            notes,
+            written
                 .orEmpty()
                 .take(n = ProposedChange.START_CHARS)
-                .replace(oldValue = "\n", newValue = lineBreak),
-            title = step.title,
-            property = step.property
+                .replace("\n", lineBreak),
+            step.title,
+            step.property
         )
     }
 

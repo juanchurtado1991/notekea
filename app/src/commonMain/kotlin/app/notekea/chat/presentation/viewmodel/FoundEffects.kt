@@ -6,7 +6,7 @@ import app.notekea.chat.presentation.model.ChatEffect
 /** A task opens at its line; a note opens. */
 internal fun foundEffectOf(row: FoundRow): ChatEffect = row.line?.let {
     ChatEffect.Reveal(
-        note = row.note,
-        range = it..it
+        row.note,
+        it..it
     )
-} ?: ChatEffect.Open(note = row.note)
+} ?: ChatEffect.Open(row.note)

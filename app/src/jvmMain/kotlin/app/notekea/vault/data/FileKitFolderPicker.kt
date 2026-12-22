@@ -10,12 +10,12 @@ import io.github.vinceglb.filekit.path
 
 /** [FolderPicker] on FileKit's native dialogs. A dialog that fails to open is logged and treated as a cancel. */
 class FileKitFolderPicker : FolderPicker {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     override suspend fun pickFolder(initialPath: String?): String? = try {
-        FileKit.openDirectoryPicker(directory = initialPath?.let { PlatformFile(path = it) })?.path
+        FileKit.openDirectoryPicker(initialPath?.let { PlatformFile(it) })?.path
     } catch (exception: FileKitDialogException) {
-        logger.w(throwable = exception) { DIALOG_FAILED_MESSAGE }
+        logger.w(exception) { DIALOG_FAILED_MESSAGE }
         null
     }
 

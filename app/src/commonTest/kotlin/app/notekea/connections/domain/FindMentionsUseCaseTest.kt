@@ -12,8 +12,8 @@ import kotlin.test.assertEquals
 
 class FindMentionsUseCaseTest {
     private val findMentions = FindMentionsUseCase(
-        linkFinder = JetBrainsMarkdownLinkFinder(),
-        mentionFinder = JetBrainsMarkdownMentionFinder()
+        JetBrainsMarkdownLinkFinder(),
+        JetBrainsMarkdownMentionFinder()
     )
 
     @Test
@@ -27,21 +27,21 @@ class FindMentionsUseCaseTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 mention(
-                    source = "Journal/Day.md",
-                    count = 3,
-                    passage = "Breakfast: the corn cakes. Then Arepas#Steps twice: Arepas.",
-                    lit = "the corn cakes"
+                    "Journal/Day.md",
+                    3,
+                    "Breakfast: the corn cakes. Then Arepas#Steps twice: Arepas.",
+                    "the corn cakes"
                 ),
                 mention(
-                    source = "Welcome.md",
-                    count = 1,
-                    passage = "Weekly cooking lives in Arepas and Pasta.",
-                    lit = "Arepas"
+                    "Welcome.md",
+                    1,
+                    "Weekly cooking lives in Arepas and Pasta.",
+                    "Arepas"
                 )
             ),
-            actual = mentions.linked.map { it.copy(range = IntRange.EMPTY) }
+            mentions.linked.map { it.copy(range = IntRange.EMPTY) }
         )
     }
 
@@ -57,25 +57,25 @@ class FindMentionsUseCaseTest {
         )
 
         assertEquals(
-            expected = Triple(
+            Triple(
                 listOf("Linked.md"),
                 listOf(
                     mention(
-                        source = "Corn.md",
-                        count = 1,
-                        passage = "Corn cakes, again.",
-                        lit = "Corn cakes"
+                        "Corn.md",
+                        1,
+                        "Corn cakes, again.",
+                        "Corn cakes"
                     ),
                     mention(
-                        source = "Lisbon.md",
-                        count = 1,
-                        passage = "We found arepas by the river.",
-                        lit = "arepas"
+                        "Lisbon.md",
+                        1,
+                        "We found arepas by the river.",
+                        "arepas"
                     )
                 ),
                 listOf(9..14, 0..9)
             ),
-            actual = Triple(
+            Triple(
                 mentions.linked.map { it.source.value },
                 mentions.unlinked.map { it.copy(range = IntRange.EMPTY) },
                 mentions.unlinked.map { it.range }.reversed()
@@ -85,17 +85,17 @@ class FindMentionsUseCaseTest {
 
     @Test
     fun `a long line is shortened around the mention`() {
-        val before = "word ".repeat(n = 60)
-        val mentions = find("Long.md" to before + "Arepas at last " + "tail ".repeat(n = 60))
+        val before = "word ".repeat(60)
+        val mentions = find("Long.md" to before + "Arepas at last " + "tail ".repeat(60))
 
         val shown = mentions.unlinked.single()
 
         assertEquals(
-            expected = listOf(true, true, "Arepas"),
-            actual = listOf(
-                shown.passage.startsWith(prefix = "…") && shown.passage.endsWith(suffix = "…"),
+            listOf(true, true, "Arepas"),
+            listOf(
+                shown.passage.startsWith("…") && shown.passage.endsWith("…"),
                 shown.passage.length <= MAX_SHOWN,
-                shown.passage.substring(range = shown.highlight)
+                shown.passage.substring(shown.highlight)
             )
         )
     }
@@ -106,50 +106,50 @@ class FindMentionsUseCaseTest {
     fun `a link to a name two notes share is linked to the note a click opens, and only to that one`() {
         val shared = "Recipes/Arepas.md"
         val root = "Arepas.md"
-        val source = RelativePath(value = "Travel/Lisbon.md")
+        val source = RelativePath("Travel/Lisbon.md")
 
         val texts = mapOf(
-            source to NoteText(body = "Try [[Arepas]].", folded = "try [[arepas]].")
+            source to NoteText("Try [[Arepas]].", "try [[arepas]].")
         )
 
-        val notes = texts.keys + RelativePath(value = root) + RelativePath(value = shared)
+        val notes = texts.keys + RelativePath(root) + RelativePath(shared)
 
         val linked = listOf(root, shared).map { path ->
-            findMentions(note = entry(path = path), notes = notes, texts = texts).linked.size
+            findMentions(entry(path), notes, texts).linked.size
         }
 
         assertEquals(
-            expected = listOf(1, 0),
-            actual = linked
+            listOf(1, 0),
+            linked
         )
     }
 
     @Test
     fun `a Markdown link never closed is not a link, and finding mentions goes on`() {
         val mentions = find("Travel/Lisbon.md" to "See [x](<Arepas.md>")
-        assertEquals(expected = 0, actual = mentions.linked.size)
+        assertEquals(0, mentions.linked.size)
     }
 
     @Test
     fun `a Markdown link holding the name percent-encoded beyond spaces is a backlink`() {
-        val cafe = RelativePath(value = "Recipes/Café (draft).md")
-        val source = RelativePath(value = "Welcome.md")
+        val cafe = RelativePath("Recipes/Café (draft).md")
+        val source = RelativePath("Welcome.md")
         val body = "Coffee: [the café](Recipes/Caf%C3%A9%20%28draft%29.md)."
 
         val mentions = findMentions(
-            note = entry(path = cafe.value),
-            notes = listOf(cafe, source),
-            texts = mapOf(
+            entry(cafe.value),
+            listOf(cafe, source),
+            mapOf(
                 source to NoteText(
-                    body = body,
-                    folded = body.lowercase()
+                    body,
+                    body.lowercase()
                 )
             )
         )
 
         assertEquals(
-            expected = listOf(source),
-            actual = mentions.linked.map { it.source }
+            listOf(source),
+            mentions.linked.map { it.source }
         )
     }
 
@@ -157,30 +157,30 @@ class FindMentionsUseCaseTest {
         val texts = notes.associate { (path, body) ->
             RelativePath(value = path) to
                 NoteText(
-                    body = body,
-                    folded = body.lowercase()
+                    body,
+                    body.lowercase()
                 )
         }
 
         return findMentions(
-            note = entry(
-                path = AREPAS,
+            entry(
+                AREPAS,
                 metadata = NoteMetadata.NONE.copy(aliases = listOf("Corn cakes"))
             ),
-            notes = texts.keys + RelativePath(value = AREPAS),
-            texts = texts
+            texts.keys + RelativePath(AREPAS),
+            texts
         )
     }
 
     private fun mention(source: String, count: Int, passage: String, lit: String): NoteMention {
-        val start = passage.indexOf(string = lit)
+        val start = passage.indexOf(lit)
 
         return NoteMention(
-            source = RelativePath(value = source),
-            range = IntRange.EMPTY,
-            count = count,
-            passage = passage,
-            highlight = start until start + lit.length
+            RelativePath(source),
+            IntRange.EMPTY,
+            count,
+            passage,
+            start until start + lit.length
         )
     }
 

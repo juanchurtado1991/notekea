@@ -13,52 +13,52 @@ object ChartEdits {
 
     fun of(chart: Chart, edit: ChartEdit): Chart = when (edit) {
         is ChartEdit.Add -> {
-            added(chart = chart, edit = edit)
+            added(chart, edit)
         }
 
         is ChartEdit.Move -> {
-            chart.changing(ids = setOf(edit.id)) { it.copy(x = snap(edit.x), y = snap(edit.y)) }
+            chart.changing(setOf(edit.id)) { it.copy(x = snap(edit.x), y = snap(edit.y)) }
         }
 
         is ChartEdit.MoveAll -> {
-            edit.moves.fold(initial = chart) { moved, move -> of(chart = moved, edit = move) }
+            edit.moves.fold(chart) { moved, move -> of(moved, move) }
         }
 
         is ChartEdit.Write -> {
-            chart.changing(ids = setOf(edit.id)) { it.copy(text = edit.text) }
+            chart.changing(setOf(edit.id)) { it.copy(text = edit.text) }
         }
 
         is ChartEdit.Join -> {
-            joined(chart = chart, edit = edit)
+            joined(chart, edit)
         }
 
         is ChartEdit.Remove -> {
-            removed(chart = chart, ids = edit.ids)
+            removed(chart, edit.ids)
         }
 
         is ChartEdit.Resize -> {
-            chart.changing(ids = setOf(edit.id)) { resized(node = it, edit = edit) }
+            chart.changing(setOf(edit.id)) { resized(it, edit) }
         }
 
         is ChartEdit.Paint -> {
-            chart.changing(ids = edit.ids) { it.copy(color = edit.color) }
+            chart.changing(edit.ids) { it.copy(color = edit.color) }
         }
 
         is ChartEdit.Reshape -> {
-            chart.changing(ids = edit.ids) { it.copy(shape = edit.shape) }
+            chart.changing(edit.ids) { it.copy(shape = edit.shape) }
         }
 
         is ChartEdit.Label -> {
-            labelled(chart = chart, edit = edit)
+            labelled(chart, edit)
         }
 
         is ChartEdit.Paste -> {
-            pasted(chart = chart, edit = edit)
+            pasted(chart, edit)
         }
     }
 
     /** The id the next box or arrow of [chart] gets. */
-    fun nextId(chart: Chart): String = idsAfter(chart = chart).first()
+    fun nextId(chart: Chart): String = idsAfter(chart).first()
 
     /** A coordinate on the grid. */
     fun snap(value: Int): Int = (value.toFloat() / GRID).roundToInt() * GRID
@@ -68,21 +68,21 @@ object ChartEdits {
         val height = ChartLayout.HEIGHT
 
         val node = ChartNode(
-            id = nextId(chart = chart),
-            text = "",
-            x = snap(edit.x - width / 2),
-            y = snap(edit.y - height / 2),
-            width = width,
-            height = height,
-            shape = edit.shape
+            nextId(chart),
+            "",
+            snap(edit.x - width / 2),
+            snap(edit.y - height / 2),
+            width,
+            height,
+            edit.shape
         )
 
-        return chart.copy(nodes = chart.nodes + node)
+        return chart.copy(chart.nodes + node)
     }
 
     private fun resized(node: ChartNode, edit: ChartEdit.Resize): ChartNode = node.copy(
-        width = snap(edit.width).coerceAtLeast(minimumValue = MIN_WIDTH),
-        height = snap(edit.height).coerceAtLeast(minimumValue = MIN_HEIGHT)
+        width = snap(edit.width).coerceAtLeast(MIN_WIDTH),
+        height = snap(edit.height).coerceAtLeast(MIN_HEIGHT)
     )
 
     private fun joined(chart: Chart, edit: ChartEdit.Join): Chart {
@@ -100,9 +100,9 @@ object ChartEdits {
         if (!isNew) return chart
 
         val edge = ChartEdge(
-            id = nextId(chart = chart),
-            from = edit.from,
-            to = edit.to,
+            nextId(chart),
+            edit.from,
+            edit.to,
             fromSide = edit.fromSide?.written,
             toSide = edit.toSide?.written
         )
@@ -120,7 +120,7 @@ object ChartEdits {
 
     // The copies' ids follow the chart's; an arrow is copied only when both its boxes are.
     private fun pasted(chart: Chart, edit: ChartEdit.Paste): Chart {
-        val ids = idsAfter(chart = chart).iterator()
+        val ids = idsAfter(chart).iterator()
 
         val renamed = edit.nodes.associate {
             it.id to ids.next()
@@ -128,7 +128,7 @@ object ChartEdits {
 
         val nodes = edit.nodes.map { node ->
             node.copy(
-                id = renamed.getValue(node.id),
+                renamed.getValue(node.id),
                 x = node.x + edit.dx,
                 y = node.y + edit.dy
             )
@@ -139,15 +139,15 @@ object ChartEdits {
             val to = renamed[edge.to] ?: return@mapNotNull null
 
             edge.copy(
-                id = ids.next(),
-                from = from,
-                to = to
+                ids.next(),
+                from,
+                to
             )
         }
 
         return Chart(
-            nodes = chart.nodes + nodes,
-            edges = chart.edges + edges
+            chart.nodes + nodes,
+            chart.edges + edges
         )
     }
 
@@ -165,7 +165,7 @@ object ChartEdits {
                 edge.to in kept
         }
 
-        return Chart(nodes = nodes, edges = edges)
+        return Chart(nodes, edges)
     }
 
     private fun idsAfter(chart: Chart): Sequence<String> {
@@ -183,6 +183,6 @@ object ChartEdits {
             if (node.id in ids) change(node) else node
         }
 
-        return copy(nodes = nodes)
+        return copy(nodes)
     }
 }

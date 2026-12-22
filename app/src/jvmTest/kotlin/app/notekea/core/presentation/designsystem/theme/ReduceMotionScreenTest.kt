@@ -45,40 +45,40 @@ class ReduceMotionScreenTest {
         }
 
         assertEquals(
-            expected = listOf(false, true, true),
-            actual = reduced
+            listOf(false, true, true),
+            reduced
         )
     }
 
     @Test
     fun `a panel slides closed, and closes at once with motion reduced`() {
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(false, true).map { reduceMotion ->
-                isSlidingAfterClose(reduceMotion = reduceMotion)
+            listOf(true, false),
+            listOf(false, true).map { reduceMotion ->
+                isSlidingAfterClose(reduceMotion)
             }
         )
     }
 
     /** Whether the content, one frame after the panel is told to close, has not reached the pane's whole width yet. */
     private fun isSlidingAfterClose(reduceMotion: Boolean): Boolean {
-        var isVisible by mutableStateOf(value = true)
+        var isVisible by mutableStateOf(true)
         var contentWidth = 0
         var frame = 0L
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
                     NotekeaSplitPane(
-                        panelWidth = PANEL_WIDTH.dp,
-                        onPanelWidthChange = {},
-                        isPanelVisible = isVisible,
-                        minPanelWidth = PANEL_WIDTH.dp,
-                        maxPanelWidth = PANEL_WIDTH.dp,
-                        panel = { Text(text = PANEL) },
-                        content = {
+                        PANEL_WIDTH.dp,
+                        {},
+                        isVisible,
+                        PANEL_WIDTH.dp,
+                        PANEL_WIDTH.dp,
+                        { Text(PANEL) },
+                        {
                             Box(
-                                modifier = Modifier.fillMaxSize().onSizeChanged {
+                                Modifier.fillMaxSize().onSizeChanged {
                                     contentWidth =
                                         it.width
                                 }
@@ -87,9 +87,9 @@ class ReduceMotionScreenTest {
                     )
                 }
             }.use { scene ->
-                scene.render(nanoTime = frame++ * FRAME_NANOS)
+                scene.render(frame++ * FRAME_NANOS)
                 isVisible = false
-                repeat(times = FRAMES) { scene.render(nanoTime = frame++ * FRAME_NANOS) }
+                repeat(FRAMES) { scene.render(frame++ * FRAME_NANOS) }
             }
         }
 

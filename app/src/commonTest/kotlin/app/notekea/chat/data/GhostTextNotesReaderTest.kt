@@ -21,10 +21,10 @@ class GhostTextNotesReaderTest {
         )
 
         assertEquals(
-            expected = broken.map { listOf(null, null) },
-            actual = broken.map {
+            broken.map { listOf(null, null) },
+            broken.map {
                 listOf(
-                    reader.readNotes(json = it),
+                    reader.readNotes(it),
                     queries.read(it)
                 )
             }
@@ -34,9 +34,9 @@ class GhostTextNotesReaderTest {
     @Test
     fun `the notes as asked are read, one without a text left out`() {
         assertEquals(
-            expected = listOf("Groceries" to "Milk and eggs."),
-            actual = reader.readNotes(
-                json = "{\"notes\":[{\"title\":\" Groceries \",\"text\":\"Milk and eggs.\"}," +
+            listOf("Groceries" to "Milk and eggs."),
+            reader.readNotes(
+                "{\"notes\":[{\"title\":\" Groceries \",\"text\":\"Milk and eggs.\"}," +
                     "{\"title\":\"Empty\",\"text\":\" \"}]}"
             )
         )

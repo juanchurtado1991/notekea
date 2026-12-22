@@ -10,9 +10,8 @@ import app.notekea.core.llm.domain.ChatRole
 object ChoicesPrompt {
     const val WRONG_ANSWERS = 3
 
-    val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"wrong\":{\"type\":\"array\",\"minItems\":$WRONG_ANSWERS," +
-            "\"maxItems\":$WRONG_ANSWERS,\"items\":{\"type\":\"string\"}}},\"required\":[\"wrong\"]}"
+    val SCHEMA = "{\"type\":\"object\",\"properties\":{\"wrong\":{\"type\":\"array\",\"minItems\":$WRONG_ANSWERS," +
+        "\"maxItems\":$WRONG_ANSWERS,\"items\":{\"type\":\"string\"}}},\"required\":[\"wrong\"]}"
 
     private const val INSTRUCTIONS =
         "You write the wrong options of a multiple choice question made from a flashcard. Write $WRONG_ANSWERS " +
@@ -20,10 +19,10 @@ object ChoicesPrompt {
             "its language and style. Never the right answer, a synonym of it, or a joke."
 
     fun messages(card: StudyCard): List<ChatMessage> = listOf(
-        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+        ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
         ChatMessage(
-            role = ChatRole.USER,
-            text = "Question: ${card.question}\nRight answer: ${card.answer}"
+            ChatRole.USER,
+            "Question: ${card.question}\nRight answer: ${card.answer}"
         )
     )
 }

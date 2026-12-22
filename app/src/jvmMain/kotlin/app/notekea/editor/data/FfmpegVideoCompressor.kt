@@ -30,12 +30,12 @@ class FfmpegVideoCompressor internal constructor(
     private val workFolder: Path,
     private val dispatchers: AppDispatchers
 ) : VideoCompressor {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     override suspend fun isOverLimit(
         source: String,
         maxBytes: Long
-    ): Boolean = withContext(context = dispatchers.io) {
+    ): Boolean = withContext(dispatchers.io) {
         try {
             Files.size(Path.of(source)) > maxBytes
         } catch (_: IOException) {
@@ -43,7 +43,7 @@ class FfmpegVideoCompressor internal constructor(
         }
     }
 
-    override suspend fun discard(path: String) = withContext(context = dispatchers.io) {
+    override suspend fun discard(path: String) = withContext(dispatchers.io) {
         val file = Path.of(path)
 
         try {
@@ -57,11 +57,11 @@ class FfmpegVideoCompressor internal constructor(
     }
 
     override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = channelFlow {
-        val program = installer.program { send(CompressStep.Downloading(fraction = it)) }
-            ?: return@channelFlow send(CompressStep.Failed(error = CompressError.ToolUnavailable))
+        val program = installer.program { send(CompressStep.Downloading(it)) }
+            ?: return@channelFlow send(CompressStep.Failed(CompressError.ToolUnavailable))
 
-        val seconds = durationOf(program = program, source = source)
-            ?: return@channelFlow send(CompressStep.Failed(error = CompressError.Failed))
+        val seconds = durationOf(program, source)
+            ?: return@channelFlow send(CompressStep.Failed(CompressError.Failed))
 
         val name = File(source).nameWithoutExtension
         val target = workFolder.resolve(UUID.randomUUID().toString()).resolve("$name$MP4")
@@ -72,19 +72,19 @@ class FfmpegVideoCompressor internal constructor(
 
         try {
             isHandedOver = encodeSmallEnough(
-                program = program,
-                source = source,
-                target = target,
-                seconds = seconds,
-                maxBytes = maxBytes
+                program,
+                source,
+                target,
+                seconds,
+                maxBytes
             )
         } finally {
             // Also when cancelled, which a plain suspending call would skip.
             if (!isHandedOver) {
-                withContext(context = NonCancellable) { discard(path = target.toString()) }
+                withContext(NonCancellable) { discard(target.toString()) }
             }
         }
-    }.flowOn(context = dispatchers.io)
+    }.flowOn(dispatchers.io)
 
     /** Encodes [source] into [target], a little smaller each attempt; true once it fits in [maxBytes] and is sent. */
     private suspend fun ProducerScope<CompressStep>.encodeSmallEnough(
@@ -94,35 +94,35 @@ class FfmpegVideoCompressor internal constructor(
         seconds: Double,
         maxBytes: Long
     ): Boolean {
-        var bitrate = VideoBitrate.of(seconds = seconds, maxBytes = maxBytes)
+        var bitrate = VideoBitrate.of(seconds, maxBytes)
 
-        repeat(times = ATTEMPTS) {
+        repeat(ATTEMPTS) {
             val isMade = encode(
-                program = program,
-                source = source,
-                target = target,
-                bitrate = bitrate,
-                seconds = seconds
+                program,
+                source,
+                target,
+                bitrate,
+                seconds
             )
 
             if (isMade && Files.size(target) <= maxBytes) {
-                send(CompressStep.Done(path = target.toString()))
+                send(CompressStep.Done(target.toString()))
                 return true
             }
 
-            bitrate = bitrate.copy(videoKbps = bitrate.videoKbps * LOWER_PERCENT / PERCENT)
+            bitrate = bitrate.copy(bitrate.videoKbps * LOWER_PERCENT / PERCENT)
         }
 
         logger.w { "A video could not be made small enough" }
-        send(CompressStep.Failed(error = CompressError.Failed))
+        send(CompressStep.Failed(CompressError.Failed))
 
         return false
     }
 
     // The video's length in seconds, as FFmpeg reads it ("Duration: 00:02:00.00").
     private suspend fun durationOf(program: String, source: String): Double? {
-        val output = run(arguments = listOf(program, "-hide_banner", "-i", source)) { }
-        val match = DURATION.find(input = output) ?: return null
+        val output = run(listOf(program, "-hide_banner", "-i", source)) { }
+        val match = DURATION.find(output) ?: return null
         val (hours, minutes, seconds) = match.destructured
         val whole = hours.toDouble() * SECONDS_IN_HOUR + minutes.toDouble() * SECONDS_IN_MINUTE
         return whole + seconds.toDouble()
@@ -139,17 +139,16 @@ class FfmpegVideoCompressor internal constructor(
 
         val scale = bitrate.maxHeight?.let { listOf("-vf", "scale=-2:'min($it,ih)'") }.orEmpty()
 
-        val arguments =
-            listOf(program, "-hide_banner", "-nostats", "-y", "-i", source, "-threads", THREADS) +
-                listOf("-c:v", "libopenh264", "-pix_fmt", "yuv420p", "-b:v", "${video}k") +
-                listOf("-maxrate", "${video * MAX_RATE_PERCENT / PERCENT}k", "-bufsize", "${video * 2}k") + scale +
-                listOf("-c:a", "aac", "-b:a", "${bitrate.audioKbps}k", "-movflags", "+faststart") +
-                listOf("-progress", "pipe:1", target.toString())
+        val arguments = listOf(program, "-hide_banner", "-nostats", "-y", "-i", source, "-threads", THREADS) +
+            listOf("-c:v", "libopenh264", "-pix_fmt", "yuv420p", "-b:v", "${video}k") +
+            listOf("-maxrate", "${video * MAX_RATE_PERCENT / PERCENT}k", "-bufsize", "${video * 2}k") + scale +
+            listOf("-c:a", "aac", "-b:a", "${bitrate.audioKbps}k", "-movflags", "+faststart") +
+            listOf("-progress", "pipe:1", target.toString())
 
-        run(arguments = arguments) { line ->
-            PROGRESS.matchEntire(input = line)?.let {
+        run(arguments) { line ->
+            PROGRESS.matchEntire(line)?.let {
                 val done = it.groupValues[1].toDouble() / MICROS / seconds
-                trySend(CompressStep.Compressing(fraction = done.toFloat().coerceIn(0f, 1f)))
+                trySend(CompressStep.Compressing(done.toFloat().coerceIn(0f, 1f)))
             }
         }
 
@@ -193,7 +192,7 @@ class FfmpegVideoCompressor internal constructor(
         const val MICROS = 1_000_000.0
         const val SECONDS_IN_HOUR = 3600
         const val SECONDS_IN_MINUTE = 60
-        val DURATION = Regex(pattern = "Duration: (\\d+):(\\d+):(\\d+(?:\\.\\d+)?)")
-        val PROGRESS = Regex(pattern = "out_time_us=(\\d+)")
+        val DURATION = Regex("Duration: (\\d+):(\\d+):(\\d+(?:\\.\\d+)?)")
+        val PROGRESS = Regex("out_time_us=(\\d+)")
     }
 }

@@ -45,21 +45,21 @@ fun NotekeaGridSizePicker(
     initialColumns: Int = 3,
     initialRows: Int = 2
 ) {
-    var size by remember { mutableStateOf(value = initialColumns to initialRows) }
+    var size by remember { mutableStateOf(initialColumns to initialRows) }
 
     val step = with(LocalDensity.current) { (CELL_DP + CELL_GAP_DP).dp.toPx() }
 
     val cellOf = { x: Float, y: Float ->
         ((x / step).toInt() + 1).coerceIn(range = 1..columns) to
-            ((y / step).toInt() + 1).coerceIn(range = 1..rows)
+            ((y / step).toInt() + 1).coerceIn(1..rows)
     }
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Column(
-            modifier = Modifier.pointerInput(columns, rows) {
+            Modifier.pointerInput(columns, rows) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
@@ -76,19 +76,19 @@ fun NotekeaGridSizePicker(
                     }
                 }
             },
-            verticalArrangement = Arrangement.spacedBy(space = CELL_GAP_DP.dp)
+            Arrangement.spacedBy(CELL_GAP_DP.dp)
         ) {
-            repeat(times = rows) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(space = CELL_GAP_DP.dp)) {
-                    repeat(times = columns) { column ->
-                        GridCell(isSelected = column < size.first && row < size.second)
+            repeat(rows) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(CELL_GAP_DP.dp)) {
+                    repeat(columns) { column ->
+                        GridCell(column < size.first && row < size.second)
                     }
                 }
             }
         }
 
         Text(
-            text = label(size.first, size.second),
+            label(size.first, size.second),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -99,16 +99,16 @@ fun NotekeaGridSizePicker(
 private fun GridCell(isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
 
-    val fill = if (isSelected) colors.primary.copy(alpha = SELECTED_ALPHA) else colors.surface
+    val fill = if (isSelected) colors.primary.copy(SELECTED_ALPHA) else colors.surface
 
     Box(
-        modifier = Modifier
+        Modifier
             .size(size = CELL_DP.dp)
             .background(color = fill, shape = RectangleShape)
             .border(
-                width = NotekeaDimensions.BorderWidth,
-                color = if (isSelected) colors.primary else colors.outline,
-                shape = RectangleShape
+                NotekeaDimensions.BorderWidth,
+                if (isSelected) colors.primary else colors.outline,
+                RectangleShape
             )
     )
 }
@@ -118,10 +118,10 @@ private fun GridCell(isSelected: Boolean) {
 private fun NotekeaGridSizePickerPreview() {
     NotekeaPreviewThemes {
         NotekeaGridSizePicker(
-            columns = PREVIEW_COLUMNS,
-            rows = PREVIEW_ROWS,
-            label = { columns, rows -> "$columns × $rows table" },
-            onPick = { _, _ -> }
+            PREVIEW_COLUMNS,
+            PREVIEW_ROWS,
+            { columns, rows -> "$columns × $rows table" },
+            { _, _ -> }
         )
     }
 }

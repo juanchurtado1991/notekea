@@ -27,12 +27,12 @@ class HandTool(
     override suspend fun run(
         call: ToolCall,
         context: ToolContext
-    ): ToolResult = ToolResult(forModel = "$name: handed to the chat.")
+    ): ToolResult = ToolResult("$name: handed to the chat.")
 
     companion object {
         val help = HandTool(
-            kind = WorkKind.HELP,
-            description = "when the request asks how to do something in Notekea, or what the chat can do: the " +
+            WorkKind.HELP,
+            "when the request asks how to do something in Notekea, or what the chat can do: the " +
                 "app's guide answers it. Never do it for them."
         )
     }

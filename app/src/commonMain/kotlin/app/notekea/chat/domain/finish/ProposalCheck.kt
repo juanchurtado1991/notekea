@@ -32,12 +32,12 @@ class ProposalCheck(
         // have the agent fetch an address of its own, with what it read in it.
         // The pages the person asks for, never one a file attached names.
         val confirmed = UrlsNamed.shaped(
-            steps = proposal.steps.filter { it.kind.isConfirmed },
-            request = WebAsked.pagesOf(task = task).joinToString(separator = "\n")
+            proposal.steps.filter { it.kind.isConfirmed },
+            WebAsked.pagesOf(task = task).joinToString("\n")
         )
 
         val summary = proposal.summary.orEmpty()
-        if (confirmed.isEmpty()) return AgentStep.Finished(summary = summary)
+        if (confirmed.isEmpty()) return AgentStep.Finished(summary)
 
         // The notes it read to write from held no text: it says so, and writes no note from what it knows. A request
         // that gives the note its text has what to write.
@@ -47,39 +47,39 @@ class ProposalCheck(
                 confirmed.any { it.kind in GroundedSteps.WRITTEN }
 
         if (isWrittenBlind) {
-            return AgentStep.Stopped(problem = ActionProblem.NothingToRead(names = unreadable))
+            return AgentStep.Stopped(ActionProblem.NothingToRead(unreadable))
         }
 
         val planned = when (
             val plan = checkPlan(
-                steps = confirmed,
-                notes = vault.notes,
-                openNote = vault.openNote,
-                pages = vault.pages,
-                charts = vault.charts
+                confirmed,
+                vault.notes,
+                vault.openNote,
+                vault.pages,
+                vault.charts
             )
         ) {
             is Outcome.Success -> plan.value
-            is Outcome.Failure -> return AgentStep.Stopped(problem = plan.error)
+            is Outcome.Failure -> return AgentStep.Stopped(plan.error)
         }
 
         // A folder's cards are made note by note, each note's on its own card line.
         // The same note's cards asked twice (a note and then its folder) are made once.
         val checked = planned
-            .flatMap { oneNoteEach(step = it) }
+            .flatMap { oneNoteEach(it) }
             .distinctBy { step ->
                 if (step.kind == ActionKind.MAKE_CARDS) step.notes else step
             }
 
         // A folder's cards of a folder with no note: nothing to propose.
-        if (checked.isEmpty()) return AgentStep.Stopped(problem = ActionProblem.NoCards)
+        if (checked.isEmpty()) return AgentStep.Stopped(ActionProblem.NoCards)
 
         return writtenOf(
-            checked = checked,
-            task = task,
-            vault = vault,
-            summary = summary,
-            report = report
+            checked,
+            task,
+            vault,
+            summary,
+            report
         )
     }
 
@@ -104,28 +104,28 @@ class ProposalCheck(
         checked.forEach { step ->
             // A change of a note only a change left out would have made is left out with it.
             val isOrphan = OrphanSteps.isOrphan(
-                step = step,
-                notes = vault.notes,
-                composed = composed
+                step,
+                vault.notes,
+                composed
             )
 
             val isOrphaned = failures.isNotEmpty() && isOrphan
             if (isOrphaned) return@forEach
 
             // A link between notes unrelated in meaning is left out, said under the card.
-            if (!isLinkable(step = step, vault = vault)) {
+            if (!isLinkable(step, vault)) {
                 failures += ActionProblem.Unrelated
                 return@forEach
             }
 
             val written = composeNotes(
-                step = step,
-                request = task,
-                vaultPath = vault.path,
-                notes = vault.notes,
-                earlier = composed,
-                drawn = vault.drawn,
-                onProgress = { report(AgentStep.Writing(progress = it)) }
+                step,
+                task,
+                vault.path,
+                vault.notes,
+                composed,
+                vault.drawn,
+                { report(AgentStep.Writing(it)) }
             )
 
             val failure = written.errorOrNull()
@@ -133,7 +133,7 @@ class ProposalCheck(
 
             // A question to the person (which pages to clip) or the model failing ends the turn, whatever was written.
             val isTurnEnd = failure is ActionProblem.SectionAsked || failure is ActionProblem.Failed
-            if (isTurnEnd) return AgentStep.Stopped(problem = failure)
+            if (isTurnEnd) return AgentStep.Stopped(failure)
 
             when {
                 written is Outcome.Success -> composed += written.value
@@ -147,19 +147,19 @@ class ProposalCheck(
 
         if (isNotInNotes) {
             return AgentStep.Finished(
-                summary = "",
+                "",
                 isWebOffered = vault.pages.isEmpty()
             )
         }
 
         if (composed.isEmpty()) {
-            return AgentStep.Stopped(problem = failures.firstOrNull() ?: ActionProblem.NoCards)
+            return AgentStep.Stopped(failures.firstOrNull() ?: ActionProblem.NoCards)
         }
 
         return AgentStep.Proposed(
-            steps = composed,
-            summary = summary,
-            leftOut = failures.firstOrNull()
+            composed,
+            summary,
+            failures.firstOrNull()
         )
     }
 
@@ -173,7 +173,7 @@ class ProposalCheck(
                 target != null
 
         if (!isLink) return true
-        return linkCheck.isRelated(vault = vault, note = note, target = target)
+        return linkCheck.isRelated(vault, note, target)
     }
 
     private fun oneNoteEach(step: ActionStep): List<ActionStep> {

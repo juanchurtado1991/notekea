@@ -19,9 +19,9 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 fun NotekeaPreviewThemes(content: @Composable () -> Unit) {
     Column {
         listOf(false, true).forEach { darkTheme ->
-            NotekeaTheme(darkTheme = darkTheme) {
+            NotekeaTheme(darkTheme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingL)) { content() }
+                    Box(Modifier.padding(NotekeaDimensions.SpacingL)) { content() }
                 }
             }
         }

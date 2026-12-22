@@ -21,7 +21,7 @@ data class NoteDocument(
      */
     fun toText(): String {
         val text = if (usesCrLf) {
-            body.replace(oldValue = LF, newValue = CRLF)
+            body.replace(LF, CRLF)
         } else {
             body
         }
@@ -31,12 +31,12 @@ data class NoteDocument(
 
     private fun breakBeforeBody(): String = when {
         body.isEmpty() ||
-            header.removePrefix(prefix = BYTE_ORDER_MARK).isEmpty() ||
-            header.endsWith(suffix = LF) -> ""
+            header.removePrefix(BYTE_ORDER_MARK).isEmpty() ||
+            header.endsWith(LF) -> ""
 
-        header.endsWith(char = CR) -> LF
+        header.endsWith(CR) -> LF
 
-        usesCrLf || header.contains(other = CRLF) -> CRLF
+        usesCrLf || header.contains(CRLF) -> CRLF
 
         else -> LF
     }
@@ -52,43 +52,43 @@ data class NoteDocument(
          * body.
          */
         fun fromText(text: String): NoteDocument {
-            val start = if (text.startsWith(prefix = BYTE_ORDER_MARK)) BYTE_ORDER_MARK.length else 0
+            val start = if (text.startsWith(BYTE_ORDER_MARK)) BYTE_ORDER_MARK.length else 0
 
-            val headerEnd = frontmatterEnd(text = text, start = start) ?: start
+            val headerEnd = frontmatterEnd(text, start) ?: start
 
-            val body = text.substring(startIndex = headerEnd)
+            val body = text.substring(headerEnd)
 
-            val header = text.substring(startIndex = 0, endIndex = headerEnd)
+            val header = text.substring(0, headerEnd)
             val lineBreaks = body.count { it == NEW_LINE_CHAR }
 
             // A body without a line break of its own follows the header's: a CRLF note with a one-line body would get
             // LF lines typed after it, mixed line endings.
             val usesCrLf = if (lineBreaks == 0) {
-                header.contains(other = CRLF)
+                header.contains(CRLF)
             } else {
-                lineBreaks == countOf(text = body, part = CRLF)
+                lineBreaks == countOf(body, CRLF)
             }
 
             val bodyWithLf = if (usesCrLf) {
-                body.replace(oldValue = CRLF, newValue = LF)
+                body.replace(CRLF, LF)
             } else {
                 body
             }
 
-            return NoteDocument(header = header, body = bodyWithLf, usesCrLf = usesCrLf)
+            return NoteDocument(header, bodyWithLf, usesCrLf)
         }
 
         // How many times the part occurs in the text, counted without splitting it.
         private fun countOf(text: String, part: String): Int {
             var count = 0
-            var index = text.indexOf(string = part)
+            var index = text.indexOf(part)
 
             while (index >= 0) {
                 count++
 
                 index = text.indexOf(
-                    string = part,
-                    startIndex = index + part.length
+                    part,
+                    index + part.length
                 )
             }
 
@@ -101,13 +101,13 @@ data class NoteDocument(
             var lineIndex = 0
 
             while (lineStart < text.length) {
-                val newline = text.indexOf(char = NEW_LINE_CHAR, startIndex = lineStart)
+                val newline = text.indexOf(NEW_LINE_CHAR, lineStart)
 
                 val lineEnd = if (newline < 0) text.length else newline
 
-                val line = text.substring(startIndex = lineStart, endIndex = lineEnd)
+                val line = text.substring(lineStart, lineEnd)
 
-                val isDelimiter = FrontmatterBlocks.isDelimiter(line = line)
+                val isDelimiter = FrontmatterBlocks.isDelimiter(line)
                 if (lineIndex == 0 && !isDelimiter) return null
 
                 if (lineIndex > 0 && isDelimiter) {

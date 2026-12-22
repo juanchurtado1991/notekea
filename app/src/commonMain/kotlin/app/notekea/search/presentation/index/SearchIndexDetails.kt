@@ -71,9 +71,9 @@ internal fun ColumnScope.SearchIndexDetails(
     state: SearchIndexState,
     onIntent: (SearchIndexIntent) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Text(
-            text = stringResource(Res.string.search_index_title),
+            stringResource(Res.string.search_index_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -81,31 +81,31 @@ internal fun ColumnScope.SearchIndexDetails(
         state
             .progress
             ?.takeIf { state.isRunning }
-            ?.let { RunProgress(state = state, progress = it) }
+            ?.let { RunProgress(state, it) }
 
-        state.error?.let { ErrorText(error = it) }
+        state.error?.let { ErrorText(it) }
 
         val never = stringResource(Res.string.search_index_never)
 
         Fact(
-            label = stringResource(Res.string.search_index_last_run),
-            value = state.lastRun?.let { elapsedTimeText(elapsed = it) } ?: never
+            stringResource(Res.string.search_index_last_run),
+            state.lastRun?.let { elapsedTimeText(it) } ?: never
         )
 
         state.took?.let {
-            Fact(label = stringResource(Res.string.search_index_took), value = tookText(took = it))
+            Fact(stringResource(Res.string.search_index_took), tookText(it))
         }
 
         Skipped(
-            skipped = state.progress?.skipped.orEmpty()
+            state.progress?.skipped.orEmpty()
         )
 
         Row {
-            Spacer(modifier = Modifier.weight(weight = 1f))
+            Spacer(Modifier.weight(1f))
 
             NotekeaButton(
-                text = stringResource(Res.string.search_index_rebuild),
-                onClick = { onIntent(SearchIndexIntent.OnRebuildClick) },
+                stringResource(Res.string.search_index_rebuild),
+                { onIntent(SearchIndexIntent.OnRebuildClick) },
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
@@ -115,27 +115,26 @@ internal fun ColumnScope.SearchIndexDetails(
 @Composable
 private fun RunProgress(state: SearchIndexState, progress: IndexProgress) {
     LinearProgressIndicator(
-        progress = { state.fraction },
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant
+        { state.fraction },
+        Modifier.fillMaxWidth(),
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.surfaceVariant
     )
 
     val counts = stringResource(
         Res.string.search_index_progress,
-        grouped(count = progress.done),
-        grouped(count = progress.total)
+        grouped(progress.done),
+        grouped(progress.total)
     )
 
     val left = state
         .remaining
         ?.let {
-            " · " + remainingText(remaining = it)
-        }
-        .orEmpty()
+            " · " + remainingText(it)
+        }.orEmpty()
 
     NotekeaMutedText(
-        text = counts + left,
+        counts + left,
         maxLines = 1
     )
 }
@@ -148,7 +147,7 @@ private fun ErrorText(error: IndexRunError) {
     }
 
     Text(
-        text = message,
+        message,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error
     )
@@ -160,8 +159,8 @@ private fun Skipped(skipped: List<SkippedNote>) {
     if (skipped.isEmpty()) return
 
     Fact(
-        label = stringResource(Res.string.search_index_skipped),
-        value = pluralStringResource(
+        stringResource(Res.string.search_index_skipped),
+        pluralStringResource(
             Res.plurals.search_index_skipped_files,
             skipped.size,
             skipped.size
@@ -170,7 +169,7 @@ private fun Skipped(skipped: List<SkippedNote>) {
 
     skipped.take(n = SHOWN_SKIPPED).forEach {
         NotekeaMutedText(
-            text = "${it.path.value} — ${skipReasonText(reason = it.reason)}",
+            "${it.path.value} — ${skipReasonText(it.reason)}",
             maxLines = 1
         )
     }
@@ -179,7 +178,7 @@ private fun Skipped(skipped: List<SkippedNote>) {
 
     if (more > 0) {
         NotekeaMutedText(
-            text = pluralStringResource(Res.plurals.search_index_more, more, more),
+            pluralStringResource(Res.plurals.search_index_more, more, more),
             maxLines = 1
         )
     }
@@ -189,14 +188,14 @@ private fun Skipped(skipped: List<SkippedNote>) {
 private fun Fact(label: String, value: String) {
     Row {
         Text(
-            text = label,
-            modifier = Modifier.width(width = FACT_LABEL_DP.dp),
+            label,
+            Modifier.width(FACT_LABEL_DP.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
-            text = value,
+            value,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -243,23 +242,23 @@ private fun SearchIndexDetailsPreview() {
     NotekeaPreviewThemes {
         Column {
             SearchIndexDetails(
-                state = SearchIndexState(
-                    isRunning = true,
-                    progress = IndexProgress(
-                        total = PREVIEW_TOTAL,
-                        done = PREVIEW_DONE,
+                SearchIndexState(
+                    true,
+                    IndexProgress(
+                        PREVIEW_TOTAL,
+                        PREVIEW_DONE,
                         skipped = listOf(
                             SkippedNote(
-                                path = RelativePath(value = "Huge export.md"),
-                                reason = SkipReason.TOO_LARGE
+                                RelativePath("Huge export.md"),
+                                SkipReason.TOO_LARGE
                             )
                         )
                     ),
-                    remaining = PREVIEW_TOOK_SECONDS.seconds,
-                    lastRun = ElapsedTime.Minutes(count = PREVIEW_MINUTES),
+                    PREVIEW_TOOK_SECONDS.seconds,
+                    lastRun = ElapsedTime.Minutes(PREVIEW_MINUTES),
                     took = PREVIEW_TOOK_SECONDS.seconds
                 ),
-                onIntent = {}
+                {}
             )
         }
     }

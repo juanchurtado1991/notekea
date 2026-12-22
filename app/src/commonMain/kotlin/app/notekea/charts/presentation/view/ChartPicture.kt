@@ -23,15 +23,15 @@ fun ChartPicture(chart: Chart, description: String, modifier: Modifier = Modifie
     val measurer = rememberTextMeasurer()
     val padding = with(LocalDensity.current) { PADDING_DP.dp.toPx() }
 
-    Canvas(modifier = modifier.semantics { contentDescription = description }) {
+    Canvas(modifier.semantics { contentDescription = description }) {
         val view = ChartView.fitting(
-            frame = ChartGeometry.boundsOf(chart = chart),
-            size = size,
-            padding = padding,
+            ChartGeometry.boundsOf(chart),
+            size,
+            padding,
             most = density
         )
 
-        drawChart(chart = chart, view = view, paint = paint, measurer = measurer)
+        drawChart(chart, view, paint, measurer)
     }
 }
 
@@ -40,9 +40,9 @@ fun ChartPicture(chart: Chart, description: String, modifier: Modifier = Modifie
 private fun ChartPicturePreview() {
     NotekeaPreviewThemes {
         ChartPicture(
-            chart = ChartSamples.ORDERS,
-            description = "Orders",
-            modifier = Modifier.size(width = 320.dp, height = 200.dp)
+            ChartSamples.ORDERS,
+            "Orders",
+            Modifier.size(320.dp, 200.dp)
         )
     }
 }

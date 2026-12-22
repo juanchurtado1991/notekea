@@ -5,5 +5,5 @@ data class Article(
     val title: String,
     val paragraphs: List<String>
 ) {
-    val text: String get() = paragraphs.joinToString(separator = "\n\n")
+    val text: String get() = paragraphs.joinToString("\n\n")
 }

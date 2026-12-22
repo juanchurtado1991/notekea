@@ -38,101 +38,101 @@ fun SuiteBuilder.workspaceLookCases() {
 
 private fun SuiteBuilder.noteInfo() {
     automated(
-        id = "1.14-08",
-        title = "The line under the title counts the note, follows its tasks, and the outline opens"
+        "1.14-08",
+        "The line under the title counts the note, follows its tasks, and the outline opens"
     ) {
-        openPlaygroundNote(name = TASKS, shownText = TASKS_TEXT)
-        expectText(text = "236 words · 2 min read · 4 of 9 tasks done", substring = true)
-        firstTask(state = "not checked").clickWhenStill()
-        expectText(text = "5 of 9 tasks done", substring = true)
-        expectFile(path = "$PLAYGROUND/Editor/$TASKS.md", containing = "- [x] Buy corn flour\n")
-        pressInWindow(shortcut = Mod + Shift + Key.O)
-        expectLabel(label = OUTLINE_LIST)
+        openPlaygroundNote(TASKS, TASKS_TEXT)
+        expectText("236 words · 2 min read · 4 of 9 tasks done", true)
+        firstTask("not checked").clickWhenStill()
+        expectText("5 of 9 tasks done", true)
+        expectFile("$PLAYGROUND/Editor/$TASKS.md", containing = "- [x] Buy corn flour\n")
+        pressInWindow(Mod + Shift + Key.O)
+        expectLabel(OUTLINE_LIST)
     }
 }
 
 private fun SuiteBuilder.chatPanel() {
     automated(
-        id = "1.14-09",
-        title = "The side panel holds only the chat, and Mod+L brings it back"
+        "1.14-09",
+        "The side panel holds only the chat, and Mod+L brings it back"
     ) {
-        openPlaygroundNote(name = WELCOME, shownText = WELCOME_TEXT)
+        openPlaygroundNote(WELCOME, WELCOME_TEXT)
         expectSidePanel()
-        expectNoText(text = "Inspector")
-        press(shortcut = Mod + Shift + Key.Backslash)
+        expectNoText("Inspector")
+        press(Mod + Shift + Key.Backslash)
         expectNoSidePanel()
-        pressInWindow(shortcut = Mod + Key.L)
+        pressInWindow(Mod + Key.L)
         expectSidePanel()
     }
 }
 
 private fun SuiteBuilder.statusBar() {
     automated(
-        id = "1.14-12",
-        title = "The status bar shows where the note is, the cursor and the words"
+        "1.14-12",
+        "The status bar shows where the note is, the cursor and the words"
     ) {
-        openPlaygroundNote(name = TASKS, shownText = TASKS_TEXT)
-        val field = noteText(part = TASKS_TEXT)
+        openPlaygroundNote(TASKS, TASKS_TEXT)
+        val field = noteText(TASKS_TEXT)
         val text = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
         field.clickWhenStill()
-        field.performTextInputSelection(selection = TextRange(index = text.indexOf(TASKS_TEXT)))
-        listOf("Editor", TASKS, "8:7", "236 words").forEach { expectText(text = it) }
-        expectNoText(text = "UTF-8")
+        field.performTextInputSelection(TextRange(text.indexOf(TASKS_TEXT)))
+        listOf("Editor", TASKS, "8:7", "236 words").forEach { expectText(it) }
+        expectNoText("UTF-8")
         expectCursorShown()
-        clickInTree(text = "Recipes")
-        expectText(text = "Arepas")
-        expectNoText(text = "236 words")
+        clickInTree("Recipes")
+        expectText("Arepas")
+        expectNoText("236 words")
     }
 }
 
 private fun SuiteBuilder.zoom() {
-    automated(id = "1.14-14", title = "Mod+= and Mod+- zoom the whole window, kept until Mod+0") {
-        openPlaygroundNote(name = WELCOME, shownText = "This is a sample vault")
-        repeat(times = 3) { pressInWindow(shortcut = Mod + Key.Equals) }
-        pressInWindow(shortcut = Mod + Key.Minus)
-        expectText(text = "120 %")
+    automated("1.14-14", "Mod+= and Mod+- zoom the whole window, kept until Mod+0") {
+        openPlaygroundNote(WELCOME, "This is a sample vault")
+        repeat(3) { pressInWindow(Mod + Key.Equals) }
+        pressInWindow(Mod + Key.Minus)
+        expectText("120 %")
         relaunch()
-        expectText(text = "120 %")
-        pressInWindow(shortcut = Mod + Key.Zero)
-        expectNoText(text = "120 %")
-        clickIcon(label = "Settings")
-        click(text = "Shortcuts")
-        listOf("Zoom in", "Zoom out", "Actual size").forEach { expectText(text = it) }
+        expectText("120 %")
+        pressInWindow(Mod + Key.Zero)
+        expectNoText("120 %")
+        clickIcon("Settings")
+        click("Shortcuts")
+        listOf("Zoom in", "Zoom out", "Actual size").forEach { expectText(it) }
     }
 }
 
 private fun SuiteBuilder.workspaceDetails() {
     automated(
-        id = "1.14-15",
-        title = "The status bar's path and zoom act, and an empty editor offers what to do"
+        "1.14-15",
+        "The status bar's path and zoom act, and an empty editor offers what to do"
     ) {
-        openPlaygroundNote(name = "Formatting practice", shownText = "Weekend arepas")
+        openPlaygroundNote("Formatting practice", "Weekend arepas")
 
-        click(text = "Editor")
-        expectText(text = "Broken properties")
-        pressInWindow(shortcut = Mod + Key.Backslash)
-        expectNotInTree(text = "Recipes")
-        pressInWindow(shortcut = Mod + Key.Equals)
-        click(text = "110 %")
-        expectNoText(text = "110 %")
-        pressInWindow(shortcut = Mod + Key.W)
+        click("Editor")
+        expectText("Broken properties")
+        pressInWindow(Mod + Key.Backslash)
+        expectNotInTree("Recipes")
+        pressInWindow(Mod + Key.Equals)
+        click("110 %")
+        expectNoText("110 %")
+        pressInWindow(Mod + Key.W)
 
         listOf("Find a note", "New note", "Today’s note", "Search in notes").forEach {
-            expectText(text = it)
+            expectText(it)
         }
 
-        click(text = "Find a note")
-        expectText(text = "Find a note by name or alias")
+        click("Find a note")
+        expectText("Find a note by name or alias")
     }
 }
 
 private fun CaseScope.firstTask(state: String) = ui.onAllNodes(
-    matcher = hasContentDescription(value = "Task") and hasStateDescription(value = state)
+    matcher = hasContentDescription(value = "Task") and hasStateDescription(state)
 )[0]
 
 /** Fails unless the status bar shows the cursor's line:column. */
 private fun CaseScope.expectCursorShown() {
-    val cursor = SemanticsMatcher(description = "a line:column") { node ->
+    val cursor = SemanticsMatcher("a line:column") { node ->
         node
             .config
             .getOrElseNullable(SemanticsProperties.Text) { null }
@@ -141,11 +141,11 @@ private fun CaseScope.expectCursorShown() {
 
     val holds = runCatching {
         ui.waitUntil(timeoutMillis = 10_000) {
-            ui.onAllNodes(matcher = cursor).fetchSemanticsNodes().isNotEmpty()
+            ui.onAllNodes(cursor).fetchSemanticsNodes().isNotEmpty()
         }
     }.isSuccess
 
-    if (!holds) throw CaseFailure(message = "expected the status bar to show the cursor")
+    if (!holds) throw CaseFailure("expected the status bar to show the cursor")
 }
 
-private val CURSOR = Regex(pattern = "\\d+:\\d+")
+private val CURSOR = Regex("\\d+:\\d+")

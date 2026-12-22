@@ -30,9 +30,9 @@ class MacTitleBarTest {
         var zooms = 0
 
         UiThread.run {
-            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(1f)) {
                 Box(
-                    modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                    Modifier.fillMaxSize().pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown()
                             drags++
@@ -40,38 +40,38 @@ class MacTitleBarTest {
                     },
                     propagateMinConstraints = true
                 ) {
-                    MacTitleBar.TitleBarZoom(onZoom = {
+                    MacTitleBar.TitleBarZoom({
                         zooms++
                     })
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 listOf(1, 2).forEachIndexed { index, clicks ->
                     val time = index * CLICK_GAP_MILLIS
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = POINT,
+                        PointerEventType.Press,
+                        POINT,
                         timeMillis = time,
-                        nativeEvent = mouseEvent(id = MouseEvent.MOUSE_PRESSED, clicks = clicks)
+                        nativeEvent = mouseEvent(MouseEvent.MOUSE_PRESSED, clicks)
                     )
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = POINT,
+                        PointerEventType.Release,
+                        POINT,
                         timeMillis = time + 1,
-                        nativeEvent = mouseEvent(id = MouseEvent.MOUSE_RELEASED, clicks = clicks)
+                        nativeEvent = mouseEvent(MouseEvent.MOUSE_RELEASED, clicks)
                     )
 
-                    scene.render(nanoTime = (index + 1) * FRAME_NANOS)
+                    scene.render((index + 1) * FRAME_NANOS)
                 }
             }
         }
 
         assertEquals(
-            expected = 2 to 1,
-            actual = drags to zooms
+            2 to 1,
+            drags to zooms
         )
     }
 
@@ -91,6 +91,6 @@ class MacTitleBarTest {
         const val CLICK_GAP_MILLIS = 100L
         const val FRAME_NANOS = 16_000_000L
         const val SIZE = 200
-        val POINT = Offset(x = 50f, y = 10f)
+        val POINT = Offset(50f, 10f)
     }
 }

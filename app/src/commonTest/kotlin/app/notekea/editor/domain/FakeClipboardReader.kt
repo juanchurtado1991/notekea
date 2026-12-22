@@ -13,8 +13,8 @@ class FakeClipboardReader(
     var imageError: NotesError? = null
 ) : ClipboardReader {
     override fun image(): Outcome<ByteArray?, NotesError> = imageError?.let {
-        Outcome.Failure(error = it)
-    } ?: Outcome.Success(value = image)
+        Outcome.Failure(it)
+    } ?: Outcome.Success(image)
 
     override fun text(): String? = text
 }

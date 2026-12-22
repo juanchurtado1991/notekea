@@ -5,14 +5,13 @@ import kotlin.test.assertEquals
 
 /** A note's link to a page the model retyped as `…-a-lisbo.html` (the live web suite, 2026-12-12). */
 class PageLinksTest {
-    private val flights =
-        "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
+    private val flights = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
     private val train = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/"
     private val next = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/2"
 
     private val pages = listOf(
-        ReadPage(address = flights, text = "Vuelos desde 25 €."),
-        ReadPage(address = train, text = "Tren desde Rossio. Sigue en $next")
+        ReadPage(flights, "Vuelos desde 25 €."),
+        ReadPage(train, "Tren desde Rossio. Sigue en $next")
     )
 
     @Test
@@ -23,8 +22,8 @@ class PageLinksTest {
         )
 
         assertEquals(
-            expected = listOf("Vuelo a 25 € [fuente]($flights).", "Tren: $train"),
-            actual = texts.map { PageLinks.kept(text = it, pages = pages) }
+            listOf("Vuelo a 25 € [fuente]($flights).", "Tren: $train"),
+            texts.map { PageLinks.kept(it, pages) }
         )
     }
 
@@ -37,8 +36,8 @@ class PageLinksTest {
         )
 
         assertEquals(
-            expected = texts,
-            actual = texts.map { PageLinks.kept(text = it, pages = pages) }
+            texts,
+            texts.map { PageLinks.kept(it, pages) }
         )
     }
 
@@ -47,8 +46,8 @@ class PageLinksTest {
         val text = "Ver https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisbo.html"
 
         assertEquals(
-            expected = text,
-            actual = PageLinks.kept(text = text, pages = emptyList())
+            text,
+            PageLinks.kept(text, emptyList())
         )
     }
 
@@ -56,10 +55,10 @@ class PageLinksTest {
     @Test
     fun `a page's link wrapped as a note's is unwrapped, brackets in its address and all`() {
         val address = "https://es.wikipedia.org/wiki/Ocimum_(planta)"
-        val page = ReadPage(address = address, text = "Ocimum.")
+        val page = ReadPage(address, "Ocimum.")
         val text = "- Albahaca [[es.wikipedia.org]($address)]."
         val expected = "- Albahaca [es.wikipedia.org]($address)."
-        val kept = PageLinks.kept(text = text, pages = listOf(page))
-        assertEquals(expected = expected, actual = kept)
+        val kept = PageLinks.kept(text, listOf(page))
+        assertEquals(expected, kept)
     }
 }

@@ -43,21 +43,20 @@ class ChatLoopTest : ViewModelTestBase() {
     private var route = ROUTE
     private var call = ASK
 
-    private val notes =
-        listOf(entry(path = "Home/Budget 2026.md"), entry(path = "Work/Budget 2026.md"))
+    private val notes = listOf(entry("Home/Budget 2026.md"), entry("Work/Budget 2026.md"))
 
     @BeforeTest
     fun setUp() {
         engine.readiness = Outcome.Success(
-            value = LlmModelInfo()
+            LlmModelInfo()
         )
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> route
-                asked.startsWith(prefix = "You work on a task in the person's notes") -> call
+                asked.startsWith("You say how a request") -> route
+                asked.startsWith("You work on a task in the person's notes") -> call
                 else -> "Hello."
             }
         }
@@ -68,21 +67,21 @@ class ChatLoopTest : ViewModelTestBase() {
         documentReader: DocumentReader? = null
     ): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = store,
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
+            engine,
+            store,
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
             documentReader = documentReader
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = request))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(request))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
 
         return viewModel
@@ -93,59 +92,62 @@ class ChatLoopTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = asked()
 
-            val asked = viewModel.state.value.entries.last()
+            val asked = viewModel.state.value.entries
+                .last()
 
             viewModel.onIntent(
-                intent = ChatIntent.OnFollowUp(
-                    id = asked.id,
-                    text = asked.options.first()
+                ChatIntent.OnFollowUp(
+                    asked.id,
+                    asked.options.first()
                 )
             )
 
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf("Which budget?", listOf("Home/Budget 2026", "Work/Budget 2026"), "Home/Budget 2026"),
-                actual = listOf(
+                listOf("Which budget?", listOf("Home/Budget 2026", "Work/Budget 2026"), "Home/Budget 2026"),
+                listOf(
                     asked.answer,
                     asked.options,
-                    viewModel.state.value.entries.last().question
+                    viewModel.state.value.entries
+                        .last()
+                        .question
                 )
             )
         }
 
     // The code review of the chat's file drop: a file dropped after a question back is a new request, its text with it.
     @Test
-    fun `a file dropped after a question back goes with a new request, not as the answer`() =
-        runTest(testDispatcher) {
-            val viewModel = asked(documentReader = BudgetFile)
-            viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Budget.txt")))
-            advanceUntilIdle()
-            viewModel.onIntent(intent = ChatIntent.OnAttachedAsk(request = "Create a note from the attached file"))
-            advanceUntilIdle()
+    fun `a file dropped after a question back goes with a new request, not as the answer`() = runTest(testDispatcher) {
+        val viewModel = asked(documentReader = BudgetFile)
+        viewModel.onIntent(ChatIntent.OnFilesDrop(listOf("/home/ana/Budget.txt")))
+        advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnAttachedAsk("Create a note from the attached file"))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = "Create a note from the attached file\n\nRent 900",
-                actual = viewModel.state.value.entries.last().task
-            )
-        }
+        assertEquals(
+            "Create a note from the attached file\n\nRent 900",
+            viewModel.state.value.entries
+                .last()
+                .task
+        )
+    }
 
     // The code review of PR B: a tree menu's request was taken as the answer to a question back, carried the file
     // dropped, and took the place of what the person was typing.
     @Test
-    fun `a request from the window is a new task, alone, and what is typed stays`() =
-        runTest(testDispatcher) {
-            val viewModel = asked(documentReader = BudgetFile)
-            viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Budget.txt")))
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "half typed"))
-            advanceUntilIdle()
-            viewModel.onIntent(intent = ChatIntent.OnRequest(text = "Make study cards of the folder Work"))
-            advanceUntilIdle()
-            val state = viewModel.state.value
-            val shown = listOf(state.entries.last().task, state.question, state.attached?.name)
-            val expected = listOf("Make study cards of the folder Work", "half typed", "Budget.txt")
-            assertEquals(expected = expected, actual = shown)
-        }
+    fun `a request from the window is a new task, alone, and what is typed stays`() = runTest(testDispatcher) {
+        val viewModel = asked(documentReader = BudgetFile)
+        viewModel.onIntent(ChatIntent.OnFilesDrop(listOf("/home/ana/Budget.txt")))
+        viewModel.onIntent(ChatIntent.OnQuestionChange("half typed"))
+        advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnRequest("Make study cards of the folder Work"))
+        advanceUntilIdle()
+        val state = viewModel.state.value
+        val shown = listOf(state.entries.last().task, state.question, state.attached?.name)
+        val expected = listOf("Make study cards of the folder Work", "half typed", "Budget.txt")
+        assertEquals(expected, shown)
+    }
 
     // A person's report of 2026-12-04: "crea una carpeta", asked for its name, answered "sky", and the chat searched
     // the notes for "sky" as a new request.
@@ -154,101 +156,107 @@ class ChatLoopTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = asked()
 
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "the one at home"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
+            viewModel.onIntent(ChatIntent.OnQuestionChange("the one at home"))
+            viewModel.onIntent(ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val typed = viewModel.state.value.entries.last()
+            val typed = viewModel.state.value.entries
+                .last()
 
             viewModel.onIntent(
-                intent = ChatIntent.OnFollowUp(id = typed.id, text = "Work/Budget 2026")
+                ChatIntent.OnFollowUp(typed.id, "Work/Budget 2026")
             )
 
             advanceUntilIdle()
 
-            val chosen = viewModel.state.value.entries.last()
+            val chosen = viewModel.state.value.entries
+                .last()
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     "the one at home",
                     "open the budget\n\nAsked back: Which budget?\nThe person answers: the one at home",
                     "open the budget\n\nAsked back: Which budget?\nThe person answers: the one at home\n\n" +
                         "Asked back: Which budget?\nThe person answers: Work/Budget 2026"
                 ),
-                actual = listOf(typed.question, typed.task, chosen.task)
+                listOf(typed.question, typed.task, chosen.task)
             )
         }
 
     // The review of 2026-12-19 (P3): an answer chosen under an older turn was asked as answering the newest one.
     @Test
-    fun `an answer chosen under an older question back answers that question`() =
-        runTest(testDispatcher) {
-            val viewModel = asked()
-            val older = viewModel.state.value.entries.last()
-            route = """{"work":"talk","skill":"none"}"""
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "hello"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
+    fun `an answer chosen under an older question back answers that question`() = runTest(testDispatcher) {
+        val viewModel = asked()
+        val older = viewModel.state.value.entries
+            .last()
+        route = """{"work":"talk","skill":"none"}"""
+        viewModel.onIntent(ChatIntent.OnQuestionChange("hello"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
 
-            route = ROUTE
+        route = ROUTE
 
-            viewModel.onIntent(
-                intent = ChatIntent.OnFollowUp(id = older.id, text = "Work/Budget 2026")
-            )
+        viewModel.onIntent(
+            ChatIntent.OnFollowUp(older.id, "Work/Budget 2026")
+        )
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = "open the budget\n\nAsked back: Which budget?\nThe person answers: Work/Budget 2026",
-                actual = viewModel.state.value.entries.last().task
-            )
-        }
+        assertEquals(
+            "open the budget\n\nAsked back: Which budget?\nThe person answers: Work/Budget 2026",
+            viewModel.state.value.entries
+                .last()
+                .task
+        )
+    }
 
     @Test
     fun `a greeting the loop hands to the chat's own talk`() = runTest(testDispatcher) {
         route = """{"work":"talk","skill":"none"}"""
 
-        val viewModel = asked(request = "hello there")
+        val viewModel = asked("hello there")
 
-        val entry = viewModel.state.value.entries.last()
+        val entry = viewModel.state.value.entries
+            .last()
 
         assertEquals(
-            expected = listOf<Any?>("Hello.", emptyList<Any>(), TurnOutcome.ANSWERED),
-            actual = listOf(entry.answer, entry.moves, entry.outcome)
+            listOf<Any?>("Hello.", emptyList<Any>(), TurnOutcome.ANSWERED),
+            listOf(entry.answer, entry.moves, entry.outcome)
         )
     }
 
     @Test
-    fun `a note asked to be opened is shown at once, with no card to confirm`() =
-        runTest(testDispatcher) {
-            route = """{"work":"app","skill":"none"}"""
-            call = """{"tool":"open_note","note":"Home/Budget 2026"}"""
+    fun `a note asked to be opened is shown at once, with no card to confirm`() = runTest(testDispatcher) {
+        route = """{"work":"app","skill":"none"}"""
+        call = """{"tool":"open_note","note":"Home/Budget 2026"}"""
 
-            val viewModel = asked()
+        val viewModel = asked()
 
-            val shown = viewModel.effects.first() as ChatEffect.Show
+        val shown = viewModel.effects.first() as ChatEffect.Show
 
-            assertEquals(
-                expected = listOf(
-                    ActionKind.OPEN_NOTE,
-                    listOf("Home/Budget 2026.md"),
-                    ActionStatus.FINISHED
-                ),
-                actual = listOf(
-                    shown.step.kind,
-                    shown.step.notes.map { it.value },
-                    viewModel.state.value.entries.last().action?.status
-                )
+        assertEquals(
+            listOf(
+                ActionKind.OPEN_NOTE,
+                listOf("Home/Budget 2026.md"),
+                ActionStatus.FINISHED
+            ),
+            listOf(
+                shown.step.kind,
+                shown.step.notes.map { it.value },
+                viewModel.state.value.entries
+                    .last()
+                    .action
+                    ?.status
             )
-        }
+        )
+    }
 
     private object BudgetFile : DocumentReader {
         override suspend fun read(
             vaultPath: String,
             path: RelativePath,
             format: DocumentFormat?
-        ): Outcome<DocumentText, DocumentError> =
-            Outcome.Success(value = DocumentText(text = "Rent 900"))
+        ): Outcome<DocumentText, DocumentError> = Outcome.Success(DocumentText("Rent 900"))
     }
 
     private companion object {

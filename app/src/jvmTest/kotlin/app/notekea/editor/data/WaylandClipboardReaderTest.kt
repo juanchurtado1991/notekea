@@ -21,15 +21,15 @@ import kotlin.test.assertTrue
  * install wl-clipboard.
  */
 class WaylandClipboardReaderTest {
-    private val png = encoded(format = "png")
-    private val jpeg = encoded(format = "jpg")
+    private val png = encoded("png")
+    private val jpeg = encoded("jpg")
 
     @Test
     fun `a screenshot is read with wl-paste, as PNG, before Java, which would wait seconds for it`() {
         val commands = mutableListOf<List<String>>()
-        val java = WaitingClipboardReader(text = "word")
+        val java = WaitingClipboardReader("word")
 
-        val reader = WaylandClipboardReader(primary = java) { command ->
+        val reader = WaylandClipboardReader(java) { command ->
             commands += command
 
             if (command.last() == "--list-types") {
@@ -40,57 +40,57 @@ class WaylandClipboardReaderTest {
         }
 
         assertContentEquals(
-            expected = png,
-            actual = bytesOf(image = reader.image())
+            png,
+            bytesOf(reader.image())
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("wl-paste", "--list-types"),
                 listOf("wl-paste", "--no-newline", "--type", "image/png")
             ),
-            actual = commands
+            commands
         )
 
-        assertEquals(expected = 0, actual = java.imageReads)
+        assertEquals(0, java.imageReads)
 
         assertEquals(
-            expected = "word",
-            actual = reader.text()
+            "word",
+            reader.text()
         )
     }
 
     @Test
     fun `another image type becomes PNG, and with no image or no wl-paste Java is asked`() {
-        val jpegOnly = WaylandClipboardReader(primary = FakeClipboardReader()) { command ->
+        val jpegOnly = WaylandClipboardReader(FakeClipboardReader()) { command ->
             if (command.last() == "--list-types") "image/jpeg".encodeToByteArray() else jpeg
         }
 
-        val converted = ImageIO.read(ByteArrayInputStream(bytesOf(image = jpegOnly.image())))
+        val converted = ImageIO.read(ByteArrayInputStream(bytesOf(jpegOnly.image())))
 
         assertEquals(
-            expected = listOf(4, 3),
-            actual = listOf(converted.width, converted.height)
+            listOf(4, 3),
+            listOf(converted.width, converted.height)
         )
 
         assertNull(
-            actual = bytesOf(
-                image = WaylandClipboardReader(primary = FakeClipboardReader()) {
+            bytesOf(
+                WaylandClipboardReader(FakeClipboardReader()) {
                     "text/plain".encodeToByteArray()
                 }.image()
             )
         )
 
         assertNull(
-            actual = bytesOf(
-                image = WaylandClipboardReader(primary = FakeClipboardReader()) { null }.image()
+            bytesOf(
+                WaylandClipboardReader(FakeClipboardReader()) { null }.image()
             )
         )
 
         assertContentEquals(
-            expected = png,
-            actual = bytesOf(
-                image = WaylandClipboardReader(primary = FakeClipboardReader(image = png)) {
+            png,
+            bytesOf(
+                WaylandClipboardReader(FakeClipboardReader(png)) {
                     null
                 }.image()
             )
@@ -99,44 +99,45 @@ class WaylandClipboardReaderTest {
 
     @Test
     fun `an image Java cannot give asks to install wl-clipboard when wl-paste is missing, else is unreadable`() {
-        val missing =
-            WaylandClipboardReader(primary = WaitingClipboardReader(text = "word")) { null }
+        val missing = WaylandClipboardReader(WaitingClipboardReader("word")) { null }
 
-        val installedButEmpty =
-            WaylandClipboardReader(primary = WaitingClipboardReader(text = "word")) { command ->
-                if (command.last() == "--version") {
-                    "wl-clipboard 2.2.1".encodeToByteArray()
-                } else {
-                    null
-                }
+        val installedButEmpty = WaylandClipboardReader(WaitingClipboardReader("word")) { command ->
+            if (command.last() == "--version") {
+                "wl-clipboard 2.2.1".encodeToByteArray()
+            } else {
+                null
             }
+        }
 
         assertEquals(
-            expected = listOf<Outcome<ByteArray?, NotesError>>(
-                Outcome.Failure(error = NotesError.ClipboardToolMissing(tool = "wl-clipboard")),
-                Outcome.Failure(error = NotesError.ClipboardImageUnreadable)
+            listOf<Outcome<ByteArray?, NotesError>>(
+                Outcome.Failure(NotesError.ClipboardToolMissing("wl-clipboard")),
+                Outcome.Failure(NotesError.ClipboardImageUnreadable)
             ),
-            actual = listOf(missing.image(), installedButEmpty.image())
+            listOf(missing.image(), installedButEmpty.image())
         )
     }
 
     @Test
     fun `readCommand returns what a command printed, and null when it fails or does not exist`() {
-        val java = ProcessHandle.current().info().command().get()
+        val java = ProcessHandle
+            .current()
+            .info()
+            .command()
+            .get()
 
         assertTrue(
-            actual = readCommand(command = listOf(java, "--version"))
+            readCommand(listOf(java, "--version"))
                 ?.decodeToString()
                 .orEmpty()
                 .isNotBlank()
         )
 
-        assertNull(actual = readCommand(command = listOf(java, "--no-such-option")))
-        assertNull(actual = readCommand(command = listOf("notekea-no-such-command")))
+        assertNull(readCommand(listOf(java, "--no-such-option")))
+        assertNull(readCommand(listOf("notekea-no-such-command")))
     }
 
-    private fun bytesOf(image: Outcome<ByteArray?, NotesError>): ByteArray? =
-        (image as Outcome.Success).value
+    private fun bytesOf(image: Outcome<ByteArray?, NotesError>): ByteArray? = (image as Outcome.Success).value
 
     private fun encoded(format: String): ByteArray = ByteArrayOutputStream().use { output ->
         ImageIO.write(BufferedImage(4, 3, BufferedImage.TYPE_INT_RGB), format, output)
@@ -149,7 +150,7 @@ class WaylandClipboardReaderTest {
 
         override fun image(): Outcome<ByteArray?, NotesError> {
             imageReads++
-            return Outcome.Failure(error = NotesError.ClipboardImageUnreadable)
+            return Outcome.Failure(NotesError.ClipboardImageUnreadable)
         }
 
         override fun text(): String = text

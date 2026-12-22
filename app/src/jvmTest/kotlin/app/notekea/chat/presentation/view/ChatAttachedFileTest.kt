@@ -20,7 +20,7 @@ class ChatAttachedFileTest {
         val done = mutableListOf<String>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatAttachedFile(
                     isReading = false,
                     attached = FILE,
@@ -31,13 +31,13 @@ class ChatAttachedFileTest {
             }
         }
 
-        onNodeWithText(text = "Clase.pdf").assertExists()
-        onNodeWithText(text = "PDF · 1200 words").assertExists()
-        onNodeWithText(text = "Notes by topic").performClick()
-        onNodeWithText(text = "Study cards").performClick()
-        onNodeWithContentDescription(label = "Remove the file").performClick()
+        onNodeWithText("Clase.pdf").assertExists()
+        onNodeWithText("PDF · 1200 words").assertExists()
+        onNodeWithText("Notes by topic").performClick()
+        onNodeWithText("Study cards").performClick()
+        onNodeWithContentDescription("Remove the file").performClick()
         val expected = listOf(TOPICS, CARDS, REMOVED)
-        assertEquals(expected = expected, actual = done)
+        assertEquals(expected, done)
     }
 
     // The developer's use of 2026-12-07: in a chat in Spanish, the card's button asked in English, and the chat
@@ -47,7 +47,7 @@ class ChatAttachedFileTest {
         val done = mutableListOf<String>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatAttachedFile(
                     isReading = false,
                     attached = FILE,
@@ -59,16 +59,16 @@ class ChatAttachedFileTest {
             }
         }
 
-        onNodeWithText(text = "Study cards").performClick()
+        onNodeWithText("Study cards").performClick()
 
         val expected = listOf("Crea una nota del archivo adjunto, con sus tarjetas de estudio")
-        assertEquals(expected = expected, actual = done)
+        assertEquals(expected, done)
     }
 
     @Test
     fun `a file not taken says why`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatAttachedFile(
                     isReading = false,
                     attached = null,
@@ -79,11 +79,11 @@ class ChatAttachedFileTest {
             }
         }
 
-        onNodeWithText(text = UNSUPPORTED).assertExists()
+        onNodeWithText(UNSUPPORTED).assertExists()
     }
 
     private companion object {
-        val FILE = AttachedFile(name = "Clase.pdf", text = "", words = 1_200, isCut = false)
+        val FILE = AttachedFile("Clase.pdf", "", 1_200, false)
 
         const val TOPICS = "Create notes by topic from the attached file"
         const val CARDS = "Create a note from the attached file, with its study cards"

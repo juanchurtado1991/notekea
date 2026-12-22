@@ -11,33 +11,33 @@ class SettingsWindowBoundsStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : WindowBoundsStore {
-    override suspend fun bounds(): WindowBounds? = withContext(context = dispatchers.io) {
-        val width = settings.getIntOrNull(key = WIDTH_KEY)
-        val height = settings.getIntOrNull(key = HEIGHT_KEY)
+    override suspend fun bounds(): WindowBounds? = withContext(dispatchers.io) {
+        val width = settings.getIntOrNull(WIDTH_KEY)
+        val height = settings.getIntOrNull(HEIGHT_KEY)
         if (width == null || height == null) return@withContext null
 
         WindowBounds(
-            widthDp = width,
-            heightDp = height,
-            xDp = settings.getIntOrNull(key = X_KEY),
-            yDp = settings.getIntOrNull(key = Y_KEY),
-            isMaximized = settings.getBoolean(key = MAXIMIZED_KEY, defaultValue = false)
+            width,
+            height,
+            xDp = settings.getIntOrNull(X_KEY),
+            yDp = settings.getIntOrNull(Y_KEY),
+            isMaximized = settings.getBoolean(MAXIMIZED_KEY, false)
         )
     }
 
-    override suspend fun save(bounds: WindowBounds) = withContext(context = dispatchers.io) {
-        settings.putInt(key = WIDTH_KEY, value = bounds.widthDp)
-        settings.putInt(key = HEIGHT_KEY, value = bounds.heightDp)
-        putOrRemove(key = X_KEY, value = bounds.xDp)
-        putOrRemove(key = Y_KEY, value = bounds.yDp)
-        settings.putBoolean(key = MAXIMIZED_KEY, value = bounds.isMaximized)
+    override suspend fun save(bounds: WindowBounds) = withContext(dispatchers.io) {
+        settings.putInt(WIDTH_KEY, bounds.widthDp)
+        settings.putInt(HEIGHT_KEY, bounds.heightDp)
+        putOrRemove(X_KEY, bounds.xDp)
+        putOrRemove(Y_KEY, bounds.yDp)
+        settings.putBoolean(MAXIMIZED_KEY, bounds.isMaximized)
     }
 
     private fun putOrRemove(key: String, value: Int?) {
         if (value == null) {
-            settings.remove(key = key)
+            settings.remove(key)
         } else {
-            settings.putInt(key = key, value = value)
+            settings.putInt(key, value)
         }
     }
 

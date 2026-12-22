@@ -19,17 +19,17 @@ class UpdateLinksAfterRenameUseCase(
         to: RelativePath
     ): LinkUpdateResult? {
         val rewrites = planLinkUpdates(
-            vaultPath = vaultPath,
-            notesBefore = notesBefore,
-            attachmentsBefore = attachmentsBefore,
-            from = from,
-            to = to
+            vaultPath,
+            notesBefore,
+            attachmentsBefore,
+            from,
+            to
         )
 
         return if (rewrites.isEmpty()) {
             null
         } else {
-            applyLinkUpdates(vaultPath = vaultPath, rewrites = rewrites)
+            applyLinkUpdates(vaultPath, rewrites)
         }
     }
 }

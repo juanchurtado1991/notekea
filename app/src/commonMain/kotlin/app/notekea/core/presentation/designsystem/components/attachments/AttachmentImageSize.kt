@@ -16,7 +16,7 @@ fun attachmentImageSize(
     val width = minOf(requestedWidth ?: imageWidth.toFloat(), maxWidth)
 
     return Size(
-        width = width,
-        height = width * imageHeight / imageWidth
+        width,
+        width * imageHeight / imageWidth
     )
 }

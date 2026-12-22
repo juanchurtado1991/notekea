@@ -66,63 +66,63 @@ internal fun EditorBlockCard(
     val blankLines = text.substring(startIndex = content.length).count { it == NEW_LINE_CHAR }
 
     val lineHeight = with(LocalDensity.current) {
-        MaterialTheme.typography.bodyLarge.lineHeight.toDp()
+        MaterialTheme.typography.bodyLarge.lineHeight
+            .toDp()
     }
 
     val frame = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
         Box(
-            modifier = Modifier
+            Modifier
                 .padding(vertical = NotekeaDimensions.SpacingXs)
-                .hoverable(interactionSource = interaction)
+                .hoverable(interaction)
         ) {
             val framed = Modifier
                 .border(
                     width = NotekeaDimensions.BorderWidth,
                     color = frame,
                     shape = MaterialTheme.shapes.medium
-                )
-                .padding(all = NotekeaDimensions.SpacingXs)
+                ).padding(NotekeaDimensions.SpacingXs)
 
             val deck = remember(content, card.kind) {
-                if (card.kind == CardKind.DECK) DeckBlock.of(text = content) else null
+                if (card.kind == CardKind.DECK) DeckBlock.of(content) else null
             }
 
             if (deck == null) {
                 ReadingView(
-                    text = content,
-                    attachments = attachments,
-                    onIntent = onIntent,
-                    modifier = framed,
-                    marks = marks,
-                    isSelectable = false,
+                    content,
+                    attachments,
+                    onIntent,
+                    framed,
+                    marks,
+                    false,
                     textStart = card.start
                 )
             } else {
                 EditorDeckCards(
-                    deck = deck,
-                    textStart = card.start,
-                    onIntent = onIntent,
-                    modifier = framed
+                    deck,
+                    card.start,
+                    onIntent,
+                    framed
                 )
             }
 
             // Kept while it is not seen, or its open menu would close as the pointer moved into it.
             if (card.kind !in WITHOUT_BUTTON) {
                 CardActions(
-                    card = card,
-                    attachments = attachments,
-                    onIntent = onIntent,
-                    modifier = Modifier
+                    card,
+                    attachments,
+                    onIntent,
+                    Modifier
                         .align(alignment = Alignment.TopEnd)
                         .padding(all = NotekeaDimensions.SpacingS)
-                        .alpha(alpha = if (isHovered || isSelected) 1f else 0f)
+                        .alpha(if (isHovered || isSelected) 1f else 0f)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(height = lineHeight * blankLines))
+        Spacer(Modifier.height(lineHeight * blankLines))
     }
 }
 
@@ -134,15 +134,15 @@ private fun CardActions(
     modifier: Modifier
 ) {
     Surface(
-        modifier = modifier.pointerHoverIcon(icon = PointerIcon.Hand),
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        modifier.pointerHoverIcon(PointerIcon.Hand),
+        MaterialTheme.shapes.small,
+        MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         if (card.kind == CardKind.FILE) {
             AttachmentMenu(
-                card = card,
-                view = attachments.firstOrNull { it.embed.range.first == card.embed?.range?.first },
-                onIntent = onIntent
+                card,
+                attachments.firstOrNull { it.embed.range.first == card.embed?.range?.first },
+                onIntent
             )
         } else {
             val label = if (card.kind == CardKind.QUERY) {
@@ -152,9 +152,9 @@ private fun CardActions(
             }
 
             NotekeaIconButton(
-                icon = NotekeaIcons.Rename,
-                label = stringResource(resource = label),
-                onClick = { onIntent(EditorIntent.OnPieceEdit(range = card.range)) },
+                NotekeaIcons.Rename,
+                stringResource(label),
+                { onIntent(EditorIntent.OnPieceEdit(card.range)) },
                 takesFocus = false
             )
         }
@@ -166,11 +166,11 @@ private fun CardActions(
 private fun EditorBlockCardPreview() {
     NotekeaPreviewThemes {
         EditorBlockCard(
-            card = NoteCard(kind = CardKind.CODE, start = 0, end = PREVIEW_TEXT.length),
-            text = PREVIEW_TEXT,
-            attachments = emptyList(),
-            onIntent = {},
-            marks = null,
+            NoteCard(CardKind.CODE, 0, PREVIEW_TEXT.length),
+            PREVIEW_TEXT,
+            emptyList(),
+            {},
+            null,
             isSelected = true
         )
     }

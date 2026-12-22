@@ -21,33 +21,33 @@ class ModelDownloadViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `the installation's progress follows the installer, and a click opens Settings`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        val viewModel = ModelDownloadViewModel(installer = installer)
-        val effects = effectsOf(viewModel = viewModel)
+        val viewModel = ModelDownloadViewModel(installer)
+        val effects = effectsOf(viewModel)
 
         advanceUntilIdle()
         val idle = viewModel.state.value.fraction
 
         installer.current.value = InstallSession(
-            size = ModelSize.STANDARD,
-            progress = InstallProgress.Downloading(doneBytes = 250, totalBytes = 1_000)
+            ModelSize.STANDARD,
+            InstallProgress.Downloading(250, 1_000)
         )
 
         advanceUntilIdle()
         val downloading = viewModel.state.value.fraction
 
         installer.current.value = null
-        viewModel.onIntent(intent = ModelDownloadIntent.OnOpen)
+        viewModel.onIntent(ModelDownloadIntent.OnOpen)
         advanceUntilIdle()
         // The effect's collector runs in the background, which advanceUntilIdle leaves alone.
         runCurrent()
 
         assertEquals(
-            expected = listOf(null, 0.25f, null) to listOf<ModelDownloadEffect>(
+            listOf(null, 0.25f, null) to listOf<ModelDownloadEffect>(
                 ModelDownloadEffect.OpenSettings
             ),
-            actual = listOf(idle, downloading, viewModel.state.value.session) to effects.toList()
+            listOf(idle, downloading, viewModel.state.value.session) to effects.toList()
         )
     }
 }

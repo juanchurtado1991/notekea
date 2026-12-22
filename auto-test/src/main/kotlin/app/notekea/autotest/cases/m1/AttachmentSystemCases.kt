@@ -30,57 +30,57 @@ internal fun SuiteBuilder.attachmentSystemCases() {
 // The developer's smoke of 2026-11-13: a PDF opens in a tab of Notekea, as a double click in Files opens it.
 private fun SuiteBuilder.pdfOpens() {
     automated(
-        id = "1.8-03",
-        title = "A PDF's card and a link to it open the PDF in a tab of Notekea, not with the system's app"
+        "1.8-03",
+        "A PDF's card and a link to it open the PDF in a tab of Notekea, not with the system's app"
     ) {
-        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
+        openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
 
         cursorToNoteStart()
-        scrollTo(text = MENU_PDF)
-        expectText(text = "Opens in a tab")
-        click(text = MENU_PDF)
-        expectText(text = OPEN_WITH_APP)
-        pressInWindow(shortcut = Mod + Key.W)
-        expectNoText(text = OPEN_WITH_APP)
-        clickWords(words = "the menu")
-        expectText(text = OPEN_WITH_APP)
+        scrollTo(MENU_PDF)
+        expectText("Opens in a tab")
+        click(MENU_PDF)
+        expectText(OPEN_WITH_APP)
+        pressInWindow(Mod + Key.W)
+        expectNoText(OPEN_WITH_APP)
+        clickWords("the menu")
+        expectText(OPEN_WITH_APP)
 
         if (notekea().fileOpener.opened.isNotEmpty()) {
-            throw CaseFailure(message = "expected $MENU_PDF opened in a tab, it opened with its app")
+            throw CaseFailure("expected $MENU_PDF opened in a tab, it opened with its app")
         }
     }
 }
 
 private fun SuiteBuilder.locateMissing() {
     automated(
-        id = "1.8-04",
-        title = "Locate… points a missing picture at the file chosen, copied into the attachments folder"
+        "1.8-04",
+        "Locate… points a missing picture at the file chosen, copied into the attachments folder"
     ) {
-        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
-        notekea().attachmentPicker.nextPick = outside(name = "Found plate.png")
+        openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
+        notekea().attachmentPicker.nextPick = outside("Found plate.png")
         cursorToNoteStart()
         // Under the pinned toolbar the click was the toolbar's: this scroll leaves the button below it.
-        scrollNoteTo(text = "Locate…")
-        click(text = "Locate…")
-        expectFile(path = IMAGES_FILE, containing = "![[Found plate.png]]")
-        expectFile(path = "$PLAYGROUND/attachments/Found plate.png")
+        scrollNoteTo("Locate…")
+        click("Locate…")
+        expectFile(IMAGES_FILE, containing = "![[Found plate.png]]")
+        expectFile("$PLAYGROUND/attachments/Found plate.png")
     }
 }
 
 private fun SuiteBuilder.attachFromMenu() {
     automated(
-        id = "1.8-05",
-        title = "More › Image or file attaches the file chosen and embeds it on a line of its own"
+        "1.8-05",
+        "More › Image or file attaches the file chosen and embeds it on a line of its own"
     ) {
-        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
-        notekea().attachmentPicker.nextPick = outside(name = "Shopping list.pdf")
+        openPlaygroundNote(IMAGES_NOTE, IMAGES_SHOWN)
+        notekea().attachmentPicker.nextPick = outside("Shopping list.pdf")
         cursorToNoteStart()
-        clickIcon(label = "More")
-        click(text = "Image or file")
-        expectFile(path = IMAGES_FILE, containing = "![[Shopping list.pdf]]")
-        expectFile(path = "$PLAYGROUND/attachments/Shopping list.pdf")
+        clickIcon("More")
+        click("Image or file")
+        expectFile(IMAGES_FILE, containing = "![[Shopping list.pdf]]")
+        expectFile("$PLAYGROUND/attachments/Shopping list.pdf")
     }
 }
 
 /** The file [name] of the test data's Outside files folder, outside every vault. */
-private fun CaseScope.outside(name: String): String = file(path = "Outside files/$name").toString()
+private fun CaseScope.outside(name: String): String = file("Outside files/$name").toString()

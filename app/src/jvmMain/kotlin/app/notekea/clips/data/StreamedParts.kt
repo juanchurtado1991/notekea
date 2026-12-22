@@ -13,7 +13,7 @@ internal object StreamedParts {
     fun place(document: Document) {
         val calls = document
             .select("script")
-            .flatMap { script -> CALL.findAll(input = script.data()) }
+            .flatMap { script -> CALL.findAll(script.data()) }
 
         calls.forEach { call ->
             val (name, first, second) = call.destructured
@@ -21,7 +21,7 @@ internal object StreamedParts {
             val (place, part) = if (name == COMPLETED) first to second else second to first
             val template = document.getElementById(place) ?: return@forEach
             val hidden = document.getElementById(part) ?: return@forEach
-            if (name == COMPLETED) removeFallback(template = template)
+            if (name == COMPLETED) removeFallback(template)
             hidden.childNodes().toList().forEach { template.before(it) }
             template.remove()
             hidden.remove()
@@ -31,16 +31,16 @@ internal object StreamedParts {
     // What a completed part takes the place of: the "Loading…" written after its template, up to the comment that
     // closes it (`<!--/$-->`), as React removes it.
     private fun removeFallback(template: Element) {
-        val after = generateSequence(seed = template.nextSibling()) { it.nextSibling() }.toList()
+        val after = generateSequence(template.nextSibling()) { it.nextSibling() }.toList()
 
         val end = after.indexOfFirst { node ->
             (node as? Comment)?.data == BOUNDARY_END
         }
 
-        after.take(n = end.coerceAtLeast(minimumValue = 0)).forEach { it.remove() }
+        after.take(n = end.coerceAtLeast(0)).forEach { it.remove() }
     }
 
     private const val COMPLETED = "RC"
     private const val BOUNDARY_END = "/$"
-    private val CALL = Regex(pattern = "\\$(RC|RS)\\(\"([^\"]+)\",\"([^\"]+)\"\\)")
+    private val CALL = Regex("\\$(RC|RS)\\(\"([^\"]+)\",\"([^\"]+)\"\\)")
 }

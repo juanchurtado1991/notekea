@@ -84,34 +84,34 @@ internal fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val color = if (isHovered) colors.primary else colors.onSurfaceVariant
 
-    NotekeaTooltip(label = stringResource(resource = Res.string.editor_reveal_folder)) {
+    NotekeaTooltip(stringResource(Res.string.editor_reveal_folder)) {
         Row(
-            modifier = Modifier
+            Modifier
                 .clip(shape = MaterialTheme.shapes.small)
                 .hoverable(interactionSource = interaction)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
                 .focusProperties { canFocus = false }
                 .clickable(
-                    interactionSource = interaction,
-                    indication = null,
+                    interaction,
+                    null,
                     role = Role.Button,
                     onClick = onClick
                 ),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-            verticalAlignment = Alignment.CenterVertically
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+            Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = NotekeaIcons.Folder,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = color
+                NotekeaIcons.Folder,
+                null,
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                color
             )
 
             Text(
-                text = folder
+                folder
                     .value
                     .split(RelativePath.SEPARATOR)
-                    .joinToString(separator = PATH_SEPARATOR),
+                    .joinToString(PATH_SEPARATOR),
                 style = MaterialTheme.typography.bodySmall,
                 color = color,
                 maxLines = 1,
@@ -133,47 +133,47 @@ internal fun EditorHeader(
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         NotekeaTitleField(
-            value = path.nameWithoutExtension,
-            onCommit = { onIntent(EditorIntent.OnTitleCommit(name = it)) },
-            label = stringResource(resource = Res.string.editor_title_label),
-            modifier = Modifier.weight(weight = 1f),
-            isError = state.titleError != null,
-            onEdit = {
+            path.nameWithoutExtension,
+            { onIntent(EditorIntent.OnTitleCommit(it)) },
+            stringResource(Res.string.editor_title_label),
+            Modifier.weight(1f),
+            state.titleError != null,
+            {
                 if (state.titleError != null) onIntent(EditorIntent.OnTitleErrorDismiss)
             }
         )
 
-        GraphButton(note = path)
+        GraphButton(path)
 
         BookmarkStar(
-            isBookmarked = header.isBookmarked,
-            platformConventions = platformConventions,
-            onIntent = onIntent
+            header.isBookmarked,
+            platformConventions,
+            onIntent
         )
 
         header.dayNeighbors?.let {
             DayArrows(
-                neighbors = it,
-                platformConventions = platformConventions,
-                onIntent = onIntent
+                it,
+                platformConventions,
+                onIntent
             )
         }
     }
 
-    NoteMetaLine(info = state.info)
+    NoteMetaLine(state.info)
 
     state.titleError?.let { error ->
         Text(
-            text = notesErrorMessage(error = error, platformConventions = platformConventions),
+            notesErrorMessage(error, platformConventions),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
     }
 
     PropertiesView(
-        state = state,
-        onIntent = onIntent,
-        modifier = Modifier.padding(top = NotekeaDimensions.SpacingL)
+        state,
+        onIntent,
+        Modifier.padding(top = NotekeaDimensions.SpacingL)
     )
 }
 
@@ -187,7 +187,7 @@ private fun NoteMetaLine(info: NoteInfo) {
 
     val parts = listOfNotNull(
         info.modifiedAt?.let {
-            stringResource(Res.string.editor_meta_edited, readableDate(date = it.date))
+            stringResource(Res.string.editor_meta_edited, readableDate(it.date))
         },
         stats?.let { pluralStringResource(Res.plurals.status_words, it.words, it.words) },
         stats?.let { stringResource(Res.string.editor_meta_reading, it.readingMinutes) },
@@ -199,15 +199,15 @@ private fun NoteMetaLine(info: NoteInfo) {
     if (parts.isEmpty()) return
 
     NotekeaCardTooltip(
-        card = {
-            Box(modifier = Modifier.width(width = INFO_CARD_WIDTH_DP.dp)) {
-                NoteInfoRows(info = info)
+        {
+            Box(Modifier.width(INFO_CARD_WIDTH_DP.dp)) {
+                NoteInfoRows(info)
             }
         }
     ) {
         Text(
-            text = parts.joinToString(separator = META_SEPARATOR),
-            modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
+            parts.joinToString(META_SEPARATOR),
+            Modifier.padding(top = NotekeaDimensions.SpacingS),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -220,9 +220,9 @@ private fun GraphButton(note: RelativePath) {
     val openGraph = LocalGraphOpener.current ?: return
 
     NotekeaIconButton(
-        icon = NotekeaIcons.Graph,
-        label = stringResource(resource = Res.string.graph_open_note),
-        onClick = { openGraph(note) },
+        NotekeaIcons.Graph,
+        stringResource(Res.string.graph_open_note),
+        { openGraph(note) },
         takesFocus = false
     )
 }
@@ -238,11 +238,11 @@ private fun BookmarkStar(
     val label = if (isBookmarked) strings.editor_bookmark_remove else strings.editor_bookmark_add
 
     NotekeaIconButton(
-        icon = if (isBookmarked) NotekeaIcons.Bookmarked else NotekeaIcons.Bookmark,
-        label = stringResource(resource = label),
-        onClick = { onIntent(EditorIntent.OnBookmarkToggle) },
+        if (isBookmarked) NotekeaIcons.Bookmarked else NotekeaIcons.Bookmark,
+        stringResource(label),
+        { onIntent(EditorIntent.OnBookmarkToggle) },
         shortcutHint = platformConventions.bookmarkShortcut.label(
-            operatingSystem = platformConventions.operatingSystem
+            platformConventions.operatingSystem
         ),
         takesFocus = false,
         tint = if (isBookmarked) NotekeaColors.bookmark else null
@@ -259,22 +259,22 @@ private fun DayArrows(
     val operatingSystem = platformConventions.operatingSystem
 
     NotekeaIconButton(
-        icon = NotekeaIcons.PreviousDay,
-        label = stringResource(resource = Res.string.editor_previous_day),
-        onClick = { onIntent(EditorIntent.OnDayStep(step = -1)) },
+        NotekeaIcons.PreviousDay,
+        stringResource(Res.string.editor_previous_day),
+        { onIntent(EditorIntent.OnDayStep(-1)) },
         enabled = neighbors.previous != null,
         shortcutHint = platformConventions.previousDayShortcut.label(
-            operatingSystem = operatingSystem
+            operatingSystem
         ),
         takesFocus = false
     )
 
     NotekeaIconButton(
-        icon = NotekeaIcons.NextDay,
-        label = stringResource(resource = Res.string.editor_next_day),
-        onClick = { onIntent(EditorIntent.OnDayStep(step = 1)) },
+        NotekeaIcons.NextDay,
+        stringResource(Res.string.editor_next_day),
+        { onIntent(EditorIntent.OnDayStep(1)) },
         enabled = neighbors.next != null,
-        shortcutHint = platformConventions.nextDayShortcut.label(operatingSystem = operatingSystem),
+        shortcutHint = platformConventions.nextDayShortcut.label(operatingSystem),
         takesFocus = false
     )
 }
@@ -293,20 +293,20 @@ internal fun NoteToolbar(
     if (path == null) return
 
     EditorToolbar(
-        isSource = isSource,
-        active = active,
-        propertyChoices = propertyChoices,
-        platformConventions = platformConventions,
-        onIntent = onIntent,
-        modifier = modifier,
-        leading = {
+        isSource,
+        active,
+        propertyChoices,
+        platformConventions,
+        onIntent,
+        modifier,
+        {
             path
                 .parent
                 ?.takeUnless { it.isRoot }
                 ?.let { folder ->
                     FolderPath(
-                        folder = folder,
-                        onClick = { onIntent(EditorIntent.OnFolderReveal) }
+                        folder,
+                        { onIntent(EditorIntent.OnFolderReveal) }
                     )
                 }
         }
@@ -319,10 +319,10 @@ private fun EditorHeaderPreview() {
     NotekeaPreviewThemes {
         Column {
             EditorHeader(
-                state = EditorPreviewData.state(),
-                header = EditorHeaderData(dayNeighbors = null, isBookmarked = true),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                EditorPreviewData.state(),
+                EditorHeaderData(null, true),
+                EditorPreviewData.platformConventions,
+                {}
             )
         }
     }
@@ -332,7 +332,7 @@ private fun EditorHeaderPreview() {
 @Composable
 private fun FolderPathPreview() {
     NotekeaPreviewThemes {
-        FolderPath(folder = RelativePath(value = "Recipes/Venezuelan"), onClick = {})
+        FolderPath(RelativePath("Recipes/Venezuelan"), {})
     }
 }
 
@@ -343,12 +343,12 @@ private fun NoteToolbarPreview() {
 
     NotekeaPreviewThemes {
         NoteToolbar(
-            isSource = false,
-            active = setOf(ToolbarFormat.BOLD),
-            propertyChoices = state.propertyChoices,
-            platformConventions = EditorPreviewData.platformConventions,
-            onIntent = {},
-            path = state.notePath
+            false,
+            setOf(ToolbarFormat.BOLD),
+            state.propertyChoices,
+            EditorPreviewData.platformConventions,
+            {},
+            state.notePath
         )
     }
 }

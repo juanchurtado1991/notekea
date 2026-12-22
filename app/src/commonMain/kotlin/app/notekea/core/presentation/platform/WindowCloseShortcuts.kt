@@ -15,15 +15,15 @@ private const val PREVIEW_TEXT = "Close window and Quit are handled while this i
  */
 @Composable
 fun WindowCloseShortcuts(platformConventions: PlatformConventions, onClose: () -> Unit) {
-    WindowShortcut(shortcut = platformConventions.quitShortcut, onTrigger = onClose)
-    WindowShortcut(shortcut = platformConventions.closeWindowShortcut, onTrigger = onClose)
+    WindowShortcut(platformConventions.quitShortcut, onClose)
+    WindowShortcut(platformConventions.closeWindowShortcut, onClose)
 }
 
 @Preview
 @Composable
 private fun WindowCloseShortcutsPreview() {
     NotekeaPreviewThemes {
-        WindowCloseShortcuts(platformConventions = PreviewPlatformConventions.linux, onClose = {})
-        Text(text = PREVIEW_TEXT)
+        WindowCloseShortcuts(PreviewPlatformConventions.linux, {})
+        Text(PREVIEW_TEXT)
     }
 }

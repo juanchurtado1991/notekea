@@ -22,26 +22,26 @@ class MoveTasksToTodayUseCase(
     private val todayNote: TodayNote
 ) {
     suspend operator fun invoke(vaultPath: String, left: Suggestion.TasksLeft): List<NoteRewrite>? {
-        val today = todayNote.open(vaultPath = vaultPath)?.takeIf { it != left.path } ?: return null
-        val original = noteContentStore.read(vaultPath = vaultPath, path = left.path) ?: return null
-        val document = NoteDocument.fromText(text = original)
-        val blocks = blocksOf(body = document.body, tasks = left.tasks)
+        val today = todayNote.open(vaultPath)?.takeIf { it != left.path } ?: return null
+        val original = noteContentStore.read(vaultPath, left.path) ?: return null
+        val document = NoteDocument.fromText(original)
+        val blocks = blocksOf(document.body, left.tasks)
         if (blocks.isEmpty()) return null
-        val moved = blocks.flatMap { linesOf(body = document.body, block = it) }
-        val added = added(vaultPath = vaultPath, today = today, lines = moved) ?: return null
+        val moved = blocks.flatMap { linesOf(document.body, it) }
+        val added = added(vaultPath, today, moved) ?: return null
 
         val taken = NoteRewrite(
-            path = left.path,
-            original = original,
-            updated = document.copy(body = without(body = document.body, blocks = blocks)).toText()
+            left.path,
+            original,
+            document.copy(body = without(document.body, blocks)).toText()
         )
 
         val isTaken = applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = taken) != null
         if (isTaken) return listOf(added, taken)
 
         applyLinkUpdates.ifUnchanged(
-            vaultPath = vaultPath,
-            rewrite = added.reversed()
+            vaultPath,
+            added.reversed()
         )
 
         return null
@@ -50,8 +50,8 @@ class MoveTasksToTodayUseCase(
     // Each task's block, in order; a task inside an earlier one's block goes with it.
     private fun blocksOf(body: String, tasks: List<NoteTask>): List<TaskBlock> = tasks
         .sortedBy { it.stateIndex }
-        .mapNotNull { blockOf(body = body, task = it) }
-        .fold(initial = emptyList()) { kept, block ->
+        .mapNotNull { blockOf(body, it) }
+        .fold(emptyList()) { kept, block ->
             val isInside = kept.any {
                 block.range.first in it.range
             }
@@ -61,9 +61,9 @@ class MoveTasksToTodayUseCase(
 
     // The task's line and the lines indented under it, while the line is still the open task found.
     private fun blockOf(body: String, task: NoteTask): TaskBlock? {
-        val start = body.lineStartAt(index = task.stateIndex)
-        val end = body.lineEndAt(index = task.stateIndex)
-        val line = body.substring(startIndex = start, endIndex = end)
+        val start = body.lineStartAt(task.stateIndex)
+        val end = body.lineEndAt(task.stateIndex)
+        val line = body.substring(start, end)
 
         val isSame =
             end == task.endIndex &&
@@ -76,8 +76,8 @@ class MoveTasksToTodayUseCase(
 
         while (blockEnd < body.length) {
             val next = body.substring(
-                startIndex = blockEnd + 1,
-                endIndex = body.lineEndAt(index = blockEnd + 1)
+                blockEnd + 1,
+                body.lineEndAt(blockEnd + 1)
             )
 
             val isUnder = next.isNotBlank() && next.length - next.trimStart().length > indent
@@ -86,8 +86,8 @@ class MoveTasksToTodayUseCase(
         }
 
         return TaskBlock(
-            range = start until blockEnd,
-            indent = indent
+            start until blockEnd,
+            indent
         )
     }
 
@@ -95,15 +95,15 @@ class MoveTasksToTodayUseCase(
     private fun linesOf(body: String, block: TaskBlock): List<String> = body
         .substring(range = block.range)
         .lines()
-        .map { it.drop(n = block.indent) }
+        .map { it.drop(block.indent) }
 
     private suspend fun added(
         vaultPath: String,
         today: RelativePath,
         lines: List<String>
     ): NoteRewrite? {
-        val original = noteContentStore.read(vaultPath = vaultPath, path = today).orEmpty()
-        val document = NoteDocument.fromText(text = original)
+        val original = noteContentStore.read(vaultPath, today).orEmpty()
+        val document = NoteDocument.fromText(original)
         val kept = document.body.trimEnd()
 
         val before = if (kept.isEmpty()) {
@@ -112,24 +112,24 @@ class MoveTasksToTodayUseCase(
             kept + StringPatterns.NEW_LINE + StringPatterns.NEW_LINE
         }
 
-        val tasks = lines.joinToString(separator = StringPatterns.NEW_LINE)
+        val tasks = lines.joinToString(StringPatterns.NEW_LINE)
         val body = before + tasks + StringPatterns.NEW_LINE
 
         val rewrite = NoteRewrite(
-            path = today,
-            original = original,
-            updated = document.copy(body = body).toText()
+            today,
+            original,
+            document.copy(body = body).toText()
         )
 
-        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+        return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
     }
 
     // The body without the blocks, each with its line break.
     private fun without(body: String, blocks: List<TaskBlock>): String = blocks
         .sortedByDescending { it.range.first }
-        .fold(initial = body) { text, block ->
-            val end = (block.range.last + 2).coerceAtMost(maximumValue = text.length)
-            text.removeRange(startIndex = block.range.first, endIndex = end)
+        .fold(body) { text, block ->
+            val end = (block.range.last + 2).coerceAtMost(text.length)
+            text.removeRange(block.range.first, end)
         }
 
     // A task's lines in its note, and how far its own line is indented.

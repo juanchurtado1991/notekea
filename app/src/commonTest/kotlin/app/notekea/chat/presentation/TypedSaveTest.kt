@@ -33,22 +33,21 @@ class TypedSaveTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
     private val runner = FakeActionRunner()
-    private val arepas = RelativePath(value = "Recipes/Arepas.md")
+    private val arepas = RelativePath("Recipes/Arepas.md")
 
     @Test
-    fun `a message asking to keep the answer works on the answer, any other on itself`() =
-        runTest(testDispatcher) {
-            val tasks = listOf("yes", "no").map { said ->
-                secondTaskOf(message = "ok save that", save = said)
-            }
-
-            val kept = "ok save that${PastedText.KEPT}$ANSWER"
-
-            assertEquals(
-                expected = listOf(true, false),
-                actual = tasks.map { it.startsWith(prefix = kept) }
-            )
+    fun `a message asking to keep the answer works on the answer, any other on itself`() = runTest(testDispatcher) {
+        val tasks = listOf("yes", "no").map { said ->
+            secondTaskOf("ok save that", said)
         }
+
+        val kept = "ok save that${PastedText.KEPT}$ANSWER"
+
+        assertEquals(
+            listOf(true, false),
+            tasks.map { it.startsWith(kept) }
+        )
+    }
 
     private fun TestScope.secondTaskOf(message: String, save: String): String {
         store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
@@ -58,51 +57,64 @@ class TypedSaveTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith("You say how a request") -> {
+                    """{"work":"ask","skill":"none"}"""
+                }
 
-                asked.startsWith(prefix = SAVE_ASKED) ->
+                asked.startsWith(SAVE_ASKED) -> {
                     """{"save":"$save"}"""
+                }
 
-                asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+                asked.startsWith(CALLS) && calls++ == 0 -> {
+                    """{"tool":"read","note":"Arepas"}"""
+                }
 
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Arepas."}"""
+                asked.startsWith(CALLS) -> {
+                    """{"tool":"answer","text":"Arepas."}"""
+                }
 
-                asked.startsWith(prefix = "Write the answer") -> ANSWER
+                asked.startsWith("Write the answer") -> {
+                    ANSWER
+                }
 
-                else -> ""
+                else -> {
+                    ""
+                }
             }
         }
 
         val viewModel = chatViewModel(
-            engine = engine,
-            store = store,
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = runner,
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
+            engine,
+            store,
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            runner,
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
             toolsets = Toolsets(
-                byKind = mapOf(
+                mapOf(
                     WorkKind.ASK to listOf(
-                        ReadTool(noteTextCache = NoteTextCache(contentStore = store)),
+                        ReadTool(NoteTextCache(store)),
                         AnswerTool()
                     )
                 )
             )
         )
 
-        val notes = listOf(entry(path = arepas.value))
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        val notes = listOf(entry(arepas.value))
+        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         listOf("how much water do the arepas take?", message).forEach {
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = it))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
+            viewModel.onIntent(ChatIntent.OnQuestionChange(it))
+            viewModel.onIntent(ChatIntent.OnSend)
             advanceUntilIdle()
         }
 
-        return viewModel.state.value.entries.last().task
+        return viewModel.state.value.entries
+            .last()
+            .task
     }
 
     private companion object {

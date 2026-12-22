@@ -18,12 +18,12 @@ class ValidateFileNameUseCase {
 
         // Names Windows keeps for devices whatever their extension ("CON.md"), or cannot end with, and control
         // characters: a note named so on another system could not be synced there.
-        val stem = name.substringBefore(delimiter = '.').trimEnd().uppercase()
+        val stem = name.substringBefore('.').trimEnd().uppercase()
 
         val isDevice =
             stem in WINDOWS_DEVICES ||
-                name.endsWith(suffix = ".") ||
-                name.endsWith(suffix = " ") ||
+                name.endsWith(".") ||
+                name.endsWith(" ") ||
                 name.any { it < ' ' }
 
         return !isReserved &&
@@ -46,9 +46,9 @@ class ValidateFileNameUseCase {
          * hold ([MarkdownPatterns.LINK_NAME_BREAKERS]), so `C# [draft]` is a name every link reaches.
          */
         val NOTE_NAME_BREAKERS = Regex(
-            pattern = (FORBIDDEN_CHARACTERS + MarkdownPatterns.LINK_NAME_BREAKERS)
+            (FORBIDDEN_CHARACTERS + MarkdownPatterns.LINK_NAME_BREAKERS)
                 .toSet()
-                .joinToString(separator = "", prefix = "[", postfix = "]") { "\\$it" }
+                .joinToString("", "[", "]") { "\\$it" }
         )
 
         private const val MAX_NAME_BYTES = 255

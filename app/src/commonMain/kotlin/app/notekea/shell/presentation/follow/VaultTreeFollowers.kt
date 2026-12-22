@@ -49,40 +49,40 @@ internal fun FollowWorkspace(
     viewModels: WorkspaceViewModels,
     sidePanel: SidePanelHost
 ) {
-    val untitledNote = stringResource(resource = Res.string.tree_untitled_note)
+    val untitledNote = stringResource(Res.string.tree_untitled_note)
     val conventions = state.platformConventions
     val tree = viewModels.tree
     val workspace = viewModels.workspace
 
-    WindowShortcut(shortcut = conventions.newNoteShortcut) {
-        tree.onIntent(intent = VaultTreeIntent.OnNewNoteClick(baseName = untitledNote))
+    WindowShortcut(conventions.newNoteShortcut) {
+        tree.onIntent(VaultTreeIntent.OnNewNoteClick(untitledNote))
     }
 
-    WindowShortcut(shortcut = conventions.toggleSidebarShortcut) {
-        tree.onIntent(intent = VaultTreeIntent.OnSidebarToggle)
+    WindowShortcut(conventions.toggleSidebarShortcut) {
+        tree.onIntent(VaultTreeIntent.OnSidebarToggle)
     }
 
-    DailyNoteShortcuts(platformConventions = conventions, onIntent = tree::onIntent)
+    DailyNoteShortcuts(conventions, tree::onIntent)
 
-    WindowShortcut(shortcut = conventions.bookmarkShortcut) {
+    WindowShortcut(conventions.bookmarkShortcut) {
         val active = workspace.state.value.workspace.activePath?.takeIf {
             it !in Workspace.TOOL_TABS
         }
 
         val path = active ?: tree.state.value.selectedPath
 
-        path?.let { tree.onIntent(intent = BookmarkIntent.OnToggle(path = it)) }
+        path?.let { tree.onIntent(BookmarkIntent.OnToggle(it)) }
     }
 
-    QuickSwitcherShortcuts(platformConventions = conventions, onIntent = viewModels.onSwitcher)
+    QuickSwitcherShortcuts(conventions, viewModels.onSwitcher)
 
     WorkspaceShortcuts(
-        platformConventions = conventions,
-        onIntent = workspace::onIntent,
-        onSidePanelToggle = { sidePanel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle) }
+        conventions,
+        workspace::onIntent,
+        { sidePanel.onIntent(WorkspaceIntent.OnSidePanelToggle) }
     )
 
-    FollowTree(state = state, viewModels = viewModels)
+    FollowTree(state, viewModels)
 
     LaunchedEffect(workspace) {
         workspace.effects.collect { effect ->
@@ -97,7 +97,7 @@ internal fun FollowWorkspace(
 
                 WorkspaceEffect.UnexpectedError -> {
                     viewModels.tree.onIntent(
-                        intent = VaultTreeIntent.OnUnexpectedError
+                        VaultTreeIntent.OnUnexpectedError
                     )
                 }
             }
@@ -119,29 +119,28 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
 
     LaunchedEffect(viewModel, workspaceViewModel) {
         viewModel.effects.collect { effect ->
-            followTreeEffect(effect = effect, viewModels = viewModels)
+            followTreeEffect(effect, viewModels)
         }
     }
 
     LaunchedEffect(state.tree, state.isLoading) {
         workspaceViewModel.onIntent(
-            intent = WorkspaceIntent.OnTreeChange(
-                tree = state.tree,
-                isLoaded =
+            WorkspaceIntent.OnTreeChange(
+                state.tree,
                 !state.isLoading && state.loadError == null
             )
         )
     }
 
     val activePath = workspaceState.workspace.activePath
-    val selected by rememberUpdatedState(newValue = state.selectedPath)
+    val selected by rememberUpdatedState(state.selectedPath)
 
     LaunchedEffect(activePath) {
         if (activePath != null &&
             activePath != selected &&
             activePath !in Workspace.TOOL_TABS
         ) {
-            viewModel.onIntent(intent = VaultTreeIntent.OnRowSelect(path = activePath))
+            viewModel.onIntent(VaultTreeIntent.OnRowSelect(activePath))
         }
     }
 
@@ -149,7 +148,7 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
 
     LaunchedEffect(isSplit) {
         if (!isSplit) {
-            editors.drop(n = 1).forEach { it.onIntent(EditorIntent.OnOpen(path = null)) }
+            editors.drop(n = 1).forEach { it.onIntent(EditorIntent.OnOpen(null)) }
         }
     }
 }
@@ -161,36 +160,36 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
     when (effect) {
         is VaultTreeEffect.OpenEntry -> {
             workspace.onIntent(
-                intent = WorkspaceIntent.OnOpen(
-                    path = effect.path,
-                    inBackground = effect.inBackground
+                WorkspaceIntent.OnOpen(
+                    effect.path,
+                    effect.inBackground
                 )
             )
         }
 
         is VaultTreeEffect.EntryDeleted -> {
             workspace.onIntent(
-                intent = WorkspaceIntent.OnDeleted(path = effect.path)
+                WorkspaceIntent.OnDeleted(effect.path)
             )
         }
 
         is VaultTreeEffect.EntryRenamed -> {
             workspace.onIntent(
-                intent = WorkspaceIntent.OnRenamed(from = effect.from, to = effect.to)
+                WorkspaceIntent.OnRenamed(effect.from, effect.to)
             )
 
             // The graph follows its note to its new name rather than losing its center (the bug hunt, G6).
             viewModels.graph.onIntent(
-                intent = GraphIntent.OnRenamed(from = effect.from, to = effect.to)
+                GraphIntent.OnRenamed(effect.from, effect.to)
             )
 
             viewModels.editors.forEach { editor ->
                 val open = editor.state.value.notePath ?: return@forEach
 
-                if (open.isWithin(folder = effect.from)) {
+                if (open.isWithin(effect.from)) {
                     editor.onIntent(
                         EditorIntent.OnNoteMoved(
-                            path = open.rebased(from = effect.from, to = effect.to)
+                            open.rebased(effect.from, effect.to)
                         )
                     )
                 }
@@ -204,8 +203,8 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
                 if (open in effect.notes) {
                     editor.onIntent(
                         EditorIntent.OnNoteRewritten(
-                            path = open,
-                            original = effect.originals[open]
+                            open,
+                            effect.originals[open]
                         )
                     )
                 }
@@ -214,7 +213,7 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
 
         is VaultTreeEffect.ChooseTemplate -> {
             viewModels.onTemplatePicker(
-                TemplatePickerIntent.OnOpen(target = TemplateTarget.NewNote(folder = effect.folder))
+                TemplatePickerIntent.OnOpen(TemplateTarget.NewNote(effect.folder))
             )
         }
     }
@@ -232,19 +231,19 @@ internal fun FollowQuickSwitcher(
     notes: Map<RelativePath, NoteEntry>
 ) {
     LaunchedEffect(switcher, notes) {
-        switcher.onIntent(intent = QuickSwitcherIntent.OnNotesChange(notes = notes.values))
+        switcher.onIntent(QuickSwitcherIntent.OnNotesChange(notes.values))
     }
 
-    val currentNotes by rememberUpdatedState(newValue = notes)
-    val currentEditors by rememberUpdatedState(newValue = editors)
+    val currentNotes by rememberUpdatedState(notes)
+    val currentEditors by rememberUpdatedState(editors)
 
     LaunchedEffect(switcher, tree) {
         switcher.effects.collect { effect ->
             followSwitcherEffect(
-                effect = effect,
-                onReveal = { tree.onIntent(intent = VaultTreeIntent.OnRevealNote(path = it)) },
-                editors = currentEditors,
-                notes = currentNotes.keys
+                effect,
+                { tree.onIntent(VaultTreeIntent.OnRevealNote(it)) },
+                currentEditors,
+                currentNotes.keys
             )
         }
     }
@@ -263,32 +262,32 @@ internal fun followSwitcherEffect(
     when (effect) {
         is QuickSwitcherEffect.OpenNote -> {
             onReveal(effect.path)
-            val editor = editors.of(path = effect.path)
+            val editor = editors.of(effect.path)
             val passage = effect.passage
 
             val intent = if (passage == null) {
-                EditorIntent.OnFocusRequest(path = effect.path)
+                EditorIntent.OnFocusRequest(effect.path)
             } else {
-                EditorIntent.OnRevealRequest(path = effect.path, range = passage)
+                EditorIntent.OnRevealRequest(effect.path, passage)
             }
 
-            editor.onIntent(intent = intent)
+            editor.onIntent(intent)
         }
 
         is QuickSwitcherEffect.LinkNote -> {
-            val target = LinkResolver(notePaths = notes).wikiTarget(path = effect.path)
+            val target = LinkResolver(notePaths = notes).wikiTarget(effect.path)
 
             val link = FormatAction.NoteLink(
-                target = target,
-                path = effect.path,
-                source = editors.active.state.value.notePath
+                target,
+                effect.path,
+                editors.active.state.value.notePath
             )
 
-            editors.active.onIntent(EditorIntent.OnNotePicked(link = link))
+            editors.active.onIntent(EditorIntent.OnNotePicked(link))
         }
 
         QuickSwitcherEffect.Dismissed -> {
-            editors.active.onIntent(intent = EditorIntent.OnPickerDismissed)
+            editors.active.onIntent(EditorIntent.OnPickerDismissed)
         }
     }
 }
@@ -301,16 +300,16 @@ private fun DailyNoteShortcuts(
     platformConventions: PlatformConventions,
     onIntent: (VaultTreeIntent) -> Unit
 ) {
-    WindowShortcut(shortcut = platformConventions.todayShortcut) {
+    WindowShortcut(platformConventions.todayShortcut) {
         onIntent(VaultTreeIntent.OnTodayClick)
     }
 
-    WindowShortcut(shortcut = platformConventions.previousDayShortcut) {
-        onIntent(VaultTreeIntent.OnDayStep(step = -1))
+    WindowShortcut(platformConventions.previousDayShortcut) {
+        onIntent(VaultTreeIntent.OnDayStep(-1))
     }
 
-    WindowShortcut(shortcut = platformConventions.nextDayShortcut) {
-        onIntent(VaultTreeIntent.OnDayStep(step = 1))
+    WindowShortcut(platformConventions.nextDayShortcut) {
+        onIntent(VaultTreeIntent.OnDayStep(1))
     }
 }
 
@@ -320,12 +319,12 @@ private fun QuickSwitcherShortcuts(
     platformConventions: PlatformConventions,
     onIntent: (QuickSwitcherIntent) -> Unit
 ) {
-    WindowShortcut(shortcut = platformConventions.quickSwitcherShortcut) {
-        onIntent(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES))
+    WindowShortcut(platformConventions.quickSwitcherShortcut) {
+        onIntent(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
     }
 
-    WindowShortcut(shortcut = platformConventions.searchNotesShortcut) {
-        onIntent(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.CONTENT))
+    WindowShortcut(platformConventions.searchNotesShortcut) {
+        onIntent(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT))
     }
 }
 
@@ -341,18 +340,18 @@ internal fun FollowTagPicker(
 ) {
     LaunchedEffect(tagPicker, notes) {
         tagPicker.onIntent(
-            intent = TagPickerIntent.OnTagsChange(tags = TagRanking().byUse(notes = notes))
+            TagPickerIntent.OnTagsChange(TagRanking().byUse(notes))
         )
     }
 
-    val currentEditor by rememberUpdatedState(newValue = editor)
+    val currentEditor by rememberUpdatedState(editor)
 
     LaunchedEffect(tagPicker) {
         tagPicker.effects.collect { effect ->
             val intent = when (effect) {
                 is TagPickerEffect.TagChosen -> {
                     EditorIntent.OnFormat(
-                        action = FormatAction.Tag(name = effect.name)
+                        FormatAction.Tag(effect.name)
                     )
                 }
 
@@ -361,7 +360,7 @@ internal fun FollowTagPicker(
                 }
             }
 
-            currentEditor.onIntent(intent = intent)
+            currentEditor.onIntent(intent)
         }
     }
 }
@@ -379,14 +378,14 @@ internal fun FollowTemplatePicker(
     state: VaultTreeState
 ) {
     val vaultTree = state.tree
-    val untitledNote = stringResource(resource = Res.string.tree_untitled_note)
+    val untitledNote = stringResource(Res.string.tree_untitled_note)
 
     LaunchedEffect(templatePicker, vaultTree) {
-        templatePicker.onIntent(intent = TemplatePickerIntent.OnTreeChange(tree = vaultTree))
+        templatePicker.onIntent(TemplatePickerIntent.OnTreeChange(vaultTree))
     }
 
-    val currentEditor by rememberUpdatedState(newValue = editor)
-    val currentUntitled by rememberUpdatedState(newValue = untitledNote)
+    val currentEditor by rememberUpdatedState(editor)
+    val currentUntitled by rememberUpdatedState(untitledNote)
 
     LaunchedEffect(templatePicker, tree) {
         templatePicker.effects.collect { effect ->
@@ -395,16 +394,16 @@ internal fun FollowTemplatePicker(
                     when (val target = effect.target) {
                         TemplateTarget.CurrentNote -> {
                             currentEditor.onIntent(
-                                intent = EditorIntent.OnTemplateInsert(template = effect.template)
+                                EditorIntent.OnTemplateInsert(effect.template)
                             )
                         }
 
                         is TemplateTarget.NewNote -> {
                             tree.onIntent(
-                                intent = VaultTreeIntent.OnNoteFromTemplate(
-                                    folder = target.folder,
-                                    template = effect.template,
-                                    baseName = currentUntitled
+                                VaultTreeIntent.OnNoteFromTemplate(
+                                    target.folder,
+                                    effect.template,
+                                    currentUntitled
                                 )
                             )
                         }
@@ -412,7 +411,7 @@ internal fun FollowTemplatePicker(
                 }
 
                 TemplatePickerEffect.Dismissed -> {
-                    currentEditor.onIntent(intent = EditorIntent.OnPickerDismissed)
+                    currentEditor.onIntent(EditorIntent.OnPickerDismissed)
                 }
             }
         }

@@ -16,7 +16,7 @@ class SmokeDataTest {
 
         // The classpath in a file: on Windows a command line holds 32,000 characters, fewer than it has.
         val classpath = File.createTempFile("smoke-data-classpath", ".txt").apply {
-            writeText(text = "-cp \"${System.getProperty("java.class.path").replace("\\", "/")}\"")
+            writeText("-cp \"${System.getProperty("java.class.path").replace("\\", "/")}\"")
             deleteOnExit()
         }
 
@@ -31,12 +31,12 @@ class SmokeDataTest {
         val temp = File(System.getProperty("java.io.tmpdir")).canonicalPath
 
         val built = printed.last {
-            it.startsWith(prefix = temp) || it.contains(other = TEMP_PREFIX)
+            it.startsWith(temp) || it.contains(TEMP_PREFIX)
         }
 
         assertEquals(
-            expected = listOf(true, 0, false),
-            actual = listOf(isDone, process.exitValue(), File(built).parentFile.exists())
+            listOf(true, 0, false),
+            listOf(isDone, process.exitValue(), File(built).parentFile.exists())
         )
     }
 

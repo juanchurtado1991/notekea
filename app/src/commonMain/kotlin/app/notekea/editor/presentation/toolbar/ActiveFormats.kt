@@ -15,16 +15,16 @@ class ActiveFormats {
 
     /** The formats at [cursor] in [text]: the ones of the words it is in or beside, and its line's list or heading. */
     fun at(text: CharSequence, cursor: Int): Set<ToolbarFormat> {
-        val position = cursor.coerceIn(minimumValue = 0, maximumValue = text.length)
+        val position = cursor.coerceIn(0, text.length)
 
-        val lineStart = text.lineStartAt(index = position)
+        val lineStart = text.lineStartAt(position)
 
         val lineEnd = text
             .indexOf(char = NEW_LINE_CHAR, startIndex = position)
             .takeIf { it >= 0 }
             ?: text.length
 
-        val line = text.substring(startIndex = lineStart, endIndex = lineEnd)
+        val line = text.substring(lineStart, lineEnd)
 
         val column = position - lineStart
 
@@ -32,12 +32,11 @@ class ActiveFormats {
             .highlight(text = line)
             .filter {
                 column in it.start..it.end
-            }
-            .mapNotNull {
+            }.mapNotNull {
                 FORMATS[it.kind]
             }
 
-        val item = ListLine.of(line = line)
+        val item = ListLine.of(line)
 
         val list = when {
             item.isTask -> ToolbarFormat.CHECKLIST

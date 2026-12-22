@@ -24,16 +24,16 @@ class LinkNotesUseCase(
         target: RelativePath,
         notes: Collection<RelativePath>
     ): NoteRewrite? {
-        val original = noteContentStore.read(vaultPath = vaultPath, path = source) ?: return null
+        val original = noteContentStore.read(vaultPath, source) ?: return null
 
-        val document = NoteDocument.fromText(text = original)
-        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(path = target)
+        val document = NoteDocument.fromText(original)
+        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target)
 
         // A name with `#`, `^`, `|` or brackets would end a wiki link early: such a note gets a Markdown link.
-        val written = if (isWikiLinkable(target = wikiTarget)) {
+        val written = if (isWikiLinkable(wikiTarget)) {
             "[[$wikiTarget]]"
         } else {
-            markdownLink(label = target.nameWithoutExtension, target = target, source = source)
+            markdownLink(target.nameWithoutExtension, target, source)
         }
 
         val link = "$written\n"
@@ -41,12 +41,12 @@ class LinkNotesUseCase(
         val body = if (kept.isEmpty()) link else "$kept\n\n$link"
 
         val rewrite = NoteRewrite(
-            path = source,
-            original = original,
-            updated = document.copy(body = body).toText(),
-            linkCount = 1
+            source,
+            original,
+            document.copy(body = body).toText(),
+            1
         )
 
-        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+        return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
     }
 }

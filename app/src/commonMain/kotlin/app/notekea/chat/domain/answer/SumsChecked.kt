@@ -16,41 +16,41 @@ internal object SumsChecked {
     // Only additions before a result in brackets: "3 (2026-10-21)" is a date, not a sum.
     private const val ADDED = "$NUMBER(?:\\s*\\+\\s*$NUMBER)+"
 
-    private val RESULT_AFTER = Regex(pattern = "($TERMS)(\\s*=\\s*)($NUMBER)")
-    private val RESULT_BEFORE = Regex(pattern = "($NUMBER)(\\s*\\(\\s*)($ADDED)(\\s*\\))")
-    private val TERM = Regex(pattern = "([+\\-]?)\\s*($NUMBER)")
+    private val RESULT_AFTER = Regex("($TERMS)(\\s*=\\s*)($NUMBER)")
+    private val RESULT_BEFORE = Regex("($NUMBER)(\\s*\\(\\s*)($ADDED)(\\s*\\))")
+    private val TERM = Regex("([+\\-]?)\\s*($NUMBER)")
 
     // What a sum written at the end of a longer expression comes after: an operator ("2 × 3 + 4", "3-5 + 2").
-    private val BEFORE = Regex(pattern = "(?:[×*/÷·^+\\-–]|(?<!\\p{L})[xX])\\s*$")
+    private val BEFORE = Regex("(?:[×*/÷·^+\\-–]|(?<!\\p{L})[xX])\\s*$")
     private const val LOOK_BACK = 8
 
     // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish; never after a 0.
-    private val THOUSANDS = Regex(pattern = "^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
+    private val THOUSANDS = Regex("^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
     private const val MARKS = ".,"
     private val EVERY_MARK = MARKS.toSet()
     private const val CLOSE = 0.000_001
     private const val DECIMALS = 1_000_000.0
 
     fun corrected(text: String): String {
-        val after = RESULT_AFTER.replace(input = text) { match ->
+        val after = RESULT_AFTER.replace(text) { match ->
             val (terms, equals, result) = match.destructured
-            val right = rightResult(terms = terms, written = result)
-            val isPart = isPartOf(text = text, at = match.range.first)
+            val right = rightResult(terms, result)
+            val isPart = isPartOf(text, match.range.first)
             if (isPart) match.value else "$terms$equals$right"
         }
 
-        return RESULT_BEFORE.replace(input = after) { match ->
+        return RESULT_BEFORE.replace(after) { match ->
             val (result, open, terms, close) = match.destructured
-            val right = rightResult(terms = terms, written = result)
-            val isPart = isPartOf(text = after, at = match.range.first)
+            val right = rightResult(terms, result)
+            val isPart = isPartOf(after, match.range.first)
             if (isPart) match.value else "$right$open$terms$close"
         }
     }
 
     // Whether the numbers at [at] of [text] end an expression written before them: only a whole sum is done again.
     private fun isPartOf(text: String, at: Int): Boolean {
-        val start = (at - LOOK_BACK).coerceAtLeast(minimumValue = 0)
-        return BEFORE.containsMatchIn(input = text.substring(startIndex = start, endIndex = at))
+        val start = (at - LOOK_BACK).coerceAtLeast(0)
+        return BEFORE.containsMatchIn(text.substring(start, at))
     }
 
     // The result as it was written when it is right, or when a number cannot be read; else the sum done again.
@@ -61,19 +61,18 @@ internal object SumsChecked {
             .findAll(input = terms)
             .map {
                 it.groupValues[2]
-            }
-            .toList() + written
+            }.toList() + written
 
-        val decimalMarks = decimalMarksOf(numbers = numbers)
-        val total = totalOf(terms = terms, decimalMarks = decimalMarks) ?: return written
-        val given = valueOf(number = written, decimalMarks = decimalMarks) ?: return written
-        val isRight = isSame(total, given) || isRightIn(terms, written, decimalMarks = EVERY_MARK)
-        return if (isRight) written else writtenOf(total = total)
+        val decimalMarks = decimalMarksOf(numbers)
+        val total = totalOf(terms, decimalMarks) ?: return written
+        val given = valueOf(written, decimalMarks) ?: return written
+        val isRight = isSame(total, given) || isRightIn(terms, written, EVERY_MARK)
+        return if (isRight) written else writtenOf(total)
     }
 
     private fun isRightIn(terms: String, written: String, decimalMarks: Set<Char>): Boolean {
-        val total = totalOf(terms = terms, decimalMarks = decimalMarks) ?: return false
-        val given = valueOf(number = written, decimalMarks = decimalMarks) ?: return false
+        val total = totalOf(terms, decimalMarks) ?: return false
+        val given = valueOf(written, decimalMarks) ?: return false
         return isSame(total, given)
     }
 
@@ -81,20 +80,19 @@ internal object SumsChecked {
 
     // The marks [numbers] use as decimals: one mark not before a group of three, or after a 0 ("2.5", "0.750").
     private fun decimalMarksOf(numbers: List<String>): Set<Char> = numbers
-        .filter { isDecimal(number = it) }
+        .filter { isDecimal(it) }
         .mapNotNull { number ->
             number.firstOrNull {
                 it in MARKS
             }
-        }
-        .toSet()
+        }.toSet()
 
     private fun isDecimal(number: String): Boolean {
         val hasOneMark = number.count {
             it in MARKS
         } == 1
 
-        return hasOneMark && !THOUSANDS.matches(input = number)
+        return hasOneMark && !THOUSANDS.matches(number)
     }
 
     private fun totalOf(terms: String, decimalMarks: Set<Char>): Double? {
@@ -102,13 +100,12 @@ internal object SumsChecked {
             .findAll(input = terms)
             .map { part ->
                 val value = valueOf(
-                    number = part.groupValues[2],
-                    decimalMarks = decimalMarks
+                    part.groupValues[2],
+                    decimalMarks
                 )
 
                 if (part.groupValues[1] == "-") value?.unaryMinus() else value
-            }
-            .toList()
+            }.toList()
 
         return if (values.any { it == null }) null else values.filterNotNull().sum()
     }
@@ -118,12 +115,12 @@ internal object SumsChecked {
             it in MARKS
         }
 
-        val isThousands = THOUSANDS.matches(input = number) && mark !in decimalMarks
+        val isThousands = THOUSANDS.matches(number) && mark !in decimalMarks
 
         val plain = if (isThousands) {
             number.filter { it.isDigit() }
         } else {
-            number.replace(oldChar = ',', newChar = '.')
+            number.replace(',', '.')
         }
 
         return plain.toDoubleOrNull()

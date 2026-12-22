@@ -25,12 +25,12 @@ class SqlDelightIndexStateStoreTest {
         NotekeaDatabase.Schema.create(it)
     }
     private val store = SqlDelightIndexStateStore(
-        database = NotekeaDatabase(driver = driver),
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        NotekeaDatabase(driver),
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
-    fun `a bug is not taken for a broken database`() = runTest(context = testDispatcher) {
+    fun `a bug is not taken for a broken database`() = runTest(testDispatcher) {
         val buggy = object : SqlDriver by driver {
             override fun <R> executeQuery(
                 identifier: Int?,
@@ -42,65 +42,65 @@ class SqlDelightIndexStateStoreTest {
         }
 
         val store = SqlDelightIndexStateStore(
-            database = NotekeaDatabase(driver = buggy),
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+            NotekeaDatabase(buggy),
+            FakeAppDispatchers(testDispatcher)
         )
 
-        assertFailsWith<IllegalStateException> { store.read(vaultPath = NOTES) }
+        assertFailsWith<IllegalStateException> { store.read(NOTES) }
     }
 
     @Test
     fun `a saved note comes back as saved, replaced by a later save, per vault`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        store.save(vaultPath = NOTES, note = AREPAS)
+        store.save(NOTES, AREPAS)
 
         store.save(
-            vaultPath = NOTES,
-            note = AREPAS.copy(contentHash = "new")
+            NOTES,
+            AREPAS.copy(contentHash = "new")
         )
 
-        store.save(vaultPath = WORK, note = UNKNOWN)
+        store.save(WORK, UNKNOWN)
 
         assertEquals(
-            expected = listOf(listOf(AREPAS.copy(contentHash = "new")), listOf(UNKNOWN)),
-            actual = listOf(store.read(vaultPath = NOTES), store.read(vaultPath = WORK))
+            listOf(listOf(AREPAS.copy(contentHash = "new")), listOf(UNKNOWN)),
+            listOf(store.read(NOTES), store.read(WORK))
         )
     }
 
     @Test
-    fun `a note left out comes back with its reason`() = runTest(context = testDispatcher) {
+    fun `a note left out comes back with its reason`() = runTest(testDispatcher) {
         val leftOut = AREPAS.copy(skipReason = SkipReason.TOO_LONG)
 
-        store.save(vaultPath = NOTES, note = leftOut)
+        store.save(NOTES, leftOut)
 
         assertEquals(
-            expected = listOf(leftOut),
-            actual = store.read(vaultPath = NOTES)
+            listOf(leftOut),
+            store.read(NOTES)
         )
     }
 
     @Test
     fun `a deleted note is forgotten, and clearing forgets the vault's notes only`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        store.save(vaultPath = NOTES, note = AREPAS)
+        store.save(NOTES, AREPAS)
 
-        store.save(vaultPath = NOTES, note = UNKNOWN)
+        store.save(NOTES, UNKNOWN)
 
-        store.save(vaultPath = WORK, note = AREPAS)
+        store.save(WORK, AREPAS)
 
-        store.delete(vaultPath = NOTES, path = AREPAS.file.path)
+        store.delete(NOTES, AREPAS.file.path)
 
-        val afterDelete = store.read(vaultPath = NOTES)
-        store.clear(vaultPath = NOTES)
+        val afterDelete = store.read(NOTES)
+        store.clear(NOTES)
 
         assertEquals(
-            expected = listOf(listOf(UNKNOWN), emptyList(), listOf(AREPAS)),
-            actual = listOf(
+            listOf(listOf(UNKNOWN), emptyList(), listOf(AREPAS)),
+            listOf(
                 afterDelete,
-                store.read(vaultPath = NOTES),
-                store.read(vaultPath = WORK)
+                store.read(NOTES),
+                store.read(WORK)
             )
         )
     }
@@ -109,22 +109,22 @@ class SqlDelightIndexStateStoreTest {
         const val NOTES = "/home/ana/Notes"
         const val WORK = "/home/ana/Work"
         val AREPAS = IndexedNote(
-            file = NoteFile(
-                path = RelativePath(value = "Recipes/Arepas.md"),
-                size = 120,
-                modifiedAt = Instant.fromEpochMilliseconds(epochMilliseconds = 1_762_164_000_000)
+            NoteFile(
+                RelativePath("Recipes/Arepas.md"),
+                120,
+                Instant.fromEpochMilliseconds(1_762_164_000_000)
             ),
-            contentHash = "abc",
-            version = "v1"
+            "abc",
+            "v1"
         )
         val UNKNOWN = IndexedNote(
-            file = NoteFile(
-                path = RelativePath(value = "Unknown.md"),
-                size = null,
-                modifiedAt = null
+            NoteFile(
+                RelativePath("Unknown.md"),
+                null,
+                null
             ),
-            contentHash = "def",
-            version = "v1"
+            "def",
+            "v1"
         )
     }
 }

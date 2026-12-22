@@ -27,10 +27,10 @@ private const val TO_THE_END = 1_000_000f
  */
 @Composable
 internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
-    val shown by rememberUpdatedState(newValue = entries)
+    val shown by rememberUpdatedState(entries)
     // Read by the effects alone, never by what is drawn.
-    val follows = remember { mutableStateOf(value = true) }
-    val isMoving = remember { mutableStateOf(value = false) }
+    val follows = remember { mutableStateOf(true) }
+    val isMoving = remember { mutableStateOf(false) }
 
     // Where the person's own scroll ends says whether they left the end; the text growing under them is no scroll.
     LaunchedEffect(list) {
@@ -63,8 +63,8 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
 
             try {
                 toTheEnd(
-                    list = list,
-                    last = count - 1
+                    list,
+                    count - 1
                 )
             } catch (interrupted: CancellationException) {
                 // The person's scroll cut this one short: the following waits for the next change.
@@ -82,13 +82,13 @@ private suspend fun toTheEnd(list: LazyListState, last: Int) {
     val info = list.layoutInfo
     val isInView = info.visibleItemsInfo.any { it.index == last }
     val isFar = !isInView && info.totalItemsCount > last
-    if (isFar) list.scrollToItem(index = last)
-    list.scrollBy(value = TO_THE_END)
+    if (isFar) list.scrollToItem(last)
+    list.scrollBy(TO_THE_END)
 }
 
 // It draws nothing.
 @Preview
 @Composable
 private fun FollowNewestPreview() {
-    FollowNewest(list = rememberLazyListState(), entries = emptyList())
+    FollowNewest(rememberLazyListState(), emptyList())
 }

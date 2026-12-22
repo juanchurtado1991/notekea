@@ -18,17 +18,17 @@ class BuildQueryCatalogUseCase {
 
         val keys = spellings.values.map { found ->
             QueryKey(
-                name = mostOf(found.map { it.key }),
-                kind = mostOf(found.map { kindOf(value = it.value) })
+                mostOf(found.map { it.key }),
+                mostOf(found.map { kindOf(it.value) })
             )
         }
 
         return QueryCatalog(
-            keys = keys.sortedWith(compareBy(names) { it.name }),
-            folders = notes
+            keys.sortedWith(compareBy(names) { it.name }),
+            notes
                 .flatMapTo(destination = HashSet()) { it.folders }
                 .sortedWith(names),
-            tags = notes
+            notes
                 .flatMapTo(destination = HashSet()) { it.allTags }
                 .sortedWith(names)
         )

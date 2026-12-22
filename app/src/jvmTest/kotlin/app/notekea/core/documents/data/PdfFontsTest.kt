@@ -17,33 +17,32 @@ class PdfFontsTest {
     // CI of 2026-11-11: on Windows and macOS PDFBox's first look at a font scanned every system font, slowing the
     // Playground Vault's opening, whose attachments hold a PDF, until Auto-Test cases timed out.
     @Test
-    fun `a PDF whose font is not embedded is read with no font scan and no cache written`() =
-        runBlocking {
-            val vault = Files.createTempDirectory("notekea-fonts").toFile()
-            val cacheFolder = Files.createTempDirectory("notekea-font-cache").toFile()
-            System.setProperty(CACHE_PROPERTY, cacheFolder.path)
+    fun `a PDF whose font is not embedded is read with no font scan and no cache written`() = runBlocking {
+        val vault = Files.createTempDirectory("notekea-fonts").toFile()
+        val cacheFolder = Files.createTempDirectory("notekea-font-cache").toFile()
+        System.setProperty(CACHE_PROPERTY, cacheFolder.path)
 
-            // Made outside PDFBox: building a PDF with PDFBox would look its font up first.
-            val bytes = PdfFontsTest::class
-                .java
-                .getResourceAsStream("/documents/$PDF")!!
-                .readBytes()
+        // Made outside PDFBox: building a PDF with PDFBox would look its font up first.
+        val bytes = PdfFontsTest::class
+            .java
+            .getResourceAsStream("/documents/$PDF")!!
+            .readBytes()
 
-            File(vault, PDF).writeBytes(bytes)
+        File(vault, PDF).writeBytes(bytes)
 
-            val read = TikaDocumentReader(dispatchers = JvmAppDispatchers()).read(
-                vaultPath = vault.path,
-                path = RelativePath(value = PDF)
+        val read = TikaDocumentReader(dispatchers = JvmAppDispatchers()).read(
+            vault.path,
+            RelativePath(PDF)
+        )
+
+        assertEquals(
+            listOf<Any?>(true, emptyList<String>()),
+            listOf(
+                read is Outcome.Success,
+                cacheFolder.list().orEmpty().toList()
             )
-
-            assertEquals(
-                expected = listOf<Any?>(true, emptyList<String>()),
-                actual = listOf(
-                    read is Outcome.Success,
-                    cacheFolder.list().orEmpty().toList()
-                )
-            )
-        }
+        )
+    }
 
     private companion object {
         const val PDF = "Unembedded font.pdf"

@@ -12,26 +12,26 @@ import app.notekea.core.notes.domain.templates.DailyNoteSettings
 
 /** A vault for the suggestions' tests: its notes from their texts, on a Saturday, 2026-12-05. */
 object SuggestionFixtures {
-    val TODAY = CalendarDate(year = 2026, month = 12, day = 5)
+    val TODAY = CalendarDate(2026, 12, 5)
 
     /** Notes from their [texts], by path, each with the tasks its text has. */
     fun lookOf(
         texts: Map<String, String>,
         attachments: List<String> = emptyList()
     ): VaultLook = VaultLook(
-        notes = texts.map { (path, text) -> entryOf(path = path, text = text) },
-        texts = texts
-            .mapKeys { RelativePath(value = it.key) }
+        texts.map { (path, text) -> entryOf(path, text) },
+        texts
+            .mapKeys { RelativePath(it.key) }
             .mapValues {
                 NoteText(
-                    body = it.value,
-                    folded = it.value.lowercase()
+                    it.value,
+                    it.value.lowercase()
                 )
             },
-        attachments = attachments.map { RelativePath(value = it) },
-        today = TODAY,
-        daily = DailyNoteSettings.DEFAULT,
-        templatesFolder = "templates"
+        attachments.map { RelativePath(it) },
+        TODAY,
+        DailyNoteSettings.DEFAULT,
+        "templates"
     )
 
     private fun entryOf(path: String, text: String): NoteEntry {
@@ -41,13 +41,13 @@ object SuggestionFixtures {
             } ?: text.length
 
             NoteTask(
-                stateIndex = marker.stateIndex,
-                endIndex = end,
-                text = text.substring(
-                    startIndex = marker.stateIndex + TASK_TEXT_OFFSET,
-                    endIndex = end
+                marker.stateIndex,
+                end,
+                text.substring(
+                    marker.stateIndex + TASK_TEXT_OFFSET,
+                    end
                 ),
-                isDone = marker.isDone
+                marker.isDone
             )
         }
 
@@ -56,7 +56,7 @@ object SuggestionFixtures {
         }
 
         return NoteFixtures.entry(
-            path = path,
+            path,
             metadata = NoteMetadata.NONE.copy(tasks = tasks, textTags = tags)
         )
     }

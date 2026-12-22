@@ -33,162 +33,158 @@ import kotlin.test.assertEquals
 /** The chat history on the disk: one file per vault, read back as written, and an empty chat for a damaged file. */
 class FileChatHistoryStoreTest {
     private val folder = Files.createTempDirectory("notekea-chat")
-    private val store = storeOn(fileSystem = FileSystem.SYSTEM)
+    private val store = storeOn(FileSystem.SYSTEM)
 
     private val turn = ChatTurn(
-        question = "¿Cuánta agua lleva la masa?",
-        scope = ChatScope.FOLDER,
-        outcome = TurnOutcome.ANSWERED,
-        answer = "Dos tazas y media [1].",
-        sources = listOf(
+        "¿Cuánta agua lleva la masa?",
+        ChatScope.FOLDER,
+        TurnOutcome.ANSWERED,
+        "Dos tazas y media [1].",
+        listOf(
             AnswerSource(
-                number = 1,
-                note = RelativePath(value = "Recipes/Arepas.md"),
-                headingPath = listOf("Arepas", "Ingredients"),
-                range = 10..42,
-                text = "2½ cups of warm water"
+                1,
+                RelativePath("Recipes/Arepas.md"),
+                listOf("Arepas", "Ingredients"),
+                10..42,
+                "2½ cups of warm water"
             )
         ),
-        scopeName = "Recipes"
+        "Recipes"
     )
 
     @Test
-    fun `each vault keeps its own turns, read back as written, and clearing one leaves the other`() =
-        runBlocking {
-            val unanswered = turn.copy(outcome = TurnOutcome.NOT_FOUND)
+    fun `each vault keeps its own turns, read back as written, and clearing one leaves the other`() = runBlocking {
+        val unanswered = turn.copy(outcome = TurnOutcome.NOT_FOUND)
 
-            store.save(vaultPath = VAULT, conversation = Conversation(turns = listOf(turn)))
+        store.save(VAULT, Conversation(listOf(turn)))
 
-            store.save(vaultPath = OTHER, conversation = Conversation(turns = listOf(unanswered)))
+        store.save(OTHER, Conversation(listOf(unanswered)))
 
-            val saved = store.load(vaultPath = VAULT).turns to store
-                .load(vaultPath = OTHER)
-                .turns
-                .map { it.outcome }
+        val saved = store.load(vaultPath = VAULT).turns to store
+            .load(vaultPath = OTHER)
+            .turns
+            .map { it.outcome }
 
-            store.clear(vaultPath = VAULT)
-            val files = folder.listDirectoryEntries().size
+        store.clear(VAULT)
+        val files = folder.listDirectoryEntries().size
 
-            assertEquals(
-                expected = Triple(listOf(turn) to listOf(TurnOutcome.NOT_FOUND), Conversation(), 1),
-                actual = Triple(saved, store.load(vaultPath = VAULT), files)
-            )
-        }
+        assertEquals(
+            Triple(listOf(turn) to listOf(TurnOutcome.NOT_FOUND), Conversation(), 1),
+            Triple(saved, store.load(VAULT), files)
+        )
+    }
 
     @Test
     fun `a damaged file is an empty chat, and the next save replaces it`() = runBlocking {
-        store.save(vaultPath = VAULT, conversation = Conversation(turns = listOf(turn)))
+        store.save(VAULT, Conversation(listOf(turn)))
 
-        folder.listDirectoryEntries().single().writeText(text = "{ not json")
+        folder.listDirectoryEntries().single().writeText("{ not json")
 
-        val damaged = store.load(vaultPath = VAULT)
+        val damaged = store.load(VAULT)
 
-        store.save(vaultPath = VAULT, conversation = Conversation(turns = listOf(turn)))
+        store.save(VAULT, Conversation(listOf(turn)))
 
         assertEquals(
-            expected = Conversation() to listOf(turn),
-            actual = damaged to store.load(vaultPath = VAULT).turns
+            Conversation() to listOf(turn),
+            damaged to store.load(VAULT).turns
         )
     }
 
     // `docs/agent-loop.md`, step 3: a chat reopened knows what it read and did, and what was compacted.
     @Test
-    fun `a turn's calls, results and proposal, and the chat's summary, are read back as written`() =
-        runBlocking {
-            val worked = ChatTurn(
-                question = "make a table of the contract",
-                scope = ChatScope.VAULT,
-                outcome = TurnOutcome.ACTED,
-                items = listOf(
-                    TurnItem.Call(name = "read", target = "Contract/contract"),
-                    TurnItem.Result(
-                        text = "read \"contract\" (120 words)",
-                        origin = ToolOrigin.VAULT
+    fun `a turn's calls, results and proposal, and the chat's summary, are read back as written`() = runBlocking {
+        val worked = ChatTurn(
+            "make a table of the contract",
+            ChatScope.VAULT,
+            TurnOutcome.ACTED,
+            listOf(
+                TurnItem.Call("read", "Contract/contract"),
+                TurnItem.Result(
+                    "read \"contract\" (120 words)",
+                    ToolOrigin.VAULT
+                ),
+                TurnItem.Proposal(
+                    listOf(
+                        ProposedChange(
+                            ActionKind.WRITE_FROM_NOTES,
+                            listOf(RelativePath("Contract/contract.md")),
+                            "| Pros | Cons |",
+                            "Pros and cons"
+                        )
                     ),
-                    TurnItem.Proposal(
-                        changes = listOf(
-                            ProposedChange(
-                                kind = ActionKind.WRITE_FROM_NOTES,
-                                notes = listOf(RelativePath(value = "Contract/contract.md")),
-                                start = "| Pros | Cons |",
-                                title = "Pros and cons"
-                            )
-                        ),
-                        outcome = ProposalOutcome.CANCELLED,
-                        problem = null
-                    )
-                ) + turn.items,
-                scopeName = null
-            )
+                    ProposalOutcome.CANCELLED,
+                    null
+                )
+            ) + turn.items,
+            null
+        )
 
-            val conversation = Conversation(
-                turns = listOf(turn, worked),
-                summary = "They asked about the arepas.",
-                compacted = 1
-            )
+        val conversation = Conversation(
+            listOf(turn, worked),
+            "They asked about the arepas.",
+            1
+        )
 
-            store.save(vaultPath = VAULT, conversation = conversation)
+        store.save(VAULT, conversation)
 
-            assertEquals(
-                expected = conversation,
-                actual = store.load(vaultPath = VAULT)
-            )
-        }
+        assertEquals(
+            conversation,
+            store.load(VAULT)
+        )
+    }
 
     // A history written before step 3 holds, for each turn, only its answer and its sources.
     @Test
     fun `a history of the format before is read once as turns that only answered`() = runBlocking {
-        store.save(vaultPath = VAULT, conversation = Conversation())
+        store.save(VAULT, Conversation())
 
         folder.listDirectoryEntries().single().writeText(
-            text = """{"version":1,"turns":[{"question":"¿Cuánta agua lleva la masa?","scope":"FOLDER",""" +
+            """{"version":1,"turns":[{"question":"¿Cuánta agua lleva la masa?","scope":"FOLDER",""" +
                 """"scopeName":"Recipes","outcome":"ANSWERED","answer":"Dos tazas y media [1].","sources":""" +
                 """[{"number":1,"note":"Recipes/Arepas.md","first":10,"last":42,"text":"2½ cups of warm """ +
                 """water","headingPath":["Arepas","Ingredients"]}]}]}"""
         )
 
         assertEquals(
-            expected = Conversation(turns = listOf(turn)),
-            actual = store.load(vaultPath = VAULT)
+            Conversation(listOf(turn)),
+            store.load(VAULT)
         )
     }
 
     // The macOS smoke of 2026-11-12: two saves at once shared the partial file, and the second found it moved away.
     @Test
-    fun `saves at the same time each land, and none fails on the other's partial file`() =
-        runBlocking {
-            val failures = mutableListOf<String>()
+    fun `saves at the same time each land, and none fails on the other's partial file`() = runBlocking {
+        val failures = mutableListOf<String>()
 
-            Logger.setLogWriters(
-                object : LogWriter() {
-                    override fun log(
-                        severity: Severity,
-                        message: String,
-                        tag: String,
-                        throwable: Throwable?
-                    ) {
-                        synchronized(failures) { failures += message }
-                    }
+        Logger.setLogWriters(
+            object : LogWriter() {
+                override fun log(
+                    severity: Severity,
+                    message: String,
+                    tag: String,
+                    throwable: Throwable?
+                ) {
+                    synchronized(failures) { failures += message }
                 }
-            )
-
-            try {
-                (1..SAVES)
-                    .map { count ->
-                        async {
-                            store.save(
-                                vaultPath = VAULT,
-                                conversation = Conversation(turns = List(size = count) { turn })
-                            )
-                        }
-                    }
-                    .awaitAll()
-            } finally {
-                Logger.setLogWriters(platformLogWriter())
             }
+        )
 
-            assertEquals(expected = emptyList(), actual = failures)
+        try {
+            (1..SAVES)
+                .map { count ->
+                    async {
+                        store.save(
+                            VAULT,
+                            Conversation(List(count) { turn })
+                        )
+                    }
+                }.awaitAll()
+        } finally {
+            Logger.setLogWriters(platformLogWriter())
         }
+
+        assertEquals(emptyList(), failures)
+    }
 
     // The code review of 2026-12-20: Windows refuses to replace a file while it is read, and the history was moved
     // in place once, so a save while the chat read it was lost.
@@ -196,28 +192,28 @@ class FileChatHistoryStoreTest {
     fun `a save the system refuses for a moment lands when tried again`() = runBlocking {
         var refusals = 2
 
-        val busy = object : ForwardingFileSystem(delegate = FileSystem.SYSTEM) {
+        val busy = object : ForwardingFileSystem(FileSystem.SYSTEM) {
             override fun atomicMove(source: Path, target: Path) {
                 if (refusals-- > 0) throw IOException("The file is in use by another process")
-                super.atomicMove(source = source, target = target)
+                super.atomicMove(source, target)
             }
         }
 
         storeOn(fileSystem = busy).save(
-            vaultPath = VAULT,
-            conversation = Conversation(turns = listOf(turn))
+            VAULT,
+            Conversation(listOf(turn))
         )
 
         assertEquals(
-            expected = listOf(turn),
-            actual = store.load(vaultPath = VAULT).turns
+            listOf(turn),
+            store.load(VAULT).turns
         )
     }
 
     private fun storeOn(fileSystem: FileSystem) = FileChatHistoryStore(
-        fileSystem = fileSystem,
-        folder = folder.toOkioPath(),
-        dispatchers = JvmAppDispatchers()
+        fileSystem,
+        folder.toOkioPath(),
+        JvmAppDispatchers()
     )
 
     private companion object {

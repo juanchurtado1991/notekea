@@ -77,26 +77,26 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
     val landed = remember(isOver) { isLanding }
 
     AnimatedVisibility(
-        visible = isOver,
-        modifier = modifier,
-        enter = fadeIn(animationSpec = tween(durationMillis = ENTER_MS)),
-        exit = fadeOut(animationSpec = tween(durationMillis = if (landed) LAND_MS else LEAVE_MS))
+        isOver,
+        modifier,
+        fadeIn(tween(ENTER_MS)),
+        fadeOut(tween(if (landed) LAND_MS else LEAVE_MS))
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
             // The file's way down, from the middle to just above the question field, where the card shows.
-            val down = (maxHeight / 2 - FIELD_ROOM).coerceAtLeast(minimumValue = 0.dp)
+            val down = (maxHeight / 2 - FIELD_ROOM).coerceAtLeast(0.dp)
 
             val flight by transition.animateDp(
-                transitionSpec = { tween(durationMillis = LAND_MS, easing = FastOutSlowInEasing) },
-                label = "flight"
+                { tween(LAND_MS, easing = FastOutSlowInEasing) },
+                "flight"
             ) {
                 val isFlying = it == EnterExitState.PostExit && landed
                 if (isFlying) down else 0.dp
             }
 
             val size by transition.animateFloat(
-                transitionSpec = { spring(dampingRatio = 0.6f) },
-                label = "size"
+                { spring(0.6f) },
+                "size"
             ) {
                 when (it) {
                     EnterExitState.Visible -> 1f
@@ -109,7 +109,7 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
                 if (it == EnterExitState.Visible) 1f else 0f
             }
 
-            DropOverlay(flight = flight, size = size, words = words)
+            DropOverlay(flight, size, words)
         }
     }
 }
@@ -119,26 +119,26 @@ private fun DropOverlay(flight: Dp, size: Float, words: Float) {
     val colors = MaterialTheme.colorScheme
 
     val glow = Brush.radialGradient(
-        colors = listOf(colors.primary.copy(alpha = GLOW_ALPHA), colors.surface.copy(alpha = 0f))
+        listOf(colors.primary.copy(GLOW_ALPHA), colors.surface.copy(0f))
     )
 
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxSize()
-            .background(color = colors.surface.copy(alpha = WASH_ALPHA))
-            .background(brush = glow),
-        contentAlignment = Alignment.Center
+            .background(color = colors.surface.copy(WASH_ALPHA))
+            .background(glow),
+        Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            PulsingFile(modifier = Modifier.offset(y = flight).scale(scale = size))
+            PulsingFile(Modifier.offset(y = flight).scale(size))
 
             Column(
-                modifier = Modifier.alpha(alpha = words),
+                Modifier.alpha(words),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = stringResource(resource = Res.string.chat_drop_title),
-                    modifier = Modifier.padding(top = NotekeaDimensions.SpacingM),
+                    stringResource(Res.string.chat_drop_title),
+                    Modifier.padding(top = NotekeaDimensions.SpacingM),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.onSurface
                 )
@@ -155,44 +155,44 @@ private fun PulsingFile(modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
 
     val pulse by rememberInfiniteTransition(label = "pulse").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = PULSE_MS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
+        0f,
+        1f,
+        infiniteRepeatable(
+            tween(PULSE_MS, easing = LinearEasing),
+            RepeatMode.Restart
         ),
-        label = "rings"
+        "rings"
     )
 
     Box(
-        modifier = modifier
+        modifier
             .size(size = ICON_CIRCLE + RING_REACH * 2)
             .drawBehind {
-                repeat(times = RINGS) { ring ->
+                repeat(RINGS) { ring ->
                     val step = (pulse + ring.toFloat() / RINGS) % 1f
                     val radius = (ICON_CIRCLE / 2 + RING_REACH * step).toPx()
 
                     drawCircle(
-                        color = colors.primary.copy(alpha = RING_ALPHA * (1f - step)),
-                        radius = radius,
-                        style = Stroke(width = 2.dp.toPx())
+                        colors.primary.copy(RING_ALPHA * (1f - step)),
+                        radius,
+                        style = Stroke(2.dp.toPx())
                     )
                 }
             },
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = ICON_CIRCLE)
                 .background(color = colors.primary, shape = CircleShape)
-                .testTag(tag = TestTags.CHAT_DROP_FILE),
-            contentAlignment = Alignment.Center
+                .testTag(TestTags.CHAT_DROP_FILE),
+            Alignment.Center
         ) {
             Icon(
-                imageVector = NotekeaIcons.OtherFile,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize * 1.5f),
-                tint = colors.onPrimary
+                NotekeaIcons.OtherFile,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize * 1.5f),
+                colors.onPrimary
             )
         }
     }
@@ -204,18 +204,17 @@ private fun Kinds() {
     val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        Modifier.padding(top = NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         KINDS.forEach { kind ->
             Text(
-                text = kind,
-                modifier = Modifier
+                kind,
+                Modifier
                     .background(
                         color = colors.surfaceVariant,
                         shape = MaterialTheme.shapes.extraSmall
-                    )
-                    .padding(horizontal = NotekeaDimensions.SpacingS, vertical = 2.dp),
+                    ).padding(NotekeaDimensions.SpacingS, 2.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant
             )
@@ -227,8 +226,8 @@ private fun Kinds() {
 @Composable
 private fun ChatDropZonePreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.size(width = 360.dp, height = PREVIEW_HEIGHT_DP.dp)) {
-            ChatDropZone(isOver = true, isLanding = false)
+        Box(Modifier.size(360.dp, PREVIEW_HEIGHT_DP.dp)) {
+            ChatDropZone(true, false)
         }
     }
 }

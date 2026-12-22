@@ -6,82 +6,82 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFloristeriaAsks {
     val all = listOf(
         ask(
-            task = "mueve la cita de la furgoneta al viernes",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("ITV", "neumáticos")
+            "mueve la cita de la furgoneta al viernes",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("ITV", "neumáticos")
         ),
         ask(
-            task = "añade 10 jarrones al inventario",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Tienda", "Eventos")
+            "añade 10 jarrones al inventario",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Tienda", "Eventos")
         ),
         ask(
-            task = "pon en la nota de Montserrat que prefiere que le escriban por WhatsApp",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Puig", "Vidal")
+            "pon en la nota de Montserrat que prefiere que le escriban por WhatsApp",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Puig", "Vidal")
         ),
         ask(
-            task = "marca el seguro como renovado",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Tienda", "Furgoneta")
+            "marca el seguro como renovado",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Tienda", "Furgoneta")
         ),
         ask(
-            task = "pasa el pedido de Viveros del Maresme al lunes",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("rosas", "hortensias")
+            "pasa el pedido de Viveros del Maresme al lunes",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("rosas", "hortensias")
         ),
         ask(
-            task = "cambia la fecha de la boda al sábado siguiente",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Puig", "Casals")
+            "cambia la fecha de la boda al sábado siguiente",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Puig", "Casals")
         ),
         ask(
-            task = "sube la suscripción semanal a 45 €",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("La Barra Blava", "Miramar", "Ribas")
+            "sube la suscripción semanal a 45 €",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("La Barra Blava", "Miramar", "Ribas")
         ),
         ask(
-            task = "pasa la cita con Montserrat Puig a las 19:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("ramo", "finca")
+            "pasa la cita con Montserrat Puig a las 19:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("ramo", "finca")
         ),
         answer(
-            task = "¿a qué hora es la ITV de la furgo?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("8:30")
+            "¿a qué hora es la ITV de la furgo?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("8:30")
         ),
         answer(
-            task = "¿cuánto ha pagado de señal Montserrat Puig?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("960")
+            "¿cuánto ha pagado de señal Montserrat Puig?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("960")
         ),
         change(
-            task = "en el inventario de la tienda deja la cinta de raso en 2 rollos",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("cinta de raso")
+            "en el inventario de la tienda deja la cinta de raso en 2 rollos",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("cinta de raso")
         ),
         change(
-            task = "añade a la nota de Montserrat Vidal la tarea de confirmar el número de " +
+            "añade a la nota de Montserrat Vidal la tarea de confirmar el número de " +
                 "centros de mesa",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Montserrat Vidal", "centros de mesa")
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "propose"),
+            listOf("Montserrat Vidal", "centros de mesa")
         ),
         answer(
-            task = "¿cuánto pagamos al año entre los dos seguros?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
+            "¿cuánto pagamos al año entre los dos seguros?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "calculate", "answer"),
             computed = listOf("955")
         )
     )

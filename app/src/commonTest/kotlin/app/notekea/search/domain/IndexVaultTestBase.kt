@@ -29,18 +29,18 @@ abstract class IndexVaultTestBase {
     protected val index = FakeVectorIndex()
     protected val states = FakeIndexStateStore()
     protected val shortEmbedder = FakeTextEmbedder(maxTokens = SHORT_LIMIT)
-    protected val indexVault = indexVault(embedder = embedder)
+    protected val indexVault = indexVault(embedder)
 
     protected fun indexVault(
         embedder: FakeTextEmbedder,
         vectorIndex: VectorIndex = index
     ) = IndexVaultUseCase(
-        planIndex = PlanIndexUseCase(),
-        chunkNote = ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder())),
-        noteContentStore = contents,
-        textEmbedder = embedder,
-        vectorIndex = vectorIndex,
-        indexStateStore = states
+        PlanIndexUseCase(),
+        ChunkNoteUseCase(NoteSections(OutlineFinder())),
+        contents,
+        embedder,
+        vectorIndex,
+        states
     )
 
     /** Writes the notes and gives their files, of [size] and dated [DATE]. */
@@ -49,12 +49,12 @@ abstract class IndexVaultTestBase {
         size: Long = 1
     ): List<NoteFile> = notes.map { (path, text) ->
         contents.texts[path] = text
-        NoteFile(path = path, size = size, modifiedAt = DATE)
+        NoteFile(path, size, DATE)
     }
 
     /** [file] saved again unchanged: a new date, the same text. */
     protected fun touched(file: NoteFile) = file.copy(
-        modifiedAt = Instant.parse(input = "2026-11-03T11:00:00Z")
+        modifiedAt = Instant.parse("2026-11-03T11:00:00Z")
     )
 
     protected companion object {
@@ -62,12 +62,12 @@ abstract class IndexVaultTestBase {
 
         // Words a text may have in the test of a chunk longer than the model reads.
         const val SHORT_LIMIT = 10
-        val DATE = Instant.parse(input = "2026-11-03T10:00:00Z")
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val DUNE = RelativePath(value = "Books/Dune.md")
-        val LISBON = RelativePath(value = "Trips/Lisbon.md")
-        val LONG = RelativePath(value = "Long.md")
-        val HUGE = RelativePath(value = "Huge export.md")
-        val LOCKED = RelativePath(value = "Locked.md")
+        val DATE = Instant.parse("2026-11-03T10:00:00Z")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val DUNE = RelativePath("Books/Dune.md")
+        val LISBON = RelativePath("Trips/Lisbon.md")
+        val LONG = RelativePath("Long.md")
+        val HUGE = RelativePath("Huge export.md")
+        val LOCKED = RelativePath("Locked.md")
     }
 }

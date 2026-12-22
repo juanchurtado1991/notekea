@@ -12,11 +12,10 @@ internal object ToolTraces {
     fun without(answer: String): String = answer
         .replace(regex = READ, replacement = "$1")
         .replace(regex = LISTED, replacement = "")
-        .replace(regex = FROM, replacement = "")
+        .replace(FROM, "")
 
     /** [summary] of a proposal, or none when it is a change's call written out: the card shows the change. */
-    fun ofChange(summary: String): String =
-        if (CALL.containsMatchIn(input = summary)) "" else summary
+    fun ofChange(summary: String): String = if (CALL.containsMatchIn(summary)) "" else summary
 
     // A change's call written out: "create_note(title=…)" and "set_property: Books/Dune, year, 2021".
     private val CALLS = ActionKind
@@ -24,24 +23,23 @@ internal object ToolTraces {
         .map { it.written }
         .filter {
             '_' in it
-        }
-        .joinToString(separator = "|")
+        }.joinToString("|")
 
-    private val CALL = Regex(pattern = "^\\s*${MarkdownPatterns.plainOrCode(text = CALLS)}\\s*[(:]")
+    private val CALL = Regex("^\\s*${MarkdownPatterns.plainOrCode(CALLS)}\\s*[(:]")
 
     private val READ = Regex(
-        pattern = MarkdownPatterns.plainOrCode(text = "\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
+        MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
     )
 
     private val LISTED = Regex(
-        pattern = "[ \\t]*\\((?:(?:note|nota): ?)?" +
-            MarkdownPatterns.plainOrCode(text = "(?:find_notes|show_tasks)\\b[^)`\\n]*") +
+        "[ \\t]*\\((?:(?:note|nota): ?)?" +
+            MarkdownPatterns.plainOrCode("(?:find_notes|show_tasks)\\b[^)`\\n]*") +
             "\\)"
     )
 
     // A source named by the tool it came from: "… (no date) from `show_tasks`".
     private val FROM = Regex(
-        pattern = "[ \\t]*\\b(?:from|in|de|en) " +
-            MarkdownPatterns.codeOpeningWith(opening = "(?:find_notes|show_tasks)\\b")
+        "[ \\t]*\\b(?:from|in|de|en) " +
+            MarkdownPatterns.codeOpeningWith("(?:find_notes|show_tasks)\\b")
     )
 }

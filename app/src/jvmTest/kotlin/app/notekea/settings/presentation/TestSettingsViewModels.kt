@@ -31,40 +31,40 @@ import kotlin.time.Clock
 fun testSettingsViewModels(
     appearanceStore: AppearanceStore = FakeAppearanceStore()
 ): SettingsViewModels = SettingsViewModels(
-    appearance = AppearanceViewModel(appearanceStore = appearanceStore),
-    preferences = PreferencesViewModel(store = FakeAppPreferencesStore()),
-    files = FilesSettingsViewModel(
-        reader = FakeVaultSettingsReader(),
-        writer = FakeVaultSettingsWriter(),
-        attachmentStore = FakeAttachmentStore(),
-        localCalendar = FakeLocalCalendar(),
-        clock = Clock.System,
-        vaultPath = null
+    AppearanceViewModel(appearanceStore),
+    PreferencesViewModel(FakeAppPreferencesStore()),
+    FilesSettingsViewModel(
+        FakeVaultSettingsReader(),
+        FakeVaultSettingsWriter(),
+        FakeAttachmentStore(),
+        FakeLocalCalendar(),
+        Clock.System,
+        null
     ),
-    memory = MemorySettingsViewModel(
-        noteContentStore = FakeNoteContentStore(),
-        noteFileOperations = FakeNoteFileOperations(),
-        noteTrash = { _, _ -> true },
-        attachmentStore = FakeAttachmentStore(),
-        preferencesStore = FakeAppPreferencesStore(),
-        localCalendar = FakeLocalCalendar(),
-        clock = Clock.System,
-        vaultPath = null
+    MemorySettingsViewModel(
+        FakeNoteContentStore(),
+        FakeNoteFileOperations(),
+        { _, _ -> true },
+        FakeAttachmentStore(),
+        FakeAppPreferencesStore(),
+        FakeLocalCalendar(),
+        Clock.System,
+        null
     ),
-    suggestions = SuggestionSettingsViewModel(store = FakeSuggestionPreferencesStore()),
-    properties = PropertySettingsViewModel(store = FakePropertyPreferencesStore()),
-    about = AboutViewModel(
-        getDiagnostics = GetDiagnosticsUseCase(
-            systemEnvironment = FakeSystemEnvironment(
-                operatingSystemName = "Linux",
-                userHome = "/home/ana"
+    SuggestionSettingsViewModel(FakeSuggestionPreferencesStore()),
+    PropertySettingsViewModel(FakePropertyPreferencesStore()),
+    AboutViewModel(
+        GetDiagnosticsUseCase(
+            FakeSystemEnvironment(
+                "Linux",
+                "/home/ana"
             ),
-            logStore = FakeLogStore()
+            FakeLogStore()
         ),
-        clipboard = FakeTextClipboard()
+        FakeTextClipboard()
     ),
-    help = SettingsHelpViewModel(
-        helper = { _, _, _ -> emptyFlow() },
-        modelReadiness = FakeModelReadinessSource()
+    SettingsHelpViewModel(
+        { _, _, _ -> emptyFlow() },
+        FakeModelReadinessSource()
     )
 )

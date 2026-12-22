@@ -22,16 +22,16 @@ class RenameAndUpdateLinksUseCase(
         path: RelativePath,
         newName: String
     ): Outcome<RenamedEntry, NotesError> {
-        val listing = when (val scanned = noteScanner.scan(vaultPath = vaultPath)) {
+        val listing = when (val scanned = noteScanner.scan(vaultPath)) {
             is Outcome.Failure -> return scanned
             is Outcome.Success -> scanned.value
         }
 
         return when (
             val renamed = renameEntry(
-                vaultPath = vaultPath,
-                path = path,
-                newName = newName
+                vaultPath,
+                path,
+                newName
             )
         ) {
             is Outcome.Failure -> {
@@ -43,16 +43,16 @@ class RenameAndUpdateLinksUseCase(
                     null
                 } else {
                     updateLinksAfterRename(
-                        vaultPath = vaultPath,
-                        notesBefore = listing.files.map { it.path }.toSet(),
-                        attachmentsBefore = listing.attachments.map { it.path }.toSet(),
-                        from = path,
-                        to = renamed.value
+                        vaultPath,
+                        listing.files.map { it.path }.toSet(),
+                        listing.attachments.map { it.path }.toSet(),
+                        path,
+                        renamed.value
                     )
                 }
 
                 Outcome.Success(
-                    value = RenamedEntry(path = renamed.value, links = links)
+                    RenamedEntry(renamed.value, links)
                 )
             }
         }

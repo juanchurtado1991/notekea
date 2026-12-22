@@ -6,35 +6,35 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindHousingCoopChanges {
     val all = listOf(
         change(
-            task = "add to my secretary tasks: send the December agenda to all members",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Secretary tasks", "December agenda")
+            "add to my secretary tasks: send the December agenda to all members",
+            Kind.DOCUMENT,
+            listOf("search", "add_task", "propose"),
+            listOf("Secretary tasks", "December agenda")
         ),
         change(
-            task = "set the boiler note's status to approved",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "set_property", "propose"),
-            holds = listOf("Boiler", "approved")
+            "set the boiler note's status to approved",
+            Kind.DOCUMENT,
+            listOf("search", "set_property", "propose"),
+            listOf("Boiler", "approved")
         ),
         change(
-            task = "tag the facade project note #priority",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_tag", "propose"),
-            holds = listOf("Facade project", "priority")
+            "tag the facade project note #priority",
+            Kind.DOCUMENT,
+            listOf("search", "add_tag", "propose"),
+            listOf("Facade project", "priority")
         ),
         change(
-            task = "add to yesterday's log that Petra signed the Dachwerk contract",
-            kind = Kind.DOCUMENT,
-            tools = listOf("date", "search", "append", "propose"),
-            holds = listOf("2026-11-10", "signed")
+            "add to yesterday's log that Petra signed the Dachwerk contract",
+            Kind.DOCUMENT,
+            listOf("date", "search", "append", "propose"),
+            listOf("2026-11-10", "signed")
         ),
         change(
-            task = "make a note called Open invoices listing every unpaid contractor invoice " +
+            "make a note called Open invoices listing every unpaid contractor invoice " +
                 "with its amount",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "write_note", "propose"),
-            holds = listOf(
+            Kind.DOCUMENT,
+            listOf("read", "write_note", "propose"),
+            listOf(
                 "Open invoices",
                 "Dachwerk",
                 "Lift-Tec",
@@ -47,48 +47,48 @@ internal object BlindHousingCoopChanges {
             )
         ),
         change(
-            task = "move the Insurance note into the Finance folder",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "move", "propose"),
-            holds = listOf("Insurance", "Finance")
+            "move the Insurance note into the Finance folder",
+            Kind.DOCUMENT,
+            listOf("search", "move", "propose"),
+            listOf("Insurance", "Finance")
         ),
         change(
-            task = "rename Courtyard garden to Courtyard and garden committee",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Courtyard garden", "Courtyard and garden committee")
+            "rename Courtyard garden to Courtyard and garden committee",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Courtyard garden", "Courtyard and garden committee")
         ),
         change(
-            task = "Kaminski gave us until 2026-12-15 for the stairwell lights invoice, " +
+            "Kaminski gave us until 2026-12-15 for the stairwell lights invoice, " +
                 "update it",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Kaminski", "2026-12-15")
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Kaminski", "2026-12-15")
         ),
         change(
-            task = "tag every resident who still owes fees with #arrears",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "add_tag", "add_tag", "add_tag", "propose"),
-            holds = listOf("Okafor", "Stastny", "Eder", "arrears")
+            "tag every resident who still owes fees with #arrears",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "add_tag", "add_tag", "add_tag", "propose"),
+            listOf("Okafor", "Stastny", "Eder", "arrears")
         ),
         change(
-            task = "write a short reminder for Rudi Stastny with what he owes, " +
+            "write a short reminder for Rudi Stastny with what he owes, " +
                 "call the note Reminder 5B",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "write_note", "propose"),
-            holds = listOf("Reminder 5B", "397", "October")
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "write_note", "propose"),
+            listOf("Reminder 5B", "397", "October")
         ),
         change(
-            task = "add a task to the boiler note: get a second quote for a heat pump",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Boiler", "second quote")
+            "add a task to the boiler note: get a second quote for a heat pump",
+            Kind.DOCUMENT,
+            listOf("search", "add_task", "propose"),
+            listOf("Boiler", "second quote")
         ),
         change(
-            task = "link Jonas Eder's note to the Arrears note",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "link", "propose"),
-            holds = listOf("Jonas Eder", "Arrears")
+            "link Jonas Eder's note to the Arrears note",
+            Kind.DOCUMENT,
+            listOf("search", "link", "propose"),
+            listOf("Jonas Eder", "Arrears")
         )
     )
 }

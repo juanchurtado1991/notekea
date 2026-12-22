@@ -32,15 +32,15 @@ import kotlin.test.assertEquals
  */
 class PageSourcesTest {
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val fetch = FetchTool(
-        pageReader = { Outcome.Success(value = TEXT) },
-        pagePassages = pagePassagesOf(engine = engine)
+        { Outcome.Success(TEXT) },
+        pagePassagesOf(engine)
     )
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
                 fetch,
                 ChangeTools.writeNote,
@@ -51,146 +51,157 @@ class PageSourcesTest {
         )
     )
 
-    private val runTurn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
+    private val runTurn = loopTurn(engine, cache, toolsets)
 
     @Test
-    fun `a note written from a page the turn read is written from its text and cites its address`() =
-        runTest {
-            engine.reply = { messages ->
-                val asked = messages.first().text
+    fun `a note written from a page the turn read is written from its text and cites its address`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
 
-                when {
-                    asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+            when {
+                asked.startsWith("You say how a request") -> {
+                    """{"work":"web","skill":"none"}"""
+                }
 
-                    ReadingReply.ASKED in asked ->
-                        ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                ReadingReply.ASKED in asked -> {
+                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                }
 
-                    asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith("You say whether a request") -> {
+                    """{"web":"yes"}"""
+                }
 
-                    asked.startsWith(prefix = WRITER) -> writtenFrom(prompt = messages.last().text)
+                asked.startsWith(WRITER) -> {
+                    writtenFrom(messages.last().text)
+                }
 
-                    !asked.startsWith(prefix = CALLS) -> DONE
+                !asked.startsWith(CALLS) -> {
+                    DONE
+                }
 
-                    messages.any { "write_note: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
+                messages.any { "write_note: added" in it.text } -> {
+                    """{"tool":"propose","summary":"$DONE"}"""
+                }
 
-                    messages.any { TEXT in it.text } ->
-                        """{"tool":"write_note","title":"Dulce de leche","notes":["$PAGE"],"text":"Its origin."}"""
+                messages.any { TEXT in it.text } -> {
+                    """{"tool":"write_note","title":"Dulce de leche","notes":["$PAGE"],"text":"Its origin."}"""
+                }
 
-                    else -> """{"tool":"fetch","url":"$PAGE"}"""
+                else -> {
+                    """{"tool":"fetch","url":"$PAGE"}"""
                 }
             }
-
-            val steps = runTurn(
-                task = "lee $PAGE y guárdame una nota con las fuentes",
-                vaultPath = VAULT,
-                notes = emptyList(),
-                context = ActionContext(today = "2026-12-02"),
-                openNote = null
-            ).toList()
-
-            val proposed = steps.filterIsInstance<AgentStep.Proposed>().flatMap { it.steps }
-
-            val written = proposed
-                .flatMap { it.content }
-                .map { it.text }
-
-            // Written once: the year in the page's address is backed by its citation, not asked to be taken out.
-            val writes = engine.generated.count { it.first().text.startsWith(prefix = WRITER) }
-
-            // Once the note is written, the card keeps the page by its address, not its text.
-            assertEquals(
-                expected = listOf(
-                    listOf("# Dulce de leche\n\n$TEXT [example.org]($PAGE)\n"),
-                    1,
-                    listOf(ReadPage(address = PAGE, text = ""))
-                ),
-                actual = listOf(written, writes, proposed.flatMap { it.pages })
-            )
         }
+
+        val steps = runTurn(
+            "lee $PAGE y guárdame una nota con las fuentes",
+            VAULT,
+            emptyList(),
+            ActionContext("2026-12-02"),
+            null
+        ).toList()
+
+        val proposed = steps.filterIsInstance<AgentStep.Proposed>().flatMap { it.steps }
+
+        val written = proposed
+            .flatMap { it.content }
+            .map { it.text }
+
+        // Written once: the year in the page's address is backed by its citation, not asked to be taken out.
+        val writes = engine.generated.count { it.first().text.startsWith(WRITER) }
+
+        // Once the note is written, the card keeps the page by its address, not its text.
+        assertEquals(
+            listOf(
+                listOf("# Dulce de leche\n\n$TEXT [example.org]($PAGE)\n"),
+                1,
+                listOf(ReadPage(PAGE, ""))
+            ),
+            listOf(written, writes, proposed.flatMap { it.pages })
+        )
+    }
 
     @Test
-    fun `an address the turn did not read is refused, told to fetch it first, and taken once it is read`() =
-        runTest {
-            val context = ToolContext(
-                vaultPath = VAULT,
-                notes = emptyList(),
-                task = "lee $PAGE y guárdame una nota con las fuentes",
-                openNote = null
+    fun `an address the turn did not read is refused, told to fetch it first, and taken once it is read`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            emptyList(),
+            "lee $PAGE y guárdame una nota con las fuentes",
+            null
+        )
+
+        val call = ToolCall(
+            ChangeTools.writeNote.name,
+            mapOf(
+                ActionField.TITLE.written to "Dulce de leche",
+                ActionField.NOTES.written to PAGE,
+                ActionField.TEXT.written to "Its origin."
             )
+        )
 
-            val call = ToolCall(
-                name = ChangeTools.writeNote.name,
-                arguments = mapOf(
-                    ActionField.TITLE.written to "Dulce de leche",
-                    ActionField.NOTES.written to PAGE,
-                    ActionField.TEXT.written to "Its origin."
-                )
+        val unread = ChangeTools.writeNote.run(call, context).forModel
+
+        fetch.run(
+            ToolCall(
+                FetchTool.NAME,
+                mapOf(FetchTool.URL to PAGE)
+            ),
+            context
+        )
+
+        val read = ChangeTools.writeNote.run(call, context).forModel
+
+        assertEquals(
+            listOf(true, true),
+            listOf(
+                "the page \"$PAGE\" was not read in this turn: fetch it first" in unread,
+                read.startsWith("write_note: added")
             )
-
-            val unread = ChangeTools.writeNote.run(call = call, context = context).forModel
-
-            fetch.run(
-                call = ToolCall(
-                    name = FetchTool.NAME,
-                    arguments = mapOf(FetchTool.URL to PAGE)
-                ),
-                context = context
-            )
-
-            val read = ChangeTools.writeNote.run(call = call, context = context).forModel
-
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(
-                    "the page \"$PAGE\" was not read in this turn: fetch it first" in unread,
-                    read.startsWith(prefix = "write_note: added")
-                )
-            )
-        }
+        )
+    }
 
     // The code review of 2026-12-02: the address the model wrote had to equal the one read, letter for letter.
     @Test
-    fun `a page read is the same page written with its letters as codes, a place in it or another case`() =
-        runTest {
-            val read = "https://es.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor"
+    fun `a page read is the same page written with its letters as codes, a place in it or another case`() = runTest {
+        val read = "https://es.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor"
 
-            val context = ToolContext(
-                vaultPath = VAULT,
-                notes = emptyList(),
-                task = "lee $read y guárdame una nota con las fuentes",
-                openNote = null
-            )
+        val context = ToolContext(
+            VAULT,
+            emptyList(),
+            "lee $read y guárdame una nota con las fuentes",
+            null
+        )
 
-            fetch.run(
-                call = ToolCall(
-                    name = FetchTool.NAME,
-                    arguments = mapOf(FetchTool.URL to read)
-                ),
-                context = context
-            )
+        fetch.run(
+            ToolCall(
+                FetchTool.NAME,
+                mapOf(FetchTool.URL to read)
+            ),
+            context
+        )
 
-            val written = listOf(
-                "https://es.wikipedia.org/wiki/Túnel_del_Cristo_Redentor",
-                "$read#Historia",
-                "https://ES.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor/"
-            ).map { address ->
-                val call = ToolCall(
-                    name = ChangeTools.writeNote.name,
-                    arguments = mapOf(
-                        ActionField.TITLE.written to "Túnel",
-                        ActionField.NOTES.written to address,
-                        ActionField.TEXT.written to "Its length."
-                    )
+        val written = listOf(
+            "https://es.wikipedia.org/wiki/Túnel_del_Cristo_Redentor",
+            "$read#Historia",
+            "https://ES.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor/"
+        ).map { address ->
+            val call = ToolCall(
+                ChangeTools.writeNote.name,
+                mapOf(
+                    ActionField.TITLE.written to "Túnel",
+                    ActionField.NOTES.written to address,
+                    ActionField.TEXT.written to "Its length."
                 )
-
-                ChangeTools.writeNote.run(call = call, context = context).forModel
-            }
-
-            assertEquals(
-                expected = listOf(true, true, true),
-                actual = written.map { it.startsWith(prefix = "write_note: added") }
             )
+
+            ChangeTools.writeNote.run(call, context).forModel
         }
+
+        assertEquals(
+            listOf(true, true, true),
+            written.map { it.startsWith("write_note: added") }
+        )
+    }
 
     // The E2B's research of 2026-12-03: nine failed turns named a page by its title, by a piece of its address or
     // by the heading of the result that showed it, were told no note is so named, and spent their steps on it.
@@ -198,14 +209,14 @@ class PageSourcesTest {
     fun `a page read is the source a model names by its title, a part of its address or its result's heading`() =
         runTest {
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = emptyList(),
-                task = "investiga el dulce de leche y guárdame una nota con las fuentes",
-                openNote = null
+                VAULT,
+                emptyList(),
+                "investiga el dulce de leche y guárdame una nota con las fuentes",
+                null
             )
 
-            val page = ReadPage(address = PAGE, text = "Dulce de leche - Wikipedia\n\n$TEXT")
-            context.web.keep(page = page)
+            val page = ReadPage(PAGE, "Dulce de leche - Wikipedia\n\n$TEXT")
+            context.web.keep(page)
 
             val written = listOf(
                 "Dulce de leche - Wikipedia",
@@ -214,20 +225,20 @@ class PageSourcesTest {
                 "Recetas de la abuela"
             ).map { source ->
                 val call = ToolCall(
-                    name = ChangeTools.writeNote.name,
-                    arguments = mapOf(
+                    ChangeTools.writeNote.name,
+                    mapOf(
                         ActionField.TITLE.written to "Historia del dulce",
                         ActionField.NOTES.written to source,
                         ActionField.TEXT.written to "Its origin."
                     )
                 )
 
-                ChangeTools.writeNote.run(call = call, context = context).forModel
+                ChangeTools.writeNote.run(call, context).forModel
             }
 
             assertEquals(
-                expected = listOf(true, true, true, false),
-                actual = written.map { it.startsWith(prefix = "write_note: added") }
+                listOf(true, true, true, false),
+                written.map { it.startsWith("write_note: added") }
             )
         }
 

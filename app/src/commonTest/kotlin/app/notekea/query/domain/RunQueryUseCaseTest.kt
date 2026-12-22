@@ -16,109 +16,109 @@ class RunQueryUseCaseTest {
     @Test
     fun `numbers compare by value, not as text`() {
         assertEquals(
-            expected = listOf("Dune", "Sapiens"),
-            actual = namesOf(filter(QueryCondition.MORE_THAN, "rating", "9"))
+            listOf("Dune", "Sapiens"),
+            namesOf(filter(QueryCondition.MORE_THAN, "rating", "9"))
         )
 
         assertEquals(
-            expected = listOf("Emma"),
-            actual = namesOf(filter(QueryCondition.LESS_THAN, "rating", "9"))
+            listOf("Emma"),
+            namesOf(filter(QueryCondition.LESS_THAN, "rating", "9"))
         )
 
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(filter(QueryCondition.IS, "rating", "10.0"))
+            listOf("Dune"),
+            namesOf(filter(QueryCondition.IS, "rating", "10.0"))
         )
     }
 
     @Test
     fun `dates compare as days`() {
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(filter(QueryCondition.AFTER, "read", "2026-03-01"))
+            listOf("Dune"),
+            namesOf(filter(QueryCondition.AFTER, "read", "2026-03-01"))
         )
 
         assertEquals(
-            expected = listOf("Emma"),
-            actual = namesOf(filter(QueryCondition.BEFORE, "read", "2026-03-02"))
+            listOf("Emma"),
+            namesOf(filter(QueryCondition.BEFORE, "read", "2026-03-02"))
         )
     }
 
     @Test
     fun `text and lists match whole or in part, ignoring case`() {
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(filter(QueryCondition.IS, "author", "frank herbert"))
+            listOf("Dune"),
+            namesOf(filter(QueryCondition.IS, "author", "frank herbert"))
         )
 
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(filter(QueryCondition.CONTAINS, "author", "HERB"))
+            listOf("Dune"),
+            namesOf(filter(QueryCondition.CONTAINS, "author", "HERB"))
         )
 
         assertEquals(
-            expected = listOf("Emma"),
-            actual = namesOf(filter(QueryCondition.IS, "genres", "Romance"))
+            listOf("Emma"),
+            namesOf(filter(QueryCondition.IS, "genres", "Romance"))
         )
 
         assertEquals(
-            expected = listOf("Sapiens"),
-            actual = namesOf(filter(QueryCondition.IS, "finished", "false"))
+            listOf("Sapiens"),
+            namesOf(filter(QueryCondition.IS, "finished", "false"))
         )
     }
 
     @Test
     fun `is empty takes notes without the property, or with nothing in it`() {
         assertEquals(
-            expected = listOf("Emma", "Plan", "Sapiens"),
-            actual = namesOf(filter(QueryCondition.IS_EMPTY, "author", ""))
+            listOf("Emma", "Plan", "Sapiens"),
+            namesOf(filter(QueryCondition.IS_EMPTY, "author", ""))
         )
     }
 
     @Test
     fun `a folder takes the notes inside it, a tag its nested ones and the ones in the text`() {
         assertEquals(
-            expected = listOf("Dune", "Emma", "Sapiens"),
-            actual = namesOf(QueryFilter(QueryCondition.IN_FOLDER, value = "Books/"))
+            listOf("Dune", "Emma", "Sapiens"),
+            namesOf(QueryFilter(QueryCondition.IN_FOLDER, value = "Books/"))
         )
 
         assertEquals(
-            expected = listOf("Dune", "Plan"),
-            actual = namesOf(QueryFilter(QueryCondition.HAS_TAG, value = "#space"))
+            listOf("Dune", "Plan"),
+            namesOf(QueryFilter(QueryCondition.HAS_TAG, value = "#space"))
         )
     }
 
     @Test
     fun `every filter must pass`() {
         val query = VaultQuery(
-            filters = listOf(
+            listOf(
                 filter(QueryCondition.MORE_THAN, "rating", "1"),
                 filter(QueryCondition.CONTAINS, "author", "frank")
             )
         )
 
-        assertEquals(expected = listOf("Dune"), actual = namesOf(query))
+        assertEquals(listOf("Dune"), namesOf(query))
     }
 
     @Test
     fun `rows sort by the property, notes without it last, and by name otherwise`() {
         assertEquals(
-            expected = listOf("Dune", "Sapiens", "Emma", "Plan"),
-            actual = namesOf(
+            listOf("Dune", "Sapiens", "Emma", "Plan"),
+            namesOf(
                 VaultQuery(
-                    sort = QuerySort(property = "rating", isDescending = true)
+                    sort = QuerySort("rating", true)
                 )
             )
         )
 
         assertEquals(
-            expected = listOf("Emma", "Sapiens", "Dune", "Plan"),
-            actual = namesOf(VaultQuery(sort = QuerySort(property = "rating")))
+            listOf("Emma", "Sapiens", "Dune", "Plan"),
+            namesOf(VaultQuery(sort = QuerySort("rating")))
         )
 
         assertEquals(
-            expected = listOf("Dune", "Emma", "Plan", "Sapiens"),
-            actual = namesOf(VaultQuery())
+            listOf("Dune", "Emma", "Plan", "Sapiens"),
+            namesOf(VaultQuery())
         )
     }
 
@@ -127,8 +127,8 @@ class RunQueryUseCaseTest {
     @Test
     fun `is with no value keeps the notes that have the property`() {
         assertEquals(
-            expected = listOf("Dune", "Emma", "Sapiens"),
-            actual = namesOf(filter(QueryCondition.IS, "rating", ""))
+            listOf("Dune", "Emma", "Sapiens"),
+            namesOf(filter(QueryCondition.IS, "rating", ""))
         )
     }
 
@@ -137,11 +137,11 @@ class RunQueryUseCaseTest {
         val notes = listOf("1.5", "1.10").map { note("Books/$it.md", number("v", it)) } +
             note("Books/text.md", text("v", "1.7"))
 
-        val rows = run(VaultQuery(sort = QuerySort(property = "v")), notes).rows
+        val rows = run(VaultQuery(sort = QuerySort("v")), notes).rows
 
         assertEquals(
-            expected = listOf("1.10", "1.5", "text"),
-            actual = rows.map { it.path.nameWithoutExtension }
+            listOf("1.10", "1.5", "text"),
+            rows.map { it.path.nameWithoutExtension }
         )
     }
 
@@ -149,27 +149,26 @@ class RunQueryUseCaseTest {
     fun `cells follow the columns, the query's own properties when none are chosen`() {
         val chosen = run(VaultQuery(columns = listOf("rating", "due")), listOf(NOTES.first()))
 
-        val derived =
-            run(VaultQuery(filters = listOf(filter(QueryCondition.IS, "rating", "10"))), NOTES)
+        val derived = run(VaultQuery(listOf(filter(QueryCondition.IS, "rating", "10"))), NOTES)
 
         assertEquals(
-            expected = listOf(NoteProperty("rating", PropertyValue.Number("10")), null),
-            actual = chosen.rows.single().cells
+            listOf(NoteProperty("rating", PropertyValue.Number("10")), null),
+            chosen.rows.single().cells
         )
 
-        assertEquals(expected = listOf("rating"), actual = derived.columns)
+        assertEquals(listOf("rating"), derived.columns)
     }
 
     @Test
     fun `a property no note has is told apart from a query with no matches`() {
         val query = VaultQuery(
-            filters = listOf(filter(QueryCondition.IS, "mood", "calm")),
+            listOf(filter(QueryCondition.IS, "mood", "calm")),
             columns = listOf("author")
         )
 
         assertEquals(
-            expected = listOf("mood"),
-            actual = run(query, NOTES).unknown
+            listOf("mood"),
+            run(query, NOTES).unknown
         )
     }
 
@@ -177,10 +176,10 @@ class RunQueryUseCaseTest {
         condition: QueryCondition,
         property: String,
         value: String
-    ) = QueryFilter(condition = condition, property = property, value = value)
+    ) = QueryFilter(condition, property, value)
 
     private fun namesOf(filter: QueryFilter): List<String> = namesOf(
-        VaultQuery(filters = listOf(filter))
+        VaultQuery(listOf(filter))
     )
 
     private fun namesOf(query: VaultQuery): List<String> = run(query, NOTES).rows.map {
@@ -203,13 +202,13 @@ class RunQueryUseCaseTest {
             tags: List<String> = emptyList(),
             textTags: List<String> = emptyList()
         ) = NoteEntry(
-            file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
-            metadata = NoteMetadata(
-                tags = tags,
-                aliases = emptyList(),
-                title = null,
-                textTags = textTags,
-                properties = properties.toList()
+            NoteFile(RelativePath(path), null, null),
+            NoteMetadata(
+                tags,
+                emptyList(),
+                null,
+                textTags,
+                properties.toList()
             )
         )
 

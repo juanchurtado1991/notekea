@@ -50,8 +50,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val DAY_CELL_DP = 32
 private const val DAY_INSET_DP = 2
 private const val MONTH_YEAR_SEPARATOR = " "
-private val PREVIEW_SELECTED = CalendarDate(year = 2026, month = 10, day = 14)
-private val PREVIEW_TODAY = CalendarDate(year = 2026, month = 10, day = 27)
+private val PREVIEW_SELECTED = CalendarDate(2026, 10, 14)
+private val PREVIEW_TODAY = CalendarDate(2026, 10, 27)
 
 /**
  * A compact month calendar for picking a day, weeks starting on Monday: the month and year with arrows that move it,
@@ -65,20 +65,19 @@ fun NotekeaCalendar(
     today: CalendarDate?,
     modifier: Modifier = Modifier
 ) {
-    var month by remember(selected) { mutableStateOf(value = selected.copy(day = 1)) }
+    var month by remember(selected) { mutableStateOf(selected.copy(day = 1)) }
 
     Column(
-        modifier = modifier
+        modifier
             .width(
                 width =
-                (DAY_CELL_DP * CalendarDate.DAYS_IN_WEEK).dp + NotekeaDimensions.SpacingM * 2
-            )
-            .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                    (DAY_CELL_DP * CalendarDate.DAYS_IN_WEEK).dp + NotekeaDimensions.SpacingM * 2
+            ).padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         MonthHeader(
-            month = month,
-            onMove = { month = it }
+            month,
+            { month = it }
         )
 
         WeekdayRow()
@@ -97,7 +96,7 @@ fun NotekeaCalendar(
         }
 
         today?.let {
-            TodayFooter(onPick = { onPick(it) })
+            TodayFooter({ onPick(it) })
         }
     }
 }
@@ -108,24 +107,24 @@ private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
     val name = stringArrayResource(resource = Res.array.calendar_months)[month.month - 1]
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = name + MONTH_YEAR_SEPARATOR + month.year,
-            modifier = Modifier.weight(weight = 1f).padding(start = NotekeaDimensions.SpacingXs),
+            name + MONTH_YEAR_SEPARATOR + month.year,
+            Modifier.weight(weight = 1f).padding(start = NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.PreviousMonth,
-            label = stringResource(resource = Res.string.calendar_previous_month),
-            onClick = {
+            NotekeaIcons.PreviousMonth,
+            stringResource(Res.string.calendar_previous_month),
+            {
                 onMove(
                     shifted(
-                        month = month,
-                        by = -1
+                        month,
+                        -1
                     )
                 )
             },
@@ -133,11 +132,11 @@ private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.NextMonth,
-            label = stringResource(resource = Res.string.calendar_next_month),
-            onClick = {
+            NotekeaIcons.NextMonth,
+            stringResource(Res.string.calendar_next_month),
+            {
                 onMove(
-                    shifted(month = month, by = 1)
+                    shifted(month, 1)
                 )
             },
             takesFocus = false
@@ -150,11 +149,11 @@ private fun WeekdayRow() {
     Row {
         stringArrayResource(resource = Res.array.calendar_weekdays).forEach { initials ->
             Box(
-                modifier = Modifier.size(size = DAY_CELL_DP.dp),
-                contentAlignment = Alignment.Center
+                Modifier.size(DAY_CELL_DP.dp),
+                Alignment.Center
             ) {
                 Text(
-                    text = initials,
+                    initials,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -173,11 +172,11 @@ private fun DayCell(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Box(modifier = Modifier.size(size = DAY_CELL_DP.dp).padding(all = DAY_INSET_DP.dp)) {
+    Box(Modifier.size(size = DAY_CELL_DP.dp).padding(DAY_INSET_DP.dp)) {
         if (date == null) return@Box
 
         Box(
-            modifier = Modifier
+            Modifier
                 .matchParentSize()
                 .clip(shape = CircleShape)
                 .background(color = if (isSelected) colors.primary else Color.Transparent)
@@ -185,11 +184,10 @@ private fun DayCell(
                     width = NotekeaDimensions.BorderWidth,
                     color = if (isToday && !isSelected) colors.primary else Color.Transparent,
                     shape = CircleShape
-                )
-                .focusProperties { canFocus = false }
+                ).focusProperties { canFocus = false }
                 .clickable(role = Role.Button) { onPick(date) }
-                .pointerHoverIcon(icon = PointerIcon.Hand),
-            contentAlignment = Alignment.Center
+                .pointerHoverIcon(PointerIcon.Hand),
+            Alignment.Center
         ) {
             val textColor = when {
                 isSelected -> colors.onPrimary
@@ -201,7 +199,7 @@ private fun DayCell(
             val fontWeight = if (isMarked) FontWeight.SemiBold else FontWeight.Normal
 
             Text(
-                text = date.day.toString(),
+                date.day.toString(),
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = fontWeight
                 ),
@@ -215,16 +213,16 @@ private fun DayCell(
 @Composable
 private fun TodayFooter(onPick: () -> Unit) {
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .padding(top = NotekeaDimensions.SpacingXs)
             .height(height = NotekeaDimensions.BorderWidth)
-            .background(color = MaterialTheme.colorScheme.outline)
+            .background(MaterialTheme.colorScheme.outline)
     )
 
     NotekeaButton(
-        text = stringResource(resource = Res.string.calendar_today),
-        onClick = onPick,
+        stringResource(Res.string.calendar_today),
+        onPick,
         style = NotekeaButtonStyle.TEXT
     )
 }
@@ -235,22 +233,21 @@ private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
 
     val days = List(size = leading) { null } +
         (
-            1..CalendarDate.lengthOfMonth(year = month.year, month = month.month)
-            ).map { month.copy(day = it) }
+            1..CalendarDate.lengthOfMonth(month.year, month.month)
+        ).map { month.copy(day = it) }
 
     return days.chunked(size = CalendarDate.DAYS_IN_WEEK).map { week ->
-        week + List(size = CalendarDate.DAYS_IN_WEEK - week.size) { null }
+        week + List(CalendarDate.DAYS_IN_WEEK - week.size) { null }
     }
 }
 
 /** The first day of the month [by] months after [month]. */
-private fun shifted(month: CalendarDate, by: Int): CalendarDate =
-    month.copy(day = 1).plusMonths(months = by.toLong())
+private fun shifted(month: CalendarDate, by: Int): CalendarDate = month.copy(day = 1).plusMonths(by.toLong())
 
 @Preview
 @Composable
 private fun NotekeaCalendarPreview() {
     NotekeaPreviewThemes {
-        NotekeaCalendar(selected = PREVIEW_SELECTED, onPick = {}, today = PREVIEW_TODAY)
+        NotekeaCalendar(PREVIEW_SELECTED, {}, PREVIEW_TODAY)
     }
 }

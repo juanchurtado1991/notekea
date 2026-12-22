@@ -26,21 +26,21 @@ internal suspend fun FileSystem.writeWhole(
     content: String,
     beforeMove: (temporary: Path) -> Unit = {}
 ) {
-    val temporary = file.parent?.div(child = temporaryName())
+    val temporary = file.parent?.div(temporaryName())
         ?: throw IOException("$file has no folder to be written in")
 
     try {
-        writeDurably(file = temporary, content = content)
+        writeDurably(temporary, content)
         beforeMove(temporary)
-        moveRetrying(source = temporary, target = file)
+        moveRetrying(temporary, file)
     } finally {
-        removeLeftover(file = temporary)
+        removeLeftover(temporary)
     }
 }
 
 private fun FileSystem.removeLeftover(file: Path) {
     try {
-        delete(path = file, mustExist = false)
+        delete(file, false)
     } catch (_: IOException) {
         // The file is as it should be; a locked temporary file stays hidden.
     }
@@ -52,29 +52,29 @@ private fun temporaryName(): String {
         .nextInt()
         .toUInt()
         .toString(radix = HEX_RADIX)
-        .padStart(length = ID_LENGTH, padChar = ID_PADDING)
+        .padStart(ID_LENGTH, ID_PADDING)
 
     return HIDDEN_PREFIX + id + TEMPORARY_SUFFIX
 }
 
 private fun FileSystem.writeDurably(file: Path, content: String) {
-    val bytes = Buffer().writeUtf8(string = content)
+    val bytes = Buffer().writeUtf8(content)
 
     openReadWrite(file = file, mustCreate = true).use { handle ->
-        handle.write(fileOffset = 0L, source = bytes, byteCount = bytes.size)
+        handle.write(0L, bytes, bytes.size)
         handle.flush()
     }
 }
 
 private suspend fun FileSystem.moveRetrying(source: Path, target: Path) {
-    repeat(times = MOVE_ATTEMPTS - 1) {
+    repeat(MOVE_ATTEMPTS - 1) {
         try {
-            atomicMove(source = source, target = target)
+            atomicMove(source, target)
             return
         } catch (_: IOException) {
-            delay(timeMillis = MOVE_PAUSE_MILLIS)
+            delay(MOVE_PAUSE_MILLIS)
         }
     }
 
-    atomicMove(source = source, target = target)
+    atomicMove(source, target)
 }

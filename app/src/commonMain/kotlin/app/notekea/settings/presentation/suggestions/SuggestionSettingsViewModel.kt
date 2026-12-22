@@ -11,10 +11,10 @@ import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 class SuggestionSettingsViewModel(
     private val store: SuggestionPreferencesStore
 ) : BaseViewModel<SuggestionPreferences, SuggestionSettingsIntent, Nothing>(
-    initialState = SuggestionPreferences()
-) {
+        SuggestionPreferences()
+    ) {
     init {
-        launchLogged(message = READ_FAILED) {
+        launchLogged(READ_FAILED) {
             store.observe().collect { preferences ->
                 reduce { preferences }
             }
@@ -26,7 +26,7 @@ class SuggestionSettingsViewModel(
             is SuggestionSettingsIntent.OnKindToggle -> {
                 save {
                     val isOn = intent.kind in it.kinds
-                    it.copy(kinds = if (isOn) it.kinds - intent.kind else it.kinds + intent.kind)
+                    it.copy(if (isOn) it.kinds - intent.kind else it.kinds + intent.kind)
                 }
             }
 
@@ -41,7 +41,7 @@ class SuggestionSettingsViewModel(
     }
 
     private fun save(change: (SuggestionPreferences) -> SuggestionPreferences) {
-        launchLogged(message = SAVE_FAILED) { store.update(change = change) }
+        launchLogged(SAVE_FAILED) { store.update(change) }
     }
 
     private companion object {

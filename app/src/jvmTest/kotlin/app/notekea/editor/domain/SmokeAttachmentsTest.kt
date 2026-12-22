@@ -14,36 +14,37 @@ import kotlin.test.assertEquals
  * the image files decode as the guide says, so the guide never promises what the data does not hold.
  */
 class SmokeAttachmentsTest {
-    private val note = RelativePath(value = "Editor/Images and files.md")
-    private val embeds = EmbedFinder().embeds(text = File(SMOKE_NOTE).readText())
+    private val note = RelativePath("Editor/Images and files.md")
+    private val embeds = EmbedFinder().embeds(File(SMOKE_NOTE).readText())
     private val files = File(PERSONAL_NOTES)
         .walkTopDown()
         .filter {
             it.isFile &&
-                it.relativeTo(
-                    base = File(PERSONAL_NOTES)
-                ).invariantSeparatorsPath.split("/").none { part ->
-                    part.startsWith(".")
-                }
-        }
-        .map {
-            RelativePath(value = it.relativeTo(base = File(PERSONAL_NOTES)).invariantSeparatorsPath)
-        }
-        .toList() + File(SMOKE_ATTACHMENTS)
+                it
+                    .relativeTo(
+                        base = File(PERSONAL_NOTES)
+                    ).invariantSeparatorsPath
+                    .split("/")
+                    .none { part ->
+                        part.startsWith(".")
+                    }
+        }.map {
+            RelativePath(it.relativeTo(File(PERSONAL_NOTES)).invariantSeparatorsPath)
+        }.toList() + File(SMOKE_ATTACHMENTS)
         .listFiles()
         .orEmpty()
-        .map { RelativePath(value = "attachments/" + it.name) } +
+        .map { RelativePath("attachments/" + it.name) } +
         note
 
     @Test
     fun `1_8-01 and 1_8-10 the note's embeds resolve to the files the guide names, the lost photo is missing`() {
         val resolver = AttachmentResolver(
-            files = files,
-            attachmentFolder = AttachmentFolder(setting = null).folderFor(note = note)
+            files,
+            AttachmentFolder(setting = null).folderFor(note)
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 Triple("attachments/Arepas plate.png", null as Int?, true),
                 Triple("attachments/Arepas plate.png", 200, true),
                 Triple("attachments/Arepas plate.png", null, true),
@@ -53,9 +54,9 @@ class SmokeAttachmentsTest {
                 Triple("attachments/Weekly menu.pdf", null, false),
                 Triple("attachments/Arepas plate.png", 80, false)
             ),
-            actual = embeds.map {
+            embeds.map {
                 Triple(
-                    resolver.resolve(embed = it, note = note)?.value,
+                    resolver.resolve(it, note)?.value,
                     it.width,
                     it.isOwnLine
                 )
@@ -67,32 +68,32 @@ class SmokeAttachmentsTest {
     fun `1_8-13 the note embeds Shopping basics whole and its Dairy section`() {
         val shopping = File(SHOPPING_NOTE).readText()
 
-        val notes = EmbedFinder().embeds(
-            text = File(SMOKE_NOTE).readText(),
-            includeNotes = true
-        ).filter { it.isNote }
+        val notes = EmbedFinder()
+            .embeds(
+                text = File(SMOKE_NOTE).readText(),
+                includeNotes = true
+            ).filter { it.isNote }
 
         assertEquals(
-            expected = listOf("Shopping basics", "Shopping basics#Dairy"),
-            actual = notes.map { it.target }
+            listOf("Shopping basics", "Shopping basics#Dairy"),
+            notes.map { it.target }
         )
 
         assertEquals(
-            expected = "## Dairy\n\n- Fresh cheese\n- Butter",
-            actual = EmbeddedNoteText().of(
-                text = shopping,
-                target = notes.last().target
+            "## Dairy\n\n- Fresh cheese\n- Butter",
+            EmbeddedNoteText().of(
+                shopping,
+                notes.last().target
             )
         )
 
         assertEquals(
-            expected = false,
-            actual = EmbeddedNoteText()
+            false,
+            EmbeddedNoteText()
                 .of(
                     text = shopping,
                     target = notes.first().target
-                )
-                .orEmpty()
+                ).orEmpty()
                 .contains("tags:")
         )
     }
@@ -106,13 +107,13 @@ class SmokeAttachmentsTest {
         }.getOrNull()
 
         assertEquals(
-            expected = listOf(480, 240, null),
-            actual = listOf(plate.width, plate.height, broken)
+            listOf(480, 240, null),
+            listOf(plate.width, plate.height, broken)
         )
 
         assertEquals(
-            expected = listOf(AttachmentKind.IMAGE, AttachmentKind.OTHER),
-            actual = listOf("broken.png", "Weekly menu.pdf").map { AttachmentKind.of(name = it) }
+            listOf(AttachmentKind.IMAGE, AttachmentKind.OTHER),
+            listOf("broken.png", "Weekly menu.pdf").map { AttachmentKind.of(it) }
         )
     }
 

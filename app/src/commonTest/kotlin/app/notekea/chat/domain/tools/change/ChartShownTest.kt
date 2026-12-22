@@ -12,16 +12,16 @@ class ChartShownTest {
             "Mix -> Rest\nRest -> Shape",
             "Mix\nRest",
             "## Salty\nArepas\n## Sweet\nPancakes"
-        ).map { ChartShown.of(script = it) }
+        ).map { ChartShown.of(it) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "4 steps and 3 arrows",
                 "3 steps and 2 arrows",
                 "2 steps and 0 arrows",
                 "2 groups and 2 ideas"
             ),
-            actual = shown
+            shown
         )
     }
 }

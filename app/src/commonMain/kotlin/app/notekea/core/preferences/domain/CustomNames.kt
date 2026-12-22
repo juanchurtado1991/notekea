@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 object CustomNames {
     fun isFree(name: String, preferences: PropertyPreferences): Boolean {
         val taken = KnownProperty.entries.map { it.key } + preferences.custom.map { it.name }
-        val isTaken = taken.any { it.equals(other = name, ignoreCase = true) }
-        return PropertyKeys.isValid(key = name, existing = emptyList()) && !isTaken
+        val isTaken = taken.any { it.equals(name, true) }
+        return PropertyKeys.isValid(name, emptyList()) && !isTaken
     }
 }

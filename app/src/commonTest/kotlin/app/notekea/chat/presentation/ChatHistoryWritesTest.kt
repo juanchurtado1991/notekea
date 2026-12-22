@@ -27,7 +27,7 @@ import kotlin.test.assertEquals
 class ChatHistoryWritesTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {
         reply = { messages ->
-            if (messages.first().text.startsWith(prefix = ROUTER)) TALK else "Hola."
+            if (messages.first().text.startsWith(ROUTER)) TALK else "Hola."
         }
     }
 
@@ -42,7 +42,7 @@ class ChatHistoryWritesTest : ViewModelTestBase() {
         override suspend fun load(vaultPath: String): Conversation = Conversation()
 
         override suspend fun save(vaultPath: String, conversation: Conversation) {
-            if (started++ == 0) delay(timeMillis = firstWriteMillis)
+            if (started++ == 0) delay(firstWriteMillis)
             written += conversation.turns.lastOrNull()?.outcome
         }
 
@@ -56,38 +56,37 @@ class ChatHistoryWritesTest : ViewModelTestBase() {
         asked()
 
         assertEquals(
-            expected = listOf<TurnOutcome?>(TurnOutcome.STOPPED, TurnOutcome.ANSWERED),
-            actual = written
+            listOf<TurnOutcome?>(TurnOutcome.STOPPED, TurnOutcome.ANSWERED),
+            written
         )
     }
 
     @Test
-    fun `a slow write of a turn under way never ends after the write of its end`() =
-        runTest(testDispatcher) {
-            firstWriteMillis = SLOW_MILLIS
-            asked()
+    fun `a slow write of a turn under way never ends after the write of its end`() = runTest(testDispatcher) {
+        firstWriteMillis = SLOW_MILLIS
+        asked()
 
-            assertEquals(
-                expected = TurnOutcome.ANSWERED,
-                actual = written.last()
-            )
-        }
+        assertEquals(
+            TurnOutcome.ANSWERED,
+            written.last()
+        )
+    }
 
     private fun TestScope.asked() {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = history,
-            clipboard = FakeTextClipboard()
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            history,
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "hola"))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange("hola"))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
     }
 

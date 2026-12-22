@@ -61,32 +61,32 @@ internal fun NewPropertyCard(
     onIntent: (PropertySettingsIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isOpen by remember { mutableStateOf(value = false) }
+    var isOpen by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant)
+        modifier.fillMaxWidth(),
+        MaterialTheme.shapes.medium,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outlineVariant)
     ) {
         if (isOpen) {
             NewPropertyForm(
-                preferences = preferences,
-                onIntent = onIntent,
-                onClose = { isOpen = false }
+                preferences,
+                onIntent,
+                { isOpen = false }
             )
         } else {
             Box(
-                modifier = Modifier
+                Modifier
                     .fillMaxWidth()
                     .heightIn(min = NotekeaDimensions.ControlHeight + NotekeaDimensions.SpacingM)
                     .clickable(role = Role.Button) { isOpen = true }
-                    .pointerHoverIcon(icon = PointerIcon.Hand),
-                contentAlignment = Alignment.Center
+                    .pointerHoverIcon(PointerIcon.Hand),
+                Alignment.Center
             ) {
                 Text(
-                    text = stringResource(resource = Res.string.settings_properties_new_open),
+                    stringResource(Res.string.settings_properties_new_open),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.primary
                 )
@@ -101,77 +101,77 @@ private fun NewPropertyForm(
     onIntent: (PropertySettingsIntent) -> Unit,
     onClose: () -> Unit
 ) {
-    var name by remember { mutableStateOf(value = "") }
-    var type by remember { mutableStateOf(value = PropertyType.TEXT) }
+    var name by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf(PropertyType.TEXT) }
 
     val canCreate = CustomNames.isFree(
-        name = name.trim(),
-        preferences = preferences
+        name.trim(),
+        preferences
     )
 
     val colors = MaterialTheme.colorScheme
 
     val create = {
         if (canCreate) {
-            onIntent(PropertySettingsIntent.OnCustomAdd(name = name, type = type))
+            onIntent(PropertySettingsIntent.OnCustomAdd(name, type))
             onClose()
         }
     }
 
     Column(
-        modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Modifier.padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = stringResource(resource = Res.string.settings_properties_new),
+            stringResource(Res.string.settings_properties_new),
             style = MaterialTheme.typography.labelLarge,
             color = colors.onSurface
         )
 
         NotekeaTextField(
-            value = name,
-            onValueChange = { name = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = stringResource(resource = Res.string.settings_properties_custom_name),
+            name,
+            { name = it },
+            Modifier.fillMaxWidth(),
+            stringResource(Res.string.settings_properties_custom_name),
             onSubmit = create
         )
 
         Text(
-            text = stringResource(resource = Res.string.settings_properties_new_holds),
+            stringResource(Res.string.settings_properties_new_holds),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
 
         NotekeaSegmentedControl(
-            segments = PropertyType.entries.map {
+            PropertyType.entries.map {
                 NotekeaSegment(
-                    label = stringResource(resource = holdsOf(type = it)),
-                    icon = PropertyLabels.iconOf(type = it)
+                    stringResource(holdsOf(it)),
+                    PropertyLabels.iconOf(it)
                 )
             },
-            selectedIndex = type.ordinal,
-            onSelect = { type = PropertyType.entries[it] }
+            type.ordinal,
+            { type = PropertyType.entries[it] }
         )
 
         Text(
-            text = stringResource(resource = exampleOf(type = type)),
+            stringResource(exampleOf(type)),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
 
         Row(
-            modifier = Modifier.align(alignment = Alignment.End),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.align(Alignment.End),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.settings_properties_new_cancel),
-                onClick = onClose,
+                stringResource(Res.string.settings_properties_new_cancel),
+                onClose,
                 style = NotekeaButtonStyle.SECONDARY
             )
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.settings_properties_new_create),
-                onClick = create,
+                stringResource(Res.string.settings_properties_new_create),
+                create,
                 enabled = canCreate
             )
         }
@@ -193,5 +193,5 @@ private fun exampleOf(type: PropertyType): StringResource = when (type) {
 @Preview
 @Composable
 private fun NewPropertyCardPreview() {
-    NotekeaPreviewThemes { NewPropertyCard(preferences = PropertyPreferences(), onIntent = {}) }
+    NotekeaPreviewThemes { NewPropertyCard(PropertyPreferences(), {}) }
 }

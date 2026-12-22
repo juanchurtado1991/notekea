@@ -16,7 +16,7 @@ class TemplatesTest {
         "templates/Day 10.md",
         "templates/Day 9.md",
         "Ideas.md"
-    ).fold(initial = VaultTree.EMPTY) { tree, path -> tree.withNote(note = entry(path = path)) }
+    ).fold(VaultTree.EMPTY) { tree, path -> tree.withNote(entry(path)) }
 
     @Test
     fun `the notes of the templates folder and its subfolders are the templates, in natural order`() {
@@ -26,33 +26,33 @@ class TemplatesTest {
         ) as TemplateListing.Found
 
         assertEquals(
-            expected = listOf("Day 9", "Day 10", "Meeting notes", "Work/Weekly review"),
-            actual = listing.templates.map {
-                templates.nameOf(template = it, settings = TemplateSettings.DEFAULT)
+            listOf("Day 9", "Day 10", "Meeting notes", "Work/Weekly review"),
+            listing.templates.map {
+                templates.nameOf(it, TemplateSettings.DEFAULT)
             }
         )
     }
 
     @Test
     fun `a missing folder, an empty one and the vault root as the folder are told apart`() {
-        val elsewhere = TemplateSettings.DEFAULT.copy(folder = "Snippets")
-        val root = TemplateSettings.DEFAULT.copy(folder = "")
+        val elsewhere = TemplateSettings.DEFAULT.copy("Snippets")
+        val root = TemplateSettings.DEFAULT.copy("")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 TemplateListing.NoFolder,
-                TemplateListing.Found(templates = emptyList()),
+                TemplateListing.Found(emptyList()),
                 5
             ),
-            actual = listOf(
-                templates.listing(tree = tree, settings = elsewhere),
+            listOf(
+                templates.listing(tree, elsewhere),
                 templates.listing(
-                    tree = tree.withFolder(path = RelativePath(value = "Snippets")),
-                    settings = elsewhere
+                    tree.withFolder(RelativePath("Snippets")),
+                    elsewhere
                 ),
                 (
                     templates.listing(tree = tree, settings = root) as TemplateListing.Found
-                    ).templates.size
+                ).templates.size
             )
         )
     }

@@ -9,22 +9,21 @@ internal object SampleVaultNames {
 
     private val files = git("ls-files", "-z", "--", ROOT)
         .split('\u0000')
-        .filter { it.endsWith(suffix = ".md") }
-        .map { it.removePrefix(prefix = ROOT) }
+        .filter { it.endsWith(".md") }
+        .map { it.removePrefix(ROOT) }
         .sorted()
 
     private val folders = files
         .mapNotNull {
             it.substringBeforeLast(delimiter = '/', missingDelimiterValue = "").ifEmpty { null }
-        }
-        .distinct()
+        }.distinct()
 
-    private val notes = files.map { it.removeSuffix(suffix = ".md") }
+    private val notes = files.map { it.removeSuffix(".md") }
 
     private val frontmatter = files.map {
         git("show", "HEAD:$ROOT$it")
             .substringAfter(delimiter = "---\n")
-            .substringBefore(delimiter = "\n---")
+            .substringBefore("\n---")
     }
 
     private val properties = frontmatter
@@ -33,30 +32,27 @@ internal object SampleVaultNames {
                 .findAll(input = block)
                 .map {
                     it.groupValues[1]
-                }
-                .toList()
-        }
-        .filter { it != "tags" }
+                }.toList()
+        }.filter { it != "tags" }
         .distinct()
 
     private val tags = frontmatter
         .flatMap { block ->
             TAGS
-                .find(input = block)
+                .find(block)
                 ?.groupValues
                 ?.get(1)
                 ?.split(",")
                 .orEmpty()
-        }
-        .map { it.trim() }
+        }.map { it.trim() }
         .filter { it.isNotEmpty() }
         .distinct()
 
     fun context(openNote: String?): ActionContext = ActionContext(
-        today = "2026-11-10",
-        openNote = openNote?.let { name ->
+        "2026-11-10",
+        openNote?.let { name ->
             notes.firstOrNull {
-                it.endsWith(suffix = "/$name") || it == name
+                it.endsWith("/$name") || it == name
             } ?: name
         },
         folders = folders,
@@ -66,12 +62,11 @@ internal object SampleVaultNames {
         themes = listOf("workspace blue", "graphite", "sage", "lagoon", "iris", "rose", "clay", "honey")
     )
 
-    private val PROPERTY get() = Regex(pattern = "^([A-Za-z_]+):", option = RegexOption.MULTILINE)
-    private val TAGS get() = Regex(pattern = "tags: \\[([^]]*)]")
+    private val PROPERTY get() = Regex("^([A-Za-z_]+):", RegexOption.MULTILINE)
+    private val TAGS get() = Regex("tags: \\[([^]]*)]")
 
     private fun git(vararg arguments: String): String {
-        val process =
-            ProcessBuilder(listOf("git") + arguments).directory(File("..").canonicalFile).start()
+        val process = ProcessBuilder(listOf("git") + arguments).directory(File("..").canonicalFile).start()
 
         val output = process.inputStream.readBytes().decodeToString()
 

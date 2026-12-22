@@ -29,7 +29,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     private val lock = Mutex()
 
     // Where a release closes the PDF, after any page being drawn: a closed tab does not wait for it.
-    private val scope = CoroutineScope(context = SupervisorJob() + dispatchers.io)
+    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
 
     /** How many PDFs are open now. */
     internal val openCount: Int get() = open.size
@@ -42,8 +42,8 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         vaultPath: String,
         path: RelativePath
     ): Outcome<Int, DocumentError> = withDocument(
-        vaultPath = vaultPath,
-        path = path
+        vaultPath,
+        path
     ) { it.numberOfPages }
 
     override suspend fun render(
@@ -52,8 +52,8 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         page: Int,
         scale: Float
     ): Outcome<ByteArray, DocumentError> = withDocument(
-        vaultPath = vaultPath,
-        path = path
+        vaultPath,
+        path
     ) { document ->
         val image = PDFRenderer(document).renderImage(page, scale)
 
@@ -69,8 +69,8 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         page: Int,
         passage: String
     ): List<PageMark> {
-        val found = withDocument(vaultPath = vaultPath, path = path) { document ->
-            PageTextPositions.marksOf(document = document, page = page, passage = passage)
+        val found = withDocument(vaultPath, path) { document ->
+            PageTextPositions.marksOf(document, page, passage)
         }
 
         return found.valueOrNull().orEmpty()
@@ -80,7 +80,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         val file = File(vaultPath, path.value).absolutePath
 
         scope.launch {
-            lock.withLock { close(file = file) }
+            lock.withLock { close(file) }
         }
     }
 
@@ -88,14 +88,14 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         vaultPath: String,
         path: RelativePath,
         block: (PDDocument) -> T
-    ): Outcome<T, DocumentError> = withContext(context = dispatchers.io) {
+    ): Outcome<T, DocumentError> = withContext(dispatchers.io) {
         lock.withLock {
             try {
-                Outcome.Success(value = block(documentOf(file = File(vaultPath, path.value))))
+                Outcome.Success(block(documentOf(File(vaultPath, path.value))))
             } catch (exception: Exception) {
                 if (exception is kotlinx.coroutines.CancellationException) throw exception
                 val message = exception.message ?: exception.toString()
-                Outcome.Failure(error = DocumentError.Unreadable(message = message))
+                Outcome.Failure(DocumentError.Unreadable(message))
             }
         }
     }
@@ -109,7 +109,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
 
         // The code review of 2026-12-11: the file's earlier version, changed since, stayed open (and its file locked
         // on Windows) until two other PDFs were read.
-        close(file = file.absolutePath)
+        close(file.absolutePath)
 
         if (open.size >= MOST_OPEN) {
             val oldest = open.keys.first()
@@ -127,7 +127,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     private fun close(file: String) {
         open
             .keys
-            .filter { it.startsWith(prefix = "$file|") }
+            .filter { it.startsWith("$file|") }
             .forEach { open.remove(it)?.close() }
     }
 

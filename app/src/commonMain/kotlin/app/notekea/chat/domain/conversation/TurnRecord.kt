@@ -10,8 +10,7 @@ import app.notekea.chat.domain.actions.ActionKind
  */
 object TurnRecord {
     /** Starts every record, and tells the model the turn was its own work. */
-    const val MARK =
-        "(A record of what I, the assistant, did for this request; not an answer from the notes.)"
+    const val MARK = "(A record of what I, the assistant, did for this request; not an answer from the notes.)"
 
     private val WRITTEN = setOf(ProposalOutcome.DONE, ProposalOutcome.PROPOSED)
 
@@ -28,8 +27,7 @@ object TurnRecord {
             .map { "${it.name} ${it.target}" }
             .distinct()
 
-        val looked =
-            if (read.isEmpty()) "I looked nothing up." else "I looked up: ${read.joinToString()}."
+        val looked = if (read.isEmpty()) "I looked nothing up." else "I looked up: ${read.joinToString()}."
 
         val status = when (proposal?.outcome) {
             null -> "I proposed no change."
@@ -46,7 +44,7 @@ object TurnRecord {
         val written = proposal?.changes.orEmpty()
 
         val changes = if (isWritten) {
-            written.joinToString(separator = "") { "\n- ${changeOf(change = it)}" }
+            written.joinToString("") { "\n- ${changeOf(it)}" }
         } else {
             " No note was written or changed."
         }
@@ -64,20 +62,23 @@ object TurnRecord {
             ?.parent
             ?.takeIf {
                 change.kind == ActionKind.CREATE_CHART && !it.isRoot
-            }
-            ?.let { " Its folder: ${it.value}." }
+            }?.let { " Its folder: ${it.value}." }
             .orEmpty()
 
         val origin = when (change.kind) {
-            ActionKind.CREATE_NOTE ->
+            ActionKind.CREATE_NOTE -> {
                 " Its text I wrote myself from the request alone, without reading any note or document: it is " +
                     "my own example, not the person's data."
+            }
 
-            ActionKind.WRITE_FROM_NOTES ->
+            ActionKind.WRITE_FROM_NOTES -> {
                 " I read ${change.notes.joinToString { it.name }} and wrote its text from what they say: it " +
                     "is taken from them, not made up."
+            }
 
-            else -> ""
+            else -> {
+                ""
+            }
         }
 
         val text = change

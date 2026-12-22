@@ -16,7 +16,7 @@ class ImportVaultPanelTest {
     @Test
     fun `every problem of an import has a field of the panel to be said under`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 ImportProblemPlace.ADDRESS,
                 ImportProblemPlace.ADDRESS,
                 ImportProblemPlace.ADDRESS,
@@ -28,18 +28,18 @@ class ImportVaultPanelTest {
                 ImportProblemPlace.LOCATION,
                 null
             ),
-            actual = listOf(
+            listOf(
                 VaultError.RepositoryBadAddress,
                 VaultError.RepositoryOffline,
-                VaultError.RepositoryFailed(message = "x"),
+                VaultError.RepositoryFailed("x"),
                 VaultError.RepositoryRefused,
                 VaultError.InvalidName,
-                VaultError.FolderAlreadyExists(path = PATH),
-                VaultError.CreationFailed(path = PATH),
-                VaultError.FolderMissing(path = PATH),
-                VaultError.PermissionDenied(path = PATH),
+                VaultError.FolderAlreadyExists(PATH),
+                VaultError.CreationFailed(PATH),
+                VaultError.FolderMissing(PATH),
+                VaultError.PermissionDenied(PATH),
                 null
-            ).map { ImportProblemPlace.of(error = it) }
+            ).map { ImportProblemPlace.of(it) }
         )
     }
 
@@ -48,26 +48,26 @@ class ImportVaultPanelTest {
         val intents = mutableListOf<WelcomeIntent>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ImportVaultPanel(
-                    form = WelcomePreviewData.importForm,
-                    platformConventions = WelcomePreviewData.platformConventions,
-                    onIntent = { intents += it },
-                    error = null,
-                    isBusy = true
+                    WelcomePreviewData.importForm,
+                    WelcomePreviewData.platformConventions,
+                    { intents += it },
+                    null,
+                    true
                 )
             }
         }
 
-        onNodeWithText(text = "Import").performClick()
-        onNodeWithText(text = "Cancel").performClick()
+        onNodeWithText("Import").performClick()
+        onNodeWithText("Cancel").performClick()
         waitForIdle()
 
         assertEquals(
-            expected = listOf<Any>(listOf(WelcomeIntent.OnImportCancel), 1),
-            actual = listOf<Any>(
+            listOf<Any>(listOf(WelcomeIntent.OnImportCancel), 1),
+            listOf<Any>(
                 intents,
-                onAllNodesWithText(text = "Bringing the repository…").fetchSemanticsNodes().size
+                onAllNodesWithText("Bringing the repository…").fetchSemanticsNodes().size
             )
         )
     }
@@ -75,28 +75,28 @@ class ImportVaultPanelTest {
     @Test
     fun `a refused token is said under the token, not in a banner`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ImportVaultPanel(
-                    form = WelcomePreviewData.importForm,
-                    platformConventions = WelcomePreviewData.platformConventions,
-                    onIntent = {},
-                    error = VaultError.RepositoryRefused
+                    WelcomePreviewData.importForm,
+                    WelcomePreviewData.platformConventions,
+                    {},
+                    VaultError.RepositoryRefused
                 )
             }
         }
 
-        val token = onNodeWithText(text = "Token").fetchSemanticsNode().boundsInRoot.top
+        val token = onNodeWithText("Token").fetchSemanticsNode().boundsInRoot.top
 
-        val name = onNodeWithText(text = "Folder name").fetchSemanticsNode().boundsInRoot.top
+        val name = onNodeWithText("Folder name").fetchSemanticsNode().boundsInRoot.top
 
-        val problem = onNodeWithText(text = "refused the token", substring = true)
+        val problem = onNodeWithText("refused the token", true)
             .fetchSemanticsNode()
             .boundsInRoot
             .top
 
         assertEquals(
-            expected = true,
-            actual = problem > token && problem < name
+            true,
+            problem > token && problem < name
         )
     }
 

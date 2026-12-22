@@ -18,92 +18,91 @@ private const val BAR = 0.1f
 
 /** The outline of a box of [shape] at [topLeft], [size] on screen, as flowcharts draw it. */
 internal fun outlineOf(shape: ChartShape, topLeft: Offset, size: Size): Path {
-    val box = Rect(offset = topLeft, size = size)
+    val box = Rect(topLeft, size)
 
     return when (shape) {
         ChartShape.BOX, ChartShape.TEXT -> {
-            Path().apply { addRect(rect = box) }
+            Path().apply { addRect(box) }
         }
 
         ChartShape.STICKY -> {
             Path().apply {
-                addRoundRect(roundRect = RoundRect(rect = box, cornerRadius = CornerRadius(CORNER)))
+                addRoundRect(RoundRect(box, CornerRadius(CORNER)))
             }
         }
 
         ChartShape.ROUNDED -> {
             Path().apply {
                 addRoundRect(
-                    roundRect = RoundRect(
-                        rect = box,
-                        cornerRadius = CornerRadius(size.height * HALF)
+                    RoundRect(
+                        box,
+                        CornerRadius(size.height * HALF)
                     )
                 )
             }
         }
 
         ChartShape.ELLIPSE -> {
-            Path().apply { addOval(oval = box) }
+            Path().apply { addOval(box) }
         }
 
         ChartShape.DIAMOND -> {
-            diamond(box = box)
+            diamond(box)
         }
 
         ChartShape.DATA -> {
-            slanted(box = box)
+            slanted(box)
         }
 
         ChartShape.PREPARATION -> {
-            hexagon(box = box)
+            hexagon(box)
         }
 
         ChartShape.DOCUMENT -> {
-            document(box = box)
+            document(box)
         }
 
         ChartShape.DATABASE -> {
-            database(box = box)
+            database(box)
         }
 
         ChartShape.SUBPROCESS -> {
-            subprocess(box = box)
+            subprocess(box)
         }
 
         ChartShape.TRIANGLE -> {
-            polygon(points = listOf(box.topCenter, box.bottomRight, box.bottomLeft))
+            polygon(listOf(box.topCenter, box.bottomRight, box.bottomLeft))
         }
     }
 }
 
 private fun polygon(points: List<Offset>): Path = Path().apply {
     moveTo(
-        x = points.first().x,
-        y = points.first().y
+        points.first().x,
+        points.first().y
     )
 
-    points.drop(n = 1).forEach { lineTo(x = it.x, y = it.y) }
+    points.drop(n = 1).forEach { lineTo(it.x, it.y) }
     close()
 }
 
-private fun diamond(box: Rect): Path =
-    polygon(points = listOf(box.topCenter, box.centerRight, box.bottomCenter, box.centerLeft))
+private fun diamond(box: Rect): Path = polygon(listOf(box.topCenter, box.centerRight, box.bottomCenter, box.centerLeft))
 
 // Data in or out: a parallelogram leaning right.
 private fun slanted(box: Rect): Path {
     val slant = box.height * SLANT
 
     val topLeft = Offset(
-        x = box.left + slant,
-        y = box.top
+        box.left + slant,
+        box.top
     )
 
     val bottomRight = Offset(
-        x = box.right - slant,
-        y = box.bottom
+        box.right - slant,
+        box.bottom
     )
 
-    return polygon(points = listOf(topLeft, box.topRight, bottomRight, box.bottomLeft))
+    return polygon(listOf(topLeft, box.topRight, bottomRight, box.bottomLeft))
 }
 
 // A preparation: a box with its sides pointed.
@@ -113,23 +112,23 @@ private fun hexagon(box: Rect): Path {
     val bottom = box.bottom
 
     return polygon(
-        points = listOf(
+        listOf(
             Offset(
-                x = box.left + inset,
-                y = top
+                box.left + inset,
+                top
             ),
             Offset(
-                x = box.right - inset,
-                y = top
+                box.right - inset,
+                top
             ),
             box.centerRight,
             Offset(
-                x = box.right - inset,
-                y = bottom
+                box.right - inset,
+                bottom
             ),
             Offset(
-                x = box.left + inset,
-                y = bottom
+                box.left + inset,
+                bottom
             ),
             box.centerLeft
         )
@@ -140,18 +139,18 @@ private fun hexagon(box: Rect): Path {
 private fun document(box: Rect): Path = Path().apply {
     val edge = box.top + box.height * WAVE
     val depth = box.height * WAVE_DEPTH
-    moveTo(x = box.left, y = box.top)
-    lineTo(x = box.right, y = box.top)
-    lineTo(x = box.right, y = edge)
+    moveTo(box.left, box.top)
+    lineTo(box.right, box.top)
+    lineTo(box.right, edge)
     val quarter = box.width / 4
 
     cubicTo(
-        x1 = box.right - quarter,
-        y1 = edge + depth,
-        x2 = box.left + quarter,
-        y2 = edge - depth,
-        x3 = box.left,
-        y3 = edge
+        box.right - quarter,
+        edge + depth,
+        box.left + quarter,
+        edge - depth,
+        box.left,
+        edge
     )
 
     close()
@@ -162,37 +161,37 @@ private fun database(box: Rect): Path = Path().apply {
     val lid = box.height * LID
 
     moveTo(
-        x = box.left,
-        y = box.top + lid
+        box.left,
+        box.top + lid
     )
 
     lineTo(
-        x = box.left,
-        y = box.bottom - lid
+        box.left,
+        box.bottom - lid
     )
 
     arcTo(
-        rect = Rect(box.left, box.bottom - lid * 2, box.right, box.bottom),
-        startAngleDegrees = 180f,
-        sweepAngleDegrees = -180f,
-        forceMoveTo = false
+        Rect(box.left, box.bottom - lid * 2, box.right, box.bottom),
+        180f,
+        -180f,
+        false
     )
 
     lineTo(
-        x = box.right,
-        y = box.top + lid
+        box.right,
+        box.top + lid
     )
 
-    addOval(oval = Rect(box.left, box.top, box.right, box.top + lid * 2))
+    addOval(Rect(box.left, box.top, box.right, box.top + lid * 2))
 }
 
 // A subprocess (a predefined process): a box with a bar inside each side.
 private fun subprocess(box: Rect): Path = Path().apply {
-    addRect(rect = box)
+    addRect(box)
     val bar = box.width * BAR
 
     listOf(box.left + bar, box.right - bar).forEach { x ->
-        moveTo(x = x, y = box.top)
-        lineTo(x = x, y = box.bottom)
+        moveTo(x, box.top)
+        lineTo(x, box.bottom)
     }
 }

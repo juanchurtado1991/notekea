@@ -10,8 +10,8 @@ import kotlin.test.assertEquals
 /** What the code finds in the notes, each kind sure of itself, and silent where it could guess wrong. */
 class FindSuggestionsUseCaseTest {
     private val find = FindSuggestionsUseCase(
-        linkFinder = JetBrainsMarkdownLinkFinder(),
-        mentionFinder = JetBrainsMarkdownMentionFinder()
+        JetBrainsMarkdownLinkFinder(),
+        JetBrainsMarkdownMentionFinder()
     )
 
     private fun idsOf(
@@ -19,7 +19,7 @@ class FindSuggestionsUseCaseTest {
         kind: SuggestionKind,
         attachments: List<String> = emptyList()
     ) = find(
-        look = lookOf(texts = texts, attachments = attachments),
+        look = lookOf(texts, attachments),
         kinds = setOf(kind)
     ).map { it.id }
 
@@ -34,8 +34,8 @@ class FindSuggestionsUseCaseTest {
         )
 
         assertEquals(
-            expected = listOf("tasks|journal/2026-12-03.md"),
-            actual = idsOf(texts = texts, kind = SuggestionKind.TASKS_LEFT)
+            listOf("tasks|journal/2026-12-03.md"),
+            idsOf(texts, SuggestionKind.TASKS_LEFT)
         )
     }
 
@@ -50,8 +50,8 @@ class FindSuggestionsUseCaseTest {
         )
 
         assertEquals(
-            expected = listOf("date|Home/Contract.md|2026-12-20", "date|Home/Visit.md|2026-12-28"),
-            actual = idsOf(texts = texts, kind = SuggestionKind.DATES_COMING).sorted()
+            listOf("date|Home/Contract.md|2026-12-20", "date|Home/Visit.md|2026-12-28"),
+            idsOf(texts, SuggestionKind.DATES_COMING).sorted()
         )
     }
 
@@ -64,15 +64,14 @@ class FindSuggestionsUseCaseTest {
         )
 
         assertEquals(
-            expected = listOf("link|Recipes/Arepas.md|hogao", "link|Recipes/Guiso.md|hogao"),
-            actual = idsOf(texts = texts, kind = SuggestionKind.BROKEN_LINKS)
+            listOf("link|Recipes/Arepas.md|hogao", "link|Recipes/Guiso.md|hogao"),
+            idsOf(texts, SuggestionKind.BROKEN_LINKS)
         )
     }
 
     @Test
     fun `a note named as another, with nine in ten of its lines, is a copy, one only named alike is not`() {
-        val lines =
-            (1..10).joinToString(separator = "\n") { "Step $it of the arepas, kneaded slowly" }
+        val lines = (1..10).joinToString("\n") { "Step $it of the arepas, kneaded slowly" }
 
         val texts = mapOf(
             "Recipes/Arepas.md" to lines,
@@ -81,16 +80,16 @@ class FindSuggestionsUseCaseTest {
         )
 
         assertEquals(
-            expected = listOf("copy|Recipes/Arepas.md|Recipes/Arepas (Copy 1).md"),
-            actual = idsOf(texts = texts, kind = SuggestionKind.DUPLICATES)
+            listOf("copy|Recipes/Arepas.md|Recipes/Arepas (Copy 1).md"),
+            idsOf(texts, SuggestionKind.DUPLICATES)
         )
     }
 
     @Test
     fun `a kind turned off is not looked for`() {
         val texts = mapOf("Recipes/Arepas.md" to "Serve with [[Hogao]]")
-        val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.DUPLICATES))
-        assertEquals(expected = emptyList(), actual = found)
+        val found = find(lookOf(texts), setOf(SuggestionKind.DUPLICATES))
+        assertEquals(emptyList(), found)
     }
 
     // The suggestions' review: a name two notes share was called broken.
@@ -103,8 +102,8 @@ class FindSuggestionsUseCaseTest {
         )
 
         assertEquals(
-            expected = emptyList(),
-            actual = idsOf(texts = texts, kind = SuggestionKind.BROKEN_LINKS)
+            emptyList(),
+            idsOf(texts, SuggestionKind.BROKEN_LINKS)
         )
     }
 
@@ -117,8 +116,8 @@ class FindSuggestionsUseCaseTest {
         val texts = mapOf("Home/Note.md" to text)
 
         assertEquals(
-            expected = emptyList(),
-            actual = idsOf(texts = texts, kind = SuggestionKind.DATES_COMING)
+            emptyList(),
+            idsOf(texts, SuggestionKind.DATES_COMING)
         )
     }
 
@@ -132,14 +131,18 @@ class FindSuggestionsUseCaseTest {
             "Food/Guiso.md" to "Hogao again. With Hogao, and the hogao sauce, a plan for Tía Rosa."
         )
 
-        val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.MENTIONS))
+        val found = find(look = lookOf(texts), kinds = setOf(SuggestionKind.MENTIONS))
             .map { suggestion ->
-                (suggestion as Suggestion.Mentions).let { "${it.path.value}: ${it.targets.map { t -> t.nameWithoutExtension }}" }
+                (suggestion as Suggestion.Mentions).let {
+                    "${it.path.value}: ${it.targets.map { t ->
+                        t.nameWithoutExtension
+                    }}"
+                }
             }
 
         assertEquals(
-            expected = listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"),
-            actual = found
+            listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"),
+            found
         )
     }
 
@@ -154,15 +157,15 @@ class FindSuggestionsUseCaseTest {
             "Home/Codes.md" to "12345 Rent"
         )
 
-        val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.MENTIONS))
+        val found = find(look = lookOf(texts), kinds = setOf(SuggestionKind.MENTIONS))
             .map { (it as Suggestion.Mentions).path.value }
 
-        assertEquals(expected = listOf("Home/Codes.md"), actual = found)
+        assertEquals(listOf("Home/Codes.md"), found)
     }
 
     @Test
     fun `a note with no cards in a folder studied with cards is told, a short one or one elsewhere is not`() {
-        val long = "Facts to study. ".repeat(n = 30)
+        val long = "Facts to study. ".repeat(30)
 
         val texts = mapOf(
             "Biology/Cells.md" to "#flashcards\nCell::unit",
@@ -173,8 +176,8 @@ class FindSuggestionsUseCaseTest {
         )
 
         assertEquals(
-            expected = listOf("cards|Biology/Proteins.md"),
-            actual = idsOf(texts = texts, kind = SuggestionKind.CARDS)
+            listOf("cards|Biology/Proteins.md"),
+            idsOf(texts, SuggestionKind.CARDS)
         )
     }
 }

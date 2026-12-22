@@ -48,16 +48,16 @@ internal fun SidebarRail(
     modifier: Modifier = Modifier
 ) {
     NotekeaToolRail(
-        items = panelItems(
-            state = state,
-            onIntent = onIntent,
-            actions = actions,
-            isSidePanelVisible = isSidePanelVisible
+        panelItems(
+            state,
+            onIntent,
+            actions,
+            isSidePanelVisible
         ),
-        toolItems = toolItems(state = state, onIntent = onIntent, actions = actions),
-        label = stringResource(resource = Res.string.rail_label),
+        toolItems = toolItems(state, onIntent, actions),
+        label = stringResource(Res.string.rail_label),
         modifier = modifier,
-        bottomItems = bottomItems(actions = actions),
+        bottomItems = bottomItems(actions),
         header = { NotekeaLogo(size = LOGO_SIZE_DP.dp) }
     )
 }
@@ -72,28 +72,28 @@ private fun panelItems(
 ): List<NotekeaToolRailItem> {
     val conventions = state.platformConventions
 
-    val shortcut = { it: Shortcut -> it.label(operatingSystem = conventions.operatingSystem) }
+    val shortcut = { it: Shortcut -> it.label(conventions.operatingSystem) }
 
     return listOf(
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Find,
-            label = stringResource(resource = Res.string.tree_search),
-            onClick = actions.onSearch,
-            shortcutHint = shortcut(conventions.quickSwitcherShortcut)
+            NotekeaIcons.Find,
+            stringResource(Res.string.tree_search),
+            actions.onSearch,
+            shortcut(conventions.quickSwitcherShortcut)
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Files,
-            label = stringResource(resource = Res.string.tree_files),
-            onClick = { onIntent(VaultTreeIntent.OnSidebarToggle) },
-            shortcutHint = shortcut(conventions.toggleSidebarShortcut),
-            isSelected = !state.isSidebarCollapsed
+            NotekeaIcons.Files,
+            stringResource(Res.string.tree_files),
+            { onIntent(VaultTreeIntent.OnSidebarToggle) },
+            shortcut(conventions.toggleSidebarShortcut),
+            !state.isSidebarCollapsed
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.SidePanel,
-            label = stringResource(resource = Res.string.rail_side_panel),
-            onClick = actions.onSidePanelToggle,
-            shortcutHint = shortcut(conventions.toggleSidePanelShortcut),
-            isSelected = isSidePanelVisible
+            NotekeaIcons.SidePanel,
+            stringResource(Res.string.rail_side_panel),
+            actions.onSidePanelToggle,
+            shortcut(conventions.toggleSidePanelShortcut),
+            isSidePanelVisible
         )
     )
 }
@@ -110,43 +110,43 @@ private fun toolItems(
 ): List<NotekeaToolRailItem> {
     val conventions = state.platformConventions
 
-    val shortcut = { it: Shortcut -> it.label(operatingSystem = conventions.operatingSystem) }
+    val shortcut = { it: Shortcut -> it.label(conventions.operatingSystem) }
     val due = actions.dueCards()
     val suggestions = actions.suggestionCount()
 
     return listOf(
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Today,
-            label = stringResource(resource = Res.string.tree_today),
-            onClick = { onIntent(VaultTreeIntent.OnTodayClick) },
-            shortcutHint = shortcut(conventions.todayShortcut)
+            NotekeaIcons.Today,
+            stringResource(Res.string.tree_today),
+            { onIntent(VaultTreeIntent.OnTodayClick) },
+            shortcut(conventions.todayShortcut)
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Tasks,
-            label = stringResource(resource = Res.string.rail_tasks),
-            onClick = actions.onTasks
+            NotekeaIcons.Tasks,
+            stringResource(Res.string.rail_tasks),
+            actions.onTasks
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Study,
-            label = stringResource(resource = Res.string.rail_study),
-            onClick = actions.onStudy,
+            NotekeaIcons.Study,
+            stringResource(Res.string.rail_study),
+            actions.onStudy,
             count = due,
             countLabel = pluralStringResource(Res.plurals.rail_study_count, due, due)
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Chart,
-            label = stringResource(resource = Res.string.rail_charts),
-            onClick = actions.onCharts
+            NotekeaIcons.Chart,
+            stringResource(Res.string.rail_charts),
+            actions.onCharts
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Kanban,
-            label = stringResource(resource = Res.string.rail_kanban),
-            onClick = actions.onQuery
+            NotekeaIcons.Kanban,
+            stringResource(Res.string.rail_kanban),
+            actions.onQuery
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Suggestions,
-            label = stringResource(resource = Res.string.rail_suggestions),
-            onClick = actions.onSuggestions,
+            NotekeaIcons.Suggestions,
+            stringResource(Res.string.rail_suggestions),
+            actions.onSuggestions,
             count = suggestions,
             countLabel = pluralStringResource(
                 Res.plurals.rail_suggestions_count,
@@ -161,14 +161,14 @@ private fun toolItems(
 @Composable
 private fun bottomItems(actions: SidebarRailActions): List<NotekeaToolRailItem> = listOf(
     NotekeaToolRailItem(
-        icon = NotekeaIcons.SwitchVault,
-        label = stringResource(resource = Res.string.tree_switch_vault),
-        onClick = actions.onSwitchVault
+        NotekeaIcons.SwitchVault,
+        stringResource(Res.string.tree_switch_vault),
+        actions.onSwitchVault
     ),
     NotekeaToolRailItem(
-        icon = NotekeaIcons.Settings,
-        label = stringResource(resource = Res.string.rail_settings),
-        onClick = actions.onSettings
+        NotekeaIcons.Settings,
+        stringResource(Res.string.rail_settings),
+        actions.onSettings
     )
 )
 
@@ -177,10 +177,10 @@ private fun bottomItems(actions: SidebarRailActions): List<NotekeaToolRailItem> 
 private fun SidebarRailPreview() {
     NotekeaPreviewThemes {
         SidebarRail(
-            state = TreePreviewData.state(),
-            onIntent = {},
-            actions = SidebarRailActions(),
-            isSidePanelVisible = true
+            TreePreviewData.state(),
+            {},
+            SidebarRailActions(),
+            true
         )
     }
 }
@@ -190,10 +190,10 @@ private fun SidebarRailPreview() {
 private fun SidebarRailCollapsedPreview() {
     NotekeaPreviewThemes {
         SidebarRail(
-            state = TreePreviewData.state().copy(isSidebarCollapsed = true),
-            onIntent = {},
-            actions = SidebarRailActions(),
-            isSidePanelVisible = false
+            TreePreviewData.state().copy(isSidebarCollapsed = true),
+            {},
+            SidebarRailActions(),
+            false
         )
     }
 }

@@ -24,40 +24,40 @@ class SettingsHelpBarTest {
             val shown = mutableListOf<SettingsPlace>()
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     SettingsHelpBar(
-                        state = SettingsHelpState(model = ModelReadiness.NOT_ENOUGH_MEMORY),
-                        isSync = false,
-                        onDraftChange = {},
-                        onAsk = {},
-                        onStop = {},
-                        onShow = { shown += it }
+                        SettingsHelpState(model = ModelReadiness.NOT_ENOUGH_MEMORY),
+                        false,
+                        {},
+                        {},
+                        {},
+                        { shown += it }
                     )
                 }
             }
 
-            onAllNodes(matcher = hasSetTextAction()).assertCountEquals(expectedSize = 0)
-            onNodeWithText(text = "Not enough memory for this model").assertExists()
-            onNodeWithText(text = "Choose a model").performClick()
+            onAllNodes(matcher = hasSetTextAction()).assertCountEquals(0)
+            onNodeWithText("Not enough memory for this model").assertExists()
+            onNodeWithText("Choose a model").performClick()
 
-            assertEquals(expected = listOf(SettingsPlace.AI_MODEL_SIZE), actual = shown)
+            assertEquals(listOf(SettingsPlace.AI_MODEL_SIZE), shown)
         }
 
     @Test
     fun `a model that answers keeps the field`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 SettingsHelpBar(
-                    state = SettingsHelpState(model = ModelReadiness.READY),
-                    isSync = false,
-                    onDraftChange = {},
-                    onAsk = {},
-                    onStop = {},
-                    onShow = {}
+                    SettingsHelpState(model = ModelReadiness.READY),
+                    false,
+                    {},
+                    {},
+                    {},
+                    {}
                 )
             }
         }
 
-        onAllNodes(matcher = hasSetTextAction()).assertCountEquals(expectedSize = 1)
+        onAllNodes(matcher = hasSetTextAction()).assertCountEquals(1)
     }
 }

@@ -24,8 +24,8 @@ class GraphInspectorCardTest {
     @Test
     fun `the card shows the selected note with Open note while it is open, and nothing once hidden`() {
         assertEquals(
-            expected = listOf(1, 0),
-            actual = listOf(openButtons(isOpen = true), openButtons(isOpen = false))
+            listOf(1, 0),
+            listOf(openButtons(true), openButtons(false))
         )
     }
 
@@ -33,20 +33,20 @@ class GraphInspectorCardTest {
     @Test
     fun `the card is as tall as what it says`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 GraphInspector(
-                    state = GraphPreviewData.state.copy(preview = null),
-                    onIntent = {},
-                    modifier = Modifier.testTag(tag = CARD).heightIn(max = MAX_HEIGHT_DP.dp)
+                    GraphPreviewData.state.copy(preview = null),
+                    {},
+                    Modifier.testTag(tag = CARD).heightIn(max = MAX_HEIGHT_DP.dp)
                 )
             }
         }
 
-        val height = onNodeWithTag(testTag = CARD).getUnclippedBoundsInRoot().height
+        val height = onNodeWithTag(CARD).getUnclippedBoundsInRoot().height
 
         assertTrue(
-            actual = height < (MAX_HEIGHT_DP / 2).dp,
-            message = "$height"
+            height < (MAX_HEIGHT_DP / 2).dp,
+            "$height"
         )
     }
 
@@ -55,16 +55,16 @@ class GraphInspectorCardTest {
 
         runComposeUiTest {
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     GraphContent(
-                        state = GraphPreviewData.state.copy(isInspectorOpen = isOpen),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
+                        GraphPreviewData.state.copy(isInspectorOpen = isOpen),
+                        PreviewPlatformConventions.linux,
+                        {}
                     )
                 }
             }
 
-            count = onAllNodesWithText(text = "Open note").fetchSemanticsNodes().size
+            count = onAllNodesWithText("Open note").fetchSemanticsNodes().size
         }
 
         return count

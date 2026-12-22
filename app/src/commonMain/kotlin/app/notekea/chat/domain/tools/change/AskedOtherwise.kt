@@ -65,50 +65,51 @@ internal object AskedOtherwise {
             .reading
             ?.let {
                 it.changes + it.earlier
-            }
-            .orEmpty()
+            }.orEmpty()
 
         // One the card still waiting holds goes on the card that replaces it (`WaitingChanges`); one of a card already
         // done is not asked again by "and tag it travel".
-        val isKept = kind in context.waiting || isUnderPlace(step = step, context = context)
+        val isKept = kind in context.waiting || isUnderPlace(step, context)
         if (isKept) return null
 
-        val made = context.work.changes.map { it.kind }.toSet()
-        val beside = besideOf(kind = kind, asked = asked, made = made)
+        val made = context.work.changes
+            .map { it.kind }
+            .toSet()
+        val beside = besideOf(kind, asked, made)
 
         if (beside != null) {
             return beside.takeIf {
-                !isSaid(kind = kind, context = context)
+                !isSaid(kind, context)
             }
         }
 
-        return of(kind = kind, asked = asked)?.takeIf {
-            kind == ActionKind.ADD_TASK || context.work.warn(about = "${kind.written} otherwise")
+        return of(kind, asked)?.takeIf {
+            kind == ActionKind.ADD_TASK || context.work.warn("${kind.written} otherwise")
         }
     }
 
     // Whether the newest message's words ask for a change of [kind], asked on its own before it is refused each time:
     // its reading may have left it out. Words no one could read hold nothing back.
     private suspend fun isSaid(kind: ActionKind, context: ToolContext): Boolean {
-        val question = ChangeQuestions.of(kind = kind) ?: return false
-        val newest = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        val question = ChangeQuestions.of(kind) ?: return false
+        val newest = context.task.substringAfterLast(PastedText.GOES_ON)
 
         return context.wordsFor(
             question = question,
-            text = PastedText.wordsOf(request = newest)
+            text = PastedText.wordsOf(newest)
         ) != ""
     }
 
     // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is
     // read as a task, and its line, refused under "## Agenda", must not then be added loose.
     private fun isUnderPlace(step: PlannedStep, context: ToolContext): Boolean {
-        val place = TextFolder.fold(text = context.reading?.place.orEmpty()).trim()
-        val text = TextFolder.fold(text = step[ActionField.TEXT].orEmpty())
+        val place = TextFolder.fold(context.reading?.place.orEmpty()).trim()
+        val text = TextFolder.fold(step[ActionField.TEXT].orEmpty())
 
         return step.kind == ActionKind.APPEND_TEXT &&
             place.isNotEmpty() &&
             text.lines().any { line ->
-                val marks = LineMarks.of(line = line)
+                val marks = LineMarks.of(line)
                 marks.isSectionHeading && marks.headingTitle.trim(' ', ':') == place
             }
     }
@@ -166,7 +167,6 @@ internal object AskedOtherwise {
         "The task does not ask for that, and nothing it does not ask for is added. If something it " +
             "asks is not in the proposal yet, add that; else call propose now."
 
-    private const val TASK_UNASKED =
-        "The task asks for no task, and nothing it does not ask for is added. When the " +
-            "proposal holds what the task asks, call propose now."
+    private const val TASK_UNASKED = "The task asks for no task, and nothing it does not ask for is added. When the " +
+        "proposal holds what the task asks, call propose now."
 }

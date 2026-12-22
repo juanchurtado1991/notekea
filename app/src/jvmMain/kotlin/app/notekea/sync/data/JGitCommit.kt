@@ -22,11 +22,11 @@ internal object JGitCommit {
         if (status.isClean) return false
 
         LargeFiles.leaveOut(
-            git = git,
-            changed = status.untracked + status.modified + status.changed + status.added
+            git,
+            status.untracked + status.modified + status.changed + status.added
         )
 
-        NestedRepositories.leaveOut(git = git, untracked = status.untracked)
+        NestedRepositories.leaveOut(git, status.untracked)
 
         git.add().addFilepattern(ALL).call()
 
@@ -36,7 +36,7 @@ internal object JGitCommit {
             .addFilepattern(ALL)
             .call()
 
-        return commit(git = git, message = message)
+        return commit(git, message)
     }
 
     private fun commit(git: Git, message: String): Boolean {

@@ -45,24 +45,24 @@ import kotlin.time.Clock
 class RunTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val lease = RelativePath(value = "Home/Lease.md")
-    private val instructions = RelativePath(value = "Notekea/Notekea.md")
-    private val office = RelativePath(value = "Work/Lease.md")
-    private val notes = listOf(lease, instructions).map { entry(path = it.value) }
+    private val lease = RelativePath("Home/Lease.md")
+    private val instructions = RelativePath("Notekea/Notekea.md")
+    private val office = RelativePath("Work/Lease.md")
+    private val notes = listOf(lease, instructions).map { entry(it.value) }
 
     // The frame a test gives its turn, as the frame's model would say it; none when a test gives none.
     private val frames = mutableListOf<TaskFrame>()
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ASK to listOf(
-                    OutlineTool(noteTextCache = cache),
-                    ReadTool(noteTextCache = cache),
+                    OutlineTool(cache),
+                    ReadTool(cache),
                     CalculateTool(),
                     AskUserTool(),
                     AnswerTool()
@@ -75,19 +75,19 @@ class RunTurnTest {
                 )
             )
         ),
-        frames = FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
+        FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
     private fun script(vararg calls: String, work: String = "ask", skill: String = "none") {
-        val left = ArrayDeque(elements = calls.toList())
+        val left = ArrayDeque(calls.toList())
         val route = """{"work":"$work","skill":"$skill"}"""
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> route
-                asked.startsWith(prefix = CALLS) -> left.removeFirst()
+                asked.startsWith("You say how a request") -> route
+                asked.startsWith(CALLS) -> left.removeFirst()
                 else -> "The rent is **11,400 euros** a year."
             }
         }
@@ -100,7 +100,7 @@ class RunTurnTest {
         task = task,
         vaultPath = VAULT,
         notes = notes,
-        context = ActionContext(today = "2026-11-14", notes = listOf("Home/Lease")),
+        context = ActionContext("2026-11-14", notes = listOf("Home/Lease")),
         openNote = null
     ).toList().filterNot {
         it is AgentStep.Routed
@@ -109,46 +109,45 @@ class RunTurnTest {
     // The loop's first call, after the router's.
     private fun firstCall(): String = engine
         .generated
-        .first { it.first().text.startsWith(prefix = CALLS) }
+        .first { it.first().text.startsWith(CALLS) }
         .first()
         .text
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter { it.first().text.startsWith(prefix = CALLS) }
+        .filter { it.first().text.startsWith(CALLS) }
         .map { it.last().text }
 
     @Test
-    fun `it calls a tool, sees what it gave back, and ends on an answer written from what it found`() =
-        runTest {
-            store.texts[lease] = "# Lease\n\n## Rent\nThe rent is 950 euros a month."
-            store.texts[instructions] = "Answer in one sentence."
+    fun `it calls a tool, sees what it gave back, and ends on an answer written from what it found`() = runTest {
+        store.texts[lease] = "# Lease\n\n## Rent\nThe rent is 950 euros a month."
+        store.texts[instructions] = "Answer in one sentence."
 
-            script(
-                """{"tool":"read","note":"Lease","section":"Rent"}""",
-                """{"tool":"calculate","expression":"950 * 12"}""",
-                """{"tool":"answer","text":"11,400 euros a year."}"""
+        script(
+            """{"tool":"read","note":"Lease","section":"Rent"}""",
+            """{"tool":"calculate","expression":"950 * 12"}""",
+            """{"tool":"answer","text":"11,400 euros a year."}"""
+        )
+
+        val steps = run()
+
+        assertEquals(
+            listOf(
+                listOf("read Home/Lease › Rent", "calculate 950 * 12"),
+                AgentStep.Finished("The rent is **11,400 euros** a year."),
+                true,
+                true,
+                true
+            ),
+            listOf(
+                steps.filterIsInstance<AgentStep.Moving>().map { "${it.move} ${it.target}" },
+                steps.last(),
+                "950 euros a month" in callPrompts()[1],
+                "calculate: 950 * 12 = 11400" in callPrompts()[2],
+                "Answer in one sentence." in firstCall()
             )
-
-            val steps = run()
-
-            assertEquals(
-                expected = listOf(
-                    listOf("read Home/Lease › Rent", "calculate 950 * 12"),
-                    AgentStep.Finished(summary = "The rent is **11,400 euros** a year."),
-                    true,
-                    true,
-                    true
-                ),
-                actual = listOf(
-                    steps.filterIsInstance<AgentStep.Moving>().map { "${it.move} ${it.target}" },
-                    steps.last(),
-                    "950 euros a month" in callPrompts()[1],
-                    "calculate: 950 * 12 = 11400" in callPrompts()[2],
-                    "Answer in one sentence." in firstCall()
-                )
-            )
-        }
+        )
+    }
 
     @Test
     fun `an unknown tool and a call cut short are told to the model, which goes on`() = runTest {
@@ -164,8 +163,8 @@ class RunTurnTest {
         val steps = run()
 
         assertEquals(
-            expected = listOf(true, true, true, 4),
-            actual = listOf(
+            listOf(true, true, true, 4),
+            listOf(
                 steps.last() is AgentStep.Finished,
                 "No tool \"search_web\"" in callPrompts()[1],
                 LoopPrompt.UNREAD in callPrompts()[2],
@@ -175,45 +174,43 @@ class RunTurnTest {
     }
 
     @Test
-    fun `a call made again is told, and made again twice the next call can only end the turn`() =
-        runTest {
-            store.texts[lease] = "The rent is 950 euros a month."
-            val read = """{"tool":"read","note":"Lease"}"""
-            script(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
-            val steps = run()
+    fun `a call made again is told, and made again twice the next call can only end the turn`() = runTest {
+        store.texts[lease] = "The rent is 950 euros a month."
+        val read = """{"tool":"read","note":"Lease"}"""
+        script(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
+        val steps = run()
 
-            // The loop's last call: the question of whether what was found answers comes after it.
-            val last = engine
-                .options
-                .mapNotNull { it.jsonSchema }
-                .last { it != FoundAnswerPrompt.HELD_SCHEMA }
+        // The loop's last call: the question of whether what was found answers comes after it.
+        val last = engine
+            .options
+            .mapNotNull { it.jsonSchema }
+            .last { it != FoundAnswerPrompt.HELD_SCHEMA }
 
-            assertEquals(
-                expected = listOf(true, true, false, true),
-                actual = listOf(
-                    steps.last() is AgentStep.Finished,
-                    "again: its result is above" in callPrompts()[2],
-                    "\"read\"" in last,
-                    "\"answer\"" in last && "\"ask_user\"" in last
-                )
+        assertEquals(
+            listOf(true, true, false, true),
+            listOf(
+                steps.last() is AgentStep.Finished,
+                "again: its result is above" in callPrompts()[2],
+                "\"read\"" in last,
+                "\"answer\"" in last && "\"ask_user\"" in last
             )
-        }
+        )
+    }
 
     @Test
-    fun `asked back in place of a guess, the turn ends on the question and its answers`() =
-        runTest {
-            script("""{"tool":"ask_user","question":"Which lease?","options":["The flat's","The office's"]}""")
+    fun `asked back in place of a guess, the turn ends on the question and its answers`() = runTest {
+        script("""{"tool":"ask_user","question":"Which lease?","options":["The flat's","The office's"]}""")
 
-            assertEquals(
-                expected = listOf<AgentStep>(
-                    AgentStep.Asked(
-                        question = "Which lease?",
-                        options = listOf("The flat's", "The office's")
-                    )
-                ),
-                actual = run(task = "summarize the lease")
-            )
-        }
+        assertEquals(
+            listOf<AgentStep>(
+                AgentStep.Asked(
+                    "Which lease?",
+                    listOf("The flat's", "The office's")
+                )
+            ),
+            run("summarize the lease")
+        )
+    }
 
     @Test
     fun `routed to a kind of work it gets that work's tools and the skill, and its changes end on the card`() =
@@ -226,7 +223,7 @@ class RunTurnTest {
                 skill = "meeting notes"
             )
 
-            val steps = run(task = "tag the lease as home")
+            val steps = run("tag the lease as home")
 
             val system = engine
                 .generated
@@ -239,8 +236,8 @@ class RunTurnTest {
             val tagged = listOf(ActionKind.ADD_TAG)
 
             assertEquals(
-                expected = listOf(true, false, true, true, tagged, listOf(lease), SUMMARY),
-                actual = listOf(
+                listOf(true, false, true, true, tagged, listOf(lease), SUMMARY),
+                listOf(
                     "- add_tag (notes, tag):" in system,
                     "- calculate" in system,
                     "For this kind of work (meeting notes):" in system,
@@ -268,11 +265,11 @@ class RunTurnTest {
                 if (isTagAsked) """{"tag":"hogar"}""" else scripted(messages)
             }
 
-            val steps = run(task = "etiqueta el contrato Lease como hogar")
+            val steps = run("etiqueta el contrato Lease como hogar")
 
             assertEquals(
-                expected = listOf(true, "hogar"),
-                actual = listOf(
+                listOf(true, "hogar"),
+                listOf(
                     "add_tag: added. The tag is \"hogar\", as the task writes it. The proposal now holds:\n" +
                         "- add_tag, Lease, hogar\n" in callPrompts()[1],
                     (steps.last() as AgentStep.Proposed).steps.single().tag
@@ -281,127 +278,125 @@ class RunTurnTest {
         }
 
     @Test
-    fun `a change refused twice the same way is not offered next, and a field written none is left out`() =
-        runTest {
-            val tacos = """{"tool":"add_tag","notes":["Tacos"],"tag":"home"}"""
+    fun `a change refused twice the same way is not offered next, and a field written none is left out`() = runTest {
+        val tacos = """{"tool":"add_tag","notes":["Tacos"],"tag":"home"}"""
 
-            script(
-                tacos,
-                tacos,
-                """{"tool":"create_note","title":"Rent","template":"none"}""",
-                """{"tool":"propose","summary":"$SUMMARY"}""",
-                work = "organize"
+        script(
+            tacos,
+            tacos,
+            """{"tool":"create_note","title":"Rent","template":"none"}""",
+            """{"tool":"propose","summary":"$SUMMARY"}""",
+            work = "organize"
+        )
+
+        val steps = run("tag Tacos as home and create a note Rent")
+
+        val schemas = engine
+            .options
+            .mapNotNull { it.jsonSchema }
+            .filter {
+                "\"propose\"" in it
+            }
+
+        assertEquals(
+            listOf(true, false, listOf(ActionKind.CREATE_NOTE), null),
+            listOf(
+                "was refused the same way again" in callPrompts()[2],
+                "\"add_tag\"" in schemas[2],
+                (steps.last() as AgentStep.Proposed).steps.map { it.kind },
+                (steps.last() as AgentStep.Proposed).steps.single().template
             )
-
-            val steps = run(task = "tag Tacos as home and create a note Rent")
-
-            val schemas = engine
-                .options
-                .mapNotNull { it.jsonSchema }
-                .filter {
-                    "\"propose\"" in it
-                }
-
-            assertEquals(
-                expected = listOf(true, false, listOf(ActionKind.CREATE_NOTE), null),
-                actual = listOf(
-                    "was refused the same way again" in callPrompts()[2],
-                    "\"add_tag\"" in schemas[2],
-                    (steps.last() as AgentStep.Proposed).steps.map { it.kind },
-                    (steps.last() as AgentStep.Proposed).steps.single().template
-                )
-            )
-        }
+        )
+    }
 
     @Test
-    fun `a change on a name two notes share is held once, and proposed anyway the person is asked which`() =
-        runTest {
-            val tag = """{"tool":"add_tag","notes":["Home/Lease"],"tag":"rented"}"""
+    fun `a change on a name two notes share is held once, and proposed anyway the person is asked which`() = runTest {
+        val tag = """{"tool":"add_tag","notes":["Home/Lease"],"tag":"rented"}"""
 
-            // "the lease" means one, and both leases fit it.
-            frames += TaskFrame(
-                targets = listOf(FrameTarget(note = lease), FrameTarget(note = office)),
-                count = FrameCount.ONE,
-                candidates = listOf(lease, office)
-            )
+        // "the lease" means one, and both leases fit it.
+        frames += TaskFrame(
+            listOf(FrameTarget(lease), FrameTarget(office)),
+            FrameCount.ONE,
+            listOf(lease, office)
+        )
 
-            script(
-                tag,
-                tag,
-                """{"tool":"propose","summary":"$SUMMARY"}""",
-                """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}""",
-                work = "organize"
-            )
+        script(
+            tag,
+            tag,
+            """{"tool":"propose","summary":"$SUMMARY"}""",
+            """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}""",
+            work = "organize"
+        )
 
-            val steps = run(
-                task = "tag the lease as rented",
-                notes = notes + entry(path = office.value)
-            )
+        val steps = run(
+            "tag the lease as rented",
+            notes + entry(office.value)
+        )
 
-            assertEquals(
-                expected = listOf(true, true, true),
-                actual = listOf(
-                    "2 notes are named \"Lease\": Home/Lease, Work/Lease. If the task does not" in
-                        callPrompts()[1],
-                    "(Not done: the task means one of 2 notes and does not say which: Home/Lease; Work/Lease." in
-                        callPrompts()[3],
-                    steps.last() is AgentStep.Asked
-                )
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                "2 notes are named \"Lease\": Home/Lease, Work/Lease. If the task does not" in
+                    callPrompts()[1],
+                "(Not done: the task means one of 2 notes and does not say which: Home/Lease; Work/Lease." in
+                    callPrompts()[3],
+                steps.last() is AgentStep.Asked
             )
-        }
+        )
+    }
 
     @Test
-    fun `a bare name two notes share is told with their paths, to ask the person or to say which`() =
-        runTest {
-            store.texts[lease] = "The rent is 950 euros a month."
+    fun `a bare name two notes share is told with their paths, to ask the person or to say which`() = runTest {
+        store.texts[lease] = "The rent is 950 euros a month."
 
-            val ask =
-                """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}"""
+        val ask = """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}"""
 
-            script("""{"tool":"read","note":"Lease"}""", ask)
+        script("""{"tool":"read","note":"Lease"}""", ask)
 
-            val steps = run(
-                task = "summarize the lease",
-                notes = notes + entry(path = office.value)
+        val steps = run(
+            "summarize the lease",
+            notes + entry(office.value)
+        )
+
+        // Reading them would not say which lease "the lease" is: the question is asked at once.
+        assertEquals(
+            listOf(true, true),
+            listOf(
+                "(2 notes are named \"Lease\": Home/Lease, Work/Lease." in callPrompts()[1],
+                steps.last() is AgentStep.Asked
             )
-
-            // Reading them would not say which lease "the lease" is: the question is asked at once.
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(
-                    "(2 notes are named \"Lease\": Home/Lease, Work/Lease." in callPrompts()[1],
-                    steps.last() is AgentStep.Asked
-                )
-            )
-        }
+        )
+    }
 
     // The web's third run: the 4B appended to "Ideas", which two notes share, 29 times and never ended.
     @Test
-    fun `a bare name two notes share asked again counts as made again, and the turn can end`() =
-        runTest {
-            val read = """{"tool":"read","note":"Lease"}"""
+    fun `a bare name two notes share asked again counts as made again, and the turn can end`() = runTest {
+        val read = """{"tool":"read","note":"Lease"}"""
 
-            val ask =
-                """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}"""
+        val ask = """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}"""
 
-            script(read, read, read, read, ask)
+        script(read, read, read, read, ask)
 
-            val steps = run(
-                task = "summarize the lease",
-                notes = notes + entry(path = office.value)
+        val steps = run(
+            "summarize the lease",
+            notes + entry(office.value)
+        )
+
+        val last = engine.options
+            .filter { it.jsonSchema != null }
+            .last()
+            .jsonSchema
+            .orEmpty()
+
+        assertEquals(
+            listOf(true, true, false),
+            listOf(
+                steps.last() is AgentStep.Asked,
+                "again: its result is above. (2 notes are named" in callPrompts()[2],
+                "\"read\"" in last
             )
-
-            val last = engine.options.filter { it.jsonSchema != null }.last().jsonSchema.orEmpty()
-
-            assertEquals(
-                expected = listOf(true, true, false),
-                actual = listOf(
-                    steps.last() is AgentStep.Asked,
-                    "again: its result is above. (2 notes are named" in callPrompts()[2],
-                    "\"read\"" in last
-                )
-            )
-        }
+        )
+    }
 
     private companion object {
         const val SUMMARY = "Tags the lease."

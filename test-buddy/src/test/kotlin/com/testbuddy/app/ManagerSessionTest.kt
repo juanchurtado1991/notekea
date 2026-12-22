@@ -25,24 +25,24 @@ import kotlin.time.Duration.Companion.seconds
 
 class ManagerSessionTest {
     private val root = Files.createTempDirectory("manager-session")
-    private val folders = AutoTestFolders(root = root.resolve("Sample QA"))
+    private val folders = AutoTestFolders(root.resolve("Sample QA"))
     private val suite = sampleSuite {
-        automated(id = "1.1-01", title = "Shows the button") {}
+        automated("1.1-01", "Shows the button") {}
 
-        automated(id = "1.1-02", title = "Shows a ghost") {}
+        automated("1.1-02", "Shows a ghost") {}
 
-        manual(id = "1.2-01", reason = ManualReason.EYES) {
-            title(text = "Looks right")
-            steps(text = "1. Open the app.\n2. Look at it,\n   closely.")
-            expected(text = "It looks right")
+        manual("1.2-01", ManualReason.EYES) {
+            title("Looks right")
+            steps("1. Open the app.\n2. Look at it,\n   closely.")
+            expected("It looks right")
         }
 
-        manual(id = "1.2-02", reason = ManualReason.SYSTEM) {
+        manual("1.2-02", ManualReason.SYSTEM) {
             prepare("notes")
-            title(text = "Opens the note")
-            steps(text = "Open the note")
-            expected(text = "It opens")
-            launchWith(name = "SAMPLE_CRASH_TEST", value = "1")
+            title("Opens the note")
+            steps("Open the note")
+            expected("It opens")
+            launchWith("SAMPLE_CRASH_TEST", "1")
         }
     }
     private val events = mutableListOf<RunnerEvent>()
@@ -57,7 +57,7 @@ class ManagerSessionTest {
     fun `a run shows its case and steps as they come, and keeps the results`() {
         val session = session()
         session.startAutomatic()
-        send(session, RunnerEvent.Started(id = "1.1-01"), RunnerEvent.Step(text = "Click “Save”"))
+        send(session, RunnerEvent.Started("1.1-01"), RunnerEvent.Step("Click “Save”"))
 
         assertEquals(
             "1.1-01" to listOf("Click “Save”"),
@@ -71,13 +71,13 @@ class ManagerSessionTest {
         send(
             session,
             RunnerEvent.Ended(
-                result = CaseResult.Passed(id = "1.1-01", duration = 2.seconds)
+                CaseResult.Passed("1.1-01", 2.seconds)
             ),
             RunnerEvent.Ended(
-                result = CaseResult.Failed(
-                    id = "1.1-02",
-                    message = "no ghost",
-                    duration = 1.seconds,
+                CaseResult.Failed(
+                    "1.1-02",
+                    "no ghost",
+                    1.seconds,
                     steps = listOf("Expect “Ghost”")
                 )
             ),
@@ -98,17 +98,18 @@ class ManagerSessionTest {
     fun `a process that dies fails the case it was running and the report counts the rest as skipped`() {
         val session = session()
         session.startAutomatic()
-        send(session, RunnerEvent.Started(id = "1.1-01"), RunnerEvent.Step(text = "Click “Save”"))
-        end(exitCode = 137)
+        send(session, RunnerEvent.Started("1.1-01"), RunnerEvent.Step("Click “Save”"))
+        end(137)
 
         val failed = assertIs<CaseResult.Failed>(session.state.value.results["1.1-01"])
         assertEquals("the test process stopped (exit code 137)", failed.message)
         assertEquals(listOf("Click “Save”"), failed.steps)
         assertEquals(false, session.state.value.isRunning)
-        session.select(tab = ManagerTab.REPORT)
+        session.select(ManagerTab.REPORT)
 
         assertTrue(
-            session.state.value.report.contains("Automatic: 0 passed, 1 failed, 1 skipped")
+            session.state.value.report
+                .contains("Automatic: 0 passed, 1 failed, 1 skipped")
         )
     }
 
@@ -119,13 +120,13 @@ class ManagerSessionTest {
 
         send(
             session,
-            RunnerEvent.Started(id = "1.1-01"),
+            RunnerEvent.Started("1.1-01"),
             RunnerEvent.Ended(
-                result = CaseResult.Passed(id = "1.1-01", duration = 1.seconds)
+                CaseResult.Passed("1.1-01", 1.seconds)
             )
         )
 
-        end(exitCode = 1)
+        end(1)
 
         assertIs<CaseResult.Passed>(session.state.value.results["1.1-01"])
         assertIs<CaseResult.Failed>(session.state.value.results["1.1-02"])
@@ -135,8 +136,8 @@ class ManagerSessionTest {
     fun `a process that quits without saying Done is a failure even with exit code 0`() {
         val session = session()
         session.startAutomatic()
-        send(session, RunnerEvent.Started(id = "1.1-01"))
-        end(exitCode = 0)
+        send(session, RunnerEvent.Started("1.1-01"))
+        end(0)
         assertIs<CaseResult.Failed>(session.state.value.results["1.1-01"])
     }
 
@@ -144,9 +145,9 @@ class ManagerSessionTest {
     fun `a run the tester stopped fails nothing`() {
         val session = session()
         session.startAutomatic()
-        send(session, RunnerEvent.Started(id = "1.1-01"))
+        send(session, RunnerEvent.Started("1.1-01"))
         session.stopAutomatic()
-        end(exitCode = 143)
+        end(143)
         assertEquals(emptyMap(), session.state.value.results)
         assertEquals(false, session.state.value.isRunning)
     }
@@ -156,7 +157,7 @@ class ManagerSessionTest {
         val session = session()
         session.startAutomatic()
         send(session, RunnerEvent.Done)
-        end(exitCode = 0)
+        end(0)
         assertEquals(emptyMap(), session.state.value.results)
     }
 
@@ -167,10 +168,10 @@ class ManagerSessionTest {
         val log = root.resolve("run.txt")
 
         AutomaticRun(
-            log = log,
-            onEvent = {},
-            onEnd = { exitCode.complete(it) },
-            startProcess = {
+            log,
+            {},
+            { exitCode.complete(it) },
+            {
                 ProcessBuilder(java, "--no-such-option").redirectErrorStream(true).start()
             }
         ).start()
@@ -185,10 +186,10 @@ class ManagerSessionTest {
         val exitCode = CompletableFuture<Int>()
 
         AutomaticRun(
-            log = root.resolve("run.txt"),
-            onEvent = { error("The manager could not take it") },
-            onEnd = { exitCode.complete(it) },
-            startProcess = { EndedProcess(output = RunnerEvent.Done.line() + "\n") }
+            root.resolve("run.txt"),
+            { error("The manager could not take it") },
+            { exitCode.complete(it) },
+            { EndedProcess(RunnerEvent.Done.line() + "\n") }
         ).start()
 
         assertEquals(0, exitCode.get(10, TimeUnit.SECONDS))
@@ -216,7 +217,7 @@ class ManagerSessionTest {
     @Test
     fun `a manual case goes step by step to its result, and the tester's place is kept`() {
         val session = session()
-        session.select(tab = ManagerTab.MANUAL)
+        session.select(ManagerTab.MANUAL)
 
         assertEquals(
             listOf("Open the app.", "Look at it, closely."),
@@ -250,19 +251,19 @@ class ManagerSessionTest {
             reopened.state.value.let { Triple(it.tab, it.manualIndex, it.manualStep) }
         )
 
-        assertEquals(ManualAnswer.Passed(id = "1.2-01"), reopened.state.value.answers["1.2-01"])
+        assertEquals(ManualAnswer.Passed("1.2-01"), reopened.state.value.answers["1.2-01"])
     }
 
     @Test
     fun `a failed manual case keeps the note, the screenshot and the tester's last steps for the report`() {
         val session = session()
-        session.select(tab = ManagerTab.MANUAL)
+        session.select(ManagerTab.MANUAL)
         session.skip()
-        Breadcrumbs.record(step = "Editor: OnOpen")
+        Breadcrumbs.record("Editor: OnOpen")
 
         val picture = root.resolve("shot.png").also { it.writeText("png") }
 
-        session.fail(note = " the note was empty \n", screenshot = picture)
+        session.fail(" the note was empty \n", picture)
 
         assertEquals(ManagerTab.REPORT, session.state.value.tab)
 
@@ -289,19 +290,22 @@ class ManagerSessionTest {
     fun `the default folder is named after the app's QA build`() {
         assertEquals(
             "Sample QA",
-            AutoTestFolders.default(appName = "Sample").root.fileName.toString()
+            AutoTestFolders
+                .default("Sample")
+                .root.fileName
+                .toString()
         )
     }
 
     private var onEnd: (Int) -> Unit = {}
 
     private fun session() = ManagerSession(
-        suite = suite,
-        folders = folders,
-        environment = {
-            AppEnvironment(system = "Test OS", java = "21", language = "en", screen = "no screen")
+        suite,
+        folders,
+        {
+            AppEnvironment("Test OS", "21", "en", "no screen")
         },
-        startRun = { onEvent, end ->
+        { onEvent, end ->
             onEnd = end
             events.clear()
 

@@ -69,7 +69,7 @@ internal fun TreeEntryRow(
 ) {
     val menuState = remember { NotekeaContextMenuState() }
 
-    LaunchedEffect(key1 = isMenuRequested) {
+    LaunchedEffect(isMenuRequested) {
         if (isMenuRequested) {
             menuState.open()
             onMenuShown()
@@ -77,33 +77,33 @@ internal fun TreeEntryRow(
     }
 
     EntryMenuArea(
-        row = row,
-        state = state,
-        onIntent = onIntent,
-        createItems = createItems,
-        menuState = menuState,
-        onOpenByPointer = { onIntent(VaultTreeIntent.OnRowSelect(path = row.path)) }
+        row,
+        state,
+        onIntent,
+        createItems,
+        menuState,
+        { onIntent(VaultTreeIntent.OnRowSelect(row.path)) }
     ) {
         Column {
             EntryItem(
-                row = row,
-                isSelected = isSelected,
-                holdsSelection = holdsSelection,
-                isBookmarked = isBookmarked,
-                isFocused = isFocused,
-                onIntent = onIntent,
-                onFocusTree = onFocusTree,
-                draft = draft
+                row,
+                isSelected,
+                holdsSelection,
+                isBookmarked,
+                isFocused,
+                onIntent,
+                onFocusTree,
+                draft
             )
 
             draft?.error?.let {
                 Text(
-                    text = notesErrorMessage(
-                        error = it,
-                        platformConventions = state().platformConventions
+                    notesErrorMessage(
+                        it,
+                        state().platformConventions
                     ),
-                    modifier = Modifier.padding(
-                        start = NotekeaDimensions.TreeIndent * (row.depth + 1),
+                    Modifier.padding(
+                        NotekeaDimensions.TreeIndent * (row.depth + 1),
                         bottom = NotekeaDimensions.SpacingXs
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -144,20 +144,20 @@ private fun EntryItem(
 
     val looks = LocalNoteLooks.current
     val path = row.path.value
-    val icon = if (row is TreeRow.Note) looks.iconOf(path = path) else iconOf(row = row)
+    val icon = if (row is TreeRow.Note) looks.iconOf(path) else iconOf(row)
 
     // Folders are neutral; the accent marks the folders the selected entry is in, so color says where you are.
     val iconTint = when {
-        row is TreeRow.File -> fileTintOf(path = row.path)
+        row is TreeRow.File -> fileTintOf(row.path)
         holdsSelection -> MaterialTheme.colorScheme.primary
         else -> null
     }
 
     fun click() {
         val intent = when {
-            pressed.isModPressed -> VaultTreeIntent.OnRowToggle(path = row.path)
-            pressed.isShiftPressed -> VaultTreeIntent.OnRowExtend(path = row.path)
-            else -> VaultTreeIntent.OnRowClick(path = row.path)
+            pressed.isModPressed -> VaultTreeIntent.OnRowToggle(row.path)
+            pressed.isShiftPressed -> VaultTreeIntent.OnRowExtend(row.path)
+            else -> VaultTreeIntent.OnRowClick(row.path)
         }
 
         onIntent(intent)
@@ -165,26 +165,26 @@ private fun EntryItem(
     }
 
     NotekeaTreeItem(
-        label = if (row is TreeRow.Note) row.path.nameWithoutExtension else row.path.name,
+        if (row is TreeRow.Note) row.path.nameWithoutExtension else row.path.name,
         icon = icon,
         iconTint = iconTint,
         depth = row.depth,
         onClick = { click() },
         modifier = pressed.tracking().onMiddleClick {
             onIntent(
-                VaultTreeIntent.OnRowClick(path = row.path, inBackground = true)
+                VaultTreeIntent.OnRowClick(row.path, true)
             )
         },
         selected = isSelected,
         focused = isFocused && draft == null,
         isExpanded = folder?.isExpanded,
         onToggleExpanded = folder?.let {
-            { onIntent(VaultTreeIntent.OnChevronClick(path = it.path)) }
+            { onIntent(VaultTreeIntent.OnChevronClick(it.path)) }
         },
         trailingText = folder?.fileCount?.takeIf { it > 0 }?.toString(),
-        onClickLabel = stringResource(resource = clickLabelResource),
+        onClickLabel = stringResource(clickLabelResource),
         labelContent = draft?.let {
-            { RenameField(draft = it, onIntent = onIntent) }
+            { RenameField(it, onIntent) }
         },
         badge = badge
     )
@@ -194,12 +194,13 @@ private fun EntryItem(
 @Composable
 private fun BookmarkBadge() {
     Icon(
-        imageVector = NotekeaIcons.Bookmarked,
-        contentDescription = stringResource(resource = Res.string.tree_bookmarked),
-        modifier = Modifier.padding(
-            horizontal = NotekeaDimensions.SpacingXs
-        ).size(size = NotekeaDimensions.BadgeIconSize),
-        tint = NotekeaColors.bookmark
+        NotekeaIcons.Bookmarked,
+        stringResource(Res.string.tree_bookmarked),
+        Modifier
+            .padding(
+                horizontal = NotekeaDimensions.SpacingXs
+            ).size(NotekeaDimensions.BadgeIconSize),
+        NotekeaColors.bookmark
     )
 }
 
@@ -207,16 +208,16 @@ private fun BookmarkBadge() {
 private fun iconOf(row: TreeRow): ImageVector = when (row) {
     is TreeRow.Folder -> if (row.isExpanded) NotekeaIcons.FolderOpen else NotekeaIcons.Folder
     is TreeRow.Note -> NotekeaIcons.Note
-    is TreeRow.File -> fileIconOf(path = row.path)
+    is TreeRow.File -> fileIconOf(row.path)
 }
 
 @Composable
 private fun RenameField(draft: RenameDraft, onIntent: (VaultTreeIntent) -> Unit) {
     NotekeaInlineTextField(
-        value = draft.text,
-        onValueChange = { onIntent(VaultTreeIntent.OnRenameTextChange(text = it)) },
-        onSubmit = { onIntent(VaultTreeIntent.OnRenameConfirm) },
-        onCancel = { onIntent(VaultTreeIntent.OnRenameCancel) },
+        draft.text,
+        { onIntent(VaultTreeIntent.OnRenameTextChange(it)) },
+        { onIntent(VaultTreeIntent.OnRenameConfirm) },
+        { onIntent(VaultTreeIntent.OnRenameCancel) },
         isError = draft.error != null,
         onFocusLost = { onIntent(VaultTreeIntent.OnRenameConfirm) }
     )
@@ -236,21 +237,21 @@ private fun TreeEntryRowPreview() {
     }
 
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             state.rows.forEach { row ->
                 TreeEntryRow(
-                    row = row,
-                    state = { state },
-                    createItems = { emptyList() },
-                    isSelected = state.isChosen(path = row.path),
-                    holdsSelection = state.holdsSelection(row = row),
-                    isBookmarked = row.path in state.bookmarks,
-                    isFocused = false,
-                    isMenuRequested = false,
-                    onMenuShown = {},
-                    onIntent = {},
-                    onFocusTree = {},
-                    draft = state.renaming?.takeIf { it.path == row.path }
+                    row,
+                    { state },
+                    { emptyList() },
+                    state.isChosen(row.path),
+                    state.holdsSelection(row),
+                    row.path in state.bookmarks,
+                    false,
+                    false,
+                    {},
+                    {},
+                    {},
+                    state.renaming?.takeIf { it.path == row.path }
                 )
             }
         }

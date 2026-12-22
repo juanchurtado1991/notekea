@@ -15,7 +15,7 @@ public class SuiteBuilder internal constructor(
     private val automated = mutableListOf<AutomatedCase>()
     private val manual = mutableListOf<ManualCase>()
     private val dataSources = mutableListOf<Path>()
-    private var window = WindowSize(width = DEFAULT_WIDTH, height = DEFAULT_HEIGHT)
+    private var window = WindowSize(DEFAULT_WIDTH, DEFAULT_HEIGHT)
     private var diagnostics: () -> String? = { null }
     private var openDataHint: String? = null
     private var content: (@Composable (CaseFolders) -> Unit)? = null
@@ -32,7 +32,7 @@ public class SuiteBuilder internal constructor(
 
     /** The size of the window automated cases show the app in. */
     public fun window(width: Int, height: Int) {
-        window = WindowSize(width = width, height = height)
+        window = WindowSize(width, height)
     }
 
     /** What the report ends with, read when it is made: the installed app's recent log, for one. */
@@ -55,9 +55,9 @@ public class SuiteBuilder internal constructor(
     ) {
         automated.add(
             AutomatedCase(
-                id = checkedId(id = id),
-                title = title,
-                timeout = timeout,
+                checkedId(id),
+                title,
+                timeout,
                 window = window,
                 precondition = precondition,
                 body = body
@@ -68,7 +68,7 @@ public class SuiteBuilder internal constructor(
     public fun manual(id: String, reason: ManualReason, build: ManualCaseBuilder.() -> Unit) {
         manual.add(
             ManualCaseBuilder(
-                id = checkedId(id = id),
+                id = checkedId(id),
                 reason = reason,
                 language = language
             ).apply(build).build()
@@ -76,14 +76,14 @@ public class SuiteBuilder internal constructor(
     }
 
     internal fun build(): Suite = Suite(
-        appName = appName,
-        version = version,
-        language = language,
-        automated = automated.toList(),
-        manual = manual.toList(),
-        window = window,
-        dataSources = dataSources.toList(),
-        diagnostics = diagnostics,
+        appName,
+        version,
+        language,
+        automated.toList(),
+        manual.toList(),
+        window,
+        dataSources.toList(),
+        diagnostics,
         openDataHint = openDataHint,
         content = requireNotNull(content) { "The suite of $appName does not say how to launch it" }
     )

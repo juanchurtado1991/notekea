@@ -11,8 +11,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.presentation.model.TreePreviewData
 
-private const val PREVIEW_BODY =
-    "Planting starts in March.\n\n- [ ] Buy **seeds**\n- [ ] Prepare the beds #garden\n"
+private const val PREVIEW_BODY = "Planting starts in March.\n\n- [ ] Buy **seeds**\n- [ ] Prepare the beds #garden\n"
 private const val PREVIEW_HEIGHT_DP = 320
 private const val PREVIEW_WIDTH_DP = 560
 
@@ -20,7 +19,7 @@ private const val PREVIEW_WIDTH_DP = 560
 @Composable
 internal fun PreviewNoteContent(path: RelativePath?) {
     Text(
-        text = path?.nameWithoutExtension.orEmpty() + "\n\n" + PREVIEW_BODY,
+        path?.nameWithoutExtension.orEmpty() + "\n\n" + PREVIEW_BODY,
         style = MaterialTheme.typography.bodyLarge
     )
 }
@@ -29,10 +28,11 @@ internal fun PreviewNoteContent(path: RelativePath?) {
 @Composable
 private fun PreviewNoteContentPreview() {
     Box(
-        modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+        Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
     ) {
         PreviewNoteContent(
-            path = TreePreviewData.tree.notes.keys.firstOrNull()
+            TreePreviewData.tree.notes.keys
+                .firstOrNull()
         )
     }
 }

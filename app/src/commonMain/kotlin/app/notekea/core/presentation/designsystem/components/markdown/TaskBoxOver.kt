@@ -43,32 +43,31 @@ internal fun TaskBoxOver(
     onClick: () -> Unit,
     background: Color = Color.Transparent
 ) {
-    val open = layout.getBoundingBox(offset = boxStart)
-    val close = layout.getBoundingBox(offset = boxStart + 2)
+    val open = layout.getBoundingBox(boxStart)
+    val close = layout.getBoundingBox(boxStart + 2)
     val density = LocalDensity.current
     val width = with(density) { (close.right - open.left).toDp() }
     val height = with(density) { (open.bottom - open.top).toDp() }
 
     Box(
-        modifier = Modifier
+        Modifier
             .offset {
                 IntOffset(
-                    x = open.left.roundToInt(),
-                    y = open.top.roundToInt()
+                    open.left.roundToInt(),
+                    open.top.roundToInt()
                 )
-            }
-            .size(width = width, height = height)
+            }.size(width = width, height = height)
             .background(color = background)
             // The focus stays in the text, where the person was writing.
             .focusProperties { canFocus = false },
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         NotekeaCheckbox(
-            checked = isDone,
-            onClick = onClick,
-            label = stringResource(resource = Res.string.editor_task),
-            modifier = Modifier.pointerHoverIcon(icon = PointerIcon.Hand),
-            size = minOf(BOX_DP, (height.value * BOX_RATIO).roundToInt())
+            isDone,
+            onClick,
+            stringResource(Res.string.editor_task),
+            Modifier.pointerHoverIcon(PointerIcon.Hand),
+            minOf(BOX_DP, (height.value * BOX_RATIO).roundToInt())
         )
     }
 }
@@ -76,16 +75,16 @@ internal fun TaskBoxOver(
 @Preview
 @Composable
 private fun TaskBoxOverPreview() {
-    var layout by remember { mutableStateOf<TextLayoutResult?>(value = null) }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
 
     NotekeaPreviewThemes {
         Box {
             Text(
-                text = PREVIEW_TASK,
+                PREVIEW_TASK,
                 onTextLayout = { layout = it }
             )
 
-            layout?.let { TaskBoxOver(layout = it, boxStart = 0, isDone = true, onClick = {}) }
+            layout?.let { TaskBoxOver(it, 0, true, {}) }
         }
     }
 }

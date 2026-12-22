@@ -42,26 +42,26 @@ internal fun PropertiesSource(
 ) {
     val path = state.notePath ?: return
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         invalidLine?.let {
-            ErrorBanner(message = stringResource(Res.string.properties_invalid, it))
+            ErrorBanner(stringResource(Res.string.properties_invalid, it))
         }
 
         // A new field for each note, so what was typed in one note never goes to another.
         key(path) {
             PropertiesSourceField(
-                source = state.propertiesSource,
-                onEdit = {
+                state.propertiesSource,
+                {
                     onIntent(
-                        PropertyIntent.OnSourceEdit(path = path, yaml = it)
+                        PropertyIntent.OnSourceEdit(path, it)
                     )
                 },
-                onCommit = {
+                {
                     onIntent(
-                        PropertyIntent.OnSourceCommit(path = path, yaml = it)
+                        PropertyIntent.OnSourceCommit(path, it)
                     )
                 },
-                onFocusChange = onEditingChange
+                onEditingChange
             )
         }
     }
@@ -79,9 +79,9 @@ private fun PropertiesSourceField(
     onCommit: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit
 ) {
-    var text by remember { mutableStateOf(value = source) }
+    var text by remember { mutableStateOf(source) }
 
-    var isFocused by remember { mutableStateOf(value = false) }
+    var isFocused by remember { mutableStateOf(false) }
 
     LaunchedEffect(source, isFocused) {
         if (!isFocused) text = source
@@ -93,7 +93,7 @@ private fun PropertiesSourceField(
     }
 
     Box(
-        modifier = Modifier.onFocusChanged { focus ->
+        Modifier.onFocusChanged { focus ->
             if (focus.hasFocus == isFocused) return@onFocusChanged
             isFocused = focus.hasFocus
             onFocusChange(focus.hasFocus)
@@ -101,9 +101,9 @@ private fun PropertiesSourceField(
         }
     ) {
         NotekeaTextField(
-            value = text,
-            onValueChange = { edit(it) },
-            modifier = Modifier.fillMaxWidth(),
+            text,
+            { edit(it) },
+            Modifier.fillMaxWidth(),
             singleLine = false
         )
     }
@@ -113,15 +113,15 @@ private fun PropertiesSourceField(
 @Composable
 private fun PropertiesSourcePreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_SOURCE_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_SOURCE_WIDTH_DP.dp)) {
             PropertiesSource(
-                state = EditorState(
-                    notePath = EditorPreviewData.path,
+                EditorState(
+                    EditorPreviewData.path,
                     propertiesSource = PREVIEW_SOURCE
                 ),
-                onEditingChange = {},
-                onIntent = {},
-                invalidLine = 1
+                {},
+                {},
+                1
             )
         }
     }

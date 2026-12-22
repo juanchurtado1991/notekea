@@ -25,8 +25,8 @@ class PlanPathsTest {
     private val check = CheckPlanUseCase()
 
     private val notes = listOf(
-        entry(path = "Retro.md"),
-        entry(path = "Trips/Lisbon.md", metadata = tags("Road-Trip"))
+        entry("Retro.md"),
+        entry("Trips/Lisbon.md", metadata = tags("Road-Trip"))
     )
 
     private fun pathsOf(vararg steps: PlannedStep): List<List<String>> = (
@@ -35,8 +35,7 @@ class PlanPathsTest {
             notes = notes,
             openNote = null
         ) as Outcome.Success
-        )
-        .value
+    ).value
         .map { step ->
             step.notes.map { it.value }
         }
@@ -46,9 +45,9 @@ class PlanPathsTest {
         vararg fields: Pair<ActionField, String>,
         notes: List<String> = emptyList()
     ) = PlannedStep(
-        kind = kind,
-        fields = fields.toMap(),
-        notes = notes
+        kind,
+        fields.toMap(),
+        notes
     )
 
     @Test
@@ -63,34 +62,33 @@ class PlanPathsTest {
             )
         )
 
-        assertEquals(expected = listOf(listOf("Retro.md")), actual = paths)
+        assertEquals(listOf(listOf("Retro.md")), paths)
     }
 
     @Test
     fun `a later step finds a new note by its file's name, a written note, and a note after its move`() {
         val paths = pathsOf(
             step(ActionKind.CREATE_NOTE, TITLE to "Ideas?"),
-            tagged(name = "Ideas"),
+            tagged("Ideas"),
             step(ActionKind.WRITE_FROM_NOTES, TITLE to "Summary", ActionField.TEXT to "a summary"),
-            tagged(name = "Summary"),
+            tagged("Summary"),
             step(ActionKind.MOVE, ActionField.TARGET to "Archive", notes = RETRO),
-            tagged(name = "Retro"),
+            tagged("Retro"),
             step(ActionKind.RENAME, TITLE to "Retro 2026", notes = RETRO),
-            tagged(name = "Retro 2026")
+            tagged("Retro 2026")
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Ideas.md",
                 "Summary.md",
                 "archive/Retro.md",
                 "archive/Retro 2026.md"
             ),
-            actual = paths
+            paths
                 .filterIndexed { index, _ ->
                     index % 2 == 1
-                }
-                .map { it.single() }
+                }.map { it.single() }
         )
     }
 
@@ -101,7 +99,7 @@ class PlanPathsTest {
         val checked = check(
             steps = listOf(
                 step(ActionKind.RENAME, TITLE to "Retro 2026.md", notes = RETRO),
-                tagged(name = "Retro 2026"),
+                tagged("Retro 2026"),
                 step(ActionKind.RENAME, TITLE to "Lisbon: 2026?", notes = listOf("Lisbon"))
             ),
             notes = notes,
@@ -109,8 +107,8 @@ class PlanPathsTest {
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf("Retro 2026", "Retro 2026.md", "Lisbon 2026"),
-            actual = checked.value.let {
+            listOf("Retro 2026", "Retro 2026.md", "Lisbon 2026"),
+            checked.value.let {
                 listOf(
                     it[0].title,
                     it[1].notes.single().value,
@@ -129,33 +127,36 @@ class PlanPathsTest {
         )
 
         val index = paths.last()
-        assertEquals(expected = listOf("huerta/huerta.md"), actual = index)
+        assertEquals(listOf("huerta/huerta.md"), index)
     }
 
     @Test
     fun `the cards of a folder are its notes', not a document's in it nor the open note's`() {
         val checked = check(
             steps = listOf(step(ActionKind.MAKE_CARDS, ActionField.FOLDER to "Trips")),
-            notes = notes + entry(path = "Trips/Map.pdf"),
-            openNote = RelativePath(value = "Retro.md")
+            notes = notes + entry("Trips/Map.pdf"),
+            openNote = RelativePath("Retro.md")
         ) as Outcome.Success
 
-        val carded = checked.value.single().notes.map { it.value }
-        assertEquals(expected = listOf("Trips/Lisbon.md"), actual = carded)
+        val carded = checked.value
+            .single()
+            .notes
+            .map { it.value }
+        assertEquals(listOf("Trips/Lisbon.md"), carded)
     }
 
     @Test
     fun `a folder of more notes than a change's cards take is asked of a part`() {
-        val many = (1..11).map { entry(path = "Big/Note $it.md") }
+        val many = (1..11).map { entry("Big/Note $it.md") }
 
         val checked = check(
-            steps = listOf(step(ActionKind.MAKE_CARDS, ActionField.FOLDER to "Big")),
-            notes = many,
-            openNote = null
+            listOf(step(ActionKind.MAKE_CARDS, ActionField.FOLDER to "Big")),
+            many,
+            null
         )
 
-        val expected = Outcome.Failure(error = ActionProblem.TooManyNotes(count = 11, most = 10))
-        assertEquals(expected = expected, actual = checked)
+        val expected = Outcome.Failure(ActionProblem.TooManyNotes(11, 10))
+        assertEquals(expected, checked)
     }
 
     private fun tagged(name: String) = step(
@@ -176,32 +177,35 @@ class PlanPathsTest {
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf("road-trip", "Trips/Lisbon.md"),
-            actual = listOf(
+            listOf("road-trip", "Trips/Lisbon.md"),
+            listOf(
                 checked.value.first().tag,
-                checked.value.last().notes.single().value
+                checked.value
+                    .last()
+                    .notes
+                    .single()
+                    .value
             )
         )
     }
 
     @Test
     fun `tasks that read alike and differ are several, identical lines one, and Markdown is no word`() {
-        val written =
-            listOf("Call mom", "Call dentist", "Water plants", "Water plants", "Pay **rent**")
+        val written = listOf("Call mom", "Call dentist", "Water plants", "Water plants", "Pay **rent**")
 
         val tasks = written.map {
-            NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+            NoteTask(0, 0, it, false)
         }
 
         assertEquals(
-            expected = listOf<Any>(
-                TaskMatch.Several(texts = listOf("Call mom", "Call dentist")),
-                TaskMatch.One(task = tasks[2]),
-                TaskMatch.One(task = tasks[4]),
+            listOf<Any>(
+                TaskMatch.Several(listOf("Call mom", "Call dentist")),
+                TaskMatch.One(tasks[2]),
+                TaskMatch.One(tasks[4]),
                 TaskMatch.None
             ),
-            actual = listOf("call", "water plants", "Pay rent 📅 2027-01-05", "gym").map {
-                TaskMatch.of(tasks = tasks, wanted = it)
+            listOf("call", "water plants", "Pay rent 📅 2027-01-05", "gym").map {
+                TaskMatch.of(tasks, it)
             }
         )
     }
@@ -209,23 +213,23 @@ class PlanPathsTest {
     @Test
     fun `words cut inside another word never name a task or a line`() {
         val tasks = listOf("Steak", "Recall invoice", "Brew tea").map {
-            NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+            NoteTask(0, 0, it, false)
         }
 
         val lines = listOf("Current balance: 40", "- Pay rent")
 
         assertEquals(
-            expected = listOf<Any>(
-                TaskMatch.One(task = tasks[2]),
+            listOf<Any>(
+                TaskMatch.One(tasks[2]),
                 TaskMatch.None,
-                LineMatch.One(at = 1, line = "- Pay rent"),
+                LineMatch.One(1, "- Pay rent"),
                 LineMatch.None
             ),
-            actual = listOf(
-                TaskMatch.of(tasks = tasks, wanted = "tea"),
-                TaskMatch.of(tasks = tasks, wanted = "call"),
-                LineMatch.of(lines = lines, wanted = "rent"),
-                LineMatch.of(lines = lines, wanted = "bal")
+            listOf(
+                TaskMatch.of(tasks, "tea"),
+                TaskMatch.of(tasks, "call"),
+                LineMatch.of(lines, "rent"),
+                LineMatch.of(lines, "bal")
             )
         )
     }
@@ -234,12 +238,12 @@ class PlanPathsTest {
     // extension inside the brackets ("[[Arepas.md]]") was looked for as written, and no note was found.
     @Test
     fun `a name the model writes as a wiki link is the note it links to`() {
-        val names = VaultNames(notes = listOf(entry(path = "Recipes/Arepas.md")), openNote = null)
+        val names = VaultNames(listOf(entry("Recipes/Arepas.md")), null)
 
         assertEquals(
-            expected = List(size = 3) { "Recipes/Arepas.md" },
-            actual = listOf("[[Arepas]]", "[[Arepas|mine]]", "[[Arepas.md]]").map {
-                runCatching { names.noteOf(name = it).value }.getOrNull()
+            List(3) { "Recipes/Arepas.md" },
+            listOf("[[Arepas]]", "[[Arepas|mine]]", "[[Arepas.md]]").map {
+                runCatching { names.noteOf(it).value }.getOrNull()
             }
         )
     }
@@ -248,19 +252,19 @@ class PlanPathsTest {
     @Test
     fun `a name split or joined by the model is the one note of the same letters, and two such notes are none`() {
         val names = VaultNames(
-            notes = listOf("Projects/Payouts v2.md", "Ideas/A B.md", "Ideas/AB.md").map {
-                entry(path = it)
+            listOf("Projects/Payouts v2.md", "Ideas/A B.md", "Ideas/AB.md").map {
+                entry(it)
             },
-            openNote = null
+            null
         )
 
         val found = listOf("Projects/Payout s v2", "Payout s v2", "a-b").map {
-            runCatching { names.noteOf(name = it).value }.getOrNull()
+            runCatching { names.noteOf(it).value }.getOrNull()
         }
 
         assertEquals(
-            expected = listOf("Projects/Payouts v2.md", "Projects/Payouts v2.md", null),
-            actual = found
+            listOf("Projects/Payouts v2.md", "Projects/Payouts v2.md", null),
+            found
         )
     }
 

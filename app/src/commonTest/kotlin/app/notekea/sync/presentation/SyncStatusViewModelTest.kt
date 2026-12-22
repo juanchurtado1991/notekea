@@ -21,73 +21,72 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
 
     // The smoke of 4.2-02: the conflict copy is itself an edit, so the vault syncs again while the banner shows.
     @Test
-    fun `a conflict stays on the banner and under review while the vault syncs again`() =
-        runTest(testDispatcher) {
-            store.texts[PLAN] = "theirs"
-            store.texts[RelativePath(value = "Plan (conflict).md")] = "mine"
+    fun `a conflict stays on the banner and under review while the vault syncs again`() = runTest(testDispatcher) {
+        store.texts[PLAN] = "theirs"
+        store.texts[RelativePath("Plan (conflict).md")] = "mine"
 
-            val viewModel = SyncStatusViewModel(
-                vaultPath = VAULT,
-                engines = VaultSyncs { sync },
-                noteContentStore = store
+        val viewModel = SyncStatusViewModel(
+            VAULT,
+            VaultSyncs { sync },
+            store
+        )
+
+        sync.status.value = SyncStatus.Conflict(listOf(PLAN))
+        advanceUntilIdle()
+
+        viewModel.onIntent(SyncStatusIntent.OnReview(PLAN))
+        sync.status.value = SyncStatus.Syncing
+        advanceUntilIdle()
+        val whileSyncing = viewModel.state.value
+
+        viewModel.onIntent(SyncStatusIntent.OnChoose(ConflictChoice.MINE))
+        sync.status.value = SyncStatus.UpToDate
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Any?>(
+                listOf(PLAN),
+                ConflictReview(PLAN, "mine", "theirs"),
+                emptyList<RelativePath>(),
+                null,
+                listOf("start", "resolve Plan.md MINE")
+            ),
+            listOf(
+                whileSyncing.conflicts,
+                whileSyncing.review,
+                viewModel.state.value.conflicts,
+                viewModel.state.value.review,
+                sync.calls
             )
-
-            sync.status.value = SyncStatus.Conflict(notes = listOf(PLAN))
-            advanceUntilIdle()
-
-            viewModel.onIntent(intent = SyncStatusIntent.OnReview(note = PLAN))
-            sync.status.value = SyncStatus.Syncing
-            advanceUntilIdle()
-            val whileSyncing = viewModel.state.value
-
-            viewModel.onIntent(intent = SyncStatusIntent.OnChoose(choice = ConflictChoice.MINE))
-            sync.status.value = SyncStatus.UpToDate
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = listOf<Any?>(
-                    listOf(PLAN),
-                    ConflictReview(note = PLAN, mine = "mine", theirs = "theirs"),
-                    emptyList<RelativePath>(),
-                    null,
-                    listOf("start", "resolve Plan.md MINE")
-                ),
-                actual = listOf(
-                    whileSyncing.conflicts,
-                    whileSyncing.review,
-                    viewModel.state.value.conflicts,
-                    viewModel.state.value.review,
-                    sync.calls
-                )
-            )
-        }
+        )
+    }
 
     // The code review of 2026-11-22: the files left out of the repository for their size are named in a dialog.
     @Test
     fun `the files left out for their size show until OK, which tells the engine they were read`() =
         runTest(testDispatcher) {
             val viewModel = SyncStatusViewModel(
-                vaultPath = VAULT,
-                engines = VaultSyncs { sync },
-                noteContentStore = store
+                VAULT,
+                VaultSyncs { sync },
+                store
             )
 
             sync.leftOut.value = listOf(FILM)
             advanceUntilIdle()
             val shown = viewModel.state.value.leftOut
 
-            viewModel.onIntent(intent = SyncStatusIntent.OnLeftOutDismiss)
+            viewModel.onIntent(SyncStatusIntent.OnLeftOutDismiss)
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf(listOf(FILM), emptyList(), listOf("start", "acknowledge")),
-                actual = listOf(shown, viewModel.state.value.leftOut, sync.calls)
+                listOf(listOf(FILM), emptyList(), listOf("start", "acknowledge")),
+                listOf(shown, viewModel.state.value.leftOut, sync.calls)
             )
         }
 
     private companion object {
         const val VAULT = "/vaults/Notes"
-        val PLAN = RelativePath(value = "Plan.md")
-        val FILM = RelativePath(value = "Videos/Film.mp4")
+        val PLAN = RelativePath("Plan.md")
+        val FILM = RelativePath("Videos/Film.mp4")
     }
 }

@@ -25,14 +25,14 @@ internal class RequestReader(
         val messages = task.split(PastedText.GOES_ON).reversed()
 
         val read = messages.map { message ->
-            readOf(said = PastedText.wordsOf(request = message)) ?: return null
+            readOf(PastedText.wordsOf(message)) ?: return null
         }
 
         val changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty()
 
         return Asked(
-            web = read.firstOrNull { it.isWeb }?.web.orEmpty(),
-            changes = changes,
+            read.firstOrNull { it.isWeb }?.web.orEmpty(),
+            changes,
             earlier = read.flatMap { it.changes }.toSet() - changes,
             // The newest message's own: the length the one before asked was of its answer.
             short = read.first().short,
@@ -40,52 +40,51 @@ internal class RequestReader(
             timed = read
                 .map { it.time }
                 .filter { it.isNotEmpty() }
-                .joinToString(separator = " "),
+                .joinToString(" "),
             place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty()
         )
     }
 
     private suspend fun readOf(said: String): Asked? {
         val fields = ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = RequestPrompt.of(said = said),
-            maxTokens = llmEngine.countTokens(text = RequestPrompt.longestOf(said = said)),
-            schema = RequestPrompt.SCHEMA
+            llmEngine,
+            modelJson,
+            RequestPrompt.of(said),
+            llmEngine.countTokens(RequestPrompt.longestOf(said)),
+            RequestPrompt.SCHEMA
         ) ?: return null
 
         val changes = fields[RequestPrompt.CHANGES].orEmpty().lines()
 
         return Asked(
-            web = copiedOf(
+            copiedOf(
                 words = fields[RequestPrompt.WEB],
                 said = said
             ),
-            changes = AskedChange
+            AskedChange
                 .entries
                 .filter {
                     it.written in changes
-                }
-                .toSet(),
-            short = copiedOf(
-                said = said,
-                words = fields[RequestPrompt.SHORT]
+                }.toSet(),
+            copiedOf(
+                said,
+                fields[RequestPrompt.SHORT]
             ),
-            time = copiedOf(
-                said = said,
-                words = fields[RequestPrompt.WHEN]
+            copiedOf(
+                said,
+                fields[RequestPrompt.WHEN]
             ),
             place = copiedOf(
-                said = said,
-                words = fields[RequestPrompt.PLACE]
+                said,
+                fields[RequestPrompt.PLACE]
             )
         )
     }
 
     // The words the model copied, when the person wrote them.
     private fun copiedOf(said: String, words: String?): String = CopiedWords.of(
-        words = words.orEmpty(),
-        text = said,
-        copy = CopiedWords.Copy.FOLDED
+        words.orEmpty(),
+        said,
+        CopiedWords.Copy.FOLDED
     )
 }

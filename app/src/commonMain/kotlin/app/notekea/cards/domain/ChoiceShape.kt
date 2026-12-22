@@ -11,7 +11,7 @@ object ChoiceShape {
 
     fun isAlike(wrong: String, right: String): Boolean {
         val isNumbered = wrong.any { it.isDigit() } == right.any { it.isDigit() }
-        val (fewer, more) = listOf(wordsOf(text = wrong), wordsOf(text = right)).sorted()
+        val (fewer, more) = listOf(wordsOf(wrong), wordsOf(right)).sorted()
         return isNumbered && more <= fewer * MOST_TIMES + SPARE_WORDS
     }
 

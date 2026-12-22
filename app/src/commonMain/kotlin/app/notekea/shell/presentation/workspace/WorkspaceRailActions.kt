@@ -15,25 +15,25 @@ internal fun railActionsOf(
     suggestionCount: () -> Int,
     dueCards: () -> Int
 ) = SidebarRailActions(
-    onSearch = onSearch,
-    onQuery = {
-        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.QUERY))
+    onSearch,
+    {
+        viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.QUERY))
     },
-    onTasks = {
-        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.TASKS))
+    {
+        viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.TASKS))
     },
-    onStudy = {
-        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.STUDY))
+    {
+        viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.STUDY))
     },
-    onCharts = {
-        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.CHARTS))
+    {
+        viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.CHARTS))
     },
-    onSuggestions = {
-        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.SUGGESTIONS))
+    {
+        viewModels.workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.SUGGESTIONS))
     },
-    suggestionCount = suggestionCount,
-    dueCards = dueCards,
-    onSidePanelToggle = { sidePanel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle) },
-    onSwitchVault = onSwitchVault,
-    onSettings = { onDialog(WindowDialog.SETTINGS) }
+    suggestionCount,
+    dueCards,
+    { sidePanel.onIntent(WorkspaceIntent.OnSidePanelToggle) },
+    onSwitchVault,
+    { onDialog(WindowDialog.SETTINGS) }
 )

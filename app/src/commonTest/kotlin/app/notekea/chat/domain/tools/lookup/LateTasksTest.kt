@@ -19,24 +19,24 @@ import kotlin.test.assertEquals
  */
 class LateTasksTest {
     private val runner = FakeActionRunner()
-    private val today = CalendarDate(year = 2026, month = 12, day = 12)
+    private val today = CalendarDate(2026, 12, 12)
 
     @Test
     fun `tasks from today keep the late ones, tasks from another day do not`() = runTest {
         runner.found = FoundNotes(
             isTasks = true,
             rows = listOf(
-                row(text = "write the announcement", day = LATE),
-                row(text = "renew the passport", day = NEXT)
+                row("write the announcement", LATE),
+                row("renew the passport", NEXT)
             )
         )
 
-        val fromToday = keptOf(from = "2026-12-12")
-        val fromJanuary = keptOf(from = "2027-01-01")
+        val fromToday = keptOf("2026-12-12")
+        val fromJanuary = keptOf("2027-01-01")
 
         assertEquals(
-            expected = listOf(2, 1),
-            actual = listOf(fromToday, fromJanuary)
+            listOf(2, 1),
+            listOf(fromToday, fromJanuary)
         )
     }
 
@@ -48,17 +48,17 @@ class LateTasksTest {
         runner.found = FoundNotes(
             isTasks = true,
             rows = listOf(
-                row(text = "write the announcement", day = LATE),
-                row(text = "renew the passport", day = NEXT),
-                row(text = "water the plants", day = null)
+                row("write the announcement", LATE),
+                row("renew the passport", NEXT),
+                row("water the plants", null)
             )
         )
 
-        val said = saidOf(from = "2026-12-12", to = "2026-12-12")
+        val said = saidOf("2026-12-12", "2026-12-12")
 
         assertEquals(
-            expected = true,
-            actual = "(Left out: 1 open task with no date, 1 dated outside it." in said
+            true,
+            "(Left out: 1 open task with no date, 1 dated outside it." in said
         )
     }
 
@@ -69,29 +69,29 @@ class LateTasksTest {
         runner.found = FoundNotes(
             isTasks = true,
             rows = listOf(
-                row(text = "write the announcement", day = LATE),
-                row(text = "call the printer", day = WEEK_AHEAD),
-                row(text = "water the plants", day = null)
+                row("write the announcement", LATE),
+                row("call the printer", WEEK_AHEAD),
+                row("water the plants", null)
             )
         )
 
         val pending = saidOf(
-            from = "2026-12-12",
-            to = "2026-12-12",
-            task = "q tareas tengo pendientes?",
-            time = ""
+            "2026-12-12",
+            "2026-12-12",
+            "q tareas tengo pendientes?",
+            ""
         )
 
         val nextWeek = saidOf(
-            from = "2026-12-14",
-            to = "2026-12-20",
-            task = "what is due next week?",
-            time = "next week"
+            "2026-12-14",
+            "2026-12-20",
+            "what is due next week?",
+            "next week"
         )
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(pending, nextWeek).map { said ->
+            listOf(true, false),
+            listOf(pending, nextWeek).map { said ->
                 "water the plants" in said
             }
         )
@@ -99,9 +99,9 @@ class LateTasksTest {
 
     // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
-        val said = saidOf(from = from, to = "2027-12-31")
-        if (said.startsWith(prefix = "No open task")) return 0
-        return said.lines().count { it.startsWith(prefix = "- ") }
+        val said = saidOf(from, "2027-12-31")
+        if (said.startsWith("No open task")) return 0
+        return said.lines().count { it.startsWith("- ") }
     }
 
     private suspend fun saidOf(
@@ -111,34 +111,34 @@ class LateTasksTest {
         time: String = "con fecha"
     ): String {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = emptyList(),
-            task = task,
-            openNote = null,
-            today = today,
-            reading = Asked(web = "", changes = emptySet(), time = time)
+            VAULT,
+            emptyList(),
+            task,
+            null,
+            today,
+            reading = Asked("", emptySet(), time = time)
         )
 
         return TasksTool(actionRunner = runner)
             .run(
-                call = ToolCall(
-                    name = TasksTool.NAME,
-                    arguments = mapOf("from" to from, "to" to to)
+                ToolCall(
+                    TasksTool.NAME,
+                    mapOf("from" to from, "to" to to)
                 ),
-                context = context
+                context
             ).forModel
     }
 
     private fun row(text: String, day: CalendarDate?) = FoundRow(
-        note = RelativePath(value = "Projects/Launch.md"),
-        cells = listOf(text),
+        RelativePath("Projects/Launch.md"),
+        listOf(text),
         due = null,
         date = day
     )
 
     private companion object {
-        val LATE = CalendarDate(year = 2026, month = 10, day = 30)
-        val NEXT = CalendarDate(year = 2027, month = 2, day = 3)
-        val WEEK_AHEAD = CalendarDate(year = 2026, month = 12, day = 16)
+        val LATE = CalendarDate(2026, 10, 30)
+        val NEXT = CalendarDate(2027, 2, 3)
+        val WEEK_AHEAD = CalendarDate(2026, 12, 16)
     }
 }

@@ -7,10 +7,10 @@ import kotlin.test.assertEquals
 /** The memory's line for the option the person chose: the note it names, never another of the same name. */
 class RememberingTest {
     private val remembering = Remembering(
-        said = "the budget",
-        notes = listOf(
-            RelativePath(value = "Work/Budget 2026.md"),
-            RelativePath(value = "Home/Budget 2026.md")
+        "the budget",
+        listOf(
+            RelativePath("Work/Budget 2026.md"),
+            RelativePath("Home/Budget 2026.md")
         )
     )
 
@@ -18,10 +18,10 @@ class RememberingTest {
     @Test
     fun `an option that names one of two notes of a name by its folder remembers that one, a bare name none`() {
         assertEquals(
-            expected = listOf("\"the budget\" is [[Home/Budget 2026]]", null),
-            actual = listOf(
-                remembering.lineFor(option = "Home/Budget 2026 (the household one)"),
-                remembering.lineFor(option = "Budget 2026, the one I use")
+            listOf("\"the budget\" is [[Home/Budget 2026]]", null),
+            listOf(
+                remembering.lineFor("Home/Budget 2026 (the household one)"),
+                remembering.lineFor("Budget 2026, the one I use")
             )
         )
     }

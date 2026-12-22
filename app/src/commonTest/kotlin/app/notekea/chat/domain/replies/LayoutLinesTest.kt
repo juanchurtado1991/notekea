@@ -11,17 +11,17 @@ import kotlin.test.assertEquals
  */
 class LayoutLinesTest {
     private val notes = listOf(
-        entry(path = "Books/Reading list.md"),
-        entry(path = "Templates/Daily.md"),
-        entry(path = "Projects/Notekea launch.md"),
-        entry(path = "Home.md"),
-        entry(path = "Journal/Daily/2026-10-21.md"),
-        entry(path = "Journal/Daily/2026-10-20.md"),
-        entry(path = "Meetings/Offsite (2026).md"),
-        entry(path = "Meetings/2026-10-21 Kickoff.md"),
-        entry(path = "Guides/Properties.md"),
-        entry(path = "Meetings/Vendor call.md"),
-        entry(path = "Templates/Meeting.md")
+        entry("Books/Reading list.md"),
+        entry("Templates/Daily.md"),
+        entry("Projects/Notekea launch.md"),
+        entry("Home.md"),
+        entry("Journal/Daily/2026-10-21.md"),
+        entry("Journal/Daily/2026-10-20.md"),
+        entry("Meetings/Offsite (2026).md"),
+        entry("Meetings/2026-10-21 Kickoff.md"),
+        entry("Guides/Properties.md"),
+        entry("Meetings/Vendor call.md"),
+        entry("Templates/Meeting.md")
     )
 
     @Test
@@ -50,10 +50,10 @@ class LayoutLinesTest {
             "* Move Meetings/Offsite (2026) to Archive",
             "* Move: 2026-10-20 to Journal/Daily",
             "* New Dashboard folder: Home"
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "* Keep: Books",
                 "* Move: Notekea launch to a new Work folder",
                 "* Move: Home to a Dashboard folder",
@@ -66,8 +66,8 @@ class LayoutLinesTest {
                 "* Vendor call: Archive/Meetings",
                 "* Move Meetings/Offsite (2026) to Archive",
                 "* New Dashboard folder: Home"
-            ).joinToString(separator = "\n"),
-            actual = LayoutLines(notes = notes).kept(text = answer)
+            ).joinToString("\n"),
+            LayoutLines(notes = notes).kept(answer)
         )
     }
 }

@@ -15,10 +15,10 @@ class PageAddressTest {
         )
 
         assertEquals(
-            expected = listOf(setOf("site.com/docs/setup"), "/Docs/Setup"),
-            actual = listOf(
-                written.map { PageAddress.keyOf(address = it) }.toSet(),
-                PageAddress.keyOf(address = "/Docs/Setup/index.html", isCaseKept = true)
+            listOf(setOf("site.com/docs/setup"), "/Docs/Setup"),
+            listOf(
+                written.map { PageAddress.keyOf(it) }.toSet(),
+                PageAddress.keyOf("/Docs/Setup/index.html", true)
             )
         )
     }
@@ -28,10 +28,10 @@ class PageAddressTest {
     @Test
     fun `a section lists a page once, with or without its index and last slash`() {
         val links = SectionLinks.within(
-            url = "https://site.com/docs",
-            candidates = listOf("https://site.com/docs/setup/", "https://site.com/docs/setup/index/")
+            "https://site.com/docs",
+            listOf("https://site.com/docs/setup/", "https://site.com/docs/setup/index/")
         )
 
-        assertEquals(expected = listOf("https://site.com/docs/setup/"), actual = links.urls)
+        assertEquals(listOf("https://site.com/docs/setup/"), links.urls)
     }
 }

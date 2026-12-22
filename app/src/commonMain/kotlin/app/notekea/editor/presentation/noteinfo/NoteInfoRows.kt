@@ -47,20 +47,20 @@ private const val PREVIEW_WIDTH_DP = 300
  */
 @Composable
 internal fun NoteInfoRows(info: NoteInfo) {
-    Column(modifier = Modifier.padding(bottom = NotekeaDimensions.SpacingS)) {
-        info.stats?.let { StatsRows(stats = it) }
+    Column(Modifier.padding(bottom = NotekeaDimensions.SpacingS)) {
+        info.stats?.let { StatsRows(it) }
 
         info.createdAt?.let {
             InfoRow(
-                label = stringResource(resource = Res.string.note_info_created),
-                value = readableDate(date = it.date)
+                stringResource(Res.string.note_info_created),
+                readableDate(it.date)
             )
         }
 
         info.modifiedAt?.let {
             InfoRow(
-                label = stringResource(resource = Res.string.note_info_modified),
-                value = readableMoment(moment = it)
+                stringResource(Res.string.note_info_modified),
+                readableMoment(it)
             )
         }
     }
@@ -69,31 +69,31 @@ internal fun NoteInfoRows(info: NoteInfo) {
 @Composable
 private fun StatsRows(stats: NoteStats) {
     InfoRow(
-        label = stringResource(resource = Res.string.note_info_words),
-        value = stats.words.toString()
+        stringResource(Res.string.note_info_words),
+        stats.words.toString()
     )
 
     InfoRow(
-        label = stringResource(resource = Res.string.note_info_reading),
-        value = stringResource(Res.string.note_info_reading_minutes, stats.readingMinutes)
+        stringResource(Res.string.note_info_reading),
+        stringResource(Res.string.note_info_reading_minutes, stats.readingMinutes)
     )
 
     InfoRow(
-        label = stringResource(resource = Res.string.note_info_links),
-        value = stats.links.toString(),
-        isMuted = stats.links == 0
+        stringResource(Res.string.note_info_links),
+        stats.links.toString(),
+        stats.links == 0
     )
 
     InfoRow(
-        label = stringResource(resource = Res.string.note_info_tags),
-        value = stats.tags.toString(),
-        isMuted = stats.tags == 0
+        stringResource(Res.string.note_info_tags),
+        stats.tags.toString(),
+        stats.tags == 0
     )
 
     if (stats.tasks > 0) {
         InfoRow(
-            label = stringResource(resource = Res.string.note_info_tasks),
-            value = stringResource(Res.string.note_info_tasks_value, stats.doneTasks, stats.tasks),
+            stringResource(Res.string.note_info_tasks),
+            stringResource(Res.string.note_info_tasks_value, stats.doneTasks, stats.tasks),
             progress = stats.doneTasks.toFloat() / stats.tasks
         )
     }
@@ -113,37 +113,37 @@ private fun InfoRow(
     val colors = MaterialTheme.colorScheme
 
     val valueColor = if (isMuted) {
-        colors.onSurfaceVariant.copy(alpha = MUTED_ALPHA)
+        colors.onSurfaceVariant.copy(MUTED_ALPHA)
     } else {
         colors.onSurface
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = NotekeaDimensions.SpacingM,
-            vertical = INFO_ROW_PADDING_DP.dp
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingM,
+            INFO_ROW_PADDING_DP.dp
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = label,
-            modifier = Modifier.width(width = INFO_LABEL_WIDTH_DP.dp),
+            label,
+            Modifier.width(INFO_LABEL_WIDTH_DP.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
 
-        Text(text = value, style = MaterialTheme.typography.bodySmall, color = valueColor)
+        Text(value, style = MaterialTheme.typography.bodySmall, color = valueColor)
 
         if (progress != null) {
             LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
+                { progress },
+                Modifier
                     .padding(start = NotekeaDimensions.SpacingS)
                     .width(width = PROGRESS_WIDTH_DP.dp)
-                    .height(height = PROGRESS_HEIGHT_DP.dp),
-                color = colors.primary,
-                trackColor = colors.surfaceVariant,
+                    .height(PROGRESS_HEIGHT_DP.dp),
+                colors.primary,
+                colors.surfaceVariant,
                 drawStopIndicator = {}
             )
         }
@@ -154,8 +154,8 @@ private fun InfoRow(
 @Composable
 private fun NoteInfoRowsPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NoteInfoRows(info = EditorPreviewData.info)
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
+            NoteInfoRows(EditorPreviewData.info)
         }
     }
 }

@@ -18,11 +18,10 @@ class EngineModelReadinessSource(
     private val models: ActiveModelStore,
     private val installer: ModelInstaller
 ) : ModelReadinessSource {
-    override fun observe(): Flow<ModelReadiness> =
-        merge(flowOf(Unit), modelChangesOf(models = models, installer = installer)).map {
-            when (val ready = llmEngine.readiness()) {
-                is Outcome.Success -> ModelReadiness.READY
-                is Outcome.Failure -> ModelReadiness.of(error = ready.error)
-            }
+    override fun observe(): Flow<ModelReadiness> = merge(flowOf(Unit), modelChangesOf(models, installer)).map {
+        when (val ready = llmEngine.readiness()) {
+            is Outcome.Success -> ModelReadiness.READY
+            is Outcome.Failure -> ModelReadiness.of(ready.error)
         }
+    }
 }

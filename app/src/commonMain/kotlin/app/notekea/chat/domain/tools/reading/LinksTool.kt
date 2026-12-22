@@ -25,7 +25,7 @@ class LinksTool(
     private val linkFinder: LinkFinder,
     actionRunner: ActionRunner
 ) : ChatTool {
-    private val foundRows = FoundRows(actionRunner = actionRunner)
+    private val foundRows = FoundRows(actionRunner)
 
     override val name = NAME
 
@@ -34,37 +34,37 @@ class LinksTool(
             "vault's broken links: the links that lead to no note."
 
     override val arguments = listOf(
-        ToolArgument(name = NOTE, isRequired = false)
+        ToolArgument(NOTE, false)
     )
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
-        val named = call.text(name = NOTE)
-        return context.pathOf(name = named) ?: named
+        val named = call.text(NOTE)
+        return context.pathOf(named) ?: named
     }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val name = call.text(name = NOTE)
+        val name = call.text(NOTE)
 
         if (name.isBlank()) {
             return foundRows.of(
-                step = ActionStep(kind = ActionKind.LIST_BROKEN_LINKS),
-                context = context
+                ActionStep(ActionKind.LIST_BROKEN_LINKS),
+                context
             )
         }
 
-        val path = context.lookedNamed(name = name)
-            ?: return ToolResult(forModel = "links \"$name\": no note of that name.")
+        val path = context.lookedNamed(name)
+            ?: return ToolResult("links \"$name\": no note of that name.")
 
         val notes = context.notes.filter { it.file.path.isMarkdown }
-        val resolver = LinkResolver(notePaths = notes.map { it.file.path })
+        val resolver = LinkResolver(notes.map { it.file.path })
 
         val linked = noteTextCache
             .textsOf(vaultPath = context.vaultPath, notes = notes)
             .mapValues { (source, text) ->
                 linkFinder
                     .find(markdown = text.body)
-                    .mapNotNull { resolver.closest(link = it, source = source) }
+                    .mapNotNull { resolver.closest(it, source) }
                     .distinct()
             }
 
@@ -73,13 +73,12 @@ class LinksTool(
         val from = linked
             .filter { (source, targets) ->
                 source != path && path in targets
-            }
-            .keys
+            }.keys
             .sortedBy { it.value }
 
         return ToolResult(
-            forModel = "links \"${path.nameWithoutExtension}\":\n" +
-                "It links to: ${namesOf(notes = to)}\nLinked from: ${namesOf(notes = from)}"
+            "links \"${path.nameWithoutExtension}\":\n" +
+                "It links to: ${namesOf(to)}\nLinked from: ${namesOf(from)}"
         )
     }
 

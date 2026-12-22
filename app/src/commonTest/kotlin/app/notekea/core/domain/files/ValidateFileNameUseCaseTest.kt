@@ -8,12 +8,11 @@ class ValidateFileNameUseCaseTest {
 
     @Test
     fun `names that cannot be a file or folder on every system are rejected`() {
-        val invalid =
-            listOf("", ".", "..", "a/b", "a\\b", "a:b", "a*b", "a?b", "a\"b", "a<b", "a>b", "a|b")
+        val invalid = listOf("", ".", "..", "a/b", "a\\b", "a:b", "a*b", "a?b", "a\"b", "a<b", "a>b", "a|b")
 
         assertEquals(
-            expected = emptyList(),
-            actual = invalid.filter { validateFileName(name = it) }
+            emptyList(),
+            invalid.filter { validateFileName(it) }
         )
     }
 
@@ -22,9 +21,9 @@ class ValidateFileNameUseCaseTest {
         val longest = "é".repeat(n = 127) + "a"
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf(longest, longest + "a", "é".repeat(n = 128)).map {
-                validateFileName(name = it)
+            listOf(true, false, false),
+            listOf(longest, longest + "a", "é".repeat(128)).map {
+                validateFileName(it)
             }
         )
     }
@@ -34,8 +33,8 @@ class ValidateFileNameUseCaseTest {
         val valid = listOf("My Notes", "Café con leche", "2026-10-24", ".hidden", "v1.2", "a..b")
 
         assertEquals(
-            expected = valid,
-            actual = valid.filter { validateFileName(name = it) }
+            valid,
+            valid.filter { validateFileName(it) }
         )
     }
 }

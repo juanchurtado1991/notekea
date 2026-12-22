@@ -25,41 +25,47 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
             val attachmentStore = FakeAttachmentStore()
 
             val viewModel = FilesSettingsViewModel(
-                reader = FakeVaultSettingsReader(
-                    attachmentFolder = "Assets",
-                    dailyNotes = DailyNoteSettings(
-                        folder = "Journal",
-                        format = "YYYY-MM-DD",
-                        template = null
+                FakeVaultSettingsReader(
+                    "Assets",
+                    DailyNoteSettings(
+                        "Journal",
+                        "YYYY-MM-DD",
+                        null
                     )
                 ),
-                writer = writer,
-                attachmentStore = attachmentStore,
-                localCalendar = FakeLocalCalendar(),
-                clock = Clock.System,
-                vaultPath = "/home/ana/Notes"
+                writer,
+                attachmentStore,
+                FakeLocalCalendar(),
+                Clock.System,
+                "/home/ana/Notes"
             )
 
             advanceUntilIdle()
             val shown = viewModel.state.value
 
             "files/img".forEachIndexed { index, _ ->
-                viewModel.onIntent(intent = FilesSettingsIntent.OnAttachmentsChange(folder = "files/img".take(n = index + 1)))
+                viewModel.onIntent(
+                    FilesSettingsIntent.OnAttachmentsChange(
+                        "files/img".take(
+                            index + 1
+                        )
+                    )
+                )
             }
 
             advanceUntilIdle()
             writer.fails = true
-            viewModel.onIntent(intent = FilesSettingsIntent.OnTemplatesFolderChange(folder = "Templates"))
+            viewModel.onIntent(FilesSettingsIntent.OnTemplatesFolderChange("Templates"))
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     "Assets",
                     "Journal",
                     listOf("app.json attachmentFolderPath=files/img"),
                     true
                 ),
-                actual = listOf(
+                listOf(
                     shown.attachments,
                     shown.dailyFolder,
                     writer.written,
@@ -73,54 +79,53 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
         val writer = FakeVaultSettingsWriter()
 
         val viewModel = FilesSettingsViewModel(
-            reader = FakeVaultSettingsReader(),
-            writer = writer,
-            attachmentStore = FakeAttachmentStore(),
-            localCalendar = FakeLocalCalendar(),
-            clock = Clock.System,
-            vaultPath = "/home/ana/Notes"
+            FakeVaultSettingsReader(),
+            writer,
+            FakeAttachmentStore(),
+            FakeLocalCalendar(),
+            Clock.System,
+            "/home/ana/Notes"
         )
 
         advanceUntilIdle()
-        viewModel.onIntent(intent = FilesSettingsIntent.OnAttachmentsChange(folder = "files"))
-        viewModel.onIntent(intent = FilesSettingsIntent.OnTemplatesFolderChange(folder = "Templates"))
+        viewModel.onIntent(FilesSettingsIntent.OnAttachmentsChange("files"))
+        viewModel.onIntent(FilesSettingsIntent.OnTemplatesFolderChange("Templates"))
         advanceUntilIdle()
 
         // Before the fix the second field's pause cancelled the first one's write (bug hunt, 2026-11-11).
         assertEquals(
-            expected = listOf(
+            listOf(
                 "app.json attachmentFolderPath=files",
                 "templates.json folder=Templates"
             ),
-            actual = writer.written
+            writer.written
         )
     }
 
     // The code review of 2026-11-22: Settings shown again before the pause ended put the old folder back and wrote it.
     @Test
-    fun `a folder chosen and not saved yet stays when the settings are read again`() =
-        runTest(testDispatcher) {
-            val writer = FakeVaultSettingsWriter()
+    fun `a folder chosen and not saved yet stays when the settings are read again`() = runTest(testDispatcher) {
+        val writer = FakeVaultSettingsWriter()
 
-            val viewModel = FilesSettingsViewModel(
-                reader = FakeVaultSettingsReader(attachmentFolder = "Assets"),
-                writer = writer,
-                attachmentStore = FakeAttachmentStore(),
-                localCalendar = FakeLocalCalendar(),
-                clock = Clock.System,
-                vaultPath = "/home/ana/Notes"
-            )
+        val viewModel = FilesSettingsViewModel(
+            FakeVaultSettingsReader("Assets"),
+            writer,
+            FakeAttachmentStore(),
+            FakeLocalCalendar(),
+            Clock.System,
+            "/home/ana/Notes"
+        )
 
-            advanceUntilIdle()
-            viewModel.onIntent(intent = FilesSettingsIntent.OnAttachmentsChange(folder = "files"))
-            viewModel.onIntent(intent = FilesSettingsIntent.OnShown)
-            advanceUntilIdle()
+        advanceUntilIdle()
+        viewModel.onIntent(FilesSettingsIntent.OnAttachmentsChange("files"))
+        viewModel.onIntent(FilesSettingsIntent.OnShown)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf<Any>("files", listOf("app.json attachmentFolderPath=files")),
-                actual = listOf(viewModel.state.value.attachments, writer.written)
-            )
-        }
+        assertEquals(
+            listOf<Any>("files", listOf("app.json attachmentFolderPath=files")),
+            listOf(viewModel.state.value.attachments, writer.written)
+        )
+    }
 
     // The developer's smoke of 2026-11-13: free text fields nobody understood. The folders are the vault's own, and
     // a date format shows as a date.
@@ -130,60 +135,60 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
             val attachmentStore = FakeAttachmentStore()
 
             listOf("Journal/Daily/2026-11-13.md", "attachments/plate.png", ".obsidian/app.json", "Welcome.md")
-                .forEach { attachmentStore.contents[RelativePath(value = it)] = byteArrayOf() }
+                .forEach { attachmentStore.contents[RelativePath(it)] = byteArrayOf() }
 
             // A folder with nothing in it yet: made to hold the attachments, it could not be chosen (2026-11-13).
-            attachmentStore.emptyFolders += RelativePath(value = "Media")
+            attachmentStore.emptyFolders += RelativePath("Media")
 
             val viewModel = FilesSettingsViewModel(
-                reader = FakeVaultSettingsReader(
+                FakeVaultSettingsReader(
                     dailyNotes = DailyNoteSettings(
-                        folder = "Diario",
-                        format = "dddd D",
-                        template = null
+                        "Diario",
+                        "dddd D",
+                        null
                     )
                 ),
-                writer = FakeVaultSettingsWriter(),
-                attachmentStore = attachmentStore,
-                localCalendar = FakeLocalCalendar(),
-                clock = FixedClock,
-                vaultPath = "/home/ana/Notes"
+                FakeVaultSettingsWriter(),
+                attachmentStore,
+                FakeLocalCalendar(),
+                FixedClock,
+                "/home/ana/Notes"
             )
 
             advanceUntilIdle()
             val state = viewModel.state.value
 
             assertEquals(
-                expected = listOf<Any>(
+                listOf<Any>(
                     listOf("Journal", "Journal/Daily", "Media", "attachments"),
                     listOf("Diario", "Journal", "Journal/Daily", "Media", "attachments"),
                     listOf("2026-11-13", "13-11-2026", "11-13-2026", "2026.11.13", "13.11.2026", "20261113", "dddd D")
                 ),
-                actual = listOf(
+                listOf(
                     state.folders,
-                    state.foldersWith(current = state.dailyFolder),
+                    state.foldersWith(state.dailyFolder),
                     state.formats.map { it.example }
                 )
             )
         }
 
     private object FixedClock : Clock {
-        override fun now(): Instant = Instant.parse(input = "2026-11-13T12:00:00Z")
+        override fun now(): Instant = Instant.parse("2026-11-13T12:00:00Z")
     }
 
     @Test
     fun `without a vault there is nothing to change`() = runTest(testDispatcher) {
         val viewModel = FilesSettingsViewModel(
-            reader = FakeVaultSettingsReader(),
-            writer = FakeVaultSettingsWriter(),
-            attachmentStore = FakeAttachmentStore(),
-            localCalendar = FakeLocalCalendar(),
-            clock = Clock.System,
-            vaultPath = null
+            FakeVaultSettingsReader(),
+            FakeVaultSettingsWriter(),
+            FakeAttachmentStore(),
+            FakeLocalCalendar(),
+            Clock.System,
+            null
         )
 
         advanceUntilIdle()
 
-        assertEquals(expected = false, actual = viewModel.state.value.hasVault)
+        assertEquals(false, viewModel.state.value.hasVault)
     }
 }

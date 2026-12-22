@@ -31,21 +31,21 @@ class GraphCanvasClipTest {
     @Test
     fun `a graph zoomed in does not paint over what is above it`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = true) {
+            NotekeaTheme(true) {
                 Column {
                     Box(
-                        modifier = Modifier
+                        Modifier
                             .fillMaxWidth()
                             .height(height = ABOVE_DP.dp)
-                            .background(color = MaterialTheme.colorScheme.surface)
+                            .background(MaterialTheme.colorScheme.surface)
                     )
 
                     GraphCanvas(
-                        state = GraphPreviewData.state,
-                        onIntent = {},
-                        modifier = Modifier
+                        GraphPreviewData.state,
+                        {},
+                        Modifier
                             .size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
-                            .testTag(tag = MAP)
+                            .testTag(MAP)
                     )
                 }
             }
@@ -55,17 +55,17 @@ class GraphCanvasClipTest {
         val before = above()
 
         onNodeWithTag(testTag = MAP).performMouseInput {
-            repeat(times = SCROLLS) { scroll(delta = -1f) }
+            repeat(SCROLLS) { scroll(-1f) }
 
             // Then dragged up past its top edge, as a note far up is looked at.
-            moveTo(position = center)
+            moveTo(center)
             press()
 
-            repeat(times = STEPS) {
+            repeat(STEPS) {
                 moveBy(
-                    delta = Offset(
-                        x = 0f,
-                        y = -height / STEPS.toFloat()
+                    Offset(
+                        0f,
+                        -height / STEPS.toFloat()
                     )
                 )
             }
@@ -76,9 +76,9 @@ class GraphCanvasClipTest {
         waitForIdle()
 
         assertEquals(
-            expected = 0,
-            actual = before.zip(above()).count { (was, now) -> was != now },
-            message = "pixels above the graph changed"
+            0,
+            before.zip(above()).count { (was, now) -> was != now },
+            "pixels above the graph changed"
         )
     }
 

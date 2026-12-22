@@ -1,14 +1,14 @@
 package app.notekea.chat.eval.blind
 
 /**
- * The blind pool (`docs/eval-blind.md`): 50 exams written and checked blind on 2026-11-17. Ten are sealed and never
- * measured until the final number; a run measures ten of the others picked at random, and their failures are read
+ * The blind pool (`docs/eval.md`, "Blind exams"): 50 exams written and checked blind on 2026-11-17. Ten are sealed and
+ * never measured until the final number; a run measures ten of the others picked at random, and their failures are read
  * only by kind.
  */
 internal object BlindPool {
     val all = BlindPoolFirst.all + BlindPoolSecond.all
 
-    /** The 40 exams a round samples from, measured whole once as the reference (`docs/loop-goal-plan.md`). */
+    /** The 40 exams a round samples from, measured whole once as the reference. */
     val unsealed: List<BlindExam> get() = all.filterNot { it.isSealed }
 
     /**
@@ -16,8 +16,8 @@ internal object BlindPool {
      * check is compared with the same exams of a whole run.
      */
     fun sampleOf(seed: Long, exams: Int = SAMPLE): List<BlindExam> = unsealed
-        .shuffled(random = kotlin.random.Random(seed = seed))
-        .take(n = exams.coerceIn(minimumValue = 1, maximumValue = SAMPLE))
+        .shuffled(random = kotlin.random.Random(seed))
+        .take(exams.coerceIn(1, SAMPLE))
 
     val sealed: List<BlindExam> get() = all.filter { it.isSealed }
 

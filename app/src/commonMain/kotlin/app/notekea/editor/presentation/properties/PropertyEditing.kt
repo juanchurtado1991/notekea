@@ -29,7 +29,7 @@ internal class PropertyEditing {
 
         return when (intent) {
             is PropertyIntent.OnValueChange -> {
-                patch.set(header = header, key = intent.key, value = intent.value)
+                patch.set(header, intent.key, intent.value)
             }
 
             is PropertyIntent.OnAddCustom -> {
@@ -49,32 +49,32 @@ internal class PropertyEditing {
 
             is PropertyIntent.OnAddKnown -> {
                 val key = intent.property.key
-                val value = intent.property.startValue(today = today, status = startStatus)
+                val value = intent.property.startValue(today, startStatus)
                 if (keys.has(key)) null else patch.add(header, key, value, lineBreak)
             }
 
             is PropertyIntent.OnStatusAdd -> {
                 patch.set(
-                    header = header,
-                    key = intent.key,
-                    value = PropertyValue.Text(text = intent.status)
+                    header,
+                    intent.key,
+                    PropertyValue.Text(intent.status)
                 )
             }
 
             is PropertyIntent.OnRemove -> {
-                patch.remove(header = header, key = intent.key)
+                patch.remove(header, intent.key)
             }
 
             is PropertyIntent.OnRename -> {
-                renamed(intent = intent, header = header, keys = keys)
+                renamed(intent, header, keys)
             }
 
             is PropertyIntent.OnSourceCommit -> {
-                sourceHeader(yaml = intent.yaml, header = header, lineBreak = lineBreak)
+                sourceHeader(intent.yaml, header, lineBreak)
             }
 
             is PropertyIntent.OnSourceEdit -> {
-                sourceHeader(yaml = intent.yaml, header = header, lineBreak = lineBreak)
+                sourceHeader(intent.yaml, header, lineBreak)
             }
 
             PropertyIntent.OnSourceToggle,
@@ -89,29 +89,29 @@ internal class PropertyEditing {
         header: String,
         keys: List<String>
     ): String? {
-        val isValid = PropertyKeys.isValid(intent.to, existing = keys, renaming = intent.from)
+        val isValid = PropertyKeys.isValid(intent.to, keys, intent.from)
         if (!isValid) return null
-        return patch.rename(header = header, from = intent.from, to = intent.to)
+        return patch.rename(header, intent.from, intent.to)
     }
 
     /** The frontmatter holding [yaml] as typed, its line breaks the note's; none when the source was emptied. */
     private fun sourceHeader(yaml: String, header: String, lineBreak: String): String {
         if (yaml.isBlank()) {
-            return FrontmatterBlocks.of(header = header)?.prefix
+            return FrontmatterBlocks.of(header)?.prefix
                 ?: StringPatterns.EMPTY
         }
 
         val lines = listOf(FrontmatterBlocks.DELIMITER) + yaml.trimEnd().lines() +
             FrontmatterBlocks.DELIMITER
 
-        val prefix = FrontmatterBlocks.of(header = header)?.prefix ?: StringPatterns.EMPTY
+        val prefix = FrontmatterBlocks.of(header)?.prefix ?: StringPatterns.EMPTY
 
-        return prefix + lines.joinToString(separator = lineBreak) + lineBreak
+        return prefix + lines.joinToString(lineBreak) + lineBreak
     }
 
     // A key the note has in any case (`Status` from Obsidian): adding `status` beside it would write the key twice.
     private fun List<String>.has(key: String): Boolean = any {
-        it.equals(other = key, ignoreCase = true)
+        it.equals(key, true)
     }
 
     companion object {
@@ -119,7 +119,7 @@ internal class PropertyEditing {
          * The YAML of [header], the lines between its `---`, as the source view shows it; empty without frontmatter.
          */
         fun sourceOf(header: String): String = FrontmatterBlocks
-            .of(header = header)
+            .of(header)
             ?.blocks
             ?.flatMap { it.lines }
             ?.joinToString(separator = StringPatterns.NEW_LINE)

@@ -51,13 +51,13 @@ class ChatViewModel(
     router: TurnRouter,
     preferencesStore: AppPreferencesStore,
     documentReader: DocumentReader? = null
-) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(initialState = ChatState()) {
+) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(ChatState()) {
 
     private val host = object :
         ChatHost,
         ViewModelHost<ChatState, ChatEffect> by hostOf(
-            onError = {
-                logger.e(throwable = it) { UNEXPECTED_ERROR_MESSAGE }
+            {
+                logger.e(it) { UNEXPECTED_ERROR_MESSAGE }
             }
         ) {
         override val notes: Collection<NoteEntry> get() = this@ChatViewModel.notes
@@ -68,107 +68,107 @@ class ChatViewModel(
         override fun update(
             id: Long,
             change: (ChatEntry) -> ChatEntry
-        ) = this@ChatViewModel.update(id = id, change = change)
+        ) = this@ChatViewModel.update(id, change)
 
         override fun follow(
             id: Long,
             step: AnswerStep
-        ) = this@ChatViewModel.follow(id = id, step = step)
+        ) = this@ChatViewModel.follow(id, step)
     }
 
     private val replies = ChatReplies(
-        vaultPath = vaultPath,
-        converse = converse,
-        answerHelp = answerHelp,
-        describeVault = describeVault,
-        shortcuts = HelpShortcuts.of(conventions = conventions),
-        todayIn = { actions.todayIn(notes = it) },
-        working = { state.value.shared }
+        vaultPath,
+        converse,
+        answerHelp,
+        describeVault,
+        HelpShortcuts.of(conventions),
+        { actions.todayIn(it) },
+        { state.value.shared }
     )
 
     private val actions = ChatActions(
-        vaultPath = vaultPath,
-        actionRunner = actionRunner,
-        localCalendar = localCalendar,
-        clock = clock,
-        host = host
+        vaultPath,
+        actionRunner,
+        localCalendar,
+        clock,
+        host
     )
 
     private val siteSearch = ChatSiteSearch(
-        vaultPath = vaultPath,
-        sources = sources,
-        host = host,
-        onAnswered = { keeping.save() },
+        vaultPath,
+        sources,
+        host,
+        { keeping.save() },
         // A clip's model failure shows on the model as a turn's does.
-        onModelFailed = { modelCheck.noteOf(error = it) }
+        { modelCheck.noteOf(it) }
     )
 
     private val attaching = ChatAttaching(
-        host = host,
-        onAsk = { asking.askAttached(request = it) },
-        documentReader = documentReader
+        host,
+        { asking.askAttached(it) },
+        documentReader
     )
 
     // [asking] is made after the parts it uses: they reach it only once a button is clicked.
-    private val offers = ChatOffers(host = host, onAsk = ::askAfter)
+    private val offers = ChatOffers(host, ::askAfter)
 
     private val remembering = ChatRemembering(
-        vaultPath = vaultPath,
-        actionRunner = actionRunner,
-        today = { actions.today() },
-        host = host,
-        onAsk = { from, request -> askAfter(from = from, request = request, message = request) }
+        vaultPath,
+        actionRunner,
+        { actions.today() },
+        host,
+        { from, request -> askAfter(from, request, request) }
     )
 
     private val keeping = ChatKeeping(
-        vaultPath = vaultPath,
-        historyStore = historyStore,
-        memory = ConversationMemory(compactChat = compactChat),
-        clock = clock,
-        host = host
+        vaultPath,
+        historyStore,
+        ConversationMemory(compactChat),
+        clock,
+        host
     )
 
     private val agent = ChatAgent(
-        vaultPath = vaultPath,
-        actions = actions,
-        host = host,
-        runTurn = runTurn,
-        router = router,
-        preferencesStore = preferencesStore
+        vaultPath,
+        actions,
+        host,
+        runTurn,
+        router,
+        preferencesStore
     )
 
     private val answering = ChatAnswering(
-        keeping = keeping,
-        agent = agent,
-        replies = replies,
-        host = host
+        keeping,
+        agent,
+        replies,
+        host
     )
 
     private var notes: Collection<NoteEntry> = emptyList()
     private var activeNote: RelativePath? = null
 
-    private val modelCheck = ChatModelCheck(llmEngine = llmEngine, host = host)
+    private val modelCheck = ChatModelCheck(llmEngine, host)
 
-    private val work = ChatTurnWork(host = host, keeping = keeping)
+    private val work = ChatTurnWork(host, keeping)
 
     private val asking: ChatAsking = ChatAsking(
-        host = host,
-        keeping = keeping,
-        answering = answering,
-        siteSearch = siteSearch,
-        attaching = attaching,
-        work = work,
-        launchTurn = { onError, block -> launchGuarded(onError = onError, block = block) },
-        log = { throwable, message ->
-            logger.e(throwable = throwable) { message }
+        host,
+        keeping,
+        answering,
+        siteSearch,
+        attaching,
+        work,
+        { onError, block -> launchGuarded(onError, block) },
+        { throwable, message ->
+            logger.e(throwable) { message }
         },
-        onEnded = { modelCheck.noteEnded(error = it?.error) }
+        { modelCheck.noteEnded(it?.error) }
     )
 
     init {
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) {
             val entries = keeping.load()
-            reduce { it.copy(entries = entries + it.entries) }
+            reduce { it.copy(entries + it.entries) }
         }
 
         checkModel()
@@ -193,11 +193,11 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnSourceClick -> {
-                emit(effect = SourceShown.of(source = intent.source))
+                emit(SourceShown.of(intent.source))
             }
 
             is ChatIntent.OnRetry -> {
-                asking.retry(id = intent.id)
+                asking.retry(intent.id)
             }
 
             ChatIntent.OnClearHistory -> {
@@ -205,15 +205,15 @@ class ChatViewModel(
             }
 
             ChatIntent.OnCopyChat -> {
-                clipboard.copy(text = ChatTranscript.of(state = state.value))
+                clipboard.copy(ChatTranscript.of(state.value))
             }
 
             ChatIntent.OnCompact -> {
-                keeping.remember(isAsked = true)
+                keeping.remember(true)
             }
 
             ChatIntent.OnModelSettingsOpen -> {
-                emit(effect = ChatEffect.OpenModelSettings)
+                emit(ChatEffect.OpenModelSettings)
             }
 
             ChatIntent.OnShown, ChatIntent.OnModelChange -> {
@@ -221,16 +221,16 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnNotesChange -> {
-                notes = actions.holding(notes = intent.notes, folders = intent.folders)
+                notes = actions.holding(intent.notes, intent.folders)
                 host.charts = intent.charts
             }
 
             is ChatIntent.OnActionPlace -> {
-                actions.place(intent = intent)
+                actions.place(intent)
             }
 
             is ChatIntent.OnActionStepToggle -> {
-                actions.toggle(intent = intent)
+                actions.toggle(intent)
             }
 
             is ChatIntent.OnIndexChange -> {
@@ -238,15 +238,15 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnActiveNoteChange -> {
-                changeActiveNote(path = intent.path)
+                changeActiveNote(intent.path)
             }
 
             is ChatIntent.OnWorkChange, is ChatIntent.OnWorkRemove, ChatIntent.OnWorkShare -> {
-                reduce { it.working(intent = intent) }
+                reduce { it.working(intent) }
             }
 
             else -> {
-                handleActionIntent(intent = intent)
+                handleActionIntent(intent)
             }
         }
     }
@@ -259,77 +259,76 @@ class ChatViewModel(
 
         when (intent) {
             is ChatIntent.OnActionConfirm -> {
-                changeKept(id = intent.id) { actions.confirm(entry = it, notes = notes) }
+                changeKept(intent.id) { actions.confirm(it, notes) }
             }
 
             is ChatIntent.OnActionCancel -> {
-                entryOf(id = intent.id)?.let { actions.cancel(entry = it) }
+                entryOf(intent.id)?.let { actions.cancel(it) }
             }
 
             is ChatIntent.OnActionUndo -> {
-                changeKept(id = intent.id) { actions.undo(entry = it) }
+                changeKept(intent.id) { actions.undo(it) }
             }
 
             is ChatIntent.OnFoundClick -> {
-                emit(effect = foundEffectOf(row = intent.row))
+                emit(foundEffectOf(intent.row))
             }
 
             is ChatIntent.OnSectionChoose -> {
-                offers.chooseSection(intent = intent)
+                offers.chooseSection(intent)
             }
 
             is ChatIntent.OnFollowUp -> {
-                offers.followUp(id = intent.id, text = intent.text)
+                offers.followUp(intent.id, intent.text)
             }
 
             is ChatIntent.OnWebSave -> {
-                offers.followUp(id = intent.id, text = intent.request)
-                val closed = ChatIntent.OnWebSaveClose(id = intent.id)
-                EntryFeedback.on(intent = closed, update = ::update, keep = keeping::keep)
+                offers.followUp(intent.id, intent.request)
+                val closed = ChatIntent.OnWebSaveClose(intent.id)
+                EntryFeedback.on(closed, ::update, keeping::keep)
             }
 
             is ChatIntent.OnRequest -> {
-                asking.askRequest(request = intent.text)
+                asking.askRequest(intent.text)
             }
 
             is ChatIntent.AttachIntent -> {
-                attaching.on(intent = intent)
+                attaching.on(intent)
             }
 
             is ChatIntent.MemoryIntent -> {
-                remembering.on(intent = intent)
+                remembering.on(intent)
             }
 
             is ChatIntent.OnSiteSearch,
             is ChatIntent.OnSitePageToggle,
             is ChatIntent.OnSiteClip -> {
-                siteSearch.on(intent = intent)?.let { work.track(turn = it) }
+                siteSearch.on(intent)?.let { work.track(it) }
             }
 
             is ChatIntent.OnOfferedClick -> {
-                entryOf(id = intent.id)?.let { offers.offeredBy(entry = it) }
+                entryOf(intent.id)?.let { offers.offeredBy(it) }
             }
 
             is ChatIntent.OnAnswerSave -> {
-                entryOf(id = intent.id)?.let {
-                    val request = SavedAnswer.requestOf(request = intent.request, entry = it)
-                    asking.askAfter(from = it, request = request, message = intent.request)
+                entryOf(intent.id)?.let {
+                    val request = SavedAnswer.requestOf(intent.request, it)
+                    asking.askAfter(it, request, intent.request)
                 }
             }
 
             else -> {
-                EntryFeedback.on(intent = intent, update = ::update, keep = keeping::keep)
+                EntryFeedback.on(intent, ::update, keeping::keep)
             }
         }
     }
 
-    private fun askAfter(from: ChatEntry, request: String, message: String) =
-        asking.askAfter(from = from, request = request, message = message)
+    private fun askAfter(from: ChatEntry, request: String, message: String) = asking.askAfter(from, request, message)
 
     private fun changeKept(id: Long, change: suspend (ChatEntry) -> Unit) {
-        val entry = entryOf(id = id) ?: return
+        val entry = entryOf(id) ?: return
 
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) {
             change(entry)
             keeping.save()
         }
@@ -344,18 +343,18 @@ class ChatViewModel(
 
     // The turn is written to the history once, when its work ends.
     private fun follow(id: Long, step: AnswerStep) {
-        update(id = id) { it.after(step = step) }
-        if (step is AnswerStep.Failed) modelCheck.noteOf(error = step.error)
+        update(id) { it.after(step) }
+        if (step is AnswerStep.Failed) modelCheck.noteOf(step.error)
     }
 
     private fun clear() {
         work.endAll()
         keeping.clear()
-        reduce { it.copy(entries = emptyList(), contextUsage = 0f) }
+        reduce { it.copy(emptyList(), contextUsage = 0f) }
     }
 
     private fun checkModel() {
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { modelCheck.check() }
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) { modelCheck.check() }
     }
 
     private fun changeActiveNote(path: RelativePath?) {
@@ -370,7 +369,7 @@ class ChatViewModel(
     }
 
     private fun update(id: Long, change: (ChatEntry) -> ChatEntry) {
-        reduce { it.withEntry(id = id, change = change) }
+        reduce { it.withEntry(id, change) }
     }
 
     private companion object {

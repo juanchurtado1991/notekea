@@ -15,8 +15,8 @@ data class SidePanelPreferences(
         val DEFAULT = SidePanelPreferences()
 
         fun clampWidth(widthDp: Int): Int = widthDp.coerceIn(
-            minimumValue = MIN_WIDTH_DP,
-            maximumValue = MAX_WIDTH_DP
+            MIN_WIDTH_DP,
+            MAX_WIDTH_DP
         )
     }
 }

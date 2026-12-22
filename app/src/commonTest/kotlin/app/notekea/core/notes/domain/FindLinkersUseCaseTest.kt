@@ -12,33 +12,33 @@ class FindLinkersUseCaseTest {
     private val store = FakeNoteContentStore()
 
     private val findLinkers = FindLinkersUseCase(
-        noteTextCache = NoteTextCache(contentStore = store),
-        linkFinder = JetBrainsMarkdownLinkFinder()
+        NoteTextCache(store),
+        JetBrainsMarkdownLinkFinder()
     )
 
     @Test
     fun `the notes that embed or link a chart are found, not those naming another`() = runTest {
-        store.texts[RelativePath(value = "Shop.md")] = "The flow:\n\n![[Orders.canvas]]\n"
-        store.texts[RelativePath(value = "Plan.md")] = "See [[Plans/Orders.canvas]] first."
-        store.texts[RelativePath(value = "Other.md")] = "![[Stock.canvas]] and Orders in words."
-        val notes = listOf("Shop.md", "Plan.md", "Other.md").map { entry(path = it) }
+        store.texts[RelativePath("Shop.md")] = "The flow:\n\n![[Orders.canvas]]\n"
+        store.texts[RelativePath("Plan.md")] = "See [[Plans/Orders.canvas]] first."
+        store.texts[RelativePath("Other.md")] = "![[Stock.canvas]] and Orders in words."
+        val notes = listOf("Shop.md", "Plan.md", "Other.md").map { entry(it) }
 
         val linkers = findLinkers(
-            vaultPath = VAULT,
-            notes = notes,
-            attachments = listOf(
-                RelativePath(value = "Plans/Orders.canvas"),
-                RelativePath(value = "Stock.canvas")
+            VAULT,
+            notes,
+            listOf(
+                RelativePath("Plans/Orders.canvas"),
+                RelativePath("Stock.canvas")
             ),
-            targets = setOf(RelativePath(value = "Plans/Orders.canvas"))
+            setOf(RelativePath("Plans/Orders.canvas"))
         )
 
         assertEquals(
-            expected = mapOf(
+            mapOf(
                 RelativePath(value = "Plans/Orders.canvas") to
-                    listOf(RelativePath(value = "Plan.md"), RelativePath(value = "Shop.md"))
+                    listOf(RelativePath("Plan.md"), RelativePath("Shop.md"))
             ),
-            actual = linkers
+            linkers
         )
     }
 }

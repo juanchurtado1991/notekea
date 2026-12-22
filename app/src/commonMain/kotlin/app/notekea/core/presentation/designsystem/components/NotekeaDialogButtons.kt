@@ -30,10 +30,10 @@ fun NotekeaDialogButtons(
     }
 
     Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingS,
-            alignment = Alignment.End
+        modifier,
+        Arrangement.spacedBy(
+            NotekeaDimensions.SpacingS,
+            Alignment.End
         )
     ) {
         shown.forEach { it() }
@@ -45,16 +45,16 @@ fun NotekeaDialogButtons(
 private fun NotekeaDialogButtonsPreview() {
     NotekeaPreviewThemes {
         NotekeaDialogButtons(
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            buttons = listOf(
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            listOf(
                 {
                     NotekeaButton(
-                        text = PREVIEW_CANCEL,
-                        onClick = {},
+                        PREVIEW_CANCEL,
+                        {},
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 },
-                { NotekeaButton(text = PREVIEW_CLIP, onClick = {}) }
+                { NotekeaButton(PREVIEW_CLIP, {}) }
             )
         )
     }

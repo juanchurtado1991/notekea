@@ -38,38 +38,36 @@ fun SuiteBuilder.sourceCases() {
 
 private fun SuiteBuilder.document() {
     automated(
-        id = "4.5-01",
-        title = "A document in the vault is listed in Files and opens read-only as its text"
+        "4.5-01",
+        "A document in the vault is listed in Files and opens read-only as its text"
     ) {
         Files.writeString(
-            file(path = "$PLAYGROUND/$GUIDE"),
+            file("$PLAYGROUND/$GUIDE"),
             "<html><head><title>Field guide</title></head><body><h1>$GUIDE_HEADING</h1>" +
                 "<p>$GUIDE_SENTENCE</p></body></html>"
         )
 
         openPlayground()
 
-        click(text = GUIDE)
-        expectText(text = GUIDE_HEADING)
-        expectText(text = GUIDE_SENTENCE)
-        expectText(text = "Open in the system’s app")
+        click(GUIDE)
+        expectText(GUIDE_HEADING)
+        expectText(GUIDE_SENTENCE)
+        expectText("Open in the system’s app")
 
-        expectFile(path = "$PLAYGROUND/$GUIDE", containing = GUIDE_SENTENCE)
+        expectFile("$PLAYGROUND/$GUIDE", containing = GUIDE_SENTENCE)
     }
 }
 
 private fun SuiteBuilder.pdfPages() {
-    manual(id = "4.5-02", reason = ManualReason.EYES) {
+    manual("4.5-02", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Un PDF se abre con sus páginas reales, y la cita del chat abre la página " +
                 "citada, marcada"
         )
 
         steps(
-            text =
             "1. Copia cualquier PDF con texto (un artículo, un manual) de unas pocas páginas " +
                 "en la carpeta de la Playground Vault.\n2. Abre la Playground Vault en Notekea y " +
                 "haz clic en el PDF en Archivos.\n3. Abre el chat (el globo de diálogo en la " +
@@ -78,7 +76,6 @@ private fun SuiteBuilder.pdfPages() {
         )
 
         expected(
-            text =
             "El paso 2 muestra las páginas del PDF como se imprimen, con Abrir en la app del " +
                 "sistema encima. El paso 3 cita el PDF y su página. El paso 4 abre el PDF en esa " +
                 "página con el pasaje citado marcado en el color del tema."
@@ -88,31 +85,29 @@ private fun SuiteBuilder.pdfPages() {
 
 private fun SuiteBuilder.localClip() {
     automated(
-        id = "4.4-01",
-        title = "Clip a web page refuses an address on this computer before downloading anything"
+        "4.4-01",
+        "Clip a web page refuses an address on this computer before downloading anything"
     ) {
         openPlayground()
-        click(text = "Clip a web page")
-        click(text = "https://example.com/an-article")
-        type(text = "http://localhost:8080/secrets")
-        click(text = "Clip")
-        expectText(text = "Notekea never opens addresses on this computer or its local network.")
-        expectNoFile(path = "$PLAYGROUND/web sources")
+        click("Clip a web page")
+        click("https://example.com/an-article")
+        type("http://localhost:8080/secrets")
+        click("Clip")
+        expectText("Notekea never opens addresses on this computer or its local network.")
+        expectNoFile("$PLAYGROUND/web sources")
     }
 }
 
 private fun SuiteBuilder.clipOfPage() {
-    manual(id = "4.4-02", reason = ManualReason.SYSTEM) {
+    manual("4.4-02", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Un artículo web se recorta con notas que el artículo respalda, y una página que " +
                 "no lo es dice por qué"
         )
 
         steps(
-            text =
             "1. Abre la Playground Vault con un modelo de chat instalado (Ajustes → Modelo " +
                 "de IA).\n2. Cierra todas las notas, haz clic en Recortar una página web y pega " +
                 "la dirección de un artículo de noticias o de un blog; haz clic en Recortar.\n3. " +
@@ -121,7 +116,6 @@ private fun SuiteBuilder.clipOfPage() {
         )
 
         expected(
-            text =
             "El paso 2 dice Descargando la página…, Escribiendo notas sobre ella… y " +
                 "Revisando las notas contra el artículo…, y luego abre web sources/<el título " +
                 "del artículo> con las propiedades source y clipped, notas sobre el artículo y " +
@@ -134,17 +128,15 @@ private fun SuiteBuilder.clipOfPage() {
 
 // The developer's request of 2026-11-11: a documentation page asks whether to clip the pages it links too.
 private fun SuiteBuilder.clipOfSection() {
-    manual(id = "4.4-03", reason = ManualReason.SYSTEM) {
+    manual("4.4-03", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Una página de documentación pregunta si recortar también las páginas que enlaza " +
                 "bajo su ruta"
         )
 
         steps(
-            text =
             "1. Abre la Playground Vault con un modelo de chat instalado.\n2. Cierra todas " +
                 "las notas, haz clic en Recortar una página web y pega " +
                 "https://www.traceloop.com/docs/openllmetry/integrations/introduction; haz clic " +
@@ -154,7 +146,6 @@ private fun SuiteBuilder.clipOfSection() {
         )
 
         expected(
-            text =
             "El paso 2 pregunta: solo esta página, o esta página y 30 más, con 2 más fuera. " +
                 "El paso 3 cuenta Recortando la página n de 31 y luego abre Web " +
                 "sources/Overview, cuya lista Pages enlaza la nota de cada integración en Web " +
@@ -168,30 +159,30 @@ private fun SuiteBuilder.clipOfSection() {
 // own, so no network is needed.
 private fun SuiteBuilder.allOfSection() {
     automated(
-        id = "4.4-04",
-        title = "A documentation page offers its closest thirty pages or all of them, and All clips every one"
+        "4.4-04",
+        "A documentation page offers its closest thirty pages or all of them, and All clips every one"
     ) {
         openPlayground()
 
-        click(text = "Clip a web page")
-        click(text = "https://example.com/an-article")
-        type(text = StandInDocsSite.ADDRESS)
-        click(text = "Clip")
-        expectText(text = "This page and 30 more")
-        click(text = "All ${StandInDocsSite.PAGES} pages")
+        click("Clip a web page")
+        click("https://example.com/an-article")
+        type(StandInDocsSite.ADDRESS)
+        click("Clip")
+        expectText("This page and 30 more")
+        click("All ${StandInDocsSite.PAGES} pages")
 
         expectFile(
-            path = "$PLAYGROUND/web sources/intro/Page ${StandInDocsSite.PAGES}.md",
+            "$PLAYGROUND/web sources/intro/Page ${StandInDocsSite.PAGES}.md",
             containing = "Page ${StandInDocsSite.PAGES} explains"
         )
 
         expectFile(
-            path = "$PLAYGROUND/web sources/Intro.md",
+            "$PLAYGROUND/web sources/Intro.md",
             containing = "[[intro/Page 1|Page 1]]"
         )
 
         expectFile(
-            path = "$PLAYGROUND/web sources/Intro.md",
+            "$PLAYGROUND/web sources/Intro.md",
             containing = "[[intro/Page ${StandInDocsSite.PAGES}|Page ${StandInDocsSite.PAGES}]]"
         )
     }
@@ -199,34 +190,32 @@ private fun SuiteBuilder.allOfSection() {
 
 private fun SuiteBuilder.review() {
     automated(
-        id = "4.6-01",
-        title = "Study cards written in a note are reviewed, and Good writes the next date in the note"
+        "4.6-01",
+        "Study cards written in a note are reviewed, and Good writes the next date in the note"
     ) {
-        Files.writeString(file(path = "$PLAYGROUND/$CARDS"), "# Capitals\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
+        Files.writeString(file("$PLAYGROUND/$CARDS"), "# Capitals\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
         openPlayground()
-        clickIcon(label = "Study cards")
-        expectText(text = QUESTION, substring = true)
-        expectNoText(text = ANSWER)
-        click(text = "Show answer")
-        expectText(text = ANSWER, substring = true)
-        click(text = "Good")
-        expectText(text = "All done for today", substring = true)
-        expectFile(path = "$PLAYGROUND/$CARDS", containing = "<!--SR:!")
+        clickIcon("Study cards")
+        expectText(QUESTION, true)
+        expectNoText(ANSWER)
+        click("Show answer")
+        expectText(ANSWER, true)
+        click("Good")
+        expectText("All done for today", true)
+        expectFile("$PLAYGROUND/$CARDS", containing = "<!--SR:!")
     }
 }
 
 private fun SuiteBuilder.madeCards() {
-    manual(id = "4.6-02", reason = ManualReason.COSTLY) {
+    manual("4.6-02", ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "El chat crea tarjetas de estudio de una nota, y se repasan en Tarjetas de " +
                 "estudio"
         )
 
         steps(
-            text =
             "1. Con un modelo de chat instalado (Ajustes → Modelo de IA), abre " +
                 "Recipes/Arepas en la Playground Vault.\n2. Abre el chat (el globo de diálogo en " +
                 "la barra estrecha de la izquierda) y pide: make study cards from this note.\n3. " +
@@ -235,7 +224,6 @@ private fun SuiteBuilder.madeCards() {
         )
 
         expected(
-            text =
             "La tarjeta del paso 2 muestra preguntas que la nota responde, cada una con su " +
                 "respuesta. El paso 3 las agrega al final de Arepas bajo un encabezado " +
                 "Flashcards con #flashcards. El paso 4 las muestra una a una."

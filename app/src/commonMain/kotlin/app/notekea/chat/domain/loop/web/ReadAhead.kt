@@ -12,20 +12,20 @@ import app.notekea.chat.domain.turn.TurnState
  */
 internal object ReadAhead {
     fun callsOf(state: TurnState): List<ToolCall> {
-        val page = UnreadPage.pageOf(state = state)
-        val note = UnreadMeant.noteOf(state = state)?.bare()
+        val page = UnreadPage.pageOf(state)
+        val note = UnreadMeant.noteOf(state)?.bare()
         val fetch = page?.let(::fetchOf)
         val read = note?.let(::readOf)
         return listOfNotNull(fetch, read)
     }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(
-        name = FetchTool.NAME,
-        arguments = mapOf(FetchTool.URL to page)
+        FetchTool.NAME,
+        mapOf(FetchTool.URL to page)
     )
 
     private fun readOf(note: String): ToolCall = ToolCall(
-        name = ReadTool.NAME,
-        arguments = mapOf(ReadTool.NOTE to note)
+        ReadTool.NAME,
+        mapOf(ReadTool.NOTE to note)
     )
 }

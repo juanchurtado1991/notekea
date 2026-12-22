@@ -20,21 +20,21 @@ import kotlin.test.assertEquals
 class MemoryAgainstTaskTest {
     private val engine = FakeLlmEngine()
 
-    private val home = RelativePath(value = "Home/Budget 2026.md")
-    private val work = RelativePath(value = "Work/Budget 2026.md")
+    private val home = RelativePath("Home/Budget 2026.md")
+    private val work = RelativePath("Work/Budget 2026.md")
 
     private val budget = MemoryLine(
-        section = MemorySection.PEOPLE,
-        text = "\"the budget\" is [[Work/Budget 2026]]",
-        origin = null
+        MemorySection.PEOPLE,
+        "\"the budget\" is [[Work/Budget 2026]]",
+        null
     )
 
     private fun given(meant: RelativePath) = TurnSetup.memoryOf(
-        relevant = listOf(budget),
-        frame = TaskFrame(
-            targets = listOf(FrameTarget(note = meant)),
-            count = FrameCount.ONE,
-            candidates = listOf(home, work)
+        listOf(budget),
+        TaskFrame(
+            listOf(FrameTarget(meant)),
+            FrameCount.ONE,
+            listOf(home, work)
         )
     )
 
@@ -43,8 +43,8 @@ class MemoryAgainstTaskTest {
     @Test
     fun `a memory line naming a note the frame says the task does not mean is not given to the loop`() {
         assertEquals(
-            expected = listOf(emptyList(), listOf(budget)),
-            actual = listOf(given(meant = home), given(meant = work))
+            listOf(emptyList(), listOf(budget)),
+            listOf(given(home), given(work))
         )
     }
 
@@ -53,19 +53,19 @@ class MemoryAgainstTaskTest {
         engine.reply = { "Her phone is **8855-2310**." }
 
         AgentFinalAnswer(llmEngine = engine).written(
-            task = "what is my sister's phone?",
-            found = foundOf("read \"Rosa Quesada\":\nphone: 8855-2310"),
-            summary = "",
-            memory = listOf("\"my sister\" is [[Rosa Quesada]]"),
-            onText = {}
+            "what is my sister's phone?",
+            foundOf("read \"Rosa Quesada\":\nphone: 8855-2310"),
+            "",
+            listOf("\"my sister\" is [[Rosa Quesada]]"),
+            {}
         )
 
         // The answer's call, the last: the question of whether what was found answers comes first.
-        val asked = engine.generated.last().joinToString(separator = "\n") { it.text }
+        val asked = engine.generated.last().joinToString("\n") { it.text }
 
         assertEquals(
-            expected = true,
-            actual = "- \"my sister\" is [[Rosa Quesada]]" in asked
+            true,
+            "- \"my sister\" is [[Rosa Quesada]]" in asked
         )
     }
 }

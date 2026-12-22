@@ -30,39 +30,39 @@ class EditorTagClickTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = RelativePath(value = NOTE)),
-                        buffer = TextFieldState(
-                            initialText = BODY,
-                            initialSelection = TextRange(index = 0)
+                        EditorState(RelativePath(NOTE)),
+                        TextFieldState(
+                            BODY,
+                            TextRange(0)
                         ),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = { intents += it }
+                        PreviewPlatformConventions.linux,
+                        { intents += it }
                     )
                 }
             }.use { scene ->
-                repeat(times = PARSE_FRAMES) { frame ->
-                    scene.render(nanoTime = frame * FRAME_NANOS)
+                repeat(PARSE_FRAMES) { frame ->
+                    scene.render(frame * FRAME_NANOS)
                     Thread.sleep(PARSE_PAUSE_MILLIS)
                 }
 
-                scene.sendPointerEvent(eventType = PointerEventType.Press, position = TAG_POSITION)
+                scene.sendPointerEvent(PointerEventType.Press, TAG_POSITION)
 
                 scene.sendPointerEvent(
-                    eventType = PointerEventType.Release,
-                    position = TAG_POSITION
+                    PointerEventType.Release,
+                    TAG_POSITION
                 )
 
-                scene.render(nanoTime = PARSE_FRAMES * FRAME_NANOS)
+                scene.render(PARSE_FRAMES * FRAME_NANOS)
             }
         }
 
         assertEquals(
-            expected = listOf<EditorIntent>(EditorIntent.OnTagClick(tag = "recipe")),
-            actual = intents
+            listOf<EditorIntent>(EditorIntent.OnTagClick("recipe")),
+            intents
         )
     }
 
@@ -75,6 +75,6 @@ class EditorTagClickTest {
         private const val PARSE_PAUSE_MILLIS = 30L
         private const val WINDOW_HEIGHT = 500
         private const val WINDOW_WIDTH = 900
-        private val TAG_POSITION = Offset(x = 225f, y = 315f)
+        private val TAG_POSITION = Offset(225f, 315f)
     }
 }

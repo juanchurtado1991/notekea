@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
  * theme's accent), and picking another selects it.
  */
 class AllTabsMenuScreenTest {
-    private val clock = SceneClock(frames = 6)
+    private val clock = SceneClock(6)
 
     @Test
     fun `the menu lists every tab, marks the open one and selects the one picked`() {
@@ -31,41 +31,41 @@ class AllTabsMenuScreenTest {
         var selected = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = true) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(true) {
                     NotekeaTabStrip(
-                        tabs = NAMES.mapIndexed { index, name ->
+                        NAMES.mapIndexed { index, name ->
                             NotekeaTabStripItem(
-                                key = "$index",
-                                label = name,
-                                icon = NotekeaIcons.Note
+                                "$index",
+                                name,
+                                NotekeaIcons.Note
                             )
                         },
-                        selectedIndex = OPEN,
-                        isActive = true,
-                        closeLabel = CLOSE,
-                        onSelect = { picked += it },
-                        onClose = {},
-                        onDrop = { _, _ -> },
-                        onReorder = { _, _ -> },
+                        OPEN,
+                        true,
+                        CLOSE,
+                        { picked += it },
+                        {},
+                        { _, _ -> },
+                        { _, _ -> },
                         allTabsLabel = ALL_TABS
                     )
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
-                scene.clickDescription(description = ALL_TABS) { clock.settle(scene = scene) }
-                selected = selectedTexts(scene = scene)
+                clock.settle(scene)
+                scene.clickDescription(ALL_TABS) { clock.settle(scene) }
+                selected = selectedTexts(scene)
 
                 scene.clickText(
-                    text = NAMES[PICKED],
-                    occurrence = 1
-                ) { clock.settle(scene = scene) }
+                    NAMES[PICKED],
+                    1
+                ) { clock.settle(scene) }
             }
         }
 
         assertEquals(
-            expected = listOf(NAMES[OPEN], NAMES[OPEN]) to listOf(PICKED),
-            actual = selected to picked
+            listOf(NAMES[OPEN], NAMES[OPEN]) to listOf(PICKED),
+            selected to picked
         )
     }
 
@@ -74,8 +74,7 @@ class AllTabsMenuScreenTest {
         .nodes()
         .filter {
             it.config.getOrNull(SemanticsProperties.Selected) == true
-        }
-        .mapNotNull { node ->
+        }.mapNotNull { node ->
             textsUnder(node = node).firstOrNull {
                 it in NAMES
             }
@@ -86,7 +85,7 @@ class AllTabsMenuScreenTest {
         .getOrNull(SemanticsProperties.Text)
         .orEmpty()
         .map { it.text } +
-        node.children.flatMap { textsUnder(node = it) }
+        node.children.flatMap { textsUnder(it) }
 
     private companion object {
         const val ALL_TABS = "All open tabs"

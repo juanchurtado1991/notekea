@@ -44,7 +44,8 @@ internal class TurnEnd(
         state: TurnState,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        val isEmpty = state.turn.work.changes.isEmpty()
+        val isEmpty = state.turn.work.changes
+            .isEmpty()
 
         // A refused change and no change added: the answer is written knowing it, from what the model concluded.
         val isRefused = isEmpty && state.refused.isNotEmpty()
@@ -52,21 +53,21 @@ internal class TurnEnd(
         return when (tool.name) {
             AskUserTool.NAME -> {
                 AgentStep.Asked(
-                    question = call.text(name = AskUserTool.QUESTION),
-                    options = AskUserTool
+                    call.text(AskUserTool.QUESTION),
+                    AskUserTool
                         .optionsOf(call = call)
-                        .map { optionOf(option = it, state = state) },
-                    remembering = state.frame?.rememberingOf(task = state.task)
+                        .map { optionOf(it, state) },
+                    state.frame?.rememberingOf(state.task)
                 )
             }
 
             ProposeTool.NAME -> {
                 if (isEmpty) {
-                    unchanged(state = state, summary = "", report = report)
+                    unchanged(state, "", report)
                 } else {
                     reviewed(
-                        summary = call.text(name = ProposeTool.SUMMARY),
-                        answer = call.text(name = ProposeTool.ANSWER),
+                        call.text(ProposeTool.SUMMARY),
+                        answer = call.text(ProposeTool.ANSWER),
                         state = state,
                         report = report
                     )
@@ -74,14 +75,14 @@ internal class TurnEnd(
             }
 
             else -> {
-                val summary = call.text(name = AnswerTool.TEXT)
+                val summary = call.text(AnswerTool.TEXT)
 
                 // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered goes on the
                 // card, not answered. The changes go on the card.
                 when {
-                    !isEmpty -> reviewed(summary = summary, state = state, report = report)
-                    isRefused -> unchanged(state = state, summary = summary, report = report)
-                    else -> answered(state = state, summary = summary, report = report)
+                    !isEmpty -> reviewed(summary, state, report)
+                    isRefused -> unchanged(state, summary, report)
+                    else -> answered(state, summary, report)
                 }
             }
         }
@@ -95,20 +96,26 @@ internal class TurnEnd(
         step: AgentStep,
         state: TurnState,
         report: suspend (AgentStep) -> Unit
-    ): AgentStep = if (state.turn.work.changes.isEmpty()) step else reviewed("", state, report)
+    ): AgentStep = if (state.turn.work.changes
+            .isEmpty()
+    ) {
+        step
+    } else {
+        reviewed("", state, report)
+    }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
-        task = state.task,
-        found = fittedOf(state = state),
-        summary = summary,
-        memory = state.memory.map { it.text }
+        state.task,
+        fittedOf(state),
+        summary,
+        state.memory.map { it.text }
     )
 
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
     // Personal/Mantenimiento tells no one it is the van's.
     private fun optionOf(option: String, state: TurnState): String {
-        val path = state.turn.noteNamed(name = option) ?: return option
+        val path = state.turn.noteNamed(option) ?: return option
         return state.labels[path] ?: state.frame?.labels?.get(path) ?: option
     }
 
@@ -121,16 +128,17 @@ internal class TurnEnd(
         val failure = state.failures.lastOrNull()
 
         return when {
-            state.turn.work.changes.isNotEmpty() -> {
-                reviewed(summary = "", state = state, report = report)
+            state.turn.work.changes
+                .isNotEmpty() -> {
+                reviewed("", state, report)
             }
 
             !hasLooked && failure != null -> {
-                AgentStep.Failed(error = failure)
+                AgentStep.Failed(failure)
             }
 
             !hasLooked -> {
-                AgentStep.Stopped(problem = null)
+                AgentStep.Stopped(null)
             }
 
             else -> {
@@ -151,17 +159,18 @@ internal class TurnEnd(
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
         return finalAnswer.written(
-            task = state.task,
-            found = found ?: fittedOf(state = state),
-            summary = summary,
-            memory = state.memory.map { it.text },
-            onText = { report(AgentStep.Writing(answer = it)) },
-            language = state.context.language,
-            conclusion = AnswerFigures.workedFor(conclusion = drafted, state = state) ?: drafted,
-            isFromWeb = state.turn.web.pagesRead.isNotEmpty(),
-            isOfNoNote = isOfNoNote(state = state),
-            isOfEach = state.frame?.count == FrameCount.EVERY,
-            short = state.short
+            state.task,
+            found ?: fittedOf(state),
+            summary,
+            state.memory.map { it.text },
+            { report(AgentStep.Writing(answer = it)) },
+            state.context.language,
+            AnswerFigures.workedFor(drafted, state) ?: drafted,
+            state.turn.web.pagesRead
+                .isNotEmpty(),
+            isOfNoNote(state),
+            state.frame?.count == FrameCount.EVERY,
+            state.short
         )
     }
 
@@ -176,23 +185,23 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         found: List<Found>? = null
     ): AgentStep {
-        val written = writtenOf(state = state, summary = summary, report = report, found = found)
-        if (written.failure != null) return AgentStep.Failed(error = written.failure)
-        val text = AnswerCited.inAnswer(answer = written.text, read = state.turn.web.pagesRead)
+        val written = writtenOf(state, summary, report, found)
+        if (written.failure != null) return AgentStep.Failed(written.failure)
+        val text = AnswerCited.inAnswer(written.text, state.turn.web.pagesRead)
 
         val isLacked = isLacked(
-            answer = written.copy(text = text),
-            state = state
+            written.copy(text),
+            state
         )
 
         val sources = TurnSources.of(
-            answer = text,
-            passages = state.turn.passages,
-            read = state.turn.reads.read,
-            isShort = state.short.isNotEmpty() && !isLacked
+            text,
+            state.turn.passages,
+            state.turn.reads.read,
+            state.short.isNotEmpty() && !isLacked
         )
 
-        val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
+        val pages = TurnSources.pagesOf(text, state.turn.web.pagesRead)
 
         // The web is offered under an answer that says what the notes lack, never for a private person's details: a
         // question's, or a note's to write ("crea notas sobre gemma 4"). The router knows when the web was asked;
@@ -206,7 +215,10 @@ internal class TurnEnd(
         val isFactLacked =
             isLacking &&
                 kind == WorkKind.ORGANIZE &&
-                state.frame?.notes.orEmpty().isNotEmpty() &&
+                state.frame
+                    ?.notes
+                    .orEmpty()
+                    .isNotEmpty() &&
                 state.writes in WRITTEN
 
         val isOffered = isLacking && (kind in WEB_OFFERED || isFactLacked)
@@ -216,36 +228,36 @@ internal class TurnEnd(
         val isPrivate = state.isPrivate || (
             isOffered &&
                 !state.isWeb &&
-                isOfPerson(state = state)
-            )
+                isOfPerson(state)
+        )
 
         val isWebOffered = isOffered && !isPrivate
         val webTopic = if (isWebOffered) webQueryOf(state.task) else null
 
         return AgentStep.Finished(
-            summary = text,
-            tables = TurnSources.tablesOf(
-                answer = text,
-                tables = state.turn.tables,
-                meant = state.frame?.takeUnless { it.isGuessed }?.meant
+            text,
+            TurnSources.tablesOf(
+                text,
+                state.turn.tables,
+                state.frame?.takeUnless { it.isGuessed }?.meant
             ),
-            sources = sources,
-            pages = pages,
-            isWebOffered = isWebOffered,
-            isPersonWithheld = state.isPrivate,
-            webTopic = webTopic
+            sources,
+            pages,
+            isWebOffered,
+            state.isPrivate,
+            webTopic
         )
     }
 
     // Whether the notes lack some of what the task asks: asked of what was found before the answer is written, never
     // read from its words; where nothing was looked up, they lack what its frame found no note about.
     private fun isLacked(answer: FoundAnswer, state: TurnState): Boolean {
-        if (AnswerPrompt.isNotFoundReply(text = answer.text)) return true
+        if (AnswerPrompt.isNotFoundReply(answer.text)) return true
 
         return when (answer.held) {
             Held.ALL -> false
             Held.PART, Held.NOTHING -> true
-            null -> isOfNoNote(state = state)
+            null -> isOfNoNote(state)
         }
     }
 
@@ -256,8 +268,9 @@ internal class TurnEnd(
     // Neither a page read nor a sum worked out is the notes lacking it.
     private fun isOfNoNote(state: TurnState): Boolean =
         state.frame?.count == FrameCount.NONE &&
-            state.turn.web.pagesRead.isEmpty() &&
-            !AnswerFigures.isWorked(state = state)
+            state.turn.web.pagesRead
+                .isEmpty() &&
+            !AnswerFigures.isWorked(state)
 
     // The words that name a day: the request's, as it was read once; when it names none, those of the text it gives,
     // asked only for a task due today. A request that could not be read, or a text whose words could not be read,
@@ -266,7 +279,7 @@ internal class TurnEnd(
         val reading = state.reading ?: return state.task
         if (reading.isTimed) return reading.timed
 
-        val given = PastedText.of(request = state.task) ?: return ""
+        val given = PastedText.of(state.task) ?: return ""
         val today = state.turn.today?.iso
 
         val isDueToday = state.turn.work.changes.any {
@@ -274,7 +287,7 @@ internal class TurnEnd(
         }
 
         if (!isDueToday) return ""
-        return state.turn.wordsFor(question = WordsQuestions.WHEN, text = given) ?: given
+        return state.turn.wordsFor(WordsQuestions.WHEN, given) ?: given
     }
 
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
@@ -284,19 +297,19 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         answer: String = ""
     ): AgentStep {
-        val fitted = Found.textsOf(entries = fittedOf(state = state))
-        val isCut = review.review(state = state, found = fitted)
+        val fitted = Found.textsOf(fittedOf(state))
+        val isCut = review.review(state, fitted)
 
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
         val said = answer.ifBlank {
-            if (isCut) "" else ToolTraces.ofChange(summary = summary)
+            if (isCut) "" else ToolTraces.ofChange(summary)
         }
 
         return proposed(
-            state = state,
-            summary = said.takeUnless { isOtherLanguage(summary = it, state = state) }.orEmpty(),
-            report = report
+            state,
+            said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
+            report
         )
     }
 
@@ -307,16 +320,16 @@ internal class TurnEnd(
         val language = state.context.language ?: return false
 
         val names = state.turn.work.changes.flatMap { step ->
-            step.notes.map { it.substringAfterLast(delimiter = "/") } +
+            step.notes.map { it.substringAfterLast("/") } +
                 listOfNotNull(step[ActionField.TITLE], step[ActionField.FOLDER])
         }
 
-        val words = names.fold(initial = summary) { text, name ->
-            text.replace(oldValue = name, newValue = " ")
+        val words = names.fold(summary) { text, name ->
+            text.replace(name, " ")
         }
 
         val said = SpokenLanguage.of(
-            text = QUOTED.replace(input = words, replacement = " ")
+            QUOTED.replace(words, " ")
         ) ?: return false
 
         return said != language
@@ -324,8 +337,8 @@ internal class TurnEnd(
 
     /** What the answer is written from: what was found, as far as the context goes. */
     private suspend fun fittedOf(state: TurnState): List<Found> {
-        val fitted = state.budget.fit(Found.textsOf(entries = state.found), state.dropped)
-        return Found.fittedOf(fitted = fitted, entries = state.found)
+        val fitted = state.budget.fit(Found.textsOf(state.found), state.dropped)
+        return Found.fittedOf(fitted, state.found)
     }
 
     /**
@@ -338,47 +351,47 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val grounded = GroundedSteps.of(
-            proposal = AgentProposal(
-                summary = summary,
+            AgentProposal(
+                summary,
                 // A note from a template dated once every change is known: the day read may be a task's.
-                steps = AnswerCited.of(
-                    steps = UnaskedDue.of(
-                        steps = TemplateNote.dated(
-                            changes = state.turn.work.changes,
-                            context = state.turn
+                AnswerCited.of(
+                    UnaskedDue.of(
+                        TemplateNote.dated(
+                            state.turn.work.changes,
+                            state.turn
                         ),
-                        time = timeOf(state = state),
-                        today = state.turn.today
+                        timeOf(state),
+                        state.turn.today
                     ),
-                    answer = state.turn.lastAnswer,
-                    read = state.turn.web.pagesRead,
-                    task = state.turn.task
+                    state.turn.lastAnswer,
+                    state.turn.web.pagesRead,
+                    state.turn.task
                 )
             ),
-            read = state.turn.reads.sources,
-            task = state.task
+            state.turn.reads.sources,
+            state.task
         )
 
         val step = proposal.stepOf(
-            proposal = grounded,
-            unreadable = state.turn.reads.blind,
-            task = state.task,
-            vault = ProposalVault(
-                path = state.turn.vaultPath,
-                notes = state.turn.notes,
-                openNote = state.turn.openNote,
-                pages = state.turn.web.pagesRead,
-                drawn = drawnOf(context = state.context),
-                charts = state.turn.charts
+            grounded,
+            state.turn.reads.blind,
+            state.task,
+            ProposalVault(
+                state.turn.vaultPath,
+                state.turn.notes,
+                state.turn.openNote,
+                state.turn.web.pagesRead,
+                drawnOf(state.context),
+                state.turn.charts
             ),
-            report = report
+            report
         )
 
         // A note the notes hold nothing for offers the web as an answer does, never for a private person's details.
         val isPrivate =
             step is AgentStep.Finished &&
                 step.isWebOffered &&
-                (state.isPrivate || isOfPerson(state = state))
+                (state.isPrivate || isOfPerson(state))
 
         return when {
             step !is AgentStep.Finished || !step.isWebOffered -> step
@@ -390,8 +403,8 @@ internal class TurnEnd(
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
     private fun drawnOf(context: ActionContext): Set<RelativePath> = context
         .lastNotes
-        .filter { it.endsWith(suffix = ChartFile.EXTENSION) }
-        .mapTo(destination = HashSet()) { RelativePath(value = it) }
+        .filter { it.endsWith(ChartFile.EXTENSION) }
+        .mapTo(HashSet()) { RelativePath(it) }
 
     // A turn may end "Lowered the rating to 3 for Atomic Habits and Sapiens" with every set_property refused: the
     // [summary] is what the model concluded, and the answer keeps only what the found text backs.
@@ -400,12 +413,12 @@ internal class TurnEnd(
         summary: String,
         report: suspend (AgentStep) -> Unit
     ): AgentStep = answered(
-        state = state,
-        summary = summary,
-        report = report,
-        found = fittedOf(state = state) + Found(
-            text = NOTHING_CHANGED,
-            origin = FoundOrigin.NO_CHANGE
+        state,
+        summary,
+        report,
+        fittedOf(state = state) + Found(
+            NOTHING_CHANGED,
+            FoundOrigin.NO_CHANGE
         )
     )
 
@@ -416,7 +429,7 @@ internal class TurnEnd(
 
         // 'Mix the flour…', a line of an English note told of in Spanish; an apostrophe opens no quote.
         private val QUOTED = Regex(
-            pattern = "(?<!\\w)'[^\\n]+?'(?!\\w)|\"[^\"\\n]+\"|“[^”\\n]+”|«[^»\\n]+»"
+            "(?<!\\w)'[^\\n]+?'(?!\\w)|\"[^\"\\n]+\"|“[^”\\n]+”|«[^»\\n]+»"
         )
 
         const val NOTHING_CHANGED =

@@ -45,32 +45,32 @@ internal fun QueryPopup(
     val shape = MaterialTheme.shapes.small
     val colors = MaterialTheme.colorScheme
 
-    NotekeaContextMenuArea(sections = sections, modifier = modifier, state = menu) {
+    NotekeaContextMenuArea(sections, modifier, menu) {
         Row(
-            modifier = Modifier
+            Modifier
                 .heightIn(min = NotekeaDimensions.CompactControlSize)
                 .focusBorder(color = colors.primary, shape = shape)
                 .clip(shape = shape)
                 .background(color = colors.surfaceVariant)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .clickable(role = Role.Button) { menu.open(at = below) }
+                .clickable(role = Role.Button) { menu.open(below) }
                 .padding(horizontal = NotekeaDimensions.SpacingS),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-            verticalAlignment = Alignment.CenterVertically
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+            Alignment.CenterVertically
         ) {
             Text(
-                text = text,
-                modifier = Modifier.weight(weight = 1f),
+                text,
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
             Icon(
-                imageVector = NotekeaIcons.Collapse,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = colors.onSurfaceVariant
+                NotekeaIcons.Collapse,
+                null,
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                colors.onSurfaceVariant
             )
         }
     }
@@ -79,13 +79,13 @@ internal fun QueryPopup(
 @Composable
 private fun belowControl(): Offset = with(LocalDensity.current) {
     Offset(
-        x = 0f,
-        y = NotekeaDimensions.CompactControlSize.toPx()
+        0f,
+        NotekeaDimensions.CompactControlSize.toPx()
     )
 }
 
 @Preview
 @Composable
 private fun QueryPopupPreview() {
-    NotekeaPreviewThemes { QueryPopup(text = PREVIEW_TEXT, sections = emptyList()) }
+    NotekeaPreviewThemes { QueryPopup(PREVIEW_TEXT, emptyList()) }
 }

@@ -8,7 +8,7 @@ class FakeTokenStore : TokenStore {
     override suspend fun read(remoteUrl: String): String? = tokens[remoteUrl]
 
     override suspend fun save(remoteUrl: String, token: String) {
-        check(value = !isLocked) { "The keychain is locked" }
+        check(!isLocked) { "The keychain is locked" }
         tokens[remoteUrl] = token
     }
 

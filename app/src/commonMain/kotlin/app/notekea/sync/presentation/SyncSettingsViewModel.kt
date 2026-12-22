@@ -25,26 +25,26 @@ class SyncSettingsViewModel(
     private val sizes: VaultSizes,
     vaultPath: String?
 ) : BaseViewModel<SyncSettingsState, SyncSettingsIntent, Nothing>(
-    initialState = SyncSettingsState(hasVault = vaultPath != null)
-) {
+        SyncSettingsState(vaultPath != null)
+    ) {
     private val vault = vaultPath
-    private val engine: VaultSync? = vaultPath?.let { engines.of(vaultPath = it) }
+    private val engine: VaultSync? = vaultPath?.let { engines.of(it) }
 
     init {
         val engine = engine
 
         if (vault != null && engine != null) {
             launchLogged(
-                message = FAILED_MESSAGE,
-                severity = Severity.Warn
-            ) { load(vaultPath = vault) }
+                FAILED_MESSAGE,
+                Severity.Warn
+            ) { load(vault) }
 
-            launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
-                val bytes = sizes.bytesOf(vaultPath = vault)
+            launchLogged(FAILED_MESSAGE, Severity.Warn) {
+                val bytes = sizes.bytesOf(vault)
                 reduce { it.copy(vaultBytes = bytes) }
             }
 
-            launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+            launchLogged(FAILED_MESSAGE, Severity.Warn) {
                 engine.status.collect { s ->
                     reduce { it.copy(status = s) }
                 }
@@ -69,7 +69,7 @@ class SyncSettingsViewModel(
             SyncSettingsIntent.OnConnect -> connect()
 
             SyncSettingsIntent.OnSyncNow -> engine?.let {
-                launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) { it.syncNow() }
+                launchLogged(FAILED_MESSAGE, Severity.Warn) { it.syncNow() }
             }
 
             SyncSettingsIntent.OnDisconnect -> disconnect()
@@ -77,7 +77,7 @@ class SyncSettingsViewModel(
     }
 
     private suspend fun load(vaultPath: String) {
-        val settings = settingsStore.read(vaultPath = vaultPath) ?: return
+        val settings = settingsStore.read(vaultPath) ?: return
         val hasToken = tokens.read(remoteUrl = settings.remoteUrl) != null
 
         reduce {
@@ -96,22 +96,22 @@ class SyncSettingsViewModel(
         val current = state.value
         val url = current.url.trim()
 
-        if (!RemoteAddress.isAddress(url = url)) {
+        if (!RemoteAddress.isAddress(url)) {
             return reduce { it.copy(error = SyncError.BadAddress) }
         }
 
         reduce { it.copy(isBusy = true, error = null) }
 
-        launchGuarded(onError = ::connectFailed) {
+        launchGuarded(::connectFailed) {
             val settings = SyncSettings(
-                remoteUrl = url,
-                isAuto = current.isAuto,
-                intervalMinutes = current.intervalMinutes
+                url,
+                current.isAuto,
+                current.intervalMinutes
             )
 
             val connected = engine.connect(
-                settings = settings,
-                token = current.token.ifBlank { null }
+                settings,
+                current.token.ifBlank { null }
             )
 
             val hasToken = tokens.read(remoteUrl = url) != null
@@ -130,7 +130,7 @@ class SyncSettingsViewModel(
 
     // A connection that threw is logged, and Connect is enabled again to try once more.
     private fun connectFailed(thrown: Throwable) {
-        logger.w(throwable = thrown) { FAILED_MESSAGE }
+        logger.w(thrown) { FAILED_MESSAGE }
         reduce { it.copy(isBusy = false) }
     }
 
@@ -140,12 +140,12 @@ class SyncSettingsViewModel(
         val current = state.value
         if (!current.isConnected) return
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             // The address it is connected to: one typed in the field counts only once Connect is clicked.
-            val saved = vault?.let { settingsStore.read(vaultPath = it) } ?: return@launchLogged
+            val saved = vault?.let { settingsStore.read(it) } ?: return@launchLogged
 
             engine.change(
-                settings = saved.copy(
+                saved.copy(
                     isAuto = current.isAuto,
                     intervalMinutes = current.intervalMinutes
                 )
@@ -156,9 +156,9 @@ class SyncSettingsViewModel(
     private fun disconnect() {
         val engine = engine ?: return
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             engine.disconnect()
-            reduce { SyncSettingsState(hasVault = true) }
+            reduce { SyncSettingsState(true) }
         }
     }
 

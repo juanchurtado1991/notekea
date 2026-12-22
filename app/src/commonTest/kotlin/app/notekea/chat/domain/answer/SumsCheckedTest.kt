@@ -13,18 +13,18 @@ class SumsCheckedTest {
     @Test
     fun `only a whole sum is done again, never the end of a product or a range`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "2 × 3 + 4 = 10",
                 "2 * 3 + 4 = 10",
                 "Chapters 3-5 = 3 chapters to read.",
                 "Spent 120 - 20 = 100."
             ),
-            actual = listOf(
+            listOf(
                 "2 × 3 + 4 = 10",
                 "2 * 3 + 4 = 10",
                 "Chapters 3-5 = 3 chapters to read.",
                 "Spent 120 - 20 = 90."
-            ).map { SumsChecked.corrected(text = it) }
+            ).map { SumsChecked.corrected(it) }
         )
     }
 
@@ -32,18 +32,18 @@ class SumsCheckedTest {
     @Test
     fun `a decimal with three digits is no thousands when the sum reads it as a decimal`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Flour: 1.250 + 0.750 = 2 kg",
                 "0.5 + 0.250 = 0.75",
                 "1.250 + 0.750 = 2",
                 "4,500 + 300 = 4800"
             ),
-            actual = listOf(
+            listOf(
                 "Flour: 1.250 + 0.750 = 2 kg",
                 "0.5 + 0.250 = 0.75",
                 "1.250 + 0.750 = 3",
                 "4,500 + 300 = 5,000"
-            ).map { SumsChecked.corrected(text = it) }
+            ).map { SumsChecked.corrected(it) }
         )
     }
 
@@ -53,18 +53,18 @@ class SumsCheckedTest {
         val engine = FakeLlmEngine()
 
         engine.reply = { messages ->
-            val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+            val isQuestion = messages.first().text.startsWith("Say how much")
             if (isQuestion) "{\"holds\": \"all\"}" else "The budget is 4500 + 300 = 5000 dollars."
         }
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
-            task = "what is the budget?",
-            found = foundOf("read Budget:\nRent 4500, insurance 300."),
-            summary = "",
-            memory = emptyList(),
-            onText = {}
+            "what is the budget?",
+            foundOf("read Budget:\nRent 4500, insurance 300."),
+            "",
+            emptyList(),
+            {}
         )
 
-        assertEquals(expected = "The budget is 4500 + 300 = 4800 dollars.", actual = answer.text)
+        assertEquals("The budget is 4500 + 300 = 4800 dollars.", answer.text)
     }
 }

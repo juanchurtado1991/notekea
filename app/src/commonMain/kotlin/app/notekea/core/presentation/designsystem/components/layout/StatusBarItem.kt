@@ -39,29 +39,28 @@ fun StatusBarItem(
     indicator: StatusIndicator = StatusIndicator.IDLE
 ) {
     Row(
-        modifier = modifier
+        modifier
             .height(NotekeaDimensions.StatusBarHeight)
             .focusBorder(
                 color = MaterialTheme.colorScheme.primary,
                 shape = MaterialTheme.shapes.small
-            )
-            .clickable(role = Role.Button, onClick = onClick)
+            ).clickable(role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(horizontal = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(NotekeaDimensions.SpacingS)
                 .background(
-                    color = indicator.color(colorScheme = MaterialTheme.colorScheme),
-                    shape = CircleShape
+                    indicator.color(MaterialTheme.colorScheme),
+                    CircleShape
                 )
         )
 
         Text(
-            text = label,
-            modifier = Modifier.padding(start = NotekeaDimensions.SpacingXs),
+            label,
+            Modifier.padding(start = NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -75,9 +74,9 @@ fun StatusBarItem(
 private fun StatusBarItemPreview() {
     NotekeaPreviewThemes {
         Row {
-            StatusBarItem(label = PREVIEW_INDEXED, onClick = {}, indicator = StatusIndicator.ACTIVE)
-            StatusBarItem(label = PREVIEW_MODEL, onClick = {})
-            StatusBarItem(label = PREVIEW_SYNC, onClick = {}, indicator = StatusIndicator.ERROR)
+            StatusBarItem(PREVIEW_INDEXED, {}, indicator = StatusIndicator.ACTIVE)
+            StatusBarItem(PREVIEW_MODEL, {})
+            StatusBarItem(PREVIEW_SYNC, {}, indicator = StatusIndicator.ERROR)
         }
     }
 }

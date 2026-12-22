@@ -17,56 +17,54 @@ import kotlin.test.assertEquals
 class VaultGuideTest {
     private val store = FakeNoteContentStore()
     private val guide = VaultGuide(
-        noteTextCache = NoteTextCache(contentStore = store)
+        NoteTextCache(store)
     )
 
-    private val instructions = RelativePath(value = "Notekea/Notekea.md")
-    private val atRoot = RelativePath(value = "Notekea.md")
-    private val recipe = RelativePath(value = "Notekea/Skills/Recipe card.md")
-    private val summary = RelativePath(value = "Notekea/Skills/Document summary.md")
-    private val empty = RelativePath(value = "Notekea/Skills/Empty.md")
-    private val notes = listOf(instructions, recipe, summary, empty).map { entry(path = it.value) }
+    private val instructions = RelativePath("Notekea/Notekea.md")
+    private val atRoot = RelativePath("Notekea.md")
+    private val recipe = RelativePath("Notekea/Skills/Recipe card.md")
+    private val summary = RelativePath("Notekea/Skills/Document summary.md")
+    private val empty = RelativePath("Notekea/Skills/Empty.md")
+    private val notes = listOf(instructions, recipe, summary, empty).map { entry(it.value) }
 
     @Test
-    fun `the chat's memory is read from the Notekea folder, and is empty when the vault has none`() =
-        runTest {
-            val memory = RelativePath(value = "Notekea/Memory.md")
-            store.texts[memory] = "## Areas\n- \"work\" is `Trabajo/`"
+    fun `the chat's memory is read from the Notekea folder, and is empty when the vault has none`() = runTest {
+        val memory = RelativePath("Notekea/Memory.md")
+        store.texts[memory] = "## Areas\n- \"work\" is `Trabajo/`"
 
-            val read = guide.memoryOf(
-                vaultPath = VAULT,
-                notes = notes + entry(path = memory.value)
-            )
+        val read = guide.memoryOf(
+            VAULT,
+            notes + entry(memory.value)
+        )
 
-            assertEquals(
-                expected = listOf(listOf("\"work\" is `Trabajo/`"), emptyList()),
-                actual = listOf(
-                    read.map { it.text },
-                    guide.memoryOf(VAULT, notes)
-                )
+        assertEquals(
+            listOf(listOf("\"work\" is `Trabajo/`"), emptyList()),
+            listOf(
+                read.map { it.text },
+                guide.memoryOf(VAULT, notes)
             )
-        }
+        )
+    }
 
     @Test
-    fun `the vault's instructions are its note's text, and none when it has no such note or it is empty`() =
-        runTest {
-            store.texts[instructions] = "New notes go in Inbox. Write in Spanish."
-            val read = guide.instructionsOf(VAULT, notes)
+    fun `the vault's instructions are its note's text, and none when it has no such note or it is empty`() = runTest {
+        store.texts[instructions] = "New notes go in Inbox. Write in Spanish."
+        val read = guide.instructionsOf(VAULT, notes)
 
-            val missing = guide.instructionsOf(
-                vaultPath = VAULT,
-                notes = notes.drop(n = 1)
-            )
+        val missing = guide.instructionsOf(
+            VAULT,
+            notes.drop(1)
+        )
 
-            store.texts[empty] = "  \n"
+        store.texts[empty] = "  \n"
 
-            val blank = guide.instructionsOf(vaultPath = VAULT, notes = notes, note = empty)
+        val blank = guide.instructionsOf(VAULT, notes, empty)
 
-            assertEquals(
-                expected = listOf("New notes go in Inbox. Write in Spanish.", null, null),
-                actual = listOf(read, missing, blank)
-            )
-        }
+        assertEquals(
+            listOf("New notes go in Inbox. Write in Spanish.", null, null),
+            listOf(read, missing, blank)
+        )
+    }
 
     @Test
     fun `the vault's instructions are read from the Notekea folder, not from a note of that name at the root`() =
@@ -74,11 +72,11 @@ class VaultGuideTest {
             store.texts[atRoot] = "Write in English."
 
             val read = guide.instructionsOf(
-                vaultPath = VAULT,
-                notes = notes.drop(n = 1) + entry(path = atRoot.value)
+                VAULT,
+                notes.drop(n = 1) + entry(atRoot.value)
             )
 
-            assertEquals(expected = null, actual = read)
+            assertEquals(null, read)
         }
 
     @Test
@@ -88,10 +86,10 @@ class VaultGuideTest {
             store.texts[summary] = "Summaries my way\nThree bullets, no more."
             store.texts[empty] = ""
 
-            val skills = guide.skillsOf(vaultPath = VAULT, notes = notes)
+            val skills = guide.skillsOf(VAULT, notes)
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     listOf(
                         "comparison table",
                         "study cards",
@@ -102,13 +100,13 @@ class VaultGuideTest {
                         "recipe card"
                     ),
                     Skill(
-                        name = "recipe card",
-                        description = "Write a recipe as a card",
-                        instructions = "Ingredients first, as a list.\nThen the steps."
+                        "recipe card",
+                        "Write a recipe as a card",
+                        "Ingredients first, as a list.\nThen the steps."
                     ),
                     "Three bullets, no more."
                 ),
-                actual = listOf(
+                listOf(
                     skills.map { it.name },
                     skills.last(),
                     skills.first { it.name == "document summary" }.instructions
@@ -120,16 +118,16 @@ class VaultGuideTest {
     // offered to every writing turn again.
     @Test
     fun `a vault's skill that replaces one of the app's keeps its work and tools`() = runTest {
-        val cards = RelativePath(value = "Notekea/Skills/Study cards.md")
+        val cards = RelativePath("Notekea/Skills/Study cards.md")
         store.texts[cards] = "Cards my way\nOne fact a card."
 
         val skill = guide
-            .skillsOf(vaultPath = VAULT, notes = listOf(entry(path = cards.value)))
+            .skillsOf(vaultPath = VAULT, notes = listOf(entry(cards.value)))
             .first { it.name == "study cards" }
 
         assertEquals(
-            expected = listOf<Any?>("Cards my way", WorkKind.WRITE, setOf("make_cards")),
-            actual = listOf(skill.description, skill.work, skill.tools)
+            listOf<Any?>("Cards my way", WorkKind.WRITE, setOf("make_cards")),
+            listOf(skill.description, skill.work, skill.tools)
         )
     }
 }

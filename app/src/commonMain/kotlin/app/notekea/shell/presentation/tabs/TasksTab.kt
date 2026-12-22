@@ -20,14 +20,14 @@ import app.notekea.tree.presentation.model.VaultTreeState
 internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val tasks = viewModels.tasks
 
-    val isShown = viewModels.isShown(tool = Workspace.TASKS)
+    val isShown = viewModels.isShown(Workspace.TASKS)
 
     LaunchedEffect(tasks, state.tree.notes) {
-        tasks.onIntent(intent = TasksIntent.OnNotesChange(notes = state.tree.notes.values))
+        tasks.onIntent(TasksIntent.OnNotesChange(state.tree.notes.values))
     }
 
     LaunchedEffect(tasks, isShown) {
-        tasks.onIntent(intent = TasksIntent.OnShownChange(isShown = isShown))
+        tasks.onIntent(TasksIntent.OnShownChange(isShown))
     }
 
     LaunchedEffect(tasks) {
@@ -35,16 +35,16 @@ internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState)
             when (effect) {
                 is TasksEffect.OpenNote -> {
                     viewModels.openNote(
-                        path = effect.path,
-                        intent = EditorIntent.OnRevealRequest(
-                            path = effect.path,
-                            range = effect.range
+                        effect.path,
+                        EditorIntent.OnRevealRequest(
+                            effect.path,
+                            effect.range
                         )
                     )
                 }
 
                 is TasksEffect.NoteRewritten -> {
-                    viewModels.noteRewritten(path = effect.path, original = effect.original)
+                    viewModels.noteRewritten(effect.path, effect.original)
                 }
             }
         }

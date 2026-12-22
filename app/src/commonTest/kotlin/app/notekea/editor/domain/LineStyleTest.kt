@@ -8,13 +8,13 @@ class LineStyleTest {
     @Test
     fun `a list item inside a quote is read as one, and a style keeps the quote`() {
         assertEquals(
-            expected = listOf(true, true, "> - a", "> a", "> 1. a"),
-            actual = listOf(
-                LineStyle.Bullet.matches(line = "> - a"),
-                LineStyle.Checklist.matches(line = "> - [ ] a"),
-                LineStyle.Bullet.add(line = "> a", number = 1),
-                LineStyle.Bullet.remove(line = "> - a"),
-                LineStyle.Numbered.add(line = "> - a", number = 1)
+            listOf(true, true, "> - a", "> a", "> 1. a"),
+            listOf(
+                LineStyle.Bullet.matches("> - a"),
+                LineStyle.Checklist.matches("> - [ ] a"),
+                LineStyle.Bullet.add("> a", 1),
+                LineStyle.Bullet.remove("> - a"),
+                LineStyle.Numbered.add("> - a", 1)
             )
         )
     }
@@ -22,11 +22,11 @@ class LineStyleTest {
     @Test
     fun `a heading written with a tab or several spaces is one, and its marks go whole`() {
         assertEquals(
-            expected = listOf(true, "## Title", "Title"),
-            actual = listOf(
-                LineStyle.Heading(level = 2).matches(line = "##\tTitle"),
-                LineStyle.Heading(level = 2).add(line = "#   Title", number = 1),
-                LineStyle.Heading(level = 1).remove(line = "#   Title")
+            listOf(true, "## Title", "Title"),
+            listOf(
+                LineStyle.Heading(level = 2).matches("##\tTitle"),
+                LineStyle.Heading(level = 2).add("#   Title", 1),
+                LineStyle.Heading(level = 1).remove("#   Title")
             )
         )
     }

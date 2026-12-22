@@ -59,5 +59,4 @@ fun readCommand(command: List<String>): ByteArray? = try {
 }
 
 /** What [command] printed as text, read as [readCommand] reads it, given up after a while like it. */
-fun readCommandText(command: List<String>): String? =
-    readCommand(command = command)?.decodeToString()
+fun readCommandText(command: List<String>): String? = readCommand(command)?.decodeToString()

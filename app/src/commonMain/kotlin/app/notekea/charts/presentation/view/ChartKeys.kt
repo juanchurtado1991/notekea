@@ -22,15 +22,15 @@ internal class ChartKeys(
         val isCommand = event.isCtrlPressed || event.isMetaPressed
 
         return if (isCommand) {
-            commanded(key = event.key, isShift = event.isShiftPressed)
+            commanded(event.key, event.isShiftPressed)
         } else {
-            plain(key = event.key)
+            plain(event.key)
         }
     }
 
     fun delete() {
         if (editing.chosen.isEmpty()) return
-        actions.onEdit(ChartEdit.Remove(ids = editing.chosen))
+        actions.onEdit(ChartEdit.Remove(editing.chosen))
         editing.release()
     }
 
@@ -46,7 +46,7 @@ internal class ChartKeys(
 
     private fun paste() {
         val (nodes, edges) = editing.copied ?: return
-        actions.onEdit(ChartEdit.Paste(nodes = nodes, edges = edges, dx = OFFSET, dy = OFFSET))
+        actions.onEdit(ChartEdit.Paste(nodes, edges, OFFSET, OFFSET))
 
         editing.copied = nodes.map {
             it.copy(

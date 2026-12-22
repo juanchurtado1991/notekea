@@ -6,7 +6,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /** Records what was revealed and answers with [outcome]. */
 class FakeFileRevealer(
-    var outcome: Outcome<Unit, NotesError> = Outcome.Success(value = Unit)
+    var outcome: Outcome<Unit, NotesError> = Outcome.Success(Unit)
 ) : FileRevealer {
     val revealed = mutableListOf<RelativePath>()
 

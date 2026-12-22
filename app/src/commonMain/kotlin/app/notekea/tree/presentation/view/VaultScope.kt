@@ -67,6 +67,6 @@ fun VaultScope(
 @Composable
 private fun VaultScopePreview() {
     NotekeaPreviewThemes {
-        VaultScope(vaultPath = PREVIEW_TEXT) { Text(text = PREVIEW_TEXT) }
+        VaultScope(PREVIEW_TEXT) { Text(PREVIEW_TEXT) }
     }
 }

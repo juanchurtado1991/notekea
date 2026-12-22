@@ -15,29 +15,28 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object PointedNote {
     /** What the model is told of [step] when it changes the text of a note nobody points at; null otherwise. */
-    fun unpointed(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? =
-        when (step.kind) {
-            ActionKind.REWRITE_NOTE -> {
-                keptElsewhere(step = step, context = context)
-                    ?: rewritten(step = step, context = context)
-            }
-
-            ActionKind.APPEND_TEXT -> {
-                appended(step = step, before = before, context = context)
-            }
-
-            else -> {
-                null
-            }
+    fun unpointed(step: ActionStep, before: List<ActionStep>, context: ToolContext): String? = when (step.kind) {
+        ActionKind.REWRITE_NOTE -> {
+            keptElsewhere(step, context)
+                ?: rewritten(step, context)
         }
+
+        ActionKind.APPEND_TEXT -> {
+            appended(step, before, context)
+        }
+
+        else -> {
+            null
+        }
+    }
 
     // A whole note is written again only when pointed at: "now format that note" after a summary of Dune does not
     // rewrite Books/Dune, the note it was written from, on the frame's guess.
     private fun rewritten(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull() ?: return null
-        if (isPointed(note = note, context = context)) return null
+        if (isPointed(note, context)) return null
 
-        val meant = writtenOf(context = context)
+        val meant = writtenOf(context)
             ?.let { " The note the chat just wrote or changed is $it: rewrite_note that one." }
             .orEmpty()
 
@@ -61,16 +60,19 @@ internal object PointedNote {
         }
 
         if (PastedText.KEPT in context.task) {
-            return if (isMade) null else keptElsewhere(step = step, context = context)
+            return if (isMade) null else keptElsewhere(step, context)
         }
 
-        val isFramed = context.frame?.targets.orEmpty().any { it.note == note }
+        val isFramed = context.frame
+            ?.targets
+            .orEmpty()
+            .any { it.note == note }
 
         val isMeant =
             isEmbed ||
                 isMade ||
                 isFramed ||
-                isPointed(note = note, context = context)
+                isPointed(note, context)
 
         if (isMeant) return null
 
@@ -87,7 +89,7 @@ internal object PointedNote {
         val note = step.notes.singleOrNull()
         if (note == null || PastedText.KEPT !in context.task) return null
 
-        val words = TextFolder.words(text = PastedText.wordsOf(request = context.task)).toSet()
+        val words = TextFolder.words(PastedText.wordsOf(context.task)).toSet()
 
         val isNamed = TextFolder
             .words(text = note.nameWithoutExtension, minLength = NAME_LETTERS)
@@ -101,19 +103,24 @@ internal object PointedNote {
 
         return when {
             isNamed || isThere -> null
+
             place.isEmpty() && context.reading != null -> KEPT_NOWHERE
-            context.work.warn(about = KEPT_NOWHERE) -> "$KEPT_NOWHERE If their words do mean ${note.bare()}, call it again."
+
+            context.work.warn(
+                KEPT_NOWHERE
+            ) -> "$KEPT_NOWHERE If their words do mean ${note.bare()}, call it again."
+
             else -> null
         }
     }
 
     private fun isPointed(note: RelativePath, context: ToolContext): Boolean {
         // The message as said: the request it goes on with names its notes only when the last answer named none.
-        val said = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        val said = context.task.substringAfterLast(PastedText.GOES_ON)
         val task = if (context.lastNotes.isEmpty()) context.task else said
 
         return note == context.openNote ||
-            isNamed(name = note.nameWithoutExtension, text = task) ||
+            isNamed(note.nameWithoutExtension, task) ||
             note.bare() in context.lastNotes ||
             note.nameWithoutExtension in context.lastNotes
     }
@@ -122,8 +129,8 @@ internal object PointedNote {
     // word of a name ("to" of "To Do", "my" of "My Ideas") is in almost any task, and a word cut inside another
     // ("home" in "homework") is no word of it.
     private fun isNamed(name: String, text: String): Boolean {
-        val said = wordsOf(text = text)
-        val named = wordsOf(text = name)
+        val said = wordsOf(text)
+        val named = wordsOf(name)
         if (named.isEmpty()) return false
 
         val isWhole = said
@@ -133,17 +140,17 @@ internal object PointedNote {
         return isWhole || named.any { it.length >= NAME_LETTERS && it in said }
     }
 
-    private fun wordsOf(text: String): List<String> = TextFolder.words(text = text)
+    private fun wordsOf(text: String): List<String> = TextFolder.words(text)
 
     // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
     // path could be the other one.
     private fun writtenOf(context: ToolContext): String? {
         val name = context.lastNotes.firstOrNull {
-            !it.endsWith(suffix = ChartFile.EXTENSION)
+            !it.endsWith(ChartFile.EXTENSION)
         } ?: return null
 
-        val isShared = context.sharing(name = name).isNotEmpty()
-        return context.pathOf(name = name)?.takeIf { !isShared } ?: name
+        val isShared = context.sharing(name).isNotEmpty()
+        return context.pathOf(name)?.takeIf { !isShared } ?: name
     }
 
     // "to", "del" and "de" of a note's name name nothing.

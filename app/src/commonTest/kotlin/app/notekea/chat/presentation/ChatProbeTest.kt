@@ -41,12 +41,12 @@ class ChatProbeTest : ViewModelTestBase() {
             when {
                 system.startsWith("You say how a request") -> TALK
                 system.startsWith("Summarize this conversation") -> "They asked about arepas and books."
-                else -> "A long answer about the notes. ".repeat(n = 20)
+                else -> "A long answer about the notes. ".repeat(20)
             }
         }
     }
 
-    private val clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z"))
+    private val clock = FakeClock(Instant.parse("2026-11-11T09:00:00Z"))
 
     private fun TestScope.started(): ChatViewModel {
         val viewModel = chatViewModel(
@@ -60,18 +60,19 @@ class ChatProbeTest : ViewModelTestBase() {
             clipboard = FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = listOf(entry(path = "Books/Dune.md"))))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Books/Dune.md"))))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         return viewModel
     }
 
     private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
-        return viewModel.state.value.entries.last()
+        return viewModel.state.value.entries
+            .last()
     }
 
     @Test
@@ -80,19 +81,19 @@ class ChatProbeTest : ViewModelTestBase() {
             val viewModel = started()
 
             val usages = (1..16).map {
-                asked(viewModel = viewModel, question = "tell me more about the notes, part $it")
+                asked(viewModel, "tell me more about the notes, part $it")
                 viewModel.state.value.contextUsage
             }
 
-            asked(viewModel = viewModel, question = "and the last one?")
+            asked(viewModel, "and the last one?")
 
             val talk = engine.generated.last { it.first().text.startsWith("You are") }
 
             val summary = talk.any { it.text.contains("They asked about arepas and books.") }
 
             assertEquals(
-                expected = listOf(true, true, true),
-                actual = listOf(
+                listOf(true, true, true),
+                listOf(
                     usages.first() < usages[5],
                     usages.max() < 1f || usages.last() < usages.max(),
                     summary
@@ -101,24 +102,23 @@ class ChatProbeTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `compact chat writes the summary when asked, and clear forgets it`() =
-        runTest(testDispatcher) {
-            val viewModel = started()
+    fun `compact chat writes the summary when asked, and clear forgets it`() = runTest(testDispatcher) {
+        val viewModel = started()
 
-            repeat(times = 4) { asked(viewModel = viewModel, question = "question $it") }
+        repeat(4) { asked(viewModel, "question $it") }
 
-            val before = viewModel.state.value.contextUsage
-            viewModel.onIntent(intent = ChatIntent.OnCompact)
-            advanceUntilIdle()
-            val after = viewModel.state.value.contextUsage
-            viewModel.onIntent(intent = ChatIntent.OnClearHistory)
-            advanceUntilIdle()
+        val before = viewModel.state.value.contextUsage
+        viewModel.onIntent(ChatIntent.OnCompact)
+        advanceUntilIdle()
+        val after = viewModel.state.value.contextUsage
+        viewModel.onIntent(ChatIntent.OnClearHistory)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf(true, 0f),
-                actual = listOf(after < before, viewModel.state.value.contextUsage)
-            )
-        }
+        assertEquals(
+            listOf(true, 0f),
+            listOf(after < before, viewModel.state.value.contextUsage)
+        )
+    }
 
     // The developer's goal of 2026-11-11: the chat compacts itself after a while, as a new session.
     @Test
@@ -126,7 +126,7 @@ class ChatProbeTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started()
 
-            repeat(times = 4) { asked(viewModel = viewModel, question = "question $it") }
+            repeat(4) { asked(viewModel, "question $it") }
 
             val summaries = {
                 engine.generated.count { it.first().text.startsWith("Summarize this conversation") }
@@ -136,40 +136,39 @@ class ChatProbeTest : ViewModelTestBase() {
 
             clock.currentTime += kotlin.time.Duration.parse("31m")
 
-            asked(viewModel = viewModel, question = "back again")
+            asked(viewModel, "back again")
 
             val afterIdle = summaries()
 
-            asked(viewModel = viewModel, question = "and now?")
+            asked(viewModel, "and now?")
 
             assertEquals(
-                expected = listOf(before + 1, before + 1),
-                actual = listOf(afterIdle, summaries())
+                listOf(before + 1, before + 1),
+                listOf(afterIdle, summaries())
             )
         }
 
     // The chat probe of 2026-11-11: "going back to the start: how much flour was it?" after ten turns had lost it.
     @Test
-    fun `the chat's first exchange is given to a question long after it`() =
-        runTest(testDispatcher) {
-            val viewModel = started()
+    fun `the chat's first exchange is given to a question long after it`() = runTest(testDispatcher) {
+        val viewModel = started()
 
-            listOf("how much flour do the arepas take?", "a", "b", "c", "d", "e").forEach {
-                asked(viewModel = viewModel, question = it)
-            }
-
-            asked(
-                viewModel = viewModel,
-                question = "going back to the start: how much flour was it?"
-            )
-
-            val talk = engine.generated.last { it.first().text.startsWith("You are") }
-
-            assertEquals(
-                expected = true,
-                actual = talk.any { it.text == "how much flour do the arepas take?" }
-            )
+        listOf("how much flour do the arepas take?", "a", "b", "c", "d", "e").forEach {
+            asked(viewModel, it)
         }
+
+        asked(
+            viewModel,
+            "going back to the start: how much flour was it?"
+        )
+
+        val talk = engine.generated.last { it.first().text.startsWith("You are") }
+
+        assertEquals(
+            true,
+            talk.any { it.text == "how much flour do the arepas take?" }
+        )
+    }
 
     // The Auto-Test on the real app, 2026-11-11: with a long chat from an earlier session, the ring stayed on
     // Compacting after the replies.
@@ -180,72 +179,74 @@ class ChatProbeTest : ViewModelTestBase() {
 
             history.turns[app.notekea.core.notes.domain.NoteFixtures.VAULT] = (1..60).map {
                 app.notekea.chat.domain.ChatTurn(
-                    question = "earlier question $it",
-                    scope = app.notekea.chat.domain.ChatScope.VAULT,
-                    outcome = TurnOutcome.ANSWERED,
-                    answer = "A long answer about the notes. ".repeat(n = 20),
-                    sources = emptyList(),
-                    scopeName = null
+                    "earlier question $it",
+                    app.notekea.chat.domain.ChatScope.VAULT,
+                    TurnOutcome.ANSWERED,
+                    "A long answer about the notes. ".repeat(20),
+                    emptyList(),
+                    null
                 )
             }
 
             val viewModel = chatViewModel(
-                engine = engine,
-                store = FakeNoteContentStore(),
-                index = FakeVectorIndex(),
-                embedder = FakeTextEmbedder(),
-                runner = runner,
-                history = history,
-                clipboard = FakeTextClipboard(),
+                engine,
+                FakeNoteContentStore(),
+                FakeVectorIndex(),
+                FakeTextEmbedder(),
+                runner,
+                history,
+                FakeTextClipboard(),
                 clock = clock
             )
 
-            viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+            viewModel.onIntent(ChatIntent.OnIndexChange(true))
             advanceUntilIdle()
 
-            repeat(times = 3) { asked(viewModel = viewModel, question = "question $it") }
+            repeat(3) { asked(viewModel, "question $it") }
 
             val state = viewModel.state.value
 
             assertEquals(
-                expected = listOf(false, true),
-                actual = listOf(state.isCompacting, state.contextUsage < 1f)
+                listOf(false, true),
+                listOf(state.isCompacting, state.contextUsage < 1f)
             )
         }
 
     // The comparison with Claude, 2026-11-11: "What did I change today?" was answered "I cannot access your computer".
     @Test
-    fun `the talk knows the notes changed today and the last one changed`() =
-        runTest(testDispatcher) {
-            clock.currentTime = kotlin
-                .time
-                .Instant
-                .fromEpochMilliseconds(epochMilliseconds = 1_800_000_000_000L)
+    fun `the talk knows the notes changed today and the last one changed`() = runTest(testDispatcher) {
+        clock.currentTime = kotlin
+            .time
+            .Instant
+            .fromEpochMilliseconds(1_800_000_000_000L)
 
-            val viewModel = started()
+        val viewModel = started()
 
-            viewModel.onIntent(
-                intent = ChatIntent.OnNotesChange(
-                    notes = listOf(
-                        entry(path = "Books/Dune.md"),
-                        entry(
-                            path = "Recipes/Old.md",
-                            modifiedOffsetMillis = -THREE_DAYS
-                        )
+        viewModel.onIntent(
+            ChatIntent.OnNotesChange(
+                listOf(
+                    entry("Books/Dune.md"),
+                    entry(
+                        "Recipes/Old.md",
+                        -THREE_DAYS
                     )
                 )
             )
+        )
 
-            asked(viewModel = viewModel, question = "What did I change today?")
+        asked(viewModel, "What did I change today?")
 
-            val talk = engine.generated.last().first().text
+        val talk = engine.generated
+            .last()
+            .first()
+            .text
 
-            assertEquals(
-                expected = true,
-                actual = "Notes changed today: Books/Dune. The last changed note is Books/Dune" in
-                    talk
-            )
-        }
+        assertEquals(
+            true,
+            "Notes changed today: Books/Dune. The last changed note is Books/Dune" in
+                talk
+        )
+    }
 
     private companion object {
         const val THREE_DAYS = 3L * 24 * 60 * 60 * 1_000

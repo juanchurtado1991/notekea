@@ -3,21 +3,21 @@ package app.notekea.chat.eval
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The fair check of `docs/loop-goal-plan.md`, step 1.3: what a right answer worded otherwise still holds. */
+/** The fair check of an answer: what a right answer worded otherwise still holds. */
 class FairTextTest {
     private fun held(wanted: String, answer: String) = FairText.isHeld(
-        wanted = wanted,
-        answer = FairText.plain(text = answer)
+        wanted,
+        FairText.plain(answer)
     )
 
     @Test
     fun `emphasis, commas and spaces do not hide a figure`() {
         assertEquals(
-            expected = listOf(true, true, true),
-            actual = listOf(
-                held(wanted = "38 días", answer = "Faltan **38** días."),
-                held(wanted = "1,350", answer = "`1350` euros"),
-                held(wanted = "Rosa Quesada", answer = "Rosa\n  Quesada")
+            listOf(true, true, true),
+            listOf(
+                held("38 días", "Faltan **38** días."),
+                held("1,350", "`1350` euros"),
+                held("Rosa Quesada", "Rosa\n  Quesada")
             )
         )
     }
@@ -25,13 +25,13 @@ class FairTextTest {
     @Test
     fun `a day is held by its words in English or Spanish, and another day is not`() {
         assertEquals(
-            expected = listOf(true, true, true, false, false),
-            actual = listOf(
-                held(wanted = "2026-12-06", answer = "on 6 December 2026"),
-                held(wanted = "2026-12-06", answer = "on December 6"),
-                held(wanted = "2026-12-06", answer = "el 6 de diciembre"),
-                held(wanted = "2026-12-06", answer = "on 16 December"),
-                held(wanted = "2026-12-01", answer = "on December 16")
+            listOf(true, true, true, false, false),
+            listOf(
+                held("2026-12-06", "on 6 December 2026"),
+                held("2026-12-06", "on December 6"),
+                held("2026-12-06", "el 6 de diciembre"),
+                held("2026-12-06", "on 16 December"),
+                held("2026-12-01", "on December 16")
             )
         )
     }
@@ -40,14 +40,14 @@ class FairTextTest {
     @Test
     fun `a number in words is held by its figure, and another figure is not`() {
         assertEquals(
-            expected = listOf(true, true, true, true, false, false),
-            actual = listOf(
-                held(wanted = "dieciséis días", answer = "tarda unos **16 días** en nacer"),
-                held(wanted = "veinte mil", answer = "Existen 20.000 especies"),
-                held(wanted = "treinta y tres días", answer = "33 días de salario por año"),
-                held(wanted = "two hundred and five", answer = "205 bones"),
-                held(wanted = "veinte mil", answer = "Existen 200.000 especies"),
-                held(wanted = "tres años", answer = "vive 13 años")
+            listOf(true, true, true, true, false, false),
+            listOf(
+                held("dieciséis días", "tarda unos **16 días** en nacer"),
+                held("veinte mil", "Existen 20.000 especies"),
+                held("treinta y tres días", "33 días de salario por año"),
+                held("two hundred and five", "205 bones"),
+                held("veinte mil", "Existen 200.000 especies"),
+                held("tres años", "vive 13 años")
             )
         )
     }

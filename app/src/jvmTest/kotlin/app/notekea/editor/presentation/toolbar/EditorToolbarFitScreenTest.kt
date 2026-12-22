@@ -31,36 +31,36 @@ class EditorToolbarFitScreenTest {
         var buttons = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
-                    Box(modifier = Modifier.width(width = TOOLBAR_WIDTH_DP.dp)) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
+                    Box(Modifier.width(TOOLBAR_WIDTH_DP.dp)) {
                         EditorToolbar(
-                            isSource = false,
-                            active = emptySet(),
-                            propertyChoices = PropertyChoices(),
-                            platformConventions = PreviewPlatformConventions.linux,
-                            onIntent = { intents += it }
+                            false,
+                            emptySet(),
+                            PropertyChoices(),
+                            PreviewPlatformConventions.linux,
+                            { intents += it }
                         )
                     }
                 }
             }.use { scene ->
-                settle(scene = scene)
+                settle(scene)
                 buttons = scene.descriptions()
-                scene.clickDescription(description = MORE) { settle(scene = scene) }
-                scene.clickText(text = TEMPLATE) { settle(scene = scene) }
+                scene.clickDescription(MORE) { settle(scene) }
+                scene.clickText(TEMPLATE) { settle(scene) }
             }
         }
 
         assertEquals(
-            expected = Triple(false, false, listOf<EditorIntent>(EditorIntent.OnTemplateRequest)),
-            actual = Triple(LINK in buttons, TEMPLATE in buttons, intents)
+            Triple(false, false, listOf<EditorIntent>(EditorIntent.OnTemplateRequest)),
+            Triple(LINK in buttons, TEMPLATE in buttons, intents)
         )
     }
 
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) {
+        repeat(SETTLE_FRAMES) {
             frame += FRAME_NANOS
-            scene.render(nanoTime = frame)
+            scene.render(frame)
         }
     }
 

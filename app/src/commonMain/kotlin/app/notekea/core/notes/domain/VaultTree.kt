@@ -22,8 +22,7 @@ data class VaultTree(
             .values
             .filter {
                 DocumentFormat.of(path = it.path) != null
-            }
-            .map { NoteEntry(file = it, metadata = NoteMetadata.NONE) }
+            }.map { NoteEntry(it, NoteMetadata.NONE) }
     }
 
     /** Notes and documents: what the index and the chat read. */
@@ -44,18 +43,17 @@ data class VaultTree(
 
     /** How many notes and other files are inside [folder], counting its subfolders. */
     fun fileCountIn(folder: RelativePath): Int = notes.keys.count {
-        it.isWithin(folder = folder)
-    } + attachments.keys.count { it.isWithin(folder = folder) }
+        it.isWithin(folder)
+    } + attachments.keys.count { it.isWithin(folder) }
 
     fun withFolder(path: RelativePath): VaultTree = copy(
-        folders =
-        folders + ancestorsAndSelf(path = path)
+        folders + ancestorsAndSelf(path)
     )
 
     fun withNote(note: NoteEntry): VaultTree {
         val path = note.file.path
 
-        val parentFolders = path.parent?.let { ancestorsAndSelf(path = it) }.orEmpty()
+        val parentFolders = path.parent?.let { ancestorsAndSelf(it) }.orEmpty()
 
         val knownFolders = folders.takeIf { it.containsAll(parentFolders) }
 
@@ -63,20 +61,22 @@ data class VaultTree(
         if (knownFolders != null && notes[path] == note) return this
 
         return copy(
-            folders = knownFolders ?: (folders + parentFolders),
-            notes = notes + (path to note)
+            knownFolders ?: (folders + parentFolders),
+            notes + (path to note)
         )
     }
 
     fun withAttachment(file: NoteFile): VaultTree {
-        val parentFolders = file.path.parent?.let { ancestorsAndSelf(path = it) }.orEmpty()
+        val parentFolders = file.path.parent
+            ?.let { ancestorsAndSelf(it) }
+            .orEmpty()
 
         val knownFolders = folders.takeIf { it.containsAll(parentFolders) }
 
         if (knownFolders != null && attachments[file.path] == file) return this
 
         return copy(
-            folders = knownFolders ?: (folders + parentFolders),
+            knownFolders ?: (folders + parentFolders),
             attachments = attachments + (file.path to file)
         )
     }
@@ -87,21 +87,21 @@ data class VaultTree(
      */
     fun renamed(from: RelativePath, to: RelativePath): VaultTree {
         val withMovedFolders = folders
-            .filter { it.isWithin(folder = from) }
-            .fold(initial = without(path = from)) { tree, folder ->
+            .filter { it.isWithin(from) }
+            .fold(without(from)) { tree, folder ->
                 tree.withFolder(
-                    path = folder.rebased(from = from, to = to)
+                    folder.rebased(from, to)
                 )
             }
 
         val withMovedNotes = notes
             .values
-            .filter { it.file.path.isWithin(folder = from) }
-            .fold(initial = withMovedFolders) { tree, note ->
+            .filter { it.file.path.isWithin(from) }
+            .fold(withMovedFolders) { tree, note ->
                 tree.withNote(
-                    note = note.copy(
-                        file = note.file.copy(
-                            path = note.file.path.rebased(from = from, to = to)
+                    note.copy(
+                        note.file.copy(
+                            note.file.path.rebased(from, to)
                         )
                     )
                 )
@@ -109,11 +109,11 @@ data class VaultTree(
 
         return attachments
             .values
-            .filter { it.path.isWithin(folder = from) }
-            .fold(initial = withMovedNotes) { tree, file ->
+            .filter { it.path.isWithin(from) }
+            .fold(withMovedNotes) { tree, file ->
                 tree.withAttachment(
-                    file = file.copy(
-                        path = file.path.rebased(from = from, to = to)
+                    file.copy(
+                        file.path.rebased(from, to)
                     )
                 )
             }
@@ -133,17 +133,17 @@ data class VaultTree(
         }
 
         else -> {
-            withoutFolder(folder = path)
+            withoutFolder(path)
         }
     }
 
     private fun withoutFolder(folder: RelativePath): VaultTree = copy(
-        folders = folders.filterNot { it.isWithin(folder = folder) }.toSet(),
-        notes = notes.filterKeys {
-            !it.isWithin(folder = folder)
+        folders.filterNot { it.isWithin(folder) }.toSet(),
+        notes.filterKeys {
+            !it.isWithin(folder)
         },
-        attachments = attachments.filterKeys {
-            !it.isWithin(folder = folder)
+        attachments.filterKeys {
+            !it.isWithin(folder)
         }
     )
 
@@ -152,19 +152,20 @@ data class VaultTree(
     ) { it.parent }.filterNot { it.isRoot }.toSet()
 
     companion object {
-        val EMPTY = VaultTree(folders = emptySet(), notes = emptyMap())
+        val EMPTY = VaultTree(emptySet(), emptyMap())
 
         /** The tree that holds [notes] and the folders above them, built in one pass (no empty folders). */
         fun fromNotes(notes: List<NoteEntry>): VaultTree {
             val folders = notes.flatMap { note ->
-                generateSequence(seed = note.file.path.parent) { it.parent }.takeWhile {
-                    !it.isRoot
-                }.toList()
+                generateSequence(seed = note.file.path.parent) { it.parent }
+                    .takeWhile {
+                        !it.isRoot
+                    }.toList()
             }
 
             return VaultTree(
-                folders = folders.toSet(),
-                notes = notes.associateBy { it.file.path }
+                folders.toSet(),
+                notes.associateBy { it.file.path }
             )
         }
     }

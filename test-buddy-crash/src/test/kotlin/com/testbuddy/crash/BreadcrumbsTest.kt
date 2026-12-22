@@ -16,7 +16,7 @@ class BreadcrumbsTest {
 
     @Test
     fun `steps are kept with their time, oldest first, the newest ones only`() {
-        repeat(times = Breadcrumbs.MAX_STEPS + 5) { Breadcrumbs.record(step = "step $it") }
+        repeat(Breadcrumbs.MAX_STEPS + 5) { Breadcrumbs.record("step $it") }
 
         val steps = Breadcrumbs.recent()
         assertEquals(Breadcrumbs.MAX_STEPS, steps.size)
@@ -30,15 +30,15 @@ class BreadcrumbsTest {
     @Test
     fun `a step is kept with the time of the clock it is given`() {
         val clock = Clock.fixed(Instant.parse("2026-10-26T10:15:02Z"), ZoneOffset.UTC)
-        Breadcrumbs.record(step = "Editor: OnOpen", clock = clock)
+        Breadcrumbs.record("Editor: OnOpen", clock)
         assertEquals(listOf("10:15:02 Editor: OnOpen"), Breadcrumbs.recent())
     }
 
     @Test
     fun `the same step again is counted on its line`() {
-        Breadcrumbs.record(step = "Editor: OnOpen")
+        Breadcrumbs.record("Editor: OnOpen")
 
-        repeat(times = 3) { Breadcrumbs.record(step = "Editor: OnTextChange") }
+        repeat(3) { Breadcrumbs.record("Editor: OnTextChange") }
 
         assertEquals(
             listOf("Editor: OnOpen", "Editor: OnTextChange (×3)"),

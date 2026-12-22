@@ -14,7 +14,7 @@ class WindowCloseGuard {
     /** Runs every registered handler, the most recent first. */
     suspend fun beforeClose() {
         handlers.asReversed().toList().forEach { handler ->
-            withTimeoutOrNull(timeout = HANDLER_TIMEOUT) { handler() }
+            withTimeoutOrNull(HANDLER_TIMEOUT) { handler() }
         }
     }
 

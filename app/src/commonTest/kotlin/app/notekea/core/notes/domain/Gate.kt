@@ -10,7 +10,7 @@ import kotlinx.coroutines.yield
  * [open], to act in the middle of a call. Open at first.
  */
 class Gate {
-    private val isOpen = MutableStateFlow(value = true)
+    private val isOpen = MutableStateFlow(true)
 
     fun close() {
         isOpen.value = false

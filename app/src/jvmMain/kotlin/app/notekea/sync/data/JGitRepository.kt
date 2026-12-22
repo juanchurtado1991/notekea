@@ -35,8 +35,8 @@ class JGitRepository(
         vaultPath: String,
         remoteUrl: String,
         token: String?
-    ): Outcome<PullResult, SyncError> = git(vaultPath = vaultPath, isCreated = true) { git ->
-        refuseUnfinished(git = git)
+    ): Outcome<PullResult, SyncError> = git(vaultPath, true) { git ->
+        refuseUnfinished(git)
 
         git.repository.config.apply {
             setString(REMOTE, ORIGIN, URL, remoteUrl)
@@ -44,11 +44,11 @@ class JGitRepository(
             save()
         }
 
-        commitIn(git = git, message = FIRST_MESSAGE)
+        commitIn(git, FIRST_MESSAGE)
 
-        val pulled = pullIn(git = git, token = token, isFirst = true)
+        val pulled = pullIn(git, token = token, isFirst = true)
 
-        pushIn(git = git, token = token)
+        pushIn(git, token)
 
         pulled
     }
@@ -56,82 +56,78 @@ class JGitRepository(
     override suspend fun commitAll(
         vaultPath: String,
         message: String
-    ): Outcome<Boolean, SyncError> = git(vaultPath = vaultPath) {
-        commitIn(git = it, message = message)
+    ): Outcome<Boolean, SyncError> = git(vaultPath) {
+        commitIn(it, message)
     }
 
     override suspend fun pull(
         vaultPath: String,
         token: String?
-    ): Outcome<PullResult, SyncError> = git(vaultPath = vaultPath) {
-        pullIn(git = it, token = token, isFirst = false)
+    ): Outcome<PullResult, SyncError> = git(vaultPath) {
+        pullIn(it, token = token, isFirst = false)
     }
 
     override suspend fun push(
         vaultPath: String,
         token: String?
-    ): Outcome<Unit, SyncError> = git(vaultPath = vaultPath) { pushIn(git = it, token = token) }
+    ): Outcome<Unit, SyncError> = git(vaultPath) { pushIn(it, token) }
 
-    override suspend fun leftOut(vaultPath: String): List<RelativePath> =
-        withContext(context = dispatchers.io) {
-            LeftOutNotice
-                .waiting(gitDir = File(vaultPath, Constants.DOT_GIT))
-                .map { RelativePath(value = it) }
-        }
+    override suspend fun leftOut(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
+        LeftOutNotice
+            .waiting(gitDir = File(vaultPath, Constants.DOT_GIT))
+            .map { RelativePath(it) }
+    }
 
     override suspend fun acknowledgeLeftOut(
         vaultPath: String,
         files: List<RelativePath>
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         LeftOutNotice.told(
-            gitDir = File(vaultPath, Constants.DOT_GIT),
-            paths = files.map { it.value }
+            File(vaultPath, Constants.DOT_GIT),
+            files.map { it.value }
         )
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int =
-        git(vaultPath = vaultPath) { JGitPending.of(git = it) }.valueOrNull() ?: 0
+        git(vaultPath) { JGitPending.of(it) }.valueOrNull() ?: 0
 
     override suspend fun unfinished(vaultPath: String): UnfinishedSync? = (
-        git(vaultPath = vaultPath) { JGitRepair(git = it).unfinished() }
-        ).valueOrNull()
+        git(vaultPath) { JGitRepair(it).unfinished() }
+    ).valueOrNull()
 
     override suspend fun repair(
         vaultPath: String,
         choice: RepairChoice
-    ): Outcome<Unit, SyncError> = git(vaultPath = vaultPath) {
-        JGitRepair(git = it).repair(choice = choice)
+    ): Outcome<Unit, SyncError> = git(vaultPath) {
+        JGitRepair(git = it).repair(choice)
     }
 
-    override suspend fun conflicts(vaultPath: String): List<RelativePath> =
-        withContext(context = dispatchers.io) {
-            val root = File(vaultPath)
-            if (!root.isDirectory) return@withContext emptyList()
+    override suspend fun conflicts(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
+        val root = File(vaultPath)
+        if (!root.isDirectory) return@withContext emptyList()
 
-            // Never into a hidden folder: .git's objects outnumber the notes and this runs after
-            // every sync, and a note beside its copy in .trash would be a conflict nothing settles.
-            root
-                .walkTopDown()
-                .onEnter {
-                    it == root || !it.name.startsWith(prefix = HIDDEN_PREFIX)
-                }
-                .filter {
-                    it.isFile && !it.name.startsWith(prefix = HIDDEN_PREFIX)
-                }
-                .map { RelativePath(value = it.relativeTo(root).invariantSeparatorsPath) }
-                .mapNotNull { ConflictCopies.noteOf(copy = it) }
-                .filter { File(vaultPath, it.value).isFile }
-                .sortedBy { it.value }
-                .toList()
-        }
+        // Never into a hidden folder: .git's objects outnumber the notes and this runs after
+        // every sync, and a note beside its copy in .trash would be a conflict nothing settles.
+        root
+            .walkTopDown()
+            .onEnter {
+                it == root || !it.name.startsWith(HIDDEN_PREFIX)
+            }.filter {
+                it.isFile && !it.name.startsWith(HIDDEN_PREFIX)
+            }.map { RelativePath(it.relativeTo(root).invariantSeparatorsPath) }
+            .mapNotNull { ConflictCopies.noteOf(it) }
+            .filter { File(vaultPath, it.value).isFile }
+            .sortedBy { it.value }
+            .toList()
+    }
 
     override suspend fun resolve(
         vaultPath: String,
         note: RelativePath,
         choice: ConflictChoice
-    ): Outcome<Unit, SyncError> = git(vaultPath = vaultPath) { git ->
-        refuseUnfinished(git = git)
-        val copy = File(vaultPath, ConflictCopies.copyOf(path = note).value).toPath()
+    ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
+        refuseUnfinished(git)
+        val copy = File(vaultPath, ConflictCopies.copyOf(note).value).toPath()
         val original = File(vaultPath, note.value).toPath()
 
         when (choice) {
@@ -145,11 +141,11 @@ class JGitRepository(
 
             ConflictChoice.BOTH -> {
                 // "Note (mine).md" may be there from an earlier conflict: a free name, never a failure.
-                val wanted = File(vaultPath, ConflictCopies.mineOf(path = note).value)
+                val wanted = File(vaultPath, ConflictCopies.mineOf(note).value)
 
                 FreeFile.moveBeside(
-                    file = copy.toFile(),
-                    wanted = wanted
+                    copy.toFile(),
+                    wanted
                 )
             }
         }
@@ -161,13 +157,13 @@ class JGitRepository(
         vaultPath: String,
         isCreated: Boolean = false,
         block: (Git) -> T
-    ): Outcome<T, SyncError> = withContext(context = dispatchers.io) {
+    ): Outcome<T, SyncError> = withContext(dispatchers.io) {
         try {
             val folder = File(vaultPath)
 
             StaleIndexLock.clear(
-                vault = folder,
-                now = clock.now()
+                folder,
+                clock.now()
             )
 
             val isRepository = File(folder, Constants.DOT_GIT).isDirectory
@@ -186,30 +182,30 @@ class JGitRepository(
                 }
 
                 else -> {
-                    return@withContext Outcome.Failure(error = NOT_A_REPOSITORY)
+                    return@withContext Outcome.Failure(NOT_A_REPOSITORY)
                 }
             }
 
             git.use {
-                excludeOwnFiles(git = it)
-                keepLineEnds(git = it)
-                Outcome.Success(value = block(it))
+                excludeOwnFiles(it)
+                keepLineEnds(it)
+                Outcome.Success(block(it))
             }
         } catch (exception: Exception) {
             if (exception is kotlinx.coroutines.CancellationException) throw exception
-            Outcome.Failure(error = JGitErrors.of(throwable = exception))
+            Outcome.Failure(JGitErrors.of(exception))
         }
     }
 
     private fun commitIn(
         git: Git,
         message: String
-    ): Boolean = JGitCommit.all(git = git, message = message)
+    ): Boolean = JGitCommit.all(git, message)
 
     // In the middle of a merge or a rebase the notes may hold Git's conflict marks, which a commit would send to
     // every device: the person repairs the vault first (Settings → Sync's repair, `JGitRepair`).
     private fun refuseUnfinished(git: Git) {
-        check(!JGitRepair(git = git).isUnfinished) { INTERRUPTED }
+        check(!JGitRepair(git).isUnfinished) { INTERRUPTED }
     }
 
     private fun pullIn(git: Git, isFirst: Boolean, token: String?): PullResult {
@@ -218,15 +214,15 @@ class JGitRepository(
             .setRemote(ORIGIN)
             // A network that stopped answering ends the sync with an error, never a ring that turns for good.
             .setTimeout(NETWORK_SECONDS)
-            .setCredentialsProvider(credentialsOf(token = token))
+            .setCredentialsProvider(credentialsOf(token))
             .call()
 
-        if (isFirst) JGitBranches.followRemote(git = git)
+        if (isFirst) JGitBranches.followRemote(git)
 
         val theirs: ObjectId = git.repository.resolve("$REMOTE_REFS${git.repository.branch}")
-            ?: return PullResult(changed = 0, conflicts = emptyList())
+            ?: return PullResult(0, emptyList())
 
-        return JGitMerge(git = git) { commitIn(git = git, message = it) }.bring(theirs = theirs)
+        return JGitMerge(git = git) { commitIn(git, it) }.bring(theirs)
     }
 
     private fun pushIn(git: Git, token: String?) {
@@ -239,7 +235,7 @@ class JGitRepository(
         val isUpToDate = head == git.repository.resolve("refs/remotes/$ORIGIN/$branch")
 
         if (isUpToDate) {
-            return track(git = git, branch = branch)
+            return track(git, branch)
         }
 
         val updates = git
@@ -247,7 +243,7 @@ class JGitRepository(
             .setRemote(ORIGIN)
             .setTimeout(NETWORK_SECONDS)
             .setRefSpecs(RefSpec("refs/heads/$branch:refs/heads/$branch"))
-            .setCredentialsProvider(credentialsOf(token = token))
+            .setCredentialsProvider(credentialsOf(token))
             .call()
             .flatMap { it.remoteUpdates }
 
@@ -257,7 +253,7 @@ class JGitRepository(
 
         if (refused != null) error("$PUSH_REFUSED ${refused.status}: ${refused.message.orEmpty()}")
 
-        track(git = git, branch = branch)
+        track(git, branch)
     }
 
     private fun track(git: Git, branch: String) {
@@ -268,9 +264,10 @@ class JGitRepository(
         }
     }
 
-    private fun credentialsOf(token: String?): CredentialsProvider? = token?.takeIf {
-        it.isNotBlank()
-    }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
+    private fun credentialsOf(token: String?): CredentialsProvider? = token
+        ?.takeIf {
+            it.isNotBlank()
+        }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
 
     // Notes stay byte for byte as written: Git for Windows sets core.autocrlf, which would rewrite their line ends.
     private fun keepLineEnds(git: Git) {
@@ -295,7 +292,7 @@ class JGitRepository(
         exclude.parentFile.mkdirs()
 
         exclude.appendText(
-            missing.joinToString(separator = "\n", prefix = "\n", postfix = "\n")
+            missing.joinToString("\n", "\n", "\n")
         )
     }
 
@@ -318,10 +315,14 @@ class JGitRepository(
         const val FIRST_MESSAGE = "Notekea: the vault before its first sync"
         const val RESOLVED_MESSAGE = "Notekea: settled the conflict of"
         const val PUSH_REFUSED = "The remote refused the push"
-        const val INTERRUPTED =
-            "This vault was left in the middle of a sync: repair it before syncing again"
-        val NOT_A_REPOSITORY = SyncError.Failed(message = "This vault is not a Git repository yet")
-        val EXCLUDED =
-            listOf("*.notekea-tmp", ".trash/", ".obsidian/workspace.json", ".obsidian/workspace-mobile.json", ".DS_Store")
+        const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
+        val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
+        val EXCLUDED = listOf(
+            "*.notekea-tmp",
+            ".trash/",
+            ".obsidian/workspace.json",
+            ".obsidian/workspace-mobile.json",
+            ".DS_Store"
+        )
     }
 }

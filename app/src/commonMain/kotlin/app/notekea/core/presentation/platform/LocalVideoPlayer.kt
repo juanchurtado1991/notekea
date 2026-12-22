@@ -17,4 +17,4 @@ val LocalVideoPlayer = staticCompositionLocalOf<
             modifier: Modifier
         ) -> Unit
     )?
-    > { null }
+> { null }

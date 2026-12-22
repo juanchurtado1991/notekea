@@ -9,18 +9,18 @@ class NoteSearchTest {
     @Test
     fun `every match is found, ignoring letter case`() {
         assertEquals(
-            expected = listOf(0..5, 19..24),
-            actual = search.matches(text = "Arepas with cheese arepas", query = "AREPAS")
+            listOf(0..5, 19..24),
+            search.matches("Arepas with cheese arepas", "AREPAS")
         )
     }
 
     @Test
     fun `matches never overlap, and an empty query finds nothing`() {
         assertEquals(
-            expected = listOf(listOf(0..1, 2..3), emptyList()),
-            actual = listOf(
-                search.matches(text = "aaaaa", query = "aa"),
-                search.matches(text = "aaaaa", query = "")
+            listOf(listOf(0..1, 2..3), emptyList()),
+            listOf(
+                search.matches("aaaaa", "aa"),
+                search.matches("aaaaa", "")
             )
         )
     }
@@ -28,8 +28,8 @@ class NoteSearchTest {
     @Test
     fun `accented and non latin text is found as typed`() {
         assertEquals(
-            expected = listOf(10..13),
-            actual = search.matches(text = "Leche con café", query = "CAFÉ")
+            listOf(10..13),
+            search.matches("Leche con café", "CAFÉ")
         )
     }
 }

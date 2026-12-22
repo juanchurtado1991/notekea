@@ -12,7 +12,7 @@ object ContentHash {
         text.forEach { char -> hash = (hash xor char.code.toLong()) * PRIME }
 
         return hash.toULong().toString(radix = HEX) + LENGTH_SEPARATOR +
-            text.length.toString(radix = HEX)
+            text.length.toString(HEX)
     }
 
     private const val OFFSET_BASIS = -0x340d631b7bdddcdbL

@@ -20,15 +20,15 @@ data class VaultLook(
     val templatesFolder: String?
 ) {
     /** The notes the person wrote: the templates' left out. */
-    val written: Collection<NoteEntry> = notes.filterNot { isTemplate(path = it.file.path) }
+    val written: Collection<NoteEntry> = notes.filterNot { isTemplate(it.file.path) }
 
     /** Whether [path] is a template's: in the templates' folder. */
     fun isTemplate(path: RelativePath): Boolean {
         val folder = templatesFolder?.trim('/')?.takeIf { it.isNotEmpty() } ?: return false
 
         return path.value.startsWith(
-            prefix = folder + RelativePath.SEPARATOR,
-            ignoreCase = true
+            folder + RelativePath.SEPARATOR,
+            true
         )
     }
 }

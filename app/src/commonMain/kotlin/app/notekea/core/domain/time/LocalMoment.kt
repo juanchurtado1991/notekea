@@ -12,8 +12,7 @@ data class LocalMoment(
 ) {
     /** How long until the next midnight on that clock: when "today" changes for a list that shows it. */
     val untilNextMidnight: Duration
-        get() =
-            (SECONDS_IN_DAY - hour * SECONDS_IN_HOUR - minute * SECONDS_IN_MINUTE - second).seconds
+        get() = (SECONDS_IN_DAY - hour * SECONDS_IN_HOUR - minute * SECONDS_IN_MINUTE - second).seconds
 
     private companion object {
         const val SECONDS_IN_MINUTE = 60

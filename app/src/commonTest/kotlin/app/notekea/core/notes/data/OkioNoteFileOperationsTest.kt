@@ -21,7 +21,6 @@ class OkioNoteFileOperationsTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fakeFileSystem = FakeFileSystem().apply {
         createDirectories(
-            dir =
             VAULT.toPath() / IDEAS
         )
     }
@@ -29,113 +28,112 @@ class OkioNoteFileOperationsTest {
     // Audit: a path with `..` wrote outside the vault, Okio taking `\\` for a separator as well.
     @Test
     fun `nothing is created or moved out of the vault`() = runOperationsTest {
-        val note = path(value = "$IDEAS/Note.md")
+        val note = path("$IDEAS/Note.md")
 
-        operations().createFile(vaultPath = VAULT, path = note)
+        operations().createFile(VAULT, note)
 
         val outcomes = listOf(
-            operations().createFile(vaultPath = VAULT, path = path(value = "..\\..\\evil.md")),
-            operations().createFile(vaultPath = VAULT, path = path(value = "../evil.md")),
-            operations().createFolder(vaultPath = VAULT, path = path(value = "$IDEAS/../../evil")),
-            operations().move(vaultPath = VAULT, from = note, to = path(value = "../evil.md"))
+            operations().createFile(VAULT, path("..\\..\\evil.md")),
+            operations().createFile(VAULT, path("../evil.md")),
+            operations().createFolder(VAULT, path("$IDEAS/../../evil")),
+            operations().move(VAULT, note, path("../evil.md"))
         )
 
         assertEquals(
-            expected = List(size = 4) { Outcome.Failure(error = NotesError.InvalidName) },
-            actual = outcomes
+            List(4) { Outcome.Failure(NotesError.InvalidName) },
+            outcomes
         )
 
         assertEquals(
-            expected = true,
-            actual = fakeFileSystem.exists(path = vaultPath(path = "$IDEAS/Note.md"))
+            true,
+            fakeFileSystem.exists(vaultPath("$IDEAS/Note.md"))
         )
     }
 
     @Test
-    fun `an empty note and an empty folder are created where they were asked`() =
-        runOperationsTest {
-            val outcomes = listOf(
-                operations().createFile(
-                    vaultPath = VAULT,
-                    path = path(value = "$IDEAS/New note.md")
-                ),
-                operations().createFolder(vaultPath = VAULT, path = path(value = "Drafts"))
-            )
+    fun `an empty note and an empty folder are created where they were asked`() = runOperationsTest {
+        val outcomes = listOf(
+            operations().createFile(
+                VAULT,
+                path("$IDEAS/New note.md")
+            ),
+            operations().createFolder(VAULT, path("Drafts"))
+        )
 
-            assertEquals(
-                expected = listOf(Outcome.Success(value = Unit), Outcome.Success(value = Unit)),
-                actual = outcomes
-            )
+        assertEquals(
+            listOf(Outcome.Success(Unit), Outcome.Success(Unit)),
+            outcomes
+        )
 
-            assertEquals(
-                expected = listOf("", "true"),
-                actual = listOf(
-                    fakeFileSystem
-                        .read(file = vaultPath(path = "$IDEAS/New note.md")) { readUtf8() },
-                    fakeFileSystem
-                        .metadata(path = vaultPath(path = "Drafts"))
-                        .isDirectory
-                        .toString()
-                )
+        assertEquals(
+            listOf("", "true"),
+            listOf(
+                fakeFileSystem
+                    .read(vaultPath("$IDEAS/New note.md")) { readUtf8() },
+                fakeFileSystem
+                    .metadata(vaultPath("Drafts"))
+                    .isDirectory
+                    .toString()
             )
-        }
+        )
+    }
 
     @Test
     fun `creating never overwrites and needs an existing parent folder`() = runOperationsTest {
-        writeNote(path = "$IDEAS/Taken.md")
+        writeNote("$IDEAS/Taken.md")
 
         assertEquals(
-            expected = listOf(
-                Outcome.Failure(error = NotesError.NameTaken(name = "Taken.md")),
-                Outcome.Failure(error = NotesError.NameTaken(name = IDEAS)),
-                Outcome.Failure(error = NotesError.EntryMissing(path = "Gone"))
+            listOf(
+                Outcome.Failure(NotesError.NameTaken("Taken.md")),
+                Outcome.Failure(NotesError.NameTaken(IDEAS)),
+                Outcome.Failure(NotesError.EntryMissing("Gone"))
             ),
-            actual = listOf(
-                operations().createFile(vaultPath = VAULT, path = path(value = "$IDEAS/Taken.md")),
-                operations().createFolder(vaultPath = VAULT, path = path(value = IDEAS)),
-                operations().createFile(vaultPath = VAULT, path = path(value = "Gone/New note.md"))
+            listOf(
+                operations().createFile(VAULT, path("$IDEAS/Taken.md")),
+                operations().createFolder(VAULT, path(IDEAS)),
+                operations().createFile(VAULT, path("Gone/New note.md"))
             )
         )
 
         assertEquals(
-            expected = CONTENT,
-            actual = fakeFileSystem.read(file = vaultPath(path = "$IDEAS/Taken.md")) { readUtf8() }
+            CONTENT,
+            fakeFileSystem.read(vaultPath("$IDEAS/Taken.md")) { readUtf8() }
         )
     }
 
     @Test
     fun `a disk that refuses the change fails the operation`() = runOperationsTest {
-        val operations = operations(fileSystem = refusing())
+        val operations = operations(refusing())
 
         assertEquals(
-            expected = listOf(
-                Outcome.Failure(error = NotesError.OperationFailed(path = "New note.md")),
-                Outcome.Failure(error = NotesError.OperationFailed(path = "Drafts"))
+            listOf(
+                Outcome.Failure(NotesError.OperationFailed("New note.md")),
+                Outcome.Failure(NotesError.OperationFailed("Drafts"))
             ),
-            actual = listOf(
-                operations.createFile(vaultPath = VAULT, path = path(value = "New note.md")),
-                operations.createFolder(vaultPath = VAULT, path = path(value = "Drafts"))
+            listOf(
+                operations.createFile(VAULT, path("New note.md")),
+                operations.createFolder(VAULT, path("Drafts"))
             )
         )
     }
 
     @Test
     fun `a folder moves with everything inside it`() = runOperationsTest {
-        writeNote(path = "$IDEAS/Reading list.md")
+        writeNote("$IDEAS/Reading list.md")
 
         val outcome = operations().move(
-            vaultPath = VAULT,
-            from = path(value = IDEAS),
-            to = path(value = "Someday")
+            VAULT,
+            path(IDEAS),
+            path("Someday")
         )
 
         assertEquals(
-            expected = listOf(Outcome.Success(value = Unit), false, CONTENT),
-            actual = listOf(
+            listOf(Outcome.Success(Unit), false, CONTENT),
+            listOf(
                 outcome,
-                fakeFileSystem.exists(path = vaultPath(path = IDEAS)),
+                fakeFileSystem.exists(vaultPath(IDEAS)),
                 fakeFileSystem
-                    .read(file = vaultPath(path = "Someday/Reading list.md")) { readUtf8() }
+                    .read(vaultPath("Someday/Reading list.md")) { readUtf8() }
             )
         )
     }
@@ -143,102 +141,99 @@ class OkioNoteFileOperationsTest {
     @Test
     fun `moving fails for a missing source, a name in use or a refusing disk, but allows a case change`() =
         runOperationsTest {
-            writeNote(path = "$IDEAS/a.md")
-            writeNote(path = "$IDEAS/b.md")
+            writeNote("$IDEAS/a.md")
+            writeNote("$IDEAS/b.md")
 
             assertEquals(
-                expected = listOf(
-                    Outcome.Failure(error = NotesError.EntryMissing(path = "Gone.md")),
-                    Outcome.Failure(error = NotesError.NameTaken(name = "b.md")),
-                    Outcome.Failure(error = NotesError.OperationFailed(path = "$IDEAS/a.md")),
-                    Outcome.Success(value = Unit)
+                listOf(
+                    Outcome.Failure(NotesError.EntryMissing("Gone.md")),
+                    Outcome.Failure(NotesError.NameTaken("b.md")),
+                    Outcome.Failure(NotesError.OperationFailed("$IDEAS/a.md")),
+                    Outcome.Success(Unit)
                 ),
-                actual = listOf(
+                listOf(
                     operations().move(
-                        vaultPath = VAULT,
-                        from = path(value = "Gone.md"),
-                        to = path(value = "New.md")
+                        VAULT,
+                        path("Gone.md"),
+                        path("New.md")
                     ),
                     operations().move(
-                        vaultPath = VAULT,
-                        from = path(value = "$IDEAS/a.md"),
-                        to = path(value = "$IDEAS/b.md")
+                        VAULT,
+                        path("$IDEAS/a.md"),
+                        path("$IDEAS/b.md")
                     ),
                     operations(fileSystem = refusing()).move(
-                        vaultPath = VAULT,
-                        from = path(value = "$IDEAS/a.md"),
-                        to = path(value = "$IDEAS/c.md")
+                        VAULT,
+                        path("$IDEAS/a.md"),
+                        path("$IDEAS/c.md")
                     ),
                     operations().move(
-                        vaultPath = VAULT,
-                        from = path(value = "$IDEAS/a.md"),
-                        to = path(value = "$IDEAS/A.md")
+                        VAULT,
+                        path("$IDEAS/a.md"),
+                        path("$IDEAS/A.md")
                     )
                 )
             )
         }
 
     @Test
-    fun `a case change never replaces another note on a disk where both names exist`() =
-        runOperationsTest {
-            fakeFileSystem.write(file = vaultPath(path = "$IDEAS/foo.md")) { writeUtf8("lower") }
-            fakeFileSystem.write(file = vaultPath(path = "$IDEAS/Foo.md")) { writeUtf8("upper") }
+    fun `a case change never replaces another note on a disk where both names exist`() = runOperationsTest {
+        fakeFileSystem.write(vaultPath("$IDEAS/foo.md")) { writeUtf8("lower") }
+        fakeFileSystem.write(vaultPath("$IDEAS/Foo.md")) { writeUtf8("upper") }
 
-            val outcome = operations().move(
-                vaultPath = VAULT,
-                from = path(value = "$IDEAS/foo.md"),
-                to = path(value = "$IDEAS/Foo.md")
-            )
+        val outcome = operations().move(
+            VAULT,
+            path("$IDEAS/foo.md"),
+            path("$IDEAS/Foo.md")
+        )
 
-            assertEquals(
-                expected =
-                Outcome.Failure(error = NotesError.NameTaken(name = "Foo.md")) to
-                    listOf("lower", "upper"),
-                actual = outcome to listOf("foo.md", "Foo.md").map { name ->
-                    fakeFileSystem.read(file = vaultPath(path = "$IDEAS/$name")) { readUtf8() }
-                }
-            )
-        }
+        assertEquals(
+            Outcome.Failure(error = NotesError.NameTaken("Foo.md")) to
+                listOf("lower", "upper"),
+            outcome to listOf("foo.md", "Foo.md").map { name ->
+                fakeFileSystem.read(vaultPath("$IDEAS/$name")) { readUtf8() }
+            }
+        )
+    }
 
     @Test
     fun `only an empty file is removed`() = runOperationsTest {
         fakeFileSystem
-            .write(file = vaultPath(path = "$IDEAS/Full.md")) { writeUtf8(string = "text") }
+            .write(vaultPath("$IDEAS/Full.md")) { writeUtf8("text") }
 
-        fakeFileSystem.write(file = vaultPath(path = "$IDEAS/Empty.md")) {}
+        fakeFileSystem.write(vaultPath("$IDEAS/Empty.md")) {}
 
-        operations().deleteEmptyFile(vaultPath = VAULT, path = path(value = "$IDEAS/Full.md"))
+        operations().deleteEmptyFile(VAULT, path("$IDEAS/Full.md"))
 
-        operations().deleteEmptyFile(vaultPath = VAULT, path = path(value = "$IDEAS/Empty.md"))
+        operations().deleteEmptyFile(VAULT, path("$IDEAS/Empty.md"))
 
         assertEquals(
-            expected = true to false,
-            actual = fakeFileSystem.exists(path = vaultPath(path = "$IDEAS/Full.md")) to
-                fakeFileSystem.exists(path = vaultPath(path = "$IDEAS/Empty.md"))
+            true to false,
+            fakeFileSystem.exists(path = vaultPath("$IDEAS/Full.md")) to
+                fakeFileSystem.exists(vaultPath("$IDEAS/Empty.md"))
         )
     }
 
     @Test
     fun `anything on disk exists, hidden entries included`() = runOperationsTest {
-        writeNote(path = ".obsidian/app.json")
+        writeNote(".obsidian/app.json")
 
         assertEquals(
-            expected = listOf(true, true, true, false),
-            actual = listOf(".obsidian/app.json", IDEAS, "", "Gone.md").map {
-                operations().exists(vaultPath = VAULT, path = path(value = it))
+            listOf(true, true, true, false),
+            listOf(".obsidian/app.json", IDEAS, "", "Gone.md").map {
+                operations().exists(VAULT, path(it))
             }
         )
     }
 
-    private fun operations(fileSystem: FileSystem = fakeFileSystem): OkioNoteFileOperations =
-        OkioNoteFileOperations(
-            fileSystem = fileSystem,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
-        )
+    private fun operations(fileSystem: FileSystem = fakeFileSystem): OkioNoteFileOperations = OkioNoteFileOperations(
+        fileSystem,
+        FakeAppDispatchers(testDispatcher)
+    )
 
-    private fun path(value: String): RelativePath = RelativePath(value = value)
+    private fun path(value: String): RelativePath = RelativePath(value)
 
-    private fun refusing(): FileSystem = object : ForwardingFileSystem(delegate = fakeFileSystem) {
+    private fun refusing(): FileSystem = object : ForwardingFileSystem(fakeFileSystem) {
         override fun atomicMove(source: Path, target: Path) = throw IOException(DENIED)
 
         override fun createDirectory(dir: Path, mustCreate: Boolean) = throw IOException(DENIED)
@@ -247,15 +242,15 @@ class OkioNoteFileOperationsTest {
     }
 
     private fun runOperationsTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
     private fun vaultPath(path: String): Path = VAULT.toPath() / path
 
     private fun writeNote(path: String) {
-        val file = vaultPath(path = path)
-        file.parent?.let { fakeFileSystem.createDirectories(dir = it) }
-        fakeFileSystem.write(file = file) { writeUtf8(string = CONTENT) }
+        val file = vaultPath(path)
+        file.parent?.let { fakeFileSystem.createDirectories(it) }
+        fakeFileSystem.write(file) { writeUtf8(CONTENT) }
     }
 
     companion object {

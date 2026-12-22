@@ -19,11 +19,11 @@ class SettingsHelpFromGuideTest {
     private val engine = FakeLlmEngine()
 
     private val helper = SettingsHelpFromGuide(
-        answerHelp = AnswerHelpUseCase(
-            llmEngine = engine,
-            guideSource = { HelpGuide.of(markdown = GUIDE) }
+        AnswerHelpUseCase(
+            engine,
+            { HelpGuide.of(GUIDE) }
         ),
-        conventions = PreviewPlatformConventions.linux
+        PreviewPlatformConventions.linux
     )
 
     @Test
@@ -31,14 +31,14 @@ class SettingsHelpFromGuideTest {
         engine.reply = { "Una llave." }
 
         val steps = helper
-            .answer(question = "¿qué es eso?", topic = SettingsTopic.SYNC, history = emptyList())
+            .answer("¿qué es eso?", SettingsTopic.SYNC, emptyList())
             .toList()
 
         val prompt = engine.generated.single().joinToString { it.text }
 
         assertEquals(
-            expected = listOf<Any?>(SettingsHelpStep.Done(text = "Una llave."), true, false, true),
-            actual = listOf(
+            listOf<Any?>(SettingsHelpStep.Done("Una llave."), true, false, true),
+            listOf(
                 steps.last(),
                 SETUP_STEP in prompt,
                 OTHER_TOPIC in prompt,
@@ -52,14 +52,13 @@ class SettingsHelpFromGuideTest {
         engine.failure = LlmError.NoModel
 
         assertEquals(
-            expected = SettingsHelpStep.Failed(error = SettingsHelpError.NoModel),
-            actual = helper
+            SettingsHelpStep.Failed(SettingsHelpError.NoModel),
+            helper
                 .answer(
-                    question = "what is a token?",
-                    topic = SettingsTopic.SYNC,
-                    history = emptyList()
-                )
-                .toList()
+                    "what is a token?",
+                    SettingsTopic.SYNC,
+                    emptyList()
+                ).toList()
                 .last()
         )
     }
@@ -68,7 +67,8 @@ class SettingsHelpFromGuideTest {
         const val SETUP_STEP = "Make a free account at github.com."
         const val OTHER_TOPIC = "Bold text"
 
-        val GUIDE = """
+        val GUIDE =
+            """
             # Make text bold
             words: bold, negrita
             $OTHER_TOPIC with {bold}.
@@ -76,6 +76,6 @@ class SettingsHelpFromGuideTest {
             # Set up GitHub sync, step by step
             words: github, token, set up sync
             1. $SETUP_STEP
-        """.trimIndent()
+            """.trimIndent()
     }
 }

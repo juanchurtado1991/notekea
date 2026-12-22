@@ -20,10 +20,10 @@ private const val PREVIEW_TEXT = "Ctrl+O is handled while this is shown"
 @Composable
 fun WindowShortcut(shortcut: Shortcut, onTrigger: () -> Unit) {
     val dispatcher = LocalShortcutDispatcher.current
-    val currentOnTrigger by rememberUpdatedState(newValue = onTrigger)
+    val currentOnTrigger by rememberUpdatedState(onTrigger)
 
     DisposableEffect(dispatcher, shortcut) {
-        val unregister = dispatcher.register(shortcut = shortcut) { currentOnTrigger() }
+        val unregister = dispatcher.register(shortcut) { currentOnTrigger() }
         onDispose { unregister() }
     }
 }
@@ -33,10 +33,10 @@ fun WindowShortcut(shortcut: Shortcut, onTrigger: () -> Unit) {
 private fun WindowShortcutPreview() {
     NotekeaPreviewThemes {
         WindowShortcut(
-            shortcut = Shortcut(key = ShortcutKey.O, modifiers = setOf(ShortcutModifier.CONTROL)),
-            onTrigger = {}
+            Shortcut(ShortcutKey.O, setOf(ShortcutModifier.CONTROL)),
+            {}
         )
 
-        Text(text = PREVIEW_TEXT)
+        Text(PREVIEW_TEXT)
     }
 }

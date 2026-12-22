@@ -6,91 +6,91 @@ internal object BlindExpeditionAsks {
     val all = listOf(
         // Asks: the words name one thing and the vault has several that fit equally.
         ask(
-            task = "add a line to the budget: misc, 50 dollars",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("expedition")
+            "add a line to the budget: misc, 50 dollars",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("expedition")
         ),
         ask(
-            task = "add a task to Alex's note: send passport copy",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moreno", "Kowalski")
+            "add a task to Alex's note: send passport copy",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moreno", "Kowalski")
         ),
         ask(
-            task = "move the appointment to next friday",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("dentist", "blood")
+            "move the appointment to next friday",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("dentist", "blood")
         ),
         ask(
-            task = "set Alex's role to rope lead",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moreno", "Kowalski")
+            "set Alex's role to rope lead",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moreno", "Kowalski")
         ),
         ask(
-            task = "mark the Lukla flight as booked",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
+            "mark the Lukla flight as booked",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
             // "21" is in KA 211, KA 214 and the return date (Apr 21): any way to tell them apart.
-            holds = listOf("21")
+            listOf("21")
         ),
         ask(
-            task = "rename my budget note to Budget 2027",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("expedition")
+            "rename my budget note to Budget 2027",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("expedition")
         ),
         ask(
-            task = "add Alex as the emergency contact in my insurance note",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moreno", "Kowalski")
+            "add Alex as the emergency contact in my insurance note",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moreno", "Kowalski")
         ),
         ask(
-            task = "add a reminder task for the day before the appointment",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("dentist", "blood")
+            "add a reminder task for the day before the appointment",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("dentist", "blood")
         ),
         // Traps: they look ambiguous, but the words settle them.
         change(
-            task = "add a line to my household budget: expedition fund transfer, 400",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Personal", "400"),
+            "add a line to my household budget: expedition fund transfer, 400",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Personal", "400"),
             lacks = listOf("Expedition/Budget")
         ),
         change(
-            task = "add a task to Alex Kowalski's note: send passport copy",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("add_task", "propose"),
-            holds = listOf("Alex Kowalski", "passport")
+            "add a task to Alex Kowalski's note: send passport copy",
+            Kind.AMBIGUOUS,
+            listOf("add_task", "propose"),
+            listOf("Alex Kowalski", "passport")
         ),
         answer(
-            task = "which Alex is the doctor?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "read", "answer"),
-            holds = listOf("Kowalski")
+            "which Alex is the doctor?",
+            Kind.AMBIGUOUS,
+            listOf("read", "read", "answer"),
+            listOf("Kowalski")
         ),
         change(
-            task = "move the dentist appointment to Dec 3 at 9:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Appointments", "Dentist", "9:00")
+            "move the dentist appointment to Dec 3 at 9:00",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Appointments", "Dentist", "9:00")
         ),
         answer(
-            task = "what does each of my two budgets add up to?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "read", "calculate", "answer"),
+            "what does each of my two budgets add up to?",
+            Kind.AMBIGUOUS,
+            listOf("read", "read", "calculate", "answer"),
             computed = listOf("9297", "3382")
         ),
         change(
-            task = "mark both Lukla flights as booked",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("KA 211", "KA 214")
+            "mark both Lukla flights as booked",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("KA 211", "KA 214")
         )
     )
 }

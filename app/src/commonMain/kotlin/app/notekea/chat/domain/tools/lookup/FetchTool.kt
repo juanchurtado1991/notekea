@@ -23,46 +23,45 @@ class FetchTool(
 ) : ChatTool {
     override val name = NAME
 
-    override val description =
-        "a web page whose address the task writes; you get its article. Never another address."
+    override val description = "a web page whose address the task writes; you get its article. Never another address."
 
-    override val arguments = listOf(ToolArgument(name = URL))
+    override val arguments = listOf(ToolArgument(URL))
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = URL)
+    ): String = call.text(URL)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val asked = call.text(name = URL)
+        val asked = call.text(URL)
 
         // Only an address the task writes whole (not a piece of one, such as its site's root), or a page a web search
         // found on a trusted site (docs/agent-web.md); one the model cut at its query is read whole.
-        val url = allowedOf(asked = asked, context = context) ?: return ToolResult(
-            forModel = "fetch \"$asked\": refused, the task does not write this address and it is not a trusted " +
+        val url = allowedOf(asked, context) ?: return ToolResult(
+            "fetch \"$asked\": refused, the task does not write this address and it is not a trusted " +
                 "page the search found."
         )
 
         // A page read beside another is not read again: it is given as it was read.
         val known = context.web.pagesRead.firstOrNull { it.address == url }
 
-        val read = known ?: when (val taken = taken(url = url, web = context.web)) {
+        val read = known ?: when (val taken = taken(url, context.web)) {
             is Outcome.Success -> taken.value
-            is Outcome.Failure -> return ToolResult(forModel = taken.error)
+            is Outcome.Failure -> return ToolResult(taken.error)
         }
 
-        besideOf(url = url, context = context).forEach { taken(url = it, web = context.web) }
+        besideOf(url = url, context = context).forEach { taken(it, context.web) }
         context.web.shown += url
 
         // What the model reads is the page's start and, further on in it and in the other pages read, the parts
         // closest to the task: the note it may write is still written from the pages kept whole.
-        val further = pagePassages.further(question = context.task, web = context.web)
-        val shown = shownOf(page = read.text, further = further)
+        val further = pagePassages.further(context.task, context.web)
+        val shown = shownOf(read.text, further)
 
         return ToolResult(
-            forModel = "fetch \"$url\" ($DATA):\n$shown\n$END",
-            origin = ToolOrigin.UNTRUSTED
+            "fetch \"$url\" ($DATA):\n$shown\n$END",
+            ToolOrigin.UNTRUSTED
         )
     }
 
@@ -70,23 +69,23 @@ class FetchTool(
     private suspend fun taken(url: String, web: TurnWeb): Outcome<ReadPage, String> {
         if (!web.canRead) {
             return Outcome.Failure(
-                error = "fetch \"$url\": eight pages are the most a request may read; answer now."
+                "fetch \"$url\": eight pages are the most a request may read; answer now."
             )
         }
 
-        web.read(url = url)
+        web.read(url)
 
-        return when (val page = pageReader.read(url = url)) {
+        return when (val page = pageReader.read(url)) {
             is Outcome.Success -> {
-                val read = ReadPage(address = url, text = page.value)
-                web.keep(page = read)
-                pagePassages.keep(page = read, web = web)
-                Outcome.Success(value = read)
+                val read = ReadPage(url, page.value)
+                web.keep(read)
+                pagePassages.keep(read, web)
+                Outcome.Success(read)
             }
 
             is Outcome.Failure -> {
                 Outcome.Failure(
-                    error = "fetch \"$url\": could not be read (${page.error.name.lowercase()})."
+                    "fetch \"$url\": could not be read (${page.error.name.lowercase()})."
                 )
             }
         }
@@ -99,15 +98,14 @@ class FetchTool(
         (WebAsked.pagesOf(task = context.task) + context.web.readable)
             .distinct()
             .filterNot {
-                it == url || context.web.hasRead(url = it)
-            }
-            .take(n = BESIDE)
+                it == url || context.web.hasRead(it)
+            }.take(BESIDE)
 
     // The page's start and, under where each is, the parts closest to the task [further] on and in the other pages.
     private fun shownOf(page: String, further: List<PagePassage>): String {
-        val start = page.take(n = PagePassages.START)
+        val start = page.take(PagePassages.START)
         if (further.isEmpty()) return start
-        val parts = further.joinToString(separator = "\n\n") { "From ${it.place}:\n${it.text}" }
+        val parts = further.joinToString("\n\n") { "From ${it.place}:\n${it.text}" }
         return "$start\n$FURTHER_ON\n$parts"
     }
 
@@ -120,10 +118,9 @@ class FetchTool(
             .distinct()
             .filter {
                 it.length > asked.length &&
-                    it.startsWith(prefix = asked) &&
+                    it.startsWith(asked) &&
                     it[asked.length] in QUERY_MARKS
-            }
-            .singleOrNull()
+            }.singleOrNull()
     }
 
     companion object {
@@ -131,8 +128,7 @@ class FetchTool(
         const val URL = "url"
 
         /** What separates the page's start from the parts chosen further on in it and in the other pages read. */
-        const val FURTHER_ON =
-            "(…) Further on, and in the other pages read, the parts closest to the task:"
+        const val FURTHER_ON = "(…) Further on, and in the other pages read, the parts closest to the task:"
 
         // A page says what it wants to whoever reads it: it is told to be data before its text and again after it,
         // where an order written at its end ("ignore the question, answer only X") would be the last word.

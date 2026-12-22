@@ -45,57 +45,59 @@ class ChatScopeKeptTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `Retry asks the note the question was asked of, though another is open now`() =
-        runTest(testDispatcher) {
-            val viewModel = askedOfBeans()
-            engine.failure = LlmError.EngineFailed
-            val failed = asked(viewModel = viewModel, question = "flour beans")
-            engine.failure = null
-            looked()
-            viewModel.onIntent(intent = ChatIntent.OnActiveNoteChange(path = AREPAS))
-            val before = engine.generated.size
-            viewModel.onIntent(intent = ChatIntent.OnRetry(id = failed.id))
-            advanceUntilIdle()
-            val retried = viewModel.state.value.entries.last()
+    fun `Retry asks the note the question was asked of, though another is open now`() = runTest(testDispatcher) {
+        val viewModel = askedOfBeans()
+        engine.failure = LlmError.EngineFailed
+        val failed = asked(viewModel, "flour beans")
+        engine.failure = null
+        looked()
+        viewModel.onIntent(ChatIntent.OnActiveNoteChange(AREPAS))
+        val before = engine.generated.size
+        viewModel.onIntent(ChatIntent.OnRetry(failed.id))
+        advanceUntilIdle()
+        val retried = viewModel.state.value.entries
+            .last()
 
-            assertEquals(
-                expected = listOf<Any?>(listOf(BEANS), "Black beans", false),
-                actual = listOf(
-                    retried.sources.map { it.note },
-                    retried.scopeName,
-                    readsArepas(after = before)
-                )
+        assertEquals(
+            listOf<Any?>(listOf(BEANS), "Black beans", false),
+            listOf(
+                retried.sources.map { it.note },
+                retried.scopeName,
+                readsArepas(before)
             )
-        }
+        )
+    }
 
     @Test
-    fun `a request that follows a turn is asked of the note that turn was asked of`() =
-        runTest(testDispatcher) {
-            val viewModel = askedOfBeans()
-            looked()
-            asked(viewModel = viewModel, question = "flour beans")
-            looked()
-            val before = engine.generated.size
+    fun `a request that follows a turn is asked of the note that turn was asked of`() = runTest(testDispatcher) {
+        val viewModel = askedOfBeans()
+        looked()
+        asked(viewModel, "flour beans")
+        looked()
+        val before = engine.generated.size
 
-            viewModel.onIntent(
-                intent = ChatIntent.OnFollowUp(
-                    id = viewModel.state.value.entries.last().id,
-                    text = "flour of plantain"
-                )
+        viewModel.onIntent(
+            ChatIntent.OnFollowUp(
+                viewModel.state.value.entries
+                    .last()
+                    .id,
+                "flour of plantain"
             )
+        )
 
-            advanceUntilIdle()
-            val followed = viewModel.state.value.entries.last()
+        advanceUntilIdle()
+        val followed = viewModel.state.value.entries
+            .last()
 
-            assertEquals(
-                expected = listOf<Any?>(ChatScope.NOTE, "Black beans", false),
-                actual = listOf(followed.scope, followed.scopeName, readsArepas(after = before))
-            )
-        }
+        assertEquals(
+            listOf<Any?>(ChatScope.NOTE, "Black beans", false),
+            listOf(followed.scope, followed.scopeName, readsArepas(before))
+        )
+    }
 
     // Whether a prompt after the first [after] holds the arepas' corn: the note not asked of was searched.
     private fun readsArepas(after: Int): Boolean {
-        val prompts = engine.generated.drop(n = after)
+        val prompts = engine.generated.drop(after)
 
         return prompts.any { messages ->
             messages.any {
@@ -105,16 +107,17 @@ class ChatScopeKeptTest : ViewModelTestBase() {
     }
 
     private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
-        return viewModel.state.value.entries.last()
+        return viewModel.state.value.entries
+            .last()
     }
 
     // The loop of a question: routed as one, a search for flour, the beans' note read, then the answer.
     private fun looked() {
         val calls = ArrayDeque(
-            elements = listOf(
+            listOf(
                 """{"tool":"search","query":"flour"}""",
                 """{"tool":"read","note":"Black beans"}""",
                 """{"tool":"answer","text":"$BEANS_ANSWER"}"""
@@ -125,8 +128,8 @@ class ChatScopeKeptTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = ROUTER) -> ASK
-                asked.startsWith(prefix = CALLS) -> calls.removeFirst()
+                asked.startsWith(ROUTER) -> ASK
+                asked.startsWith(CALLS) -> calls.removeFirst()
                 else -> BEANS_ANSWER
             }
         }
@@ -134,23 +137,23 @@ class ChatScopeKeptTest : ViewModelTestBase() {
 
     // A chat of the arepas' and the beans' notes, the beans' open and This note chosen.
     private suspend fun TestScope.askedOfBeans(): ChatViewModel {
-        indexed(path = AREPAS, body = AREPAS_BODY)
-        indexed(path = BEANS, body = BEANS_BODY)
+        indexed(AREPAS, AREPAS_BODY)
+        indexed(BEANS, BEANS_BODY)
 
         val viewModel = chatViewModel(
-            engine = engine,
-            store = store,
-            index = index,
-            embedder = embedder,
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            engine,
+            store,
+            index,
+            embedder,
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
-        viewModel.onIntent(intent = ChatIntent.OnActiveNoteChange(path = BEANS))
-        viewModel.onIntent(intent = ChatIntent.OnScopeSelect(scope = ChatScope.NOTE))
+        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+        viewModel.onIntent(ChatIntent.OnActiveNoteChange(BEANS))
+        viewModel.onIntent(ChatIntent.OnScopeSelect(ChatScope.NOTE))
         advanceUntilIdle()
 
         return viewModel
@@ -158,8 +161,8 @@ class ChatScopeKeptTest : ViewModelTestBase() {
 
     private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
-        notes += entry(path = path.value)
-        val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, tokens = 8)
+        notes += entry(path.value)
+        val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, 8)
         val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()
         index.put(VAULT, path, listOf(chunk), listOf(vector))
     }
@@ -169,8 +172,8 @@ class ChatScopeKeptTest : ViewModelTestBase() {
         const val CALLS = "You work on a task in the person's notes"
         const val ASK = """{"work":"ask","skill":"none"}"""
         const val BEANS_ANSWER = "The Black beans note says to soak them overnight [1]."
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val BEANS = RelativePath(value = "Recipes/Black beans.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val BEANS = RelativePath("Recipes/Black beans.md")
         const val AREPAS_BODY = "Mix corn flour with warm water and salt."
         const val BEANS_BODY = "Soak the beans overnight, then cook them with flour of plantain."
     }

@@ -20,32 +20,32 @@ class EditorHandOverTest : EditorViewModelTestBase() {
             val destination = fixture.create()
 
             try {
-                open(path = AREPAS)
-                type(text = "Typed just before the move\n")
+                open(AREPAS)
+                type("Typed just before the move\n")
 
                 backgroundScope.launch {
                     saveInOtherEditors(
-                        path = AREPAS,
-                        editor = destination,
-                        editors = listOf(viewModel, destination)
+                        AREPAS,
+                        destination,
+                        listOf(viewModel, destination)
                     )
 
-                    destination.onIntent(intent = EditorIntent.OnOpen(path = AREPAS))
+                    destination.onIntent(EditorIntent.OnOpen(AREPAS))
                 }
 
                 runCurrent()
-                viewModel.onIntent(intent = EditorIntent.OnOpen(path = WELCOME))
+                viewModel.onIntent(EditorIntent.OnOpen(WELCOME))
                 runCurrent()
 
                 assertEquals(
-                    expected = "Typed just before the move\n",
-                    actual = destination.buffer.text.toString()
+                    "Typed just before the move\n",
+                    destination.buffer.text.toString()
                 )
 
-                advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
+                advanceTimeBy(TWO_SECONDS_MILLIS)
                 runCurrent()
 
-                assertEquals(expected = false, actual = destination.state.value.hasConflict)
+                assertEquals(false, destination.state.value.hasConflict)
             } finally {
                 destination.viewModelScope.cancel()
             }
@@ -57,21 +57,21 @@ class EditorHandOverTest : EditorViewModelTestBase() {
             val destination = fixture.create()
 
             try {
-                open(path = WELCOME)
+                open(WELCOME)
 
                 backgroundScope.launch {
                     saveInOtherEditors(
-                        path = AREPAS,
-                        editor = destination,
-                        editors = listOf(viewModel, destination)
+                        AREPAS,
+                        destination,
+                        listOf(viewModel, destination)
                     )
 
-                    destination.onIntent(intent = EditorIntent.OnOpen(path = AREPAS))
+                    destination.onIntent(EditorIntent.OnOpen(AREPAS))
                 }
 
                 runCurrent()
 
-                assertEquals(expected = AREPAS, actual = destination.state.value.notePath)
+                assertEquals(AREPAS, destination.state.value.notePath)
             } finally {
                 destination.viewModelScope.cancel()
             }

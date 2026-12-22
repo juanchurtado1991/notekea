@@ -34,18 +34,18 @@ fun ChartDeleteDialog(
     val message = if (count == 0) {
         trashed
     } else {
-        val notes = deletion.usedBy.joinToString(separator = ", ") { it.nameWithoutExtension }
+        val notes = deletion.usedBy.joinToString(", ") { it.nameWithoutExtension }
         trashed + "\n\n" + pluralStringResource(Res.plurals.chart_delete_used, count, count, notes)
     }
 
     NotekeaConfirmDialog(
-        title = stringResource(resource = Res.string.chart_delete_title),
-        message = message,
-        confirmLabel = stringResource(resource = Res.string.chart_delete_confirm),
-        cancelLabel = stringResource(resource = Res.string.chart_name_cancel),
-        buttonOrder = platformConventions.dialogButtonOrder,
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
+        stringResource(Res.string.chart_delete_title),
+        message,
+        stringResource(Res.string.chart_delete_confirm),
+        stringResource(Res.string.chart_name_cancel),
+        platformConventions.dialogButtonOrder,
+        onConfirm,
+        onDismiss,
         isDestructive = true,
         isStacked = platformConventions.stacksAlertButtons
     )
@@ -56,13 +56,13 @@ fun ChartDeleteDialog(
 private fun ChartDeleteDialogPreview() {
     NotekeaPreviewThemes {
         ChartDeleteDialog(
-            deletion = ChartDeletion(
-                path = RelativePath(value = "Shop/Orders.canvas"),
-                usedBy = listOf(RelativePath(value = "Shop.md"), RelativePath(value = "Plan.md"))
+            ChartDeletion(
+                RelativePath("Shop/Orders.canvas"),
+                listOf(RelativePath("Shop.md"), RelativePath("Plan.md"))
             ),
-            platformConventions = PreviewPlatformConventions.linux,
-            onConfirm = {},
-            onDismiss = {}
+            PreviewPlatformConventions.linux,
+            {},
+            {}
         )
     }
 }

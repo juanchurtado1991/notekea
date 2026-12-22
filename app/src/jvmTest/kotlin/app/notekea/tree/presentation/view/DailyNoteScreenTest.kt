@@ -31,32 +31,32 @@ class DailyNoteScreenTest {
         val editorIntents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     DailyNoteWorkspace(
-                        onTreeIntent = { treeIntents += it },
-                        onEditorIntent = { editorIntents += it }
+                        { treeIntents += it },
+                        { editorIntents += it }
                     )
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
-                scene.clickDescription(description = "Today") {
-                    scene.render(nanoTime = FRAME_NANOS)
+                scene.clickDescription("Today") {
+                    scene.render(FRAME_NANOS)
                 }
 
                 listOf("Previous daily note", "Next daily note").forEachIndexed { index, arrow ->
-                    scene.clickDescription(description = arrow) {
-                        scene.render(nanoTime = (index + 2) * FRAME_NANOS)
+                    scene.clickDescription(arrow) {
+                        scene.render((index + 2) * FRAME_NANOS)
                     }
                 }
             }
         }
 
         assertEquals(
-            expected = listOf<VaultTreeIntent>(VaultTreeIntent.OnTodayClick) to
-                listOf<EditorIntent>(EditorIntent.OnDayStep(step = -1)),
-            actual = treeIntents.filter { it == VaultTreeIntent.OnTodayClick } to
+            listOf<VaultTreeIntent>(VaultTreeIntent.OnTodayClick) to
+                listOf<EditorIntent>(EditorIntent.OnDayStep(-1)),
+            treeIntents.filter { it == VaultTreeIntent.OnTodayClick } to
                 editorIntents.filterIsInstance<EditorIntent.OnDayStep>()
         )
     }
@@ -68,20 +68,20 @@ class DailyNoteScreenTest {
         onEditorIntent: (EditorIntent) -> Unit
     ) {
         VaultTreeContent(
-            state = TreePreviewData.state(),
-            vaultName = VAULT_NAME,
-            onIntent = onTreeIntent,
-            rail = SidebarRailActions()
+            TreePreviewData.state(),
+            VAULT_NAME,
+            onTreeIntent,
+            SidebarRailActions()
         ) {
             EditorContent(
-                state = EditorState(notePath = RelativePath(value = NOTE)),
-                buffer = TextFieldState(initialText = BODY),
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = onEditorIntent,
+                EditorState(RelativePath(NOTE)),
+                TextFieldState(BODY),
+                PreviewPlatformConventions.linux,
+                onEditorIntent,
                 dayNeighbors = DayNeighbors(
-                    date = CalendarDate(year = 2026, month = 10, day = 22),
-                    previous = RelativePath(value = PREVIOUS),
-                    next = null
+                    CalendarDate(2026, 10, 22),
+                    RelativePath(PREVIOUS),
+                    null
                 )
             )
         }

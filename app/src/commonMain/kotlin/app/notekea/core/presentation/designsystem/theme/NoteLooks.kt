@@ -14,16 +14,16 @@ data class NoteLooks(
 ) {
     /** Whether the note at [path] is in the daily notes' folder; never when they are kept at the vault's root. */
     fun isDaily(path: String): Boolean = dailyFolder.isNotEmpty() &&
-        path.startsWith(prefix = dailyFolder + SEPARATOR, ignoreCase = true)
+        path.startsWith(dailyFolder + SEPARATOR, true)
 
     /** Whether the note at [path] is in the templates' folder; never when that is the vault's root. */
     private fun isTemplate(path: String): Boolean = templatesFolder.isNotEmpty() &&
-        path.startsWith(prefix = templatesFolder + SEPARATOR, ignoreCase = true)
+        path.startsWith(templatesFolder + SEPARATOR, true)
 
     /** The icon of the note at [path]: a calendar for a daily note, a template's, a house for Home at the root. */
     fun iconOf(path: String): ImageVector = when {
-        isDaily(path = path) -> NotekeaIcons.Calendar
-        isTemplate(path = path) -> NotekeaIcons.Template
+        isDaily(path) -> NotekeaIcons.Calendar
+        isTemplate(path) -> NotekeaIcons.Template
         path == HOME -> NotekeaIcons.Home
         else -> NotekeaIcons.Note
     }

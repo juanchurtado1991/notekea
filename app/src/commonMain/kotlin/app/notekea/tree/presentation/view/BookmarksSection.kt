@@ -65,22 +65,22 @@ internal fun BookmarksSection(
     val paths = state.bookmarks.paths
     if (paths.isEmpty()) return
 
-    Column(modifier = modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
         NotekeaSectionHeader(
-            title = stringResource(resource = Res.string.tree_bookmarks),
+            stringResource(Res.string.tree_bookmarks),
             isOpen = state.isBookmarksExpanded,
             onToggle = { onIntent(BookmarkIntent.OnSectionToggle) },
             count = paths.size
         )
 
-        NotekeaFold(isOpen = state.isBookmarksExpanded) {
+        NotekeaFold(state.isBookmarksExpanded) {
             paths.forEachIndexed { index, path ->
                 BookmarkRow(
-                    path = path,
-                    index = index,
-                    count = paths.size,
-                    state = state,
-                    onIntent = onIntent
+                    path,
+                    index,
+                    paths.size,
+                    state,
+                    onIntent
                 )
             }
         }
@@ -101,36 +101,36 @@ private fun BookmarkRow(
     val menu = listOf(
         listOf(
             NotekeaMenuItem(
-                label = stringResource(resource = Res.string.tree_bookmark_remove),
-                onClick = { onIntent(BookmarkIntent.OnRemove(path = path)) },
-                icon = NotekeaIcons.Bookmark
+                stringResource(Res.string.tree_bookmark_remove),
+                { onIntent(BookmarkIntent.OnRemove(path)) },
+                NotekeaIcons.Bookmark
             )
         )
     )
 
     NotekeaContextMenuArea(
-        sections = menu,
-        modifier = Modifier.bookmarkDrag(
-            index = index,
-            count = count,
-            onMove = { from, to ->
+        menu,
+        Modifier.bookmarkDrag(
+            index,
+            count,
+            { from, to ->
                 onIntent(
-                    BookmarkIntent.OnMove(from = from, to = to)
+                    BookmarkIntent.OnMove(from, to)
                 )
             }
         )
     ) {
         val labelContent: (@Composable () -> Unit)? = if (isMissing) {
-            { MissingLabel(path = path, onIntent = onIntent) }
+            { MissingLabel(path, onIntent) }
         } else {
             null
         }
 
         NotekeaTreeItem(
-            label = labelOf(path = path),
-            depth = 1,
-            onClick = { onIntent(BookmarkIntent.OnClick(path = path)) },
-            icon = iconOf(path = path, state = state),
+            labelOf(path),
+            1,
+            { onIntent(BookmarkIntent.OnClick(path)) },
+            iconOf(path, state),
             iconTint = fileTintOf(path = path).takeUnless {
                 path in state.tree.folders
             },
@@ -151,13 +151,13 @@ private fun Modifier.bookmarkDrag(
     count: Int,
     onMove: (from: Int, to: Int) -> Unit
 ): Modifier {
-    var dragged by remember { mutableFloatStateOf(value = 0f) }
+    var dragged by remember { mutableFloatStateOf(0f) }
 
     val rowHeight = with(LocalDensity.current) { NotekeaDimensions.TreeRowHeight.toPx() }
 
-    val currentIndex by rememberUpdatedState(newValue = index)
-    val currentCount by rememberUpdatedState(newValue = count)
-    val currentOnMove by rememberUpdatedState(newValue = onMove)
+    val currentIndex by rememberUpdatedState(index)
+    val currentCount by rememberUpdatedState(count)
+    val currentOnMove by rememberUpdatedState(onMove)
 
     return zIndex(zIndex = if (dragged == 0f) 0f else 1f)
         .graphicsLayer { translationY = dragged }
@@ -189,8 +189,8 @@ private fun Modifier.bookmarkDrag(
 private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = labelOf(path = path),
-            modifier = Modifier.weight(weight = 1f),
+            labelOf(path),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.missingEntry,
             textDecoration = TextDecoration.LineThrough,
@@ -199,23 +199,22 @@ private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit
         )
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Close,
-            label = stringResource(resource = Res.string.tree_bookmark_missing_remove),
-            onClick = { onIntent(BookmarkIntent.OnRemove(path = path)) },
+            NotekeaIcons.Close,
+            stringResource(Res.string.tree_bookmark_missing_remove),
+            { onIntent(BookmarkIntent.OnRemove(path)) },
             takesFocus = false
         )
     }
 }
 
 /** A note by its name without `.md`, a folder or another file by its name. */
-private fun labelOf(path: RelativePath): String =
-    if (path.isMarkdown) path.nameWithoutExtension else path.name
+private fun labelOf(path: RelativePath): String = if (path.isMarkdown) path.nameWithoutExtension else path.name
 
 /** The icon of what the bookmark points to: a folder, a note, or another file by its kind. */
 private fun iconOf(path: RelativePath, state: VaultTreeState): ImageVector = when {
     path in state.tree.folders -> NotekeaIcons.Folder
     path.isMarkdown -> NotekeaIcons.Note
-    else -> fileIconOf(path = path)
+    else -> fileIconOf(path)
 }
 
 @Preview
@@ -223,18 +222,17 @@ private fun iconOf(path: RelativePath, state: VaultTreeState): ImageVector = whe
 private fun BookmarksSectionPreview() {
     NotekeaPreviewThemes {
         BookmarksSection(
-            state = TreePreviewData.state().let { state ->
+            TreePreviewData.state().let { state ->
                 state.copy(
                     bookmarks = state
                         .bookmarks
                         .toggled(
                             path = state.rows.first().path
-                        )
-                        .toggled(path = RelativePath(value = PREVIEW_MISSING))
+                        ).toggled(RelativePath(PREVIEW_MISSING))
                 )
             },
-            onIntent = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

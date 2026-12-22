@@ -19,28 +19,28 @@ class SettingsBookmarkStore(
     private val dispatchers: AppDispatchers
 ) : BookmarkStore {
     override suspend fun read(vaultPath: String): Bookmarks = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
         val paths = settings
-            .getLines(key = keyOf(vaultPath = vaultPath))
-            .map { RelativePath(value = it) }
+            .getLines(key = keyOf(vaultPath))
+            .map { RelativePath(it) }
 
-        Bookmarks(paths = paths.distinct())
+        Bookmarks(paths.distinct())
     }
 
     override suspend fun write(
         vaultPath: String,
         bookmarks: Bookmarks
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         settings.putLinesOrRemove(
-            key = keyOf(vaultPath = vaultPath),
-            lines = bookmarks.paths.map { it.value }
+            keyOf(vaultPath),
+            bookmarks.paths.map { it.value }
         )
     }
 
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        prefix = KEY_PREFIX,
-        vaultPath = vaultPath
+        KEY_PREFIX,
+        vaultPath
     )
 
     companion object {

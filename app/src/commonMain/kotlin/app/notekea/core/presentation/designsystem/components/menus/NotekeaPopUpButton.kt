@@ -55,41 +55,40 @@ fun NotekeaPopUpButton(
 
     val belowButton = with(LocalDensity.current) {
         Offset(
-            x = 0f,
-            y = NotekeaDimensions.PushButtonHeight.toPx()
+            0f,
+            NotekeaDimensions.PushButtonHeight.toPx()
         )
     }
 
-    NotekeaContextMenuArea(sections = listOf(choices), modifier = modifier, state = menuState) {
-        val shape = RoundedCornerShape(size = NotekeaDimensions.PushButtonRadius)
+    NotekeaContextMenuArea(listOf(choices), modifier, menuState) {
+        val shape = RoundedCornerShape(NotekeaDimensions.PushButtonRadius)
 
         Surface(
-            modifier = Modifier
+            Modifier
                 .heightIn(min = NotekeaDimensions.PushButtonHeight)
                 .focusBorder(color = colors.primary, shape = shape)
                 .clip(shape = shape)
                 .clickable(
                     onClickLabel = label,
                     role = Role.DropdownList,
-                    onClick = { menuState.open(at = belowButton) }
-                )
-                .pointerHoverIcon(icon = PointerIcon.Hand),
-            shape = shape,
-            color = colors.surface,
-            border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+                    onClick = { menuState.open(belowButton) }
+                ).pointerHoverIcon(PointerIcon.Hand),
+            shape,
+            colors.surface,
+            border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
         ) {
             Row(
-                modifier = Modifier.padding(
-                    start = NotekeaDimensions.SpacingS,
+                Modifier.padding(
+                    NotekeaDimensions.SpacingS,
                     end = ARROW_INSET_DP.dp
                 ),
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-                verticalAlignment = Alignment.CenterVertically
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+                Alignment.CenterVertically
             ) {
                 // A long folder's path ends in "…" rather than pushing the arrows out of the button.
                 Text(
-                    text = choice,
-                    modifier = Modifier.weight(weight = 1f, fill = false),
+                    choice,
+                    Modifier.weight(1f, false),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurface,
                     maxLines = 1,
@@ -106,19 +105,19 @@ fun NotekeaPopUpButton(
 @Composable
 private fun PopUpArrows() {
     Box(
-        modifier = Modifier
+        Modifier
             .size(size = ARROW_BOX_DP.dp)
             .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(size = ARROW_RADIUS_DP.dp)
+                MaterialTheme.colorScheme.primary,
+                RoundedCornerShape(ARROW_RADIUS_DP.dp)
             ),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Icon(
-            imageVector = NotekeaIcons.PopUp,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-            tint = MaterialTheme.colorScheme.onPrimary
+            NotekeaIcons.PopUp,
+            null,
+            Modifier.size(NotekeaDimensions.BadgeIconSize),
+            MaterialTheme.colorScheme.onPrimary
         )
     }
 }
@@ -128,11 +127,11 @@ private fun PopUpArrows() {
 private fun NotekeaPopUpButtonPreview() {
     NotekeaPreviewThemes {
         NotekeaPopUpButton(
-            choice = PREVIEW_CHOICE,
-            choices = listOf(
-                NotekeaMenuItem(label = PREVIEW_CHOICE, onClick = {}, isChecked = true)
+            PREVIEW_CHOICE,
+            listOf(
+                NotekeaMenuItem(PREVIEW_CHOICE, {}, isChecked = true)
             ),
-            label = PREVIEW_LABEL
+            PREVIEW_LABEL
         )
     }
 }

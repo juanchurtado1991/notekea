@@ -13,7 +13,7 @@ internal object RerankText {
 
         while (tokens > room && kept.isNotEmpty()) {
             val fitting = kept.length.toLong() * room * CUT_PERCENT / (tokens.toLong() * PERCENT)
-            kept = kept.take(n = fitting.toInt())
+            kept = kept.take(fitting.toInt())
             tokens = tokensOf("$query $kept")
         }
 

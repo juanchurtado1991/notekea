@@ -13,12 +13,12 @@ import app.notekea.chat.eval.web.WebExamCase.Kind
 internal object WebShopAnswers {
     fun of(vault: String, cases: List<WebExamCase>, results: List<AgentResult>): String = cases
         .zip(results)
-        .filter { (case, result) -> isJudged(case = case, result = result) }
-        .joinToString(separator = "") { (case, result) ->
+        .filter { (case, result) -> isJudged(case, result) }
+        .joinToString("") { (case, result) ->
             val answer = (result.steps.last() as AgentStep.Finished).summary
 
             listOf(vault, case.task, answer)
-                .joinToString(separator = "\t") { oneLine(text = it) } + "\n"
+                .joinToString(separator = "\t") { oneLine(it) } + "\n"
         }
 
     /** The vault, task and answer of each line of [text]. */
@@ -26,7 +26,7 @@ internal object WebShopAnswers {
         .lines()
         .filter { it.isNotBlank() }
         .map { line ->
-            line.split('\t').map { it.replace(oldValue = NEW_LINE, newValue = "\n") }
+            line.split('\t').map { it.replace(NEW_LINE, "\n") }
         }
 
     // Only an answer that ended as one and failed for its shops alone.
@@ -41,7 +41,7 @@ internal object WebShopAnswers {
 
     private fun oneLine(text: String): String = text
         .replace(oldValue = "\t", newValue = " ")
-        .replace(oldValue = "\n", newValue = NEW_LINE)
+        .replace("\n", NEW_LINE)
 
     private const val NEW_LINE = " ⏎ "
 }

@@ -10,7 +10,7 @@ internal class TokenOperands(private val values: SourceValues) {
     /** The innermost bracket each token is in, by its index; -1 at the file's top. */
     val openers = openersOf()
 
-    fun textOf(at: Int): String = tokens.getOrNull(index = at)?.let {
+    fun textOf(at: Int): String = tokens.getOrNull(at)?.let {
         it.literal?.let { "" } ?: it.text
     } ?: ""
 
@@ -24,7 +24,7 @@ internal class TokenOperands(private val values: SourceValues) {
 
         while (start > 0) {
             val previous = tokens[start - 1]
-            val text = textOf(at = start - 1)
+            val text = textOf(start - 1)
             val isPart = previous.literal != null || (previous.isName && text !in KEYWORDS)
 
             val isLineBreak =
@@ -62,7 +62,7 @@ internal class TokenOperands(private val values: SourceValues) {
 
         while (end < tokens.size) {
             val token = tokens[end]
-            val text = textOf(at = end)
+            val text = textOf(end)
             val isFirst = end == at + 1
             val isChained = !isFirst && tokens[end - 1].text in MEMBER
 
@@ -103,7 +103,7 @@ internal class TokenOperands(private val values: SourceValues) {
         } ?: return null
 
         val isCalledOn = open >= 2 && textOf(at = open - 2) in MEMBER
-        return if (isCalledOn) before(at = open - 2) else null
+        return if (isCalledOn) before(open - 2) else null
     }
 
     /**
@@ -114,16 +114,15 @@ internal class TokenOperands(private val values: SourceValues) {
         val isScoped = generateSequence(seed = openers[at].takeIf { it >= 0 }) {
             openers[it].takeIf { open -> open >= 0 }
         }.any {
-            textOf(at = it) == "{" && isScopeBlock(open = it)
+            textOf(at = it) == "{" && isScopeBlock(it)
         }
 
-        return isScoped || isInTextExtension(at = at)
+        return isScoped || isInTextExtension(at)
     }
 
     // `with(x) {` or `x.run {`, `x.apply {`: a block whose calls with no receiver are on `x`.
     private fun isScopeBlock(open: Int): Boolean {
-        val isWith =
-            textOf(at = open - 1) == ")" && textOf(at = values.pairOf(index = open - 1) - 1) == "with"
+        val isWith = textOf(at = open - 1) == ")" && textOf(at = values.pairOf(index = open - 1) - 1) == "with"
 
         val isRun = textOf(at = open - 1) in SCOPES && textOf(at = open - 2) in MEMBER
         return isWith || isRun
@@ -133,10 +132,10 @@ internal class TokenOperands(private val values: SourceValues) {
     // `fun CharSequence?.x()`, `val String.isQuote get() = …`, its getter on a line of its own too.
     private fun isInTextExtension(at: Int): Boolean {
         for (declared in at - 1 downTo 0) {
-            val keyword = textOf(at = declared)
+            val keyword = textOf(declared)
             val isDeclaration = keyword == "fun" || keyword == "val"
 
-            val isAround = isDeclaration && at < declarationEnd(declared = declared)
+            val isAround = isDeclaration && at < declarationEnd(declared)
 
             if (!isAround) continue
 
@@ -153,16 +152,16 @@ internal class TokenOperands(private val values: SourceValues) {
     // Where the declaration at [declared] ends: past its getter on a line of its own too (`val String.x: Boolean⏎
     // get() = …`).
     private fun declarationEnd(declared: Int): Int {
-        val end = SourceValues.statementEnd(tokens = tokens, from = declared)
+        val end = SourceValues.statementEnd(tokens, declared)
         val isGetter = textOf(at = declared) == "val" && textOf(at = end) == "get"
-        return if (isGetter) SourceValues.statementEnd(tokens = tokens, from = end) else end
+        return if (isGetter) SourceValues.statementEnd(tokens, end) else end
     }
 
     private fun openersOf(): IntArray {
         val open = ArrayDeque<Int>()
 
-        return IntArray(size = tokens.size) { at ->
-            val text = textOf(at = at)
+        return IntArray(tokens.size) { at ->
+            val text = textOf(at)
             if (text in CLOSERS) open.removeLastOrNull()
             val opener = open.lastOrNull() ?: -1
             if (text in OPENERS) open.addLast(at)
@@ -174,8 +173,7 @@ internal class TokenOperands(private val values: SourceValues) {
         val MEMBER = setOf(".", "?.")
         val OPENERS = setOf("(", "[", "{")
         val CLOSERS = setOf(")", "]", "}")
-        val KEYWORDS =
-            setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
+        val KEYWORDS = setOf("return", "if", "else", "when", "in", "is", "val", "var", "throw", "fun")
         private val SCOPES = setOf("run", "apply")
         private val TEXT_TYPES = setOf("String", "CharSequence", "StringBuilder")
     }

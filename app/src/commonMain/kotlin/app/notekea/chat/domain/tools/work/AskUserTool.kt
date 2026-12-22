@@ -20,8 +20,8 @@ class AskUserTool : ChatTool {
             "notes are written as the vault names them (Home/Budget 2026). Do not guess."
 
     override val arguments = listOf(
-        ToolArgument(name = QUESTION),
-        ToolArgument(name = OPTIONS, isList = true)
+        ToolArgument(QUESTION),
+        ToolArgument(OPTIONS, isList = true)
     )
 
     override val effect = ToolEffect.ENDS
@@ -29,16 +29,16 @@ class AskUserTool : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = QUESTION)
+    ): String = call.text(QUESTION)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val question = call.text(name = QUESTION)
-        if (question.isEmpty()) return ToolResult(forModel = "ask_user: write the question.")
+        val question = call.text(QUESTION)
+        if (question.isEmpty()) return ToolResult("ask_user: write the question.")
 
-        val options = optionsOf(call = call)
+        val options = optionsOf(call)
 
         return ToolResult(
-            forModel = "asked the person: $question" +
+            "asked the person: $question" +
                 options
                     .takeIf { it.isNotEmpty() }
                     ?.joinToString(separator = " | ", prefix = " [")
@@ -60,6 +60,6 @@ class AskUserTool : ChatTool {
         fun optionsOf(call: ToolCall): List<String> = call
             .list(name = OPTIONS)
             .distinct()
-            .take(n = MAX_OPTIONS)
+            .take(MAX_OPTIONS)
     }
 }

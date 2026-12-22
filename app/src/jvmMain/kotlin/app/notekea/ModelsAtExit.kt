@@ -19,8 +19,8 @@ internal object ModelsAtExit {
         Runtime.getRuntime().addShutdownHook(
             Thread {
                 release(
-                    engine = koin.getOrNull(),
-                    embedder = koin.getOrNull()
+                    koin.getOrNull(),
+                    koin.getOrNull()
                 )
             }
         )
@@ -36,8 +36,8 @@ internal object ModelsAtExit {
         within: Duration = WAIT,
         halt: () -> Unit = { Runtime.getRuntime().halt(0) }
     ) {
-        val isChatFreed = engine?.freed(within = within) ?: true
-        val isEmbedderFreed = embedder?.freed(within = within) ?: true
+        val isChatFreed = engine?.freed(within) ?: true
+        val isEmbedderFreed = embedder?.freed(within) ?: true
         if (!isChatFreed || !isEmbedderFreed) halt()
     }
 }

@@ -33,13 +33,13 @@ fun WindowDialogsHost(
     val onDismiss = { dialogs.shown = null }
 
     // Mod+, opens Settings from anywhere, the welcome screen too (5.2).
-    WindowShortcut(shortcut = platformConventions.settingsShortcut) {
+    WindowShortcut(platformConventions.settingsShortcut) {
         dialogs.shown = WindowDialog.SETTINGS
     }
 
     when (dialogs.shown) {
         WindowDialog.ABOUT -> {
-            AboutDialog(platformConventions = platformConventions, onDismiss = onDismiss)
+            AboutDialog(platformConventions, onDismiss)
         }
 
         WindowDialog.SETTINGS,
@@ -47,12 +47,12 @@ fun WindowDialogsHost(
         WindowDialog.SYNC,
         WindowDialog.PROPERTIES -> {
             SettingsDialog(
-                onDismiss = onDismiss,
-                platformConventions = platformConventions,
+                onDismiss,
+                platformConventions,
                 vaultPath = vaultPath,
                 aiModelSection = aiModelSection,
                 syncSection = syncSection,
-                initialSection = sectionOf(dialog = dialogs.shown)
+                initialSection = sectionOf(dialogs.shown)
             )
         }
 
@@ -72,11 +72,11 @@ private fun sectionOf(dialog: WindowDialog?): SettingsSection = when (dialog) {
 @Composable
 private fun WindowDialogsHostPreview() {
     NotekeaPreviewThemes {
-        Text(text = PREVIEW_TEXT)
+        Text(PREVIEW_TEXT)
 
         WindowDialogsHost(
-            platformConventions = PreviewPlatformConventions.linux,
-            dialogs = WindowDialogs(),
+            PreviewPlatformConventions.linux,
+            WindowDialogs(),
             vaultPath = null,
             aiModelSection = { _, _ -> },
             syncSection = { _, _ -> }

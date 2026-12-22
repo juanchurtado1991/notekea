@@ -64,50 +64,50 @@ fun QueryContent(
     saveTarget: RelativePath?,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        KanbanHeader(state = state, saveTarget = saveTarget, onIntent = onIntent)
+    Column(modifier.fillMaxSize()) {
+        KanbanHeader(state, saveTarget, onIntent)
 
         // While a description becomes rules, the line under the query moves.
         if (state.isDescribing) {
-            NotekeaLoadingLine(label = stringResource(resource = Res.string.query_describe_wait))
+            NotekeaLoadingLine(stringResource(Res.string.query_describe_wait))
         } else {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
 
-        QueryNoticeLine(notice = state.notice, onIntent = onIntent)
+        QueryNoticeLine(state.notice, onIntent)
 
-        UnknownProperties(unknown = state.result.unknown)
+        UnknownProperties(state.result.unknown)
 
         when {
             state.isLoading -> {}
 
             state.view == QueryView.BOARD -> {
                 KanbanBoard(
-                    columns = state.board,
-                    statuses = state.statuses,
-                    isStatus = KnownProperty.isStatus(key = state.groupBy),
-                    onIntent = onIntent,
-                    modifier = Modifier.weight(weight = 1f).fillMaxWidth()
+                    state.board,
+                    state.statuses,
+                    KnownProperty.isStatus(state.groupBy),
+                    onIntent,
+                    Modifier.weight(1f).fillMaxWidth()
                 )
             }
 
             state.result.rows.isEmpty() -> {
                 Box(
-                    modifier = Modifier.weight(weight = 1f).fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                    Modifier.weight(1f).fillMaxWidth(),
+                    Alignment.Center
                 ) {
                     EmptyState(
-                        title = stringResource(resource = Res.string.query_no_matches),
-                        message = stringResource(resource = Res.string.query_no_matches_message)
+                        stringResource(Res.string.query_no_matches),
+                        stringResource(Res.string.query_no_matches_message)
                     )
                 }
             }
 
             else -> {
                 ResultTable(
-                    state = state,
-                    onIntent = onIntent,
-                    modifier = Modifier.weight(weight = 1f)
+                    state,
+                    onIntent,
+                    Modifier.weight(1f)
                 )
             }
         }
@@ -119,30 +119,30 @@ private fun ResultTable(state: QueryState, onIntent: (QueryIntent) -> Unit, modi
     val result: QueryResult = state.result
     val list = rememberLazyListState()
 
-    Column(modifier = modifier) {
+    Column(modifier) {
         QueryHeader(
-            columns = result.columns,
-            sort = state.query.sort,
-            onSortChange = { onIntent(QueryIntent.OnSortChange(sort = it)) }
+            result.columns,
+            state.query.sort,
+            { onIntent(QueryIntent.OnSortChange(it)) }
         )
 
         NotekeaLazyScrollArea(
-            state = list,
-            modifier = Modifier.weight(weight = 1f)
+            list,
+            Modifier.weight(1f)
         ) {
             LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize()
             ) {
                 itemsIndexed(
-                    items = result.rows,
-                    key = { _, row -> row.path.value }
+                    result.rows,
+                    { _, row -> row.path.value }
                 ) { index, row ->
                     QueryTableRow(
-                        row = row,
-                        index = index,
-                        columns = result.columns,
-                        onIntent = onIntent
+                        row,
+                        index,
+                        result.columns,
+                        onIntent
                     )
                 }
             }
@@ -169,33 +169,33 @@ internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Un
         }
 
         QueryNotice.WriteFailed -> {
-            stringResource(resource = Res.string.query_write_failed)
+            stringResource(Res.string.query_write_failed)
         }
 
         is QueryNotice.UnknownProperty -> {
             unknownText(
-                withSuggestions = Res.string.query_describe_unknown,
-                alone = Res.string.query_describe_unknown_alone,
-                name = notice.property,
-                suggestions = notice.suggestions
+                Res.string.query_describe_unknown,
+                Res.string.query_describe_unknown_alone,
+                notice.property,
+                notice.suggestions
             )
         }
 
         is QueryNotice.UnknownFolder -> {
             unknownText(
-                withSuggestions = Res.string.query_describe_unknown_folder,
-                alone = Res.string.query_describe_unknown_folder_alone,
-                name = notice.folder,
-                suggestions = notice.suggestions
+                Res.string.query_describe_unknown_folder,
+                Res.string.query_describe_unknown_folder_alone,
+                notice.folder,
+                notice.suggestions
             )
         }
 
         QueryNotice.NoModel -> {
-            stringResource(resource = Res.string.query_describe_no_model)
+            stringResource(Res.string.query_describe_no_model)
         }
 
         QueryNotice.NotUnderstood -> {
-            stringResource(resource = Res.string.query_describe_failed)
+            stringResource(Res.string.query_describe_failed)
         }
 
         null -> {
@@ -206,11 +206,11 @@ internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Un
     val hasFailed = notice !is QueryNotice.Saved && notice !is QueryNotice.AlreadySaved
 
     NotekeaNotice(
-        message = message,
-        icon = if (hasFailed) NotekeaIcons.CalloutWarning else NotekeaIcons.Checked,
-        dismissLabel = stringResource(resource = Res.string.query_notice_dismiss),
-        onDismiss = { onIntent(QueryIntent.OnNoticeDismiss) },
-        modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS)
+        message,
+        if (hasFailed) NotekeaIcons.CalloutWarning else NotekeaIcons.Checked,
+        stringResource(Res.string.query_notice_dismiss),
+        { onIntent(QueryIntent.OnNoticeDismiss) },
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS)
     )
 }
 
@@ -232,10 +232,10 @@ private fun unknownText(
 internal fun UnknownProperties(unknown: List<String>) {
     unknown.forEach { property ->
         Text(
-            text = stringResource(resource = Res.string.query_unknown_property, property),
-            modifier = Modifier.padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
+            stringResource(resource = Res.string.query_unknown_property, property),
+            Modifier.padding(
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingXs
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -246,19 +246,19 @@ internal fun UnknownProperties(unknown: List<String>) {
 @Preview
 @Composable
 private fun QueryNoticeLinePreview() {
-    NotekeaPreviewThemes { QueryNoticeLine(notice = QueryNotice.WriteFailed, onIntent = {}) }
+    NotekeaPreviewThemes { QueryNoticeLine(QueryNotice.WriteFailed, {}) }
 }
 
 @Preview
 @Composable
 private fun UnknownPropertiesPreview() {
-    NotekeaPreviewThemes { UnknownProperties(unknown = QueryPreviewData.state.result.columns) }
+    NotekeaPreviewThemes { UnknownProperties(QueryPreviewData.state.result.columns) }
 }
 
 @Preview
 @Composable
 private fun QueryContentPreview() {
     NotekeaPreviewThemes {
-        QueryContent(state = QueryPreviewData.state, onIntent = {}, saveTarget = null)
+        QueryContent(QueryPreviewData.state, {}, null)
     }
 }

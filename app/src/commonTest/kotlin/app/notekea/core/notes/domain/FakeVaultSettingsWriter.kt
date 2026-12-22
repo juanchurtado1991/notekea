@@ -9,22 +9,22 @@ class FakeVaultSettingsWriter(var fails: Boolean = false) : VaultSettingsWriter 
     override suspend fun setAttachmentFolder(
         vaultPath: String,
         folder: String
-    ): Outcome<Unit, NotesError> = written(text = "app.json attachmentFolderPath=$folder")
+    ): Outcome<Unit, NotesError> = written("app.json attachmentFolderPath=$folder")
 
     override suspend fun setDailyNotes(
         vaultPath: String,
         folder: String,
         format: String
-    ): Outcome<Unit, NotesError> = written(text = "daily-notes.json folder=$folder format=$format")
+    ): Outcome<Unit, NotesError> = written("daily-notes.json folder=$folder format=$format")
 
     override suspend fun setTemplatesFolder(
         vaultPath: String,
         folder: String
-    ): Outcome<Unit, NotesError> = written(text = "templates.json folder=$folder")
+    ): Outcome<Unit, NotesError> = written("templates.json folder=$folder")
 
     private fun written(text: String): Outcome<Unit, NotesError> {
-        if (fails) return Outcome.Failure(error = NotesError.OperationFailed(path = ".obsidian"))
+        if (fails) return Outcome.Failure(NotesError.OperationFailed(".obsidian"))
         written += text
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

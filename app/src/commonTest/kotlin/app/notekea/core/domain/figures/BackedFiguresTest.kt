@@ -27,12 +27,12 @@ class BackedFiguresTest {
         val list = "- Lamp: 45.50\n- Desk: 310"
 
         assertEquals(
-            expected = listOf(emptyList(), listOf("476.50"), emptyList(), listOf("365")),
-            actual = listOf(
-                missingIn(text = "$table\n| **Total** | **475.50** |"),
-                missingIn(text = "$table\n\nTotal: 476.50"),
-                missingIn(text = "$list\n\nTotal: 355.50"),
-                missingIn(text = "$list\n\nTotal: 365")
+            listOf(emptyList(), listOf("476.50"), emptyList(), listOf("365")),
+            listOf(
+                missingIn("$table\n| **Total** | **475.50** |"),
+                missingIn("$table\n\nTotal: 476.50"),
+                missingIn("$list\n\nTotal: 355.50"),
+                missingIn("$list\n\nTotal: 365")
             )
         )
     }
@@ -40,11 +40,11 @@ class BackedFiguresTest {
     @Test
     fun `the sum and the difference of two figures of a line are backed on that line only`() {
         assertEquals(
-            expected = listOf(emptyList(), emptyList(), listOf("190")),
-            actual = listOf(
-                missingIn(text = "Desk 310 and chair 120: 430 together."),
-                missingIn(text = "The desk (310) costs 190 more than the chair (120)."),
-                missingIn(text = "Desk 310, chair 120.\nThat is 190 more.")
+            listOf(emptyList(), emptyList(), listOf("190")),
+            listOf(
+                missingIn("Desk 310 and chair 120: 430 together."),
+                missingIn("The desk (310) costs 190 more than the chair (120)."),
+                missingIn("Desk 310, chair 120.\nThat is 190 more.")
             )
         )
     }
@@ -52,12 +52,12 @@ class BackedFiguresTest {
     @Test
     fun `a figure is one value however it is written, and one that is no value is backed as it is written`() {
         assertEquals(
-            expected = listOf(emptyList(), listOf("1251"), emptyList(), listOf("13.03.2026")),
-            actual = listOf(
-                missingIn(text = "The rent is 1250, or 1.250,00."),
-                missingIn(text = "The rent is 1251."),
-                missingIn(text = "Due 12.03.2026."),
-                missingIn(text = "Due 13.03.2026.")
+            listOf(emptyList(), listOf("1251"), emptyList(), listOf("13.03.2026")),
+            listOf(
+                missingIn("The rent is 1250, or 1.250,00."),
+                missingIn("The rent is 1251."),
+                missingIn("Due 12.03.2026."),
+                missingIn("Due 13.03.2026.")
             )
         )
     }
@@ -68,13 +68,13 @@ class BackedFiguresTest {
         val table = "| Item | Price | Spare\n| Lamp | 45.50 | 120\n| Desk |  | 310"
 
         assertEquals(
-            expected = emptyList(),
-            actual = missingIn(text = "$table\n\nSpare in all: 430")
+            emptyList(),
+            missingIn("$table\n\nSpare in all: 430")
         )
     }
 
     private fun missingIn(text: String): List<String> = BackedFigures.missingIn(
-        text = text,
-        sources = sources
+        text,
+        sources
     )
 }

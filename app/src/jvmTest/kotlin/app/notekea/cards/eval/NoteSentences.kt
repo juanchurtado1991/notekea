@@ -9,10 +9,10 @@ internal object NoteSentences {
     private const val MIN_CHARS = 12
     private const val FENCE = "```"
     private const val PROPERTIES = "---"
-    private val END = Regex(pattern = "(?<=[.!?])\\s+(?=\\p{Lu}|\\d)")
-    private val MARK = Regex(pattern = "^([-*+]\\s+(\\[.]\\s+)?|\\d+[.)]\\s+|>\\s*)")
-    private val LINK_ONLY = Regex(pattern = "^\\[\\[[^]]+]]$")
-    private val TABLE_RULE = Regex(pattern = "^\\|?\\s*:?-{3,}")
+    private val END = Regex("(?<=[.!?])\\s+(?=\\p{Lu}|\\d)")
+    private val MARK = Regex("^([-*+]\\s+(\\[.]\\s+)?|\\d+[.)]\\s+|>\\s*)")
+    private val LINK_ONLY = Regex("^\\[\\[[^]]+]]$")
+    private val TABLE_RULE = Regex("^\\|?\\s*:?-{3,}")
 
     fun of(text: String): List<String> = bodyOf(text = text)
         .lines()
@@ -27,30 +27,29 @@ internal object NoteSentences {
                 .replace(oldValue = "|", newValue = ";")
                 .split(END)
                 .map { it.trim() }
-        }
-        .filter {
-            it.length >= MIN_CHARS && !LINK_ONLY.matches(input = it)
+        }.filter {
+            it.length >= MIN_CHARS && !LINK_ONLY.matches(it)
         }
 
     // The note without its properties, the block between two "---" lines at its top.
     private fun bodyOf(text: String): String {
-        if (!text.startsWith(prefix = PROPERTIES)) return text
-        val end = text.indexOf(string = "\n$PROPERTIES", startIndex = PROPERTIES.length)
-        return if (end < 0) text else text.substring(startIndex = end + PROPERTIES.length + 1)
+        if (!text.startsWith(PROPERTIES)) return text
+        val end = text.indexOf("\n$PROPERTIES", PROPERTIES.length)
+        return if (end < 0) text else text.substring(end + PROPERTIES.length + 1)
     }
 
     private fun isSkipped(line: String): Boolean =
-        line.startsWith(prefix = "#") ||
+        line.startsWith("#") ||
             "::" in line ||
-            line.startsWith(prefix = "<!--") ||
-            TABLE_RULE.containsMatchIn(input = line)
+            line.startsWith("<!--") ||
+            TABLE_RULE.containsMatchIn(line)
 
     // The lines outside code blocks, the fences themselves left out.
     private fun List<String>.withoutCode(): List<String> {
         var isCode = false
 
         return filter { line ->
-            val isFence = line.startsWith(prefix = FENCE)
+            val isFence = line.startsWith(FENCE)
             if (isFence) isCode = !isCode
             !isFence && !isCode
         }

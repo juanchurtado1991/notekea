@@ -27,8 +27,7 @@ private const val ALERT_ICON_DP = 48
 private const val ALERT_WIDTH_DP = 232
 private const val PREVIEW_CANCEL = "Cancel"
 private const val PREVIEW_DELETE = "Delete note"
-private const val PREVIEW_MESSAGE =
-    "“Tomato plan” will be moved to the trash. You can restore it from there."
+private const val PREVIEW_MESSAGE = "“Tomato plan” will be moved to the trash. You can restore it from there."
 private const val PREVIEW_TITLE = "Delete this note?"
 
 /**
@@ -60,28 +59,28 @@ fun NotekeaConfirmDialog(
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
+        onDismiss,
+        {
             DialogButtons(
-                confirmLabel = confirmLabel,
-                cancelLabel = cancelLabel,
-                buttonOrder = buttonOrder,
-                onConfirm = onConfirm,
-                onDismiss = onDismiss,
-                isDestructive = isDestructive,
-                isStacked = isStacked
+                confirmLabel,
+                cancelLabel,
+                buttonOrder,
+                onConfirm,
+                onDismiss,
+                isDestructive,
+                isStacked
             )
         },
         icon = alertIcon,
         modifier = modifier.border(
-            border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline),
-            shape = MaterialTheme.shapes.medium
+            BorderStroke(NotekeaDimensions.BorderWidth, colors.outline),
+            MaterialTheme.shapes.medium
         ),
         title = {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = align)
+            Text(title, style = MaterialTheme.typography.titleMedium, textAlign = align)
         },
         text = {
-            Text(text = message, style = MaterialTheme.typography.bodyMedium, textAlign = align)
+            Text(message, style = MaterialTheme.typography.bodyMedium, textAlign = align)
         },
         shape = MaterialTheme.shapes.medium,
         containerColor = colors.surface,
@@ -103,49 +102,48 @@ private fun DialogButtons(
     val initialFocus = remember { FocusRequester() }
     val width = if (isStacked) Modifier.fillMaxWidth() else Modifier
 
-    LaunchedEffect(key1 = initialFocus) { initialFocus.requestFocus() }
+    LaunchedEffect(initialFocus) { initialFocus.requestFocus() }
 
     val confirm: @Composable () -> Unit = {
         val confirmModifier = if (isDestructive) {
             Modifier
         } else {
             Modifier.focusRequester(
-                focusRequester = initialFocus
+                initialFocus
             )
         }
 
-        val style =
-            if (isDestructive) NotekeaButtonStyle.DESTRUCTIVE else NotekeaButtonStyle.PRIMARY
+        val style = if (isDestructive) NotekeaButtonStyle.DESTRUCTIVE else NotekeaButtonStyle.PRIMARY
 
         NotekeaButton(
-            text = confirmLabel,
-            onClick = onConfirm,
-            modifier = confirmModifier.then(other = width),
-            style = style
+            confirmLabel,
+            onConfirm,
+            confirmModifier.then(width),
+            style
         )
     }
 
     val cancel: @Composable () -> Unit = {
         val cancelModifier = if (isDestructive) {
             Modifier.focusRequester(
-                focusRequester = initialFocus
+                initialFocus
             )
         } else {
             Modifier
         }
 
         NotekeaButton(
-            text = cancelLabel,
-            onClick = onDismiss,
-            modifier = cancelModifier.then(other = width),
-            style = NotekeaButtonStyle.SECONDARY
+            cancelLabel,
+            onDismiss,
+            cancelModifier.then(width),
+            NotekeaButtonStyle.SECONDARY
         )
     }
 
     if (isStacked) {
         Column(
-            modifier = Modifier.width(width = ALERT_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.width(ALERT_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             confirm()
             cancel()
@@ -155,8 +153,8 @@ private fun DialogButtons(
     }
 
     NotekeaDialogButtons(
-        buttonOrder = buttonOrder,
-        buttons = listOf(cancel, confirm)
+        buttonOrder,
+        listOf(cancel, confirm)
     )
 }
 
@@ -165,13 +163,13 @@ private fun DialogButtons(
 private fun NotekeaConfirmDialogPreview() {
     NotekeaPreviewThemes {
         NotekeaConfirmDialog(
-            title = PREVIEW_TITLE,
-            message = PREVIEW_MESSAGE,
-            confirmLabel = PREVIEW_DELETE,
-            cancelLabel = PREVIEW_CANCEL,
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onConfirm = {},
-            onDismiss = {},
+            PREVIEW_TITLE,
+            PREVIEW_MESSAGE,
+            PREVIEW_DELETE,
+            PREVIEW_CANCEL,
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {},
+            {},
             isDestructive = true
         )
     }
@@ -182,13 +180,13 @@ private fun NotekeaConfirmDialogPreview() {
 private fun NotekeaConfirmDialogMacPreview() {
     NotekeaPreviewThemes {
         NotekeaConfirmDialog(
-            title = PREVIEW_TITLE,
-            message = PREVIEW_MESSAGE,
-            confirmLabel = PREVIEW_DELETE,
-            cancelLabel = PREVIEW_CANCEL,
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onConfirm = {},
-            onDismiss = {},
+            PREVIEW_TITLE,
+            PREVIEW_MESSAGE,
+            PREVIEW_DELETE,
+            PREVIEW_CANCEL,
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {},
+            {},
             isDestructive = true,
             isStacked = true
         )
@@ -200,13 +198,13 @@ private fun NotekeaConfirmDialogMacPreview() {
 private fun NotekeaConfirmDialogWindowsOrderPreview() {
     NotekeaPreviewThemes {
         NotekeaConfirmDialog(
-            title = PREVIEW_TITLE,
-            message = PREVIEW_MESSAGE,
-            confirmLabel = PREVIEW_DELETE,
-            cancelLabel = PREVIEW_CANCEL,
-            buttonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL,
-            onConfirm = {},
-            onDismiss = {},
+            PREVIEW_TITLE,
+            PREVIEW_MESSAGE,
+            PREVIEW_DELETE,
+            PREVIEW_CANCEL,
+            DialogButtonOrder.PRIMARY_THEN_CANCEL,
+            {},
+            {},
             isDestructive = true
         )
     }

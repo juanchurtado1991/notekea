@@ -21,41 +21,40 @@ class TopicNotesTest {
 
     // Whether a note tagged as the design review is, holding [text], says to read the review too.
     private suspend fun isRelated(text: String): Boolean {
-        store.texts[RelativePath(value = READ)] = text
-        store.texts[RelativePath(value = REVIEW)] = "Marta: the sidebar keeps bookmarks above the folders."
+        store.texts[RelativePath(READ)] = text
+        store.texts[RelativePath(REVIEW)] = "Marta: the sidebar keeps bookmarks above the folders."
 
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(READ, REVIEW).map { entry(path = it, metadata = tags("meeting")) },
-            task = "new meeting note for a call with Marta about the sidebar",
-            openNote = null
+            VAULT,
+            listOf(READ, REVIEW).map { entry(it, metadata = tags("meeting")) },
+            "new meeting note for a call with Marta about the sidebar",
+            null
         )
 
-        ReadTool(noteTextCache = NoteTextCache(contentStore = store)).run(
-            call = ToolCall(
-                name = "read",
-                arguments = mapOf(ReadTool.NOTE to READ)
+        ReadTool(noteTextCache = NoteTextCache(store)).run(
+            ToolCall(
+                "read",
+                mapOf(ReadTool.NOTE to READ)
             ),
-            context = context
+            context
         )
 
         return context.reads.related.isNotEmpty()
     }
 
     @Test
-    fun `a note of headings and empty bullets alone points to no other note, one with a line of text does`() =
-        runTest {
-            val found = listOf(
-                "# {{title}}\n\n## Agenda\n\n- \n\n## Decisions\n\n- [ ]",
-                "# Call\n\n## Agenda\n\n- The sidebar",
-                "# Calls\n\n## [[Design review]]"
-            ).map { isRelated(text = it) }
+    fun `a note of headings and empty bullets alone points to no other note, one with a line of text does`() = runTest {
+        val found = listOf(
+            "# {{title}}\n\n## Agenda\n\n- \n\n## Decisions\n\n- [ ]",
+            "# Call\n\n## Agenda\n\n- The sidebar",
+            "# Calls\n\n## [[Design review]]"
+        ).map { isRelated(it) }
 
-            assertEquals(
-                expected = listOf(false, true, true),
-                actual = found
-            )
-        }
+        assertEquals(
+            listOf(false, true, true),
+            found
+        )
+    }
 
     private companion object {
         const val READ = "Meetings/Call.md"

@@ -16,8 +16,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 private const val EXTENSION_MARK = "."
 private const val PDF_EXTENSION = "pdf"
 private val PREVIEW_FILES = listOf("plate.png", "menu.pdf", "song.mp3", "list.txt")
-private val MEDIA_EXTENSIONS =
-    setOf("mp3", "wav", "ogg", "m4a", "flac", "mp4", "mov", "webm", "mkv")
+private val MEDIA_EXTENSIONS = setOf("mp3", "wav", "ogg", "m4a", "flac", "mp4", "mov", "webm", "mkv")
 
 /** The icon of a file that is not a note, by its kind: a picture, a sound or a video, or anything else (a PDF too). */
 fun fileIconOf(path: RelativePath): ImageVector = when {
@@ -45,12 +44,12 @@ private fun fileTintOfPreview() {
     NotekeaPreviewThemes {
         Row {
             PREVIEW_FILES.forEach { name ->
-                val path = RelativePath(value = name)
+                val path = RelativePath(name)
 
                 Icon(
-                    imageVector = fileIconOf(path = path),
-                    contentDescription = name,
-                    tint = fileTintOf(path = path) ?: MaterialTheme.colorScheme.onSurfaceVariant
+                    fileIconOf(path),
+                    name,
+                    tint = fileTintOf(path) ?: MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -59,5 +58,5 @@ private fun fileTintOfPreview() {
 
 private fun extensionOf(path: RelativePath): String = path
     .name
-    .substringAfterLast(delimiter = EXTENSION_MARK, missingDelimiterValue = "")
+    .substringAfterLast(EXTENSION_MARK, "")
     .lowercase()

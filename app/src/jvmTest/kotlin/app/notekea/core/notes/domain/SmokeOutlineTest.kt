@@ -9,13 +9,13 @@ import kotlin.test.assertEquals
  * the frontmatter), so the guide never promises headings, indentation or leftovers the note does not give.
  */
 class SmokeOutlineTest {
-    private val body = NoteDocument.fromText(text = File(SMOKE_NOTE).readText()).body
+    private val body = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body
     private val finder = OutlineFinder()
 
     @Test
     fun `1_9-01 the outline lists the headings as the guide says, indented, without the tag and the code comment`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Arepas guide" to 0,
                 "Ingredients" to 1,
                 "For the filling and the shopping list" to 2,
@@ -26,7 +26,7 @@ class SmokeOutlineTest {
                 "Serving" to 0,
                 "Last section" to 1
             ),
-            actual = finder.headings(text = body).map {
+            finder.headings(text = body).map {
                 it.text to it.depth
             }
         )
@@ -36,16 +36,16 @@ class SmokeOutlineTest {
     fun `1_9-02 typing today at the end of the Steps heading renames it in the outline`() {
         val steps = finder.headings(text = body)[STEPS]
 
-        val lineEnd = body.indexOf(char = '\n', startIndex = steps.offset)
+        val lineEnd = body.indexOf('\n', steps.offset)
 
         val typed = body.substring(
             startIndex = 0,
             endIndex = lineEnd
-        ) + " today" + body.substring(startIndex = lineEnd)
+        ) + " today" + body.substring(lineEnd)
 
         assertEquals(
-            expected = "Steps today",
-            actual = finder.headings(text = typed)[STEPS].text
+            "Steps today",
+            finder.headings(text = typed)[STEPS].text
         )
     }
 

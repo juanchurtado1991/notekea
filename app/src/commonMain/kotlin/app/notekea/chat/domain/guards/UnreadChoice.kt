@@ -22,18 +22,18 @@ internal object UnreadChoice {
         val isUntold = frame?.which?.isBlank() == true
         if (isUntold) return null
 
-        val options = AskUserTool.optionsOf(call = call)
+        val options = AskUserTool.optionsOf(call)
 
-        if (isOneName(options = options, state = state)) return null
+        if (isOneName(options, state)) return null
 
-        val read = state.turn.reads.read.toSet()
+        val read = state.turn.reads.read
+            .toSet()
 
         val unread = options
-            .mapNotNull { noteOf(option = it, state = state) }
+            .mapNotNull { noteOf(it, state) }
             .filter {
                 it !in read
-            }
-            .map { it.bare() }
+            }.map { it.bare() }
 
         return if (unread.isNotEmpty()) {
             "(Not asked yet: you have not read ${unread.joinToString()}. Read them to see which one the task " +
@@ -46,7 +46,7 @@ internal object UnreadChoice {
     // The paths of one bare name several notes share: the question `SharedNames` itself tells the model to ask
     // ("2 notes are named Goals 2027 … ask_user with them as the options"), never held back as unread.
     private fun isOneName(options: List<String>, state: TurnState): Boolean {
-        val names = options.map { titleOf(option = it) }.distinct()
+        val names = options.map { titleOf(it) }.distinct()
         val name = names.singleOrNull() ?: return false
         return options.size > 1 && state.turn.sharing(name = name).size > 1
     }
@@ -54,14 +54,14 @@ internal object UnreadChoice {
     private fun titleOf(option: String): String = option
         .trim()
         .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
-        .substringAfterLast(delimiter = '/')
+        .substringAfterLast('/')
         .lowercase()
 
     // The note an answer names, by its path or its name, whatever its case.
     private fun noteOf(option: String, state: TurnState): RelativePath? {
         val wanted = option
             .trim()
-            .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+            .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
             .lowercase()
 
         return state

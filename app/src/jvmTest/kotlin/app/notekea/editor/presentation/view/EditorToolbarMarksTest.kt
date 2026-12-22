@@ -21,14 +21,14 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class EditorToolbarMarksTest {
     private val buffer = TextFieldState(
-        initialText = BODY,
-        initialSelection = TextRange(index = BODY.indexOf(string = "corn"))
+        BODY,
+        TextRange(BODY.indexOf("corn"))
     )
 
     @Test
     fun `no button is marked while the text has no keyboard`() = runComposeUiTest {
         show()
-        onNodeWithContentDescription(label = "Bold").assertIsNotSelected()
+        onNodeWithContentDescription("Bold").assertIsNotSelected()
     }
 
     @Test
@@ -38,30 +38,30 @@ class EditorToolbarMarksTest {
 
             // The body's field: the note's title is the first text field of the editor.
             onAllNodes(matcher = hasSetTextAction())[1]
-                .performSemanticsAction(key = SemanticsActions.RequestFocus)
+                .performSemanticsAction(SemanticsActions.RequestFocus)
 
             waitForIdle()
 
-            onNodeWithContentDescription(label = "Bold").assertIsSelected()
-            onNodeWithContentDescription(label = "Checklist").assertIsSelected()
-            onNodeWithContentDescription(label = "Italic").assertIsNotSelected()
+            onNodeWithContentDescription("Bold").assertIsSelected()
+            onNodeWithContentDescription("Checklist").assertIsSelected()
+            onNodeWithContentDescription("Italic").assertIsNotSelected()
 
-            buffer.edit { selection = TextRange(index = BODY.indexOf(string = "water")) }
+            buffer.edit { selection = TextRange(BODY.indexOf("water")) }
             waitForIdle()
 
-            onNodeWithContentDescription(label = "Bold").assertIsNotSelected()
-            onNodeWithContentDescription(label = "Checklist").assertIsNotSelected()
-            onNodeWithContentDescription(label = "Italic").assertIsSelected()
+            onNodeWithContentDescription("Bold").assertIsNotSelected()
+            onNodeWithContentDescription("Checklist").assertIsNotSelected()
+            onNodeWithContentDescription("Italic").assertIsSelected()
         }
 
     private fun ComposeUiTest.show() {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = NOTE)),
-                    buffer = buffer,
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = {}
+                    EditorState(RelativePath(NOTE)),
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    {}
                 )
             }
         }

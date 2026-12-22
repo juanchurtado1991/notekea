@@ -60,37 +60,37 @@ fun DocumentViewerContent(
     onIntent: (DocumentViewerIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize()) {
         Header(
-            name = state.name,
-            onOpen = { onIntent(DocumentViewerIntent.OnOpenInApp) }
+            state.name,
+            { onIntent(DocumentViewerIntent.OnOpenInApp) }
         )
 
         Box(
-            modifier = Modifier.weight(weight = 1f).fillMaxWidth(),
-            contentAlignment = Alignment.TopCenter
+            Modifier.weight(1f).fillMaxWidth(),
+            Alignment.TopCenter
         ) {
             when {
                 state.isLoading -> {
                     NotekeaProgressIndicator(
-                        label = stringResource(resource = Res.string.document_loading),
-                        modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)
+                        stringResource(Res.string.document_loading),
+                        Modifier.padding(NotekeaDimensions.SpacingXl)
                     )
                 }
 
                 state.isPaged -> {
                     Pages(
-                        state = state,
-                        onPageShown = { onIntent(DocumentViewerIntent.OnPageShown(page = it)) }
+                        state,
+                        { onIntent(DocumentViewerIntent.OnPageShown(it)) }
                     )
                 }
 
                 state.error != null -> {
-                    Problem(error = state.error)
+                    Problem(state.error)
                 }
 
                 else -> {
-                    Blocks(state = state)
+                    Blocks(state)
                 }
             }
         }
@@ -100,23 +100,23 @@ fun DocumentViewerContent(
 @Composable
 private fun Header(name: String, onOpen: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = NotekeaDimensions.SpacingL,
-            vertical = NotekeaDimensions.SpacingS
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingL,
+            NotekeaDimensions.SpacingS
         ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
         Text(
-            text = name,
-            modifier = Modifier.weight(weight = 1f),
+            name,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1
         )
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.document_open_in_app),
-            onClick = onOpen,
+            stringResource(Res.string.document_open_in_app),
+            onOpen,
             style = NotekeaButtonStyle.SECONDARY
         )
     }
@@ -128,27 +128,27 @@ private fun Pages(state: DocumentViewerState, onPageShown: (Int) -> Unit) {
     val shown = state.shown
 
     LaunchedEffect(shown?.count, shown?.page) {
-        shown?.page?.let { list.animateScrollToItem(index = it) }
+        shown?.page?.let { list.animateScrollToItem(it) }
     }
 
     LazyColumn(
         state = list,
         modifier = Modifier.fillMaxSize().widthIn(max = PAGE_MAX_WIDTH_DP.dp),
-        contentPadding = PaddingValues(all = NotekeaDimensions.SpacingL),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+        contentPadding = PaddingValues(NotekeaDimensions.SpacingL),
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)
     ) {
         items(
-            count = state.pageCount,
-            key = { it },
-            contentType = { PAGE }
+            state.pageCount,
+            { it },
+            { PAGE }
         ) { page ->
             LaunchedEffect(page) { onPageShown(page) }
 
             val marks = if (shown?.page == page) shown.marks else emptyList()
 
             Page(
-                marks = marks,
-                image = state.pages[page]
+                marks,
+                state.pages[page]
             )
         }
     }
@@ -160,33 +160,33 @@ private fun Page(marks: List<PageMark>, image: androidx.compose.ui.graphics.Imag
         it.width.toFloat() / it.height
     } ?: PAGE_RATIO
 
-    val markColor = MaterialTheme.colorScheme.tertiary.copy(alpha = MARK_ALPHA)
+    val markColor = MaterialTheme.colorScheme.tertiary.copy(MARK_ALPHA)
 
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .aspectRatio(ratio = ratio)
-            .background(color = MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
     ) {
         image?.let {
             Image(
-                bitmap = it,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize()
+                it,
+                null,
+                Modifier.fillMaxSize()
             )
         }
 
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
             marks.forEach { mark ->
                 drawRect(
-                    color = markColor,
-                    topLeft = Offset(
-                        x = mark.left * size.width,
-                        y = mark.top * size.height
+                    markColor,
+                    Offset(
+                        mark.left * size.width,
+                        mark.top * size.height
                     ),
-                    size = Size(
-                        width = mark.width * size.width,
-                        height = mark.height * size.height
+                    Size(
+                        mark.width * size.width,
+                        mark.height * size.height
                     )
                 )
             }
@@ -199,29 +199,29 @@ private fun Blocks(state: DocumentViewerState) {
     val list = rememberLazyListState()
     val shown = state.shown
 
-    val markColor = MaterialTheme.colorScheme.tertiary.copy(alpha = MARK_ALPHA)
+    val markColor = MaterialTheme.colorScheme.tertiary.copy(MARK_ALPHA)
 
-    ScrollToPassage(list = list, state = state)
+    ScrollToPassage(list, state)
 
     LazyColumn(
         state = list,
         modifier = Modifier.fillMaxSize().widthIn(max = TEXT_MAX_WIDTH_DP.dp),
-        contentPadding = PaddingValues(all = NotekeaDimensions.SpacingXl),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        contentPadding = PaddingValues(NotekeaDimensions.SpacingXl),
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         itemsIndexed(
-            items = state.blocks,
-            key = { _, block -> block.range.first },
-            contentType = { _, block -> block.level }
+            state.blocks,
+            { _, block -> block.range.first },
+            { _, block -> block.level }
         ) { _, block ->
             val isMarked =
                 shown != null &&
                     block.range.first <= shown.range.last &&
                     block.range.last >= shown.range.first
 
-            val marking = if (isMarked) Modifier.background(color = markColor) else Modifier
+            val marking = if (isMarked) Modifier.background(markColor) else Modifier
 
-            Text(text = block.text, modifier = marking, style = styleOf(block = block))
+            Text(block.text, marking, style = styleOf(block))
         }
     }
 }
@@ -233,38 +233,49 @@ private fun ScrollToPassage(list: LazyListState, state: DocumentViewerState) {
     LaunchedEffect(shown?.count, state.blocks.size) {
         shown ?: return@LaunchedEffect
         val index = state.blocks.indexOfFirst { it.range.last >= shown.range.first }
-        if (index >= 0) list.animateScrollToItem(index = index)
+        if (index >= 0) list.animateScrollToItem(index)
     }
 }
 
 @Composable
 private fun styleOf(block: DocumentBlock) = when {
     // A document reads on the note's scale (NotekeaTypography), as its text does.
-    block.level in 1..2 -> MaterialTheme.typography.displaySmall
+    block.level in 1..2 -> {
+        MaterialTheme.typography.displaySmall
+    }
 
-    block.level >= 3 ->
+    block.level >= 3 -> {
         MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+    }
 
-    block.isTableRow ->
+    block.isTableRow -> {
         MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+    }
 
-    else -> MaterialTheme.typography.bodyLarge
+    else -> {
+        MaterialTheme.typography.bodyLarge
+    }
 }
 
 @Composable
 private fun Problem(error: DocumentError) {
     val message = when (error) {
-        DocumentError.Missing -> stringResource(resource = Res.string.document_missing)
+        DocumentError.Missing -> {
+            stringResource(Res.string.document_missing)
+        }
 
-        DocumentError.NoText -> stringResource(resource = Res.string.document_no_text)
+        DocumentError.NoText -> {
+            stringResource(Res.string.document_no_text)
+        }
 
-        is DocumentError.Unreadable ->
+        is DocumentError.Unreadable -> {
             stringResource(resource = Res.string.document_unreadable, error.message)
+        }
     }
 
     Text(
-        text = message,
-        modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl),
+        message,
+        Modifier.padding(NotekeaDimensions.SpacingXl),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -277,19 +288,21 @@ private const val PAGE = "page"
 private fun DocumentViewerContentPreview() {
     NotekeaPreviewThemes {
         DocumentViewerContent(
-            state = DocumentViewerState(
-                name = "Lisbon guide.docx",
-                format = DocumentFormat.WORD,
-                isLoading = false,
-                blocks = DocumentBlock.of(text = "# Lisbon\n\nTrams climb the hills of Alfama.\n\n## Food\n\nTry the pastéis de nata.\n"),
+            DocumentViewerState(
+                "Lisbon guide.docx",
+                DocumentFormat.WORD,
+                false,
+                blocks = DocumentBlock.of(
+                    "# Lisbon\n\nTrams climb the hills of Alfama.\n\n## Food\n\nTry the pastéis de nata.\n"
+                ),
                 shown = ShownPassage(
-                    range = 10..40,
+                    10..40,
                     page = null,
                     marks = emptyList(),
                     count = 1
                 )
             ),
-            onIntent = {}
+            {}
         )
     }
 }

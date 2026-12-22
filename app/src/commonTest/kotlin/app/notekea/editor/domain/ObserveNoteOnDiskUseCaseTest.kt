@@ -17,29 +17,29 @@ class ObserveNoteOnDiskUseCaseTest {
     private val scanner = FakeNoteScanner()
     private val store = FakeNoteContentStore()
     private val observeNoteOnDisk = ObserveNoteOnDiskUseCase(
-        noteScanner = scanner,
-        noteContentStore = store
+        scanner,
+        store
     )
 
     @Test
     fun `a change to the file is reported with its new text, once`() = runTest {
-        scanner.addNote(file = file(path = NOTE))
-        store.texts[RelativePath(value = NOTE)] = "Before"
+        scanner.addNote(file(NOTE))
+        store.texts[RelativePath(NOTE)] = "Before"
 
-        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(value = NOTE)).test {
-            advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)
+        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
+            advanceTimeBy(THREE_POLLS_MILLIS)
             expectNoEvents()
 
             scanner.addNote(
-                file = file(path = NOTE, modifiedOffsetMillis = 1L)
+                file(NOTE, 1L)
             )
 
-            store.texts[RelativePath(value = NOTE)] = "After"
-            advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)
+            store.texts[RelativePath(NOTE)] = "After"
+            advanceTimeBy(THREE_POLLS_MILLIS)
 
             assertEquals(
-                expected = NoteDiskChange.Changed(text = "After"),
-                actual = awaitItem()
+                NoteDiskChange.Changed("After"),
+                awaitItem()
             )
 
             expectNoEvents()
@@ -49,23 +49,23 @@ class ObserveNoteOnDiskUseCaseTest {
 
     @Test
     fun `a file that disappears is reported as deleted, and coming back as changed`() = runTest {
-        scanner.addNote(file = file(path = NOTE))
-        store.texts[RelativePath(value = NOTE)] = "Text"
+        scanner.addNote(file(NOTE))
+        store.texts[RelativePath(NOTE)] = "Text"
 
-        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(value = NOTE)).test {
-            scanner.files.remove(RelativePath(value = NOTE))
-            advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)
+        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
+            scanner.files.remove(RelativePath(NOTE))
+            advanceTimeBy(THREE_POLLS_MILLIS)
             val deleted = awaitItem()
 
             scanner.addNote(
-                file = file(path = NOTE, modifiedOffsetMillis = 2L)
+                file(NOTE, 2L)
             )
 
-            advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)
+            advanceTimeBy(THREE_POLLS_MILLIS)
 
             assertEquals(
-                expected = listOf(NoteDiskChange.Deleted, NoteDiskChange.Changed(text = "Text")),
-                actual = listOf(deleted, awaitItem())
+                listOf(NoteDiskChange.Deleted, NoteDiskChange.Changed("Text")),
+                listOf(deleted, awaitItem())
             )
 
             cancelAndIgnoreRemainingEvents()

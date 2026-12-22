@@ -46,29 +46,29 @@ internal fun ChatFollowUps(
     modifier: Modifier = Modifier
 ) {
     val topics = remember(entry.sources, entry.answer, entry.outcome) {
-        FollowUps.of(entry = entry)
+        FollowUps.of(entry)
     }
 
     if (topics.isEmpty()) return
 
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = replyString(resource = Res.string.chat_follow_up_title),
+            replyString(Res.string.chat_follow_up_title),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         topics.forEach { topic ->
-            val isQuestion = topic.endsWith(suffix = "?")
+            val isQuestion = topic.endsWith("?")
             val about = replyString(Res.string.chat_follow_up_about, topic)
             val question = if (isQuestion) topic else about
 
             FollowUpLine(
-                text = question,
-                onClick = { onAsk(question) }
+                question,
+                { onAsk(question) }
             )
         }
     }
@@ -80,10 +80,10 @@ private fun FollowUpLine(text: String, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.extraSmall
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
-    val fill = if (isHovered) colors.primary.copy(alpha = HOVER_ALPHA) else Color.Transparent
+    val fill = if (isHovered) colors.primary.copy(HOVER_ALPHA) else Color.Transparent
 
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .clip(shape = shape)
             .background(color = fill)
@@ -93,18 +93,17 @@ private fun FollowUpLine(text: String, onClick: () -> Unit) {
                 indication = null,
                 role = Role.Button,
                 onClick = onClick
-            )
-            .pointerHoverIcon(icon = PointerIcon.Hand)
+            ).pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(
-                horizontal = NotekeaDimensions.SpacingXs,
-                vertical = NotekeaDimensions.SpacingXs
+                NotekeaDimensions.SpacingXs,
+                NotekeaDimensions.SpacingXs
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        Text(text = ARROW, style = MaterialTheme.typography.bodySmall, color = colors.primary)
+        Text(ARROW, style = MaterialTheme.typography.bodySmall, color = colors.primary)
 
         Text(
-            text = text,
+            text,
             style = MaterialTheme.typography.bodySmall,
             color = colors.primary,
             maxLines = 1,
@@ -116,5 +115,5 @@ private fun FollowUpLine(text: String, onClick: () -> Unit) {
 @Preview
 @Composable
 private fun ChatFollowUpsPreview() {
-    NotekeaPreviewThemes { ChatFollowUps(entry = ChatPreviewData.answered, onAsk = {}) }
+    NotekeaPreviewThemes { ChatFollowUps(ChatPreviewData.answered, {}) }
 }

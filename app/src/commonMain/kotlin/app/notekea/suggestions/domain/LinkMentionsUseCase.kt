@@ -25,8 +25,8 @@ class LinkMentionsUseCase(
         val paths: Collection<RelativePath> = entries.keys
 
         val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = mentions.path
+            vaultPath,
+            mentions.path
         ) ?: return null
 
         val linked = mentions
@@ -37,28 +37,28 @@ class LinkMentionsUseCase(
                 val note = entries[target] ?: return@count false
 
                 val mention = NoteMention(
-                    source = mentions.path,
-                    range = range,
-                    count = 1,
-                    passage = "",
-                    highlight = range
+                    mentions.path,
+                    range,
+                    1,
+                    "",
+                    range
                 )
 
-                linkMention(vaultPath = vaultPath, mention = mention, note = note, notes = paths)
+                linkMention(vaultPath, mention, note, paths)
             }
 
         if (linked == 0) return null
 
         val updated = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = mentions.path
+            vaultPath,
+            mentions.path
         ) ?: return null
 
         return NoteRewrite(
-            path = mentions.path,
-            original = original,
-            updated = updated,
-            linkCount = linked
+            mentions.path,
+            original,
+            updated,
+            linked
         )
     }
 }

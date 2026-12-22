@@ -9,4 +9,4 @@ import androidx.compose.ui.test.isDisplayed
  */
 public fun SemanticsNodeInteraction.isShown(): Boolean = runCatching {
     isDisplayed()
-}.getOrDefault(defaultValue = false)
+}.getOrDefault(false)

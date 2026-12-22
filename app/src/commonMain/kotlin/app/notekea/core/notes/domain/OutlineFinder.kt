@@ -20,20 +20,21 @@ class OutlineFinder {
         var lineStart = 0
 
         while (lineStart <= text.length) {
-            val newline = text.indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = lineStart)
+            val newline = text.indexOf(StringPatterns.NEW_LINE_CHAR, lineStart)
 
             val lineEnd = if (newline < 0) text.length else newline
 
-            val line = text.substring(
-                startIndex = lineStart,
-                endIndex = lineEnd
-            ).removeSuffix(suffix = CARRIAGE_RETURN)
+            val line = text
+                .substring(
+                    startIndex = lineStart,
+                    endIndex = lineEnd
+                ).removeSuffix(CARRIAGE_RETURN)
 
-            if (!fences.read(text = line)) {
+            if (!fences.read(line)) {
                 headingOf(
-                    line = line,
-                    offset = lineStart,
-                    openLevels = openLevels
+                    line,
+                    lineStart,
+                    openLevels
                 )?.let { headings += it }
             }
 
@@ -46,17 +47,16 @@ class OutlineFinder {
 
     /** The heading on [line], one step deeper than the lower levels still open above it; null for any other line. */
     private fun headingOf(line: String, offset: Int, openLevels: ArrayDeque<Int>): OutlineHeading? {
-        val match = MarkdownSyntax.HEADING.matchEntire(input = line) ?: return null
+        val match = MarkdownSyntax.HEADING.matchEntire(line) ?: return null
         val marks = match.groupValues[1]
 
-        val content = LineMarks.withoutClosingMarks(text = match.groupValues[2])
+        val content = LineMarks.withoutClosingMarks(match.groupValues[2])
 
         val shown = stripper
             .strip(
-                line = marks + StringPatterns.SPACE + content,
-                ranges = emptyList()
-            )
-            .text
+                marks + StringPatterns.SPACE + content,
+                emptyList()
+            ).text
             .trim()
 
         if (shown.isEmpty()) return null
@@ -64,10 +64,10 @@ class OutlineFinder {
         while (openLevels.lastOrNull()?.let { it >= level } == true) openLevels.removeLast()
 
         val heading = OutlineHeading(
-            level = level,
-            text = shown,
-            offset = offset,
-            depth = openLevels.size
+            level,
+            shown,
+            offset,
+            openLevels.size
         )
 
         openLevels.addLast(level)

@@ -5,78 +5,78 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindHobbiesChanges {
     val all = listOf(
         change(
-            task = "add rain jacket to my packing list",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Packing list", "rain jacket")
+            "add rain jacket to my packing list",
+            Kind.DOCUMENT,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Packing list", "rain jacket")
         ),
         change(
-            task = "set the status of the scotland itinerary to booked",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "set_property", "propose"),
-            holds = listOf("Itinerary", "booked")
+            "set the status of the scotland itinerary to booked",
+            Kind.DOCUMENT,
+            listOf("search", "read", "set_property", "propose"),
+            listOf("Itinerary", "booked")
         ),
         change(
-            task = "tag the salt orchard note with #favourite",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_tag", "propose"),
-            holds = listOf("The Salt Orchard", "favourite")
+            "tag the salt orchard note with #favourite",
+            Kind.DOCUMENT,
+            listOf("search", "add_tag", "propose"),
+            listOf("The Salt Orchard", "favourite")
         ),
         change(
-            task = "add eki (station) to my travel vocab",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Vocabulary - Travel", "eki")
+            "add eki (station) to my travel vocab",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Vocabulary - Travel", "eki")
         ),
         change(
-            task = "finished a house of tides today, 4 stars. put it in my reading log",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "date", "edit_note", "propose"),
-            holds = listOf("Reading log", "A House of Tides", "Clara Moniz", "356")
+            "finished a house of tides today, 4 stars. put it in my reading log",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "date", "edit_note", "propose"),
+            listOf("Reading log", "A House of Tides", "Clara Moniz", "356")
         ),
         change(
-            task = "write me a new note with what my two past trips cost in total, each one",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "calculate", "write_note", "propose"),
-            holds = listOf("Kyoto", "Azores"),
-            computed = listOf("3834", "1232")
+            "write me a new note with what my two past trips cost in total, each one",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "calculate", "write_note", "propose"),
+            listOf("Kyoto", "Azores"),
+            listOf("3834", "1232")
         ),
         change(
-            task = "move the packing list into the scotland 2027 folder",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "move", "propose"),
-            holds = listOf("Packing list", "Scotland 2027")
+            "move the packing list into the scotland 2027 folder",
+            Kind.DOCUMENT,
+            listOf("search", "move", "propose"),
+            listOf("Packing list", "Scotland 2027")
         ),
         change(
-            task = "the onion sets arrived, mark that order as delivered",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("GS-2305", "delivered")
+            "the onion sets arrived, mark that order as delivered",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("GS-2305", "delivered")
         ),
         change(
-            task = "tag every friend who is in the book club with #bookclub",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "add_tag", "add_tag", "add_tag", "propose"),
-            holds = listOf("Rita Almeida", "Inês Carvalho", "Tomás Pereira", "bookclub"),
+            "tag every friend who is in the book club with #bookclub",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "add_tag", "add_tag", "add_tag", "propose"),
+            listOf("Rita Almeida", "Inês Carvalho", "Tomás Pereira", "bookclub"),
             lacks = listOf("Rita Fonseca")
         ),
         change(
-            task = "paid kenji today, mark the unpaid lessons in my lesson notes as paid",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Lesson notes", "2026-10-28", "2026-11-04")
+            "paid kenji today, mark the unpaid lessons in my lesson notes as paid",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Lesson notes", "2026-10-28", "2026-11-04")
         ),
         change(
-            task = "rename my photo walks note to Lisbon photo walks",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Lisbon photo walks")
+            "rename my photo walks note to Lisbon photo walks",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Lisbon photo walks")
         ),
         change(
-            task = "picked the first winter lettuce today, 0.8 kg. log it in the garden log",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "date", "append", "propose"),
-            holds = listOf("Garden log 2026", "0.8")
+            "picked the first winter lettuce today, 0.8 kg. log it in the garden log",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "date", "append", "propose"),
+            listOf("Garden log 2026", "0.8")
         )
     )
 }

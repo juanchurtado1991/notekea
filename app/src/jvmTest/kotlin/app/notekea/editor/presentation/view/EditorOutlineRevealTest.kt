@@ -22,46 +22,45 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class EditorOutlineRevealTest {
     @Test
-    fun `a heading chosen in the outline stays the current one once its line takes the keyboard`() =
-        runComposeUiTest {
-            val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
+    fun `a heading chosen in the outline stays the current one once its line takes the keyboard`() = runComposeUiTest {
+        val buffer = TextFieldState(BODY, TextRange(0))
 
-            val tracker = OutlineTracker()
-            val focus = FocusRequester()
+        val tracker = OutlineTracker()
+        val focus = FocusRequester()
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    EditorContent(
-                        state = EditorState(
-                            notePath = RelativePath(value = NOTE),
-                            outline = OUTLINE
-                        ),
-                        buffer = buffer,
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {},
-                        textFocusRequester = focus,
-                        outlineTracker = tracker
-                    )
-                }
+        setContent {
+            NotekeaTheme(false) {
+                EditorContent(
+                    EditorState(
+                        RelativePath(NOTE),
+                        outline = OUTLINE
+                    ),
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    {},
+                    textFocusRequester = focus,
+                    outlineTracker = tracker
+                )
             }
-
-            waitForIdle()
-
-            val chosen = OUTLINE[CHOSEN]
-
-            runOnIdle {
-                buffer.edit {
-                    selection = TextRange(index = chosen.offset + chosen.text.length + MARK.length)
-                }
-
-                tracker.reveal(heading = chosen)
-                focus.requestFocus()
-            }
-
-            waitForIdle()
-
-            assertEquals(expected = CHOSEN, actual = tracker.current)
         }
+
+        waitForIdle()
+
+        val chosen = OUTLINE[CHOSEN]
+
+        runOnIdle {
+            buffer.edit {
+                selection = TextRange(chosen.offset + chosen.text.length + MARK.length)
+            }
+
+            tracker.reveal(chosen)
+            focus.requestFocus()
+        }
+
+        waitForIdle()
+
+        assertEquals(CHOSEN, tracker.current)
+    }
 
     private companion object {
         const val CHOSEN = 6
@@ -69,7 +68,7 @@ class EditorOutlineRevealTest {
         const val NOTE = "Recipes/Arepas.md"
         const val SECTIONS = 12
 
-        val BODY = (0 until SECTIONS).joinToString(separator = "") { section ->
+        val BODY = (0 until SECTIONS).joinToString("") { section ->
             "${MARK}Section $section\n\nMix the corn flour.\n\nAdd the warm water.\n\nKnead the dough.\n\n"
         }
 
@@ -77,10 +76,10 @@ class EditorOutlineRevealTest {
             val text = "Section $section"
 
             OutlineHeading(
-                level = 2,
-                text = text,
-                offset = BODY.indexOf(string = MARK + text),
-                depth = 0
+                2,
+                text,
+                BODY.indexOf(MARK + text),
+                0
             )
         }
     }

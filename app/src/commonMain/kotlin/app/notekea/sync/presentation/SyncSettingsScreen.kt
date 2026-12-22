@@ -23,15 +23,15 @@ fun SyncSettingsScreen(
     val state by viewModel.state.collectAsState()
 
     SyncSettingsContent(
-        state = state,
-        onIntent = viewModel::onIntent,
-        modifier = modifier,
-        spotlight = spotlight
+        state,
+        viewModel::onIntent,
+        modifier,
+        spotlight
     )
 }
 
 @Preview
 @Composable
 private fun SyncSettingsScreenPreview() {
-    NotekeaPreviewThemes { SyncSettingsContent(state = SyncSettingsState(), onIntent = {}) }
+    NotekeaPreviewThemes { SyncSettingsContent(SyncSettingsState(), {}) }
 }

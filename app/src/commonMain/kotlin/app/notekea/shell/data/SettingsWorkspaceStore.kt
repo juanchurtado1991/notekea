@@ -21,16 +21,16 @@ class SettingsWorkspaceStore(
     private val dispatchers: AppDispatchers
 ) : WorkspaceStore {
     override suspend fun read(vaultPath: String): Workspace? = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
-        val lines = settings.getLines(key = keyOf(vaultPath = vaultPath))
+        val lines = settings.getLines(keyOf(vaultPath))
         val activePane = lines.firstOrNull()?.toIntOrNull() ?: return@withContext null
         val panes = mutableListOf<EditorPane>()
 
         lines.drop(n = 1).forEach { line ->
             when {
-                line.startsWith(prefix = PANE_MARK) -> {
-                    val active = line.removePrefix(prefix = PANE_MARK).toIntOrNull()
+                line.startsWith(PANE_MARK) -> {
+                    val active = line.removePrefix(PANE_MARK).toIntOrNull()
                         ?: return@withContext null
 
                     panes += EditorPane(active = active)
@@ -38,18 +38,18 @@ class SettingsWorkspaceStore(
 
                 else -> {
                     val pane = panes.removeLastOrNull() ?: return@withContext null
-                    panes += pane.copy(tabs = pane.tabs + RelativePath(value = line))
+                    panes += pane.copy(pane.tabs + RelativePath(line))
                 }
             }
         }
 
-        workspaceOf(panes = panes, activePane = activePane)
+        workspaceOf(panes, activePane)
     }
 
     override suspend fun write(
         vaultPath: String,
         workspace: Workspace
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         val lines = buildList {
             add(workspace.activePane.toString())
 
@@ -59,7 +59,7 @@ class SettingsWorkspaceStore(
             }
         }
 
-        settings.putLinesOrRemove(key = keyOf(vaultPath = vaultPath), lines = lines)
+        settings.putLinesOrRemove(keyOf(vaultPath), lines)
     }
 
     /** The panes read, or null when they do not make a workspace (no pane, too many, an active tab out of range). */
@@ -73,15 +73,15 @@ class SettingsWorkspaceStore(
                 }
 
         return if (isValid) {
-            Workspace(panes = panes, activePane = activePane)
+            Workspace(panes, activePane)
         } else {
             null
         }
     }
 
     private fun keyOf(vaultPath: String): String = VaultKeyHash.keyOf(
-        prefix = KEY_PREFIX,
-        vaultPath = vaultPath
+        KEY_PREFIX,
+        vaultPath
     )
 
     companion object {

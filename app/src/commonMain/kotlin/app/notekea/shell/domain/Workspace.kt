@@ -13,25 +13,24 @@ data class Workspace(
 ) {
     /** The file shown in the active pane, or null when it has no tab. */
     val activePath: RelativePath?
-        get() = panes.getOrNull(index = activePane)?.activePath
+        get() = panes.getOrNull(activePane)?.activePath
 
     val isSplit: Boolean
         get() = panes.size == MAX_PANES
 
     /** Where [path] is open, as its pane and tab, or null when it is not. */
-    fun find(path: RelativePath): Pair<Int, Int>? =
-        panes.withIndex().firstNotNullOfOrNull { (pane, it) ->
-            it
-                .tabs
-                .indexOf(element = path)
-                .takeIf { tab -> tab >= 0 }
-                ?.let { tab ->
-                    pane to tab
-                }
-        }
+    fun find(path: RelativePath): Pair<Int, Int>? = panes.withIndex().firstNotNullOfOrNull { (pane, it) ->
+        it
+            .tabs
+            .indexOf(element = path)
+            .takeIf { tab -> tab >= 0 }
+            ?.let { tab ->
+                pane to tab
+            }
+    }
 
     /** The pane that shows [path] once it is opened: the one holding its tab, or the active one, where it would go. */
-    fun paneOpening(path: RelativePath): Int = find(path = path)?.first ?: activePane
+    fun paneOpening(path: RelativePath): Int = find(path)?.first ?: activePane
 
     /**
      * Opens [path]: goes to its tab when it is open, otherwise adds a tab after the active one of the active pane. A
@@ -39,30 +38,30 @@ data class Workspace(
      * one.
      */
     fun open(path: RelativePath, inBackground: Boolean = false): Workspace {
-        find(path = path)?.let { (pane, tab) ->
+        find(path)?.let { (pane, tab) ->
             return if (inBackground) {
                 this
             } else {
-                select(pane = pane, tab = tab)
+                select(pane, tab)
             }
         }
 
         val pane = panes[activePane]
         val index = pane.active + 1
 
-        val tabs = pane.tabs.toMutableList().apply { add(index = index, element = path) }
+        val tabs = pane.tabs.toMutableList().apply { add(index, path) }
 
         val isActiveKept = inBackground && pane.active != EditorPane.NONE
         val active = if (isActiveKept) pane.active else index
 
         return withPane(
-            index = activePane,
-            pane = EditorPane(tabs = tabs, active = active)
+            activePane,
+            EditorPane(tabs, active)
         )
     }
 
     fun select(pane: Int, tab: Int): Workspace {
-        val target = panes.getOrNull(index = pane) ?: return this
+        val target = panes.getOrNull(pane) ?: return this
         if (tab !in target.tabs.indices) return this
 
         return withPane(
@@ -77,8 +76,8 @@ data class Workspace(
         if (pane.tabs.isEmpty()) return this
 
         return select(
-            pane = activePane,
-            tab = (pane.active + step).mod(other = pane.tabs.size)
+            activePane,
+            (pane.active + step).mod(pane.tabs.size)
         )
     }
 
@@ -86,12 +85,12 @@ data class Workspace(
     fun jump(number: Int): Workspace {
         val pane = panes[activePane]
         val tab = if (number >= LAST_TAB_NUMBER) pane.tabs.lastIndex else number - 1
-        return select(pane = activePane, tab = tab)
+        return select(activePane, tab)
     }
 
     /** Closes a tab; the one to its right becomes active (or the one to its left, at the end), as in browsers. */
     fun close(pane: Int, tab: Int): Workspace {
-        val target = panes.getOrNull(index = pane) ?: return this
+        val target = panes.getOrNull(pane) ?: return this
         if (tab !in target.tabs.indices) return this
 
         val tabs = target.tabs.filterIndexed { index, _ -> index != tab }
@@ -99,26 +98,26 @@ data class Workspace(
         val active = when {
             tabs.isEmpty() -> EditorPane.NONE
             tab < target.active -> target.active - 1
-            tab == target.active -> tab.coerceAtMost(maximumValue = tabs.lastIndex)
+            tab == target.active -> tab.coerceAtMost(tabs.lastIndex)
             else -> target.active
         }
 
         return withPane(
-            index = pane,
-            pane = EditorPane(tabs = tabs, active = active)
+            pane,
+            EditorPane(tabs, active)
         ).withoutEmptyPanes()
     }
 
     /** Closes every tab of [pane] but [tab]. */
     fun closeOthers(pane: Int, tab: Int): Workspace {
         val path = panes
-            .getOrNull(index = pane)
+            .getOrNull(pane)
             ?.tabs
             ?.getOrNull(index = tab) ?: return this
 
         return withPane(
             index = pane,
-            pane = EditorPane(tabs = listOf(path), active = 0)
+            pane = EditorPane(listOf(path), 0)
         ).copy(activePane = pane)
     }
 
@@ -128,21 +127,22 @@ data class Workspace(
      * the other pane active.
      */
     fun openBeside(path: RelativePath): Workspace {
-        find(path = path)?.let { (pane, tab) ->
-            return select(pane = pane, tab = tab)
+        find(path)?.let { (pane, tab) ->
+            return select(pane, tab)
         }
 
         val other = if (isSplit) MAX_PANES - 1 - activePane else 1
-        val split = if (isSplit) this else copy(panes = panes + EditorPane())
+        val split = if (isSplit) this else copy(panes + EditorPane())
         val target = split.panes[other]
         val index = target.active + 1
 
-        val tabs = target.tabs.toMutableList().apply { add(index = index, element = path) }
+        val tabs = target.tabs.toMutableList().apply { add(index, path) }
 
-        return split.withPane(
-            index = other,
-            pane = EditorPane(tabs = tabs, active = index)
-        ).copy(activePane = other)
+        return split
+            .withPane(
+                index = other,
+                pane = EditorPane(tabs, index)
+            ).copy(activePane = other)
     }
 
     /**
@@ -152,7 +152,7 @@ data class Workspace(
     fun splitRight(): Workspace {
         val path = activePath ?: return this
         if (isSplit) return this
-        return move(path = path, toPane = 1, toIndex = 0)
+        return move(path, 1, 0)
     }
 
     /**
@@ -160,19 +160,19 @@ data class Workspace(
      * right, which may create the second pane), where it becomes active.
      */
     fun move(path: RelativePath, toPane: Int, toIndex: Int): Workspace {
-        val (fromPane, fromTab) = find(path = path) ?: return this
+        val (fromPane, fromTab) = find(path) ?: return this
         if (toPane >= MAX_PANES) return this
 
         val withoutTab = withPane(
-            index = fromPane,
-            pane = panes[fromPane].let { pane ->
+            fromPane,
+            panes[fromPane].let { pane ->
                 val tabs = pane.tabs.filterIndexed { index, _ -> index != fromTab }
 
                 val active = if (pane.active > fromTab) pane.active - 1 else pane.active
 
                 EditorPane(
-                    tabs = tabs,
-                    active = active.coerceAtMost(maximumValue = tabs.lastIndex)
+                    tabs,
+                    active.coerceAtMost(tabs.lastIndex)
                 )
             }
         )
@@ -185,16 +185,15 @@ data class Workspace(
 
         val target = panesBefore[toPane]
 
-        val index = toIndex.coerceIn(minimumValue = 0, maximumValue = target.tabs.size)
+        val index = toIndex.coerceIn(0, target.tabs.size)
 
-        val tabs = target.tabs.toMutableList().apply { add(index = index, element = path) }
+        val tabs = target.tabs.toMutableList().apply { add(index, path) }
 
         val moved = Workspace(panes = panesBefore, activePane = activePane)
             .withPane(
                 index = toPane,
-                pane = EditorPane(tabs = tabs, active = index)
-            )
-            .copy(activePane = toPane)
+                pane = EditorPane(tabs, index)
+            ).copy(activePane = toPane)
 
         return moved.withoutEmptyPanes()
     }
@@ -204,11 +203,11 @@ data class Workspace(
 
     /** Follows a rename or a move: the tabs of [from], or of anything inside it when it is a folder, now show [to]. */
     fun renamed(from: RelativePath, to: RelativePath): Workspace = copy(
-        panes = panes.map { pane ->
+        panes.map { pane ->
             pane.copy(
-                tabs = pane.tabs.map {
-                    if (it.isWithin(folder = from)) {
-                        it.rebased(from = from, to = to)
+                pane.tabs.map {
+                    if (it.isWithin(from)) {
+                        it.rebased(from, to)
                     } else {
                         it
                     }
@@ -218,7 +217,7 @@ data class Workspace(
     )
 
     /** Closes the tabs of [path], or of anything inside it when it is a folder (deleted). */
-    fun without(path: RelativePath): Workspace = closeWhere { it.isWithin(folder = path) }
+    fun without(path: RelativePath): Workspace = closeWhere { it.isWithin(path) }
 
     /** Closes the tabs whose file is not in [existing] (files deleted while the vault was closed). */
     fun keepingOnly(existing: Set<RelativePath>): Workspace = closeWhere {
@@ -239,12 +238,12 @@ data class Workspace(
                     }
             } ?: return workspace
 
-            workspace = workspace.close(pane = pane, tab = tab)
+            workspace = workspace.close(pane, tab)
         }
     }
 
     private fun withPane(index: Int, pane: EditorPane): Workspace = copy(
-        panes = panes.mapIndexed { i, it ->
+        panes.mapIndexed { i, it ->
             if (i == index) pane else it
         }
     )
@@ -262,27 +261,27 @@ data class Workspace(
         val active = kept.indexOfFirst { it.index == activePane }.takeIf { it >= 0 } ?: 0
 
         return Workspace(
-            panes = kept.map { it.value },
-            activePane = active
+            kept.map { it.value },
+            active
         )
     }
 
     companion object {
         /** The graph's tab. It is no file of the vault, and the name of none: a dot starts it. */
-        val GRAPH = RelativePath(value = ".notekea-graph")
+        val GRAPH = RelativePath(".notekea-graph")
 
         /** The Query tab, no file of the vault either. */
-        val QUERY = RelativePath(value = ".notekea-query")
+        val QUERY = RelativePath(".notekea-query")
 
         /** The Tasks tab, no file of the vault either. */
-        val TASKS = RelativePath(value = ".notekea-tasks")
-        val STUDY = RelativePath(value = ".notekea-study")
+        val TASKS = RelativePath(".notekea-tasks")
+        val STUDY = RelativePath(".notekea-study")
 
         /** The Charts tab: the list of the vault's charts. */
-        val CHARTS = RelativePath(value = ".notekea-charts")
+        val CHARTS = RelativePath(".notekea-charts")
 
         /** The Suggestions tab: what the code found in the notes, and the tips. */
-        val SUGGESTIONS = RelativePath(value = ".notekea-suggestions")
+        val SUGGESTIONS = RelativePath(".notekea-suggestions")
 
         /** The tabs that show a tool of the vault, not one of its files. */
         val TOOL_TABS = setOf(GRAPH, QUERY, TASKS, STUDY, CHARTS, SUGGESTIONS)

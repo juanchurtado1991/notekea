@@ -22,25 +22,25 @@ class EditorHeaderGraphTest {
         val opened = mutableListOf<RelativePath>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 CompositionLocalProvider(LocalGraphOpener provides { opened += it }) {
                     EditorHeader(
-                        state = EditorState(notePath = NOTE),
-                        header = EditorHeaderData(dayNeighbors = null),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
+                        EditorState(NOTE),
+                        EditorHeaderData(null),
+                        PreviewPlatformConventions.linux,
+                        {}
                     )
                 }
             }
         }
 
-        onNodeWithContentDescription(label = "Open graph").performClick()
+        onNodeWithContentDescription("Open graph").performClick()
         waitForIdle()
 
-        assertEquals(expected = listOf(NOTE), actual = opened)
+        assertEquals(listOf(NOTE), opened)
     }
 
     private companion object {
-        val NOTE = RelativePath(value = "Journal/Riesgos.md")
+        val NOTE = RelativePath("Journal/Riesgos.md")
     }
 }

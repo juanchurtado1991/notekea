@@ -17,63 +17,60 @@ import kotlin.test.assertEquals
 class AddedTaskTextTest {
     private suspend fun said(task: String, text: String, asked: AskedChange): String {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Finances.md")),
-            task = task,
-            openNote = null,
-            reading = Asked(web = "", changes = setOf(asked))
+            VAULT,
+            listOf(entry("Finances.md")),
+            task,
+            null,
+            reading = Asked("", setOf(asked))
         )
 
         return ChangeTools
             .addTask
             .run(
                 call = ToolCall(
-                    name = ChangeTools.addTask.name,
-                    arguments = mapOf("note" to "Finances", "text" to text)
+                    ChangeTools.addTask.name,
+                    mapOf("note" to "Finances", "text" to text)
                 ),
                 context = context
-            )
-            .forModel
-            .substringBefore(delimiter = ".")
+            ).forModel
+            .substringBefore(".")
     }
 
     @Test
-    fun `a task whose text the task adds is added, though its words name another change`() =
-        runTest {
-            assertEquals(
-                expected = listOf("add_task: added", "add_task: added"),
-                actual = listOf(
-                    said(
-                        task = "Add pay the property tax to Finances",
-                        text = "Pay the property tax",
-                        asked = AskedChange.ADD_TASK
-                    ),
-                    said(
-                        task = "añade revisar las etiquetas del archivo a Finances",
-                        text = "Revisar las etiquetas del archivo",
-                        asked = AskedChange.ADD_TEXT
-                    )
+    fun `a task whose text the task adds is added, though its words name another change`() = runTest {
+        assertEquals(
+            listOf("add_task: added", "add_task: added"),
+            listOf(
+                said(
+                    "Add pay the property tax to Finances",
+                    "Pay the property tax",
+                    AskedChange.ADD_TASK
+                ),
+                said(
+                    "añade revisar las etiquetas del archivo a Finances",
+                    "Revisar las etiquetas del archivo",
+                    AskedChange.ADD_TEXT
                 )
             )
-        }
+        )
+    }
 
     @Test
-    fun `a task the task does not add is still not added where it asks for another change`() =
-        runTest {
-            assertEquals(
-                expected = listOf("add_task: not added", "add_task: not added"),
-                actual = listOf(
-                    said(
-                        task = "tag Finances with taxes",
-                        text = "Tag Finances with taxes",
-                        asked = AskedChange.TAG
-                    ),
-                    said(
-                        task = "set the property status of Finances to done",
-                        text = "Set status to done",
-                        asked = AskedChange.PROPERTY
-                    )
+    fun `a task the task does not add is still not added where it asks for another change`() = runTest {
+        assertEquals(
+            listOf("add_task: not added", "add_task: not added"),
+            listOf(
+                said(
+                    "tag Finances with taxes",
+                    "Tag Finances with taxes",
+                    AskedChange.TAG
+                ),
+                said(
+                    "set the property status of Finances to done",
+                    "Set status to done",
+                    AskedChange.PROPERTY
                 )
             )
-        }
+        )
+    }
 }

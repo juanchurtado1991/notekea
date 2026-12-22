@@ -8,7 +8,7 @@ class FakeChatHistoryStore : ChatHistoryStore {
     val kept = mutableMapOf<String, Conversation>()
 
     override suspend fun load(vaultPath: String): Conversation =
-        kept[vaultPath] ?: Conversation(turns = turns[vaultPath].orEmpty())
+        kept[vaultPath] ?: Conversation(turns[vaultPath].orEmpty())
 
     override suspend fun save(vaultPath: String, conversation: Conversation) {
         turns[vaultPath] = conversation.turns
@@ -16,7 +16,7 @@ class FakeChatHistoryStore : ChatHistoryStore {
     }
 
     override suspend fun clear(vaultPath: String) {
-        turns.remove(key = vaultPath)
-        kept.remove(key = vaultPath)
+        turns.remove(vaultPath)
+        kept.remove(vaultPath)
     }
 }

@@ -18,8 +18,8 @@ internal object FrameGroups {
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
-        val names = namedOf(FrameWords.namesOf(text = task), candidates)
-        val named = names.ifEmpty { namedOf(FrameWords.of(text = task), candidates) }
+        val names = namedOf(FrameWords.namesOf(task), candidates)
+        val named = names.ifEmpty { namedOf(FrameWords.of(task), candidates) }
 
         val holding = candidates.filter { candidate ->
             named.any { isNamed(candidate, it) }
@@ -52,23 +52,23 @@ internal object FrameGroups {
         // A number of a name is a word of it too: "sprint 47";
         // and one of three letters: "my lab budget" is Lab/Budget.
         val words = FrameWords.of(text = task) +
-            FrameWords.numbersOf(text = task) +
-            FrameWords.shortOf(text = task)
+            FrameWords.numbersOf(task) +
+            FrameWords.shortOf(task)
 
         val named = group.filter { candidate ->
             val others = group
                 .filter { it != candidate }
-                .flatMap { titleOf(candidate = it) }
+                .flatMap { titleOf(it) }
                 .toSet()
 
             // A word of another's name in another form is no word of its own: "Renovación de lotes" beside "Lote El
             // Higuerón" is not settled for "el lote".
             val ownWords = titleOf(candidate = candidate).filterNot { word ->
-                others.any { FrameWords.isSame(one = it, other = word) }
+                others.any { FrameWords.isSame(it, word) }
             }
 
             ownWords.any { own ->
-                words.any { FrameWords.isSame(one = it, other = own) }
+                words.any { FrameWords.isSame(it, own) }
             }
         }
 
@@ -76,10 +76,10 @@ internal object FrameGroups {
         // is Pisos/Jaén 9, not Visitas/Visitas Jaén 9.
         val whole = group.filter { candidate ->
             val name = candidate.path.nameWithoutExtension
-            val own = FrameWords.of(text = name) + FrameWords.numbersOf(text = name)
+            val own = FrameWords.of(text = name) + FrameWords.numbersOf(name)
 
             own.isNotEmpty() && own.all { word ->
-                words.any { FrameWords.isSame(one = it, other = word) }
+                words.any { FrameWords.isSame(it, word) }
             }
         }
 
@@ -98,9 +98,8 @@ internal object FrameGroups {
         .firstNotNullOfOrNull { name ->
             group
                 .filter { candidate ->
-                    name.all { writes(candidate = candidate, word = it) }
-                }
-                .singleOrNull()
+                    name.all { writes(candidate, it) }
+                }.singleOrNull()
         }
 
     /**
@@ -119,17 +118,17 @@ internal object FrameGroups {
 
         // A word a note's name writes is no such word: "note" in "Chris's note" is one of Meeting Notes, and
         // would drop the set of the two Chris.
-        val named = candidates.flatMap { titleOf(candidate = it) }
+        val named = candidates.flatMap { titleOf(it) }
 
         return FrameWords.of(text = task).any { word ->
-            val isInGroup = group.any { writes(candidate = it, word = word) }
+            val isInGroup = group.any { writes(it, word) }
 
-            val isName = named.any { FrameWords.isSame(one = it, other = word) }
+            val isName = named.any { FrameWords.isSame(it, word) }
 
             !isInGroup &&
                 !isName &&
                 others.any {
-                    writes(candidate = it, word = word)
+                    writes(it, word)
                 }
         }
     }
@@ -138,11 +137,11 @@ internal object FrameGroups {
     private fun writes(
         candidate: FrameCandidates.Candidate,
         word: String
-    ): Boolean = wordsOf(candidate = candidate).any { FrameWords.isSame(one = it, other = word) }
+    ): Boolean = wordsOf(candidate = candidate).any { FrameWords.isSame(it, word) }
 
     /**
-     * The notes of [group] that write a word of [task] no other note of the group writes (`docs/loop-goal-plan.md`,
-     * step 2.2): "Tomás from the chess club" for the Tomás whose note says chess. One is the note meant, none says
+     * The notes of [group] that write a word of [task] no other note of the group writes:
+     * "Tomás from the chess club" for the Tomás whose note says chess. One is the note meant, none says
      * nothing tells them apart, several leave it to the model.
      */
     fun toldOf(
@@ -152,25 +151,25 @@ internal object FrameGroups {
     ): List<FrameCandidates.Candidate> {
         // What the task quotes is what it writes, not what it is about: "add 'get a first-aid certificate' to my
         // 2027 goals" is not told apart by the Goals 2027 that writes certificate.
-        val unquoted = task.replace(regex = QUOTED, replacement = " ")
+        val unquoted = task.replace(QUOTED, " ")
 
         // A word of three letters [which] writes, what the task says tells it apart, does too: "the jonas with the
         // koi". Not every word of the task: "del" tells no Presupuesto from another in "sube el arriendo del
         // presupuesto".
-        val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(text = which)
+        val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(which)
 
         return group.filter { candidate ->
             val others = group
                 .filter { it != candidate }
-                .flatMap { wordsOf(candidate = it) }
+                .flatMap { wordsOf(it) }
 
             words.any { word ->
                 val isOwn = wordsOf(candidate = candidate).any {
-                    FrameWords.isSame(one = it, other = word)
+                    FrameWords.isSame(it, word)
                 }
 
                 isOwn && others.none {
-                    FrameWords.isSame(one = it, other = word)
+                    FrameWords.isSame(it, word)
                 }
             }
         }
@@ -180,20 +179,19 @@ internal object FrameGroups {
      * The notes of [group] another of it is a rival of: two things of one kind, which a vault keeps in one folder or
      * gives one name; its root is no folder. A meeting with Marco and the person Marco are no rivals.
      */
-    fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> =
-        group.filter { one ->
-            group.any {
-                it != one && isRival(one, it)
-            }
+    fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> = group.filter { one ->
+        group.any {
+            it != one && isRival(one, it)
         }
+    }
 
     private fun isRival(one: FrameCandidates.Candidate, other: FrameCandidates.Candidate): Boolean {
         val folder = one.path.parent?.takeUnless { it.isRoot }
         val isBeside = folder != null && folder == other.path.parent
 
         return isBeside || one.path.nameWithoutExtension.equals(
-            other = other.path.nameWithoutExtension,
-            ignoreCase = true
+            other.path.nameWithoutExtension,
+            true
         )
     }
 
@@ -208,17 +206,16 @@ internal object FrameGroups {
     private fun isNamed(
         candidate: FrameCandidates.Candidate,
         word: String
-    ): Boolean = nameOf(candidate = candidate).any { FrameWords.isSame(one = it, other = word) }
+    ): Boolean = nameOf(candidate = candidate).any { FrameWords.isSame(it, word) }
 
     // Every word a note writes, with those of its path.
-    private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> =
-        candidate.words + titleOf(candidate)
+    private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> = candidate.words + titleOf(candidate)
 
     // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of
     // every note in Books.
     private fun nameOf(candidate: FrameCandidates.Candidate): Set<String> {
         val name = candidate.path.nameWithoutExtension
-        return FrameWords.of(text = name) + FrameWords.initialsOf(text = name)
+        return FrameWords.of(text = name) + FrameWords.initialsOf(name)
     }
 
     // The words and numbers of a note's path: its name and its folders, which tell Home/Budget from Work/Budget.
@@ -226,13 +223,12 @@ internal object FrameGroups {
         val title = candidate.path.bare()
 
         return FrameWords.of(text = title) +
-            FrameWords.numbersOf(text = title) +
-            FrameWords.of(text = candidate.title)
+            FrameWords.numbersOf(title) +
+            FrameWords.of(candidate.title)
     }
 
     private const val MOST = 6
 
     // A quote opens where no letter is before it, so "Laura's" opens none.
-    private val QUOTED =
-        Regex(pattern = "(?<!\\p{L})'[^']*'(?!\\p{L})|\"[^\"]*\"|‘[^’]*’|“[^”]*”|«[^»]*»")
+    private val QUOTED = Regex("(?<!\\p{L})'[^']*'(?!\\p{L})|\"[^\"]*\"|‘[^’]*’|“[^”]*”|«[^»]*»")
 }

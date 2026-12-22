@@ -9,10 +9,10 @@ import app.notekea.chat.domain.writing.PastedText
 internal object QuestionBeside {
     /** Whether the newest message of [context]'s task has one; a question alone has nothing beside it. */
     suspend fun isIn(context: ToolContext): Boolean {
-        val newest = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        val newest = context.task.substringAfterLast(PastedText.GOES_ON)
 
         // Without its addresses, whose "?" asks nothing.
-        val said = PastedText.wordsOf(request = newest).replace(regex = ADDRESS, replacement = "")
+        val said = PastedText.wordsOf(request = newest).replace(ADDRESS, "")
 
         val isChange = context.routed != WorkKind.ASK
 
@@ -21,10 +21,10 @@ internal object QuestionBeside {
         }
 
         if (!isChange || !isMarked) return false
-        return !context.wordsFor(question = WordsQuestions.QUESTION, text = said).isNullOrEmpty()
+        return !context.wordsFor(WordsQuestions.QUESTION, said).isNullOrEmpty()
     }
 
-    private val ADDRESS = Regex(pattern = "https?://\\S+")
+    private val ADDRESS = Regex("https?://\\S+")
 
     // A question's mark in the scripts that write it otherwise as well.
     private const val MARKS = "?？؟"

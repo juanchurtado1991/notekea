@@ -13,11 +13,12 @@ import app.notekea.shell.presentation.workspace.PaneContext
 /** A document's tab (4.5): its read-only viewer, at the passage a citation or a search result asked for. */
 @Composable
 internal fun DocumentTab(path: RelativePath, context: PaneContext) {
-    val reveal = context.viewModels.documentFocus.request?.takeIf { it.path == path }
+    val reveal = context.viewModels.documentFocus.request
+        ?.takeIf { it.path == path }
 
     DocumentViewerScreen(
-        vaultPath = context.state.vaultPath,
-        path = path,
+        context.state.vaultPath,
+        path,
         passage = reveal?.range,
         count = reveal?.count ?: 0
     )
@@ -28,8 +29,8 @@ internal fun DocumentTab(path: RelativePath, context: PaneContext) {
 private fun DocumentTabPreview() {
     NotekeaPreviewThemes {
         DocumentViewerContent(
-            state = DocumentViewerState(name = "Report.pdf", format = DocumentFormat.PDF),
-            onIntent = {}
+            DocumentViewerState("Report.pdf", DocumentFormat.PDF),
+            {}
         )
     }
 }

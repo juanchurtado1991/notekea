@@ -20,17 +20,18 @@ class SetTaskDoneUseCase(
     private val finder = TaskFinder()
 
     suspend operator fun invoke(vaultPath: String, row: TaskRow): NoteRewrite? {
-        val original = noteContentStore.read(vaultPath = vaultPath, path = row.path)
+        val original = noteContentStore.read(vaultPath, row.path)
             ?: return null
 
-        val document = NoteDocument.fromText(text = original)
+        val document = NoteDocument.fromText(original)
         val noteBody = document.body
 
-        val taskInNote = finder.tasks(text = noteBody)
+        val taskInNote = finder
+            .tasks(text = noteBody)
             .firstOrNull { it.stateIndex == row.task.stateIndex }
             ?: return null
 
-        if (!endsWhereListed(noteBody = noteBody, taskInNote = taskInNote, row = row)) return null
+        if (!endsWhereListed(noteBody, taskInNote, row)) return null
 
         val isAlreadyChanged = taskInNote.isDone != row.task.isDone
         val newState = taskInNote.toggledState.toString()
@@ -42,19 +43,19 @@ class SetTaskDoneUseCase(
         }
 
         val rewrite = NoteRewrite(
-            path = row.path,
-            original = original,
-            updated = document.copy(body = updatedBody).toText()
+            row.path,
+            original,
+            document.copy(body = updatedBody).toText()
         )
 
-        return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+        return applyLinkUpdates.ifUnchanged(vaultPath, rewrite)
     }
 
     /** Whether the task's line still ends where the list saw it end: if not, the line was edited since. */
     private fun endsWhereListed(noteBody: String, taskInNote: TaskMarker, row: TaskRow): Boolean {
         val lineBreak = noteBody.indexOf(
-            char = StringPatterns.NEW_LINE_CHAR,
-            startIndex = taskInNote.stateIndex
+            StringPatterns.NEW_LINE_CHAR,
+            taskInNote.stateIndex
         )
 
         val lineEnd = if (lineBreak >= 0) lineBreak else noteBody.length

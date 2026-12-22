@@ -19,7 +19,7 @@ abstract class TwoComputers(name: String) {
     protected val desktop = File(root, "Desktop")
     protected val url: String = remote.toURI().toString()
 
-    protected val git = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
+    protected val git = JGitRepository(JvmAppDispatchers(), Clock.System)
 
     init {
         Git
@@ -44,9 +44,7 @@ abstract class TwoComputers(name: String) {
         text: String
     ) = File(this, path).apply { parentFile.mkdirs() }.writeText(text)
 
-    protected fun File.read(path: String): String? =
-        File(this, path).takeIf { it.isFile }?.readText()
+    protected fun File.read(path: String): String? = File(this, path).takeIf { it.isFile }?.readText()
 
-    protected fun File.state(): RepositoryState =
-        Git.open(this).use { it.repository.repositoryState }
+    protected fun File.state(): RepositoryState = Git.open(this).use { it.repository.repositoryState }
 }

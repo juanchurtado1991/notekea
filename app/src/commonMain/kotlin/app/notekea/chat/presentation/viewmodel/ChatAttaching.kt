@@ -24,7 +24,7 @@ internal class ChatAttaching(
     fun on(intent: ChatIntent.AttachIntent) {
         when (intent) {
             is ChatIntent.OnFilesDrop -> {
-                drop(paths = intent.paths)
+                drop(intent.paths)
             }
 
             is ChatIntent.OnDropOver -> {
@@ -52,25 +52,25 @@ internal class ChatAttaching(
         val reader = documentReader ?: return
         taken()
         host.reduce { it.copy(isDropping = false, isReading = true) }
-        reading = host.launch { take(paths = paths, reader = reader) }
+        reading = host.launch { take(paths, reader) }
     }
 
     // The first file of a kind Notekea reads, read whole from its own folder; only one goes with a message, and the
     // others are neither said nor tried, even when it fails.
     private suspend fun take(paths: List<String>, reader: DocumentReader) {
         val files = paths
-            .map { RelativePath(value = it.replace(oldValue = "\\", newValue = "/")) }
+            .map { RelativePath(it.replace("\\", "/")) }
             .filter { path ->
                 formatOf(path = path) != null
             }
 
         val file = files.firstOrNull() ?: return unsupported()
-        val folder = file.value.dropLast(n = file.name.length)
-        val name = RelativePath(value = file.name)
-        val format = formatOf(path = file)
+        val folder = file.value.dropLast(file.name.length)
+        val name = RelativePath(file.name)
+        val format = formatOf(file)
 
         val attached = when (val read = readOrNull { reader.read(folder, name, format) }) {
-            is Outcome.Success -> AttachedFile.of(name = file.name, read = read.value.text)
+            is Outcome.Success -> AttachedFile.of(file.name, read.value.text)
             is Outcome.Failure, null -> null
         }
 
@@ -98,5 +98,5 @@ internal class ChatAttaching(
 
     // A note dropped from elsewhere is read as the plain text it is.
     private fun formatOf(path: RelativePath): DocumentFormat? =
-        DocumentFormat.of(path = path) ?: DocumentFormat.TEXT.takeIf { path.isMarkdown }
+        DocumentFormat.of(path) ?: DocumentFormat.TEXT.takeIf { path.isMarkdown }
 }

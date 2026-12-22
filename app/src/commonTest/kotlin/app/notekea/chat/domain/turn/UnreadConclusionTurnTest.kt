@@ -29,34 +29,33 @@ import kotlin.test.assertEquals
 class UnreadConclusionTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
-    private val readings = RelativePath(value = "Health/Glucose.md")
-    private val suppliers = RelativePath(value = "Studio/Suppliers.md")
+    private val cache = NoteTextCache(store)
+    private val readings = RelativePath("Health/Glucose.md")
+    private val suppliers = RelativePath("Studio/Suppliers.md")
     private val embedder = FakeTextEmbedder()
     private val index = FakeVectorIndex()
 
     // The E2B's dev set, 2026-11-26: the average of November's readings from the two a search result showed.
     @Test
-    fun `an answer given with no note read makes the loop read the note the search showed`() =
-        runTest {
-            val body = "# Glucose\n\n## November\n- 11-02: 128\n- 11-05: 131\n- 11-09: 129"
-            store.texts[readings] = body
-            indexed(body = body)
+    fun `an answer given with no note read makes the loop read the note the search showed`() = runTest {
+        val body = "# Glucose\n\n## November\n- 11-02: 128\n- 11-05: 131\n- 11-09: 129"
+        store.texts[readings] = body
+        indexed(body)
 
-            val steps = stepsOf(
-                task = "what is the average of my glucose readings in november?",
-                called = listOf(
-                    """{"tool":"search","query":"glucose november"}""",
-                    ANSWER,
-                    ANSWER
-                )
+        val steps = stepsOf(
+            "what is the average of my glucose readings in november?",
+            listOf(
+                """{"tool":"search","query":"glucose november"}""",
+                ANSWER,
+                ANSWER
             )
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(listOf("search", "read"), true),
-                actual = listOf(movesOf(steps), steps.last() is AgentStep.Finished)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(listOf("search", "read"), true),
+            listOf(movesOf(steps), steps.last() is AgentStep.Finished)
+        )
+    }
 
     // The E2B's blind pool, seed 10, 2026-11-27: it summed "Suppliers" orders it never read, and made the refused
     // tally again.
@@ -66,8 +65,8 @@ class UnreadConclusionTurnTest {
         store.texts[suppliers] = "# Suppliers\n\n- BL-204 — $1,350 — pending"
 
         val steps = stepsOf(
-            task = "how much is pending with suppliers?",
-            called = listOf(
+            "how much is pending with suppliers?",
+            listOf(
                 """{"tool":"read","note":"Glucose"}""",
                 """{"tool":"answer","text":"Suppliers has 1,350 pending."}""",
                 ANSWER
@@ -75,55 +74,53 @@ class UnreadConclusionTurnTest {
         )
 
         assertEquals(
-            expected = listOf<Any?>(listOf("read", "read"), true),
-            actual = listOf(movesOf(steps), steps.last() is AgentStep.Finished)
+            listOf<Any?>(listOf("read", "read"), true),
+            listOf(movesOf(steps), steps.last() is AgentStep.Finished)
         )
     }
 
     // The E2B's blind pool, seed 10, 2026-11-27: a tally of "Deposits" rows, each linking a client, had every
     // client read and the tally refused, one by one.
     @Test
-    fun `an answer naming a note only as a note read links it is not held for that note`() =
-        runTest {
-            store.texts[readings] = "# Glucose"
-            store.texts[suppliers] = "# Suppliers\n\n- BL-204 — $1,350 — pending, for [[Glucose]]"
+    fun `an answer naming a note only as a note read links it is not held for that note`() = runTest {
+        store.texts[readings] = "# Glucose"
+        store.texts[suppliers] = "# Suppliers\n\n- BL-204 — $1,350 — pending, for [[Glucose]]"
 
-            val steps = stepsOf(
-                task = "how much is pending with suppliers?",
-                called = listOf(
-                    """{"tool":"read","note":"Suppliers"}""",
-                    """{"tool":"answer","text":"BL-204, for Glucose: 1,350 pending."}"""
-                )
+        val steps = stepsOf(
+            "how much is pending with suppliers?",
+            listOf(
+                """{"tool":"read","note":"Suppliers"}""",
+                """{"tool":"answer","text":"BL-204, for Glucose: 1,350 pending."}"""
             )
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(listOf("read"), true),
-                actual = listOf(movesOf(steps), steps.last() is AgentStep.Finished)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(listOf("read"), true),
+            listOf(movesOf(steps), steps.last() is AgentStep.Finished)
+        )
+    }
 
     // The E2B's blind pool, seed 10, 2026-11-28: Home links [[Suppliers]], with no figure, and the figures were
     // summed from a search, Suppliers never read.
     @Test
-    fun `an answer naming a note a note read only links makes the loop read that note first`() =
-        runTest {
-            store.texts[readings] = "# Glucose\n\nSee [[Suppliers]]."
-            store.texts[suppliers] = "# Suppliers\n\n- BL-204 — $1,350 — pending"
+    fun `an answer naming a note a note read only links makes the loop read that note first`() = runTest {
+        store.texts[readings] = "# Glucose\n\nSee [[Suppliers]]."
+        store.texts[suppliers] = "# Suppliers\n\n- BL-204 — $1,350 — pending"
 
-            val steps = stepsOf(
-                task = "how much is pending with suppliers?",
-                called = listOf(
-                    """{"tool":"read","note":"Glucose"}""",
-                    """{"tool":"answer","text":"Suppliers has 1,350 pending."}""",
-                    ANSWER
-                )
+        val steps = stepsOf(
+            "how much is pending with suppliers?",
+            listOf(
+                """{"tool":"read","note":"Glucose"}""",
+                """{"tool":"answer","text":"Suppliers has 1,350 pending."}""",
+                ANSWER
             )
+        )
 
-            assertEquals(
-                expected = listOf<Any?>(listOf("read", "read"), true),
-                actual = listOf(movesOf(steps), steps.last() is AgentStep.Finished)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(listOf("read", "read"), true),
+            listOf(movesOf(steps), steps.last() is AgentStep.Finished)
+        )
+    }
 
     private fun movesOf(steps: List<AgentStep>): List<String> = steps
         .filterIsInstance<AgentStep.Moving>()
@@ -138,28 +135,28 @@ class UnreadConclusionTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> called.getOrElse(index = calls++) { ANSWER }
+                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith(CALLS) -> called.getOrElse(calls++) { ANSWER }
                 else -> "The average is 129."
             }
         }
 
         val turn = loopTurn(
-            engine = engine,
-            cache = cache,
-            toolsets = Toolsets(
-                byKind = mapOf(
+            engine,
+            cache,
+            Toolsets(
+                mapOf(
                     WorkKind.ASK to listOf(
                         SearchTool(
-                            passageSearch = PassageSearch(
-                                textEmbedder = embedder,
-                                vectorIndex = index,
-                                noteTextCache = cache,
-                                llmEngine = engine
+                            PassageSearch(
+                                embedder,
+                                index,
+                                cache,
+                                engine
                             ),
-                            noteTextCache = cache
+                            cache
                         ),
-                        ReadTool(noteTextCache = cache),
+                        ReadTool(cache),
                         AnswerTool()
                     )
                 )
@@ -167,14 +164,14 @@ class UnreadConclusionTurnTest {
         )
 
         return turn(
-            task = task,
-            vaultPath = VAULT,
-            notes = listOf(entry(path = readings.value), entry(path = suppliers.value)),
-            context = ActionContext(
-                today = "2026-11-26",
+            task,
+            VAULT,
+            listOf(entry(readings.value), entry(suppliers.value)),
+            ActionContext(
+                "2026-11-26",
                 notes = listOf("Health/Glucose", "Studio/Suppliers")
             ),
-            openNote = null
+            null
         ).toList()
     }
 
@@ -185,7 +182,7 @@ class UnreadConclusionTurnTest {
             emptyList(),
             body.indices,
             body,
-            tokens = 8
+            8
         )
 
         val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()

@@ -24,10 +24,10 @@ class NotesFromTextTurnTest {
     private val engine = FakeLlmEngine()
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        NoteTextCache(FakeNoteContentStore()),
+        Toolsets(
+            mapOf(
                 WorkKind.WRITE to listOf(
                     ChangeTools.notesFromText,
                     ProposeTool()
@@ -37,42 +37,46 @@ class NotesFromTextTurnTest {
     )
 
     @Test
-    fun `a pasted text is proposed as notes written from it, in the folder the call names`() =
-        runTest {
-            var calls = 0
+    fun `a pasted text is proposed as notes written from it, in the folder the call names`() = runTest {
+        var calls = 0
 
-            engine.reply = { messages ->
-                val asked = messages.first().text
+        engine.reply = { messages ->
+            val asked = messages.first().text
 
-                when {
-                    asked.startsWith(prefix = "You say how a request") -> """{"work":"write","skill":"none"}"""
-                    asked.startsWith(prefix = "You split a text into notes") -> NOTES
-                    asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"notes_from_text","folder":"Garden"}"""
-                    asked.startsWith(prefix = CALLS) -> """{"tool":"propose","summary":"Two notes in Garden."}"""
-                    else -> ""
-                }
+            when {
+                asked.startsWith("You say how a request") -> """{"work":"write","skill":"none"}"""
+
+                asked.startsWith("You split a text into notes") -> NOTES
+
+                asked.startsWith(
+                    CALLS
+                ) && calls++ == 0 -> """{"tool":"notes_from_text","folder":"Garden"}"""
+
+                asked.startsWith(CALLS) -> """{"tool":"propose","summary":"Two notes in Garden."}"""
+
+                else -> ""
             }
-
-            val last = runTurn(
-                task = "make notes of this in a Garden folder:\n\n$PASTED",
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Home.md")),
-                context = ActionContext(today = "2026-11-27", notes = listOf("Home")),
-                openNote = null
-            )
-                .toList()
-                .last()
-
-            val step = (last as AgentStep.Proposed).steps.single()
-
-            assertEquals(
-                expected = listOf<Any?>(
-                    ActionKind.NOTES_FROM_TEXT,
-                    listOf("garden/garden.md", "garden/Tomatoes.md", "garden/Compost.md")
-                ),
-                actual = listOf(step.kind, step.content.map { it.path.value })
-            )
         }
+
+        val last = runTurn(
+            "make notes of this in a Garden folder:\n\n$PASTED",
+            VAULT,
+            listOf(entry("Home.md")),
+            ActionContext("2026-11-27", notes = listOf("Home")),
+            null
+        ).toList()
+            .last()
+
+        val step = (last as AgentStep.Proposed).steps.single()
+
+        assertEquals(
+            listOf<Any?>(
+                ActionKind.NOTES_FROM_TEXT,
+                listOf("garden/garden.md", "garden/Tomatoes.md", "garden/Compost.md")
+            ),
+            listOf(step.kind, step.content.map { it.path.value })
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
@@ -80,8 +84,7 @@ class NotesFromTextTurnTest {
         const val PASTED = "Tomatoes want six hours of sun and deep watering twice a week.\n\n" +
             "Compost needs greens and browns in equal parts, turned every two weeks."
 
-        const val NOTES =
-            """{"notes":[{"title":"Tomatoes","text":"Six hours of sun, deep watering twice a week."},""" +
-                """{"title":"Compost","text":"Greens and browns in equal parts, turned every two weeks."}]}"""
+        const val NOTES = """{"notes":[{"title":"Tomatoes","text":"Six hours of sun, deep watering twice a week."},""" +
+            """{"title":"Compost","text":"Greens and browns in equal parts, turned every two weeks."}]}"""
     }
 }

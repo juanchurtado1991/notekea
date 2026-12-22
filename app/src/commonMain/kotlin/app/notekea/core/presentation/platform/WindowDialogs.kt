@@ -8,5 +8,5 @@ import androidx.compose.runtime.setValue
 /** Which [WindowDialog] the window shows now, if any; the vault's window draws it. */
 @Stable
 class WindowDialogs {
-    var shown by mutableStateOf<WindowDialog?>(value = null)
+    var shown by mutableStateOf<WindowDialog?>(null)
 }

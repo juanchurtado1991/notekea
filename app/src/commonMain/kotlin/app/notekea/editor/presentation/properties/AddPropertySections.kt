@@ -30,44 +30,44 @@ internal fun addPropertySections(
     custom: List<CustomProperty>,
     onIntent: (EditorIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    fun isThere(key: String) = keys.any { it.equals(other = key, ignoreCase = true) }
+    fun isThere(key: String) = keys.any { it.equals(key, true) }
 
     val known = KnownProperty
         .entries
-        .filterNot { isThere(key = it.key) }
+        .filterNot { isThere(it.key) }
         .map { property ->
             NotekeaMenuItem(
-                label = stringResource(resource = PropertyLabels.labelOf(property = property)),
-                onClick = { onIntent(PropertyIntent.OnAddKnown(property = property)) },
-                icon = PropertyLabels.iconOf(property = property)
+                stringResource(PropertyLabels.labelOf(property)),
+                { onIntent(PropertyIntent.OnAddKnown(property)) },
+                PropertyLabels.iconOf(property)
             )
         }
 
-    val made = custom.filterNot { isThere(key = it.name) }.map { property ->
+    val made = custom.filterNot { isThere(it.name) }.map { property ->
         NotekeaMenuItem(
-            label = property.name,
-            onClick = { onIntent(PropertyIntent.OnAddCustom(property = property)) },
-            icon = PropertyLabels.iconOf(type = property.type)
+            property.name,
+            { onIntent(PropertyIntent.OnAddCustom(property)) },
+            PropertyLabels.iconOf(property.type)
         )
     }
 
     val more = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.properties_custom),
-        onClick = { onIntent(PropertyIntent.OnCustomSettings) },
-        icon = NotekeaIcons.AddRow
+        stringResource(Res.string.properties_custom),
+        { onIntent(PropertyIntent.OnCustomSettings) },
+        NotekeaIcons.AddRow
     )
 
     val titled = listOf(
         Res.string.properties_section_known to known,
         Res.string.properties_section_yours to made
     ).filter { (_, items) -> items.isNotEmpty() }.map { (title, items) ->
-        listOf(heading(text = stringResource(resource = title))) + items
+        listOf(heading(stringResource(title))) + items
     }
 
     return titled + listOf(listOf(more))
 }
 
-private fun heading(text: String) = NotekeaMenuItem(label = text, onClick = {}, isHeading = true)
+private fun heading(text: String) = NotekeaMenuItem(text, {}, isHeading = true)
 
 @Preview
 @Composable
@@ -76,9 +76,9 @@ private fun addPropertySectionsPreview() {
         Column {
             addPropertySections(
                 keys = listOf(KnownProperty.STATUS.key),
-                custom = listOf(CustomProperty(name = "assignee", type = PropertyType.TEXT)),
+                custom = listOf(CustomProperty("assignee", PropertyType.TEXT)),
                 onIntent = {}
-            ).flatten().forEach { Text(text = it.label) }
+            ).flatten().forEach { Text(it.label) }
         }
     }
 }

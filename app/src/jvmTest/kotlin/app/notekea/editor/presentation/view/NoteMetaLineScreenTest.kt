@@ -25,53 +25,53 @@ class NoteMetaLineScreenTest {
     fun `the line says the words, the reading time and the tasks done, and hovering shows Note info`() =
         runComposeUiTest {
             val stats = EditorPreviewData.info.stats!!
-            showHeader(info = EditorPreviewData.info)
+            showHeader(EditorPreviewData.info)
 
             val line = "${stats.words} words · ${stats.readingMinutes} min read · " +
                 "${stats.doneTasks} of ${stats.tasks} tasks done"
 
-            val before = onAllNodesWithText(text = "Reading time").fetchSemanticsNodes().size
+            val before = onAllNodesWithText("Reading time").fetchSemanticsNodes().size
 
             onNodeWithText(text = line, substring = true).performMouseInput {
-                moveTo(position = center)
+                moveTo(center)
             }
 
-            mainClock.advanceTimeBy(milliseconds = HOVER_MILLIS)
-            val after = onAllNodesWithText(text = "Reading time").fetchSemanticsNodes().size
+            mainClock.advanceTimeBy(HOVER_MILLIS)
+            val after = onAllNodesWithText("Reading time").fetchSemanticsNodes().size
 
             assertEquals(
-                expected = 0 to 1,
-                actual = before to after
+                0 to 1,
+                before to after
             )
         }
 
     @Test
     fun `a note without tasks leaves them out of the line`() = runComposeUiTest {
-        val stats = NoteStats(words = 10, links = 0, tags = 0, tasks = 0, doneTasks = 0)
-        showHeader(info = NoteInfo(stats = stats))
+        val stats = NoteStats(10, 0, 0, 0, 0)
+        showHeader(NoteInfo(stats))
 
-        val shown = onAllNodesWithText(text = "10 words · 1 min read").fetchSemanticsNodes().size
+        val shown = onAllNodesWithText("10 words · 1 min read").fetchSemanticsNodes().size
 
         val tasks = onAllNodesWithText(
-            text = "tasks done",
-            substring = true
+            "tasks done",
+            true
         ).fetchSemanticsNodes().size
 
         assertEquals(
-            expected = 1 to 0,
-            actual = shown to tasks
+            1 to 0,
+            shown to tasks
         )
     }
 
     private fun ComposeUiTest.showHeader(info: NoteInfo) {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 Column {
                     EditorHeader(
-                        state = EditorPreviewData.state().copy(info = info),
-                        header = EditorHeaderData(dayNeighbors = null),
-                        platformConventions = EditorPreviewData.platformConventions,
-                        onIntent = {}
+                        EditorPreviewData.state().copy(info = info),
+                        EditorHeaderData(null),
+                        EditorPreviewData.platformConventions,
+                        {}
                     )
                 }
             }

@@ -39,22 +39,22 @@ import kotlin.test.assertEquals
 class KeptPageTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
     private val fetched = mutableListOf<String>()
-    private val bins = RelativePath(value = "Farm/Grain/Bins.md")
+    private val bins = RelativePath("Farm/Grain/Bins.md")
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
-                WebSearchTool { _, _ -> Outcome.Success(value = emptyList()) },
+                WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
                 FetchTool(
-                    pageReader = { url ->
+                    { url ->
                         fetched += url
-                        Outcome.Success(value = "A bushel is a unit of volume.")
+                        Outcome.Success("A bushel is a unit of volume.")
                     },
-                    pagePassages = pagePassagesOf(engine = engine)
+                    pagePassagesOf(engine)
                 ),
-                ReadTool(noteTextCache = cache),
+                ReadTool(cache),
                 ChangeTools.clip,
                 ChangeTools.append,
                 ProposeTool(),
@@ -65,9 +65,9 @@ class KeptPageTest {
 
     // The frame of a turn whose model picked the Bins note as the one the task means.
     private val picked = TaskFrame(
-        targets = listOf(FrameTarget(note = bins)),
-        count = FrameCount.ONE,
-        candidates = listOf(bins),
+        listOf(FrameTarget(bins)),
+        FrameCount.ONE,
+        listOf(bins),
         reason = FrameReason.PICK
     )
 
@@ -78,10 +78,10 @@ class KeptPageTest {
         val before = engine.generated.size
 
         val turn = loopTurn(
-            engine = engine,
-            cache = cache,
-            toolsets = toolsets,
-            frames = frame?.let { framed ->
+            engine,
+            cache,
+            toolsets,
+            frame?.let { framed ->
                 FrameSource { _, _, _, _, _, _, _ -> framed }
             }
         )
@@ -94,7 +94,7 @@ class KeptPageTest {
             }
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> {
+                asked.startsWith("You say how a request") -> {
                     """{"work":"web","skill":"none"}"""
                 }
 
@@ -107,11 +107,11 @@ class KeptPageTest {
                     )
                 }
 
-                asked.startsWith(prefix = "You say whether a request") -> {
+                asked.startsWith("You say whether a request") -> {
                     """{"web":"yes"}"""
                 }
 
-                !asked.startsWith(prefix = CALLS) -> {
+                !asked.startsWith(CALLS) -> {
                     "Kept."
                 }
 
@@ -125,15 +125,15 @@ class KeptPageTest {
             }
         }
 
-        val notes = listOfNotNull(frame).map { entry(path = bins.value) }
+        val notes = listOfNotNull(frame).map { entry(bins.value) }
         val named = notes.map { bins.bare() }
 
         val steps = turn(
-            task = task,
-            vaultPath = VAULT,
-            notes = notes,
-            context = ActionContext(today = "2026-12-02", notes = named),
-            openNote = null
+            task,
+            VAULT,
+            notes,
+            ActionContext("2026-12-02", notes = named),
+            null
         ).toList()
 
         // This run's first call: the engine keeps every call of the test.
@@ -146,48 +146,45 @@ class KeptPageTest {
         return engine.options[before + first].jsonSchema.orEmpty() to moves
     }
 
-    private fun isCall(messages: List<ChatMessage>): Boolean =
-        messages.first().text.startsWith(prefix = CALLS)
+    private fun isCall(messages: List<ChatMessage>): Boolean = messages.first().text.startsWith(CALLS)
 
     @Test
     fun `a page asked to be kept as a note is not read ahead, and the first call is offered the clip alone`() =
         runTest {
-            val (offered, moves) = run(task = "Save $PAGE as a note in my Grain folder.")
+            val (offered, moves) = run("Save $PAGE as a note in my Grain folder.")
 
             assertEquals(
-                expected = listOf(true, false, listOf("clip"), emptyList<String>()),
-                actual = listOf("clip" in offered, "append" in offered, moves, fetched)
+                listOf(true, false, listOf("clip"), emptyList<String>()),
+                listOf("clip" in offered, "append" in offered, moves, fetched)
             )
         }
 
     @Test
-    fun `a page the person ticked under a request for a note is read ahead, with every tool offered`() =
-        runTest {
-            val (offered, moves) = run(task = "research the bushel and write me a note\n\n$PAGE")
+    fun `a page the person ticked under a request for a note is read ahead, with every tool offered`() = runTest {
+        val (offered, moves) = run("research the bushel and write me a note\n\n$PAGE")
 
-            assertEquals(
-                expected = listOf(true, listOf("fetch", "clip"), listOf(PAGE)),
-                actual = listOf("append" in offered, moves, fetched)
-            )
-        }
+        assertEquals(
+            listOf(true, listOf("fetch", "clip"), listOf(PAGE)),
+            listOf("append" in offered, moves, fetched)
+        )
+    }
 
     // The web's runs of 2026-12-03: in 14 of 27 such requests the E2B's frame picked a note about the page's subject,
     // the loop read it with the page, and the model appended the page to it.
     @Test
-    fun `a note the frame only picked is no note of the request, and one its words name is`() =
-        runTest {
-            val (kept, keptMoves) = run(task = "Guarda en una nota la página $PAGE", frame = picked)
+    fun `a note the frame only picked is no note of the request, and one its words name is`() = runTest {
+        val (kept, keptMoves) = run("Guarda en una nota la página $PAGE", picked)
 
-            val (added, addedMoves) = run(
-                task = "Add what $PAGE says to my bins note.",
-                frame = picked
-            )
+        val (added, addedMoves) = run(
+            "Add what $PAGE says to my bins note.",
+            picked
+        )
 
-            assertEquals(
-                expected = listOf(false, listOf("clip"), true, listOf("fetch", "read", "clip")),
-                actual = listOf("append" in kept, keptMoves, "append" in added, addedMoves)
-            )
-        }
+        assertEquals(
+            listOf(false, listOf("clip"), true, listOf("fetch", "read", "clip")),
+            listOf("append" in kept, keptMoves, "append" in added, addedMoves)
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

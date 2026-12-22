@@ -13,17 +13,16 @@ public data class CrashTexts(
 ) {
     public companion object {
         public fun english(appName: String): CrashTexts = CrashTexts(
-            title = "$appName needs to close",
-            message =
+            "$appName needs to close",
             "Something went wrong and $appName has to close. Your open work is saved before it closes.\n\n" +
                 "To help fix it, click Report on GitHub and paste the details (already copied) into the form, or " +
                 "copy them and send them to us.",
-            saved = "A report was saved to:",
-            notSaved = "The report could not be saved, but you can still copy it.",
-            copy = "Copy details",
-            copied = "Copied to the clipboard",
-            report = "Report on GitHub",
-            close = "Close $appName"
+            "A report was saved to:",
+            "The report could not be saved, but you can still copy it.",
+            "Copy details",
+            "Copied to the clipboard",
+            "Report on GitHub",
+            "Close $appName"
         )
     }
 }

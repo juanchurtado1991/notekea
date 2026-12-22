@@ -20,19 +20,19 @@ class GhostQueryJsonReader : QueryJsonReader {
         // Leaving the filter out would widen the result: the notes it should have kept out would match.
         val filters = dto.filters.map { filter ->
             QueryFilter(
-                condition = QueryCondition.of(text = filter.condition) ?: return null,
-                property = filter.property.trim(),
-                value = filter.value.trim()
+                QueryCondition.of(filter.condition) ?: return null,
+                filter.property.trim(),
+                filter.value.trim()
             )
         }
 
         return VaultQuery(
-            filters = filters,
-            sort = dto
+            filters,
+            dto
                 .sort
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
-                ?.let { QuerySort(property = it, isDescending = dto.descending) }
+                ?.let { QuerySort(it, dto.descending) }
         )
     }
 }

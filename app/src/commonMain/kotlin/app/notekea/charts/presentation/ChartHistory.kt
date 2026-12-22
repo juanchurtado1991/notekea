@@ -14,11 +14,11 @@ class ChartHistory {
 
     /** [edit] made to the chart as it was [before]. */
     fun record(before: Chart, edit: ChartEdit) {
-        val drag = dragOf(edit = edit)
+        val drag = dragOf(edit)
         val isNewStep = drag == null || drag != dragging
 
         if (isNewStep) {
-            past.addLast(element = before)
+            past.addLast(before)
             if (past.size > MOST) past.removeFirst()
         }
 
@@ -33,12 +33,12 @@ class ChartHistory {
 
     /** The chart before the last step, if one; [current] is then what Redo gives back. */
     fun undo(current: Chart): Chart? = past.removeLastOrNull()?.also {
-        future.addLast(element = current)
+        future.addLast(current)
         dragging = null
     }
 
     fun redo(current: Chart): Chart? = future.removeLastOrNull()?.also {
-        past.addLast(element = current)
+        past.addLast(current)
         dragging = null
     }
 

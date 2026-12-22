@@ -48,7 +48,7 @@ class LuceneVectorIndex(
     private val indexRoot: String,
     private val dispatchers: AppDispatchers
 ) : VectorIndex {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val analyzer = NoteAnalyzer()
     private val mutex = Mutex()
 
@@ -57,7 +57,7 @@ class LuceneVectorIndex(
         note: RelativePath,
         chunks: List<NoteChunk>,
         vectors: List<FloatArray>
-    ): Outcome<Unit, IndexError> = write(vaultPath = vaultPath) { writer ->
+    ): Outcome<Unit, IndexError> = write(vaultPath) { writer ->
         writer.deleteDocuments(Term(NOTE, note.value))
 
         chunks.zip(other = vectors).forEach { (chunk, vector) ->
@@ -68,19 +68,19 @@ class LuceneVectorIndex(
     override suspend fun remove(
         vaultPath: String,
         note: RelativePath
-    ): Outcome<Unit, IndexError> = write(vaultPath = vaultPath) {
+    ): Outcome<Unit, IndexError> = write(vaultPath) {
         it.deleteDocuments(Term(NOTE, note.value))
     }
 
     override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = write(
-        vaultPath = vaultPath
+        vaultPath
     ) { it.deleteAll() }
 
     override suspend fun nearest(
         vaultPath: String,
         vector: FloatArray,
         limit: Int
-    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath = vaultPath) { searcher ->
+    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath) { searcher ->
         val fields = searcher.storedFields()
 
         searcher
@@ -88,8 +88,8 @@ class LuceneVectorIndex(
             .scoreDocs
             .map {
                 hitOf(
-                    document = fields.document(it.doc),
-                    score = it.score
+                    fields.document(it.doc),
+                    it.score
                 )
             }
     }
@@ -100,7 +100,7 @@ class LuceneVectorIndex(
         vector: FloatArray,
         limit: Int,
         only: Set<RelativePath>?
-    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath = vaultPath) {
+    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath) {
         hitsOf(it, text, vector, limit, only)
     }
 
@@ -108,9 +108,9 @@ class LuceneVectorIndex(
     private suspend fun read(
         vaultPath: String,
         query: (IndexSearcher) -> List<SearchHit>
-    ): Outcome<List<SearchHit>, IndexError> = withContext(context = dispatchers.io) {
-        val folder = folderOf(vaultPath = vaultPath)
-        if (!Files.exists(folder)) return@withContext Outcome.Success(value = emptyList())
+    ): Outcome<List<SearchHit>, IndexError> = withContext(dispatchers.io) {
+        val folder = folderOf(vaultPath)
+        if (!Files.exists(folder)) return@withContext Outcome.Success(emptyList())
 
         guarded {
             FSDirectory.open(folder).use { directory ->
@@ -137,20 +137,21 @@ class LuceneVectorIndex(
             )
         }
 
-        val byMeaning = searcher.search(
-            KnnFloatVectorQuery(VECTOR, vector, limit, notes),
-            limit
-        ).scoreDocs
+        val byMeaning = searcher
+            .search(
+                KnnFloatVectorQuery(VECTOR, vector, limit, notes),
+                limit
+            ).scoreDocs
 
-        val byWords = keywordQuery(text, BooleanClause.Occur.SHOULD, notes)?.let {
-            searcher.search(it, limit).scoreDocs
-        }
-            .orEmpty()
+        val byWords = keywordQuery(text, BooleanClause.Occur.SHOULD, notes)
+            ?.let {
+                searcher.search(it, limit).scoreDocs
+            }.orEmpty()
 
         val withEveryWord = keywordQuery(text, BooleanClause.Occur.MUST, notes)
             ?.let { searcher.search(it, limit).scoreDocs }
             .orEmpty()
-            .mapTo(destination = HashSet()) { it.doc }
+            .mapTo(HashSet()) { it.doc }
 
         val fields = searcher.storedFields()
 
@@ -199,14 +200,14 @@ class LuceneVectorIndex(
     private fun documentOf(chunk: NoteChunk, vector: FloatArray): Document = Document().apply {
         add(StringField(NOTE, chunk.note.value, Field.Store.YES))
         add(StoredField(CHUNK, chunk.index))
-        add(StoredField(HEADINGS, chunk.headingPath.joinToString(separator = HEADING_SEPARATOR)))
+        add(StoredField(HEADINGS, chunk.headingPath.joinToString(HEADING_SEPARATOR)))
         add(StoredField(START, chunk.range.first))
         add(StoredField(END, chunk.range.last))
 
         add(
             TextField(
                 TEXT,
-                (chunk.headingPath + chunk.text).joinToString(separator = "\n"),
+                (chunk.headingPath + chunk.text).joinToString("\n"),
                 Field.Store.NO
             )
         )
@@ -215,26 +216,26 @@ class LuceneVectorIndex(
     }
 
     private fun hitOf(document: Document, score: Float): SearchHit = SearchHit(
-        note = RelativePath(value = document.get(NOTE)),
-        index = document.getField(CHUNK).numericValue().toInt(),
-        headingPath = document
+        RelativePath(document.get(NOTE)),
+        document.getField(CHUNK).numericValue().toInt(),
+        document
             .get(HEADINGS)
             .split(HEADING_SEPARATOR)
             .filter { it.isNotEmpty() },
-        range = document.getField(START).numericValue().toInt()..document
+        document.getField(START).numericValue().toInt()..document
             .getField(END)
             .numericValue()
             .toInt(),
-        score = score
+        score
     )
 
     private suspend fun write(
         vaultPath: String,
         change: (IndexWriter) -> Unit
-    ): Outcome<Unit, IndexError> = withContext(context = dispatchers.io) {
+    ): Outcome<Unit, IndexError> = withContext(dispatchers.io) {
         mutex.withLock {
             guarded<Unit> {
-                val folder = Files.createDirectories(folderOf(vaultPath = vaultPath))
+                val folder = Files.createDirectories(folderOf(vaultPath))
 
                 FSDirectory.open(folder).use { directory ->
                     IndexWriter(directory, IndexWriterConfig(analyzer)).use { writer ->
@@ -247,25 +248,26 @@ class LuceneVectorIndex(
     }
 
     private fun <T> guarded(block: () -> T): Outcome<T, IndexError> = try {
-        Outcome.Success(value = block())
+        Outcome.Success(block())
     } catch (_: LockObtainFailedException) {
-        Outcome.Failure(error = IndexError.Busy)
+        Outcome.Failure(IndexError.Busy)
     } catch (exception: IOException) {
-        logger.w(throwable = exception) { UNAVAILABLE_MESSAGE }
-        Outcome.Failure(error = IndexError.Unavailable)
+        logger.w(exception) { UNAVAILABLE_MESSAGE }
+        Outcome.Failure(IndexError.Unavailable)
     }
 
     /** The vault's index folder: a hash of its path, so no path is written in the folder's name. */
     private fun folderOf(vaultPath: String): Path {
-        val hash = MessageDigest.getInstance(
-            SHA_256
-        ).digest(vaultPath.toByteArray(charset = Charsets.UTF_8))
+        val hash = MessageDigest
+            .getInstance(
+                SHA_256
+            ).digest(vaultPath.toByteArray(Charsets.UTF_8))
 
         return Path.of(
             indexRoot,
             hash
                 .take(n = FOLDER_BYTES)
-                .joinToString(separator = "") { "%02x".format(it) }
+                .joinToString("") { "%02x".format(it) }
         )
     }
 

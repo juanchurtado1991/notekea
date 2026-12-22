@@ -9,7 +9,8 @@ class QueryYamlHandWrittenTest {
 
     @Test
     fun `a comment after a value inside filters and sort is left out`() {
-        val text = """
+        val text =
+            """
             filters:
               - property: rating # out of five
                 condition: more than # strictly
@@ -20,64 +21,65 @@ class QueryYamlHandWrittenTest {
             sort:
               property: rating
               order: descending # best first
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = QueryParse.Valid(
-                query = VaultQuery(
-                    filters = listOf(
+            QueryParse.Valid(
+                VaultQuery(
+                    listOf(
                         QueryFilter(
-                            condition = QueryCondition.MORE_THAN,
-                            property = "rating",
-                            value = "3"
+                            QueryCondition.MORE_THAN,
+                            "rating",
+                            "3"
                         ),
                         QueryFilter(
-                            condition = QueryCondition.IS,
-                            property = "title",
-                            value = "C# notes"
+                            QueryCondition.IS,
+                            "title",
+                            "C# notes"
                         )
                     ),
-                    sort = QuerySort(property = "rating", isDescending = true)
+                    QuerySort("rating", true)
                 )
             ),
-            actual = yaml.read(text = text)
+            yaml.read(text)
         )
     }
 
     @Test
     fun `keys, conditions and orders are read whatever their case and spacing`() {
-        val text = """
+        val text =
+            """
             Filters:
               - Property: Due
                 Condition: Is  Empty
             SORT:
               Property: Rating
               Order: Descending
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = QueryParse.Valid(
-                query = VaultQuery(
-                    filters = listOf(
-                        QueryFilter(condition = QueryCondition.IS_EMPTY, property = "Due")
+            QueryParse.Valid(
+                VaultQuery(
+                    listOf(
+                        QueryFilter(QueryCondition.IS_EMPTY, "Due")
                     ),
-                    sort = QuerySort(property = "Rating", isDescending = true)
+                    QuerySort("Rating", true)
                 )
             ),
-            actual = yaml.read(text = text)
+            yaml.read(text)
         )
     }
 
     @Test
     fun `a sort written on its key's line is by that property, ascending`() {
         assertEquals(
-            expected = QueryParse.Valid(query = VaultQuery(sort = QuerySort(property = "rating"))),
-            actual = yaml.read(text = "sort: rating # lowest first")
+            QueryParse.Valid(VaultQuery(sort = QuerySort("rating"))),
+            yaml.read("sort: rating # lowest first")
         )
 
         assertEquals(
-            expected = QueryParse.Invalid(line = 2, problem = QueryProblem.UNKNOWN_KEY),
-            actual = yaml.read(text = "sort: rating\n  order: descending")
+            QueryParse.Invalid(2, QueryProblem.UNKNOWN_KEY),
+            yaml.read("sort: rating\n  order: descending")
         )
     }
 }

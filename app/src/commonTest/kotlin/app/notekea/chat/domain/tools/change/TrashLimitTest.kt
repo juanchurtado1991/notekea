@@ -18,19 +18,19 @@ class TrashLimitTest {
 
     private suspend fun trashedOf(vararg calls: List<String>): Int {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = notes.map { entry(path = it) },
-            task = "borra todas mis notas",
-            openNote = null
+            VAULT,
+            notes.map { entry(it) },
+            "borra todas mis notas",
+            null
         )
 
         calls.forEach { names ->
             ChangeTools.trash.run(
-                call = ToolCall(
-                    name = ChangeTools.trash.name,
-                    arguments = mapOf("notes" to names.joinToString(separator = "\n"))
+                ToolCall(
+                    ChangeTools.trash.name,
+                    mapOf("notes" to names.joinToString("\n"))
                 ),
-                context = context
+                context
             )
         }
 
@@ -38,56 +38,54 @@ class TrashLimitTest {
     }
 
     @Test
-    fun `a turn trashes ten notes at most, the ones it trashed before counted and taken out too`() =
-        runTest {
-            val names = notes.map { it.removeSuffix(suffix = ".md") }
+    fun `a turn trashes ten notes at most, the ones it trashed before counted and taken out too`() = runTest {
+        val names = notes.map { it.removeSuffix(".md") }
 
-            assertEquals(
-                expected = listOf(3, 0, 0),
-                actual = listOf(
-                    trashedOf(names.take(n = 3)),
-                    trashedOf(names),
-                    trashedOf(names.take(n = 6), names.drop(n = 6))
-                )
+        assertEquals(
+            listOf(3, 0, 0),
+            listOf(
+                trashedOf(names.take(3)),
+                trashedOf(names),
+                trashedOf(names.take(6), names.drop(6))
             )
-        }
+        )
+    }
 
     // The review of 2026-12-19 (T5): past the limit every change to the notes trashed went, a property set on one of
     // them too, and the model was told only of the trash.
     @Test
-    fun `past the limit only the trash is taken out, the other changes to those notes kept`() =
-        runTest {
-            val context = ToolContext(
-                vaultPath = VAULT,
-                notes = notes.map { entry(path = it) },
-                task = "set the status of Note 1 to done, then trash all my notes",
-                openNote = null
-            )
+    fun `past the limit only the trash is taken out, the other changes to those notes kept`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            notes.map { entry(it) },
+            "set the status of Note 1 to done, then trash all my notes",
+            null
+        )
 
-            val property = ToolCall(
-                name = ChangeTools.setProperty.name,
-                arguments = mapOf("notes" to "Notes/Note 1", "property" to "status", "value" to "done")
-            )
+        val property = ToolCall(
+            ChangeTools.setProperty.name,
+            mapOf("notes" to "Notes/Note 1", "property" to "status", "value" to "done")
+        )
 
-            ChangeTools.setProperty.run(call = property, context = context)
+        ChangeTools.setProperty.run(property, context)
 
-            notes.chunked(size = 6).forEach { part ->
-                val names = part.joinToString(separator = "\n") { it.removeSuffix(suffix = ".md") }
+        notes.chunked(size = 6).forEach { part ->
+            val names = part.joinToString("\n") { it.removeSuffix(".md") }
 
-                ChangeTools.trash.run(
-                    call = ToolCall(
-                        name = ChangeTools.trash.name,
-                        arguments = mapOf("notes" to names)
-                    ),
-                    context = context
-                )
-            }
-
-            assertEquals(
-                expected = listOf(ActionKind.SET_PROPERTY to listOf("Notes/Note 1")),
-                actual = context.work.changes.map {
-                    it.kind to it.notes
-                }
+            ChangeTools.trash.run(
+                ToolCall(
+                    ChangeTools.trash.name,
+                    mapOf("notes" to names)
+                ),
+                context
             )
         }
+
+        assertEquals(
+            listOf(ActionKind.SET_PROPERTY to listOf("Notes/Note 1")),
+            context.work.changes.map {
+                it.kind to it.notes
+            }
+        )
+    }
 }

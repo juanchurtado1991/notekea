@@ -4,19 +4,19 @@ import app.notekea.core.domain.markdown.LineMarks
 
 /** The sections of the memory, by what their lines are for; a heading the app does not know is [OTHER]. */
 enum class MemorySection(val heading: String) {
-    PEOPLE(heading = "People and names"),
-    PLACES(heading = "Where things go"),
-    AREAS(heading = "Areas"),
-    ANSWERS(heading = "How I like answers"),
-    ABOUT(heading = "About me"),
-    SOURCES(heading = "Sources"),
-    OTHER(heading = "");
+    PEOPLE("People and names"),
+    PLACES("Where things go"),
+    AREAS("Areas"),
+    ANSWERS("How I like answers"),
+    ABOUT("About me"),
+    SOURCES("Sources"),
+    OTHER("");
 
     companion object {
         fun of(heading: String): MemorySection = entries.firstOrNull {
             it != OTHER && it.heading.equals(
-                other = heading.trim(),
-                ignoreCase = true
+                heading.trim(),
+                true
             )
         } ?: OTHER
 
@@ -29,10 +29,9 @@ enum class MemorySection(val heading: String) {
             .of(line = line.trim())
             .takeIf {
                 it.headingLevel == SECTION_LEVEL && it.quoteDepth == 0
-            }
-            ?.headingTitle
+            }?.headingTitle
             ?.takeIf { it.isNotEmpty() }
-            ?.let { of(heading = it) }
+            ?.let { of(it) }
 
         private const val SECTION_LEVEL = 2
     }

@@ -19,33 +19,32 @@ fun SuiteBuilder.editorTableCases() {
 
 private fun SuiteBuilder.cellsEdited() {
     automated(
-        id = "1.5-14",
-        title = "A table is edited by cells: typing, Tab, and the bar's rows and columns"
+        "1.5-14",
+        "A table is edited by cells: typing, Tab, and the bar's rows and columns"
     ) {
-        openPlaygroundNote(name = LISBON, shownText = LISBON_TEXT)
-        cursorAt(words = "Day trip to Sintra", part = LISBON_TEXT)
-        type(text = " and Pena a|b")
-        expectInNote(text = LAST_ROW, part = LISBON_TEXT)
-        press(key = Key.Tab)
-        expectInNote(text = "$LAST_ROW\n|  |  |", part = LISBON_TEXT)
-        type(text = "4")
-        press(key = Key.Tab)
-        type(text = "Beach")
-        expectInNote(text = "| 4 | Beach |", part = LISBON_TEXT)
-        clickIcon(label = "Insert column right")
-        expectInNote(text = "| Day | Plan |  |", part = LISBON_TEXT)
-        clickIcon(label = "Delete row")
-        expectInNote(text = "$LAST_ROW  |\n\n", part = LISBON_TEXT)
+        openPlaygroundNote(LISBON, LISBON_TEXT)
+        cursorAt("Day trip to Sintra", part = LISBON_TEXT)
+        type(" and Pena a|b")
+        expectInNote(LAST_ROW, LISBON_TEXT)
+        press(Key.Tab)
+        expectInNote("$LAST_ROW\n|  |  |", LISBON_TEXT)
+        type("4")
+        press(Key.Tab)
+        type("Beach")
+        expectInNote("| 4 | Beach |", LISBON_TEXT)
+        clickIcon("Insert column right")
+        expectInNote("| Day | Plan |  |", LISBON_TEXT)
+        clickIcon("Delete row")
+        expectInNote("$LAST_ROW  |\n\n", LISBON_TEXT)
     }
 }
 
 private fun SuiteBuilder.tableBarLook() {
-    manual(id = "1.5-15", reason = ManualReason.EYES) {
+    manual("1.5-15", ManualReason.EYES) {
         prepare(PLAYGROUND)
-        title(text = "La celda de una tabla, su barra y su menú")
+        title("La celda de una tabla, su barra y su menú")
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre " +
                 "la nota Travel › Lisbon trip y haz clic en la celda \"Alfama walk, tram " +
                 "28\".\n3. Pulsa Tab, Shift+Tab, Enter y las flechas.\n4. En la barra sobre la " +
@@ -55,7 +54,6 @@ private fun SuiteBuilder.tableBarLook() {
         )
 
         expected(
-            text =
             "La celda en la que hiciste clic tiene un marco del color de acento con el " +
                 "cursor dentro, y sobre la tabla aparece una barra pequeña: insertar fila arriba " +
                 "y abajo, insertar columna a la izquierda y a la derecha, alinear a la " +
@@ -72,16 +70,16 @@ private fun SuiteBuilder.tableBarLook() {
 
 private fun SuiteBuilder.drawnAgainUnder() {
     automated(
-        id = "1.5-16",
-        title = "A list is drawn again once the cursor is two lines under it"
+        "1.5-16",
+        "A list is drawn again once the cursor is two lines under it"
     ) {
         openFormatting()
         cursorAtEnd()
-        type(text = "\n\n- [ ] Knead the dough\n\n")
+        type("\n\n- [ ] Knead the dough\n\n")
 
         // Drawn, the task is a text of its own; as written it is only part of the note's.
-        expectText(text = DRAWN_TASK)
-        type(text = "After the list")
-        expectInNote(text = "- [ ] Knead the dough\n\nAfter the list")
+        expectText(DRAWN_TASK)
+        type("After the list")
+        expectInNote("- [ ] Knead the dough\n\nAfter the list")
     }
 }

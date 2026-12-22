@@ -19,29 +19,29 @@ class ChatWebSaveTest {
 
         runComposeUiTest {
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     ChatWebSave(
-                        question = "tomatoes in pots",
-                        pages = listOf(
-                            ReadPage(address = "https://example.org/tomatoes", text = "Tomatoes")
+                        "tomatoes in pots",
+                        listOf(
+                            ReadPage("https://example.org/tomatoes", "Tomatoes")
                         ),
-                        onSave = { asked += it },
-                        onClose = { closed += 1 }
+                        { asked += it },
+                        { closed += 1 }
                     )
                 }
             }
 
-            onNodeWithText(text = "New note").performClick()
-            onNodeWithText(text = "No").performClick()
+            onNodeWithText("New note").performClick()
+            onNodeWithText("No").performClick()
         }
 
         assertEquals(
-            expected = listOf<Any>(
+            listOf<Any>(
                 "Write a new note with what these pages say about tomatoes in pots, citing each: " +
                     "https://example.org/tomatoes",
                 2
             ),
-            actual = asked + closed
+            asked + closed
         )
     }
 }

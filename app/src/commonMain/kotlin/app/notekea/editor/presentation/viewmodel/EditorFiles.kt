@@ -34,35 +34,35 @@ internal class EditorFiles(
     private val onPickCancelled: () -> Unit
 ) {
     private val attachments = EditorAttachments(
-        vaultPath = vaultPath,
-        attachmentStore = tools.attachmentStore,
-        vaultSettingsReader = tools.vaultSettingsReader,
-        attachFile = tools.attachFile,
-        youTubeDetails = tools.youTubeDetails,
-        dispatchers = tools.dispatchers,
-        filePosters = tools.filePosters
+        vaultPath,
+        tools.attachmentStore,
+        tools.vaultSettingsReader,
+        tools.attachFile,
+        tools.youTubeDetails,
+        tools.dispatchers,
+        tools.filePosters
     )
     private val charts = EditorCharts(
-        host = host,
-        attachments = attachments,
-        textEdits = textEdits,
-        validateFileName = tools.validateFileName
+        host,
+        attachments,
+        textEdits,
+        tools.validateFileName
     )
 
     fun onIntent(intent: EditorIntent.Attachment) {
         when (intent) {
             EditorIntent.OnPaste -> paste()
-            is EditorIntent.OnFilesDrop -> drop(paths = intent.paths)
+            is EditorIntent.OnFilesDrop -> drop(intent.paths)
             EditorIntent.OnAttachmentPick -> pick()
-            is EditorIntent.OnAttachmentOpen -> open(path = intent.path)
-            is EditorIntent.OnAttachmentLocate -> locate(embed = intent.embed)
+            is EditorIntent.OnAttachmentOpen -> open(intent.path)
+            is EditorIntent.OnAttachmentLocate -> locate(intent.embed)
             EditorIntent.OnActionErrorDismiss -> host.reduce { it.copy(actionError = null) }
             EditorIntent.OnVideoCompressionCancel -> videos.cancelCompression()
             EditorIntent.OnCompressErrorDismiss -> videos.dismissCompressError()
         }
     }
 
-    fun onChart(intent: EditorIntent.ChartPicking) = charts.onIntent(intent = intent)
+    fun onChart(intent: EditorIntent.ChartPicking) = charts.onIntent(intent)
 
     /** Lists the vault's files again when another note opens: one may have been added outside Notekea. */
     fun forgetFiles() = attachments.forgetFiles()
@@ -73,14 +73,14 @@ internal class EditorFiles(
      */
     suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
-        val views = attachments.viewsOf(note = note, text = body)
+        val views = attachments.viewsOf(note, body)
 
         host.reduce {
             if (it.notePath == note) it.copy(attachments = views) else it
         }
 
-        if (!attachments.makePosters(views = views)) return
-        val pictured = attachments.viewsOf(note = note, text = body)
+        if (!attachments.makePosters(views)) return
+        val pictured = attachments.viewsOf(note, body)
 
         host.reduce {
             if (it.notePath == note) it.copy(attachments = pictured) else it
@@ -93,10 +93,9 @@ internal class EditorFiles(
         if (!host.state.value.isEditable) return
 
         host.launch {
-            val image =
-                withContext(context = tools.dispatchers.io) { tools.clipboardReader.image() }
+            val image = withContext(tools.dispatchers.io) { tools.clipboardReader.image() }
 
-            if (!host.state.value.isOpen(path = note)) return@launch
+            if (!host.state.value.isOpen(note)) return@launch
 
             when {
                 // An image the clipboard cannot give is explained, instead of pasting nothing or other text.
@@ -107,17 +106,17 @@ internal class EditorFiles(
 
                 image is Outcome.Success && image.value != null -> {
                     attachAndEmbed(
-                        note = note,
-                        sources = listOf(attachments.pastedImage(bytes = image.value))
+                        note,
+                        listOf(attachments.pastedImage(image.value))
                     )
 
                     return@launch
                 }
             }
 
-            val text = withContext(context = tools.dispatchers.io) { tools.clipboardReader.text() }
+            val text = withContext(tools.dispatchers.io) { tools.clipboardReader.text() }
 
-            if (!host.state.value.isOpen(path = note)) return@launch
+            if (!host.state.value.isOpen(note)) return@launch
 
             // A YouTube video's address pasted alone becomes its card, then gets its title.
             val address = text?.trim()?.takeIf {
@@ -125,36 +124,37 @@ internal class EditorFiles(
             }
 
             if (address != null) {
-                videos.add(video = PieceContent.Title(title = "", address = address))
+                videos.add(PieceContent.Title("", address))
                 return@launch
             }
 
             // The text being edited only has `\n` breaks, as [app.notekea.core.notes.domain.NoteDocument] says.
-            text?.replace(
-                oldValue = WINDOWS_NEW_LINE,
-                newValue = NEW_LINE
-            )?.let { insertPasted(pasted = it) }
+            text
+                ?.replace(
+                    WINDOWS_NEW_LINE,
+                    NEW_LINE
+                )?.let { insertPasted(it) }
         }
     }
 
     /** Puts [pasted] in place of the selection; in a table's cell, by the cell's rules as typing would. */
     private fun insertPasted(pasted: String) {
-        val target = textEdits.outsideCard(selection = host.buffer.selection)
+        val target = textEdits.outsideCard(host.buffer.selection)
 
         host.buffer.edit {
             val start = target.min
 
             // An edit made here skips the field's own rules, so a cell's are applied here.
             val isInRow = isTableRow(
-                text = asCharSequence().toString(),
-                offset = start
+                asCharSequence().toString(),
+                start
             )
 
-            val kept = if (isInRow) CellInput.cellText(text = pasted) else pasted
+            val kept = if (isInRow) CellInput.cellText(pasted) else pasted
 
-            replace(start = start, end = target.max, text = kept)
+            replace(start, target.max, kept)
 
-            selection = TextRange(index = start + kept.length)
+            selection = TextRange(start + kept.length)
         }
     }
 
@@ -165,8 +165,8 @@ internal class EditorFiles(
 
         host.launch {
             attachAndEmbed(
-                note = note,
-                sources = paths.map { AttachmentSource.File(absolutePath = it) }
+                note,
+                paths.map { AttachmentSource.File(it) }
             )
         }
     }
@@ -184,8 +184,8 @@ internal class EditorFiles(
                 onPickCancelled()
             } else {
                 attachAndEmbed(
-                    note = note,
-                    sources = listOf(AttachmentSource.File(absolutePath = picked))
+                    note,
+                    listOf(AttachmentSource.File(picked))
                 )
             }
         }
@@ -199,12 +199,12 @@ internal class EditorFiles(
         val embeds = mutableListOf<String>()
 
         for (source in sources) {
-            val small = videos.smallEnough(source = source) ?: continue
+            val small = videos.smallEnough(source) ?: continue
 
             when (
                 val attached = attachments.attach(
-                    note = note,
-                    source = small,
+                    note,
+                    small,
                     withDefaultWidth = true
                 )
             ) {
@@ -212,23 +212,23 @@ internal class EditorFiles(
                 is Outcome.Failure -> host.reduce { it.copy(actionError = attached.error) }
             }
 
-            videos.discardCopy(small = small, source = source)
+            videos.discardCopy(small, source)
         }
 
-        if (!host.state.value.isOpen(path = note)) {
-            textEdits.releasePickerSelection(isCancelled = false)
+        if (!host.state.value.isOpen(note)) {
+            textEdits.releasePickerSelection(false)
         } else if (embeds.isNotEmpty()) {
-            textEdits.format(action = FormatAction.Embed(markdown = embeds.joinToString(NEW_LINE)))
+            textEdits.format(FormatAction.Embed(embeds.joinToString(NEW_LINE)))
         }
     }
 
     // A document Notekea reads and a video open in a tab of their own; any other file with its app.
     private fun open(path: RelativePath) {
-        val isShownHere = FilesShownHere.holds(path = path)
-        if (isShownHere) return host.emit(effect = EditorEffect.OpenFile(path = path))
+        val isShownHere = FilesShownHere.holds(path)
+        if (isShownHere) return host.emit(EditorEffect.OpenFile(path))
 
         host.launch {
-            val opened = tools.fileOpener.open(vaultPath = vaultPath, path = path)
+            val opened = tools.fileOpener.open(vaultPath, path)
 
             if (opened is Outcome.Failure) {
                 host.reduce { it.copy(actionError = opened.error) }
@@ -242,18 +242,18 @@ internal class EditorFiles(
 
         // An embed inside an embedded note is at a place of that note's text, not of this one: past its end it
         // stopped the editor, and within it another text would be replaced.
-        val written = textEdits.textAt(range = embed.range) ?: return
-        if (!MarkdownBlocks.opensEmbed(text = written)) return
+        val written = textEdits.textAt(embed.range) ?: return
+        if (!MarkdownBlocks.opensEmbed(written)) return
 
         host.launch {
             val picked = tools.attachmentPicker.pickFile() ?: return@launch
-            val source = AttachmentSource.File(absolutePath = picked)
+            val source = AttachmentSource.File(picked)
 
             when (
                 val attached = attachments.attach(
-                    note = note,
-                    source = source,
-                    width = embed.width
+                    note,
+                    source,
+                    embed.width
                 )
             ) {
                 is Outcome.Failure -> {
@@ -261,11 +261,11 @@ internal class EditorFiles(
                 }
 
                 is Outcome.Success -> {
-                    if (host.state.value.isOpen(path = note)) {
+                    if (host.state.value.isOpen(note)) {
                         textEdits.replaceIfStill(
-                            range = embed.range,
-                            written = written,
-                            replacement = attached.value
+                            embed.range,
+                            written,
+                            attached.value
                         )
                     }
                 }

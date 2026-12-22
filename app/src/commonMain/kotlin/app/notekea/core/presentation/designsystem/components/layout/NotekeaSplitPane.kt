@@ -66,9 +66,9 @@ fun NotekeaSplitPane(
     panelSide: PaneSide = PaneSide.START,
     isOverlay: Boolean = false
 ) {
-    var draggedWidth by remember(panelWidth) { mutableStateOf(value = panelWidth) }
+    var draggedWidth by remember(panelWidth) { mutableStateOf(panelWidth) }
 
-    var isDragging by remember { mutableStateOf(value = false) }
+    var isDragging by remember { mutableStateOf(false) }
 
     val widthAnimation: AnimationSpec<Dp> = if (isDragging) {
         snap()
@@ -77,16 +77,16 @@ fun NotekeaSplitPane(
     }
 
     val shownWidth by animateDpAsState(
-        targetValue = if (isPanelVisible) draggedWidth else 0.dp,
-        animationSpec = widthAnimation
+        if (isPanelVisible) draggedWidth else 0.dp,
+        widthAnimation
     )
 
     val isStart = panelSide == PaneSide.START
 
     val dragState = rememberPanelDrag(
-        isStart = isStart,
-        width = { draggedWidth }
-    ) { draggedWidth = it.coerceIn(minimumValue = minPanelWidth, maximumValue = maxPanelWidth) }
+        isStart,
+        { draggedWidth }
+    ) { draggedWidth = it.coerceIn(minPanelWidth, maxPanelWidth) }
 
     val hasHandle = isPanelVisible && !isOverlay
 
@@ -96,27 +96,27 @@ fun NotekeaSplitPane(
     }
 
     val handle = Modifier.draggable(
-        state = dragState,
-        orientation = Orientation.Horizontal,
+        dragState,
+        Orientation.Horizontal,
         onDragStarted = { isDragging = true },
         onDragStopped = { stopDrag() }
     )
 
     SplitLayout(
-        isStart = isStart,
-        docked = if (isOverlay) 0.dp else shownWidth + if (hasHandle) HANDLE_WIDTH_DP.dp else 0.dp,
-        modifier = modifier,
-        panel = {
+        isStart,
+        if (isOverlay) 0.dp else shownWidth + if (hasHandle) HANDLE_WIDTH_DP.dp else 0.dp,
+        modifier,
+        {
             PanelBox(
-                shownWidth = shownWidth,
-                fullWidth = draggedWidth,
-                isStart = isStart,
-                isOverlay = isOverlay && isPanelVisible,
-                panel = panel
+                shownWidth,
+                draggedWidth,
+                isStart,
+                isOverlay && isPanelVisible,
+                panel
             )
         },
-        content = content,
-        handle = handle.takeIf { hasHandle }
+        content,
+        handle.takeIf { hasHandle }
     )
 }
 
@@ -151,27 +151,27 @@ private fun SplitLayout(
     content: @Composable () -> Unit,
     handle: Modifier?
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         Box(
-            modifier = Modifier.fillMaxSize().padding(
-                start = if (isStart) docked else 0.dp,
+            Modifier.fillMaxSize().padding(
+                if (isStart) docked else 0.dp,
                 end = if (isStart) 0.dp else docked
             )
         ) { content() }
 
         Row(
-            modifier = Modifier
+            Modifier
                 .fillMaxHeight()
-                .align(alignment = if (isStart) Alignment.TopStart else Alignment.TopEnd)
+                .align(if (isStart) Alignment.TopStart else Alignment.TopEnd)
         ) {
             if (!isStart) {
-                handle?.let { ResizeHandle(modifier = it) }
+                handle?.let { ResizeHandle(it) }
             }
 
             panel()
 
             if (isStart) {
-                handle?.let { ResizeHandle(modifier = it) }
+                handle?.let { ResizeHandle(it) }
             }
         }
     }
@@ -201,9 +201,9 @@ private fun PanelBox(
                 val x = if (isStart) size.width - line else 0f
 
                 drawRect(
-                    color = edge,
-                    topLeft = Offset(x = x, y = 0f),
-                    size = Size(width = line, height = size.height)
+                    edge,
+                    Offset(x, 0f),
+                    Size(line, size.height)
                 )
             }
     } else {
@@ -211,34 +211,34 @@ private fun PanelBox(
     }
 
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = shownWidth)
             .fillMaxHeight()
-            .then(other = floating)
+            .then(floating)
             .clipToBounds(),
-        contentAlignment = if (isStart) Alignment.TopEnd else Alignment.TopStart
+        if (isStart) Alignment.TopEnd else Alignment.TopStart
     ) {
-        Box(modifier = Modifier.requiredWidth(width = fullWidth).fillMaxHeight()) { panel() }
+        Box(Modifier.requiredWidth(fullWidth).fillMaxHeight()) { panel() }
     }
 }
 
 @Composable
 private fun ResizeHandle(modifier: Modifier) {
     Box(
-        modifier = modifier
+        modifier
             .width(width = HANDLE_WIDTH_DP.dp)
             .fillMaxHeight()
             // The panes' surface, so the handle reads as their hairline and not as a gap down to the window's
             // background.
             .background(color = MaterialTheme.colorScheme.surface)
-            .pointerHoverIcon(icon = LocalResizePointerIcon.current),
-        contentAlignment = Alignment.Center
+            .pointerHoverIcon(LocalResizePointerIcon.current),
+        Alignment.Center
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .width(width = NotekeaDimensions.BorderWidth)
                 .fillMaxHeight()
-                .background(color = MaterialTheme.colorScheme.outline)
+                .background(MaterialTheme.colorScheme.outline)
         )
     }
 }
@@ -251,18 +251,19 @@ private fun SplitPanePreviewFrame(
 ) {
     NotekeaPreviewThemes {
         NotekeaSplitPane(
-            panelWidth = PREVIEW_PANEL_WIDTH_DP.dp,
-            onPanelWidthChange = {},
-            isPanelVisible = isPanelVisible,
-            minPanelWidth = PREVIEW_PANEL_WIDTH_DP.dp,
-            maxPanelWidth = PREVIEW_WIDTH_DP.dp,
-            panel = { Text(text = PREVIEW_PANEL) },
-            content = { Text(text = PREVIEW_CONTENT) },
-            modifier = Modifier.width(
-                width = PREVIEW_WIDTH_DP.dp
-            ).height(height = PREVIEW_HEIGHT_DP.dp),
-            panelSide = panelSide,
-            isOverlay = isOverlay
+            PREVIEW_PANEL_WIDTH_DP.dp,
+            {},
+            isPanelVisible,
+            PREVIEW_PANEL_WIDTH_DP.dp,
+            PREVIEW_WIDTH_DP.dp,
+            { Text(PREVIEW_PANEL) },
+            { Text(PREVIEW_CONTENT) },
+            Modifier
+                .width(
+                    width = PREVIEW_WIDTH_DP.dp
+                ).height(PREVIEW_HEIGHT_DP.dp),
+            panelSide,
+            isOverlay
         )
     }
 }
@@ -276,7 +277,7 @@ private fun NotekeaSplitPanePreview() {
 @Preview
 @Composable
 private fun NotekeaSplitPaneHiddenPanelPreview() {
-    SplitPanePreviewFrame(isPanelVisible = false)
+    SplitPanePreviewFrame(false)
 }
 
 @Preview

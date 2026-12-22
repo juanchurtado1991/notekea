@@ -15,7 +15,8 @@ import app.notekea.chat.domain.turn.TurnState
 internal object WaitingChanges {
     /** What the model is told when the turn proposes without a change the card before it held, else null. */
     fun heldOf(state: TurnState): String? {
-        val changes = state.turn.work.changes.map { Said.of(change = it, state = state) }
+        val changes = state.turn.work.changes
+            .map { Said.of(it, state) }
 
         val asked = state.context.waiting.filter {
             it.kind in KINDS
@@ -24,7 +25,7 @@ internal object WaitingChanges {
         // One written otherwise stands for the one it puts right: lost is what neither the proposal says nor a change
         // of its kind to its note takes the place of.
         val lost = asked
-            .groupBy { Said.of(step = it).place }
+            .groupBy { Said.of(it).place }
             .flatMap { (place, steps) ->
                 val there = changes.filter { it.place == place }
 
@@ -38,12 +39,14 @@ internal object WaitingChanges {
                     }
                 }
 
-                missing.drop(n = corrected)
+                missing.drop(corrected)
             }
 
         if (lost.isEmpty()) return null
 
-        return "(Not done: the card this one replaces also holds ${lost.joinToString(separator = "; ") { saidOf(it) }}. " +
+        return "(Not done: the card this one replaces also holds ${lost.joinToString(
+            "; "
+        ) { saidOf(it) }}. " +
             "Add it too, unless the newest message takes it back; then call ${ProposeTool.NAME}.)"
     }
 
@@ -55,12 +58,12 @@ internal object WaitingChanges {
     ) {
         companion object {
             fun of(step: ActionStep): Said = Said(
-                place = placeOf(
-                    kind = step.kind,
-                    notes = step.notes.map { it.value },
-                    property = step.property
+                placeOf(
+                    step.kind,
+                    step.notes.map { it.value },
+                    step.property
                 ),
-                text = (step.tag ?: step.text ?: step.line).orEmpty().trim()
+                (step.tag ?: step.text ?: step.line).orEmpty().trim()
             )
 
             fun of(change: PlannedStep, state: TurnState): Said {
@@ -68,14 +71,15 @@ internal object WaitingChanges {
                 val written = listOf(ActionField.TAG, ActionField.TEXT, ActionField.LINE)
 
                 return Said(
-                    place = placeOf(
-                        kind = change.kind,
-                        notes = named.mapNotNull { state.turn.noteNamed(name = it)?.value },
-                        property = change[ActionField.PROPERTY]
+                    placeOf(
+                        change.kind,
+                        named.mapNotNull { state.turn.noteNamed(it)?.value },
+                        change[ActionField.PROPERTY]
                     ),
-                    text = written.firstNotNullOfOrNull {
-                        change[it]
-                    }.orEmpty()
+                    written
+                        .firstNotNullOfOrNull {
+                            change[it]
+                        }.orEmpty()
                 )
             }
 
@@ -83,8 +87,7 @@ internal object WaitingChanges {
                 kind: ActionKind,
                 notes: List<String>,
                 property: String?
-            ): List<String> =
-                listOf(kind.written, property.orEmpty().lowercase()) + notes.distinct().sorted()
+            ): List<String> = listOf(kind.written, property.orEmpty().lowercase()) + notes.distinct().sorted()
         }
     }
 

@@ -23,11 +23,11 @@ internal data class VideoBitrate(
         private const val MIN_VIDEO_KBPS = 100L
 
         fun of(seconds: Double, maxBytes: Long): VideoBitrate {
-            val length = seconds.coerceAtLeast(minimumValue = 1.0)
+            val length = seconds.coerceAtLeast(1.0)
             val totalKbps = (maxBytes * BITS_PER_BYTE * SHARE / length / KILO).toLong()
 
             val audio = if (totalKbps < LOW_TOTAL_KBPS) LOW_AUDIO_KBPS else AUDIO_KBPS
-            val video = (totalKbps - audio).coerceAtLeast(minimumValue = MIN_VIDEO_KBPS)
+            val video = (totalKbps - audio).coerceAtLeast(MIN_VIDEO_KBPS)
 
             val height = when {
                 video < SD_KBPS -> SD_HEIGHT
@@ -35,7 +35,7 @@ internal data class VideoBitrate(
                 else -> null
             }
 
-            return VideoBitrate(videoKbps = video, audioKbps = audio, maxHeight = height)
+            return VideoBitrate(video, audio, height)
         }
     }
 }

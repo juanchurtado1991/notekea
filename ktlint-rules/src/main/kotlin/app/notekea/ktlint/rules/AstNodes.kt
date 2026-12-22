@@ -39,7 +39,7 @@ internal val commentTypes = setOf(
     EOL_COMMENT,
     KDOC
 )
-private val callbackName = Regex(pattern = "on[A-Z0-9]\\w*")
+private val callbackName = Regex("on[A-Z0-9]\\w*")
 private val conditionTypes = setOf(
     CONDITION,
     LOOP_RANGE,
@@ -56,7 +56,7 @@ private val logicalOperators = setOf(
     OROR
 )
 
-internal fun ASTNode.ancestors(): Sequence<ASTNode> = generateSequence(seed = treeParent) {
+internal fun ASTNode.ancestors(): Sequence<ASTNode> = generateSequence(treeParent) {
     it.treeParent
 }
 
@@ -64,11 +64,11 @@ internal fun ASTNode.codeChildren(): List<ASTNode> = getChildren(null).filter {
     it.elementType != WHITE_SPACE && it.elementType !in commentTypes
 }
 
-internal fun ASTNode.firstLeaf(): ASTNode = generateSequence(seed = this) {
+internal fun ASTNode.firstLeaf(): ASTNode = generateSequence(this) {
     it.firstChildNode
 }.last()
 
-internal fun ASTNode.lastLeaf(): ASTNode = generateSequence(seed = this) { it.lastChildNode }.last()
+internal fun ASTNode.lastLeaf(): ASTNode = generateSequence(this) { it.lastChildNode }.last()
 
 internal fun ASTNode.previousLeaf(): ASTNode? {
     val withPrevious = generateSequence(seed = this) { it.treeParent }.firstOrNull {
@@ -87,7 +87,7 @@ internal fun ASTNode.startsLine(): Boolean = firstLeaf().previousLeaf()?.isLineB
 internal fun ASTNode.lineIndent(): String {
     val lineBreak = generateSequence(seed = firstLeaf().previousLeaf()) { it.previousLeaf() }
         .firstOrNull { it.isLineBreak() }
-    return lineBreak?.text?.substringAfterLast(delimiter = LINE_BREAK).orEmpty()
+    return lineBreak?.text?.substringAfterLast(LINE_BREAK).orEmpty()
 }
 
 internal fun ASTNode.isInsideString(): Boolean = ancestors().any {
@@ -110,11 +110,11 @@ internal fun ASTNode.logicalOperators(): List<ASTNode> = getChildren(null).flatM
 internal fun ASTNode.isCallbackLambda(): Boolean {
     val argument = treeParent?.treeParent?.takeIf { it.elementType == VALUE_ARGUMENT }
     val name = argument?.findChildByType(VALUE_ARGUMENT_NAME)?.text.orEmpty()
-    return callbackName.matches(input = name)
+    return callbackName.matches(name)
 }
 
 /** The root of the file's tree. */
-internal fun ASTNode.fileNode(): ASTNode = generateSequence(seed = this) { it.treeParent }.last()
+internal fun ASTNode.fileNode(): ASTNode = generateSequence(this) { it.treeParent }.last()
 
 /** The length the node's line has up to and including the node's last character. */
 internal fun ASTNode.lineLengthUpToEnd(): Int {
@@ -124,10 +124,10 @@ internal fun ASTNode.lineLengthUpToEnd(): Int {
         (
             text.lastIndexOf(
                 string = LINE_BREAK,
-                startIndex = (end - 1).coerceAtLeast(minimumValue = 0)
+                startIndex = (end - 1).coerceAtLeast(0)
             ) +
                 1
-            )
+        )
 }
 
 /** The length of the node's first line before the node starts. */
@@ -136,7 +136,7 @@ internal fun ASTNode.lineLengthBefore(): Int = firstLeaf().lineLengthUpToEnd() -
 /** The text that follows the node on the line it ends on. */
 internal fun ASTNode.restOfLine(): String {
     val end = startOffset + textLength
-    return fileNode().text.substring(startIndex = end).substringBefore(delimiter = LINE_BREAK)
+    return fileNode().text.substring(startIndex = end).substringBefore(LINE_BREAK)
 }
 
 /**
@@ -166,7 +166,7 @@ internal fun codeLineCount(text: String): Int = text
 
 /** Puts the node at the start of a new line indented by [indent]. */
 internal fun ASTNode.moveToNewLine(indent: String) {
-    setWhiteSpaceBefore(text = LINE_BREAK + indent)
+    setWhiteSpaceBefore(LINE_BREAK + indent)
 }
 
 /** Joins the node to what stands before it, leaving [text] between them (nothing by default). */

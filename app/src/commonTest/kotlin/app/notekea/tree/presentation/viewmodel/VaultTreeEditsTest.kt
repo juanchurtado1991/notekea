@@ -34,27 +34,27 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
                 viewModel.effects.collect { effects += it }
             }
 
-            viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(ROADMAP)))
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path(ROADMAP)))
             advanceUntilIdle()
             runCurrent()
             effects.clear()
 
-            viewModel.onIntent(intent = VaultTreeIntent.OnNewNoteFromTemplateClick)
-            viewModel.onIntent(intent = fromTemplate())
+            viewModel.onIntent(VaultTreeIntent.OnNewNoteFromTemplateClick)
+            viewModel.onIntent(fromTemplate())
             advanceUntilIdle()
             runCurrent()
             contents.texts[path("$PROJECTS/Kickoff.md")] = ""
-            viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "Kickoff"))
-            viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+            viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Kickoff"))
+            viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf(
-                    VaultTreeEffect.ChooseTemplate(folder = path(PROJECTS)),
-                    VaultTreeEffect.OpenEntry(path = path("$PROJECTS/Untitled.md")),
+                listOf(
+                    VaultTreeEffect.ChooseTemplate(path(PROJECTS)),
+                    VaultTreeEffect.OpenEntry(path("$PROJECTS/Untitled.md")),
                     "# Kickoff\n2026-10-27\n"
                 ),
-                actual = effects.take(n = 2) + contents.texts[path("$PROJECTS/Kickoff.md")]
+                effects.take(n = 2) + contents.texts[path("$PROJECTS/Kickoff.md")]
             )
         }
 
@@ -64,15 +64,14 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             contents.texts[path(MEETING_TEMPLATE)] = "# {{title}}\n"
             val viewModel = startedViewModel()
 
-            viewModel.onIntent(intent = fromTemplate())
+            viewModel.onIntent(fromTemplate())
             advanceUntilIdle()
             contents.texts[path("$PROJECTS/Untitled.md")] = ""
-            viewModel.onIntent(intent = VaultTreeIntent.OnRenameCancel)
+            viewModel.onIntent(VaultTreeIntent.OnRenameCancel)
             advanceUntilIdle()
 
             assertEquals(
-                expected = null to "# Untitled\n",
-                actual =
+                null to "# Untitled\n",
                 viewModel.state.value.renaming to contents.texts[path("$PROJECTS/Untitled.md")]
             )
         }
@@ -81,72 +80,71 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     @Test
     fun `a tree read before a rename does not bring the old name back`() = runTreeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "Start here"))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
         // The scan still lists the old name: it began before the rename reached the disk.
-        watcher.emit(change = VaultChange.Overflow)
+        watcher.emit(VaultChange.Overflow)
         advanceUntilIdle()
 
         val names = viewModel.state.value.tree.notes.keys
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(path("Start here.md") in names, path(WELCOME) in names)
+            listOf(true, false),
+            listOf(path("Start here.md") in names, path(WELCOME) in names)
         )
     }
 
     @Test
     fun `confirming a rename twice at once moves the entry once`() = runTreeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "Start here"))
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
 
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(path(WELCOME) to path("Start here.md")),
-            actual = operations.moves
+            listOf(path(WELCOME) to path("Start here.md")),
+            operations.moves
         )
 
         assertEquals(
-            expected = path("Start here.md") to null,
-            actual = viewModel.state.value.selectedPath to viewModel.state.value.renaming
+            path("Start here.md") to null,
+            viewModel.state.value.selectedPath to viewModel.state.value.renaming
         )
     }
 
     @Test
-    fun `a second rename goes on while the links of the first are still being updated`() =
-        runTreeTest {
-            contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
-            val viewModel = startedViewModel()
-            val slowDisk = CompletableDeferred<Unit>()
-            contents.readGate = slowDisk
+    fun `a second rename goes on while the links of the first are still being updated`() = runTreeTest {
+        contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
+        val viewModel = startedViewModel()
+        val slowDisk = CompletableDeferred<Unit>()
+        contents.readGate = slowDisk
 
-            rename(viewModel = viewModel, from = WELCOME, to = "Start here")
+        rename(viewModel, WELCOME, "Start here")
 
-            rename(viewModel = viewModel, from = ROADMAP, to = "Plan")
+        rename(viewModel, ROADMAP, "Plan")
 
-            val renamed = operations.moves.map { it.second }
-            slowDisk.complete(value = Unit)
-            advanceUntilIdle()
+        val renamed = operations.moves.map { it.second }
+        slowDisk.complete(Unit)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf(path("Start here.md"), path("$PROJECTS/Plan.md")) to null,
-                actual = renamed to viewModel.state.value.renaming
-            )
-        }
+        assertEquals(
+            listOf(path("Start here.md"), path("$PROJECTS/Plan.md")) to null,
+            renamed to viewModel.state.value.renaming
+        )
+    }
 
     @Test
     fun `a note renamed while the links are updated still gets its link`() = runTreeTest {
         operations.onMove = { from, to ->
             contents
                 .texts
-                .remove(key = from)
+                .remove(from)
                 ?.let { contents.texts[to] = it }
         }
 
@@ -155,16 +153,16 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         val slowDisk = CompletableDeferred<Unit>()
         contents.readGate = slowDisk
 
-        rename(viewModel = viewModel, from = WELCOME, to = "Start here")
+        rename(viewModel, WELCOME, "Start here")
 
-        rename(viewModel = viewModel, from = ROADMAP, to = "Plan")
+        rename(viewModel, ROADMAP, "Plan")
 
-        slowDisk.complete(value = Unit)
+        slowDisk.complete(Unit)
         advanceUntilIdle()
 
         assertEquals(
-            expected = "Begin with [[Start here]].",
-            actual = contents.texts[path("$PROJECTS/Plan.md")]
+            "Begin with [[Start here]].",
+            contents.texts[path("$PROJECTS/Plan.md")]
         )
     }
 
@@ -172,19 +170,19 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     fun `a rename says which notes its link update rewrote`() = runTreeTest {
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
-        val effects = effectsOf(viewModel = viewModel)
+        val effects = effectsOf(viewModel)
 
-        rename(viewModel = viewModel, from = WELCOME, to = "Start here")
+        rename(viewModel, WELCOME, "Start here")
 
         advanceUntilIdle()
         runCurrent()
 
         assertEquals(
-            expected = VaultTreeEffect.LinksRewritten(
-                notes = listOf(path(ROADMAP)),
-                originals = mapOf(path(ROADMAP) to "Begin with [[Welcome]].")
+            VaultTreeEffect.LinksRewritten(
+                listOf(path(ROADMAP)),
+                mapOf(path(ROADMAP) to "Begin with [[Welcome]].")
             ),
-            actual = effects.filterIsInstance<VaultTreeEffect.LinksRewritten>().single()
+            effects.filterIsInstance<VaultTreeEffect.LinksRewritten>().single()
         )
     }
 
@@ -193,151 +191,147 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         contents.texts[path("Start here.md")] = ""
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "Start here"))
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
 
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
         assertEquals(
-            expected =
             "Begin with [[Start here]]." to TreeNotice.LinksUpdated(
-                notes = listOf("Roadmap"),
-                skippedCount = 0
+                listOf("Roadmap"),
+                0
             ),
-            actual = contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice
+            contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice
         )
     }
 
     @Test
-    fun `a shown links notice never blocks the next rename, its links or its notice`() =
-        runTreeTest {
-            contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
-            val viewModel = startedViewModel()
+    fun `a shown links notice never blocks the next rename, its links or its notice`() = runTreeTest {
+        contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
+        val viewModel = startedViewModel()
 
-            rename(viewModel = viewModel, from = WELCOME, to = "Start here")
+        rename(viewModel, WELCOME, "Start here")
 
-            val first = viewModel.state.value.notice
+        val first = viewModel.state.value.notice
 
-            rename(viewModel = viewModel, from = "Start here.md", to = "Begin")
+        rename(viewModel, "Start here.md", "Begin")
 
-            assertEquals(
-                expected = Triple(
-                    TreeNotice.LinksUpdated(notes = listOf("Roadmap"), skippedCount = 0),
-                    "Begin with [[Begin]].",
-                    TreeNotice.LinksUpdated(notes = listOf("Roadmap"), skippedCount = 0)
-                ),
-                actual = Triple(
-                    first,
-                    contents.texts.getValue(path(ROADMAP)),
-                    viewModel.state.value.notice
-                )
+        assertEquals(
+            Triple(
+                TreeNotice.LinksUpdated(listOf("Roadmap"), 0),
+                "Begin with [[Begin]].",
+                TreeNotice.LinksUpdated(listOf("Roadmap"), 0)
+            ),
+            Triple(
+                first,
+                contents.texts.getValue(path(ROADMAP)),
+                viewModel.state.value.notice
             )
-        }
+        )
+    }
 
     @Test
     fun `renaming a note nothing links to changes no other note and says nothing`() = runTreeTest {
         contents.texts[path(ROADMAP)] = "No links here."
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "Start here"))
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
 
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
         assertEquals(
-            expected = "No links here." to null,
-            actual = contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice
+            "No links here." to null,
+            contents.texts.getValue(path(ROADMAP)) to viewModel.state.value.notice
         )
     }
 
     @Test
     fun `a rename in the tree tells the editor where the note went`() = runTreeTest {
         val viewModel = startedViewModel()
-        val effects = effectsOf(viewModel = viewModel)
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "Start here"))
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Start here"))
 
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
         runCurrent()
 
         assertEquals(
-            expected = listOf<VaultTreeEffect>(
-                VaultTreeEffect.EntryRenamed(from = path(WELCOME), to = path("Start here.md"))
+            listOf<VaultTreeEffect>(
+                VaultTreeEffect.EntryRenamed(path(WELCOME), path("Start here.md"))
             ),
-            actual = effects
+            effects
         )
     }
 
     @Test
-    fun `a rename from the editor selects the note at its new path and reports the links`() =
-        runTreeTest {
-            val viewModel = startedViewModel()
-            viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(WELCOME)))
+    fun `a rename from the editor selects the note at its new path and reports the links`() = runTreeTest {
+        val viewModel = startedViewModel()
+        viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
 
-            viewModel.onIntent(
-                intent = VaultTreeIntent.OnEntryRenamed(
-                    from = path(WELCOME),
-                    to = path("Start here.md"),
-                    links = LinkUpdateResult(
-                        updated = listOf(path(ROADMAP), path("Ideas/Plan.md")),
-                        skipped = emptyList()
-                    )
+        viewModel.onIntent(
+            VaultTreeIntent.OnEntryRenamed(
+                path(WELCOME),
+                path("Start here.md"),
+                LinkUpdateResult(
+                    listOf(path(ROADMAP), path("Ideas/Plan.md")),
+                    emptyList()
                 )
             )
+        )
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            assertEquals(
-                expected =
-                path("Start here.md") to TreeNotice.LinksUpdated(
-                    notes = listOf("Plan", "Roadmap"),
-                    skippedCount = 0
-                ),
-                actual = viewModel.state.value.selectedPath to viewModel.state.value.notice
-            )
+        assertEquals(
+            path("Start here.md") to TreeNotice.LinksUpdated(
+                listOf("Plan", "Roadmap"),
+                0
+            ),
+            viewModel.state.value.selectedPath to viewModel.state.value.notice
+        )
 
-            assertTrue(actual = path("Start here.md") in viewModel.state.value.tree.notes)
-        }
+        assertTrue(path("Start here.md") in viewModel.state.value.tree.notes)
+    }
 
     @Test
     fun `a refused name stays in the field with its reason`() = runTreeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = "a/b"))
+        viewModel.onIntent(VaultTreeIntent.OnRenameRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("a/b"))
 
-        viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
         advanceUntilIdle()
 
         assertEquals(
-            expected = RenameDraft(
-                path = path(WELCOME),
-                text = "a/b",
-                error = NotesError.InvalidName
+            RenameDraft(
+                path(WELCOME),
+                "a/b",
+                NotesError.InvalidName
             ),
-            actual = viewModel.state.value.renaming
+            viewModel.state.value.renaming
         )
     }
 
     @Test
     fun `deleting asks first, then trashes the entry and tells where it went`() = runTreeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest())
+        viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest())
         val asking = viewModel.state.value.pendingDelete
 
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(path(WELCOME), path(WELCOME)),
-            actual = asking + trash.trashed
+            listOf(path(WELCOME), path(WELCOME)),
+            asking + trash.trashed
         )
 
         assertEquals(
-            expected = TreeNotice.MovedToVaultTrash(name = "Welcome"),
-            actual = viewModel.state.value.notice
+            TreeNotice.MovedToVaultTrash("Welcome"),
+            viewModel.state.value.notice
         )
     }
 
@@ -345,30 +339,30 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     @Test
     fun `a delete confirmed twice trashes the entry once`() = runTreeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(path(WELCOME)),
-            actual = trash.trashed.toList()
+            listOf(path(WELCOME)),
+            trash.trashed.toList()
         )
     }
 
     @Test
     fun `a cancelled delete trashes nothing`() = runTreeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(WELCOME)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteCancel)
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
+        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(WELCOME)))
+        viewModel.onIntent(VaultTreeIntent.OnDeleteCancel)
+        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(expected = emptyList(), actual = trash.trashed)
+        assertEquals(emptyList(), trash.trashed)
 
         assertEquals(
-            expected = TrashLocation.VAULT_TRASH_FOLDER,
-            actual = (trash.outcome as Outcome.Success).value
+            TrashLocation.VAULT_TRASH_FOLDER,
+            (trash.outcome as Outcome.Success).value
         )
     }
 
@@ -376,53 +370,53 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
     fun `a note or folder created while the sidebar is hidden shows it, with the new name ready to type`() =
         runTreeTest {
             val viewModel = startedViewModel()
-            viewModel.onIntent(intent = VaultTreeIntent.OnSidebarToggle)
+            viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
             val hidden = viewModel.state.value.isSidebarCollapsed
 
             viewModel.onIntent(
-                intent = VaultTreeIntent.OnNewFolderClick(baseName = "Untitled folder")
+                VaultTreeIntent.OnNewFolderClick("Untitled folder")
             )
 
             advanceUntilIdle()
 
             assertEquals(
-                expected = Triple(true, false, path("Untitled folder")),
-                actual = Triple(
+                Triple(true, false, path("Untitled folder")),
+                Triple(
                     hidden,
                     viewModel.state.value.isSidebarCollapsed,
-                    viewModel.state.value.renaming?.path
+                    viewModel.state.value.renaming
+                        ?.path
                 )
             )
         }
 
     @Test
-    fun `a file opens with its app, a failure is shown, and a deletion is told to the tabs`() =
-        runTreeTest {
-            scanner.addAttachment(file = file(path = PLATE))
-            scanner.addAttachment(file = file(path = MENU))
-            val viewModel = startedViewModel()
-            val effects = effectsOf(viewModel = viewModel)
+    fun `a file opens with its app, a failure is shown, and a deletion is told to the tabs`() = runTreeTest {
+        scanner.addAttachment(file(PLATE))
+        scanner.addAttachment(file(MENU))
+        val viewModel = startedViewModel()
+        val effects = effectsOf(viewModel)
 
-            viewModel.onIntent(intent = VaultTreeIntent.OnFileOpen(path = path(MENU)))
-            advanceUntilIdle()
-            opener.failure = NotesError.OpenFailed(path = PLATE)
-            viewModel.onIntent(intent = VaultTreeIntent.OnFileOpen(path = path(PLATE)))
-            viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(MENU)))
-            viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
-            advanceUntilIdle()
-            runCurrent()
+        viewModel.onIntent(VaultTreeIntent.OnFileOpen(path(MENU)))
+        advanceUntilIdle()
+        opener.failure = NotesError.OpenFailed(PLATE)
+        viewModel.onIntent(VaultTreeIntent.OnFileOpen(path(PLATE)))
+        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(MENU)))
+        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
+        advanceUntilIdle()
+        runCurrent()
 
-            assertEquals(
-                expected = Triple(
-                    listOf(path(MENU)),
-                    NotesError.OpenFailed(path = PLATE),
-                    listOf<VaultTreeEffect>(VaultTreeEffect.EntryDeleted(path = path(MENU)))
-                ),
-                actual = Triple(
-                    opener.opened.toList(),
-                    viewModel.state.value.actionError,
-                    effects.toList()
-                )
+        assertEquals(
+            Triple(
+                listOf(path(MENU)),
+                NotesError.OpenFailed(PLATE),
+                listOf<VaultTreeEffect>(VaultTreeEffect.EntryDeleted(path(MENU)))
+            ),
+            Triple(
+                opener.opened.toList(),
+                viewModel.state.value.actionError,
+                effects.toList()
             )
-        }
+        )
+    }
 }

@@ -19,59 +19,59 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChatMemoryStepTest {
     private fun ComposeUiTest.show(onForget: () -> Unit) = setContent {
-        NotekeaTheme(darkTheme = false) { ChatMemoryStep(text = LINE, onForget = onForget) }
+        NotekeaTheme(false) { ChatMemoryStep(LINE, onForget) }
     }
 
     @Test
     fun `the keyboard's focus on the line shows Forget, which forgets it`() = runComposeUiTest {
         var forgotten = 0
 
-        show(onForget = {
+        show({
             forgotten++
         })
 
-        onNodeWithText(text = FORGET).assertDoesNotExist()
-        onNode(matcher = canTakeFocus).performSemanticsAction(key = SemanticsActions.RequestFocus)
-        onNodeWithText(text = FORGET).performClick()
+        onNodeWithText(FORGET).assertDoesNotExist()
+        onNode(matcher = canTakeFocus).performSemanticsAction(SemanticsActions.RequestFocus)
+        onNodeWithText(FORGET).performClick()
 
-        assertEquals(expected = 1, actual = forgotten)
+        assertEquals(1, forgotten)
     }
 
     @Test
     fun `a tap on the line shows Forget`() = runComposeUiTest {
-        show(onForget = {})
+        show({})
         onNodeWithText(text = LINE).performTouchInput { click() }
-        onNodeWithText(text = FORGET).assertExists()
+        onNodeWithText(FORGET).assertExists()
     }
 
     @Test
     fun `a screen reader gets Forget as an action of the line`() = runComposeUiTest {
         var forgotten = 0
 
-        show(onForget = {
+        show({
             forgotten++
         })
 
         val actions = onNode(matcher = hasForget)
             .fetchSemanticsNode()
             .config
-            .getOrNull(key = SemanticsActions.CustomActions)
+            .getOrNull(SemanticsActions.CustomActions)
             .orEmpty()
 
         runOnIdle {
             actions.first { it.label == FORGET }.action()
         }
 
-        assertEquals(expected = 1, actual = forgotten)
+        assertEquals(1, forgotten)
     }
 
     private companion object {
         const val LINE = "From your memory: \"Laura\" is [[Laura Castro]]"
         const val FORGET = "Forget"
 
-        val canTakeFocus = SemanticsMatcher.keyIsDefined(key = SemanticsActions.RequestFocus)
+        val canTakeFocus = SemanticsMatcher.keyIsDefined(SemanticsActions.RequestFocus)
 
-        val hasForget = SemanticsMatcher(description = "has the action $FORGET") { node ->
+        val hasForget = SemanticsMatcher("has the action $FORGET") { node ->
             node
                 .config
                 .getOrNull(key = SemanticsActions.CustomActions)

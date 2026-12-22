@@ -22,26 +22,26 @@ class SyncSafetyTest {
     fun `a name already taken gives the next free one beside it, a free one itself`() {
         val folder = Files.createTempDirectory("notekea-free")
         val mine = folder.resolve("Plan (mine).md")
-        val free = FreeFile.beside(file = mine.toFile()).name
+        val free = FreeFile.beside(mine.toFile()).name
         mine.createFile()
-        val second = FreeFile.beside(file = mine.toFile()).name
+        val second = FreeFile.beside(mine.toFile()).name
         folder.resolve(second).createFile()
 
         assertEquals(
-            expected = listOf("Plan (mine).md", "Plan (mine) 2.md", "Plan (mine) 3.md"),
-            actual = listOf(free, second, FreeFile.beside(file = mine.toFile()).name)
+            listOf("Plan (mine).md", "Plan (mine) 2.md", "Plan (mine) 3.md"),
+            listOf(free, second, FreeFile.beside(mine.toFile()).name)
         )
     }
 
     @Test
     fun `an error never shows the token an address was written with`() {
         val error = JGitErrors.of(
-            throwable = IllegalStateException("https://ghp_secret123@github.com/me/notes.git: not found")
+            IllegalStateException("https://ghp_secret123@github.com/me/notes.git: not found")
         )
 
         assertEquals(
-            expected = SyncError.Failed(message = "https://github.com/me/notes.git: not found"),
-            actual = error
+            SyncError.Failed("https://github.com/me/notes.git: not found"),
+            error
         )
     }
 
@@ -53,12 +53,12 @@ class SyncSafetyTest {
         val unreachable = File(folder, "Gone/Plan (mine).md")
 
         val isThrown = runCatching {
-            FreeFile.moveBeside(file = copy, wanted = unreachable)
+            FreeFile.moveBeside(copy, unreachable)
         }.isFailure
 
         assertEquals(
-            expected = true to "The first conflict.",
-            actual = isThrown to copy.readText()
+            true to "The first conflict.",
+            isThrown to copy.readText()
         )
     }
 
@@ -69,15 +69,15 @@ class SyncSafetyTest {
             "https://example.com/team401/notes403.git: connection reset",
             "https://example.com/me/notes.git: not authorized",
             "https://example.com/me/notes.git: git-receive-pack not permitted on 'https://example.com/me/notes.git/'"
-        ).map { JGitErrors.of(throwable = TransportException(it)) }
+        ).map { JGitErrors.of(TransportException(it)) }
 
         assertEquals(
-            expected = listOf(
-                SyncError.Failed(message = "https://example.com/team401/notes403.git: connection reset"),
+            listOf(
+                SyncError.Failed("https://example.com/team401/notes403.git: connection reset"),
                 SyncError.AuthFailed,
                 SyncError.AuthFailed
             ),
-            actual = errors
+            errors
         )
     }
 
@@ -91,21 +91,21 @@ class SyncSafetyTest {
             .setDirectory(folder)
             .call()
             .use { git ->
-                File(folder, "Big [1].mp4").writeBytes(ByteArray(size = BIG))
+                File(folder, "Big [1].mp4").writeBytes(ByteArray(BIG))
                 File(folder, "Note.md").writeText("A note.")
 
                 val left = LargeFiles.leaveOut(
-                    git = git,
-                    changed = git.status().call().untracked,
-                    maxBytes = LIMIT
+                    git,
+                    git.status().call().untracked,
+                    LIMIT
                 )
 
                 left to git.status().call().untracked
             }
 
         assertEquals(
-            expected = listOf("Big [1].mp4") to setOf("Note.md"),
-            actual = untracked
+            listOf("Big [1].mp4") to setOf("Note.md"),
+            untracked
         )
     }
 
@@ -120,7 +120,7 @@ class SyncSafetyTest {
             .setDirectory(folder)
             .call()
             .use { git ->
-                val film = File(folder, "Film.mp4").apply { writeBytes(ByteArray(size = BIG)) }
+                val film = File(folder, "Film.mp4").apply { writeBytes(ByteArray(BIG)) }
 
                 git.add().addFilepattern("Film.mp4").call()
 
@@ -132,16 +132,16 @@ class SyncSafetyTest {
                     .apply { setNewObjectId(pushed) }
                     .update()
 
-                film.writeBytes(ByteArray(size = BIG + 1))
+                film.writeBytes(ByteArray(BIG + 1))
 
                 LargeFiles.leaveOut(
-                    git = git,
-                    changed = git.status().call().modified,
-                    maxBytes = LIMIT
+                    git,
+                    git.status().call().modified,
+                    LIMIT
                 )
             }
 
-        assertEquals(expected = emptyList(), actual = left)
+        assertEquals(emptyList(), left)
     }
 
     // The code review of 2026-11-22: a note beside its conflict copy in `.trash` was a conflict
@@ -150,18 +150,17 @@ class SyncSafetyTest {
     fun `a note and its conflict copy in a hidden folder are not a conflict to settle`() {
         val folder = Files.createTempDirectory("notekea-hidden").toFile()
 
-        val files =
-            listOf("Plan.md", "Plan (conflict).md", ".trash/Old.md", ".trash/Old (conflict).md")
+        val files = listOf("Plan.md", "Plan (conflict).md", ".trash/Old.md", ".trash/Old (conflict).md")
 
         files.forEach {
             File(folder, it).apply { parentFile.mkdirs() }.writeText("A note.")
         }
 
-        val repository = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
+        val repository = JGitRepository(JvmAppDispatchers(), Clock.System)
 
         assertEquals(
-            expected = listOf(RelativePath(value = "Plan.md")),
-            actual = runBlocking { repository.conflicts(vaultPath = folder.path) }
+            listOf(RelativePath("Plan.md")),
+            runBlocking { repository.conflicts(folder.path) }
         )
     }
 

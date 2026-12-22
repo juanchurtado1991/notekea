@@ -23,12 +23,12 @@ class StepReplies {
             .takeIf { it != NOTHING_YET }
             .orEmpty()
 
-        val isLonger = results.startsWith(prefix = seen) && results.length > seen.length
+        val isLonger = results.startsWith(seen) && results.length > seen.length
 
         val reply = results
             .drop(n = seen.length)
             .trim()
-            .take(n = MOST_CHARACTERS)
+            .take(MOST_CHARACTERS)
 
         seen = results
 

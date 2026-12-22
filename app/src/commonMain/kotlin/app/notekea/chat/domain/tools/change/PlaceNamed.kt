@@ -14,17 +14,17 @@ import app.notekea.core.notes.domain.TextFolder
 internal object PlaceNamed {
     /** Whether the task names [value], the [field] of a step titled [title]. */
     fun of(field: ActionField, value: String, context: ToolContext, title: String?): Boolean {
-        val isNew = field == ActionField.FOLDER && !isKept(folder = value, context = context)
-        val isUnsaid = isNew && !isSaidAsPlace(folder = value, context = context)
+        val isNew = field == ActionField.FOLDER && !isKept(value, context)
+        val isUnsaid = isNew && !isSaidAsPlace(value, context)
         if (isUnsaid) return false
-        return ChangeMisuse.isPlaceWritten(value = value, task = context.task, title = title)
+        return ChangeMisuse.isPlaceWritten(value, context.task, title)
     }
 
     private fun isKept(folder: String, context: ToolContext): Boolean {
-        val wanted = wantedOf(folder = folder)
+        val wanted = wantedOf(folder)
 
         return NewNotePlace.foldersOf(notes = context.notes).any { kept ->
-            listOf(kept.value, kept.name).any { it.equals(wanted, ignoreCase = true) }
+            listOf(kept.value, kept.name).any { it.equals(wanted, true) }
         }
     }
 
@@ -34,12 +34,12 @@ internal object PlaceNamed {
         val place = context.reading?.place ?: return true
 
         val answers = context.task.substringAfter(
-            delimiter = PastedText.ASKED_BACK,
-            missingDelimiterValue = ""
+            PastedText.ASKED_BACK,
+            ""
         )
 
-        val said = TextFolder.fold(text = "$place\n$answers")
-        return TextFolder.fold(text = wantedOf(folder = folder)) in said
+        val said = TextFolder.fold("$place\n$answers")
+        return TextFolder.fold(text = wantedOf(folder)) in said
     }
 
     private fun wantedOf(folder: String): String = folder.trim().trim('/')

@@ -18,14 +18,14 @@ public class Suite internal constructor(
 ) {
     /** The same suite with other cases: a part of it, or the cases of one feature. */
     internal fun withCases(automated: List<AutomatedCase>, manual: List<ManualCase>): Suite = Suite(
-        appName = appName,
-        version = version,
-        language = language,
-        automated = automated,
-        manual = manual,
-        window = window,
-        dataSources = dataSources,
-        diagnostics = diagnostics,
+        appName,
+        version,
+        language,
+        automated,
+        manual,
+        window,
+        dataSources,
+        diagnostics,
         openDataHint = openDataHint,
         content = content
     )

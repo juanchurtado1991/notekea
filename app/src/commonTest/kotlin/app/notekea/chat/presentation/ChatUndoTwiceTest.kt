@@ -33,55 +33,64 @@ class ChatUndoTwiceTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"write","skill":"none"}"""
+                asked.startsWith("You say how a request") -> {
+                    """{"work":"write","skill":"none"}"""
+                }
 
-                asked.startsWith(prefix = "You work on a task in the person's notes") ->
+                asked.startsWith("You work on a task in the person's notes") -> {
                     if (calls++ == 0) CREATE else PROPOSE
+                }
 
-                else -> "A short note."
+                else -> {
+                    "A short note."
+                }
             }
         }
     }
 
     // The code review of 2026-11-22: a second Undo while the first ran undid the plan twice.
     @Test
-    fun `Undo clicked twice undoes the plan once, and the card stays undone`() =
-        runTest(testDispatcher) {
-            val viewModel = chatViewModel(
-                engine = engine,
-                store = FakeNoteContentStore(),
-                index = FakeVectorIndex(),
-                embedder = FakeTextEmbedder(),
-                runner = runner,
-                history = FakeChatHistoryStore(),
-                clipboard = FakeTextClipboard()
+    fun `Undo clicked twice undoes the plan once, and the card stays undone`() = runTest(testDispatcher) {
+        val viewModel = chatViewModel(
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            runner,
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
+        )
+
+        viewModel.onIntent(ChatIntent.OnNotesChange(emptyList()))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
+        advanceUntilIdle()
+
+        viewModel.onIntent(ChatIntent.OnQuestionChange("create a note Groceries"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
+
+        val id = viewModel.state.value.entries
+            .last()
+            .id
+
+        viewModel.onIntent(ChatIntent.OnActionConfirm(id))
+        advanceUntilIdle()
+
+        viewModel.onIntent(ChatIntent.OnActionUndo(id))
+        viewModel.onIntent(ChatIntent.OnActionUndo(id))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Any?>(1, ActionStatus.UNDONE),
+            listOf(
+                runner.undone.size,
+                viewModel.state.value.entries
+                    .last()
+                    .action
+                    ?.status
             )
-
-            viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = emptyList()))
-            viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
-            advanceUntilIdle()
-
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "create a note Groceries"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
-
-            val id = viewModel.state.value.entries.last().id
-
-            viewModel.onIntent(intent = ChatIntent.OnActionConfirm(id = id))
-            advanceUntilIdle()
-
-            viewModel.onIntent(intent = ChatIntent.OnActionUndo(id = id))
-            viewModel.onIntent(intent = ChatIntent.OnActionUndo(id = id))
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = listOf<Any?>(1, ActionStatus.UNDONE),
-                actual = listOf(
-                    runner.undone.size,
-                    viewModel.state.value.entries.last().action?.status
-                )
-            )
-        }
+        )
+    }
 
     private companion object {
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""

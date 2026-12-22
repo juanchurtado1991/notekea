@@ -30,25 +30,25 @@ import kotlin.time.Clock
 @OptIn(ExperimentalCoroutinesApi::class)
 class StudyViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
-    private val note = RelativePath(value = "Capitals.md")
+    private val note = RelativePath("Capitals.md")
     private val engine = FakeLlmEngine()
 
     // Code review of 2026-11-11: two answers in a row each rewrote the note's old text, and the first was lost.
     @Test
     fun `two answers in a row are both scheduled, with no model`() = runTest(testDispatcher) {
-        engine.readiness = Outcome.Failure(error = LlmError.NoModel)
+        engine.readiness = Outcome.Failure(LlmError.NoModel)
         val viewModel = started()
 
-        repeat(times = 2) {
-            viewModel.onIntent(intent = StudyIntent.OnReveal)
-            viewModel.onIntent(intent = StudyIntent.OnAnswer(answer = CardAnswer.GOOD))
+        repeat(2) {
+            viewModel.onIntent(StudyIntent.OnReveal)
+            viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
         }
 
         advanceUntilIdle()
 
         assertEquals(
-            expected = 2,
-            actual = store
+            2,
+            store
                 .texts
                 .getValue(note)
                 .split("<!--SR:")
@@ -60,7 +60,7 @@ class StudyViewModelTest : ViewModelTestBase() {
     @Test
     fun `an answer tells the editors the note's text before it, to carry their unsaved edits over`() =
         runTest(testDispatcher) {
-            engine.readiness = Outcome.Failure(error = LlmError.NoModel)
+            engine.readiness = Outcome.Failure(LlmError.NoModel)
             val viewModel = started()
             val effects = mutableListOf<StudyEffect>()
 
@@ -68,16 +68,16 @@ class StudyViewModelTest : ViewModelTestBase() {
                 viewModel.effects.collect { effects += it }
             }
 
-            viewModel.onIntent(intent = StudyIntent.OnReveal)
-            viewModel.onIntent(intent = StudyIntent.OnAnswer(answer = CardAnswer.GOOD))
+            viewModel.onIntent(StudyIntent.OnReveal)
+            viewModel.onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD))
             advanceUntilIdle()
             collector.cancel()
 
             assertEquals(
-                expected = listOf<StudyEffect>(
-                    StudyEffect.NoteRewritten(path = note, original = DECK)
+                listOf<StudyEffect>(
+                    StudyEffect.NoteRewritten(note, DECK)
                 ),
-                actual = effects
+                effects
             )
         }
 
@@ -92,9 +92,9 @@ class StudyViewModelTest : ViewModelTestBase() {
             val peru = viewModel.state.value
             val peruChoices = peru.choices!!
 
-            viewModel.onIntent(intent = StudyIntent.OnChoose(index = peruChoices.correct))
+            viewModel.onIntent(StudyIntent.OnChoose(peruChoices.correct))
             val chosen = viewModel.state.value
-            viewModel.onIntent(intent = StudyIntent.OnNext)
+            viewModel.onIntent(StudyIntent.OnNext)
             advanceUntilIdle()
 
             val chile = viewModel.state.value
@@ -102,18 +102,18 @@ class StudyViewModelTest : ViewModelTestBase() {
 
             val wrong = chileChoices.options.indices.first { it != chileChoices.correct }
 
-            viewModel.onIntent(intent = StudyIntent.OnChoose(index = wrong))
-            viewModel.onIntent(intent = StudyIntent.OnNext)
+            viewModel.onIntent(StudyIntent.OnChoose(wrong))
+            viewModel.onIntent(StudyIntent.OnNext)
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     listOf("Bogotá", "Lima", "Quito", "Santiago"),
                     true,
                     2,
                     listOf("250", "230")
                 ),
-                actual = listOf(
+                listOf(
                     peruChoices.options.sorted(),
                     chosen.isShown && chosen.chosen == peruChoices.correct,
                     engine.generated.size,
@@ -121,8 +121,7 @@ class StudyViewModelTest : ViewModelTestBase() {
                         .findAll(input = store.texts.getValue(note))
                         .map {
                             it.groupValues[1]
-                        }
-                        .toList()
+                        }.toList()
                 )
             )
         }
@@ -135,83 +134,83 @@ class StudyViewModelTest : ViewModelTestBase() {
                 if ("rewrite" in messages.first().text) REWRITE else WRONG_PERU
             }
 
-            val viewModel = started(deck = HARD_DECK)
+            val viewModel = started(HARD_DECK)
 
-            viewModel.onIntent(intent = StudyIntent.OnRewrite)
+            viewModel.onIntent(StudyIntent.OnRewrite)
             advanceUntilIdle()
-            val proposed = viewModel.state.value.rewrite?.question
-            viewModel.onIntent(intent = StudyIntent.OnKeepCard)
+            val proposed = viewModel.state.value.rewrite
+                ?.question
+            viewModel.onIntent(StudyIntent.OnKeepCard)
             val kept = store.texts.getValue(note)
 
-            viewModel.onIntent(intent = StudyIntent.OnRewrite)
+            viewModel.onIntent(StudyIntent.OnRewrite)
             advanceUntilIdle()
-            viewModel.onIntent(intent = StudyIntent.OnUseRewrite)
+            viewModel.onIntent(StudyIntent.OnUseRewrite)
             advanceUntilIdle()
             val shown = viewModel.state.value.current
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     "Which city is Peru's capital?",
                     HARD_DECK,
                     "$SENTENCE\n\n#flashcards\nWhich city is Peru's capital?::Lima <!--source: $SENTENCE-->",
                     "Which city is Peru's capital?",
                     true
                 ),
-                actual = listOf(proposed, kept, store.texts[note], shown?.question, shown?.isNew)
+                listOf(proposed, kept, store.texts[note], shown?.question, shown?.isNew)
             )
         }
 
     // The developer's request of 2026-12-14: the cards of the folder asked for, not the whole vault's mixed.
     @Test
-    fun `a deck chosen studies only its folder's cards, and All every one of them`() =
-        runTest(testDispatcher) {
-            engine.readiness = Outcome.Failure(error = LlmError.NoModel)
-            val kmp = RelativePath(value = "kmp/sdk/Kotlin.md")
-            val viewModel = started(others = mapOf(kmp to KMP_DECK))
-            val all = viewModel.state.value
+    fun `a deck chosen studies only its folder's cards, and All every one of them`() = runTest(testDispatcher) {
+        engine.readiness = Outcome.Failure(LlmError.NoModel)
+        val kmp = RelativePath("kmp/sdk/Kotlin.md")
+        val viewModel = started(others = mapOf(kmp to KMP_DECK))
+        val all = viewModel.state.value
 
-            viewModel.onIntent(intent = StudyIntent.OnDeckChoose(folder = RelativePath(value = "kmp")))
-            advanceUntilIdle()
-            val chosen = viewModel.state.value
+        viewModel.onIntent(StudyIntent.OnDeckChoose(RelativePath("kmp")))
+        advanceUntilIdle()
+        val chosen = viewModel.state.value
 
-            viewModel.onIntent(intent = StudyIntent.OnDeckChoose(folder = null))
-            advanceUntilIdle()
+        viewModel.onIntent(StudyIntent.OnDeckChoose(null))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    listOf("kmp" to 1, "" to 2),
-                    3,
-                    listOf(kmp),
-                    3
-                ),
-                actual = listOf(
-                    all.decks.map {
-                        it.folder.value to it.due
-                    },
-                    all.allDue,
-                    chosen.due.map { it.note },
-                    viewModel.state.value.due.size
-                )
+        assertEquals(
+            listOf<Any?>(
+                listOf("kmp" to 1, "" to 2),
+                3,
+                listOf(kmp),
+                3
+            ),
+            listOf(
+                all.decks.map {
+                    it.folder.value to it.due
+                },
+                all.allDue,
+                chosen.due.map { it.note },
+                viewModel.state.value.due.size
             )
-        }
+        )
+    }
 
     private fun TestScope.started(
         deck: String = DECK,
         others: Map<RelativePath, String> = emptyMap()
     ): StudyViewModel {
         store.texts[note] = deck
-        store.texts.putAll(from = others)
+        store.texts.putAll(others)
         store.suspendsLikeDisk = true
 
         val viewModel = StudyViewModel(
-            vaultPath = VAULT,
-            readDeck = ReadDeckUseCase(noteContentStore = store),
-            answerCard = AnswerCardUseCase(noteContentStore = store),
-            makeChoices = MakeChoicesUseCase(llmEngine = engine, reader = GhostChoicesReader()),
-            rewriteCard = RewriteCardUseCase(llmEngine = engine, reader = GhostCardsReader()),
-            replaceCard = ReplaceCardUseCase(noteContentStore = store),
-            localCalendar = FakeLocalCalendar(),
-            clock = Clock.System
+            VAULT,
+            ReadDeckUseCase(store),
+            AnswerCardUseCase(store),
+            MakeChoicesUseCase(engine, GhostChoicesReader()),
+            RewriteCardUseCase(engine, GhostCardsReader()),
+            ReplaceCardUseCase(store),
+            FakeLocalCalendar(),
+            Clock.System
         )
 
         val tagged = (listOf(note) + others.keys).map { path ->
@@ -220,8 +219,8 @@ class StudyViewModelTest : ViewModelTestBase() {
             }
         }
 
-        viewModel.onIntent(intent = StudyIntent.OnNotesChange(notes = tagged))
-        viewModel.onIntent(intent = StudyIntent.OnShownChange(isShown = true))
+        viewModel.onIntent(StudyIntent.OnNotesChange(tagged))
+        viewModel.onIntent(StudyIntent.OnShownChange(true))
         advanceUntilIdle()
 
         return viewModel
@@ -235,7 +234,6 @@ class StudyViewModelTest : ViewModelTestBase() {
         const val KMP_DECK = "#flashcards\nWhat does KMP share?::Code"
         const val HARD_DECK =
             "$SENTENCE\n\n#flashcards\nCapital of Peru::Lima <!--source: $SENTENCE--> <!--SR:!2026-11-01,1,170-->"
-        const val REWRITE =
-            "{\"cards\":[{\"question\":\"Which city is Peru's capital?\",\"answer\":\"Lima\"}]}"
+        const val REWRITE = "{\"cards\":[{\"question\":\"Which city is Peru's capital?\",\"answer\":\"Lima\"}]}"
     }
 }

@@ -50,39 +50,39 @@ internal fun FormattingGroups(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
-    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action = action)) }
+    val format = { action: FormatAction -> onIntent(EditorIntent.OnFormat(action)) }
 
     val actions = formatActions()
-    val label = stringResource(resource = Res.string.editor_toolbar_label)
+    val label = stringResource(Res.string.editor_toolbar_label)
 
     val text: @Composable RowScope.() -> Unit = {
         TextGroup(
-            actions = actions,
-            active = active,
-            platformConventions = platformConventions,
-            format = format
+            actions,
+            active,
+            platformConventions,
+            format
         )
     }
 
     val links: @Composable RowScope.() -> Unit = {
-        LinkGroup(active = active, platformConventions = platformConventions, onIntent = onIntent)
+        LinkGroup(active, platformConventions, onIntent)
     }
 
     val lists: @Composable RowScope.() -> Unit = {
-        ListGroup(actions = actions, active = active, format = format)
+        ListGroup(actions, active, format)
     }
 
     val template: @Composable RowScope.() -> Unit = {
-        TemplateButton(platformConventions = platformConventions, onIntent = onIntent)
+        TemplateButton(platformConventions, onIntent)
     }
 
     val more: @Composable RowScope.() -> Unit = {
         MoreMenu(
-            actions = actions,
-            propertyChoices = propertyChoices,
-            platformConventions = platformConventions,
-            onIntent = onIntent,
-            fit = fit
+            actions,
+            propertyChoices,
+            platformConventions,
+            onIntent,
+            fit
         )
     }
 
@@ -106,19 +106,19 @@ private fun LinkGroup(
     onIntent: (EditorIntent) -> Unit
 ) {
     ToolbarButton(
-        icon = NotekeaIcons.NoteLink,
-        label = Res.string.format_note_link,
-        onClick = { onIntent(EditorIntent.OnNoteLinkRequest) },
-        shortcutHint = platformConventions.shortcutLabel(
-            shortcut = platformConventions.noteLinkShortcut
+        NotekeaIcons.NoteLink,
+        Res.string.format_note_link,
+        { onIntent(EditorIntent.OnNoteLinkRequest) },
+        platformConventions.shortcutLabel(
+            platformConventions.noteLinkShortcut
         ),
-        isMarked = ToolbarFormat.NOTE_LINK in active
+        ToolbarFormat.NOTE_LINK in active
     )
 
     ToolbarButton(
-        icon = NotekeaIcons.Tag,
-        label = Res.string.format_tag,
-        onClick = { onIntent(EditorIntent.OnTagRequest) },
+        NotekeaIcons.Tag,
+        Res.string.format_tag,
+        { onIntent(EditorIntent.OnTagRequest) },
         isMarked = ToolbarFormat.TAG in active
     )
 }
@@ -131,16 +131,16 @@ private fun ListGroup(
     format: (FormatAction) -> Unit
 ) {
     ToolbarButton(
-        icon = NotekeaIcons.Checklist,
-        label = Res.string.format_checklist,
-        onClick = { format(actions.checklist) },
+        NotekeaIcons.Checklist,
+        Res.string.format_checklist,
+        { format(actions.checklist) },
         isMarked = ToolbarFormat.CHECKLIST in active
     )
 
     ToolbarButton(
-        icon = NotekeaIcons.BulletList,
-        label = Res.string.format_bullet_list,
-        onClick = { format(actions.bulletList) },
+        NotekeaIcons.BulletList,
+        Res.string.format_bullet_list,
+        { format(actions.bulletList) },
         isMarked = ToolbarFormat.BULLET_LIST in active
     )
 }
@@ -152,18 +152,18 @@ private fun TemplateButton(
     onIntent: (EditorIntent) -> Unit
 ) {
     ToolbarButton(
-        icon = NotekeaIcons.Template,
-        label = Res.string.format_template,
-        onClick = { onIntent(EditorIntent.OnTemplateRequest) },
-        shortcutHint = platformConventions.shortcutLabel(
-            shortcut = platformConventions.templateShortcut
+        NotekeaIcons.Template,
+        Res.string.format_template,
+        { onIntent(EditorIntent.OnTemplateRequest) },
+        platformConventions.shortcutLabel(
+            platformConventions.templateShortcut
         )
     )
 }
 
 /** [shortcut] written the way this system writes it. */
 internal fun PlatformConventions.shortcutLabel(shortcut: Shortcut): String = shortcut.label(
-    operatingSystem = operatingSystem
+    operatingSystem
 )
 
 /** Heading (a menu of six sizes), Bold and Italic. */
@@ -188,38 +188,38 @@ private fun TextGroup(
         isMarked = ToolbarFormat.HEADING in active,
         isColoredOnHover = true,
         icon = NotekeaIcons.Heading,
-        label = stringResource(resource = Res.string.format_heading),
+        label = stringResource(Res.string.format_heading),
         sections = listOf(
             actions
                 .headings
                 .zip(sizes)
                 .map { (heading, size) ->
                     NotekeaMenuItem(
-                        label = stringResource(resource = size),
-                        onClick = { format(heading) }
+                        stringResource(size),
+                        { format(heading) }
                     )
                 }
         )
     )
 
     ToolbarButton(
-        icon = NotekeaIcons.Bold,
-        label = Res.string.format_bold,
-        onClick = { format(actions.bold) },
-        shortcutHint = platformConventions.shortcutLabel(
-            shortcut = platformConventions.boldShortcut
+        NotekeaIcons.Bold,
+        Res.string.format_bold,
+        { format(actions.bold) },
+        platformConventions.shortcutLabel(
+            platformConventions.boldShortcut
         ),
-        isMarked = ToolbarFormat.BOLD in active
+        ToolbarFormat.BOLD in active
     )
 
     ToolbarButton(
-        icon = NotekeaIcons.Italic,
-        label = Res.string.format_italic,
-        onClick = { format(actions.italic) },
-        shortcutHint = platformConventions.shortcutLabel(
-            shortcut = platformConventions.italicShortcut
+        NotekeaIcons.Italic,
+        Res.string.format_italic,
+        { format(actions.italic) },
+        platformConventions.shortcutLabel(
+            platformConventions.italicShortcut
         ),
-        isMarked = ToolbarFormat.ITALIC in active
+        ToolbarFormat.ITALIC in active
     )
 }
 
@@ -228,11 +228,11 @@ private fun TextGroup(
 private fun FormattingGroupsPreview() {
     NotekeaPreviewThemes {
         FormattingGroups(
-            fit = ToolbarFit.ALL,
-            active = setOf(ToolbarFormat.BOLD),
-            propertyChoices = PropertyChoices(),
-            platformConventions = EditorPreviewData.platformConventions,
-            onIntent = {
+            ToolbarFit.ALL,
+            setOf(ToolbarFormat.BOLD),
+            PropertyChoices(),
+            EditorPreviewData.platformConventions,
+            {
             }
         )
     }

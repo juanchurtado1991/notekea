@@ -21,7 +21,7 @@ private const val PREVIEW_WIDTH_DP = 520
  */
 @Composable
 internal fun NoteDetailsPanel(state: VaultTreeState, content: @Composable () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         if (!state.isLoading) content()
     }
 }
@@ -30,11 +30,12 @@ internal fun NoteDetailsPanel(state: VaultTreeState, content: @Composable () -> 
 private fun NoteDetailsPanelPreviewFrame(state: VaultTreeState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.width(
-                width = PREVIEW_WIDTH_DP.dp
-            ).height(height = PREVIEW_HEIGHT_DP.dp)
+            Modifier
+                .width(
+                    width = PREVIEW_WIDTH_DP.dp
+                ).height(PREVIEW_HEIGHT_DP.dp)
         ) {
-            NoteDetailsPanel(state = state) { PreviewNoteContent(path = state.selectedPath) }
+            NoteDetailsPanel(state) { PreviewNoteContent(state.selectedPath) }
         }
     }
 }
@@ -42,11 +43,11 @@ private fun NoteDetailsPanelPreviewFrame(state: VaultTreeState) {
 @Preview
 @Composable
 private fun NoteDetailsPanelPreview() {
-    NoteDetailsPanelPreviewFrame(state = TreePreviewData.state())
+    NoteDetailsPanelPreviewFrame(TreePreviewData.state())
 }
 
 @Preview
 @Composable
 private fun NoteDetailsPanelSidebarHiddenPreview() {
-    NoteDetailsPanelPreviewFrame(state = TreePreviewData.state().copy(isSidebarCollapsed = true))
+    NoteDetailsPanelPreviewFrame(TreePreviewData.state().copy(isSidebarCollapsed = true))
 }

@@ -55,10 +55,10 @@ private const val PREVIEW_WIDTH_DP = 560
 private const val WARNING_ALPHA = 0.18f
 
 private val PREVIEW_CARD = StudyCard(
-    note = RelativePath(value = "Lisbon trip.md"),
-    line = 4,
-    question = "Which tram climbs to Alfama?",
-    answer = "Line 28",
+    RelativePath("Lisbon trip.md"),
+    4,
+    "Which tram climbs to Alfama?",
+    "Line 28",
     source = "The 28 tram climbs from Baixa up to Alfama, past the cathedral.",
     isOutdated = true
 )
@@ -70,20 +70,20 @@ private val PREVIEW_CARD = StudyCard(
 @Composable
 internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyIntent) -> Unit) {
     Header(
-        deck = card.note.nameWithoutExtension,
-        position = state.position,
-        sitting = state.sitting,
-        isOutdated = card.isOutdated
+        card.note.nameWithoutExtension,
+        state.position,
+        state.sitting,
+        card.isOutdated
     )
 
-    NotekeaCard(modifier = Modifier.fillMaxWidth()) {
+    NotekeaCard(Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL),
-            horizontalAlignment = Alignment.CenterHorizontally
+            Modifier.padding(NotekeaDimensions.SpacingXl),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingL),
+            Alignment.CenterHorizontally
         ) {
             Text(
-                text = card.question,
+                card.question,
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center
             )
@@ -93,9 +93,9 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
             when {
                 choices != null -> {
                     Options(
-                        choices = choices,
-                        chosen = state.chosen,
-                        onChoose = { onIntent(StudyIntent.OnChoose(index = it)) }
+                        choices,
+                        state.chosen,
+                        { onIntent(StudyIntent.OnChoose(it)) }
                     )
                 }
 
@@ -107,7 +107,7 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
                     HorizontalDivider()
 
                     Text(
-                        text = card.answer,
+                        card.answer,
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
@@ -117,15 +117,15 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
             val source = card.source
 
             if (state.isShown && source != null) {
-                Source(sentence = source, isOutdated = card.isOutdated) {
+                Source(source, card.isOutdated) {
                     if (card.isStruggling && !card.isOutdated) {
                         CardRewrite(
-                            isRewriting = state.isRewriting,
-                            isRewriteFailed = state.isRewriteFailed,
-                            onRewrite = { onIntent(StudyIntent.OnRewrite) },
-                            onUse = { onIntent(StudyIntent.OnUseRewrite) },
-                            onKeep = { onIntent(StudyIntent.OnKeepCard) },
-                            rewrite = state.rewrite
+                            state.isRewriting,
+                            state.isRewriteFailed,
+                            { onIntent(StudyIntent.OnRewrite) },
+                            { onIntent(StudyIntent.OnUseRewrite) },
+                            { onIntent(StudyIntent.OnKeepCard) },
+                            state.rewrite
                         )
                     }
                 }
@@ -133,43 +133,43 @@ internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyI
         }
     }
 
-    Buttons(state = state, onIntent = onIntent)
+    Buttons(state, onIntent)
 }
 
 @Composable
 private fun Header(deck: String, position: Int, sitting: Int, isOutdated: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.fillMaxWidth(),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+            Alignment.CenterVertically
         ) {
             Text(
-                text = deck,
+                deck,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (isOutdated) {
                 NotekeaChip(
-                    label = stringResource(resource = Res.string.study_changed),
-                    containerColor = NotekeaColors.warning.copy(alpha = WARNING_ALPHA)
+                    stringResource(Res.string.study_changed),
+                    containerColor = NotekeaColors.warning.copy(WARNING_ALPHA)
                 )
             }
 
-            Spacer(modifier = Modifier.weight(weight = 1f))
+            Spacer(Modifier.weight(1f))
 
             Text(
-                text = stringResource(Res.string.study_position, position, sitting),
+                stringResource(Res.string.study_position, position, sitting),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
         NotekeaProgressBar(
-            label = stringResource(resource = Res.string.study_progress_label),
-            fraction = (position - 1).toFloat() / sitting.coerceAtLeast(minimumValue = 1),
-            modifier = Modifier.fillMaxWidth()
+            stringResource(Res.string.study_progress_label),
+            (position - 1).toFloat() / sitting.coerceAtLeast(1),
+            Modifier.fillMaxWidth()
         )
     }
 }
@@ -179,30 +179,29 @@ private fun Header(deck: String, position: Int, sitting: Int, isOutdated: Boolea
 @Composable
 private fun Source(sentence: String, isOutdated: Boolean, below: @Composable () -> Unit) {
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = MaterialTheme.shapes.small
-            )
-            .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            ).padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = stringResource(resource = Res.string.study_source),
+            stringResource(Res.string.study_source),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
-            text = "“$sentence”",
+            "“$sentence”",
             style = MaterialTheme.typography.bodyMedium,
             fontStyle = FontStyle.Italic
         )
 
         if (isOutdated) {
             Text(
-                text = stringResource(resource = Res.string.study_outdated),
+                stringResource(Res.string.study_outdated),
                 style = MaterialTheme.typography.bodySmall,
                 color = NotekeaColors.warning
             )
@@ -214,21 +213,21 @@ private fun Source(sentence: String, isOutdated: Boolean, below: @Composable () 
 
 @Composable
 private fun Options(choices: CardChoices, chosen: Int?, onChoose: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         choices.options.forEachIndexed { index, option ->
             NotekeaChoiceRow(
-                letter = "${'A' + index}",
-                text = option,
-                state = ChoiceState.of(index = index, correct = choices.correct, chosen = chosen),
-                onClick = { onChoose(index) }
+                "${'A' + index}",
+                option,
+                ChoiceState.of(index, choices.correct, chosen),
+                { onChoose(index) }
             )
         }
 
         if (chosen != null) {
-            val isRight = choices.isCorrect(chosen = chosen)
+            val isRight = choices.isCorrect(chosen)
 
             val said = if (isRight) {
-                stringResource(resource = Res.string.study_right)
+                stringResource(Res.string.study_right)
             } else {
                 stringResource(Res.string.study_wrong, choices.options[choices.correct])
             }
@@ -236,8 +235,8 @@ private fun Options(choices: CardChoices, chosen: Int?, onChoose: (Int) -> Unit)
             val color = if (isRight) NotekeaColors.success else MaterialTheme.colorScheme.error
 
             Text(
-                text = said,
-                modifier = Modifier.fillMaxWidth(),
+                said,
+                Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = color,
                 textAlign = TextAlign.Center
@@ -248,12 +247,12 @@ private fun Options(choices: CardChoices, chosen: Int?, onChoose: (Int) -> Unit)
 
 @Composable
 private fun Making() {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-        SKELETON_WIDTHS.forEach { NotekeaSkeletonRow(widthFraction = it) }
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+        SKELETON_WIDTHS.forEach { NotekeaSkeletonRow(it) }
 
         Text(
-            text = stringResource(resource = Res.string.study_making),
-            modifier = Modifier.fillMaxWidth(),
+            stringResource(Res.string.study_making),
+            Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -264,17 +263,17 @@ private fun Making() {
 @Composable
 private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingS,
-            alignment = Alignment.CenterHorizontally
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(
+            NotekeaDimensions.SpacingS,
+            Alignment.CenterHorizontally
         )
     ) {
         when {
             state.chosen != null -> {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.study_continue),
-                    onClick = { onIntent(StudyIntent.OnNext) },
+                    stringResource(Res.string.study_continue),
+                    { onIntent(StudyIntent.OnNext) },
                     shortcutHint = "Enter"
                 )
             }
@@ -282,21 +281,21 @@ private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
             state.choices != null -> {}
 
             state.isShown -> {
-                Grades(onIntent = onIntent)
+                Grades(onIntent)
             }
 
             else -> {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.study_show),
-                    onClick = { onIntent(StudyIntent.OnReveal) },
+                    stringResource(Res.string.study_show),
+                    { onIntent(StudyIntent.OnReveal) },
                     shortcutHint = "Space"
                 )
             }
         }
 
         NotekeaButton(
-            text = stringResource(resource = Res.string.study_open_note),
-            onClick = { onIntent(StudyIntent.OnOpenNote) },
+            stringResource(Res.string.study_open_note),
+            { onIntent(StudyIntent.OnOpenNote) },
             style = NotekeaButtonStyle.TEXT
         )
     }
@@ -305,21 +304,21 @@ private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
 @Composable
 private fun Grades(onIntent: (StudyIntent) -> Unit) {
     NotekeaButton(
-        text = stringResource(resource = Res.string.study_hard),
-        onClick = { onIntent(StudyIntent.OnAnswer(CardAnswer.HARD)) },
+        stringResource(Res.string.study_hard),
+        { onIntent(StudyIntent.OnAnswer(CardAnswer.HARD)) },
         style = NotekeaButtonStyle.SECONDARY,
         shortcutHint = "1"
     )
 
     NotekeaButton(
-        text = stringResource(resource = Res.string.study_good),
-        onClick = { onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD)) },
+        stringResource(Res.string.study_good),
+        { onIntent(StudyIntent.OnAnswer(CardAnswer.GOOD)) },
         shortcutHint = "2"
     )
 
     NotekeaButton(
-        text = stringResource(resource = Res.string.study_easy),
-        onClick = { onIntent(StudyIntent.OnAnswer(CardAnswer.EASY)) },
+        stringResource(Res.string.study_easy),
+        { onIntent(StudyIntent.OnAnswer(CardAnswer.EASY)) },
         style = NotekeaButtonStyle.SECONDARY,
         shortcutHint = "3"
     )
@@ -330,17 +329,17 @@ private fun Grades(onIntent: (StudyIntent) -> Unit) {
 private fun StudyCardViewPreview() {
     NotekeaPreviewThemes {
         Column(
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingL)
         ) {
             StudyCardView(
-                state = StudyState(
-                    isLoading = false,
-                    due = listOf(PREVIEW_CARD),
+                StudyState(
+                    false,
+                    listOf(PREVIEW_CARD),
                     isMakingChoices = true
                 ),
-                card = PREVIEW_CARD,
-                onIntent = {}
+                PREVIEW_CARD,
+                {}
             )
         }
     }

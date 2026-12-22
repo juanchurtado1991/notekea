@@ -45,36 +45,34 @@ internal object RequestPrompt {
             """{"web":"","changes":[],"short":"in ten words","place":"","when":""}"""
     )
 
-    private val NAMES = AskedChange.entries.joinToString(separator = ",") { "\"${it.written}\"" }
+    private val NAMES = AskedChange.entries.joinToString(",") { "\"${it.written}\"" }
 
     private const val TEXT = "{\"type\":\"string\",\"maxLength\":$MOST_WORDS}"
 
-    val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"$WEB\":$TEXT,\"$CHANGES\":{\"type\":\"array\"," +
-            "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"$SHORT\":$TEXT,\"$PLACE\":$TEXT," +
-            "\"$WHEN\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"$PLACE\",\"$WHEN\"]}"
+    val SCHEMA = "{\"type\":\"object\",\"properties\":{\"$WEB\":$TEXT,\"$CHANGES\":{\"type\":\"array\"," +
+        "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"$SHORT\":$TEXT,\"$PLACE\":$TEXT," +
+        "\"$WHEN\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"$PLACE\",\"$WHEN\"]}"
 
     fun of(said: String): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (request, reply) ->
-            listOf(askedOf(said = request), ChatMessage(role = ChatRole.ASSISTANT, text = reply))
+            listOf(askedOf(request), ChatMessage(ChatRole.ASSISTANT, reply))
         }
 
         return listOf(
-            ChatMessage(role = ChatRole.SYSTEM, text = SYSTEM)
-        ) + shown + askedOf(said = said)
+            ChatMessage(ChatRole.SYSTEM, SYSTEM)
+        ) + shown + askedOf(said)
     }
 
     /** The longest reply to [said], a field a line: one with less room is cut before its "}", and not read. */
     fun longestOf(said: String): String {
-        val words = said.take(n = MOST_WORDS)
+        val words = said.take(MOST_WORDS)
         val change = AskedChange.entries.maxBy { it.written.length }.written
 
-        val changes =
-            List(size = MOST_CHANGES) { "    \"$change\"" }.joinToString(separator = ",\n")
+        val changes = List(size = MOST_CHANGES) { "    \"$change\"" }.joinToString(",\n")
 
         return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
             "  \"$PLACE\": \"$words\",\n  \"$WHEN\": \"$words\"\n}\n"
     }
 
-    private fun askedOf(said: String) = ChatMessage(role = ChatRole.USER, text = "Request: $said")
+    private fun askedOf(said: String) = ChatMessage(ChatRole.USER, "Request: $said")
 }

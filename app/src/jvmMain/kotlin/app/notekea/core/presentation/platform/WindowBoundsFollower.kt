@@ -38,12 +38,12 @@ fun FrameWindowScope.FollowWindowBounds(
     LaunchedEffect(state) {
         snapshotFlow {
             windowBoundsIntent(
-                placement = state.placement,
-                size = state.size,
-                position = state.position
+                state.placement,
+                state.size,
+                state.position
             )
         }.collectLatest { intent ->
-            delay(timeMillis = SAVE_DELAY_MILLIS)
+            delay(SAVE_DELAY_MILLIS)
             intent?.let(viewModel::onIntent)
         }
     }
@@ -65,11 +65,15 @@ fun windowBoundsIntent(
 
     WindowPlacement.Floating -> {
         WindowBoundsIntent.OnFloating(
-            bounds = WindowBounds(
-                widthDp = size.width.value.roundToInt(),
-                heightDp = size.height.value.roundToInt(),
-                xDp = position.x.value.takeIf { position.isSpecified }?.roundToInt(),
-                yDp = position.y.value.takeIf { position.isSpecified }?.roundToInt(),
+            WindowBounds(
+                size.width.value.roundToInt(),
+                size.height.value.roundToInt(),
+                xDp = position.x.value
+                    .takeIf { position.isSpecified }
+                    ?.roundToInt(),
+                yDp = position.y.value
+                    .takeIf { position.isSpecified }
+                    ?.roundToInt(),
                 isMaximized = false
             )
         )

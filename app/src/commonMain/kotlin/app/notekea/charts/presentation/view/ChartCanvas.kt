@@ -63,78 +63,76 @@ internal fun ChartCanvas(
     modifier: Modifier = Modifier
 ) {
     val paint = ChartPaint.current()
-    val measurer = rememberTextMeasurer(cacheSize = TEXT_CACHE)
+    val measurer = rememberTextMeasurer(TEXT_CACHE)
     val density = LocalDensity.current.density
-    val current by rememberUpdatedState(newValue = chart)
-    val edits by rememberUpdatedState(newValue = onEdit)
-    val ended by rememberUpdatedState(newValue = onDragEnd)
+    val current by rememberUpdatedState(chart)
+    val edits by rememberUpdatedState(onEdit)
+    val ended by rememberUpdatedState(onDragEnd)
 
     // Read as each press starts: a key of the chart would end a drag at its first move, which changes the chart.
     val gestures = modifier
         .onSizeChanged {
             editing.fit(
-                size = it.toSize(),
-                density = density
+                it.toSize(),
+                density
             )
-        }
-        .semantics { contentDescription = description }
+        }.semantics { contentDescription = description }
         .pointerInput(Unit) {
             awaitEachGesture {
                 try {
-                    pressed(chart = current, editing = editing, onEdit = edits)
+                    pressed(current, editing, edits)
                 } finally {
                     editing.endDrag()
                     ended()
                 }
             }
-        }
-        .pointerInput(Unit) {
-            awaitEachGesture { wheel(editing = editing) }
+        }.pointerInput(Unit) {
+            awaitEachGesture { wheel(editing) }
         }
 
-    Canvas(modifier = gestures) {
+    Canvas(gestures) {
         val view = editing.view ?: return@Canvas
-        drawGrid(view = view, paint = paint)
+        drawGrid(view, paint)
 
         drawChart(
-            chart = chart,
-            view = view,
-            paint = paint,
-            measurer = measurer,
-            chosen = editing.chosen,
-            writing = editing.writing
+            chart,
+            view,
+            paint,
+            measurer,
+            editing.chosen,
+            editing.writing
         )
 
-        drawHandles(chart = chart, editing = editing, view = view, paint = paint)
+        drawHandles(chart, editing, view, paint)
 
         editing.dropping?.let { (shape, at) ->
-            drawGhost(shape = shape, at = at, view = view, paint = paint)
+            drawGhost(shape, at, view, paint)
         }
 
         val frame = editing.framing ?: return@Canvas
 
         drawRect(
-            color = paint.chosen,
-            topLeft = frame.topLeft,
-            size = frame.size,
-            style = Stroke(width = 1f)
+            paint.chosen,
+            frame.topLeft,
+            frame.size,
+            style = Stroke(1f)
         )
     }
 }
 
 private fun DrawScope.drawGhost(shape: ChartShape, at: Offset, view: ChartView, paint: ChartPaint) {
     val size = Size(
-        width = ChartLayout.WIDTH * view.scale,
-        height = ChartLayout.HEIGHT * view.scale
+        ChartLayout.WIDTH * view.scale,
+        ChartLayout.HEIGHT * view.scale
     )
 
     val topLeft = at - Offset(
-        x = size.width / 2,
-        y = size.height / 2
+        size.width / 2,
+        size.height / 2
     )
 
-    val outline = outlineOf(shape = shape, topLeft = topLeft, size = size)
-    drawPath(path = outline, color = paint.chosen, style = Stroke(width = 1.5f))
+    val outline = outlineOf(shape, topLeft, size)
+    drawPath(outline, paint.chosen, style = Stroke(1.5f))
 }
 
 // The grid's dots in one call: one circle each was thousands of calls a frame.
@@ -142,13 +140,13 @@ private fun DrawScope.drawGrid(view: ChartView, paint: ChartPaint) {
     val step = ChartEdits.GRID * DOT_EVERY * view.scale
     if (step < DOT_SIZE * 4) return
     val dots = mutableListOf<Offset>()
-    var x = view.offset.x.mod(other = step)
+    var x = view.offset.x.mod(step)
 
     while (x < size.width) {
-        var y = view.offset.y.mod(other = step)
+        var y = view.offset.y.mod(step)
 
         while (y < size.height) {
-            dots += Offset(x = x, y = y)
+            dots += Offset(x, y)
             y += step
         }
 
@@ -156,11 +154,11 @@ private fun DrawScope.drawGrid(view: ChartView, paint: ChartPaint) {
     }
 
     drawPoints(
-        points = dots,
-        pointMode = PointMode.Points,
-        color = paint.group,
-        strokeWidth = DOT_SIZE,
-        cap = StrokeCap.Round
+        dots,
+        PointMode.Points,
+        paint.group,
+        DOT_SIZE,
+        StrokeCap.Round
     )
 }
 
@@ -170,46 +168,47 @@ private fun DrawScope.drawHandles(
     view: ChartView,
     paint: ChartPaint
 ) {
-    val node = singleChosen(chart = chart, editing = editing) ?: return
+    val node = singleChosen(chart, editing) ?: return
 
     joinHandles(node = node, view = view).values.forEach {
-        drawCircle(color = paint.chosen, radius = HANDLE_RADIUS, center = it)
+        drawCircle(paint.chosen, HANDLE_RADIUS, it)
     }
 
-    val corner = cornerHandle(node = node, view = view)
+    val corner = cornerHandle(node, view)
 
     if (corner != null) {
         val side = Size(
-            width = HANDLE_RADIUS * 2,
-            height = HANDLE_RADIUS * 2
+            HANDLE_RADIUS * 2,
+            HANDLE_RADIUS * 2
         )
 
         drawRect(
-            color = paint.chosen,
-            topLeft = corner - Offset(x = HANDLE_RADIUS, y = HANDLE_RADIUS),
-            size = side
+            paint.chosen,
+            corner - Offset(HANDLE_RADIUS, HANDLE_RADIUS),
+            side
         )
     }
 
     val join = editing.joining ?: return
-    drawLine(color = paint.chosen, start = join.start, end = join.end, strokeWidth = 2f)
+    drawLine(paint.chosen, join.start, join.end, 2f)
 
     if (join.target != null) {
-        drawCircle(color = paint.chosen, radius = HANDLE_RADIUS, center = join.end)
+        drawCircle(paint.chosen, HANDLE_RADIUS, join.end)
     }
 }
 
 private fun singleChosen(chart: Chart, editing: ChartEditing): ChartNode? =
-    editing.chosen.singleOrNull()?.let { chart.nodeOf(id = it) }
+    editing.chosen.singleOrNull()?.let { chart.nodeOf(it) }
 
 // The corner to resize by, when the box is tall enough on screen that it does not cover the side dots.
 private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
     val isRoomy = node.height * view.scale / 2 > HANDLE_RADIUS * 4
 
-    return view.screenOf(
-        x = (node.x + node.width).toFloat(),
-        y = (node.y + node.height).toFloat()
-    ).takeIf { isRoomy }
+    return view
+        .screenOf(
+            x = (node.x + node.width).toFloat(),
+            y = (node.y + node.height).toFloat()
+        ).takeIf { isRoomy }
 }
 
 // What a press does, by where it starts: the corner, a side's dot, a box, an arrow, or nothing.
@@ -221,13 +220,13 @@ private suspend fun AwaitPointerEventScope.pressed(
     val down = awaitFirstDown()
     val view = editing.view ?: return
     val isAdding = currentEvent.keyboardModifiers.isShiftPressed
-    val single = singleChosen(chart = chart, editing = editing)
+    val single = singleChosen(chart, editing)
 
     val isNear = { spot: Offset? ->
         spot != null && (down.position - spot).getDistance() <= HANDLE_RADIUS * 2
     }
 
-    val corner = single?.let { cornerHandle(node = it, view = view) }
+    val corner = single?.let { cornerHandle(it, view) }
 
     val side = single?.let { node ->
         joinHandles(node = node, view = view)
@@ -247,11 +246,11 @@ private suspend fun AwaitPointerEventScope.pressed(
 
         else -> {
             chooseAndDrag(
-                down = down,
-                chart = chart,
-                editing = editing,
-                onEdit = onEdit,
-                isAdding = isAdding
+                down,
+                chart,
+                editing,
+                onEdit,
+                isAdding
             )
         }
     }
@@ -265,12 +264,12 @@ private suspend fun AwaitPointerEventScope.chooseAndDrag(
     isAdding: Boolean
 ) {
     val view = editing.view ?: return
-    val at = view.canvasOf(screen = down.position)
-    val node = ChartGeometry.nodeAt(chart = chart, x = at.x, y = at.y)
+    val at = view.canvasOf(down.position)
+    val node = ChartGeometry.nodeAt(chart, at.x, at.y)
     val reach = EDGE_REACH / view.scale
 
     val edge = if (node == null) {
-        ChartGeometry.edgeAt(chart = chart, x = at.x, y = at.y, reach = reach)
+        ChartGeometry.edgeAt(chart, at.x, at.y, reach)
     } else {
         null
     }
@@ -278,10 +277,10 @@ private suspend fun AwaitPointerEventScope.chooseAndDrag(
     val id = node?.id ?: edge?.id
 
     editing.click(
-        at = down.uptimeMillis,
-        doubleTap = DOUBLE_TAP_MILLIS,
-        isAdding = isAdding,
-        id = id
+        down.uptimeMillis,
+        DOUBLE_TAP_MILLIS,
+        isAdding,
+        id
     )
 
     // A box Shift took out of the choice moves nothing.
@@ -291,16 +290,15 @@ private suspend fun AwaitPointerEventScope.chooseAndDrag(
         .nodes
         .filter {
             it.id in editing.chosen
-        }
-        .takeIf { isMoving }
+        }.takeIf { isMoving }
         .orEmpty()
 
-    drag(down = down) { moved, delta, position ->
+    drag(down) { moved, delta, position ->
         when {
             moving.isNotEmpty() -> {
                 onEdit(
                     ChartEdit.MoveAll(
-                        moves = moving.map { moveOf(it, moved, view.scale) }
+                        moving.map { moveOf(it, moved, view.scale) }
                     )
                 )
             }
@@ -308,16 +306,16 @@ private suspend fun AwaitPointerEventScope.chooseAndDrag(
             edge == null &&
                 node == null &&
                 isAdding -> {
-                editing.framing = frameOf(start = down.position, end = position)
+                editing.framing = frameOf(down.position, position)
             }
 
             edge == null && node == null -> {
-                editing.pan(by = delta)
+                editing.pan(delta)
             }
         }
     }
 
-    editing.framing?.let { editing.chooseIn(frame = it, isAdding = true) }
+    editing.framing?.let { editing.chooseIn(it, true) }
 }
 
 private suspend fun AwaitPointerEventScope.resize(
@@ -325,10 +323,10 @@ private suspend fun AwaitPointerEventScope.resize(
     node: ChartNode,
     view: ChartView,
     onEdit: (ChartEdit) -> Unit
-) = drag(down = down) { moved, _, _ ->
+) = drag(down) { moved, _, _ ->
     val width = node.width + (moved.x / view.scale).roundToInt()
     val height = node.height + (moved.y / view.scale).roundToInt()
-    onEdit(ChartEdit.Resize(id = node.id, width = width, height = height))
+    onEdit(ChartEdit.Resize(node.id, width, height))
 }
 
 // Follows the pointer that went [down] until it is let go: [onMove] gets how far it moved, the last step and where.
@@ -349,16 +347,16 @@ internal suspend fun AwaitPointerEventScope.drag(
 }
 
 private fun frameOf(start: Offset, end: Offset): Rect = Rect(
-    left = minOf(start.x, end.x),
-    top = minOf(start.y, end.y),
-    right = maxOf(start.x, end.x),
-    bottom = maxOf(start.y, end.y)
+    minOf(start.x, end.x),
+    minOf(start.y, end.y),
+    maxOf(start.x, end.x),
+    maxOf(start.y, end.y)
 )
 
 private fun moveOf(node: ChartNode, moved: Offset, scale: Float): ChartEdit.Move = ChartEdit.Move(
-    id = node.id,
-    x = node.x + (moved.x / scale).roundToInt(),
-    y = node.y + (moved.y / scale).roundToInt()
+    node.id,
+    node.x + (moved.x / scale).roundToInt(),
+    node.y + (moved.y / scale).roundToInt()
 )
 
 private suspend fun AwaitPointerEventScope.wheel(editing: ChartEditing) {
@@ -366,7 +364,7 @@ private suspend fun AwaitPointerEventScope.wheel(editing: ChartEditing) {
     if (event.type != PointerEventType.Scroll) return
     val change = event.changes.first()
     val factor = if (change.scrollDelta.y > 0) 1 / ZOOM_STEP else ZOOM_STEP
-    editing.zoom(by = factor, around = change.position)
+    editing.zoom(factor, change.position)
     change.consume()
 }
 
@@ -374,17 +372,17 @@ private suspend fun AwaitPointerEventScope.wheel(editing: ChartEditing) {
 @Composable
 private fun ChartCanvasPreview() {
     val editing = remember {
-        ChartEditing(chart = { ChartSamples.ORDERS })
+        ChartEditing({ ChartSamples.ORDERS })
     }
 
     NotekeaPreviewThemes {
         ChartCanvas(
-            chart = ChartSamples.ORDERS,
-            editing = editing,
-            onEdit = {},
-            onDragEnd = {},
-            description = "Orders",
-            modifier = Modifier.size(width = 600.dp, height = 400.dp)
+            ChartSamples.ORDERS,
+            editing,
+            {},
+            {},
+            "Orders",
+            Modifier.size(600.dp, 400.dp)
         )
     }
 }

@@ -26,11 +26,10 @@ fun Modifier.followsFocusInput(visibility: FocusVisibility?): Modifier {
         .onPreviewKeyEvent { event ->
             if (event.type == KeyEventType.KeyDown) visibility.isKeyboard = true
             false
-        }
-        .pointerInput(visibility) {
+        }.pointerInput(visibility) {
             awaitPointerEventScope {
                 while (true) {
-                    val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
                     if (event.type == PointerEventType.Press) visibility.isKeyboard = false
                 }
             }

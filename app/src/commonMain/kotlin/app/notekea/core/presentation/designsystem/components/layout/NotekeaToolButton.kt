@@ -43,24 +43,24 @@ fun NotekeaToolButton(
     val shape = MaterialTheme.shapes.small
 
     Row(
-        modifier = Modifier
+        Modifier
             .heightIn(min = NotekeaDimensions.CompactControlSize)
             .focusBorder(color = MaterialTheme.colorScheme.primary, shape = shape)
             .clip(shape = shape)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = NotekeaDimensions.SpacingXs),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = tint
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            tint
         )
 
-        Text(text = text, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
     }
 }
 
@@ -71,16 +71,16 @@ fun NotekeaToolMenu(icon: ImageVector, text: String, sections: List<List<Notekea
 
     val below = with(LocalDensity.current) {
         Offset(
-            x = 0f,
-            y = NotekeaDimensions.CompactControlSize.toPx()
+            0f,
+            NotekeaDimensions.CompactControlSize.toPx()
         )
     }
 
-    NotekeaContextMenuArea(sections = sections, state = menu) {
+    NotekeaContextMenuArea(sections, state = menu) {
         NotekeaToolButton(
-            icon = icon,
-            text = text,
-            onClick = { menu.open(at = below) }
+            icon,
+            text,
+            { menu.open(below) }
         )
     }
 }
@@ -89,7 +89,7 @@ fun NotekeaToolMenu(icon: ImageVector, text: String, sections: List<List<Notekea
 @Composable
 private fun NotekeaToolButtonPreview() {
     NotekeaPreviewThemes {
-        NotekeaToolButton(icon = NotekeaIcons.QuerySort, text = PREVIEW_TEXT, onClick = {})
+        NotekeaToolButton(NotekeaIcons.QuerySort, PREVIEW_TEXT, {})
     }
 }
 
@@ -97,6 +97,6 @@ private fun NotekeaToolButtonPreview() {
 @Composable
 private fun NotekeaToolMenuPreview() {
     NotekeaPreviewThemes {
-        NotekeaToolMenu(icon = NotekeaIcons.QuerySort, text = PREVIEW_TEXT, sections = emptyList())
+        NotekeaToolMenu(NotekeaIcons.QuerySort, PREVIEW_TEXT, emptyList())
     }
 }

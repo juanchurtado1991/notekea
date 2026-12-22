@@ -7,8 +7,8 @@ import kotlin.test.assertEquals
 import kotlin.test.fail
 
 /**
- * The blind exams as the logged runs measured them: every exam's id, vault and seal, and each case's fields, in order
- * (`docs/code-review-2026-11-22.md`, block 7). `BlindPool.sampleOf` shuffles the list by its seed, so a case moved or
+ * The blind exams as the logged runs measured them: every exam's id, vault and seal, and each case's fields, in order.
+ * `BlindPool.sampleOf` shuffles the list by its seed, so a case moved or
  * changed makes the runs no longer comparable: this file is the guard for any rewrite of their source.
  */
 class BlindGoldenTest {
@@ -16,7 +16,7 @@ class BlindGoldenTest {
 
     private fun written(): String = buildString {
         (BlindExams.all + BlindPool.all).forEach {
-            exam(id = it.id, vault = it.vault, isSealed = it.isSealed, cases = it.cases)
+            exam(it.id, it.vault, it.isSealed, it.cases)
         }
     }
 
@@ -41,12 +41,12 @@ class BlindGoldenTest {
         if (!golden.exists()) {
             golden.parentFile.mkdirs()
             golden.writeText(written())
-            fail(message = "${golden.path} was written: check it and commit it")
+            fail("${golden.path} was written: check it and commit it")
         }
 
         assertEquals(
-            expected = golden.readText(),
-            actual = written()
+            golden.readText(),
+            written()
         )
     }
 }

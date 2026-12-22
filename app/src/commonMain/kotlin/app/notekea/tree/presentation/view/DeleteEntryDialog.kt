@@ -42,7 +42,7 @@ internal fun DeleteEntryDialog(
     val isFile = path in tree.attachments
 
     val fileCount = if (isFolder) {
-        (tree.notes.keys + tree.attachments.keys).count { it.isWithin(folder = path) }
+        (tree.notes.keys + tree.attachments.keys).count { it.isWithin(path) }
     } else {
         0
     }
@@ -68,13 +68,13 @@ internal fun DeleteEntryDialog(
     }
 
     NotekeaConfirmDialog(
-        title = stringResource(resource = titleResource),
-        message = message,
-        confirmLabel = stringResource(resource = confirmResource),
-        cancelLabel = stringResource(resource = Res.string.tree_cancel),
-        buttonOrder = buttonOrder,
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
+        stringResource(titleResource),
+        message,
+        stringResource(confirmResource),
+        stringResource(Res.string.tree_cancel),
+        buttonOrder,
+        onConfirm,
+        onDismiss,
         isDestructive = true,
         isStacked = isStacked
     )
@@ -90,13 +90,13 @@ internal fun DeleteEntriesDialog(
     isStacked: Boolean = false
 ) {
     NotekeaConfirmDialog(
-        title = pluralStringResource(Res.plurals.tree_delete_many_title, count, count),
-        message = stringResource(resource = Res.string.tree_delete_many_message),
-        confirmLabel = pluralStringResource(Res.plurals.tree_delete_many, count, count),
-        cancelLabel = stringResource(resource = Res.string.tree_cancel),
-        buttonOrder = buttonOrder,
-        onConfirm = onConfirm,
-        onDismiss = onDismiss,
+        pluralStringResource(Res.plurals.tree_delete_many_title, count, count),
+        stringResource(Res.string.tree_delete_many_message),
+        pluralStringResource(Res.plurals.tree_delete_many, count, count),
+        stringResource(Res.string.tree_cancel),
+        buttonOrder,
+        onConfirm,
+        onDismiss,
         isDestructive = true,
         isStacked = isStacked
     )
@@ -107,11 +107,11 @@ internal fun DeleteEntriesDialog(
 private fun DeleteEntryDialogPreview() {
     NotekeaPreviewThemes {
         DeleteEntryDialog(
-            path = RelativePath(value = "Projects"),
-            tree = TreePreviewData.tree,
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onConfirm = {},
-            onDismiss = {}
+            RelativePath("Projects"),
+            TreePreviewData.tree,
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {},
+            {}
         )
     }
 }
@@ -121,10 +121,10 @@ private fun DeleteEntryDialogPreview() {
 private fun DeleteEntriesDialogPreview() {
     NotekeaPreviewThemes {
         DeleteEntriesDialog(
-            count = 3,
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onConfirm = {},
-            onDismiss = {}
+            3,
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {},
+            {}
         )
     }
 }

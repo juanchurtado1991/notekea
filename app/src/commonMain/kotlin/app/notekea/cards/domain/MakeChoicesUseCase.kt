@@ -21,13 +21,13 @@ class MakeChoicesUseCase(
         val right = card.answer.trim()
         val wrong = mutableListOf<String>()
 
-        repeat(times = TRIES) {
+        repeat(TRIES) {
             if (wrong.size < ChoicesPrompt.WRONG_ANSWERS) {
-                val written = writtenFor(card = card) ?: return null
+                val written = writtenFor(card) ?: return null
 
                 wrong += written.filter { option ->
-                    ChoiceShape.isAlike(wrong = option, right = right) &&
-                        (wrong + right).none { keyOf(text = it) == keyOf(text = option) }
+                    ChoiceShape.isAlike(option, right) &&
+                        (wrong + right).none { keyOf(text = it) == keyOf(option) }
                 }
             }
         }
@@ -37,22 +37,22 @@ class MakeChoicesUseCase(
         val options = wrong
             .take(n = ChoicesPrompt.WRONG_ANSWERS)
             .plus(element = right)
-            .shuffled(random = random)
+            .shuffled(random)
 
         return CardChoices(
-            options = options,
-            correct = options.indexOf(element = right)
+            options,
+            options.indexOf(right)
         )
     }
 
     // The wrong answers of one reply, trimmed and each once; null when the model fails.
     private suspend fun writtenFor(card: StudyCard): List<String>? {
         val json = ModelQuestion.jsonOf(
-            llmEngine = llmEngine,
-            messages = ChoicesPrompt.messages(card = card),
-            maxTokens = MAX_TOKENS,
-            schema = ChoicesPrompt.SCHEMA,
-            temperature = TEMPERATURE
+            llmEngine,
+            ChoicesPrompt.messages(card),
+            MAX_TOKENS,
+            ChoicesPrompt.SCHEMA,
+            TEMPERATURE
         ) ?: return null
 
         return reader
@@ -60,7 +60,7 @@ class MakeChoicesUseCase(
             .orEmpty()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .distinctBy { keyOf(text = it) }
+            .distinctBy { keyOf(it) }
     }
 
     // Two answers are the same when only their case, spaces or punctuation differ.

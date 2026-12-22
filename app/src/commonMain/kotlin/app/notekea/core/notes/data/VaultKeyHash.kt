@@ -14,11 +14,9 @@ object VaultKeyHash {
         .encodeToByteArray()
         .fold(initial = FNV_OFFSET_BASIS) { hash, byte ->
             (hash xor (byte.toLong() and BYTE_MASK)) * FNV_PRIME
-        }
-        .toULong()
-        .toString(radix = HEX_RADIX)
+        }.toULong()
+        .toString(HEX_RADIX)
 
     /** The settings key of [vaultPath]'s own value: `bookmarks.<hash>` for [prefix] `bookmarks.`, then [suffix]. */
-    fun keyOf(prefix: String, vaultPath: String, suffix: String = ""): String =
-        prefix + of(vaultPath = vaultPath) + suffix
+    fun keyOf(prefix: String, vaultPath: String, suffix: String = ""): String = prefix + of(vaultPath) + suffix
 }

@@ -17,30 +17,30 @@ class PreferencesViewModelTest : ViewModelTestBase() {
     @Test
     fun `the language, the last vault, the welcome, the text size and the line width are saved as chosen`() =
         runTest(testDispatcher) {
-            val store = FakeAppPreferencesStore(initial = AppPreferences(hasSeenWelcome = true))
-            val viewModel = PreferencesViewModel(store = store)
+            val store = FakeAppPreferencesStore(AppPreferences(hasSeenWelcome = true))
+            val viewModel = PreferencesViewModel(store)
             advanceUntilIdle()
 
             listOf(
-                PreferencesIntent.OnLanguageChoose(language = AppLanguage.SPANISH),
+                PreferencesIntent.OnLanguageChoose(AppLanguage.SPANISH),
                 PreferencesIntent.OnOpenLastVaultToggle,
                 PreferencesIntent.OnShowWelcomeAgain,
-                PreferencesIntent.OnTextSizeChoose(size = 18),
-                PreferencesIntent.OnLineWidthChoose(width = LineWidth.READABLE)
+                PreferencesIntent.OnTextSizeChoose(18),
+                PreferencesIntent.OnLineWidthChoose(LineWidth.READABLE)
             ).forEach {
-                viewModel.onIntent(intent = it)
+                viewModel.onIntent(it)
                 advanceUntilIdle()
             }
 
             assertEquals(
-                expected = AppPreferences(
-                    language = AppLanguage.SPANISH,
-                    opensLastVault = false,
-                    textSize = 18,
-                    lineWidth = LineWidth.READABLE,
-                    hasSeenWelcome = false
+                AppPreferences(
+                    AppLanguage.SPANISH,
+                    false,
+                    18,
+                    LineWidth.READABLE,
+                    false
                 ),
-                actual = store.saved
+                store.saved
             )
         }
 }

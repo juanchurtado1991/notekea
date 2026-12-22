@@ -31,8 +31,8 @@ internal fun reduceExtend(state: VaultTreeState, path: RelativePath): VaultTreeS
     if (from < 0 || to < 0) return state.copy(selectedPath = path, marked = emptySet())
 
     val range = paths.subList(
-        fromIndex = min(from, to),
-        toIndex = max(from, to) + 1
+        min(from, to),
+        max(from, to) + 1
     )
 
     return state.copy(marked = range.toSet() - paths[from])

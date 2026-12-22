@@ -24,15 +24,19 @@ internal object SeveralUnread {
         // Every one a condition picks: only the notes it outlined while finding them, whose headings say not what
         // they hold, and never as notes the task means.
         return when {
-            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() ->
+            frame.count == FrameCount.SEVERAL && unread.isNotEmpty() -> {
                 "(Not done: the task means each of ${frame.notes.joinToString { it.bare() }}, and you have not " +
                     "read ${unread.joinToString { it.bare() }}. Read it, then answer from all of them.)"
+            }
 
-            frame.count == FrameCount.EVERY && reads.glanced.isNotEmpty() ->
+            frame.count == FrameCount.EVERY && reads.glanced.isNotEmpty() -> {
                 "(Not done: you only outlined ${reads.glanced.joinToString { it.bare() }}: its headings say not " +
                     "what it holds. Read each the task means, then answer.)"
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 }

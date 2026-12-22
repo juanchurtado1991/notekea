@@ -42,7 +42,7 @@ private const val MENU_MILLIS = 2_000L
 private const val INDEX_MILLIS = 60_000L
 
 /** The Notekea a case drives, to set what its pickers answer. */
-fun CaseScope.notekea(): CaseApp = CaseApps.of(vaults = folders.data)
+fun CaseScope.notekea(): CaseApp = CaseApps.of(folders.data)
 
 /**
  * Quits Notekea as a person closing its window (the open note is saved first), runs [whileClosed] (another app
@@ -50,15 +50,15 @@ fun CaseScope.notekea(): CaseApp = CaseApps.of(vaults = folders.data)
  */
 fun CaseScope.relaunch(whileClosed: () -> Unit = {}) {
     awaitNewNotekea(
-        quitting = CaseApps.quit(vaults = folders.data, whileClosed = whileClosed)
+        CaseApps.quit(folders.data, whileClosed)
     )
 }
 
 /** Closes the window with [shortcut] (the open note is saved first) and waits until Notekea is up again. */
 fun CaseScope.closeWindowWith(shortcut: Shortcut) {
     val quitting = notekea()
-    pressInWindow(shortcut = shortcut)
-    awaitNewNotekea(quitting = quitting)
+    pressInWindow(shortcut)
+    awaitNewNotekea(quitting)
 }
 
 private fun CaseScope.awaitNewNotekea(quitting: CaseApp) {
@@ -78,15 +78,15 @@ private fun CaseScope.awaitNewNotekea(quitting: CaseApp) {
  * note's connections then show what they show for good, so a case meets the same window every run.
  */
 fun CaseScope.openVault(name: String, shownText: String, waitsForIndex: Boolean = true) {
-    notekea().folderPicker.nextPick = notekea().vaultPath(name = name)
-    click(text = OPEN_FOLDER)
+    notekea().folderPicker.nextPick = notekea().vaultPath(name)
+    click(OPEN_FOLDER)
 
     // A loaded machine can take longer than a text's usual wait to read a whole vault.
     ui.waitUntil(timeoutMillis = INDEX_MILLIS) {
         ui.onAllNodes(hasText(shownText)).fetchSemanticsNodes().isNotEmpty()
     }
 
-    expectText(text = shownText)
+    expectText(shownText)
     if (waitsForIndex) awaitIndex()
 }
 
@@ -95,19 +95,19 @@ fun CaseScope.openVault(name: String, shownText: String, waitsForIndex: Boolean 
  * another vault (the developer's request of 2026-11-13: the rail's button asks first).
  */
 fun CaseScope.leaveVault() {
-    clickIcon(label = OPEN_ANOTHER_VAULT)
-    expectText(text = "Open another vault?")
-    click(text = OPEN_ANOTHER_VAULT)
+    clickIcon(OPEN_ANOTHER_VAULT)
+    expectText("Open another vault?")
+    click(OPEN_ANOTHER_VAULT)
 }
 
 /** Waits for the index with [INDEX_MILLIS]: it runs the real model, which takes its time on a busy machine. */
 private fun CaseScope.awaitIndex() {
-    step(description = "Expect “$INDEX_READY”")
+    step("Expect “$INDEX_READY”")
 
     try {
         ui.waitUntilAtLeastOneExists(
-            matcher = hasText(text = INDEX_READY, substring = true),
-            timeoutMillis = INDEX_MILLIS
+            hasText(INDEX_READY, true),
+            INDEX_MILLIS
         )
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = "expected to see \"$INDEX_READY\", it did not appear").apply {
@@ -118,20 +118,20 @@ private fun CaseScope.awaitIndex() {
 
 /** Opens the note [name] with the quick switcher (Mod+P) as a person who knows its name, until [shownText] shows. */
 fun CaseScope.openNote(name: String, shownText: String) {
-    pressInWindow(shortcut = Mod + Key.P)
-    expectText(text = FIND_NOTE)
-    type(text = name)
-    waitForResult(name = name)
-    press(key = Key.Enter)
-    expectText(text = shownText, substring = true)
+    pressInWindow(Mod + Key.P)
+    expectText(FIND_NOTE)
+    type(name)
+    waitForResult(name)
+    press(Key.Enter)
+    expectText(shownText, true)
 }
 
 /** Waits until the open palette (the quick switcher, a picker) lists [name] among its results. */
 fun CaseScope.waitForResult(name: String) {
     try {
         ui.waitUntilAtLeastOneExists(
-            matcher = paletteResult(name = name),
-            timeoutMillis = WAIT_MILLIS
+            paletteResult(name),
+            WAIT_MILLIS
         )
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = "expected the palette to list \"$name\", it did not").apply {
@@ -142,36 +142,35 @@ fun CaseScope.waitForResult(name: String) {
 
 /** Waits until the open palette no longer lists [name]; the same name elsewhere in the window does not count. */
 fun CaseScope.expectNoResult(name: String) {
-    step(description = "Expect no result “$name”")
+    step("Expect no result “$name”")
 
     awaitNone(
-        matcher = paletteResult(name = name),
-        failure = "expected the palette to stop listing \"$name\""
+        paletteResult(name),
+        "expected the palette to stop listing \"$name\""
     )
 }
 
 /** Waits until the tree shows no row with [text]; the same name elsewhere (a tab, the note's foot) does not count. */
 fun CaseScope.expectNotInTree(text: String) {
-    step(description = "Expect no “$text” in the tree")
+    step("Expect no “$text” in the tree")
 
     awaitNone(
-        matcher = inTree(text = text),
-        failure = "expected \"$text\" to leave the tree, it stayed"
+        inTree(text),
+        "expected \"$text\" to leave the tree, it stayed"
     )
 }
 
-private fun paletteResult(name: String): SemanticsMatcher =
-    hasText(text = name) and !hasSetTextAction() and
-        hasAnyAncestor(matcher = hasTestTag(testTag = TestTags.PALETTE_RESULTS))
+private fun paletteResult(name: String): SemanticsMatcher = hasText(text = name) and !hasSetTextAction() and
+    hasAnyAncestor(hasTestTag(TestTags.PALETTE_RESULTS))
 
 private fun inTree(text: String): SemanticsMatcher = hasText(
     text = text
-) and hasAnyAncestor(matcher = hasTestTag(testTag = TestTags.TREE))
+) and hasAnyAncestor(hasTestTag(TestTags.TREE))
 
 private fun CaseScope.awaitNone(matcher: SemanticsMatcher, failure: String) {
     try {
         ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
-            val nodes = ui.onAllNodes(matcher = matcher)
+            val nodes = ui.onAllNodes(matcher)
             (0 until nodes.fetchSemanticsNodes().size).none { nodes[it].isShown() }
         }
     } catch (exception: ComposeTimeoutException) {
@@ -181,7 +180,7 @@ private fun CaseScope.awaitNone(matcher: SemanticsMatcher, failure: String) {
 
 /** Waits until the folder at [path] of the case's data exists. */
 fun CaseScope.expectFolder(path: String) {
-    val folder = file(path = path)
+    val folder = file(path)
 
     try {
         ui.waitUntil(timeoutMillis = WAIT_MILLIS) { Files.isDirectory(folder) }
@@ -195,19 +194,19 @@ fun CaseScope.expectFolder(path: String) {
 /** The row of the sidebar's tree that shows [text], once it shows; the same name elsewhere is never taken for it. */
 fun CaseScope.treeRow(text: String): SemanticsNodeInteraction {
     try {
-        ui.waitUntilAtLeastOneExists(matcher = inTree(text = text), timeoutMillis = WAIT_MILLIS)
+        ui.waitUntilAtLeastOneExists(inTree(text), WAIT_MILLIS)
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = "expected the tree to show \"$text\", it did not").apply {
             initCause(exception)
         }
     }
 
-    return ui.onAllNodes(matcher = inTree(text = text)).onFirst()
+    return ui.onAllNodes(inTree(text)).onFirst()
 }
 
 /** Clicks the row of the tree that shows [text]. */
 fun CaseScope.clickInTree(text: String) {
-    treeRow(text = text).clickWhenStill()
+    treeRow(text).clickWhenStill()
 }
 
 /** Right-clicks the row of the tree that shows [text], for its menu. */
@@ -222,17 +221,17 @@ fun CaseScope.rightClickInTree(text: String) {
  */
 fun CaseScope.expectNaming() {
     ui.waitUntilAtLeastOneExists(
-        matcher = isFocused() and hasSetTextAction(),
-        timeoutMillis = NAMING_MILLIS
+        isFocused() and hasSetTextAction(),
+        NAMING_MILLIS
     )
 }
 
 /** Renames the tree's [name] to [newName] from its menu, as a person would, and confirms with Enter. */
 fun CaseScope.renameInTree(name: String, newName: String) {
-    rightClickInTree(text = name)
-    clickUntilEditing(item = RENAME)
-    type(text = newName)
-    press(key = Key.Enter)
+    rightClickInTree(name)
+    clickUntilEditing(RENAME)
+    type(newName)
+    press(Key.Enter)
 }
 
 /**
@@ -240,17 +239,17 @@ fun CaseScope.renameInTree(name: String, newName: String) {
  * opened did nothing, and the menu stayed open (1.4-05): while the item still shows, it is clicked again.
  */
 private fun CaseScope.clickUntilEditing(item: String) {
-    repeat(times = MENU_TRIES) {
-        click(text = item)
+    repeat(MENU_TRIES) {
+        click(item)
 
         val isEditing = runCatching {
             ui.waitUntilAtLeastOneExists(
-                matcher = isFocused() and hasSetTextAction(),
-                timeoutMillis = MENU_MILLIS
+                isFocused() and hasSetTextAction(),
+                MENU_MILLIS
             )
         }.isSuccess
 
-        val isMenuOpen = ui.onAllNodes(hasText(text = item)).fetchSemanticsNodes().isNotEmpty()
+        val isMenuOpen = ui.onAllNodes(hasText(item)).fetchSemanticsNodes().isNotEmpty()
 
         if (isEditing || !isMenuOpen) return
     }
@@ -258,10 +257,10 @@ private fun CaseScope.clickUntilEditing(item: String) {
 
 /** The note's text field, found by a part of its text. */
 fun CaseScope.noteText(part: String): SemanticsNodeInteraction {
-    expectText(text = part, substring = true)
+    expectText(part, true)
 
     return ui.onNode(
-        matcher = hasSetTextAction() and hasText(text = part, substring = true)
+        hasSetTextAction() and hasText(part, true)
     )
 }
 
@@ -270,28 +269,31 @@ fun CaseScope.noteText(part: String): SemanticsNodeInteraction {
  * cursor is in shows its lines as written.
  */
 fun CaseScope.cursorToNoteStart() {
-    step(description = "Put the cursor at the note's start")
+    step("Put the cursor at the note's start")
 
     ui
-        .onNode(matcher = hasSetTextAction() and hasContentDescription(value = NOTE_TEXT))
-        .performTextInputSelection(selection = TextRange(index = 0))
+        .onNode(matcher = hasSetTextAction() and hasContentDescription(NOTE_TEXT))
+        .performTextInputSelection(TextRange(0))
 
     ui.waitForIdle()
 }
 
 /** Types [text] at the end of the open note whose text holds [part]. */
 fun CaseScope.typeAtEnd(part: String, text: String) {
-    val field = noteText(part = part)
+    val field = noteText(part)
     field.clickWhenStill()
-    val length = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length
-    field.performTextInputSelection(selection = TextRange(index = length))
-    field.performTextInput(text = text)
+    val length = field
+        .fetchSemanticsNode()
+        .config[SemanticsProperties.EditableText]
+        .text.length
+    field.performTextInputSelection(TextRange(length))
+    field.performTextInput(text)
 }
 
 /** The open note's title field, showing [name]. */
 fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
-    expectText(text = name)
-    return ui.onNode(matcher = hasSetTextAction() and hasText(text = name))
+    expectText(name)
+    return ui.onNode(hasSetTextAction() and hasText(name))
 }
 
 /**
@@ -300,32 +302,33 @@ fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
  */
 fun CaseScope.pressInWindow(shortcut: Shortcut) {
     ui.waitForIdle()
-    val hasFocus = ui.onAllNodes(matcher = isFocused()).fetchSemanticsNodes().isNotEmpty()
+    val hasFocus = ui.onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty()
 
     if (!hasFocus) {
         ui.runOnIdle { notekea().windowFocus.requestFocus() }
     }
 
-    press(shortcut = shortcut)
+    press(shortcut)
 }
 
 /** Fails unless [texts] show on screen from top to bottom in that order (the first of each that is shown). */
 fun CaseScope.expectOrderOnScreen(texts: List<String>) {
-    texts.forEach { expectText(text = it) }
+    texts.forEach { expectText(it) }
 
     val tops = texts.map { text ->
-        val nodes = ui.onAllNodes(matcher = hasText(text = text))
+        val nodes = ui.onAllNodes(hasText(text))
         val count = nodes.fetchSemanticsNodes().size
 
-        val shown = (0 until count).map {
-            nodes[it]
-        }.firstOrNull { it.isShown() } ?: nodes[0]
+        val shown = (0 until count)
+            .map {
+                nodes[it]
+            }.firstOrNull { it.isShown() } ?: nodes[0]
 
         shown.fetchSemanticsNode().boundsInRoot.top
     }
 
     if (tops != tops.sorted()) {
-        throw CaseFailure(message = "expected ${texts.joinToString()} in that order")
+        throw CaseFailure("expected ${texts.joinToString()} in that order")
     }
 }
 
@@ -347,14 +350,13 @@ fun CaseScope.expectLineSelected(line: String) {
 
 /** Clicks the last shown element that shows exactly [text]: the item of an open menu, below the rows that name it. */
 fun CaseScope.clickLast(text: String) {
-    expectText(text = text)
-    val nodes = ui.onAllNodes(matcher = hasText(text = text))
+    expectText(text)
+    val nodes = ui.onAllNodes(hasText(text))
     val count = nodes.fetchSemanticsNodes().size
 
     (0 until count)
         .map {
             nodes[it]
-        }
-        .last { it.isShown() }
+        }.last { it.isShown() }
         .clickWhenStill()
 }

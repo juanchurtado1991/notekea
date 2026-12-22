@@ -82,40 +82,40 @@ class EditorOnDiskTest {
 
     @Test
     fun `typing autosaves a note with windows line breaks, keeping them and its frontmatter byte for byte`() {
-        val note = vault.resolve(NOTE).apply { writeText(text = WINDOWS_NOTE) }
+        val note = vault.resolve(NOTE).apply { writeText(WINDOWS_NOTE) }
 
         val viewModel = editor()
 
-        runBlocking(context = main) {
-            viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
+        runBlocking(main) {
+            viewModel.onIntent(EditorIntent.OnOpen(RelativePath(NOTE)))
         }
 
         awaitUntil { viewModel.buffer.text.isNotEmpty() }
 
-        runBlocking(context = main) {
-            viewModel.buffer.edit { append(text = "Added line.\n") }
+        runBlocking(main) {
+            viewModel.buffer.edit { append("Added line.\n") }
             Snapshot.sendApplyNotifications()
         }
 
         awaitUntil { viewModel.state.value.saveStatus == SaveStatus.SAVED }
 
-        runBlocking(context = main) { viewModel.viewModelScope.cancel() }
+        runBlocking(main) { viewModel.viewModelScope.cancel() }
 
         assertEquals(
-            expected = WINDOWS_NOTE + "Added line.\r\n",
-            actual = note.readText()
+            WINDOWS_NOTE + "Added line.\r\n",
+            note.readText()
         )
     }
 
     @Test
     fun `a property edited in the form rewrites only its line, the windows note otherwise byte for byte`() {
         // The frontmatter is patched, never encoded again as a whole.
-        val note = vault.resolve(NOTE).apply { writeText(text = WINDOWS_NOTE) }
+        val note = vault.resolve(NOTE).apply { writeText(WINDOWS_NOTE) }
 
         val viewModel = editor()
 
-        runBlocking(context = main) {
-            viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
+        runBlocking(main) {
+            viewModel.onIntent(EditorIntent.OnOpen(RelativePath(NOTE)))
         }
 
         awaitUntil { viewModel.state.value.properties != FrontmatterContent.None }
@@ -125,11 +125,11 @@ class EditorOnDiskTest {
             .first()
             .key
 
-        runBlocking(context = main) {
+        runBlocking(main) {
             viewModel.onIntent(
-                intent = PropertyIntent.OnValueChange(
-                    key = key,
-                    value = PropertyValue.Text(text = EDITED)
+                PropertyIntent.OnValueChange(
+                    key,
+                    PropertyValue.Text(EDITED)
                 )
             )
         }
@@ -138,84 +138,92 @@ class EditorOnDiskTest {
             note.readText() != WINDOWS_NOTE
         }
 
-        runBlocking(context = main) { viewModel.viewModelScope.cancel() }
+        runBlocking(main) { viewModel.viewModelScope.cancel() }
 
         assertEquals(
-            expected = WINDOWS_NOTE.replace(
-                oldValue = "$key: Written on Windows",
-                newValue = "$key: $EDITED"
+            WINDOWS_NOTE.replace(
+                "$key: Written on Windows",
+                "$key: $EDITED"
             ),
-            actual = note.readText()
+            note.readText()
         )
     }
 
     @Test
     fun `a note on disk opens with the outline of its body, which follows a heading typed into it`() {
-        vault.resolve(NOTE).writeText(text = WINDOWS_NOTE)
+        vault.resolve(NOTE).writeText(WINDOWS_NOTE)
         val viewModel = editor()
 
-        runBlocking(context = main) {
-            viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
+        runBlocking(main) {
+            viewModel.onIntent(EditorIntent.OnOpen(RelativePath(NOTE)))
         }
 
-        awaitUntil { viewModel.state.value.outline.isNotEmpty() }
+        awaitUntil {
+            viewModel.state.value.outline
+                .isNotEmpty()
+        }
 
         val opened = viewModel.state.value.outline.map {
             it.text to it.offset
         }
 
-        runBlocking(context = main) {
-            viewModel.buffer.edit { append(text = "## Added heading\n") }
+        runBlocking(main) {
+            viewModel.buffer.edit { append("## Added heading\n") }
             Snapshot.sendApplyNotifications()
         }
 
         awaitUntil { viewModel.state.value.outline.size == 2 }
 
-        runBlocking(context = main) { viewModel.viewModelScope.cancel() }
+        runBlocking(main) { viewModel.viewModelScope.cancel() }
 
         assertEquals(
-            expected =
             listOf("Windows line endings" to 0) to
                 listOf("Windows line endings", "Added heading"),
-            actual = opened to viewModel.state.value.outline.map { it.text }
+            opened to viewModel.state.value.outline
+                .map { it.text }
         )
     }
 
     @Test
     fun `a file dropped from outside the vault is copied into attachments and embedded, then shown as found`() {
-        vault.resolve(NOTE).writeText(text = "Intro\n")
+        vault.resolve(NOTE).writeText("Intro\n")
 
-        val outside = Files.createTempFile(TEMP_PREFIX, ".pdf").apply { writeText(text = "%PDF") }
+        val outside = Files.createTempFile(TEMP_PREFIX, ".pdf").apply { writeText("%PDF") }
 
         val viewModel = editor()
 
-        runBlocking(context = main) {
-            viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
+        runBlocking(main) {
+            viewModel.onIntent(EditorIntent.OnOpen(RelativePath(NOTE)))
         }
 
         awaitUntil { viewModel.buffer.text.isNotEmpty() }
 
-        runBlocking(context = main) {
-            viewModel.buffer.edit { selection = TextRange(index = length) }
+        runBlocking(main) {
+            viewModel.buffer.edit { selection = TextRange(length) }
 
             viewModel.onIntent(
-                intent = EditorIntent.OnFilesDrop(paths = listOf(outside.toString()))
+                EditorIntent.OnFilesDrop(listOf(outside.toString()))
             )
         }
 
         awaitUntil {
-            viewModel.state.value.attachments.singleOrNull()?.path != null
+            viewModel.state.value.attachments
+                .singleOrNull()
+                ?.path != null
         }
 
-        runBlocking(context = main) { viewModel.viewModelScope.cancel() }
+        runBlocking(main) { viewModel.viewModelScope.cancel() }
 
         val copied = "attachments/" + outside.fileName
 
         assertEquals(
-            expected = Triple("Intro\n\n![[${outside.fileName}]]\n\n", copied, "%PDF"),
-            actual = Triple(
+            Triple("Intro\n\n![[${outside.fileName}]]\n\n", copied, "%PDF"),
+            Triple(
                 viewModel.buffer.text.toString(),
-                viewModel.state.value.attachments.single().path?.value,
+                viewModel.state.value.attachments
+                    .single()
+                    .path
+                    ?.value,
                 vault.resolve(copied).readText()
             )
         )
@@ -226,88 +234,88 @@ class EditorOnDiskTest {
     /** The real attachment adapters on the temporary vault; the system's picker and clipboard are fakes. */
     private fun attachmentTools(dispatchers: JvmAppDispatchers): AttachmentTools {
         val attachmentStore = OkioAttachmentStore(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers
+            FileSystem.SYSTEM,
+            dispatchers
         )
 
         val settings = ObsidianVaultSettingsReader(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers
+            FileSystem.SYSTEM,
+            dispatchers
         )
 
         return AttachmentTools(
-            attachmentStore = attachmentStore,
-            vaultSettingsReader = settings,
-            attachFile = AttachFileUseCase(
-                attachmentStore = attachmentStore,
-                vaultSettingsReader = settings,
-                noteFileOperations = OkioNoteFileOperations(
-                    fileSystem = FileSystem.SYSTEM,
-                    dispatchers = dispatchers
+            attachmentStore,
+            settings,
+            AttachFileUseCase(
+                attachmentStore,
+                settings,
+                OkioNoteFileOperations(
+                    FileSystem.SYSTEM,
+                    dispatchers
                 ),
-                localTimeFormatter = JvmLocalTimeFormatter(),
-                clock = Clock.System
+                JvmLocalTimeFormatter(),
+                Clock.System
             ),
-            fileOpener = FakeFileOpener(),
-            attachmentPicker = picker,
-            clipboardReader = clipboard,
-            youTubeDetails = FakeYouTubeDetails(),
-            videoCompressor = FakeVideoCompressor(),
-            dispatchers = dispatchers
+            FakeFileOpener(),
+            picker,
+            clipboard,
+            FakeYouTubeDetails(),
+            FakeVideoCompressor(),
+            dispatchers
         )
     }
 
     private fun editor(): EditorViewModel {
-        Dispatchers.setMain(dispatcher = main)
+        Dispatchers.setMain(main)
         val dispatchers = JvmAppDispatchers()
 
         val store = OkioNoteContentStore(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers,
-            attributes = NioNoteFileAttributes()
+            FileSystem.SYSTEM,
+            dispatchers,
+            NioNoteFileAttributes()
         )
 
-        val scanner = OkioNoteScanner(fileSystem = FileSystem.SYSTEM, dispatchers = dispatchers)
+        val scanner = OkioNoteScanner(FileSystem.SYSTEM, dispatchers)
 
         return EditorViewModel(
-            vaultPath = vault.toString(),
-            noteContentStore = store,
-            saveNote = SaveNoteUseCase(noteContentStore = store),
-            observeNoteOnDisk = ObserveNoteOnDiskUseCase(
-                noteScanner = scanner,
-                noteContentStore = store
+            vault.toString(),
+            store,
+            SaveNoteUseCase(store),
+            ObserveNoteOnDiskUseCase(
+                scanner,
+                store
             ),
-            renameAndUpdateLinks = renameAndUpdateLinks(
-                store = store,
-                scanner = scanner,
-                dispatchers = dispatchers
+            renameAndUpdateLinks(
+                store,
+                scanner,
+                dispatchers
             ),
-            attachmentTools = attachmentTools(dispatchers = dispatchers),
-            fillTemplate = fillTemplate(store = store, dispatchers = dispatchers),
-            propertyTools = propertyTools(),
+            attachmentTools(dispatchers),
+            fillTemplate(store, dispatchers),
+            propertyTools(),
             keepUnsavedText = KeepUnsavedTextUseCase(
-                noteFileOperations = OkioNoteFileOperations(
-                    fileSystem = FileSystem.SYSTEM,
-                    dispatchers = dispatchers
+                OkioNoteFileOperations(
+                    FileSystem.SYSTEM,
+                    dispatchers
                 ),
-                noteContentStore = store
+                store
             ),
             noteInfoTools = NoteInfoTools(
-                getNoteStats = GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder()),
-                noteTimesReader = OkioNoteTimesReader(
-                    fileSystem = FileSystem.SYSTEM,
-                    dispatchers = dispatchers
+                GetNoteStatsUseCase(JetBrainsMarkdownLinkFinder()),
+                OkioNoteTimesReader(
+                    FileSystem.SYSTEM,
+                    dispatchers
                 ),
-                dispatchers = dispatchers
+                dispatchers
             ),
             handCards = HandCards(CardFormat::handAdded)
         )
     }
 
     private fun propertyTools(): PropertyTools = PropertyTools(
-        localCalendar = FakeLocalCalendar(),
-        clock = Clock.System,
-        preferences = FakePropertyPreferencesStore()
+        FakeLocalCalendar(),
+        Clock.System,
+        FakePropertyPreferencesStore()
     )
 
     private fun renameAndUpdateLinks(
@@ -315,20 +323,20 @@ class EditorOnDiskTest {
         scanner: OkioNoteScanner,
         dispatchers: JvmAppDispatchers
     ): RenameAndUpdateLinksUseCase = RenameAndUpdateLinksUseCase(
-        noteScanner = scanner,
-        renameEntry = RenameEntryUseCase(
-            noteFileOperations = OkioNoteFileOperations(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+        scanner,
+        RenameEntryUseCase(
+            OkioNoteFileOperations(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            validateFileName = ValidateFileNameUseCase()
+            ValidateFileNameUseCase()
         ),
-        updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-            planLinkUpdates = PlanLinkUpdatesUseCase(
-                noteContentStore = store,
-                linkFinder = JetBrainsMarkdownLinkFinder()
+        UpdateLinksAfterRenameUseCase(
+            PlanLinkUpdatesUseCase(
+                store,
+                JetBrainsMarkdownLinkFinder()
             ),
-            applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+            ApplyLinkUpdatesUseCase(store)
         )
     )
 
@@ -336,13 +344,13 @@ class EditorOnDiskTest {
         store: OkioNoteContentStore,
         dispatchers: JvmAppDispatchers
     ): FillTemplateUseCase = FillTemplateUseCase(
-        vaultSettingsReader = ObsidianVaultSettingsReader(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers
+        ObsidianVaultSettingsReader(
+            FileSystem.SYSTEM,
+            dispatchers
         ),
-        noteContentStore = store,
-        localCalendar = FakeLocalCalendar(),
-        clock = Clock.System
+        store,
+        FakeLocalCalendar(),
+        Clock.System
     )
 
     private fun awaitUntil(condition: () -> Boolean) {
@@ -352,7 +360,7 @@ class EditorOnDiskTest {
             check(System.currentTimeMillis() < deadline) { "Timed out waiting for the editor" }
 
             // Edits the ViewModel makes reach its own text observer once the snapshot is applied, as a frame does.
-            runBlocking(context = main) { Snapshot.sendApplyNotifications() }
+            runBlocking(main) { Snapshot.sendApplyNotifications() }
             Thread.sleep(POLL_MILLIS)
         }
     }
@@ -363,8 +371,7 @@ class EditorOnDiskTest {
         private const val POLL_MILLIS = 20L
         private const val TEMP_PREFIX = "notekea-editor"
         private const val TIMEOUT_MILLIS = 5_000L
-        private const val WINDOWS_NOTE =
-            "---\r\ntitle: Written on Windows\r\ntags: [crlf]\r\n---\r\n" +
-                "# Windows line endings\r\n\r\nEvery line ends with CR LF.\r\n"
+        private const val WINDOWS_NOTE = "---\r\ntitle: Written on Windows\r\ntags: [crlf]\r\n---\r\n" +
+            "# Windows line endings\r\n\r\nEvery line ends with CR LF.\r\n"
     }
 }

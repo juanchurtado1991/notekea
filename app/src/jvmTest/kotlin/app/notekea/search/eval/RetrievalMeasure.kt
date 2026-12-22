@@ -12,6 +12,6 @@ data class RetrievalMeasure(
         val found = asked - missed.size
 
         return (listOf("$vault: recall@5 $recall ($found of $asked)") + missed.map { it.question })
-            .joinToString(separator = "\n- ")
+            .joinToString("\n- ")
     }
 }

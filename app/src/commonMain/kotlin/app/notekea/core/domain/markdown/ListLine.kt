@@ -17,7 +17,7 @@ data class ListLine(
     val isItem: Boolean get() = marker.isNotEmpty()
 
     /** Whether the marker holds a task's box (`- [ ] `). */
-    val isTask: Boolean get() = marker.contains(other = MarkdownSyntax.TASK_BOX_OPEN)
+    val isTask: Boolean get() = marker.contains(MarkdownSyntax.TASK_BOX_OPEN)
 
     val isQuote: Boolean get() = MarkdownSyntax.QUOTE_MARK in prefix
 
@@ -27,12 +27,11 @@ data class ListLine(
             val end = prefix.lastIndexOf(char = MarkdownSyntax.QUOTE_MARK) + 1
             if (end == 0) return StringPatterns.EMPTY
 
-            val hasSpace =
-                prefix.getOrNull(index = end)?.let { StringPatterns.isIndent(char = it) } == true
+            val hasSpace = prefix.getOrNull(index = end)?.let { StringPatterns.isIndent(it) } == true
 
             return prefix.substring(
-                startIndex = 0,
-                endIndex = if (hasSpace) end + 1 else end
+                0,
+                if (hasSpace) end + 1 else end
             )
         }
 
@@ -67,19 +66,19 @@ data class ListLine(
         // `[\s\S]` and `\z`: a line can hold what `.` and `$` take for a line end (U+2028, U+2029, U+0085, a lone
         // `\r`). The prefix and the markers are the ones of [MarkdownSyntax.LIST_ITEM], with the marker's gap kept.
         private val LINE = Regex(
-            pattern = "^(${MarkdownSyntax.QUOTE_PREFIX_PATTERN})" +
+            "^(${MarkdownSyntax.QUOTE_PREFIX_PATTERN})" +
                 "([-*+][ \\t]\\[[ xX]][ \\t]|[-*+][ \\t]|(\\d{1,9})([.)])[ \\t])?([\\s\\S]*)\\z"
         )
 
         fun of(line: String): ListLine {
-            val groups = LINE.find(input = line)?.groupValues.orEmpty()
+            val groups = LINE.find(line)?.groupValues.orEmpty()
 
             return ListLine(
-                prefix = groups.getOrElse(index = 1) { StringPatterns.EMPTY },
-                marker = groups.getOrElse(index = 2) { StringPatterns.EMPTY },
-                content = groups.getOrElse(index = 5) { line },
-                delimiter = groups.getOrElse(index = 4) { StringPatterns.EMPTY },
-                number = groups.getOrNull(index = 3)?.toIntOrNull()
+                groups.getOrElse(1) { StringPatterns.EMPTY },
+                groups.getOrElse(2) { StringPatterns.EMPTY },
+                groups.getOrElse(5) { line },
+                groups.getOrElse(4) { StringPatterns.EMPTY },
+                groups.getOrNull(3)?.toIntOrNull()
             )
         }
     }

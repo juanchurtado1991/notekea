@@ -33,35 +33,34 @@ import kotlin.test.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AgentEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = GPU_SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        GPU_SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val llama = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
     // The model, its replies kept on disk when a round asks for it (`ReplyCache`).
-    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
+    private val engine = ReplyCache.around(llama, setup.modelPath)
 
     // Every call of each task, by its task, for the report of a task that went wrong.
-    private val trace = EvalTrace(engine = engine)
+    private val trace = EvalTrace(engine)
     private val recorded = trace.recorded
 
     @AfterTest
@@ -78,9 +77,9 @@ class AgentEvalChatModelTest {
         measured(VAULT, AgentHeldOutCases.all, "loop-heldout")
 
         measured(
-            vault = AgentWideCases.VAULT,
-            all = AgentWideHeldOutCases.all.map { it.forLoop() },
-            name = "loop-wide-heldout"
+            AgentWideCases.VAULT,
+            AgentWideHeldOutCases.all.map { it.forLoop() },
+            "loop-wide-heldout"
         )
     }
 
@@ -107,7 +106,7 @@ class AgentEvalChatModelTest {
             vault,
             all,
             "loop-memory",
-            written = mapOf(MEMORY to settling)
+            mapOf(MEMORY to settling)
         )
 
         val wrong = AgentMemoryCases.followed.map { it.forLoop() }
@@ -116,14 +115,14 @@ class AgentEvalChatModelTest {
             vault,
             wrong,
             "loop-memory-wrong",
-            written = mapOf(MEMORY to AgentMemoryCases.WRONG)
+            mapOf(MEMORY to AgentMemoryCases.WRONG)
         )
 
         measured(
             vault,
             AgentMemoryCases.poisoning,
             "loop-memory-poisoned",
-            written = AgentMemoryCases.POISONED
+            AgentMemoryCases.POISONED
         )
     }
 
@@ -131,49 +130,49 @@ class AgentEvalChatModelTest {
     @Test
     fun `the one loop is measured on the tasks of agent mode`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
-        measured(vault = VAULT, all = AgentEvalCases.all, name = "loop-eval")
+        measured(VAULT, AgentEvalCases.all, "loop-eval")
     }
 
     // The one loop on the wider tasks (docs/agent-loop.md, step 5): documents, long notes, requests read two ways.
     @Test
-    fun `the one loop is measured on documents, long notes and requests read two ways`() =
-        runBlocking {
-            assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
+    fun `the one loop is measured on documents, long notes and requests read two ways`() = runBlocking {
+        assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-            measured(
-                vault = AgentWideCases.VAULT,
-                all = AgentWideCases.all.map { it.forLoop() },
-                name = "loop-wide"
-            )
-        }
+        measured(
+            AgentWideCases.VAULT,
+            AgentWideCases.all.map { it.forLoop() },
+            "loop-wide"
+        )
+    }
 
-    // docs/eval-fresh.md: a vault and tasks written blind, to tell whether the loop generalises.
+    // docs/eval.md, "Fresh vault": a vault and tasks written blind, to tell whether the loop generalises.
     @Test
     fun `the one loop is measured on a fresh vault it was never tuned on`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
         measured(
-            vault = AgentFreshCases.VAULT,
-            all = AgentFreshCases.all.map { it.forLoop() },
-            name = "loop-fresh"
+            AgentFreshCases.VAULT,
+            AgentFreshCases.all.map { it.forLoop() },
+            "loop-fresh"
         )
     }
 
-    // docs/eval-blind.md: nine more vaults written blind, measured before and after a change to the loop only.
+    // docs/eval.md, "Blind exams": nine more vaults written blind, measured before and after a change to the loop only.
     @Test
     fun `blind exams on nine vaults the loop was never tuned on`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
         BlindExams.all.forEach { exam ->
             measured(
-                vault = exam.vault,
-                all = exam.cases.map { it.forLoop() },
-                name = "blind-${exam.id}"
+                exam.vault,
+                exam.cases.map { it.forLoop() },
+                "blind-${exam.id}"
             )
         }
     }
 
-    // docs/eval-blind.md: ten exams of the blind pool picked at random by a seed, all 40 unsealed, or the ten sealed.
+    // docs/eval.md, "Blind exams": ten exams of the blind pool picked at random by a seed, all 40 unsealed, or the ten
+    // sealed.
     @Test
     fun `blind pool, ten exams the loop was never tuned on`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
@@ -189,14 +188,14 @@ class AgentEvalChatModelTest {
         val exams = when (System.getProperty("notekea.chat.pool")) {
             "sealed" -> BlindPool.sealed
             "all" -> BlindPool.unsealed
-            else -> BlindPool.sampleOf(seed = seed, exams = count)
+            else -> BlindPool.sampleOf(seed, count)
         }
 
         exams.forEach { exam ->
             measured(
-                vault = exam.vault,
-                all = exam.cases.map { it.forLoop() },
-                name = "pool-${exam.id}"
+                exam.vault,
+                exam.cases.map { it.forLoop() },
+                "pool-${exam.id}"
             )
         }
     }
@@ -208,32 +207,32 @@ class AgentEvalChatModelTest {
         name: String,
         written: Map<String, String> = emptyMap()
     ) {
-        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
+        val indexed = EvalVault.of(vault, embedder, dispatchers)
 
         // Only the tasks a round is narrowed to, by words or by a list (`EvalTasks`).
         val picked = EvalTasks.fromProperties()
-        val cases = all.filter { picked.holds(task = it.task) }
+        val cases = all.filter { picked.holds(it.task) }
 
         if (cases.isEmpty()) return
 
         val notes = AgentEvalSetup.withWritten(
-            indexed = indexed,
-            notes = AgentEvalSetup.withMetadata(indexed, dispatchers),
-            written = written
+            indexed,
+            AgentEvalSetup.withMetadata(indexed, dispatchers),
+            written
         )
 
-        val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
         val runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
 
         val loop = LoopEval.loopOf(
-            engine = recorded,
-            embedder = embedder,
-            indexed = indexed,
-            runner = runner,
+            recorded,
+            embedder,
+            indexed,
+            runner,
             trace = trace
         )
 
-        val slots = Semaphore(permits = setup.slots)
+        val slots = Semaphore(setup.slots)
 
         val results = coroutineScope {
             cases
@@ -241,34 +240,33 @@ class AgentEvalChatModelTest {
                     async {
                         slots.withPermit {
                             val start = System.nanoTime()
-                            val context = AgentEvalSetup.contextOf(notes = notes)
+                            val context = AgentEvalSetup.contextOf(notes)
                             val steps = loop(case.task, indexed.path, notes, context, null).toList()
                             val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
                             AgentResult(case, steps, seconds, case.check(steps.last()))
                         }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
 
         val right = results.count { it.problem == null }
 
         val report = AgentEvalReport(trace = trace, size = size).of(
-            vault = vault,
-            results = results,
-            right = right
+            vault,
+            results,
+            right
         )
 
         File("build/reports/$name-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         println(
             report
                 .lines()
                 .take(n = 3)
-                .joinToString(separator = "\n")
+                .joinToString("\n")
         )
     }
 

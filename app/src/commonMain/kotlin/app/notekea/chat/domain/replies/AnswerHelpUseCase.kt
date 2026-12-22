@@ -30,25 +30,24 @@ class AnswerHelpUseCase(
         val guide = guideSource.load()
 
         val found = (
-            guide.about(question = "$question $request").ifEmpty { guide.topics.take(n = 1) }
+            guide.about(question = "$question $request").ifEmpty { guide.topics.take(1) }
+        ).map {
+            it.copy(
+                text = HelpGuide.filled(it.text, shortcuts)
             )
-            .map {
-                it.copy(
-                    text = HelpGuide.filled(text = it.text, shortcuts = shortcuts)
-                )
-            }
+        }
 
         found
             .firstNotNullOfOrNull { it.tryRequest }
-            ?.let { emit(value = AnswerStep.Offered(request = it)) }
+            ?.let { emit(AnswerStep.Offered(it)) }
 
         emitAll(
-            flow = streamedReply(
-                llmEngine = llmEngine,
-                messages = HelpPrompt
+            streamedReply(
+                llmEngine,
+                HelpPrompt
                     .messages(question = question, topics = found, history = history)
-                    .inLanguage(language = language),
-                options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
+                    .inLanguage(language),
+                GenerationOptions(MAX_TOKENS, 0f)
             )
         )
     }

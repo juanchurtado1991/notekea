@@ -11,7 +11,7 @@ import kotlin.time.Instant
  * never synced nor repaired again. A lock minutes old is no one's: a sync holds it for seconds.
  */
 internal object StaleIndexLock {
-    private val logger = Logger.withTag(tag = "Sync")
+    private val logger = Logger.withTag("Sync")
     private val STALE_AFTER = 5.minutes
     private const val INDEX_LOCK = "index.lock"
 

@@ -12,21 +12,21 @@ import kotlin.test.assertEquals
  */
 class RewrittenAppendTest {
     private fun appended(text: String) = PlannedStep(
-        kind = ActionKind.APPEND_TEXT,
-        fields = mapOf(ActionField.NOTE to "Ideas/Pomodoro", ActionField.TEXT to text)
+        ActionKind.APPEND_TEXT,
+        mapOf(ActionField.NOTE to "Ideas/Pomodoro", ActionField.TEXT to text)
     )
 
     @Test
     fun `text added again as it started takes the earlier one's place, other text does not`() {
-        val first = appended(text = "Beneficios de la técnica Pomodoro:\n- menos distracciones")
-        val again = appended(text = "Beneficios de la técnica Pomodoro:\n- más foco\n- pausas")
-        val other = appended(text = "Fuentes:\n- https://es.wikipedia.org/wiki/Técnica_Pomodoro")
+        val first = appended("Beneficios de la técnica Pomodoro:\n- menos distracciones")
+        val again = appended("Beneficios de la técnica Pomodoro:\n- más foco\n- pausas")
+        val other = appended("Fuentes:\n- https://es.wikipedia.org/wiki/Técnica_Pomodoro")
 
         assertEquals(
-            expected = listOf(first, null),
-            actual = listOf(
-                ChangeChecks.corrected(step = again, changes = listOf(first)),
-                ChangeChecks.corrected(step = other, changes = listOf(first))
+            listOf(first, null),
+            listOf(
+                ChangeChecks.corrected(again, listOf(first)),
+                ChangeChecks.corrected(other, listOf(first))
             )
         )
     }
@@ -34,12 +34,12 @@ class RewrittenAppendTest {
     // The third held-out batch, 2026-12-10: one line each time, the label the same and the rest a little different.
     @Test
     fun `a line added again under the same label takes the earlier one's place`() {
-        val first = appended(text = "Basil care tips: Provide adequate light")
-        val again = appended(text = "Basil care tips: Maintain optimal temperature")
+        val first = appended("Basil care tips: Provide adequate light")
+        val again = appended("Basil care tips: Maintain optimal temperature")
 
         assertEquals(
-            expected = first,
-            actual = ChangeChecks.corrected(step = again, changes = listOf(first))
+            first,
+            ChangeChecks.corrected(again, listOf(first))
         )
     }
 
@@ -47,21 +47,21 @@ class RewrittenAppendTest {
     @Test
     fun `text that says again what the earlier said takes its place, text of its own does not`() {
         val first = appended(
-            text = "Add a note about preventing basil from flowering: pinch off the top cluster of leaves to " +
+            "Add a note about preventing basil from flowering: pinch off the top cluster of leaves to " +
                 "encourage a bushier, more compact plant."
         )
 
         val again = appended(
-            text = "Pinch off the top cluster of leaves to prevent basil from flowering."
+            "Pinch off the top cluster of leaves to prevent basil from flowering."
         )
 
-        val other = appended(text = "Water basil early in the morning and keep the soil moist.")
+        val other = appended("Water basil early in the morning and keep the soil moist.")
 
         assertEquals(
-            expected = listOf(first, null),
-            actual = listOf(
-                ChangeChecks.corrected(step = again, changes = listOf(first)),
-                ChangeChecks.corrected(step = other, changes = listOf(first))
+            listOf(first, null),
+            listOf(
+                ChangeChecks.corrected(again, listOf(first)),
+                ChangeChecks.corrected(other, listOf(first))
             )
         )
     }
@@ -83,14 +83,14 @@ class RewrittenAppendTest {
 
         val replaced = pairs.map { (one, other) ->
             ChangeChecks.corrected(
-                step = appended(text = other),
-                changes = listOf(appended(text = one))
+                appended(other),
+                listOf(appended(one))
             )
         }
 
         assertEquals(
-            expected = listOf(null, null, null, null, null, null),
-            actual = replaced
+            listOf(null, null, null, null, null, null),
+            replaced
         )
     }
 
@@ -106,14 +106,14 @@ class RewrittenAppendTest {
 
         val replaced = pairs.map { (one, other) ->
             ChangeChecks.corrected(
-                step = appended(text = other),
-                changes = listOf(appended(text = one))
+                appended(other),
+                listOf(appended(one))
             )
         }
 
         assertEquals(
-            expected = listOf(null, null),
-            actual = replaced
+            listOf(null, null),
+            replaced
         )
     }
 
@@ -129,14 +129,14 @@ class RewrittenAppendTest {
 
         val replaced = pairs.map { (one, other) ->
             ChangeChecks.corrected(
-                step = appended(text = other),
-                changes = listOf(appended(text = one))
+                appended(other),
+                listOf(appended(one))
             )
         }
 
         assertEquals(
-            expected = listOf(null, null, null, null),
-            actual = replaced
+            listOf(null, null, null, null),
+            replaced
         )
     }
 }

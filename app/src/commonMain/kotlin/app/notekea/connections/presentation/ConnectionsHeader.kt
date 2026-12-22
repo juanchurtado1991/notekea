@@ -42,43 +42,43 @@ internal fun ConnectionsHeader(
     val click = onToggle?.let {
         Modifier
             .clickable(role = Role.Button, onClick = it)
-            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .pointerHoverIcon(PointerIcon.Hand)
     } ?: Modifier
 
     Row(
-        modifier = Modifier
+        Modifier
             .padding(top = NotekeaDimensions.SpacingXl)
             .fillMaxWidth()
             .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)
             .then(other = click)
             .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingXs
             ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = colors.onSurfaceVariant
         )
 
         if (onToggle != null) {
             Icon(
-                imageVector = if (isOpen) NotekeaIcons.Collapse else NotekeaIcons.Expand,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = colors.onSurfaceVariant
+                if (isOpen) NotekeaIcons.Collapse else NotekeaIcons.Expand,
+                null,
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                colors.onSurfaceVariant
             )
         }
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
         count?.let {
             Text(
-                text = it.toString(),
+                it.toString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onSurfaceVariant
             )
@@ -91,8 +91,8 @@ internal fun ConnectionsHeader(
 private fun ConnectionsHeaderPreview() {
     NotekeaPreviewThemes {
         Column {
-            ConnectionsHeader(title = "Linked from", count = 1)
-            ConnectionsHeader(title = "Already linked", count = 2, isOpen = false, onToggle = {})
+            ConnectionsHeader("Linked from", 1)
+            ConnectionsHeader("Already linked", 2, false, {})
         }
     }
 }

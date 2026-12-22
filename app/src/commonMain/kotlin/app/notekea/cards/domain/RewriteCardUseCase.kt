@@ -13,7 +13,7 @@ class RewriteCardUseCase(
     private val llmEngine: LlmEngine,
     private val reader: CardsReader
 ) {
-    private val checks = CardChecks(llmEngine = llmEngine)
+    private val checks = CardChecks(llmEngine)
 
     suspend operator fun invoke(card: StudyCard): ProposedCard? {
         val sentence = card.source
@@ -21,32 +21,30 @@ class RewriteCardUseCase(
         if (llmEngine.readiness() is Outcome.Failure) return null
 
         val json = ModelQuestion.jsonOf(
-            llmEngine = llmEngine,
-            messages = RewritePrompt.messages(sentence = sentence, card = card),
-            maxTokens = MAX_TOKENS,
-            schema = RewritePrompt.SCHEMA,
-            temperature = TEMPERATURE
+            llmEngine,
+            RewritePrompt.messages(sentence, card),
+            MAX_TOKENS,
+            RewritePrompt.SCHEMA,
+            TEMPERATURE
         ) ?: return null
 
-        val old = keyOf(text = card.question)
+        val old = keyOf(card.question)
 
         // Checked and written as the model wrote it, as a new card is; told from the old one, named or not.
         return reader
             .read(json = json)
             .orEmpty()
-            .map { ProposedCard(question = it.question, answer = it.answer, sentence = sentence) }
+            .map { ProposedCard(it.question, it.answer, sentence) }
             .filter {
                 it.question.isNotBlank() && it.answer.isNotBlank()
-            }
-            .filter {
-                val named = NamedCard.of(card = it, note = card.note).question
+            }.filter {
+                val named = NamedCard.of(it, card.note).question
                 keyOf(text = it.question) != old && keyOf(text = named) != old
-            }
-            .firstOrNull {
-                checks.isFigured(card = it) &&
-                    checks.isSourced(card = it) &&
-                    checks.isLimited(card = it) &&
-                    checks.isBacked(card = it)
+            }.firstOrNull {
+                checks.isFigured(it) &&
+                    checks.isSourced(it) &&
+                    checks.isLimited(it) &&
+                    checks.isBacked(it)
             }
     }
 

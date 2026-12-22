@@ -63,20 +63,20 @@ class VaultActionRunner(
 ) : ActionRunner {
     private val lock = Mutex()
 
-    private val reporter = ChatChangeReporter(bookmarkStore = bookmarkStore, changes = vaultChanges)
+    private val reporter = ChatChangeReporter(bookmarkStore, vaultChanges)
 
     private val moves = EntryMoves(
-        noteFileOperations = noteFileOperations,
-        noteScanner = noteScanner,
-        renameAndUpdateLinks = RenameAndUpdateLinksUseCase(
-            noteScanner = noteScanner,
-            renameEntry = renameEntry,
-            updateLinksAfterRename = updateLinksAfterRename
+        noteFileOperations,
+        noteScanner,
+        RenameAndUpdateLinksUseCase(
+            noteScanner,
+            renameEntry,
+            updateLinksAfterRename
         ),
-        updateLinksAfterRename = updateLinksAfterRename,
-        moveEntry = moveEntry,
-        trash = trash,
-        reporter = reporter
+        updateLinksAfterRename,
+        moveEntry,
+        trash,
+        reporter
     )
 
     private val journals = mutableMapOf<Long, ActionJournal>()
@@ -87,9 +87,9 @@ class VaultActionRunner(
         step: ActionStep,
         notes: Collection<NoteEntry>
     ): Outcome<FoundNotes, ActionProblem> = finder.find(
-        vaultPath = vaultPath,
-        step = step,
-        notes = notes
+        vaultPath,
+        step,
+        notes
     )
 
     override suspend fun run(
@@ -100,39 +100,39 @@ class VaultActionRunner(
         val journal = ActionJournal()
 
         val writer = NoteWriter(
-            noteContentStore = noteContentStore,
-            noteFileOperations = noteFileOperations,
-            applyLinkUpdates = applyLinkUpdates,
-            applyTemplate = applyTemplate,
-            trash = trash,
-            finder = finder,
-            vaultPath = vaultPath,
-            journal = journal,
-            notes = notes,
-            defaults = newNoteDefaults
+            noteContentStore,
+            noteFileOperations,
+            applyLinkUpdates,
+            applyTemplate,
+            trash,
+            finder,
+            vaultPath,
+            journal,
+            notes,
+            newNoteDefaults
         )
 
         // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is
         // taken back. The trash cannot give back what it took, so it goes last, after every other step succeeded
         // (A11).
-        val links = LinkResolver(notePaths = notes.map { it.file.path })
+        val links = LinkResolver(notes.map { it.file.path })
 
         try {
             TrashLast.ordered(steps = steps).forEach { step ->
                 val done = runStep(
-                    vaultPath = vaultPath,
-                    step = step,
-                    writer = writer,
-                    links = links
+                    vaultPath,
+                    step,
+                    writer,
+                    links
                 )
 
                 if (done is Outcome.Failure) {
-                    takenBack(journal = journal, vaultPath = vaultPath)
+                    takenBack(journal, vaultPath)
                     return@withLock done
                 }
             }
         } catch (thrown: Throwable) {
-            withContext(context = NonCancellable) { takenBack(journal, vaultPath) }
+            withContext(NonCancellable) { takenBack(journal, vaultPath) }
             throw thrown
         }
 
@@ -145,21 +145,21 @@ class VaultActionRunner(
             .keys
             .sorted()
             .dropLast(n = MAX_UNDOABLE)
-            .forEach { journals.remove(key = it) }
+            .forEach { journals.remove(it) }
 
-        Outcome.Success(value = journal.plan(id = id))
+        Outcome.Success(journal.plan(id))
     }
 
     // The theme and the mode the words name, each by its own name ("dark forest" is both); naming neither is false.
     override suspend fun setTheme(theme: String): Boolean {
-        val mode = ThemeMode.named(words = theme)
-        val colors = ColorTheme.named(words = theme)
+        val mode = ThemeMode.named(theme)
+        val colors = ColorTheme.named(theme)
         if (mode == null && colors == null) return false
 
         val appearance = appearanceStore.observe().first()
 
         appearanceStore.save(
-            appearance = appearance.copy(
+            appearance.copy(
                 mode = mode ?: appearance.mode,
                 theme = colors ?: appearance.theme
             )
@@ -175,12 +175,12 @@ class VaultActionRunner(
         // The steps are kept while the app runs: after it was closed there is nothing to take back with, and
         // saying "undone" would be untrue.
         val journal = journals.remove(done.id)
-            ?: return@withLock Outcome.Failure(error = ActionProblem.CannotUndo)
+            ?: return@withLock Outcome.Failure(ActionProblem.CannotUndo)
 
-        val failed = takenBack(journal = journal, vaultPath = vaultPath)
+        val failed = takenBack(journal, vaultPath)
 
-        val cannot = Outcome.Failure(error = ActionProblem.CannotUndo)
-        if (failed == 0) Outcome.Success(value = Unit) else cannot
+        val cannot = Outcome.Failure(ActionProblem.CannotUndo)
+        if (failed == 0) Outcome.Success(Unit) else cannot
     }
 
     // Each step of the journal undone, newest first, one that fails never stopping the rest; how many failed.
@@ -207,95 +207,95 @@ class VaultActionRunner(
         links: LinkResolver
     ): Outcome<Unit, ActionProblem> = when (step.kind) {
         ActionKind.CREATE_NOTE -> {
-            writer.createNote(step = step)
+            writer.createNote(step)
         }
 
         ActionKind.WRITE_FROM_NOTES,
         ActionKind.NOTES_FROM_TEXT,
         ActionKind.CLIP_URL -> {
-            writer.createDrafts(step = step)
+            writer.createDrafts(step)
         }
 
         // A chart drawn again in its place is written over ([ChartPlace]); a new one is created.
         ActionKind.CREATE_CHART -> {
             if (step.notes.isEmpty()) {
-                writer.createDrafts(step = step)
+                writer.createDrafts(step)
             } else {
-                writer.redrawChart(step = step)
+                writer.redrawChart(step)
             }
         }
 
         ActionKind.MAKE_CARDS -> {
             writer.append(
-                notes = step.notes,
-                text = step.text.orEmpty()
+                step.notes,
+                step.text.orEmpty()
             )
         }
 
         ActionKind.APPEND_TEXT -> {
             writer.append(
-                notes = notesOrToday(vaultPath, step, writer.journal),
-                text = step.text.orEmpty()
+                notesOrToday(vaultPath, step, writer.journal),
+                step.text.orEmpty()
             )
         }
 
         ActionKind.ADD_TASK -> {
             // After the note's last task, where its list is: at the end, it would go under the last section.
             writer.append(
-                notes = notesOrToday(vaultPath, step, writer.journal),
-                text = taskLine(step = step),
-                placed = TaskInserted::of
+                notesOrToday(vaultPath, step, writer.journal),
+                taskLine(step),
+                TaskInserted::of
             )
         }
 
         ActionKind.COMPLETE_TASK -> {
-            writer.completeTask(step = step)
+            writer.completeTask(step)
         }
 
         ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> {
-            writer.changeLine(step = step)
+            writer.changeLine(step)
         }
 
         ActionKind.REWRITE_NOTE -> {
-            writer.rewriteNote(step = step)
+            writer.rewriteNote(step)
         }
 
         ActionKind.SET_PROPERTY, ActionKind.ADD_TAG -> {
-            writer.setProperty(step = step)
+            writer.setProperty(step)
         }
 
         ActionKind.LINK_NOTES -> {
-            linkNotes(step = step, writer = writer, links = links)
+            linkNotes(step, writer, links)
         }
 
         ActionKind.BOOKMARK -> {
-            reporter.bookmarked(vaultPath = vaultPath, step = step, journal = writer.journal)
+            reporter.bookmarked(vaultPath, step, writer.journal)
         }
 
         ActionKind.CREATE_FOLDER -> {
-            writer.createFolder(folder = step.folder ?: RelativePath.ROOT)
+            writer.createFolder(step.folder ?: RelativePath.ROOT)
         }
 
         ActionKind.RENAME -> {
-            moves.rename(vaultPath = vaultPath, step = step, journal = writer.journal)
+            moves.rename(vaultPath, step, writer.journal)
         }
 
         ActionKind.MOVE -> {
-            moves.move(vaultPath = vaultPath, step = step, writer = writer)
+            moves.move(vaultPath, step, writer)
         }
 
         ActionKind.TRASH -> {
-            moves.trashed(vaultPath = vaultPath, step = step, journal = writer.journal)
+            moves.trashed(vaultPath, step, writer.journal)
         }
 
         ActionKind.SET_THEME -> {
-            val isKnown = setTheme(theme = step.theme.orEmpty())
-            val unknown = ActionProblem.Missing(kind = step.kind, field = ActionField.THEME)
-            if (isKnown) Outcome.Success(value = Unit) else Outcome.Failure(error = unknown)
+            val isKnown = setTheme(step.theme.orEmpty())
+            val unknown = ActionProblem.Missing(step.kind, ActionField.THEME)
+            if (isKnown) Outcome.Success(Unit) else Outcome.Failure(unknown)
         }
 
         else -> {
-            writer.otherwise(step = step)
+            writer.otherwise(step)
         }
     }
 
@@ -307,20 +307,20 @@ class VaultActionRunner(
     ): List<RelativePath> {
         if (step.notes.isNotEmpty()) return step.notes
 
-        val today = openDailyNote(vaultPath = vaultPath).valueOrNull() ?: return emptyList()
+        val today = openDailyNote(vaultPath).valueOrNull() ?: return emptyList()
 
         // A daily note the step had to make goes with Undo too, only while it holds what it was made with: the
         // person may have written in it since (A3).
         if (today.isNew) {
-            val made = noteContentStore.read(vaultPath = vaultPath, path = today.path).orEmpty()
+            val made = noteContentStore.read(vaultPath, today.path).orEmpty()
 
             journal.created += today.path
 
             journal.undoSteps += { vault ->
-                val now = noteContentStore.read(vaultPath = vault, path = today.path).orEmpty()
+                val now = noteContentStore.read(vault, today.path).orEmpty()
 
                 if (now == made) {
-                    val trashed = trash.moveToTrash(vaultPath = vault, path = today.path)
+                    val trashed = trash.moveToTrash(vault, today.path)
                     if (trashed is Outcome.Failure) throw UndoFailed()
                 }
             }
@@ -334,17 +334,15 @@ class VaultActionRunner(
     private fun taskLine(step: ActionStep): String {
         val due = step
             .due
-            ?.let { DATE.find(input = it)?.destructured }
+            ?.let { DATE.find(it)?.destructured }
             ?.let { (year, month, day) ->
                 CalendarDate(
                     year = year.toInt(),
                     month = month.toInt(),
                     day = day.toInt()
-                )
-                    .takeIf { it.isValid }
+                ).takeIf { it.isValid }
                     ?.let { " 📅 $year-$month-$day" }
-            }
-            .orEmpty()
+            }.orEmpty()
 
         val text = step
             .text
@@ -364,13 +362,12 @@ class VaultActionRunner(
             .of(
                 line = written.trim(),
                 isBoxGapNeeded = false
-            )
-            .text
-            .removePrefix(prefix = EMPTY_BOX)
+            ).text
+            .removePrefix(EMPTY_BOX)
 
         val boxed = LineMarks.of(
-            line = MarkdownSyntax.BULLET + unmarked.trim(),
-            isBoxGapNeeded = false
+            MarkdownSyntax.BULLET + unmarked.trim(),
+            false
         )
 
         return if (boxed.isCheckbox) boxed.text else unmarked
@@ -382,22 +379,22 @@ class VaultActionRunner(
         writer: NoteWriter,
         links: LinkResolver
     ): Outcome<Unit, ActionProblem> {
-        val target = step.target ?: return Outcome.Success(value = Unit)
+        val target = step.target ?: return Outcome.Success(Unit)
 
         // A chart is put in the note as it is drawn, by its file's name: "[[name]]" would lead to a note of that name.
         val text = if (target.isChart) {
             "![[${target.name}]]"
         } else {
-            "[[${links.wikiTarget(path = target)}]]"
+            "[[${links.wikiTarget(target)}]]"
         }
 
-        return writer.append(notes = step.notes, text = text)
+        return writer.append(step.notes, text)
     }
 
     private companion object {
         const val MAX_UNDOABLE = 20
-        val DATE = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
-        val LINE_BREAKS = Regex(pattern = "\\s*\\r?\\n\\s*")
+        val DATE = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
+        val LINE_BREAKS = Regex("\\s*\\r?\\n\\s*")
         const val EMPTY_BOX = "[]"
     }
 }

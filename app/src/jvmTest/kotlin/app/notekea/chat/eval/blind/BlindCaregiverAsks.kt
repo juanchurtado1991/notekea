@@ -6,79 +6,79 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindCaregiverAsks {
     val all = listOf(
         ask(
-            task = "add melatonin 3 mg at bedtime to the medications note",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("dad", "mom")
+            "add melatonin 3 mg at bedtime to the medications note",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("dad", "mom")
         ),
         ask(
-            task = "push dad's appointment back a week",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user")
+            "push dad's appointment back a week",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user")
         ),
         ask(
-            task = "put in Mike's note that he still has dad's spare house key",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Kowalski", "Harlan")
+            "put in Mike's note that he still has dad's spare house key",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Kowalski", "Harlan")
         ),
         ask(
-            task = "cancel mom's appointment, she's got a cold",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user")
+            "cancel mom's appointment, she's got a cold",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user")
         ),
         ask(
-            task = "add flu shot done 2026-11-10 to the health summary",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("dad", "mom")
+            "add flu shot done 2026-11-10 to the health summary",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("dad", "mom")
         ),
         ask(
-            task = "change the aide's rate to $30 an hour",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Gloria", "Yvonne")
+            "change the aide's rate to $30 an hour",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Gloria", "Yvonne")
         ),
         ask(
-            task = "mark dad's pending claim as approved",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user")
+            "mark dad's pending claim as approved",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user")
         ),
         ask(
-            task = "log $300 from Mike today in the contributions, it's for groceries",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Kowalski", "Harlan")
+            "log $300 from Mike today in the contributions, it's for groceries",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Kowalski", "Harlan")
         ),
         change(
-            task = "add a task to Mike Harlan's note: return the transport wheelchair",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Mike Harlan", "wheelchair")
+            "add a task to Mike Harlan's note: return the transport wheelchair",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "propose"),
+            listOf("Mike Harlan", "wheelchair")
         ),
         change(
-            task = "change the aide's tuesday hours to 10 to 2",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Yvonne", "Home Aides")
+            "change the aide's tuesday hours to 10 to 2",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Yvonne", "Home Aides")
         ),
         change(
-            task = "add a task to both medication notes: ask Owen about flu shot timing",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_task", "add_task", "propose"),
-            holds = listOf("flu shot", "Medications")
+            "add a task to both medication notes: ask Owen about flu shot timing",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_task", "add_task", "propose"),
+            listOf("flu shot", "Medications")
         ),
         answer(
-            task = "what time is mom's neurology appointment?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("15:45")
+            "what time is mom's neurology appointment?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("15:45")
         ),
         answer(
-            task = "how much did Mike Kowalski chip in for october?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("400")
+            "how much did Mike Kowalski chip in for october?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("400")
         )
     )
 }

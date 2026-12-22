@@ -22,20 +22,20 @@ internal fun SuiteBuilder.chatReplyCases() {
 
 private fun SuiteBuilder.notFound() {
     automated(
-        id = "3.3-05",
-        title = "A question the notes do not answer is declined, in the question's language",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-05",
+        "A question the notes do not answer is declined, in the question's language",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        ask(question = DENTIST)
-        expectText(text = NOT_FOUND)
-        ask(question = WATER_ES)
+        ask(DENTIST)
+        expectText(NOT_FOUND)
+        ask(WATER_ES)
         val chat = copiedChat()
-        val dentist = replyTo(chat = chat, question = DENTIST)
+        val dentist = replyTo(chat, DENTIST)
         expectInChat(dentist, "Outcome: not_found")
-        expectNoSources(reply = dentist)
-        val water = replyTo(chat = chat, question = WATER_ES)
+        expectNoSources(dentist)
+        val water = replyTo(chat, WATER_ES)
         expectInChat(water, *TWO_AND_A_HALF)
         expectInChat(water, " tazas", " taza")
         expectInChat(water, "] Recipes/Arepas")
@@ -44,41 +44,41 @@ private fun SuiteBuilder.notFound() {
 
 private fun SuiteBuilder.talkAndFollowUps() {
     automated(
-        id = "3.3-07",
-        title = "The chat talks, follows the conversation and looks further",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-07",
+        "The chat talks, follows the conversation and looks further",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        ask(question = HELLO)
-        ask(question = HOW_TO)
-        ask(question = FOLLOW_UP)
+        ask(HELLO)
+        ask(HOW_TO)
+        ask(FOLLOW_UP)
 
-        openNote(name = "Lisbon trip", shownText = "Alfama walk")
+        openNote("Lisbon trip", "Alfama walk")
 
-        ask(question = OPINION)
-        ask(question = TRIPS)
+        ask(OPINION)
+        ask(TRIPS)
         val chat = copiedChat()
 
-        val hello = replyTo(chat = chat, question = HELLO)
+        val hello = replyTo(chat, HELLO)
 
         expectInChat(hello, "Outcome: answered")
         expectInChat(hello, "hola", "¡")
-        expectNoSources(reply = hello)
+        expectNoSources(hello)
 
         expectInChat(
-            replyTo(chat = chat, question = FOLLOW_UP),
+            replyTo(chat, FOLLOW_UP),
             *FIVE_MINUTES
         )
 
-        val opinion = replyTo(chat = chat, question = OPINION)
+        val opinion = replyTo(chat, OPINION)
 
         expectInChat(opinion, "] Travel/Lisbon trip")
 
-        expectLanguage(reply = opinion, language = "Spanish")
+        expectLanguage(opinion, "Spanish")
 
         expectInChat(
-            replyTo(chat = chat, question = TRIPS),
+            replyTo(chat, TRIPS),
             "Lisbon",
             "Lisboa"
         )
@@ -87,19 +87,19 @@ private fun SuiteBuilder.talkAndFollowUps() {
 
 private fun SuiteBuilder.copyChat() {
     automated(
-        id = "3.3-08",
-        title = "Copy chat puts the whole conversation on the clipboard",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-08",
+        "Copy chat puts the whole conversation on the clipboard",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        ask(question = WATER)
-        ask(question = REST)
+        ask(WATER)
+        ask(REST)
         val chat = copiedChat()
         expectInChat(chat, "# Notekea chat")
 
         listOf(WATER, REST).forEach { question ->
-            val reply = replyTo(chat = chat, question = question)
+            val reply = replyTo(chat, question)
             expectInChat(reply, "Outcome: answered")
             expectInChat(reply, "Sources:")
             expectInChat(reply, "] Recipes/Arepas")
@@ -109,7 +109,7 @@ private fun SuiteBuilder.copyChat() {
 
 /** Fails if [reply] (a [replyTo]) cites any note. */
 private fun expectNoSources(reply: String) {
-    if (reply.contains(other = "Sources:")) {
-        throw CaseFailure(message = "expected no sources, the reply cited some:\n$reply")
+    if (reply.contains("Sources:")) {
+        throw CaseFailure("expected no sources, the reply cited some:\n$reply")
     }
 }

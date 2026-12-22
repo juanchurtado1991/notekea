@@ -18,19 +18,19 @@ class OkioLogStore(
     private val appDataDirectory: String
 ) : LogStore {
     override suspend fun recentLines(count: Int): List<String> = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
         val folder = appDataDirectory.toPath() / LogFiles.FOLDER
 
         val oldestFirst = (LogFiles.KEPT - 1 downTo 0).map {
-            folder / LogFiles.name(index = it)
+            folder / LogFiles.name(it)
         }
 
-        oldestFirst.flatMap { linesOf(file = it) }.takeLast(n = count)
+        oldestFirst.flatMap { linesOf(it) }.takeLast(count)
     }
 
     private fun linesOf(file: Path): List<String> = try {
-        if (fileSystem.exists(path = file)) {
+        if (fileSystem.exists(file)) {
             fileSystem
                 .read(file = file) { readUtf8() }
                 .lines()
@@ -43,6 +43,6 @@ class OkioLogStore(
     }
 
     companion object {
-        val CURRENT_FILE = LogFiles.name(index = 0)
+        val CURRENT_FILE = LogFiles.name(0)
     }
 }

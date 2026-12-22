@@ -37,27 +37,28 @@ class ClipViewModel(
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
     private val automatic: AutomaticWebUpdate
-) : BaseViewModel<ClipState, ClipIntent, ClipEffect>(initialState = ClipState()) {
+) : BaseViewModel<ClipState, ClipIntent, ClipEffect>(ClipState()) {
     private var clipping: Job? = null
 
     init {
         // While the vault is open, the web sources are updated when their turn comes (Settings → General).
-        launchGuarded(onError = ::logError) { showLastUpdate() }
+        launchGuarded(::logError) { showLastUpdate() }
 
-        launchGuarded(onError = ::logError) {
+        launchGuarded(::logError) {
             automatic.turns(vaultPath = vaultPath).collect {
                 onIntent(
-                    intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = false)
+                    ClipIntent.OnUpdate(WebSourcesFolder.PATH, false)
                 )
             }
         }
     }
+
     private var updating: Job? = null
 
     override fun handleIntent(intent: ClipIntent) {
         when (intent) {
             ClipIntent.OnOpen -> {
-                reduce { ClipState(isOpen = true) }
+                reduce { ClipState(true) }
             }
 
             is ClipIntent.OnUrlChange -> {
@@ -75,19 +76,19 @@ class ClipViewModel(
             }
 
             ClipIntent.OnClipSection -> {
-                state.value.section?.let { clipWhole(links = it) }
+                state.value.section?.let { clipWhole(it) }
             }
 
             ClipIntent.OnClipAll -> {
-                state.value.section?.let { clipWhole(links = it.everyPage()) }
+                state.value.section?.let { clipWhole(it.everyPage()) }
             }
 
             is ClipIntent.OnClipDeep -> {
-                clipDeep(levels = intent.levels)
+                clipDeep(intent.levels)
             }
 
             is ClipIntent.OnUpdate -> {
-                update(path = intent.path, isShown = intent.isShown)
+                update(intent.path, intent.isShown)
             }
 
             ClipIntent.OnUpdateShow -> {
@@ -112,10 +113,10 @@ class ClipViewModel(
     private fun ask() {
         if (!state.value.canClip) return
 
-        clipping = launchGuarded(onError = ::logError) {
+        clipping = launchGuarded(::logError) {
             reduce { it.copy(step = ClipStep.Fetching, error = null, hasWriteFailed = false) }
 
-            when (val found = findSection(url = url)) {
+            when (val found = findSection(url)) {
                 is Outcome.Failure -> {
                     reduce { it.copy(step = null, error = found.error) }
                 }
@@ -126,7 +127,7 @@ class ClipViewModel(
                     if (links.urls.isEmpty()) {
                         clipPage()
                     } else {
-                        val summary = describeSection(links = links)
+                        val summary = describeSection(links)
                         reduce { it.copy(step = null, section = links, sectionSummary = summary) }
                     }
                 }
@@ -137,7 +138,7 @@ class ClipViewModel(
     private fun clipPage() {
         reduce { it.copy(section = null) }
 
-        clipping = launchGuarded(onError = ::logError) {
+        clipping = launchGuarded(::logError) {
             clipWebPage(url = url).collect { step ->
                 reduce {
                     it.copy(
@@ -146,22 +147,22 @@ class ClipViewModel(
                     )
                 }
 
-                if (step is ClipStep.Done) written(clip = step.clip)
+                if (step is ClipStep.Done) written(step.clip)
             }
         }
     }
 
     // The section again, the links of its pages followed too, then clipped whole.
     private fun clipDeep(levels: Int) {
-        clipping = launchGuarded(onError = ::logError) {
+        clipping = launchGuarded(::logError) {
             reduce { it.copy(step = ClipStep.Fetching, section = null) }
 
-            val found = findSection(url = url, depth = levels)
+            val found = findSection(url, levels)
 
             reduce { it.copy(step = null) }
 
             when (found) {
-                is Outcome.Success -> clipWhole(links = found.value, levels = levels)
+                is Outcome.Success -> clipWhole(found.value, levels)
                 is Outcome.Failure -> reduce { it.copy(error = found.error) }
             }
         }
@@ -177,14 +178,14 @@ class ClipViewModel(
 
         reduce { it.copy(update = null, isUpdateShown = isShown, hasUpdateFailed = false) }
 
-        updating = launchGuarded(onError = ::updateFailed) {
+        updating = launchGuarded(::updateFailed) {
             updateWebSources(
                 vaultPath = vaultPath,
                 target = path,
                 today = today()
             ).collect { step ->
                 reduce { it.copy(update = step) }
-                if (step is UpdateStep.Done) finished(done = step)
+                if (step is UpdateStep.Done) finished(step)
             }
 
             // Nobody is shown the automatic update's end.
@@ -196,17 +197,17 @@ class ClipViewModel(
     // at least one page: offline, it is tried again the next time it is looked at.
     private suspend fun finished(done: UpdateStep.Done) {
         if (done.originals.isNotEmpty()) {
-            emit(effect = ClipEffect.Rewritten(originals = done.originals))
+            emit(ClipEffect.Rewritten(done.originals))
         }
 
         val read = done.updated.size + done.added.size + done.unchanged
-        if (read > 0 || done.failed == 0) automatic.done(vaultPath = vaultPath)
+        if (read > 0 || done.failed == 0) automatic.done(vaultPath)
         reduce { it.copy(hasUpdateFailed = read == 0 && done.failed > 0) }
         showLastUpdate()
     }
 
     private suspend fun showLastUpdate() {
-        val days = automatic.daysSinceLast(vaultPath = vaultPath)
+        val days = automatic.daysSinceLast(vaultPath)
         reduce { it.copy(daysSinceUpdate = days) }
     }
 
@@ -214,7 +215,7 @@ class ClipViewModel(
     // review of 2026-12-11: kept in the view model until a section was written, a deep clip that failed or was
     // dismissed left its depth to the next ordinary one.
     private fun clipWhole(links: SectionLinks, levels: Int = 1) {
-        clipping = launchGuarded(onError = ::logError) {
+        clipping = launchGuarded(::logError) {
             clipSection(url = url, links = links).collect { step ->
                 when (step) {
                     is SectionStep.Clipping -> {
@@ -229,8 +230,8 @@ class ClipViewModel(
                         val summary = state.value.sectionSummary
 
                         written(
-                            done = step.copy(summary = summary),
-                            levels = levels
+                            step.copy(summary = summary),
+                            levels
                         )
                     }
                 }
@@ -239,19 +240,19 @@ class ClipViewModel(
     }
 
     private suspend fun written(clip: WebClip) {
-        val path = webClipWriter.page(vaultPath = vaultPath, clip = clip, today = today())
-        opened(path = path)
+        val path = webClipWriter.page(vaultPath, clip, today())
+        opened(path)
     }
 
     private suspend fun written(done: SectionStep.Done, levels: Int) {
         val path = webClipWriter.section(
-            vaultPath = vaultPath,
-            done = done,
-            today = today(),
-            levels = levels
+            vaultPath,
+            done,
+            today(),
+            levels
         )
 
-        opened(path = path)
+        opened(path)
     }
 
     // The note written opened, or the dialog stays open and says the disk refused it.
@@ -261,23 +262,24 @@ class ClipViewModel(
         }
 
         reduce { ClipState() }
-        emit(effect = ClipEffect.Opened(path = path))
+        emit(ClipEffect.Opened(path))
     }
 
-    private fun today(): String = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
-    ).iso
+    private fun today(): String = CalendarDate
+        .today(
+            localCalendar,
+            clock
+        ).iso
 
     private fun logError(throwable: Throwable) {
-        logger.w(throwable = throwable) { FAILED_MESSAGE }
+        logger.w(throwable) { FAILED_MESSAGE }
         reduce { it.copy(step = null, progress = null) }
     }
 
     // An update that throws ends as failed: never its dialog on "Looking at the notes…" for good, nor the status bar
     // saying it is still reading.
     private fun updateFailed(throwable: Throwable) {
-        logger.w(throwable = throwable) { UPDATE_FAILED_MESSAGE }
+        logger.w(throwable) { UPDATE_FAILED_MESSAGE }
         reduce { it.copy(update = null, hasUpdateFailed = true) }
     }
 

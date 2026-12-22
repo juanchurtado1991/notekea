@@ -19,15 +19,15 @@ internal class UnansweredPages(
     override suspend fun readOf(call: ToolCall, state: TurnState): ReadFirst? {
         if (call.name != AnswerTool.NAME) return null
         val fetch = state.tools[FetchTool.NAME] ?: return null
-        val next = nextOf(state = state) ?: return null
-        val summary = call.text(name = AnswerTool.TEXT)
+        val next = nextOf(state) ?: return null
+        val summary = call.text(AnswerTool.TEXT)
         if (isAnswered(state, summary)) return null
-        val page = next.text(name = FetchTool.URL)
+        val page = next.text(FetchTool.URL)
 
         return ReadFirst(
-            call = next,
-            tool = fetch,
-            told = "(Not done: nothing read so far answers the task. Another page, $page, is read above: answer " +
+            next,
+            fetch,
+            "(Not done: nothing read so far answers the task. Another page, $page, is read above: answer " +
                 "from it, or say what the pages read do not hold.)"
         )
     }
@@ -40,16 +40,15 @@ internal class UnansweredPages(
         return UnreadPage
             .pagesOf(state = state)
             .filter { page ->
-                web.hasRead(url = page) || web.canRead
-            }
-            .map { fetchOf(page = it) }
+                web.hasRead(page) || web.canRead
+            }.map { fetchOf(it) }
             .firstOrNull {
                 state.tools.keyOf(it, state.turn) !in state.made
             }
     }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(
-        name = FetchTool.NAME,
-        arguments = mapOf(FetchTool.URL to page)
+        FetchTool.NAME,
+        mapOf(FetchTool.URL to page)
     )
 }

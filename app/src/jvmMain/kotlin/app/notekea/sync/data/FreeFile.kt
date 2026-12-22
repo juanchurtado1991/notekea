@@ -17,8 +17,7 @@ internal object FreeFile {
 
         return generateSequence(seed = 2) {
             it + 1
-        }
-            .map { File(file.parentFile, "$stem $it$extension") }
+        }.map { File(file.parentFile, "$stem $it$extension") }
             .first {
                 !it.exists()
             }
@@ -29,7 +28,7 @@ internal object FreeFile {
      * (a file another program holds open) throws, so nothing goes on to write over the file left in place.
      */
     fun moveBeside(file: File, wanted: File): File {
-        val free = beside(file = wanted)
+        val free = beside(wanted)
         Files.move(file.toPath(), free.toPath())
         return free
     }

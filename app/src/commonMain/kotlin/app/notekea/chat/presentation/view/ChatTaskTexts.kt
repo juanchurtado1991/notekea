@@ -40,10 +40,10 @@ import app.notekea.resources.chat_step_writing
 /** A step of the chat's own, in the chat's language. */
 @Composable
 internal fun stepTextOf(step: ChatStep): String = when (step) {
-    ChatStep.PLANNING -> replyString(resource = Res.string.chat_step_planning)
-    ChatStep.COMPOSING -> replyString(resource = Res.string.chat_step_composing)
-    ChatStep.WORKING -> replyString(resource = Res.string.chat_step_working)
-    ChatStep.WRITING, ChatStep.DONE -> replyString(resource = Res.string.chat_step_writing)
+    ChatStep.PLANNING -> replyString(Res.string.chat_step_planning)
+    ChatStep.COMPOSING -> replyString(Res.string.chat_step_composing)
+    ChatStep.WORKING -> replyString(Res.string.chat_step_working)
+    ChatStep.WRITING, ChatStep.DONE -> replyString(Res.string.chat_step_writing)
 }
 
 /** A move by what it does: a look-up named by its tool, else a change prepared, a look, or a figure worked out. */
@@ -55,15 +55,15 @@ internal fun taskTextOf(line: AgentMoveLine): String = when (line.move) {
     FetchTool.NAME -> replyString(Res.string.chat_agent_fetch, line.target)
     MemoryLines.MOVE -> replyString(Res.string.chat_agent_memory, line.target)
     WebSearchTool.NAME -> replyString(Res.string.chat_agent_web_search, line.target)
-    TasksTool.NAME -> replyString(resource = Res.string.chat_agent_tasks)
-    else -> otherTextOf(line = line)
+    TasksTool.NAME -> replyString(Res.string.chat_agent_tasks)
+    else -> otherTextOf(line)
 }
 
 @Composable
 private fun otherTextOf(line: AgentMoveLine): String = when {
     line.isChange -> replyString(Res.string.chat_agent_change, line.target)
     line.target.isNotBlank() -> replyString(Res.string.chat_agent_look, line.target)
-    else -> replyString(resource = Res.string.chat_agent_worked)
+    else -> replyString(Res.string.chat_agent_worked)
 }
 
 /** What a turn sets out to do, as its folded steps are titled. */
@@ -79,13 +79,13 @@ internal fun goalTextOf(goal: ChatGoal): String {
         ChatGoal.APP -> Res.string.chat_goal_app
     }
 
-    return replyString(resource = said)
+    return replyString(said)
 }
 
 @Preview
 @Composable
 private fun stepTextOfPreview() {
-    NotekeaPreviewThemes { Text(text = stepTextOf(step = ChatStep.WORKING)) }
+    NotekeaPreviewThemes { Text(stepTextOf(ChatStep.WORKING)) }
 }
 
 @Preview
@@ -93,8 +93,8 @@ private fun stepTextOfPreview() {
 private fun taskTextOfPreview() {
     NotekeaPreviewThemes {
         Text(
-            text = taskTextOf(
-                line = AgentMoveLine(move = "write_note", target = "Profile", isChange = true)
+            taskTextOf(
+                AgentMoveLine("write_note", "Profile", true)
             )
         )
     }
@@ -103,5 +103,5 @@ private fun taskTextOfPreview() {
 @Preview
 @Composable
 private fun goalTextOfPreview() {
-    NotekeaPreviewThemes { Text(text = goalTextOf(goal = ChatGoal.CARDS)) }
+    NotekeaPreviewThemes { Text(goalTextOf(ChatGoal.CARDS)) }
 }

@@ -5,115 +5,115 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindGameDevAnswers {
     val all = listOf(
         answer(
-            task = "how much did mossback make in Q1 across all the stores?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much did mossback make in Q1 across all the stores?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("6730"),
             lacks = listOf("7030")
         ),
         answer(
-            task = "which month was mossback's best, all stores together?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
-            holds = listOf("March"),
-            computed = listOf("3170")
+            "which month was mossback's best, all stores together?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
+            listOf("March"),
+            listOf("3170")
         ),
         answer(
-            task = "how many hours has sam okafor billed me so far",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how many hours has sam okafor billed me so far",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("87")
         ),
         answer(
-            task = "what do all my hardware orders add up to, leaving out the refunded one?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "what do all my hardware orders add up to, leaving out the refunded one?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("1298.47"),
             lacks = listOf("1947.47")
         ),
         answer(
-            task = "how many days until the bank meeting?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days until the bank meeting?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("21 days")
         ),
         answer(
-            task = "how long did the fishing softlock take to fix?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how long did the fishing softlock take to fix?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("16 days")
         ),
         answer(
-            task = "how many days left before the festival deadline?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days left before the festival deadline?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("23 days")
         ),
         answer(
-            task = "did i pay the festival fee yet?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("60")
+            "did i pay the festival fee yet?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
+            listOf("60")
         ),
         answer(
-            task = "how do i pay sam delisle?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("e-transfer")
+            "how do i pay sam delisle?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
+            listOf("e-transfer")
         ),
         answer(
-            task = "which tester found the save bug?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("Ravi")
+            "which tester found the save bug?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
+            listOf("Ravi")
         ),
         answer(
-            task = "how much hp does the drowned keeper have?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("1800")
+            "how much hp does the drowned keeper have?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("1800")
         ),
         answer(
-            task = "what's tidewell's internal resolution again",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("384", "216")
+            "what's tidewell's internal resolution again",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("384", "216")
         ),
         answer(
-            task = "is photo mode going in the launch build?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("update")
+            "is photo mode going in the launch build?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("update")
         ),
         answer(
-            task = "what's the average fun score across my playtests?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "read", "calculate", "answer"),
+            "what's the average fun score across my playtests?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "read", "calculate", "answer"),
             computed = listOf("3.8")
         ),
         answer(
-            task = "which critical bugs are still open?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("B-03", "B-09"),
+            "which critical bugs are still open?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
+            listOf("B-03", "B-09"),
             lacks = listOf("B-06")
         ),
         answer(
-            task = "how many copies of mossback did i sell on the eshop in may?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "how many copies of mossback did i sell on the eshop in may?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("405 copies")
         ),
         answer(
-            task = "what's priya's hourly rate?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
+            "what's priya's hourly rate?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
             lacks = listOf("38")
         ),
         answer(
-            task = "what did brightkite offer me for the deal?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
+            "what did brightkite offer me for the deal?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
             lacks = listOf("70/30")
         )
     )

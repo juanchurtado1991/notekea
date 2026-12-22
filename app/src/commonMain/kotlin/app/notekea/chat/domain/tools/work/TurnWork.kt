@@ -30,13 +30,13 @@ class TurnWork {
 
     /** [earlier] in the proposal put right by [step], in its place: a change corrected is not added beside it. */
     fun replace(earlier: PlannedStep, step: PlannedStep) {
-        val at = proposed.indexOf(element = earlier)
+        val at = proposed.indexOf(earlier)
         if (at < 0) proposed += step else proposed[at] = step
     }
 
     /** The changes [isRemoved] picks taken out of the proposal whole. */
     fun remove(isRemoved: (PlannedStep) -> Boolean) {
-        proposed.removeAll(predicate = isRemoved)
+        proposed.removeAll(isRemoved)
     }
 
     /**

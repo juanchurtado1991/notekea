@@ -37,32 +37,31 @@ internal class ChatActions(
         // What was left out is gone from the card once Do it is pressed: it shows what was made, and Undo undoes it.
         val action = proposed.copy(steps = proposed.chosen, left = emptySet())
 
-        host.update(entry.id) { it.copy(action = action.copy(status = ActionStatus.RUNNING)) }
+        host.update(entry.id) { it.copy(action = action.copy(ActionStatus.RUNNING)) }
 
         when (
-            val done = actionRunner.run(vaultPath = vaultPath, steps = action.steps, notes = notes)
+            val done = actionRunner.run(vaultPath, action.steps, notes)
         ) {
             is Outcome.Success -> {
                 host.update(entry.id) {
                     it.copy(
-                        action = action.copy(status = ActionStatus.DONE, done = done.value)
+                        action = action.copy(ActionStatus.DONE, done = done.value)
                     )
                 }
 
-                done.value.opened?.let { host.emit(ChatEffect.Open(note = it)) }
+                done.value.opened?.let { host.emit(ChatEffect.Open(it)) }
 
                 action
                     .steps
                     .filter {
                         !it.kind.isConfirmed && it.kind != ActionKind.SET_THEME
-                    }
-                    .forEach { host.emit(ChatEffect.Show(step = it)) }
+                    }.forEach { host.emit(ChatEffect.Show(it)) }
             }
 
             is Outcome.Failure -> {
                 host.update(entry.id) {
                     it.copy(
-                        action = action.copy(status = ActionStatus.FAILED, problem = done.error)
+                        action = action.copy(ActionStatus.FAILED, problem = done.error)
                     )
                 }
             }
@@ -71,15 +70,15 @@ internal class ChatActions(
 
     /** The card's step [step] creates its note in [folder], while the card still waits for Do it. */
     fun place(intent: ChatIntent.OnActionPlace) {
-        val entry = entryOf(id = intent.id)
+        val entry = entryOf(intent.id)
 
         val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
 
         val placed = action.steps.mapIndexed { index, planned ->
-            val isPlaced = index == intent.step && NewNotePlace.isChosenFor(step = planned)
+            val isPlaced = index == intent.step && NewNotePlace.isChosenFor(planned)
 
             if (isPlaced) {
-                NewNotePlace.placed(step = planned, folder = intent.folder)
+                NewNotePlace.placed(planned, intent.folder)
             } else {
                 planned
             }
@@ -89,7 +88,7 @@ internal class ChatActions(
     }
 
     fun toggle(intent: ChatIntent.OnActionStepToggle) {
-        val entry = entryOf(id = intent.id)
+        val entry = entryOf(intent.id)
         val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
 
         val left = if (intent.step in action.left) {
@@ -106,54 +105,55 @@ internal class ChatActions(
         notes: Collection<NoteEntry>,
         folders: Collection<RelativePath>
     ): Collection<NoteEntry> {
-        host.reduce { it.holding(notes = notes, folders = folders) }
+        host.reduce { it.holding(notes, folders) }
         return notes
     }
 
     fun cancel(entry: ChatEntry) {
         val action = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
-        host.update(entry.id) { it.copy(action = action.copy(status = ActionStatus.CANCELLED)) }
+        host.update(entry.id) { it.copy(action = action.copy(ActionStatus.CANCELLED)) }
     }
 
     // The card is read as it is now, and one undo of it runs: a second Undo while the first runs would undo the plan
     // twice, and say the card it had undone failed.
     suspend fun undo(entry: ChatEntry) {
-        val action = entryOf(id = entry.id)?.action ?: return
+        val action = entryOf(entry.id)?.action ?: return
 
         val done = action.done?.takeIf { action.status == ActionStatus.DONE } ?: return
 
-        if (!undoing.add(element = entry.id)) return
+        if (!undoing.add(entry.id)) return
 
         val undone = try {
-            actionRunner.undo(vaultPath = vaultPath, done = done)
+            actionRunner.undo(vaultPath, done)
         } finally {
             undoing -= entry.id
         }
 
         // Only what was taken back is said to be: an undo that could not run says so, on the card.
         val after = when (undone) {
-            is Outcome.Success -> action.copy(status = ActionStatus.UNDONE)
-            is Outcome.Failure -> action.copy(status = ActionStatus.FAILED, problem = undone.error)
+            is Outcome.Success -> action.copy(ActionStatus.UNDONE)
+            is Outcome.Failure -> action.copy(ActionStatus.FAILED, problem = undone.error)
         }
 
         host.update(entry.id) { it.copy(action = after) }
     }
 
-    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries.firstOrNull { it.id == id }
+    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries
+        .firstOrNull { it.id == id }
 
     /** Today's date as the model reads it, YYYY-MM-DD. */
-    fun today(): String = CalendarDate.today(localCalendar = localCalendar, clock = clock).iso
+    fun today(): String = CalendarDate.today(localCalendar, clock).iso
 
     /** Today for the talk, with what changed in [notes]: "2026-11-11. Notes changed today: none. Last changed: …". */
     fun todayIn(notes: Collection<NoteEntry>): String {
-        val context = contextOf(request = "", notes = notes, looked = notes, openNote = null)
+        val context = contextOf("", notes, notes, null)
 
         val changed = context.changedToday.joinToString().ifEmpty { "none" }
 
         val lastAt = notes
             .mapNotNull { it.file.modifiedAt }
             .maxOrNull()
-            ?.let { localCalendar.momentOf(instant = it).date.iso }
+            ?.let { localCalendar.momentOf(it).date.iso }
 
         val last = context
             .latestNote
@@ -169,20 +169,18 @@ internal class ChatActions(
             .filter { it.file.modifiedAt != null }
             .maxByOrNull {
                 it.file.modifiedAt!!
-            }
-            ?.file
+            }?.file
             ?.path
             ?.bare()
 
-        val day = CalendarDate.today(localCalendar = localCalendar, clock = clock)
+        val day = CalendarDate.today(localCalendar, clock)
 
         val changedToday = notes
             .filter { note ->
                 note.file.modifiedAt?.let {
                     localCalendar.momentOf(instant = it).date == day
                 } == true
-            }
-            .map { it.file.path.bare() }
+            }.map { it.file.path.bare() }
 
         return latest to changedToday
     }
@@ -208,37 +206,34 @@ internal class ChatActions(
                 words.count {
                     it in path.value.lowercase()
                 }
-            }
-            .map { it.bare() }
+            }.map { it.bare() }
 
-        val (latest, changedToday) = changesIn(notes = notes)
+        val (latest, changedToday) = changesIn(notes)
 
         return ActionContext(
-            today = today(),
+            today(),
             working = host.working?.described(),
             changedToday = changedToday,
             openNote = openNote?.bare(),
             latestNote = latest,
-            folders = ActionContext.foldersOf(paths = paths),
+            folders = ActionContext.foldersOf(paths),
             notes = names,
             properties = notes
                 .flatMap { note ->
                     note.metadata.properties.map { it.key }
-                }
-                .distinct()
+                }.distinct()
                 .sorted(),
             tags = notes
                 .flatMap {
                     it.metadata.tags + it.metadata.textTags
-                }
-                .distinct()
+                }.distinct()
                 .sorted(),
             themes = ColorTheme.entries.map { it.name.lowercase() } + MODE_THEMES
         )
     }
 
     private companion object {
-        val WORD_BREAK = Regex(pattern = "[^\\p{L}\\p{N}]+")
+        val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
 
         // The app's light or dark mode, which set_theme also takes.
         val MODE_THEMES = listOf("dark", "light", "system")

@@ -25,13 +25,13 @@ internal object MadeCalls {
 
         // A change another one took the place of is not in the proposal: made again it goes back in, once, or two of
         // them would take turns: three books appended, then two, then the three again would leave two.
-        val isBack = key in state.replaced && state.told.add(element = "$BACK$key")
+        val isBack = key in state.replaced && state.told.add("$BACK$key")
         val isNew = state.made.add(key) || isBack
         if (!isNew) state.repeated += key
 
         // A shared name asked again counts as made again, or the same append to "Ideas" is made over and over.
         if (shared != null) {
-            state.found += sharedOf(call = call, target = target, shared = shared, isNew = isNew)
+            state.found += sharedOf(call, target, shared, isNew)
             return
         }
 
@@ -47,15 +47,15 @@ internal object MadeCalls {
         state.foundAt[key] = state.found.size
 
         state.found += Found(
-            text = StepRecall.resultOf(call = call, tool = tool, state = state),
-            origin = FoundOrigin.RESULT
+            StepRecall.resultOf(call, tool, state),
+            FoundOrigin.RESULT
         )
 
         // A change not added (refused, or held back with a question) may be asked again as it was.
         // The changes are compared, not their count: a change put in an earlier one's place leaves the
         // proposal's size as it was.
         val isRefused = tool.effect == ToolEffect.PROPOSES && state.turn.work.changes == before
-        if (isRefused) state.made.remove(element = key)
+        if (isRefused) state.made.remove(key)
 
         // A refused tool is not offered until another call is made: at temperature 0 a model makes the same
         // refused call again and again.
@@ -69,9 +69,9 @@ internal object MadeCalls {
             state.repeated += key
 
             state.found += Found(
-                text = "(${call.name} $target was refused the same way $AGAIN Correct what it says, or " +
+                "(${call.name} $target was refused the same way $AGAIN Correct what it says, or " +
                     "make another call.)",
-                origin = FoundOrigin.MADE_AGAIN
+                FoundOrigin.MADE_AGAIN
             )
         }
 
@@ -85,15 +85,15 @@ internal object MadeCalls {
                 .changeOf
                 .filterValues {
                     it !in now
-                }
-                .keys
+                }.keys
                 .forEach { state.replaced += it }
 
             state.replaced -= key
 
-            now.firstOrNull {
-                it !in before
-            }?.let { state.changeOf[key] = it }
+            now
+                .firstOrNull {
+                    it !in before
+                }?.let { state.changeOf[key] = it }
         }
     }
 
@@ -104,9 +104,9 @@ internal object MadeCalls {
      */
     suspend fun notMade(call: ToolCall, told: String, state: TurnState): Boolean {
         val key = state.tools.keyOf(call, state.turn)
-        val isAgain = !state.told.add(element = "$NOT_MADE${call.name}:${call.arguments}:$told")
+        val isAgain = !state.told.add("$NOT_MADE${call.name}:${call.arguments}:$told")
         if (isAgain) state.repeated += key
-        state.found += Found(text = told, origin = FoundOrigin.HELD)
+        state.found += Found(told, FoundOrigin.HELD)
         return state.mustStop
     }
 
@@ -117,9 +117,9 @@ internal object MadeCalls {
         shared: String,
         isNew: Boolean
     ): Found = if (isNew) {
-        Found(text = shared, origin = FoundOrigin.SHARED)
+        Found(shared, FoundOrigin.SHARED)
     } else {
-        Found(text = "(${call.name} $target $AGAIN $shared", origin = FoundOrigin.MADE_AGAIN)
+        Found("(${call.name} $target $AGAIN $shared", FoundOrigin.MADE_AGAIN)
     }
 
     // A read made again whose result is kept aside is shown it whole again; any other call made again is told so.
@@ -131,7 +131,7 @@ internal object MadeCalls {
         state: TurnState
     ): Found {
         val shown = StepRecall.againOf(key, state).takeUnless { isChange }
-        if (shown != null) return Found(text = shown, origin = FoundOrigin.SHOWN_AGAIN)
+        if (shown != null) return Found(shown, FoundOrigin.SHOWN_AGAIN)
 
         val again = if (isChange) {
             "(${call.name} $target is in the proposal: it was $AGAIN Add the next change the task asks " +
@@ -140,7 +140,7 @@ internal object MadeCalls {
             "(${call.name} $target $AGAIN Make a different call, with another tool.)"
         }
 
-        return Found(text = again, origin = FoundOrigin.MADE_AGAIN)
+        return Found(again, FoundOrigin.MADE_AGAIN)
     }
 
     private const val BACK = "back "

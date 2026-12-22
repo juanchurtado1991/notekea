@@ -26,57 +26,56 @@ import kotlin.test.assertEquals
 class EditorWindowSemanticsTest {
     @Test
     fun `the field reads, selects and replaces the whole note`() = runComposeUiTest {
-        val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
+        val buffer = TextFieldState(BODY, TextRange(0))
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = "Arepas.md")),
-                    buffer = buffer,
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = {}
+                    EditorState(RelativePath("Arepas.md")),
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    {}
                 )
             }
         }
 
-        val field =
-            onNode(matcher = hasSetTextAction() and hasContentDescription(value = "Note text"))
+        val field = onNode(hasSetTextAction() and hasContentDescription("Note text"))
 
-        val serve = BODY.indexOf(string = SERVE)
+        val serve = BODY.indexOf(SERVE)
 
         assertEquals(
-            expected = BODY,
-            actual = field
+            BODY,
+            field
                 .fetchSemanticsNode()
                 .config
-                .getOrNull(key = SemanticsProperties.EditableText)
+                .getOrNull(SemanticsProperties.EditableText)
                 ?.text
         )
 
-        field.performTextInputSelection(selection = TextRange(index = serve))
+        field.performTextInputSelection(TextRange(serve))
 
-        assertEquals(expected = TextRange(index = serve), actual = buffer.selection)
+        assertEquals(TextRange(serve), buffer.selection)
 
         assertEquals(
-            expected = TextRange(index = serve),
-            actual = field
+            TextRange(serve),
+            field
                 .fetchSemanticsNode()
                 .config
-                .getOrNull(key = SemanticsProperties.TextSelectionRange)
+                .getOrNull(SemanticsProperties.TextSelectionRange)
         )
 
-        field.performTextInput(text = "Then: ")
+        field.performTextInput("Then: ")
 
         assertEquals(
-            expected = BODY.replace(oldValue = SERVE, newValue = "Then: $SERVE"),
-            actual = buffer.text.toString()
+            BODY.replace(SERVE, "Then: $SERVE"),
+            buffer.text.toString()
         )
 
-        field.performTextReplacement(text = "# Cachapas\r\n\r\nSweet corn.")
+        field.performTextReplacement("# Cachapas\r\n\r\nSweet corn.")
 
         assertEquals(
-            expected = "# Cachapas\n\nSweet corn.",
-            actual = buffer.text.toString()
+            "# Cachapas\n\nSweet corn.",
+            buffer.text.toString()
         )
     }
 

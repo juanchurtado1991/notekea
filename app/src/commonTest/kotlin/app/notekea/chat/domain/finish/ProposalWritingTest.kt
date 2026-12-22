@@ -25,24 +25,24 @@ import kotlin.test.assertEquals
  * "Step 6, finished"): the writing said as a step, and cards asked of several notes made from the ones that back any.
  */
 class ProposalWritingTest {
-    private val wordpress = RelativePath(value = "Work/WordPress.md")
-    private val hosting = RelativePath(value = "Work/Hosting.md")
+    private val wordpress = RelativePath("Work/WordPress.md")
+    private val hosting = RelativePath("Work/Hosting.md")
 
     // Only the WordPress note backs a card.
     private val cards = CardMaker { _, note, _ ->
         if (note == wordpress) {
-            Outcome.Success(value = "What powers the blog?::WordPress")
+            Outcome.Success("What powers the blog?::WordPress")
         } else {
-            Outcome.Failure(error = ActionProblem.NoCards)
+            Outcome.Failure(ActionProblem.NoCards)
         }
     }
 
     private val check = ProposalCheck(
-        checkPlan = CheckPlanUseCase(),
-        composeNotes = ComposeNotesUseCase(
-            llmEngine = FakeLlmEngine(),
-            noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
-            notesReader = GhostTextNotesReader(),
+        CheckPlanUseCase(),
+        ComposeNotesUseCase(
+            FakeLlmEngine(),
+            NoteTextCache(FakeNoteContentStore()),
+            GhostTextNotesReader(),
             cardMaker = cards
         )
     )
@@ -50,8 +50,8 @@ class ProposalWritingTest {
     private fun cardsOf(vararg names: String) = AgentProposal(
         steps = names.map {
             PlannedStep(
-                kind = ActionKind.MAKE_CARDS,
-                fields = mapOf(ActionField.NOTE to it)
+                ActionKind.MAKE_CARDS,
+                mapOf(ActionField.NOTE to it)
             )
         }
     )
@@ -60,54 +60,53 @@ class ProposalWritingTest {
         val reported = mutableListOf<AgentStep>()
 
         val last = check.stepOf(
-            proposal = proposal,
-            unreadable = emptyList(),
-            task = "study cards of my WordPress notes",
-            vault = ProposalVault(
-                path = VAULT,
-                notes = listOf(entry(path = wordpress.value), entry(path = hosting.value)),
-                openNote = null
+            proposal,
+            emptyList(),
+            "study cards of my WordPress notes",
+            ProposalVault(
+                VAULT,
+                listOf(entry(wordpress.value), entry(hosting.value)),
+                null
             ),
-            report = { reported += it }
+            { reported += it }
         )
 
         return reported + last
     }
 
     @Test
-    fun `cards of several notes leave out the one that backs none, the writing said first`() =
-        runTest {
-            val steps = stepsOf(proposal = cardsOf("WordPress", "Hosting"))
-            val proposed = steps.last() as AgentStep.Proposed
+    fun `cards of several notes leave out the one that backs none, the writing said first`() = runTest {
+        val steps = stepsOf(cardsOf("WordPress", "Hosting"))
+        val proposed = steps.last() as AgentStep.Proposed
 
-            assertEquals(
-                expected = listOf<Any?>(AgentStep.Writing(), listOf(listOf(wordpress))),
-                actual = listOf(steps.first(), proposed.steps.map { it.notes })
-            )
-        }
+        assertEquals(
+            listOf<Any?>(AgentStep.Writing(), listOf(listOf(wordpress))),
+            listOf(steps.first(), proposed.steps.map { it.notes })
+        )
+    }
 
     @Test
     fun `a change that writes no text says no writing`() = runTest {
         val tagged = AgentProposal(
             steps = listOf(
                 PlannedStep(
-                    kind = ActionKind.ADD_TAG,
-                    fields = mapOf(ActionField.NOTE to "WordPress", ActionField.TAG to "web")
+                    ActionKind.ADD_TAG,
+                    mapOf(ActionField.NOTE to "WordPress", ActionField.TAG to "web")
                 )
             )
         )
 
         assertEquals(
-            expected = emptyList(),
-            actual = stepsOf(proposal = tagged).filterIsInstance<AgentStep.Writing>()
+            emptyList(),
+            stepsOf(tagged).filterIsInstance<AgentStep.Writing>()
         )
     }
 
     @Test
     fun `cards of one note that backs none stop the turn on it`() = runTest {
         assertEquals(
-            expected = AgentStep.Stopped(problem = ActionProblem.NoCards),
-            actual = stepsOf(proposal = cardsOf("Hosting")).last()
+            AgentStep.Stopped(ActionProblem.NoCards),
+            stepsOf(cardsOf("Hosting")).last()
         )
     }
 
@@ -116,15 +115,15 @@ class ProposalWritingTest {
         val folder = AgentProposal(
             steps = listOf(
                 PlannedStep(
-                    kind = ActionKind.MAKE_CARDS,
-                    fields = mapOf(ActionField.FOLDER to "Work")
+                    ActionKind.MAKE_CARDS,
+                    mapOf(ActionField.FOLDER to "Work")
                 )
             )
         )
 
         val proposed = stepsOf(proposal = folder).last() as AgentStep.Proposed
         val carded = proposed.steps.map { it.notes }
-        assertEquals(expected = listOf(listOf(wordpress)), actual = carded)
+        assertEquals(listOf(listOf(wordpress)), carded)
     }
 
     @Test
@@ -132,26 +131,26 @@ class ProposalWritingTest {
         val folder = AgentProposal(
             steps = listOf(
                 PlannedStep(
-                    kind = ActionKind.MAKE_CARDS,
-                    fields = mapOf(ActionField.FOLDER to "Scans")
+                    ActionKind.MAKE_CARDS,
+                    mapOf(ActionField.FOLDER to "Scans")
                 )
             )
         )
 
         val last = check.stepOf(
-            proposal = folder,
-            unreadable = emptyList(),
-            task = "study cards of Scans",
-            vault = ProposalVault(
-                path = VAULT,
-                notes = listOf(entry(path = "Scans/Lease.pdf")),
-                openNote = null
+            folder,
+            emptyList(),
+            "study cards of Scans",
+            ProposalVault(
+                VAULT,
+                listOf(entry("Scans/Lease.pdf")),
+                null
             ),
-            report = {}
+            {}
         )
 
-        val stopped = AgentStep.Stopped(problem = ActionProblem.NoCards)
-        assertEquals(expected = stopped, actual = last)
+        val stopped = AgentStep.Stopped(ActionProblem.NoCards)
+        assertEquals(stopped, last)
     }
 
     // The Mac's probe of PR B: the E4B asked each note's cards with the note and its folder, and each note got two.
@@ -160,14 +159,14 @@ class ProposalWritingTest {
         val twice = AgentProposal(
             steps = listOf("WordPress", "WordPress").map {
                 PlannedStep(
-                    kind = ActionKind.MAKE_CARDS,
-                    fields = mapOf(ActionField.NOTE to it, ActionField.FOLDER to "Work")
+                    ActionKind.MAKE_CARDS,
+                    mapOf(ActionField.NOTE to it, ActionField.FOLDER to "Work")
                 )
             }
         )
 
         val proposed = stepsOf(proposal = twice).last() as AgentStep.Proposed
         val carded = proposed.steps.map { it.notes }
-        assertEquals(expected = listOf(listOf(wordpress)), actual = carded)
+        assertEquals(listOf(listOf(wordpress)), carded)
     }
 }

@@ -13,10 +13,10 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 @Composable
 fun ConnectionsMuted(text: String) {
     Text(
-        text = text,
-        modifier = Modifier.padding(
-            horizontal = NotekeaDimensions.SpacingM,
-            vertical = NotekeaDimensions.SpacingS
+        text,
+        Modifier.padding(
+            NotekeaDimensions.SpacingM,
+            NotekeaDimensions.SpacingS
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -26,5 +26,5 @@ fun ConnectionsMuted(text: String) {
 @Preview
 @Composable
 private fun ConnectionsMutedPreview() {
-    NotekeaPreviewThemes { ConnectionsMuted(text = "No note links here yet.") }
+    NotekeaPreviewThemes { ConnectionsMuted("No note links here yet.") }
 }

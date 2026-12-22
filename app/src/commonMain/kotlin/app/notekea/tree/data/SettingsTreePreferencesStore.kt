@@ -21,28 +21,28 @@ class SettingsTreePreferencesStore(
     private val dispatchers: AppDispatchers
 ) : TreePreferencesStore {
     override suspend fun read(vaultPath: String): TreePreferences = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
         val expanded = settings
-            .getLines(key = expandedKey(vaultPath = vaultPath))
-            .map { RelativePath(value = it) }
+            .getLines(key = expandedKey(vaultPath))
+            .map { RelativePath(it) }
 
         val sort = TreeSort.entries.firstOrNull {
-            it.name == settings.getStringOrNull(key = SORT_KEY)
+            it.name == settings.getStringOrNull(SORT_KEY)
         } ?: TreeSort.NAME
 
         TreePreferences(
-            expandedFolders = expanded.toSet(),
-            sort = sort,
-            sidebarWidthDp = TreePreferences.clampSidebarWidth(
-                widthDp = settings.getInt(
-                    key = SIDEBAR_WIDTH_KEY,
-                    defaultValue = TreePreferences.DEFAULT_SIDEBAR_WIDTH_DP
+            expanded.toSet(),
+            sort,
+            TreePreferences.clampSidebarWidth(
+                settings.getInt(
+                    SIDEBAR_WIDTH_KEY,
+                    TreePreferences.DEFAULT_SIDEBAR_WIDTH_DP
                 )
             ),
-            isSidebarCollapsed = settings.getBoolean(
-                key = SIDEBAR_COLLAPSED_KEY,
-                defaultValue = false
+            settings.getBoolean(
+                SIDEBAR_COLLAPSED_KEY,
+                false
             )
         )
     }
@@ -50,21 +50,20 @@ class SettingsTreePreferencesStore(
     override suspend fun write(
         vaultPath: String,
         preferences: TreePreferences
-    ) = withContext(context = dispatchers.io) {
+    ) = withContext(dispatchers.io) {
         settings.putLinesOrRemove(
-            key = expandedKey(vaultPath = vaultPath),
-            lines = preferences.expandedFolders.map { it.value }.sorted()
+            expandedKey(vaultPath),
+            preferences.expandedFolders.map { it.value }.sorted()
         )
 
-        settings.putString(key = SORT_KEY, value = preferences.sort.name)
+        settings.putString(SORT_KEY, preferences.sort.name)
 
-        settings.putInt(key = SIDEBAR_WIDTH_KEY, value = preferences.sidebarWidthDp)
+        settings.putInt(SIDEBAR_WIDTH_KEY, preferences.sidebarWidthDp)
 
-        settings.putBoolean(key = SIDEBAR_COLLAPSED_KEY, value = preferences.isSidebarCollapsed)
+        settings.putBoolean(SIDEBAR_COLLAPSED_KEY, preferences.isSidebarCollapsed)
     }
 
-    private fun expandedKey(vaultPath: String): String =
-        VaultKeyHash.keyOf(prefix = KEY_PREFIX, vaultPath = vaultPath, suffix = EXPANDED_SUFFIX)
+    private fun expandedKey(vaultPath: String): String = VaultKeyHash.keyOf(KEY_PREFIX, vaultPath, EXPANDED_SUFFIX)
 
     companion object {
         private const val EXPANDED_SUFFIX = ".expanded"

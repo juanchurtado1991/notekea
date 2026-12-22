@@ -54,17 +54,17 @@ fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Mod
     }
 
     NotekeaVideoFrame(
-        controls = { Controls(player = player) },
-        modifier = modifier
+        { Controls(player) },
+        modifier
     ) {
         // Measured only once the video is open: on Linux the player sizes its frames by the ratio it knows at the
         // surface's first size, 16:9 before the video's own, and then reads that back as the video's (vertical ones
         // were stretched). Open first, it scales them by the video's own ratio.
         if (player.hasMedia) {
             VideoPlayerSurface(
-                playerState = player,
-                modifier = Modifier.fillMaxSize(),
-                overlay = { FullscreenControls(player = player) }
+                player,
+                Modifier.fillMaxSize(),
+                overlay = { FullscreenControls(player) }
             )
         }
     }
@@ -76,32 +76,32 @@ private fun FullscreenControls(player: VideoPlayerState) {
     if (!player.isFullscreen) return
 
     Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.BottomCenter
-    ) { Controls(player = player) }
+        Modifier.fillMaxSize(),
+        Alignment.BottomCenter
+    ) { Controls(player) }
 }
 
 @Composable
 private fun Controls(player: VideoPlayerState) {
     // The volume to come back to when the sound is put on again.
-    var heard by remember(player) { mutableFloatStateOf(value = FULL_VOLUME) }
+    var heard by remember(player) { mutableFloatStateOf(FULL_VOLUME) }
 
     NotekeaVideoControls(
-        isPlaying = player.isPlaying,
-        isFullscreen = player.isFullscreen,
-        progress = {
+        player.isPlaying,
+        player.isFullscreen,
+        {
             player.sliderPos / SLIDER_END
         },
-        time = { "${player.positionText} / ${player.durationText}" },
-        volume = { player.volume },
-        labels = labels(),
-        actions = VideoControlActions(
-            onPlayToggle = {
+        { "${player.positionText} / ${player.durationText}" },
+        { player.volume },
+        labels(),
+        VideoControlActions(
+            {
                 if (player.isPlaying) player.pause() else player.play()
             },
-            onSeek = { player.seekTo(it * SLIDER_END) },
-            onVolumeChange = { player.volume = it },
-            onMuteToggle = {
+            { player.seekTo(it * SLIDER_END) },
+            { player.volume = it },
+            {
                 if (player.volume > 0f) {
                     heard = player.volume
                     player.volume = 0f
@@ -109,26 +109,26 @@ private fun Controls(player: VideoPlayerState) {
                     player.volume = heard
                 }
             },
-            onFullscreenToggle = { player.toggleFullscreen() }
+            { player.toggleFullscreen() }
         )
     )
 }
 
 @Composable
 private fun labels(): VideoFrameLabels = VideoFrameLabels(
-    play = stringResource(resource = Res.string.video_play),
-    pause = stringResource(resource = Res.string.video_pause),
-    seek = stringResource(resource = Res.string.video_position),
-    mute = stringResource(resource = Res.string.video_mute),
-    unmute = stringResource(resource = Res.string.video_unmute),
-    volume = stringResource(resource = Res.string.video_volume),
-    fullscreen = stringResource(resource = Res.string.video_fullscreen),
-    exitFullscreen = stringResource(resource = Res.string.video_fullscreen_exit)
+    stringResource(Res.string.video_play),
+    stringResource(Res.string.video_pause),
+    stringResource(Res.string.video_position),
+    stringResource(Res.string.video_mute),
+    stringResource(Res.string.video_unmute),
+    stringResource(Res.string.video_volume),
+    stringResource(Res.string.video_fullscreen),
+    stringResource(Res.string.video_fullscreen_exit)
 )
 
 // The frame as the player fills it, without starting a real player in the preview.
 @Preview
 @Composable
 private fun DesktopVideoPlayerPreview() {
-    NotekeaPreviewThemes { NotekeaVideoFrame(controls = {}) {} }
+    NotekeaPreviewThemes { NotekeaVideoFrame({}) {} }
 }

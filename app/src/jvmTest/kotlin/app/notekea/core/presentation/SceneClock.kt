@@ -10,7 +10,7 @@ class SceneClock(private val frames: Int = 4) {
     private var frame = 0L
 
     fun settle(scene: ImageComposeScene) {
-        repeat(times = frames) { scene.render(nanoTime = (frame++) * FRAME_NANOS) }
+        repeat(frames) { scene.render((frame++) * FRAME_NANOS) }
     }
 
     private companion object {

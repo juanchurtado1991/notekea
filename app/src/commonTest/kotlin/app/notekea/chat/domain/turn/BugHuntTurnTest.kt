@@ -42,7 +42,7 @@ class BugHuntTurnTest {
     private val engine = FakeLlmEngine()
 
     private val cache = NoteTextCache(
-        contentStore = FakeNoteContentStore()
+        FakeNoteContentStore()
     )
 
     private val searched = mutableListOf<String>()
@@ -52,16 +52,16 @@ class BugHuntTurnTest {
 
     private val webSearch = WebSearchTool { query, _ ->
         searched += query
-        Outcome.Success(value = emptyList())
+        Outcome.Success(emptyList())
     }
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ASK to listOf(
-                    ReadTool(noteTextCache = cache),
+                    ReadTool(cache),
                     webSearch,
                     ChangeTools.append,
                     ChangeTools.addTag,
@@ -72,13 +72,13 @@ class BugHuntTurnTest {
                 )
             )
         ),
-        frames = FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
+        FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
     private fun frameOf(count: FrameCount, meant: List<String>, shown: List<String>) = TaskFrame(
-        targets = meant.map { FrameTarget(note = RelativePath(value = it)) },
-        count = count,
-        candidates = shown.map { RelativePath(value = it) }
+        meant.map { FrameTarget(RelativePath(it)) },
+        count,
+        shown.map { RelativePath(it) }
     )
 
     // The model makes [calls] in turn, then answers; every answer written is [WRITTEN].
@@ -87,34 +87,34 @@ class BugHuntTurnTest {
         paths: List<String>,
         calls: List<String>
     ): List<AgentStep> {
-        val left = ArrayDeque(elements = calls)
+        val left = ArrayDeque(calls)
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: ANSWER
+                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(CALLS) -> left.removeFirstOrNull() ?: ANSWER
                 asked == WordsQuestions.CONTACT.system -> """{"contact":"teléfono"}"""
                 else -> WRITTEN
             }
         }
 
         return runTurn(
-            task = task,
-            vaultPath = VAULT,
-            notes = paths.map { entry(path = it) },
-            context = ActionContext(
-                today = "2026-11-17",
-                notes = paths.map { it.removeSuffix(suffix = ".md") }
+            task,
+            VAULT,
+            paths.map { entry(it) },
+            ActionContext(
+                "2026-11-17",
+                notes = paths.map { it.removeSuffix(".md") }
             ),
-            openNote = null
+            null
         ).toList()
     }
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter { it.first().text.startsWith(prefix = CALLS) }
+        .filter { it.first().text.startsWith(CALLS) }
         .map { it.last().text }
 
     private fun callSchemas(): List<String> = engine
@@ -128,83 +128,81 @@ class BugHuntTurnTest {
     @Test
     fun `the question the loop asked for, the paths of one shared name, is asked`() = runTest {
         val steps = run(
-            task = "what do I want to do next year?",
-            paths = listOf("Personal/Goals 2027.md", "Work/Goals 2027.md"),
-            calls = listOf(
+            "what do I want to do next year?",
+            listOf("Personal/Goals 2027.md", "Work/Goals 2027.md"),
+            listOf(
                 """{"tool":"read","note":"Goals 2027"}""",
                 """{"tool":"ask_user","question":"Which?","options":["Personal/Goals 2027","Work/Goals 2027"]}"""
             )
         )
 
         assertEquals(
-            expected = true,
-            actual = steps.last() is AgentStep.Asked
+            true,
+            steps.last() is AgentStep.Asked
         )
     }
 
     // L5: "the work budget" with Home/Budget 2026 and Work/Budget 2026 was told to ask which.
     @Test
-    fun `a shared name the frame says which of is told to be called again with that path`() =
-        runTest {
-            val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md")
+    fun `a shared name the frame says which of is told to be called again with that path`() = runTest {
+        val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md")
 
-            frames += frameOf(
-                FrameCount.ONE,
-                meant = budgets.drop(n = 1),
-                shown = budgets
-            )
+        frames += frameOf(
+            FrameCount.ONE,
+            budgets.drop(1),
+            budgets
+        )
 
-            run(
-                task = "what is the total of the work budget?",
-                paths = listOf("Home/Budget 2026.md", "Work/Budget 2026.md"),
-                calls = listOf("""{"tool":"read","note":"Budget 2026"}""")
-            )
+        run(
+            "what is the total of the work budget?",
+            listOf("Home/Budget 2026.md", "Work/Budget 2026.md"),
+            listOf("""{"tool":"read","note":"Budget 2026"}""")
+        )
 
-            assertEquals(
-                expected = true,
-                actual = "The task means Work/Budget 2026: call again with that whole path" in
-                    callPrompts()[1]
-            )
-        }
+        assertEquals(
+            true,
+            "The task means Work/Budget 2026: call again with that whole path" in
+                callPrompts()[1]
+        )
+    }
 
     // L10, the loop's eighth run: "Laura's phone" answered with both Lauras' phones.
     @Test
-    fun `a task about one note that ends naming every note it could mean is held for the question`() =
-        runTest {
-            val lauras = listOf("People/Laura Castro.md", "People/Laura Méndez.md")
+    fun `a task about one note that ends naming every note it could mean is held for the question`() = runTest {
+        val lauras = listOf("People/Laura Castro.md", "People/Laura Méndez.md")
 
-            frames += frameOf(FrameCount.ONE, meant = lauras, shown = lauras)
+        frames += frameOf(FrameCount.ONE, lauras, lauras)
 
-            val steps = run(
-                task = "what is the phone of Laura?",
-                paths = listOf("People/Laura Castro.md", "People/Laura Méndez.md"),
-                calls = listOf(
-                    """{"tool":"answer","text":"Laura Castro: 8701-9032. Laura Méndez: 8712-6650."}""",
-                    """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
-                )
+        val steps = run(
+            "what is the phone of Laura?",
+            listOf("People/Laura Castro.md", "People/Laura Méndez.md"),
+            listOf(
+                """{"tool":"answer","text":"Laura Castro: 8701-9032. Laura Méndez: 8712-6650."}""",
+                """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
             )
+        )
 
-            assertEquals(
-                expected = true,
-                actual = steps.last() is AgentStep.Asked
-            )
-        }
+        assertEquals(
+            true,
+            steps.last() is AgentStep.Asked
+        )
+    }
 
     // L12: a change tool's "ask_user when the task does not say", then the question held as needless.
     @Test
     fun `a question a refused change told the model to ask is not held back`() = runTest {
         val steps = run(
-            task = "tag Arepas with latin",
-            paths = listOf("Recipes/Arepas.md", "Recipes/Black beans.md"),
-            calls = listOf(
+            "tag Arepas with latin",
+            listOf("Recipes/Arepas.md", "Recipes/Black beans.md"),
+            listOf(
                 """{"tool":"add_tag","notes":"Recipes/Nowhere","tag":"latin"}""",
                 """{"tool":"ask_user","question":"Which tag?","options":["latin","latina"]}"""
             )
         )
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(
+            listOf(true, false),
+            listOf(
                 steps.last() is AgentStep.Asked,
                 callPrompts().any {
                     "(Not asked" in it
@@ -215,47 +213,46 @@ class BugHuntTurnTest {
 
     // L14: a web turn's refused append, then the right answer, ended as "No change was added".
     @Test
-    fun `an answer after a refused change is kept as the conclusion, the answer told nothing changed`() =
-        runTest {
-            val append = """{"tool":"append","note":"Recipes/Nowhere","text":"Corn flour."}"""
+    fun `an answer after a refused change is kept as the conclusion, the answer told nothing changed`() = runTest {
+        val append = """{"tool":"append","note":"Recipes/Nowhere","text":"Corn flour."}"""
 
-            val answers = listOf("They are made of corn flour.", "I added corn flour to the note.")
+        val answers = listOf("They are made of corn flour.", "I added corn flour to the note.")
 
-            val written = answers.map {
-                engine.generated.clear()
+        val written = answers.map {
+            engine.generated.clear()
 
-                run(
-                    task = "what are arepas made of?",
-                    paths = listOf("Recipes/Arepas.md"),
-                    calls = listOf(append, """{"tool":"answer","text":"$it"}""")
-                )
-
-                engine.generated.last().joinToString(separator = "\n") { message -> message.text }
-            }
-
-            assertEquals(
-                expected = listOf(true, true),
-                actual = written.zip(answers).map { (prompt, answer) ->
-                    answer in prompt && TurnEnd.NOTHING_CHANGED in prompt
-                }
+            run(
+                "what are arepas made of?",
+                listOf("Recipes/Arepas.md"),
+                listOf(append, """{"tool":"answer","text":"$it"}""")
             )
+
+            engine.generated.last().joinToString("\n") { message -> message.text }
         }
+
+        assertEquals(
+            listOf(true, true),
+            written.zip(answers).map { (prompt, answer) ->
+                answer in prompt && TurnEnd.NOTHING_CHANGED in prompt
+            }
+        )
+    }
 
     // E3: at temperature 0 the 4B made one refused call four times running.
     @Test
     fun `a refused change's tool is not offered until another call is made`() = runTest {
         run(
-            task = "tag arepas with latin and add a task to buy corn",
-            paths = listOf("Recipes/Arepas.md"),
-            calls = listOf(
+            "tag arepas with latin and add a task to buy corn",
+            listOf("Recipes/Arepas.md"),
+            listOf(
                 """{"tool":"add_tag","notes":"Recipes/Nowhere","tag":"latin"}""",
                 """{"tool":"add_task","note":"Recipes/Arepas","text":"Buy corn"}"""
             )
         )
 
         assertEquals(
-            expected = listOf(true, false, true),
-            actual = callSchemas()
+            listOf(true, false, true),
+            callSchemas()
                 .take(n = 3)
                 .map {
                     TAGGING in it
@@ -265,22 +262,21 @@ class BugHuntTurnTest {
 
     // L6: `\b` is ASCII on the JVM, so a note whose title starts with "Á" was never seen in a search.
     @Test
-    fun `a person's details searched by a title that starts with an accent are refused`() =
-        runTest {
-            run(
-                task = "find Ángela's phone",
-                paths = listOf("People/Ángela Ruiz.md"),
-                calls = listOf("""{"tool":"web_search","query":"teléfono de Ángela Ruiz"}""")
-            )
+    fun `a person's details searched by a title that starts with an accent are refused`() = runTest {
+        run(
+            "find Ángela's phone",
+            listOf("People/Ángela Ruiz.md"),
+            listOf("""{"tool":"web_search","query":"teléfono de Ángela Ruiz"}""")
+        )
 
-            assertEquals(
-                expected = listOf(true, emptyList<String>()),
-                actual = listOf(
-                    "a person's phone, address or email is never looked up" in callPrompts()[1],
-                    searched
-                )
+        assertEquals(
+            listOf(true, emptyList<String>()),
+            listOf(
+                "a person's phone, address or email is never looked up" in callPrompts()[1],
+                searched
             )
-        }
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

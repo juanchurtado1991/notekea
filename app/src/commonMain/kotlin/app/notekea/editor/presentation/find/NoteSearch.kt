@@ -6,15 +6,15 @@ class NoteSearch {
         if (query.isEmpty()) return emptyList()
         val found = mutableListOf<IntRange>()
 
-        var start = text.indexOf(string = query, startIndex = 0, ignoreCase = true)
+        var start = text.indexOf(query, 0, true)
 
         while (start >= 0) {
             found += start until start + query.length
 
             start = text.indexOf(
-                string = query,
-                startIndex = start + query.length,
-                ignoreCase = true
+                query,
+                start + query.length,
+                true
             )
         }
 

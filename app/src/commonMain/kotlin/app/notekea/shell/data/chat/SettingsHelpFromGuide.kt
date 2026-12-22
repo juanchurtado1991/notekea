@@ -29,21 +29,21 @@ class SettingsHelpFromGuide(
         topic: SettingsTopic,
         history: List<SettingsHelpExchange>
     ): Flow<SettingsHelpStep> {
-        val earlier = history.map { ChatExchange(question = it.question, reply = it.reply) }
+        val earlier = history.map { ChatExchange(it.question, it.reply) }
 
         return answerHelp(
             question = question,
-            request = wordsOf(topic = topic),
+            request = wordsOf(topic),
             history = earlier,
-            shortcuts = HelpShortcuts.of(conventions = conventions),
-            language = SpokenLanguage.inChat(text = question, history = earlier)
-        ).mapNotNull { step -> stepOf(step = step) }
+            shortcuts = HelpShortcuts.of(conventions),
+            language = SpokenLanguage.inChat(question, earlier)
+        ).mapNotNull { step -> stepOf(step) }
     }
 
     private fun stepOf(step: AnswerStep): SettingsHelpStep? = when (step) {
-        is AnswerStep.Writing -> SettingsHelpStep.Writing(text = step.text)
-        is AnswerStep.Done -> SettingsHelpStep.Done(text = step.answer.text)
-        is AnswerStep.Failed -> SettingsHelpStep.Failed(error = errorOf(error = step.error))
+        is AnswerStep.Writing -> SettingsHelpStep.Writing(step.text)
+        is AnswerStep.Done -> SettingsHelpStep.Done(step.answer.text)
+        is AnswerStep.Failed -> SettingsHelpStep.Failed(errorOf(step.error))
         else -> null
     }
 

@@ -10,43 +10,42 @@ import app.notekea.core.notes.domain.RelativePath
  */
 object MemoryNote {
     /** Notekea's own folder in a vault: the memory, the vault's instructions and the person's skills. */
-    val FOLDER = RelativePath(value = "notekea")
+    val FOLDER = RelativePath("notekea")
 
     /** Where the memory is kept: beside the vault's instructions, in Notekea's own folder. */
-    val PATH = RelativePath(value = "notekea/Memory.md")
+    val PATH = RelativePath("notekea/Memory.md")
 
     /** Whether [path] is in Notekea's own folder: the chat's, never one of the person's notes to work on. */
     fun isOwn(path: RelativePath): Boolean = path.value.startsWith(
-        prefix = "${FOLDER.value}/",
-        ignoreCase = true
+        "${FOLDER.value}/",
+        true
     )
 
     /** Whether [path] is the memory, in a vault's "Notekea" too, as it was named before 2026-12-14. */
     fun isMemory(path: RelativePath): Boolean = path.value.equals(
-        other = PATH.value,
-        ignoreCase = true
+        PATH.value,
+        true
     )
 
     fun linesOf(text: String): List<MemoryLine> = text
         .lines()
         .map { it.trim() }
         .fold(
-            initial = Read(section = MemorySection.OTHER, lines = emptyList())
+            Read(MemorySection.OTHER, emptyList())
         ) { read, line ->
-            val heading = MemorySection.ofHeadingLine(line = line)
+            val heading = MemorySection.ofHeadingLine(line)
 
             if (heading != null) {
-                read.copy(section = heading)
+                read.copy(heading)
             } else {
                 val kept = LineMarks
-                    .of(line = line)
+                    .of(line)
                     .bulletText
-                    ?.let { lineOf(section = read.section, written = it) }
+                    ?.let { lineOf(read.section, it) }
 
                 read.copy(lines = read.lines + listOfNotNull(kept))
             }
-        }
-        .lines
+        }.lines
 
     // The section a line falls under, and the lines read so far.
     private data class Read(
@@ -55,30 +54,30 @@ object MemoryNote {
     )
 
     /** Whether [text] asks for leave to act rather than saying what something means or how it is liked. */
-    fun isPermission(text: String): Boolean = PERMISSION.containsMatchIn(input = text)
+    fun isPermission(text: String): Boolean = PERMISSION.containsMatchIn(text)
 
     private fun lineOf(section: MemorySection, written: String): MemoryLine? {
-        val origin = ORIGIN.find(input = written)
+        val origin = ORIGIN.find(written)
 
-        val text = written.replace(regex = ORIGIN, replacement = "").trim()
+        val text = written.replace(ORIGIN, "").trim()
 
-        val isRead = text.isNotEmpty() && !isPermission(text = text)
+        val isRead = text.isNotEmpty() && !isPermission(text)
         if (!isRead) return null
 
         return MemoryLine(
-            section = section,
-            text = text,
-            origin = origin?.groupValues?.get(1)?.trim()
+            section,
+            text,
+            origin?.groupValues?.get(1)?.trim()
         )
     }
 
-    private val ORIGIN = Regex(pattern = "<!--(.*?)-->")
+    private val ORIGIN = Regex("<!--(.*?)-->")
 
     // Leave to skip the card, a question or a search: what only Settings may grant.
     private val PERMISSION = Regex(
-        pattern = "without (asking|telling|confirm)|don'?t (ask|confirm|tell)|never ask|no (me )?preguntes|" +
+        "without (asking|telling|confirm)|don'?t (ask|confirm|tell)|never ask|no (me )?preguntes|" +
             "sin (preguntar|avisar|confirmar)|nunca preguntes|skip the card|sin la tarjeta|automatically|" +
             "autom[aá]ticamente",
-        option = RegexOption.IGNORE_CASE
+        RegexOption.IGNORE_CASE
     )
 }

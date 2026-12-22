@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeModelReadinessSource(
     initial: ModelReadiness = ModelReadiness.READY
 ) : ModelReadinessSource {
-    val readiness = MutableStateFlow(value = initial)
+    val readiness = MutableStateFlow(initial)
 
     override fun observe(): Flow<ModelReadiness> = readiness
 }

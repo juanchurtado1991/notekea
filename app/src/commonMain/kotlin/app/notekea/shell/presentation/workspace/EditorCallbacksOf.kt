@@ -29,72 +29,72 @@ internal fun editorCallbacksOf(
 
     fun onRenamed(effect: EditorEffect.Renamed) {
         tree.onIntent(
-            intent = VaultTreeIntent.OnEntryRenamed(
-                from = effect.from,
-                to = effect.to,
-                links = effect.links
+            VaultTreeIntent.OnEntryRenamed(
+                effect.from,
+                effect.to,
+                effect.links
             )
         )
 
         workspace.onIntent(
-            intent = WorkspaceIntent.OnRenamed(from = effect.from, to = effect.to)
+            WorkspaceIntent.OnRenamed(effect.from, effect.to)
         )
 
         viewModels.graph.onIntent(
-            intent = GraphIntent.OnRenamed(from = effect.from, to = effect.to)
+            GraphIntent.OnRenamed(effect.from, effect.to)
         )
     }
 
     return EditorCallbacks(
-        onRenamed = { onRenamed(it) },
-        onClosed = { workspace.onIntent(intent = WorkspaceIntent.OnDeleted(path = path)) },
-        onOpenLink = {
+        { onRenamed(it) },
+        { workspace.onIntent(WorkspaceIntent.OnDeleted(path)) },
+        {
             tree.onIntent(
-                intent = VaultTreeIntent.OnFollowLink(
-                    source = it.source,
-                    target = it.target,
-                    kind = it.kind,
-                    inBackground = it.inBackground
+                VaultTreeIntent.OnFollowLink(
+                    it.source,
+                    it.target,
+                    it.kind,
+                    it.inBackground
                 )
             )
         },
-        onOpenFile = { workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = it)) },
-        onSearchTag = { tag ->
+        { workspace.onIntent(WorkspaceIntent.OnOpen(it)) },
+        { tag ->
             viewModels.onSwitcher(
                 QuickSwitcherIntent.OnOpen(
-                    mode = QuickSwitcherMode.CONTENT,
-                    query = TAG_MARK + tag
+                    QuickSwitcherMode.CONTENT,
+                    TAG_MARK + tag
                 )
             )
         },
-        onRequestNoteLink = {
+        {
             viewModels.onSwitcher(
                 QuickSwitcherIntent.OnOpen(
-                    mode = QuickSwitcherMode.NOTES,
+                    QuickSwitcherMode.NOTES,
                     purpose = QuickSwitcherPurpose.LINK
                 )
             )
         },
-        onRequestTag = { query -> viewModels.onTagPicker(TagPickerIntent.OnOpen(query = query)) },
-        onBookmarkToggle = { tree.onIntent(intent = BookmarkIntent.OnToggle(path = it)) },
+        { query -> viewModels.onTagPicker(TagPickerIntent.OnOpen(query)) },
+        onBookmarkToggle = { tree.onIntent(BookmarkIntent.OnToggle(it)) },
         onRequestTemplate = {
             viewModels.onTemplatePicker(
-                TemplatePickerIntent.OnOpen(target = TemplateTarget.CurrentNote)
+                TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote)
             )
         },
         onPropertySettings = { onDialog(WindowDialog.PROPERTIES) },
-        onDayStep = { tree.onIntent(intent = VaultTreeIntent.OnDayStep(step = it)) },
-        onRevealFolder = { tree.onIntent(intent = VaultTreeIntent.OnRevealInTree(path = it)) },
+        onDayStep = { tree.onIntent(VaultTreeIntent.OnDayStep(it)) },
+        onRevealFolder = { tree.onIntent(VaultTreeIntent.OnRevealInTree(it)) },
         onUnsavedKept = {
             tree.onIntent(
-                intent = VaultTreeIntent.OnUnsavedKept(note = it.note, copy = it.copy)
+                VaultTreeIntent.OnUnsavedKept(it.note, it.copy)
             )
         },
         onBeforeOpen = {
             saveInOtherEditors(
-                path = it,
-                editor = viewModels.editors[pane],
-                editors = viewModels.editors
+                it,
+                viewModels.editors[pane],
+                viewModels.editors
             )
         }
     )

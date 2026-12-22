@@ -11,6 +11,6 @@ class SummarySkillTest {
     @Test
     fun `a summary gives the tasks of what it sums up, each with who does it`() {
         val skill = BuiltInSkills.all.first { it.name == "document summary" }
-        assertTrue(actual = "the tasks it gives, each with who does it" in skill.instructions)
+        assertTrue("the tasks it gives, each with who does it" in skill.instructions)
     }
 }

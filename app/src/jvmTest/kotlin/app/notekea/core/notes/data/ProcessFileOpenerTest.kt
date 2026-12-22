@@ -22,7 +22,7 @@ class ProcessFileOpenerTest {
         it
             .resolve(MENU.value)
             .createParentDirectories()
-            .writeText(text = CONTENT)
+            .writeText(CONTENT)
     }
 
     @AfterTest
@@ -31,65 +31,63 @@ class ProcessFileOpenerTest {
     }
 
     @Test
-    fun `each system opens the file with its own command, and a failed one is reported`() =
-        runBlocking {
-            val file = vault.resolve(MENU.value).toString()
+    fun `each system opens the file with its own command, and a failed one is reported`() = runBlocking {
+        val file = vault.resolve(MENU.value).toString()
 
-            val outcomes = listOf(
-                OperatingSystem.LINUX to 0,
-                OperatingSystem.MACOS to 0,
-                OperatingSystem.WINDOWS to 0,
-                OperatingSystem.LINUX to 4
-            ).map { (system, exitCode) ->
-                opener(operatingSystem = system, exitCode = exitCode).open(vault.toString(), MENU)
-            }
-
-            assertEquals(
-                expected = listOf(
-                    listOf("xdg-open", file),
-                    listOf("open", file),
-                    // Never through cmd, which would run what a file name like "a & calc.exe" says.
-                    listOf("rundll32", "url.dll,FileProtocolHandler", file),
-                    listOf("xdg-open", file)
-                ),
-                actual = commands
-            )
-
-            assertEquals(
-                expected =
-                List(size = 3) { Outcome.Success(value = Unit) } +
-                    Outcome.Failure(error = NotesError.OpenFailed(path = MENU.value)),
-                actual = outcomes
-            )
+        val outcomes = listOf(
+            OperatingSystem.LINUX to 0,
+            OperatingSystem.MACOS to 0,
+            OperatingSystem.WINDOWS to 0,
+            OperatingSystem.LINUX to 4
+        ).map { (system, exitCode) ->
+            opener(operatingSystem = system, exitCode = exitCode).open(vault.toString(), MENU)
         }
+
+        assertEquals(
+            listOf(
+                listOf("xdg-open", file),
+                listOf("open", file),
+                // Never through cmd, which would run what a file name like "a & calc.exe" says.
+                listOf("rundll32", "url.dll,FileProtocolHandler", file),
+                listOf("xdg-open", file)
+            ),
+            commands
+        )
+
+        assertEquals(
+            List(size = 3) { Outcome.Success(Unit) } +
+                Outcome.Failure(NotesError.OpenFailed(MENU.value)),
+            outcomes
+        )
+    }
 
     @Test
     fun `a file that is gone is reported without running anything`() = runBlocking {
         val outcome = opener(
             operatingSystem = OperatingSystem.LINUX,
             exitCode = 0
-        ).open(vault.toString(), RelativePath(value = "gone.pdf"))
+        ).open(vault.toString(), RelativePath("gone.pdf"))
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.EntryMissing(path = "gone.pdf")),
-            actual = outcome
+            Outcome.Failure(NotesError.EntryMissing("gone.pdf")),
+            outcome
         )
 
-        assertEquals(expected = emptyList(), actual = commands)
+        assertEquals(emptyList(), commands)
     }
 
     private fun opener(operatingSystem: OperatingSystem, exitCode: Int) = ProcessFileOpener(
-        operatingSystem = operatingSystem,
-        runCommand = {
+        operatingSystem,
+        {
             commands += it
             exitCode
         },
-        dispatchers = JvmAppDispatchers()
+        JvmAppDispatchers()
     )
 
     companion object {
         private const val CONTENT = "%PDF"
         private const val TEMP_PREFIX = "notekea-opener"
-        private val MENU = RelativePath(value = "attachments/menu.pdf")
+        private val MENU = RelativePath("attachments/menu.pdf")
     }
 }

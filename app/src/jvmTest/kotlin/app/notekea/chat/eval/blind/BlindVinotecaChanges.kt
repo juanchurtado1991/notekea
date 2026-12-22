@@ -6,84 +6,84 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindVinotecaChanges {
     val all = listOf(
         change(
-            task = "agregá a pendientes del local: reclamar a Cerro Azul las botellas con corcho",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("Pendientes del local", "corcho")
+            "agregá a pendientes del local: reclamar a Cerro Azul las botellas con corcho",
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("Pendientes del local", "corcho")
         ),
         change(
-            task = "poné status agotado en la nota del Blend de Altura",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("Blend de Altura 2019", "agotado")
+            "poné status agotado en la nota del Blend de Altura",
+            Kind.DOCUMENT,
+            listOf("read", "set_property", "propose"),
+            listOf("Blend de Altura 2019", "agotado")
         ),
         change(
-            task = "poneles el tag #deuda a todas las bodegas " +
+            "poneles el tag #deuda a todas las bodegas " +
                 "a las que les tengo una factura impaga",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "add_tag", "add_tag", "add_tag", "propose"),
-            holds = listOf("deuda", "Cerro Alto", "Vientos del Este", "Cerro Azul"),
+            Kind.SEVERAL_NOTES,
+            listOf("read", "add_tag", "add_tag", "add_tag", "propose"),
+            listOf("deuda", "Cerro Alto", "Vientos del Este", "Cerro Azul"),
             lacks = listOf("Las Tunas")
         ),
         change(
-            task = "anotá en la nota de Vientos del Este " +
+            "anotá en la nota de Vientos del Este " +
                 "que el pedido 315 llegó con 2 botellas rotas",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "append", "propose"),
-            holds = listOf("Vientos del Este", "rotas")
+            Kind.DOCUMENT,
+            listOf("read", "append", "propose"),
+            listOf("Vientos del Este", "rotas")
         ),
         change(
-            task = "armame una nota 'Resumen club noviembre' con los socios activos, " +
+            "armame una nota 'Resumen club noviembre' con los socios activos, " +
                 "su plan y cuántas botellas lleva cada uno",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "write_note", "propose"),
-            holds = listOf("Resumen club noviembre", "Paula Ibarra", "Nicolás Pardo"),
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "write_note", "propose"),
+            listOf("Resumen club noviembre", "Paula Ibarra", "Nicolás Pardo"),
             lacks = listOf("Hernán Toledo")
         ),
         change(
-            task = "mové la nota de la degustación de Torrontés a una carpeta Archivo dentro de " +
+            "mové la nota de la degustación de Torrontés a una carpeta Archivo dentro de " +
                 "Degustaciones",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "create_folder", "move", "propose"),
-            holds = listOf("Degustación Torrontés 2026-08-22", "Archivo")
+            Kind.DOCUMENT,
+            listOf("search", "create_folder", "move", "propose"),
+            listOf("Degustación Torrontés 2026-08-22", "Archivo")
         ),
         change(
-            task = "renombrá la nota de bajas y roturas a 'Roturas y bajas 2026'",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Roturas y bajas 2026")
+            "renombrá la nota de bajas y roturas a 'Roturas y bajas 2026'",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Roturas y bajas 2026")
         ),
         change(
-            task = "en pedidos pendientes cambiá la entrega del pedido 312 al 2026-11-24",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Pedidos pendientes", "312")
+            "en pedidos pendientes cambiá la entrega del pedido 312 al 2026-11-24",
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Pedidos pendientes", "312")
         ),
         change(
-            task = "a las notas de socios que tienen plan Reserva agregales el tag #reserva",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "add_tag", "add_tag", "propose"),
-            holds = listOf("Martín Gálvez", "Valeria Quiroga"),
+            "a las notas de socios que tienen plan Reserva agregales el tag #reserva",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "add_tag", "add_tag", "propose"),
+            listOf("Martín Gálvez", "Valeria Quiroga"),
             lacks = listOf("Lucía Bustos")
         ),
         change(
-            task = "en la nota de Martín Gálvez poné plan: Gran Reserva",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("Martín Gálvez", "Gran Reserva")
+            "en la nota de Martín Gálvez poné plan: Gran Reserva",
+            Kind.DOCUMENT,
+            listOf("read", "set_property", "propose"),
+            listOf("Martín Gálvez", "Gran Reserva")
         ),
         change(
-            task = "sumá una tarea en la agenda de degustaciones: " +
+            "sumá una tarea en la agenda de degustaciones: " +
                 "comprar copas para la de espumantes",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("Agenda de degustaciones", "copas")
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("Agenda de degustaciones", "copas")
         ),
         change(
-            task = "haceme una nota 'Deudas con bodegas' con las facturas que todavía no pagué",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "write_note", "propose"),
-            holds = listOf("Deudas con bodegas", "1.020.000", "412.000", "290.000")
+            "haceme una nota 'Deudas con bodegas' con las facturas que todavía no pagué",
+            Kind.DOCUMENT,
+            listOf("read", "write_note", "propose"),
+            listOf("Deudas con bodegas", "1.020.000", "412.000", "290.000")
         )
     )
 }

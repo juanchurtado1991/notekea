@@ -45,10 +45,10 @@ object WorthPrompt {
      * numbered, or the part of it at [place] ("part 2 of 5") when it is cut into several.
      */
     fun messages(title: String, text: String, place: String? = null): List<ChatMessage> = listOf(
-        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+        ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
         ChatMessage(
-            role = ChatRole.USER,
-            text = "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(n = MAX_NOTE_CHARS)}"
+            ChatRole.USER,
+            "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(MAX_NOTE_CHARS)}"
         )
     )
 }

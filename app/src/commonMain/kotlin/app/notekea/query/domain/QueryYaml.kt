@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
 
 // Keys, conditions and orders are read whatever their case and spacing (`Filters:`, `Is empty`, `Descending`), as a
 // person types them by hand, and a comment after a value is left out as on a note's own frontmatter.
+
 /**
  * A query as the YAML of its `query` code block: `filters` (each a `property`, a `condition` and a `value`), `sort` (a
  * `property` and an `order`, or the property alone) and `columns`, every part optional, read with the frontmatter's
@@ -17,9 +18,9 @@ class QueryYaml {
     private val frontmatterReader = FrontmatterReader()
 
     fun read(text: String): QueryParse {
-        val header = FrontmatterBlocks.headerOf(properties = text.trimEnd())
+        val header = FrontmatterBlocks.headerOf(text.trimEnd())
 
-        val blocks = FrontmatterBlocks.of(header = header)?.blocks.orEmpty()
+        val blocks = FrontmatterBlocks.of(header)?.blocks.orEmpty()
 
         var query = VaultQuery()
         var line = 1
@@ -30,7 +31,7 @@ class QueryYaml {
 
             if (block.key == null) {
                 val offset = block.lines.indexOfFirst {
-                    !isIgnored(line = it)
+                    !isIgnored(it)
                 }
 
                 if (offset >= 0) {
@@ -40,16 +41,16 @@ class QueryYaml {
                 return@forEach
             }
 
-            query = when (QueryCondition.wordsOf(text = block.key)) {
+            query = when (QueryCondition.wordsOf(block.key)) {
                 FILTERS -> {
-                    when (val filters = filtersOf(block = block, line = blockLine)) {
-                        is Read.Done -> query.copy(filters = filters.value)
+                    when (val filters = filtersOf(block, blockLine)) {
+                        is Read.Done -> query.copy(filters.value)
                         is Read.Failed -> return filters.invalid
                     }
                 }
 
                 SORT -> {
-                    when (val sort = sortOf(block = block, line = blockLine)) {
+                    when (val sort = sortOf(block, blockLine)) {
                         is Read.Done -> query.copy(sort = sort.value)
                         is Read.Failed -> return sort.invalid
                     }
@@ -58,7 +59,7 @@ class QueryYaml {
                 COLUMNS -> {
                     query.copy(
                         columns =
-                        columnsOf(block = block) ?: return unknownKey(line = blockLine)
+                            columnsOf(block) ?: return unknownKey(blockLine)
                     )
                 }
 
@@ -68,30 +69,30 @@ class QueryYaml {
             }
         }
 
-        return QueryParse.Valid(query = query)
+        return QueryParse.Valid(query)
     }
 
     fun write(query: VaultQuery): String {
         val lines = mutableListOf<String>()
         if (query.filters.isNotEmpty()) lines += FILTERS + KEY_END
 
-        query.filters.forEach { lines += filterLines(filter = it) }
+        query.filters.forEach { lines += filterLines(it) }
 
         query.sort?.let { sort ->
             lines += SORT + KEY_END
-            lines += NESTED + PROPERTY + KEY_VALUE + YamlValues.written(text = sort.property)
+            lines += NESTED + PROPERTY + KEY_VALUE + YamlValues.written(sort.property)
             lines += NESTED + ORDER + KEY_VALUE + if (sort.isDescending) DESCENDING else ASCENDING
         }
 
         query.columns?.let { columns ->
             val written = columns
-                .joinToString(separator = ITEM_SEPARATOR) { YamlValues.writtenInline(text = it) }
+                .joinToString(ITEM_SEPARATOR) { YamlValues.writtenInline(it) }
 
             lines +=
                 COLUMNS + KEY_VALUE + YamlValues.INLINE_OPEN + written + YamlValues.INLINE_CLOSE
         }
 
-        return lines.joinToString(separator = NL)
+        return lines.joinToString(NL)
     }
 
     private fun filterLines(filter: QueryFilter): List<String> {
@@ -100,14 +101,14 @@ class QueryYaml {
                 .property
                 .takeIf { filter.condition.needsProperty }
                 ?.let {
-                    PROPERTY to YamlValues.written(text = it)
+                    PROPERTY to YamlValues.written(it)
                 },
             CONDITION to filter.condition.written,
             filter
                 .value
                 .takeIf { filter.condition.needsValue }
                 ?.let {
-                    VALUE to writtenValue(text = it)
+                    VALUE to writtenValue(it)
                 }
         )
 
@@ -121,7 +122,7 @@ class QueryYaml {
             text = text
         ) is PropertyValue.Text
     ) {
-        YamlValues.written(text = text)
+        YamlValues.written(text)
     } else {
         text
     }
@@ -129,7 +130,7 @@ class QueryYaml {
     private fun filtersOf(block: FrontmatterBlocks.Block, line: Int): Read<List<QueryFilter>> {
         if (block.inlineValue.isNotEmpty()) {
             return Read.Failed(
-                invalid = QueryParse.Invalid(line = line, problem = QueryProblem.MISSING_PART)
+                QueryParse.Invalid(line, QueryProblem.MISSING_PART)
             )
         }
 
@@ -138,13 +139,13 @@ class QueryYaml {
         var partsLine = line
 
         block.continuation.forEachIndexed { index, text ->
-            if (isIgnored(line = text)) return@forEachIndexed
-            val isNewItem = text.trimStart().startsWith(prefix = YamlValues.ITEM_MARK)
+            if (isIgnored(text)) return@forEachIndexed
+            val isNewItem = text.trimStart().startsWith(YamlValues.ITEM_MARK)
 
             if (isNewItem && parts.isNotEmpty()) {
-                val filter = filterOf(parts = parts) ?: return failure(
-                    parts = parts,
-                    line = partsLine
+                val filter = filterOf(parts) ?: return failure(
+                    parts,
+                    partsLine
                 )
 
                 filters += filter
@@ -153,24 +154,24 @@ class QueryYaml {
 
             if (isNewItem) partsLine = line + index + 1
 
-            val (key, value) = partOf(text = text)
-                ?: return Read.Failed(unknownKey(line = line + index + 1))
+            val (key, value) = partOf(text)
+                ?: return Read.Failed(unknownKey(line + index + 1))
 
-            if (key !in FILTER_KEYS) return Read.Failed(unknownKey(line = line + index + 1))
+            if (key !in FILTER_KEYS) return Read.Failed(unknownKey(line + index + 1))
             parts[key] = value
         }
 
         if (parts.isNotEmpty()) {
-            val filter = filterOf(parts = parts) ?: return failure(parts = parts, line = partsLine)
+            val filter = filterOf(parts) ?: return failure(parts, partsLine)
             filters += filter
         }
 
-        return Read.Done(value = filters)
+        return Read.Done(filters)
     }
 
     /** The filter of [parts], or null when one is missing or its condition is unknown. */
     private fun filterOf(parts: Map<String, String>): QueryFilter? {
-        val condition = parts[CONDITION]?.let { QueryCondition.of(text = it) } ?: return null
+        val condition = parts[CONDITION]?.let { QueryCondition.of(it) } ?: return null
 
         val property = parts[PROPERTY].orEmpty()
         val value = parts[VALUE].orEmpty()
@@ -200,34 +201,34 @@ class QueryYaml {
         val problem = if (isUnknown) QueryProblem.UNKNOWN_CONDITION else QueryProblem.MISSING_PART
 
         return Read.Failed(
-            invalid = QueryParse.Invalid(line = line, problem = problem)
+            QueryParse.Invalid(line, problem)
         )
     }
 
     private fun sortOf(block: FrontmatterBlocks.Block, line: Int): Read<QuerySort?> {
         if (block.inlineValue.isNotEmpty()) {
-            return inlineSortOf(block = block, line = line)
+            return inlineSortOf(block, line)
         }
 
         val parts = mutableMapOf<String, String>()
 
         block.continuation.forEachIndexed { index, text ->
-            if (isIgnored(line = text)) return@forEachIndexed
+            if (isIgnored(text)) return@forEachIndexed
 
-            val part = partOf(text = text)?.takeIf {
+            val part = partOf(text)?.takeIf {
                 it.first in SORT_KEYS
             }
-                ?: return Read.Failed(unknownKey(line = line + index + 1))
+                ?: return Read.Failed(unknownKey(line + index + 1))
 
             val isOrder = part.first == ORDER
-            val written = if (isOrder) QueryCondition.wordsOf(text = part.second) else part.second
+            val written = if (isOrder) QueryCondition.wordsOf(part.second) else part.second
             val isUnknownOrder = isOrder && written !in ORDERS
 
             if (isUnknownOrder) {
                 return Read.Failed(
                     QueryParse.Invalid(
-                        line = line + index + 1,
-                        problem = QueryProblem.UNKNOWN_ORDER
+                        line + index + 1,
+                        QueryProblem.UNKNOWN_ORDER
                     )
                 )
             }
@@ -237,13 +238,13 @@ class QueryYaml {
 
         val property = parts[PROPERTY]
             ?: return Read.Failed(
-                QueryParse.Invalid(line = line, problem = QueryProblem.MISSING_PART)
+                QueryParse.Invalid(line, QueryProblem.MISSING_PART)
             )
 
         return Read.Done(
-            value = QuerySort(
-                property = property,
-                isDescending = parts[ORDER] == DESCENDING
+            QuerySort(
+                property,
+                parts[ORDER] == DESCENDING
             )
         )
     }
@@ -251,19 +252,19 @@ class QueryYaml {
     /** `sort: rating`: the property alone, ascending; lines under it as well would say two things. */
     private fun inlineSortOf(block: FrontmatterBlocks.Block, line: Int): Read<QuerySort?> {
         val offset = block.continuation.indexOfFirst {
-            !isIgnored(line = it)
+            !isIgnored(it)
         }
 
-        if (offset >= 0) return Read.Failed(unknownKey(line = line + offset + 1))
+        if (offset >= 0) return Read.Failed(unknownKey(line + offset + 1))
 
-        val property = YamlValues.unquoted(text = block.inlineValue)
+        val property = YamlValues.unquoted(block.inlineValue)
 
-        return Read.Done(value = QuerySort(property = property))
+        return Read.Done(QuerySort(property))
     }
 
     /** The columns of [block], or null when it is no list. */
     private fun columnsOf(block: FrontmatterBlocks.Block): List<String>? = when (
-        val value = frontmatterReader.valueOf(block = block)
+        val value = frontmatterReader.valueOf(block)
     ) {
         is PropertyValue.Items -> value.items
         is PropertyValue.Text -> listOf(value.text).filter { it.isNotBlank() }
@@ -275,24 +276,24 @@ class QueryYaml {
      * goes first, as on a top-level line, or `value: 3 # stars` is no number.
      */
     private fun partOf(text: String): Pair<String, String>? {
-        val line = text.trim().removePrefix(prefix = YamlValues.ITEM_MARK).trim()
+        val line = text.trim().removePrefix(YamlValues.ITEM_MARK).trim()
 
         if (FrontmatterBlocks.KEY_SEPARATOR !in line) return null
-        val key = line.substringBefore(delimiter = FrontmatterBlocks.KEY_SEPARATOR)
-        val value = line.substringAfter(delimiter = FrontmatterBlocks.KEY_SEPARATOR).trim()
+        val key = line.substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
+        val value = line.substringAfter(FrontmatterBlocks.KEY_SEPARATOR).trim()
 
         return QueryCondition.wordsOf(text = key) to YamlValues.unquoted(
-            text = YamlValues.withoutComment(text = value)
+            YamlValues.withoutComment(value)
         )
     }
 
     private fun isIgnored(
         line: String
-    ): Boolean = line.isBlank() || YamlValues.isComment(line = line)
+    ): Boolean = line.isBlank() || YamlValues.isComment(line)
 
     private fun unknownKey(line: Int) = QueryParse.Invalid(
-        line = line,
-        problem = QueryProblem.UNKNOWN_KEY
+        line,
+        QueryProblem.UNKNOWN_KEY
     )
 
     /** A part of the block: read, or the reason it cannot be. */

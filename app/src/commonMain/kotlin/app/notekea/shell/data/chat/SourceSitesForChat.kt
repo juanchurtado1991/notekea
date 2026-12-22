@@ -19,8 +19,7 @@ class SourceSitesForChat(
     private val localCalendar: LocalCalendar,
     private val clock: Clock
 ) : SourceSites {
-    override suspend fun sitesOf(vaultPath: String): List<String> =
-        search.sites(vaultPath = vaultPath)
+    override suspend fun sitesOf(vaultPath: String): List<String> = search.sites(vaultPath)
 
     override suspend fun pagesFor(
         vaultPath: String,
@@ -31,8 +30,7 @@ class SourceSitesForChat(
             vaultPath = vaultPath,
             question = question,
             onFound = { onProgress(PageProgress(found = it)) }
-        )
-        .map { SourcePage(url = it.url, about = it.about, section = it.section.value) }
+        ).map { SourcePage(it.url, it.about, it.section.value) }
 
     override suspend fun clip(
         vaultPath: String,
@@ -43,34 +41,35 @@ class SourceSitesForChat(
 
         suspend fun told(url: String) {
             onProgress(
-                PageProgress(done = done, total = pages.size, url = url)
+                PageProgress(done, pages.size, url)
             )
 
             done++
         }
 
         val written = search.add(
-            vaultPath = vaultPath,
-            pages = pages.map {
+            vaultPath,
+            pages.map {
                 FoundSourcePage(
-                    url = it.url,
-                    about = it.about,
-                    section = RelativePath(value = it.section)
+                    it.url,
+                    it.about,
+                    RelativePath(it.section)
                 )
             },
-            today = today(),
-            onPage = { told(url = it) }
+            today(),
+            { told(it) }
         )
 
         return written.mapNotNull { path ->
             noteContentStore
-                .read(vaultPath = vaultPath, path = path)
-                ?.let { ClippedPage(path = path, text = it) }
+                .read(vaultPath, path)
+                ?.let { ClippedPage(path, it) }
         }
     }
 
-    private fun today(): String = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
-    ).iso
+    private fun today(): String = CalendarDate
+        .today(
+            localCalendar,
+            clock
+        ).iso
 }

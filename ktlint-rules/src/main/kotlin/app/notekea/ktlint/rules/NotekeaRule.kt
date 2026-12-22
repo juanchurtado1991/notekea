@@ -14,13 +14,13 @@ typealias Emit = (
     canBeAutoCorrected: Boolean
 ) -> AutocorrectDecision
 
-/** A rule of Notekea's set: [id] is its full id (`notekea:kdoc`), [properties] what it reads of `.editorconfig`. */
+/** A rule of Notekea's set: [id] is its full id (`notekea:parameter-order`), [properties] what it reads of `.editorconfig`. */
 abstract class NotekeaRule(
     id: String,
     properties: Set<EditorConfigProperty<*>> = emptySet()
 ) : Rule(
-    ruleId = RuleId(id),
-    about = About(maintainer = RULE_SET_MAINTAINER),
-    usesEditorConfigProperties = properties
-),
+        RuleId(id),
+        About(RULE_SET_MAINTAINER),
+        usesEditorConfigProperties = properties
+    ),
     RuleAutocorrectApproveHandler

@@ -52,36 +52,36 @@ fun EditorToolbar(
     leading: @Composable () -> Unit = {}
 ) {
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .background(color = MaterialTheme.colorScheme.surface)
             .padding(vertical = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.widthIn(max = LEADING_MAX_WIDTH_DP.dp)) { leading() }
+        Box(Modifier.widthIn(max = LEADING_MAX_WIDTH_DP.dp)) { leading() }
 
-        BoxWithConstraints(modifier = Modifier.weight(weight = 1f)) {
-            val fit = ToolbarFit.of(width = maxWidth)
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val fit = ToolbarFit.of(maxWidth)
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
+                Modifier.fillMaxWidth(),
+                Arrangement.End,
+                Alignment.CenterVertically
             ) {
                 FormattingGroups(
-                    fit = fit,
-                    active = active,
-                    propertyChoices = propertyChoices,
-                    platformConventions = platformConventions,
-                    onIntent = onIntent
+                    fit,
+                    active,
+                    propertyChoices,
+                    platformConventions,
+                    onIntent
                 )
 
-                Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+                Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 
                 EndButtons(
-                    isSource = isSource,
-                    platformConventions = platformConventions,
-                    onIntent = onIntent
+                    isSource,
+                    platformConventions,
+                    onIntent
                 )
             }
         }
@@ -101,20 +101,20 @@ private fun EndButtons(
     val operatingSystem = platformConventions.operatingSystem
 
     ToolbarButton(
-        icon = NotekeaIcons.Source,
-        label = Res.string.editor_source,
-        onClick = { onIntent(EditorIntent.OnSourceModeToggle) },
-        shortcutHint = platformConventions
+        NotekeaIcons.Source,
+        Res.string.editor_source,
+        { onIntent(EditorIntent.OnSourceModeToggle) },
+        platformConventions
             .toggleSourceShortcut
-            .label(operatingSystem = operatingSystem),
-        isMarked = isSource
+            .label(operatingSystem),
+        isSource
     )
 
     ToolbarButton(
-        icon = NotekeaIcons.Find,
-        label = Res.string.editor_find,
-        onClick = { onIntent(EditorIntent.OnFindOpen) },
-        shortcutHint = platformConventions.findShortcut.label(operatingSystem = operatingSystem)
+        NotekeaIcons.Find,
+        Res.string.editor_find,
+        { onIntent(EditorIntent.OnFindOpen) },
+        platformConventions.findShortcut.label(operatingSystem)
     )
 }
 
@@ -127,9 +127,9 @@ internal fun ToolbarButton(
     isMarked: Boolean = false
 ) {
     NotekeaIconButton(
-        icon = icon,
-        label = stringResource(resource = label),
-        onClick = onClick,
+        icon,
+        stringResource(label),
+        onClick,
         shortcutHint = shortcutHint,
         takesFocus = false,
         isMarked = isMarked,
@@ -141,21 +141,21 @@ internal fun ToolbarButton(
 @Composable
 private fun EditorToolbarPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             EditorToolbar(
-                isSource = true,
-                active = setOf(ToolbarFormat.BOLD, ToolbarFormat.CHECKLIST),
-                propertyChoices = PropertyChoices(),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                true,
+                setOf(ToolbarFormat.BOLD, ToolbarFormat.CHECKLIST),
+                PropertyChoices(),
+                EditorPreviewData.platformConventions,
+                {}
             )
 
             EditorToolbar(
-                isSource = false,
-                active = emptySet(),
-                propertyChoices = PropertyChoices(),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                false,
+                emptySet(),
+                PropertyChoices(),
+                EditorPreviewData.platformConventions,
+                {}
             )
         }
     }
@@ -166,11 +166,11 @@ private fun EditorToolbarPreview() {
 private fun ToolbarButtonPreview() {
     NotekeaPreviewThemes {
         ToolbarButton(
-            icon = NotekeaIcons.Bold,
-            label = Res.string.format_bold,
-            onClick = {
+            NotekeaIcons.Bold,
+            Res.string.format_bold,
+            {
             },
-            shortcutHint = PREVIEW_HINT
+            PREVIEW_HINT
         )
     }
 }

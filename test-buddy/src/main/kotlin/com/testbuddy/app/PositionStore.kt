@@ -24,9 +24,8 @@ internal class PositionStore(private val file: Path) {
         } ?: return null
 
         return Position(
-            tab = tab,
-            index = fields.getOrNull(1)?.toIntOrNull() ?: 0,
-            step =
+            tab,
+            fields.getOrNull(1)?.toIntOrNull() ?: 0,
             fields.getOrNull(2)?.toIntOrNull() ?: 0
         )
     }

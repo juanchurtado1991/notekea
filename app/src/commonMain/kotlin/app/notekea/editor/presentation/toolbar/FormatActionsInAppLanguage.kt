@@ -38,43 +38,43 @@ import org.jetbrains.compose.resources.stringResource
 /** The [FormatActions] in the app's language. */
 @Composable
 fun formatActions(): FormatActions {
-    val headingPlaceholder = stringResource(resource = Res.string.format_heading_placeholder)
-    val listPlaceholder = stringResource(resource = Res.string.format_list_placeholder)
+    val headingPlaceholder = stringResource(Res.string.format_heading_placeholder)
+    val listPlaceholder = stringResource(Res.string.format_list_placeholder)
 
     return FormatActions(
-        bold = FormatAction.Bold(
-            placeholder = stringResource(resource = Res.string.format_bold_placeholder)
+        FormatAction.Bold(
+            stringResource(Res.string.format_bold_placeholder)
         ),
-        italic = FormatAction.Italic(
-            placeholder = stringResource(resource = Res.string.format_italic_placeholder)
+        FormatAction.Italic(
+            stringResource(Res.string.format_italic_placeholder)
         ),
-        strikethrough = FormatAction.Strikethrough(
-            placeholder = stringResource(resource = Res.string.format_strikethrough_placeholder)
+        FormatAction.Strikethrough(
+            stringResource(Res.string.format_strikethrough_placeholder)
         ),
-        highlight = FormatAction.Highlight(
-            placeholder = stringResource(resource = Res.string.format_highlight_placeholder)
+        FormatAction.Highlight(
+            stringResource(Res.string.format_highlight_placeholder)
         ),
-        inlineCode = FormatAction.InlineCode(
-            placeholder = stringResource(resource = Res.string.format_code_placeholder)
+        FormatAction.InlineCode(
+            stringResource(Res.string.format_code_placeholder)
         ),
-        headings = (1..6).map {
-            FormatAction.Heading(level = it, placeholder = headingPlaceholder)
+        (1..6).map {
+            FormatAction.Heading(it, headingPlaceholder)
         },
-        bulletList = FormatAction.BulletList(placeholder = listPlaceholder),
-        numberedList = FormatAction.NumberedList(placeholder = listPlaceholder),
-        checklist = FormatAction.Checklist(
-            placeholder = stringResource(resource = Res.string.format_checklist_placeholder)
+        FormatAction.BulletList(listPlaceholder),
+        FormatAction.NumberedList(listPlaceholder),
+        FormatAction.Checklist(
+            stringResource(Res.string.format_checklist_placeholder)
         ),
-        quote = FormatAction.Quote(
-            placeholder = stringResource(resource = Res.string.format_quote_placeholder)
+        FormatAction.Quote(
+            stringResource(Res.string.format_quote_placeholder)
         ),
-        tableColumnNames = (1..FormatActions.TABLE_MAX_COLUMNS).map {
+        (1..FormatActions.TABLE_MAX_COLUMNS).map {
             stringResource(Res.string.format_table_column, it)
         },
-        tableCellText = stringResource(resource = Res.string.format_table_cell),
-        calloutPlaceholder = stringResource(resource = Res.string.format_callout_placeholder),
-        calloutTitles = CalloutKind.entries.associateWith {
-            stringResource(resource = calloutTitle(kind = it))
+        stringResource(Res.string.format_table_cell),
+        stringResource(Res.string.format_callout_placeholder),
+        CalloutKind.entries.associateWith {
+            stringResource(calloutTitle(it))
         }
     )
 }
@@ -100,7 +100,7 @@ private fun calloutTitle(kind: CalloutKind): StringResource = when (kind) {
 private fun formatActionsPreview() {
     NotekeaPreviewThemes {
         Text(
-            text = formatActions().calloutTitles.values.joinToString()
+            formatActions().calloutTitles.values.joinToString()
         )
     }
 }

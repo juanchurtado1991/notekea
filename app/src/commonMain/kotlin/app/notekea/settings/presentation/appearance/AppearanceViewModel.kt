@@ -10,12 +10,12 @@ import app.notekea.core.presentation.BaseViewModel
  */
 class AppearanceViewModel(
     private val appearanceStore: AppearanceStore
-) : BaseViewModel<AppearanceState, AppearanceIntent, Nothing>(initialState = AppearanceState()) {
+) : BaseViewModel<AppearanceState, AppearanceIntent, Nothing>(AppearanceState()) {
 
     init {
-        launchGuarded(onError = ::logUnexpectedError) {
+        launchGuarded(::logUnexpectedError) {
             appearanceStore.observe().collect { appearance ->
-                reduce { it.copy(appearance = appearance) }
+                reduce { it.copy(appearance) }
             }
         }
     }
@@ -23,7 +23,7 @@ class AppearanceViewModel(
     override fun handleIntent(intent: AppearanceIntent) {
         when (intent) {
             is AppearanceIntent.OnThemeChoose -> {
-                save { it.copy(theme = intent.theme) }
+                save { it.copy(intent.theme) }
             }
 
             is AppearanceIntent.OnModeChoose -> {
@@ -43,15 +43,15 @@ class AppearanceViewModel(
     private fun save(change: (Appearance) -> Appearance) {
         val appearance = change(state.value.appearance)
 
-        reduce { it.copy(appearance = appearance, hasSaveFailed = false) }
+        reduce { it.copy(appearance, false) }
 
-        launchGuarded(onError = ::logUnexpectedError) {
-            appearanceStore.save(appearance = appearance)
+        launchGuarded(::logUnexpectedError) {
+            appearanceStore.save(appearance)
         }
     }
 
     private fun logUnexpectedError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
         reduce { it.copy(hasSaveFailed = true) }
     }
 

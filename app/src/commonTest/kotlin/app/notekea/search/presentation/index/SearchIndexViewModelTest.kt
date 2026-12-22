@@ -41,285 +41,279 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()
     private val index = FakeVectorIndex()
     private val states = FakeIndexStateStore()
-    private val clock = FakeClock(currentTime = NOW)
+    private val clock = FakeClock(NOW)
     private val embedder = FakeTextEmbedder()
 
     private fun viewModel(vectorIndex: VectorIndex = index) = SearchIndexViewModel(
-        vaultPath = VAULT,
-        indexVault = IndexVaultUseCase(
-            planIndex = PlanIndexUseCase(),
-            chunkNote = ChunkNoteUseCase(
-                noteSections = NoteSections(outlineFinder = OutlineFinder())
+        VAULT,
+        IndexVaultUseCase(
+            PlanIndexUseCase(),
+            ChunkNoteUseCase(
+                NoteSections(OutlineFinder())
             ),
-            noteContentStore = contents,
-            textEmbedder = embedder,
-            vectorIndex = vectorIndex,
-            indexStateStore = states
+            contents,
+            embedder,
+            vectorIndex,
+            states
         ),
-        vectorIndex = vectorIndex,
-        indexStateStore = states,
-        describeElapsedTime = DescribeElapsedTimeUseCase(clock = clock),
-        clock = clock
+        vectorIndex,
+        states,
+        DescribeElapsedTimeUseCase(clock),
+        clock
     )
 
     @Test
-    fun `a burst of changes once the tree is loaded starts one run, which ends with the notes ready`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val viewModel = viewModel()
-            val notes = write(count = 2)
+    fun `a burst of changes once the tree is loaded starts one run, which ends with the notes ready`() = runTest(
+        testDispatcher
+    ) {
+        val viewModel = viewModel()
+        val notes = write(2)
 
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(notes, false)
+        )
+
+        advanceUntilIdle()
+        val beforeLoaded = index.puts.size
+
+        repeat(3) {
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = false)
-            )
-
-            advanceUntilIdle()
-            val beforeLoaded = index.puts.size
-
-            repeat(times = 3) {
-                viewModel.onIntent(
-                    intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
-                )
-            }
-
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = 0 to 2,
-                actual = beforeLoaded to index.puts.size
-            )
-
-            assertEquals(
-                expected = false to 2,
-                actual = viewModel.state.value.let {
-                    it.isRunning to it.readyNotes
-                }
+                SearchIndexIntent.OnNotesChange(notes, true)
             )
         }
 
+        advanceUntilIdle()
+
+        assertEquals(
+            0 to 2,
+            beforeLoaded to index.puts.size
+        )
+
+        assertEquals(
+            false to 2,
+            viewModel.state.value.let {
+                it.isRunning to it.readyNotes
+            }
+        )
+    }
+
     @Test
     fun `an index another Notekea holds is tried again later`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = viewModel()
         index.isBusy = true
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(notes = write(count = 1), isLoaded = true)
+            SearchIndexIntent.OnNotesChange(write(1), true)
         )
 
-        advanceTimeBy(delayTimeMillis = 1_000)
+        advanceTimeBy(1_000)
         val whileBusy = index.puts.size
         index.isBusy = false
         advanceUntilIdle()
 
         assertEquals(
-            expected = 0 to 1,
-            actual = whileBusy to index.puts.size
+            0 to 1,
+            whileBusy to index.puts.size
         )
     }
 
     @Test
     fun `Rebuild index forgets the index and reads every note again`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = viewModel()
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
+            SearchIndexIntent.OnNotesChange(write(2), true)
         )
 
         advanceUntilIdle()
         index.puts.clear()
 
-        viewModel.onIntent(intent = SearchIndexIntent.OnRebuildClick)
+        viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
         advanceUntilIdle()
 
-        assertEquals(expected = 2, actual = index.puts.size)
+        assertEquals(2, index.puts.size)
     }
 
     // Audit: a change of the tree cancelled Rebuild between emptying the index and forgetting the state, which went on
     // saying every note was done: the index stayed empty.
     @Test
-    fun `a change of the notes in the middle of Rebuild still leaves every note in the index`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val slowToClear = object : VectorIndex by index {
-                override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> =
-                    index.clear(
-                        vaultPath = vaultPath
-                    ).also { delay(timeMillis = 100) }
-            }
-
-            val viewModel = viewModel(vectorIndex = slowToClear)
-            val notes = write(count = 2)
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
-            )
-
-            advanceUntilIdle()
-
-            viewModel.onIntent(intent = SearchIndexIntent.OnRebuildClick)
-            advanceTimeBy(delayTimeMillis = 50)
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
-            )
-
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = 2,
-                actual = index.notes.getValue(VAULT).size
-            )
+    fun `a change of the notes in the middle of Rebuild still leaves every note in the index`() = runTest(
+        testDispatcher
+    ) {
+        val slowToClear = object : VectorIndex by index {
+            override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = index
+                .clear(
+                    vaultPath = vaultPath
+                ).also { delay(100) }
         }
+
+        val viewModel = viewModel(slowToClear)
+        val notes = write(2)
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(notes, true)
+        )
+
+        advanceUntilIdle()
+
+        viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
+        advanceTimeBy(50)
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(notes, true)
+        )
+
+        advanceUntilIdle()
+
+        assertEquals(
+            2,
+            index.notes.getValue(VAULT).size
+        )
+    }
 
     @Test
     fun `a Rebuild that cannot empty the index stops there and says so`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val busyToClear = object : VectorIndex by index {
-            override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> =
-                Outcome.Failure(
-                    error = IndexError.Busy
-                )
+            override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = Outcome.Failure(
+                IndexError.Busy
+            )
         }
 
-        val viewModel = viewModel(vectorIndex = busyToClear)
+        val viewModel = viewModel(busyToClear)
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
+            SearchIndexIntent.OnNotesChange(write(2), true)
         )
 
         advanceUntilIdle()
         index.puts.clear()
 
-        viewModel.onIntent(intent = SearchIndexIntent.OnRebuildClick)
+        viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
         advanceUntilIdle()
 
         assertEquals(
-            expected = 0 to IndexRunError.Index,
-            actual = index.puts.size to viewModel.state.value.error
+            0 to IndexRunError.Index,
+            index.puts.size to viewModel.state.value.error
         )
     }
 
     @Test
-    fun `a change of the notes while Rebuild waits for the run before it does not lose the Rebuild`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val slowToPut = object : VectorIndex by index {
-                override suspend fun put(
-                    vaultPath: String,
-                    note: RelativePath,
-                    chunks: List<NoteChunk>,
-                    vectors: List<FloatArray>
-                ): Outcome<Unit, IndexError> = withContext(context = NonCancellable) {
-                    delay(timeMillis = 100)
+    fun `a change of the notes while Rebuild waits for the run before it does not lose the Rebuild`() = runTest(
+        testDispatcher
+    ) {
+        val slowToPut = object : VectorIndex by index {
+            override suspend fun put(
+                vaultPath: String,
+                note: RelativePath,
+                chunks: List<NoteChunk>,
+                vectors: List<FloatArray>
+            ): Outcome<Unit, IndexError> = withContext(NonCancellable) {
+                delay(100)
 
-                    index.put(
-                        vaultPath = vaultPath,
-                        note = note,
-                        chunks = chunks,
-                        vectors = vectors
-                    )
-                }
-            }
-
-            val viewModel = viewModel(vectorIndex = slowToPut)
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
-            )
-
-            advanceUntilIdle()
-            val notes = write(count = 3)
-            index.puts.clear()
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
-            )
-
-            advanceTimeBy(delayTimeMillis = 350)
-            viewModel.onIntent(intent = SearchIndexIntent.OnRebuildClick)
-            advanceTimeBy(delayTimeMillis = 10)
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
-            )
-
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = notes.map { it.path }.toSet(),
-                actual = index.puts.toSet()
-            )
-        }
-
-    @Test
-    fun `a Rebuild whose state cannot be forgotten leaves the index as it was and says so`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val viewModel = viewModel()
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
-            )
-
-            advanceUntilIdle()
-            states.isClearRefused = true
-
-            viewModel.onIntent(intent = SearchIndexIntent.OnRebuildClick)
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = 2 to IndexRunError.Index,
-                actual = index.notes.getValue(VAULT).size to viewModel.state.value.error
-            )
-        }
-
-    @Test
-    fun `a large first run shows its notice until dismissed, and the details tell when the last run was`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            val viewModel = viewModel()
-            embedder.millisPerText = 10
-
-            viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = write(count = 120),
-                    isLoaded = true
+                index.put(
+                    vaultPath,
+                    note,
+                    chunks,
+                    vectors
                 )
-            )
-
-            advanceTimeBy(delayTimeMillis = 400)
-            val showsNotice = viewModel.state.value.showsNotice
-            viewModel.onIntent(intent = SearchIndexIntent.OnNoticeDismiss)
-            val afterDismiss = viewModel.state.value.showsNotice
-            advanceUntilIdle()
-            clock.currentTime = NOW + 5.minutes
-            viewModel.onIntent(intent = SearchIndexIntent.OnDetailsToggle)
-
-            assertEquals(
-                expected = listOf<Any?>(true, false, ElapsedTime.Minutes(count = 5)),
-                actual = listOf(showsNotice, afterDismiss, viewModel.state.value.lastRun)
-            )
+            }
         }
+
+        val viewModel = viewModel(slowToPut)
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(write(2), true)
+        )
+
+        advanceUntilIdle()
+        val notes = write(3)
+        index.puts.clear()
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(notes, true)
+        )
+
+        advanceTimeBy(350)
+        viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
+        advanceTimeBy(10)
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(notes, true)
+        )
+
+        advanceUntilIdle()
+
+        assertEquals(
+            notes.map { it.path }.toSet(),
+            index.puts.toSet()
+        )
+    }
+
+    @Test
+    fun `a Rebuild whose state cannot be forgotten leaves the index as it was and says so`() = runTest(
+        testDispatcher
+    ) {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(write(2), true)
+        )
+
+        advanceUntilIdle()
+        states.isClearRefused = true
+
+        viewModel.onIntent(SearchIndexIntent.OnRebuildClick)
+        advanceUntilIdle()
+
+        assertEquals(
+            2 to IndexRunError.Index,
+            index.notes.getValue(VAULT).size to viewModel.state.value.error
+        )
+    }
+
+    @Test
+    fun `a large first run shows its notice until dismissed, and the details tell when the last run was`() = runTest(
+        testDispatcher
+    ) {
+        val viewModel = viewModel()
+        embedder.millisPerText = 10
+
+        viewModel.onIntent(
+            SearchIndexIntent.OnNotesChange(
+                write(120),
+                true
+            )
+        )
+
+        advanceTimeBy(400)
+        val showsNotice = viewModel.state.value.showsNotice
+        viewModel.onIntent(SearchIndexIntent.OnNoticeDismiss)
+        val afterDismiss = viewModel.state.value.showsNotice
+        advanceUntilIdle()
+        clock.currentTime = NOW + 5.minutes
+        viewModel.onIntent(SearchIndexIntent.OnDetailsToggle)
+
+        assertEquals(
+            listOf<Any?>(true, false, ElapsedTime.Minutes(5)),
+            listOf(showsNotice, afterDismiss, viewModel.state.value.lastRun)
+        )
+    }
 
     /** [count] notes written to the vault, as the tree reports them. */
     private fun write(count: Int): List<NoteFile> = (1..count).map { number ->
-        val path = RelativePath(value = "Note $number.md")
+        val path = RelativePath("Note $number.md")
         contents.texts[path] = "# Note $number\nSome words of note $number."
-        NoteFile(path = path, size = 1, modifiedAt = NOW)
+        NoteFile(path, 1, NOW)
     }
 
     private companion object {
         const val VAULT = "/home/ana/Notes"
-        val NOW = Instant.parse(input = "2026-11-03T10:00:00Z")
+        val NOW = Instant.parse("2026-11-03T10:00:00Z")
     }
 }

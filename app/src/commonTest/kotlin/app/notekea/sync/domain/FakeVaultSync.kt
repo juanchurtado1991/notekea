@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /** A [VaultSync] whose [status] the test sets, recording what it was asked. */
 class FakeVaultSync : VaultSync {
-    override val status = MutableStateFlow<SyncStatus>(value = SyncStatus.NotConfigured)
-    override val leftOut = MutableStateFlow<List<RelativePath>>(value = emptyList())
+    override val status = MutableStateFlow<SyncStatus>(SyncStatus.NotConfigured)
+    override val leftOut = MutableStateFlow<List<RelativePath>>(emptyList())
     val calls = mutableListOf<String>()
     var connectFailure: SyncError? = null
 
@@ -30,7 +30,7 @@ class FakeVaultSync : VaultSync {
 
     override suspend fun connect(settings: SyncSettings, token: String?): Outcome<Unit, SyncError> {
         calls += "connect ${settings.remoteUrl} $token"
-        return connectFailure?.let { Outcome.Failure(error = it) } ?: Outcome.Success(value = Unit)
+        return connectFailure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
     }
 
     override suspend fun disconnect() {

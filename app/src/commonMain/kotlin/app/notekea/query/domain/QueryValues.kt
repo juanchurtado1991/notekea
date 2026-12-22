@@ -25,7 +25,7 @@ internal class QueryValues {
 
         is PropertyValue.Date -> {
             listOf(
-                momentFormat.format(LocalMoment(date = value.date), MomentFormat.ISO_DATE)
+                momentFormat.format(LocalMoment(value.date), MomentFormat.ISO_DATE)
             )
         }
 
@@ -40,8 +40,7 @@ internal class QueryValues {
 
     // YAML writes "nothing" as `null` or `~` too, and the frontmatter reads those as text: they would pass "is"
     // and sort among the values.
-    fun isEmpty(value: PropertyValue?): Boolean =
-        value == null || textsOf(value = value).all { isNothing(text = it) }
+    fun isEmpty(value: PropertyValue?): Boolean = value == null || textsOf(value = value).all { isNothing(it) }
 
     /** Whether [value] reads as a day: a date, or text that starts with one (`2026-01-05T10:00`). */
     fun isDate(value: PropertyValue): Boolean = when (value) {
@@ -53,17 +52,17 @@ internal class QueryValues {
     /** How [value] compares with [other], written by a person; null when they are not numbers or dates. */
     fun compare(value: PropertyValue, other: String): Int? = when (value) {
         is PropertyValue.Number -> {
-            other.toDoubleOrNull()?.let { value.text.toDoubleOrNull()?.compareTo(other = it) }
+            other.toDoubleOrNull()?.let { value.text.toDoubleOrNull()?.compareTo(it) }
         }
 
         is PropertyValue.Date -> {
-            dateOf(text = other)?.let { value.date.compareTo(other = it) }
+            dateOf(other)?.let { value.date.compareTo(it) }
         }
 
         // A date with a time is read as text, so its day is what "before", "after" and "is" compare.
         is PropertyValue.Text -> {
-            dateOf(text = value.text)?.let { day ->
-                dateOf(text = other)?.let { day.compareTo(other = it) }
+            dateOf(value.text)?.let { day ->
+                dateOf(other)?.let { day.compareTo(it) }
             }
         }
 
@@ -80,13 +79,13 @@ internal class QueryValues {
     /** The day [text] names, alone or followed by its time (`T10:00`, ` 10:00`); null when it names none. */
     private fun dateOf(text: String): CalendarDate? {
         val trimmed = text.trim()
-        val day = if (TIMED.matches(input = trimmed)) trimmed.take(n = ISO_DATE_LENGTH) else trimmed
-        return momentFormat.parseDate(text = day, pattern = MomentFormat.ISO_DATE)
+        val day = if (TIMED.matches(trimmed)) trimmed.take(ISO_DATE_LENGTH) else trimmed
+        return momentFormat.parseDate(day, MomentFormat.ISO_DATE)
     }
 
     private companion object {
         const val ISO_DATE_LENGTH = 10
-        val TIMED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}[Tt ]\\d{2}:\\d{2}.*")
+        val TIMED = Regex("\\d{4}-\\d{2}-\\d{2}[Tt ]\\d{2}:\\d{2}.*")
         val NOTHING = setOf("null", "~")
     }
 }

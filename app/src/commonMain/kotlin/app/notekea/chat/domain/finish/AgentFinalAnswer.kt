@@ -17,7 +17,7 @@ import app.notekea.core.llm.domain.LlmException
  * Markdown, and saying what the notes do not hold instead of filling it in.
  */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
-    private val heldReader = HeldReader(llmEngine = llmEngine)
+    private val heldReader = HeldReader(llmEngine)
 
     // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as its
     // links take it. Of no note: its frame found none the task is about, and no tool worked a figure out.
@@ -42,33 +42,33 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }.map { it.text }
-        if (looked.isEmpty()) return FoundAnswer(text = summary)
+        if (looked.isEmpty()) return FoundAnswer(summary)
         val found = saidOf(memory = memory) + looked
-        val held = heldOf(task = task, looked = looked, found = found, summary = conclusion)
-        if (held == Held.NOTHING) return FoundAnswer(text = "", held = held)
+        val held = heldOf(task, looked, found, conclusion)
+        if (held == Held.NOTHING) return FoundAnswer("", held)
 
         val messages = FoundAnswerPrompt.answer(
-            task = task,
-            found = found,
-            conclusion = conclusion,
-            language = language,
-            short = short
+            task,
+            found,
+            conclusion,
+            language,
+            short
         )
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
 
         val written = try {
-            streamed(messages = messages, room = room, onText = onText)
+            streamed(messages, room, onText)
         } catch (failed: LlmException) {
-            return failedOf(summary = summary, failure = failed.error, held = held)
+            return failedOf(summary, failed.error, held)
         }
 
         // Said to hold it all, a not found reply written from it is a slip, and the move's own answer from the same
         // results stands (never a held draft): "summarize all my book notes" answered each book, then not found.
         val isSlip =
             held == Held.ALL &&
-                AnswerPrompt.isNotFoundReply(text = written) &&
-                !AnswerPrompt.isNotFoundReply(text = summary)
+                AnswerPrompt.isNotFoundReply(written) &&
+                !AnswerPrompt.isNotFoundReply(summary)
 
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
@@ -76,44 +76,43 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // An answer asked short leaves facts out as asked, but none of the notes asked about: a quick summary of
         // October's meetings must still tell every meeting its conclusion told.
         val isBrief = short.isNotEmpty()
-        val isLeft = (isBrief && !isOfEach) || AnswerPrompt.isNotFoundReply(text = first)
+        val isLeft = (isBrief && !isOfEach) || AnswerPrompt.isNotFoundReply(first)
 
         val told = if (isLeft) {
             first
         } else {
             keptOf(
-                task = task,
-                first = first,
-                messages = messages,
+                task,
+                first,
+                messages,
                 // What a task of no note lacks is not pushed back in: a trip "in April" would be told as the best time
                 // to visit, over the answer that said the notes lack it.
-                conclusion = if (held != Held.ALL && isOfNoNote) "" else conclusion,
-                looked = looked,
-                isBrief = isBrief,
-                room = room,
-                onText = onText
+                if (held != Held.ALL && isOfNoNote) "" else conclusion,
+                looked,
+                isBrief,
+                room,
+                onText
             )
         }
 
         val isShort =
             isBrief &&
                 !isLeft &&
-                isShortOfNotes(answer = told, summary = summary, looked = looked)
+                isShortOfNotes(told, summary, looked)
 
         if (isShort) onText(summary)
         val kept = if (isShort) summary else told
 
         // Sums written out are done again: a small model adds badly.
-        val text = SumsChecked.corrected(text = kept)
+        val text = SumsChecked.corrected(kept)
 
         val answer = AnswerLinks
             .kept(
-                answer = ToolTraces.without(answer = text),
-                known = (looked + task).joinToString(separator = "\n")
-            )
-            .ifEmpty { summary }
+                answer = ToolTraces.without(text),
+                known = (looked + task).joinToString("\n")
+            ).ifEmpty { summary }
 
-        return FoundAnswer(text = answer, held = held)
+        return FoundAnswer(answer, held)
     }
 
     // A model that fails on the answer leaves the move's own [summary]; with none, its [failure] ends the turn: an
@@ -123,20 +122,20 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         failure: LlmError,
         held: Held?
     ): FoundAnswer = FoundAnswer(
-        text = summary,
-        held = held,
-        failure = failure.takeIf { summary.isBlank() }
+        summary,
+        held,
+        failure.takeIf { summary.isBlank() }
     )
 
     // Written twice and still short of a note, an answer gives way to the move's own, when that one leaves out none
     // the answer tells of and what was found backs it.
     private fun isShortOfNotes(answer: String, summary: String, looked: List<String>): Boolean {
-        val lost = AnswerFacts.notesLost(conclusion = summary, found = looked, answer = answer)
-        val dropped = AnswerFacts.notesLost(conclusion = answer, found = looked, answer = summary)
+        val lost = AnswerFacts.notesLost(summary, looked, answer)
+        val dropped = AnswerFacts.notesLost(answer, looked, summary)
 
         return lost.isNotEmpty() &&
             dropped.isEmpty() &&
-            AnswerFacts.isBacked(answer = summary, sources = looked)
+            AnswerFacts.isBacked(summary, looked)
     }
 
     // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
@@ -155,13 +154,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     ): String {
         val lostOf = { answer: String ->
             if (isBrief) {
-                AnswerFacts.notesLost(conclusion = conclusion, found = looked, answer = answer)
+                AnswerFacts.notesLost(conclusion, looked, answer)
             } else {
                 AnswerFacts.lost(
-                    conclusion = conclusion,
-                    found = looked,
-                    answer = answer,
-                    task = task
+                    conclusion,
+                    looked,
+                    answer,
+                    task
                 )
             }
         }
@@ -171,9 +170,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val second = try {
             streamed(
-                messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
-                room = room,
-                onText = onText
+                messages + FoundAnswerPrompt.again(first, lost),
+                room,
+                onText
             )
         } catch (_: LlmException) {
             null
@@ -184,8 +183,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             return first
         }
 
-        val isBetter =
-            !AnswerPrompt.isNotFoundReply(text = second) && lostOf(second).size < lost.size
+        val isBetter = !AnswerPrompt.isNotFoundReply(second) && lostOf(second).size < lost.size
 
         if (!isBetter) onText(first)
         return if (isBetter) second else first
@@ -203,13 +201,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         llmEngine
             .generate(
                 messages = messages,
-                options = GenerationOptions(maxTokens = room, temperature = 0f)
-            )
-            .collect { piece ->
+                options = GenerationOptions(room, 0f)
+            ).collect { piece ->
                 written.append(piece)
 
                 // The not found reply is said as one, never shown as it is written.
-                val isShown = !AnswerPrompt.NOT_FOUND.startsWith(prefix = written.trim())
+                val isShown = !AnswerPrompt.NOT_FOUND.startsWith(written.trim())
                 if (isShown) onText(written.toString())
             }
 
@@ -252,7 +249,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return if (isEmptyHanded) {
             Held.NOTHING
         } else {
-            heldReader.of(task = task, found = found, conclusion = summary)
+            heldReader.of(task, found, summary)
         }
     }
 
@@ -261,7 +258,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     } else {
         listOf(
             "read \"Memory\" (what the person told the chat before, as true as the notes):\n" +
-                memory.joinToString(separator = "\n") { "- $it" }
+                memory.joinToString("\n") { "- $it" }
         )
     }
 

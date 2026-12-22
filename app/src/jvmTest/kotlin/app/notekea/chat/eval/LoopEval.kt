@@ -41,41 +41,41 @@ internal object LoopEval {
         clipper: WebPageClipper? = null,
         trace: EvalTrace? = null
     ): RunTurnUseCase {
-        val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
 
         val passageSearch = PassageSearch(embedder, indexed.index, cache, engine)
-        val vaultGuide = VaultGuide(noteTextCache = cache)
+        val vaultGuide = VaultGuide(cache)
 
         val index = indexed.index
-        val pages = pagePassagesOf(engine = engine, embedder = embedder, index = index)
+        val pages = pagePassagesOf(engine, embedder, index)
 
         val tools = LoopTools(
-            llmEngine = engine,
-            passageSearch = passageSearch,
-            noteTextCache = cache,
-            actionRunner = runner,
-            pageReader = pageReader,
-            pagePassages = pages,
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            webSearch = webSearch
+            engine,
+            passageSearch,
+            cache,
+            runner,
+            pageReader,
+            pages,
+            JetBrainsMarkdownLinkFinder(),
+            webSearch
         )
 
         return RunTurnUseCase(
-            llmEngine = engine,
-            toolsets = tools.toolsets(),
-            vaultGuide = vaultGuide,
-            proposal = ProposalCheck(
-                checkPlan = CheckPlanUseCase(),
-                composeNotes = ComposeNotesUseCase(engine, cache, GhostTextNotesReader(), clipper)
+            engine,
+            tools.toolsets(),
+            vaultGuide,
+            ProposalCheck(
+                CheckPlanUseCase(),
+                ComposeNotesUseCase(engine, cache, GhostTextNotesReader(), clipper)
             ),
-            clock = Clock.System,
-            modelJson = GhostModelJson(),
-            stepMemory = SqliteStepMemory().takeIf {
+            Clock.System,
+            GhostModelJson(),
+            SqliteStepMemory().takeIf {
                 System.getProperty("notekea.stepmemory") != "off"
             },
             // -PstepMemory=fold shows only the last results whole, to measure folding again; it is off
-            // (docs/agent-step-memory.md).
-            wholeLast = StepRecall.WHOLE_LAST.takeIf {
+            // (docs/agent-loop.md, "A memory of the turn's steps").
+            StepRecall.WHOLE_LAST.takeIf {
                 System.getProperty("notekea.stepmemory") == "fold"
             },
             frames = framesOf(engine, passageSearch, vaultGuide, trace)
@@ -90,16 +90,16 @@ internal object LoopEval {
         trace: EvalTrace?
     ): FrameSource {
         val frames = TurnFrames(
-            framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson()),
-            passageSearch = passageSearch,
-            vaultGuide = vaultGuide
+            TaskFramer(engine, GhostModelJson()),
+            passageSearch,
+            vaultGuide
         )
 
-        return trace?.framed(source = frames) ?: frames
+        return trace?.framed(frames) ?: frames
     }
 
-    private val OFFLINE_PAGES = PageReader { Outcome.Failure(error = PageProblem.OFFLINE) }
+    private val OFFLINE_PAGES = PageReader { Outcome.Failure(PageProblem.OFFLINE) }
     private val OFFLINE_SEARCH = WebSearchProvider { _, _ ->
-        Outcome.Failure(error = WebSearchProblem.OFFLINE)
+        Outcome.Failure(WebSearchProblem.OFFLINE)
     }
 }

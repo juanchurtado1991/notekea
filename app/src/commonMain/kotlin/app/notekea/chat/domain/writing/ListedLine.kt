@@ -15,16 +15,16 @@ internal object ListedLine {
     // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
     private const val QUOTES = "\"“«¿¡"
 
-    private val ENDED = Regex(pattern = "(\\d{4}-\\d{2}-\\d{2}|\\^[\\w-]+)$")
+    private val ENDED = Regex("(\\d{4}-\\d{2}-\\d{2}|\\^[\\w-]+)$")
 
     private const val ITEMS = 2
     private const val MOST = 160
 
     /** [text] as it goes at the end of [body]: an item when [body] ends in a list of them, else as it is. */
     fun of(text: String, body: String): String = boxedOf(
-        text = text,
-        body = body
-    ) ?: itemOf(text = text, body = body)
+        text,
+        body
+    ) ?: itemOf(text, body)
 
     // Bullets under a list of links with boxes take its open box, as books added under "- [ ] [[Dune]]" are no plain
     // bullets. Null when [text] or [body] is anything else.
@@ -34,32 +34,32 @@ internal object ListedLine {
         val last = body
             .lines()
             .filter { it.isNotBlank() }
-            .takeLast(n = ITEMS)
+            .takeLast(ITEMS)
 
         // A sentence is a remark, never one more thing of the list: "- Ana recommended it." is no task.
         val isBullets = lines.all {
-            val marks = outerItemOf(line = it)
+            val marks = outerItemOf(it)
 
             marks != null &&
                 !marks.isNumbered &&
                 !marks.isTask &&
                 it.length <= MOST &&
-                !it.trimEnd().endsWith(char = '.')
+                !it.trimEnd().endsWith('.')
         }
 
         val isBoxes = last.size == ITEMS && last.all {
-            val marks = outerItemOf(line = it)
+            val marks = outerItemOf(it)
 
             marks != null &&
                 !marks.isNumbered &&
                 marks.isTask &&
-                marks.text.startsWith(prefix = "[")
+                marks.text.startsWith("[")
         }
 
         if (!isBullets || !isBoxes) return null
 
-        return lines.joinToString(separator = "\n") {
-            marksAfter(item = last.last()) + LineMarks.of(line = it).text.trim()
+        return lines.joinToString("\n") {
+            marksAfter(item = last.last()) + LineMarks.of(it).text.trim()
         }
     }
 
@@ -72,35 +72,34 @@ internal object ListedLine {
 
     // An address of the web as a link of its own: "[Hotel Baixa](https://…)".
     private fun isWebLink(line: String): Boolean {
-        val link = MarkdownPatterns.MARKDOWN_LINK.matchEntire(input = line) ?: return false
+        val link = MarkdownPatterns.MARKDOWN_LINK.matchEntire(line) ?: return false
 
         return link.groupValues[MarkdownPatterns.EMBED_GROUP].isEmpty() &&
             link.groupValues[MarkdownPatterns.TEXT_GROUP].isNotEmpty() &&
-            link.groupValues[MarkdownPatterns.MARKDOWN_TARGET_GROUP].startsWith(prefix = WEB)
+            link.groupValues[MarkdownPatterns.MARKDOWN_TARGET_GROUP].startsWith(WEB)
     }
 
     private fun itemOf(text: String, body: String): String {
         val lines = text.lines().filter { it.isNotBlank() }
         val line = lines.firstOrNull()?.trim().orEmpty()
-        val link = lines.getOrNull(index = 1)?.trim()
+        val link = lines.getOrNull(1)?.trim()
 
         val isOne = lines.size == 1 || (
             lines.size == 2 &&
                 link != null &&
-                isWebLink(line = link)
-            )
+                isWebLink(link)
+        )
 
         val last = body
             .lines()
             .filter { it.isNotBlank() }
-            .takeLast(n = ITEMS)
+            .takeLast(ITEMS)
 
         val isList = last.size == ITEMS && last.all { outerItemOf(line = it) != null }
 
         val isItem = outerItemOf(line = line) != null
 
-        val isShort =
-            line.length <= MOST && (isItem || InlineMarks.isWords(line = line, openers = QUOTES))
+        val isShort = line.length <= MOST && (isItem || InlineMarks.isWords(line, QUOTES))
 
         if (!isOne ||
             !isList ||
@@ -110,13 +109,13 @@ internal object ListedLine {
         }
 
         // A sentence that ends as none of the list's items does is a paragraph of its own.
-        val isSentence = line.endsWith(char = '.') && !last.last().trimEnd().endsWith(char = '.')
+        val isSentence = line.endsWith('.') && !last.last().trimEnd().endsWith('.')
         if (isSentence && !isItem) return text
 
         // After a task's date or a block's id the link would cut it off.
-        if (link != null && ENDED.containsMatchIn(input = line)) return text
+        if (link != null && ENDED.containsMatchIn(line)) return text
 
-        val marks = if (isItem) "" else marksAfter(item = last.last())
+        val marks = if (isItem) "" else marksAfter(last.last())
         val cited = if (link == null) "" else " ($link)"
         return marks + line + cited
     }
@@ -124,12 +123,12 @@ internal object ListedLine {
     // The marks of the item after [item]: the next number, and an open box only in a list of links ("- [x] [[Dune]]"):
     // "the hotel is Hotel Baixa" under two tasks is no task of its own.
     private fun marksAfter(item: String): String {
-        val marks = LineMarks.of(line = item)
-        val isLinked = marks.text.startsWith(prefix = "[")
+        val marks = LineMarks.of(item)
+        val isLinked = marks.text.startsWith("[")
         val marker = marks.marker
 
         val next = if (marks.isNumbered) {
-            nextOf(number = marker.dropLast(n = 1)) + marker.last()
+            nextOf(number = marker.dropLast(1)) + marker.last()
         } else {
             marker
         }
@@ -138,8 +137,8 @@ internal object ListedLine {
         val start = marks.blockStart
 
         val gap = item.substring(
-            startIndex = start + marker.length,
-            endIndex = marks.boxStart
+            start + marker.length,
+            marks.boxStart
         )
 
         return item.substring(startIndex = 0, endIndex = start) + next + gap + box

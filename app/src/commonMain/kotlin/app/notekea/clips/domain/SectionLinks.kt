@@ -29,7 +29,7 @@ data class SectionLinks(
     val isOtherSubjects: Boolean
         get() {
             val isOnlyLinked = canGoDeeper && !isUnderPage
-            return isOnlyLinked && isFirstFolder(prefix = prefix)
+            return isOnlyLinked && isFirstFolder(prefix)
         }
 
     /** Every page, the [rest] too: what "all of them" clips. */
@@ -41,17 +41,17 @@ data class SectionLinks(
 
     /** At most [pages] of them, the others counted in [more]. */
     fun most(pages: Int): SectionLinks = copy(
-        urls = urls.take(n = pages),
-        more = (urls.size - pages).coerceAtLeast(minimumValue = 0),
-        rest = urls.drop(n = pages)
+        urls = urls.take(pages),
+        more = (urls.size - pages).coerceAtLeast(0),
+        rest = urls.drop(pages)
     )
 
     /** What the page at [url] is: what the site says of it, or the words of its address. */
-    fun aboutOf(url: String): String = about[url] ?: wordsOf(url = url)
+    fun aboutOf(url: String): String = about[url] ?: wordsOf(url)
 
     /** At most [MAX_PAGES], the first of [chosen] (the most valuable first), kept in the site's own order. */
     fun capped(chosen: List<String> = urls): SectionLinks {
-        val kept = chosen.take(n = MAX_PAGES).toSet()
+        val kept = chosen.take(MAX_PAGES).toSet()
 
         // The rest in the same order of value, then any page the order left out.
         val rest = chosen.filterNot {
@@ -76,49 +76,48 @@ data class SectionLinks(
         // Quoted or not: Node.js's minified docs write href=assert.html. The address ends at its '#': the code review
         // of 2026-12-11 found href="/docs/install#linux" dropped whole, as the quote had to follow the address.
         private val HREF = Regex(
-            pattern = "<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"#]*)[^\"]*\"|'([^'#]*)[^']*'|([^\\s>#\"']+))",
-            option = RegexOption.IGNORE_CASE
+            "<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"#]*)[^\"]*\"|'([^'#]*)[^']*'|([^\\s>#\"']+))",
+            RegexOption.IGNORE_CASE
         )
 
         private val ORIGIN = Regex(
-            pattern = "^(https?://[^/?#]+)(/[^?#]*)?",
-            option = RegexOption.IGNORE_CASE
+            "^(https?://[^/?#]+)(/[^?#]*)?",
+            RegexOption.IGNORE_CASE
         )
 
         private val FILES = Regex(
-            pattern = "\\.(png|jpe?g|gif|svg|webp|ico|css|js|json|xml|pdf|zip|gz|mp4|mp3|woff2?|ttf)$",
-            option = RegexOption.IGNORE_CASE
+            "\\.(png|jpe?g|gif|svg|webp|ico|css|js|json|xml|pdf|zip|gz|mp4|mp3|woff2?|ttf)$",
+            RegexOption.IGNORE_CASE
         )
 
         // What a site's software serves beside its pages (WordPress's feeds and API): never a page to clip.
-        private val NAMESPACE = Regex(pattern = "(^|/)[A-Z][A-Za-z_]*:")
+        private val NAMESPACE = Regex("(^|/)[A-Z][A-Za-z_]*:")
 
         private val MACHINE = Regex(
-            pattern = "/(feed|wp-json|wp-includes|wp-content|wp-admin|xmlrpc\\.php|cdn-cgi)(/|$)|\\.php$",
-            option = RegexOption.IGNORE_CASE
+            "/(feed|wp-json|wp-includes|wp-content|wp-admin|xmlrpc\\.php|cdn-cgi)(/|$)|\\.php$",
+            RegexOption.IGNORE_CASE
         )
 
         // "/2026/11/11/eeuu/": a news site's day, whose pages are other stories, not a section (CNN).
-        private val DATED = Regex(pattern = "/\\d{4}/\\d{1,2}/")
+        private val DATED = Regex("/\\d{4}/\\d{1,2}/")
 
         // A news site's or a blog's folder, whose pages are other stories (WCK's /es/news/).
         private val NEWS = Regex(
-            pattern = "/(news|noticias|noticia|blog|blogs|posts?|articles?|articulos?|stories|press|prensa)/",
-            option = RegexOption.IGNORE_CASE
+            "/(news|noticias|noticia|blog|blogs|posts?|articles?|articulos?|stories|press|prensa)/",
+            RegexOption.IGNORE_CASE
         )
 
         /** The links [page] writes under its path, at most [MAX_PAGES]. */
         fun of(page: FetchedPage): SectionLinks = within(
-            url = page.url,
-            candidates = linksIn(page = page)
+            page.url,
+            linksIn(page)
         ).capped()
 
         /** The deepest the links are followed, and the most pages a clip that goes deeper than one level takes. */
         const val MAX_DEPTH = 3
 
         /** How many pages beside a page are still its section: fewer in a site's first folder ("/wiki/"). */
-        fun mostBeside(prefix: String): Int =
-            if (isFirstFolder(prefix = prefix)) MOST_BESIDE_TOP else MOST_BESIDE
+        fun mostBeside(prefix: String): Int = if (isFirstFolder(prefix)) MOST_BESIDE_TOP else MOST_BESIDE
 
         // "https://x.org/wiki/": a site's first folder, or the site itself.
         private fun isFirstFolder(prefix: String): Boolean {
@@ -143,26 +142,25 @@ data class SectionLinks(
          * (a documentation's pages link the pages under them).
          */
         fun newUnder(prefix: String, page: FetchedPage, known: Collection<String>): List<String> {
-            val (origin, _) = partsOf(url = prefix) ?: return emptyList()
-            val folder = prefix.removePrefix(prefix = origin)
+            val (origin, _) = partsOf(prefix) ?: return emptyList()
+            val folder = prefix.removePrefix(origin)
 
-            val knownKeys = known.map { keyOf(url = it, origin = origin) }.toSet()
+            val knownKeys = known.map { keyOf(it, origin) }.toSet()
 
             return linksIn(page = page)
-                .map { WebAddress.withoutFragment(address = it.substringBefore(delimiter = '?')) }
+                .map { WebAddress.withoutFragment(it.substringBefore('?')) }
                 .filter {
-                    it.startsWith(prefix = origin) && isPage(url = it)
-                }
-                .distinctBy { keyOf(url = it, origin = origin) }
+                    it.startsWith(origin) && isPage(it)
+                }.distinctBy { keyOf(it, origin) }
                 .filter {
-                    val key = keyOf(url = it, origin = origin)
-                    key.startsWith(prefix = folder) && key !in knownKeys
+                    val key = keyOf(it, origin)
+                    key.startsWith(folder) && key !in knownKeys
                 }
         }
 
         /** The addresses [page] links, whole. */
         fun linksIn(page: FetchedPage): List<String> {
-            val (origin, path) = partsOf(url = page.url) ?: return emptyList()
+            val (origin, path) = partsOf(page.url) ?: return emptyList()
 
             return HREF
                 .findAll(input = page.html)
@@ -173,8 +171,7 @@ data class SectionLinks(
                         .drop(n = 1)
                         .firstOrNull { it.isNotEmpty() }
                         ?.trim()
-                }
-                .mapNotNull { resolved(href = it, origin = origin, path = path) }
+                }.mapNotNull { resolved(it, origin, path) }
                 .toList()
         }
 
@@ -188,50 +185,48 @@ data class SectionLinks(
             candidates: List<String>,
             linked: List<String>? = null
         ): SectionLinks {
-            val (origin, path) = partsOf(url = url) ?: return none(prefix = url)
-            val self = normalized(path = path)
+            val (origin, path) = partsOf(url) ?: return none(url)
+            val self = normalized(path)
 
             val pages = candidates
-                .map { WebAddress.withoutFragment(address = it.substringBefore(delimiter = '?')) }
+                .map { WebAddress.withoutFragment(it.substringBefore('?')) }
                 .filter {
-                    it.startsWith(prefix = origin) && isPage(url = it)
-                }
-                .distinctBy { keyOf(url = it, origin = origin) }
+                    it.startsWith(origin) && isPage(it)
+                }.distinctBy { keyOf(it, origin) }
                 .filter {
                     keyOf(url = it, origin = origin) != self
                 }
 
             // The page as a folder first ("/develop" holds "/develop/ui"), else the folder it is in
             // ("/integrations/introduction" beside "/integrations/axiom").
-            val keys = pages.map { keyOf(url = it, origin = origin) }
+            val keys = pages.map { keyOf(it, origin) }
 
             val own = "$self/"
             val parent = self.substringBeforeLast(delimiter = '/') + "/"
-            val folder = if (keys.any { it.startsWith(prefix = own) }) own else parent
+            val folder = if (keys.any { it.startsWith(own) }) own else parent
 
-            val isNews =
-                DATED.containsMatchIn(input = folder) || NEWS.containsMatchIn(input = folder)
+            val isNews = DATED.containsMatchIn(folder) || NEWS.containsMatchIn(folder)
 
-            if (isNews) return none(prefix = origin + folder)
+            if (isNews) return none(origin + folder)
 
             val isBeside = folder != own
 
-            val linkedKeys = linked?.map { keyOf(url = it, origin = origin) }?.toSet()
+            val linkedKeys = linked?.map { keyOf(it, origin) }?.toSet()
 
             val under = pages.filterIndexed { index, _ ->
                 val key = keys[index]
 
-                key.startsWith(prefix = folder) && (
+                key.startsWith(folder) && (
                     !isBeside ||
                         linkedKeys == null ||
                         key in linkedKeys
-                    )
+                )
             }
 
             return SectionLinks(
-                prefix = origin + folder,
-                urls = under,
-                more = 0,
+                origin + folder,
+                under,
+                0,
                 isUnderPage = !isBeside
             )
         }
@@ -243,18 +238,18 @@ data class SectionLinks(
             // method ("projects.locations:list") dropped every page.
             val path = url
                 .substringAfter(delimiter = "://")
-                .substringAfter(delimiter = '/', missingDelimiterValue = "")
+                .substringAfter('/', "")
 
-            val isNamespace = NAMESPACE.containsMatchIn(input = path)
+            val isNamespace = NAMESPACE.containsMatchIn(path)
 
             return !isNamespace &&
-                !FILES.containsMatchIn(input = url) &&
-                !MACHINE.containsMatchIn(input = url)
+                !FILES.containsMatchIn(url) &&
+                !MACHINE.containsMatchIn(url)
         }
 
         /** Where a site may keep a file [name] about the page at [url]: its folder and each above it, deepest first. */
         fun placesAbove(url: String, name: String): List<String> {
-            val (origin, path) = partsOf(url = url) ?: return emptyList()
+            val (origin, path) = partsOf(url) ?: return emptyList()
 
             val folders = path
                 .trim('/')
@@ -263,7 +258,7 @@ data class SectionLinks(
                 .filter { it.isNotEmpty() }
 
             return (folders.size downTo 0).map { depth ->
-                val folder = folders.take(n = depth).joinToString(separator = "/")
+                val folder = folders.take(n = depth).joinToString("/")
                 if (folder.isEmpty()) "$origin/$name" else "$origin/$folder/$name"
             }
         }
@@ -278,14 +273,13 @@ data class SectionLinks(
                 it.isNotEmpty() &&
                     it != "docs" &&
                     it != "llms"
-            }
-            .takeLast(n = WORDS_PARTS)
-            .joinToString(separator = " ")
+            }.takeLast(n = WORDS_PARTS)
+            .joinToString(" ")
 
         private const val WORDS_PARTS = 3
 
         private fun partsOf(url: String): Pair<String, String>? = ORIGIN
-            .find(input = url)
+            .find(url)
             ?.let {
                 it.groupValues[1] to it.groupValues[2].ifEmpty { "/" }
             }
@@ -293,42 +287,41 @@ data class SectionLinks(
         private fun keyOf(
             url: String,
             origin: String
-        ): String = normalized(path = url.removePrefix(prefix = origin))
+        ): String = normalized(url.removePrefix(origin))
 
         // Compared with the folder as the site writes it, so in its case.
         private fun normalized(path: String): String = PageAddress.keyOf(
-            address = path,
-            isCaseKept = true
+            path,
+            true
         )
 
         private fun none(prefix: String) = SectionLinks(
-            prefix = prefix,
-            urls = emptyList(),
-            more = 0
+            prefix,
+            emptyList(),
+            0
         )
 
         // An address as the browser reads it from the page at [origin][path]: whole, from the root, or beside it,
         // its "." and ".." walked; null for what is no address of a page (a script, a mail, text left by a template).
         private fun resolved(href: String, origin: String, path: String): String? {
-            val isWhole =
-                href.startsWith(prefix = "http://") || href.startsWith(prefix = "https://")
+            val isWhole = href.startsWith("http://") || href.startsWith("https://")
 
             return when {
-                href.isEmpty() || BROKEN.containsMatchIn(input = href) -> null
-                isWhole -> walked(url = href)
-                href.startsWith(prefix = "//") -> walked(url = origin.substringBefore(delimiter = "//") + href)
-                href.startsWith(prefix = "/") -> walked(url = origin + href)
-                href.contains(char = ':') -> null
-                else -> walked(url = "$origin${path.substringBeforeLast(delimiter = '/')}/$href")
+                href.isEmpty() || BROKEN.containsMatchIn(href) -> null
+                isWhole -> walked(href)
+                href.startsWith("//") -> walked(origin.substringBefore(delimiter = "//") + href)
+                href.startsWith("/") -> walked(origin + href)
+                href.contains(':') -> null
+                else -> walked("$origin${path.substringBeforeLast('/')}/$href")
             }
         }
 
-        private val BROKEN = Regex(pattern = "[\\s\\\\{}<>|^`\"]")
+        private val BROKEN = Regex("[\\s\\\\{}<>|^`\"]")
 
         // "/a/b/../c/./d" as "/a/c/d".
         private fun walked(url: String): String {
-            val (origin, path) = partsOf(url = url) ?: return url
-            val rest = url.removePrefix(prefix = origin + path)
+            val (origin, path) = partsOf(url) ?: return url
+            val rest = url.removePrefix(origin + path)
             val isPlain = "/." !in path
             if (isPlain) return url
 
@@ -336,13 +329,13 @@ data class SectionLinks(
 
             path.split('/').forEach { part ->
                 when (part) {
-                    ".." -> if (walked.size > 1) walked.removeAt(index = walked.lastIndex)
+                    ".." -> if (walked.size > 1) walked.removeAt(walked.lastIndex)
                     "." -> Unit
                     else -> walked += part
                 }
             }
 
-            return origin + walked.joinToString(separator = "/") + rest
+            return origin + walked.joinToString("/") + rest
         }
     }
 }

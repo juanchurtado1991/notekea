@@ -25,12 +25,13 @@ internal class ChatTurnWork(
 
     /** Stops the answers being written; their text so far stays, with the citations they already hold. */
     fun stop() {
-        val answering = host.state.value.entries.filter { it.isAnswering }
+        val answering = host.state.value.entries
+            .filter { it.isAnswering }
         if (answering.isEmpty()) return
         endAll()
 
         answering.forEach { entry ->
-            host.update(id = entry.id) { it.stopped() }
+            host.update(entry.id) { it.stopped() }
         }
 
         keeping.save()

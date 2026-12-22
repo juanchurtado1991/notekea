@@ -79,16 +79,16 @@ internal fun VaultWorkspace(
     searchIndex: @Composable () -> Unit = {},
     banner: @Composable () -> Unit = {}
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         banner()
 
         WorkspaceBody(
-            state = state,
-            workspaceState = workspaceState,
-            vaultName = vaultName,
-            context = PaneContext(state, workspaceState, viewModels, panes, sidePanel, footer),
-            onSwitchVault = onSwitchVault,
-            modifier = Modifier.weight(weight = 1f)
+            state,
+            workspaceState,
+            vaultName,
+            PaneContext(state, workspaceState, viewModels, panes, sidePanel, footer),
+            onSwitchVault,
+            Modifier.weight(1f)
         )
 
         ActiveStatusBar(state, workspaceState, vaultName, viewModels, searchIndex)
@@ -108,12 +108,12 @@ private fun ActiveStatusBar(
     val editorState by activeEditor.state.collectAsState()
     val path = workspaceState.workspace.activePath
 
-    val kind = path?.let { workspaceState.kindOf(path = it) }
+    val kind = path?.let { workspaceState.kindOf(it) }
 
     WorkspaceStatusBar(
-        vaultName = vaultName,
-        isLoading = state.isLoading,
-        onReveal = { viewModels.tree.onIntent(intent = VaultTreeIntent.OnRevealInTree(path = it)) },
+        vaultName,
+        state.isLoading,
+        { viewModels.tree.onIntent(VaultTreeIntent.OnRevealInTree(it)) },
         path = path,
         kind = kind,
         editor = editorState.takeIf { kind == TabKind.NOTE },
@@ -136,43 +136,42 @@ private fun WorkspaceBody(
     val sidePanel = context.sidePanel
 
     val findNote = {
-        viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES))
+        viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))
     }
 
     val dialogs = LocalWindowDialogs.current
 
     val askSwitchVault = switchVaultAsked(
-        vaultName = vaultName,
-        conventions = state.platformConventions,
-        onSwitchVault = onSwitchVault
+        vaultName,
+        state.platformConventions,
+        onSwitchVault
     )
 
-    val isPanelShown =
-        if (sidePanel.isOverlay) sidePanel.isOverlayOpen else workspaceState.sidePanel.isVisible
+    val isPanelShown = if (sidePanel.isOverlay) sidePanel.isOverlayOpen else workspaceState.sidePanel.isVisible
 
     VaultTreeContent(
-        state = state,
-        vaultName = vaultName,
-        onIntent = viewModels.tree::onIntent,
-        rail = railActionsOf(
-            viewModels = viewModels,
-            sidePanel = sidePanel,
-            onSearch = findNote,
-            onSwitchVault = askSwitchVault,
-            onDialog = { dialogs.shown = it },
-            suggestionCount = suggestionCountOf(vaultPath = state.vaultPath),
-            dueCards = dueCardsOf(viewModels = viewModels)
+        state,
+        vaultName,
+        viewModels.tree::onIntent,
+        railActionsOf(
+            viewModels,
+            sidePanel,
+            findNote,
+            askSwitchVault,
+            { dialogs.shown = it },
+            suggestionCountOf(state.vaultPath),
+            dueCardsOf(viewModels)
         ),
-        modifier = modifier,
-        isSidePanelVisible = isPanelShown
+        modifier,
+        isPanelShown
     ) {
         WithSidePanel(
-            preferences = workspaceState.sidePanel,
-            sidePanel = sidePanel,
-            platformConventions = state.platformConventions
+            workspaceState.sidePanel,
+            sidePanel,
+            state.platformConventions
         ) {
-            FollowQueryBlocks(query = viewModels.query) {
-                PaneArea(state = state, context = context, onFindNote = findNote)
+            FollowQueryBlocks(viewModels.query) {
+                PaneArea(state, context, findNote)
             }
         }
     }
@@ -184,21 +183,22 @@ private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: ()
     val viewModels = context.viewModels
 
     WorkspaceContent(
-        state = context.workspaceState,
-        platformConventions = state.platformConventions,
-        onIntent = viewModels.workspace::onIntent,
-        startActions = startActionsOf(viewModels = viewModels, onFindNote = onFindNote),
-        unsavedPaths = unsavedPathsOf(editors = viewModels.editors)
-    ) { pane, path, kind -> PaneContent(pane = pane, path = path, kind = kind, context = context) }
+        context.workspaceState,
+        state.platformConventions,
+        viewModels.workspace::onIntent,
+        startActionsOf(viewModels, onFindNote),
+        unsavedPathsOf(viewModels.editors)
+    ) { pane, path, kind -> PaneContent(pane, path, kind, context) }
 }
 
 /** The notes the panes' editors hold with changes not saved yet, for their tabs' dots. */
 @Composable
 private fun unsavedPathsOf(editors: List<EditorViewModel>): Set<RelativePath> {
-    val paths = editors.mapNotNull { editor ->
-        val editorState by editor.state.collectAsState()
-        editorState.notePath.takeIf { editorState.saveStatus == SaveStatus.UNSAVED }
-    }.toSet()
+    val paths = editors
+        .mapNotNull { editor ->
+            val editorState by editor.state.collectAsState()
+            editorState.notePath.takeIf { editorState.saveStatus == SaveStatus.UNSAVED }
+        }.toSet()
 
     // The same set while its paths stay the same, so the tabs skip recomposing on every keystroke.
     return remember(paths) { paths }
@@ -210,20 +210,20 @@ private fun startActionsOf(
     viewModels: WorkspaceViewModels,
     onFindNote: () -> Unit
 ): WorkspaceStartActions {
-    val untitledNote = stringResource(resource = Res.string.tree_untitled_note)
+    val untitledNote = stringResource(Res.string.tree_untitled_note)
 
     return WorkspaceStartActions(
-        onFindNote = onFindNote,
-        onNewNote = {
+        onFindNote,
+        {
             viewModels.tree.onIntent(
-                intent = VaultTreeIntent.OnNewNoteClick(baseName = untitledNote)
+                VaultTreeIntent.OnNewNoteClick(untitledNote)
             )
         },
-        onToday = { viewModels.tree.onIntent(intent = VaultTreeIntent.OnTodayClick) },
-        onSearchNotes = {
-            viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.CONTENT))
+        { viewModels.tree.onIntent(VaultTreeIntent.OnTodayClick) },
+        {
+            viewModels.onSwitcher(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.CONTENT))
         },
-        onClipPage = viewModels.onClipRequest
+        viewModels.onClipRequest
     )
 }
 
@@ -236,66 +236,74 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
         TabKind.NOTE -> {
             val chart: @Composable (RelativePath, Modifier) -> Unit = { chartPath, chartModifier ->
                 EmbeddedChart(
-                    path = chartPath,
-                    vaultPath = state.vaultPath,
-                    modifier = chartModifier
+                    chartPath,
+                    state.vaultPath,
+                    chartModifier
                 )
             }
 
             CompositionLocalProvider(LocalChartPicture provides chart) {
-                NoteEditor(pane = pane, path = path, context = context)
+                NoteEditor(pane, path, context)
             }
         }
 
         TabKind.FILE -> {
-            FileTab(path = path, context = context)
+            FileTab(path, context)
         }
 
         TabKind.FOLDER -> {
-            FolderTab(folder = path, context = context)
+            FolderTab(path, context)
         }
 
         TabKind.GRAPH -> {
             GraphContent(
-                state = context.viewModels.graph.state.collectAsState().value,
-                platformConventions = state.platformConventions,
-                onIntent = context.viewModels.graph::onIntent,
+                context.viewModels.graph.state
+                    .collectAsState()
+                    .value,
+                state.platformConventions,
+                context.viewModels.graph::onIntent,
                 isActive = context.workspaceState.workspace.activePane == pane
             )
         }
 
         TabKind.QUERY -> {
             QueryContent(
-                state = context.viewModels.query.state.collectAsState().value,
-                onIntent = context.viewModels.query::onIntent,
-                saveTarget = context.workspaceState.noteAtHand
+                context.viewModels.query.state
+                    .collectAsState()
+                    .value,
+                context.viewModels.query::onIntent,
+                context.workspaceState.noteAtHand
             )
         }
 
         TabKind.TASKS -> {
             TasksContent(
-                state = context.viewModels.tasks.state.collectAsState().value,
-                onIntent = context.viewModels.tasks::onIntent
+                context.viewModels.tasks.state
+                    .collectAsState()
+                    .value,
+                context.viewModels.tasks::onIntent
             )
         }
 
         TabKind.STUDY -> {
             StudyContent(
-                state = context.viewModels.study.state.collectAsState().value,
-                onIntent = context.viewModels.study::onIntent
+                context.viewModels.study.state
+                    .collectAsState()
+                    .value,
+                context.viewModels.study::onIntent
             )
         }
 
         TabKind.CHARTS -> {
-            ChartsTab(vaultPath = state.vaultPath, platformConventions = state.platformConventions)
+            ChartsTab(state.vaultPath, state.platformConventions)
         }
 
         TabKind.CHART -> {
-            ChartTab(path = path, vaultPath = state.vaultPath)
+            ChartTab(path, state.vaultPath)
         }
 
         TabKind.SUGGESTIONS -> {
-            SuggestionsTab(vaultPath = state.vaultPath)
+            SuggestionsTab(state.vaultPath)
         }
 
         TabKind.MISSING -> {
@@ -307,12 +315,12 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
 @Composable
 private fun MissingTab() {
     Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        Modifier.fillMaxSize(),
+        Alignment.Center
     ) {
         EmptyState(
-            title = stringResource(resource = Res.string.tab_missing_title),
-            message = stringResource(resource = Res.string.tab_missing_message)
+            stringResource(Res.string.tab_missing_title),
+            stringResource(Res.string.tab_missing_message)
         )
     }
 }
@@ -323,20 +331,20 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
     val tree = context.state.tree
     val workspace = context.viewModels.workspace
 
-    val folderCards = remember { FolderCards(naturalNameComparator = NaturalNameComparator()) }
+    val folderCards = remember { FolderCards(NaturalNameComparator()) }
 
     FolderGrid(
-        folder = folder,
-        fileCount = remember(tree, folder) { tree.fileCountIn(folder = folder) },
-        cards = remember(tree, folder) { folderCards.of(folder = folder, tree = tree) },
-        covers = context.workspaceState.covers,
-        onOpen = { workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = it)) },
-        onCoverNeeded = { path, size ->
+        folder,
+        remember(tree, folder) { tree.fileCountIn(folder) },
+        remember(tree, folder) { folderCards.of(folder, tree) },
+        context.workspaceState.covers,
+        { workspace.onIntent(WorkspaceIntent.OnOpen(it)) },
+        { path, size ->
             workspace.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(path = path, size = size)
+                WorkspaceIntent.OnCoverRequest(path, size)
             )
         },
-        cardMenu = { card, content ->
+        { card, content ->
             EntryMenuArea(card.asTreeRow(), {
                 context.state
             }, context.viewModels.tree::onIntent, content = content)
@@ -355,18 +363,18 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
     val dialogs = LocalWindowDialogs.current
 
     EditorScreen(
-        notePath = path,
-        viewModel = context.viewModels.editors[pane],
-        platformConventions = state.platformConventions,
-        callbacks = editorCallbacksOf(
-            viewModels = context.viewModels,
-            pane = pane,
-            path = path,
-            onDialog = { dialogs.shown = it }
+        path,
+        context.viewModels.editors[pane],
+        state.platformConventions,
+        editorCallbacksOf(
+            context.viewModels,
+            pane,
+            path,
+            { dialogs.shown = it }
         ),
-        pane = context.panes[pane],
-        outlineFocus = context.sidePanel.outline,
-        onHeadingReveal = { context.sidePanel.isOverlayOpen = false },
+        context.panes[pane],
+        context.sidePanel.outline,
+        { context.sidePanel.isOverlayOpen = false },
         isActive = context.workspaceState.workspace.activePane == pane,
         dayNeighbors = state.dayNeighbors.takeIf { state.selectedPath == path },
         isBookmarked = path in state.bookmarks,
@@ -379,11 +387,11 @@ private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
 private fun VaultWorkspacePreview() {
     NotekeaPreviewThemes {
         VaultTreeContent(
-            state = TreePreviewData.state(),
-            vaultName = TreePreviewData.VAULT_NAME,
-            onIntent = {},
-            rail = SidebarRailActions()
-        ) { PreviewNoteContent(path = TreePreviewData.state().selectedPath) }
+            TreePreviewData.state(),
+            TreePreviewData.VAULT_NAME,
+            {},
+            SidebarRailActions()
+        ) { PreviewNoteContent(TreePreviewData.state().selectedPath) }
     }
 }
 
@@ -391,7 +399,7 @@ private fun VaultWorkspacePreview() {
 @Composable
 private fun suggestionCountOf(vaultPath: String): () -> Int {
     val suggestions: SuggestionsViewModel = koinViewModel(
-        key = vaultViewModelKey<SuggestionsViewModel>(vaultPath = vaultPath)
+        key = vaultViewModelKey<SuggestionsViewModel>(vaultPath)
     ) { parametersOf(vaultPath) }
 
     val state = suggestions.state.collectAsState()

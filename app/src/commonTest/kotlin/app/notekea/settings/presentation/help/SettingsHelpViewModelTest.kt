@@ -23,99 +23,102 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpViewModelTest : ViewModelTestBase() {
     @Test
-    fun `a question is answered under it, and the next one is asked with it`() =
-        runTest(testDispatcher) {
-            val asked = mutableListOf<List<SettingsHelpExchange>>()
+    fun `a question is answered under it, and the next one is asked with it`() = runTest(testDispatcher) {
+        val asked = mutableListOf<List<SettingsHelpExchange>>()
 
-            val viewModel = SettingsHelpViewModel(
-                helper = { question, _, history ->
-                    asked += history
-                    flowOf(SettingsHelpStep.Writing(text = "A key"), SettingsHelpStep.Done(text = "A key for $question"))
-                },
-                modelReadiness = FakeModelReadinessSource()
-            )
-
-            ask(viewModel = viewModel, question = "what is GitHub?")
-
-            ask(viewModel = viewModel, question = "is it free?")
-
-            assertEquals(
-                expected = listOf<Any?>(
-                    listOf(
-                        SettingsHelpExchange(
-                            question = "what is GitHub?",
-                            reply = "A key for what is GitHub?"
-                        ),
-                        SettingsHelpExchange(
-                            question = "is it free?",
-                            reply = "A key for is it free?"
-                        )
-                    ),
-                    listOf(
-                        SettingsHelpExchange(
-                            question = "what is GitHub?",
-                            reply = "A key for what is GitHub?"
-                        )
-                    ),
-                    false,
-                    ""
-                ),
-                actual = listOf(
-                    viewModel.state.value.exchanges,
-                    asked.last(),
-                    viewModel.state.value.isAnswering,
-                    viewModel.state.value.draft
+        val viewModel = SettingsHelpViewModel(
+            { question, _, history ->
+                asked += history
+                flowOf(
+                    SettingsHelpStep.Writing("A key"),
+                    SettingsHelpStep.Done("A key for $question")
                 )
+            },
+            FakeModelReadinessSource()
+        )
+
+        ask(viewModel, "what is GitHub?")
+
+        ask(viewModel, "is it free?")
+
+        assertEquals(
+            listOf<Any?>(
+                listOf(
+                    SettingsHelpExchange(
+                        "what is GitHub?",
+                        "A key for what is GitHub?"
+                    ),
+                    SettingsHelpExchange(
+                        "is it free?",
+                        "A key for is it free?"
+                    )
+                ),
+                listOf(
+                    SettingsHelpExchange(
+                        "what is GitHub?",
+                        "A key for what is GitHub?"
+                    )
+                ),
+                false,
+                ""
+            ),
+            listOf(
+                viewModel.state.value.exchanges,
+                asked.last(),
+                viewModel.state.value.isAnswering,
+                viewModel.state.value.draft
             )
-        }
+        )
+    }
 
     @Test
-    fun `without a model it says so, and an empty question is not asked`() =
-        runTest(testDispatcher) {
-            var calls = 0
+    fun `without a model it says so, and an empty question is not asked`() = runTest(testDispatcher) {
+        var calls = 0
 
-            val viewModel = SettingsHelpViewModel(
-                helper = { _, _, _ ->
-                    calls++
-                    flowOf(SettingsHelpStep.Failed(error = SettingsHelpError.NoModel))
-                },
-                modelReadiness = FakeModelReadinessSource()
-            )
+        val viewModel = SettingsHelpViewModel(
+            { _, _, _ ->
+                calls++
+                flowOf(SettingsHelpStep.Failed(SettingsHelpError.NoModel))
+            },
+            FakeModelReadinessSource()
+        )
 
-            ask(viewModel = viewModel, question = "   ")
+        ask(viewModel, "   ")
 
-            ask(viewModel = viewModel, question = "what is a token?")
+        ask(viewModel, "what is a token?")
 
-            assertEquals(
-                expected = listOf<Any?>(1, SettingsHelpError.NoModel, false),
-                actual = viewModel.state.value.let { listOf(calls, it.error, it.isAnswering) }
-            )
-        }
+        assertEquals(
+            listOf<Any?>(1, SettingsHelpError.NoModel, false),
+            viewModel.state.value.let { listOf(calls, it.error, it.isAnswering) }
+        )
+    }
 
     @Test
     fun `Stop keeps the reply as written so far`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            helper = { _, _, _ ->
+            { _, _, _ ->
                 flow {
-                    emit(value = SettingsHelpStep.Writing(text = "GitHub is"))
+                    emit(SettingsHelpStep.Writing("GitHub is"))
                     awaitCancellation()
                 }
             },
-            modelReadiness = FakeModelReadinessSource()
+            FakeModelReadinessSource()
         )
 
-        ask(viewModel = viewModel, question = "what is GitHub?")
+        ask(viewModel, "what is GitHub?")
 
         val writing = viewModel.state.value.isAnswering
-        viewModel.onIntent(intent = SettingsHelpIntent.OnStop)
+        viewModel.onIntent(SettingsHelpIntent.OnStop)
         runCurrent()
 
         assertEquals(
-            expected = listOf<Any?>(true, false, "GitHub is"),
-            actual = listOf(
+            listOf<Any?>(true, false, "GitHub is"),
+            listOf(
                 writing,
                 viewModel.state.value.isAnswering,
-                viewModel.state.value.exchanges.last().reply
+                viewModel.state.value.exchanges
+                    .last()
+                    .reply
             )
         )
     }
@@ -125,34 +128,35 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
     fun `the setting a question names is shown at once, one its reply names after it, and Show again`() =
         runTest(testDispatcher) {
             val viewModel = SettingsHelpViewModel(
-                helper = { _, _, _ ->
-                    flowOf(SettingsHelpStep.Done(text = "Paste the access token GitHub gave you."))
+                { _, _, _ ->
+                    flowOf(SettingsHelpStep.Done("Paste the access token GitHub gave you."))
                 },
-                modelReadiness = FakeModelReadinessSource()
+                FakeModelReadinessSource()
             )
 
-            ask(viewModel = viewModel, question = "¿dónde va la dirección del repositorio?")
+            ask(viewModel, "¿dónde va la dirección del repositorio?")
 
             val byQuestion = viewModel.state.value.spotlight
 
-            ask(viewModel = viewModel, question = "and then?")
+            ask(viewModel, "and then?")
 
             val byReply = viewModel.state.value.spotlight
-            val again = SettingsHelpIntent.OnShow(place = SettingsPlace.SYNC_ADDRESS)
-            viewModel.onIntent(intent = again)
+            val again = SettingsHelpIntent.OnShow(SettingsPlace.SYNC_ADDRESS)
+            viewModel.onIntent(again)
 
             assertEquals(
-                expected = listOf<Any?>(
-                    SettingsSpotlight(place = SettingsPlace.SYNC_ADDRESS, serial = 1),
-                    SettingsSpotlight(place = SettingsPlace.SYNC_TOKEN, serial = 2),
-                    SettingsSpotlight(place = SettingsPlace.SYNC_ADDRESS, serial = 3),
+                listOf<Any?>(
+                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
+                    SettingsSpotlight(SettingsPlace.SYNC_TOKEN, 2),
+                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 3),
                     listOf(SettingsPlace.SYNC_ADDRESS, SettingsPlace.SYNC_TOKEN)
                 ),
-                actual = listOf(
+                listOf(
                     byQuestion,
                     byReply,
                     viewModel.state.value.spotlight,
-                    viewModel.state.value.exchanges.map { it.place }
+                    viewModel.state.value.exchanges
+                        .map { it.place }
                 )
             )
         }
@@ -160,17 +164,18 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
     @Test
     fun `without a model the setting a question names is still shown`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            helper = { _, _, _ ->
-                flowOf(SettingsHelpStep.Failed(error = SettingsHelpError.NoModel))
+            { _, _, _ ->
+                flowOf(SettingsHelpStep.Failed(SettingsHelpError.NoModel))
             },
-            modelReadiness = FakeModelReadinessSource()
+            FakeModelReadinessSource()
         )
 
-        ask(viewModel = viewModel, question = "how do I change the theme?")
+        ask(viewModel, "how do I change the theme?")
 
         assertEquals(
-            expected = SettingsPlace.APPEARANCE_THEME,
-            actual = viewModel.state.value.spotlight?.place
+            SettingsPlace.APPEARANCE_THEME,
+            viewModel.state.value.spotlight
+                ?.place
         )
     }
 
@@ -179,35 +184,34 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
     fun `while the model cannot answer no question is asked, and it can once the model is ready`() =
         runTest(testDispatcher) {
             var calls = 0
-            val readiness = FakeModelReadinessSource(initial = ModelReadiness.NOT_ENOUGH_MEMORY)
+            val readiness = FakeModelReadinessSource(ModelReadiness.NOT_ENOUGH_MEMORY)
 
             val viewModel = SettingsHelpViewModel(
-                helper = { _, _, _ ->
+                { _, _, _ ->
                     calls++
-                    flowOf(SettingsHelpStep.Done(text = "In Appearance."))
+                    flowOf(SettingsHelpStep.Done("In Appearance."))
                 },
-                modelReadiness = readiness
+                readiness
             )
 
             runCurrent()
-            ask(viewModel = viewModel, question = "where is the theme?")
+            ask(viewModel, "where is the theme?")
 
-            val blocked =
-                listOf(viewModel.state.value.model, calls, viewModel.state.value.exchanges.size)
+            val blocked = listOf(viewModel.state.value.model, calls, viewModel.state.value.exchanges.size)
 
             readiness.readiness.value = ModelReadiness.READY
             runCurrent()
-            ask(viewModel = viewModel, question = "where is the theme?")
+            ask(viewModel, "where is the theme?")
 
             assertEquals(
-                expected = listOf<Any>(ModelReadiness.NOT_ENOUGH_MEMORY, 0, 0, 1, 1),
-                actual = blocked + listOf(calls, viewModel.state.value.exchanges.size)
+                listOf<Any>(ModelReadiness.NOT_ENOUGH_MEMORY, 0, 0, 1, 1),
+                blocked + listOf(calls, viewModel.state.value.exchanges.size)
             )
         }
 
     private fun TestScope.ask(viewModel: SettingsHelpViewModel, question: String) {
-        viewModel.onIntent(intent = SettingsHelpIntent.OnDraftChange(text = question))
-        viewModel.onIntent(intent = SettingsHelpIntent.OnAsk(topic = SettingsTopic.SYNC))
+        viewModel.onIntent(SettingsHelpIntent.OnDraftChange(question))
+        viewModel.onIntent(SettingsHelpIntent.OnAsk(SettingsTopic.SYNC))
         runCurrent()
     }
 }

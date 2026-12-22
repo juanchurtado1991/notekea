@@ -19,35 +19,35 @@ class BuildNoteGraphUseCase(
     private val dispatchers: AppDispatchers
 ) {
     suspend operator fun invoke(vaultPath: String, notes: Collection<NoteEntry>): NoteGraph {
-        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes)
+        val texts = noteTextCache.textsOf(vaultPath, notes)
 
-        return withContext(context = dispatchers.default) {
+        return withContext(dispatchers.default) {
             val paths = notes.map { it.file.path }
-            val resolver = LinkResolver(notePaths = paths)
+            val resolver = LinkResolver(paths)
             val edges = LinkedHashSet<GraphEdge>()
 
             texts.forEach { (source, text) ->
                 ensureActive()
 
                 linkFinder.find(markdown = text.body).forEach { link ->
-                    val target = resolver.closest(link = link, source = source)
+                    val target = resolver.closest(link, source)
 
                     if (target != null && target != source) {
-                        edges += GraphEdge.between(one = source, other = target)
+                        edges += GraphEdge.between(source, target)
                     }
                 }
             }
 
-            val counts = countsOf(edges = edges)
+            val counts = countsOf(edges)
 
             NoteGraph(
-                nodes = paths.map {
+                paths.map {
                     GraphNode(
-                        path = it,
-                        links = counts[it] ?: 0
+                        it,
+                        counts[it] ?: 0
                     )
                 },
-                edges = edges.toList()
+                edges.toList()
             )
         }
     }

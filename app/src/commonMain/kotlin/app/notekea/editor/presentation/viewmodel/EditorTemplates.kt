@@ -20,7 +20,7 @@ internal class EditorTemplates(
     private val templateInsertion = TemplateInsertion()
 
     fun request() {
-        textEdits.requestPicker(effect = EditorEffect.RequestTemplate)
+        textEdits.requestPicker(EditorEffect.RequestTemplate)
     }
 
     /**
@@ -39,7 +39,7 @@ internal class EditorTemplates(
             val outcome = fillTemplate(
                 vaultPath,
                 template,
-                title = path.nameWithoutExtension
+                path.nameWithoutExtension
             )
         ) {
             is Outcome.Failure -> {
@@ -55,25 +55,25 @@ internal class EditorTemplates(
         val selection = textEdits.takePickerSelection()
 
         val result = templateInsertion.insert(
-            note = document.copy(
+            document.copy(
                 body = host.buffer.text.toString()
             ),
-            selectionStart = selection.start,
-            selectionEnd = selection.end,
-            template = filled
+            selection.start,
+            selection.end,
+            filled
         )
 
-        textEdits.apply(edit = result.edit)
+        textEdits.apply(result.edit)
 
         if (result.header != document.header) {
             val written = document.copy(
-                header = result.header,
-                body = host.buffer.text.toString()
+                result.header,
+                host.buffer.text.toString()
             )
 
-            saving.write(path = path, document = written)
+            saving.write(path, written)
         }
 
-        host.emit(effect = EditorEffect.FocusText)
+        host.emit(EditorEffect.FocusText)
     }
 }

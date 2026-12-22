@@ -18,8 +18,8 @@ class TitleHeadingTest {
         )
 
         assertEquals(
-            expected = listOf(10, 9, 10, null, null, null, null),
-            actual = texts.map { TitleHeading.endOf(text = it, title = "Arepas") }
+            listOf(10, 9, 10, null, null, null, null),
+            texts.map { TitleHeading.endOf(it, "Arepas") }
         )
     }
 
@@ -29,8 +29,8 @@ class TitleHeadingTest {
         val blocks = listOf("# Arepas\n", "# Arepas", "# Arepas\nMix the flour", "# Dune\n")
 
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = blocks.map { TitleHeading.isAlone(block = it, title = "Arepas") }
+            listOf(true, true, false, false),
+            blocks.map { TitleHeading.isAlone(it, "Arepas") }
         )
     }
 
@@ -38,11 +38,11 @@ class TitleHeadingTest {
     @Test
     fun `a note opened under its heading has the cursor in the next block, so the heading stays hidden`() {
         val text = "# Arepas\n\n## Ingredients\n- 2 cups of flour"
-        val start = requireNotNull(TitleHeading.endOf(text = text, title = "Arepas"))
+        val start = requireNotNull(TitleHeading.endOf(text, "Arepas"))
 
         assertEquals(
-            expected = 1,
-            actual = NoteBlocks.of(text = text).at(offset = start)
+            1,
+            NoteBlocks.of(text = text).at(start)
         )
     }
 
@@ -51,9 +51,9 @@ class TitleHeadingTest {
     @Test
     fun `a title heading may be closed by its marks or written after a tab`() {
         assertEquals(
-            expected = listOf(11, 9, null, 10),
-            actual = listOf("# Arepas #\nText", "#\tArepas\nText", "#Arepas\nText", " # Arepas\nText").map {
-                TitleHeading.endOf(text = it, title = "Arepas")
+            listOf(11, 9, null, 10),
+            listOf("# Arepas #\nText", "#\tArepas\nText", "#Arepas\nText", " # Arepas\nText").map {
+                TitleHeading.endOf(it, "Arepas")
             }
         )
     }

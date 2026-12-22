@@ -33,11 +33,10 @@ fun SuiteBuilder.platformCases() {
 }
 
 private fun SuiteBuilder.quitShortcut() {
-    manual(id = "1.1-01", reason = ManualReason.PACKAGED) {
-        title(text = "Salir de Notekea con el atajo del sistema")
+    manual("1.1-01", ManualReason.PACKAGED) {
+        title("Salir de Notekea con el atajo del sistema")
 
         steps(
-            text =
             "1. Haz clic en la ventana de Notekea.\n2. Pulsa el atajo para salir de tu " +
                 "sistema: Alt+F4 en Windows, Cmd+Q en macOS, Ctrl+Q en Linux.\n3. Abre de nuevo " +
                 "Notekea QA desde el lanzador del sistema; esta ventana vuelve a este caso.\n4. " +
@@ -45,7 +44,6 @@ private fun SuiteBuilder.quitShortcut() {
         )
 
         expected(
-            text =
             "Notekea se cierra al instante, con esta ventana. En macOS el menú Notekea " +
                 "termina con la opción para salir de Notekea y ⌘Q."
         )
@@ -53,12 +51,11 @@ private fun SuiteBuilder.quitShortcut() {
 }
 
 private fun SuiteBuilder.quitSavesTheNote() {
-    manual(id = "1.1-06", reason = ManualReason.SYSTEM) {
+    manual("1.1-06", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
-        title(text = "Salir desde el sistema conserva lo que se acaba de escribir")
+        title("Salir desde el sistema conserva lo que se acaba de escribir")
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba) y la nota " +
                 "Welcome.\n2. Escribe unas palabras al final de la nota y, en menos de un " +
                 "segundo, termina Notekea: en macOS pulsa Cmd+Q; en Windows y Linux termínalo " +
@@ -69,7 +66,6 @@ private fun SuiteBuilder.quitSavesTheNote() {
         )
 
         expected(
-            text =
             "Notekea se cierra. Las palabras escritas en el paso 2 están en Welcome.md, " +
                 "ninguna se perdió."
         )
@@ -77,48 +73,48 @@ private fun SuiteBuilder.quitSavesTheNote() {
 }
 
 private fun SuiteBuilder.closeWindowShortcuts() {
-    automated(id = "1.1-07", title = "Close window and Quit save the note and close the window") {
-        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
-        typeAtEnd(part = AREPAS_FLOUR, text = "\nClosed with the keyboard.")
-        closeWindowWith(shortcut = Mod + Shift + Key.W)
-        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "Closed with the keyboard.")
-        typeAtEnd(part = AREPAS_FLOUR, text = "\nQuit with the keyboard.")
-        closeWindowWith(shortcut = if (system == HostSystem.WINDOWS) Alt + Key.F4 else Mod + Key.Q)
-        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "Quit with the keyboard.")
+    automated("1.1-07", "Close window and Quit save the note and close the window") {
+        openPlaygroundNote("Arepas", AREPAS_FLOUR)
+        typeAtEnd(AREPAS_FLOUR, "\nClosed with the keyboard.")
+        closeWindowWith(Mod + Shift + Key.W)
+        expectFile("$PLAYGROUND/Recipes/Arepas.md", containing = "Closed with the keyboard.")
+        typeAtEnd(AREPAS_FLOUR, "\nQuit with the keyboard.")
+        closeWindowWith(if (system == HostSystem.WINDOWS) Alt + Key.F4 else Mod + Key.Q)
+        expectFile("$PLAYGROUND/Recipes/Arepas.md", containing = "Quit with the keyboard.")
     }
 }
 
 private fun SuiteBuilder.shortcutModifier() {
-    automated(id = "1.1-02", title = "Shortcuts use Cmd on macOS and Ctrl elsewhere") {
+    automated("1.1-02", "Shortcuts use Cmd on macOS and Ctrl elsewhere") {
         openPersonalNotes()
-        click(text = WELCOME)
-        press(shortcut = Mod + Key.N)
-        expectFile(path = "$PERSONAL_NOTES/Untitled.md")
+        click(WELCOME)
+        press(Mod + Key.N)
+        expectFile("$PERSONAL_NOTES/Untitled.md")
     }
 }
 
 private fun SuiteBuilder.dialogButtonOrder() {
-    automated(id = "1.1-03", title = "Dialog buttons in the system's order") {
+    automated("1.1-03", "Dialog buttons in the system's order") {
         openPersonalNotes()
 
-        click(text = WELCOME)
+        click(WELCOME)
         pressDelete()
-        expectText(text = "Delete note")
-        val isPrimaryFirst = left(text = "Delete note") < left(text = "Cancel")
+        expectText("Delete note")
+        val isPrimaryFirst = left(text = "Delete note") < left("Cancel")
 
         if (isPrimaryFirst != (system == HostSystem.WINDOWS)) {
             throw CaseFailure(
-                message = "expected Delete note ${if (system == HostSystem.WINDOWS) "before" else "after"} Cancel"
+                "expected Delete note ${if (system == HostSystem.WINDOWS) "before" else "after"} Cancel"
             )
         }
 
-        click(text = "Cancel")
-        expectFile(path = "$PERSONAL_NOTES/Welcome.md")
+        click("Cancel")
+        expectFile("$PERSONAL_NOTES/Welcome.md")
     }
 }
 
 private fun SuiteBuilder.appDataFolder() {
-    automated(id = "1.1-04", title = "The app's data goes to the system's app data folder") {
+    automated("1.1-04", "The app's data goes to the system's app data folder") {
         val expected = when (system) {
             HostSystem.MACOS -> "/Library/Application Support/Notekea"
             HostSystem.WINDOWS -> "\\Notekea"
@@ -126,53 +122,53 @@ private fun SuiteBuilder.appDataFolder() {
         }
 
         val resolved = ResolvePlatformConventionsUseCase(
-            systemEnvironment = JvmSystemEnvironment()
+            JvmSystemEnvironment()
         )().appDataDirectory
 
         if (!resolved.endsWith(expected)) {
             throw CaseFailure(
-                message = "expected the app data folder to end with $expected, it is $resolved"
+                "expected the app data folder to end with $expected, it is $resolved"
             )
         }
 
-        val before = filesIn(folder = folders.data.resolve(PERSONAL_NOTES))
+        val before = filesIn(folders.data.resolve(PERSONAL_NOTES))
 
         openPersonalNotes()
 
         expectAppDataFile()
 
         if (filesIn(folder = folders.data.resolve(PERSONAL_NOTES)) != before) {
-            throw CaseFailure(message = "expected nothing written inside the vault")
+            throw CaseFailure("expected nothing written inside the vault")
         }
     }
 }
 
 private fun SuiteBuilder.xdgDataHome() {
-    automated(id = "1.1-05", title = "On Linux, XDG_DATA_HOME moves the app data folder") {
-        val environment = XdgEnvironment(xdgDataHome = "/tmp/xdg-test")
+    automated("1.1-05", "On Linux, XDG_DATA_HOME moves the app data folder") {
+        val environment = XdgEnvironment("/tmp/xdg-test")
 
         val resolved = ResolvePlatformConventionsUseCase(
-            systemEnvironment = environment
+            environment
         )().appDataDirectory
 
         val isWrongDirectory = system == HostSystem.LINUX && resolved != "/tmp/xdg-test/notekea"
 
         if (isWrongDirectory) {
-            throw CaseFailure(message = "expected /tmp/xdg-test/notekea, it is $resolved")
+            throw CaseFailure("expected /tmp/xdg-test/notekea, it is $resolved")
         }
     }
 }
 
 private fun CaseScope.pressDelete() {
     if (system == HostSystem.MACOS) {
-        press(shortcut = Mod + Key.Backspace)
+        press(Mod + Key.Backspace)
     } else {
-        press(key = Key.Delete)
+        press(Key.Delete)
     }
 }
 
 private fun CaseScope.left(text: String): Float = ui
-    .onAllNodes(matcher = hasText(text = text))
+    .onAllNodes(hasText(text))
     .onFirst()
     .fetchSemanticsNode()
     .boundsInRoot
@@ -197,6 +193,6 @@ private class XdgEnvironment(
     override fun environmentVariable(name: String): String? = if (name == "XDG_DATA_HOME") {
         xdgDataHome
     } else {
-        JvmSystemEnvironment().environmentVariable(name = name)
+        JvmSystemEnvironment().environmentVariable(name)
     }
 }

@@ -22,7 +22,7 @@ object CardSchedule {
 
     fun after(card: StudyCard, answer: CardAnswer, today: CalendarDate): StudyCard {
         val ease = when (answer) {
-            CardAnswer.HARD -> (card.ease - EASE_STEP).coerceAtLeast(minimumValue = MIN_EASE)
+            CardAnswer.HARD -> (card.ease - EASE_STEP).coerceAtLeast(MIN_EASE)
             CardAnswer.GOOD -> card.ease
             CardAnswer.EASY -> card.ease + EASE_STEP
         }
@@ -34,11 +34,11 @@ object CardSchedule {
                 CardAnswer.HARD -> card.interval * 0.5
                 CardAnswer.GOOD -> card.interval * card.ease / PERCENT
                 CardAnswer.EASY -> card.interval * card.ease / PERCENT * EASY_BONUS
-            }.roundToInt().coerceAtLeast(minimumValue = 1)
+            }.roundToInt().coerceAtLeast(1)
         }
 
         return card.copy(
-            due = today.plusDays(days = interval.toLong()),
+            due = today.plusDays(interval.toLong()),
             interval = interval,
             ease = ease
         )

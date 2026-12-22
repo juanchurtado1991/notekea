@@ -6,7 +6,7 @@ package app.notekea.chat.domain.actions
  * an address and asks nothing else of the vault is a clip of it.
  */
 internal object UrlsNamed {
-    private val URL = Regex(pattern = "https?://[^\\s<>\"']+", option = RegexOption.IGNORE_CASE)
+    private val URL = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)
     private const val TRAILING = ".,;:!?…"
     private val BRACKETS = mapOf(')' to '(', ']' to '[', '}' to '{')
 
@@ -16,7 +16,7 @@ internal object UrlsNamed {
      */
     fun writtenIn(text: String): List<String> = URL
         .findAll(input = text)
-        .map { withoutEnd(url = it.value) }
+        .map { withoutEnd(it.value) }
         .toList()
 
     private tailrec fun withoutEnd(url: String): String {
@@ -28,11 +28,11 @@ internal object UrlsNamed {
         }
 
         val isEnd = last in TRAILING || (last in BRACKETS && closes > opens)
-        return if (isEnd) withoutEnd(url = url.dropLast(n = 1)) else url
+        return if (isEnd) withoutEnd(url.dropLast(1)) else url
     }
 
     fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
-        val written = writtenIn(text = request)
+        val written = writtenIn(request)
 
         val isClip = steps.any { it.kind == ActionKind.CLIP_URL }
 
@@ -46,8 +46,8 @@ internal object UrlsNamed {
         if (isAskedOfPage) {
             return listOf(
                 PlannedStep(
-                    kind = ActionKind.CLIP_URL,
-                    fields = mapOf(ActionField.URL to written.first())
+                    ActionKind.CLIP_URL,
+                    mapOf(ActionField.URL to written.first())
                 )
             )
         }

@@ -15,11 +15,11 @@ class WebSourcesFolderTest {
             "##   Original text\nPage"
         )
 
-        val starts = bodies.map { WebSourcesFolder.originalStartIn(body = it) }
+        val starts = bodies.map { WebSourcesFolder.originalStartIn(it) }
 
         assertEquals(
-            expected = listOf(52, 7, null, 0, 0, 0),
-            actual = starts
+            listOf(52, 7, null, 0, 0, 0),
+            starts
         )
     }
 }

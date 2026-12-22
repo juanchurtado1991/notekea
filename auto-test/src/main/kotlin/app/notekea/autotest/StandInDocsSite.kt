@@ -12,30 +12,33 @@ import app.notekea.core.domain.Outcome
  */
 class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> {
-        if (!url.startsWith(prefix = ORIGIN)) return real.fetch(url = url)
-        val name = url.removePrefix(prefix = "$ORIGIN/guide/")
+        if (!url.startsWith(ORIGIN)) return real.fetch(url)
+        val name = url.removePrefix("$ORIGIN/guide/")
 
         val html = when {
             name == INTRO -> pageOf(
-                title = "Intro",
-                links = (1..PAGES).joinToString(separator = "\n") { "<a href=\"/guide/page-$it\">Page $it</a>" }
+                "Intro",
+                (1..PAGES).joinToString("\n") { "<a href=\"/guide/page-$it\">Page $it</a>" }
             )
 
             name == WATCH -> pageOf(
                 title = "Watch",
                 links = ""
-            ).replace("</main>", "<iframe src=\"https://www.youtube.com/embed/$VIDEO_ID\" title=\"$VIDEO_TITLE\"></iframe></main>")
-
-            PAGE.matches(input = name) -> pageOf(
-                title = "Page ${name.removePrefix(prefix = "page-")}",
-                links = ""
+            ).replace(
+                "</main>",
+                "<iframe src=\"https://www.youtube.com/embed/$VIDEO_ID\" title=\"$VIDEO_TITLE\"></iframe></main>"
             )
 
-            else -> return Outcome.Failure(error = ClipError.Refused(status = NOT_FOUND))
+            PAGE.matches(name) -> pageOf(
+                "Page ${name.removePrefix("page-")}",
+                ""
+            )
+
+            else -> return Outcome.Failure(ClipError.Refused(NOT_FOUND))
         }
 
         return Outcome.Success(
-            value = FetchedPage(url = url, html = html)
+            FetchedPage(url, html)
         )
     }
 
@@ -56,11 +59,10 @@ class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
         const val VIDEO_ID = "dQw4w9WgXcQ"
         const val VIDEO_TITLE = "Making arepas"
         private const val NOT_FOUND = 404
-        private val PAGE = Regex(pattern = "page-\\d+")
+        private val PAGE = Regex("page-\\d+")
 
-        private const val PROSE =
-            "Each step is written out with what it does and why it matters, so a reader " +
-                "who follows it from the start finds the same result at the end, and a reader who skips ahead still " +
-                "knows which earlier step to read again when something does not look as described here."
+        private const val PROSE = "Each step is written out with what it does and why it matters, so a reader " +
+            "who follows it from the start finds the same result at the end, and a reader who skips ahead still " +
+            "knows which earlier step to read again when something does not look as described here."
     }
 }

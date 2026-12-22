@@ -31,9 +31,9 @@ internal object WebEvalReport {
             append("Rubric: ${result.case.rubric}\n\n")
 
             result.turns.forEachIndexed { index, turn ->
-                val asked = turn.asked.prependIndent(indent = "    ")
+                val asked = turn.asked.prependIndent("    ")
                 if (index > 0) append("\nThe person then asked:\n\n$asked\n\n")
-                turn.steps.forEach { append("- ${shown(step = it)}\n") }
+                turn.steps.forEach { append("- ${shown(it)}\n") }
             }
 
             val isStopped = result.end is AgentStep.Stopped
@@ -41,8 +41,8 @@ internal object WebEvalReport {
             if (isStopped) {
                 append(
                     EvalTraceReport.traced(
-                        calls = trace.of(
-                            task = result.turns.last().asked
+                        trace.of(
+                            result.turns.last().asked
                         )
                     )
                 )
@@ -55,7 +55,7 @@ internal object WebEvalReport {
     // A move by its tool and target; the end whole, since it is what is graded.
     private fun shown(step: AgentStep): String = when (step) {
         is AgentStep.Moving -> "${step.move} ${step.target}"
-        is AgentStep.Finished -> "Finished:\n\n${step.summary.prependIndent(indent = "  > ")}\n"
+        is AgentStep.Finished -> "Finished:\n\n${step.summary.prependIndent("  > ")}\n"
         else -> step.toString()
     }
 }

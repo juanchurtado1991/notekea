@@ -9,11 +9,11 @@ import kotlin.math.round
  * and percents ("15% of 240"), read as written with the usual precedence.
  */
 internal object Arithmetic {
-    private val PERCENT_OF = Regex(pattern = "(\\d+(?:\\.\\d+)?)%\\s*of\\s*")
-    private val PERCENT = Regex(pattern = "(\\d+(?:\\.\\d+)?)%")
-    private val THOUSANDS = Regex(pattern = "(?<=\\d),(?=\\d{3}(\\D|$))")
-    private val TIMES = Regex(pattern = "(?<=[\\d)])\\s*[x×·]\\s*(?=[\\d(])")
-    private val TOKEN = Regex(pattern = "\\d+(?:\\.\\d+)?|[-+*/^()]")
+    private val PERCENT_OF = Regex("(\\d+(?:\\.\\d+)?)%\\s*of\\s*")
+    private val PERCENT = Regex("(\\d+(?:\\.\\d+)?)%")
+    private val THOUSANDS = Regex("(?<=\\d),(?=\\d{3}(\\D|$))")
+    private val TIMES = Regex("(?<=[\\d)])\\s*[x×·]\\s*(?=[\\d(])")
+    private val TOKEN = Regex("\\d+(?:\\.\\d+)?|[-+*/^()]")
     private const val NEGATE = "~"
     private const val DECIMALS = 10_000L
     private const val DECIMAL_PLACES = 4
@@ -42,7 +42,7 @@ internal object Arithmetic {
         val isAllRead = written.isNotEmpty() && tokens.sumOf { it.length } == written.length
         if (!isAllRead) return null
 
-        return evaluated(postfix = postfixOf(tokens = tokens) ?: return null)?.takeIf {
+        return evaluated(postfixOf(tokens) ?: return null)?.takeIf {
             it.isFinite()
         }
     }
@@ -75,7 +75,7 @@ internal object Arithmetic {
                 previous == null ||
                     previous in PRECEDENCE ||
                     previous == "("
-                )
+            )
 
             val operator = if (isUnaryMinus) NEGATE else token
 
@@ -85,7 +85,7 @@ internal object Arithmetic {
                 }
 
                 operator == "(" -> {
-                    waiting.addLast(element = operator)
+                    waiting.addLast(operator)
                 }
 
                 operator == ")" -> {
@@ -95,15 +95,15 @@ internal object Arithmetic {
 
                 // A minus before a number waits for what follows it: it takes nothing off the stack.
                 operator == NEGATE -> {
-                    waiting.addLast(element = operator)
+                    waiting.addLast(operator)
                 }
 
                 else -> {
-                    while (bindsBefore(operator = operator, waiting = waiting.lastOrNull())) {
+                    while (bindsBefore(operator, waiting.lastOrNull())) {
                         output += waiting.removeLast()
                     }
 
-                    waiting.addLast(element = operator)
+                    waiting.addLast(operator)
                 }
             }
 
@@ -117,7 +117,7 @@ internal object Arithmetic {
 
     private fun bindsBefore(operator: String, waiting: String?): Boolean {
         val held = PRECEDENCE[waiting] ?: return false
-        val coming = PRECEDENCE.getValue(key = operator)
+        val coming = PRECEDENCE.getValue(operator)
         return held > coming || (held == coming && operator !in RIGHT)
     }
 
@@ -129,12 +129,12 @@ internal object Arithmetic {
 
             when {
                 number != null -> {
-                    values.addLast(element = number)
+                    values.addLast(number)
                 }
 
                 token == NEGATE -> {
                     val value = values.removeLastOrNull() ?: return null
-                    values.addLast(element = -value)
+                    values.addLast(-value)
                 }
 
                 else -> {
@@ -146,10 +146,10 @@ internal object Arithmetic {
                         "-" -> left - right
                         "*" -> left * right
                         "/" -> left / right
-                        else -> left.pow(x = right)
+                        else -> left.pow(right)
                     }
 
-                    values.addLast(element = result)
+                    values.addLast(result)
                 }
             }
         }

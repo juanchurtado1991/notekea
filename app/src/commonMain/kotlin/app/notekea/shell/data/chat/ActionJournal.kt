@@ -16,12 +16,12 @@ internal class ActionJournal {
     val madeTexts = mutableMapOf<RelativePath, String>()
 
     fun plan(id: Long): DonePlan = DonePlan(
-        id = id,
-        created = created.toList(),
-        changed = changed.distinct(),
-        moved = moved.toList(),
-        trashed = trashed.toList(),
-        opened = created.firstOrNull()
+        id,
+        created.toList(),
+        changed.distinct(),
+        moved.toList(),
+        trashed.toList(),
+        created.firstOrNull()
             ?: changed.lastOrNull { it.isChart }
             ?: moved.lastOrNull()?.second?.takeIf { it.isMarkdown }
     )

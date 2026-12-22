@@ -30,35 +30,35 @@ class ApplyTemplateUseCase(
             val outcome = fillTemplate(
                 vaultPath,
                 template,
-                title = note.nameWithoutExtension,
-                on = on
+                note.nameWithoutExtension,
+                on
             )
         ) {
             is Outcome.Failure -> return outcome
             is Outcome.Success -> outcome.value
         }
 
-        val text = noteContentStore.read(vaultPath = vaultPath, path = note)
-            ?: return Outcome.Failure(error = NotesError.EntryMissing(path = note.value))
+        val text = noteContentStore.read(vaultPath, note)
+            ?: return Outcome.Failure(NotesError.EntryMissing(note.value))
 
-        val document = NoteDocument.fromText(text = text)
+        val document = NoteDocument.fromText(text)
         val end = document.body.length
 
         val result = insertion.insert(
-            note = document,
-            selectionStart = end,
-            selectionEnd = end,
-            template = filled
+            document,
+            end,
+            end,
+            filled
         )
 
         val body = document.body.replaceRange(
-            startIndex = result.edit.start,
-            endIndex = result.edit.end,
-            replacement = result.edit.replacement
+            result.edit.start,
+            result.edit.end,
+            result.edit.replacement
         )
 
-        val content = document.copy(header = result.header, body = body).toText()
+        val content = document.copy(result.header, body).toText()
 
-        return noteContentStore.write(vaultPath = vaultPath, path = note, content = content)
+        return noteContentStore.write(vaultPath, note, content)
     }
 }

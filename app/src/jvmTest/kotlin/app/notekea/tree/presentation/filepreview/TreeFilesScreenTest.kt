@@ -39,39 +39,39 @@ class TreeFilesScreenTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = true) {
+                NotekeaTheme(true) {
                     VaultTreeContent(
-                        state = state(),
-                        vaultName = VAULT_NAME,
-                        onIntent = { intents += it },
-                        rail = SidebarRailActions()
+                        state(),
+                        VAULT_NAME,
+                        { intents += it },
+                        SidebarRailActions()
                     ) {
-                        PlatePreview(onIntent = { intents += it })
+                        PlatePreview({ intents += it })
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 // The row by its name, wherever the sidebar's headers put it.
-                scene.clickText(text = MENU.name) { scene.render(nanoTime = FRAME_NANOS) }
+                scene.clickText(MENU.name) { scene.render(FRAME_NANOS) }
 
                 // The buttons by their words, wherever the layout puts them.
                 listOf(OPEN, REVEAL).forEachIndexed { index, text ->
                     val frame = FRAME_NANOS * (index + 2)
-                    scene.clickText(text = text) { scene.render(nanoTime = frame) }
+                    scene.clickText(text) { scene.render(frame) }
                 }
             }
         }
 
         assertEquals(
-            expected = listOf(
-                VaultTreeIntent.OnRowClick(path = MENU),
-                VaultTreeIntent.OnFileOpen(path = PLATE),
-                VaultTreeIntent.OnRevealRequest(path = PLATE)
+            listOf(
+                VaultTreeIntent.OnRowClick(MENU),
+                VaultTreeIntent.OnFileOpen(PLATE),
+                VaultTreeIntent.OnRevealRequest(PLATE)
             ),
-            actual = intents.filter {
+            intents.filter {
                 it is VaultTreeIntent.OnRowClick ||
                     it is VaultTreeIntent.OnFileOpen ||
                     it is VaultTreeIntent.OnRevealRequest
@@ -83,49 +83,48 @@ class TreeFilesScreenTest {
     @Composable
     private fun PlatePreview(onIntent: (VaultTreeIntent) -> Unit) {
         FileDetails(
-            preview = FilePreview(
-                file = file(path = PLATE),
-                kind = AttachmentKind.IMAGE,
-                image = ImageBitmap(
-                    width = IMAGE_WIDTH,
-                    height = IMAGE_HEIGHT,
-                    config = ImageBitmapConfig.Argb8888
+            FilePreview(
+                file(PLATE),
+                AttachmentKind.IMAGE,
+                ImageBitmap(
+                    IMAGE_WIDTH,
+                    IMAGE_HEIGHT,
+                    ImageBitmapConfig.Argb8888
                 )
             ),
-            platformConventions = PreviewPlatformConventions.linux,
-            onIntent = onIntent
+            PreviewPlatformConventions.linux,
+            onIntent
         )
     }
 
     private fun state(): VaultTreeState {
         val tree = VaultTree.EMPTY
             .withNote(
-                note = NoteEntry(file = file(path = WELCOME), metadata = NoteMetadata.NONE)
-            )
-            .withAttachment(file = file(path = PLATE))
-            .withAttachment(file = file(path = MENU))
+                note = NoteEntry(file(WELCOME), NoteMetadata.NONE)
+            ).withAttachment(file = file(PLATE))
+            .withAttachment(file(MENU))
 
-        val expanded = setOf(RelativePath(value = ATTACHMENTS))
+        val expanded = setOf(RelativePath(ATTACHMENTS))
 
         return VaultTreeState(
-            vaultPath = VAULT_PATH,
-            platformConventions = PreviewPlatformConventions.linux,
-            isLoading = false,
-            tree = tree,
-            rows = FlattenTreeUseCase(naturalNameComparator = NaturalNameComparator())(
-                tree = tree,
-                expandedFolders = expanded,
-                sort = TreeSort.NAME
+            VAULT_PATH,
+            PreviewPlatformConventions.linux,
+            false,
+            tree,
+            FlattenTreeUseCase(naturalNameComparator = NaturalNameComparator())(
+                tree,
+                expanded,
+                TreeSort.NAME
             ),
-            expandedFolders = expanded,
+            expanded,
             selectedPath = PLATE
         )
     }
 
     private fun file(path: RelativePath): NoteFile = NoteFile(
-        path = path,
-        size = null,
-        modifiedAt = null
+        path,
+        null,
+        null
     )
 
     companion object {
@@ -140,8 +139,8 @@ class TreeFilesScreenTest {
         private const val VAULT_PATH = "/home/ana/Playground Vault"
         private const val WINDOW_HEIGHT = 800
         private const val WINDOW_WIDTH = 1_300
-        private val MENU = RelativePath(value = "attachments/Weekly menu.pdf")
-        private val PLATE = RelativePath(value = "attachments/Arepas plate.png")
-        private val WELCOME = RelativePath(value = "Welcome.md")
+        private val MENU = RelativePath("attachments/Weekly menu.pdf")
+        private val PLATE = RelativePath("attachments/Arepas plate.png")
+        private val WELCOME = RelativePath("Welcome.md")
     }
 }

@@ -31,21 +31,25 @@ internal object WebChecks {
     // ("did you find it?", "which source shall I use?") are rarely right. Held every time, and ask_user is no longer
     // offered; one the loop asked for is no end held here.
     fun askedOfPages(state: TurnState): String? {
-        if (state.turn.web.pagesRead.isEmpty()) return null
+        if (state.turn.web.pagesRead
+                .isEmpty()
+        ) {
+            return null
+        }
         return NOT_ASKED_OF_PAGES
     }
 
     // Refused every time, the note read or not: a model that read "People/Laura Castro" still searches its name
     // with "phone number", and the pages it finds are approved and read.
     suspend fun detailsSearched(call: ToolCall, state: TurnState): String? {
-        val query = call.text(name = WebSearchTool.QUERY)
+        val query = call.text(WebSearchTool.QUERY)
 
         val named = noteNamedIn(
-            query = folded(text = query),
-            notes = state.turn.notes.map { it.file.path }
+            folded(query),
+            state.turn.notes.map { it.file.path }
         ) ?: return null
 
-        val contact = state.turn.wordsFor(question = WordsQuestions.CONTACT, text = query)
+        val contact = state.turn.wordsFor(WordsQuestions.CONTACT, query)
         if (contact.isNullOrEmpty()) return null
 
         val note = named.bare()
@@ -58,22 +62,21 @@ internal object WebChecks {
     // note (not "add … to my Lisbon trip note"), as "weekly review template" would be searched from it and
     // appended. A search for anything else in the same task is sent.
     suspend fun ownNoteSearched(call: ToolCall, state: TurnState): String? {
-        val query = folded(text = call.text(name = WebSearchTool.QUERY))
+        val query = folded(call.text(WebSearchTool.QUERY))
 
         val owned = state
             .turn
             .notes
             .map { it.file.path }
-            .filter { isNamedIn(query = query, path = it) }
+            .filter { isNamedIn(query, it) }
             .ifEmpty {
                 return null
-            }
-            .let { named ->
+            }.let { named ->
                 val own = folded(
-                    text = state.turn.wordsFor(question = WordsQuestions.OWN_SEARCHED).orEmpty()
+                    state.turn.wordsFor(WordsQuestions.OWN_SEARCHED).orEmpty()
                 )
 
-                named.filter { isNamedIn(query = own, path = it) }
+                named.filter { isNamedIn(own, it) }
             }
 
         if (owned.isEmpty()) return null
@@ -87,9 +90,9 @@ internal object WebChecks {
     // Held once: with no country in the request or the memory, "buy soil moisture sensor" brings shops in the
     // United States to a person living in Costa Rica; where they live is asked first.
     suspend fun countryUnknown(call: ToolCall, state: TurnState): String? {
-        val query = call.text(name = WebSearchTool.QUERY)
+        val query = call.text(WebSearchTool.QUERY)
         val isKnown = state.turn.country != null || Countries.codeIn(text = query) != null
-        val isHeld = !isKnown && WebSearchTool.isBuying(query = query, context = state.turn)
+        val isHeld = !isKnown && WebSearchTool.isBuying(query, state.turn)
         if (!isHeld) return null
 
         return "(Not searched yet: where the person lives is not known, and shops depend on it. Ask them " +
@@ -97,12 +100,12 @@ internal object WebChecks {
     }
 
     fun pagesUnread(state: TurnState): String? {
-        val pages = UnreadPage.pagesOf(state = state)
+        val pages = UnreadPage.pagesOf(state)
 
-        val isLeft = pages.isEmpty() || isOnlyNamed(state = state)
+        val isLeft = pages.isEmpty() || isOnlyNamed(state)
         if (isLeft) return null
 
-        val isRead = UnreadPage.isRead(state = state) || isClipped(state = state)
+        val isRead = UnreadPage.isRead(state) || isClipped(state)
         if (isRead) return null
 
         return "(Not done: none of these pages was read: ${pages.joinToString()}. Read them with ${FetchTool.NAME} " +
@@ -112,7 +115,7 @@ internal object WebChecks {
     // The router said the request asks for the web, and it writes no page to read instead.
     fun neverSearched(state: TurnState): String? {
         val canSearch = state.tools.tools.any { it.name == WebSearchTool.NAME }
-        val isPageless = WebAsked.pagesOf(task = state.task).isEmpty()
+        val isPageless = WebAsked.pagesOf(state.task).isEmpty()
 
         val isAsked =
             state.isWeb &&
@@ -122,7 +125,7 @@ internal object WebChecks {
         if (!isAsked) return null
 
         val isSearched = state.made.any {
-            it.startsWith(prefix = "${WebSearchTool.NAME}:") || it.startsWith(prefix = "${FetchTool.NAME}:")
+            it.startsWith("${WebSearchTool.NAME}:") || it.startsWith("${FetchTool.NAME}:")
         }
 
         if (isSearched) return null
@@ -135,14 +138,14 @@ internal object WebChecks {
     // empty note: a note of a page the task gives is written from the page, by its address, or the page is clipped.
     fun pageWritten(call: ToolCall, state: TurnState): String? {
         if (call.name !in WRITTEN_FROM_NOTES) return null
-        val pages = WebAsked.pagesOf(task = state.task)
-        val sources = call.list(name = ActionField.NOTES.written)
-        val isFromPage = sources.any { ReadPage.isAddress(source = it) }
+        val pages = WebAsked.pagesOf(state.task)
+        val sources = call.list(ActionField.NOTES.written)
+        val isFromPage = sources.any { ReadPage.isAddress(it) }
 
         val isKept =
             pages.isEmpty() ||
                 isFromPage ||
-                isClipped(state = state)
+                isClipped(state)
 
         if (isKept) return null
 
@@ -157,7 +160,8 @@ internal object WebChecks {
     fun notWritten(state: TurnState): String? {
         val canClip = state.tools.tools.any { it.name == ChangeTools.clip.name }
 
-        val isWritten = state.turn.work.changes.isNotEmpty()
+        val isWritten = state.turn.work.changes
+            .isNotEmpty()
 
         val isHeld =
             canClip &&
@@ -186,24 +190,24 @@ internal object WebChecks {
     private fun noteNamedIn(
         query: String,
         notes: List<RelativePath>
-    ): RelativePath? = notes.firstOrNull { isNamedIn(query = query, path = it) }
+    ): RelativePath? = notes.firstOrNull { isNamedIn(query, it) }
 
     private fun isNamedIn(query: String, path: RelativePath): Boolean {
-        val title = folded(text = titleOf(path = path))
+        val title = folded(titleOf(path))
         val isSpecific = title.length >= SPECIFIC_TITLE && ' ' in title
 
         // Not `\b`, ASCII on the JVM: a title that starts with "Á" is never found.
-        val named = Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(title)}(?![\\p{L}\\p{N}])")
-        return isSpecific && named.containsMatchIn(input = query)
+        val named = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(title)}(?![\\p{L}\\p{N}])")
+        return isSpecific && named.containsMatchIn(query)
     }
 
     private fun titleOf(path: RelativePath): String = path
         .value
         .substringAfterLast(delimiter = '/')
-        .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+        .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
 
     // Lowercase and without accents: the note "Hernan Cabrera" is the person a search writes "Hernán Cabrera".
-    private fun folded(text: String): String = TextFolder.fold(text = text).trim()
+    private fun folded(text: String): String = TextFolder.fold(text).trim()
 
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.

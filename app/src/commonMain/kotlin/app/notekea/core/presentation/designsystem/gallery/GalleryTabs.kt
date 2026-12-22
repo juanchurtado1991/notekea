@@ -50,14 +50,14 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 @Composable
 internal fun TabsSection() {
-    var selectedTab by remember { mutableIntStateOf(value = 0) }
+    var selectedTab by remember { mutableIntStateOf(0) }
 
-    NotekeaTabRow(selectedTabIndex = selectedTab) {
+    NotekeaTabRow(selectedTab) {
         SAMPLE_TABS.forEachIndexed { index, label ->
             NotekeaTab(
-                text = label,
-                selected = selectedTab == index,
-                onClick = { selectedTab = index },
+                label,
+                selectedTab == index,
+                { selectedTab = index },
                 badgeCount = BADGE_SAMPLE_COUNT.takeIf { index == BADGE_TAB_INDEX }
             )
         }
@@ -69,57 +69,57 @@ internal fun TabsSection() {
  */
 @Composable
 internal fun DocumentTabsSection() {
-    var documents by remember { mutableStateOf(value = SAMPLE_DOCUMENTS) }
+    var documents by remember { mutableStateOf(SAMPLE_DOCUMENTS) }
 
-    var selectedDocument by remember { mutableIntStateOf(value = 0) }
+    var selectedDocument by remember { mutableIntStateOf(0) }
 
     fun reorder(from: Int, to: Int) {
         documents = documents.toMutableList().apply {
-            add(index = to, element = removeAt(index = from))
+            add(to, removeAt(from))
         }
 
         selectedDocument = to
     }
 
     NotekeaTabStrip(
-        tabs = documents.map {
-            NotekeaTabStripItem(key = it, label = it, icon = NotekeaIcons.Note)
+        documents.map {
+            NotekeaTabStripItem(it, it, NotekeaIcons.Note)
         },
-        selectedIndex = selectedDocument.coerceAtMost(maximumValue = documents.lastIndex),
-        isActive = true,
-        closeLabel = DOCUMENT_CLOSE,
-        onSelect = { selectedDocument = it },
-        onClose = { closed ->
+        selectedDocument.coerceAtMost(documents.lastIndex),
+        true,
+        DOCUMENT_CLOSE,
+        { selectedDocument = it },
+        { closed ->
             documents = documents.filterIndexed { index, _ -> index != closed }
         },
-        onDrop = { _, _ -> },
-        onReorder = { from, to -> reorder(from, to) }
+        { _, _ -> },
+        { from, to -> reorder(from, to) }
     )
 
-    Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
         NotekeaToolRail(
-            items = SAMPLE_DOCUMENTS.map {
-                NotekeaToolRailItem(icon = NotekeaIcons.Note, label = it, onClick = {})
+            SAMPLE_DOCUMENTS.map {
+                NotekeaToolRailItem(NotekeaIcons.Note, it, {})
             },
-            label = RAIL_LABEL,
-            modifier = Modifier.height(height = RAIL_HEIGHT_DP.dp)
+            RAIL_LABEL,
+            Modifier.height(RAIL_HEIGHT_DP.dp)
         )
 
         SAMPLE_DOCUMENTS.take(n = 2).forEach { name ->
-            Box(modifier = Modifier.width(width = GRID_CARD_WIDTH_DP.dp)) {
-                NotekeaGridCard(label = name, icon = NotekeaIcons.Note, onClick = {})
+            Box(Modifier.width(GRID_CARD_WIDTH_DP.dp)) {
+                NotekeaGridCard(name, NotekeaIcons.Note, {})
             }
         }
     }
 
     NotekeaToolbarGroups(
-        groups = listOf(
+        listOf(
             {
                 SAMPLE_DOCUMENTS.forEach {
-                    NotekeaIconButton(icon = NotekeaIcons.Note, label = it, onClick = {})
+                    NotekeaIconButton(NotekeaIcons.Note, it, {})
                 }
             },
-            { NotekeaIconButton(icon = NotekeaIcons.More, label = DOCUMENT_CLOSE, onClick = {}) }
+            { NotekeaIconButton(NotekeaIcons.More, DOCUMENT_CLOSE, {}) }
         )
     )
 }
@@ -127,24 +127,24 @@ internal fun DocumentTabsSection() {
 /** The palette inside a card instead of over the window; arrows move the selection, Enter and Esc do nothing here. */
 @Composable
 internal fun PaletteSection() {
-    var query by remember { mutableStateOf(value = "") }
+    var query by remember { mutableStateOf("") }
 
-    var selected by remember { mutableIntStateOf(value = 0) }
+    var selected by remember { mutableIntStateOf(0) }
 
     NotekeaCard {
-        Box(modifier = Modifier.fillMaxWidth().height(height = PALETTE_HEIGHT_DP.dp)) {
+        Box(Modifier.fillMaxWidth().height(PALETTE_HEIGHT_DP.dp)) {
             NotekeaPalette(
-                query = query,
-                onQueryChange = { query = it },
-                placeholder = SAMPLE_PLACEHOLDER,
-                onMove = { selected = (selected + it).mod(other = PALETTE_RESULTS.size) },
-                onConfirm = {},
-                onDismiss = { query = "" }
+                query,
+                { query = it },
+                SAMPLE_PLACEHOLDER,
+                { selected = (selected + it).mod(PALETTE_RESULTS.size) },
+                {},
+                { query = "" }
             ) {
                 PALETTE_RESULTS.forEachIndexed { index, (title, folder) ->
                     NotekeaPaletteItem(
-                        title = title,
-                        onClick = { selected = index },
+                        title,
+                        { selected = index },
                         selected = index == selected,
                         supportingText = folder
                     )
@@ -157,84 +157,84 @@ internal fun PaletteSection() {
 @Composable
 internal fun FeedbackSection() {
     Row {
-        StatusBarItem(label = STATUS_INDEXED, onClick = {}, indicator = StatusIndicator.ACTIVE)
-        StatusBarItem(label = STATUS_MODEL, onClick = {})
-        StatusBarItem(label = STATUS_SYNC, onClick = {}, indicator = StatusIndicator.ERROR)
+        StatusBarItem(STATUS_INDEXED, {}, indicator = StatusIndicator.ACTIVE)
+        StatusBarItem(STATUS_MODEL, {})
+        StatusBarItem(STATUS_SYNC, {}, indicator = StatusIndicator.ERROR)
     }
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NotekeaProgressIndicator(label = PROGRESS_LABEL)
-        Text(text = PROGRESS_LABEL, style = MaterialTheme.typography.bodySmall)
+        NotekeaProgressIndicator(PROGRESS_LABEL)
+        Text(PROGRESS_LABEL, style = MaterialTheme.typography.bodySmall)
     }
 
     NotekeaProgressBar(
         fraction = PROGRESS_FRACTION,
         label = PROGRESS_LABEL,
-        modifier = Modifier.width(width = PROGRESS_WIDTH_DP.dp)
+        modifier = Modifier.width(PROGRESS_WIDTH_DP.dp)
     )
 
     ErrorBanner(
-        message = SAMPLE_ERROR,
+        SAMPLE_ERROR,
         onDismiss = {},
         action = {
             NotekeaButton(
-                text = BUTTON_LOAD_THEIRS,
-                onClick = {},
+                BUTTON_LOAD_THEIRS,
+                {},
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
     )
 
     EmptyState(
-        title = EMPTY_TITLE,
-        message = EMPTY_MESSAGE,
-        action = { NotekeaButton(text = BUTTON_NEW_NOTE, onClick = {}) }
+        EMPTY_TITLE,
+        EMPTY_MESSAGE,
+        action = { NotekeaButton(BUTTON_NEW_NOTE, {}) }
     )
 }
 
 @Composable
 internal fun AttachmentsSection() {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         NotekeaAttachmentImage(
-            bitmap = ImageBitmap(width = SAMPLE_IMAGE_WIDTH, height = SAMPLE_IMAGE_HEIGHT),
-            contentDescription = null
+            ImageBitmap(SAMPLE_IMAGE_WIDTH, SAMPLE_IMAGE_HEIGHT),
+            null
         )
 
-        NotekeaFileChip(name = SAMPLE_FILE, hint = SAMPLE_FILE_HINT, onOpen = {})
+        NotekeaFileChip(SAMPLE_FILE, SAMPLE_FILE_HINT, {})
 
         NotekeaDocumentCard(
-            name = SAMPLE_FILE,
-            hint = SAMPLE_FILE_HINT,
-            page = ImageBitmap(width = SAMPLE_PAGE_WIDTH, height = SAMPLE_PAGE_HEIGHT),
-            onOpen = {}
+            SAMPLE_FILE,
+            SAMPLE_FILE_HINT,
+            ImageBitmap(SAMPLE_PAGE_WIDTH, SAMPLE_PAGE_HEIGHT),
+            {}
         )
 
         NotekeaEmbeddedNote(
-            title = SAMPLE_EMBEDDED_NOTE,
-            openHint = SAMPLE_EMBEDDED_NOTE_HINT,
-            onOpen = {}
-        ) { Text(text = SAMPLE_EMBEDDED_NOTE_TEXT, style = MaterialTheme.typography.bodyLarge) }
+            SAMPLE_EMBEDDED_NOTE,
+            SAMPLE_EMBEDDED_NOTE_HINT,
+            {}
+        ) { Text(SAMPLE_EMBEDDED_NOTE_TEXT, style = MaterialTheme.typography.bodyLarge) }
 
         NotekeaEmbedNotice(
-            title = SAMPLE_EMBED_MISSING_TITLE,
-            message = SAMPLE_EMBED_MISSING,
+            SAMPLE_EMBED_MISSING_TITLE,
+            SAMPLE_EMBED_MISSING,
             actionLabel = SAMPLE_EMBED_CREATE
         )
 
         NotekeaEmbedNotice(
-            title = SAMPLE_EMBEDDED_NOTE,
-            message = SAMPLE_EMBED_CIRCULAR,
+            SAMPLE_EMBEDDED_NOTE,
+            SAMPLE_EMBED_CIRCULAR,
             isWarning = true
         )
 
         NotekeaMissingFile(
-            title = SAMPLE_MISSING,
-            path = SAMPLE_MISSING_PATH,
-            locateLabel = SAMPLE_LOCATE,
-            onLocate = {
+            SAMPLE_MISSING,
+            SAMPLE_MISSING_PATH,
+            SAMPLE_LOCATE,
+            {
             }
         )
     }

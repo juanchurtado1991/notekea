@@ -22,16 +22,16 @@ private const val STROKE_DP = 2
 @Composable
 fun NotekeaProgressIndicator(label: String, modifier: Modifier = Modifier) {
     CircularProgressIndicator(
-        modifier = modifier
+        modifier
             .size(size = SIZE_DP.dp)
             .semantics { contentDescription = label },
-        color = MaterialTheme.colorScheme.primary,
-        strokeWidth = STROKE_DP.dp
+        MaterialTheme.colorScheme.primary,
+        STROKE_DP.dp
     )
 }
 
 @Preview
 @Composable
 private fun NotekeaProgressIndicatorPreview() {
-    NotekeaPreviewThemes { NotekeaProgressIndicator(label = PREVIEW_LABEL) }
+    NotekeaPreviewThemes { NotekeaProgressIndicator(PREVIEW_LABEL) }
 }

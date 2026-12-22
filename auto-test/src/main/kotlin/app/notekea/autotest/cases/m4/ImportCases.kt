@@ -20,40 +20,40 @@ private val IMPORT_TIMEOUT = 3.minutes
  */
 internal fun SuiteBuilder.importCases() {
     automated(
-        id = "1.3-11",
-        title = "Import from a repository says a bad address, then brings the notes into a new folder and opens it",
-        timeout = IMPORT_TIMEOUT
+        "1.3-11",
+        "Import from a repository says a bad address, then brings the notes into a new folder and opens it",
+        IMPORT_TIMEOUT
     ) {
         val remote = seededRemote()
 
         // The folder goes into the case's data, never into the person's Documents.
-        notekea().folderPicker.nextPick = file(path = "").toString()
+        notekea().folderPicker.nextPick = file("").toString()
 
-        click(text = "Import from a repository…")
-        expectText(text = "Import a vault from a repository")
-        click(text = "Change…")
-        click(text = "Import")
+        click("Import from a repository…")
+        expectText("Import a vault from a repository")
+        click("Change…")
+        click("Import")
 
         expectText(
-            text = "That is not the address of a repository Notekea can reach",
-            substring = true
+            "That is not the address of a repository Notekea can reach",
+            true
         )
 
-        click(text = "https://github.com/you/notes.git")
-        type(text = remote.toURI().toString())
-        expectText(text = "import-remote")
-        click(text = "Import")
+        click("https://github.com/you/notes.git")
+        type(remote.toURI().toString())
+        expectText("import-remote")
+        click("Import")
 
-        expectText(text = NOTE_NAME)
-        expectFile(path = "import-remote/$NOTE_NAME.md")
-        expectFolder(path = "import-remote/.git")
+        expectText(NOTE_NAME)
+        expectFile("import-remote/$NOTE_NAME.md")
+        expectFolder("import-remote/.git")
     }
 }
 
 /** A bare repository in the case's data folder that holds one note, pushed from a clone of it. */
 private fun CaseScope.seededRemote(): File {
-    val remote = file(path = REMOTE).toFile()
-    val seed = file(path = SEED).toFile()
+    val remote = file(REMOTE).toFile()
+    val seed = file(SEED).toFile()
 
     Git
         .init()

@@ -18,8 +18,8 @@ internal data class BlockItems(
     /** The part of the note's text the text field shows. */
     val shown: TextRange
         get() = TextRange(
-            start = blocks.start(index = window.first),
-            end = blocks.textEnd(window = window)
+            blocks.start(window.first),
+            blocks.textEnd(window)
         )
 
     fun isWindow(item: Int): Boolean = item == window.first
@@ -35,7 +35,7 @@ internal data class BlockItems(
 
     /** The text of [block] as it is drawn: without the line break that ends its blank line. */
     fun textOf(text: CharSequence, block: Int): String = text.substring(
-        startIndex = blocks.start(index = block),
-        endIndex = blocks.textEnd(window = block..block)
+        blocks.start(block),
+        blocks.textEnd(block..block)
     )
 }

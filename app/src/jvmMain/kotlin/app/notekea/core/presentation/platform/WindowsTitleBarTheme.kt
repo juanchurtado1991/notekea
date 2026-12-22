@@ -18,7 +18,7 @@ internal fun WindowsTitleBarTheme() {
     val window = LocalAwtWindow.current ?: return
     if (!Platform.isWindows()) return
     val isDark = MaterialTheme.colorScheme.background.luminance() < DARK_LUMINANCE
-    LaunchedEffect(window, isDark) { WindowsTitleBar.follow(window = window, isDark = isDark) }
+    LaunchedEffect(window, isDark) { WindowsTitleBar.follow(window, isDark) }
 }
 
 @Preview
@@ -26,6 +26,6 @@ internal fun WindowsTitleBarTheme() {
 private fun WindowsTitleBarThemePreview() {
     NotekeaPreviewThemes {
         WindowsTitleBarTheme()
-        Text(text = PREVIEW_TEXT)
+        Text(PREVIEW_TEXT)
     }
 }

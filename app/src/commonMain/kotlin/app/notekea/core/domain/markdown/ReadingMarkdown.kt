@@ -15,11 +15,11 @@ class ReadingMarkdown {
 
         return markdown
             .split(NEW_LINE_CHAR)
-            .joinToString(separator = NEW_LINE) { line ->
-                val calloutHeader = QUOTED_CALLOUT_HEADER.matchEntire(input = line)
+            .joinToString(NEW_LINE) { line ->
+                val calloutHeader = QUOTED_CALLOUT_HEADER.matchEntire(line)
 
                 when {
-                    fences.read(text = line) -> {
+                    fences.read(line) -> {
                         line
                     }
 
@@ -29,7 +29,7 @@ class ReadingMarkdown {
                     }
 
                     else -> {
-                        withSmallX(line = line)
+                        withSmallX(line)
                     }
                 }
             }
@@ -38,15 +38,15 @@ class ReadingMarkdown {
     // A task checked with a capital X, with a small one: the only form the renderer checks.
     private fun withSmallX(line: String): String {
         val state = MarkdownSyntax.TASK_LINE
-            .find(input = line)
+            .find(line)
             ?.groups
             ?.get(index = 1)
 
         if (state?.value != UPPERCASE_DONE) return line
 
         return line.replaceRange(
-            range = state.range,
-            replacement = MarkdownSyntax.TASK_DONE_STATE.toString()
+            state.range,
+            MarkdownSyntax.TASK_DONE_STATE.toString()
         )
     }
 
@@ -56,12 +56,12 @@ class ReadingMarkdown {
      */
     fun unquoted(code: String, depth: Int): String {
         if (depth == 0) return code
-        val marks = Regex(pattern = QUOTE_MARKS_UP_TO + depth + QUOTE_MARKS_END)
+        val marks = Regex(QUOTE_MARKS_UP_TO + depth + QUOTE_MARKS_END)
 
         return code
             .split(NEW_LINE_CHAR)
-            .joinToString(separator = NEW_LINE) {
-                marks.replace(input = it, replacement = StringPatterns.EMPTY)
+            .joinToString(NEW_LINE) {
+                marks.replace(it, StringPatterns.EMPTY)
             }
     }
 
@@ -71,7 +71,6 @@ class ReadingMarkdown {
         /** Up to a number of quote marks at the start of a line: `^(?:[ \t]*>[ ]?){1,` + depth + `}`. */
         private const val QUOTE_MARKS_UP_TO = "^(?:[ \\t]*>[ ]?){1,"
         private const val QUOTE_MARKS_END = "}"
-        private val QUOTED_CALLOUT_HEADER =
-            Regex(pattern = "(\\s*(?:>\\s?)+)${MarkdownSyntax.CALLOUT_HEADER_PATTERN}.*")
+        private val QUOTED_CALLOUT_HEADER = Regex("(\\s*(?:>\\s?)+)${MarkdownSyntax.CALLOUT_HEADER_PATTERN}.*")
     }
 }

@@ -20,76 +20,76 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorTextEditsTest : EditorViewModelTestBase() {
     @Test
-    fun `find counts the matches and moves through them in both directions, wrapping around`() =
-        runEditorTest {
-            open(path = AREPAS)
-            type(text = "Arepas, arepas and more AREPAS")
+    fun `find counts the matches and moves through them in both directions, wrapping around`() = runEditorTest {
+        open(AREPAS)
+        type("Arepas, arepas and more AREPAS")
 
-            viewModel.onIntent(intent = EditorIntent.OnFindOpen)
-            viewModel.onIntent(intent = EditorIntent.OnFindQueryChange(query = "arepas"))
-            val first = viewModel.state.value.find
-            viewModel.onIntent(intent = EditorIntent.OnFindPrevious)
-            val wrapped = viewModel.state.value.find?.current
-            viewModel.onIntent(intent = EditorIntent.OnFindNext)
+        viewModel.onIntent(EditorIntent.OnFindOpen)
+        viewModel.onIntent(EditorIntent.OnFindQueryChange("arepas"))
+        val first = viewModel.state.value.find
+        viewModel.onIntent(EditorIntent.OnFindPrevious)
+        val wrapped = viewModel.state.value.find
+            ?.current
+        viewModel.onIntent(EditorIntent.OnFindNext)
 
-            assertEquals(
-                expected = FindState(
-                    query = "arepas",
-                    matches = listOf(0..5, 8..13, 24..29),
-                    current = 0
-                ),
-                actual = first
-            )
+        assertEquals(
+            FindState(
+                "arepas",
+                listOf(0..5, 8..13, 24..29),
+                0
+            ),
+            first
+        )
 
-            assertEquals(
-                expected = 2 to 0,
-                actual = wrapped to viewModel.state.value.find?.current
-            )
-        }
+        assertEquals(
+            2 to 0,
+            wrapped to viewModel.state.value.find
+                ?.current
+        )
+    }
 
     @Test
-    fun `closing find leaves the current match selected, and edits keep the matches up to date`() =
-        runEditorTest {
-            open(path = AREPAS)
-            type(text = "one two one")
-            viewModel.onIntent(intent = EditorIntent.OnFindOpen)
-            viewModel.onIntent(intent = EditorIntent.OnFindQueryChange(query = "one"))
-            viewModel.onIntent(intent = EditorIntent.OnFindNext)
+    fun `closing find leaves the current match selected, and edits keep the matches up to date`() = runEditorTest {
+        open(AREPAS)
+        type("one two one")
+        viewModel.onIntent(EditorIntent.OnFindOpen)
+        viewModel.onIntent(EditorIntent.OnFindQueryChange("one"))
+        viewModel.onIntent(EditorIntent.OnFindNext)
 
-            type(text = "one two one one")
-            val afterEdit = viewModel.state.value.find
-            viewModel.onIntent(intent = EditorIntent.OnFindClose)
+        type("one two one one")
+        val afterEdit = viewModel.state.value.find
+        viewModel.onIntent(EditorIntent.OnFindClose)
 
-            assertEquals(
-                expected = FindState(
-                    query = "one",
-                    matches = listOf(0..2, 8..10, 12..14),
-                    current = 1
-                ),
-                actual = afterEdit
-            )
+        assertEquals(
+            FindState(
+                "one",
+                listOf(0..2, 8..10, 12..14),
+                1
+            ),
+            afterEdit
+        )
 
-            assertEquals(
-                expected = null to TextRange(start = 8, end = 11),
-                actual = viewModel.state.value.find to viewModel.buffer.selection
-            )
-        }
+        assertEquals(
+            null to TextRange(8, 11),
+            viewModel.state.value.find to viewModel.buffer.selection
+        )
+    }
 
     // The code review of 2026-12-11: kept by its index, the current match became an earlier one.
     @Test
     fun `text typed above the current match keeps that match current`() = runEditorTest {
-        open(path = AREPAS)
-        type(text = "foo bar foo baz foo")
-        viewModel.onIntent(intent = EditorIntent.OnFindOpen)
-        viewModel.onIntent(intent = EditorIntent.OnFindQueryChange(query = "foo"))
-        viewModel.onIntent(intent = EditorIntent.OnFindNext)
-        viewModel.onIntent(intent = EditorIntent.OnFindNext)
+        open(AREPAS)
+        type("foo bar foo baz foo")
+        viewModel.onIntent(EditorIntent.OnFindOpen)
+        viewModel.onIntent(EditorIntent.OnFindQueryChange("foo"))
+        viewModel.onIntent(EditorIntent.OnFindNext)
+        viewModel.onIntent(EditorIntent.OnFindNext)
 
-        type(text = "foo foo bar foo baz foo")
+        type("foo foo bar foo baz foo")
 
         assertEquals(
-            expected = 20..22,
-            actual = viewModel.state.value.find?.run {
+            20..22,
+            viewModel.state.value.find?.run {
                 current?.let {
                     matches[it]
                 }
@@ -99,174 +99,173 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
     @Test
     fun `a query that is not in the note has no current match`() = runEditorTest {
-        open(path = AREPAS)
+        open(AREPAS)
 
-        viewModel.onIntent(intent = EditorIntent.OnFindOpen)
-        viewModel.onIntent(intent = EditorIntent.OnFindQueryChange(query = "pizza"))
-        viewModel.onIntent(intent = EditorIntent.OnFindNext)
+        viewModel.onIntent(EditorIntent.OnFindOpen)
+        viewModel.onIntent(EditorIntent.OnFindQueryChange("pizza"))
+        viewModel.onIntent(EditorIntent.OnFindNext)
 
         assertEquals(
-            expected = FindState(query = "pizza", matches = emptyList(), current = null),
-            actual = viewModel.state.value.find
+            FindState("pizza", emptyList(), null),
+            viewModel.state.value.find
         )
     }
 
     @Test
     fun `clicking a task checks it in the text, which is saved like any edit`() = runEditorTest {
-        putOnDisk(path = TASKS, text = TASKS_TEXT)
+        putOnDisk(TASKS, TASKS_TEXT)
 
-        open(path = TASKS)
+        open(TASKS)
 
         val flour = viewModel.buffer.text.indexOf(string = "[ ] Buy flour") + 1
 
-        viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = flour))
+        viewModel.onIntent(EditorIntent.OnTaskToggle(flour))
         Snapshot.sendApplyNotifications()
-        advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
+        advanceTimeBy(TWO_SECONDS_MILLIS)
         runCurrent()
 
         assertEquals(
-            expected = "- [x] Buy flour\n- [x] Soak beans\n",
-            actual = store.texts.getValue(TASKS)
+            "- [x] Buy flour\n- [x] Soak beans\n",
+            store.texts.getValue(TASKS)
         )
     }
 
     @Test
     fun `mod+enter toggles the task on the cursor line`() = runEditorTest {
-        putOnDisk(path = TASKS, text = TASKS_TEXT)
+        putOnDisk(TASKS, TASKS_TEXT)
 
-        open(path = TASKS)
+        open(TASKS)
 
-        viewModel.buffer.edit { selection = TextRange(index = length - 2) }
+        viewModel.buffer.edit { selection = TextRange(length - 2) }
 
-        viewModel.onIntent(intent = EditorIntent.OnTaskToggleShortcut)
+        viewModel.onIntent(EditorIntent.OnTaskToggleShortcut)
 
         assertEquals(
-            expected = "- [ ] Buy flour\n- [ ] Soak beans\n",
-            actual = viewModel.buffer.text.toString()
+            "- [ ] Buy flour\n- [ ] Soak beans\n",
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
     fun `a click on what is no longer a task changes nothing`() = runEditorTest {
-        putOnDisk(path = TASKS, text = TASKS_TEXT)
+        putOnDisk(TASKS, TASKS_TEXT)
 
-        open(path = TASKS)
+        open(TASKS)
 
-        viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = 0))
-        viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = TASKS_TEXT.length + 5))
+        viewModel.onIntent(EditorIntent.OnTaskToggle(0))
+        viewModel.onIntent(EditorIntent.OnTaskToggle(TASKS_TEXT.length + 5))
 
         assertEquals(
-            expected = TASKS_TEXT,
-            actual = viewModel.buffer.text.toString()
+            TASKS_TEXT,
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
-    fun `a click on a space or an x that is no task's box, or on a task in code, changes nothing`() =
-        runEditorTest {
-            val text = "- [ ] Buy flour\n```\n- [ ] Not a task\n```\nfix\n"
-            putOnDisk(path = TASKS, text = text)
+    fun `a click on a space or an x that is no task's box, or on a task in code, changes nothing`() = runEditorTest {
+        val text = "- [ ] Buy flour\n```\n- [ ] Not a task\n```\nfix\n"
+        putOnDisk(TASKS, text)
 
-            open(path = TASKS)
+        open(TASKS)
 
-            listOf(" flour", "[ ] Not", "x\n").forEach {
-                val index = text.indexOf(string = it) + if (it.startsWith(prefix = "[")) 1 else 0
-                viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = index))
-            }
-
-            assertEquals(
-                expected = text,
-                actual = viewModel.buffer.text.toString()
-            )
+        listOf(" flour", "[ ] Not", "x\n").forEach {
+            val index = text.indexOf(string = it) + if (it.startsWith("[")) 1 else 0
+            viewModel.onIntent(EditorIntent.OnTaskToggle(index))
         }
+
+        assertEquals(
+            text,
+            viewModel.buffer.text.toString()
+        )
+    }
 
     @Test
     fun `a toolbar action formats the selection as one edit, saved like typing, and gives the text the keyboard`() =
         runEditorTest {
             val effects = collectEffects()
 
-            putOnDisk(path = TASKS, text = TASKS_TEXT)
+            putOnDisk(TASKS, TASKS_TEXT)
 
-            open(path = TASKS)
-            val flour = TASKS_TEXT.indexOf(string = "flour")
+            open(TASKS)
+            val flour = TASKS_TEXT.indexOf("flour")
 
             viewModel.buffer.edit {
                 selection = TextRange(
-                    start = flour,
-                    end = flour + "flour".length
+                    flour,
+                    flour + "flour".length
                 )
             }
 
             viewModel.onIntent(
-                intent = EditorIntent.OnFormat(
-                    action = FormatAction.Bold(placeholder = "bold text")
+                EditorIntent.OnFormat(
+                    FormatAction.Bold("bold text")
                 )
             )
 
             runCurrent()
             val selected = viewModel.buffer.selection
             Snapshot.sendApplyNotifications()
-            advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
+            advanceTimeBy(TWO_SECONDS_MILLIS)
             runCurrent()
 
             assertEquals(
-                expected = Triple(
+                Triple(
                     "- [ ] Buy **flour**\n- [x] Soak beans\n",
                     TextRange(
-                        start = flour + 2,
-                        end = flour + 2 + "flour".length
+                        flour + 2,
+                        flour + 2 + "flour".length
                     ),
                     listOf<EditorEffect>(EditorEffect.FocusText)
                 ),
-                actual = Triple(store.texts.getValue(TASKS), selected, effects.toList())
+                Triple(store.texts.getValue(TASKS), selected, effects.toList())
             )
         }
 
     @Test
     fun `the selection is kept while the quick switcher picks a note, which links it, or comes back on closing`() =
         runEditorTest {
-            putOnDisk(path = TASKS, text = TASKS_TEXT)
+            putOnDisk(TASKS, TASKS_TEXT)
 
-            open(path = TASKS)
-            val flour = TASKS_TEXT.indexOf(string = "flour")
+            open(TASKS)
+            val flour = TASKS_TEXT.indexOf("flour")
 
             val select = {
                 viewModel.buffer.edit {
                     selection = TextRange(
-                        start = flour,
-                        end = flour + "flour".length
+                        flour,
+                        flour + "flour".length
                     )
                 }
             }
 
             // The palette takes the keyboard, and the text field drops its selection.
             val pickerTakesFocus = {
-                viewModel.buffer.edit { selection = TextRange(index = 0) }
+                viewModel.buffer.edit { selection = TextRange(0) }
             }
 
             select()
-            viewModel.onIntent(intent = EditorIntent.OnNoteLinkRequest)
+            viewModel.onIntent(EditorIntent.OnNoteLinkRequest)
             pickerTakesFocus()
-            viewModel.onIntent(intent = EditorIntent.OnPickerDismissed)
+            viewModel.onIntent(EditorIntent.OnPickerDismissed)
             val restored = viewModel.buffer.selection
-            viewModel.onIntent(intent = EditorIntent.OnNoteLinkRequest)
+            viewModel.onIntent(EditorIntent.OnNoteLinkRequest)
             pickerTakesFocus()
 
             val link = FormatAction.NoteLink(
-                target = "Flour",
-                path = RelativePath(value = "Flour.md"),
-                source = viewModel.state.value.notePath
+                "Flour",
+                RelativePath("Flour.md"),
+                viewModel.state.value.notePath
             )
 
-            viewModel.onIntent(intent = EditorIntent.OnNotePicked(link = link))
+            viewModel.onIntent(EditorIntent.OnNotePicked(link))
 
             assertEquals(
-                expected = TextRange(
+                TextRange(
                     start = flour,
                     end = flour + "flour".length
                 ) to
                     "- [ ] Buy [[Flour|flour]]\n- [x] Soak beans\n",
-                actual = restored to viewModel.buffer.text.toString()
+                restored to viewModel.buffer.text.toString()
             )
         }
 
@@ -275,85 +274,84 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         runEditorTest {
             val effects = collectEffects()
 
-            putOnDisk(path = TASKS, text = TASKS_TEXT)
+            putOnDisk(TASKS, TASKS_TEXT)
 
-            open(path = TASKS)
-            val flour = TASKS_TEXT.indexOf(string = "flour")
+            open(TASKS)
+            val flour = TASKS_TEXT.indexOf("flour")
 
             viewModel.buffer.edit {
                 selection = TextRange(
-                    start = flour,
-                    end = flour + "flour".length
+                    flour,
+                    flour + "flour".length
                 )
             }
 
-            viewModel.onIntent(intent = EditorIntent.OnTagRequest)
+            viewModel.onIntent(EditorIntent.OnTagRequest)
             runCurrent()
 
-            viewModel.buffer.edit { selection = TextRange(index = 0) }
+            viewModel.buffer.edit { selection = TextRange(0) }
 
             viewModel.onIntent(
-                intent = EditorIntent.OnFormat(action = FormatAction.Tag(name = "flour"))
+                EditorIntent.OnFormat(FormatAction.Tag("flour"))
             )
 
             runCurrent()
 
             assertEquals(
-                expected =
                 EditorEffect.RequestTag(query = "flour") to
                     "- [ ] Buy #flour \n- [x] Soak beans\n",
-                actual = effects.first() to viewModel.buffer.text.toString()
+                effects.first() to viewModel.buffer.text.toString()
             )
         }
 
     @Test
     fun `list keys edit the list at the cursor in edit mode`() = runEditorTest {
-        putOnDisk(path = TASKS, text = TASKS_TEXT)
+        putOnDisk(TASKS, TASKS_TEXT)
 
-        open(path = TASKS)
+        open(TASKS)
 
-        viewModel.buffer.edit { selection = TextRange(index = TASKS_TEXT.indexOf(char = '\n')) }
+        viewModel.buffer.edit { selection = TextRange(TASKS_TEXT.indexOf('\n')) }
 
-        viewModel.onIntent(intent = EditorIntent.OnListKey(action = ListAction.NEW_ITEM))
+        viewModel.onIntent(EditorIntent.OnListKey(ListAction.NEW_ITEM))
 
         assertEquals(
-            expected = "- [ ] Buy flour\n- [ ] \n- [x] Soak beans\n",
-            actual = viewModel.buffer.text.toString()
+            "- [ ] Buy flour\n- [ ] \n- [x] Soak beans\n",
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
     fun `a tag clicked in read mode asks to search it`() = runEditorTest {
         val effects = collectEffects()
-        open(path = AREPAS)
+        open(AREPAS)
 
-        viewModel.onIntent(intent = EditorIntent.OnTagClick(tag = "recipe/venezuelan"))
+        viewModel.onIntent(EditorIntent.OnTagClick("recipe/venezuelan"))
         runCurrent()
 
         assertEquals(
-            expected = listOf<EditorEffect>(EditorEffect.SearchTag(tag = "recipe/venezuelan")),
-            actual = effects
+            listOf<EditorEffect>(EditorEffect.SearchTag("recipe/venezuelan")),
+            effects
         )
     }
 
     @Test
     fun `a link clicked in read mode asks to open its note from the open one`() = runEditorTest {
         val effects = collectEffects()
-        open(path = AREPAS)
+        open(AREPAS)
 
         viewModel.onIntent(
-            intent = EditorIntent.OnLinkClick(
-                link = ReadLink.Note(target = "Welcome", kind = LinkKind.WIKI)
+            EditorIntent.OnLinkClick(
+                ReadLink.Note("Welcome", LinkKind.WIKI)
             )
         )
 
         runCurrent()
 
         assertEquals(
-            expected = listOf<EditorEffect>(
-                EditorEffect.OpenLink(source = AREPAS, target = "Welcome", kind = LinkKind.WIKI)
+            listOf<EditorEffect>(
+                EditorEffect.OpenLink(AREPAS, "Welcome", LinkKind.WIKI)
             ),
-            actual = effects
+            effects
         )
     }
 }

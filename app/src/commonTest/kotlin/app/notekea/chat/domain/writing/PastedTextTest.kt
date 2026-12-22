@@ -21,7 +21,7 @@ class PastedTextTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Martell\n\nTriptico\nCatalogo floral",
                 "Martell",
                 null,
@@ -30,7 +30,7 @@ class PastedTextTest {
                 null,
                 "Martell"
             ),
-            actual = requests.map { PastedText.of(request = it) }
+            requests.map { PastedText.of(it) }
         )
     }
 
@@ -49,14 +49,14 @@ class PastedTextTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Crea una nota del archivo adjunto",
                 "Haz tarjetas de la nota Arepas\nguárdalas en la carpeta Recetas",
                 "crea una carpeta\nsky",
                 "haz tarjetas\nsí",
                 "guárdalas en una nota nueva\ncréala\nen Recipes\nIdeas"
             ),
-            actual = requests.map { PastedText.wordsOf(request = it) }
+            requests.map { PastedText.wordsOf(it) }
         )
     }
 }

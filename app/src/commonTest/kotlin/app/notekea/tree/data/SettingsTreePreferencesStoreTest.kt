@@ -14,119 +14,118 @@ class SettingsTreePreferencesStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsTreePreferencesStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `each vault remembers its own expanded folders and the sort is shared`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val notes = TreePreferences(
-            expandedFolders = setOf(path("Projects"), path("Projects/Garden")),
-            sort = TreeSort.MODIFIED
+            setOf(path("Projects"), path("Projects/Garden")),
+            TreeSort.MODIFIED
         )
 
-        store.write(vaultPath = NOTES, preferences = notes)
+        store.write(NOTES, notes)
 
         store.write(
-            vaultPath = WORK,
-            preferences = TreePreferences(
-                expandedFolders = setOf(path("Clients")),
-                sort = TreeSort.MODIFIED
+            WORK,
+            TreePreferences(
+                setOf(path("Clients")),
+                TreeSort.MODIFIED
             )
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 notes,
-                TreePreferences(expandedFolders = setOf(path("Clients")), sort = TreeSort.MODIFIED)
+                TreePreferences(setOf(path("Clients")), TreeSort.MODIFIED)
             ),
-            actual = listOf(store.read(vaultPath = NOTES), store.read(vaultPath = WORK))
+            listOf(store.read(NOTES), store.read(WORK))
         )
     }
 
     @Test
     fun `a vault never seen starts collapsed and sorted by name`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         assertEquals(
-            expected = TreePreferences.DEFAULT,
-            actual = store.read(vaultPath = NOTES)
+            TreePreferences.DEFAULT,
+            store.read(NOTES)
         )
     }
 
     @Test
     fun `collapsing everything removes the key and an unknown sort falls back to name`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         store.write(
-            vaultPath = NOTES,
-            preferences = TreePreferences(
-                expandedFolders = setOf(path("Projects")),
-                sort = TreeSort.NAME
+            NOTES,
+            TreePreferences(
+                setOf(path("Projects")),
+                TreeSort.NAME
             )
         )
 
-        store.write(vaultPath = NOTES, preferences = TreePreferences.DEFAULT)
+        store.write(NOTES, TreePreferences.DEFAULT)
 
-        settings.putString(key = "tree.sort", value = "SIZE")
+        settings.putString("tree.sort", "SIZE")
 
         assertEquals(
-            expected = setOf("tree.sort", "tree.sidebar.width", "tree.sidebar.collapsed"),
-            actual = settings.keys
+            setOf("tree.sort", "tree.sidebar.width", "tree.sidebar.collapsed"),
+            settings.keys
         )
 
         assertEquals(
-            expected = TreePreferences.DEFAULT,
-            actual = store.read(vaultPath = NOTES)
+            TreePreferences.DEFAULT,
+            store.read(NOTES)
         )
     }
 
     @Test
-    fun `the vault key is a stable FNV-1a hash of its path`() = runTest(context = testDispatcher) {
+    fun `the vault key is a stable FNV-1a hash of its path`() = runTest(testDispatcher) {
         store.write(
-            vaultPath = "a",
-            preferences = TreePreferences(expandedFolders = setOf(path("x")), sort = TreeSort.NAME)
+            "a",
+            TreePreferences(setOf(path("x")), TreeSort.NAME)
         )
 
         assertEquals(
-            expected = setOf(
+            setOf(
                 "tree.af63dc4c8601ec8c.expanded",
                 "tree.sort",
                 "tree.sidebar.width",
                 "tree.sidebar.collapsed"
             ),
-            actual = settings.keys
+            settings.keys
         )
     }
 
     @Test
-    fun `the sidebar width and visibility are kept, and a width out of bounds is clamped`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            store.write(
-                vaultPath = NOTES,
-                preferences = TreePreferences.DEFAULT.copy(
-                    sidebarWidthDp = 320,
-                    isSidebarCollapsed = true
-                )
+    fun `the sidebar width and visibility are kept, and a width out of bounds is clamped`() = runTest(
+        testDispatcher
+    ) {
+        store.write(
+            NOTES,
+            TreePreferences.DEFAULT.copy(
+                sidebarWidthDp = 320,
+                isSidebarCollapsed = true
             )
+        )
 
-            val kept = store.read(vaultPath = WORK)
+        val kept = store.read(WORK)
 
-            settings.putInt(key = "tree.sidebar.width", value = 5_000)
+        settings.putInt("tree.sidebar.width", 5_000)
 
-            assertEquals(
-                expected = listOf(320 to true, TreePreferences.MAX_SIDEBAR_WIDTH_DP to true),
-                actual = listOf(kept, store.read(vaultPath = NOTES)).map {
-                    it.sidebarWidthDp to it.isSidebarCollapsed
-                }
-            )
-        }
+        assertEquals(
+            listOf(320 to true, TreePreferences.MAX_SIDEBAR_WIDTH_DP to true),
+            listOf(kept, store.read(NOTES)).map {
+                it.sidebarWidthDp to it.isSidebarCollapsed
+            }
+        )
+    }
 
-    private fun path(value: String): RelativePath = RelativePath(value = value)
+    private fun path(value: String): RelativePath = RelativePath(value)
 
     companion object {
         private const val NOTES = "/home/ana/Notes"

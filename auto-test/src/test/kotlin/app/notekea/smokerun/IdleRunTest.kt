@@ -13,27 +13,27 @@ import kotlin.test.Test
 class IdleRunTest {
     @Test
     fun `memory comes back after notes close and stays put while the app is idle`() = smokeRun(
-        name = RUN
+        RUN
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        NOTES.forEach { (name, text) -> openNote(name = name, shownText = text) }
+        NOTES.forEach { (name, text) -> openNote(name, text) }
 
-        SmokeRunReport.sample(run = RUN, moment = "notes-open")
+        SmokeRunReport.sample(RUN, "notes-open")
 
-        repeat(times = NOTES.size) { pressShortcut(key = Key.W) }
+        repeat(NOTES.size) { pressShortcut(Key.W) }
 
         waitForIdle()
 
-        SmokeRunReport.sample(run = RUN, moment = "notes-closed")
+        SmokeRunReport.sample(RUN, "notes-closed")
 
         val idle = SmokeRunReport.idleSeconds
 
         if (idle > 0) {
             Thread.sleep(minOf(idle, MINUTE) * MILLIS)
-            SmokeRunReport.sample(run = RUN, moment = "idle-1min")
+            SmokeRunReport.sample(RUN, "idle-1min")
             Thread.sleep((idle - MINUTE).coerceAtLeast(minimumValue = 0) * MILLIS)
-            SmokeRunReport.sample(run = RUN, moment = "idle-${idle}s")
+            SmokeRunReport.sample(RUN, "idle-${idle}s")
         }
     }
 

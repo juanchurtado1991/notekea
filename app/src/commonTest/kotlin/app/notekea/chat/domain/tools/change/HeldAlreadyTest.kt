@@ -15,15 +15,15 @@ import kotlin.test.assertEquals
 class HeldAlreadyTest {
     private val sapiens = entry(path = "Books/Sapiens.md").copy(
         metadata = NoteMetadata.NONE.copy(
-            tags = listOf("history"),
+            listOf("history"),
             properties = listOf(
                 NoteProperty(
-                    key = "finished",
-                    value = PropertyValue.Checkbox(isChecked = true)
+                    "finished",
+                    PropertyValue.Checkbox(true)
                 ),
                 NoteProperty(
-                    key = "rating",
-                    value = PropertyValue.Number(text = "5")
+                    "rating",
+                    PropertyValue.Number("5")
                 )
             )
         )
@@ -31,45 +31,44 @@ class HeldAlreadyTest {
 
     private suspend fun isAdded(tool: ChangeTool, arguments: Map<String, String>): Boolean {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(sapiens, entry(path = "Books/Dune.md")),
-            task = "mark sapiens and dune finished true, rating 5 or rating 4, tag them history or favorite",
-            openNote = null
+            VAULT,
+            listOf(sapiens, entry("Books/Dune.md")),
+            "mark sapiens and dune finished true, rating 5 or rating 4, tag them history or favorite",
+            null
         )
 
         tool.run(
-            call = ToolCall(name = tool.name, arguments = arguments),
-            context = context
+            ToolCall(tool.name, arguments),
+            context
         )
 
         return context.work.changes.isNotEmpty()
     }
 
     @Test
-    fun `a property or a tag the notes hold is not added, another value, or one a note lacks, is`() =
-        runTest {
-            val values = listOf(
-                Triple("Books/Sapiens", "finished", "true"),
-                Triple("Books/Sapiens", "rating", "5"),
-                Triple("Books/Sapiens", "rating", "4"),
-                Triple("Books/Sapiens\nBooks/Dune", "finished", "true")
-            ).map { (notes, property, value) ->
-                isAdded(
-                    tool = ChangeTools.setProperty,
-                    arguments = mapOf("notes" to notes, "property" to property, "value" to value)
-                )
-            }
-
-            val tags = listOf("history", "favorite").map { tag ->
-                isAdded(
-                    tool = ChangeTools.addTag,
-                    arguments = mapOf("notes" to "Books/Sapiens", "tag" to tag)
-                )
-            }
-
-            assertEquals(
-                expected = listOf(false, false, true, true, false, true),
-                actual = values + tags
+    fun `a property or a tag the notes hold is not added, another value, or one a note lacks, is`() = runTest {
+        val values = listOf(
+            Triple("Books/Sapiens", "finished", "true"),
+            Triple("Books/Sapiens", "rating", "5"),
+            Triple("Books/Sapiens", "rating", "4"),
+            Triple("Books/Sapiens\nBooks/Dune", "finished", "true")
+        ).map { (notes, property, value) ->
+            isAdded(
+                ChangeTools.setProperty,
+                mapOf("notes" to notes, "property" to property, "value" to value)
             )
         }
+
+        val tags = listOf("history", "favorite").map { tag ->
+            isAdded(
+                ChangeTools.addTag,
+                mapOf("notes" to "Books/Sapiens", "tag" to tag)
+            )
+        }
+
+        assertEquals(
+            listOf(false, false, true, true, false, true),
+            values + tags
+        )
+    }
 }

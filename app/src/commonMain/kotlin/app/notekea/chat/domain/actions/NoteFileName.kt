@@ -22,9 +22,9 @@ object NoteFileName {
      */
     fun renamed(title: String): String {
         val trimmed = title.trim()
-        val isMarkdown = trimmed.endsWith(suffix = MARKDOWN, ignoreCase = true)
-        val name = if (isMarkdown) trimmed.dropLast(n = MARKDOWN.length) else trimmed
-        return of(title = name)
+        val isMarkdown = trimmed.endsWith(MARKDOWN, true)
+        val name = if (isMarkdown) trimmed.dropLast(MARKDOWN.length) else trimmed
+        return of(name)
     }
 
     private const val MARKDOWN = ".md"

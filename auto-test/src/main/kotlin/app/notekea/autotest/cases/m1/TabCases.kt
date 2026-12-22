@@ -34,8 +34,8 @@ fun SuiteBuilder.tabCases() {
 
 private fun SuiteBuilder.toolRail() {
     automated(
-        id = "1.11-01",
-        title = "The tool rail stays, and every icon works with the sidebar hidden"
+        "1.11-01",
+        "The tool rail stays, and every icon works with the sidebar hidden"
     ) {
         openPlayground()
 
@@ -46,139 +46,138 @@ private fun SuiteBuilder.toolRail() {
             "Side panel",
             "Open another vault",
             "Settings"
-        )
-            .forEach { expectIcon(label = it) }
+        ).forEach { expectIcon(it) }
 
-        clickIcon(label = "Minimize sidebar")
-        expectNoText(text = "Recipes")
-        clickIcon(label = "Search notes")
-        expectText(text = "Find a note by name or alias")
-        press(key = Key.Escape)
-        clickIcon(label = "Files")
-        expectText(text = "Recipes")
+        clickIcon("Minimize sidebar")
+        expectNoText("Recipes")
+        clickIcon("Search notes")
+        expectText("Find a note by name or alias")
+        press(Key.Escape)
+        clickIcon("Files")
+        expectText("Recipes")
     }
 }
 
 private fun SuiteBuilder.sidebarHeader() {
     automated(
-        id = "1.11-02",
-        title = "Expand all and Collapse all, and the open folders after a relaunch"
+        "1.11-02",
+        "Expand all and Collapse all, and the open folders after a relaunch"
     ) {
         openPlayground()
-        clickIcon(label = "Expand all folders")
-        expectText(text = NESTED_NOTE)
-        clickIcon(label = "Collapse all folders")
-        expectNoText(text = NESTED_NOTE)
-        clickIcon(label = "Expand all folders")
-        expectText(text = NESTED_NOTE)
+        clickIcon("Expand all folders")
+        expectText(NESTED_NOTE)
+        clickIcon("Collapse all folders")
+        expectNoText(NESTED_NOTE)
+        clickIcon("Expand all folders")
+        expectText(NESTED_NOTE)
         relaunch()
-        expectText(text = NESTED_NOTE)
+        expectText(NESTED_NOTE)
     }
 }
 
 private fun SuiteBuilder.clicksOpenTabs() {
     automated(
-        id = "1.11-03",
-        title = "Each click in the tree opens a tab, or goes to the open one"
+        "1.11-03",
+        "Each click in the tree opens a tab, or goes to the open one"
     ) {
         openPlayground()
 
-        clickInTree(text = WELCOME)
-        clickInTree(text = "Recipes")
-        clickInTree(text = "Arepas")
-        clickInTree(text = "Editor")
-        clickInTree(text = WELCOME)
+        clickInTree(WELCOME)
+        clickInTree("Recipes")
+        clickInTree("Arepas")
+        clickInTree("Editor")
+        clickInTree(WELCOME)
 
-        listOf(WELCOME, "Arepas", "Editor").forEach { tab(name = it) }
+        listOf(WELCOME, "Arepas", "Editor").forEach { tab(it) }
 
-        expectTabOrder(names = listOf(WELCOME, "Recipes", "Arepas", "Editor"))
+        expectTabOrder(listOf(WELCOME, "Recipes", "Arepas", "Editor"))
 
         if (tabsShowing(name = WELCOME).size != 1) {
-            throw CaseFailure(message = "expected one Welcome tab")
+            throw CaseFailure("expected one Welcome tab")
         }
     }
 }
 
 private fun SuiteBuilder.tabsBehind() {
     automated(
-        id = "1.11-04",
-        title = "The middle button opens a tab behind the shown one; Mod+click only chooses the note"
+        "1.11-04",
+        "The middle button opens a tab behind the shown one; Mod+click only chooses the note"
     ) {
         openPlayground()
-        clickInTree(text = WELCOME)
-        expandInTree(name = "Recipes")
-        clickInTree(text = WELCOME)
+        clickInTree(WELCOME)
+        expandInTree("Recipes")
+        clickInTree(WELCOME)
         // Mod+click chooses several notes, as a file explorer does (2026-12-14): no tab.
-        modClick(node = treeRow(text = "Pasta e fagioli"))
-        expectNoTab(name = "Pasta e fagioli")
-        middleClick(node = treeRow(text = "Café con leche"))
-        tab(name = "Café con leche")
-        expectShown(text = WELCOME_TEXT)
-        expectNoText(text = PASTA_TEXT, substring = true)
-        expectNoText(text = CAFE_TEXT, substring = true)
+        modClick(treeRow("Pasta e fagioli"))
+        expectNoTab("Pasta e fagioli")
+        middleClick(treeRow("Café con leche"))
+        tab("Café con leche")
+        expectShown(WELCOME_TEXT)
+        expectNoText(PASTA_TEXT, true)
+        expectNoText(CAFE_TEXT, true)
     }
 }
 
 private fun SuiteBuilder.closingTabs() {
     automated(
-        id = "1.11-05",
-        title = "Closing tabs with ✕, the middle button, Mod+W and Close other tabs"
+        "1.11-05",
+        "Closing tabs with ✕, the middle button, Mod+W and Close other tabs"
     ) {
         openPlayground()
 
-        clickInTree(text = "Recipes")
+        clickInTree("Recipes")
 
         listOf("Arepas", "Café con leche", "Pasta e fagioli", WELCOME).forEach {
-            clickInTree(text = it)
+            clickInTree(it)
         }
 
-        closeTabWithX(name = "Arepas")
-        expectNoTab(name = "Arepas")
-        middleClick(node = tab(name = "Café con leche"))
-        expectNoTab(name = "Café con leche")
-        pressInWindow(shortcut = Mod + Key.W)
-        expectNoTab(name = WELCOME)
-        clickInTree(text = "Arepas")
-        rightClickTab(name = "Arepas")
-        click(text = "Close other tabs")
-        expectNoTab(name = "Pasta e fagioli")
-        pressInWindow(shortcut = Mod + Key.W)
-        expectText(text = "No open tabs")
+        closeTabWithX("Arepas")
+        expectNoTab("Arepas")
+        middleClick(tab("Café con leche"))
+        expectNoTab("Café con leche")
+        pressInWindow(Mod + Key.W)
+        expectNoTab(WELCOME)
+        clickInTree("Arepas")
+        rightClickTab("Arepas")
+        click("Close other tabs")
+        expectNoTab("Pasta e fagioli")
+        pressInWindow(Mod + Key.W)
+        expectText("No open tabs")
 
         listOf("Find a note", "New note", "Today’s note", "Search in notes").forEach {
-            expectText(text = it)
+            expectText(it)
         }
     }
 }
 
 private fun SuiteBuilder.tabShortcuts() {
-    automated(id = "1.11-06", title = "Ctrl+Tab and Mod+1…9 move between tabs, also while typing") {
+    automated("1.11-06", "Ctrl+Tab and Mod+1…9 move between tabs, also while typing") {
         openPlayground()
 
-        expandInTree(name = "Recipes")
+        expandInTree("Recipes")
 
         listOf(WELCOME, "Arepas", "Café con leche", "Pasta e fagioli").forEach {
-            clickInTree(text = it)
+            clickInTree(it)
         }
 
-        pressInWindow(shortcut = Ctrl + Key.Tab)
-        expectShown(text = WELCOME_TEXT)
-        pressInWindow(shortcut = Ctrl + Shift + Key.Tab)
-        expectShown(text = PASTA_TEXT)
-        pressInWindow(shortcut = Mod + Key.Two)
-        expectShown(text = AREPAS_FLOUR)
-        pressInWindow(shortcut = Mod + Key.Nine)
-        expectShown(text = PASTA_TEXT)
-        noteText(part = PASTA_TEXT).clickWhenStill()
-        press(shortcut = Ctrl + Key.Tab)
-        expectShown(text = WELCOME_TEXT)
+        pressInWindow(Ctrl + Key.Tab)
+        expectShown(WELCOME_TEXT)
+        pressInWindow(Ctrl + Shift + Key.Tab)
+        expectShown(PASTA_TEXT)
+        pressInWindow(Mod + Key.Two)
+        expectShown(AREPAS_FLOUR)
+        pressInWindow(Mod + Key.Nine)
+        expectShown(PASTA_TEXT)
+        noteText(PASTA_TEXT).clickWhenStill()
+        press(Ctrl + Key.Tab)
+        expectShown(WELCOME_TEXT)
     }
 }
 
 private fun CaseScope.expectIcon(label: String) {
     ui.waitUntil(timeoutMillis = 10_000) {
         ui
-            .onAllNodes(matcher = hasContentDescription(value = label))
+            .onAllNodes(hasContentDescription(label))
             .fetchSemanticsNodes()
             .isNotEmpty()
     }
@@ -188,7 +187,7 @@ private fun CaseScope.expectIcon(label: String) {
 internal fun CaseScope.expectShown(text: String) {
     ui.waitUntil(timeoutMillis = 10_000) {
         val nodes = ui.onAllNodes(
-            matcher = hasSetTextAction() and hasText(text = text, substring = true)
+            hasSetTextAction() and hasText(text, true)
         )
 
         val count = nodes.fetchSemanticsNodes().size

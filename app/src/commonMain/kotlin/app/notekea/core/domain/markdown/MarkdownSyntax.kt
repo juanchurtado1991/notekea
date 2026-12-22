@@ -87,29 +87,29 @@ object MarkdownSyntax {
      * the finders and the chat read a line alike.
      */
     const val QUOTE_PREFIX_PATTERN = "[ \\t]*(?:>[ \\t]*)*"
-    val QUOTE_PREFIX = Regex(pattern = "^$QUOTE_PREFIX_PATTERN")
+    val QUOTE_PREFIX = Regex("^$QUOTE_PREFIX_PATTERN")
 
     /**
      * A quote's marks as the views draw them, the editor's highlighting and the rendered list: up to three spaces, then
      * each `>` with at most one space between them and one after, as CommonMark reads a block quote.
      */
-    val QUOTE_MARKS = Regex(pattern = "^\\s{0,3}>(?:\\s?>)*\\s?")
+    val QUOTE_MARKS = Regex("^\\s{0,3}>(?:\\s?>)*\\s?")
 
     /** A callout's header where a quote's text starts, and the blanks after it: group 1 holds its tag (`[!tip]`). */
-    val CALLOUT_OPENING = Regex(pattern = "^($CALLOUT_TAG_PATTERN)[+-]?(?:[ \\t]+|$)")
+    val CALLOUT_OPENING = Regex("^($CALLOUT_TAG_PATTERN)[+-]?(?:[ \\t]+|$)")
 
     /** A list item's marker: `-`, `*` or `+`, or one to nine digits and `.` or `)`, as CommonMark reads it. */
     const val LIST_MARKER_PATTERN = "(?:[-*+]|\\d{1,9}[.)])"
 
     /** One to six `#` and a space or tab, opening the line: a heading. Group 1 holds its marks, group 2 its text. */
-    val HEADING = Regex(pattern = "^(#{1,6})[ \\t]+(.*)")
+    val HEADING = Regex("^(#{1,6})[ \\t]+(.*)")
 
     /**
      * A list item, also in a quote, and its marks as they show: group 1 holds its prefix ([QUOTE_PREFIX]), 2 its
      * marker, 3 the spaces or tabs after it and 4 a task's box with the spaces after it, when it has one.
      */
     val LIST_ITEM = Regex(
-        pattern = "^($QUOTE_PREFIX_PATTERN)($LIST_MARKER_PATTERN)([ \\t]+)(\\[[ xX]][ \\t]+)?"
+        "^($QUOTE_PREFIX_PATTERN)($LIST_MARKER_PATTERN)([ \\t]+)(\\[[ xX]][ \\t]+)?"
     )
 
     /**
@@ -117,25 +117,24 @@ object MarkdownSyntax {
      * `[X]` and a space or the line's end. Group 1 holds its state.
      */
     val TASK_LINE = Regex(
-        pattern = "^$QUOTE_PREFIX_PATTERN$LIST_MARKER_PATTERN[ \\t]+\\[([ xX])](?=[ \\t]|$)"
+        "^$QUOTE_PREFIX_PATTERN$LIST_MARKER_PATTERN[ \\t]+\\[([ xX])](?=[ \\t]|$)"
     )
 
     /** A thematic break (a rule): three or more `-`, `*` or `_` alone, spaces between them allowed. */
-    val RULE_LINE =
-        Regex(pattern = "^[ \\t]{0,3}(?:(?:-[ \\t]*){3,}|(?:\\*[ \\t]*){3,}|(?:_[ \\t]*){3,})$")
+    val RULE_LINE = Regex("^[ \\t]{0,3}(?:(?:-[ \\t]*){3,}|(?:\\*[ \\t]*){3,}|(?:_[ \\t]*){3,})$")
 
     /** The opening or closing line of a fenced code block: up to three spaces, then three or more ` or ~. */
-    val FENCE_LINE = Regex(pattern = "^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")
+    val FENCE_LINE = Regex("^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")
 
     /** A tag's name: letters, digits, `_`, `-` and `/`, not only digits. */
     const val TAG_NAME_PATTERN = "[\\p{L}\\p{N}_/-]*[\\p{L}_/-][\\p{L}\\p{N}_/-]*"
-    val TAG_NAME = Regex(pattern = TAG_NAME_PATTERN)
+    val TAG_NAME = Regex(TAG_NAME_PATTERN)
 
     /**
      * A `#tag` in text, its name in group 1: a `#` not after a letter, digit, `#`, `/`, `&`, `)`, `"`, `\` or `=`,
      * where it is the anchor of an address or a link's target rather than a tag.
      */
-    val TAG = Regex(pattern = "(?<![\\w#/&)\"\\\\=])#($TAG_NAME_PATTERN)")
+    val TAG = Regex("(?<![\\w#/&)\"\\\\=])#($TAG_NAME_PATTERN)")
 
     /**
      * A tag's name as it is written, with its mark or without: `#trip` and `trip` are both `trip`. With
@@ -144,29 +143,27 @@ object MarkdownSyntax {
     fun tagNameOf(written: String, isEveryMarkCut: Boolean = false): String = if (isEveryMarkCut) {
         written.trim { it == TAG_MARK_CHAR }
     } else {
-        written.removePrefix(prefix = TAG_MARK)
+        written.removePrefix(TAG_MARK)
     }
 
     /** Whether [word] is written as a tag: its mark, then a name (`#trip`; `#` alone is none). */
-    fun isTagWritten(word: String): Boolean =
-        word.length > TAG_MARK.length && word.startsWith(prefix = TAG_MARK)
+    fun isTagWritten(word: String): Boolean = word.length > TAG_MARK.length && word.startsWith(TAG_MARK)
 
     /** Whether [text] is the tag [name] alone, its mark written once, in any case (`#Flashcards`). */
     fun isOnlyTag(text: String, name: String): Boolean {
         val word = text.trim()
-        val isNamed = tagNameOf(written = word).equals(other = name, ignoreCase = true)
-        return isTagWritten(word = word) && isNamed
+        val isNamed = tagNameOf(written = word).equals(name, true)
+        return isTagWritten(word) && isNamed
     }
 
     /** Whether the tag [name] is [wanted] or nested under it (`flashcards/spanish`), whatever their case. */
-    fun isTagUnder(name: String, wanted: String): Boolean =
-        name.equals(other = wanted, ignoreCase = true) ||
-            name.startsWith(prefix = wanted + TAG_NEST, ignoreCase = true)
+    fun isTagUnder(name: String, wanted: String): Boolean = name.equals(wanted, true) ||
+        name.startsWith(wanted + TAG_NEST, true)
 
     /** [words] written alone, in any case and in no tag: "dune" in "Dune's", never in "#dune" nor in "dunes". */
     fun wordsAlone(words: String): Regex = Regex(
-        pattern = UNTAGGED_WORD_START + Regex.escape(literal = words) + WORD_END,
-        option = RegexOption.IGNORE_CASE
+        UNTAGGED_WORD_START + Regex.escape(words) + WORD_END,
+        RegexOption.IGNORE_CASE
     )
 
     /** Whether [text] opens a wiki link, closed or not (`see [[Garden plan`): what a model writes as a link. */

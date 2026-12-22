@@ -62,7 +62,7 @@ class EditorAttachments(
     suspend fun viewsOf(note: RelativePath, text: String): List<AttachmentView> {
         val current = ++reading
 
-        val views = viewsIn(note = note, text = text, chain = listOf(note))
+        val views = viewsIn(note, text, listOf(note))
 
         // Only the pictures this note shows stay decoded: the notes shown before keep nothing in memory. A reading
         // started meanwhile (the text changed again) prunes for itself.
@@ -80,11 +80,11 @@ class EditorAttachments(
         text: String,
         chain: List<RelativePath>
     ): List<AttachmentView> {
-        val embeds = embedFinder.embeds(text = text, includeNotes = true)
+        val embeds = embedFinder.embeds(text, true)
 
         if (embeds.isEmpty()) return emptyList()
 
-        val views = viewsAmong(files = vaultFiles(), embeds = embeds, note = note, chain = chain)
+        val views = viewsAmong(vaultFiles(), embeds, note, chain)
 
         // A file or note added, moved or renamed outside Notekea since the last listing is found by listing again once.
         val isAnyMissing = views.any {
@@ -93,10 +93,10 @@ class EditorAttachments(
 
         return if (isAnyMissing) {
             viewsAmong(
-                files = vaultFiles(refresh = true),
-                embeds = embeds,
-                note = note,
-                chain = chain
+                vaultFiles(true),
+                embeds,
+                note,
+                chain
             )
         } else {
             views
@@ -111,11 +111,11 @@ class EditorAttachments(
         chain: List<RelativePath>
     ): List<AttachmentView> {
         val resolver = AttachmentResolver(
-            files = files,
-            attachmentFolder = AttachmentFolder(setting = folderSetting).folderFor(note = note)
+            files,
+            AttachmentFolder(setting = folderSetting).folderFor(note)
         )
 
-        val notes = noteResolverOf(files = files)
+        val notes = noteResolverOf(files)
 
         return embeds.mapNotNull { embed ->
             // A note embedded inside a sentence stays a link, so only notes on their own line are read.
@@ -123,19 +123,19 @@ class EditorAttachments(
                 return@mapNotNull embed.takeIf { it.isOwnLine }?.let { noteView(it, notes, chain) }
             }
 
-            YouTubeLinks.idOf(url = embed.target)?.let {
+            YouTubeLinks.idOf(embed.target)?.let {
                 return@mapNotNull AttachmentView(
-                    embed = embed,
-                    kind = AttachmentKind.YOUTUBE,
-                    path = null,
+                    embed,
+                    AttachmentKind.YOUTUBE,
+                    null,
                     youTubeId = it,
-                    image = youTubePictureOf(id = it)
+                    image = youTubePictureOf(it)
                 )
             }
 
             fileView(
-                embed = embed,
-                path = resolver.resolve(embed = embed, note = note)
+                embed,
+                resolver.resolve(embed, note)
             )
         }
     }
@@ -151,15 +151,15 @@ class EditorAttachments(
 
     /** A file [embed] found at [path] (null when missing), with its picture read when it is an image. */
     private suspend fun fileView(embed: Embed, path: RelativePath?): AttachmentView {
-        val kind = AttachmentKind.of(name = path?.name ?: embed.target)
+        val kind = AttachmentKind.of(path?.name ?: embed.target)
 
         val image = when {
             path == null -> null
 
-            kind == AttachmentKind.IMAGE -> imageOf(path = path)
+            kind == AttachmentKind.IMAGE -> imageOf(path)
 
             // A PDF's first page and a video's frame, once made ([makePosters]); the card shows without it until then.
-            else -> images[path]?.also { images[path] = it.copy(reading = reading) }?.image
+            else -> images[path]?.also { images[path] = it.copy(reading) }?.image
         }
 
         val location = path
@@ -167,7 +167,7 @@ class EditorAttachments(
             ?.let { "$vaultPath${RelativePath.SEPARATOR}${it.value}" }
 
         return AttachmentView(
-            embed = embed,
+            embed,
             path = path,
             kind = kind,
             image = image,
@@ -188,14 +188,14 @@ class EditorAttachments(
         notes: LinkResolver,
         chain: List<RelativePath>
     ): AttachmentView? {
-        val name = MarkdownPatterns.noteOfTarget(target = embed.target)
+        val name = MarkdownPatterns.noteOfTarget(embed.target)
         if (name.isBlank()) return null
 
-        val view = AttachmentView(embed = embed, kind = AttachmentKind.NOTE, path = null)
+        val view = AttachmentView(embed, AttachmentKind.NOTE, null)
 
         val path = notes.closestWiki(
-            target = name,
-            source = chain.last()
+            name,
+            chain.last()
         )
             ?: return view.copy(problem = EmbedProblem.MISSING_NOTE)
 
@@ -209,24 +209,24 @@ class EditorAttachments(
             return view.copy(path = path, problem = problem)
         }
 
-        val bytes = attachmentStore.read(vaultPath = vaultPath, path = path).valueOrNull()
+        val bytes = attachmentStore.read(vaultPath, path).valueOrNull()
             ?: return view.copy(problem = EmbedProblem.MISSING_NOTE)
 
-        val text = textOf(bytes = bytes) ?: return view.copy(
+        val text = textOf(bytes) ?: return view.copy(
             path = path,
             problem = EmbedProblem.UNREADABLE_NOTE
         )
 
-        val shown = embeddedNoteText.of(text = text, target = embed.target)
+        val shown = embeddedNoteText.of(text, embed.target)
             ?: return view.copy(path = path, problem = EmbedProblem.MISSING_SECTION)
 
         return view.copy(
             path = path,
             noteText = shown,
             nested = viewsIn(
-                note = path,
-                text = shown,
-                chain = chain + path
+                path,
+                shown,
+                chain + path
             )
         )
     }
@@ -250,9 +250,9 @@ class EditorAttachments(
         withDefaultWidth: Boolean = false
     ): Outcome<String, NotesError> = when (
         val attached = attachFile(
-            vaultPath = vaultPath,
-            note = note,
-            source = source
+            vaultPath,
+            note,
+            source
         )
     ) {
         is Outcome.Failure -> {
@@ -260,13 +260,12 @@ class EditorAttachments(
         }
 
         is Outcome.Success -> {
-            val shownWidth =
-                width ?: if (withDefaultWidth) defaultWidth(path = attached.value) else null
+            val shownWidth = width ?: if (withDefaultWidth) defaultWidth(attached.value) else null
 
             Outcome.Success(
-                value = EmbedText(files = vaultFiles(refresh = true)).of(
-                    path = attached.value,
-                    width = shownWidth
+                EmbedText(files = vaultFiles(true)).of(
+                    attached.value,
+                    shownWidth
                 )
             )
         }
@@ -277,22 +276,22 @@ class EditorAttachments(
             name = path.name
         ) == AttachmentKind.IMAGE
     ) {
-        imageOf(path = path)?.width?.coerceAtMost(maximumValue = DEFAULT_IMAGE_WIDTH)
+        imageOf(path)?.width?.coerceAtMost(maximumValue = DEFAULT_IMAGE_WIDTH)
     } else {
         null
     }
 
     /** The vault's files other than notes, listed again: one may have been added outside Notekea. */
-    suspend fun files(): List<RelativePath> = vaultFiles(refresh = true)
+    suspend fun files(): List<RelativePath> = vaultFiles(true)
 
     /** The embed of the vault's file [path], `![[name]]` or with its path when another file has its name. */
     suspend fun embedOf(path: RelativePath): String {
-        val embeds = EmbedText(files = vaultFiles())
-        return embeds.of(path = path)
+        val embeds = EmbedText(vaultFiles())
+        return embeds.of(path)
     }
 
     /** A pasted image, named as Obsidian names it. */
-    fun pastedImage(bytes: ByteArray): AttachmentSource = attachFile.pastedImage(bytes = bytes)
+    fun pastedImage(bytes: ByteArray): AttachmentSource = attachFile.pastedImage(bytes)
 
     /** Lists the vault's files again, and forgets the pictures, after the vault changed outside Notekea. */
     fun forgetFiles() {
@@ -302,11 +301,11 @@ class EditorAttachments(
 
     private suspend fun vaultFiles(refresh: Boolean = false): List<RelativePath> {
         if (refresh || files == null) {
-            folderSetting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath)
+            folderSetting = vaultSettingsReader.attachmentFolderPath(vaultPath)
 
             // A listing that failed says nothing about the vault: the last one stays, and the next reading tries again.
             attachmentStore
-                .files(vaultPath = vaultPath)
+                .files(vaultPath)
                 .valueOrNull()
                 ?.let { files = it }
         }
@@ -322,27 +321,25 @@ class EditorAttachments(
         val missing = views
             .flatMap {
                 listOf(it) + it.nested
-            }
-            .mapNotNull {
+            }.mapNotNull {
                 it.path?.takeIf { path ->
-                    it.image == null && FilePosters.has(path = path)
+                    it.image == null && FilePosters.has(path)
                 }
-            }
-            .distinct()
+            }.distinct()
             .filterNot {
                 it in images
             }
 
         missing.forEach { path ->
-            val poster = filePosters.of(vaultPath = vaultPath, path = path)
+            val poster = filePosters.of(vaultPath, path)
 
             images[path] = CachedImage(
-                reading = reading,
-                image = poster?.let {
+                reading,
+                poster?.let {
                     decodedImage(
-                        bytes = it,
-                        dispatcher = dispatchers.default,
-                        maxWidth = CARD_PIXELS
+                        it,
+                        dispatchers.default,
+                        CARD_PIXELS
                     )
                 }
             )
@@ -357,32 +354,32 @@ class EditorAttachments(
     private suspend fun youTubePictureOf(id: String): ImageBitmap? {
         // A picture not there yet (its title and picture are still on their way) is asked for again next time.
         val image = youTubePictures[id]?.image ?: youTubeDetails
-            .thumbnail(id = id)
+            .thumbnail(id)
             ?.let {
-                decodedImage(bytes = it, dispatcher = dispatchers.default, maxWidth = CARD_PIXELS)
+                decodedImage(it, dispatchers.default, CARD_PIXELS)
             } ?: return null
 
-        youTubePictures[id] = CachedImage(reading = reading, image = image)
+        youTubePictures[id] = CachedImage(reading, image)
 
         return image
     }
 
     private suspend fun imageOf(path: RelativePath): ImageBitmap? {
         val cached = images[path] ?: CachedImage(
-            reading = reading,
-            image = decodeImage(path = path)
+            reading,
+            decodeImage(path)
         )
 
-        images[path] = cached.copy(reading = reading)
+        images[path] = cached.copy(reading)
 
         return cached.image
     }
 
     private suspend fun decodeImage(path: RelativePath): ImageBitmap? {
-        val bytes = attachmentStore.read(vaultPath = vaultPath, path = path).valueOrNull()
+        val bytes = attachmentStore.read(vaultPath, path).valueOrNull()
 
         return bytes?.let {
-            decodedImage(bytes = it, dispatcher = dispatchers.default, maxWidth = IMAGE_PIXELS)
+            decodedImage(it, dispatchers.default, IMAGE_PIXELS)
         }
     }
 

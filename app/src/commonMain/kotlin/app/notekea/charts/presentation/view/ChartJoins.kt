@@ -15,8 +15,8 @@ private const val MAGNET = 28f
 /** The four dots of [node] an arrow is drawn from, on screen, by side. */
 internal fun joinHandles(node: ChartNode, view: ChartView): Map<ChartSide, Offset> =
     ChartSide.entries.associateWith { side ->
-        val point = ChartSides.pointOf(node = node, side = side)
-        view.screenOf(x = point.x, y = point.y)
+        val point = ChartSides.pointOf(node, side)
+        view.screenOf(point.x, point.y)
     }
 
 /**
@@ -35,19 +35,19 @@ internal suspend fun AwaitPointerEventScope.join(
     val start = joinHandles(node = node, view = view).getValue(side)
     var snapped: Pair<ChartNode, ChartSide>? = null
 
-    drag(down = down) { _, _, position ->
-        val at = view.canvasOf(screen = position)
+    drag(down) { _, _, position ->
+        val at = view.canvasOf(position)
 
         val target = ChartSides.nodeNear(
-            chart = chart,
-            x = at.x,
-            y = at.y,
-            reach = MAGNET / view.scale,
-            except = node.id
+            chart,
+            at.x,
+            at.y,
+            MAGNET / view.scale,
+            node.id
         )
 
         snapped = target?.let {
-            it to ChartSides.closestOf(node = it, x = at.x, y = at.y)
+            it to ChartSides.closestOf(it, at.x, at.y)
         }
 
         val end = snapped?.let { (box, toSide) ->
@@ -55,12 +55,12 @@ internal suspend fun AwaitPointerEventScope.join(
         }
 
         editing.joining = ChartJoin(
-            start = start,
-            end = end ?: position,
-            target = target?.id
+            start,
+            end ?: position,
+            target?.id
         )
     }
 
     val (target, toSide) = snapped ?: return
-    onEdit(ChartEdit.Join(from = node.id, to = target.id, fromSide = side, toSide = toSide))
+    onEdit(ChartEdit.Join(node.id, target.id, side, toSide))
 }

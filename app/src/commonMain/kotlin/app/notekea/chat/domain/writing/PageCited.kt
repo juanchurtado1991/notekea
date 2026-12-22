@@ -19,18 +19,17 @@ internal object PageCited {
     fun of(text: String, pages: List<ReadPage>): String {
         if (pages.isEmpty()) return text
 
-        val read = readOf(pages = pages)
+        val read = readOf(pages)
         val lines = text.lines()
-        val properties = propertiesEnd(lines = lines)
+        val properties = propertiesEnd(lines)
         val fences = FenceTracker()
 
         return lines
             .mapIndexed { index, line ->
-                val isCode = fences.read(text = line)
+                val isCode = fences.read(line)
                 val isLeft = isCode || index < properties
-                if (isLeft) line else citedOf(line = line, read = read)
-            }
-            .joinToString(separator = "\n")
+                if (isLeft) line else citedOf(line, read)
+            }.joinToString("\n")
     }
 
     /**
@@ -39,13 +38,13 @@ internal object PageCited {
      * code.
      */
     fun tablesOf(text: String, pages: List<ReadPage>): String {
-        val read = readOf(pages = pages)
+        val read = readOf(pages)
         val lines = text.lines()
         val fences = FenceTracker()
 
         val isRow = lines.map { line ->
-            val isCode = fences.read(text = line)
-            !isCode && LineMarks.of(line = line).isTableRow
+            val isCode = fences.read(line)
+            !isCode && LineMarks.of(line).isTableRow
         }
 
         return lines
@@ -53,31 +52,32 @@ internal object PageCited {
                 val isLast = isRow[index] && isRow.getOrNull(index = index + 1) != true
                 if (!isLast) return@flatMapIndexed listOf(line)
 
-                val from = isRow.subList(
-                    fromIndex = 0,
-                    toIndex = index
-                ).lastIndexOf(element = false) + 1
+                val from = isRow
+                    .subList(
+                        fromIndex = 0,
+                        toIndex = index
+                    ).lastIndexOf(element = false) + 1
 
-                val after = lines.drop(n = index + 1)
+                val after = lines.drop(index + 1)
                 val isLinked = "http" in after.firstOrNull { it.isNotBlank() }.orEmpty()
 
                 val links = linksOf(
-                    table = lines.subList(
-                        fromIndex = from,
-                        toIndex = index + 1
+                    lines.subList(
+                        from,
+                        index + 1
                     ),
-                    read = read
+                    read
                 )
 
                 if (isLinked || links.isEmpty()) return@flatMapIndexed listOf(line)
 
-                val space = listOf("").takeIf {
-                    after.firstOrNull()?.isNotBlank() == true
-                }.orEmpty()
+                val space = listOf("")
+                    .takeIf {
+                        after.firstOrNull()?.isNotBlank() == true
+                    }.orEmpty()
 
-                listOf(line, "", links.joinToString(separator = ", ")) + space
-            }
-            .joinToString(separator = "\n")
+                listOf(line, "", links.joinToString(", ")) + space
+            }.joinToString("\n")
     }
 
     // The links of the pages that back the rows of [table], the one that backs most first; none when they back half
@@ -86,10 +86,10 @@ internal object PageCited {
         table: List<String>,
         read: List<Pair<ReadPage, List<Set<String>>>>
     ): List<String> {
-        val rows = table.drop(n = HEADER_ROWS)
+        val rows = table.drop(HEADER_ROWS)
         if (table.any { "http" in it }) return emptyList()
 
-        val backing = rows.mapNotNull { backingOf(line = it, read = read) }
+        val backing = rows.mapNotNull { backingOf(it, read) }
         if (backing.size * 2 <= rows.size) return emptyList()
 
         return backing
@@ -103,7 +103,7 @@ internal object PageCited {
     private fun readOf(pages: List<ReadPage>): List<Pair<ReadPage, List<Set<String>>>> = pages
         .distinctBy { it.address }
         .map { page ->
-            page to windowsOf(text = page.text)
+            page to windowsOf(page.text)
         }
 
     /**
@@ -117,7 +117,7 @@ internal object PageCited {
         read: List<ReadPage> = emptyList(),
         task: String = ""
     ): String {
-        val isTable = LineMarks.of(line = text.trimEnd().lines().last()).isTableRow
+        val isTable = LineMarks.of(text.trimEnd().lines().last()).isTableRow
 
         val isLeft =
             "http" in text ||
@@ -126,9 +126,9 @@ internal object PageCited {
 
         if (isLeft) return text
 
-        val page = backingOf(line = text, read = readOf(pages = pages))
-            ?: figuredOf(text = text, pages = read, task = task)
-            ?: namedOf(text = text, pages = read, task = task)
+        val page = backingOf(text, readOf(pages))
+            ?: figuredOf(text, read, task)
+            ?: namedOf(text, read, task)
             ?: return text
 
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
@@ -137,12 +137,12 @@ internal object PageCited {
     // The one page that writes every figure of [text], two or more: the words of a page in another language back
     // none, as cooking times read in Spanish are added in English.
     private fun figuredOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
-        val figures = figuresOf(text = text) - figuresOf(text = task)
+        val figures = figuresOf(text = text) - figuresOf(task)
         if (figures.size < FIGURES) return null
 
         return pages
             .distinctBy { it.address }
-            .singleOrNull { page -> figuresOf(text = page.text).containsAll(elements = figures) }
+            .singleOrNull { page -> figuresOf(text = page.text).containsAll(figures) }
     }
 
     // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
@@ -150,21 +150,22 @@ internal object PageCited {
     // marks at its ends ([titleOf]); none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
         val line = titleOf(
-            text = STRIPPER.strip(
-                line = text.trim(),
-                ranges = emptyList()
-            ).text
+            STRIPPER
+                .strip(
+                    text.trim(),
+                    emptyList()
+                ).text
         )
 
-        val said = TextFolder.fold(text = line).lowercase()
+        val said = TextFolder.fold(line).lowercase()
         val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
-        val isOwn = said in TextFolder.fold(text = task).lowercase()
+        val isOwn = said in TextFolder.fold(task).lowercase()
         if (!isName || isOwn) return null
 
         return pages
             .distinctBy { it.address }
             .singleOrNull {
-                said in TextFolder.fold(text = it.text).lowercase()
+                said in TextFolder.fold(it.text).lowercase()
             }
     }
 
@@ -174,14 +175,13 @@ internal object PageCited {
     // or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`), its selector after it too (`C#️`), never a
     // keycap's (`C#️⃣` is `C`).
     private fun titleOf(text: String): String {
-        val forms = EMOJI_FORM.findAll(input = text).toList()
+        val forms = EMOJI_FORM.findAll(text).toList()
         val emoji = forms.flatMap { it.range }.toSet()
 
         val keycaps = forms
             .filter {
                 it.value.last() == KEYCAP_MARK
-            }
-            .flatMap { it.range }
+            }.flatMap { it.range }
             .toSet()
 
         val words = text.indices.filter {
@@ -204,7 +204,7 @@ internal object PageCited {
                 it in keycaps
         }
 
-        return text.substring(startIndex = first, endIndex = end)
+        return text.substring(first, end)
     }
 
     private fun figuresOf(text: String): Set<String> = FIGURE
@@ -220,21 +220,20 @@ internal object PageCited {
             page.host in lower
         }
 
-        if (isNamed || !isClaim(line = line)) return line
-        val page = backingOf(line = line, read = read) ?: return line
+        if (isNamed || !isClaim(line)) return line
+        val page = backingOf(line, read) ?: return line
         return "${line.trimEnd()} ([${page.host}](${page.address}))"
     }
 
     // The line after the properties a note opens with, between two delimiter lines; 0 when it opens with none.
-    private fun propertiesEnd(lines: List<String>): Int =
-        FrontmatterBlocks.closingLineOf(lines = lines)?.plus(other = 1) ?: 0
+    private fun propertiesEnd(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines)?.plus(other = 1) ?: 0
 
     // A line of its own words: not a heading, a table's row, a tag line, nor one that links already; nor a task,
     // whose date ends it, nor a line a block id ends ("^tip"), whose link would cut either off.
     private fun isClaim(line: String): Boolean {
         val trimmed = line.trim()
-        val marks = LineMarks.of(line = trimmed)
-        val isBlock = BLOCK_ID.containsMatchIn(input = trimmed)
+        val marks = LineMarks.of(trimmed)
+        val isBlock = BLOCK_ID.containsMatchIn(trimmed)
 
         val isFrame =
             marks.isHeadingOrTag ||
@@ -242,7 +241,7 @@ internal object PageCited {
                 marks.isTask ||
                 isBlock
 
-        val isLinked = "http" in trimmed || MarkdownPatterns.LINK.containsMatchIn(input = trimmed)
+        val isLinked = "http" in trimmed || MarkdownPatterns.LINK.containsMatchIn(trimmed)
         val isLong = wordsOf(text = trimmed).size >= WORDS
 
         return !isFrame &&
@@ -255,32 +254,29 @@ internal object PageCited {
     // "compact plant") would share them by chance.
     // A stretch, not the whole page: a long page on the subject holds any line's words somewhere.
     private fun backingOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): ReadPage? {
-        val words = wordsOf(text = line).toSet()
+        val words = wordsOf(line).toSet()
 
         return read
             .map { (page, windows) ->
-                page to windows.maxOf { words.count(predicate = it::contains) }
-            }
-            .filter { (_, count) ->
+                page to windows.maxOf { words.count(it::contains) }
+            }.filter { (_, count) ->
                 count >= SHARED && count * SHARE_PARTS >= words.size * SHARE
-            }
-            .maxByOrNull { (_, count) -> count }
+            }.maxByOrNull { (_, count) -> count }
             ?.first
     }
 
     // The page's words in stretches of [WINDOW] that overlap by half, so words close together share one.
     private fun windowsOf(text: String): List<Set<String>> {
-        val words = wordsOf(text = text)
+        val words = wordsOf(text)
         if (words.size <= WINDOW) return listOf(words.toSet())
 
         return (0..words.size - WINDOW step WINDOW / 2).map { start ->
             words
                 .subList(
-                    fromIndex = start,
-                    toIndex = start + WINDOW
-                )
-                .toSet()
-        } + listOf(words.takeLast(n = WINDOW).toSet())
+                    start,
+                    start + WINDOW
+                ).toSet()
+        } + listOf(words.takeLast(WINDOW).toSet())
     }
 
     // Its figures and its words of four letters or more, in order, the ones that say what it is about; each word by
@@ -291,13 +287,11 @@ internal object PageCited {
             input = text
                 .lowercase()
                 .lines()
-                .joinToString(separator = "\n") { LineMarks.of(line = it).text }
-        )
-        .map { it.value }
+                .joinToString("\n") { LineMarks.of(it).text }
+        ).map { it.value }
         .filter {
             it.length >= LONG || it.first().isDigit()
-        }
-        .map { it.take(n = STEM) }
+        }.map { it.take(STEM) }
         .toList()
 
     private val STRIPPER = MarkdownLineStripper()
@@ -313,7 +307,7 @@ internal object PageCited {
     // letter-like symbol such as `ℹ️`; never a letter, digit or mark, so `कहानी️` keeps its vowel sign), and the
     // selectors U+FE0F and U+FE0E alone.
     private const val SYMBOL = "[\\p{So}\\p{Sm}\\p{Sc}\\p{Sk}\\p{Po}\\p{InLetterlikeSymbols}]"
-    private val EMOJI_FORM = Regex(pattern = "$KEYCAP_FORM|$SYMBOL\uFE0F|\uFE0F|\uFE0E")
+    private val EMOJI_FORM = Regex("$KEYCAP_FORM|$SYMBOL\uFE0F|\uFE0F|\uFE0E")
 
     // Combining marks (`\p{M}`): a word's right after its letters (Devanagari's vowel signs).
     private val COMBINING = setOf(
@@ -322,7 +316,7 @@ internal object PageCited {
         CharCategory.ENCLOSING_MARK
     )
 
-    private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
+    private val BLOCK_ID = Regex("\\s\\^[\\w-]+$")
 
     // A table's names and the line under them.
     private const val HEADER_ROWS = 2
@@ -331,11 +325,11 @@ internal object PageCited {
     private const val WINDOW = 40
 
     // Figures of two digits or more, enough of them to tell a page by.
-    private val FIGURE = Regex(pattern = "\\d{2,}")
+    private val FIGURE = Regex("\\d{2,}")
     private const val FIGURES = 2
     private const val STEM = 5
     private const val SHARED = 4
     private const val SHARE_PARTS = 3
     private const val SHARE = 2
-    private val WORD = Regex(pattern = "\\p{L}+|\\d+")
+    private val WORD = Regex("\\p{L}+|\\d+")
 }

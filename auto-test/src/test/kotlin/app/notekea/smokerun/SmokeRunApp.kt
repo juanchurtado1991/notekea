@@ -23,7 +23,7 @@ internal class SmokeRunApp(
     init {
         vaults.forEach { name ->
             File(SMOKE_VAULTS, name).copyRecursively(
-                target = root
+                root
                     .resolve(VAULTS)
                     .resolve(name)
                     .toFile()
@@ -33,8 +33,8 @@ internal class SmokeRunApp(
         prepare(root.resolve(VAULTS).toFile())
 
         app = CaseApp(
-            appData = root.resolve(APP_DATA),
-            vaults = root.resolve(VAULTS)
+            root.resolve(APP_DATA),
+            root.resolve(VAULTS)
         )
     }
 
@@ -42,10 +42,10 @@ internal class SmokeRunApp(
     val windowFocus get() = app.windowFocus
 
     /** The sync of the copy of the vault [name]. */
-    fun syncOf(name: String) = app.syncOf(name = name)
+    fun syncOf(name: String) = app.syncOf(name)
 
     /** Where the copy of the vault [name] is. */
-    fun vaultPath(name: String): String = app.vaultPath(name = name)
+    fun vaultPath(name: String): String = app.vaultPath(name)
 
     @Composable
     fun Content() = app.Content()

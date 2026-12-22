@@ -12,13 +12,13 @@ object CreateNotes {
         operations: NoteFileOperations,
         store: NoteContentStore = FakeNoteContentStore()
     ) = CreateNoteUseCase(
-        noteFileOperations = operations,
-        noteContentStore = store,
-        defaults = NewNoteDefaults(
-            localCalendar = FakeLocalCalendar(),
-            clock = FakeClock(currentTime = Instant.fromEpochMilliseconds(epochMilliseconds = 0)),
-            preferences = FakePropertyPreferencesStore(
-                preferences = PropertyPreferences(newNote = emptySet())
+        operations,
+        store,
+        NewNoteDefaults(
+            FakeLocalCalendar(),
+            FakeClock(Instant.fromEpochMilliseconds(0)),
+            FakePropertyPreferencesStore(
+                PropertyPreferences(emptySet())
             )
         )
     )

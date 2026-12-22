@@ -16,60 +16,59 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChatWorkChipsTest {
     @Test
-    fun `the place shows with its section, the selection shortened, and each x removes its part`() =
-        runComposeUiTest {
-            val removed = mutableListOf<WorkPart>()
+    fun `the place shows with its section, the selection shortened, and each x removes its part`() = runComposeUiTest {
+        val removed = mutableListOf<WorkPart>()
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    ChatWorkChips(
-                        working = WorkContext(
-                            place = WorkPlace.NOTE,
-                            name = "Recipes/Arepas",
-                            section = "Ingredients",
-                            selected = "Mix the water and salt, then add the flour"
-                        ),
-                        isPlaceShared = true,
-                        isSelectedHidden = false,
-                        onShare = {},
-                        onRemove = { removed += it }
-                    )
-                }
+        setContent {
+            NotekeaTheme(false) {
+                ChatWorkChips(
+                    WorkContext(
+                        WorkPlace.NOTE,
+                        "Recipes/Arepas",
+                        "Ingredients",
+                        "Mix the water and salt, then add the flour"
+                    ),
+                    true,
+                    false,
+                    {},
+                    { removed += it }
+                )
             }
-
-            onNodeWithText(text = "Arepas · Ingredients").assertExists()
-            onNodeWithText(text = "Selected: “Mix the water and salt,…”").assertExists()
-
-            val removes = onAllNodesWithContentDescription(label = "Don’t share with the chat")
-            removes[1].performClick()
-            removes[0].performClick()
-            waitForIdle()
-
-            assertEquals(
-                expected = listOf(WorkPart.SELECTED, WorkPart.PLACE),
-                actual = removed
-            )
         }
+
+        onNodeWithText("Arepas · Ingredients").assertExists()
+        onNodeWithText("Selected: “Mix the water and salt,…”").assertExists()
+
+        val removes = onAllNodesWithContentDescription("Don’t share with the chat")
+        removes[1].performClick()
+        removes[0].performClick()
+        waitForIdle()
+
+        assertEquals(
+            listOf(WorkPart.SELECTED, WorkPart.PLACE),
+            removed
+        )
+    }
 
     @Test
     fun `a place not shared shows dimmed with a plus, and a click shares it`() = runComposeUiTest {
         var shares = 0
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatWorkChips(
-                    working = WorkContext(place = WorkPlace.FOLDER, name = "Journal"),
-                    isPlaceShared = false,
-                    isSelectedHidden = false,
-                    onShare = { shares += 1 },
-                    onRemove = {}
+                    WorkContext(WorkPlace.FOLDER, "Journal"),
+                    false,
+                    false,
+                    { shares += 1 },
+                    {}
                 )
             }
         }
 
-        onNodeWithText(text = "+ Journal").performClick()
+        onNodeWithText("+ Journal").performClick()
         waitForIdle()
 
-        assertEquals(expected = 1, actual = shares)
+        assertEquals(1, shares)
     }
 }

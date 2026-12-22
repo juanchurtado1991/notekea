@@ -37,14 +37,14 @@ class ClipsForChat(
     PageReader {
     /** A page's article for agent mode (4.7): downloaded and taken out, no notes written. */
     override suspend fun read(url: String): Outcome<String, PageProblem> {
-        val page = when (val fetched = fetcher.fetch(url = url)) {
+        val page = when (val fetched = fetcher.fetch(url)) {
             is Outcome.Success -> fetched.value
-            is Outcome.Failure -> return Outcome.Failure(error = problemOf(error = fetched.error))
+            is Outcome.Failure -> return Outcome.Failure(problemOf(fetched.error))
         }
 
-        return when (val article = extractor.extract(page = page)) {
-            is Outcome.Success -> Outcome.Success(value = "${article.value.title}\n\n${article.value.text}")
-            is Outcome.Failure -> Outcome.Failure(error = problemOf(error = article.error))
+        return when (val article = extractor.extract(page)) {
+            is Outcome.Success -> Outcome.Success("${article.value.title}\n\n${article.value.text}")
+            is Outcome.Failure -> Outcome.Failure(problemOf(article.error))
         }
     }
 
@@ -55,19 +55,19 @@ class ClipsForChat(
         return when (val step = last) {
             is ClipStep.Done -> {
                 Outcome.Success(
-                    value = NoteDraft(
-                        path = WebClipNote.pathOf(title = step.clip.title),
-                        text = WebClipNote.textOf(clip = step.clip, today = today())
+                    NoteDraft(
+                        WebClipNote.pathOf(step.clip.title),
+                        WebClipNote.textOf(step.clip, today())
                     )
                 )
             }
 
             is ClipStep.Failed -> {
-                Outcome.Failure(error = problemOf(error = step.error))
+                Outcome.Failure(problemOf(step.error))
             }
 
             else -> {
-                Outcome.Failure(error = PageProblem.REFUSED)
+                Outcome.Failure(PageProblem.REFUSED)
             }
         }
     }
@@ -75,14 +75,14 @@ class ClipsForChat(
     override suspend fun sectionOf(
         url: String,
         language: String?
-    ): Outcome<SectionAsked, PageProblem> = when (val found = findSection(url = url)) {
+    ): Outcome<SectionAsked, PageProblem> = when (val found = findSection(url)) {
         is Outcome.Success -> {
             Outcome.Success(
-                value = SectionAsked(
-                    url = url,
-                    prefix = found.value.prefix,
-                    count = found.value.urls.size,
-                    more = found.value.more,
+                SectionAsked(
+                    url,
+                    found.value.prefix,
+                    found.value.urls.size,
+                    found.value.more,
                     canGoDeeper = found.value.canGoDeeper,
                     isIndex = found.value.isIndex,
                     isOtherSubjects = found.value.isOtherSubjects,
@@ -90,13 +90,13 @@ class ClipsForChat(
                         .value
                         .urls
                         .takeIf { it.isNotEmpty() }
-                        ?.let { describeSection(links = found.value, language = language) }
+                        ?.let { describeSection(found.value, language) }
                 )
             )
         }
 
         is Outcome.Failure -> {
-            Outcome.Failure(error = problemOf(error = found.error))
+            Outcome.Failure(problemOf(found.error))
         }
     }
 
@@ -111,9 +111,8 @@ class ClipsForChat(
         scanned
             ?.takeIf {
                 it.first == url && it.second == depth
-            }
-            ?.let {
-                return Outcome.Success(value = it.third)
+            }?.let {
+                return Outcome.Success(it.third)
             }
 
         val isFull = depth >= SectionLinks.FULL_DEPTH
@@ -121,10 +120,10 @@ class ClipsForChat(
         val most = if (isFull) SectionLinks.MAX_FULL_PAGES else SectionLinks.MAX_DEEP_PAGES
 
         val found = findSection(
-            url = url,
-            depth = depth,
-            most = most,
-            onFound = { onProgress(PageProgress(found = it)) }
+            url,
+            depth,
+            most,
+            { onProgress(PageProgress(found = it)) }
         )
 
         val links = when (found) {
@@ -133,9 +132,9 @@ class ClipsForChat(
         }
 
         // The whole documentation is every page an index of the site lists, not its closest thirty.
-        val every = links.everyPage().most(pages = most)
+        val every = links.everyPage().most(most)
 
-        return Outcome.Success(value = if (isFull) every else links)
+        return Outcome.Success(if (isFull) every else links)
     }
 
     override suspend fun counted(
@@ -144,20 +143,20 @@ class ClipsForChat(
         onProgress: suspend (PageProgress) -> Unit
     ): Outcome<SectionAsked, PageProblem> = when (
         val found = scan(
-            url = url,
-            depth = depth,
-            onProgress = onProgress
+            url,
+            depth,
+            onProgress
         )
     ) {
         is Outcome.Success -> {
             scanned = Triple(url, depth, found.value)
 
             Outcome.Success(
-                value = SectionAsked(
-                    url = url,
-                    prefix = found.value.prefix,
-                    count = found.value.urls.size,
-                    more = found.value.more,
+                SectionAsked(
+                    url,
+                    found.value.prefix,
+                    found.value.urls.size,
+                    found.value.more,
                     depth = depth,
                     isCounted = true
                 )
@@ -165,7 +164,7 @@ class ClipsForChat(
         }
 
         is Outcome.Failure -> {
-            Outcome.Failure(error = problemOf(error = found.error))
+            Outcome.Failure(problemOf(found.error))
         }
     }
 
@@ -175,13 +174,13 @@ class ClipsForChat(
         depth: Int,
         onProgress: suspend (PageProgress) -> Unit
     ): Outcome<List<NoteDraft>, PageProblem> {
-        val found = scan(url = url, depth = depth, onProgress = onProgress)
+        val found = scan(url, depth, onProgress)
 
         scanned = null
 
         val links = when (found) {
             is Outcome.Success -> if (isEvery) found.value.everyPage() else found.value
-            is Outcome.Failure -> return Outcome.Failure(error = problemOf(error = found.error))
+            is Outcome.Failure -> return Outcome.Failure(problemOf(found.error))
         }
 
         var last: SectionStep? = null
@@ -196,7 +195,7 @@ class ClipsForChat(
 
             if (step is SectionStep.Clipping) {
                 onProgress(
-                    PageProgress(done = step.done, total = step.total, url = step.url)
+                    PageProgress(step.done, step.total, step.url)
                 )
             }
         }
@@ -204,30 +203,30 @@ class ClipsForChat(
         return when (val step = last) {
             is SectionStep.Done -> {
                 Outcome.Success(
-                    value = WebClipSection
+                    WebClipSection
                         .notesOf(
-                            done = step.copy(summary = describeSection(links = links)),
+                            done = step.copy(summary = describeSection(links)),
                             today = today(),
                             levels = depth
-                        )
-                        .map { (path, text) -> NoteDraft(path = path, text = text) }
+                        ).map { (path, text) -> NoteDraft(path, text) }
                 )
             }
 
             is SectionStep.Failed -> {
-                Outcome.Failure(error = problemOf(error = step.error))
+                Outcome.Failure(problemOf(step.error))
             }
 
             else -> {
-                Outcome.Failure(error = PageProblem.REFUSED)
+                Outcome.Failure(PageProblem.REFUSED)
             }
         }
     }
 
-    private fun today(): String = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
-    ).iso
+    private fun today(): String = CalendarDate
+        .today(
+            localCalendar,
+            clock
+        ).iso
 
     private fun problemOf(error: ClipError): PageProblem = when (error) {
         ClipError.BadAddress -> PageProblem.BAD_ADDRESS

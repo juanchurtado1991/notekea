@@ -24,32 +24,32 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors
             step
                 .notes
                 .firstOrNull()
-                ?.let { workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = it)) }
+                ?.let { workspace.onIntent(WorkspaceIntent.OnOpen(it)) }
         }
 
         ActionKind.OPEN_TODAY -> {
-            viewModels.tree.onIntent(intent = VaultTreeIntent.OnTodayClick)
+            viewModels.tree.onIntent(VaultTreeIntent.OnTodayClick)
         }
 
         ActionKind.SEARCH -> {
             viewModels.onSwitcher(
                 QuickSwitcherIntent.OnOpen(
-                    mode = QuickSwitcherMode.CONTENT,
-                    query = step.text.orEmpty()
+                    QuickSwitcherMode.CONTENT,
+                    step.text.orEmpty()
                 )
             )
         }
 
         ActionKind.SHOW_PANEL -> {
             showPanel(
-                panel = step.panel.orEmpty().lowercase(),
-                viewModels = viewModels,
-                editors = editors
+                step.panel.orEmpty().lowercase(),
+                viewModels,
+                editors
             )
         }
 
         ActionKind.SPLIT_PANE -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnSplitRight)
+            workspace.onIntent(WorkspaceIntent.OnSplitRight)
         }
 
         ActionKind.CLOSE_OTHER_TABS -> {
@@ -58,17 +58,17 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors
 
             val tab = tabs
                 .panes
-                .getOrNull(index = pane)
+                .getOrNull(pane)
                 ?.active
                 ?.takeIf { it >= 0 } ?: return
 
             workspace.onIntent(
-                intent = WorkspaceIntent.OnCloseOthers(pane = pane, tab = tab)
+                WorkspaceIntent.OnCloseOthers(pane, tab)
             )
         }
 
         ActionKind.TOGGLE_SOURCE -> {
-            editors.active.onIntent(intent = EditorIntent.OnSourceModeToggle)
+            editors.active.onIntent(EditorIntent.OnSourceModeToggle)
         }
 
         else -> {}
@@ -80,27 +80,27 @@ private fun showPanel(panel: String, viewModels: WorkspaceViewModels, editors: P
 
     when (panel) {
         "files", "bookmarks" -> {
-            viewModels.tree.onIntent(intent = VaultTreeIntent.OnSidebarToggle)
+            viewModels.tree.onIntent(VaultTreeIntent.OnSidebarToggle)
         }
 
         "outline" -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnOutlineFocusRequest)
+            workspace.onIntent(WorkspaceIntent.OnOutlineFocusRequest)
         }
 
         "chat" -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
+            workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
         }
 
         "graph" -> {
-            openGraph(viewModels = viewModels)
+            openGraph(viewModels)
         }
 
         "tasks" -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.TASKS))
+            workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.TASKS))
         }
 
         "query" -> {
-            workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.QUERY))
+            workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.QUERY))
         }
 
         "related", "backlinks" -> {

@@ -31,17 +31,17 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class EditorAttachmentsTestBase {
     protected val testDispatcher = StandardTestDispatcher()
-    protected val fixture = EditorViewModels(dispatcher = testDispatcher)
+    protected val fixture = EditorViewModels(testDispatcher)
     protected val viewModel by lazy { fixture.create() }
-    protected val png = Base64.decode(source = PNG_BASE64)
+    protected val png = Base64.decode(PNG_BASE64)
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(dispatcher = testDispatcher)
-        fixture.attachmentStore.contents[RelativePath(value = "attachments/plate.png")] = png
-        fixture.attachmentStore.contents[RelativePath(value = "Recipes/menu.pdf")] = PDF
-        fixture.attachmentStore.contents[RelativePath(value = "attachments/Arepas.mp4")] = PDF
-        fixture.attachmentStore.contents[RelativePath(value = "attachments/broken.png")] = PDF
+        Dispatchers.setMain(testDispatcher)
+        fixture.attachmentStore.contents[RelativePath("attachments/plate.png")] = png
+        fixture.attachmentStore.contents[RelativePath("Recipes/menu.pdf")] = PDF
+        fixture.attachmentStore.contents[RelativePath("attachments/Arepas.mp4")] = PDF
+        fixture.attachmentStore.contents[RelativePath("attachments/broken.png")] = PDF
     }
 
     @AfterTest
@@ -51,30 +51,30 @@ abstract class EditorAttachmentsTestBase {
 
     protected fun TestScope.open(text: String) {
         fixture.store.texts[NOTE] = text
-        fixture.scanner.addNote(file = file(path = NOTE.value))
+        fixture.scanner.addNote(file(NOTE.value))
         fixture.operations.existing += NOTE
-        send(intent = EditorIntent.OnOpen(path = NOTE))
+        send(EditorIntent.OnOpen(NOTE))
     }
 
     /** Types [text] over the body, then lets the attachments be read again. */
     protected fun TestScope.type(text: String) {
-        viewModel.buffer.edit { replace(start = 0, end = length, text = text) }
+        viewModel.buffer.edit { replace(0, length, text) }
         Snapshot.sendApplyNotifications()
-        advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
+        advanceTimeBy(SETTLE_MILLIS)
         runCurrent()
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and the attachments be read again. */
     protected fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent = intent)
+        viewModel.onIntent(intent)
         runCurrent()
         Snapshot.sendApplyNotifications()
-        advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
+        advanceTimeBy(SETTLE_MILLIS)
         runCurrent()
     }
 
     protected fun runAttachmentsTest(body: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         try {
             body()
@@ -95,8 +95,8 @@ abstract class EditorAttachmentsTestBase {
         // A 500 x 2 picture, wider than the default width of a new image.
         const val WIDE_PNG_BASE64 =
             "iVBORw0KGgoAAAANSUhEUgAAAfQAAAACCAIAAAAhCLltAAAAIElEQVR42u3QAREAAAQEMGQVViw9/rYI69sCIMwoAMjz4FkBMJDyS2EAAAAASUVORK5CYII="
-        val NOTE = RelativePath(value = "Recipes/Arepas.md")
-        val PLAIN = RelativePath(value = "Recipes/Pancakes.md")
+        val NOTE = RelativePath("Recipes/Arepas.md")
+        val PLAIN = RelativePath("Recipes/Pancakes.md")
         val PDF = byteArrayOf(37, 80, 68, 70)
     }
 }

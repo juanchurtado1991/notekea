@@ -35,18 +35,18 @@ import kotlin.test.assertEquals
 class ReadAheadTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
-    private val tipping = RelativePath(value = "Footy/Tipping 2024.md")
+    private val cache = NoteTextCache(store)
+    private val tipping = RelativePath("Footy/Tipping 2024.md")
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
-                WebSearchTool { _, _ -> Outcome.Success(value = emptyList()) },
+                WebSearchTool { _, _ -> Outcome.Success(emptyList()) },
                 FetchTool(
-                    pageReader = { Outcome.Success(value = SCORE) },
-                    pagePassages = pagePassagesOf(engine = engine)
+                    { Outcome.Success(SCORE) },
+                    pagePassagesOf(engine)
                 ),
-                ReadTool(noteTextCache = cache),
+                ReadTool(cache),
                 AnswerTool()
             )
         )
@@ -54,14 +54,14 @@ class ReadAheadTest {
 
     // The frame settles that the task means the Tipping note.
     private val turn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = toolsets,
-        frames = FrameSource { _, _, _, _, _, _, _ ->
+        engine,
+        cache,
+        toolsets,
+        FrameSource { _, _, _, _, _, _, _ ->
             TaskFrame(
-                targets = listOf(FrameTarget(note = tipping)),
-                count = FrameCount.ONE,
-                candidates = listOf(tipping)
+                listOf(FrameTarget(tipping)),
+                FrameCount.ONE,
+                listOf(tipping)
             )
         }
     )
@@ -75,54 +75,51 @@ class ReadAheadTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
-                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Brisbane won."}"""
+                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
+                asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Brisbane won."}"""
                 else -> "Brisbane won."
             }
         }
 
         turn(
-            task = task,
-            vaultPath = VAULT,
-            notes = listOf(entry(path = tipping.value)),
-            context = ActionContext(
-                today = "2026-12-02",
+            task,
+            VAULT,
+            listOf(entry(tipping.value)),
+            ActionContext(
+                "2026-12-02",
                 notes = listOf(tipping.bare())
             ),
-            openNote = null
+            null
         ).toList()
 
         val first = engine.generated.indexOfFirst(::isCall)
-        val shown = engine.generated[first].joinToString(separator = "\n") { it.text }
+        val shown = engine.generated[first].joinToString("\n") { it.text }
         return shown to engine.options[first].jsonSchema.orEmpty()
     }
 
-    private fun isCall(messages: List<ChatMessage>): Boolean =
-        messages.first().text.startsWith(prefix = CALLS)
+    private fun isCall(messages: List<ChatMessage>): Boolean = messages.first().text.startsWith(CALLS)
 
     @Test
-    fun `the note a web task means is read by the loop with the page, before the model's first call`() =
-        runTest {
-            val (shown, _) = firstCallOf(task = "check my Tipping 2024 note against $PAGE")
+    fun `the note a web task means is read by the loop with the page, before the model's first call`() = runTest {
+        val (shown, _) = firstCallOf("check my Tipping 2024 note against $PAGE")
 
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(TIP in shown, SCORE in shown)
-            )
-        }
+        assertEquals(
+            listOf(true, true),
+            listOf(TIP in shown, SCORE in shown)
+        )
+    }
 
     @Test
-    fun `the note a web task means waits for a page to read, and the search is still offered alone`() =
-        runTest {
-            val (shown, offered) = firstCallOf(task = "look up the score my Tipping 2024 note leaves out")
+    fun `the note a web task means waits for a page to read, and the search is still offered alone`() = runTest {
+        val (shown, offered) = firstCallOf("look up the score my Tipping 2024 note leaves out")
 
-            assertEquals(
-                expected = listOf(false, true, false),
-                actual = listOf(TIP in shown, "web_search" in offered, "answer" in offered)
-            )
-        }
+        assertEquals(
+            listOf(false, true, false),
+            listOf(TIP in shown, "web_search" in offered, "answer" in offered)
+        )
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"

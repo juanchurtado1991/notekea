@@ -15,42 +15,42 @@ import kotlin.time.measureTime
  * body in order, and their headings are the outline's. Chunking the Ghost Serializer vault stays quick.
  */
 class ChunkSmokeDataTest {
-    private val sections = NoteSections(outlineFinder = OutlineFinder())
-    private val chunkNote = ChunkNoteUseCase(noteSections = sections)
+    private val sections = NoteSections(OutlineFinder())
+    private val chunkNote = ChunkNoteUseCase(sections)
 
     @Test
     fun `every smoke-data note is chunked into exact parts of its body that keep all its text and its headings`() {
         val problems = notes(folder = SMOKE_DATA).flatMap { file ->
-            val body = NoteDocument.fromText(text = file.readText()).body
+            val body = NoteDocument.fromText(file.readText()).body
 
             problemsOf(
                 body = body,
                 chunks = chunkNote(
-                    note = NOTE,
-                    text = file.readText()
+                    NOTE,
+                    file.readText()
                 )
             ).map { "${file.path}: $it" }
         }
 
-        assertEquals(expected = emptyList(), actual = problems)
+        assertEquals(emptyList(), problems)
     }
 
     @Test
     fun `the Ghost Serializer vault is chunked in well under a second`() {
         val notes = notes(folder = GHOST_VAULT).map { it.readText() }
 
-        notes.forEach { chunkNote(note = NOTE, text = it) }
+        notes.forEach { chunkNote(NOTE, it) }
 
         // The best of a few runs: another process on a busy machine is not the chunker being slow.
-        val time = List(size = TIMED_RUNS) {
+        val time = List(TIMED_RUNS) {
             measureTime {
-                notes.forEach { chunkNote(note = NOTE, text = it) }
+                notes.forEach { chunkNote(NOTE, it) }
             }
         }.min()
 
         assertTrue(
-            actual = time.inWholeMilliseconds < BUDGET_MILLIS,
-            message = "${notes.size} notes took $time"
+            time.inWholeMilliseconds < BUDGET_MILLIS,
+            "${notes.size} notes took $time"
         )
     }
 
@@ -58,7 +58,7 @@ class ChunkSmokeDataTest {
         body: String,
         chunks: List<NoteChunk>
     ): List<String> = chunks.mapNotNull { chunk ->
-        val hasOutlineHeadings = hasOutlineHeadings(body = body, chunk = chunk)
+        val hasOutlineHeadings = hasOutlineHeadings(body, chunk)
 
         when {
             body.substring(range = chunk.range) != chunk.text -> "chunk ${chunk.index} is not its range"
@@ -66,7 +66,7 @@ class ChunkSmokeDataTest {
             !hasOutlineHeadings -> "chunk ${chunk.index} has other headings"
             else -> null
         }
-    } + outOfOrder(chunks = chunks) + lostText(body = body, chunks = chunks)
+    } + outOfOrder(chunks) + lostText(body, chunks)
 
     /** Whether [chunk]'s headings are those of the outline's section it starts in, or the first of them. */
     private fun hasOutlineHeadings(
@@ -81,32 +81,28 @@ class ChunkSmokeDataTest {
         .zipWithNext()
         .filter { (first, second) ->
             second.range.first < first.range.first || second.range.last <= first.range.last
-        }
-        .map { (_, second) -> "chunk ${second.index} is out of order" }
+        }.map { (_, second) -> "chunk ${second.index} is out of order" }
 
     private fun lostText(body: String, chunks: List<NoteChunk>): List<String> = body
         .indices
         .firstOrNull { index ->
             !body[index].isWhitespace() && chunks.none { index in it.range }
-        }
-        ?.let { listOf("the text at $it is in no chunk") }
+        }?.let { listOf("the text at $it is in no chunk") }
         .orEmpty()
 
     private fun notes(folder: String): List<File> = File(folder)
         .walkTopDown()
         .filter {
-            it.isFile && it.name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION)
-        }
-        .filterNot { file ->
+            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
+        }.filterNot { file ->
             file
                 .path
                 .split(File.separator)
-                .any { it.startsWith(prefix = SCRATCH) }
-        }
-        .toList()
+                .any { it.startsWith(SCRATCH) }
+        }.toList()
 
     private companion object {
-        val NOTE = RelativePath(value = "Note.md")
+        val NOTE = RelativePath("Note.md")
         const val SMOKE_DATA = "../smoke-data"
         const val GHOST_VAULT = "../smoke-data/vaults/Ghost Serializer"
         const val SCRATCH = "scratch"

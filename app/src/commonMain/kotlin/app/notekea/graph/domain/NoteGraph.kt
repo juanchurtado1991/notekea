@@ -23,10 +23,10 @@ data class NoteGraph(
 
     /** Only the notes in [paths], and the edges between them. */
     fun only(paths: Set<RelativePath>): NoteGraph = NoteGraph(
-        nodes = nodes.filter {
+        nodes.filter {
             it.path in paths
         },
-        edges = edges.filter {
+        edges.filter {
             it.first in paths && it.second in paths
         }
     )
@@ -36,30 +36,30 @@ data class NoteGraph(
         this
     } else {
         only(
-            paths = nodes
+            nodes
                 .filter {
                     it.folder !in folders
-                }
-                .mapTo(destination = HashSet()) { it.path }
+                }.mapTo(HashSet()) { it.path }
         )
     }
 
     /** Without the notes that no edge reaches. */
     fun withoutOrphans(): NoteGraph {
-        val joined = edges.flatMapTo(destination = HashSet()) { listOf(it.first, it.second) }
+        val joined = edges.flatMapTo(HashSet()) { listOf(it.first, it.second) }
 
         return only(
-            paths = nodes.mapTo(destination = HashSet()) { it.path } intersect joined
+            nodes.mapTo(destination = HashSet()) { it.path } intersect joined
         )
     }
 
     /** This graph with [related] added, each joined to [center]; a pair already linked stays a link. */
     fun withRelated(center: RelativePath, related: List<RelativePath>): NoteGraph {
-        val known = edges.mapTo(destination = HashSet()) {
+        val known = edges.mapTo(HashSet()) {
             it.first to it.second
         }
 
-        val added = related.map { GraphEdge.between(one = center, other = it, isRelated = true) }
+        val added = related
+            .map { GraphEdge.between(center, it, true) }
             .filter {
                 (it.first to it.second) !in known
             }
@@ -69,18 +69,18 @@ data class NoteGraph(
 
     /** This graph with [one] and [other] linked, as it will be once the vault is read again. */
     fun withLink(one: RelativePath, other: RelativePath): NoteGraph = copy(
-        nodes = shifted(one = one, other = other, by = 1),
-        edges = edges + GraphEdge.between(one = one, other = other)
+        shifted(one, other, 1),
+        edges + GraphEdge.between(one, other)
     )
 
     /** This graph without the link between [one] and [other]. */
     fun withoutLink(one: RelativePath, other: RelativePath): NoteGraph = copy(
-        nodes = shifted(
-            one = one,
-            other = other,
-            by = -1
+        shifted(
+            one,
+            other,
+            -1
         ),
-        edges = edges - GraphEdge.between(one = one, other = other)
+        edges - GraphEdge.between(one, other)
     )
 
     private fun shifted(

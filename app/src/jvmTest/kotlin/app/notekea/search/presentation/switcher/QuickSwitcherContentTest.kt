@@ -19,45 +19,45 @@ import kotlin.test.assertEquals
  */
 class QuickSwitcherContentTest {
     private val intents = mutableListOf<QuickSwitcherIntent>()
-    private val state = mutableStateOf(value = QuickSwitcherPreviewData.notes())
+    private val state = mutableStateOf(QuickSwitcherPreviewData.notes())
 
     @Test
     fun `clicking a result opens it and clicking outside the palette closes it`() {
         UiThread.run {
             palette(height = WINDOW_HEIGHT).use { scene ->
-                settle(scene = scene)
+                settle(scene)
 
                 click(
-                    scene = scene,
-                    at = Offset(x = ROW_X, y = SECOND_ROW_Y)
+                    scene,
+                    Offset(ROW_X, SECOND_ROW_Y)
                 )
 
                 click(
-                    scene = scene,
-                    at = Offset(x = OUTSIDE_X, y = OUTSIDE_Y)
+                    scene,
+                    Offset(OUTSIDE_X, OUTSIDE_Y)
                 )
             }
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 QuickSwitcherIntent.OnRowClick(
-                    path = RelativePath(value = "Recipes/Café con leche.md")
+                    RelativePath("Recipes/Café con leche.md")
                 ),
                 QuickSwitcherIntent.OnClose
             ),
-            actual = intents
+            intents
         )
     }
 
     @Test
     fun `the selected result is scrolled into view in a short window`() {
         val rows = (1..LONG_LIST).map {
-            QuickSwitcherRow(path = RelativePath(value = "Note $it.md"), name = "Note $it")
+            QuickSwitcherRow(RelativePath("Note $it.md"), "Note $it")
         }
 
         state.value = QuickSwitcherState(
-            isOpen = true,
+            true,
             query = "note",
             rows = rows,
             selectedIndex = rows.lastIndex
@@ -65,20 +65,20 @@ class QuickSwitcherContentTest {
 
         UiThread.run {
             palette(height = SHORT_WINDOW_HEIGHT).use { scene ->
-                settle(scene = scene)
+                settle(scene)
 
                 click(
-                    scene = scene,
-                    at = Offset(x = ROW_X, y = SHORT_WINDOW_LAST_ROW_Y)
+                    scene,
+                    Offset(ROW_X, SHORT_WINDOW_LAST_ROW_Y)
                 )
             }
         }
 
         assertEquals(
-            expected = listOf<QuickSwitcherIntent>(
-                QuickSwitcherIntent.OnRowClick(path = rows.last().path)
+            listOf<QuickSwitcherIntent>(
+                QuickSwitcherIntent.OnRowClick(rows.last().path)
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -88,10 +88,10 @@ class QuickSwitcherContentTest {
             QuickSwitcherPreviewData.notes(),
             QuickSwitcherPreviewData.content().copy(isSearching = true),
             QuickSwitcherPreviewData.content(),
-            QuickSwitcherState(isOpen = true, query = "zzz"),
-            QuickSwitcherState(isOpen = true, mode = QuickSwitcherMode.CONTENT),
-            QuickSwitcherState(isOpen = true),
-            QuickSwitcherState(isOpen = true, query = "corn", hasUnexpectedError = true),
+            QuickSwitcherState(true, query = "zzz"),
+            QuickSwitcherState(true, QuickSwitcherMode.CONTENT),
+            QuickSwitcherState(true),
+            QuickSwitcherState(true, query = "corn", hasUnexpectedError = true),
             QuickSwitcherState()
         )
 
@@ -99,36 +99,36 @@ class QuickSwitcherContentTest {
             palette(height = WINDOW_HEIGHT).use { scene ->
                 states.forEachIndexed { index, next ->
                     state.value = next
-                    scene.render(nanoTime = index * FRAME_NANOS)
+                    scene.render(index * FRAME_NANOS)
                 }
             }
         }
 
-        assertEquals(expected = emptyList<QuickSwitcherIntent>(), actual = intents)
+        assertEquals(emptyList<QuickSwitcherIntent>(), intents)
     }
 
     private fun palette(height: Int): ImageComposeScene = ImageComposeScene(
-        width = WINDOW_WIDTH,
-        height = height,
-        density = Density(density = DENSITY)
+        WINDOW_WIDTH,
+        height,
+        Density(DENSITY)
     ) {
-        NotekeaTheme(darkTheme = false) {
+        NotekeaTheme(false) {
             QuickSwitcherContent(
-                state = state.value,
-                onIntent = { intents += it }
+                state.value,
+                { intents += it }
             )
         }
     }
 
     /** A few frames so the field takes focus and the list scrolls to the selection. */
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+        repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
     }
 
     private fun click(scene: ImageComposeScene, at: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = at)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = at)
-        scene.render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
+        scene.sendPointerEvent(PointerEventType.Press, at)
+        scene.sendPointerEvent(PointerEventType.Release, at)
+        scene.render(SETTLE_FRAMES * FRAME_NANOS)
     }
 
     companion object {

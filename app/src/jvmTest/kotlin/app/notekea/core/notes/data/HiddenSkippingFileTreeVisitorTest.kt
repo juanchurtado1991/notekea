@@ -45,23 +45,23 @@ class HiddenSkippingFileTreeVisitorTest {
 
         val visitor = HiddenSkippingFileTreeVisitor()
 
-        val walked = walk(visitor = visitor, start = vault)
+        val walked = walk(visitor, vault)
 
         // Folders created later: one hidden, one inside a hidden one, one plain.
         val hidden = vault.resolve(".trash").createDirectories()
         val insideHidden = vault.resolve(".git/refs").createDirectories()
         val plain = vault.resolve("Projects").createDirectories()
 
-        val later = listOf(hidden, insideHidden, plain).map { walk(visitor = visitor, start = it) }
+        val later = listOf(hidden, insideHidden, plain).map { walk(visitor, it) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("", "Ideas", "Ideas/Plan.md"),
                 emptyList(),
                 emptyList(),
                 listOf("Projects")
             ),
-            actual = listOf(walked) + later
+            listOf(walked) + later
         )
     }
 }

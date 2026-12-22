@@ -21,35 +21,35 @@ class EmptyVaultScreenTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     VaultTreeContent(
-                        state = VaultTreeState(
-                            vaultPath = "/vault",
-                            platformConventions = PreviewPlatformConventions.linux,
-                            isLoading = false
+                        VaultTreeState(
+                            "/vault",
+                            PreviewPlatformConventions.linux,
+                            false
                         ),
-                        vaultName = "Empty Vault",
-                        onIntent = { intents += it },
-                        rail = SidebarRailActions()
+                        "Empty Vault",
+                        { intents += it },
+                        SidebarRailActions()
                     ) {}
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 listOf(NEW_NOTE, NEW_FOLDER).forEachIndexed { index, text ->
                     val frame = FRAME_NANOS * (index + 1)
-                    scene.clickText(text = text) { scene.render(nanoTime = frame) }
+                    scene.clickText(text) { scene.render(frame) }
                 }
             }
         }
 
         assertEquals(
-            expected = listOf(
-                VaultTreeIntent.OnNewNoteClick(baseName = "Untitled"),
-                VaultTreeIntent.OnNewFolderClick(baseName = "Untitled folder")
+            listOf(
+                VaultTreeIntent.OnNewNoteClick("Untitled"),
+                VaultTreeIntent.OnNewFolderClick("Untitled folder")
             ),
-            actual = intents.filter {
+            intents.filter {
                 it is VaultTreeIntent.OnNewNoteClick || it is VaultTreeIntent.OnNewFolderClick
             }
         )

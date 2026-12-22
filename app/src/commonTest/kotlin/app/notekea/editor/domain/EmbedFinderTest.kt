@@ -8,27 +8,28 @@ class EmbedFinderTest {
 
     @Test
     fun `wiki and markdown embeds of files are found with their width, caption and whether they fill their line`() {
-        val text = """
+        val text =
+            """
             ![[Pasted image 20261026143005.png]]
             See ![[photo.jpg|300]] and ![[manual.pdf|The manual]].
             ![A plate|250](images/arepas%20plate.png)
             ![](<images/with space.png>)
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 Triple("Pasted image 20261026143005.png", null as Int?, true),
                 Triple("photo.jpg", 300, false),
                 Triple("manual.pdf", null, false),
                 Triple("images/arepas plate.png", 250, true),
                 Triple("images/with space.png", null, true)
             ),
-            actual = finder.embeds(text = text).map { Triple(it.target, it.width, it.isOwnLine) }
+            finder.embeds(text = text).map { Triple(it.target, it.width, it.isOwnLine) }
         )
 
         assertEquals(
-            expected = listOf(null, null, "The manual", "A plate", null),
-            actual = finder.embeds(text = text).map { it.label }
+            listOf(null, null, "The manual", "A plate", null),
+            finder.embeds(text = text).map { it.label }
         )
     }
 
@@ -37,44 +38,43 @@ class EmbedFinderTest {
         val text = "![[Arepas]]\n![[Recipes/Arepas.md#Dough]]\n![[plate.png]]"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Arepas" to true,
                 "Recipes/Arepas.md#Dough" to true,
                 "plate.png" to false
             ),
-            actual = finder.embeds(text = text, includeNotes = true).map {
+            finder.embeds(text = text, includeNotes = true).map {
                 it.target to it.isNote
             }
         )
 
         assertEquals(
-            expected = listOf("plate.png"),
-            actual = finder.embeds(text = text).map { it.target }
+            listOf("plate.png"),
+            finder.embeds(text = text).map { it.target }
         )
     }
 
     @Test
     fun `embeds of notes and anything in code are left out, and ranges point at the embed in the text`() {
-        val text =
-            "![[Other note]] ![[Recipe.md]]\n`![[inline.png]]`\n```\n![[fenced.png]]\n```\nEnd ![[end.png]]"
+        val text = "![[Other note]] ![[Recipe.md]]\n`![[inline.png]]`\n```\n![[fenced.png]]\n```\nEnd ![[end.png]]"
 
-        val embeds = finder.embeds(text = text)
+        val embeds = finder.embeds(text)
 
         assertEquals(
-            expected = listOf("![[end.png]]"),
-            actual = embeds.map { text.substring(range = it.range) }
+            listOf("![[end.png]]"),
+            embeds.map { text.substring(it.range) }
         )
     }
 
     @Test
     fun `an embed in a table cell, its pipe escaped, keeps its file and width`() {
         val embeds = finder.embeds(
-            text = "| Dish | Photo |\n| --- | --- |\n| Arepas | ![[Arepas plate.png\\|80]] |"
+            "| Dish | Photo |\n| --- | --- |\n| Arepas | ![[Arepas plate.png\\|80]] |"
         )
 
         assertEquals(
-            expected = listOf(Triple("Arepas plate.png", 80 as Int?, false)),
-            actual = embeds.map { Triple(it.target, it.width, it.isOwnLine) }
+            listOf(Triple("Arepas plate.png", 80 as Int?, false)),
+            embeds.map { Triple(it.target, it.width, it.isOwnLine) }
         )
     }
 
@@ -83,16 +83,16 @@ class EmbedFinderTest {
         val text = "````\n```\n![[inside.png]]\n````\n![[outside.png]]"
 
         assertEquals(
-            expected = listOf("outside.png"),
-            actual = EmbedFinder().embeds(text = text).map { it.target }
+            listOf("outside.png"),
+            EmbedFinder().embeds(text = text).map { it.target }
         )
     }
 
     @Test
     fun `an embed's path may hold one level of parentheses`() {
         assertEquals(
-            expected = listOf("img/plate (1).png"),
-            actual = finder.embeds(text = "![A plate](img/plate%20(1).png)").map { it.target }
+            listOf("img/plate (1).png"),
+            finder.embeds(text = "![A plate](img/plate%20(1).png)").map { it.target }
         )
     }
 }

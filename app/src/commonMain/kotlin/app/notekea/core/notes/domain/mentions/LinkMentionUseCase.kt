@@ -31,36 +31,36 @@ class LinkMentionUseCase(
         val names = listOf(target.nameWithoutExtension) + note.metadata.aliases
 
         val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = mention.source
+            vaultPath,
+            mention.source
         ) ?: return false
 
-        val document = NoteDocument.fromText(text = original)
+        val document = NoteDocument.fromText(original)
         if (mention.range.last >= document.body.length) return false
-        val words = document.body.substring(range = mention.range)
+        val words = document.body.substring(mention.range)
 
         if (names.none {
-                it.trim().equals(other = words, ignoreCase = true)
+                it.trim().equals(words, true)
             }
         ) {
             return false
         }
 
         val link = linkTo(
-            target = target,
-            words = words,
-            notes = notes,
-            source = mention.source,
-            isInTable = isTableRow(text = document.body, offset = mention.range.first)
+            target,
+            words,
+            notes,
+            mention.source,
+            isTableRow(document.body, mention.range.first)
         )
 
-        val body = document.body.replaceRange(range = mention.range, replacement = link)
+        val body = document.body.replaceRange(mention.range, link)
 
         val rewrite = NoteRewrite(
-            path = mention.source,
-            original = original,
-            updated = document.copy(body = body).toText(),
-            linkCount = 1
+            mention.source,
+            original,
+            document.copy(body = body).toText(),
+            1
         )
 
         return applyLinkUpdates.ifUnchanged(vaultPath = vaultPath, rewrite = rewrite) != null
@@ -74,10 +74,10 @@ class LinkMentionUseCase(
         source: RelativePath,
         isInTable: Boolean
     ): String {
-        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(path = target)
+        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target)
 
-        if (!isWikiLinkable(target = wikiTarget)) {
-            return markdownLink(label = words, target = target, source = source)
+        if (!isWikiLinkable(wikiTarget)) {
+            return markdownLink(words, target, source)
         }
 
         val bar = if (isInTable) {

@@ -28,10 +28,10 @@ object TextFolder {
         }
     }.toMap()
 
-    private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
-    private val LETTERS = Regex(pattern = "\\p{L}+")
+    private val WORD = Regex("[\\p{L}\\p{N}]+")
+    private val LETTERS = Regex("\\p{L}+")
 
-    fun fold(text: String): String = buildString(capacity = text.length) {
+    fun fold(text: String): String = buildString(text.length) {
         text.forEach { char ->
             val lower = char.lowercaseChar()
             append(UNACCENTED[lower] ?: lower)
@@ -44,7 +44,7 @@ object TextFolder {
      */
     fun words(text: String, minLength: Int = 1, withDigits: Boolean = true): List<String> =
         (if (withDigits) WORD else LETTERS)
-            .findAll(input = fold(text = text))
+            .findAll(input = fold(text))
             .map { it.value }
             .filter { it.length >= minLength }
             .toList()

@@ -29,10 +29,10 @@ internal fun LazyListScope.connectionItems(
 
     if (isEmpty) return
 
-    item(key = FOOT_LINE_KEY, contentType = FOOT_LINE_KEY) {
+    item(FOOT_LINE_KEY, FOOT_LINE_KEY) {
         page {
             HorizontalDivider(
-                modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
+                Modifier.padding(horizontal = NotekeaDimensions.SpacingM),
                 color = MaterialTheme.colorScheme.outlineVariant
             )
         }
@@ -40,13 +40,13 @@ internal fun LazyListScope.connectionItems(
 
     listOf(true, false).forEach { isLinked ->
         mentionItems(
-            state = mentions,
-            isLinked = isLinked,
-            onIntent = onMentionsIntent,
-            actions = actions,
-            page = page
+            mentions,
+            isLinked,
+            onMentionsIntent,
+            actions,
+            page
         )
     }
 
-    relatedItems(state = related, onIntent = onRelatedIntent, actions = actions, page = page)
+    relatedItems(related, onRelatedIntent, actions, page)
 }

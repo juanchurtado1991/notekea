@@ -44,14 +44,14 @@ class GraphViewModel(
     markdownLineStripper: MarkdownLineStripper,
     private val preferencesStore: GraphPreferencesStore,
     private val dispatchers: AppDispatchers
-) : BaseViewModel<GraphState, GraphIntent, GraphEffect>(initialState = GraphState()) {
+) : BaseViewModel<GraphState, GraphIntent, GraphEffect>(GraphState()) {
     private val layout = GraphLayout()
     private var notes: Map<RelativePath, NoteEntry> = emptyMap()
     private var graph: NoteGraph? = null
 
     private val host = object :
         GraphHost,
-        ViewModelHost<GraphState, GraphEffect> by hostOf(onError = ::logUnexpectedError) {
+        ViewModelHost<GraphState, GraphEffect> by hostOf(::logUnexpectedError) {
         override val notes: Map<RelativePath, NoteEntry> get() = this@GraphViewModel.notes
 
         override var graph: NoteGraph?
@@ -60,17 +60,16 @@ class GraphViewModel(
                 this@GraphViewModel.graph = value
             }
 
-        override fun change(transform: (GraphState) -> GraphState) =
-            this@GraphViewModel.change(transform = transform)
+        override fun change(transform: (GraphState) -> GraphState) = this@GraphViewModel.change(transform)
     }
 
-    private val search = GraphSearch(fuzzyMatcher = fuzzyMatcher, host = host)
+    private val search = GraphSearch(fuzzyMatcher, host)
 
     private val linking = GraphLinking(
-        vaultPath = vaultPath,
-        linkNotes = linkNotes,
-        applyLinkUpdates = applyLinkUpdates,
-        host = host
+        vaultPath,
+        linkNotes,
+        applyLinkUpdates,
+        host
     )
     private var openedFrom: RelativePath? = null
 
@@ -83,8 +82,8 @@ class GraphViewModel(
     private var previewJob: Job? = null
 
     init {
-        launchGuarded(onError = ::logUnexpectedError) {
-            val preferences = preferencesStore.read(vaultPath = vaultPath)
+        launchGuarded(::logUnexpectedError) {
+            val preferences = preferencesStore.read(vaultPath)
             reduce { it.copy(excludedFolders = preferences.excludedFolders) }
             refresh()
         }
@@ -93,27 +92,27 @@ class GraphViewModel(
     override fun handleIntent(intent: GraphIntent) {
         when (intent) {
             is GraphIntent.OnNotesChange -> {
-                changeNotes(notes = intent.notes)
+                changeNotes(intent.notes)
             }
 
             is GraphIntent.OnRenamed -> {
-                rename(from = intent.from, to = intent.to)
+                rename(intent.from, intent.to)
             }
 
             is GraphIntent.OnIndexChange -> {
-                changeIndex(isReady = intent.isReady)
+                changeIndex(intent.isReady)
             }
 
             is GraphIntent.OnShownChange -> {
-                changeShown(isShown = intent.isShown)
+                changeShown(intent.isShown)
             }
 
             is GraphIntent.OnOpen -> {
-                open(note = intent.note)
+                open(intent.note)
             }
 
             is GraphIntent.OnScopeSelect -> {
-                selectScope(scope = intent.scope)
+                selectScope(intent.scope)
             }
 
             is GraphIntent.OnDepthSelect -> {
@@ -121,23 +120,23 @@ class GraphViewModel(
             }
 
             is GraphIntent.OnNoteSelect -> {
-                select(path = intent.path)
+                select(intent.path)
             }
 
             is GraphIntent.OnMove -> {
-                move(direction = intent.direction)
+                move(intent.direction)
             }
 
             GraphIntent.OnOpenSelected -> {
-                state.value.selected?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
+                state.value.selected?.let { emit(GraphEffect.OpenNote(it)) }
             }
 
             is GraphIntent.OnNoteOpen -> {
-                emit(effect = GraphEffect.OpenNote(path = intent.path))
+                emit(GraphEffect.OpenNote(intent.path))
             }
 
             GraphIntent.OnBack -> {
-                openedFrom?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
+                openedFrom?.let { emit(GraphEffect.OpenNote(it)) }
             }
 
             GraphIntent.OnInspectorToggle -> {
@@ -153,7 +152,7 @@ class GraphViewModel(
             }
 
             is GraphIntent.OnFolderToggle -> {
-                toggleFolder(folder = intent.folder)
+                toggleFolder(intent.folder)
             }
 
             GraphIntent.OnSearchOpen -> {
@@ -165,15 +164,15 @@ class GraphViewModel(
             }
 
             is GraphIntent.OnQueryChange -> {
-                search.changeQuery(query = intent.query)
+                search.changeQuery(intent.query)
             }
 
             is GraphIntent.OnMatchStep -> {
-                search.step(isForward = intent.isForward)
+                search.step(intent.isForward)
             }
 
             is GraphIntent.OnLink -> {
-                linking.link(target = intent.path)
+                linking.link(intent.path)
             }
 
             GraphIntent.OnLinkUndo -> {
@@ -242,7 +241,7 @@ class GraphViewModel(
     private fun move(direction: GraphDirection) {
         val current = state.value
         val selected = current.selected ?: return
-        noteTowards(direction, selected, current.dots, current.lines)?.let { select(path = it) }
+        noteTowards(direction, selected, current.dots, current.lines)?.let { select(it) }
     }
 
     private fun toggleFolder(folder: String) {
@@ -252,9 +251,9 @@ class GraphViewModel(
             it.copy(excludedFolders = if (isExcluded) excluded - folder else excluded + folder)
         }
 
-        launchGuarded(onError = ::logUnexpectedError) {
-            val preferences = GraphPreferences(excludedFolders = state.value.excludedFolders)
-            preferencesStore.write(vaultPath = vaultPath, preferences = preferences)
+        launchGuarded(::logUnexpectedError) {
+            val preferences = GraphPreferences(state.value.excludedFolders)
+            preferencesStore.write(vaultPath, preferences)
         }
     }
 
@@ -269,8 +268,8 @@ class GraphViewModel(
         previewJob?.cancel()
         refreshJob?.cancel()
 
-        refreshJob = launchGuarded(onError = ::logUnexpectedError) {
-            reduce { it.copy(isLoading = graph == null) }
+        refreshJob = launchGuarded(::logUnexpectedError) {
+            reduce { it.copy(graph == null) }
 
             val whole = graph ?: buildNoteGraph(vaultPath, notes.values).also { graph = it }
 
@@ -283,7 +282,7 @@ class GraphViewModel(
                 .distinct()
                 .sorted()
 
-            val shown = whole.withoutFolders(folders = current.excludedFolders)
+            val shown = whole.withoutFolders(current.excludedFolders)
 
             // A center missing from the notes is kept aside: they may still be loading, or a rename that moved
             // it may come after them. Before any note comes it stays the center, so the graph opens on it then.
@@ -305,14 +304,14 @@ class GraphViewModel(
 
             reduce {
                 search.withMatches(
-                    state = it.copy(
-                        isLoading = false,
+                    it.copy(
+                        false,
                         center = keptCenter,
                         dots = dots,
                         lines = lines,
                         folders = folders,
                         isTooLarge =
-                        current.scope == GraphScope.WHOLE_VAULT && dots.size > MAX_VAULT_NOTES
+                            current.scope == GraphScope.WHOLE_VAULT && dots.size > MAX_VAULT_NOTES
                     )
                 )
             }
@@ -324,14 +323,14 @@ class GraphViewModel(
     private suspend fun vaultOf(graph: NoteGraph): Pair<List<GraphDot>, List<GraphLine>> {
         val shown = if (state.value.showsOrphans) graph else graph.withoutOrphans()
 
-        val points = withContext(context = dispatchers.default) {
+        val points = withContext(dispatchers.default) {
             layout.spread(
-                graph = shown,
+                shown,
                 onRound = { coroutineContext.ensureActive() }
             )
         }
 
-        return dotsOf(graph = shown, points = points, depths = emptyMap()) to linesOf(graph = shown)
+        return dotsOf(graph = shown, points = points, depths = emptyMap()) to linesOf(shown)
     }
 
     /** The notes around [center], on rings; those close in meaning go on the ring outside the last. */
@@ -341,9 +340,9 @@ class GraphViewModel(
     ): Pair<List<GraphDot>, List<GraphLine>> {
         val depth = state.value.depth
 
-        val depths = graph.depthsFrom(center = center, depth = depth).toMutableMap()
+        val depths = graph.depthsFrom(center, depth).toMutableMap()
 
-        val known = graph.nodes.mapTo(destination = HashSet()) { it.path }
+        val known = graph.nodes.mapTo(HashSet()) { it.path }
 
         val isAsked = state.value.showsRelated && state.value.isIndexReady
 
@@ -356,18 +355,18 @@ class GraphViewModel(
         }
 
         related.forEach {
-            depths.getOrPut(key = it) {
+            depths.getOrPut(it) {
                 depth + 1
             }
         }
 
-        val around = graph.only(paths = depths.keys).withRelated(center = center, related = related)
+        val around = graph.only(paths = depths.keys).withRelated(center, related)
 
-        val points = withContext(context = dispatchers.default) {
-            layout.rings(graph = around, depths = depths)
+        val points = withContext(dispatchers.default) {
+            layout.rings(around, depths)
         }
 
-        return dotsOf(graph = around, points = points, depths = depths) to linesOf(graph = around)
+        return dotsOf(graph = around, points = points, depths = depths) to linesOf(around)
     }
 
     private fun linesOf(graph: NoteGraph): List<GraphLine> = graph.edges.map {
@@ -376,7 +375,7 @@ class GraphViewModel(
 
     private fun showPreviewNow() {
         previewJob?.cancel()
-        previewJob = launchGuarded(onError = ::logUnexpectedError) { showPreview() }
+        previewJob = launchGuarded(::logUnexpectedError) { showPreview() }
     }
 
     /** The selected note, or the center, in the inspector at once; what it could link to follows, from the model. */
@@ -388,18 +387,21 @@ class GraphViewModel(
             notes[it]
         } ?: return reduce { it.copy(preview = null) }
 
-        val kept = current.preview?.takeIf { it.path == path }?.suggested.orEmpty()
+        val kept = current.preview
+            ?.takeIf { it.path == path }
+            ?.suggested
+            .orEmpty()
 
-        val preview = previews.of(entry = entry, lines = current.lines, suggested = kept)
+        val preview = previews.of(entry, current.lines, kept)
 
         reduce {
             if ((it.selected ?: it.center) == path) it.copy(preview = preview) else it
         }
 
-        val shown = graph?.withoutFolders(folders = current.excludedFolders)
+        val shown = graph?.withoutFolders(current.excludedFolders)
         if (shown == null || !current.isIndexReady) return
 
-        val suggested = relatedNotes.notLinked(note = path, graph = shown, notes = notes)
+        val suggested = relatedNotes.notLinked(path, shown, notes)
 
         reduce { state ->
             state.copy(
@@ -411,8 +413,8 @@ class GraphViewModel(
     }
 
     private fun logUnexpectedError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-        reduce { it.copy(isLoading = false) }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
+        reduce { it.copy(false) }
     }
 
     private companion object {

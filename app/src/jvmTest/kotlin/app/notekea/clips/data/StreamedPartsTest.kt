@@ -14,11 +14,11 @@ class StreamedPartsTest {
             "<script>\$RC=function(b,c){};\$RC(\"B:0\",\"S:0\")</script></body></html>"
 
         val document = Jsoup.parse(html)
-        StreamedParts.place(document = document)
+        StreamedParts.place(document)
 
         assertEquals(
-            expected = listOf("Thermometer It costs \$ 4.072 today.", 0, 1),
-            actual = listOf(
+            listOf("Thermometer It costs \$ 4.072 today.", 0, 1),
+            listOf(
                 document.selectFirst("main")?.text(),
                 document.select("template").size,
                 // A part no script call moves stays where it was.
@@ -34,11 +34,11 @@ class StreamedPartsTest {
             "<script>\$RS(\"S:1\",\"P:1\")</script></body></html>"
 
         val document = Jsoup.parse(html)
-        StreamedParts.place(document = document)
+        StreamedParts.place(document)
 
         assertEquals(
-            expected = "Opening hours: 9 to 18.",
-            actual = document.selectFirst("main")?.text()
+            "Opening hours: 9 to 18.",
+            document.selectFirst("main")?.text()
         )
     }
 
@@ -51,11 +51,11 @@ class StreamedPartsTest {
             "<script>\$RC(\"B:0\",\"S:0\")</script></body></html>"
 
         val document = Jsoup.parse(html)
-        StreamedParts.place(document = document)
+        StreamedParts.place(document)
 
         assertEquals(
-            expected = "It costs \$ 4.072 today. Free delivery.",
-            actual = document.selectFirst("main")?.text()
+            "It costs \$ 4.072 today. Free delivery.",
+            document.selectFirst("main")?.text()
         )
     }
 }

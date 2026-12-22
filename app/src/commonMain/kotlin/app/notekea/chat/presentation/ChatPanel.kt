@@ -98,17 +98,17 @@ fun ChatPanel(
     // A file dragged onto the chat is taken whole by it (`ChatAttaching`), the panel saying so while it is over it.
     val fileDrop = LocalFileDrop.current(
         FileDropHandlers(
-            onDrop = { onIntent(ChatIntent.OnFilesDrop(paths = it)) },
-            onOver = { onIntent(ChatIntent.OnDropOver(isOver = it)) }
+            { onIntent(ChatIntent.OnFilesDrop(it)) },
+            { onIntent(ChatIntent.OnDropOver(it)) }
         )
     )
 
-    Box(modifier = modifier.fillMaxSize().then(other = if (isReady) fileDrop else Modifier)) {
-        ChatColumn(state = state, onIntent = onIntent, inputFocus = inputFocus, isReady = isReady)
+    Box(modifier.fillMaxSize().then(if (isReady) fileDrop else Modifier)) {
+        ChatColumn(state, onIntent, inputFocus, isReady)
 
         ChatDropZone(
-            isOver = isReady && state.isDropping,
-            isLanding = state.isReading
+            isReady && state.isDropping,
+            state.isReading
         )
     }
 }
@@ -120,65 +120,65 @@ private fun ChatColumn(
     inputFocus: FocusRequester,
     isReady: Boolean
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         if (isReady) {
             ChatHeader(
-                scope = state.scope,
-                hasEntries = state.entries.isNotEmpty(),
-                isCompacting = state.isCompacting,
-                onIntent = onIntent,
-                noteName = state.noteName,
-                folderName = state.folderName
+                state.scope,
+                state.entries.isNotEmpty(),
+                state.isCompacting,
+                onIntent,
+                state.noteName,
+                state.folderName
             )
         }
 
         // A model that failed in a turn leaves the turns shown, so the failed one's Retry can ask again.
         val isShown = isReady || state.model == ModelReadiness.FAILED
 
-        Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             if (isShown && state.entries.isNotEmpty()) {
                 CompositionLocalProvider(LocalVaultFolders provides state.folders) {
-                    ChatMessages(entries = state.entries, onIntent = onIntent)
+                    ChatMessages(state.entries, onIntent)
                 }
             } else {
                 ChatNotice(
-                    status = state.model,
-                    onModelSettingsOpen = { onIntent(ChatIntent.OnModelSettingsOpen) }
+                    state.model,
+                    { onIntent(ChatIntent.OnModelSettingsOpen) }
                 )
             }
         }
 
         if (isReady) {
-            Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
+            Column(Modifier.padding(NotekeaDimensions.SpacingS)) {
                 ChatAttachedFile(
-                    onRemove = { onIntent(ChatIntent.OnAttachedRemove) },
-                    onAsk = { onIntent(ChatIntent.OnAttachedAsk(request = it)) },
-                    isReading = state.isReading,
-                    attached = state.attached,
-                    problem = state.attachProblem,
-                    language = state.entries.lastOrNull()?.language
+                    { onIntent(ChatIntent.OnAttachedRemove) },
+                    { onIntent(ChatIntent.OnAttachedAsk(it)) },
+                    state.isReading,
+                    state.attached,
+                    state.attachProblem,
+                    state.entries.lastOrNull()?.language
                 )
 
                 ChatContext(
-                    isIndexReady = state.isIndexReady,
-                    isPlaceShared = state.isPlaceShared,
-                    isSelectedHidden = state.isSelectedHidden,
-                    onIntent = onIntent,
-                    working = state.working
+                    state.isIndexReady,
+                    state.isPlaceShared,
+                    state.isSelectedHidden,
+                    onIntent,
+                    state.working
                 )
 
                 ChatInput(
-                    question = state.question,
-                    isRunning = state.isAnswering,
-                    canSend = state.canSend,
-                    onIntent = onIntent,
-                    inputFocus = inputFocus
+                    state.question,
+                    state.isAnswering,
+                    state.canSend,
+                    onIntent,
+                    inputFocus
                 )
 
                 ChatModelUsage(
-                    usage = state.contextUsage,
-                    isCompacting = state.isCompacting,
-                    tier = state.tier
+                    state.contextUsage,
+                    state.isCompacting,
+                    state.tier
                 )
             }
         }
@@ -196,43 +196,43 @@ private fun ChatHeader(
     folderName: String?
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = NotekeaDimensions.SpacingM,
-            vertical = NotekeaDimensions.SpacingXs
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingM,
+            NotekeaDimensions.SpacingXs
         ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScopePicker(
-            scope = scope,
-            onSelect = { onIntent(ChatIntent.OnScopeSelect(scope = it)) },
-            noteName = noteName,
-            folderName = folderName,
-            modifier = Modifier.weight(weight = 1f)
+            scope,
+            { onIntent(ChatIntent.OnScopeSelect(it)) },
+            noteName,
+            folderName,
+            Modifier.weight(1f)
         )
 
         NotekeaMenuButton(
-            icon = NotekeaIcons.More,
-            label = stringResource(resource = Res.string.chat_more),
-            sections = listOf(
+            NotekeaIcons.More,
+            stringResource(Res.string.chat_more),
+            listOf(
                 listOf(
                     NotekeaMenuItem(
-                        label = stringResource(resource = Res.string.chat_copy),
-                        onClick = { onIntent(ChatIntent.OnCopyChat) },
-                        icon = NotekeaIcons.ChatCopy,
+                        stringResource(Res.string.chat_copy),
+                        { onIntent(ChatIntent.OnCopyChat) },
+                        NotekeaIcons.ChatCopy,
                         enabled = hasEntries
                     ),
                     NotekeaMenuItem(
-                        label = stringResource(resource = Res.string.chat_compact),
-                        onClick = { onIntent(ChatIntent.OnCompact) },
-                        icon = NotekeaIcons.ChatCompact,
+                        stringResource(Res.string.chat_compact),
+                        { onIntent(ChatIntent.OnCompact) },
+                        NotekeaIcons.ChatCompact,
                         enabled = hasEntries && !isCompacting
                     )
                 ),
                 listOf(
                     NotekeaMenuItem(
-                        label = stringResource(resource = Res.string.chat_clear),
-                        onClick = { onIntent(ChatIntent.OnClearHistory) },
-                        icon = NotekeaIcons.ChatClear,
+                        stringResource(Res.string.chat_clear),
+                        { onIntent(ChatIntent.OnClearHistory) },
+                        NotekeaIcons.ChatClear,
                         isDestructive = true,
                         enabled = hasEntries
                     )
@@ -256,14 +256,14 @@ private fun ScopePicker(
 
     val below = with(LocalDensity.current) {
         Offset(
-            x = 0f,
-            y = NotekeaDimensions.CompactControlSize.toPx()
+            0f,
+            NotekeaDimensions.CompactControlSize.toPx()
         )
     }
 
     val note = noteName?.let { stringResource(Res.string.chat_scope_note, it) }
     val folder = folderName?.let { stringResource(Res.string.chat_scope_folder, it) }
-    val vault = stringResource(resource = Res.string.chat_scope_vault)
+    val vault = stringResource(Res.string.chat_scope_vault)
 
     val choices = listOfNotNull(
         ChatScope.VAULT to vault,
@@ -278,35 +278,35 @@ private fun ScopePicker(
     val shown = choices.firstOrNull { it.first == scope }?.second ?: vault
 
     NotekeaContextMenuArea(
-        sections = listOf(
+        listOf(
             choices.map { (choice, label) ->
                 NotekeaMenuItem(
-                    label = label,
-                    onClick = { onSelect(choice) },
+                    label,
+                    { onSelect(choice) },
                     isChecked = choice == scope
                 )
             }
         ),
-        modifier = modifier,
-        state = menu,
+        modifier,
+        menu,
         takesFocus = false
     ) {
         Row(
-            modifier = Modifier
+            Modifier
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .clickable(role = Role.DropdownList) { menu.open(at = below) }
+                .clickable(role = Role.DropdownList) { menu.open(below) }
                 .padding(vertical = NotekeaDimensions.SpacingXs),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-            verticalAlignment = Alignment.CenterVertically
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+            Alignment.CenterVertically
         ) {
             Text(
-                text = stringResource(resource = Res.string.chat_scope_label),
+                stringResource(Res.string.chat_scope_label),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
-                text = shown,
+                shown,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
@@ -314,10 +314,10 @@ private fun ScopePicker(
             )
 
             Icon(
-                imageVector = NotekeaIcons.Dropdown,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = MaterialTheme.colorScheme.primary
+                NotekeaIcons.Dropdown,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -334,8 +334,8 @@ private fun ChatContext(
 ) {
     if (!isIndexReady) {
         Text(
-            text = stringResource(resource = Res.string.chat_index_wait),
-            modifier = Modifier.padding(bottom = NotekeaDimensions.SpacingXs),
+            stringResource(Res.string.chat_index_wait),
+            Modifier.padding(bottom = NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -343,11 +343,11 @@ private fun ChatContext(
 
     if (working != null) {
         ChatWorkChips(
-            working = working,
-            isPlaceShared = isPlaceShared,
-            isSelectedHidden = isSelectedHidden,
-            onShare = { onIntent(ChatIntent.OnWorkShare) },
-            onRemove = { onIntent(ChatIntent.OnWorkRemove(part = it)) }
+            working,
+            isPlaceShared,
+            isSelectedHidden,
+            { onIntent(ChatIntent.OnWorkShare) },
+            { onIntent(ChatIntent.OnWorkRemove(it)) }
         )
     }
 }
@@ -361,16 +361,16 @@ private fun ChatInput(
     inputFocus: FocusRequester
 ) {
     NotekeaPromptField(
-        value = question,
-        onValueChange = { onIntent(ChatIntent.OnQuestionChange(text = it)) },
-        placeholder = stringResource(resource = Res.string.chat_placeholder),
-        sendLabel = stringResource(resource = Res.string.chat_send),
-        stopLabel = stringResource(resource = Res.string.chat_stop),
-        isRunning = isRunning,
-        canSend = canSend,
-        onSend = { onIntent(ChatIntent.OnSend) },
-        onStop = { onIntent(ChatIntent.OnStop) },
-        modifier = Modifier.focusRequester(focusRequester = inputFocus)
+        question,
+        { onIntent(ChatIntent.OnQuestionChange(it)) },
+        stringResource(Res.string.chat_placeholder),
+        stringResource(Res.string.chat_send),
+        stringResource(Res.string.chat_stop),
+        isRunning,
+        canSend,
+        { onIntent(ChatIntent.OnSend) },
+        { onIntent(ChatIntent.OnStop) },
+        Modifier.focusRequester(inputFocus)
     )
 }
 
@@ -381,24 +381,24 @@ private fun ChatInput(
 @Composable
 private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelTier?) {
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .height(intrinsicSize = IntrinsicSize.Min)
             .padding(top = NotekeaDimensions.SpacingXs),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.End,
+        Alignment.CenterVertically
     ) {
-        tier?.let { ChatModelLabel(tier = it) }
+        tier?.let { ChatModelLabel(it) }
 
         Box(
-            modifier = Modifier.fillMaxHeight().width(width = RING_SLOT_DP.dp),
-            contentAlignment = Alignment.Center
+            Modifier.fillMaxHeight().width(RING_SLOT_DP.dp),
+            Alignment.Center
         ) {
             // The model's own inner padding to the left: centered on what is seen, not on its box.
             ChatMemoryRing(
-                usage = usage,
-                isCompacting = isCompacting,
-                modifier = Modifier.offset(x = -NotekeaDimensions.SpacingXs)
+                usage,
+                isCompacting,
+                Modifier.offset(-NotekeaDimensions.SpacingXs)
             )
         }
     }
@@ -409,12 +409,12 @@ private fun ChatModelUsage(usage: Float, isCompacting: Boolean, tier: ModelTier?
 private fun ChatPanelPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             ChatPanel(
-                state = ChatPreviewData.state,
-                onIntent = {},
-                inputFocus = remember { FocusRequester() }
+                ChatPreviewData.state,
+                {},
+                remember { FocusRequester() }
             )
         }
     }

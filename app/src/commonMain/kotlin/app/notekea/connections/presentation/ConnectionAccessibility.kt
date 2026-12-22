@@ -6,7 +6,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 internal fun connectionAction(
     label: String,
     onAction: () -> Unit
-) = CustomAccessibilityAction(label = label) {
+) = CustomAccessibilityAction(label) {
     onAction()
     true
 }

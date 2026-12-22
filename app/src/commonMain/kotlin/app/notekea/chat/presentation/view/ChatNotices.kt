@@ -28,13 +28,13 @@ internal fun ChatNotice(
 ) {
     if (status.canAsk) {
         NotekeaBadgeNotice(
-            icon = NotekeaIcons.ChatAnswer,
-            title = stringResource(resource = Res.string.chat_empty_title),
-            message = stringResource(resource = Res.string.chat_empty_message),
-            modifier = modifier
+            NotekeaIcons.ChatAnswer,
+            stringResource(Res.string.chat_empty_title),
+            stringResource(Res.string.chat_empty_message),
+            modifier
         )
     } else {
-        ModelNotice(readiness = status, onChooseModel = onModelSettingsOpen, modifier = modifier)
+        ModelNotice(status, onModelSettingsOpen, modifier)
     }
 }
 
@@ -44,15 +44,15 @@ private fun ChatNoticePreview() {
     NotekeaPreviewThemes {
         Column {
             ChatNotice(
-                status = ModelReadiness.READY,
-                onModelSettingsOpen = {},
-                modifier = Modifier.size(300.dp, 220.dp)
+                ModelReadiness.READY,
+                {},
+                Modifier.size(300.dp, 220.dp)
             )
 
             ChatNotice(
-                status = ModelReadiness.NO_MODEL,
-                onModelSettingsOpen = {},
-                modifier = Modifier.size(300.dp, 260.dp)
+                ModelReadiness.NO_MODEL,
+                {},
+                Modifier.size(300.dp, 260.dp)
             )
         }
     }

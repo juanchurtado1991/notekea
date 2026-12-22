@@ -28,127 +28,127 @@ fun SuiteBuilder.treeCases() {
 }
 
 private fun SuiteBuilder.treeOpensTabs() {
-    automated(id = "1.4-01", title = "Clicking the tree opens notes and folders in tabs") {
+    automated("1.4-01", "Clicking the tree opens notes and folders in tabs") {
         openPersonalNotes()
 
         // The names also show in tabs, the note's folder and its foot (Related, 2.4): the clicks go to the tree.
-        clickInTree(text = "Projects")
-        clickInTree(text = "Garden")
-        clickInTree(text = "Tomato plan")
-        expectText(text = "Three levels deep on purpose", substring = true)
-        clickInTree(text = RECIPES)
-        clickInTree(text = "Arepas")
+        clickInTree("Projects")
+        clickInTree("Garden")
+        clickInTree("Tomato plan")
+        expectText("Three levels deep on purpose", true)
+        clickInTree(RECIPES)
+        clickInTree("Arepas")
 
         listOf("#recipe", "#venezuelan", "Arepa", "Corn cakes").forEach {
-            expectText(text = it, substring = true)
+            expectText(it, true)
         }
 
-        clickInTree(text = RECIPES)
-        expectText(text = "3 files")
+        clickInTree(RECIPES)
+        expectText("3 files")
     }
 }
 
 private fun SuiteBuilder.treeKeyboard() {
-    automated(id = "1.4-02", title = "The tree with the keyboard") {
+    automated("1.4-02", "The tree with the keyboard") {
         openPersonalNotes()
-        clickInTree(text = "Journal")
-        treeRow(text = "2026-10-21")
-        press(key = Key.DirectionDown)
+        clickInTree("Journal")
+        treeRow("2026-10-21")
+        press(Key.DirectionDown)
         pressOpen()
-        expectText(text = "Planted the last tomato seedlings", substring = true)
-        press(key = Key.DirectionLeft)
-        press(key = Key.DirectionLeft)
+        expectText("Planted the last tomato seedlings", true)
+        press(Key.DirectionLeft)
+        press(Key.DirectionLeft)
         // Related (2.4) may show the day as a card: only the tree must let it go.
-        expectNotInTree(text = "2026-10-21")
+        expectNotInTree("2026-10-21")
     }
 }
 
 private fun SuiteBuilder.sortByDate() {
-    automated(id = "1.4-03", title = "Sorting by date modified, remembered after a relaunch") {
+    automated("1.4-03", "Sorting by date modified, remembered after a relaunch") {
         openPlayground()
-        clickInTree(text = RECIPES)
-        clickIcon(label = "Sort notes: name")
-        click(text = "Date modified, newest first")
-        expectOrder(texts = listOf("Pasta e fagioli", "Arepas", "Café con leche"))
+        clickInTree(RECIPES)
+        clickIcon("Sort notes: name")
+        click("Date modified, newest first")
+        expectOrder(listOf("Pasta e fagioli", "Arepas", "Café con leche"))
         relaunch()
-        expectOrder(texts = listOf("Pasta e fagioli", "Arepas", "Café con leche"))
-        clickIcon(label = "Sort notes: date modified")
-        click(text = "Name")
-        expectOrder(texts = listOf("Arepas", "Café con leche", "Pasta e fagioli"))
+        expectOrder(listOf("Pasta e fagioli", "Arepas", "Café con leche"))
+        clickIcon("Sort notes: date modified")
+        click("Name")
+        expectOrder(listOf("Arepas", "Café con leche", "Pasta e fagioli"))
     }
 }
 
 private fun SuiteBuilder.newNotesAndFolders() {
-    automated(id = "1.4-04", title = "New notes and folders where they were asked for") {
+    automated("1.4-04", "New notes and folders where they were asked for") {
         openPlayground()
-        clickInTree(text = RECIPES)
-        press(shortcut = Mod + Key.N)
-        expectFile(path = "$PLAYGROUND/$RECIPES/Untitled.md")
+        clickInTree(RECIPES)
+        press(Mod + Key.N)
+        expectFile("$PLAYGROUND/$RECIPES/Untitled.md")
         expectNaming()
-        press(key = Key.Enter)
-        rightClickInTree(text = RECIPES)
-        expectText(text = "New note from template")
-        click(text = "New folder")
-        expectFolder(path = "$PLAYGROUND/$RECIPES/Untitled folder")
-        press(key = Key.Enter)
-        rightClickInTree(text = "Travel")
-        click(text = "New note")
-        expectFile(path = "$PLAYGROUND/Travel/Untitled.md")
+        press(Key.Enter)
+        rightClickInTree(RECIPES)
+        expectText("New note from template")
+        click("New folder")
+        expectFolder("$PLAYGROUND/$RECIPES/Untitled folder")
+        press(Key.Enter)
+        rightClickInTree("Travel")
+        click("New note")
+        expectFile("$PLAYGROUND/Travel/Untitled.md")
     }
 }
 
 private fun SuiteBuilder.renameInTheTree() {
-    automated(id = "1.4-05", title = "Renaming in the tree, and names that cannot be used") {
+    automated("1.4-05", "Renaming in the tree, and names that cannot be used") {
         openPlayground()
 
         // Travel is opened first: the renames below reorder the tree while it lays out.
-        clickInTree(text = "Travel")
-        expectText(text = "Lisbon trip")
+        clickInTree("Travel")
+        expectText("Lisbon trip")
         // A folder keeps the keyboard in the tree when clicked (a note gives it to the editor), so F2 (Enter on
         // macOS) reaches the tree.
-        clickInTree(text = "Ideas")
+        clickInTree("Ideas")
         pressRename()
-        type(text = "Ideas and plans")
-        press(key = Key.Enter)
-        expectFolder(path = "$PLAYGROUND/Ideas and plans")
+        type("Ideas and plans")
+        press(Key.Enter)
+        expectFolder("$PLAYGROUND/Ideas and plans")
 
-        renameInTree(name = WELCOME, newName = "Good morning")
+        renameInTree(WELCOME, "Good morning")
 
-        expectFile(path = "$PLAYGROUND/Good morning.md")
-        expectNoFile(path = "$PLAYGROUND/Welcome.md")
+        expectFile("$PLAYGROUND/Good morning.md")
+        expectNoFile("$PLAYGROUND/Welcome.md")
 
         refusedName(
-            name = "a/b",
-            message = "Enter a name that is not too long and has no characters like / : * ? or quotes."
+            "a/b",
+            "Enter a name that is not too long and has no characters like / : * ? or quotes."
         )
 
         refusedName(
-            name = ".hidden",
-            message = "Names can’t start with a dot, or the note would be hidden."
+            ".hidden",
+            "Names can’t start with a dot, or the note would be hidden."
         )
 
         refusedName(
-            name = "Packing checklist",
-            message = "There’s already something named Packing checklist"
+            "Packing checklist",
+            "There’s already something named Packing checklist"
         )
 
-        press(key = Key.Escape)
-        expectFile(path = "$PLAYGROUND/Travel/Lisbon trip.md")
+        press(Key.Escape)
+        expectFile("$PLAYGROUND/Travel/Lisbon trip.md")
     }
 }
 
 private fun SuiteBuilder.renameUpdatesLinks() {
-    automated(id = "1.4-06", title = "Renaming a note updates the links to it") {
+    automated("1.4-06", "Renaming a note updates the links to it") {
         openPlayground()
 
-        clickInTree(text = RECIPES)
+        clickInTree(RECIPES)
 
-        renameInTree(name = "Arepas", newName = "Arepas reina")
+        renameInTree("Arepas", "Arepas reina")
 
-        expectText(text = "Links updated in 3 notes", substring = true)
+        expectText("Links updated in 3 notes", true)
 
         listOf("Welcome.md", "Journal/2026-10-20.md", "Editor/Read mode.md").forEach {
-            expectFile(path = "$PLAYGROUND/$it", containing = "[[Arepas reina")
+            expectFile("$PLAYGROUND/$it", containing = "[[Arepas reina")
         }
     }
 }
@@ -156,29 +156,29 @@ private fun SuiteBuilder.renameUpdatesLinks() {
 // Enter opens on Windows and Linux; on macOS it renames, as in Finder, and Cmd+Down opens.
 private fun CaseScope.pressOpen() {
     if (system == HostSystem.MACOS) {
-        press(shortcut = Mod + Key.DirectionDown)
+        press(Mod + Key.DirectionDown)
     } else {
-        press(key = Key.Enter)
+        press(Key.Enter)
     }
 }
 
 private fun CaseScope.pressRename() {
-    if (system == HostSystem.MACOS) press(key = Key.Enter) else press(key = Key.F2)
+    if (system == HostSystem.MACOS) press(Key.Enter) else press(Key.F2)
 }
 
 private fun CaseScope.refusedName(name: String, message: String) {
-    renameInTree(name = "Lisbon trip", newName = name)
-    expectText(text = message, substring = true)
-    press(key = Key.Escape)
+    renameInTree("Lisbon trip", name)
+    expectText(message, true)
+    press(Key.Escape)
 }
 
 /** Fails unless [texts] show from top to bottom in that order. */
 internal fun CaseScope.expectOrder(texts: List<String>) {
-    texts.forEach { expectText(text = it) }
+    texts.forEach { expectText(it) }
 
-    val tops = texts.map { text -> treeRow(text = text).fetchSemanticsNode().boundsInRoot.top }
+    val tops = texts.map { text -> treeRow(text).fetchSemanticsNode().boundsInRoot.top }
 
     if (tops != tops.sorted()) {
-        throw CaseFailure(message = "expected ${texts.joinToString()} in that order")
+        throw CaseFailure("expected ${texts.joinToString()} in that order")
     }
 }

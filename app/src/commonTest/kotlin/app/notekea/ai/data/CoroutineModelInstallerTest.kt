@@ -28,20 +28,20 @@ import kotlin.time.Instant
 class CoroutineModelInstallerTest {
     private val testDispatcher = StandardTestDispatcher()
     private val storage = FakeModelStorage()
-    private val downloader = FakeModelDownloader(storage = storage)
+    private val downloader = FakeModelDownloader(storage)
     private val activeModelStore = FakeActiveModelStore()
     private val installer = CoroutineModelInstaller(
-        install = InstallModelUseCase(storage = storage, downloader = downloader),
-        deleteModel = DeleteModelUseCase(
-            storage = storage,
-            activeModelStore = activeModelStore,
-            catalogSource = FakeModelCatalogSource()
+        InstallModelUseCase(storage, downloader),
+        DeleteModelUseCase(
+            storage,
+            activeModelStore,
+            FakeModelCatalogSource()
         ),
-        catalogSource = FakeModelCatalogSource(),
-        storage = storage,
-        activeModelStore = activeModelStore,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-        clock = FakeClock(currentTime = Instant.fromEpochMilliseconds(epochMilliseconds = 0))
+        FakeModelCatalogSource(),
+        storage,
+        activeModelStore,
+        FakeAppDispatchers(testDispatcher),
+        FakeClock(Instant.fromEpochMilliseconds(0))
     )
 
     @AfterTest
@@ -51,122 +51,121 @@ class CoroutineModelInstallerTest {
 
     @Test
     fun `an installed model becomes the one in use, and the installation ends`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        installer.start(model = ModelCatalogs.medium)
+        installer.start(ModelCatalogs.medium)
         advanceUntilIdle()
-        assertEquals(expected = ModelSize.STANDARD, actual = activeModelStore.kept.value)
-        assertNull(actual = installer.session.value)
+        assertEquals(ModelSize.STANDARD, activeModelStore.kept.value)
+        assertNull(installer.session.value)
     }
 
     @Test
     fun `a paused installation keeps its bytes and resumes from them`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed += ModelCatalogs.reranker.fileName
         downloader.held += ModelCatalogs.small.file.fileName
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
         installer.pause()
         advanceUntilIdle()
         val paused = installer.session.value
         downloader.held.clear()
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
         assertEquals(
-            expected = InstallSession(
-                size = ModelSize.COMPACT,
-                progress = InstallProgress.Downloading(doneBytes = 50, totalBytes = 100),
-                isPaused = true
+            InstallSession(
+                ModelSize.COMPACT,
+                InstallProgress.Downloading(50, 100),
+                true
             ),
-            actual = paused
+            paused
         )
 
         assertEquals(
-            expected = listOf("compact.gguf" to 0L, "compact.gguf" to 50L),
-            actual = downloader.calls
+            listOf("compact.gguf" to 0L, "compact.gguf" to 50L),
+            downloader.calls
         )
 
-        assertEquals(expected = ModelSize.COMPACT, actual = activeModelStore.kept.value)
+        assertEquals(ModelSize.COMPACT, activeModelStore.kept.value)
     }
 
     @Test
     fun `cancelling deletes what the model downloaded and ends the installation`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed += ModelCatalogs.reranker.fileName
         downloader.held += ModelCatalogs.small.file.fileName
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
         installer.cancel()
         advanceUntilIdle()
-        assertNull(actual = installer.session.value)
-        assertEquals(expected = listOf("compact.gguf"), actual = storage.deleted)
-        assertNull(actual = activeModelStore.kept.value)
+        assertNull(installer.session.value)
+        assertEquals(listOf("compact.gguf"), storage.deleted)
+        assertNull(activeModelStore.kept.value)
     }
 
     @Test
-    fun `a failure stays on show until the next try`() = runTest(context = testDispatcher) {
+    fun `a failure stays on show until the next try`() = runTest(testDispatcher) {
         downloader.failing += ModelCatalogs.reranker.fileName
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
         val failed = installer.session.value?.progress
         downloader.failing.clear()
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
         assertEquals(
-            expected = InstallProgress.Failed(error = ModelError.Network),
-            actual = failed
+            InstallProgress.Failed(ModelError.Network),
+            failed
         )
 
-        assertNull(actual = installer.session.value)
+        assertNull(installer.session.value)
     }
 
     // Review 2026-12-11: a disk error outside the download left the installation at 0 % for ever.
     @Test
-    fun `a disk that cannot be written ends the installation failed`() =
-        runTest(context = testDispatcher) {
-            storage.broken = okio.IOException("The models folder cannot be written.")
-            installer.start(model = ModelCatalogs.small)
-            advanceUntilIdle()
+    fun `a disk that cannot be written ends the installation failed`() = runTest(testDispatcher) {
+        storage.broken = okio.IOException("The models folder cannot be written.")
+        installer.start(ModelCatalogs.small)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = InstallProgress.Failed(error = ModelError.Storage),
-                actual = installer.session.value?.progress
-            )
-        }
+        assertEquals(
+            InstallProgress.Failed(ModelError.Storage),
+            installer.session.value?.progress
+        )
+    }
 
     @Test
     fun `a resumed installation keeps its total after the reranker finished`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         downloader.held += ModelCatalogs.small.file.fileName
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
         installer.pause()
         advanceUntilIdle()
         val paused = installer.session.value?.progress
-        installer.start(model = ModelCatalogs.small)
+        installer.start(ModelCatalogs.small)
         advanceUntilIdle()
 
         assertEquals(
-            expected = InstallProgress.Downloading(doneBytes = 90, totalBytes = 140),
-            actual = paused
+            InstallProgress.Downloading(90, 140),
+            paused
         )
 
         assertEquals(
-            expected = InstallProgress.Downloading(doneBytes = 115, totalBytes = 140),
-            actual = installer.session.value?.progress
+            InstallProgress.Downloading(115, 140),
+            installer.session.value?.progress
         )
     }
 
     @Test
     fun `cancelling while the reranker downloads deletes its bytes too, but never a finished reranker`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             downloader.held += ModelCatalogs.reranker.fileName
-            installer.start(model = ModelCatalogs.small)
+            installer.start(ModelCatalogs.small)
             advanceUntilIdle()
             installer.cancel()
             advanceUntilIdle()
@@ -174,18 +173,18 @@ class CoroutineModelInstallerTest {
             storage.deleted.clear()
             downloader.held.clear()
             downloader.held += ModelCatalogs.small.file.fileName
-            installer.start(model = ModelCatalogs.small)
+            installer.start(ModelCatalogs.small)
             advanceUntilIdle()
             installer.cancel()
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf("compact.gguf", "reranker.gguf"),
-                actual = firstCancel
+                listOf("compact.gguf", "reranker.gguf"),
+                firstCancel
             )
 
-            assertEquals(expected = listOf("compact.gguf"), actual = storage.deleted)
+            assertEquals(listOf("compact.gguf"), storage.deleted)
 
-            assertEquals(expected = setOf("reranker.gguf"), actual = storage.installed)
+            assertEquals(setOf("reranker.gguf"), storage.installed)
         }
 }

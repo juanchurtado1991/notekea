@@ -36,48 +36,47 @@ class EditorBlockCardTest {
     private val sent = mutableListOf<EditorIntent>()
 
     @Test
-    fun `with the cursor in a file or in code it is drawn, and no text of it is shown`() =
-        runComposeUiTest {
-            val buffer = show()
+    fun `with the cursor in a file or in code it is drawn, and no text of it is shown`() = runComposeUiTest {
+        val buffer = show()
 
-            val counts = listOf(FILE_START, CODE_START + 5).map { cursor ->
-                buffer.edit { selection = TextRange(index = cursor) }
-                waitForIdle()
+        val counts = listOf(FILE_START, CODE_START + 5).map { cursor ->
+            buffer.edit { selection = TextRange(cursor) }
+            waitForIdle()
 
-                listOf(NAME, "val a = 1").map {
-                    onAllNodes(matcher = hasText(text = it)).fetchSemanticsNodes().size
-                }
+            listOf(NAME, "val a = 1").map {
+                onAllNodes(hasText(it)).fetchSemanticsNodes().size
             }
-
-            assertEquals(
-                expected = listOf(listOf(1, 1), listOf(1, 1)),
-                actual = counts
-            )
         }
+
+        assertEquals(
+            listOf(listOf(1, 1), listOf(1, 1)),
+            counts
+        )
+    }
 
     @Test
     fun `the arrows select a card whole and then leave it`() = runComposeUiTest {
         val buffer = show()
-        buffer.edit { selection = TextRange(index = FILE_START - 1) }
+        buffer.edit { selection = TextRange(FILE_START - 1) }
         focus()
 
         val places = (1..2).map {
-            field().performKeyInput { pressKey(key = Key.DirectionDown) }
+            field().performKeyInput { pressKey(Key.DirectionDown) }
             waitForIdle()
             buffer.selection
         }
 
-        field().performKeyInput { pressKey(key = Key.DirectionUp) }
+        field().performKeyInput { pressKey(Key.DirectionUp) }
         waitForIdle()
 
         val file = TextRange(
-            start = FILE_START,
-            end = FILE_START + FILE.length
+            FILE_START,
+            FILE_START + FILE.length
         )
 
         assertEquals(
-            expected = listOf(file, TextRange(index = file.end + 1), file),
-            actual = places + buffer.selection
+            listOf(file, TextRange(file.end + 1), file),
+            places + buffer.selection
         )
     }
 
@@ -85,63 +84,62 @@ class EditorBlockCardTest {
     fun `enter adds a line under a card, backspace takes it from the note, and typing does not touch it`() =
         runComposeUiTest {
             val buffer = show()
-            select(buffer = buffer)
-            field().performTextInput(text = "x")
+            select(buffer)
+            field().performTextInput("x")
             val typed = buffer.text.toString()
-            field().performKeyInput { pressKey(key = Key.Enter) }
+            field().performKeyInput { pressKey(Key.Enter) }
             val added = buffer.text.toString() to buffer.selection
-            select(buffer = buffer)
-            field().performKeyInput { pressKey(key = Key.Backspace) }
+            select(buffer)
+            field().performKeyInput { pressKey(Key.Backspace) }
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     BODY,
                     BODY.replace(FILE, "$FILE\n") to TextRange(FILE_START + FILE.length + 1),
-                    EditorIntent.OnCardRemove(range = FILE_START until FILE_START + FILE.length)
+                    EditorIntent.OnCardRemove(FILE_START until FILE_START + FILE.length)
                 ),
-                actual = listOf(typed, added, sent.filterIsInstance<EditorIntent.Piece>().last())
+                listOf(typed, added, sent.filterIsInstance<EditorIntent.Piece>().last())
             )
         }
 
     @Test
-    fun `backspace in the text under a card selects it instead of joining them`() =
-        runComposeUiTest {
-            val buffer = show()
-            buffer.edit { selection = TextRange(index = BODY.indexOf(string = "After")) }
-            focus()
-            field().performKeyInput { pressKey(key = Key.Backspace) }
-            waitForIdle()
+    fun `backspace in the text under a card selects it instead of joining them`() = runComposeUiTest {
+        val buffer = show()
+        buffer.edit { selection = TextRange(BODY.indexOf("After")) }
+        focus()
+        field().performKeyInput { pressKey(Key.Backspace) }
+        waitForIdle()
 
-            assertEquals(
-                expected = BODY to TextRange(FILE_START, FILE_START + FILE.length),
-                actual = buffer.text.toString() to buffer.selection
-            )
-        }
+        assertEquals(
+            BODY to TextRange(FILE_START, FILE_START + FILE.length),
+            buffer.text.toString() to buffer.selection
+        )
+    }
 
     @Test
     fun `a divider under the cursor is drawn, and bold italic text can be typed from its asterisks`() =
         runComposeUiTest {
             val buffer = show(body = DIVIDED)
-            buffer.edit { selection = TextRange(index = 6) }
+            buffer.edit { selection = TextRange(6) }
             focus()
-            field().performTextInput(text = "x")
+            field().performTextInput("x")
             waitForIdle()
             val drawn = buffer.text.toString() to buffer.selection
 
             buffer.edit {
-                replace(start = 0, end = length, text = "***")
-                selection = TextRange(index = length)
+                replace(0, length, "***")
+                selection = TextRange(length)
             }
 
             waitForIdle()
-            field().performTextInput(text = "bold")
+            field().performTextInput("bold")
 
             assertEquals(
-                expected = listOf(
-                    DIVIDED to TextRange(start = 5, end = 8),
-                    "***bold" to TextRange(index = 7)
+                listOf(
+                    DIVIDED to TextRange(5, 8),
+                    "***bold" to TextRange(7)
                 ),
-                actual = listOf(drawn, buffer.text.toString() to buffer.selection)
+                listOf(drawn, buffer.text.toString() to buffer.selection)
             )
         }
 
@@ -149,39 +147,37 @@ class EditorBlockCardTest {
     fun `a missing file's menu does not cover its Locate button`() = runComposeUiTest {
         show(isMissing = true)
 
-        val places =
-            listOf(hasText(text = "Locate…"), hasContentDescription(value = "File options"))
-                .map { onNode(matcher = it).fetchSemanticsNode().boundsInRoot }
+        val places = listOf(hasText("Locate…"), hasContentDescription("File options"))
+            .map { onNode(it).fetchSemanticsNode().boundsInRoot }
 
-        assertFalse(actual = places.first().overlaps(other = places.last()))
+        assertFalse(places.first().overlaps(places.last()))
     }
 
     @Test
-    fun `code has an edit button, and a file a menu that takes it out of the note`() =
-        runComposeUiTest {
-            show()
-            onNode(matcher = hasContentDescription(value = "Edit code")).performClick()
-            onNode(matcher = hasContentDescription(value = "File options")).performClick()
-            onNode(matcher = hasText(text = "Remove from the note")).performClick()
+    fun `code has an edit button, and a file a menu that takes it out of the note`() = runComposeUiTest {
+        show()
+        onNode(hasContentDescription("Edit code")).performClick()
+        onNode(hasContentDescription("File options")).performClick()
+        onNode(hasText("Remove from the note")).performClick()
 
-            assertEquals(
-                expected = listOf(
-                    EditorIntent.OnPieceEdit(range = CODE_START until CODE_START + CODE.length),
-                    EditorIntent.OnCardRemove(range = FILE_START until FILE_START + FILE.length)
-                ),
-                actual = sent.filterIsInstance<EditorIntent.Piece>()
-            )
-        }
+        assertEquals(
+            listOf(
+                EditorIntent.OnPieceEdit(CODE_START until CODE_START + CODE.length),
+                EditorIntent.OnCardRemove(FILE_START until FILE_START + FILE.length)
+            ),
+            sent.filterIsInstance<EditorIntent.Piece>()
+        )
+    }
 
     @Test
     fun `in Source the cursor goes into a file's text as any other`() = runComposeUiTest {
-        val buffer = show(isSource = true)
-        buffer.edit { selection = TextRange(index = FILE_START + 3) }
+        val buffer = show(true)
+        buffer.edit { selection = TextRange(FILE_START + 3) }
         waitForIdle()
 
         assertEquals(
-            expected = TextRange(index = FILE_START + 3),
-            actual = buffer.selection
+            TextRange(FILE_START + 3),
+            buffer.selection
         )
     }
 
@@ -190,25 +186,25 @@ class EditorBlockCardTest {
         isMissing: Boolean = false,
         body: String = BODY
     ): TextFieldState {
-        val buffer = TextFieldState(initialText = body, initialSelection = TextRange(index = 0))
+        val buffer = TextFieldState(body, TextRange(0))
 
         val file = AttachmentView(
-            embed = EmbedFinder().embeds(text = BODY).single(),
-            kind = AttachmentKind.OTHER,
-            path = RelativePath(value = NAME).takeUnless { isMissing }
+            EmbedFinder().embeds(BODY).single(),
+            AttachmentKind.OTHER,
+            RelativePath(value = NAME).takeUnless { isMissing }
         )
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(
-                        notePath = RelativePath(value = "Note.md"),
+                    EditorState(
+                        RelativePath("Note.md"),
                         attachments = listOf(file),
                         isSourceMode = isSource
                     ),
-                    buffer = buffer,
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = { sent += it }
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    { sent += it }
                 )
             }
         }
@@ -218,13 +214,13 @@ class EditorBlockCardTest {
     }
 
     private fun ComposeUiTest.select(buffer: TextFieldState) {
-        buffer.edit { selection = TextRange(index = FILE_START) }
+        buffer.edit { selection = TextRange(FILE_START) }
         focus()
     }
 
     private fun ComposeUiTest.focus() {
         waitForIdle()
-        field().performSemanticsAction(key = SemanticsActions.RequestFocus)
+        field().performSemanticsAction(SemanticsActions.RequestFocus)
         waitForIdle()
     }
 
@@ -237,7 +233,7 @@ class EditorBlockCardTest {
         const val FILE = "![[$NAME]]"
         const val CODE = "```kotlin\nval a = 1\n```"
         const val BODY = "Before\n$FILE\nAfter\n\n$CODE\n\nEnd"
-        val FILE_START = BODY.indexOf(string = FILE)
-        val CODE_START = BODY.indexOf(string = CODE)
+        val FILE_START = BODY.indexOf(FILE)
+        val CODE_START = BODY.indexOf(CODE)
     }
 }

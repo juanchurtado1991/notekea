@@ -5,7 +5,7 @@ import java.io.File
 
 /** Paths of the vault left out of its repository through `.git/info/exclude`, which is never committed. */
 internal object JGitExclude {
-    private val SPECIAL = Regex(pattern = "([\\\\*?\\[\\]!#])")
+    private val SPECIAL = Regex("([\\\\*?\\[\\]!#])")
 
     /** Adds [paths], relative to the vault, as patterns that match each of them and nothing else. */
     fun add(git: Git, paths: List<String>) {
@@ -15,8 +15,8 @@ internal object JGitExclude {
         exclude.parentFile.mkdirs()
 
         exclude.appendText(
-            paths.joinToString(separator = "\n", prefix = "\n", postfix = "\n") {
-                "/" + it.replace(regex = SPECIAL, replacement = "\\\\$1")
+            paths.joinToString("\n", "\n", "\n") {
+                "/" + it.replace(SPECIAL, "\\\\$1")
             }
         )
     }

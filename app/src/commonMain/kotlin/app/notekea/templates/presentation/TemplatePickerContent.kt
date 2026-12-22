@@ -62,10 +62,10 @@ fun TemplatePickerContent(
     }
 
     NotekeaPalette(
-        query = state.query,
-        onQueryChange = { onIntent(TemplatePickerIntent.OnQueryChange(query = it)) },
-        placeholder = stringResource(resource = placeholder),
-        onMove = { step ->
+        state.query,
+        { onIntent(TemplatePickerIntent.OnQueryChange(it)) },
+        stringResource(placeholder),
+        { step ->
             onIntent(
                 if (step > 0) {
                     TemplatePickerIntent.OnSelectNext
@@ -74,25 +74,25 @@ fun TemplatePickerContent(
                 }
             )
         },
-        onConfirm = { onIntent(TemplatePickerIntent.OnConfirm) },
-        onDismiss = { onIntent(TemplatePickerIntent.OnClose) },
-        modifier = modifier
+        { onIntent(TemplatePickerIntent.OnConfirm) },
+        { onIntent(TemplatePickerIntent.OnClose) },
+        modifier
     ) {
         when {
             !state.hasFolder -> {
                 NoFolder(
-                    state = state,
-                    platformConventions = platformConventions,
-                    onIntent = onIntent
+                    state,
+                    platformConventions,
+                    onIntent
                 )
             }
 
             state.rows.isEmpty() -> {
-                NoTemplates(state = state)
+                NoTemplates(state)
             }
 
             else -> {
-                Rows(rows = state.rows, selectedIndex = state.selectedIndex, onIntent = onIntent)
+                Rows(state.rows, state.selectedIndex, onIntent)
             }
         }
     }
@@ -114,21 +114,21 @@ private fun Rows(
                 item.offset + item.size <= listState.layoutInfo.viewportEndOffset
         }
 
-        if (!isVisible) listState.scrollToItem(index = selectedIndex)
+        if (!isVisible) listState.scrollToItem(selectedIndex)
     }
 
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxWidth().heightIn(max = ROWS_MAX_HEIGHT_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         itemsIndexed(
-            items = rows,
-            key = { _, row -> row.path.value }
+            rows,
+            { _, row -> row.path.value }
         ) { index, row ->
             NotekeaPaletteItem(
-                title = row.name,
-                onClick = { onIntent(TemplatePickerIntent.OnRowClick(index = index)) },
+                row.name,
+                { onIntent(TemplatePickerIntent.OnRowClick(index)) },
                 selected = index == selectedIndex
             )
         }
@@ -142,24 +142,24 @@ private fun NoFolder(
     platformConventions: PlatformConventions,
     onIntent: (TemplatePickerIntent) -> Unit
 ) {
-    val exampleName = stringResource(resource = Res.string.template_example_name)
-    val exampleText = stringResource(resource = Res.string.template_example_text)
+    val exampleName = stringResource(Res.string.template_example_name)
+    val exampleText = stringResource(Res.string.template_example_text)
 
     EmptyState(
-        title = stringResource(resource = Res.string.template_picker_no_folder_title),
-        message = state.error?.let {
-            notesErrorMessage(error = it, platformConventions = platformConventions)
+        stringResource(Res.string.template_picker_no_folder_title),
+        state.error?.let {
+            notesErrorMessage(it, platformConventions)
         }
             ?: stringResource(Res.string.template_picker_no_folder_message, state.folder),
-        modifier = Modifier.fillMaxWidth(),
-        action = {
+        Modifier.fillMaxWidth(),
+        {
             NotekeaButton(
-                text = stringResource(resource = Res.string.template_picker_create),
-                onClick = {
+                stringResource(Res.string.template_picker_create),
+                {
                     onIntent(
                         TemplatePickerIntent.OnCreateFolderClick(
-                            exampleName = exampleName,
-                            exampleText = exampleText
+                            exampleName,
+                            exampleText
                         )
                     )
                 },
@@ -185,9 +185,9 @@ private fun NoTemplates(state: TemplatePickerState) {
     }
 
     EmptyState(
-        title = stringResource(resource = titleResource),
-        message = message,
-        modifier = Modifier.fillMaxWidth()
+        stringResource(titleResource),
+        message,
+        Modifier.fillMaxWidth()
     )
 }
 
@@ -195,12 +195,12 @@ private fun NoTemplates(state: TemplatePickerState) {
 private fun TemplatePickerPreviewFrame(state: TemplatePickerState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             TemplatePickerContent(
-                state = state,
-                platformConventions = PreviewPlatformConventions.linux,
-                onIntent = {}
+                state,
+                PreviewPlatformConventions.linux,
+                {}
             )
         }
     }
@@ -210,10 +210,10 @@ private fun TemplatePickerPreviewFrame(state: TemplatePickerState) {
 @Composable
 private fun TemplatePickerContentPreview() {
     TemplatePickerPreviewFrame(
-        state = TemplatePickerState(
-            isOpen = true,
+        TemplatePickerState(
+            true,
             rows = listOf("Meeting notes", "Weekly review", "Work/Project kickoff").map {
-                TemplatePickerRow(path = RelativePath(value = "Templates/$it.md"), name = it)
+                TemplatePickerRow(RelativePath("Templates/$it.md"), it)
             },
             hasTemplates = true
         )
@@ -224,12 +224,12 @@ private fun TemplatePickerContentPreview() {
 @Composable
 private fun TemplatePickerNoFolderPreview() {
     TemplatePickerPreviewFrame(
-        state = TemplatePickerState(isOpen = true, hasFolder = false)
+        TemplatePickerState(true, hasFolder = false)
     )
 }
 
 @Preview
 @Composable
 private fun TemplatePickerEmptyPreview() {
-    TemplatePickerPreviewFrame(state = TemplatePickerState(isOpen = true))
+    TemplatePickerPreviewFrame(TemplatePickerState(true))
 }

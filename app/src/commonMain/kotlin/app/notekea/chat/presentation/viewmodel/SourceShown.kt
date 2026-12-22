@@ -6,8 +6,8 @@ import app.notekea.chat.presentation.model.ChatEffect
 /** What a click on a cited source shows: its passage, or the note itself when the answer read it whole. */
 internal object SourceShown {
     fun of(source: AnswerSource): ChatEffect = if (source.range.isEmpty()) {
-        ChatEffect.Open(note = source.note)
+        ChatEffect.Open(source.note)
     } else {
-        ChatEffect.Reveal(note = source.note, range = source.range)
+        ChatEffect.Reveal(source.note, source.range)
     }
 }

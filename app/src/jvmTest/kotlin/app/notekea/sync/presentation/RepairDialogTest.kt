@@ -20,31 +20,31 @@ class RepairDialogTest {
             val chosen = mutableListOf<Any>()
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     RepairDialog(
-                        changedHere = (1..8).map { RelativePath(value = "Notes/Note $it.md") },
-                        onChoose = { chosen += it },
-                        onDismiss = { chosen += LATER }
+                        (1..8).map { RelativePath("Notes/Note $it.md") },
+                        { chosen += it },
+                        { chosen += LATER }
                     )
                 }
             }
 
-            onNodeWithText(text = "Keep my changes").performClick()
-            onNodeWithText(text = "Go back to the repository").performClick()
-            onNodeWithText(text = "Not now").performClick()
+            onNodeWithText("Keep my changes").performClick()
+            onNodeWithText("Go back to the repository").performClick()
+            onNodeWithText("Not now").performClick()
             waitForIdle()
 
             val named = onAllNodesWithText(
-                text = "Note 1, Note 2, Note 3, Note 4, Note 5, Note 6 +2",
-                substring = true
+                "Note 1, Note 2, Note 3, Note 4, Note 5, Note 6 +2",
+                true
             ).fetchSemanticsNodes().size
 
             assertEquals(
-                expected = listOf<Any>(
+                listOf<Any>(
                     listOf(RepairChoice.KEEP_MINE, RepairChoice.TAKE_REMOTE, LATER),
                     1
                 ),
-                actual = listOf<Any>(chosen, named)
+                listOf<Any>(chosen, named)
             )
         }
 

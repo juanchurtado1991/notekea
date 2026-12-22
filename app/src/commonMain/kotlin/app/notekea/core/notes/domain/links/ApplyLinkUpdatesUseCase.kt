@@ -16,17 +16,17 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
         val originals = mutableMapOf<RelativePath, String>()
 
         rewrites.forEach { rewrite ->
-            val written = writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite)
+            val written = writeIfUnchanged(vaultPath, rewrite)
 
             if (written is Outcome.Success) {
                 updated += rewrite.path
-                originals.getOrPut(key = rewrite.path) { rewrite.original }
+                originals.getOrPut(rewrite.path) { rewrite.original }
             } else {
                 skipped += rewrite.path
             }
         }
 
-        return LinkUpdateResult(updated = updated, skipped = skipped, originals = originals)
+        return LinkUpdateResult(updated, skipped, originals)
     }
 
     /**
@@ -36,7 +36,7 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
     suspend fun ifUnchanged(
         vaultPath: String,
         rewrite: NoteRewrite
-    ): NoteRewrite? = writeIfUnchanged(vaultPath = vaultPath, rewrite = rewrite).valueOrNull()
+    ): NoteRewrite? = writeIfUnchanged(vaultPath, rewrite).valueOrNull()
 
     /**
      * One note's [rewrite] written only while the note is as it was read, with why it was not: the note changed
@@ -46,20 +46,20 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
         vaultPath: String,
         rewrite: NoteRewrite
     ): Outcome<NoteRewrite, RewriteProblem> {
-        val now = noteContentStore.read(vaultPath = vaultPath, path = rewrite.path)
+        val now = noteContentStore.read(vaultPath, rewrite.path)
 
-        if (now != rewrite.original) return Outcome.Failure(error = RewriteProblem.Changed)
+        if (now != rewrite.original) return Outcome.Failure(RewriteProblem.Changed)
 
         val written = noteContentStore.write(
-            vaultPath = vaultPath,
-            path = rewrite.path,
-            content = rewrite.updated
+            vaultPath,
+            rewrite.path,
+            rewrite.updated
         )
 
         return if (written is Outcome.Success) {
-            Outcome.Success(value = rewrite)
+            Outcome.Success(rewrite)
         } else {
-            Outcome.Failure(error = RewriteProblem.NotWritten)
+            Outcome.Failure(RewriteProblem.NotWritten)
         }
     }
 }

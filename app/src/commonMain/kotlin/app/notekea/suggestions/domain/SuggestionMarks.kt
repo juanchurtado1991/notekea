@@ -13,9 +13,10 @@ data class SuggestionMarks(
     /** These marks on [today]: a week's wait that ended, and a date that passed, need keeping no more. */
     fun pruned(today: CalendarDate): SuggestionMarks = copy(
         snoozed = snoozed.filterValues { it > today },
-        dismissed = dismissed.filterNot { id ->
-            Suggestion.DateComing.dateOf(id = id)?.let { it < today } ?: false
-        }.toSet()
+        dismissed = dismissed
+            .filterNot { id ->
+                Suggestion.DateComing.dateOf(id)?.let { it < today } ?: false
+            }.toSet()
     )
 
     /** Whether [suggestion] is shown on [today]. */

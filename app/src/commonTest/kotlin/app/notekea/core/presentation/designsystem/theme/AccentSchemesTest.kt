@@ -14,7 +14,7 @@ class AccentSchemesTest {
                 listOf(true, false).flatMap { dark ->
                     val scheme = ColorThemeSchemes
                         .of(theme = theme, darkTheme = dark)
-                        .withAccent(accent = accent, darkTheme = dark)
+                        .withAccent(accent, dark)
 
                     with(scheme) {
                         listOf(
@@ -24,14 +24,13 @@ class AccentSchemesTest {
                             "button text" to contrastOf(onPrimary, primary),
                             "selected text" to contrastOf(onPrimaryContainer, primaryContainer)
                         )
-                    }
-                        .filter { (_, ratio) -> ratio < WCAG_AA }
+                    }.filter { (_, ratio) -> ratio < WCAG_AA }
                         .map { (name, ratio) -> "$theme ${if (dark) "dark" else "light"} $accent $name $ratio" }
                 }
             }
         }
 
-        assertEquals(expected = emptyList(), actual = failing)
+        assertEquals(emptyList(), failing)
     }
 
     private companion object {
@@ -39,15 +38,15 @@ class AccentSchemesTest {
 
         // macOS's eight accents and Windows' default blue.
         val ACCENTS = listOf(
-            Color(color = 0xFF8C8C8C),
-            Color(color = 0xFFFF5257),
-            Color(color = 0xFFF7821B),
-            Color(color = 0xFFFFC600),
-            Color(color = 0xFF62BA46),
-            Color(color = 0xFF007AFF),
-            Color(color = 0xFFA550A7),
-            Color(color = 0xFFF74F9E),
-            Color(color = 0xFF0078D7)
+            Color(0xFF8C8C8C),
+            Color(0xFFFF5257),
+            Color(0xFFF7821B),
+            Color(0xFFFFC600),
+            Color(0xFF62BA46),
+            Color(0xFF007AFF),
+            Color(0xFFA550A7),
+            Color(0xFFF74F9E),
+            Color(0xFF0078D7)
         )
     }
 }

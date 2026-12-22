@@ -20,10 +20,11 @@ class MeetingSkillTest {
         )
 
         assertEquals(
-            expected = rules.map { it.second },
-            actual = rules.filter { (text, rule) ->
-                rule in text
-            }.map { it.second }
+            rules.map { it.second },
+            rules
+                .filter { (text, rule) ->
+                    rule in text
+                }.map { it.second }
         )
     }
 }

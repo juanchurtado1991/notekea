@@ -22,7 +22,7 @@ class FakeLlmEngine : LlmEngine {
         (it.length + 3) / 4
     }
     var failure: LlmError? = null
-    var readiness: Outcome<LlmModelInfo, LlmError> = Outcome.Success(value = LlmModelInfo())
+    var readiness: Outcome<LlmModelInfo, LlmError> = Outcome.Success(LlmModelInfo())
 
     override fun generate(
         messages: List<ChatMessage>,
@@ -32,14 +32,14 @@ class FakeLlmEngine : LlmEngine {
         this@FakeLlmEngine.options += options
 
         failure?.let {
-            throw LlmException(error = it)
+            throw LlmException(it)
         }
 
         val written = reply(messages)
-        val text = if (cutsReplies) cut(text = written, most = options.maxTokens) else written
-        val size = (text.length / pieces).coerceAtLeast(minimumValue = 1)
+        val text = if (cutsReplies) cut(written, options.maxTokens) else written
+        val size = (text.length / pieces).coerceAtLeast(1)
 
-        text.chunked(size = size).forEach { emit(value = it) }
+        text.chunked(size = size).forEach { emit(it) }
     }
 
     override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> = readiness
@@ -48,7 +48,7 @@ class FakeLlmEngine : LlmEngine {
 
     // The longest start of [text] of at most [most] tokens.
     private fun cut(text: String, most: Int): String = (text.length downTo 0)
-        .map { text.take(n = it) }
+        .map { text.take(it) }
         .first {
             tokensOf(it) <= most
         }
@@ -58,9 +58,9 @@ class FakeLlmEngine : LlmEngine {
         texts: List<String>
     ): Outcome<List<Float>, LlmError> {
         failure?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
-        return Outcome.Success(value = texts.map { scoreOf(query, it) })
+        return Outcome.Success(texts.map { scoreOf(query, it) })
     }
 }

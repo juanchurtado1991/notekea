@@ -16,11 +16,11 @@ object ChartName {
         val fileName = name + ChartFile.EXTENSION
 
         return when {
-            !validateFileName(name = name) -> NotesError.InvalidName
+            !validateFileName(name) -> NotesError.InvalidName
 
             charts.any {
-                it.name.equals(other = fileName, ignoreCase = true)
-            } -> NotesError.NameTaken(name = name)
+                it.name.equals(fileName, true)
+            } -> NotesError.NameTaken(name)
 
             else -> null
         }

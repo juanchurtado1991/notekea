@@ -30,24 +30,24 @@ import kotlin.test.Test
  */
 class WebNeedEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())
-    private val size = ModelSize.fromId(id = System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
+    private val size = ModelSize.fromId(System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve(EvalModels.RERANKER_FILE).toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString(),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Success(setup) },
+        Files.createTempDirectory("notekea-natives").toString(),
+        JvmAppDispatchers()
     )
 
-    private val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+    private val router = TurnRouter(engine, GhostModelJson())
 
     @AfterTest
     fun tearDown() {
@@ -58,39 +58,38 @@ class WebNeedEvalChatModelTest {
     fun `the router says which requests need the web`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-        val ofNotes = BlindPool.sampleOf(seed = seedOf(property = POOL_SEED)).flatMap { exam ->
-            exam.cases.map { Asked(from = NOTES, task = it.task, needsWeb = false) }
+        val ofNotes = BlindPool.sampleOf(seed = seedOf(POOL_SEED)).flatMap { exam ->
+            exam.cases.map { Asked(NOTES, it.task, false) }
         }
 
-        val ofWeb = WebExams.sampleOf(seed = seedOf(property = WEB_SEED)).flatMap { exam ->
+        val ofWeb = WebExams.sampleOf(seed = seedOf(WEB_SEED)).flatMap { exam ->
             exam.cases.map {
                 Asked(
-                    from = it.kind.name,
-                    task = it.task,
-                    needsWeb = it.kind !in OF_THE_NOTES
+                    it.kind.name,
+                    it.task,
+                    it.kind !in OF_THE_NOTES
                 )
             }
         }
 
-        val slots = Semaphore(permits = SLOTS)
+        val slots = Semaphore(SLOTS)
 
         val said = coroutineScope {
             (ofNotes + ofWeb)
                 .map { asked ->
                     async {
                         slots.withPermit {
-                            asked to router.route(task = asked.task, skills = emptyList()).isWeb
+                            asked to router.route(asked.task, emptyList()).isWeb
                         }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
 
-        val report = reportOf(said = said)
+        val report = reportOf(said)
 
         File(REPORTS, "web-need-${size.id}.md").run {
             parentFile.mkdirs()
-            writeText(text = report)
+            writeText(report)
         }
 
         println(report.lines()[2])
@@ -122,7 +121,7 @@ class WebNeedEvalChatModelTest {
             .filter { (asked, isWeb) -> asked.needsWeb != isWeb }
             .forEach { (asked, isWeb) ->
                 val word = if (isWeb) "web" else "notes"
-                appendLine("- ✗ ${asked.from}, said $word: ${asked.task.lines().first().take(n = 110)}")
+                appendLine("- ✗ ${asked.from}, said $word: ${asked.task.lines().first().take(110)}")
             }
     }
 

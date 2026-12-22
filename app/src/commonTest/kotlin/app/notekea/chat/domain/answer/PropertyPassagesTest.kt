@@ -13,23 +13,23 @@ class PropertyPassagesTest {
     @Test
     fun `a question names a note whatever the accents of its words`() {
         val cafe = entry(
-            path = "Places/Café Łódź.md",
+            "Places/Café Łódź.md",
             metadata = NoteMetadata.NONE.copy(
                 properties = listOf(
                     NoteProperty(
-                        key = "rating",
-                        value = PropertyValue.Number(text = "4")
+                        "rating",
+                        PropertyValue.Number("4")
                     )
                 )
             )
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Café Łódź — rating: 4"),
                 listOf("Café Łódź — rating: 4")
             ),
-            actual = listOf("how did I rate the cafe?", "what about lodz?").map { question ->
+            listOf("how did I rate the cafe?", "what about lodz?").map { question ->
                 PropertyPassages
                     .of(question = question, notes = listOf(cafe), found = emptySet())
                     .map { it.text }
@@ -41,20 +41,20 @@ class PropertyPassagesTest {
     @Test
     fun `the notes the index found for a question give their properties, the notes it names by no word too`() {
         val dune = entry(
-            path = "Books/Dune.md",
+            "Books/Dune.md",
             metadata = NoteMetadata.NONE.copy(
                 properties = listOf(
                     NoteProperty(
-                        key = "finished",
-                        value = PropertyValue.Checkbox(isChecked = true)
+                        "finished",
+                        PropertyValue.Checkbox(true)
                     )
                 )
             )
         )
 
         assertEquals(
-            expected = listOf(listOf("Dune — finished: true"), emptyList()),
-            actual = listOf(setOf(dune.file.path), emptySet()).map { found ->
+            listOf(listOf("Dune — finished: true"), emptyList()),
+            listOf(setOf(dune.file.path), emptySet()).map { found ->
                 PropertyPassages
                     .of(question = "¿cuántas novelas acabé?", notes = listOf(dune), found = found)
                     .map { it.text }

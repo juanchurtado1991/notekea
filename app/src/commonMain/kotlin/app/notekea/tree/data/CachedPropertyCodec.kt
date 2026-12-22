@@ -27,11 +27,11 @@ internal class CachedPropertyCodec {
 
         is PropertyValue.Date -> {
             DATE to
-                momentFormat.format(LocalMoment(date = value.date), MomentFormat.ISO_DATE)
+                momentFormat.format(LocalMoment(value.date), MomentFormat.ISO_DATE)
         }
 
         is PropertyValue.Items -> {
-            ITEMS to value.items.joinToString(separator = ITEM_SEPARATOR)
+            ITEMS to value.items.joinToString(ITEM_SEPARATOR)
         }
 
         is PropertyValue.Other -> {
@@ -40,34 +40,35 @@ internal class CachedPropertyCodec {
     }
 
     fun decode(key: String, type: String, value: String): NoteProperty = NoteProperty(
-        key = key,
-        value = valueOf(type = type, value = value)
+        key,
+        valueOf(type, value)
     )
 
     private fun valueOf(type: String, value: String): PropertyValue = when (type) {
         NUMBER -> {
-            PropertyValue.Number(text = value)
+            PropertyValue.Number(value)
         }
 
         CHECKBOX -> {
-            PropertyValue.Checkbox(isChecked = value.toBoolean())
+            PropertyValue.Checkbox(value.toBoolean())
         }
 
         DATE -> {
-            momentFormat.parseDate(text = value, pattern = MomentFormat.ISO_DATE)
-                ?.let { PropertyValue.Date(date = it) } ?: PropertyValue.Text(text = value)
+            momentFormat
+                .parseDate(value, MomentFormat.ISO_DATE)
+                ?.let { PropertyValue.Date(it) } ?: PropertyValue.Text(value)
         }
 
         ITEMS -> {
-            PropertyValue.Items(items = itemsOf(value = value))
+            PropertyValue.Items(itemsOf(value))
         }
 
         OTHER -> {
-            PropertyValue.Other(source = value)
+            PropertyValue.Other(value)
         }
 
         else -> {
-            PropertyValue.Text(text = value)
+            PropertyValue.Text(value)
         }
     }
 

@@ -26,16 +26,16 @@ data class ChatTurn(
         sources: List<AnswerSource>,
         scopeName: String?
     ) : this(
-        question = question,
-        scope = scope,
-        outcome = outcome,
-        items = saidOf(answer = answer, sources = sources),
-        scopeName = scopeName
+        question,
+        scope,
+        outcome,
+        saidOf(answer, sources),
+        scopeName
     )
 
     private val said: List<TurnItem.Text> get() = items.filterIsInstance<TurnItem.Text>()
 
-    val answer: String get() = said.joinToString(separator = "\n") { it.text }
+    val answer: String get() = said.joinToString("\n") { it.text }
 
     val sources: List<AnswerSource> get() = said.flatMap { it.sources }
 
@@ -55,7 +55,7 @@ data class ChatTurn(
         ): List<TurnItem> {
             val isSilent = answer.isBlank() && sources.isEmpty()
             if (isSilent) return emptyList()
-            val text = TurnItem.Text(text = answer, sources = sources, pages = pages)
+            val text = TurnItem.Text(answer, sources, pages)
             return listOf(text)
         }
     }

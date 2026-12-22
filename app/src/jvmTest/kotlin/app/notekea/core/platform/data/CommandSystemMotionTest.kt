@@ -11,8 +11,7 @@ import kotlin.test.assertEquals
 class CommandSystemMotionTest {
     @Test
     fun `each system's answer says reduced or not, and no answer says not`() = runTest {
-        val dispatchers =
-            FakeAppDispatchers(dispatcher = StandardTestDispatcher(scheduler = testScheduler))
+        val dispatchers = FakeAppDispatchers(StandardTestDispatcher(testScheduler))
 
         val answers = listOf(
             Triple(OperatingSystem.LINUX, "(<false>,)\n", true),
@@ -32,12 +31,12 @@ class CommandSystemMotionTest {
         )
 
         assertEquals(
-            expected = answers.map { it.third },
-            actual = answers.map { (system, output, _) ->
+            answers.map { it.third },
+            answers.map { (system, output, _) ->
                 CommandSystemMotion(
-                    operatingSystem = system,
-                    dispatchers = dispatchers,
-                    run = { output }
+                    system,
+                    dispatchers,
+                    { output }
                 ).isReduced()
             }
         )

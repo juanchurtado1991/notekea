@@ -30,9 +30,9 @@ internal class NotesWriter(
     private val llmEngine: LlmEngine,
     noteTextCache: NoteTextCache
 ) {
-    private val heldReader = HeldReader(llmEngine = llmEngine)
+    private val heldReader = HeldReader(llmEngine)
 
-    private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
+    private val attachedTexts = AttachedTexts(noteTextCache)
 
     /** The body for [step] and how many notes it was written from. */
     suspend fun bodyOf(
@@ -41,82 +41,82 @@ internal class NotesWriter(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): String {
-        val sources = sourcesOf(step = step, vaultPath = vaultPath, notes = notes)
+        val sources = sourcesOf(step, vaultPath, notes)
         val chars = sources.sumOf { it.second.length }
 
         // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
         // step 2): a document that fits is read whole, not digested.
-        val tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens
-        val read = tokensOf(sources = sources)
+        val tokens = ModelProfile.of(llmEngine).loopTokens
+        val read = tokensOf(sources)
         val isTooLong = read > tokens - PROMPT_TOKENS - ANSWER_TOKENS
 
         val given = if (isTooLong) {
             // A piece digested at once is as long as the context reads beside the digest's instructions and answer.
             val pieceTokens = tokens - PROMPT_TOKENS - DIGEST_TOKENS
             val pieceChars = (pieceTokens.toLong() * chars / read).toInt()
-            digested(request = request, sources = sources, pieceChars = pieceChars)
+            digested(request, sources, pieceChars)
         } else {
             sources
         }
 
-        val words = WritePrompt.wordsFor(notes = sources.size, chars = chars)
+        val words = WritePrompt.wordsFor(sources.size, chars)
 
         // Written from pages, a note holds only what they say: nothing of the model's, not even marked.
         val isGeneral = step.pages.isEmpty()
 
         val messages = WritePrompt.fromNotes(
-            request = request,
-            what = step.text.orEmpty(),
-            sources = given,
-            words = WritePrompt.askedFor(
-                words = words,
-                chars = chars + request.length
+            request,
+            step.text.orEmpty(),
+            given,
+            WritePrompt.askedFor(
+                words,
+                chars + request.length
             ),
-            isGeneral = isGeneral
+            isGeneral
         )
 
         // The answer's room is what the context has left after what it reads: asked for more, the model fails.
-        val givenTokens = if (isTooLong) tokensOf(sources = given) else read
+        val givenTokens = if (isTooLong) tokensOf(given) else read
 
         val room = (tokens - PROMPT_TOKENS - givenTokens)
-            .coerceAtLeast(minimumValue = MIN_OUTPUT_TOKENS)
+            .coerceAtLeast(MIN_OUTPUT_TOKENS)
 
         // A page's links are long and its every point cites it, so a note from pages has more room before it is cut.
         val linksTokens = step.pages.size * LINKS_TOKENS
-        val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(maximumValue = room)
+        val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(room)
 
         // Its pages linked by their own address before it is checked: a retyped one is no figure to write again.
         val first = PageLinks.kept(
-            text = written(messages = messages, maxTokens = maxTokens),
-            pages = step.pages
+            written(messages, maxTokens),
+            step.pages
         )
 
         // A body the notes hold nothing for is no note: the turn says so instead and offers the web.
-        if (isNotInNotes(text = first, request = request, sources = given)) {
-            throw ComposeProblem(problem = ActionProblem.NotInNotes)
+        if (isNotInNotes(first, request, given)) {
+            throw ComposeProblem(ActionProblem.NotInNotes)
         }
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
-        val wrong = problemsOf(text = first, sources = sources, request = request)
+        val wrong = problemsOf(first, sources, request)
 
         val text = if (wrong == null) {
             first
         } else {
             writtenAgain(
-                messages = messages + WritePrompt.again(problem = wrong),
-                maxTokens = maxTokens,
-                pages = step.pages,
-                sources = sources
+                messages + WritePrompt.again(wrong),
+                maxTokens,
+                step.pages,
+                sources
             )
         }
 
         return finished(
-            text = text,
-            sources = sources,
-            pages = step.pages,
-            request = request,
-            isGeneral = isGeneral
+            text,
+            sources,
+            step.pages,
+            request,
+            isGeneral
         )
     }
 
@@ -128,12 +128,12 @@ internal class NotesWriter(
         sources: List<Pair<String, String>>
     ): String {
         val again = PageLinks.kept(
-            text = written(messages = messages, maxTokens = maxTokens),
-            pages = pages
+            written(messages, maxTokens),
+            pages
         )
 
-        val isFilled = hasPlaceholders(text = again, sources = sources)
-        if (isFilled) throw ComposeProblem(problem = ActionProblem.NotBacked)
+        val isFilled = hasPlaceholders(again, sources)
+        if (isFilled) throw ComposeProblem(ActionProblem.NotBacked)
         return again
     }
 
@@ -146,7 +146,7 @@ internal class NotesWriter(
         sources: List<Pair<String, String>>
     ): Boolean {
         val body = text.lines().filterNot {
-            it.isBlank() || LineMarks.of(line = it).isHeading
+            it.isBlank() || LineMarks.of(it).isHeading
         }
 
         val opening = text
@@ -161,8 +161,8 @@ internal class NotesWriter(
         if (body.sumOf { it.length } > SHORT_BODY) return false
 
         val held = heldReader.of(
-            task = request,
-            found = sources.map { (name, written) -> "read \"$name\":\n$written" }
+            request,
+            sources.map { (name, written) -> "read \"$name\":\n$written" }
         )
 
         return held == Held.NOTHING
@@ -170,11 +170,11 @@ internal class NotesWriter(
 
     // Whether [text] still holds placeholders, in the part from the notes or in the general one.
     private fun hasPlaceholders(text: String, sources: List<Pair<String, String>>): Boolean {
-        val (backed, general) = GeneralPart.split(text = text)
+        val (backed, general) = GeneralPart.split(text)
 
         return Placeholders.isIn(
-            text = "$backed\n${general.orEmpty()}",
-            sources = sources.map { it.second }
+            "$backed\n${general.orEmpty()}",
+            sources.map { it.second }
         )
     }
 
@@ -192,28 +192,27 @@ internal class NotesWriter(
 
         val read = known.map { path ->
             val note = notes.first { it.file.path == path }
-            val text = attachedTexts.of(vaultPath = vaultPath, note = note, notes = notes)
+            val text = attachedTexts.of(vaultPath, note, notes)
 
             // Its properties are what it says too, as the read tool shows them: a book's author may be only in its
             // frontmatter.
             // A note that says nothing itself is still one with nothing to read, whatever its properties.
-            val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
-            val said = if (text.text.isBlank()) text else text.copy(text = properties + text.text)
+            val properties = NoteProperties.of(note = note).joinToString("") { "$it\n" }
+            val said = if (text.text.isBlank()) text else text.copy(properties + text.text)
             path.nameWithoutExtension to said
         }
 
         val noNotes = ActionProblem.Missing(step.kind, ActionField.NOTES)
         val isNothing = read.isEmpty() && step.pages.isEmpty()
-        if (isNothing) throw ComposeProblem(problem = noNotes)
+        if (isNothing) throw ComposeProblem(noNotes)
 
-        val withNotes = read.flatMapTo(destination = HashSet()) { it.second.attached }
+        val withNotes = read.flatMapTo(HashSet()) { it.second.attached }
 
         val noteSources = known
             .zip(other = read)
             .filter { (path, _) ->
                 path.name !in withNotes
-            }
-            .map { (_, named) ->
+            }.map { (_, named) ->
                 "[[${named.first}]]" to named.second.text
             }
 
@@ -227,7 +226,7 @@ internal class NotesWriter(
             // Documents with no text it can read are said by name; notes with nothing written hold nothing of it.
             val unreadable = known
                 .zip(other = read)
-                .filter { (path, named) -> named.second.isUnreadable(path = path) }
+                .filter { (path, named) -> named.second.isUnreadable(path) }
                 .flatMap { (_, named) ->
                     named.second.unread.ifEmpty { listOf(named.first) }
                 }
@@ -237,17 +236,17 @@ internal class NotesWriter(
             val problem = if (names.isEmpty()) {
                 ActionProblem.NotInNotes
             } else {
-                ActionProblem.NothingToRead(names = names)
+                ActionProblem.NothingToRead(names)
             }
 
-            throw ComposeProblem(problem = problem)
+            throw ComposeProblem(problem)
         }
 
         return sources
     }
 
     private suspend fun tokensOf(sources: List<Pair<String, String>>): Int =
-        sources.sumOf { llmEngine.countTokens(text = it.second) }
+        sources.sumOf { llmEngine.countTokens(it.second) }
 
     // What is wrong with a body, as the model is told before it writes it again; null when nothing is. A source's
     // citation backs the figures it writes: a page cited as https://example.org/2019/arepas holds 2019.
@@ -258,14 +257,14 @@ internal class NotesWriter(
         request: String
     ): String? {
         val texts = sources.map { it.second }
-        val (backed, general) = GeneralPart.split(text = text)
+        val (backed, general) = GeneralPart.split(text)
 
         val figures = BackedFigures.missingIn(
-            text = backed,
-            sources = sources.map { (cited, read) -> "$cited\n$read" } + request
+            backed,
+            sources.map { (cited, read) -> "$cited\n$read" } + request
         )
 
-        val isFilled = Placeholders.isIn(text = "$backed\n${general.orEmpty()}", sources = texts)
+        val isFilled = Placeholders.isIn("$backed\n${general.orEmpty()}", texts)
 
         return when {
             isFilled -> WritePrompt.PLACEHOLDERS
@@ -282,14 +281,14 @@ internal class NotesWriter(
         request: String,
         isGeneral: Boolean
     ): String = PageSources.listed(
-        text = checked(
-            text = text,
-            sources = sources,
-            pages = pages,
-            request = request.takeIf { isGeneral }
+        checked(
+            text,
+            sources,
+            pages,
+            request.takeIf { isGeneral }
         ),
-        pages = pages,
-        request = request
+        pages,
+        request
     )
 
     // The body as it is kept: whole, its one note cited once, each line a page backs citing it, and what is not
@@ -300,19 +299,19 @@ internal class NotesWriter(
         pages: List<ReadPage>,
         request: String?
     ): String {
-        val (backed, general) = GeneralPart.split(text = text)
+        val (backed, general) = GeneralPart.split(text)
 
         val once = CitedOnce.of(
-            text = whole(text = backed),
-            cited = sources.map { it.first }
+            whole(backed),
+            sources.map { it.first }
         )
 
         val cited = PageCited.tablesOf(
-            text = PageCited.of(
-                text = SiteLinks.of(text = once, pages = pages),
-                pages = pages
+            PageCited.of(
+                SiteLinks.of(once, pages),
+                pages
             ),
-            pages = pages
+            pages
         )
 
         // Not about anything the request asks and the notes lack: left out, never added as if asked.
@@ -320,21 +319,21 @@ internal class NotesWriter(
         val read = sources.map { it.second }
 
         val isAsked = GeneralPart.isAsked(
-            general = general,
-            backed = backed,
-            request = request,
-            sources = read
+            general,
+            backed,
+            request,
+            read
         )
 
         if (!isAsked) return cited
-        return cited + GeneralPart.headed(general = whole(text = general), request = request)
+        return cited + GeneralPart.headed(whole(general), request)
     }
 
     // A table's last row cut where the model ran out of room is left out: half a row breaks the table.
     private fun whole(text: String): String {
-        val last = text.substringAfterLast(delimiter = '\n').trim()
-        if (!TableRow.isCut(line = last)) return text
-        return text.substringBeforeLast(delimiter = '\n').trimEnd()
+        val last = text.substringAfterLast('\n').trim()
+        if (!TableRow.isCut(last)) return text
+        return text.substringBeforeLast('\n').trimEnd()
     }
 
     /**
@@ -346,39 +345,40 @@ internal class NotesWriter(
         sources: List<Pair<String, String>>,
         pieceChars: Int
     ): List<Pair<String, String>> = coroutineScope {
-        val share = (MAX_PARTS / sources.size).coerceAtLeast(minimumValue = 1)
+        val share = (MAX_PARTS / sources.size).coerceAtLeast(1)
 
         val pieces = sources.map { (name, text) ->
             val size = ((text.length + share - 1) / share)
                 .coerceAtMost(maximumValue = pieceChars)
-                .coerceAtLeast(minimumValue = DIGEST_CHARS)
+                .coerceAtLeast(DIGEST_CHARS)
 
-            name to text.chunked(size = size)
+            name to text.chunked(size)
         }
 
         // The digests are read together afterwards: each gets its share of that room, so 30 notes still fit.
         val digestTokens = (DIGESTS_TOKENS / pieces.sumOf { it.second.size })
             .coerceIn(MIN_DIGEST_TOKENS, DIGEST_TOKENS)
 
-        pieces.map { (name, parts) ->
-            async {
-                val digests = parts.map { part ->
-                    written(
-                        messages = WritePrompt.digest(request = request, name = name, text = part),
-                        maxTokens = digestTokens
-                    )
-                }
+        pieces
+            .map { (name, parts) ->
+                async {
+                    val digests = parts.map { part ->
+                        written(
+                            WritePrompt.digest(request, name, part),
+                            digestTokens
+                        )
+                    }
 
-                name to digests.joinToString(separator = "\n")
-            }
-        }.awaitAll()
+                    name to digests.joinToString("\n")
+                }
+            }.awaitAll()
     }
 
     private suspend fun written(messages: List<ChatMessage>, maxTokens: Int): String {
         val text = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = messages,
-            options = GenerationOptions(maxTokens = maxTokens, temperature = TEMPERATURE)
+            llmEngine,
+            messages,
+            GenerationOptions(maxTokens, TEMPERATURE)
         )
 
         return text.trim()

@@ -60,15 +60,15 @@ internal fun LinkEditArea(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    var area by remember { mutableStateOf(value = IntSize.Zero) }
-    var hovered by remember { mutableStateOf<IntRange?>(value = null) }
-    val currentLayout by rememberUpdatedState(newValue = layout)
-    val currentLinkAt by rememberUpdatedState(newValue = linkAt)
+    var area by remember { mutableStateOf(IntSize.Zero) }
+    var hovered by remember { mutableStateOf<IntRange?>(null) }
+    val currentLayout by rememberUpdatedState(layout)
+    val currentLinkAt by rememberUpdatedState(linkAt)
 
     val hovers = Modifier.pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {
-                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                val event = awaitPointerEvent(PointerEventPass.Initial)
                 val position = event.changes.first().position
 
                 val held = hovered?.takeIf {
@@ -78,8 +78,7 @@ internal fun LinkEditArea(
                         gap = GAP.toPx(),
                         area = area,
                         layout = currentLayout()
-                    )
-                        ?.inflate(delta = GAP.toPx())
+                    )?.inflate(delta = GAP.toPx())
                         ?.contains(offset = position) == true
                 }
 
@@ -92,7 +91,7 @@ internal fun LinkEditArea(
         }
     }
 
-    Box(modifier = modifier.onSizeChanged { area = it }.then(other = hovers)) {
+    Box(modifier.onSizeChanged { area = it }.then(hovers)) {
         content()
 
         hovered?.let { link ->
@@ -102,20 +101,20 @@ internal fun LinkEditArea(
             }
 
             LinkEditButton(
-                onClick = { edit() },
-                modifier = Modifier.offset {
+                { edit() },
+                Modifier.offset {
                     val place = buttonPlace(
-                        link = link,
-                        size = BUTTON_SIZE.toPx(),
-                        gap = GAP.toPx(),
-                        area = area,
-                        layout = currentLayout()
+                        link,
+                        BUTTON_SIZE.toPx(),
+                        GAP.toPx(),
+                        area,
+                        currentLayout()
                     )
 
                     place?.topLeft?.let {
                         IntOffset(
-                            x = it.x.roundToInt(),
-                            y = it.y.roundToInt()
+                            it.x.roundToInt(),
+                            it.y.roundToInt()
                         )
                     } ?: IntOffset.Zero
                 }
@@ -136,57 +135,57 @@ private fun buttonPlace(
     layout: TextLayoutResult?
 ): Rect? {
     val text = layout?.takeIf { link.last < it.layoutInput.text.length } ?: return null
-    val end = text.getBoundingBox(offset = link.last)
+    val end = text.getBoundingBox(link.last)
     val isBeside = end.right + gap + size <= area.width
     val isOver = end.bottom + size > area.height && end.top >= size
 
     val place = when {
         isBeside -> {
             Offset(
-                x = end.right + gap,
-                y = end.center.y - size / 2
+                end.right + gap,
+                end.center.y - size / 2
             )
         }
 
         isOver -> {
             Offset(
-                x = end.right - size,
-                y = end.top - size
+                end.right - size,
+                end.top - size
             )
         }
 
         else -> {
             Offset(
-                x = end.right - size,
-                y = end.bottom
+                end.right - size,
+                end.bottom
             )
         }
     }
 
     return Rect(
-        offset = place,
-        size = Size(width = size, height = size)
+        place,
+        Size(size, size)
     )
 }
 
 @Composable
 private fun LinkEditButton(onClick: () -> Unit, modifier: Modifier) {
     Surface(
-        modifier = modifier
+        modifier
             .size(size = BUTTON_SIZE)
             // The focus stays in the text, where the person was writing.
             .focusProperties { canFocus = false }
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .clickable(role = Role.Button, onClick = onClick),
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        MaterialTheme.shapes.small,
+        MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = NotekeaIcons.Rename,
-                contentDescription = stringResource(resource = Res.string.piece_edit_link),
-                modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                NotekeaIcons.Rename,
+                stringResource(Res.string.piece_edit_link),
+                Modifier.size(NotekeaDimensions.BadgeIconSize),
+                MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -197,12 +196,12 @@ private fun LinkEditButton(onClick: () -> Unit, modifier: Modifier) {
 private fun LinkEditAreaPreview() {
     NotekeaPreviewThemes {
         LinkEditArea(
-            layout = { null },
-            linkAt = { null },
-            onEdit = {}
+            { null },
+            { null },
+            {}
         ) {
-            Text(text = PREVIEW_LINK)
-            LinkEditButton(onClick = {}, modifier = Modifier)
+            Text(PREVIEW_LINK)
+            LinkEditButton({}, Modifier)
         }
     }
 }

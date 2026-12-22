@@ -21,7 +21,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
         notes: Collection<NoteEntry>
     ): Map<RelativePath, NoteText> {
         val stale = lock.withLock {
-            entries.keys.retainAll(notes.mapTo(destination = HashSet()) { it.file.path })
+            entries.keys.retainAll(notes.mapTo(HashSet()) { it.file.path })
 
             notes.filter { note ->
                 entries[note.file.path]?.isFreshFor(file = note.file) != true
@@ -30,39 +30,40 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
 
         stale.chunked(size = READ_BATCH).forEach { batch ->
             val read = coroutineScope {
-                batch.map { note ->
-                    async {
-                        note.file to read(vaultPath = vaultPath, path = note.file.path)
-                    }
-                }
-                    .awaitAll()
+                batch
+                    .map { note ->
+                        async {
+                            note.file to read(vaultPath, note.file.path)
+                        }
+                    }.awaitAll()
             }
 
             lock.withLock {
                 read.forEach { (file, text) ->
-                    entries[file.path] = Entry(file = file, text = text)
+                    entries[file.path] = Entry(file, text)
                 }
             }
         }
 
         return lock.withLock {
-            notes.mapNotNull { note ->
-                entries[note.file.path]?.text?.let {
-                    note.file.path to it
-                }
-            }.toMap()
+            notes
+                .mapNotNull { note ->
+                    entries[note.file.path]?.text?.let {
+                        note.file.path to it
+                    }
+                }.toMap()
         }
     }
 
     private suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): NoteText? = contentStore.read(vaultPath = vaultPath, path = path)?.let { text ->
-        val body = NoteDocument.fromText(text = text).body
+    ): NoteText? = contentStore.read(vaultPath, path)?.let { text ->
+        val body = NoteDocument.fromText(text).body
 
         NoteText(
-            body = body,
-            folded = TextFolder.fold(text = body)
+            body,
+            TextFolder.fold(body)
         )
     }
 

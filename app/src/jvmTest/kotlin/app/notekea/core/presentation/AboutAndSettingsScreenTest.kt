@@ -35,11 +35,11 @@ class AboutAndSettingsScreenTest {
             listOf<Pair<Offset, @Composable () -> Unit>>(
                 ABOUT_CLOSE to {
                     AboutDialog(
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onDismiss = {
+                        PreviewPlatformConventions.linux,
+                        {
                             dismissed++
                         },
-                        viewModel = aboutViewModel()
+                        aboutViewModel()
                     )
                 },
                 SETTINGS_CLOSE to {
@@ -51,40 +51,40 @@ class AboutAndSettingsScreenTest {
                         },
                         aiModelSection = { _, _ -> },
                         syncSection = { _, _ -> },
-                        viewModels = testSettingsViewModels(appearanceStore = FakeAppearanceStore())
+                        viewModels = testSettingsViewModels(FakeAppearanceStore())
                     )
                 }
             ).forEach { (close, dialog) ->
-                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                    NotekeaTheme(darkTheme = false) { dialog() }
+                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                    NotekeaTheme(false) { dialog() }
                 }.use { scene ->
-                    clock.settle(scene = scene)
-                    scene.sendPointerEvent(eventType = PointerEventType.Move, position = close)
-                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = close)
-                    scene.sendPointerEvent(eventType = PointerEventType.Release, position = close)
-                    clock.settle(scene = scene)
+                    clock.settle(scene)
+                    scene.sendPointerEvent(PointerEventType.Move, close)
+                    scene.sendPointerEvent(PointerEventType.Press, close)
+                    scene.sendPointerEvent(PointerEventType.Release, close)
+                    clock.settle(scene)
                 }
             }
         }
 
-        assertEquals(expected = 2, actual = dismissed)
+        assertEquals(2, dismissed)
     }
 
     private fun aboutViewModel() = AboutViewModel(
-        getDiagnostics = GetDiagnosticsUseCase(
-            systemEnvironment = FakeSystemEnvironment(
-                operatingSystemName = "Linux",
-                userHome = "/home/ana"
+        GetDiagnosticsUseCase(
+            FakeSystemEnvironment(
+                "Linux",
+                "/home/ana"
             ),
-            logStore = FakeLogStore()
+            FakeLogStore()
         ),
-        clipboard = FakeTextClipboard()
+        FakeTextClipboard()
     )
 
     companion object {
         private const val HEIGHT = 640
         private const val WIDTH = 1000
-        private val ABOUT_CLOSE = Offset(x = 852f, y = 98f)
-        private val SETTINGS_CLOSE = Offset(x = 857f, y = 62f)
+        private val ABOUT_CLOSE = Offset(852f, 98f)
+        private val SETTINGS_CLOSE = Offset(857f, 62f)
     }
 }

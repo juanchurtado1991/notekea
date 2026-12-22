@@ -4,55 +4,54 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class EvalTasksTest {
-    private val tasks =
-        listOf("Mark the water bill as paid", "what is my budget?", "tag my sleep log")
+    private val tasks = listOf("Mark the water bill as paid", "what is my budget?", "tag my sleep log")
 
     @Test
     fun `with neither words nor a list every task is held`() {
-        val all = EvalTasks(words = emptyList(), listed = null)
+        val all = EvalTasks(emptyList(), null)
 
         assertEquals(
-            expected = tasks,
-            actual = tasks.filter { all.holds(task = it) }
+            tasks,
+            tasks.filter { all.holds(it) }
         )
     }
 
     @Test
     fun `words hold the tasks that write one of them`() {
         val worded = EvalTasks(
-            words = listOf("budget", "sleep"),
-            listed = null
+            listOf("budget", "sleep"),
+            null
         )
 
         assertEquals(
-            expected = tasks.drop(n = 1),
-            actual = tasks.filter { worded.holds(task = it) }
+            tasks.drop(1),
+            tasks.filter { worded.holds(it) }
         )
     }
 
     @Test
     fun `a list holds its tasks as written, whatever their case, and no task that only holds one`() {
         val listed = EvalTasks(
-            words = emptyList(),
-            listed = setOf("mark the water bill as paid", "budget")
+            emptyList(),
+            setOf("mark the water bill as paid", "budget")
         )
 
         assertEquals(
-            expected = tasks.take(n = 1),
-            actual = tasks.filter { listed.holds(task = it) }
+            tasks.take(1),
+            tasks.filter { listed.holds(it) }
         )
     }
 
     @Test
     fun `words and a list together hold what both do`() {
         val both = EvalTasks(
-            words = listOf("budget"),
-            listed = setOf("mark the water bill as paid", "what is my budget?")
+            listOf("budget"),
+            setOf("mark the water bill as paid", "what is my budget?")
         )
 
         assertEquals(
-            expected = listOf("what is my budget?"),
-            actual = tasks.filter { both.holds(task = it) }
+            listOf("what is my budget?"),
+            tasks.filter { both.holds(it) }
         )
     }
 }

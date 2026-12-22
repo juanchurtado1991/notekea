@@ -19,7 +19,7 @@ internal object WorkedFigures {
 
         (0 until columns).mapNotNull { column ->
             val cells = rows
-                .mapNotNull { it.getOrNull(index = column) }
+                .mapNotNull { it.getOrNull(column) }
                 .filter { isAmong(it, held) }
 
             cells.takeIf { it.size > 1 }?.sum()
@@ -52,14 +52,14 @@ internal object WorkedFigures {
         val blocks = mutableListOf<MutableList<List<Double?>>>(mutableListOf())
 
         text.lines().forEach { line ->
-            val cells = TableRow.cellsOf(line = line, isClosingPipeNeeded = false)
-            val isRule = TableRow.isDelimiterRow(line = line, isClosingPipeNeeded = false)
-            val isItem = LineMarks.of(line = line).isListItem
+            val cells = TableRow.cellsOf(line, false)
+            val isRule = TableRow.isDelimiterRow(line, false)
+            val isItem = LineMarks.of(line).isListItem
 
             when {
                 cells == null && !isItem -> blocks += mutableListOf<List<Double?>>()
-                cells == null -> blocks.last() += FigureValues.allIn(text = line)
-                !isRule -> blocks.last() += cells.map { FigureValues.firstIn(text = it) }
+                cells == null -> blocks.last() += FigureValues.allIn(line)
+                !isRule -> blocks.last() += cells.map { FigureValues.firstIn(it) }
             }
         }
 

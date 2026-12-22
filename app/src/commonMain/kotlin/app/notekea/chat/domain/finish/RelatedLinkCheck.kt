@@ -18,21 +18,23 @@ class RelatedLinkCheck(
         note: RelativePath,
         target: RelativePath
     ): Boolean {
-        val isItself = !LinkCheck.NOT_ITSELF.isRelated(vault = vault, note = note, target = target)
+        val isItself = !LinkCheck.NOT_ITSELF.isRelated(vault, note, target)
         if (isItself) return false
 
         val entry = vault.notes.firstOrNull { it.file.path == note } ?: return true
 
-        val text = noteTextCache.textsOf(
-            vaultPath = vault.path,
-            notes = listOf(entry)
-        )[note]?.body ?: return true
+        val text = noteTextCache
+            .textsOf(
+                vaultPath = vault.path,
+                notes = listOf(entry)
+            )[note]
+            ?.body ?: return true
 
         val found = findRelated(
-            vaultPath = vault.path,
-            note = note,
-            text = text,
-            notes = vault.notes.map { it.file.path }
+            vault.path,
+            note,
+            text,
+            vault.notes.map { it.file.path }
         ).valueOrNull() ?: return true
 
         val isClose = found.related.any {

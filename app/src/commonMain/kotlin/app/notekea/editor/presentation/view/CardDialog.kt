@@ -56,13 +56,13 @@ internal fun CardDialog(
     onAdd: (question: String, answer: String) -> Unit,
     onClose: () -> Unit
 ) {
-    var question by rememberSaveable { mutableStateOf(value = draft.question) }
-    var answer by rememberSaveable { mutableStateOf(value = draft.answer) }
-    var isMissing by rememberSaveable { mutableStateOf(value = false) }
-    val missing = stringResource(resource = Res.string.card_dialog_missing)
+    var question by rememberSaveable { mutableStateOf(draft.question) }
+    var answer by rememberSaveable { mutableStateOf(draft.answer) }
+    var isMissing by rememberSaveable { mutableStateOf(false) }
+    val missing = stringResource(Res.string.card_dialog_missing)
     val questionFocus = remember { FocusRequester() }
 
-    LaunchedEffect(key1 = Unit) { questionFocus.requestFocus() }
+    LaunchedEffect(Unit) { questionFocus.requestFocus() }
 
     val submit = {
         isMissing = question.isBlank() || answer.isBlank()
@@ -71,48 +71,48 @@ internal fun CardDialog(
 
     val title = if (draft.isNew) Res.string.card_dialog_title else Res.string.deck_card_edit_title
     val done = if (draft.isNew) Res.string.card_dialog_add else Res.string.piece_save
-    val explanation = stringResource(resource = Res.string.card_dialog_explanation)
+    val explanation = stringResource(Res.string.card_dialog_explanation)
 
     NotekeaFormDialog(
-        title = stringResource(resource = title),
-        onDismiss = onClose,
-        modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = explanation.takeIf { draft.isNew }
+        stringResource(title),
+        onClose,
+        Modifier.width(DIALOG_WIDTH_DP.dp),
+        explanation.takeIf { draft.isNew }
     ) {
         CardField(
-            label = stringResource(resource = Res.string.card_dialog_question),
-            value = question,
-            onChange = { question = it },
+            stringResource(Res.string.card_dialog_question),
+            question,
+            { question = it },
             error = missing.takeIf { isMissing }.takeIf { question.isBlank() },
             onSubmit = submit,
             modifier = Modifier
                 .focusRequester(focusRequester = questionFocus)
-                .testTag(tag = TestTags.CARD_QUESTION)
+                .testTag(TestTags.CARD_QUESTION)
         )
 
         CardField(
-            label = stringResource(resource = Res.string.card_dialog_answer),
-            value = answer,
-            onChange = { answer = it },
+            stringResource(Res.string.card_dialog_answer),
+            answer,
+            { answer = it },
             error = missing.takeIf { isMissing }.takeIf { answer.isBlank() },
             onSubmit = submit,
-            modifier = Modifier.testTag(tag = TestTags.CARD_ANSWER)
+            modifier = Modifier.testTag(TestTags.CARD_ANSWER)
         )
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(
-                space = NotekeaDimensions.SpacingS,
-                alignment = Alignment.End
+            Modifier.fillMaxWidth(),
+            Arrangement.spacedBy(
+                NotekeaDimensions.SpacingS,
+                Alignment.End
             )
         ) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.card_dialog_cancel),
-                onClick = onClose,
+                stringResource(Res.string.card_dialog_cancel),
+                onClose,
                 style = NotekeaButtonStyle.SECONDARY
             )
 
-            NotekeaButton(text = stringResource(resource = done), onClick = submit)
+            NotekeaButton(stringResource(done), submit)
         }
     }
 }
@@ -126,17 +126,17 @@ private fun CardField(
     error: String?,
     modifier: Modifier = Modifier
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         NotekeaTextField(
-            value = value,
-            onValueChange = onChange,
-            modifier = modifier.fillMaxWidth().semantics { contentDescription = label },
+            value,
+            onChange,
+            modifier.fillMaxWidth().semantics { contentDescription = label },
             errorText = error,
             onSubmit = onSubmit
         )
@@ -147,6 +147,6 @@ private fun CardField(
 @Composable
 private fun CardDialogPreview() {
     NotekeaPreviewThemes {
-        CardDialog(draft = CardDraft(answer = PREVIEW_ANSWER), onAdd = { _, _ -> }, onClose = {})
+        CardDialog(CardDraft(PREVIEW_ANSWER), { _, _ -> }, {})
     }
 }

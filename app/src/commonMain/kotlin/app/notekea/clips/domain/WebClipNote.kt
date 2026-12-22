@@ -20,16 +20,15 @@ object WebClipNote {
     private const val VIDEOS = "## Videos"
 
     // A title's brackets would end its embed's alt text early.
-    private val BRACKETS = Regex(pattern = "[\\[\\]]")
+    private val BRACKETS = Regex("[\\[\\]]")
 
     /** The note's path in [FOLDER], from the clip's title, made safe for a file name. */
-    fun pathOf(title: String): RelativePath =
-        FOLDER.child(name = "${nameOf(title = title)}${RelativePath.MARKDOWN_EXTENSION}")
+    fun pathOf(title: String): RelativePath = FOLDER.child("${nameOf(title)}${RelativePath.MARKDOWN_EXTENSION}")
 
     /** [title] as a file or folder name: no character a file system or a link refuses, at most [MAX_NAME] long. */
     fun nameOf(title: String): String = title
         .replace(UNSAFE, " ")
-        .replace(Regex(pattern = "\\s+"), " ")
+        .replace(Regex("\\s+"), " ")
         .trim()
         .take(n = MAX_NAME)
         .ifEmpty { "Web page" }
@@ -62,12 +61,15 @@ object WebClipNote {
             append(VIDEOS).append("\n\n")
 
             clip.videos.forEach { video ->
-                val title = video.title?.replace(BRACKETS, " ")?.trim().orEmpty()
+                val title = video.title
+                    ?.replace(BRACKETS, " ")
+                    ?.trim()
+                    .orEmpty()
 
                 append("![")
                     .append(title)
                     .append("](")
-                    .append(YouTubeLinks.pageOf(id = video.id))
+                    .append(YouTubeLinks.pageOf(video.id))
                     .append(")\n\n")
             }
         }

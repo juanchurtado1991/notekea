@@ -10,11 +10,11 @@ import kotlin.test.assertEquals
  */
 class NamedInTalkTest {
     private val notes = listOf(
-        entry(path = "Books/Dune.md"),
-        entry(path = "Projects/Garden plan.md"),
-        entry(path = "Projects/Plan B.md"),
-        entry(path = "Journal/2026-10-20.md"),
-        entry(path = "Books/The Pragmatic Programmer.md")
+        entry("Books/Dune.md"),
+        entry("Projects/Garden plan.md"),
+        entry("Projects/Plan B.md"),
+        entry("Journal/2026-10-20.md"),
+        entry("Books/The Pragmatic Programmer.md")
     )
 
     // Each message with whether it opens the chat or was read as asking a change.
@@ -27,35 +27,36 @@ class NamedInTalkTest {
             "hola, qué plan hay?" to true,
             "gracias, feliz 2026!" to false,
             "ya terminé the pragmatic programmer" to true
-        ).map { (task, isTold) -> NamedInTalk.isIn(task = task, notes = notes, isTold = isTold) }
+        ).map { (task, isTold) -> NamedInTalk.isIn(task, notes, isTold) }
 
         assertEquals(
-            expected = listOf(true, true, false, false, false, true),
-            actual = told
+            listOf(true, true, false, false, false, true),
+            told
         )
     }
 
     @Test
     fun `talk is a change's work when it names a note and was read as asking one, a figure alone is not`() {
-        val talk = TurnRoute(kind = WorkKind.TALK, skill = null)
-        val rated = Asked(web = "", changes = setOf(AskedChange.PROPERTY))
-        val thanks = Asked(web = "", changes = emptySet())
+        val talk = TurnRoute(WorkKind.TALK, null)
+        val rated = Asked("", setOf(AskedChange.PROPERTY))
+        val thanks = Asked("", emptySet())
 
         val kinds = listOf(
             "pensandolo bien dune es un 4" to rated,
             "dune tiene 4 estrellas, qué bien" to thanks
         ).map { (task, asked) ->
-            NamedInTalk.routed(
-                route = talk.copy(asked = asked),
-                task = task,
-                notes = notes,
-                isFirst = false
-            ).kind
+            NamedInTalk
+                .routed(
+                    talk.copy(asked = asked),
+                    task,
+                    notes,
+                    false
+                ).kind
         }
 
         assertEquals(
-            expected = listOf(WorkKind.ORGANIZE, WorkKind.TALK),
-            actual = kinds
+            listOf(WorkKind.ORGANIZE, WorkKind.TALK),
+            kinds
         )
     }
 }

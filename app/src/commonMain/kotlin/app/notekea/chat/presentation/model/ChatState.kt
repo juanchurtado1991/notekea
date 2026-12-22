@@ -39,7 +39,7 @@ data class ChatState(
 ) {
     /** The state for a vault that holds [notes] and [folders]: the folders a new note can go to. */
     fun holding(notes: Collection<NoteEntry>, folders: Collection<RelativePath>): ChatState =
-        copy(folders = NewNotePlace.foldersOf(notes = notes, known = folders))
+        copy(folders = NewNotePlace.foldersOf(notes, folders))
 
     val isAnswering: Boolean get() = entries.lastOrNull()?.isAnswering == true
 

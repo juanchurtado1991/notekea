@@ -16,32 +16,32 @@ import kotlin.test.assertEquals
  * smoke guide promises is checked here against the file the Playground Vault gets.
  */
 class SmokeTasksAndCalloutsTest {
-    private val note = NoteDocument.fromText(text = File(SMOKE_NOTE).readText()).body
+    private val note = NoteDocument.fromText(File(SMOKE_NOTE).readText()).body
 
     @Test
     fun `1_7-01 the note has nine tasks, four of them checked, the capital X too`() {
-        val tasks = TaskFinder().tasks(text = note)
+        val tasks = TaskFinder().tasks(note)
 
         val checked = tasks.filter { it.isDone }.map {
-            lineOf(index = it.stateIndex).substringAfter(delimiter = "] ")
+            lineOf(index = it.stateIndex).substringAfter("] ")
         }
 
         assertEquals(
-            expected = 9 to listOf(
+            9 to listOf(
                 "Soak the beans",
                 "Pasta e fagioli on Tuesday",
                 "A numbered task done with a capital X",
                 "A finished task inside a callout"
             ),
-            actual = tasks.size to checked
+            tasks.size to checked
         )
 
         assertEquals(
-            expected = 0,
-            actual = ReadingMarkdown()
+            0,
+            ReadingMarkdown()
                 .prepare(markdown = note)
                 .split('\n')
-                .count { it.contains(other = "[X]") }
+                .count { it.contains("[X]") }
         )
     }
 
@@ -51,12 +51,12 @@ class SmokeTasksAndCalloutsTest {
 
         val headers = note
             .split('\n')
-            .map { it.replace(regex = QUOTE_MARKS, replacement = "") }
-            .mapNotNull { parser.header(line = it) }
+            .map { it.replace(QUOTE_MARKS, "") }
+            .mapNotNull { parser.header(it) }
             .map { Triple(it.kind, it.title, it.fold) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 Triple(CalloutKind.NOTE, "Note", CalloutFold.NONE),
                 Triple(CalloutKind.ABSTRACT, "Abstract", CalloutFold.NONE),
                 Triple(CalloutKind.INFO, "Info", CalloutFold.NONE),
@@ -83,18 +83,18 @@ class SmokeTasksAndCalloutsTest {
                 Triple(CalloutKind.WARNING, "Level two", CalloutFold.NONE),
                 Triple(CalloutKind.DANGER, "Level three", CalloutFold.NONE)
             ),
-            actual = headers
+            headers
         )
     }
 
     private fun lineOf(index: Int): String {
         val start = note.lastIndexOf(char = '\n', startIndex = index) + 1
-        val end = note.lineEndAt(index = index)
-        return note.substring(startIndex = start, endIndex = end)
+        val end = note.lineEndAt(index)
+        return note.substring(start, end)
     }
 
     companion object {
         private const val SMOKE_NOTE = "../smoke-data/notes/Tasks and callouts.md"
-        private val QUOTE_MARKS = Regex(pattern = "^(?:\\s*>\\s?)+")
+        private val QUOTE_MARKS = Regex("^(?:\\s*>\\s?)+")
     }
 }

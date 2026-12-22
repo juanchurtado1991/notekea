@@ -82,11 +82,11 @@ fun NotekeaPromptField(
     val interaction = remember { MutableInteractionSource() }
     val isFocused by interaction.collectIsFocusedAsState()
 
-    val spec = motionTween<Color>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+    val spec = motionTween<Color>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
     val border by animateColorAsState(
-        targetValue = if (isFocused) colors.primary else colors.outlineVariant,
-        animationSpec = spec
+        if (isFocused) colors.primary else colors.outlineVariant,
+        spec
     )
 
     val frame = modifier
@@ -96,53 +96,52 @@ fun NotekeaPromptField(
             width = NotekeaDimensions.BorderWidth,
             color = border,
             shape = MaterialTheme.shapes.medium
-        )
-        .padding(all = NotekeaDimensions.SpacingS)
+        ).padding(NotekeaDimensions.SpacingS)
 
     val text: @Composable (Modifier) -> Unit = {
         PromptText(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = placeholder,
-            interaction = interaction,
-            onKey = { event ->
+            value,
+            onValueChange,
+            placeholder,
+            interaction,
+            { event ->
                 isPromptKey(
-                    event = event,
-                    canSend = canSend,
-                    isRunning = isRunning,
-                    onSend = onSend,
-                    onStop = onStop
+                    event,
+                    canSend,
+                    isRunning,
+                    onSend,
+                    onStop
                 )
             },
-            modifier = it
+            it
         )
     }
 
     val button: @Composable () -> Unit = {
         PromptButton(
-            isRunning = isRunning,
-            canSend = canSend,
-            label = if (isRunning) stopLabel else sendLabel,
-            onClick = if (isRunning) onStop else onSend
+            isRunning,
+            canSend,
+            if (isRunning) stopLabel else sendLabel,
+            if (isRunning) onStop else onSend
         )
     }
 
     if (isCompact) {
-        Row(modifier = frame, verticalAlignment = Alignment.CenterVertically) {
-            text(Modifier.weight(weight = 1f))
-            Box(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+        Row(frame, verticalAlignment = Alignment.CenterVertically) {
+            text(Modifier.weight(1f))
+            Box(Modifier.width(NotekeaDimensions.SpacingS))
             button()
         }
     } else {
-        Column(modifier = frame) {
+        Column(frame) {
             text(Modifier.fillMaxWidth())
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS),
+                Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(modifier = Modifier.weight(weight = 1f)) { bottom() }
-                Box(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+                Box(Modifier.weight(1f)) { bottom() }
+                Box(Modifier.width(NotekeaDimensions.SpacingS))
                 button()
             }
         }
@@ -161,24 +160,24 @@ private fun PromptText(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Box(modifier = modifier) {
+    Box(modifier) {
         if (value.isEmpty()) {
             Text(
-                text = placeholder,
+                placeholder,
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
         }
 
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier
+            value,
+            onValueChange,
+            Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = placeholder }
-                .onPreviewKeyEvent(onPreviewKeyEvent = onKey),
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
-            cursorBrush = SolidColor(value = colors.primary),
+                .onPreviewKeyEvent(onKey),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
+            cursorBrush = SolidColor(colors.primary),
             maxLines = MAX_LINES,
             interactionSource = interaction
         )
@@ -217,38 +216,38 @@ private fun isPromptKey(
 private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val isEnabled = isRunning || canSend
-    val background = if (isEnabled) colors.primary else colors.primary.copy(alpha = DISABLED_ALPHA)
+    val background = if (isEnabled) colors.primary else colors.primary.copy(DISABLED_ALPHA)
     val hoverIcon = if (isEnabled) PointerIcon.Hand else PointerIcon.Default
-    val fade = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
+    val fade = motionTween<Float>(NotekeaDimensions.MOTION_SHORT_MILLIS)
 
-    NotekeaTooltip(label = label) {
+    NotekeaTooltip(label) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = BUTTON_DP.dp)
                 .background(color = background, shape = CircleShape)
                 .focusProperties { canFocus = false }
                 .pointerHoverIcon(icon = hoverIcon)
                 .clickable(
-                    enabled = isEnabled,
-                    onClickLabel = label,
-                    role = Role.Button,
+                    isEnabled,
+                    label,
+                    Role.Button,
                     onClick = onClick
                 ),
-            contentAlignment = Alignment.Center
+            Alignment.Center
         ) {
             AnimatedContent(
-                targetState = isRunning,
+                isRunning,
                 transitionSpec = {
-                    val enter = fadeIn(animationSpec = fade) + scaleIn(animationSpec = fade)
-                    val exit = fadeOut(animationSpec = fade) + scaleOut(animationSpec = fade)
+                    val enter = fadeIn(animationSpec = fade) + scaleIn(fade)
+                    val exit = fadeOut(animationSpec = fade) + scaleOut(fade)
                     enter.togetherWith(exit)
                 }
             ) { running ->
                 Icon(
-                    imageVector = if (running) NotekeaIcons.Stop else NotekeaIcons.Send,
-                    contentDescription = label,
-                    modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                    tint = colors.onPrimary
+                    if (running) NotekeaIcons.Stop else NotekeaIcons.Send,
+                    label,
+                    Modifier.size(NotekeaDimensions.IconSize),
+                    colors.onPrimary
                 )
             }
         }
@@ -259,29 +258,29 @@ private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, on
 @Composable
 private fun NotekeaPromptFieldPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaPromptField(
-                value = "",
-                onValueChange = {},
-                placeholder = PREVIEW_PLACEHOLDER,
-                sendLabel = "Send",
-                stopLabel = "Stop",
-                isRunning = false,
-                canSend = false,
-                onSend = {},
-                onStop = {}
+                "",
+                {},
+                PREVIEW_PLACEHOLDER,
+                "Send",
+                "Stop",
+                false,
+                false,
+                {},
+                {}
             )
 
             NotekeaPromptField(
-                value = "How much water goes into the dough?",
-                onValueChange = {},
-                placeholder = PREVIEW_PLACEHOLDER,
-                sendLabel = "Send",
-                stopLabel = "Stop",
-                isRunning = true,
-                canSend = false,
-                onSend = {},
-                onStop = {}
+                "How much water goes into the dough?",
+                {},
+                PREVIEW_PLACEHOLDER,
+                "Send",
+                "Stop",
+                true,
+                false,
+                {},
+                {}
             )
         }
     }

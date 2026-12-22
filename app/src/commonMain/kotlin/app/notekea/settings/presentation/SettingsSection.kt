@@ -24,59 +24,59 @@ enum class SettingsSection(
     val topic: SettingsTopic
 ) {
     GENERAL(
-        label = Res.string.settings_section_general,
-        icon = NotekeaIcons.Settings,
-        topic = SettingsTopic.GENERAL
+        Res.string.settings_section_general,
+        NotekeaIcons.Settings,
+        SettingsTopic.GENERAL
     ),
     APPEARANCE(
-        label = Res.string.settings_section_appearance,
-        icon = NotekeaIcons.SettingsAppearance,
-        topic = SettingsTopic.APPEARANCE
+        Res.string.settings_section_appearance,
+        NotekeaIcons.SettingsAppearance,
+        SettingsTopic.APPEARANCE
     ),
     EDITOR(
-        label = Res.string.settings_section_editor,
-        icon = NotekeaIcons.SettingsEditor,
-        topic = SettingsTopic.EDITOR
+        Res.string.settings_section_editor,
+        NotekeaIcons.SettingsEditor,
+        SettingsTopic.EDITOR
     ),
     PROPERTIES(
-        label = Res.string.settings_section_properties,
-        icon = NotekeaIcons.Properties,
-        topic = SettingsTopic.PROPERTIES
+        Res.string.settings_section_properties,
+        NotekeaIcons.Properties,
+        SettingsTopic.PROPERTIES
     ),
     FILES(
-        label = Res.string.settings_section_files,
-        icon = NotekeaIcons.Files,
-        topic = SettingsTopic.FILES
+        Res.string.settings_section_files,
+        NotekeaIcons.Files,
+        SettingsTopic.FILES
     ),
     AI_MODEL(
-        label = Res.string.settings_section_ai,
-        icon = NotekeaIcons.ChatAnswer,
-        topic = SettingsTopic.AI_MODEL
+        Res.string.settings_section_ai,
+        NotekeaIcons.ChatAnswer,
+        SettingsTopic.AI_MODEL
     ),
     CHAT_MEMORY(
-        label = Res.string.settings_section_memory,
-        icon = NotekeaIcons.Bookmark,
-        topic = SettingsTopic.CHAT_MEMORY
+        Res.string.settings_section_memory,
+        NotekeaIcons.Bookmark,
+        SettingsTopic.CHAT_MEMORY
     ),
     SUGGESTIONS(
-        label = Res.string.settings_section_suggestions,
-        icon = NotekeaIcons.Suggestions,
-        topic = SettingsTopic.SUGGESTIONS
+        Res.string.settings_section_suggestions,
+        NotekeaIcons.Suggestions,
+        SettingsTopic.SUGGESTIONS
     ),
     SYNC(
-        label = Res.string.settings_section_sync,
-        icon = NotekeaIcons.Syncing,
-        topic = SettingsTopic.SYNC
+        Res.string.settings_section_sync,
+        NotekeaIcons.Syncing,
+        SettingsTopic.SYNC
     ),
     SHORTCUTS(
-        label = Res.string.settings_section_shortcuts,
-        icon = NotekeaIcons.SettingsShortcuts,
-        topic = SettingsTopic.SHORTCUTS
+        Res.string.settings_section_shortcuts,
+        NotekeaIcons.SettingsShortcuts,
+        SettingsTopic.SHORTCUTS
     ),
     ABOUT(
-        label = Res.string.settings_section_about,
-        icon = NotekeaIcons.About,
-        topic = SettingsTopic.ABOUT
+        Res.string.settings_section_about,
+        NotekeaIcons.About,
+        SettingsTopic.ABOUT
     );
 
     companion object {

@@ -21,35 +21,34 @@ import kotlin.test.assertEquals
  * are shown to the frame beside the open one, so "that note" can be the one just written.
  */
 class NearNotesTest {
-    private val open = RelativePath(value = "Home/Budget.md")
-    private val written = RelativePath(value = "Recipes/Arepas de queso.md")
-    private val cited = RelativePath(value = "Work/Plan.md")
-    private val notes =
-        listOf(entry(path = open.value), entry(path = written.value), entry(path = cited.value))
+    private val open = RelativePath("Home/Budget.md")
+    private val written = RelativePath("Recipes/Arepas de queso.md")
+    private val cited = RelativePath("Work/Plan.md")
+    private val notes = listOf(entry(open.value), entry(written.value), entry(cited.value))
 
     @Test
     fun `the open note comes first, then the last answer's, found by path or by a new note's title`() {
         val context = ActionContext(
-            today = "2026-12-08",
+            "2026-12-08",
             lastNotes = listOf("Arepas de queso", "Work/Plan", "Home/Budget", "Gone")
         )
 
         assertEquals(
-            expected = listOf(open, written, cited),
-            actual = TurnSetup.nearOf(openNote = open, context = context, notes = notes)
+            listOf(open, written, cited),
+            TurnSetup.nearOf(openNote = open, context = context, notes = notes)
         )
     }
 
     @Test
     fun `a turn's frame is shown the notes near it`() = runTest {
         val engine = FakeLlmEngine()
-        val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+        val cache = NoteTextCache(FakeNoteContentStore())
         val shown = mutableListOf<List<RelativePath>>()
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
-            if (asked.startsWith(prefix = "You say how a request")) {
+            if (asked.startsWith("You say how a request")) {
                 """{"work":"ask","skill":"none"}"""
             } else {
                 "Done."
@@ -57,23 +56,23 @@ class NearNotesTest {
         }
 
         val turn = loopTurn(
-            engine = engine,
-            cache = cache,
-            toolsets = Toolsets(byKind = mapOf(WorkKind.ASK to listOf(AnswerTool()))),
-            frames = FrameSource { _, _, _, _, _, near, _ ->
+            engine,
+            cache,
+            Toolsets(mapOf(WorkKind.ASK to listOf(AnswerTool()))),
+            FrameSource { _, _, _, _, _, near, _ ->
                 shown += near
                 null
             }
         )
 
         turn(
-            task = "ahora formatea esa nota",
-            vaultPath = VAULT,
-            notes = notes,
-            context = ActionContext(today = "2026-12-08", lastNotes = listOf("Arepas de queso")),
-            openNote = null
+            "ahora formatea esa nota",
+            VAULT,
+            notes,
+            ActionContext("2026-12-08", lastNotes = listOf("Arepas de queso")),
+            null
         ).toList()
 
-        assertEquals(expected = listOf(listOf(written)), actual = shown)
+        assertEquals(listOf(listOf(written)), shown)
     }
 }

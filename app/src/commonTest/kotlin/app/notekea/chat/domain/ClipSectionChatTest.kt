@@ -28,14 +28,14 @@ class ClipSectionChatTest {
     private var progressShown: () -> Unit = {}
 
     private val clipper = object : WebPageClipper {
-        override suspend fun clip(url: String) = Outcome.Success(value = draft(name = "Overview"))
+        override suspend fun clip(url: String) = Outcome.Success(draft("Overview"))
 
         override suspend fun sectionOf(url: String, language: String?) = Outcome.Success(
-            value = SectionAsked(
-                url = url,
-                prefix = "https://x.com/docs/",
-                count = 2,
-                more = 0,
+            SectionAsked(
+                url,
+                "https://x.com/docs/",
+                2,
+                0,
                 isOtherSubjects = url == ARTICLE
             )
         )
@@ -44,7 +44,7 @@ class ClipSectionChatTest {
             url: String,
             depth: Int,
             onProgress: suspend (PageProgress) -> Unit
-        ): Outcome<SectionAsked, PageProblem> = sectionOf(url = url, language = null)
+        ): Outcome<SectionAsked, PageProblem> = sectionOf(url, null)
 
         override suspend fun clipSection(
             url: String,
@@ -57,14 +57,14 @@ class ClipSectionChatTest {
             progressShown()
 
             onProgress(
-                PageProgress(done = 1, total = FOUND, url = "https://x.com/docs/axiom")
+                PageProgress(1, FOUND, "https://x.com/docs/axiom")
             )
 
             return clips()
         }
 
         private fun clips() = Outcome.Success(
-            value = listOf(draft(name = "Overview"), draft(name = "Overview/Axiom"), draft(name = "Overview/Datadog"))
+            listOf(draft("Overview"), draft("Overview/Axiom"), draft("Overview/Datadog"))
         )
     }
 
@@ -73,55 +73,53 @@ class ClipSectionChatTest {
     }
 
     private val compose = ComposeNotesUseCase(
-        llmEngine = engine,
-        noteTextCache = NoteTextCache(
-            contentStore = FakeNoteContentStore()
+        engine,
+        NoteTextCache(
+            FakeNoteContentStore()
         ),
-        notesReader = GhostTextNotesReader(),
-        clipper = clipper
+        GhostTextNotesReader(),
+        clipper
     )
 
     private suspend fun clipped(request: String, url: String = URL) = compose(
-        step = ActionStep(kind = ActionKind.CLIP_URL, url = url),
-        request = request,
-        vaultPath = "/vault",
-        notes = emptyList()
+        ActionStep(ActionKind.CLIP_URL, url = url),
+        request,
+        "/vault",
+        emptyList()
     )
 
     @Test
-    fun `a page with links under its path is asked about, and each answer clips what it says`() =
-        runTest {
-            val asked = clipped(request = "clip $URL") as Outcome.Failure
-            val only = clipped(request = "clip only $URL") as Outcome.Success
-            val whole = clipped(request = "clip $URL with its linked pages") as Outcome.Success
-            engine.reply = { """{"pages":"linked","every":false,"levels":0,"site":false}""" }
-            val spanish = clipped(request = "recorta $URL con sus enlaces") as Outcome.Success
+    fun `a page with links under its path is asked about, and each answer clips what it says`() = runTest {
+        val asked = clipped(request = "clip $URL") as Outcome.Failure
+        val only = clipped(request = "clip only $URL") as Outcome.Success
+        val whole = clipped(request = "clip $URL with its linked pages") as Outcome.Success
+        engine.reply = { """{"pages":"linked","every":false,"levels":0,"site":false}""" }
+        val spanish = clipped(request = "recorta $URL con sus enlaces") as Outcome.Success
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    ActionProblem.SectionAsked(
-                        SectionAsked(url = URL, prefix = "https://x.com/docs/", count = 2, more = 0)
-                    ),
-                    1,
-                    3,
-                    3
+        assertEquals(
+            listOf<Any?>(
+                ActionProblem.SectionAsked(
+                    SectionAsked(URL, "https://x.com/docs/", 2, 0)
                 ),
-                actual = listOf(
-                    asked.error,
-                    only.value.content.size,
-                    whole.value.content.size,
-                    spanish.value.content.size
-                )
+                1,
+                3,
+                3
+            ),
+            listOf(
+                asked.error,
+                only.value.content.size,
+                whole.value.content.size,
+                spanish.value.content.size
             )
-        }
+        )
+    }
 
     // The developer's decision of 2026-12-02: an encyclopedia's article links other subjects, not its section.
     @Test
-    fun `a page whose links are the site's other subjects is clipped alone, never asked about`() =
-        runTest {
-            val clip = clipped(request = "clip $ARTICLE", url = ARTICLE) as Outcome.Success
-            assertEquals(expected = 1, actual = clip.value.content.size)
-        }
+    fun `a page whose links are the site's other subjects is clipped alone, never asked about`() = runTest {
+        val clip = clipped(request = "clip $ARTICLE", url = ARTICLE) as Outcome.Success
+        assertEquals(1, clip.value.content.size)
+    }
 
     // The web exams of 2026-12-01: research stopped 30 times out of 400 on a question about a source's linked pages.
     @Test
@@ -134,47 +132,46 @@ class ClipSectionChatTest {
         val linked = clipped(request = both) as Outcome.Success
 
         assertEquals(
-            expected = listOf(1, 3),
-            actual = listOf(alone, linked).map { it.value.content.size }
+            listOf(1, 3),
+            listOf(alone, linked).map { it.value.content.size }
         )
     }
 
     private fun draft(name: String) = NoteDraft(
-        path = RelativePath(value = "Web sources/$name.md"),
-        text = name
+        RelativePath("Web sources/$name.md"),
+        name
     )
 
     // The developer's request of 2026-11-13: the Android docs gave only the pages their first page links.
     @Test
-    fun `how deep the links are followed is said in levels, three at most, and told to the clipper`() =
-        runTest {
-            val progress = mutableListOf<PageProgress>()
+    fun `how deep the links are followed is said in levels, three at most, and told to the clipper`() = runTest {
+        val progress = mutableListOf<PageProgress>()
 
-            compose(
-                step = ActionStep(kind = ActionKind.CLIP_URL, url = URL),
-                request = "clip $URL with its linked pages, 2 levels deep",
-                vaultPath = "/vault",
-                notes = emptyList(),
-                onProgress = { progress += it }
+        compose(
+            ActionStep(ActionKind.CLIP_URL, url = URL),
+            "clip $URL with its linked pages, 2 levels deep",
+            "/vault",
+            emptyList(),
+            onProgress = { progress += it }
+        )
+
+        engine.reply = { """{"pages":"unsaid","every":false,"levels":3,"site":false}""" }
+        clipped("recorta $URL a 3 niveles")
+        clipped("clip $URL with its linked pages")
+        engine.reply = { """{"pages":"linked","every":false,"levels":9,"site":false}""" }
+        clipped("clip $URL 9 levels deep")
+        engine.reply = { """{"pages":"linked","every":true,"levels":0,"site":true}""" }
+        clipped("recorta toda la documentación de $URL")
+
+        assertEquals(
+            listOf<Any?>(listOf(2, 3, 1, 3, 8), FOUND, 1 to FOUND),
+            listOf(
+                depths,
+                progress.first().found,
+                progress.last().done to progress.last().total
             )
-
-            engine.reply = { """{"pages":"unsaid","every":false,"levels":3,"site":false}""" }
-            clipped(request = "recorta $URL a 3 niveles")
-            clipped(request = "clip $URL with its linked pages")
-            engine.reply = { """{"pages":"linked","every":false,"levels":9,"site":false}""" }
-            clipped(request = "clip $URL 9 levels deep")
-            engine.reply = { """{"pages":"linked","every":true,"levels":0,"site":true}""" }
-            clipped(request = "recorta toda la documentación de $URL")
-
-            assertEquals(
-                expected = listOf<Any?>(listOf(2, 3, 1, 3, 8), FOUND, 1 to FOUND),
-                actual = listOf(
-                    depths,
-                    progress.first().found,
-                    progress.last().done to progress.last().total
-                )
-            )
-        }
+        )
+    }
 
     private companion object {
         const val SAID_NOTHING = """{"pages":"unsaid","every":false,"levels":0,"site":false}"""

@@ -14,19 +14,19 @@ import app.notekea.vault.domain.VaultImporter
  * keeps it.
  */
 class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
-    override fun isAddress(remoteUrl: String): Boolean = RemoteAddress.isAddress(url = remoteUrl)
+    override fun isAddress(remoteUrl: String): Boolean = RemoteAddress.isAddress(remoteUrl)
 
     override suspend fun import(
         vaultPath: String,
         remoteUrl: String,
         token: String?
     ): Outcome<Unit, VaultError> {
-        val isAddress = isAddress(remoteUrl = remoteUrl)
-        if (!isAddress) return Outcome.Failure(error = VaultError.RepositoryBadAddress)
+        val isAddress = isAddress(remoteUrl)
+        if (!isAddress) return Outcome.Failure(VaultError.RepositoryBadAddress)
 
         val connected = vaultSyncs
             .of(vaultPath = vaultPath)
-            .connect(settings = SyncSettings(remoteUrl = remoteUrl), token = token)
+            .connect(SyncSettings(remoteUrl), token)
 
         return when (connected) {
             is Outcome.Success -> {
@@ -35,7 +35,7 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
 
             is Outcome.Failure -> {
                 Outcome.Failure(
-                    error = problemOf(error = connected.error, vaultPath = vaultPath)
+                    problemOf(connected.error, vaultPath)
                 )
             }
         }
@@ -46,7 +46,7 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
         SyncError.AuthFailed -> VaultError.RepositoryRefused
         SyncError.Offline -> VaultError.RepositoryOffline
         SyncError.BadAddress -> VaultError.RepositoryBadAddress
-        SyncError.Interrupted -> VaultError.CreationFailed(path = vaultPath)
-        is SyncError.Failed -> VaultError.RepositoryFailed(message = error.message)
+        SyncError.Interrupted -> VaultError.CreationFailed(vaultPath)
+        is SyncError.Failed -> VaultError.RepositoryFailed(error.message)
     }
 }

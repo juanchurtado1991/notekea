@@ -11,7 +11,7 @@ import org.eclipse.jgit.treewalk.EmptyTreeIterator
 internal object JGitPending {
     const val REMOTE_PREFIX = "refs/remotes/origin/"
 
-    fun of(git: Git): Int = namesOf(git = git).size
+    fun of(git: Git): Int = namesOf(git).size
 
     /** Their paths in the vault; [branch] is the one whose commits count, which a rebase cut short leaves. */
     fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> {
@@ -26,7 +26,7 @@ internal object JGitPending {
             status.untracked
         ).flatten().toSet()
 
-        return uncommitted + unpushed(git = git, branch = branch)
+        return uncommitted + unpushed(git, branch)
     }
 
     private fun unpushed(git: Git, branch: String): Set<String> {
@@ -69,8 +69,7 @@ internal object JGitPending {
                 .call()
                 .map {
                     it.newPath.takeUnless { path -> path == "/dev/null" } ?: it.oldPath
-                }
-                .toSet()
+                }.toSet()
         }
     }
 }

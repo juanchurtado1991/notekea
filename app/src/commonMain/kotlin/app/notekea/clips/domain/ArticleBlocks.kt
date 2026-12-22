@@ -10,22 +10,22 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 object ArticleBlocks {
     // The words of a button, alone in its block or as a heading ("## Contents"), or a link's ("[Edit](…)").
     private val BUTTON = Regex(
-        pattern = "^(back to top|table of contents|in this article|on this page|contents|copy|copied!?|" +
+        "^(back to top|table of contents|in this article|on this page|contents|copy|copied!?|" +
             "edit|edit this page|share|feedback|was this (page|article) helpful\\??|skip to (main )?content|" +
             "view as markdown|tip|note|" +
             "volver arriba|tabla de contenidos?|en esta página|en este artículo|contenidos?|copiar|editar|compartir)$",
-        option = RegexOption.IGNORE_CASE
+        RegexOption.IGNORE_CASE
     )
 
     // Said inside a heading of every page of Google's developer sites.
     private val INSIDE = Regex(
-        pattern = "\\s*Stay organized with collections\\s+Save and categorize content based on your preferences\\.",
-        option = RegexOption.IGNORE_CASE
+        "\\s*Stay organized with collections\\s+Save and categorize content based on your preferences\\.",
+        RegexOption.IGNORE_CASE
     )
 
     private val BUTTON_LINK = Regex(
-        pattern = "^(view as markdown|edit|edit this page|edit on github|back to top|share)$",
-        option = RegexOption.IGNORE_CASE
+        "^(view as markdown|edit|edit this page|edit on github|back to top|share)$",
+        RegexOption.IGNORE_CASE
     )
 
     /**
@@ -39,29 +39,27 @@ object ArticleBlocks {
 
     fun cleaned(blocks: List<String>): List<String> {
         val kept = blocks
-            .map { it.replace(INSIDE, replacement = "").trim() }
+            .map { it.replace(INSIDE, "").trim() }
             .filterNot { block ->
-                val marks = LineMarks.of(line = block)
+                val marks = LineMarks.of(block)
                 val words = if (marks.isHeading) marks.headingTitle else block
 
-                val link =
-                    linkOf(line = block)?.groupValues?.get(index = MarkdownPatterns.TEXT_GROUP)
+                val link = linkOf(block)?.groupValues?.get(index = MarkdownPatterns.TEXT_GROUP)
 
-                val isButton =
-                    BUTTON.matches(input = words) || BUTTON_LINK.matches(input = link.orEmpty())
+                val isButton = BUTTON.matches(words) || BUTTON_LINK.matches(link.orEmpty())
 
                 words.isEmpty() || isButton
             }
 
         // The links above the article's first words lead elsewhere in the site; a page that is all links is an
         // index, and keeps them.
-        val trail = kept.takeWhile { isLinks(block = it) }
+        val trail = kept.takeWhile { isLinks(it) }
 
-        return if (trail.size == kept.size) kept else kept.drop(n = trail.size)
+        return if (trail.size == kept.size) kept else kept.drop(trail.size)
     }
 
     private fun isLinks(block: String): Boolean = block.lines().all { line ->
-        val marks = LineMarks.of(line = line.trim())
+        val marks = LineMarks.of(line.trim())
 
         val isItem =
             marks.isListItem &&
@@ -75,7 +73,7 @@ object ArticleBlocks {
 
     // A line that is one Markdown link alone, with words and an address: "[Docs](https://…)".
     private fun linkOf(line: String): MatchResult? = MarkdownPatterns.MARKDOWN_LINK
-        .matchEntire(input = line.trim())
+        .matchEntire(line.trim())
         ?.takeIf { link ->
             link.groupValues[MarkdownPatterns.EMBED_GROUP].isEmpty() &&
                 link.groupValues[MarkdownPatterns.TEXT_GROUP].isNotBlank() &&

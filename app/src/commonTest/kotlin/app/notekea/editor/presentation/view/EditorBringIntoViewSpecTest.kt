@@ -7,32 +7,32 @@ class EditorBringIntoViewSpecTest {
     @Test
     fun `it scrolls only as needed and ignores a request as tall as the editor`() {
         assertEquals(
-            expected = listOf(0f, 0f, -30f, 50f, 0f),
-            actual = listOf(
+            listOf(0f, 0f, -30f, 50f, 0f),
+            listOf(
                 EditorBringIntoViewSpec.calculateScrollDistance(
-                    offset = 200f,
-                    size = 20f,
-                    containerSize = 500f
+                    200f,
+                    20f,
+                    500f
                 ),
                 EditorBringIntoViewSpec.calculateScrollDistance(
-                    offset = 0f,
-                    size = 20f,
-                    containerSize = 500f
+                    0f,
+                    20f,
+                    500f
                 ),
                 EditorBringIntoViewSpec.calculateScrollDistance(
-                    offset = -30f,
-                    size = 20f,
-                    containerSize = 500f
+                    -30f,
+                    20f,
+                    500f
                 ),
                 EditorBringIntoViewSpec.calculateScrollDistance(
-                    offset = 530f,
-                    size = 20f,
-                    containerSize = 500f
+                    530f,
+                    20f,
+                    500f
                 ),
                 EditorBringIntoViewSpec.calculateScrollDistance(
-                    offset = -300f,
-                    size = 1_200f,
-                    containerSize = 500f
+                    -300f,
+                    1_200f,
+                    500f
                 )
             )
         )

@@ -13,41 +13,41 @@ import app.notekea.core.notes.domain.RelativePath
 
 /** A chat as the previews show it: an answered question with its sources, and one being written. */
 internal object ChatPreviewData {
-    private val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-    private val DEEP_WORK = RelativePath(value = "Books/Deep Work.md")
+    private val AREPAS = RelativePath("Recipes/Arepas.md")
+    private val DEEP_WORK = RelativePath("Books/Deep Work.md")
 
     val sources = listOf(
         AnswerSource(
-            number = 1,
-            note = AREPAS,
-            headingPath = listOf("Arepas", "Ingredients"),
-            range = 0..60,
-            text = "2 cups of pre-cooked corn flour, 2½ cups of warm water, 1 teaspoon of salt."
+            1,
+            AREPAS,
+            listOf("Arepas", "Ingredients"),
+            0..60,
+            "2 cups of pre-cooked corn flour, 2½ cups of warm water, 1 teaspoon of salt."
         ),
         AnswerSource(
-            number = 2,
-            note = AREPAS,
-            headingPath = listOf("Arepas", "Steps"),
-            range = 61..120,
-            text = "Mix the flour, the water and the salt, then let it rest five minutes."
+            2,
+            AREPAS,
+            listOf("Arepas", "Steps"),
+            61..120,
+            "Mix the flour, the water and the salt, then let it rest five minutes."
         )
     )
 
     val answered = ChatEntry(
-        id = 1,
-        question = "How do I make the arepa dough?",
-        scope = ChatScope.VAULT,
-        step = ChatStep.DONE,
-        answer = "Mix the flour with warm water and salt [1], then rest it five minutes [2].",
-        sources = sources,
-        scopeName = null,
-        outcome = TurnOutcome.ANSWERED,
-        error = null
+        1,
+        "How do I make the arepa dough?",
+        ChatScope.VAULT,
+        ChatStep.DONE,
+        "Mix the flour with warm water and salt [1], then rest it five minutes [2].",
+        sources,
+        null,
+        TurnOutcome.ANSWERED,
+        null
     )
 
     val writing = answered.copy(
-        id = 2,
-        question = "¿Cuánto reposa la masa?",
+        2,
+        "¿Cuánto reposa la masa?",
         step = ChatStep.WRITING,
         answer = "Reposa cinco minutos [2]",
         outcome = null
@@ -55,40 +55,40 @@ internal object ChatPreviewData {
 
     /** A note to write from two books, on its card. */
     val proposed = ChatAction(
-        status = ActionStatus.PROPOSED,
+        ActionStatus.PROPOSED,
         steps = listOf(
             ActionStep(
-                kind = ActionKind.WRITE_FROM_NOTES,
-                notes = listOf(DEEP_WORK, RelativePath(value = "Books/Atomic Habits.md")),
+                ActionKind.WRITE_FROM_NOTES,
+                listOf(DEEP_WORK, RelativePath("Books/Atomic Habits.md")),
                 title = "Focus and habits",
                 content = listOf(
                     NoteDraft(
-                        path = RelativePath(value = "Books/Focus and habits.md"),
-                        text = "# Focus and habits\n\n## Deep work\n- Long blocks of focus [[Deep Work]]"
+                        RelativePath("Books/Focus and habits.md"),
+                        "# Focus and habits\n\n## Deep work\n- Long blocks of focus [[Deep Work]]"
                     )
                 )
             ),
-            ActionStep(kind = ActionKind.ADD_TAG, notes = listOf(AREPAS), tag = "food")
+            ActionStep(ActionKind.ADD_TAG, listOf(AREPAS), tag = "food")
         )
     )
 
     /** The books rated 4 or more, as the chat finds them. */
     val found = ChatAction(
-        status = ActionStatus.FINISHED,
-        found = listOf(
+        ActionStatus.FINISHED,
+        listOf(
             FoundNotes(
-                columns = listOf("rating"),
-                rows = listOf(
-                    FoundRow(note = RelativePath(value = "Books/Dune.md"), cells = listOf("5")),
-                    FoundRow(note = RelativePath(value = "Books/Deep Work.md"), cells = listOf("4"))
+                listOf("rating"),
+                listOf(
+                    FoundRow(RelativePath("Books/Dune.md"), listOf("5")),
+                    FoundRow(RelativePath("Books/Deep Work.md"), listOf("4"))
                 )
             )
         )
     )
 
     val state = ChatState(
-        entries = listOf(answered, writing),
-        question = "",
+        listOf(answered, writing),
+        "",
         model = ModelReadiness.READY,
         isIndexReady = true,
         noteName = "Arepas",

@@ -75,14 +75,14 @@ fun AboutDialog(
     val state by viewModel.state.collectAsState()
 
     NotekeaDialog(
-        onDismiss = onDismiss,
-        modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp)
+        onDismiss,
+        Modifier.size(DIALOG_WIDTH_DP.dp, DIALOG_HEIGHT_DP.dp)
     ) {
         AboutContent(
-            platformConventions = platformConventions,
-            state = state,
-            onIntent = viewModel::onIntent,
-            onDismiss = onDismiss
+            platformConventions,
+            state,
+            viewModel::onIntent,
+            onDismiss
         )
     }
 }
@@ -95,13 +95,13 @@ private fun AboutContent(
     onDismiss: () -> Unit
 ) {
     Row {
-        Identity(state = state, onIntent = onIntent)
+        Identity(state, onIntent)
 
-        Column(modifier = Modifier.weight(weight = 1f).padding(all = NotekeaDimensions.SpacingXl)) {
+        Column(Modifier.weight(weight = 1f).padding(NotekeaDimensions.SpacingXl)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(resource = Res.string.about_shortcuts_title),
-                    modifier = Modifier.weight(weight = 1f),
+                    stringResource(Res.string.about_shortcuts_title),
+                    Modifier.weight(1f),
                     style = MaterialTheme
                         .typography
                         .titleSmall
@@ -110,12 +110,12 @@ private fun AboutContent(
                 )
 
                 NotekeaCloseButton(
-                    label = stringResource(resource = Res.string.about_close),
-                    onClick = onDismiss
+                    stringResource(Res.string.about_close),
+                    onDismiss
                 )
             }
 
-            ShortcutList(platformConventions = platformConventions)
+            ShortcutList(platformConventions)
         }
     }
 }
@@ -124,36 +124,35 @@ private fun AboutContent(
 @Composable
 private fun Identity(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     Column(
-        modifier = Modifier
+        Modifier
             .width(width = IDENTITY_WIDTH_DP.dp)
             .fillMaxHeight()
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = IDENTITY_TINT_ALPHA)
-            )
-            .padding(all = NotekeaDimensions.SpacingXl),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(IDENTITY_TINT_ALPHA)
+            ).padding(NotekeaDimensions.SpacingXl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingS,
-            alignment = Alignment.CenterVertically
+            NotekeaDimensions.SpacingS,
+            Alignment.CenterVertically
         )
     ) {
         NotekeaLogo(size = LOGO_SIZE_DP.dp)
         NotekeaWordmark()
 
         Text(
-            text = stringResource(Res.string.about_version, LocalAppVersion.current),
+            stringResource(Res.string.about_version, LocalAppVersion.current),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
-            text = stringResource(resource = Res.string.about_tagline),
+            stringResource(Res.string.about_tagline),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
-        IdentityButtons(state = state, onIntent = onIntent)
+        IdentityButtons(state, onIntent)
     }
 }
 
@@ -163,8 +162,8 @@ private fun IdentityButtons(state: AboutState, onIntent: (AboutIntent) -> Unit) 
     val uriHandler = LocalUriHandler.current
 
     NotekeaButton(
-        text = stringResource(resource = Res.string.about_github),
-        onClick = { uriHandler.openUri(uri = REPOSITORY_URL) },
+        stringResource(Res.string.about_github),
+        { uriHandler.openUri(REPOSITORY_URL) },
         style = NotekeaButtonStyle.SECONDARY
     )
 
@@ -175,8 +174,8 @@ private fun IdentityButtons(state: AboutState, onIntent: (AboutIntent) -> Unit) 
     }
 
     NotekeaButton(
-        text = stringResource(resource = labelResource),
-        onClick = { onIntent(AboutIntent.OnCopyDiagnostics) },
+        stringResource(labelResource),
+        { onIntent(AboutIntent.OnCopyDiagnostics) },
         style = NotekeaButtonStyle.SECONDARY
     )
 }
@@ -188,20 +187,20 @@ private fun ShortcutList(platformConventions: PlatformConventions) {
     val scrollState = rememberScrollState()
 
     NotekeaScrollArea(
-        state = scrollState,
-        modifier = Modifier.fillMaxWidth()
+        scrollState,
+        Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .verticalScroll(state = scrollState)
                 .padding(end = NotekeaDimensions.SpacingM),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             AboutShortcuts.groups(conventions = platformConventions).forEach { group ->
                 Text(
-                    text = stringResource(resource = group.title).uppercase(),
-                    modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
+                    stringResource(group.title).uppercase(),
+                    Modifier.padding(top = NotekeaDimensions.SpacingS),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = GROUP_LETTER_SPACING_SP.sp
@@ -211,8 +210,8 @@ private fun ShortcutList(platformConventions: PlatformConventions) {
 
                 group.shortcuts.forEach {
                     ShortcutRow(
-                        shortcut = it,
-                        keys = it.shortcut.keys(operatingSystem)
+                        it,
+                        it.shortcut.keys(operatingSystem)
                     )
                 }
             }
@@ -223,17 +222,17 @@ private fun ShortcutList(platformConventions: PlatformConventions) {
 @Composable
 private fun ShortcutRow(shortcut: AboutShortcut, keys: List<String>) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = stringResource(resource = shortcut.label),
-            modifier = Modifier.weight(weight = 1f),
+            stringResource(shortcut.label),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        NotekeaKeycaps(keys = keys)
+        NotekeaKeycaps(keys)
     }
 }
 
@@ -242,13 +241,13 @@ private fun ShortcutRow(shortcut: AboutShortcut, keys: List<String>) {
 private fun AboutDialogPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp)
+            Modifier.size(DIALOG_WIDTH_DP.dp, DIALOG_HEIGHT_DP.dp)
         ) {
             AboutContent(
-                platformConventions = PreviewPlatformConventions.linux,
-                state = AboutState(),
-                onIntent = {},
-                onDismiss = {}
+                PreviewPlatformConventions.linux,
+                AboutState(),
+                {},
+                {}
             )
         }
     }

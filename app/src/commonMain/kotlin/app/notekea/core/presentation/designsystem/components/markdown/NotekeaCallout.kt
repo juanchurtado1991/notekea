@@ -60,30 +60,30 @@ fun NotekeaCallout(
     val shape = MaterialTheme.shapes.small
 
     Column(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .clip(shape = shape)
-            .background(color = color.copy(alpha = CALLOUT_BACKGROUND_ALPHA))
-            .padding(all = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = gap)
+            .background(color = color.copy(CALLOUT_BACKGROUND_ALPHA))
+            .padding(NotekeaDimensions.SpacingM),
+        Arrangement.spacedBy(gap)
     ) {
         if (onToggle == null) {
             CalloutHeader(
-                title = title,
-                icon = icon,
-                color = color,
-                isExpanded = isExpanded,
-                onToggle = null
+                title,
+                icon,
+                color,
+                isExpanded,
+                null
             )
         } else {
             // Clicking a foldable title twice in a row folds and unfolds it, instead of selecting it as a word.
             DisableSelection {
                 CalloutHeader(
-                    title = title,
-                    icon = icon,
-                    color = color,
-                    isExpanded = isExpanded,
-                    onToggle = onToggle
+                    title,
+                    icon,
+                    color,
+                    isExpanded,
+                    onToggle
                 )
             }
         }
@@ -100,33 +100,33 @@ private fun CalloutHeader(
     isExpanded: Boolean,
     onToggle: (() -> Unit)?
 ) {
-    val toggle = onToggle?.let { foldToggle(title = title, onToggle = it) } ?: Modifier
+    val toggle = onToggle?.let { foldToggle(title, it) } ?: Modifier
 
     Row(
-        modifier = Modifier.fillMaxWidth().then(other = toggle),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth().then(toggle),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = color
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            color
         )
 
         Text(
-            text = title,
-            modifier = Modifier.weight(weight = 1f),
+            title,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             color = color
         )
 
         if (onToggle != null) {
             Icon(
-                imageVector = if (isExpanded) NotekeaIcons.Collapse else NotekeaIcons.Expand,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = color
+                if (isExpanded) NotekeaIcons.Collapse else NotekeaIcons.Expand,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                color
             )
         }
     }
@@ -141,8 +141,8 @@ private fun foldToggle(title: String, onToggle: () -> Unit): Modifier {
         .focusProperties { canFocus = false }
         .pointerHoverIcon(icon = PointerIcon.Hand)
         .clickable(
-            interactionSource = interactionSource,
-            indication = null,
+            interactionSource,
+            null,
             onClickLabel = title,
             role = Role.Button,
             onClick = onToggle
@@ -154,22 +154,22 @@ private fun foldToggle(title: String, onToggle: () -> Unit): Modifier {
 private fun NotekeaCalloutPreview() {
     NotekeaPreviewThemes {
         Column(
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             NotekeaCallout(
-                title = PREVIEW_TITLE,
-                icon = NotekeaIcons.CalloutTip,
-                color = MaterialTheme.colorScheme.primary
-            ) { Text(text = PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
+                PREVIEW_TITLE,
+                NotekeaIcons.CalloutTip,
+                MaterialTheme.colorScheme.primary
+            ) { Text(PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
 
             NotekeaCallout(
-                title = PREVIEW_WARNING,
-                icon = NotekeaIcons.CalloutWarning,
-                color = MaterialTheme.colorScheme.tertiary,
+                PREVIEW_WARNING,
+                NotekeaIcons.CalloutWarning,
+                MaterialTheme.colorScheme.tertiary,
                 isExpanded = false,
                 onToggle = {}
-            ) { Text(text = PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
+            ) { Text(PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

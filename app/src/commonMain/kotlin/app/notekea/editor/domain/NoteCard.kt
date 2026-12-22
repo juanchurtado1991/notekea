@@ -24,51 +24,50 @@ data class NoteCard(
         fun of(text: String, start: Int, isDeck: Boolean = false): NoteCard? {
             val content = text.trimEnd()
             val end = start + content.length
-            val firstLine = content.substringBefore(delimiter = NEW_LINE_CHAR)
+            val firstLine = content.substringBefore(NEW_LINE_CHAR)
 
-            val embed = embedOf(line = content)
+            val embed = embedOf(content)
 
             return when {
                 embed != null -> {
                     val range = start + embed.range.first..start + embed.range.last
-                    NoteCard(CardKind.FILE, start, end, embed.copy(range = range))
+                    NoteCard(CardKind.FILE, start, end, embed.copy(range))
                 }
 
                 isDeck && DeckBlock.of(text = content) != null -> {
-                    NoteCard(kind = CardKind.DECK, start = start, end = end)
+                    NoteCard(CardKind.DECK, start, end)
                 }
 
-                isDivider(line = content) -> {
-                    NoteCard(kind = CardKind.DIVIDER, start = start, end = end)
+                isDivider(content) -> {
+                    NoteCard(CardKind.DIVIDER, start, end)
                 }
 
-                !isCode(text = content) -> {
+                !isCode(content) -> {
                     null
                 }
 
-                MarkdownBlocks.isQueryOpening(line = firstLine) -> {
-                    NoteCard(kind = CardKind.QUERY, start = start, end = end)
+                MarkdownBlocks.isQueryOpening(firstLine) -> {
+                    NoteCard(CardKind.QUERY, start, end)
                 }
 
                 else -> {
-                    NoteCard(kind = CardKind.CODE, start = start, end = end)
+                    NoteCard(CardKind.CODE, start, end)
                 }
             }
         }
 
         /** Whether the line of [text] from [start] to [end] is an embedded file and nothing else. */
-        fun isEmbed(text: CharSequence, start: Int, end: Int): Boolean =
-            MarkdownBlocks.opensEmbed(text = text, startIndex = start) &&
-                embedOf(line = text.substring(startIndex = start, endIndex = end).trimEnd()) != null
+        fun isEmbed(text: CharSequence, start: Int, end: Int): Boolean = MarkdownBlocks.opensEmbed(text, start) &&
+            embedOf(line = text.substring(start, end).trimEnd()) != null
 
         /** Whether [line] is a divider when it opens a block; under a text, dashes make a title of it. */
         fun isDivider(line: String): Boolean = MarkdownBlocks.isRule(
-            line = line,
-            isIndentAllowed = false
+            line,
+            false
         )
 
         private fun embedOf(line: String): Embed? {
-            val isCandidate = MarkdownBlocks.opensEmbed(text = line) && NEW_LINE_CHAR !in line
+            val isCandidate = MarkdownBlocks.opensEmbed(line) && NEW_LINE_CHAR !in line
             if (!isCandidate) return null
             return EMBEDS.embeds(text = line, includeNotes = true).singleOrNull { it.isOwnLine }
         }
@@ -81,8 +80,8 @@ data class NoteCard(
             var lineStart = 0
 
             while (lineStart < text.length) {
-                val lineEnd = text.lineEndAt(index = lineStart)
-                fences.read(text = text, start = lineStart, end = lineEnd)
+                val lineEnd = text.lineEndAt(lineStart)
+                fences.read(text, lineStart, lineEnd)
                 if (!fences.isOpen) return lineStart > 0 && lineEnd == text.length
                 lineStart = lineEnd + 1
             }

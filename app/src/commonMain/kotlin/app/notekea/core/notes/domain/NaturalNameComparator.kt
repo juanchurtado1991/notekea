@@ -13,17 +13,17 @@ class NaturalNameComparator : Comparator<String> {
         var startB = 0
 
         while (startA < a.length && startB < b.length) {
-            val endA = chunkEnd(name = a, start = startA)
+            val endA = chunkEnd(a, startA)
 
-            val endB = chunkEnd(name = b, start = startB)
+            val endB = chunkEnd(b, startB)
 
             val result = compareChunks(
-                a = a,
-                startA = startA,
-                endA = endA,
-                b = b,
-                startB = startB,
-                endB = endB
+                a,
+                startA,
+                endA,
+                b,
+                startB,
+                endB
             )
 
             if (result != 0) return result
@@ -34,18 +34,17 @@ class NaturalNameComparator : Comparator<String> {
         // Equal so far: the name with runs left comes after, and two equal names keep a case-sensitive order.
         return compareValues(startA < a.length, startB < b.length).takeIf {
             it != 0
-        } ?: a.compareTo(other = b)
+        } ?: a.compareTo(b)
     }
 
     /** Where the run of digits, or of other characters, that starts at [start] ends. */
     private fun chunkEnd(name: String, start: Int): Int {
-        val isDigits = isAsciiDigit(char = name[start])
+        val isDigits = isAsciiDigit(name[start])
         var end = start + 1
 
-        fun isSameKind(index: Int): Boolean =
-            index < name.length && isAsciiDigit(char = name[index]) == isDigits
+        fun isSameKind(index: Int): Boolean = index < name.length && isAsciiDigit(char = name[index]) == isDigits
 
-        while (isSameKind(index = end)) end++
+        while (isSameKind(end)) end++
 
         return end
     }
@@ -59,28 +58,30 @@ class NaturalNameComparator : Comparator<String> {
         endB: Int
     ): Int {
         // The same digits [chunkEnd] cuts runs by: a digit of another script is text, or the order has cycles.
-        val areNumbers = isAsciiDigit(char = a[startA]) && isAsciiDigit(char = b[startB])
+        val areNumbers = isAsciiDigit(a[startA]) && isAsciiDigit(b[startB])
 
         if (!areNumbers) {
             return compareText(
-                a = a,
-                startA = startA,
-                endA = endA,
-                b = b,
-                startB = startB,
-                endB = endB
+                a,
+                startA,
+                endA,
+                b,
+                startB,
+                endB
             )
         }
 
-        val digitsA = a.substring(
-            startIndex = startA,
-            endIndex = endA
-        ).trimStart(StringPatterns.ZERO_CHAR)
+        val digitsA = a
+            .substring(
+                startIndex = startA,
+                endIndex = endA
+            ).trimStart(StringPatterns.ZERO_CHAR)
 
-        val digitsB = b.substring(
-            startIndex = startB,
-            endIndex = endB
-        ).trimStart(StringPatterns.ZERO_CHAR)
+        val digitsB = b
+            .substring(
+                startIndex = startB,
+                endIndex = endB
+            ).trimStart(StringPatterns.ZERO_CHAR)
 
         // Comparing lengths first keeps numbers of any size exact, with no overflow.
         return compareValuesBy(digitsA, digitsB, { it.length }, { it })
@@ -99,10 +100,10 @@ class NaturalNameComparator : Comparator<String> {
             (startB until endB).all { b[it].code < ASCII_END }
 
         if (!isAscii) {
-            val textA = a.substring(startIndex = startA, endIndex = endA).lowercase()
+            val textA = a.substring(startA, endA).lowercase()
 
             return textA.compareTo(
-                other = b.substring(startIndex = startB, endIndex = endB).lowercase()
+                b.substring(startB, endB).lowercase()
             )
         }
 
@@ -110,13 +111,13 @@ class NaturalNameComparator : Comparator<String> {
 
         for (offset in 0 until length) {
             val result = a[startA + offset].lowercaseChar().compareTo(
-                other = b[startB + offset].lowercaseChar()
+                b[startB + offset].lowercaseChar()
             )
 
             if (result != 0) return result
         }
 
-        return (endA - startA).compareTo(other = endB - startB)
+        return (endA - startA).compareTo(endB - startB)
     }
 
     private fun isAsciiDigit(char: Char): Boolean = char in '0'..'9'

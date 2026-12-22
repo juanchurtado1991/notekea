@@ -18,23 +18,24 @@ class ObserveNoteOnDiskUseCase(
     private val noteContentStore: NoteContentStore
 ) {
     operator fun invoke(vaultPath: String, path: RelativePath): Flow<NoteDiskChange> = flow {
-        var known = noteScanner.stat(vaultPath = vaultPath, path = path)
+        var known = noteScanner.stat(vaultPath, path)
 
         while (true) {
-            delay(duration = POLL_INTERVAL)
+            delay(POLL_INTERVAL)
 
-            val current = noteScanner.stat(vaultPath = vaultPath, path = path)
+            val current = noteScanner.stat(vaultPath, path)
 
             if (current == known) continue
             known = current
 
             if (current == null) {
-                emit(value = NoteDiskChange.Deleted)
+                emit(NoteDiskChange.Deleted)
             } else {
-                noteContentStore.read(
-                    vaultPath = vaultPath,
-                    path = path
-                )?.let { emit(value = NoteDiskChange.Changed(text = it)) }
+                noteContentStore
+                    .read(
+                        vaultPath,
+                        path
+                    )?.let { emit(NoteDiskChange.Changed(it)) }
             }
         }
     }

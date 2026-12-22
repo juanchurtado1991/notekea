@@ -15,8 +15,8 @@ class WindowHost(val conventions: PlatformConventions) {
     val shortcuts = ShortcutDispatcher()
     val closeGuard = WindowCloseGuard()
     val dialogs = WindowDialogs()
-    var vaultName by mutableStateOf<String?>(value = null)
-    var activeTabName by mutableStateOf<String?>(value = null)
+    var vaultName by mutableStateOf<String?>(null)
+    var activeTabName by mutableStateOf<String?>(null)
 
-    val title: String get() = WindowTitle.of(vaultName = vaultName, activeTabName = activeTabName)
+    val title: String get() = WindowTitle.of(vaultName, activeTabName)
 }

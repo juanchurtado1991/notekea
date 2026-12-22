@@ -21,34 +21,34 @@ class NotekeaPopUpButtonTest {
     @Test
     fun `the menu opens under the button, which stays in sight`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 // Away from the window's top, where a menu is kept from the edge whatever its button asks.
-                Box(modifier = Modifier.padding(top = TOP_DP.dp)) {
+                Box(Modifier.padding(top = TOP_DP.dp)) {
                     NotekeaPopUpButton(
-                        choice = CHOICE,
-                        choices = listOf(SYSTEM, CHOICE).map {
+                        CHOICE,
+                        listOf(SYSTEM, CHOICE).map {
                             NotekeaMenuItem(
-                                label = it,
-                                onClick = {},
+                                it,
+                                {},
                                 isChecked = it == CHOICE
                             )
                         },
-                        label = "Language"
+                        "Language"
                     )
                 }
             }
         }
 
-        val button = onNodeWithText(text = CHOICE).fetchSemanticsNode().boundsInWindow
-        onNodeWithText(text = CHOICE).performClick()
+        val button = onNodeWithText(CHOICE).fetchSemanticsNode().boundsInWindow
+        onNodeWithText(CHOICE).performClick()
         waitForIdle()
 
-        val first = onNodeWithText(text = SYSTEM).fetchSemanticsNode().boundsInWindow
+        val first = onNodeWithText(SYSTEM).fetchSemanticsNode().boundsInWindow
 
         assertEquals(
-            expected = listOf(2, true),
-            actual = listOf(
-                onAllNodesWithText(text = CHOICE).fetchSemanticsNodes().size,
+            listOf(2, true),
+            listOf(
+                onAllNodesWithText(CHOICE).fetchSemanticsNodes().size,
                 first.top >= button.bottom
             )
         )

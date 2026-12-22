@@ -15,29 +15,29 @@ class DeckBlockTest {
         val text = "$first\n\n$second\n$schedule\n\n"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 DeckBlock.PlacedCard(
-                    card = CardLine(question = "Q one", answer = "A one"),
-                    line = first.indices
+                    CardLine("Q one", "A one"),
+                    first.indices
                 ),
                 DeckBlock.PlacedCard(
-                    card = CardLine(question = "Q two", answer = "A two"),
-                    line = text.rangeOf(part = second),
-                    whole = text.rangeOf(part = "$second\n$schedule")
+                    CardLine("Q two", "A two"),
+                    text.rangeOf(second),
+                    text.rangeOf("$second\n$schedule")
                 )
             ),
-            actual = DeckBlock.of(text = text)?.cards
+            DeckBlock.of(text)?.cards
         )
     }
 
     @Test
     fun `a block with a line that is no card, or with no card at all, is no deck block`() {
-        assertNull(actual = DeckBlock.of(text = "Q::A\nA plain line.\n"))
-        assertNull(actual = DeckBlock.of(text = "Half a card::\n"))
+        assertNull(DeckBlock.of("Q::A\nA plain line.\n"))
+        assertNull(DeckBlock.of("Half a card::\n"))
     }
 
     private fun String.rangeOf(part: String): IntRange {
-        val start = indexOf(string = part)
+        val start = indexOf(part)
         return start until start + part.length
     }
 }

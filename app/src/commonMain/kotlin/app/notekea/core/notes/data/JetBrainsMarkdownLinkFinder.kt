@@ -14,14 +14,14 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
     private val codeRanges = MarkdownCodeRanges()
 
     override fun find(markdown: String): List<NoteLink> = linksIn(
-        markdown = markdown,
-        isWanted = ::isNoteTarget
+        markdown,
+        ::isNoteTarget
     )
 
     override fun findWithAttachments(markdown: String): List<NoteLink> = linksIn(
-        markdown = markdown,
-        isWanted = {
-            !hasScheme(target = it)
+        markdown,
+        {
+            !hasScheme(it)
         }
     )
 
@@ -30,8 +30,7 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
             .findAll(input = markdown)
             .mapNotNull {
                 it.groups[MarkdownPatterns.MARKDOWN_TARGET_GROUP]
-            }
-            .mapNotNull { markdownLinkOf(target = it) }
+            }.mapNotNull { markdownLinkOf(it) }
             .toList()
 
         // Every Markdown kind is filtered: a web page in angle brackets is no more a note than one without them.
@@ -39,29 +38,30 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
 
         // The Markdown tree, which finds the code the links must not be in, is built only when there are links.
         if (links.isEmpty()) return emptyList()
-        val code = codeRanges.of(markdown = markdown)
+        val code = codeRanges.of(markdown)
 
-        return links.filterNot { link ->
-            code.any {
-                link.targetStart in it
-            }
-        }.sortedBy { it.targetStart }
+        return links
+            .filterNot { link ->
+                code.any {
+                    link.targetStart in it
+                }
+            }.sortedBy { it.targetStart }
     }
 
     /** A link to a note: no URL scheme, and a `.md` file or a last segment with no extension (`[text](Note)`). */
     private fun isNoteTarget(target: String): Boolean {
-        val name = target.substringAfterLast(delimiter = PATH_SEPARATOR)
+        val name = target.substringAfterLast(PATH_SEPARATOR)
 
         val isNote = target.endsWith(
-            suffix = MARKDOWN_EXTENSION,
-            ignoreCase = true
+            MARKDOWN_EXTENSION,
+            true
         ) ||
             (name.isNotEmpty() && EXTENSION_MARK !in name)
 
-        return isNote && !hasScheme(target = target)
+        return isNote && !hasScheme(target)
     }
 
-    private fun hasScheme(target: String): Boolean = SCHEME.containsMatchIn(input = target)
+    private fun hasScheme(target: String): Boolean = SCHEME.containsMatchIn(target)
 
     // [[target]], [[target#heading]], [[target^block]], [[target|alias]], embeds too: the note's name alone, before
     // its heading or block; inside a table the alias's bar is escaped ([[target\|alias]]), and that backslash is not
@@ -70,41 +70,39 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         .findAll(input = markdown)
         .mapNotNull {
             it.groups[MarkdownPatterns.TARGET_GROUP]
-        }
-        .mapNotNull { written ->
+        }.mapNotNull { written ->
             val name = MarkdownPatterns.withoutTableEscape(
-                target = MarkdownPatterns.noteOfTarget(
-                    target = written.value,
-                    isBareBlockCut = true
+                MarkdownPatterns.noteOfTarget(
+                    written.value,
+                    true
                 )
             )
 
-            linkOf(start = written.range.first, target = name, kind = LinkKind.WIKI)
-        }
-        .toList()
+            linkOf(written.range.first, name, LinkKind.WIKI)
+        }.toList()
 
     // [text](<folder/Note name.md#heading>) or [text](folder/Note%20name.md#heading), with or without a title after
     // it ([text](Note.md "Title")): the address alone, before its heading. The text may hold escaped brackets
     // ([C\[1\]](<C[1].md>)), as the app writes for names a wiki link cannot hold.
     private fun markdownLinkOf(target: MatchGroup): NoteLink? {
         val written = target.value.trim()
-        val address = MarkdownPatterns.destinationOf(target = written)
-        val isAngle = written.startsWith(prefix = ANGLE_OPEN)
+        val address = MarkdownPatterns.destinationOf(written)
+        val isAngle = written.startsWith(ANGLE_OPEN)
 
         // An address in angle brackets ends at its ">" (MARKDOWN_LINK has it closed); one without them ends at a
         // space, and only a title in quotes may follow it, as CommonMark reads a link.
-        val after = MarkdownPatterns.afterDestinationOf(target = written)
+        val after = MarkdownPatterns.afterDestinationOf(written)
         val isTitled = after.isEmpty() || after.first() in TITLE_QUOTES
 
         val isAddress = isAngle || isTitled
         if (!isAddress) return null
 
-        val start = target.range.first + target.value.indexOf(string = address)
+        val start = target.range.first + target.value.indexOf(address)
 
         return linkOf(
-            start = start,
-            target = MarkdownPatterns.noteOfTarget(target = address),
-            kind = if (isAngle) LinkKind.MARKDOWN_ANGLE else LinkKind.MARKDOWN_ENCODED
+            start,
+            MarkdownPatterns.noteOfTarget(address),
+            if (isAngle) LinkKind.MARKDOWN_ANGLE else LinkKind.MARKDOWN_ENCODED
         )
     }
 
@@ -112,10 +110,10 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         .takeIf { it.isNotEmpty() }
         ?.let {
             NoteLink(
-                targetStart = start,
-                targetEnd = start + it.length,
-                target = it,
-                kind = kind
+                start,
+                start + it.length,
+                it,
+                kind
             )
         }
 
@@ -127,6 +125,6 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         private const val TITLE_QUOTES = "\"'"
 
         // https://, mailto:, obsidian:// and the like: a link that leaves the vault.
-        private val SCHEME = Regex(pattern = """^[A-Za-z][A-Za-z0-9+.-]*:""")
+        private val SCHEME = Regex("""^[A-Za-z][A-Za-z0-9+.-]*:""")
     }
 }

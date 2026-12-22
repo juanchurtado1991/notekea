@@ -12,36 +12,34 @@ class ModelWordsReaderTest {
 
     private suspend fun tagIn(text: String): String? =
         ModelWordsReader(llmEngine = engine, modelJson = GhostModelJson())
-            .of(question = WordsQuestions.TAG, text = text)
+            .of(WordsQuestions.TAG, text)
             ?.get(key = "tag")
 
     @Test
-    fun `words are given as the person wrote them, and ones they did not write are none`() =
-        runTest {
-            engine.reply = { """{"tag":"leído"}""" }
+    fun `words are given as the person wrote them, and ones they did not write are none`() = runTest {
+        engine.reply = { """{"tag":"leído"}""" }
 
-            assertEquals(
-                expected = listOf("Leido", ""),
-                actual = listOf("etiqueta como Leido mis libros", "tag my books").map {
-                    tagIn(text = it)
-                }
-            )
-        }
+        assertEquals(
+            listOf("Leido", ""),
+            listOf("etiqueta como Leido mis libros", "tag my books").map {
+                tagIn(it)
+            }
+        )
+    }
 
     @Test
-    fun `a question is asked once a turn of one text, and a reply cut short is not read`() =
-        runTest {
-            engine.reply = { """{"tag":"dinner"}""" }
-            val reader = ModelWordsReader(llmEngine = engine, modelJson = GhostModelJson())
+    fun `a question is asked once a turn of one text, and a reply cut short is not read`() = runTest {
+        engine.reply = { """{"tag":"dinner"}""" }
+        val reader = ModelWordsReader(engine, GhostModelJson())
 
-            repeat(times = 2) { reader.of(question = WordsQuestions.TAG, text = "tag it dinner") }
+        repeat(2) { reader.of(WordsQuestions.TAG, "tag it dinner") }
 
-            val asked = engine.generated.size
-            engine.reply = { """{"tag":"din""" }
+        val asked = engine.generated.size
+        engine.reply = { """{"tag":"din""" }
 
-            assertEquals(
-                expected = listOf(1, null),
-                actual = listOf(asked, tagIn(text = "tag it dinner"))
-            )
-        }
+        assertEquals(
+            listOf(1, null),
+            listOf(asked, tagIn("tag it dinner"))
+        )
+    }
 }

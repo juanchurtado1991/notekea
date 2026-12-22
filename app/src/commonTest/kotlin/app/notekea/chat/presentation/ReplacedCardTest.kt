@@ -40,25 +40,25 @@ class ReplacedCardTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = FOLLOW_ASKED) -> """{"follows":"$follows"}"""
-                asked.startsWith(prefix = ROUTE_ASKED) -> """{"work":"write","skill":"none"}"""
-                asked.startsWith(prefix = LOOP_ASKED) -> loopReply()
+                asked.startsWith(FOLLOW_ASKED) -> """{"follows":"$follows"}"""
+                asked.startsWith(ROUTE_ASKED) -> """{"work":"write","skill":"none"}"""
+                asked.startsWith(LOOP_ASKED) -> loopReply()
                 else -> "A short note."
             }
         }
 
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = emptyList()))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(emptyList()))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
         return viewModel
     }
@@ -72,54 +72,53 @@ class ReplacedCardTest : ViewModelTestBase() {
     }
 
     private fun TestScope.statusesAfter(follows: String): List<ActionStatus?> {
-        val viewModel = started(follows = follows)
+        val viewModel = started(follows)
 
         listOf("create a note Groceries", "do it").forEach { question ->
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
+            viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+            viewModel.onIntent(ChatIntent.OnSend)
             advanceUntilIdle()
         }
 
-        return viewModel.state.value.entries.map { it.action?.status }
+        return viewModel.state.value.entries
+            .map { it.action?.status }
     }
 
     @Test
     fun `a message that goes on with a request replaces its waiting card, one of its own leaves it`() =
         runTest(testDispatcher) {
             assertEquals(
-                expected = listOf(
+                listOf(
                     listOf<ActionStatus?>(ActionStatus.REPLACED, ActionStatus.PROPOSED),
                     listOf<ActionStatus?>(ActionStatus.PROPOSED, ActionStatus.PROPOSED)
                 ),
-                actual = listOf(statusesAfter(follows = "yes"), statusesAfter(follows = "no"))
+                listOf(statusesAfter("yes"), statusesAfter("no"))
             )
         }
 
     // The review of the fix: the card is retired only for a card that takes its place.
     @Test
-    fun `a follow-up whose turn makes no card leaves the waiting card as it was`() =
-        runTest(testDispatcher) {
-            isCarding = false
+    fun `a follow-up whose turn makes no card leaves the waiting card as it was`() = runTest(testDispatcher) {
+        isCarding = false
 
-            val (first, second) = statusesAfter(follows = "yes")
+        val (first, second) = statusesAfter("yes")
 
-            assertEquals(
-                expected = listOf(true, false),
-                actual = listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED)
-            )
-        }
+        assertEquals(
+            listOf(true, false),
+            listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED)
+        )
+    }
 
     // The review of 2026-12-19 (P2): a follow-up that failed or was stopped left the card Replaced, with no Do it.
     @Test
-    fun `a follow-up whose turn fails leaves the waiting card as it was`() =
-        runTest(testDispatcher) {
-            failsSecond = true
+    fun `a follow-up whose turn fails leaves the waiting card as it was`() = runTest(testDispatcher) {
+        failsSecond = true
 
-            assertEquals(
-                expected = ActionStatus.PROPOSED,
-                actual = statusesAfter(follows = "yes").first()
-            )
-        }
+        assertEquals(
+            ActionStatus.PROPOSED,
+            statusesAfter("yes").first()
+        )
+    }
 
     private companion object {
         const val ANSWER = """{"tool":"answer","text":"Nothing to add."}"""

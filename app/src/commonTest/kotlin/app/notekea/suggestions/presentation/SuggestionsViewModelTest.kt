@@ -48,97 +48,97 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
 
     private val viewModel by lazy {
         SuggestionsViewModel(
-            vaultPath = VAULT,
-            findSuggestions = FindSuggestionsUseCase(
-                linkFinder = JetBrainsMarkdownLinkFinder(),
-                mentionFinder = JetBrainsMarkdownMentionFinder()
+            VAULT,
+            FindSuggestionsUseCase(
+                JetBrainsMarkdownLinkFinder(),
+                JetBrainsMarkdownMentionFinder()
             ),
-            moveTasksToToday = MoveTasksToTodayUseCase(
-                noteContentStore = contents,
-                applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents),
-                todayNote = TodayNote { null }
+            MoveTasksToTodayUseCase(
+                contents,
+                ApplyLinkUpdatesUseCase(contents),
+                TodayNote { null }
             ),
-            linkMentions = LinkMentionsUseCase(
-                linkMention = LinkMentionUseCase(
-                    noteContentStore = contents,
-                    applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
+            LinkMentionsUseCase(
+                LinkMentionUseCase(
+                    contents,
+                    ApplyLinkUpdatesUseCase(contents)
                 ),
-                noteContentStore = contents
+                contents
             ),
-            modelLooks = ModelLooks(
-                factLines = FactLines(linkFinder = JetBrainsMarkdownLinkFinder()),
-                factCheck = FactCheck(llmEngine = FakeLlmEngine()),
-                folderChoice = FolderChoice(llmEngine = FakeLlmEngine()),
-                llmEngine = FakeLlmEngine()
+            ModelLooks(
+                FactLines(JetBrainsMarkdownLinkFinder()),
+                FactCheck(FakeLlmEngine()),
+                FolderChoice(FakeLlmEngine()),
+                FakeLlmEngine()
             ),
-            marksStore = marksStore,
-            preferencesStore = preferences,
-            noteTextCache = NoteTextCache(contentStore = contents),
-            vaultSettingsReader = FakeVaultSettingsReader(),
-            clock = FakeClock(currentTime = NOW),
-            localCalendar = FakeLocalCalendar(),
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-            steps = steps
+            marksStore,
+            preferences,
+            NoteTextCache(contents),
+            FakeVaultSettingsReader(),
+            FakeClock(NOW),
+            FakeLocalCalendar(),
+            FakeAppDispatchers(testDispatcher),
+            steps
         )
     }
 
     private fun TestScope.vaultOf(vararg texts: Pair<String, String>) {
-        texts.forEach { (path, text) -> contents.texts[RelativePath(value = path)] = text }
-        val notes = texts.map { NoteFixtures.entry(path = it.first) }
+        texts.forEach { (path, text) -> contents.texts[RelativePath(path)] = text }
+        val notes = texts.map { NoteFixtures.entry(it.first) }
 
         viewModel.onIntent(
-            intent = SuggestionsIntent.OnVaultChange(notes = notes, attachments = emptyList())
+            SuggestionsIntent.OnVaultChange(notes, emptyList())
         )
 
         advanceUntilIdle()
     }
 
-    private fun ids(): List<String> = viewModel.state.value.suggestions.map { it.id }
+    private fun ids(): List<String> = viewModel.state.value.suggestions
+        .map { it.id }
 
     @Test
     fun `what is found shows, before the tab shows and after`() = runTest(testDispatcher) {
         vaultOf("Arepas.md" to "Serve with [[Hogao]]")
         val before = ids()
-        viewModel.onIntent(intent = SuggestionsIntent.OnShownChange(isShown = true))
+        viewModel.onIntent(SuggestionsIntent.OnShownChange(true))
         advanceUntilIdle()
         val after = ids()
 
         assertEquals(
-            expected = listOf(LINK, LINK),
-            actual = before + after
+            listOf(LINK, LINK),
+            before + after
         )
     }
 
     @Test
-    fun `a dismissed suggestion never comes back, a snoozed one waits a week`() =
-        runTest(testDispatcher) {
-            vaultOf("Arepas.md" to "Serve with [[Hogao]] and [[Ají]]")
-            viewModel.onIntent(intent = SuggestionsIntent.OnDismiss(id = LINK))
-            viewModel.onIntent(intent = SuggestionsIntent.OnSnooze(id = PEPPER))
-            advanceUntilIdle()
-            val kept = marksStore.marks
+    fun `a dismissed suggestion never comes back, a snoozed one waits a week`() = runTest(testDispatcher) {
+        vaultOf("Arepas.md" to "Serve with [[Hogao]] and [[Ají]]")
+        viewModel.onIntent(SuggestionsIntent.OnDismiss(LINK))
+        viewModel.onIntent(SuggestionsIntent.OnSnooze(PEPPER))
+        advanceUntilIdle()
+        val kept = marksStore.marks
 
-            assertEquals(
-                expected = listOf<Any>(emptyList<String>(), setOf(LINK), setOf(PEPPER)),
-                actual = listOf(ids(), kept.dismissed, kept.snoozed.keys)
-            )
-        }
+        assertEquals(
+            listOf<Any>(emptyList<String>(), setOf(LINK), setOf(PEPPER)),
+            listOf(ids(), kept.dismissed, kept.snoozed.keys)
+        )
+    }
 
     @Test
     fun `a link's action asks for its note to be made`() = runTest(testDispatcher) {
         vaultOf("Arepas.md" to "Serve with [[Hogao]]")
         val effect = async { viewModel.effects.first() }
-        viewModel.onIntent(intent = SuggestionsIntent.OnAct(id = LINK))
+        viewModel.onIntent(SuggestionsIntent.OnAct(LINK))
         advanceUntilIdle()
 
         val made = SuggestionsEffect.CreateNote(
-            source = RelativePath(value = "Arepas.md"),
-            target = "Hogao"
+            RelativePath("Arepas.md"),
+            "Hogao"
         )
 
         assertEquals(
-            expected = made,
-            actual = effect.await()
+            made,
+            effect.await()
         )
     }
 
@@ -147,12 +147,12 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             vaultOf()
             val first = viewModel.state.value.tip
-            steps.emit(value = "Chat: OnActionConfirm")
+            steps.emit("Chat: OnActionConfirm")
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf(Tip.NOTE_WITH_CHAT, null, 1),
-                actual = listOf(first, viewModel.state.value.tip, viewModel.state.value.learnt)
+                listOf(Tip.NOTE_WITH_CHAT, null, 1),
+                listOf(first, viewModel.state.value.tip, viewModel.state.value.learnt)
             )
         }
 
@@ -168,7 +168,7 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
 
     private companion object {
         // 2026-12-05, noon.
-        val NOW = Instant.parse(input = "2026-12-05T12:00:00Z")
+        val NOW = Instant.parse("2026-12-05T12:00:00Z")
         const val LINK = "link|Arepas.md|hogao"
         const val PEPPER = "link|Arepas.md|ají"
     }

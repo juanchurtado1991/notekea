@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TokenRoomTest {
-    private val room = TokenRoom(total = 16_384, slots = 4)
+    private val room = TokenRoom(16_384, 4)
 
     @Test
     fun `calls that together pass the context wait their turn, and none fails`() = runTest {
@@ -22,29 +22,29 @@ class TokenRoomTest {
         val longEnds = CompletableDeferred<Unit>()
 
         launch {
-            room.withRoom(tokens = 11_000) {
+            room.withRoom(11_000) {
                 running += "long"
                 longEnds.await()
             }
         }
 
         launch {
-            room.withRoom(tokens = 2_300) { running += "short" }
+            room.withRoom(2_300) { running += "short" }
         }
 
         launch {
-            room.withRoom(tokens = 6_000) { running += "second long" }
+            room.withRoom(6_000) { running += "second long" }
         }
 
         runCurrent()
         val beside = running.toList()
 
-        longEnds.complete(value = Unit)
+        longEnds.complete(Unit)
         runCurrent()
 
         assertEquals(
-            expected = listOf("long", "short") to listOf("long", "short", "second long"),
-            actual = beside to running.toList()
+            listOf("long", "short") to listOf("long", "short", "second long"),
+            beside to running.toList()
         )
     }
 
@@ -54,9 +54,9 @@ class TokenRoomTest {
         var most = 0
         val gate = CompletableDeferred<Unit>()
 
-        repeat(times = 6) {
+        repeat(6) {
             launch {
-                room.withRoom(tokens = 100) {
+                room.withRoom(100) {
                     running++
                     most = maxOf(most, running)
                     gate.await()
@@ -67,28 +67,27 @@ class TokenRoomTest {
 
         runCurrent()
         val held = most
-        gate.complete(value = Unit)
+        gate.complete(Unit)
         runCurrent()
 
         assertEquals(
-            expected = 4 to 0,
-            actual = held to running
+            4 to 0,
+            held to running
         )
     }
 
     @Test
-    fun `a call that fails gives its room back, and one longer than the whole context is told beforehand`() =
-        runTest {
-            runCatching {
-                room.withRoom(tokens = 16_000) { error("the model failed") }
-            }
-
-            var ran = false
-            room.withRoom(tokens = 16_000) { ran = true }
-
-            assertEquals(
-                expected = listOf(true, true, false),
-                actual = listOf(ran, room.fits(tokens = 16_384), room.fits(tokens = 16_385))
-            )
+    fun `a call that fails gives its room back, and one longer than the whole context is told beforehand`() = runTest {
+        runCatching {
+            room.withRoom(16_000) { error("the model failed") }
         }
+
+        var ran = false
+        room.withRoom(16_000) { ran = true }
+
+        assertEquals(
+            listOf(true, true, false),
+            listOf(ran, room.fits(16_384), room.fits(16_385))
+        )
+    }
 }

@@ -29,53 +29,56 @@ class ChatModelFailedTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
 
     @Test
-    fun `a turn answered after the model failed shows the model ready again`() =
-        runTest(testDispatcher) {
-            val viewModel = started()
-            engine.failure = LlmError.EngineFailed
+    fun `a turn answered after the model failed shows the model ready again`() = runTest(testDispatcher) {
+        val viewModel = started()
+        engine.failure = LlmError.EngineFailed
 
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "Hi"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            advanceUntilIdle()
+        viewModel.onIntent(ChatIntent.OnQuestionChange("Hi"))
+        viewModel.onIntent(ChatIntent.OnSend)
+        advanceUntilIdle()
 
-            val failed = viewModel.state.value.model
-            engine.failure = null
+        val failed = viewModel.state.value.model
+        engine.failure = null
 
-            engine.reply = { messages ->
-                val isRoute = messages.first().text.startsWith(prefix = ROUTER)
-                if (isRoute) TALK else "Hello."
-            }
-
-            val id = viewModel.state.value.entries.single().id
-            viewModel.onIntent(intent = ChatIntent.OnRetry(id = id))
-            advanceUntilIdle()
-
-            assertEquals(
-                expected = listOf(
-                    ModelReadiness.FAILED,
-                    ModelReadiness.READY,
-                    TurnOutcome.ANSWERED
-                ),
-                actual = listOf(
-                    failed,
-                    viewModel.state.value.model,
-                    viewModel.state.value.entries.single().outcome
-                )
-            )
+        engine.reply = { messages ->
+            val isRoute = messages.first().text.startsWith(ROUTER)
+            if (isRoute) TALK else "Hello."
         }
+
+        val id = viewModel.state.value.entries
+            .single()
+            .id
+        viewModel.onIntent(ChatIntent.OnRetry(id))
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                ModelReadiness.FAILED,
+                ModelReadiness.READY,
+                TurnOutcome.ANSWERED
+            ),
+            listOf(
+                failed,
+                viewModel.state.value.model,
+                viewModel.state.value.entries
+                    .single()
+                    .outcome
+            )
+        )
+    }
 
     private fun TestScope.started(): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
         return viewModel
     }

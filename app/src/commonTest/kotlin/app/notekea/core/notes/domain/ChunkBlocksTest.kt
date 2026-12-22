@@ -11,11 +11,12 @@ class ChunkBlocksTest {
         val body = "$code\n\nafter"
 
         assertEquals(
-            expected = listOf(code, "after"),
-            actual = ChunkBlocks.of(
-                body = body,
-                range = body.indices
-            ).map { body.substring(range = it) }
+            listOf(code, "after"),
+            ChunkBlocks
+                .of(
+                    body = body,
+                    range = body.indices
+                ).map { body.substring(it) }
         )
     }
 }

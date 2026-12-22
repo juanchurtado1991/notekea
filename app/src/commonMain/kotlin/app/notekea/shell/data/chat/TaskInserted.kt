@@ -15,18 +15,18 @@ internal object TaskInserted {
     private val LEAD = MarkdownSyntax.QUOTE_PREFIX
 
     fun of(before: String, added: String): String {
-        val tasks = TaskFinder().tasks(text = before)
+        val tasks = TaskFinder().tasks(before)
         val anchor = tasks.lastOrNull { !it.isDone } ?: tasks.lastOrNull()
 
-        if (anchor == null) return AppendedText.of(before = before, added = added)
+        if (anchor == null) return AppendedText.of(before, added)
 
-        val start = before.lineStartAt(index = anchor.stateIndex)
-        val lead = LEAD.find(input = before.substring(startIndex = start))?.value.orEmpty()
+        val start = before.lineStartAt(anchor.stateIndex)
+        val lead = LEAD.find(before.substring(start))?.value.orEmpty()
 
         val at = itemEndOf(
-            text = before,
-            from = before.lineEndAt(index = anchor.stateIndex),
-            lead = lead
+            before,
+            before.lineEndAt(anchor.stateIndex),
+            lead
         )
 
         // Before the item's last line break, in that line's own ending: no other line of the note changes.
@@ -35,7 +35,7 @@ internal object TaskInserted {
         val end = if (isCrlf) "\r\n" else "\n"
 
         return before.substring(startIndex = 0, endIndex = cut) + end + lead + added.trim() +
-            before.substring(startIndex = cut)
+            before.substring(cut)
     }
 
     // Where the item whose line ends at [from] ends: past the lines under it, indented deeper than [lead] or carrying
@@ -44,17 +44,18 @@ internal object TaskInserted {
         var end = from
 
         while (end < text.length) {
-            val next = text.lineEndAt(index = end + 1)
+            val next = text.lineEndAt(end + 1)
 
-            val line = text.substring(
-                startIndex = end + 1,
-                endIndex = next
-            ).removeSuffix(suffix = "\r")
+            val line = text
+                .substring(
+                    startIndex = end + 1,
+                    endIndex = next
+                ).removeSuffix("\r")
 
-            val own = LEAD.find(input = line)?.value.orEmpty()
-            val rest = line.substring(startIndex = own.length)
-            val depth = LineMarks.of(line = own).quoteDepth
-            val isSameQuote = depth == LineMarks.of(line = lead).quoteDepth
+            val own = LEAD.find(line)?.value.orEmpty()
+            val rest = line.substring(own.length)
+            val depth = LineMarks.of(own).quoteDepth
+            val isSameQuote = depth == LineMarks.of(lead).quoteDepth
             val isDeeper = own.length > lead.length
 
             val isUnder =

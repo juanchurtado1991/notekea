@@ -83,27 +83,26 @@ internal const val TOOLBAR_KEY = "toolbar"
  * The page's width as the pane allows and Settings → Editor asks ([lineWidth]): wide, [PAGE_SHARE] of it between
  * [PAGE_MIN_WIDTH_DP] and [PAGE_MAX_WIDTH_DP]; readable, at most [READABLE_WIDTH_DP]; or the whole pane.
  */
-private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier =
-    layout { measurable, constraints ->
-        val wide = (constraints.maxWidth * PAGE_SHARE).roundToInt().coerceIn(
-            minimumValue = PAGE_MIN_WIDTH_DP.dp.roundToPx(),
-            maximumValue = PAGE_MAX_WIDTH_DP.dp.roundToPx()
-        )
+private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier = layout { measurable, constraints ->
+    val wide = (constraints.maxWidth * PAGE_SHARE).roundToInt().coerceIn(
+        PAGE_MIN_WIDTH_DP.dp.roundToPx(),
+        PAGE_MAX_WIDTH_DP.dp.roundToPx()
+    )
 
-        val chosen = when (lineWidth) {
-            LineWidth.WIDE -> wide
-            LineWidth.READABLE -> READABLE_WIDTH_DP.dp.roundToPx()
-            LineWidth.FULL -> constraints.maxWidth
-        }
-
-        val width = chosen.coerceAtMost(maximumValue = constraints.maxWidth)
-
-        val placeable = measurable.measure(
-            constraints = constraints.copy(minWidth = width, maxWidth = width)
-        )
-
-        layout(width = placeable.width, height = placeable.height) { placeable.place(x = 0, y = 0) }
+    val chosen = when (lineWidth) {
+        LineWidth.WIDE -> wide
+        LineWidth.READABLE -> READABLE_WIDTH_DP.dp.roundToPx()
+        LineWidth.FULL -> constraints.maxWidth
     }
+
+    val width = chosen.coerceAtMost(constraints.maxWidth)
+
+    val placeable = measurable.measure(
+        constraints.copy(width, width)
+    )
+
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
 
 /**
  * Find's matches for the blocks drawn as they read, or null while Find is closed. The query is read when a
@@ -111,12 +110,12 @@ private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier =
  */
 @Composable
 private fun rememberFindMarks(find: FindState?): TextMarks? {
-    val color = MarkdownStyles.findMatchColor(colorScheme = MaterialTheme.colorScheme)
-    val query = rememberUpdatedState(newValue = find?.query.orEmpty())
+    val color = MarkdownStyles.findMatchColor(MaterialTheme.colorScheme)
+    val query = rememberUpdatedState(find?.query.orEmpty())
     val search = remember { NoteSearch() }
 
     val marks = remember(color) {
-        TextMarks(color = color) { search.matches(text = it, query = query.value) }
+        TextMarks(color) { search.matches(it, query.value) }
     }
 
     return marks.takeIf { find != null }
@@ -141,14 +140,14 @@ internal fun EditorList(
 ) {
     val defaultBringIntoView = LocalBringIntoViewSpec.current
 
-    FollowWindow(page = page)
-    FollowFootReveal(page = page, isEditable = state.isEditable, foot = foot)
+    FollowWindow(page)
+    FollowFootReveal(page, state.isEditable, foot)
 
-    val footerItem = rememberFooterItem(bringIntoView = defaultBringIntoView)
+    val footerItem = rememberFooterItem(defaultBringIntoView)
 
-    val marks = rememberFindMarks(find = state.find)
+    val marks = rememberFindMarks(state.find)
     val title = state.notePath?.nameWithoutExtension
-    val isTitleHidden = rememberTitleHidden(page = page, title = title)
+    val isTitleHidden = rememberTitleHidden(page, title)
 
     CompositionLocalProvider(LocalBringIntoViewSpec provides EditorBringIntoViewSpec) {
         LazyColumn(
@@ -157,53 +156,53 @@ internal fun EditorList(
             modifier = modifier
                 .fillMaxSize()
                 .onPlaced { page.listPlace = it }
-                .selectAcrossBlocks(page = page)
+                .selectAcrossBlocks(page)
         ) {
             // The note's top line stays as the page scrolls: its folder, then the toolbar.
-            stickyHeader(key = TOOLBAR_KEY, contentType = TOOLBAR_KEY) {
-                PageItem(bringIntoView = defaultBringIntoView) {
+            stickyHeader(TOOLBAR_KEY, TOOLBAR_KEY) {
+                PageItem(defaultBringIntoView) {
                     NoteToolbar(
-                        isSource = state.isSourceMode,
-                        active = page.activeFormats,
-                        propertyChoices = state.propertyChoices,
-                        platformConventions = platformConventions,
-                        onIntent = onIntent,
-                        path = state.notePath,
-                        modifier = Modifier.onSizeChanged {
+                        state.isSourceMode,
+                        page.activeFormats,
+                        state.propertyChoices,
+                        platformConventions,
+                        onIntent,
+                        state.notePath,
+                        Modifier.onSizeChanged {
                             page.toolbarHeight = it.height.toFloat()
                         }
                     )
                 }
             }
 
-            item(key = HEADER_KEY, contentType = HEADER_KEY) {
-                PageItem(bringIntoView = defaultBringIntoView) {
+            item(HEADER_KEY, HEADER_KEY) {
+                PageItem(defaultBringIntoView) {
                     EditorHeader(
-                        state = state,
-                        header = header,
-                        platformConventions = platformConventions,
-                        onIntent = onIntent
+                        state,
+                        header,
+                        platformConventions,
+                        onIntent
                     )
 
-                    Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingL))
+                    Spacer(Modifier.height(NotekeaDimensions.SpacingL))
                 }
             }
 
             if (state.isLoading) {
-                item(key = SKELETON_KEY, contentType = SKELETON_KEY) {
-                    PageItem(bringIntoView = defaultBringIntoView) { EditorSkeleton() }
+                item(SKELETON_KEY, SKELETON_KEY) {
+                    PageItem(defaultBringIntoView) { EditorSkeleton() }
                 }
             } else if (state.loadError == null) {
                 // A note that failed to load has no text to draw or to type into: what is typed is never saved.
                 blocks(
-                    state = state,
-                    page = page,
-                    bringIntoView = defaultBringIntoView,
-                    platformConventions = platformConventions,
-                    onIntent = onIntent,
-                    isTitleHidden = isTitleHidden,
-                    hasFooter = footer != null,
-                    marks = marks
+                    state,
+                    page,
+                    defaultBringIntoView,
+                    platformConventions,
+                    onIntent,
+                    isTitleHidden,
+                    footer != null,
+                    marks
                 )
 
                 footer?.let {
@@ -211,10 +210,10 @@ internal fun EditorList(
 
                     if (state.isEditable) {
                         endRoom(
-                            key = FOOT_END_KEY,
-                            height = END_ROOM_DP - END_ROOM_ABOVE_FOOTER_DP,
-                            page = page,
-                            onIntent = onIntent
+                            FOOT_END_KEY,
+                            END_ROOM_DP - END_ROOM_ABOVE_FOOTER_DP,
+                            page,
+                            onIntent
                         )
                     }
                 }
@@ -231,7 +230,7 @@ private fun rememberFooterItem(
     { content ->
         // Its rows have a margin of their own for the hover's color, so their text starts where the note's does.
         PageItem(
-            bringIntoView = bringIntoView,
+            bringIntoView,
             inset = NotekeaDimensions.SpacingXxl - NotekeaDimensions.SpacingM,
             content = content
         )
@@ -255,52 +254,52 @@ private fun LazyListScope.blocks(
     val items = page.items
 
     items(
-        count = items.count,
-        key = {
-            if (items.isWindow(item = it)) WINDOW_KEY else items.blockOf(item = it)
+        items.count,
+        {
+            if (items.isWindow(it)) WINDOW_KEY else items.blockOf(it)
         },
-        contentType = { items.isWindow(item = it) }
+        { items.isWindow(it) }
     ) { item ->
         // Read in the item, not the list's builder: the text changes with every key.
         val firstDrawn = if (isTitleHidden.value) 1 else 0
         if (item < firstDrawn) return@items
-        val block = items.blockOf(item = item)
+        val block = items.blockOf(item)
         val top = if (item == firstDrawn) NotekeaDimensions.SpacingL else 0.dp
 
         PageItem(
-            bringIntoView = bringIntoView,
-            modifier = Modifier.padding(top = top)
+            bringIntoView,
+            Modifier.padding(top = top)
         ) {
-            if (items.isWindow(item = item)) {
+            if (items.isWindow(item)) {
                 EditorWindowItem(
-                    page = page,
-                    attachments = state.attachments,
-                    isSource = state.isSourceMode,
-                    platformConventions = platformConventions,
-                    onIntent = onIntent,
+                    page,
+                    state.attachments,
+                    state.isSourceMode,
+                    platformConventions,
+                    onIntent,
                     find = state.find,
                     marks = marks,
                     isDeck = state.isDeck
                 )
             } else {
                 EditorBlock(
-                    text = items.textOf(text = page.buffer.text, block = block),
-                    textStart = items.blocks.start(index = block),
-                    attachments = state.attachments,
-                    onIntent = onIntent,
-                    onClick = { position, drawnHeight, isExtending ->
+                    items.textOf(page.buffer.text, block),
+                    items.blocks.start(block),
+                    state.attachments,
+                    onIntent,
+                    { position, drawnHeight, isExtending ->
                         page.click(
-                            block = block,
-                            position = position,
-                            drawnHeight = drawnHeight,
-                            isExtending = isExtending
+                            block,
+                            position,
+                            drawnHeight,
+                            isExtending
                         )
                     },
-                    onCellClick = { row, column, x ->
-                        page.clickCell(block = block, row = row, column = column, x = x)
+                    { row, column, x ->
+                        page.clickCell(block, row, column, x)
                     },
-                    isDeck = state.isDeck,
-                    marks = marks
+                    state.isDeck,
+                    marks
                 )
             }
         }
@@ -308,7 +307,7 @@ private fun LazyListScope.blocks(
 
     if (state.isEditable) {
         val height = if (hasFooter) END_ROOM_ABOVE_FOOTER_DP else END_ROOM_DP
-        endRoom(key = END_KEY, height = height, page = page, onIntent = onIntent)
+        endRoom(END_KEY, height, page, onIntent)
     }
 }
 
@@ -319,9 +318,9 @@ private fun LazyListScope.endRoom(
     page: EditorPageState,
     onIntent: (EditorIntent) -> Unit
 ) {
-    item(key = key, contentType = END_KEY) {
+    item(key, END_KEY) {
         Spacer(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .height(height = height.dp)
                 .pointerHoverIcon(icon = PointerIcon.Text)
@@ -329,7 +328,7 @@ private fun LazyListScope.endRoom(
                     detectTapGestures {
                         page.clickAfterEnd()
                         // A table that ends the note gets a line under it to write on.
-                        onIntent(EditorIntent.OnTableEdit(action = TableAction.AFTER))
+                        onIntent(EditorIntent.OnTableEdit(TableAction.AFTER))
                     }
                 }
         )
@@ -345,19 +344,19 @@ private fun FollowFootReveal(page: EditorPageState, isEditable: Boolean, foot: F
     if (foot == null) return
 
     // The room below the blocks, and the one that ends the page.
-    val rooms = rememberUpdatedState(newValue = if (isEditable) 1 else 0)
+    val rooms = rememberUpdatedState(if (isEditable) 1 else 0)
 
     LaunchedEffect(foot, page) {
         foot.onReveal {
             fun footIndex() = ITEMS_ABOVE_BLOCKS + page.items.count + rooms.value
 
-            withTimeoutOrNull(timeout = FOOT_WAIT) {
+            withTimeoutOrNull(FOOT_WAIT) {
                 snapshotFlow {
                     page.listState.layoutInfo.totalItemsCount > footIndex() + rooms.value
                 }.first { it }
             }
 
-            page.listState.animateScrollToItem(index = footIndex())
+            page.listState.animateScrollToItem(footIndex())
         }
     }
 }
@@ -375,14 +374,14 @@ private fun PageItem(
     content: @Composable () -> Unit
 ) {
     Box(
-        modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopCenter
+        modifier.fillMaxWidth(),
+        Alignment.TopCenter
     ) {
         val column = Modifier
             .readableWidth(lineWidth = LocalAppPreferences.current.lineWidth)
             .padding(horizontal = inset)
 
-        Column(modifier = column) {
+        Column(column) {
             CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoView) { content() }
         }
     }
@@ -391,10 +390,10 @@ private fun PageItem(
 @Composable
 private fun EditorSkeleton() {
     Column(
-        modifier = Modifier.padding(top = NotekeaDimensions.SpacingL),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Modifier.padding(top = NotekeaDimensions.SpacingL),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
-        SKELETON_WIDTHS.forEach { NotekeaSkeletonRow(widthFraction = it) }
+        SKELETON_WIDTHS.forEach { NotekeaSkeletonRow(it) }
     }
 }
 
@@ -403,20 +402,19 @@ private fun EditorSkeleton() {
  * derived state, so the blocks hear only when that changes, not every key typed.
  */
 @Composable
-private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Boolean> =
-    remember(page, title) {
-        derivedStateOf {
-            val items = page.items
+private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Boolean> = remember(page, title) {
+    derivedStateOf {
+        val items = page.items
 
-            title != null &&
-                items.count > 0 &&
-                !items.isWindow(item = 0) &&
-                TitleHeading.isAlone(
-                    block = items.textOf(text = page.buffer.text, block = 0),
-                    title = title
-                )
-        }
+        title != null &&
+            items.count > 0 &&
+            !items.isWindow(0) &&
+            TitleHeading.isAlone(
+                items.textOf(page.buffer.text, 0),
+                title
+            )
     }
+}
 
 @Preview
 @Composable
@@ -426,23 +424,23 @@ private fun EditorListPreview() {
 
     val page = remember(buffer, listState) {
         EditorPageState(
-            buffer = buffer,
-            listState = listState,
-            focusRequester = FocusRequester(),
-            isSource = { false }
+            buffer,
+            listState,
+            FocusRequester(),
+            { false }
         )
     }
 
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             EditorList(
-                state = EditorPreviewData.state(),
-                page = page,
-                header = EditorHeaderData(dayNeighbors = null),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                EditorPreviewData.state(),
+                page,
+                EditorHeaderData(null),
+                EditorPreviewData.platformConventions,
+                {}
             )
         }
     }

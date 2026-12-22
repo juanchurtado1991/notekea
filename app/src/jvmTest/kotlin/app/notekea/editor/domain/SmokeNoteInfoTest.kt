@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 class SmokeNoteInfoTest {
     @Test
     fun `1_14-08 Note info counts the words, links, tags and tasks of Tasks and callouts`() {
-        val document = NoteDocument.fromText(text = File(NOTE).readText())
+        val document = NoteDocument.fromText(File(NOTE).readText())
 
         val properties = FrontmatterReader().read(
             header = document.header
@@ -22,14 +22,14 @@ class SmokeNoteInfoTest {
 
         val tags = properties
             .properties
-            .filter { PropertyKeys.isTags(key = it.key) }
+            .filter { PropertyKeys.isTags(it.key) }
             .flatMap { (it.value as PropertyValue.Items).items }
 
         assertEquals(
-            expected = NoteStats(words = 236, links = 0, tags = 2, tasks = 9, doneTasks = 4),
-            actual = GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())(
-                body = document.body,
-                propertyTags = tags
+            NoteStats(236, 0, 2, 9, 4),
+            GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())(
+                document.body,
+                tags
             )
         )
     }

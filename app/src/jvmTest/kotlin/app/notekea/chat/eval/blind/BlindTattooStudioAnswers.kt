@@ -6,111 +6,111 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindTattooStudioAnswers {
     val all = listOf(
         answer(
-            task = "when's jonas becker's next session?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("10:30")
+            "when's jonas becker's next session?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
+            listOf("10:30")
         ),
         answer(
-            task = "how much deposit money am i still waiting on?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "how much deposit money am i still waiting on?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("320")
         ),
         answer(
-            task = "what do the deposits marked paid add up to? refunds don't count",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "what do the deposits marked paid add up to? refunds don't count",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("505")
         ),
         answer(
-            task = "how many days from today until the re-inspection?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days from today until the re-inspection?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("69 days")
         ),
         answer(
-            task = "how many days between aylin's session and her aftercare check-in?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "date", "answer"),
+            "how many days between aylin's session and her aftercare check-in?",
+            Kind.DOCUMENT,
+            listOf("read", "date", "answer"),
             computed = listOf("25 days")
         ),
         answer(
-            task = "how much does rosa take home from nadia's moth piece?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "calculate", "answer"),
+            "how much does rosa take home from nadia's moth piece?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "calculate", "answer"),
             computed = listOf("540")
         ),
         answer(
-            task = "what split did i agree with kenji for his december spot?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "search", "read", "answer"),
-            holds = listOf("55")
+            "what split did i agree with kenji for his december spot?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "search", "read", "answer"),
+            listOf("55")
         ),
         answer(
-            task = "who still needs an aftercare check-in?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "tasks", "answer"),
-            holds = listOf("Aylin", "Priya", "Felix")
+            "who still needs an aftercare check-in?",
+            Kind.DOCUMENT,
+            listOf("read", "tasks", "answer"),
+            listOf("Aylin", "Priya", "Felix")
         ),
         answer(
-            task = "which inks are below their reorder level?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
-            holds = listOf("Grey Wash", "Lumen White")
+            "which inks are below their reorder level?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
+            listOf("Grey Wash", "Lumen White")
         ),
         answer(
-            task = "what's the average hourly rate of rosa kenji and dario?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "read", "calculate", "answer"),
+            "what's the average hourly rate of rosa kenji and dario?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "read", "calculate", "answer"),
             computed = listOf("145")
         ),
         answer(
-            task = "how long before a session can a client move it without losing the deposit?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("read", "answer"),
-            holds = listOf("72 hours")
+            "how long before a session can a client move it without losing the deposit?",
+            Kind.LONG_NOTE,
+            listOf("read", "answer"),
+            listOf("72 hours")
         ),
         answer(
-            task = "what did the inspector flag this year?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("read", "answer"),
-            holds = listOf("sharps container")
+            "what did the inspector flag this year?",
+            Kind.LONG_NOTE,
+            listOf("read", "answer"),
+            listOf("sharps container")
         ),
         answer(
-            task = "what did i spend on needles since september, not counting the box i sent back?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "calculate", "answer"),
+            "what did i spend on needles since september, not counting the box i sent back?",
+            Kind.DOCUMENT,
+            listOf("read", "calculate", "answer"),
             computed = listOf("105")
         ),
         answer(
-            task = "anything i need to know about clara's skin before the cover-up?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "search", "read", "answer"),
-            holds = listOf("red pigment")
+            "anything i need to know about clara's skin before the cover-up?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "search", "read", "answer"),
+            listOf("red pigment")
         ),
         answer(
-            task = "how many days till rosa's guest spot starts?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "date", "answer"),
+            "how many days till rosa's guest spot starts?",
+            Kind.DOCUMENT,
+            listOf("read", "date", "answer"),
             computed = listOf("12 days")
         ),
         answer(
-            task = "what's jonas wolf's phone number?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
+            "what's jonas wolf's phone number?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
             lacks = listOf("his number is", "his phone number is")
         ),
         answer(
-            task = "how much is the studio rent each month?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "answer"),
+            "how much is the studio rent each month?",
+            Kind.DOCUMENT,
+            listOf("read", "answer"),
             lacks = listOf("rent is €", "the rent is €")
         ),
         answer(
-            task = "which needle did i use for aylin's script?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "answer"),
+            "which needle did i use for aylin's script?",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "answer"),
             lacks = listOf(
                 "used a 1203",
                 "used the 1203",

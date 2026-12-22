@@ -38,19 +38,19 @@ internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modif
             Res.string.chat_step_clipping,
             progress.done + 1,
             progress.total,
-            progress.url.substringAfter(delimiter = "://")
+            progress.url.substringAfter("://")
         )
     }
 
-    val total = progress.total.coerceAtLeast(minimumValue = 1)
+    val total = progress.total.coerceAtLeast(1)
     val fraction = if (found != null) null else progress.done.toFloat() / total
 
     Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = text,
+            text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
@@ -59,9 +59,9 @@ internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modif
 
         // While the links are followed nobody knows how many pages there will be: the bar only moves.
         NotekeaProgressBar(
-            label = stringResource(resource = Res.string.chat_step_clipping_label),
-            fraction = fraction,
-            modifier = Modifier.fillMaxWidth()
+            stringResource(Res.string.chat_step_clipping_label),
+            fraction,
+            Modifier.fillMaxWidth()
         )
     }
 }
@@ -71,12 +71,12 @@ internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modif
 private fun ChatClipProgressPreview() {
     NotekeaPreviewThemes {
         ChatClipProgress(
-            progress = PageProgress(
-                done = 11,
-                total = 45,
-                url = "https://developer.android.com/develop/ui/compose/layouts"
+            PageProgress(
+                11,
+                45,
+                "https://developer.android.com/develop/ui/compose/layouts"
             ),
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

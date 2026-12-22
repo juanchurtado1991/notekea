@@ -13,15 +13,15 @@ import kotlin.test.assertEquals
  */
 class TabDropTargetsTest {
     private val targets = TabDropTargets().apply {
-        row = Rect(left = 0f, top = 0f, right = ROW_WIDTH, bottom = ROW_HEIGHT)
+        row = Rect(0f, 0f, ROW_WIDTH, ROW_HEIGHT)
 
         (0..2).forEach {
             places[it] =
                 Rect(
-                    left = it * TAB_WIDTH,
-                    top = 0f,
-                    right = (it + 1) * TAB_WIDTH,
-                    bottom = ROW_HEIGHT
+                    it * TAB_WIDTH,
+                    0f,
+                    (it + 1) * TAB_WIDTH,
+                    ROW_HEIGHT
                 )
         }
     }
@@ -29,35 +29,35 @@ class TabDropTargetsTest {
     @Test
     fun `the tabs between the dragged one and the place it would take slide aside by its width`() {
         val right = drag(
-            index = 0,
-            travel = Offset(
-                x = 2.2f * TAB_WIDTH,
-                y = 0f
+            0,
+            Offset(
+                2.2f * TAB_WIDTH,
+                0f
             )
         )
 
         val left = drag(
-            index = 2,
-            travel = Offset(
-                x = -2.2f * TAB_WIDTH,
-                y = 0f
+            2,
+            Offset(
+                -2.2f * TAB_WIDTH,
+                0f
             )
         )
 
         assertEquals(
-            expected = listOf(2, 0) to listOf(-TAB_WIDTH, -TAB_WIDTH, TAB_WIDTH, TAB_WIDTH, 0f),
-            actual = listOf(targets.slotOf(drag = right), targets.slotOf(drag = left)) to listOf(
-                targets.shiftOf(index = 1, drag = right),
-                targets.shiftOf(index = 2, drag = right),
-                targets.shiftOf(index = 0, drag = left),
-                targets.shiftOf(index = 1, drag = left),
+            listOf(2, 0) to listOf(-TAB_WIDTH, -TAB_WIDTH, TAB_WIDTH, TAB_WIDTH, 0f),
+            listOf(targets.slotOf(right), targets.slotOf(left)) to listOf(
+                targets.shiftOf(1, right),
+                targets.shiftOf(2, right),
+                targets.shiftOf(0, left),
+                targets.shiftOf(1, left),
                 targets.shiftOf(
-                    index = 1,
-                    drag = drag(
-                        index = 0,
-                        travel = Offset(
-                            x = 0.2f * TAB_WIDTH,
-                            y = 0f
+                    1,
+                    drag(
+                        0,
+                        Offset(
+                            0.2f * TAB_WIDTH,
+                            0f
                         )
                     )
                 )
@@ -68,31 +68,31 @@ class TabDropTargetsTest {
     @Test
     fun `the dragged tab keeps to the row's line over the row and follows the pointer off it, moving no other tab`() {
         val along = drag(
-            index = 0,
-            travel = Offset(
-                x = TAB_WIDTH,
-                y = ROW_HEIGHT / 4
+            0,
+            Offset(
+                TAB_WIDTH,
+                ROW_HEIGHT / 4
             )
         )
 
         val off = drag(
-            index = 0,
-            travel = Offset(
-                x = TAB_WIDTH,
-                y = ROW_HEIGHT * 3
+            0,
+            Offset(
+                TAB_WIDTH,
+                ROW_HEIGHT * 3
             )
         )
 
         assertEquals(
-            expected = listOf(
-                Offset(x = TAB_WIDTH, y = 0f),
+            listOf(
+                Offset(TAB_WIDTH, 0f),
                 Offset(
-                    x = TAB_WIDTH,
-                    y = ROW_HEIGHT * 3
+                    TAB_WIDTH,
+                    ROW_HEIGHT * 3
                 )
             ) to 0f,
-            actual = listOf(targets.offsetOf(drag = along), targets.offsetOf(drag = off)) to
-                targets.shiftOf(index = 1, drag = off)
+            listOf(targets.offsetOf(along), targets.offsetOf(off)) to
+                targets.shiftOf(1, off)
         )
     }
 
@@ -101,25 +101,25 @@ class TabDropTargetsTest {
         val drag = drag(
             index = 0,
             travel = Offset(
-                x = 1.6f * TAB_WIDTH,
-                y = 0f
+                1.6f * TAB_WIDTH,
+                0f
             )
         ).apply { landing = 1 }
 
         drag.travel = Offset(
-            x = TAB_WIDTH * 2,
-            y = 0f
+            TAB_WIDTH * 2,
+            0f
         )
 
         assertEquals(
-            expected = listOf(TAB_WIDTH, -TAB_WIDTH * 2) to 1,
-            actual = listOf(
-                targets.glideTo(slot = 1, drag = drag),
+            listOf(TAB_WIDTH, -TAB_WIDTH * 2) to 1,
+            listOf(
+                targets.glideTo(1, drag),
                 targets.glideTo(
-                    slot = 0,
-                    drag = drag(index = 2, travel = Offset.Zero)
+                    0,
+                    drag(2, Offset.Zero)
                 )
-            ) to targets.slotOf(drag = drag)
+            ) to targets.slotOf(drag)
         )
     }
 
@@ -127,8 +127,8 @@ class TabDropTargetsTest {
         index = index,
         keys = KEYS,
         start = Offset(
-            x = (index + HALF) * TAB_WIDTH,
-            y = ROW_HEIGHT / 2
+            (index + HALF) * TAB_WIDTH,
+            ROW_HEIGHT / 2
         )
     ).apply { this.travel = travel }
 

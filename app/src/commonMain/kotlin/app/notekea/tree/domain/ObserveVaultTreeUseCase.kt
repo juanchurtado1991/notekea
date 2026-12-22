@@ -34,36 +34,36 @@ class ObserveVaultTreeUseCase(
     private val noteMetadataCache: NoteMetadataCache
 ) {
     operator fun invoke(vaultPath: String): Flow<Outcome<VaultTree, NotesError>> = channelFlow {
-        val changes = Channel<VaultChange>(capacity = Channel.UNLIMITED)
+        val changes = Channel<VaultChange>(Channel.UNLIMITED)
 
         val watching = launch {
-            fileWatcher.watch(vaultPath = vaultPath).collect { changes.send(element = it) }
+            fileWatcher.watch(vaultPath = vaultPath).collect { changes.send(it) }
         }
 
-        val cached = VaultTree.fromNotes(notes = noteMetadataCache.read(vaultPath = vaultPath))
+        val cached = VaultTree.fromNotes(noteMetadataCache.read(vaultPath))
 
         if (cached.notes.isNotEmpty()) {
             send(
-                element = Outcome.Success(value = cached.copy(isFromCache = true))
+                Outcome.Success(cached.copy(isFromCache = true))
             )
         }
 
         var saved = cached
 
-        var tree = scanOrReport(vaultPath = vaultPath, previous = cached)
+        var tree = scanOrReport(vaultPath, cached)
 
         while (tree != null) {
-            send(element = Outcome.Success(value = tree))
+            send(Outcome.Success(tree))
 
-            saveChanges(vaultPath = vaultPath, saved = saved, current = tree)
+            saveChanges(vaultPath, saved, tree)
 
             saved = tree
-            val batch = receiveBatch(changes = changes)
+            val batch = receiveBatch(changes)
 
-            tree = if (needsRescan(batch = batch)) {
-                scanOrReport(vaultPath = vaultPath, previous = tree)
+            tree = if (needsRescan(batch)) {
+                scanOrReport(vaultPath, tree)
             } else {
-                applyChanges(vaultPath = vaultPath, tree = tree, batch = batch)
+                applyChanges(vaultPath, tree, batch)
             }
         }
 
@@ -75,17 +75,17 @@ class ObserveVaultTreeUseCase(
         tree: VaultTree,
         batch: List<VaultChange>
     ): VaultTree = batch
-        .mapNotNull { pathOf(change = it) }
+        .mapNotNull { pathOf(it) }
         .distinct()
         .fold(
-            initial = withoutRenamedCase(tree = tree, batch = batch)
+            withoutRenamedCase(tree, batch)
         ) { current, path ->
-            val isOldCase = isOldCase(path = path, batch = batch)
+            val isOldCase = isOldCase(path, batch)
 
             if (isOldCase) return@fold current
 
             val note = if (path.isMarkdown) {
-                noteScanner.stat(vaultPath = vaultPath, path = path)
+                noteScanner.stat(vaultPath, path)
             } else {
                 null
             }
@@ -93,37 +93,37 @@ class ObserveVaultTreeUseCase(
             val attachment = if (path.isMarkdown) {
                 null
             } else {
-                noteScanner.statAttachment(vaultPath = vaultPath, path = path)
+                noteScanner.statAttachment(vaultPath, path)
             }
 
             when {
                 note != null -> {
                     current.withNote(
-                        note = entryOf(vaultPath = vaultPath, file = note)
+                        entryOf(vaultPath, note)
                     )
                 }
 
                 attachment != null -> {
-                    current.withAttachment(file = attachment)
+                    current.withAttachment(attachment)
                 }
 
                 else -> {
-                    current.without(path = path)
+                    current.without(path)
                 }
             }
         }
 
     private suspend fun entryOf(vaultPath: String, file: NoteFile): NoteEntry {
-        val metadata = noteMetadataReader.read(vaultPath = vaultPath, path = file.path)
+        val metadata = noteMetadataReader.read(vaultPath, file.path)
 
         // A note that could not be read is kept without its size, so it is never trusted as unchanged and is read
         // again.
         return if (metadata != null) {
-            NoteEntry(file = file, metadata = metadata)
+            NoteEntry(file, metadata)
         } else {
             NoteEntry(
-                file = file.copy(size = null),
-                metadata = NoteMetadata.NONE
+                file.copy(size = null),
+                NoteMetadata.NONE
             )
         }
     }
@@ -144,15 +144,15 @@ class ObserveVaultTreeUseCase(
 
             created != null &&
                 created != path &&
-                created.value.equals(other = path.value, ignoreCase = true)
+                created.value.equals(path.value, true)
         }
     }
 
     private fun withoutRenamedCase(tree: VaultTree, batch: List<VaultChange>): VaultTree = batch
         .filterIsInstance<VaultChange.Deleted>()
         .map { it.path }
-        .filter { isOldCase(path = it, batch = batch) }
-        .fold(initial = tree) { current, path -> current.without(path = path) }
+        .filter { isOldCase(it, batch) }
+        .fold(tree) { current, path -> current.without(path) }
 
     private fun pathOf(change: VaultChange): RelativePath? = when (change) {
         is VaultChange.Created -> change.path
@@ -166,18 +166,18 @@ class ObserveVaultTreeUseCase(
         files: List<NoteFile>,
         previous: VaultTree
     ): List<NoteEntry> = coroutineScope {
-        val permits = Semaphore(permits = MAX_PARALLEL_READS)
+        val permits = Semaphore(MAX_PARALLEL_READS)
 
         // Only a changed note starts a coroutine to read it: a rescan of a vault that changed little stays cheap.
         files
             .map { file ->
                 val known = previous.notes[file.path]?.takeIf {
-                    isUnchanged(known = it.file, current = file)
+                    isUnchanged(it.file, file)
                 }
 
-                known?.let { CompletableDeferred(value = it) }
+                known?.let { CompletableDeferred(it) }
                     ?: async {
-                        permits.withPermit { entryOf(vaultPath = vaultPath, file = file) }
+                        permits.withPermit { entryOf(vaultPath, file) }
                     }
             }.awaitAll()
     }
@@ -195,37 +195,37 @@ class ObserveVaultTreeUseCase(
         val hasChanges = upserted.isNotEmpty() || removed.isNotEmpty()
 
         if (hasChanges) {
-            noteMetadataCache.update(vaultPath = vaultPath, upserted = upserted, removed = removed)
+            noteMetadataCache.update(vaultPath, upserted, removed)
         }
     }
 
     /** The first change, plus every change that arrives within [BATCH_WINDOW] after it. */
     private suspend fun receiveBatch(changes: Channel<VaultChange>): List<VaultChange> {
         val first = changes.receive()
-        delay(duration = BATCH_WINDOW)
+        delay(BATCH_WINDOW)
         return listOf(first) + generateSequence { changes.tryReceive().getOrNull() }
     }
 
     private suspend fun ProducerScope<Outcome<VaultTree, NotesError>>.scanOrReport(
         vaultPath: String,
         previous: VaultTree
-    ): VaultTree? = when (val scanned = noteScanner.scan(vaultPath = vaultPath)) {
+    ): VaultTree? = when (val scanned = noteScanner.scan(vaultPath)) {
         is Outcome.Failure -> {
-            send(element = scanned)
+            send(scanned)
             null
         }
 
         is Outcome.Success -> {
             val entries = readEntries(
-                vaultPath = vaultPath,
-                files = scanned.value.files,
-                previous = previous
+                vaultPath,
+                scanned.value.files,
+                previous
             )
 
             VaultTree(
-                folders = scanned.value.folders,
-                notes = entries.associateBy { it.file.path },
-                attachments = scanned.value.attachments.associateBy { it.path }
+                scanned.value.folders,
+                entries.associateBy { it.file.path },
+                scanned.value.attachments.associateBy { it.path }
             )
         }
     }

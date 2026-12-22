@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.getOrNull
 
 /** Every node of the scene, unmerged, as a screen reader would list them. */
 fun ImageComposeScene.nodes(): List<SemanticsNode> = semanticsOwners.flatMap {
-    it.getAllSemanticsNodes(mergingEnabled = false)
+    it.getAllSemanticsNodes(false)
 }
 
 /** The texts the scene shows. */
@@ -36,7 +36,7 @@ fun ImageComposeScene.clickText(
     text: String,
     occurrence: Int = 0,
     frames: () -> Unit
-) = clickNode(occurrence = occurrence, frames = frames) { node ->
+) = clickNode(occurrence, frames) { node ->
     node
         .config
         .getOrNull(SemanticsProperties.Text)
@@ -53,17 +53,16 @@ fun ImageComposeScene.rightClickText(text: String, frames: () -> Unit) {
                 .getOrNull(SemanticsProperties.Text)
                 .orEmpty()
                 .any { it.text == text }
-        }
-        .boundsInRoot
+        }.boundsInRoot
         .center
 
     val pressed = PointerButtons(isSecondaryPressed = true)
 
-    sendPointerEvent(eventType = PointerEventType.Move, position = center)
+    sendPointerEvent(PointerEventType.Move, center)
 
     sendPointerEvent(
-        eventType = PointerEventType.Press,
-        position = center,
+        PointerEventType.Press,
+        center,
         buttons = pressed,
         button = PointerButton.Secondary
     )
@@ -71,8 +70,8 @@ fun ImageComposeScene.rightClickText(text: String, frames: () -> Unit) {
     frames()
 
     sendPointerEvent(
-        eventType = PointerEventType.Release,
-        position = center,
+        PointerEventType.Release,
+        center,
         button = PointerButton.Secondary
     )
 
@@ -83,7 +82,7 @@ fun ImageComposeScene.rightClickText(text: String, frames: () -> Unit) {
 fun ImageComposeScene.clickDescription(
     description: String,
     frames: () -> Unit
-) = clickNode(occurrence = 0, frames = frames) { node ->
+) = clickNode(0, frames) { node ->
     node
         .config
         .getOrNull(SemanticsProperties.ContentDescription)
@@ -96,8 +95,8 @@ private fun ImageComposeScene.clickNode(
     isTarget: (SemanticsNode) -> Boolean
 ) {
     val center: Offset = nodes().filter(predicate = isTarget)[occurrence].boundsInRoot.center
-    sendPointerEvent(eventType = PointerEventType.Move, position = center)
-    sendPointerEvent(eventType = PointerEventType.Press, position = center)
-    sendPointerEvent(eventType = PointerEventType.Release, position = center)
+    sendPointerEvent(PointerEventType.Move, center)
+    sendPointerEvent(PointerEventType.Press, center)
+    sendPointerEvent(PointerEventType.Release, center)
     frames()
 }

@@ -19,7 +19,8 @@ internal class GraphLinking(
     private var lastLink: NoteRewrite? = null
 
     fun link(target: RelativePath) {
-        val source = host.state.value.preview?.path ?: return
+        val source = host.state.value.preview
+            ?.path ?: return
         if (linkJob?.isActive == true) return
 
         linkJob = host.launch {
@@ -28,10 +29,10 @@ internal class GraphLinking(
             val isLinked = link != null
 
             if (link != null) {
-                host.graph = host.graph?.withLink(one = source, other = target)
+                host.graph = host.graph?.withLink(source, target)
 
                 host.emit(
-                    effect = GraphEffect.NoteRewritten(path = source, original = link.original)
+                    GraphEffect.NoteRewritten(source, link.original)
                 )
             }
 
@@ -56,13 +57,13 @@ internal class GraphLinking(
             ) != null
 
             if (isUndone) {
-                host.graph = host.graph?.withoutLink(one = rewrite.path, other = target)
+                host.graph = host.graph?.withoutLink(rewrite.path, target)
 
                 // The undo starts from the text the link wrote.
                 host.emit(
-                    effect = GraphEffect.NoteRewritten(
-                        path = rewrite.path,
-                        original = rewrite.updated
+                    GraphEffect.NoteRewritten(
+                        rewrite.path,
+                        rewrite.updated
                     )
                 )
             }

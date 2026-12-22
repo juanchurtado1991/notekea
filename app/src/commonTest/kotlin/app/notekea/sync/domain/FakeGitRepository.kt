@@ -24,15 +24,15 @@ class FakeGitRepository : GitRepository {
         remoteUrl: String,
         token: String?
     ): Outcome<PullResult, SyncError> {
-        delay(timeMillis = 1)
+        delay(1)
         calls += "connect $remoteUrl $token"
 
         connectError?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         return Outcome.Success(
-            value = PullResult(changed = 0, conflicts = emptyList())
+            PullResult(0, emptyList())
         )
     }
 
@@ -40,9 +40,9 @@ class FakeGitRepository : GitRepository {
         vaultPath: String,
         message: String
     ): Outcome<Boolean, SyncError> {
-        delay(timeMillis = 1)
+        delay(1)
         calls += "commit"
-        return Outcome.Success(value = true)
+        return Outcome.Success(true)
     }
 
     override suspend fun leftOut(vaultPath: String): List<RelativePath> = waiting
@@ -52,32 +52,32 @@ class FakeGitRepository : GitRepository {
     }
 
     override suspend fun pull(vaultPath: String, token: String?): Outcome<PullResult, SyncError> {
-        delay(timeMillis = 1)
+        delay(1)
         calls += "pull $token"
 
         pullError?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         conflicts = conflicts + conflictsAfterPull
 
-        return Outcome.Success(
-            value = PullResult(changed = 1, conflicts = conflictsAfterPull)
-        )
-            .also { conflictsAfterPull = emptyList() }
+        return Outcome
+            .Success(
+                value = PullResult(1, conflictsAfterPull)
+            ).also { conflictsAfterPull = emptyList() }
     }
 
     override suspend fun push(vaultPath: String, token: String?): Outcome<Unit, SyncError> {
-        delay(timeMillis = 1)
+        delay(1)
         calls += "push"
 
         pushErrors.removeFirstOrNull()?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         pending = 0
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 
     var unfinished: UnfinishedSync? = null
@@ -90,12 +90,12 @@ class FakeGitRepository : GitRepository {
         calls += "repair $choice"
 
         repairError?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         unfinished = null
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 
     override suspend fun pendingChanges(vaultPath: String): Int = pending
@@ -110,11 +110,11 @@ class FakeGitRepository : GitRepository {
         calls += "resolve ${note.value} $choice"
 
         resolveError?.let {
-            return Outcome.Failure(error = it)
+            return Outcome.Failure(it)
         }
 
         conflicts = conflicts - note
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

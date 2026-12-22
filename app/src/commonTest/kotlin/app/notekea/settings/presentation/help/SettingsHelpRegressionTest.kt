@@ -21,50 +21,52 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     @Test
     fun `closing Settings leaves nothing to show when it opens again`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            helper = { _, _, _ -> flowOf(SettingsHelpStep.Done(text = "Mode is in Appearance.")) },
-            modelReadiness = FakeModelReadinessSource()
+            { _, _, _ -> flowOf(SettingsHelpStep.Done("Mode is in Appearance.")) },
+            FakeModelReadinessSource()
         )
 
-        ask(viewModel = viewModel, question = "dark mode", topic = SettingsTopic.GENERAL)
-        val shown = viewModel.state.value.spotlight?.place
-        viewModel.onIntent(intent = SettingsHelpIntent.OnClose)
+        ask(viewModel, "dark mode", SettingsTopic.GENERAL)
+        val shown = viewModel.state.value.spotlight
+            ?.place
+        viewModel.onIntent(SettingsHelpIntent.OnClose)
 
         assertEquals(
-            expected = SettingsPlace.APPEARANCE_MODE to null,
-            actual = shown to viewModel.state.value.spotlight
+            SettingsPlace.APPEARANCE_MODE to null,
+            shown to viewModel.state.value.spotlight
         )
     }
 
     @Test
     fun `a reply's words show a setting only in the section open`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            helper = { _, _, _ ->
-                flowOf(SettingsHelpStep.Done(text = "Claro, el tamaño Medium va bien en esta computadora."))
+            { _, _, _ ->
+                flowOf(SettingsHelpStep.Done("Claro, el tamaño Medium va bien en esta computadora."))
             },
-            modelReadiness = FakeModelReadinessSource()
+            FakeModelReadinessSource()
         )
 
-        ask(viewModel = viewModel, question = "¿qué elijo?", topic = SettingsTopic.AI_MODEL)
-        val shown = viewModel.state.value.spotlight?.place
+        ask(viewModel, "¿qué elijo?", SettingsTopic.AI_MODEL)
+        val shown = viewModel.state.value.spotlight
+            ?.place
 
         val isInSection = shown == null || shown.topic == SettingsTopic.AI_MODEL
-        assertEquals(expected = true, actual = isInSection)
+        assertEquals(true, isInSection)
     }
 
     @Test
     fun `any failure says so under the question`() = runTest(testDispatcher) {
         val viewModel = SettingsHelpViewModel(
-            helper = { _, _, _ ->
+            { _, _, _ ->
                 flow { error("The guide could not be read") }
             },
-            modelReadiness = FakeModelReadinessSource()
+            FakeModelReadinessSource()
         )
 
-        ask(viewModel = viewModel, question = "what is sync?", topic = SettingsTopic.SYNC)
+        ask(viewModel, "what is sync?", SettingsTopic.SYNC)
 
         assertEquals(
-            expected = SettingsHelpError.ModelFailed to false,
-            actual = viewModel.state.value.error to viewModel.state.value.isAnswering
+            SettingsHelpError.ModelFailed to false,
+            viewModel.state.value.error to viewModel.state.value.isAnswering
         )
     }
 
@@ -73,8 +75,8 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
         question: String,
         topic: SettingsTopic
     ) {
-        viewModel.onIntent(intent = SettingsHelpIntent.OnDraftChange(text = question))
-        viewModel.onIntent(intent = SettingsHelpIntent.OnAsk(topic = topic))
+        viewModel.onIntent(SettingsHelpIntent.OnDraftChange(question))
+        viewModel.onIntent(SettingsHelpIntent.OnAsk(topic))
         runCurrent()
     }
 }

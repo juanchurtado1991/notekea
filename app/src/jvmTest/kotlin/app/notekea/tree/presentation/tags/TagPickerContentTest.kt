@@ -20,45 +20,45 @@ class TagPickerContentTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     TagPickerContent(
-                        state = TagPickerState(
-                            isOpen = true,
-                            query = "rec",
-                            rows = listOf(
-                                TagPickerRow(name = "recipe"),
-                                TagPickerRow(name = "rec", isNew = true)
+                        TagPickerState(
+                            true,
+                            "rec",
+                            listOf(
+                                TagPickerRow("recipe"),
+                                TagPickerRow("rec", true)
                             )
                         ),
-                        onIntent = {
+                        {
                             if (it is TagPickerIntent.OnRowClick) intents += it
                         }
                     )
                 }
             }.use { scene ->
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
 
                 listOf(FIRST_ROW, SECOND_ROW).forEach { position ->
-                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+                    scene.sendPointerEvent(PointerEventType.Press, position)
 
                     scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = position
+                        PointerEventType.Release,
+                        position
                     )
 
-                    scene.render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
+                    scene.render(SETTLE_FRAMES * FRAME_NANOS)
                 }
             }
         }
 
         assertEquals(
-            expected = listOf<TagPickerIntent>(
-                TagPickerIntent.OnRowClick(index = 0),
-                TagPickerIntent.OnRowClick(index = 1)
+            listOf<TagPickerIntent>(
+                TagPickerIntent.OnRowClick(0),
+                TagPickerIntent.OnRowClick(1)
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -68,7 +68,7 @@ class TagPickerContentTest {
         private const val SETTLE_FRAMES = 3
         private const val WINDOW_HEIGHT = 640
         private const val WINDOW_WIDTH = 1200
-        private val FIRST_ROW = Offset(x = 600f, y = 200f)
-        private val SECOND_ROW = Offset(x = 600f, y = 260f)
+        private val FIRST_ROW = Offset(600f, 200f)
+        private val SECOND_ROW = Offset(600f, 260f)
     }
 }

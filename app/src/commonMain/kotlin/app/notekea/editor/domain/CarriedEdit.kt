@@ -12,17 +12,17 @@ object CarriedEdit {
         // A rewrite of the properties alone leaves nothing to carry, however the text was edited.
         if (base == theirs) {
             return TextEdit(
-                start = 0,
-                end = 0,
-                replacement = "",
-                selectionStart = 0,
-                selectionEnd = 0
+                0,
+                0,
+                "",
+                0,
+                0
             )
         }
 
-        val change = changeOf(before = base, after = theirs)
+        val change = changeOf(base, theirs)
 
-        val edit = changeOf(before = base, after = mine)
+        val edit = changeOf(base, mine)
 
         // Changes that only touch are a clash too: a word typed right after a rewritten link would join the new link.
         val shift = when {
@@ -35,11 +35,11 @@ object CarriedEdit {
         val end = change.end + shift
 
         return TextEdit(
-            start = start,
-            end = end,
-            replacement = change.replacement,
-            selectionStart = start + change.replacement.length,
-            selectionEnd = start + change.replacement.length
+            start,
+            end,
+            change.replacement,
+            start + change.replacement.length,
+            start + change.replacement.length
         )
     }
 
@@ -48,7 +48,7 @@ object CarriedEdit {
      * it, it moves with the text; inside it, it goes to the end of the new part.
      */
     fun offsetAfter(offset: Int, before: String, after: String): Int {
-        val change = changeOf(before = before, after = after)
+        val change = changeOf(before, after)
 
         return when {
             offset <= change.start -> offset
@@ -65,19 +65,19 @@ object CarriedEdit {
     )
 
     private fun changeOf(before: String, after: String): Change {
-        val prefix = before.commonPrefixWith(other = after).length
+        val prefix = before.commonPrefixWith(after).length
 
         val suffix = before
             .substring(startIndex = prefix)
-            .commonSuffixWith(other = after.substring(startIndex = prefix))
+            .commonSuffixWith(after.substring(prefix))
             .length
 
         return Change(
-            start = prefix,
-            end = before.length - suffix,
-            replacement = after.substring(
-                startIndex = prefix,
-                endIndex = after.length - suffix
+            prefix,
+            before.length - suffix,
+            after.substring(
+                prefix,
+                after.length - suffix
             )
         )
     }

@@ -27,7 +27,7 @@ internal class EvalTrace(private val engine: LlmEngine) {
             options: GenerationOptions
         ): Flow<String> {
             val prompt = messages.last().text
-            val task = taskOf(prompt = prompt) ?: return engine.generate(messages, options)
+            val task = taskOf(prompt) ?: return engine.generate(messages, options)
             val written = StringBuilder()
 
             return engine
@@ -35,9 +35,9 @@ internal class EvalTrace(private val engine: LlmEngine) {
                 .onEach { written.append(it) }
                 .onCompletion {
                     callsOf(task = task) += TracedCall(
-                        role = roleOf(system = messages.first().text),
-                        prompt = prompt,
-                        written = written.toString()
+                        roleOf(messages.first().text),
+                        prompt,
+                        written.toString()
                     )
                 }
         }
@@ -54,33 +54,33 @@ internal class EvalTrace(private val engine: LlmEngine) {
     /** The frame built for [task], or null when it had none. */
     fun frameOf(task: String): TaskFrame? = frames[task]
 
-    fun of(task: String): List<TracedCall> = synchronized(callsOf(task = task)) {
-        callsOf(task = task).toList()
+    fun of(task: String): List<TracedCall> = synchronized(callsOf(task)) {
+        callsOf(task).toList()
     }
 
     /** The last prompt of the task's steps: what it had found when it ended. */
-    fun lastPrompt(task: String): String? = of(task = task).lastOrNull {
-        it.role != TracedCall.Role.ROUTE
-    }?.prompt
+    fun lastPrompt(task: String): String? = of(task = task)
+        .lastOrNull {
+            it.role != TracedCall.Role.ROUTE
+        }?.prompt
 
     private fun callsOf(task: String): MutableList<TracedCall> = calls
         .getOrPut(task) { Collections.synchronizedList(mutableListOf()) }
 
-    private fun taskOf(prompt: String): String? =
-        (TASK.find(input = prompt) ?: REQUEST.find(input = prompt))?.groupValues?.get(1)
+    private fun taskOf(prompt: String): String? = (TASK.find(prompt) ?: REQUEST.find(prompt))?.groupValues?.get(1)
 
     private fun roleOf(system: String): TracedCall.Role = when {
-        system.startsWith(prefix = ROUTER) -> TracedCall.Role.ROUTE
-        system.startsWith(prefix = LOOP) -> TracedCall.Role.STEP
+        system.startsWith(ROUTER) -> TracedCall.Role.ROUTE
+        system.startsWith(LOOP) -> TracedCall.Role.STEP
         system in FRAME_PROMPTS -> TracedCall.Role.FRAME
         else -> TracedCall.Role.OTHER
     }
 
     private companion object {
-        val TASK = Regex(pattern = "Task: (.+)")
+        val TASK = Regex("Task: (.+)")
 
         // The frame's questions write the request after the memory and the notes, so it is found on any line.
-        val REQUEST = Regex(pattern = "^Request: (.+)$", option = RegexOption.MULTILINE)
+        val REQUEST = Regex("^Request: (.+)$", RegexOption.MULTILINE)
 
         val FRAME_PROMPTS = setOf(
             FramePrompts.COUNT,
@@ -106,8 +106,8 @@ internal class TracedCall(
     val isCut: Boolean
         get() =
             role != Role.OTHER &&
-                written.trimStart().startsWith(prefix = "{") &&
-                !written.trimEnd().endsWith(suffix = "}")
+                written.trimStart().startsWith("{") &&
+                !written.trimEnd().endsWith("}")
 
     /** What the tools and the loop gave back so far, one part a call; empty for a call that is not a step. */
     val results: List<String>

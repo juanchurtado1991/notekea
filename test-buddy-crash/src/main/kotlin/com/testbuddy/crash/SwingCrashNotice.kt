@@ -14,7 +14,7 @@ internal class SwingCrashNotice(private val config: CrashConfig) {
             crash.path?.let {
                 texts.saved + "\n" + it
             } ?: texts.notSaved
-            )
+        )
 
         val options = listOfNotNull(
             texts.copy,
@@ -36,11 +36,11 @@ internal class SwingCrashNotice(private val config: CrashConfig) {
 
             when (options.getOrNull(choice)) {
                 texts.copy -> {
-                    CrashActions.copy(text = crash.text)
+                    CrashActions.copy(crash.text)
                 }
 
                 texts.report -> {
-                    config.issueFormUrl?.let { CrashActions.report(text = crash.text, url = it) }
+                    config.issueFormUrl?.let { CrashActions.report(crash.text, it) }
                 }
 
                 else -> {

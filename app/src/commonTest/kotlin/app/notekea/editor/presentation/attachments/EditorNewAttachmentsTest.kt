@@ -38,47 +38,46 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
     fun `text pasted with windows line breaks goes in with plain ones, so a windows note saves them once`() =
         runAttachmentsTest {
-            open(text = "Intro\r\n")
+            open("Intro\r\n")
 
-            viewModel.buffer.edit { selection = TextRange(index = length) }
+            viewModel.buffer.edit { selection = TextRange(length) }
 
             fixture.clipboard.text = "One\r\nTwo\r\n"
 
-            send(intent = EditorIntent.OnPaste)
-            send(intent = EditorIntent.OnSaveShortcut)
+            send(EditorIntent.OnPaste)
+            send(EditorIntent.OnSaveShortcut)
 
             assertEquals(
-                expected = "Intro\nOne\nTwo\n",
-                actual = viewModel.buffer.text.toString()
+                "Intro\nOne\nTwo\n",
+                viewModel.buffer.text.toString()
             )
 
             assertEquals(
-                expected = "Intro\r\nOne\r\nTwo\r\n",
-                actual = fixture.store.texts[NOTE]
+                "Intro\r\nOne\r\nTwo\r\n",
+                fixture.store.texts[NOTE]
             )
         }
 
     @Test
     fun `a pasted image is saved as Obsidian names it and embedded on its own line, pasted text goes in as text`() =
         runAttachmentsTest {
-            open(text = "Intro")
+            open("Intro")
 
-            viewModel.buffer.edit { selection = TextRange(index = length) }
+            viewModel.buffer.edit { selection = TextRange(length) }
 
             fixture.clipboard.image = png
-            send(intent = EditorIntent.OnPaste)
+            send(EditorIntent.OnPaste)
             fixture.clipboard.image = null
             fixture.clipboard.text = "More"
-            send(intent = EditorIntent.OnPaste)
+            send(EditorIntent.OnPaste)
 
             assertEquals(
-                expected = "Intro\n\n![[Pasted image 20261026143005.png|1]]\n\nMore",
-                actual = viewModel.buffer.text.toString()
+                "Intro\n\n![[Pasted image 20261026143005.png|1]]\n\nMore",
+                viewModel.buffer.text.toString()
             )
 
             assertEquals(
-                expected = true,
-                actual =
+                true,
                 RelativePath(value = "attachments/Pasted image 20261026143005.png") in
                     fixture.attachmentStore.contents
             )
@@ -90,118 +89,117 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
         runAttachmentsTest {
             fixture.youTube.titles["dQw4w9WgXcQ"] = "Cómo hacer [arepas]"
             fixture.youTube.pictures["dQw4w9WgXcQ"] = png
-            open(text = "Intro")
-            viewModel.buffer.edit { selection = TextRange(index = length) }
+            open("Intro")
+            viewModel.buffer.edit { selection = TextRange(length) }
 
             fixture.clipboard.text = "  https://youtu.be/dQw4w9WgXcQ \n"
-            send(intent = EditorIntent.OnPaste)
+            send(EditorIntent.OnPaste)
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     "Intro\n\n![Cómo hacer  arepas](https://youtu.be/dQw4w9WgXcQ)\n\n",
                     listOf("dQw4w9WgXcQ"),
                     true
                 ),
-                actual = listOf(
+                listOf(
                     viewModel.buffer.text.toString(),
                     fixture.youTube.fetched,
-                    viewModel.state.value.attachments.single().image != null
+                    viewModel.state.value.attachments
+                        .single()
+                        .image != null
                 )
             )
         }
 
     @Test
-    fun `a new image gets a width to see and change, at most 400, and other files none`() =
-        runAttachmentsTest {
-            open(text = "")
-            fixture.clipboard.image = Base64.decode(source = WIDE_PNG_BASE64)
-            send(intent = EditorIntent.OnPaste)
+    fun `a new image gets a width to see and change, at most 400, and other files none`() = runAttachmentsTest {
+        open("")
+        fixture.clipboard.image = Base64.decode(WIDE_PNG_BASE64)
+        send(EditorIntent.OnPaste)
 
-            assertEquals(
-                expected = "![[Pasted image 20261026143005.png|400]]\n\n",
-                actual = viewModel.buffer.text.toString()
-            )
-        }
-
-    @Test
-    fun `an image the clipboard cannot give is explained, and nothing is pasted`() =
-        runAttachmentsTest {
-            open(text = "Intro")
-            fixture.clipboard.text = "stale text"
-            fixture.clipboard.imageError = NotesError.ClipboardToolMissing(tool = "wl-clipboard")
-
-            send(intent = EditorIntent.OnPaste)
-
-            assertEquals(
-                expected = "Intro" to NotesError.ClipboardToolMissing(tool = "wl-clipboard"),
-                actual = viewModel.buffer.text.toString() to viewModel.state.value.actionError
-            )
-        }
+        assertEquals(
+            "![[Pasted image 20261026143005.png|400]]\n\n",
+            viewModel.buffer.text.toString()
+        )
+    }
 
     @Test
-    fun `dropped and picked files are copied in and embedded, a cancelled pick changes nothing`() =
-        runAttachmentsTest {
-            open(text = "")
-            fixture.attachmentStore.outside[OUTSIDE] = PDF
+    fun `an image the clipboard cannot give is explained, and nothing is pasted`() = runAttachmentsTest {
+        open("Intro")
+        fixture.clipboard.text = "stale text"
+        fixture.clipboard.imageError = NotesError.ClipboardToolMissing("wl-clipboard")
 
-            send(
-                intent = EditorIntent.OnFilesDrop(
-                    paths = listOf(OUTSIDE, "$VAULT/attachments/plate.png")
-                )
+        send(EditorIntent.OnPaste)
+
+        assertEquals(
+            "Intro" to NotesError.ClipboardToolMissing("wl-clipboard"),
+            viewModel.buffer.text.toString() to viewModel.state.value.actionError
+        )
+    }
+
+    @Test
+    fun `dropped and picked files are copied in and embedded, a cancelled pick changes nothing`() = runAttachmentsTest {
+        open("")
+        fixture.attachmentStore.outside[OUTSIDE] = PDF
+
+        send(
+            EditorIntent.OnFilesDrop(
+                listOf(OUTSIDE, "$VAULT/attachments/plate.png")
             )
+        )
 
-            send(intent = EditorIntent.OnAttachmentPick)
-            fixture.picker.picked = OUTSIDE
+        send(EditorIntent.OnAttachmentPick)
+        fixture.picker.picked = OUTSIDE
 
-            viewModel.buffer.edit { selection = TextRange(index = length) }
+        viewModel.buffer.edit { selection = TextRange(length) }
 
-            send(intent = EditorIntent.OnAttachmentPick)
+        send(EditorIntent.OnAttachmentPick)
 
-            assertEquals(
-                expected = "![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n",
-                actual = viewModel.buffer.text.toString()
-            )
-        }
+        assertEquals(
+            "![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n",
+            viewModel.buffer.text.toString()
+        )
+    }
 
     // The developer's request of 2026-11-11 (#141): a video over GitHub's 100 MB is made smaller before it is attached.
     @Test
     fun `a video over 100 MB is attached as its smaller copy, a failed or cancelled one is not attached`() =
         runAttachmentsTest {
-            open(text = "")
+            open("")
             fixture.attachmentStore.outside[BIG_VIDEO] = PDF
             fixture.attachmentStore.outside[SMALL_COPY] = PDF
             fixture.videos.sizes[BIG_VIDEO] = 300_000_000L
 
             fixture.videos.steps = listOf(
-                CompressStep.Downloading(fraction = 1f),
-                CompressStep.Compressing(fraction = 0.5f),
-                CompressStep.Done(path = SMALL_COPY)
+                CompressStep.Downloading(1f),
+                CompressStep.Compressing(0.5f),
+                CompressStep.Done(SMALL_COPY)
             )
 
-            send(intent = EditorIntent.OnFilesDrop(paths = listOf(BIG_VIDEO)))
+            send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
 
             val attached = viewModel.buffer.text.toString()
 
-            fixture.videos.steps = listOf(CompressStep.Failed(error = CompressError.Failed))
-            send(intent = EditorIntent.OnFilesDrop(paths = listOf(BIG_VIDEO)))
+            fixture.videos.steps = listOf(CompressStep.Failed(CompressError.Failed))
+            send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
             val failed = viewModel.state.value.compressError
 
-            fixture.videos.steps = listOf(CompressStep.Compressing(fraction = 0.1f))
+            fixture.videos.steps = listOf(CompressStep.Compressing(0.1f))
             fixture.videos.isStuck = true
-            send(intent = EditorIntent.OnFilesDrop(paths = listOf(BIG_VIDEO)))
+            send(EditorIntent.OnFilesDrop(listOf(BIG_VIDEO)))
             val shown = viewModel.state.value.videoCompression
-            send(intent = EditorIntent.OnVideoCompressionCancel)
+            send(EditorIntent.OnVideoCompressionCancel)
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     "![[trip.mp4]]\n\n",
                     listOf(SMALL_COPY),
                     CompressError.Failed,
-                    VideoCompression(name = "trip.mov", fraction = 0.1f),
+                    VideoCompression("trip.mov", fraction = 0.1f),
                     null,
                     "![[trip.mp4]]\n\n"
                 ),
-                actual = listOf(
+                listOf(
                     attached,
                     fixture.videos.discarded,
                     failed,
@@ -215,18 +213,18 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
     fun `a file Notekea does not show opens with the system's app, and a failure is shown until dismissed`() =
         runAttachmentsTest {
-            open(text = "![[menu.zip]]")
-            val menu = RelativePath(value = "Recipes/menu.zip")
+            open("![[menu.zip]]")
+            val menu = RelativePath("Recipes/menu.zip")
 
-            send(intent = EditorIntent.OnAttachmentOpen(path = menu))
-            fixture.opener.failure = NotesError.OpenFailed(path = menu.value)
-            send(intent = EditorIntent.OnAttachmentOpen(path = menu))
+            send(EditorIntent.OnAttachmentOpen(menu))
+            fixture.opener.failure = NotesError.OpenFailed(menu.value)
+            send(EditorIntent.OnAttachmentOpen(menu))
             val error = viewModel.state.value.actionError
-            send(intent = EditorIntent.OnActionErrorDismiss)
+            send(EditorIntent.OnActionErrorDismiss)
 
             assertEquals(
-                expected = Triple(listOf(menu), NotesError.OpenFailed(path = menu.value), null),
-                actual = Triple(
+                Triple(listOf(menu), NotesError.OpenFailed(menu.value), null),
+                Triple(
                     fixture.opener.opened.toList(),
                     error,
                     viewModel.state.value.actionError
@@ -236,49 +234,50 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
     // The developer's smoke of 2026-11-13: a PDF's chip opened its app, and a video played inside the note.
     @Test
-    fun `a PDF and a video clicked in a note open in a tab of Notekea, not with their app`() =
-        runAttachmentsTest {
-            open(text = "![[menu.pdf]]")
-            val effects = mutableListOf<EditorEffect>()
+    fun `a PDF and a video clicked in a note open in a tab of Notekea, not with their app`() = runAttachmentsTest {
+        open("![[menu.pdf]]")
+        val effects = mutableListOf<EditorEffect>()
 
-            val collecting = launch {
-                viewModel.effects.collect { effects += it }
-            }
-
-            val menu = RelativePath(value = "Recipes/menu.pdf")
-            val trip = RelativePath(value = "attachments/trip.mp4")
-            send(intent = EditorIntent.OnAttachmentOpen(path = menu))
-            send(intent = EditorIntent.OnAttachmentOpen(path = trip))
-            collecting.cancel()
-
-            assertEquals(
-                expected = listOf<Any>(
-                    EditorEffect.OpenFile(path = menu),
-                    EditorEffect.OpenFile(path = trip),
-                    emptyList<RelativePath>()
-                ),
-                actual = effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(
-                    fixture.opener.opened.toList()
-                )
-            )
+        val collecting = launch {
+            viewModel.effects.collect { effects += it }
         }
+
+        val menu = RelativePath("Recipes/menu.pdf")
+        val trip = RelativePath("attachments/trip.mp4")
+        send(EditorIntent.OnAttachmentOpen(menu))
+        send(EditorIntent.OnAttachmentOpen(trip))
+        collecting.cancel()
+
+        assertEquals(
+            listOf<Any>(
+                EditorEffect.OpenFile(menu),
+                EditorEffect.OpenFile(trip),
+                emptyList<RelativePath>()
+            ),
+            effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(
+                fixture.opener.opened.toList()
+            )
+        )
+    }
 
     @Test
     fun `locate takes the missing embed's place with the chosen file, copied in and keeping its width`() =
         runAttachmentsTest {
-            open(text = "Before ![[gone.png|250]] after")
+            open("Before ![[gone.png|250]] after")
             fixture.attachmentStore.outside["/home/ana/Pictures/found.png"] = png
             fixture.picker.picked = "/home/ana/Pictures/found.png"
 
             send(
-                intent = EditorIntent.OnAttachmentLocate(
-                    embed = viewModel.state.value.attachments.single().embed
+                EditorIntent.OnAttachmentLocate(
+                    viewModel.state.value.attachments
+                        .single()
+                        .embed
                 )
             )
 
             assertEquals(
-                expected = "Before ![[found.png|250]] after",
-                actual = viewModel.buffer.text.toString()
+                "Before ![[found.png|250]] after",
+                viewModel.buffer.text.toString()
             )
         }
 }

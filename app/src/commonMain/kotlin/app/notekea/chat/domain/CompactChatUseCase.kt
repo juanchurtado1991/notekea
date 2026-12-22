@@ -21,36 +21,35 @@ class CompactChatUseCase(private val llmEngine: LlmEngine) {
         // Only what fits the model: the summary so far and the latest exchanges. A long chat from an earlier session
         // would overflow it, fail, and be tried again after every reply.
         val lines = exchanges.map {
-            "Person: ${it.question.take(n = REPLY_CHARS)}\nAssistant: ${it.reply.take(n = REPLY_CHARS)}\n\n"
+            "Person: ${it.question.take(REPLY_CHARS)}\nAssistant: ${it.reply.take(REPLY_CHARS)}\n\n"
         }
 
         val said = lines
             .asReversed()
             .runningFold(initial = "") { kept, exchange ->
                 exchange + kept
-            }
-            .takeWhile { it.length <= MAX_INPUT_CHARS }
+            }.takeWhile { it.length <= MAX_INPUT_CHARS }
             .last()
 
         val conversation = summary?.let { "Summary so far: $it\n\n$said" } ?: said
 
         val written = try {
             ReplyText.of(
-                llmEngine = llmEngine,
-                messages = listOf(
-                    ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+                llmEngine,
+                listOf(
+                    ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
                     ChatMessage(
-                        role = ChatRole.USER,
-                        text = conversation.trim()
+                        ChatRole.USER,
+                        conversation.trim()
                     )
                 ),
-                options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
+                GenerationOptions(MAX_TOKENS, 0f)
             )
         } catch (exception: LlmException) {
-            return Outcome.Failure(error = exception.error)
+            return Outcome.Failure(exception.error)
         }
 
-        return Outcome.Success(value = written.trim())
+        return Outcome.Success(written.trim())
     }
 
     private companion object {

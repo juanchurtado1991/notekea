@@ -11,8 +11,8 @@ internal object LineDiff {
     )
 
     fun of(old: String, new: String): Change {
-        val oldWords = wordsOf(text = old)
-        val newWords = wordsOf(text = new)
+        val oldWords = wordsOf(old)
+        val newWords = wordsOf(new)
 
         val start = oldWords
             .zip(newWords)
@@ -29,23 +29,23 @@ internal object LineDiff {
             .size
 
         return Change(
-            old = rangeOf(text = old, words = oldWords, start = start, end = end),
-            new = rangeOf(text = new, words = newWords, start = start, end = end)
+            rangeOf(old, oldWords, start, end),
+            rangeOf(new, newWords, start, end)
         )
     }
 
-    private val WORD = Regex(pattern = "\\S+")
+    private val WORD = Regex("\\S+")
 
-    private fun wordsOf(text: String): List<MatchResult> = WORD.findAll(input = text).toList()
+    private fun wordsOf(text: String): List<MatchResult> = WORD.findAll(text).toList()
 
     // The characters from the first changed word's start to the last one's end; empty where none changed.
     private fun rangeOf(text: String, words: List<MatchResult>, start: Int, end: Int): IntRange {
         val changed = words.subList(
-            fromIndex = start,
-            toIndex = words.size - end
+            start,
+            words.size - end
         )
 
-        val at = words.getOrNull(index = start)?.range?.first ?: text.length
+        val at = words.getOrNull(start)?.range?.first ?: text.length
 
         if (changed.isEmpty()) return at until at
 

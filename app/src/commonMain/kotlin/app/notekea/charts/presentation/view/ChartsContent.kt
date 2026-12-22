@@ -55,34 +55,34 @@ fun ChartsContent(
     val isEmpty = state.paths.isEmpty() && !state.isLoading
 
     Column(
-        modifier = modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingXl),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+        modifier.fillMaxSize().padding(NotekeaDimensions.SpacingXl),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingL)
     ) {
         if (isEmpty) {
             Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                Modifier.fillMaxSize(),
+                Alignment.Center
             ) {
                 EmptyState(
-                    title = stringResource(resource = Res.string.charts_empty_title),
-                    message = stringResource(resource = Res.string.charts_empty_message),
+                    stringResource(Res.string.charts_empty_title),
+                    stringResource(Res.string.charts_empty_message),
                     action = {
                         NotekeaButton(
-                            text = stringResource(resource = Res.string.charts_new),
-                            onClick = onCreate
+                            stringResource(Res.string.charts_new),
+                            onCreate
                         )
                     }
                 )
             }
         } else {
             Header(
-                count = state.paths.size,
-                find = state.find,
-                onFind = onFind,
-                onCreate = onCreate
+                state.paths.size,
+                state.find,
+                onFind,
+                onCreate
             )
 
-            ChartsGrid(state = state, actions = actions)
+            ChartsGrid(state, actions)
         }
     }
 }
@@ -90,32 +90,32 @@ fun ChartsContent(
 @Composable
 private fun Header(count: Int, find: String, onFind: (String) -> Unit, onCreate: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(weight = 1f)) {
+        Column(Modifier.weight(1f)) {
             Text(
-                text = stringResource(resource = Res.string.charts_title),
+                stringResource(Res.string.charts_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = pluralStringResource(Res.plurals.charts_count, count, count),
+                pluralStringResource(Res.plurals.charts_count, count, count),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
         NotekeaTextField(
-            value = find,
-            onValueChange = onFind,
-            modifier = Modifier.width(width = FIND_WIDTH_DP.dp),
-            placeholder = stringResource(resource = Res.string.charts_find)
+            find,
+            onFind,
+            Modifier.width(FIND_WIDTH_DP.dp),
+            stringResource(Res.string.charts_find)
         )
 
-        NotekeaButton(text = stringResource(resource = Res.string.charts_new), onClick = onCreate)
+        NotekeaButton(stringResource(Res.string.charts_new), onCreate)
     }
 }
 
@@ -126,7 +126,7 @@ private fun ChartsGrid(state: ChartsState, actions: ChartCardActions) {
 
     if (isNoneFound) {
         Text(
-            text = stringResource(resource = Res.string.charts_found_none, state.find.trim()),
+            stringResource(resource = Res.string.charts_found_none, state.find.trim()),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -135,17 +135,17 @@ private fun ChartsGrid(state: ChartsState, actions: ChartCardActions) {
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = CARD_MIN_DP.dp),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXl)
+        GridCells.Adaptive(CARD_MIN_DP.dp),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL),
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXl)
     ) {
         items(
-            items = found,
-            key = { it.value },
+            found,
+            { it.value },
             contentType = { CHART_CARD }
         ) { path ->
             ChartCard(
-                path = path,
+                path,
                 chart = state.listed[path],
                 usedBy = state.usedBy[path].orEmpty().size,
                 actions = actions
@@ -157,18 +157,18 @@ private fun ChartsGrid(state: ChartsState, actions: ChartCardActions) {
 @Preview
 @Composable
 private fun ChartsContentPreview() {
-    val path = RelativePath(value = "charts/Orders.canvas")
+    val path = RelativePath("charts/Orders.canvas")
 
     NotekeaPreviewThemes {
         ChartsContent(
-            state = ChartsState(
-                paths = listOf(path),
-                listed = mapOf(path to ChartSamples.ORDERS),
+            ChartsState(
+                listOf(path),
+                mapOf(path to ChartSamples.ORDERS),
                 isLoading = false
             ),
-            onCreate = {},
-            onFind = {},
-            actions = ChartCardActions()
+            {},
+            {},
+            ChartCardActions()
         )
     }
 }

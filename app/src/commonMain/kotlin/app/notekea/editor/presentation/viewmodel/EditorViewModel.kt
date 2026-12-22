@@ -50,41 +50,40 @@ class EditorViewModel(
     noteInfoTools: NoteInfoTools,
     keepUnsavedText: KeepUnsavedTextUseCase,
     handCards: HandCards
-) : BaseViewModel<EditorState, EditorIntent, EditorEffect>(initialState = EditorState()) {
+) : BaseViewModel<EditorState, EditorIntent, EditorEffect>(EditorState()) {
     /** The body of the open note, edited in place by the text field. */
     val buffer = TextFieldState()
 
     private val host = object :
         EditorHost,
-        ViewModelHost<EditorState, EditorEffect> by hostOf(onError = ::showUnexpectedError) {
+        ViewModelHost<EditorState, EditorEffect> by hostOf(::showUnexpectedError) {
         override val buffer: TextFieldState get() = this@EditorViewModel.buffer
     }
-    private val find = EditorFind(host = host)
-    private val textEdits = EditorTextEdits(host = host)
+    private val find = EditorFind(host)
+    private val textEdits = EditorTextEdits(host)
     private val dates = EditorDates(propertyTools.localCalendar, propertyTools.clock)
     private val noteInfo = EditorNoteInfo(host, vaultPath, noteInfoTools, dates)
     private val videos: EditorVideos = EditorVideos(host, attachmentTools, textEdits) {
         readings.readAgain()
     }
-    private val files: EditorFiles =
-        EditorFiles(host, vaultPath, attachmentTools, textEdits, videos, ::dismissPicker)
+    private val files: EditorFiles = EditorFiles(host, vaultPath, attachmentTools, textEdits, videos, ::dismissPicker)
     private val readings: EditorReadings = EditorReadings(
-        host = host,
-        noteInfo = noteInfo,
-        files = files
+        host,
+        noteInfo,
+        files
     )
     private val saving = EditorSaving(
-        host = host,
-        vaultPath = vaultPath,
-        saveNote = saveNote,
-        noteInfo = noteInfo,
-        dates = dates,
-        onBehind = ::saveAgainSoon
+        host,
+        vaultPath,
+        saveNote,
+        noteInfo,
+        dates,
+        ::saveAgainSoon
     )
     private val unsaved = EditorUnsaved(
-        host = host,
-        vaultPath = vaultPath,
-        keepUnsavedText = keepUnsavedText
+        host,
+        vaultPath,
+        keepUnsavedText
     )
     private val properties = EditorProperties(host, saving, dates, propertyTools.preferences)
     private val disk = EditorDisk(
@@ -95,36 +94,35 @@ class EditorViewModel(
         saving,
         properties::hasPendingSource
     ) { autosaveJob?.cancel() }
-    private val renaming =
-        EditorRenaming(host, vaultPath, renameAndUpdateLinks, saving, disk, ::saveNow)
+    private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, saving, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
-    private val focus = EditorFocus(host = host, textEdits = textEdits)
+    private val focus = EditorFocus(host, textEdits)
     private val pieces = EditorPieces(host, textEdits, videos)
-    private val cards = EditorCards(host = host, textEdits = textEdits, handCards = handCards)
+    private val cards = EditorCards(host, textEdits, handCards)
 
     private var autosaveJob: Job? = null
 
     init {
-        launchGuarded(onError = ::showUnexpectedError) { properties.watchPreferences() }
-        launchGuarded(onError = ::showUnexpectedError) { readings.readOnPause() }
+        launchGuarded(::showUnexpectedError) { properties.watchPreferences() }
+        launchGuarded(::showUnexpectedError) { readings.readOnPause() }
 
-        launchGuarded(onError = ::showUnexpectedError) {
+        launchGuarded(::showUnexpectedError) {
             snapshotFlow { buffer.text.toString() }
-                .collect { onBufferChanged(body = it) }
+                .collect { onBufferChanged(it) }
         }
     }
 
     override fun handleIntent(intent: EditorIntent) {
         when (intent) {
-            is EditorIntent.Edit -> onEditIntent(intent = intent)
-            is EditorIntent.Card -> cards.on(intent = intent)
-            is EditorIntent.Piece -> pieces.on(intent = intent)
-            is EditorIntent.Find -> onFindIntent(intent = intent)
-            is EditorIntent.Note -> onNoteIntent(intent = intent)
-            is EditorIntent.Navigation -> onNavigationIntent(intent = intent)
-            is EditorIntent.Attachment -> files.onIntent(intent = intent)
-            is EditorIntent.ChartPicking -> files.onChart(intent = intent)
-            is PropertyIntent -> properties.onIntent(intent = intent)
+            is EditorIntent.Edit -> onEditIntent(intent)
+            is EditorIntent.Card -> cards.on(intent)
+            is EditorIntent.Piece -> pieces.on(intent)
+            is EditorIntent.Find -> onFindIntent(intent)
+            is EditorIntent.Note -> onNoteIntent(intent)
+            is EditorIntent.Navigation -> onNavigationIntent(intent)
+            is EditorIntent.Attachment -> files.onIntent(intent)
+            is EditorIntent.ChartPicking -> files.onChart(intent)
+            is PropertyIntent -> properties.onIntent(intent)
         }
     }
 
@@ -132,7 +130,7 @@ class EditorViewModel(
     private fun onEditIntent(intent: EditorIntent.Edit) {
         when (intent) {
             is EditorIntent.OnTaskToggle -> {
-                textEdits.toggleTask(stateIndex = intent.stateIndex)
+                textEdits.toggleTask(intent.stateIndex)
             }
 
             EditorIntent.OnTaskToggleShortcut -> {
@@ -140,11 +138,11 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFormat -> {
-                textEdits.format(action = intent.action)
+                textEdits.format(intent.action)
             }
 
             is EditorIntent.OnNotePicked -> {
-                pieces.takeNote(note = intent.link)
+                pieces.takeNote(intent.link)
             }
 
             EditorIntent.OnPickerDismissed -> {
@@ -152,23 +150,23 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnListKey -> {
-                textEdits.editList(action = intent.action)
+                textEdits.editList(intent.action)
             }
 
             is EditorIntent.OnTableEdit -> {
-                textEdits.editTable(action = intent.action)
+                textEdits.editTable(intent.action)
             }
 
             EditorIntent.OnNoteLinkRequest -> {
                 textEdits.requestPicker(
-                    effect = EditorEffect.RequestNoteLink,
-                    purpose = PickerPurpose.NOTE_LINK
+                    EditorEffect.RequestNoteLink,
+                    PickerPurpose.NOTE_LINK
                 )
             }
 
             EditorIntent.OnTagRequest -> {
                 textEdits.requestPicker(
-                    effect = EditorEffect.RequestTag(query = textEdits.selectedForTag())
+                    EditorEffect.RequestTag(textEdits.selectedForTag())
                 )
             }
 
@@ -177,7 +175,7 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnTemplateInsert -> {
-                saving.runSave { templates.insert(template = intent.template) }
+                saving.runSave { templates.insert(intent.template) }
             }
         }
     }
@@ -190,7 +188,7 @@ class EditorViewModel(
             }
 
             EditorIntent.OnFindNext -> {
-                find.moveToMatch(step = 1)
+                find.moveToMatch(1)
             }
 
             EditorIntent.OnFindOpen -> {
@@ -203,11 +201,11 @@ class EditorViewModel(
             }
 
             EditorIntent.OnFindPrevious -> {
-                find.moveToMatch(step = -1)
+                find.moveToMatch(-1)
             }
 
             is EditorIntent.OnFindQueryChange -> {
-                find.search(query = intent.query)
+                find.search(intent.query)
             }
         }
     }
@@ -216,11 +214,11 @@ class EditorViewModel(
     private fun onNoteIntent(intent: EditorIntent.Note) {
         when (intent) {
             is EditorIntent.OnOpen -> {
-                saving.runSave { open(path = intent.path) }
+                saving.runSave { open(intent.path) }
             }
 
             EditorIntent.OnRetryOpen -> {
-                saving.runSave { open(path = state.value.notePath, isRetry = true) }
+                saving.runSave { open(state.value.notePath, true) }
             }
 
             EditorIntent.OnFlushRequest -> {
@@ -258,17 +256,17 @@ class EditorViewModel(
             is EditorIntent.OnNoteMoved -> {
                 // After a save to the old path still running, whose failure would mark the note deleted at its new
                 // one and block every later save.
-                saving.runSave { disk.moveTo(path = intent.path) }
+                saving.runSave { disk.moveTo(intent.path) }
             }
 
             is EditorIntent.OnNoteRewritten -> {
                 saving.runSave {
-                    disk.followRewrite(path = intent.path, original = intent.original)
+                    disk.followRewrite(intent.path, intent.original)
                 }
             }
 
             is EditorIntent.OnTitleCommit -> {
-                saving.runSave { renaming.rename(name = intent.name) }
+                saving.runSave { renaming.rename(intent.name) }
             }
 
             EditorIntent.OnTitleErrorDismiss -> {
@@ -285,19 +283,19 @@ class EditorViewModel(
     private fun onNavigationIntent(intent: EditorIntent.Navigation) {
         when (intent) {
             is EditorIntent.OnLinkClick -> {
-                openLink(link = intent.link, inBackground = intent.inBackground)
+                openLink(intent.link, intent.inBackground)
             }
 
             is EditorIntent.OnTagClick -> {
-                emit(effect = EditorEffect.SearchTag(tag = intent.tag))
+                emit(EditorEffect.SearchTag(intent.tag))
             }
 
             is EditorIntent.OnFocusRequest -> {
-                focus.request(path = intent.path)
+                focus.request(intent.path)
             }
 
             EditorIntent.OnBookmarkToggle -> {
-                state.value.notePath?.let { emit(effect = EditorEffect.ToggleBookmark(it)) }
+                state.value.notePath?.let { emit(EditorEffect.ToggleBookmark(it)) }
             }
 
             EditorIntent.OnFolderReveal -> {
@@ -305,19 +303,19 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnHeadingClick -> {
-                focus.revealHeading(index = intent.index)
+                focus.revealHeading(intent.index)
             }
 
             is EditorIntent.OnRevealRequest -> {
                 focus.reveal(
-                    path = intent.path,
-                    range = intent.range,
-                    isShownOnly = intent.isShownOnly
+                    intent.path,
+                    intent.range,
+                    intent.isShownOnly
                 )
             }
 
             is EditorIntent.OnDayStep -> {
-                emit(effect = EditorEffect.DayStep(step = intent.step))
+                emit(EditorEffect.DayStep(intent.step))
             }
         }
     }
@@ -328,8 +326,8 @@ class EditorViewModel(
      */
     private fun dismissPicker() {
         if (pieces.resumeDialog()) return
-        textEdits.releasePickerSelection(isCancelled = true)
-        focus.request(path = null)
+        textEdits.releasePickerSelection(true)
+        focus.request(null)
     }
 
     /** Asks the panes around the editor to open the note a link leads to, from the open note. */
@@ -337,24 +335,26 @@ class EditorViewModel(
         val source = state.value.notePath ?: return
 
         emit(
-            effect = EditorEffect.OpenLink(
+            EditorEffect.OpenLink(
                 source,
-                target = link.target,
-                kind = link.kind,
-                inBackground = inBackground
+                link.target,
+                link.kind,
+                inBackground
             )
         )
     }
 
     /** The note's folder above the title: the window shows it in the tree. */
     private fun revealFolder() {
-        val folder = state.value.notePath?.parent?.takeUnless { it.isRoot } ?: return
-        emit(effect = EditorEffect.RevealFolder(path = folder))
+        val folder = state.value.notePath
+            ?.parent
+            ?.takeUnless { it.isRoot } ?: return
+        emit(EditorEffect.RevealFolder(folder))
     }
 
     private fun onBufferChanged(body: String) {
         state.value.find?.let {
-            find.updateMatches(query = it.query, body = body, keepCurrent = true)
+            find.updateMatches(it.query, body, true)
         }
 
         val document = saving.opened ?: return
@@ -385,8 +385,8 @@ class EditorViewModel(
     private fun scheduleAutosave() {
         autosaveJob?.cancel()
 
-        autosaveJob = launchGuarded(onError = ::showUnexpectedError) {
-            delay(duration = AUTOSAVE_DELAY)
+        autosaveJob = launchGuarded(::showUnexpectedError) {
+            delay(AUTOSAVE_DELAY)
             // From here the save runs to its end: a keystroke during the write schedules the next autosave instead of
             // cancelling this one, which would stop it at the disk with nothing written.
             autosaveJob = null
@@ -401,38 +401,38 @@ class EditorViewModel(
         keepWhatWasNotSaved()
         disk.stop()
         saving.forget()
-        focus.leave(path = path)
+        focus.leave(path)
 
         reduce {
             EditorState(
-                notePath = path,
-                isLoading = path != null
+                path,
+                path != null
             )
         }
 
         // A note that fails to open must not keep the text of the note before it.
-        saving.replaceBuffer(body = "", isNewNote = true)
+        saving.replaceBuffer("", true)
 
         if (path == null) return
 
-        when (val outcome = disk.read(path = path)) {
+        when (val outcome = disk.read(path)) {
             is Outcome.Failure -> {
                 reduce { it.copy(isLoading = false, loadError = outcome.error) }
             }
 
             is Outcome.Success -> {
-                saving.show(document = outcome.value, isNewNote = true)
+                saving.show(outcome.value, true)
 
-                focus.arrive(path = path)
+                focus.arrive(path)
 
                 reduce { it.copy(isLoading = false) }
 
-                unsaved.takeDraft(path = path, onDisk = saving.onDisk)?.let {
-                    saving.replaceBuffer(body = it, isNewNote = false)
+                unsaved.takeDraft(path, saving.onDisk)?.let {
+                    saving.replaceBuffer(it, false)
                 }
 
-                focus.onShown(path = path)
-                disk.watch(path = path)
+                focus.onShown(path)
+                disk.watch(path)
             }
         }
     }
@@ -447,45 +447,47 @@ class EditorViewModel(
         if (isNothingToSave) return
 
         saving.write(
-            path = path,
-            document = document.copy(body = body)
+            path,
+            document.copy(body = body)
         )
     }
 
     private suspend fun flush() {
         saveNow()
         keepWhatWasNotSaved()
-        emit(effect = EditorEffect.Flushed)
+        emit(EditorEffect.Flushed)
     }
 
     /** After [saveNow], whatever the file still does not hold (a save was blocked or failed) is kept, never dropped. */
     private suspend fun keepWhatWasNotSaved() {
         val path = state.value.notePath ?: return
         val document = saving.opened ?: return
-        val header = properties.headerWithPendingSource(document = document)
+        val header = properties.headerWithPendingSource(document)
         val isSaved = !saving.hasEdits() && header == document.header
         if (isSaved) return
 
         unsaved.keep(
-            path = path,
-            document = document.copy(
-                header = header,
-                body = buffer.text.toString()
+            path,
+            document.copy(
+                header,
+                buffer.text.toString()
             ),
-            basedOn = saving.onDisk
+            saving.onDisk
         )
     }
 
     private suspend fun closeDeleted() {
-        open(path = null)
-        emit(effect = EditorEffect.Closed)
+        open(null)
+        emit(EditorEffect.Closed)
     }
 
     private fun showUnexpectedError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
 
         val error = NotesError.OperationFailed(
-            path = state.value.notePath?.value.orEmpty()
+            state.value.notePath
+                ?.value
+                .orEmpty()
         )
 
         reduce {

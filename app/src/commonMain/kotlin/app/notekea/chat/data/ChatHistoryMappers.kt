@@ -12,11 +12,11 @@ internal object ChatHistoryMappers {
     fun toDto(conversation: Conversation): ChatHistoryDto = ChatHistoryDto(
         turns = conversation.turns.map { turn ->
             ChatTurnDto(
-                question = turn.question,
-                scope = turn.scope.name,
-                scopeName = turn.scopeName,
-                outcome = turn.outcome.name,
-                items = turn.items.map { TurnItemMappers.toDto(item = it) },
+                turn.question,
+                turn.scope.name,
+                turn.scopeName,
+                turn.outcome.name,
+                items = turn.items.map { TurnItemMappers.toDto(it) },
                 feedback = turn.feedback?.let {
                     if (it.isGood) GOOD else BAD
                 },
@@ -28,26 +28,26 @@ internal object ChatHistoryMappers {
     )
 
     fun toDomain(dto: ChatHistoryDto): Conversation = Conversation(
-        turns = dto.turns.map { turn ->
+        dto.turns.map { turn ->
             // A history written before the items (version 1) holds only what was said.
             val said = ChatTurn.saidOf(
-                answer = turn.answer,
-                sources = turn.sources.map { TurnItemMappers.sourceOf(dto = it) }
+                turn.answer,
+                turn.sources.map { TurnItemMappers.sourceOf(it) }
             )
 
             ChatTurn(
-                question = turn.question,
-                scope = ChatScope.entries.firstOrNull { it.name == turn.scope } ?: ChatScope.VAULT,
-                outcome = TurnOutcome.entries.firstOrNull {
+                turn.question,
+                ChatScope.entries.firstOrNull { it.name == turn.scope } ?: ChatScope.VAULT,
+                TurnOutcome.entries.firstOrNull {
                     it.name == turn.outcome
                 } ?: TurnOutcome.ANSWERED,
-                items = turn.items.mapNotNull { TurnItemMappers.toDomain(dto = it) } + said,
-                scopeName = turn.scopeName,
-                feedback = feedbackOf(dto = turn)
+                turn.items.mapNotNull { TurnItemMappers.toDomain(it) } + said,
+                turn.scopeName,
+                feedbackOf(turn)
             )
         },
-        summary = dto.summary,
-        compacted = dto.compacted.coerceIn(0, dto.turns.size)
+        dto.summary,
+        dto.compacted.coerceIn(0, dto.turns.size)
     )
 
     // The thumbs as written; an unknown expectation is read as none.
@@ -59,7 +59,7 @@ internal object ChatHistoryMappers {
         }
 
         val expected = FeedbackExpected.entries.firstOrNull { it.name == dto.expected }
-        return AnswerFeedback(isGood = isGood, expected = expected)
+        return AnswerFeedback(isGood, expected)
     }
 
     private const val GOOD = "good"

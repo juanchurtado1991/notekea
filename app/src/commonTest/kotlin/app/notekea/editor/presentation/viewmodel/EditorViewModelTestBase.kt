@@ -28,7 +28,7 @@ import kotlin.test.BeforeTest
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class EditorViewModelTestBase {
     protected val testDispatcher = StandardTestDispatcher()
-    protected val fixture = EditorViewModels(dispatcher = testDispatcher)
+    protected val fixture = EditorViewModels(testDispatcher)
     protected val scanner = fixture.scanner
     protected val store = fixture.store
     protected val operations = fixture.operations
@@ -36,11 +36,11 @@ abstract class EditorViewModelTestBase {
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(dispatcher = testDispatcher)
+        Dispatchers.setMain(testDispatcher)
         // Like the real store, which switches to the IO dispatcher: a save that cancels itself is stopped there.
         store.suspendsLikeDisk = true
-        putOnDisk(path = AREPAS, text = AREPAS_TEXT)
-        putOnDisk(path = WELCOME, text = "# Welcome\n")
+        putOnDisk(AREPAS, AREPAS_TEXT)
+        putOnDisk(WELCOME, "# Welcome\n")
     }
 
     @AfterTest
@@ -58,13 +58,13 @@ abstract class EditorViewModelTestBase {
     }
 
     protected fun TestScope.open(path: RelativePath) {
-        viewModel.onIntent(intent = EditorIntent.OnOpen(path = path))
+        viewModel.onIntent(EditorIntent.OnOpen(path))
         runCurrent()
     }
 
     /** Types into the text field: replaces the body and lets the ViewModel see the change. */
     protected fun TestScope.type(text: String) {
-        viewModel.buffer.edit { replace(start = 0, end = length, text = text) }
+        viewModel.buffer.edit { replace(0, length, text) }
         Snapshot.sendApplyNotifications()
         runCurrent()
     }
@@ -73,10 +73,10 @@ abstract class EditorViewModelTestBase {
         store.texts[AREPAS] = text
 
         scanner.addNote(
-            file = file(path = AREPAS.value, modifiedOffsetMillis = 1L)
+            file(AREPAS.value, 1L)
         )
 
-        advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
+        advanceTimeBy(TWO_SECONDS_MILLIS)
         Snapshot.sendApplyNotifications()
         runCurrent()
     }
@@ -84,17 +84,17 @@ abstract class EditorViewModelTestBase {
     protected fun TestScope.deleteOutside() {
         store.texts.remove(AREPAS)
         scanner.files.remove(AREPAS)
-        advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
+        advanceTimeBy(TWO_SECONDS_MILLIS)
     }
 
     protected fun TestScope.collectEffects(): List<EditorEffect> {
-        val effects = effectsOf(viewModel = viewModel)
+        val effects = effectsOf(viewModel)
         return effects
     }
 
     protected fun putOnDisk(path: RelativePath, text: String) {
         store.texts[path] = text
-        scanner.addNote(file = file(path = path.value))
+        scanner.addNote(file(path.value))
         operations.existing += path
     }
 
@@ -104,8 +104,8 @@ abstract class EditorViewModelTestBase {
         const val HALF_SECOND_MILLIS = 500L
         const val SECOND_MILLIS = 1_000L
         const val TWO_SECONDS_MILLIS = 2_000L
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val TASKS = RelativePath(value = "Tasks.md")
-        val WELCOME = RelativePath(value = "Welcome.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val TASKS = RelativePath("Tasks.md")
+        val WELCOME = RelativePath("Welcome.md")
     }
 }

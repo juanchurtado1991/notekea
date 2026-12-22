@@ -10,61 +10,61 @@ import kotlin.test.assertEquals
  * what a note holds beside its entries. The exams do not cover these; a real vault does.
  */
 class FrameInvariantsTest {
-    private val note = RelativePath(value = "Casa/Citas.md")
+    private val note = RelativePath("Casa/Citas.md")
 
-    private val body = """
+    private val body =
+        """
         # Citas
 
         ## Próximas
         - 2026-11-24 09:00 — dentista, Clínica Estrela
         - 2026-11-27 18:00 — fisioterapia, espalda
-    """.trimIndent()
+        """.trimIndent()
 
     private fun entriesOf(task: String, text: String): List<String> = FrameCandidates
         .of(
-            task = task,
-            paths = listOf(note),
-            texts = mapOf(note to text)
-        )
-        .single()
+            task,
+            listOf(note),
+            mapOf(note to text)
+        ).single()
         .entries
 
     @Test
     fun `a task written without its accents finds the same entries`() {
         assertEquals(
-            expected = entriesOf(task = "mueve la cita del dentista a las 11:00", text = body),
-            actual = entriesOf(task = "mueve la cita del dentísta a las 11:00", text = body)
+            entriesOf("mueve la cita del dentista a las 11:00", body),
+            entriesOf("mueve la cita del dentísta a las 11:00", body)
         )
     }
 
     @Test
     fun `frontmatter, a tag line and a block of code beside the entries change none of them`() {
         val dressed = "---\ntags:\n  - salud\n---\n" + body.replace(
-            oldValue = "## Próximas",
-            newValue = "#salud\n\n```\n# not a heading\n- not an entry\n```\n\n## Próximas"
+            "## Próximas",
+            "#salud\n\n```\n# not a heading\n- not an entry\n```\n\n## Próximas"
         )
 
         val task = "mueve la cita del dentista a las 11:00"
 
         assertEquals(
-            expected = entriesOf(task = task, text = body),
-            actual = entriesOf(task = task, text = dressed)
+            entriesOf(task, body),
+            entriesOf(task, dressed)
         )
     }
 
     @Test
     fun `the entry a task names is shown however long its note`() {
-        val many = (1..30).joinToString(separator = "\n") {
+        val many = (1..30).joinToString("\n") {
             "- 2026-10-%02d 10:00 — revisión $it".format(it)
         }
 
         val long = "$body\n\n## Pasadas\n$many"
 
-        val shown = entriesOf(task = "mueve la cita del dentista a las 11:00", text = long)
+        val shown = entriesOf("mueve la cita del dentista a las 11:00", long)
 
         assertEquals(
-            expected = true,
-            actual = shown.any {
+            true,
+            shown.any {
                 "dentista" in it
             }
         )

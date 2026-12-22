@@ -70,27 +70,26 @@ internal fun KanbanCard(
     onOpen: () -> Unit,
     onChange: (NoteProperty) -> Unit
 ) {
-    var place by remember { mutableStateOf<LayoutCoordinates?>(value = null) }
-    val drop by rememberUpdatedState(newValue = onDrop)
+    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val drop by rememberUpdatedState(onDrop)
     val isLeft = drag.card?.path == card.path
 
     CardBody(
-        card = card,
-        onChange = onChange,
-        modifier = Modifier
+        card,
+        onChange,
+        Modifier
             .alpha(alpha = if (isLeft) LEFT_ALPHA else 1f)
             .onGloballyPositioned { place = it }
             .pointerInput(card, column) {
                 cardDrags(
-                    card = card,
-                    column = column,
-                    drag = drag,
-                    place = { place },
-                    onDrop = { drop(it) }
+                    card,
+                    column,
+                    drag,
+                    { place },
+                    { drop(it) }
                 )
-            }
-            .clickable(role = Role.Button, onClick = onOpen)
-            .pointerHoverIcon(icon = PointerIcon.Hand)
+            }.clickable(role = Role.Button, onClick = onOpen)
+            .pointerHoverIcon(PointerIcon.Hand)
     )
 }
 
@@ -106,17 +105,17 @@ private suspend fun PointerInputScope.cardDrags(
         val topLeft = place()?.boundsInRoot()?.topLeft ?: Offset.Zero
 
         drag.start(
-            card = card,
-            from = column,
-            grab = grab,
-            size = size,
-            at = topLeft + grab
+            card,
+            column,
+            grab,
+            size,
+            topLeft + grab
         )
     }
 
     fun moved(change: PointerInputChange, amount: Offset) {
         change.consume()
-        drag.move(by = amount)
+        drag.move(amount)
     }
 
     fun ended() {
@@ -125,8 +124,8 @@ private suspend fun PointerInputScope.cardDrags(
     }
 
     detectDragGestures(
-        onDragStart = { started(grab = it) },
-        onDrag = { change, amount -> moved(change = change, amount = amount) },
+        { started(it) },
+        onDrag = { change, amount -> moved(change, amount) },
         onDragEnd = { ended() },
         onDragCancel = { drag.end() }
     )
@@ -142,7 +141,7 @@ internal fun CardBody(
     val colors = MaterialTheme.colorScheme
 
     Column(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .clip(shape = MaterialTheme.shapes.small)
             .background(color = colors.surfaceContainerHigh)
@@ -150,12 +149,11 @@ internal fun CardBody(
                 width = NotekeaDimensions.BorderWidth,
                 color = colors.outlineVariant,
                 shape = MaterialTheme.shapes.small
-            )
-            .padding(all = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            ).padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = card.path.nameWithoutExtension,
+            card.path.nameWithoutExtension,
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurface,
             maxLines = 2,
@@ -163,10 +161,10 @@ internal fun CardBody(
         )
 
         card.properties.forEach { property ->
-            PropertyLine(property = property, onChange = onChange)
+            PropertyLine(property, onChange)
         }
 
-        if (card.tags.isNotEmpty()) Tags(tags = card.tags)
+        if (card.tags.isNotEmpty()) Tags(card.tags)
     }
 }
 
@@ -176,19 +174,19 @@ private fun PropertyLine(property: NoteProperty, onChange: (NoteProperty) -> Uni
     val colors = MaterialTheme.colorScheme
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = iconOf(property = property),
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-            tint = colors.onSurfaceVariant
+            iconOf(property),
+            null,
+            Modifier.size(NotekeaDimensions.BadgeIconSize),
+            colors.onSurfaceVariant
         )
 
         Text(
-            text = property.key,
-            modifier = Modifier.width(width = KEY_WIDTH_DP.dp),
+            property.key,
+            Modifier.width(KEY_WIDTH_DP.dp),
             style = MaterialTheme.typography.labelSmall,
             color = colors.onSurfaceVariant,
             maxLines = 1,
@@ -196,20 +194,20 @@ private fun PropertyLine(property: NoteProperty, onChange: (NoteProperty) -> Uni
         )
 
         PropertyValueEditor(
-            property = property,
-            change = { onChange(property.copy(value = it)) },
-            today = null,
-            itemFieldWidth = ITEM_WIDTH_DP.dp
+            property,
+            { onChange(property.copy(value = it)) },
+            null,
+            ITEM_WIDTH_DP.dp
         )
     }
 }
 
 @Composable
 private fun Tags(tags: List<String>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         tags.forEach { tag ->
             Text(
-                text = TAG_MARK + tag,
+                TAG_MARK + tag,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1
@@ -219,7 +217,7 @@ private fun Tags(tags: List<String>) {
 }
 
 private fun iconOf(property: NoteProperty): ImageVector = when {
-    KnownProperty.isStatus(key = property.key) -> NotekeaIcons.PropertyStatus
+    KnownProperty.isStatus(property.key) -> NotekeaIcons.PropertyStatus
     property.value is PropertyValue.Date -> NotekeaIcons.PropertyDate
     property.value is PropertyValue.Number -> NotekeaIcons.PropertyNumber
     property.value is PropertyValue.Items -> NotekeaIcons.PropertyList
@@ -231,27 +229,27 @@ private fun iconOf(property: NoteProperty): ImageVector = when {
 private fun CardBodyPreview() {
     NotekeaPreviewThemes {
         CardBody(
-            card = BoardCard(
-                path = RelativePath(value = "Plan the trip.md"),
-                properties = listOf(
+            BoardCard(
+                RelativePath("Plan the trip.md"),
+                listOf(
                     NoteProperty(
-                        key = KnownProperty.DUE.key,
-                        value = PropertyValue.Date(
-                            date = CalendarDate(
-                                year = PREVIEW_YEAR,
-                                month = PREVIEW_MONTH,
-                                day = PREVIEW_DAY
+                        KnownProperty.DUE.key,
+                        PropertyValue.Date(
+                            CalendarDate(
+                                PREVIEW_YEAR,
+                                PREVIEW_MONTH,
+                                PREVIEW_DAY
                             )
                         )
                     ),
                     NoteProperty(
-                        key = "assignee",
-                        value = PropertyValue.Text(text = "Juan")
+                        "assignee",
+                        PropertyValue.Text("Juan")
                     )
                 ),
-                tags = listOf("travel")
+                listOf("travel")
             ),
-            onChange = {}
+            {}
         )
     }
 }
@@ -261,12 +259,12 @@ private fun CardBodyPreview() {
 private fun KanbanCardPreview() {
     NotekeaPreviewThemes {
         KanbanCard(
-            card = BoardCard(path = RelativePath(value = "Read Dune.md"), tags = listOf("books")),
-            column = 0,
-            drag = remember { KanbanDrag() },
-            onDrop = {},
-            onOpen = {},
-            onChange = {}
+            BoardCard(RelativePath("Read Dune.md"), tags = listOf("books")),
+            0,
+            remember { KanbanDrag() },
+            {},
+            {},
+            {}
         )
     }
 }

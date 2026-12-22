@@ -23,8 +23,8 @@ class GraphContentTest {
     @Test
     fun `Mod+F finds on the graph only while its pane is the active one`() {
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(offersFind(isActive = true), offersFind(false))
+            listOf(true, false),
+            listOf(offersFind(true), offersFind(false))
         )
     }
 
@@ -36,25 +36,25 @@ class GraphContentTest {
         UiThread.run {
             ImageComposeScene(width = WIDTH, height = HEIGHT) {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
-                    NotekeaTheme(darkTheme = false) {
+                    NotekeaTheme(false) {
                         GraphContent(
-                            state = GraphPreviewData.state,
-                            platformConventions = conventions,
-                            onIntent = {},
+                            GraphPreviewData.state,
+                            conventions,
+                            {},
                             isActive = isActive
                         )
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
 
                 val keyPress = KeyEvent(
-                    key = Key.F,
-                    type = KeyEventType.KeyDown,
+                    Key.F,
+                    KeyEventType.KeyDown,
                     isCtrlPressed = true
                 )
 
-                isOffered = dispatcher.dispatch(event = keyPress)
+                isOffered = dispatcher.dispatch(keyPress)
             }
         }
 

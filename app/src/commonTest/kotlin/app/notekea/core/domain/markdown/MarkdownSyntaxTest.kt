@@ -7,13 +7,12 @@ import kotlin.test.assertEquals
 class MarkdownSyntaxTest {
     @Test
     fun `a heading is one to six marks opening the line and a space or tab, as the editor shows it`() {
-        val lines =
-            listOf("# Title", "###\tDeep", "##   Spaced", "#", "#tag", "  # Indented", "####### Seven")
+        val lines = listOf("# Title", "###\tDeep", "##   Spaced", "#", "#tag", "  # Indented", "####### Seven")
 
         assertEquals(
-            expected = listOf(1 to "Title", 3 to "Deep", 2 to "Spaced", null, null, null, null),
-            actual = lines.map { line ->
-                MarkdownSyntax.HEADING.find(input = line)?.let {
+            listOf(1 to "Title", 3 to "Deep", 2 to "Spaced", null, null, null, null),
+            lines.map { line ->
+                MarkdownSyntax.HEADING.find(line)?.let {
                     it.groupValues[1].length to it.groupValues[2]
                 }
             }
@@ -36,8 +35,8 @@ class MarkdownSyntaxTest {
         )
 
         assertEquals(
-            expected = listOf(true, true, true, true, true, true, true, false, false, false),
-            actual = lines.map { MarkdownSyntax.LIST_ITEM.containsMatchIn(input = it) }
+            listOf(true, true, true, true, true, true, true, false, false, false),
+            lines.map { MarkdownSyntax.LIST_ITEM.containsMatchIn(it) }
         )
     }
 
@@ -54,10 +53,10 @@ class MarkdownSyntaxTest {
         )
 
         assertEquals(
-            expected = listOf(" ", "x", "X", null, null, null, null),
-            actual = lines.map {
+            listOf(" ", "x", "X", null, null, null, null),
+            lines.map {
                 MarkdownSyntax.TASK_LINE
-                    .find(input = it)
+                    .find(it)
                     ?.groupValues
                     ?.get(index = 1)
             }
@@ -67,12 +66,12 @@ class MarkdownSyntaxTest {
     @Test
     fun `a list line keeps the tab after its marker, and every quote mark before it`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 Triple("", "-\t", "a"),
                 Triple(">  > ", "- ", "a"),
                 Triple("> ", "1) ", "b")
             ),
-            actual = listOf("-\ta", ">  > - a", "> 1) b").map { line ->
+            listOf("-\ta", ">  > - a", "> 1) b").map { line ->
                 ListLine.of(line = line).let { Triple(it.prefix, it.marker, it.content) }
             }
         )
@@ -81,18 +80,18 @@ class MarkdownSyntaxTest {
     @Test
     fun `a tag's name is read with its mark or without, and a model's marks all go when asked`() {
         assertEquals(
-            expected = listOf("trip", "trip", "#trip", "trip"),
-            actual = listOf(
-                MarkdownSyntax.tagNameOf(written = "#trip"),
-                MarkdownSyntax.tagNameOf(written = "trip"),
-                MarkdownSyntax.tagNameOf(written = "##trip"),
-                MarkdownSyntax.tagNameOf(written = "##trip#", isEveryMarkCut = true)
+            listOf("trip", "trip", "#trip", "trip"),
+            listOf(
+                MarkdownSyntax.tagNameOf("#trip"),
+                MarkdownSyntax.tagNameOf("trip"),
+                MarkdownSyntax.tagNameOf("##trip"),
+                MarkdownSyntax.tagNameOf("##trip#", true)
             )
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf("#trip", "#", "trip").map { MarkdownSyntax.isTagWritten(word = it) }
+            listOf(true, false, false),
+            listOf("#trip", "#", "trip").map { MarkdownSyntax.isTagWritten(it) }
         )
     }
 }

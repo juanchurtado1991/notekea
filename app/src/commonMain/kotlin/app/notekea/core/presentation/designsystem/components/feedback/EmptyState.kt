@@ -27,25 +27,25 @@ fun EmptyState(
     action: (@Composable () -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.padding(all = NotekeaDimensions.SpacingXl),
+        modifier.padding(NotekeaDimensions.SpacingXl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
         )
 
         Text(
-            text = message,
+            message,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
         action?.let {
-            Column(modifier = Modifier.padding(top = NotekeaDimensions.SpacingS)) { it() }
+            Column(Modifier.padding(top = NotekeaDimensions.SpacingS)) { it() }
         }
     }
 }
@@ -55,9 +55,9 @@ fun EmptyState(
 private fun EmptyStatePreview() {
     NotekeaPreviewThemes {
         EmptyState(
-            title = PREVIEW_TITLE,
-            message = PREVIEW_MESSAGE,
-            action = { NotekeaButton(text = PREVIEW_ACTION, onClick = {}) }
+            PREVIEW_TITLE,
+            PREVIEW_MESSAGE,
+            action = { NotekeaButton(PREVIEW_ACTION, {}) }
         )
     }
 }
@@ -65,5 +65,5 @@ private fun EmptyStatePreview() {
 @Preview
 @Composable
 private fun EmptyStateWithoutActionPreview() {
-    NotekeaPreviewThemes { EmptyState(title = PREVIEW_TITLE, message = PREVIEW_MESSAGE) }
+    NotekeaPreviewThemes { EmptyState(PREVIEW_TITLE, PREVIEW_MESSAGE) }
 }

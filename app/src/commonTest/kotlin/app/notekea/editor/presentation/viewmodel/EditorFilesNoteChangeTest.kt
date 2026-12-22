@@ -21,113 +21,114 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorFilesNoteChangeTest : ViewModelTestBase() {
     private val fixture = EditorViewModels(
-        dispatcher = testDispatcher,
-        io = StandardTestDispatcher(scheduler = testDispatcher.scheduler)
+        testDispatcher,
+        StandardTestDispatcher(testDispatcher.scheduler)
     )
     private val viewModel by lazy { fixture.create() }
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(path = FIRST, text = "![[gone.png]]\n")
-        putOnDisk(path = SECOND, text = "![[gone.png]]\n")
+        putOnDisk(FIRST, "![[gone.png]]\n")
+        putOnDisk(SECOND, "![[gone.png]]\n")
         fixture.attachmentStore.outside[OUTSIDE] = BYTES
     }
 
     @Test
     fun `text pasted while another note opens is dropped`() = runFilesTest {
-        open(path = FIRST)
+        open(FIRST)
         fixture.clipboard.text = "pasted"
 
-        viewModel.onIntent(intent = EditorIntent.OnPaste)
-        open(path = SECOND)
+        viewModel.onIntent(EditorIntent.OnPaste)
+        open(SECOND)
         settle()
 
         assertEquals(
-            expected = "![[gone.png]]\n",
-            actual = viewModel.buffer.text.toString()
+            "![[gone.png]]\n",
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
     fun `an image pasted while another note opens is not embedded in it`() = runFilesTest {
-        open(path = FIRST)
+        open(FIRST)
         fixture.clipboard.image = BYTES
 
-        viewModel.onIntent(intent = EditorIntent.OnPaste)
-        open(path = SECOND)
+        viewModel.onIntent(EditorIntent.OnPaste)
+        open(SECOND)
         settle()
 
         assertEquals(
-            expected = "![[gone.png]]\n",
-            actual = viewModel.buffer.text.toString()
+            "![[gone.png]]\n",
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
     fun `a file dropped and copied while another note opens stays attached, with no embed in that note`() =
         runFilesTest {
-            open(path = FIRST)
+            open(FIRST)
             val copied = CompletableDeferred<Unit>()
             fixture.attachmentStore.copied = copied
 
-            viewModel.onIntent(intent = EditorIntent.OnFilesDrop(paths = listOf(OUTSIDE)))
+            viewModel.onIntent(EditorIntent.OnFilesDrop(listOf(OUTSIDE)))
             runCurrent()
-            open(path = SECOND)
-            copied.complete(value = Unit)
+            open(SECOND)
+            copied.complete(Unit)
             settle()
 
             assertEquals(
-                expected = "![[gone.png]]\n",
-                actual = viewModel.buffer.text.toString()
+                "![[gone.png]]\n",
+                viewModel.buffer.text.toString()
             )
 
-            assertEquals(expected = 1, actual = fixture.attachmentStore.contents.size)
+            assertEquals(1, fixture.attachmentStore.contents.size)
         }
 
     @Test
     fun `a file picked while another note opens is not embedded in it`() = runFilesTest {
-        open(path = FIRST)
+        open(FIRST)
         val closes = CompletableDeferred<Unit>()
         fixture.picker.closes = closes
         fixture.picker.picked = OUTSIDE
 
-        viewModel.onIntent(intent = EditorIntent.OnAttachmentPick)
+        viewModel.onIntent(EditorIntent.OnAttachmentPick)
         runCurrent()
-        open(path = SECOND)
-        closes.complete(value = Unit)
+        open(SECOND)
+        closes.complete(Unit)
         settle()
 
         assertEquals(
-            expected = "![[gone.png]]\n",
-            actual = viewModel.buffer.text.toString()
+            "![[gone.png]]\n",
+            viewModel.buffer.text.toString()
         )
     }
 
     @Test
-    fun `a file located while another note opens does not replace the same embed there`() =
-        runFilesTest {
-            open(path = FIRST)
-            settle()
-            val closes = CompletableDeferred<Unit>()
-            fixture.picker.closes = closes
-            fixture.picker.picked = OUTSIDE
+    fun `a file located while another note opens does not replace the same embed there`() = runFilesTest {
+        open(FIRST)
+        settle()
+        val closes = CompletableDeferred<Unit>()
+        fixture.picker.closes = closes
+        fixture.picker.picked = OUTSIDE
 
-            val embed = viewModel.state.value.attachments.single().embed
+        val embed = viewModel.state.value.attachments
+            .single()
+            .embed
 
-            viewModel.onIntent(intent = EditorIntent.OnAttachmentLocate(embed = embed))
-            runCurrent()
-            open(path = SECOND)
-            closes.complete(value = Unit)
-            settle()
+        viewModel.onIntent(EditorIntent.OnAttachmentLocate(embed))
+        runCurrent()
+        open(SECOND)
+        closes.complete(Unit)
+        settle()
 
-            assertEquals(
-                expected = "![[gone.png]]\n",
-                actual = viewModel.buffer.text.toString()
-            )
-        }
+        assertEquals(
+            "![[gone.png]]\n",
+            viewModel.buffer.text.toString()
+        )
+    }
 
     private fun TestScope.open(path: RelativePath) {
-        viewModel.onIntent(intent = EditorIntent.OnOpen(path = path))
+        viewModel.onIntent(EditorIntent.OnOpen(path))
         runCurrent()
     }
 
@@ -135,18 +136,18 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
     private fun TestScope.settle() {
         runCurrent()
         Snapshot.sendApplyNotifications()
-        testScheduler.advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
+        testScheduler.advanceTimeBy(SETTLE_MILLIS)
         runCurrent()
     }
 
     private fun putOnDisk(path: RelativePath, text: String) {
         fixture.store.texts[path] = text
-        fixture.scanner.addNote(file = file(path = path.value))
+        fixture.scanner.addNote(file(path.value))
         fixture.operations.existing += path
     }
 
     private fun runFilesTest(body: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         try {
             body()
@@ -159,7 +160,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         private const val OUTSIDE = "/home/ana/Downloads/recipe.pdf"
         private const val SETTLE_MILLIS = 200L
         private val BYTES = byteArrayOf(1, 2, 3)
-        private val FIRST = RelativePath(value = "First.md")
-        private val SECOND = RelativePath(value = "Second.md")
+        private val FIRST = RelativePath("First.md")
+        private val SECOND = RelativePath("Second.md")
     }
 }

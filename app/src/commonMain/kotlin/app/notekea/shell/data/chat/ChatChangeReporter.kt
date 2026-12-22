@@ -25,22 +25,22 @@ internal class ChatChangeReporter(
         to: RelativePath,
         links: LinkUpdateResult?
     ) {
-        bookmarks(vaultPath = vaultPath) { it.renamed(from = from, to = to) }
+        bookmarks(vaultPath) { it.renamed(from, to) }
 
         changes.report(
-            change = ChatVaultChange.Moved(
-                vaultPath = vaultPath,
-                from = from,
-                to = to,
-                rewritten = links?.updated.orEmpty(),
-                originals = links?.originals.orEmpty()
+            ChatVaultChange.Moved(
+                vaultPath,
+                from,
+                to,
+                links?.updated.orEmpty(),
+                links?.originals.orEmpty()
             )
         )
     }
 
     suspend fun trashed(vaultPath: String, path: RelativePath) {
-        bookmarks(vaultPath = vaultPath) { it.deleted(path = path) }
-        changes.report(change = ChatVaultChange.Trashed(vaultPath = vaultPath, path = path))
+        bookmarks(vaultPath) { it.deleted(path) }
+        changes.report(ChatVaultChange.Trashed(vaultPath, path))
     }
 
     /** The BOOKMARK step: the step's entries bookmarked; Undo takes back only those it added. */
@@ -51,19 +51,20 @@ internal class ChatChangeReporter(
     ): Outcome<Unit, ActionProblem> {
         val marks = step.notes + listOfNotNull(step.folder)
 
-        val before = bookmarks(vaultPath = vaultPath) {
-            Bookmarks(paths = (it.paths + marks).distinct())
+        val before = bookmarks(vaultPath) {
+            Bookmarks((it.paths + marks).distinct())
         }
 
-        val added = marks.filterNot {
-            it in before
-        }.toSet()
+        val added = marks
+            .filterNot {
+                it in before
+            }.toSet()
 
         journal.undoSteps += { path ->
-            bookmarks(vaultPath = path) { Bookmarks(paths = it.paths - added) }
+            bookmarks(path) { Bookmarks(it.paths - added) }
         }
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 
     // The saved bookmarks changed as [transform] says, and the window told when they did; returns them as they were.
@@ -71,12 +72,12 @@ internal class ChatChangeReporter(
         vaultPath: String,
         transform: (Bookmarks) -> Bookmarks
     ): Bookmarks {
-        val before = bookmarkStore.read(vaultPath = vaultPath)
+        val before = bookmarkStore.read(vaultPath)
         val after = transform(before)
 
         if (after != before) {
-            bookmarkStore.write(vaultPath = vaultPath, bookmarks = after)
-            changes.report(change = ChatVaultChange.BookmarksChanged(vaultPath = vaultPath))
+            bookmarkStore.write(vaultPath, after)
+            changes.report(ChatVaultChange.BookmarksChanged(vaultPath))
         }
 
         return before

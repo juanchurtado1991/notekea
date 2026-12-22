@@ -14,16 +14,16 @@ class ReplaceCardUseCase(private val noteContentStore: NoteContentStore) {
         card: StudyCard,
         with: ProposedCard
     ): AnsweredCard? {
-        val text = noteContentStore.read(vaultPath = vaultPath, path = card.note) ?: return null
+        val text = noteContentStore.read(vaultPath, card.note) ?: return null
 
-        val found = CardFormat.located(text = text, card = card) ?: return null
+        val found = CardFormat.located(text, card) ?: return null
 
-        val content = CardFormat.replaced(text = text, card = found, with = with)
+        val content = CardFormat.replaced(text, found, with)
 
         val written = noteContentStore.write(
-            vaultPath = vaultPath,
-            path = card.note,
-            content = content
+            vaultPath,
+            card.note,
+            content
         )
 
         if (written is Outcome.Failure) return null
@@ -32,6 +32,6 @@ class ReplaceCardUseCase(private val noteContentStore: NoteContentStore) {
             .cardsOf(note = card.note, text = content)
             .firstOrNull { it.line == found.line }
 
-        return replaced?.let { AnsweredCard(card = it, original = text) }
+        return replaced?.let { AnsweredCard(it, text) }
     }
 }

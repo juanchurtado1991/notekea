@@ -34,23 +34,23 @@ import kotlin.test.assertEquals
  * them; Right goes into a submenu, its rows take Enter, and Left comes back.
  */
 class ContextMenuKeysScreenTest {
-    private val clock = SceneClock(frames = 6)
+    private val clock = SceneClock(6)
 
     @Test
     fun `the Menu key and Shift+F10 open the menu of what has the keyboard`() {
         val shown = listOf(
-            keyDown(key = Key.Menu),
-            keyDown(key = Key.F10, isShiftPressed = true)
+            keyDown(Key.Menu),
+            keyDown(Key.F10, true)
         ).map { key ->
             var isShown = false
 
             UiThread.run {
                 menuScene().use { scene ->
-                    clock.settle(scene = scene)
-                    scene.sendKeyEvent(event = keyDown(key = Key.Tab))
-                    clock.settle(scene = scene)
-                    scene.sendKeyEvent(event = key)
-                    clock.settle(scene = scene)
+                    clock.settle(scene)
+                    scene.sendKeyEvent(keyDown(Key.Tab))
+                    clock.settle(scene)
+                    scene.sendKeyEvent(key)
+                    clock.settle(scene)
                     isShown = PARENT in scene.texts()
                 }
             }
@@ -59,8 +59,8 @@ class ContextMenuKeysScreenTest {
         }
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = shown
+            listOf(true, true),
+            shown
         )
     }
 
@@ -70,25 +70,25 @@ class ContextMenuKeysScreenTest {
         var chosen = 0
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     NotekeaTabStrip(
-                        tabs = listOf(
-                            NotekeaTabStripItem(key = TAB, label = TAB)
+                        listOf(
+                            NotekeaTabStripItem(TAB, TAB)
                         ),
-                        selectedIndex = 0,
-                        isActive = true,
-                        closeLabel = CHILD,
-                        onSelect = {},
-                        onClose = {},
-                        onDrop = { _, _ -> },
-                        onReorder = { _, _ -> },
+                        0,
+                        true,
+                        CHILD,
+                        {},
+                        {},
+                        { _, _ -> },
+                        { _, _ -> },
                         menuOf = {
                             listOf(
                                 listOf(
                                     NotekeaMenuItem(
-                                        label = PARENT,
-                                        onClick = {
+                                        PARENT,
+                                        {
                                             chosen++
                                         }
                                     )
@@ -98,20 +98,20 @@ class ContextMenuKeysScreenTest {
                     )
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
-                scene.sendKeyEvent(event = keyDown(key = Key.Tab))
-                clock.settle(scene = scene)
-                scene.sendKeyEvent(event = keyDown(key = Key.Menu))
-                clock.settle(scene = scene)
+                clock.settle(scene)
+                scene.sendKeyEvent(keyDown(Key.Tab))
+                clock.settle(scene)
+                scene.sendKeyEvent(keyDown(Key.Menu))
+                clock.settle(scene)
                 isShown = PARENT in scene.texts()
-                press(scene = scene, key = Key.DirectionDown)
-                press(scene = scene, key = Key.Enter)
+                press(scene, Key.DirectionDown)
+                press(scene, Key.Enter)
             }
         }
 
         assertEquals(
-            expected = true to 1,
-            actual = isShown to chosen
+            true to 1,
+            isShown to chosen
         )
     }
 
@@ -128,20 +128,20 @@ class ContextMenuKeysScreenTest {
                     chosen++
                 }
             ).use { scene ->
-                clock.settle(scene = scene)
-                press(scene = scene, key = Key.DirectionDown)
-                press(scene = scene, key = Key.DirectionRight)
+                clock.settle(scene)
+                press(scene, Key.DirectionDown)
+                press(scene, Key.DirectionRight)
                 inside = CHILD in scene.texts()
-                press(scene = scene, key = Key.DirectionLeft)
+                press(scene, Key.DirectionLeft)
                 afterLeft = CHILD in scene.texts()
-                press(scene = scene, key = Key.DirectionRight)
-                press(scene = scene, key = Key.Enter)
+                press(scene, Key.DirectionRight)
+                press(scene, Key.Enter)
             }
         }
 
         assertEquals(
-            expected = Triple(true, false, 1),
-            actual = Triple(inside, afterLeft, chosen)
+            Triple(true, false, 1),
+            Triple(inside, afterLeft, chosen)
         )
     }
 
@@ -152,30 +152,30 @@ class ContextMenuKeysScreenTest {
 
         UiThread.run {
             menuScene(isOpen = true, onChild = {}).use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
                 val rows = scene.textCenters()
 
                 scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = rows.getValue(PARENT)
+                    PointerEventType.Move,
+                    rows.getValue(PARENT)
                 )
 
-                clock.settle(scene = scene)
+                clock.settle(scene)
                 opened = CHILD in scene.texts()
 
                 scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = rows.getValue(SIBLING)
+                    PointerEventType.Move,
+                    rows.getValue(SIBLING)
                 )
 
-                clock.settle(scene = scene)
+                clock.settle(scene)
                 moved = CHILD in scene.texts()
             }
         }
 
         assertEquals(
-            expected = true to false,
-            actual = opened to moved
+            true to false,
+            opened to moved
         )
     }
 
@@ -189,16 +189,15 @@ class ContextMenuKeysScreenTest {
                     .config
                     .getOrNull(SemanticsProperties.Text)
                     ?.any { it.text == text } == true
-            }
-            .boundsInRoot
+            }.boundsInRoot
             .center
     }
 
     private fun menuScene(
         isOpen: Boolean = false,
         onChild: () -> Unit = {}
-    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-        NotekeaTheme(darkTheme = false) {
+    ) = ImageComposeScene(WIDTH, HEIGHT, Density(1f)) {
+        NotekeaTheme(false) {
             val state = remember {
                 NotekeaContextMenuState().apply {
                     if (isOpen) open(byKeyboard = true)
@@ -206,29 +205,29 @@ class ContextMenuKeysScreenTest {
             }
 
             NotekeaContextMenuArea(
-                sections = listOf(
+                listOf(
                     listOf(
                         NotekeaMenuItem(
-                            label = PARENT,
-                            onClick = {},
+                            PARENT,
+                            {},
                             items = listOf(
                                 listOf(
-                                    NotekeaMenuItem(label = CHILD, onClick = onChild)
+                                    NotekeaMenuItem(CHILD, onChild)
                                 )
                             )
                         ),
-                        NotekeaMenuItem(label = SIBLING, onClick = {})
+                        NotekeaMenuItem(SIBLING, {})
                     )
                 ),
                 state = state
-            ) { Box(modifier = Modifier.size(size = ANCHOR_DP.dp).focusable()) }
+            ) { Box(Modifier.size(ANCHOR_DP.dp).focusable()) }
         }
     }
 
     private fun press(scene: ImageComposeScene, key: Key) {
-        scene.sendKeyEvent(event = keyDown(key = key))
-        scene.sendKeyEvent(event = keyUp(key = key))
-        clock.settle(scene = scene)
+        scene.sendKeyEvent(keyDown(key))
+        scene.sendKeyEvent(keyUp(key))
+        clock.settle(scene)
     }
 
     companion object {

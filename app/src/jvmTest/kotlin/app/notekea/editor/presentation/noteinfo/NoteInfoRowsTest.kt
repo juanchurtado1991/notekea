@@ -25,21 +25,21 @@ class NoteInfoRowsTest {
         Locale.setDefault(Locale.forLanguageTag("es"))
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 NoteInfoRows(
-                    info = NoteInfo(
-                        createdAt = LocalMoment(date = DAY),
-                        modifiedAt = LocalMoment(date = DAY, hour = 15, minute = 8)
+                    NoteInfo(
+                        createdAt = LocalMoment(DAY),
+                        modifiedAt = LocalMoment(DAY, 15, 8)
                     )
                 )
             }
         }
 
-        onNodeWithText(text = "11 nov 2026").assertExists()
-        onNodeWithText(text = "11 nov 2026, 15:08").assertExists()
+        onNodeWithText("11 nov 2026").assertExists()
+        onNodeWithText("11 nov 2026, 15:08").assertExists()
     }
 
     private companion object {
-        val DAY = CalendarDate(year = 2026, month = 11, day = 11)
+        val DAY = CalendarDate(2026, 11, 11)
     }
 }

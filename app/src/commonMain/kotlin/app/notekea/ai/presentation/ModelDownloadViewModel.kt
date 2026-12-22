@@ -9,22 +9,22 @@ import app.notekea.core.presentation.BaseViewModel
  */
 class ModelDownloadViewModel(private val installer: ModelInstaller) :
     BaseViewModel<ModelDownloadState, ModelDownloadIntent, ModelDownloadEffect>(
-        initialState = ModelDownloadState()
+        ModelDownloadState()
     ) {
 
     init {
-        launchGuarded(onError = {
-            logger.w(throwable = it) { FOLLOW_FAILED_MESSAGE }
+        launchGuarded({
+            logger.w(it) { FOLLOW_FAILED_MESSAGE }
         }) {
             installer.session.collect { session ->
-                reduce { it.copy(session = session) }
+                reduce { it.copy(session) }
             }
         }
     }
 
     override fun handleIntent(intent: ModelDownloadIntent) {
         when (intent) {
-            ModelDownloadIntent.OnOpen -> emit(effect = ModelDownloadEffect.OpenSettings)
+            ModelDownloadIntent.OnOpen -> emit(ModelDownloadEffect.OpenSettings)
         }
     }
 

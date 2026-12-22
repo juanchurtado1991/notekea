@@ -13,20 +13,20 @@ class SettingsGraphPreferencesStoreTest {
     private val dispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsGraphPreferencesStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher)
+        settings,
+        FakeAppDispatchers(dispatcher)
     )
 
     // The code review of 2026-12-20 (X10): a folder named with spaces alone was dropped on reading, as blank.
     @Test
     fun `every folder left out comes back, one named with a space too`() = runTest(dispatcher) {
-        val preferences = GraphPreferences(excludedFolders = setOf("Archive", " ", "Café"))
+        val preferences = GraphPreferences(setOf("Archive", " ", "Café"))
 
-        store.write(vaultPath = VAULT, preferences = preferences)
+        store.write(VAULT, preferences)
 
         assertEquals(
-            expected = preferences,
-            actual = store.read(vaultPath = VAULT)
+            preferences,
+            store.read(VAULT)
         )
     }
 
@@ -34,17 +34,17 @@ class SettingsGraphPreferencesStoreTest {
     @Test
     fun `no folder left out leaves nothing kept`() = runTest(dispatcher) {
         store.write(
-            vaultPath = VAULT,
-            preferences = GraphPreferences(excludedFolders = setOf("Archive"))
+            VAULT,
+            GraphPreferences(setOf("Archive"))
         )
 
-        store.write(vaultPath = VAULT, preferences = GraphPreferences())
+        store.write(VAULT, GraphPreferences())
 
-        assertEquals(expected = emptySet(), actual = settings.keys)
+        assertEquals(emptySet(), settings.keys)
 
         assertEquals(
-            expected = GraphPreferences(),
-            actual = store.read(vaultPath = VAULT)
+            GraphPreferences(),
+            store.read(VAULT)
         )
     }
 

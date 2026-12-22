@@ -9,12 +9,11 @@ import com.testbuddy.SuiteBuilder
  * 2026-11-14). By hand: the state is made with Git in a terminal, outside the app.
  */
 internal fun SuiteBuilder.repairCases() {
-    manual(id = "4.2-07", reason = ManualReason.SYSTEM) {
+    manual("4.2-07", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
-        title(text = "Una bóveda que quedó a medio fusionar se avisa y se repara eligiendo cómo")
+        title("Una bóveda que quedó a medio fusionar se avisa y se repara eligiendo cómo")
 
         steps(
-            text =
             "1. Con una bóveda que sincroniza, cambia la misma nota en las dos computadoras y " +
                 "sincroniza solo una.\n2. En la otra, en una terminal dentro de la bóveda, " +
                 "ejecuta git fetch y luego git merge origin/main, sin resolver el conflicto.\n" +
@@ -24,7 +23,6 @@ internal fun SuiteBuilder.repairCases() {
         )
 
         expected(
-            text =
             "La barra de estado dice que la sincronización se interrumpió y el aviso dice que " +
                 "nada se sincroniza hasta reparar. El diálogo ofrece los dos caminos, sugiere " +
                 "Conservar mis cambios y nombra los archivos cambiados en esta computadora. " +

@@ -20,7 +20,7 @@ internal sealed interface FieldMode {
         val table: TableText,
         val cell: TableCell
     ) : FieldMode {
-        override val range: TextRange get() = TextRange(start = cell.start, end = cell.end)
+        override val range: TextRange get() = TextRange(cell.start, cell.end)
     }
 
     /** What is typed under the cursor's block, from [start]: the block above is drawn as it reads. */
@@ -31,6 +31,6 @@ internal sealed interface FieldMode {
 
     /** The card the selection holds whole: it is drawn, and the field only hears its keys. */
     data class OnCard(val card: NoteCard) : FieldMode {
-        override val range: TextRange get() = TextRange(start = card.start, end = card.end)
+        override val range: TextRange get() = TextRange(card.start, card.end)
     }
 }

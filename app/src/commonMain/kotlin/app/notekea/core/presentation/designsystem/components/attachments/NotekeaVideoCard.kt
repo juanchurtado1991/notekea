@@ -54,12 +54,12 @@ fun NotekeaVideoCard(
     thumbnail: ImageBitmap? = null
 ) {
     NotekeaMediaCard(
-        title = title,
-        subtitle = subtitle,
-        clickLabel = playLabel,
-        onClick = onPlay,
-        modifier = modifier
-    ) { Thumbnail(thumbnail = thumbnail) }
+        title,
+        subtitle,
+        playLabel,
+        onPlay,
+        modifier
+    ) { Thumbnail(thumbnail) }
 }
 
 // The video's picture, or a dark frame, with a play mark over it.
@@ -68,34 +68,34 @@ private fun Thumbnail(thumbnail: ImageBitmap?) {
     val colors = MaterialTheme.colorScheme
 
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = THUMBNAIL_WIDTH_DP.dp)
             .aspectRatio(ratio = VIDEO_RATIO)
             .clip(shape = MaterialTheme.shapes.extraSmall)
-            .background(color = colors.scrim),
-        contentAlignment = Alignment.Center
+            .background(colors.scrim),
+        Alignment.Center
     ) {
         thumbnail?.let {
             Image(
-                bitmap = it,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                it,
+                null,
+                Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
         }
 
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = PLAY_DP.dp)
                 .clip(shape = MaterialTheme.shapes.extraLarge)
-                .background(color = colors.primary),
-            contentAlignment = Alignment.Center
+                .background(colors.primary),
+            Alignment.Center
         ) {
             Icon(
-                imageVector = NotekeaIcons.Play,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = colors.onPrimary
+                NotekeaIcons.Play,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                colors.onPrimary
             )
         }
     }
@@ -106,10 +106,10 @@ private fun Thumbnail(thumbnail: ImageBitmap?) {
 private fun NotekeaVideoCardPreview() {
     NotekeaPreviewThemes {
         NotekeaVideoCard(
-            title = PREVIEW_TITLE,
-            subtitle = PREVIEW_SUBTITLE,
-            playLabel = PREVIEW_PLAY,
-            onPlay = {}
+            PREVIEW_TITLE,
+            PREVIEW_SUBTITLE,
+            PREVIEW_PLAY,
+            {}
         )
     }
 }

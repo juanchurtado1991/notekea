@@ -24,7 +24,7 @@ internal class ManualData(
             copy.deleteRecursively()
 
             source.copyToRecursively(
-                target = copy,
+                copy,
                 followLinks = false,
                 copyAction = copyKeepingTimes()
             )

@@ -27,8 +27,8 @@ internal class EditorCharts(
     fun onIntent(intent: EditorIntent.ChartPicking) {
         when (intent) {
             EditorIntent.OnChartInsert -> ask()
-            is EditorIntent.OnChartPick -> pick(path = intent.path)
-            is EditorIntent.OnChartCreate -> create(name = intent.name)
+            is EditorIntent.OnChartPick -> pick(intent.path)
+            is EditorIntent.OnChartCreate -> create(intent.name)
             EditorIntent.OnChartPickDismiss -> dismiss()
         }
     }
@@ -43,15 +43,15 @@ internal class EditorCharts(
                 .filter { it.isChart }
                 .sortedBy { it.value.lowercase() }
 
-            host.reduce { it.copy(chartPick = ChartPick(charts = charts)) }
+            host.reduce { it.copy(chartPick = ChartPick(charts)) }
         }
     }
 
     private fun pick(path: RelativePath) {
         host.launch {
-            val embed = attachments.embedOf(path = path)
+            val embed = attachments.embedOf(path)
             host.reduce { it.copy(chartPick = null) }
-            textEdits.format(action = FormatAction.Embed(markdown = embed))
+            textEdits.format(FormatAction.Embed(embed))
         }
     }
 
@@ -63,9 +63,9 @@ internal class EditorCharts(
         val fileName = trimmed + ChartFile.EXTENSION
 
         val refused = ChartName.refusal(
-            name = trimmed,
-            charts = pick.charts,
-            validateFileName = validateFileName
+            trimmed,
+            pick.charts,
+            validateFileName
         )
 
         if (refused != null) {
@@ -74,15 +74,15 @@ internal class EditorCharts(
         }
 
         val empty = AttachmentSource.Content(
-            name = fileName,
-            bytes = ChartFile.EMPTY.encodeToByteArray()
+            fileName,
+            ChartFile.EMPTY.encodeToByteArray()
         )
 
         // Enter, then Create, would attach two charts.
         if (creating?.isActive == true) return
 
         creating = host.launch {
-            when (val attached = attachments.attach(note = note, source = empty)) {
+            when (val attached = attachments.attach(note, empty)) {
                 is Outcome.Failure -> {
                     val refusal = attached.error
                     host.reduce { it.copy(chartPick = it.chartPick?.copy(error = refusal)) }
@@ -90,7 +90,7 @@ internal class EditorCharts(
 
                 is Outcome.Success -> {
                     host.reduce { it.copy(chartPick = null) }
-                    textEdits.format(action = FormatAction.Embed(markdown = attached.value))
+                    textEdits.format(FormatAction.Embed(attached.value))
                 }
             }
         }
@@ -98,6 +98,6 @@ internal class EditorCharts(
 
     private fun dismiss() {
         host.reduce { it.copy(chartPick = null) }
-        textEdits.releasePickerSelection(isCancelled = true)
+        textEdits.releasePickerSelection(true)
     }
 }

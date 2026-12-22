@@ -44,29 +44,29 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
     @Test
     fun `a file tab's picture is read, an unreadable one says so, and a folder card gets its note's first image`() =
         runWorkspaceTest {
-            attachmentStore.contents[PLATE] = Base64.decode(source = PNG_BASE64)
+            attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
             attachmentStore.contents[BROKEN] = "not a picture".encodeToByteArray()
             contents.texts[AREPAS] = "Intro\n![[plate.png]]"
             val viewModel = started()
 
-            viewModel.onIntent(intent = WorkspaceIntent.OnOpen(path = PLATE))
-            viewModel.onIntent(intent = WorkspaceIntent.OnOpen(path = BROKEN))
-            viewModel.onIntent(intent = WorkspaceIntent.OnSplitRight)
+            viewModel.onIntent(WorkspaceIntent.OnOpen(PLATE))
+            viewModel.onIntent(WorkspaceIntent.OnOpen(BROKEN))
+            viewModel.onIntent(WorkspaceIntent.OnSplitRight)
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(path = AREPAS, size = COVER_SIZE)
+                WorkspaceIntent.OnCoverRequest(AREPAS, COVER_SIZE)
             )
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(path = WELCOME, size = COVER_SIZE)
+                WorkspaceIntent.OnCoverRequest(WELCOME, COVER_SIZE)
             )
 
             advanceUntilIdle()
             val state = viewModel.state.value
 
             assertEquals(
-                expected = listOf(1, null, 1, null) to listOf(false, true),
-                actual = listOf(
+                listOf(1, null, 1, null) to listOf(false, true),
+                listOf(
                     state.previews[PLATE]?.image?.width,
                     state.previews[BROKEN]?.image?.width,
                     state.covers[AREPAS]?.width,
@@ -79,35 +79,35 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
     fun `only the newest folder card pictures are kept`() = runWorkspaceTest {
         val viewModel = started()
 
-        val paths = (0..WorkspaceViewModel.MAX_COVERS).map { RelativePath(value = "Card $it.md") }
+        val paths = (0..WorkspaceViewModel.MAX_COVERS).map { RelativePath("Card $it.md") }
 
         paths.forEach {
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(path = it, size = COVER_SIZE)
+                WorkspaceIntent.OnCoverRequest(it, COVER_SIZE)
             )
         }
 
         advanceUntilIdle()
 
         assertEquals(
-            expected = paths.drop(n = 1).toSet(),
-            actual = viewModel.state.value.covers.keys
+            paths.drop(1).toSet(),
+            viewModel.state.value.covers.keys
         )
     }
 
     @Test
     fun `a file's picture is let go once no tab holds the file`() = runWorkspaceTest {
-        attachmentStore.contents[PLATE] = Base64.decode(source = PNG_BASE64)
+        attachmentStore.contents[PLATE] = Base64.decode(PNG_BASE64)
         val viewModel = started()
 
-        viewModel.onIntent(intent = WorkspaceIntent.OnOpen(path = PLATE))
+        viewModel.onIntent(WorkspaceIntent.OnOpen(PLATE))
         advanceUntilIdle()
         val read = viewModel.state.value.previews.keys
-        viewModel.onIntent(intent = WorkspaceIntent.OnCloseActive)
+        viewModel.onIntent(WorkspaceIntent.OnCloseActive)
 
         assertEquals(
-            expected = setOf(PLATE) to emptySet(),
-            actual = read to viewModel.state.value.previews.keys
+            setOf(PLATE) to emptySet(),
+            read to viewModel.state.value.previews.keys
         )
     }
 }

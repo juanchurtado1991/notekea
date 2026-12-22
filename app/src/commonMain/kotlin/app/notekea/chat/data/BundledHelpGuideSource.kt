@@ -11,7 +11,7 @@ class BundledHelpGuideSource(private val dispatchers: AppDispatchers) : HelpGuid
     private var guide: HelpGuide? = null
 
     override suspend fun load(): HelpGuide = guide ?: withContext(context = dispatchers.io) {
-        HelpGuide.of(markdown = Res.readBytes(path = GUIDE_PATH).decodeToString())
+        HelpGuide.of(Res.readBytes(GUIDE_PATH).decodeToString())
     }.also { guide = it }
 
     companion object {

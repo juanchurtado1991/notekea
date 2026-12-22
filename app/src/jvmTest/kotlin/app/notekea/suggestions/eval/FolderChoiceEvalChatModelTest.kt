@@ -23,22 +23,21 @@ import kotlin.test.Test
  */
 class FolderChoiceEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
-        slots = 1,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve(EvalModels.RERANKER_FILE).toString(),
+        1,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString(),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Success(setup) },
+        Files.createTempDirectory("notekea-natives").toString(),
+        JvmAppDispatchers()
     )
 
     @AfterTest
@@ -47,33 +46,33 @@ class FolderChoiceEvalChatModelTest {
     @Test
     fun `the model gives a note its own folder or none`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
-        val choice = FolderChoice(llmEngine = engine)
+        val choice = FolderChoice(engine)
         val said = mutableListOf<Pair<String, Boolean?>>()
 
         VAULTS.forEach { vault ->
-            val texts = EvalVault.committed(vault = vault)
+            val texts = EvalVault.committed(vault)
 
             // A daily note is never asked for, its folder kept by its date's name.
             texts
                 .keys
                 .filter {
-                    it.parent?.isRoot == false && !DAY.matches(input = it.nameWithoutExtension)
-                }
-                .forEach { note ->
+                    it.parent?.isRoot == false && !DAY.matches(it.nameWithoutExtension)
+                }.forEach { note ->
                     val others = texts.keys.filter {
                         it != note && it.parent?.isRoot == false
                     }
 
-                    val folders = others.groupBy {
-                        it.parent!!
-                    }.mapValues { (_, notes) ->
-                        notes.map { it.nameWithoutExtension }
-                    }
+                    val folders = others
+                        .groupBy {
+                            it.parent!!
+                        }.mapValues { (_, notes) ->
+                            notes.map { it.nameWithoutExtension }
+                        }
 
                     val chosen = choice.of(
-                        title = note.nameWithoutExtension,
-                        text = texts.getValue(note),
-                        folders = folders
+                        note.nameWithoutExtension,
+                        texts.getValue(note),
+                        folders
                     )
 
                     said += "$vault: ${note.value} → ${chosen?.value ?: "none"}" to chosen?.let {
@@ -85,14 +84,13 @@ class FolderChoiceEvalChatModelTest {
         val spoken = said.mapNotNull { it.second }
         val right = spoken.count { it }
 
-        val report =
-            "Model ${size.id}: right $right of ${spoken.size} said (${percent(right, spoken.size)} %), " +
-                "said for ${spoken.size} of ${said.size} notes (${percent(spoken.size, said.size)} %)\n\n" +
-                said.filter { it.second == false }.joinToString(separator = "\n") { it.first }
+        val report = "Model ${size.id}: right $right of ${spoken.size} said (${percent(right, spoken.size)} %), " +
+            "said for ${spoken.size} of ${said.size} notes (${percent(spoken.size, said.size)} %)\n\n" +
+            said.filter { it.second == false }.joinToString("\n") { it.first }
 
         File(REPORT).run {
             parentFile.mkdirs()
-            writeText(text = report + "\n")
+            writeText(report + "\n")
         }
 
         println(report)
@@ -102,7 +100,7 @@ class FolderChoiceEvalChatModelTest {
 
     private companion object {
         const val REPORT = "build/reports/folder-choice-eval.txt"
-        val DAY = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}.*")
+        val DAY = Regex("\\d{4}-\\d{2}-\\d{2}.*")
 
         val VAULTS = listOf(
             "Blind Familia",

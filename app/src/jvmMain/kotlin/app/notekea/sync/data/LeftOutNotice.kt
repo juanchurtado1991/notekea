@@ -12,8 +12,8 @@ internal object LeftOutNotice {
 
     @Synchronized
     fun add(gitDir: File, paths: List<String>) = write(
-        gitDir = gitDir,
-        paths = waiting(gitDir = gitDir) + paths
+        gitDir,
+        waiting(gitDir = gitDir) + paths
     )
 
     /** The paths waiting to be told, each once, in the order they were left out. */
@@ -28,8 +28,8 @@ internal object LeftOutNotice {
     /** The person read [paths]: they wait no longer. */
     @Synchronized
     fun told(gitDir: File, paths: List<String>) = write(
-        gitDir = gitDir,
-        paths = waiting(gitDir = gitDir) - paths.toSet()
+        gitDir,
+        waiting(gitDir = gitDir) - paths.toSet()
     )
 
     private fun write(gitDir: File, paths: List<String>) {
@@ -39,7 +39,7 @@ internal object LeftOutNotice {
             file.delete()
         } else {
             file.writeText(
-                paths.distinct().joinToString(separator = NEW_LINE, postfix = NEW_LINE)
+                paths.distinct().joinToString(NEW_LINE, postfix = NEW_LINE)
             )
         }
     }

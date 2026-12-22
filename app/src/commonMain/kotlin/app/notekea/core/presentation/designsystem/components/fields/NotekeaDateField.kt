@@ -29,7 +29,7 @@ private const val FIELD_WIDTH_DP = 132
 private const val PREVIEW_CALENDAR = "Choose a date"
 private const val PREVIEW_DISPLAY = "Oct 27, 2026"
 private const val PREVIEW_WIDTH_DP = 260
-private val PREVIEW_DATE = CalendarDate(year = 2026, month = 10, day = 27)
+private val PREVIEW_DATE = CalendarDate(2026, 10, 27)
 
 /**
  * A date edited in place: its [text] typed as in a [NotekeaPropertyField] (handed to [onTextCommit], which reads it)
@@ -48,23 +48,23 @@ fun NotekeaDateField(
     today: CalendarDate? = null,
     isValid: (String) -> Boolean = { true }
 ) {
-    var isOpen by remember { mutableStateOf(value = false) }
+    var isOpen by remember { mutableStateOf(false) }
 
-    Box(modifier = modifier) {
+    Box(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.width(width = FIELD_WIDTH_DP.dp)) {
+            Box(Modifier.width(FIELD_WIDTH_DP.dp)) {
                 NotekeaPropertyField(
-                    value = text,
-                    onCommit = onTextCommit,
+                    text,
+                    onTextCommit,
                     displayValue = displayText,
                     isValid = isValid
                 )
             }
 
             NotekeaIconButton(
-                icon = NotekeaIcons.Calendar,
-                label = calendarLabel,
-                onClick = { isOpen = !isOpen },
+                NotekeaIcons.Calendar,
+                calendarLabel,
+                { isOpen = !isOpen },
                 takesFocus = false
             )
         }
@@ -76,7 +76,7 @@ fun NotekeaDateField(
 
         if (isOpen) {
             CalendarPopup(
-                date = date,
+                date,
                 today = today,
                 onPick = { pick(it) },
                 onDismiss = { isOpen = false }
@@ -96,19 +96,19 @@ private fun CalendarPopup(
     val gap = with(LocalDensity.current) { NotekeaDimensions.SpacingXs.roundToPx() }
 
     Popup(
-        popupPositionProvider = remember(gap) { DropdownPositionProvider(gap = gap) },
-        onDismissRequest = onDismiss,
-        properties = PopupProperties(focusable = true)
+        remember(gap) { DropdownPositionProvider(gap) },
+        onDismiss,
+        PopupProperties(true)
     ) {
         Surface(
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = MaterialTheme.colorScheme.outline
+                NotekeaDimensions.BorderWidth,
+                MaterialTheme.colorScheme.outline
             ),
             shadowElevation = NotekeaDimensions.SpacingS
-        ) { NotekeaCalendar(selected = date, onPick = onPick, today = today) }
+        ) { NotekeaCalendar(date, onPick, today) }
     }
 }
 
@@ -116,13 +116,13 @@ private fun CalendarPopup(
 @Composable
 private fun NotekeaDateFieldPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaDateField(
-                date = PREVIEW_DATE,
-                text = PREVIEW_DATE.toString(),
-                onTextCommit = {},
-                onDatePick = {},
-                calendarLabel = PREVIEW_CALENDAR,
+                PREVIEW_DATE,
+                PREVIEW_DATE.toString(),
+                {},
+                {},
+                PREVIEW_CALENDAR,
                 displayText = PREVIEW_DISPLAY
             )
         }

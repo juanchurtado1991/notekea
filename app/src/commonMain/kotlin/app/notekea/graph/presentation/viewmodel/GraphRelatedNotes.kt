@@ -49,7 +49,7 @@ internal class GraphRelatedNotes(
     ): List<RelativePath> {
         val joined = graph.neighbors()[note].orEmpty().toSet()
 
-        val paths = graph.nodes.mapTo(destination = HashSet()) { it.path }
+        val paths = graph.nodes.mapTo(HashSet()) { it.path }
 
         return of(note = note, notes = notes).filter {
             it in paths && it !in joined

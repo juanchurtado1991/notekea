@@ -13,22 +13,22 @@ internal object MarkdownArticle {
     private const val TITLE_CHARS = 100
 
     // Node.js's docs keep their history in comments: "<!-- YAML added: v9.9.0 … -->".
-    private val COMMENT = Regex(pattern = "<!--.*?-->", option = RegexOption.DOT_MATCHES_ALL)
+    private val COMMENT = Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
 
     /** Whether [text] is Markdown or plain text rather than a web page. */
     fun isMarkdown(text: String): Boolean {
         val start = text.trimStart()
 
         return start.isNotEmpty() &&
-            !start.startsWith(prefix = "<") &&
-            !text.contains(other = "<html", ignoreCase = true)
+            !start.startsWith("<") &&
+            !text.contains("<html", true)
     }
 
     fun of(text: String): Article? {
         val bare = NoteDocument
             .fromText(text = text)
             .body
-            .replace(COMMENT, replacement = "")
+            .replace(COMMENT, "")
             .trim()
 
         val blocks = blocksOf(text = bare)
@@ -42,19 +42,19 @@ internal object MarkdownArticle {
             }
         }
 
-        val title = heading?.let { LineMarks.of(line = it).headingTitle } ?: blocks
+        val title = heading?.let { LineMarks.of(it).headingTitle } ?: blocks
             .firstOrNull()
             ?.lines()
             ?.first()
-            ?.take(n = TITLE_CHARS)
+            ?.take(TITLE_CHARS)
 
         val paragraphs = blocks.filterNot { it == heading }
 
-        val words = paragraphs.sumOf { it.split(Regex(pattern = "\\s+")).size }
+        val words = paragraphs.sumOf { it.split(Regex("\\s+")).size }
 
         if (title == null || words < MIN_WORDS) return null
 
-        return Article(title = title, paragraphs = paragraphs)
+        return Article(title, paragraphs)
     }
 
     // Blocks split at blank lines, a fenced code block kept as one.
@@ -64,7 +64,7 @@ internal object MarkdownArticle {
         val fences = FenceTracker()
 
         text.lines().forEach { line ->
-            fences.read(text = line)
+            fences.read(line)
             val isFenced = fences.isOpen
 
             if (line.isBlank() && !isFenced) {

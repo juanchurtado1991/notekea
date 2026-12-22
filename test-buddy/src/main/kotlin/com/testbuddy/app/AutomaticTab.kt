@@ -38,30 +38,30 @@ internal fun AutomaticTab(
     actions: ManagerActions
 ) {
     when {
-        state.isRunning -> Running(cases = cases, state = state, onStop = actions.onStop)
-        state.results.isEmpty() -> Idle(total = cases.size, onStart = actions.onStart)
-        else -> Finished(cases = cases, state = state, actions = actions)
+        state.isRunning -> Running(cases, state, actions.onStop)
+        state.results.isEmpty() -> Idle(cases.size, actions.onStart)
+        else -> Finished(cases, state, actions)
     }
 }
 
 @Composable
-private fun Idle(total: Int, onStart: () -> Unit) = TabLayout(actions = {}) {
+private fun Idle(total: Int, onStart: () -> Unit) = TabLayout({}) {
     Text(
-        text = LocalTesterTexts.current.automaticTests,
+        LocalTesterTexts.current.automaticTests,
         fontSize = 16.sp,
         fontWeight = FontWeight.SemiBold
     )
 
     Text(
-        text = LocalTesterTexts.current.automaticIntro(total),
+        LocalTesterTexts.current.automaticIntro(total),
         fontSize = 12.sp,
         color = AutoTestColors.Muted
     )
 
     Button(
-        onClick = onStart,
-        modifier = Modifier.fillMaxWidth()
-    ) { Text(text = LocalTesterTexts.current.startAutomatic) }
+        onStart,
+        Modifier.fillMaxWidth()
+    ) { Text(LocalTesterTexts.current.startAutomatic) }
 }
 
 @Composable
@@ -69,82 +69,82 @@ private fun Running(
     cases: List<AutomatedCase>,
     state: ManagerState,
     onStop: () -> Unit
-) = TabLayout(actions = {
+) = TabLayout({
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = LocalTesterTexts.current.keepUsing,
+            LocalTesterTexts.current.keepUsing,
             fontSize = 11.sp,
             color = AutoTestColors.Muted,
-            modifier = Modifier.weight(weight = 1f)
+            modifier = Modifier.weight(1f)
         )
 
-        OutlinedButton(onClick = onStop) { Text(text = LocalTesterTexts.current.stop) }
+        OutlinedButton(onStop) { Text(LocalTesterTexts.current.stop) }
     }
 }) {
-    val elapsed = rememberElapsedMillis(startedAt = state.startedAt)
+    val elapsed = rememberElapsedMillis(state.startedAt)
     val done = state.results.size
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(
-            modifier = Modifier.size(size = 16.dp),
+            Modifier.size(16.dp),
             strokeWidth = 2.dp
         )
 
         Text(
-            text = LocalTesterTexts.current.runningTests,
+            LocalTesterTexts.current.runningTests,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 8.dp).weight(weight = 1f)
+            modifier = Modifier.padding(start = 8.dp).weight(1f)
         )
 
-        Text(text = clock(millis = elapsed), fontSize = 12.sp, color = AutoTestColors.Muted)
+        Text(clock(elapsed), fontSize = 12.sp, color = AutoTestColors.Muted)
     }
 
     LinearProgressIndicator(
-        progress = {
-            done / cases.size.coerceAtLeast(minimumValue = 1).toFloat()
+        {
+            done / cases.size.coerceAtLeast(1).toFloat()
         },
-        modifier = Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth()
     )
 
     val texts = LocalTesterTexts.current
 
     Text(
-        text = texts.doneOf(done, cases.size) + timeLeft(done, cases.size, elapsed, texts),
+        texts.doneOf(done, cases.size) + timeLeft(done, cases.size, elapsed, texts),
         fontSize = 11.sp,
         color = AutoTestColors.Muted
     )
 
     Counts(
-        results = state.results.values,
-        waiting = cases.size - done
+        state.results.values,
+        cases.size - done
     )
 
     NowCard(
-        steps = state.runningSteps,
-        case = cases.firstOrNull { it.id == state.runningId }
+        state.runningSteps,
+        cases.firstOrNull { it.id == state.runningId }
     )
 
     Recent(
-        cases = cases,
-        results = state.results.values.toList()
+        cases,
+        state.results.values.toList()
     )
 }
 
 @Composable
 private fun NowCard(steps: List<String>, case: AutomatedCase?) {
     Card {
-        SectionLabel(text = LocalTesterTexts.current.now)
+        SectionLabel(LocalTesterTexts.current.now)
 
         Text(
-            text = case?.let { "${it.id} · ${it.title}" } ?: LocalTesterTexts.current.starting,
+            case?.let { "${it.id} · ${it.title}" } ?: LocalTesterTexts.current.starting,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold
         )
 
         StepTimeline(
-            done = steps.dropLast(n = 1),
-            current = steps.lastOrNull()
+            steps.dropLast(1),
+            steps.lastOrNull()
         )
     }
 }
@@ -152,15 +152,15 @@ private fun NowCard(steps: List<String>, case: AutomatedCase?) {
 @Composable
 private fun Recent(cases: List<AutomatedCase>, results: List<CaseResult>) {
     if (results.isEmpty()) return
-    SectionLabel(text = LocalTesterTexts.current.recent)
+    SectionLabel(LocalTesterTexts.current.recent)
 
     results
         .takeLast(n = RECENT)
         .asReversed()
         .forEach { result ->
             ResultRow(
-                title = cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
-                result = result
+                cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
+                result
             )
         }
 }
@@ -170,15 +170,15 @@ private fun Finished(
     cases: List<AutomatedCase>,
     state: ManagerState,
     actions: ManagerActions
-) = TabLayout(actions = {
-    Row(horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
-        OutlinedButton(onClick = actions.onStart) { Text(text = LocalTesterTexts.current.runAgain) }
+) = TabLayout({
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(actions.onStart) { Text(LocalTesterTexts.current.runAgain) }
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
-        Button(onClick = {
+        Button({
             actions.onTab(ManagerTab.MANUAL)
-        }) { Text(text = LocalTesterTexts.current.nextManual) }
+        }) { Text(LocalTesterTexts.current.nextManual) }
     }
 }) {
     val failed = state.results.values.filterIsInstance<CaseResult.Failed>()
@@ -186,26 +186,26 @@ private fun Finished(
     val texts = LocalTesterTexts.current
     val title = if (failed.isEmpty()) texts.allPassed else texts.automaticDone
 
-    Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
     Counts(
-        results = state.results.values,
-        waiting = cases.size - state.results.size
+        state.results.values,
+        cases.size - state.results.size
     )
 
-    UnmetNote(cases = cases, results = state.results.values)
+    UnmetNote(cases, state.results.values)
 
     if (failed.isNotEmpty()) {
         Text(
-            text = LocalTesterTexts.current.failuresInReport,
+            LocalTesterTexts.current.failuresInReport,
             fontSize = 12.sp,
             color = AutoTestColors.Muted
         )
 
         failed.take(n = SHOWN_FAILURES).forEach { result ->
             ResultRow(
-                title = cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
-                result = result
+                cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
+                result
             )
         }
     }
@@ -213,29 +213,29 @@ private fun Finished(
 
 @Composable
 private fun Counts(results: Collection<CaseResult>, waiting: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         CountChip(
-            text = LocalTesterTexts.current.passedCount(
+            LocalTesterTexts.current.passedCount(
                 results.count {
                     it is CaseResult.Passed
                 }
             ),
-            color = AutoTestColors.Passed
+            AutoTestColors.Passed
         )
 
         CountChip(
-            text = LocalTesterTexts.current.failedCount(
+            LocalTesterTexts.current.failedCount(
                 results.count {
                     it is CaseResult.Failed
                 }
             ),
-            color = AutoTestColors.Failed
+            AutoTestColors.Failed
         )
 
         if (waiting > 0) {
             CountChip(
-                text = LocalTesterTexts.current.toGo(waiting),
-                color = AutoTestColors.Muted
+                LocalTesterTexts.current.toGo(waiting),
+                AutoTestColors.Muted
             )
         }
     }
@@ -250,27 +250,27 @@ private fun ResultRow(title: String, result: CaseResult) {
     }
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatusBadge(status = status)
-        Text(text = "${result.id} · $title", fontSize = 12.sp, maxLines = 1)
+        StatusBadge(status)
+        Text("${result.id} · $title", fontSize = 12.sp, maxLines = 1)
     }
 }
 
 /** The milliseconds since [startedAt], counting each second. */
 @Composable
 private fun rememberElapsedMillis(startedAt: Long?): Long {
-    var now by remember { mutableLongStateOf(value = System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(startedAt) {
         while (true) {
             now = System.currentTimeMillis()
-            delay(timeMillis = SECOND_MILLIS)
+            delay(SECOND_MILLIS)
         }
     }
 
-    return startedAt?.let { (now - it).coerceAtLeast(minimumValue = 0) } ?: 0
+    return startedAt?.let { (now - it).coerceAtLeast(0) } ?: 0
 }
 
 private fun clock(millis: Long): String {
@@ -282,10 +282,9 @@ private fun clock(millis: Long): String {
 private fun timeLeft(done: Int, total: Int, elapsed: Long, texts: TesterTexts): String {
     if (done == 0 || done >= total) return ""
 
-    val minutes =
-        (elapsed / done * (total - done) / SECOND_MILLIS / SECONDS_PER_MINUTE).coerceAtLeast(
-            minimumValue = 1
-        )
+    val minutes = (elapsed / done * (total - done) / SECOND_MILLIS / SECONDS_PER_MINUTE).coerceAtLeast(
+        1
+    )
 
     return texts.minutesLeft(minutes)
 }

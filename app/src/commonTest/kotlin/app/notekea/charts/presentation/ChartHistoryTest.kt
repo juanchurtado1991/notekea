@@ -14,63 +14,63 @@ class ChartHistoryTest {
 
     private fun make(edit: ChartEdit) {
         val before = chart
-        chart = ChartEdits.of(chart = chart, edit = edit)
-        history.record(before = before, edit = edit)
+        chart = ChartEdits.of(chart, edit)
+        history.record(before, edit)
     }
 
     @Test
     fun `the moves of one drag undo at once, and redo gives them back`() {
-        make(edit = ChartEdit.Add(shape = ChartShape.BOX, x = 100, y = 35))
-        make(edit = ChartEdit.Move(id = "c1", x = 10, y = 10))
-        make(edit = ChartEdit.Move(id = "c1", x = 50, y = 50))
+        make(ChartEdit.Add(ChartShape.BOX, 100, 35))
+        make(ChartEdit.Move("c1", 10, 10))
+        make(ChartEdit.Move("c1", 50, 50))
         history.end()
         val moved = chart
-        val undone = history.undo(current = chart)
-        val redone = undone?.let { history.redo(current = it) }
+        val undone = history.undo(chart)
+        val redone = undone?.let { history.redo(it) }
         val places = listOf(undone, redone).map { "${it?.nodes?.single()?.x}" }
 
         assertEquals(
-            expected = listOf("0", "${moved.nodes.single().x}"),
-            actual = places
+            listOf("0", "${moved.nodes.single().x}"),
+            places
         )
     }
 
     // The charts review: a drag of several boxes sends their moves as one change a frame.
     @Test
     fun `boxes moved together move each, and undo at once`() {
-        make(edit = ChartEdit.Add(shape = ChartShape.BOX, x = 100, y = 35))
-        make(edit = ChartEdit.Add(shape = ChartShape.BOX, x = 400, y = 35))
+        make(ChartEdit.Add(ChartShape.BOX, 100, 35))
+        make(ChartEdit.Add(ChartShape.BOX, 400, 35))
 
         val moves = chart.nodes.map {
             ChartEdit.Move(
-                id = it.id,
-                x = it.x + 20,
-                y = it.y
+                it.id,
+                it.x + 20,
+                it.y
             )
         }
 
-        make(edit = ChartEdit.MoveAll(moves = moves))
-        make(edit = ChartEdit.MoveAll(moves = moves.map { it.copy(x = it.x + 20) }))
+        make(ChartEdit.MoveAll(moves))
+        make(ChartEdit.MoveAll(moves.map { it.copy(x = it.x + 20) }))
         history.end()
         val moved = chart.nodes.map { it.x }
 
         val undone = history
-            .undo(current = chart)
+            .undo(chart)
             ?.nodes
             ?.map { it.x }
 
         assertEquals(
-            expected = listOf(listOf(40, 340), listOf(0, 300)),
-            actual = listOf(moved, undone)
+            listOf(listOf(40, 340), listOf(0, 300)),
+            listOf(moved, undone)
         )
     }
 
     @Test
     fun `a change after an undo leaves nothing to redo`() {
-        make(edit = ChartEdit.Add(shape = ChartShape.BOX, x = 100, y = 35))
-        chart = history.undo(current = chart) ?: chart
-        make(edit = ChartEdit.Add(shape = ChartShape.DIAMOND, x = 100, y = 35))
-        val redone = history.redo(current = chart)
-        assertEquals(expected = null, actual = redone)
+        make(ChartEdit.Add(ChartShape.BOX, 100, 35))
+        chart = history.undo(chart) ?: chart
+        make(ChartEdit.Add(ChartShape.DIAMOND, 100, 35))
+        val redone = history.redo(chart)
+        assertEquals(null, redone)
     }
 }

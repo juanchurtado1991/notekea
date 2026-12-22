@@ -35,26 +35,26 @@ internal class EditorKeys(
 ) {
     private val listEditing = ListEditing()
 
-    private val cardKeys = CardKeys(page = page, onIntent = onIntent)
+    private val cardKeys = CardKeys(page, onIntent)
 
-    private val cellKeys = CellKeys(page = page, onIntent = onIntent)
+    private val cellKeys = CellKeys(page, onIntent)
 
-    private val markKeys = MarkKeys(page = page)
+    private val markKeys = MarkKeys(page)
 
     private val isMac = platformConventions.primaryModifier == ShortcutModifier.COMMAND
 
     /** False for the text field to handle the key. */
     fun onKey(event: KeyEvent): Boolean {
         val isHandled =
-            cardKeys.onKey(event = event) ||
-                cellKeys.onKey(event = event) ||
-                markKeys.onKey(event = event)
+            cardKeys.onKey(event) ||
+                cellKeys.onKey(event) ||
+                markKeys.onKey(event)
 
         if (isHandled) return true
 
-        val intent = formatShortcut(event = event)
-            ?: completionKey(event = event)
-            ?: listKey(event = event)
+        val intent = formatShortcut(event)
+            ?: completionKey(event)
+            ?: listKey(event)
 
         if (intent != null) {
             onIntent(intent)
@@ -63,27 +63,35 @@ internal class EditorKeys(
 
         if (event.type != KeyEventType.KeyDown) return false
 
-        return moveAcross(event = event) || deleteAcross(event = event)
+        return moveAcross(event) || deleteAcross(event)
     }
 
     /** The toolbar action of a formatting shortcut (bold, italic, links), or null for any other key. */
     private fun formatShortcut(event: KeyEvent): EditorIntent? = when {
-        platformConventions.boldShortcut.matches(event = event) ->
-            EditorIntent.OnFormat(action = formats.bold)
+        platformConventions.boldShortcut.matches(event) -> {
+            EditorIntent.OnFormat(formats.bold)
+        }
 
-        platformConventions.italicShortcut.matches(event = event) ->
-            EditorIntent.OnFormat(action = formats.italic)
+        platformConventions.italicShortcut.matches(event) -> {
+            EditorIntent.OnFormat(formats.italic)
+        }
 
-        platformConventions.noteLinkShortcut.matches(event = event) ->
+        platformConventions.noteLinkShortcut.matches(event) -> {
             EditorIntent.OnNoteLinkRequest
+        }
 
-        platformConventions.webLinkShortcut.matches(event = event) ->
-            EditorIntent.OnPieceAdd(content = FormatActions.NEW_WEB_LINK)
+        platformConventions.webLinkShortcut.matches(event) -> {
+            EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK)
+        }
 
         // A copied image is attached; copied text is pasted by the editor too, so both behave the same.
-        platformConventions.pasteShortcut.matches(event = event) -> EditorIntent.OnPaste
+        platformConventions.pasteShortcut.matches(event) -> {
+            EditorIntent.OnPaste
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
     /** Enter at the end of a line that starts code, a table or a video: the element takes its place. */
@@ -124,13 +132,13 @@ internal class EditorKeys(
         val selection = page.buffer.selection
 
         val edit = listEditing.edit(
-            text = page.buffer.text.toString(),
-            selectionStart = selection.start,
-            selectionEnd = selection.end,
-            action = action
+            page.buffer.text.toString(),
+            selection.start,
+            selection.end,
+            action
         )
 
-        return edit?.let { EditorIntent.OnListKey(action = action) }
+        return edit?.let { EditorIntent.OnListKey(action) }
     }
 
     /** Select all, and the keys that move the cursor out of the shown blocks; Shift selects up to there. */
@@ -139,16 +147,16 @@ internal class EditorKeys(
         val isMod = if (isMac) event.isMetaPressed else event.isCtrlPressed
 
         if (isMod && event.key == Key.A) {
-            buffer.edit { selection = TextRange(start = 0, end = length) }
+            buffer.edit { selection = TextRange(0, length) }
             return true
         }
 
-        val target = target(event = event, isMod = isMod) ?: return false
+        val target = target(event, isMod) ?: return false
 
         buffer.edit {
             selection = TextRange(
-                start = if (event.isShiftPressed) selection.start else target,
-                end = target
+                if (event.isShiftPressed) selection.start else target,
+                target
             )
         }
 
@@ -160,7 +168,7 @@ internal class EditorKeys(
         val selection = page.buffer.selection
         val length = page.buffer.text.length
         val shown = page.mode.range
-        val place = page.shown.toShown(offset = selection.end)
+        val place = page.shown.toShown(selection.end)
         val isAtStart = place == 0
         val isAtEnd = place == page.shown.text.length
 
@@ -193,11 +201,11 @@ internal class EditorKeys(
 
             isPlain &&
                 key == Key.DirectionUp &&
-                isOnLine(isLast = false) -> before
+                isOnLine(false) -> before
 
             isPlain &&
                 key == Key.DirectionDown &&
-                isOnLine(isLast = true) -> after
+                isOnLine(true) -> after
 
             else -> null
         }
@@ -207,8 +215,7 @@ internal class EditorKeys(
     private fun isOnLine(isLast: Boolean): Boolean {
         val layout = page.currentLayout() ?: return false
 
-        val line =
-            layout.getLineForOffset(offset = page.shown.toShown(offset = page.buffer.selection.end))
+        val line = layout.getLineForOffset(page.shown.toShown(page.buffer.selection.end))
 
         return line == if (isLast) layout.lineCount - 1 else 0
     }
@@ -217,7 +224,7 @@ internal class EditorKeys(
     private fun deleteAcross(event: KeyEvent): Boolean {
         val selection = page.buffer.selection
         val shown = page.mode.range
-        val place = page.shown.toShown(offset = selection.end)
+        val place = page.shown.toShown(selection.end)
 
         val isPlain =
             !event.isCtrlPressed &&
@@ -238,15 +245,15 @@ internal class EditorKeys(
             return false
         }
 
-        if (selectsCard(start = start)) return true
+        if (selectsCard(start)) return true
 
         page.buffer.edit {
             delete(
-                start = start,
-                end = start + 1 + openingAfter(start = start)
+                start,
+                start + 1 + openingAfter(start)
             )
 
-            this.selection = TextRange(index = start)
+            this.selection = TextRange(start)
         }
 
         return true
@@ -259,24 +266,24 @@ internal class EditorKeys(
     private fun selectsCard(start: Int): Boolean {
         val text = page.buffer.text
         val cursor = page.buffer.selection.end
-        val isLineEmpty = text.lineStartAt(index = cursor) == text.lineEndAt(index = cursor)
+        val isLineEmpty = text.lineStartAt(index = cursor) == text.lineEndAt(cursor)
         val other = if (start < cursor) start - 1 else start + 1
-        val card = page.cardAt(offset = other)?.takeUnless { isLineEmpty } ?: return false
-        page.buffer.edit { selection = TextRange(start = card.start, end = card.end) }
+        val card = page.cardAt(other)?.takeUnless { isLineEmpty } ?: return false
+        page.buffer.edit { selection = TextRange(card.start, card.end) }
         return true
     }
 
     /** How long the marks are of the line that starts after [start], when it joins the end of one with text. */
     private fun openingAfter(start: Int): Int {
         val text = page.buffer.text
-        val isAfterText = start > text.lineStartAt(index = start)
+        val isAfterText = start > text.lineStartAt(start)
 
         val line = text.substring(
-            startIndex = start + 1,
-            endIndex = text.lineEndAt(index = start + 1)
+            start + 1,
+            text.lineEndAt(start + 1)
         )
 
-        val opening = LineOpening.of(line = line, isCode = false, isInQuote = false)
+        val opening = LineOpening.of(line, false, false)
         return opening?.length?.takeIf { isAfterText } ?: 0
     }
 }

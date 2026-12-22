@@ -16,11 +16,11 @@ internal object EntryFeedback {
     fun on(intent: ChatIntent, update: (Long, (ChatEntry) -> ChatEntry) -> Unit, keep: () -> Unit) {
         when (intent) {
             is ChatIntent.OnFeedback -> {
-                update(intent.id) { rated(entry = it, isGood = intent.isGood) }
+                update(intent.id) { rated(it, intent.isGood) }
             }
 
             is ChatIntent.OnFeedbackExpected -> {
-                update(intent.id) { entry -> expected(entry = entry, expected = intent.expected) }
+                update(intent.id) { entry -> expected(entry, intent.expected) }
             }
 
             is ChatIntent.OnWebSaveClose -> {
@@ -50,7 +50,7 @@ internal object EntryFeedback {
 
     fun rated(entry: ChatEntry, isGood: Boolean): ChatEntry {
         val isTakenBack = entry.feedback?.isGood == isGood
-        val feedback = if (isTakenBack) null else AnswerFeedback(isGood = isGood)
+        val feedback = if (isTakenBack) null else AnswerFeedback(isGood)
         return entry.copy(feedback = feedback)
     }
 

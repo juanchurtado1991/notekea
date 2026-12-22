@@ -12,11 +12,15 @@ internal class ChartTree private constructor(
     val back: Set<ChartArrow>
 ) {
     /** The most boxes at one depth. */
-    val widest: Int = depth.values.groupingBy { it }.eachCount().values.maxOrNull() ?: 0
+    val widest: Int = depth.values
+        .groupingBy { it }
+        .eachCount()
+        .values
+        .maxOrNull() ?: 0
 
     companion object {
         fun of(names: List<String>, arrows: List<ChartArrow>): ChartTree {
-            val forward = forwardOf(names = names, arrows = arrows)
+            val forward = forwardOf(names, arrows)
             val depth = mutableMapOf<String, Int>()
 
             orderOf(names = names, arrows = forward).forEach { name ->
@@ -26,22 +30,23 @@ internal class ChartTree private constructor(
             }
 
             val parent = names.associateWith { name ->
-                forward.firstOrNull {
-                    it.to == name && depth.getValue(it.from) + 1 == depth.getValue(name)
-                }?.from
+                forward
+                    .firstOrNull {
+                        it.to == name && depth.getValue(it.from) + 1 == depth.getValue(name)
+                    }?.from
             }
 
             return ChartTree(
-                roots = names.filter {
+                names.filter {
                     parent[it] == null
                 },
-                children = names.associateWith { name ->
+                names.associateWith { name ->
                     names.filter {
                         parent[it] == name
                     }
                 },
-                depth = depth,
-                back = (arrows - forward.toSet()).toSet()
+                depth,
+                (arrows - forward.toSet()).toSet()
             )
         }
 
@@ -70,8 +75,8 @@ internal class ChartTree private constructor(
 
                         !in seen -> {
                             visit(
-                                name = arrow.to,
-                                path = path + arrow.to
+                                arrow.to,
+                                path + arrow.to
                             )
                         }
                     }
@@ -79,7 +84,7 @@ internal class ChartTree private constructor(
             }
 
             starts.forEach {
-                if (it !in seen) visit(name = it, path = setOf(it))
+                if (it !in seen) visit(it, setOf(it))
             }
 
             return arrows.filterNot {
@@ -92,9 +97,10 @@ internal class ChartTree private constructor(
             val placed = linkedSetOf<String>()
 
             while (placed.size < names.size) {
-                names.first { name ->
-                    name !in placed && arrows.none { it.to == name && it.from !in placed }
-                }.let { placed += it }
+                names
+                    .first { name ->
+                        name !in placed && arrows.none { it.to == name && it.from !in placed }
+                    }.let { placed += it }
             }
 
             return placed.toList()

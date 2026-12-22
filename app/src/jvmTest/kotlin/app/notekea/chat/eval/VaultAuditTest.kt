@@ -28,9 +28,9 @@ class VaultAuditTest {
         )
 
         assertEquals(
-            expected = "gone [Gone.md]; emptied [Recipes/Arepas.md]; properties removed {Home.md=[status]}; " +
+            "gone [Gone.md]; emptied [Recipes/Arepas.md]; properties removed {Home.md=[status]}; " +
                 "lines removed {Home.md=2, Recipes/Arepas.md=2, List.md=1}",
-            actual = VaultAudit.said(committed = committed, now = now)
+            VaultAudit.said(committed, now)
         )
     }
 }

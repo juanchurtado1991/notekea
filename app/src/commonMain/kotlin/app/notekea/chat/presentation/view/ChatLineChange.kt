@@ -38,30 +38,29 @@ internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE
 @Composable
 internal fun ChatLineChange(step: ActionStep) {
     val note = step.notes.firstOrNull() ?: return
-    val before = LineEdit.textOf(line = step.line.orEmpty())
-    val after = LineEdit.textOf(line = step.text.orEmpty())
+    val before = LineEdit.textOf(step.line.orEmpty())
+    val after = LineEdit.textOf(step.text.orEmpty())
 
-    val change = LineDiff.of(old = before, new = after)
+    val change = LineDiff.of(before, after)
 
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = MaterialTheme.shapes.small
-            )
-            .padding(all = NotekeaDimensions.SpacingS)
+            ).padding(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = note.bare(),
+            note.bare(),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
-        ChangedLine(mark = REMOVED, text = before, changed = change.old, isNew = false)
+        ChangedLine(REMOVED, before, change.old, false)
 
         if (step.kind != ActionKind.REMOVE_LINE) {
-            ChangedLine(mark = ADDED, text = after, changed = change.new, isNew = true)
+            ChangedLine(ADDED, after, change.new, true)
         }
     }
 }
@@ -72,20 +71,20 @@ private fun ChangedLine(mark: String, text: String, changed: IntRange, isNew: Bo
     val strong = if (isNew) colors.primary else colors.error
     val plain = if (isNew) colors.onSurface else colors.onSurfaceVariant
 
-    Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = mark,
+            mark,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
             color = strong
         )
 
         Text(
-            text = marked(
-                text = text,
-                changed = changed,
-                color = strong,
-                isStruck = !isNew
+            marked(
+                text,
+                changed,
+                strong,
+                !isNew
             ),
             style = MaterialTheme.typography.bodySmall,
             color = plain
@@ -100,25 +99,25 @@ private fun marked(
     isStruck: Boolean
 ) = buildAnnotatedString {
     append(
-        text.substring(startIndex = 0, endIndex = changed.first)
+        text.substring(0, changed.first)
     )
 
     withStyle(
-        style = SpanStyle(
-            color = color,
+        SpanStyle(
+            color,
             fontWeight = FontWeight.SemiBold,
             textDecoration = TextDecoration.LineThrough.takeIf { isStruck }
         )
     ) {
         append(
             text.substring(
-                startIndex = changed.first,
-                endIndex = changed.last + 1
+                changed.first,
+                changed.last + 1
             )
         )
     }
 
-    append(text.substring(startIndex = changed.last + 1))
+    append(text.substring(changed.last + 1))
 }
 
 @Preview
@@ -126,9 +125,9 @@ private fun marked(
 private fun ChatLineChangePreview() {
     NotekeaPreviewThemes {
         ChatLineChange(
-            step = ActionStep(
-                kind = ActionKind.CHANGE_LINE,
-                notes = listOf(RelativePath(value = "Journal/2026-11-20.md")),
+            ActionStep(
+                ActionKind.CHANGE_LINE,
+                listOf(RelativePath("Journal/2026-11-20.md")),
                 line = "- 10:00 Interview with Ana",
                 text = "- 16:00 Interview with Ana"
             )

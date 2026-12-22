@@ -9,27 +9,27 @@ class CardsGradeTest {
     private fun card(
         answer: String,
         sentence: String
-    ) = ProposedCard(question = "?", answer = answer, sentence = sentence)
+    ) = ProposedCard("?", answer, sentence)
 
     @Test
     fun `an answer is held when its sentence writes each of its words and figures, accents and case aside`() {
         assertEquals(
-            expected = listOf(true, true, false, true, false),
-            actual = listOf(
+            listOf(true, true, false, true, false),
+            listOf(
                 CardsGrade.isHeld(
-                    card(answer = "Lima", sentence = "The capital of Peru is Lima.")
+                    card("Lima", "The capital of Peru is Lima.")
                 ),
                 CardsGrade.isHeld(
-                    card(answer = "el Rímac", sentence = "Lima está junto al rio Rimac")
+                    card("el Rímac", "Lima está junto al rio Rimac")
                 ),
                 CardsGrade.isHeld(
-                    card(answer = "Cusco", sentence = "The capital of Peru is Lima.")
+                    card("Cusco", "The capital of Peru is Lima.")
                 ),
                 CardsGrade.hasFigures(
-                    card(answer = "1,200 USD", sentence = "It cost 1200 USD in all.")
+                    card("1,200 USD", "It cost 1200 USD in all.")
                 ),
                 CardsGrade.hasFigures(
-                    card(answer = "38 days", sentence = "The trip took 380 days.")
+                    card("38 days", "The trip took 380 days.")
                 )
             )
         )
@@ -44,12 +44,12 @@ class CardsGradeTest {
         val second = CardsGrade.placeOf(sentence = "BBBB cccc", text = text)!!
 
         assertEquals(
-            expected = listOf(0.0, 0.75, null, 0.5),
-            actual = listOf(
+            listOf(0.0, 0.75, null, 0.5),
+            listOf(
                 first.start,
-                CardsGrade.coverOf(places = listOf(first, second)),
-                CardsGrade.placeOf(sentence = "eeee", text = text),
-                CardsGrade.cutOf(text = text, chars = 10)
+                CardsGrade.coverOf(listOf(first, second)),
+                CardsGrade.placeOf("eeee", text),
+                CardsGrade.cutOf(text, 10)
             )
         )
     }
@@ -59,23 +59,23 @@ class CardsGradeTest {
         val note = "Second run of the week: calves felt tight after the run, so add more calf work."
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(
+            listOf(true, false),
+            listOf(
                 CardsGrade.isWorded(
-                    card = ProposedCard(
-                        question = "What felt tight after the second run?",
-                        answer = "Calves",
-                        sentence = note
+                    ProposedCard(
+                        "What felt tight after the second run?",
+                        "Calves",
+                        note
                     ),
-                    text = note
+                    note
                 ),
                 CardsGrade.isWorded(
-                    card = ProposedCard(
-                        question = "Was war ein Problem nach dem Lauf und was soll geändert werden?",
-                        answer = "Enge Waden",
-                        sentence = note
+                    ProposedCard(
+                        "Was war ein Problem nach dem Lauf und was soll geändert werden?",
+                        "Enge Waden",
+                        note
                     ),
-                    text = note
+                    note
                 )
             )
         )

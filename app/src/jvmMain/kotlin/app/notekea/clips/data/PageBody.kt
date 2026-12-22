@@ -21,7 +21,7 @@ internal object PageBody {
         if (isTooLong) return null
 
         val bytes = ByteArrayOutputStream()
-        val buffer = ByteArray(size = BUFFER)
+        val buffer = ByteArray(BUFFER)
 
         while (!channel.isClosedForRead) {
             val read = channel.readAvailable(buffer)
@@ -33,7 +33,7 @@ internal object PageBody {
         }
 
         val content = bytes.toByteArray()
-        val charset = declaredCharset ?: sniffed(bytes = content) ?: Charsets.UTF_8
+        val charset = declaredCharset ?: sniffed(content) ?: Charsets.UTF_8
 
         return String(content, charset)
     }
@@ -49,7 +49,7 @@ internal object PageBody {
         )
 
         val name = META_CHARSET
-            .find(input = head)
+            .find(head)
             ?.groupValues
             ?.get(index = 1)
             ?: return null
@@ -61,7 +61,7 @@ internal object PageBody {
     private const val SNIFF_BYTES = 1024
 
     private val META_CHARSET = Regex(
-        pattern = "<meta[^>]*?charset\\s*=\\s*[\"']?([A-Za-z0-9_.:-]+)",
-        option = RegexOption.IGNORE_CASE
+        "<meta[^>]*?charset\\s*=\\s*[\"']?([A-Za-z0-9_.:-]+)",
+        RegexOption.IGNORE_CASE
     )
 }

@@ -46,64 +46,64 @@ internal class TurnStart(
     ): TurnState {
         val relevant = TurnSetup.relevantOf(task, remembered, route.isWeb)
 
-        val own = TurnSetup.ownOf(notes = notes)
+        val own = TurnSetup.ownOf(notes)
 
         // Asked of a note or a folder, the task means only notes there.
-        val looked = TurnSetup.lookedOf(own = own, scope = scope)
+        val looked = TurnSetup.lookedOf(own, scope)
 
         val frame = TurnSetup
             .frameOf(task, vaultPath, looked, relevant, route.kind, context, frames, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = TurnSetup.contextOf(
-            task = task,
-            vaultPath = vaultPath,
-            notes = own,
-            today = context.today,
-            remembered = remembered,
-            openNote = openNote,
-            frame = frame,
-            sources = sourceSites?.sitesOf(vaultPath = vaultPath).orEmpty(),
-            scope = scope,
-            asksFirst = context.asksBeforePages,
-            charts = TurnSetup.chartsOf(context = context),
-            skill = route.skill,
-            lastNotes = context.lastNotes,
-            lastProperties = context.lastProperties,
-            routed = route.kind,
-            lastAnswer = context.history.lastOrNull()?.reply,
+            task,
+            vaultPath,
+            own,
+            context.today,
+            remembered,
+            openNote,
+            frame,
+            sourceSites?.sitesOf(vaultPath).orEmpty(),
+            scope,
+            context.asksBeforePages,
+            TurnSetup.chartsOf(context),
+            route.skill,
+            context.lastNotes,
+            context.lastProperties,
+            route.kind,
+            context.history.lastOrNull()?.reply,
             waiting = context.waiting,
-            reading = route.asked?.after(done = context.done),
+            reading = route.asked?.after(context.done),
             words = words,
-            templates = vaultSettings?.templates(vaultPath = vaultPath)?.folder
+            templates = vaultSettings?.templates(vaultPath)?.folder
         )
 
         val tools = TurnSetup.toolsOf(toolsets, route, turn, stepMemory)
 
-        val named = TurnSetup.namedOf(context = context, tools = tools)
+        val named = TurnSetup.namedOf(context, tools)
 
         val memory = TurnSetup.memoryOf(relevant, frame)
 
         // A line the task matched is said as a step, so a wrong memory is seen the first time it matters.
         MemoryLines.matched(lines = memory).forEach {
-            val line = AgentStep.Moving(number = 0, move = MemoryLines.MOVE, target = it.text)
-            emit(value = line)
+            val line = AgentStep.Moving(0, MemoryLines.MOVE, it.text)
+            emit(line)
         }
 
         val system = LoopPrompt.system(
-            tools = tools,
-            instructions = vaultGuide.instructionsOf(vaultPath, notes),
-            skill = route.skill,
-            memory = memory,
-            frame = frame
+            tools,
+            vaultGuide.instructionsOf(vaultPath, notes),
+            route.skill,
+            memory,
+            frame
         )
 
         return TurnState(
-            task = task,
-            context = named,
-            system = system,
-            tools = tools,
-            turn = turn,
+            task,
+            named,
+            system,
+            tools,
+            turn,
             memory = memory,
             frame = frame,
             kind = route.kind,
@@ -121,9 +121,9 @@ internal class TurnStart(
         task: String,
         context: ActionContext
     ) = TurnBudget.of(
-        llmEngine = llmEngine,
-        fixed = LoopPrompt.fixedOf(system, task, context),
-        replyTokens = StepLoop.RETRY_TOKENS + WORK_TOKENS,
+        llmEngine,
+        LoopPrompt.fixedOf(system, task, context),
+        StepLoop.RETRY_TOKENS + WORK_TOKENS,
         memory = stepMemory,
         need = task,
         wholeLast = wholeLast

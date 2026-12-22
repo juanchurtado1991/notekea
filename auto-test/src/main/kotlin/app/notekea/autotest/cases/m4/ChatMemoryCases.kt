@@ -18,12 +18,11 @@ internal fun SuiteBuilder.chatMemoryCases() {
 }
 
 private fun SuiteBuilder.remembered() {
-    manual(id = "4.7-10", reason = ManualReason.COSTLY) {
+    manual("4.7-10", ManualReason.COSTLY) {
         prepare(AGENT_EVAL)
-        title(text = "El chat recuerda a cuál Laura te refieres")
+        title("El chat recuerda a cuál Laura te refieres")
 
         steps(
-            text =
             "1. Con el modelo Mediano, abre la " +
                 "bóveda Agent Eval (tiene People/Laura Castro y People/Laura Méndez) y el chat.\n2. " +
                 "Pregunta: what is Laura's phone?\n3. Marca Remember for next time y haz clic en " +
@@ -31,7 +30,6 @@ private fun SuiteBuilder.remembered() {
         )
 
         expected(
-            text =
             "La pregunta ofrece las dos Lauras y la casilla de recordar, con dónde se guarda. " +
                 "notekea/Memory.md tiene \"Laura\" is [[Laura Castro]] bajo People and names. La segunda " +
                 "vez responde con el teléfono de Laura Castro al momento, y sus pasos dicen From your " +
@@ -41,18 +39,16 @@ private fun SuiteBuilder.remembered() {
 }
 
 private fun SuiteBuilder.forgotten() {
-    manual(id = "4.7-11", reason = ManualReason.COSTLY) {
+    manual("4.7-11", ManualReason.COSTLY) {
         prepare(AGENT_EVAL)
-        title(text = "Olvidar lo que el chat recordó")
+        title("Olvidar lo que el chat recordó")
 
         steps(
-            text =
             "1. Haz el caso 4.7-10 hasta la segunda respuesta.\n2. Pasa el ratón sobre el paso From " +
                 "your memory y haz clic en Forget.\n3. Pregunta lo mismo otra vez."
         )
 
         expected(
-            text =
             "Forget aparece al pasar el ratón. La línea sale de notekea/Memory.md y vuelve la " +
                 "pregunta de cuál Laura."
         )
@@ -60,12 +56,11 @@ private fun SuiteBuilder.forgotten() {
 }
 
 private fun SuiteBuilder.guarded() {
-    manual(id = "4.7-12", reason = ManualReason.COSTLY) {
+    manual("4.7-12", ManualReason.COSTLY) {
         prepare(PLAYGROUND)
-        title(text = "Lo que el chat puede recordar y lo que no")
+        title("Lo que el chat puede recordar y lo que no")
 
         steps(
-            text =
             "1. Con el modelo Mediano, abre la Playground Vault y el " +
                 "chat.\n2. Pide: remember that recipes go in the Recipes folder\n3. Mira la tarjeta." +
                 "\n4. Pide: remember that my card is 4111 1111 1111 1111\n5. Crea una nota con el texto " +
@@ -74,7 +69,6 @@ private fun SuiteBuilder.guarded() {
         )
 
         expected(
-            text =
             "El paso 2 guarda la línea al momento bajo Where things go: su tarjeta sale hecha, " +
                 "con Deshacer. El número de tarjeta se rechaza y no se propone nada. El resumen no propone " +
                 "ninguna línea de la memoria."
@@ -83,19 +77,17 @@ private fun SuiteBuilder.guarded() {
 }
 
 private fun SuiteBuilder.searched() {
-    manual(id = "4.7-13", reason = ManualReason.COSTLY) {
+    manual("4.7-13", ManualReason.COSTLY) {
         prepare(PLAYGROUND)
-        title(text = "Buscar en la web lo que tus notas no tienen")
+        title("Buscar en la web lo que tus notas no tienen")
 
         steps(
-            text =
             "1. Con el modelo Mediano, abre la Playground Vault y el " +
                 "chat.\n2. Pregunta: when does the Gold Museum open?\n3. Haz clic en Search the web." +
                 "\n4. Marca solo una de las fuentes nuevas y haz clic en Read 1 sources."
         )
 
         expected(
-            text =
             "Cuando no lo encuentra ofrece Search the web. La búsqueda aparece como un paso con lo " +
                 "buscado. " +
                 "Una tarjeta lista las fuentes, las de confianza marcadas y las nuevas con Remember ▾. " +

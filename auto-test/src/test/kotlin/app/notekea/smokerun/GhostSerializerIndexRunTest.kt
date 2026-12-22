@@ -8,11 +8,11 @@ import kotlin.test.Test
 class GhostSerializerIndexRunTest {
     @Test
     fun `memory comes back after the Ghost Serializer vault is indexed and searched`() = smokeRun(
-        name = RUN,
-        vaults = listOf(VAULT)
+        RUN,
+        listOf(VAULT)
     ) { app ->
-        openVault(app = app, name = VAULT, shownNote = FIRST_MODULE, timeoutMillis = OPEN_MILLIS)
-        measureIndexing(app = app, run = RUN, vault = VAULT, notes = NOTES, search = SEARCH)
+        openVault(app, VAULT, FIRST_MODULE, OPEN_MILLIS)
+        measureIndexing(app, RUN, VAULT, NOTES, SEARCH)
     }
 
     companion object {

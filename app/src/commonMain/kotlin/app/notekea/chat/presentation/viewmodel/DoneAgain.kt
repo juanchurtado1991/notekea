@@ -13,10 +13,10 @@ internal object DoneAgain {
         if (step !is AgentStep.Proposed || done.isEmpty()) return step
 
         val left = step.steps.filterNot { proposed ->
-            done.any { it.isSame(other = proposed) }
+            done.any { it.isSame(proposed) }
         }
 
-        return if (left.isEmpty()) step else step.copy(steps = left)
+        return if (left.isEmpty()) step else step.copy(left)
     }
 
     private fun ActionStep.isSame(other: ActionStep): Boolean =

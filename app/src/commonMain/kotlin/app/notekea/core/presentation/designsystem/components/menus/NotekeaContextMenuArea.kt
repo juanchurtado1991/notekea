@@ -60,12 +60,12 @@ fun NotekeaContextMenuArea(
     content: @Composable () -> Unit
 ) {
     NotekeaContextMenuArea(
-        menu = { sections },
-        modifier = modifier,
-        state = state,
-        onOpenByPointer = onOpenByPointer,
-        takesFocus = takesFocus,
-        content = content
+        { sections },
+        modifier,
+        state,
+        onOpenByPointer,
+        takesFocus,
+        content
     )
 }
 
@@ -79,42 +79,41 @@ fun NotekeaContextMenuArea(
     takesFocus: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    var areaHeight by remember { mutableIntStateOf(value = 0) }
+    var areaHeight by remember { mutableIntStateOf(0) }
 
     Box(
-        modifier = modifier
+        modifier
             .onSizeChanged { areaHeight = it.height }
             .onKeyEvent { event ->
                 event.isContextMenuKey.also {
                     if (it) state.open(byKeyboard = true)
                 }
-            }
-            .onSecondaryPress {
+            }.onSecondaryPress {
                 onOpenByPointer()
-                state.open(at = it)
+                state.open(it)
             }
     ) {
         content()
         val position = state.position
 
         DropdownMenu(
-            expanded = position != null,
-            onDismissRequest = state::close,
+            position != null,
+            state::close,
             offset = menuOffset(
-                position = position ?: Offset.Zero,
-                areaHeight = areaHeight
+                position ?: Offset.Zero,
+                areaHeight
             ),
             modifier = Modifier
                 .widthIn(max = MENU_MAX_WIDTH_DP.dp)
-                .followsFocusInput(visibility = LocalFocusVisibility.current),
-            properties = PopupProperties(focusable = takesFocus || state.isByKeyboard),
+                .followsFocusInput(LocalFocusVisibility.current),
+            properties = PopupProperties(takesFocus || state.isByKeyboard),
             shape = MaterialTheme.shapes.small,
             containerColor = MaterialTheme.colorScheme.surface,
             border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = MaterialTheme.colorScheme.outline
+                NotekeaDimensions.BorderWidth,
+                MaterialTheme.colorScheme.outline
             )
-        ) { MenuRows(sections = menu(), onChosen = state::close) }
+        ) { MenuRows(menu(), state::close) }
     }
 }
 
@@ -123,9 +122,9 @@ fun NotekeaContextMenuArea(
 private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit) {
     // The label of the item whose submenu is open; hovering another item closes it, moving into the submenu does
     // not. A label, not the item: a choice in the submenu ("Start folded") rebuilds the items.
-    var openSubmenu by remember { mutableStateOf<String?>(value = null) }
+    var openSubmenu by remember { mutableStateOf<String?>(null) }
 
-    var hasKeyboard by remember { mutableStateOf(value = false) }
+    var hasKeyboard by remember { mutableStateOf(false) }
 
     sections.forEachIndexed { index, items ->
         if (index > 0) NotekeaMenuDivider()
@@ -137,16 +136,16 @@ private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit
             }
 
             NotekeaMenuRow(
-                item = item,
-                onChosen = onChosen,
-                submenu = SubmenuControl(
-                    isOpen = openSubmenu == item.label,
-                    hasKeyboard = hasKeyboard,
-                    onHover = {
+                item,
+                onChosen,
+                SubmenuControl(
+                    openSubmenu == item.label,
+                    hasKeyboard,
+                    {
                         showSubmenu(false, item.label.takeIf { item.opensSubmenu })
                     },
-                    onEnter = { showSubmenu(true, item.label) },
-                    onLeave = { showSubmenu(false, null) }
+                    { showSubmenu(true, item.label) },
+                    { showSubmenu(false, null) }
                 )
             )
         }
@@ -157,8 +156,8 @@ private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit
 @Composable
 private fun menuOffset(position: Offset, areaHeight: Int): DpOffset = with(LocalDensity.current) {
     DpOffset(
-        x = position.x.toDp(),
-        y = (position.y - areaHeight).toDp()
+        position.x.toDp(),
+        (position.y - areaHeight).toDp()
     )
 }
 
@@ -192,43 +191,43 @@ private fun NotekeaContextMenuAreaPreview() {
 
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             NotekeaContextMenuArea(
-                sections = listOf(
+                listOf(
                     listOf(
                         NotekeaMenuItem(
-                            label = PREVIEW_NEW_NOTE,
-                            onClick = {},
-                            icon = NotekeaIcons.NewNote,
-                            shortcutHint = PREVIEW_NEW_SHORTCUT
+                            PREVIEW_NEW_NOTE,
+                            {},
+                            NotekeaIcons.NewNote,
+                            PREVIEW_NEW_SHORTCUT
                         )
                     ),
                     listOf(
                         NotekeaMenuItem(
-                            label = PREVIEW_RENAME,
-                            onClick = {},
-                            icon = NotekeaIcons.Rename,
-                            shortcutHint = PREVIEW_RENAME_SHORTCUT
+                            PREVIEW_RENAME,
+                            {},
+                            NotekeaIcons.Rename,
+                            PREVIEW_RENAME_SHORTCUT
                         ),
                         NotekeaMenuItem(
-                            label = PREVIEW_REVEAL,
-                            onClick = {},
-                            icon = NotekeaIcons.Reveal
+                            PREVIEW_REVEAL,
+                            {},
+                            NotekeaIcons.Reveal
                         )
                     ),
                     listOf(
                         NotekeaMenuItem(
-                            label = PREVIEW_DELETE,
-                            onClick = {},
-                            icon = NotekeaIcons.Delete,
-                            shortcutHint = PREVIEW_DELETE_SHORTCUT,
-                            isDestructive = true
+                            PREVIEW_DELETE,
+                            {},
+                            NotekeaIcons.Delete,
+                            PREVIEW_DELETE_SHORTCUT,
+                            true
                         )
                     )
                 ),
                 state = state
-            ) { Text(text = PREVIEW_ROW) }
+            ) { Text(PREVIEW_ROW) }
         }
     }
 }

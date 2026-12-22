@@ -5,43 +5,43 @@ import kotlin.test.assertEquals
 
 /** What a rule of the query's filters may be while it is edited, decided outside the composable that shows it. */
 class QueryRuleDraftsTest {
-    private val rating = QueryKey(name = "rating", kind = QueryValueKind.NUMBER)
+    private val rating = QueryKey("rating", QueryValueKind.NUMBER)
 
     @Test
     fun `a new rule starts on a folder, then a tag, then the first property the vault has`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 QueryRuleDrafts.FOLDER_RULE,
                 QueryRuleDrafts.TAG_RULE,
-                QueryFilter(condition = QueryCondition.IS, property = "rating"),
+                QueryFilter(QueryCondition.IS, "rating"),
                 QueryRuleDrafts.FOLDER_RULE
             ),
-            actual = listOf(
-                QueryCatalog(keys = listOf(rating), folders = listOf("Books"), tags = TAGS),
-                QueryCatalog(keys = listOf(rating), tags = TAGS),
-                QueryCatalog(keys = listOf(rating)),
+            listOf(
+                QueryCatalog(listOf(rating), listOf("Books"), TAGS),
+                QueryCatalog(listOf(rating), tags = TAGS),
+                QueryCatalog(listOf(rating)),
                 QueryCatalog()
-            ).map { QueryRuleDrafts.newRule(catalog = it) }
+            ).map { QueryRuleDrafts.newRule(it) }
         )
     }
 
     @Test
     fun `a rule reaches the query only with a value that fits its property, or none needed`() {
-        val catalog = QueryCatalog(keys = listOf(rating))
+        val catalog = QueryCatalog(listOf(rating))
 
         val rules = listOf(
-            QueryFilter(condition = QueryCondition.MORE_THAN, property = "rating", value = "4"),
-            QueryFilter(condition = QueryCondition.MORE_THAN, property = "rating", value = "four"),
-            QueryFilter(condition = QueryCondition.IS, property = "rating", value = " "),
-            QueryFilter(condition = QueryCondition.IS_EMPTY, property = "rating")
+            QueryFilter(QueryCondition.MORE_THAN, "rating", "4"),
+            QueryFilter(QueryCondition.MORE_THAN, "rating", "four"),
+            QueryFilter(QueryCondition.IS, "rating", " "),
+            QueryFilter(QueryCondition.IS_EMPTY, "rating")
         )
 
         assertEquals(
-            expected = listOf(true, false, false, true),
-            actual = rules.map {
+            listOf(true, false, false, true),
+            rules.map {
                 QueryRuleDrafts.isWhole(
-                    filter = it,
-                    kind = QueryRuleDrafts.kindOf(filter = it, catalog = catalog)
+                    it,
+                    QueryRuleDrafts.kindOf(it, catalog)
                 )
             }
         )
@@ -50,18 +50,18 @@ class QueryRuleDraftsTest {
     @Test
     fun `values fit their kind, and an unknown property holds text`() {
         assertEquals(
-            expected = listOf(true, false, true, false, true, false, true, QueryValueKind.TEXT),
-            actual = listOf(
-                QueryRuleDrafts.fits(text = "2.5", kind = QueryValueKind.NUMBER),
-                QueryRuleDrafts.fits(text = "2,5x", kind = QueryValueKind.NUMBER),
-                QueryRuleDrafts.fits(text = "2026-12-21", kind = QueryValueKind.DATE),
-                QueryRuleDrafts.fits(text = "21/12/2026", kind = QueryValueKind.DATE),
-                QueryRuleDrafts.fits(text = QueryRuleDrafts.TRUE, kind = QueryValueKind.CHECKBOX),
-                QueryRuleDrafts.fits(text = "yes", kind = QueryValueKind.CHECKBOX),
-                QueryRuleDrafts.fits(text = "anything", kind = QueryValueKind.TEXT),
+            listOf(true, false, true, false, true, false, true, QueryValueKind.TEXT),
+            listOf(
+                QueryRuleDrafts.fits("2.5", QueryValueKind.NUMBER),
+                QueryRuleDrafts.fits("2,5x", QueryValueKind.NUMBER),
+                QueryRuleDrafts.fits("2026-12-21", QueryValueKind.DATE),
+                QueryRuleDrafts.fits("21/12/2026", QueryValueKind.DATE),
+                QueryRuleDrafts.fits(QueryRuleDrafts.TRUE, QueryValueKind.CHECKBOX),
+                QueryRuleDrafts.fits("yes", QueryValueKind.CHECKBOX),
+                QueryRuleDrafts.fits("anything", QueryValueKind.TEXT),
                 QueryRuleDrafts.kindOf(
-                    filter = QueryFilter(condition = QueryCondition.IS, property = "author"),
-                    catalog = QueryCatalog(keys = listOf(rating))
+                    QueryFilter(QueryCondition.IS, "author"),
+                    QueryCatalog(listOf(rating))
                 )
             )
         )
@@ -69,22 +69,22 @@ class QueryRuleDraftsTest {
 
     @Test
     fun `a condition changed keeps the value only when it takes one, and a folder rule has one condition`() {
-        val draft = QueryFilter(condition = QueryCondition.IS, property = "rating", value = "4")
+        val draft = QueryFilter(QueryCondition.IS, "rating", "4")
 
         assertEquals(
-            expected = listOf(
-                draft.copy(condition = QueryCondition.MORE_THAN),
-                draft.copy(condition = QueryCondition.IS_EMPTY, value = ""),
+            listOf(
+                draft.copy(QueryCondition.MORE_THAN),
+                draft.copy(QueryCondition.IS_EMPTY, value = ""),
                 QueryValueKind.NUMBER.conditions,
                 listOf(QueryCondition.IN_FOLDER)
             ),
-            actual = listOf(
-                QueryRuleDrafts.withCondition(draft = draft, condition = QueryCondition.MORE_THAN),
-                QueryRuleDrafts.withCondition(draft = draft, condition = QueryCondition.IS_EMPTY),
-                QueryRuleDrafts.conditionsOf(draft = draft, kind = QueryValueKind.NUMBER),
+            listOf(
+                QueryRuleDrafts.withCondition(draft, QueryCondition.MORE_THAN),
+                QueryRuleDrafts.withCondition(draft, QueryCondition.IS_EMPTY),
+                QueryRuleDrafts.conditionsOf(draft, QueryValueKind.NUMBER),
                 QueryRuleDrafts.conditionsOf(
-                    draft = QueryRuleDrafts.FOLDER_RULE,
-                    kind = QueryValueKind.NUMBER
+                    QueryRuleDrafts.FOLDER_RULE,
+                    QueryValueKind.NUMBER
                 )
             )
         )
@@ -92,23 +92,23 @@ class QueryRuleDraftsTest {
 
     @Test
     fun `a field is the same when it looks at the same property, or makes the same folder or tag test`() {
-        val draft = QueryFilter(condition = QueryCondition.IS, property = "rating", value = "4")
+        val draft = QueryFilter(QueryCondition.IS, "rating", "4")
 
         assertEquals(
-            expected = listOf(true, false, true, false),
-            actual = listOf(
+            listOf(true, false, true, false),
+            listOf(
                 QueryRuleDrafts.isSameField(
-                    field = QueryRuleDrafts.ruleOn(key = rating),
-                    draft = draft
+                    QueryRuleDrafts.ruleOn(rating),
+                    draft
                 ),
-                QueryRuleDrafts.isSameField(field = QueryRuleDrafts.FOLDER_RULE, draft = draft),
+                QueryRuleDrafts.isSameField(QueryRuleDrafts.FOLDER_RULE, draft),
                 QueryRuleDrafts.isSameField(
-                    field = QueryRuleDrafts.TAG_RULE,
-                    draft = QueryRuleDrafts.TAG_RULE
+                    QueryRuleDrafts.TAG_RULE,
+                    QueryRuleDrafts.TAG_RULE
                 ),
                 QueryRuleDrafts.isSameField(
-                    field = QueryRuleDrafts.TAG_RULE,
-                    draft = QueryRuleDrafts.FOLDER_RULE
+                    QueryRuleDrafts.TAG_RULE,
+                    QueryRuleDrafts.FOLDER_RULE
                 )
             )
         )

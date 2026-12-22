@@ -8,8 +8,7 @@ import org.jsoup.nodes.Document
  * shows text of its own (a login, a missing page) is not one: none for it.
  */
 internal object PageDescription {
-    private const val METAS =
-        "meta[name=description], meta[property=og:description], meta[name=twitter:description]"
+    private const val METAS = "meta[name=description], meta[property=og:description], meta[name=twitter:description]"
     private const val LINKED = "script[type=application/ld+json]"
 
     // Fewer words than this in the page's body, and no form (a login's), is a page its script draws.
@@ -17,10 +16,9 @@ internal object PageDescription {
     private const val UNICODE = 5
     private const val HEX = 16
 
-    private val LD_DESCRIPTION =
-        Regex(pattern = "\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
-    private val ESCAPE = Regex(pattern = "\\\\(u[0-9a-fA-F]{4}|.)")
-    private val SPACE = Regex(pattern = "\\s+")
+    private val LD_DESCRIPTION = Regex("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+    private val ESCAPE = Regex("\\\\(u[0-9a-fA-F]{4}|.)")
+    private val SPACE = Regex("\\s+")
 
     /** The descriptions of [document], longest first, none another says; none when its body shows text. */
     fun of(document: Document): List<String> {
@@ -40,11 +38,10 @@ internal object PageDescription {
             .select(LINKED)
             .firstNotNullOfOrNull {
                 LD_DESCRIPTION
-                    .find(input = it.data())
+                    .find(it.data())
                     ?.groupValues
                     ?.get(1)
-            }
-            ?.let { decoded(text = it) }
+            }?.let { decoded(it) }
 
         val all = (metas + listOfNotNull(linked))
             .map { it.trim() }
@@ -53,19 +50,19 @@ internal object PageDescription {
 
         // One kept once, and one a longer one already says ("Try it" inside "Try it in the browser") left out.
         return all.filterIndexed { index, text ->
-            all.take(n = index).none { it.contains(other = text, ignoreCase = true) }
+            all.take(n = index).none { it.contains(text, true) }
         }
     }
 
     // A JSON string's escapes: \n, \/, \", \\ and é.
-    private fun decoded(text: String): String = ESCAPE.replace(input = text) { match ->
+    private fun decoded(text: String): String = ESCAPE.replace(text) { match ->
         val escaped = match.groupValues[1]
 
         when {
             escaped.length == UNICODE -> {
                 escaped
                     .drop(n = 1)
-                    .toInt(radix = HEX)
+                    .toInt(HEX)
                     .toChar()
                     .toString()
             }

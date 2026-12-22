@@ -12,12 +12,11 @@ internal object FileConstants {
     )
 
     /** The constants of the files of [sources] by object and name, a constant made of others' too. */
-    fun of(sources: List<String>): Map<String, SourceValue> =
-        (1..PASSES).fold(initial = emptyMap()) { core, _ ->
-            sources
-                .map { SourceValues(kotlin = KotlinSource(source = it), core = core).constants() }
-                .fold(initial = emptyMap()) { all, next ->
-                    all + next
-                }
-        }
+    fun of(sources: List<String>): Map<String, SourceValue> = (1..PASSES).fold(emptyMap()) { core, _ ->
+        sources
+            .map { SourceValues(KotlinSource(it), core).constants() }
+            .fold(emptyMap()) { all, next ->
+                all + next
+            }
+    }
 }

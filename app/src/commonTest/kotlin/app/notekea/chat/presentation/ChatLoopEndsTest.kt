@@ -39,11 +39,11 @@ class ChatLoopEndsTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
     private val runner = FakeActionRunner()
-    private val arepas = RelativePath(value = "Recipes/Arepas.md")
+    private val arepas = RelativePath("Recipes/Arepas.md")
 
-    private val table = FoundNotes(columns = listOf("Note"), rows = listOf(FoundRow(note = arepas)))
+    private val table = FoundNotes(listOf("Note"), listOf(FoundRow(arepas)))
 
-    private val archived = RelativePath(value = "Archive/Old menu.md")
+    private val archived = RelativePath("Archive/Old menu.md")
 
     private fun TestScope.asked(
         tool: String,
@@ -57,49 +57,49 @@ class ChatLoopEndsTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) && calls++ == 0 -> tool
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Arepas."}"""
-                asked.startsWith(prefix = "Write the answer") -> ANSWER
+                asked.startsWith("You say how a request") -> """{"work":"$work","skill":"none"}"""
+                asked.startsWith(CALLS) && calls++ == 0 -> tool
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Arepas."}"""
+                asked.startsWith("Write the answer") -> ANSWER
                 else -> ""
             }
         }
 
-        val cache = NoteTextCache(contentStore = store)
+        val cache = NoteTextCache(store)
 
         val viewModel = chatViewModel(
-            engine = engine,
-            store = store,
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = runner,
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
+            engine,
+            store,
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            runner,
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
             toolsets = Toolsets(
-                byKind = mapOf(
+                mapOf(
                     WorkKind.ASK to listOf(
-                        FindTool(actionRunner = runner),
-                        ReadTool(noteTextCache = cache),
+                        FindTool(runner),
+                        ReadTool(cache),
                         AnswerTool()
                     )
                 )
             )
         )
 
-        val notes = listOf(entry(path = arepas.value), entry(path = archived.value))
+        val notes = listOf(entry(arepas.value), entry(archived.value))
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
 
         if (isOfNote) {
-            viewModel.onIntent(intent = ChatIntent.OnActiveNoteChange(path = arepas))
-            viewModel.onIntent(intent = ChatIntent.OnScopeSelect(scope = ChatScope.NOTE))
+            viewModel.onIntent(ChatIntent.OnActiveNoteChange(arepas))
+            viewModel.onIntent(ChatIntent.OnScopeSelect(ChatScope.NOTE))
         }
 
         advanceUntilIdle()
 
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
 
         return ChatViewModelAsked(viewModel)
@@ -110,13 +110,13 @@ class ChatLoopEndsTest : ViewModelTestBase() {
         runner.found = table
 
         val entry = asked(
-            tool = """{"tool":"find","query":"recipes with corn"}""",
-            question = "which recipes use corn?"
+            """{"tool":"find","query":"recipes with corn"}""",
+            "which recipes use corn?"
         ).entry
 
         assertEquals(
-            expected = listOf<Any?>(ANSWER, listOf(table)),
-            actual = listOf(entry.answer, entry.action?.found)
+            listOf<Any?>(ANSWER, listOf(table)),
+            listOf(entry.answer, entry.action?.found)
         )
     }
 
@@ -125,50 +125,49 @@ class ChatLoopEndsTest : ViewModelTestBase() {
         store.texts[arepas] = "Mix 2½ cups of warm water with the flour."
 
         val asked = asked(
-            tool = """{"tool":"read","note":"Arepas"}""",
-            question = "how much water do the arepas take?"
+            """{"tool":"read","note":"Arepas"}""",
+            "how much water do the arepas take?"
         )
 
         asked.viewModel.onIntent(
-            intent = ChatIntent.OnSourceClick(
-                source = asked.entry.sources.single()
+            ChatIntent.OnSourceClick(
+                asked.entry.sources.single()
             )
         )
 
         assertEquals(
-            expected = ChatEffect.Open(note = arepas),
-            actual = asked.viewModel.effects.first()
+            ChatEffect.Open(arepas),
+            asked.viewModel.effects.first()
         )
     }
 
     @Test
-    fun `a question of one note still tells the model the vault's folders`() =
-        runTest(testDispatcher) {
-            asked(
-                tool = """{"tool":"read","note":"Arepas"}""",
-                question = "move it to the archive",
-                isOfNote = true
-            )
+    fun `a question of one note still tells the model the vault's folders`() = runTest(testDispatcher) {
+        asked(
+            """{"tool":"read","note":"Arepas"}""",
+            "move it to the archive",
+            isOfNote = true
+        )
 
-            val told = engine.generated.flatten().filter {
-                "Archive" in it.text
-            }
-
-            assertEquals(
-                expected = true,
-                actual = told.isNotEmpty()
-            )
+        val told = engine.generated.flatten().filter {
+            "Archive" in it.text
         }
+
+        assertEquals(
+            true,
+            told.isNotEmpty()
+        )
+    }
 
     @Test
     fun `talk asked of one note reads it`() = runTest(testDispatcher) {
         store.texts[arepas] = "Corn flour, warm water and salt."
 
-        asked(tool = "", question = "what do you think of it?", work = "talk", isOfNote = true)
+        asked("", "what do you think of it?", "talk", true)
 
         assertEquals(
-            expected = true,
-            actual = engine.generated.last().any {
+            true,
+            engine.generated.last().any {
                 "Corn flour" in it.text
             }
         )
@@ -182,5 +181,6 @@ class ChatLoopEndsTest : ViewModelTestBase() {
 
 // The chat after one question, with that question's entry.
 private class ChatViewModelAsked(val viewModel: ChatViewModel) {
-    val entry get() = viewModel.state.value.entries.single()
+    val entry get() = viewModel.state.value.entries
+        .single()
 }

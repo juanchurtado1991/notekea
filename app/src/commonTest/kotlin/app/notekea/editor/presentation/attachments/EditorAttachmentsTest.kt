@@ -32,32 +32,32 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
-    fun `a listing that fails keeps the last one, so the files already found stay found`() =
-        runAttachmentsTest {
-            open(text = "![[menu.pdf]]\n")
-            fixture.attachmentStore.listingFails = true
+    fun `a listing that fails keeps the last one, so the files already found stay found`() = runAttachmentsTest {
+        open("![[menu.pdf]]\n")
+        fixture.attachmentStore.listingFails = true
 
-            type(text = "![[menu.pdf]]\n![[gone.png]]\n")
+        type("![[menu.pdf]]\n![[gone.png]]\n")
 
-            assertEquals(
-                expected = listOf(RelativePath(value = "Recipes/menu.pdf"), null),
-                actual = viewModel.state.value.attachments.map { it.path }
-            )
-        }
+        assertEquals(
+            listOf(RelativePath("Recipes/menu.pdf"), null),
+            viewModel.state.value.attachments
+                .map { it.path }
+        )
+    }
 
     @Test
     fun `embedded files are found, images read, other files shown as files and missing ones as missing`() =
         runAttachmentsTest {
-            open(text = "![[plate.png|300]]\nSee ![[menu.pdf]].\n![[broken.png]]\n![[gone.png]]\n")
+            open("![[plate.png|300]]\nSee ![[menu.pdf]].\n![[broken.png]]\n![[gone.png]]\n")
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     listOf("attachments/plate.png", AttachmentKind.IMAGE, true, false),
                     listOf("Recipes/menu.pdf", AttachmentKind.OTHER, false, false),
                     listOf("attachments/broken.png", AttachmentKind.IMAGE, false, true),
                     listOf(null, AttachmentKind.IMAGE, false, false)
                 ),
-                actual = viewModel
+                viewModel
                     .state
                     .value
                     .attachments
@@ -65,37 +65,39 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             )
 
             assertEquals(
-                expected = 300,
-                actual = viewModel.state.value.attachments.first().embed.width
+                300,
+                viewModel.state.value.attachments
+                    .first()
+                    .embed.width
             )
         }
 
     // The developer's request of 2026-11-11: a video plays in its note, from where it is on the disk.
     @Test
-    fun `an embedded video is found with where it is on the disk, to play, and nothing else is`() =
-        runAttachmentsTest {
-            open(text = "![[Arepas.mp4]]\n![[menu.pdf]]\n")
+    fun `an embedded video is found with where it is on the disk, to play, and nothing else is`() = runAttachmentsTest {
+        open("![[Arepas.mp4]]\n![[menu.pdf]]\n")
 
-            assertEquals(
-                expected = listOf(
-                    listOf(AttachmentKind.VIDEO, "$VAULT/attachments/Arepas.mp4"),
-                    listOf(AttachmentKind.OTHER, null)
-                ),
-                actual = viewModel.state.value.attachments.map { listOf(it.kind, it.location) }
-            )
-        }
+        assertEquals(
+            listOf(
+                listOf(AttachmentKind.VIDEO, "$VAULT/attachments/Arepas.mp4"),
+                listOf(AttachmentKind.OTHER, null)
+            ),
+            viewModel.state.value.attachments
+                .map { listOf(it.kind, it.location) }
+        )
+    }
 
     @Test
     fun `a YouTube video embedded with its title is a video card, a plain link or another site is not`() =
         runAttachmentsTest {
             open(
-                text = "![Cómo hacer arepas](https://youtu.be/dQw4w9WgXcQ)\n" +
+                "![Cómo hacer arepas](https://youtu.be/dQw4w9WgXcQ)\n" +
                     "See https://www.youtube.com/watch?v=dQw4w9WgXcQ\n![](https://example.com/video)\n"
             )
 
             assertEquals(
-                expected = listOf(listOf(AttachmentKind.YOUTUBE, "dQw4w9WgXcQ", "Cómo hacer arepas")),
-                actual = viewModel
+                listOf(listOf(AttachmentKind.YOUTUBE, "dQw4w9WgXcQ", "Cómo hacer arepas")),
+                viewModel
                     .state
                     .value
                     .attachments
@@ -107,58 +109,56 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
     fun `a YouTube picture stays decoded while its note is shown, and is let go once another note is`() =
         runAttachmentsTest {
             fixture.youTube.pictures[VIDEO_ID] = png
-            open(text = "![Arepas](https://youtu.be/$VIDEO_ID)\n")
+            open("![Arepas](https://youtu.be/$VIDEO_ID)\n")
             fixture.store.texts[PLAIN] = "No videos here.\n"
-            fixture.scanner.addNote(file = file(path = PLAIN.value))
-            send(intent = EditorIntent.OnOpen(path = PLAIN))
-            send(intent = EditorIntent.OnOpen(path = NOTE))
+            fixture.scanner.addNote(file(PLAIN.value))
+            send(EditorIntent.OnOpen(PLAIN))
+            send(EditorIntent.OnOpen(NOTE))
 
             // Read again only because another note was shown in between: kept for the session before (bug hunt).
             assertEquals(
-                expected = listOf(VIDEO_ID, VIDEO_ID),
-                actual = fixture.youTube.read
+                listOf(VIDEO_ID, VIDEO_ID),
+                fixture.youTube.read
             )
         }
 
     @Test
-    fun `a picture stays decoded while its note is shown, and is let go once another note is`() =
-        runAttachmentsTest {
-            val plate = RelativePath(value = "attachments/plate.png")
-            open(text = "![[plate.png]]\n")
-            fixture.store.texts[PLAIN] = "No pictures here.\n"
-            fixture.scanner.addNote(file = file(path = PLAIN.value))
-            send(intent = EditorIntent.OnOpen(path = PLAIN))
-            send(intent = EditorIntent.OnOpen(path = NOTE))
+    fun `a picture stays decoded while its note is shown, and is let go once another note is`() = runAttachmentsTest {
+        val plate = RelativePath("attachments/plate.png")
+        open("![[plate.png]]\n")
+        fixture.store.texts[PLAIN] = "No pictures here.\n"
+        fixture.scanner.addNote(file(PLAIN.value))
+        send(EditorIntent.OnOpen(PLAIN))
+        send(EditorIntent.OnOpen(NOTE))
 
-            // Read when the note opened, and again only because another note was shown in between.
-            assertEquals(
-                expected = 2,
-                actual = fixture.attachmentStore.reads.count { it == plate }
-            )
-        }
+        // Read when the note opened, and again only because another note was shown in between.
+        assertEquals(
+            2,
+            fixture.attachmentStore.reads.count { it == plate }
+        )
+    }
 
     @Test
     fun `an embedded note shows its text or one section, a missing note or the note itself says why`() =
         runAttachmentsTest {
-            fixture.attachmentStore.contents[RelativePath(value = "Shopping.md")] =
+            fixture.attachmentStore.contents[RelativePath("Shopping.md")] =
                 "---\ntags: [a]\n---\n# Shopping\n\n## Dairy\n\nCheese".encodeToByteArray()
 
             fixture.attachmentStore.contents[NOTE] = "".encodeToByteArray()
 
             open(
-                text = listOf(
+                listOf(
                     "Shopping",
                     "Gone",
                     "Arepas",
                     "Shopping#Dairy",
                     "Shopping#Fish",
                     "plate.png"
-                )
-                    .joinToString(separator = "") { "![[$it]]\n" }
+                ).joinToString("") { "![[$it]]\n" }
             )
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     Triple("Shopping", null, "# Shopping\n\n## Dairy\n\nCheese"),
                     Triple("Gone", EmbedProblem.MISSING_NOTE, null),
                     Triple("Arepas", EmbedProblem.CIRCULAR, null),
@@ -166,7 +166,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                     Triple("Shopping#Fish", EmbedProblem.MISSING_SECTION, null),
                     Triple("plate.png", null, null)
                 ),
-                actual = viewModel
+                viewModel
                     .state
                     .value
                     .attachments
@@ -174,7 +174,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             )
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     "Shopping",
                     "Gone",
                     "Arepas",
@@ -182,86 +182,84 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                     "Shopping#Fish",
                     "plate.png"
                 ),
-                actual = ReadingSegment
+                ReadingSegment
                     .of(
                         text = viewModel.buffer.text.toString(),
                         attachments = viewModel.state.value.attachments
-                    )
-                    .filterIsInstance<ReadingSegment.Attachment>()
+                    ).filterIsInstance<ReadingSegment.Attachment>()
                     .map { it.view.embed.target }
             )
         }
 
     @Test
-    fun `embedded notes show their own embeds three notes deep, and stop at a circle or deeper`() =
-        runAttachmentsTest {
-            mapOf(
-                "One.md" to "One text\n![[Two]]\n![[plate.png]]",
-                "Two.md" to "Two text\n![[Three]]\n![[One]]",
-                "Three.md" to "Three text\n![[Four]]",
-                "Four.md" to "Four text"
-            ).forEach { (name, text) ->
-                fixture.attachmentStore.contents[RelativePath(value = name)] =
-                    text.encodeToByteArray()
-            }
-
-            open(text = "![[One]]\n")
-
-            val one = viewModel.state.value.attachments.single()
-
-            val two = one.nested.first()
-            val three = two.nested.first()
-
-            assertEquals(
-                expected = listOf(
-                    listOf("Two" to null, "plate.png" to null),
-                    listOf("Three" to null, "One" to EmbedProblem.CIRCULAR),
-                    listOf("Four" to EmbedProblem.TOO_DEEP)
-                ),
-                actual = listOf(one, two, three).map { view ->
-                    view.nested.map {
-                        it.embed.target to it.problem
-                    }
-                }
-            )
+    fun `embedded notes show their own embeds three notes deep, and stop at a circle or deeper`() = runAttachmentsTest {
+        mapOf(
+            "One.md" to "One text\n![[Two]]\n![[plate.png]]",
+            "Two.md" to "Two text\n![[Three]]\n![[One]]",
+            "Three.md" to "Three text\n![[Four]]",
+            "Four.md" to "Four text"
+        ).forEach { (name, text) ->
+            fixture.attachmentStore.contents[RelativePath(name)] =
+                text.encodeToByteArray()
         }
+
+        open("![[One]]\n")
+
+        val one = viewModel.state.value.attachments
+            .single()
+
+        val two = one.nested.first()
+        val three = two.nested.first()
+
+        assertEquals(
+            listOf(
+                listOf("Two" to null, "plate.png" to null),
+                listOf("Three" to null, "One" to EmbedProblem.CIRCULAR),
+                listOf("Four" to EmbedProblem.TOO_DEEP)
+            ),
+            listOf(one, two, three).map { view ->
+                view.nested.map {
+                    it.embed.target to it.problem
+                }
+            }
+        )
+    }
 
     @Test
-    fun `an embedded note added outside Notekea is found once the text changes`() =
-        runAttachmentsTest {
-            open(text = "![[Later]]\n")
+    fun `an embedded note added outside Notekea is found once the text changes`() = runAttachmentsTest {
+        open("![[Later]]\n")
 
-            fixture.attachmentStore.contents[RelativePath(value = "Later.md")] =
-                "Now here".encodeToByteArray()
+        fixture.attachmentStore.contents[RelativePath("Later.md")] =
+            "Now here".encodeToByteArray()
 
-            type(text = "![[Later]]\nMore\n")
+        type("![[Later]]\nMore\n")
 
-            assertEquals(
-                expected = "Now here" to null,
-                actual = viewModel.state.value.attachments.single().run {
-                    noteText to problem
-                }
-            )
-        }
+        assertEquals(
+            "Now here" to null,
+            viewModel.state.value.attachments.single().run {
+                noteText to problem
+            }
+        )
+    }
 
     @Test
     fun `an embedded note moved outside Notekea is found where it went`() = runAttachmentsTest {
-        val moved = RelativePath(value = "New/Later.md")
+        val moved = RelativePath("New/Later.md")
 
-        fixture.attachmentStore.contents[RelativePath(value = "Old/Later.md")] =
+        fixture.attachmentStore.contents[RelativePath("Old/Later.md")] =
             "Here".encodeToByteArray()
 
-        open(text = "![[Later]]\n")
+        open("![[Later]]\n")
 
-        fixture.attachmentStore.contents.remove(key = RelativePath(value = "Old/Later.md"))
+        fixture.attachmentStore.contents.remove(RelativePath("Old/Later.md"))
 
         fixture.attachmentStore.contents[moved] = "Here".encodeToByteArray()
 
-        type(text = "![[Later]]\nMore\n")
+        type("![[Later]]\nMore\n")
 
         assertEquals(
-            expected = moved to null,
-            actual = viewModel.state.value.attachments.single().run {
+            moved to null,
+            viewModel.state.value.attachments.single().run {
                 path to problem
             }
         )

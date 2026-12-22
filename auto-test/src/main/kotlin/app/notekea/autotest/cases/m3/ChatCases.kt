@@ -32,105 +32,103 @@ fun SuiteBuilder.chatCases() {
 }
 
 private fun SuiteBuilder.chatShortcut() {
-    automated(id = "3.3-01", title = "Mod+L shows the hidden chat panel from the note") {
-        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
-        pressInWindow(shortcut = Mod + Shift + Key.Backslash)
+    automated("3.3-01", "Mod+L shows the hidden chat panel from the note") {
+        openPlaygroundNote("Arepas", AREPAS_FLOUR)
+        pressInWindow(Mod + Shift + Key.Backslash)
         expectNoSidePanel()
-        pressInWindow(shortcut = Mod + Key.L)
+        pressInWindow(Mod + Key.L)
         expectSidePanel()
     }
 }
 
 private fun SuiteBuilder.answerWithCitations() {
     automated(
-        id = "3.3-02",
-        title = "A question is answered from the notes as it is written, with citations that open the passage",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-02",
+        "A question is answered from the notes as it is written, with citations that open the passage",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
-        ask(question = WATER)
-        val reply = replyTo(chat = copiedChat(), question = WATER)
+        openChat(false)
+        ask(WATER)
+        val reply = replyTo(copiedChat(), WATER)
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, *TWO_AND_A_HALF)
         expectInChat(reply, "] Recipes/Arepas")
-        click(text = "Arepas")
-        expectText(text = AREPAS_FLOUR, substring = true)
+        click("Arepas")
+        expectText(AREPAS_FLOUR, true)
     }
 }
 
 private fun SuiteBuilder.scopes() {
     automated(
-        id = "3.3-03",
-        title = "This note and This folder ask only of the open note or its folder",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-03",
+        "This note and This folder ask only of the open note or its folder",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        click(text = "Whole vault")
-        click(text = "This note (Arepas)")
-        ask(question = CHECKLIST)
-        expectText(text = NOT_FOUND)
-        click(text = "This note (Arepas)")
-        click(text = "This folder (Recipes)")
-        ask(question = REST)
+        click("Whole vault")
+        click("This note (Arepas)")
+        ask(CHECKLIST)
+        expectText(NOT_FOUND)
+        click("This note (Arepas)")
+        click("This folder (Recipes)")
+        ask(REST)
         val chat = copiedChat()
 
         expectInChat(
-            replyTo(chat = chat, question = CHECKLIST),
+            replyTo(chat, CHECKLIST),
             "Outcome: not_found"
         )
 
-        val rest = replyTo(chat = chat, question = REST)
+        val rest = replyTo(chat, REST)
 
         expectInChat(rest, "Scope: folder (Recipes)")
         expectInChat(rest, *FIVE_MINUTES)
 
-        expectOnlyFrom(reply = rest, folder = "Recipes/")
+        expectOnlyFrom(rest, "Recipes/")
 
-        openNote(name = "Lisbon trip", shownText = "Alfama walk")
+        openNote("Lisbon trip", "Alfama walk")
 
-        expectText(text = "This folder (Travel)")
+        expectText("This folder (Travel)")
     }
 }
 
 private fun SuiteBuilder.stopAndHistory() {
     automated(
-        id = "3.3-04",
-        title = "Esc stops an answer, the history comes back after a relaunch, and Clear history empties it",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-04",
+        "Esc stops an answer, the history comes back after a relaunch, and Clear history empties it",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat()
-        ask(question = WATER)
-        send(question = SUMMARY)
+        ask(WATER)
+        send(SUMMARY)
         awaitReplyStart()
-        press(key = Key.Escape)
-        expectText(text = "Stopped")
+        press(Key.Escape)
+        expectText("Stopped")
         awaitReply()
         relaunch()
-        pressInWindow(shortcut = Mod + Key.L)
-        expectText(text = WATER)
-        expectText(text = SUMMARY)
+        pressInWindow(Mod + Key.L)
+        expectText(WATER)
+        expectText(SUMMARY)
         chatMenu()
-        click(text = "Clear history")
-        expectText(text = "Ask your notes")
-        expectNoText(text = WATER)
+        click("Clear history")
+        expectText("Ask your notes")
+        expectNoText(WATER)
     }
 }
 
 private fun SuiteBuilder.noModel() {
-    manual(id = "3.3-06", reason = ManualReason.SYSTEM) {
+    manual("3.3-06", ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
-            text =
             "Sin modelo, el chat lo dice y lleva a Ajustes, donde la descarga se ve en la " +
                 "barra de estado"
         )
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba). En " +
                 "Ajustes → Modelo de IA, elimina el modelo en uso si hay uno.\n2. Pulsa Ctrl+L " +
                 "(Cmd+L en macOS).\n3. Haz clic en Elegir un modelo, haz clic en Descargar en el " +
@@ -139,7 +137,6 @@ private fun SuiteBuilder.noModel() {
         )
 
         expected(
-            text =
             "El paso 2 muestra Todavía no hay modelo de IA, por qué y Elegir un modelo, sin " +
                 "campo de pregunta. El paso 3 abre Ajustes en Modelo de IA; después de Esc la " +
                 "barra de estado muestra Modelo de IA · con el porcentaje y un anillo que se " +
@@ -150,12 +147,11 @@ private fun SuiteBuilder.noModel() {
 }
 
 private fun SuiteBuilder.dropFile() {
-    manual(id = "3.3-16", reason = ManualReason.SYSTEM) {
+    manual("3.3-16", ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files")
-        title(text = "Un archivo soltado en el chat se vuelve una nota")
+        title("Un archivo soltado en el chat se vuelve una nota")
 
         steps(
-            text =
             "1. Con un modelo de chat, abre la Playground Vault y pulsa Ctrl+L (Cmd+L en " +
                 "macOS).\n2. En tu administrador de archivos, abre la carpeta Outside files de " +
                 "la carpeta Test data y arrastra Shopping list.pdf sobre el chat, sin soltarlo; " +
@@ -164,7 +160,6 @@ private fun SuiteBuilder.dropFile() {
         )
 
         expected(
-            text =
             "En el paso 2, mientras el archivo está sobre el chat, un marco punteado dice que " +
                 "lo toma y qué tipos lee; al soltarlo, una tarjeta sobre el campo muestra " +
                 "Shopping list.pdf, PDF y sus palabras, con tres botones y una ×. El paso 3 crea " +

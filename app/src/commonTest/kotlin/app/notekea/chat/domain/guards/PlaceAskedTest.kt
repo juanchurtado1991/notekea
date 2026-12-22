@@ -21,52 +21,52 @@ import kotlin.test.assertEquals
  */
 class PlaceAskedTest {
     private fun stateOf(where: String = ""): TurnState = TurnState(
-        task = TASK,
-        context = ActionContext(today = "2026-12-13"),
-        system = "",
-        tools = ToolRegistry(tools = listOf(AskUserTool())),
-        turn = TurnSetup.contextOf(
-            task = TASK,
-            vaultPath = VAULT,
-            notes = emptyList(),
-            today = "2026-12-13",
-            remembered = emptyList(),
-            openNote = null,
+        TASK,
+        ActionContext("2026-12-13"),
+        "",
+        ToolRegistry(listOf(AskUserTool())),
+        TurnSetup.contextOf(
+            TASK,
+            VAULT,
+            emptyList(),
+            "2026-12-13",
+            emptyList(),
+            null,
             words = SaidWords(WordsQuestions.WHERE to listOf(where))
         ),
-        budget = ContextBudget(
-            llmEngine = FakeLlmEngine(),
-            tokens = TOKENS,
-            fixed = "",
-            replyTokens = 0
+        ContextBudget(
+            FakeLlmEngine(),
+            TOKENS,
+            "",
+            0
         )
     )
 
     private fun asked(question: String) = ToolCall(
-        name = AskUserTool.NAME,
-        arguments = mapOf(AskUserTool.QUESTION to question)
+        AskUserTool.NAME,
+        mapOf(AskUserTool.QUESTION to question)
     )
 
     private suspend fun heldOf(call: ToolCall, state: TurnState): String? =
-        RulesOfApp.rules.heldOf(call = call, state = state, tool = AskUserTool())
+        RulesOfApp.rules.heldOf(call, state, AskUserTool())
 
     @Test
     fun `where a change goes is held back once, another question is asked`() = runTest {
-        val state = stateOf(where = "Where")
+        val state = stateOf("Where")
 
-        val created = asked(question = "Where should I create the new note 'Focus'?")
-        val saved = asked(question = "¿Dónde guardo las tarjetas?")
-        val first = asked(question = "Which book should go first?")
+        val created = asked("Where should I create the new note 'Focus'?")
+        val saved = asked("¿Dónde guardo las tarjetas?")
+        val first = asked("Which book should go first?")
 
         val held = listOf(
-            heldOf(call = created, state = state),
-            heldOf(call = saved, state = state),
-            heldOf(call = first, state = stateOf())
+            heldOf(created, state),
+            heldOf(saved, state),
+            heldOf(first, stateOf())
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = held.map { it != null }
+            listOf(true, false, false),
+            held.map { it != null }
         )
     }
 

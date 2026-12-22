@@ -7,29 +7,29 @@ import kotlin.test.assertEquals
 
 class DailyNotesTest {
     private val dailyNotes = DailyNotes()
-    private val date = CalendarDate(year = 2026, month = 10, day = 26)
+    private val date = CalendarDate(2026, 10, 26)
 
     @Test
     fun `a date's note is its name in the format, in the folder, or at the root when the folder is empty`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "journal/2026-10-26.md",
                 "2026-10-26.md",
                 "Daily/2026/10/Monday 26.md"
             ),
-            actual = listOf(
+            listOf(
                 DailyNoteSettings.DEFAULT,
-                DailyNoteSettings(folder = "", format = "YYYY-MM-DD", template = null),
-                DailyNoteSettings(folder = "Daily", format = "YYYY/MM/dddd D", template = null)
-            ).map { dailyNotes.pathOf(date = date, settings = it).value }
+                DailyNoteSettings("", "YYYY-MM-DD", null),
+                DailyNoteSettings("Daily", "YYYY/MM/dddd D", null)
+            ).map { dailyNotes.pathOf(date, it).value }
         )
     }
 
     @Test
     fun `only notes in the folder whose name is a date in the format are daily notes`() {
         assertEquals(
-            expected = listOf(date, null, null, null, null),
-            actual = listOf(
+            listOf(date, null, null, null, null),
+            listOf(
                 "journal/2026-10-26.md",
                 "2026-10-26.md",
                 "journal/Ideas.md",
@@ -37,8 +37,8 @@ class DailyNotesTest {
                 "journal/Old/2026-10-26.md"
             ).map {
                 dailyNotes.dateOf(
-                    path = RelativePath(value = it),
-                    settings = DailyNoteSettings.DEFAULT
+                    RelativePath(it),
+                    DailyNoteSettings.DEFAULT
                 )
             }
         )
@@ -51,32 +51,31 @@ class DailyNotesTest {
             "journal/2026-10-22.md",
             "journal/2026-10-26.md",
             "journal/Ideas.md"
-        )
-            .map { RelativePath(value = it) }
+        ).map { RelativePath(it) }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 DayNeighbors(
-                    date = CalendarDate(year = 2026, month = 10, day = 22),
-                    previous = RelativePath(value = "journal/2026-10-20.md"),
-                    next = RelativePath(value = "journal/2026-10-26.md")
+                    CalendarDate(2026, 10, 22),
+                    RelativePath("journal/2026-10-20.md"),
+                    RelativePath("journal/2026-10-26.md")
                 ),
                 DayNeighbors(
-                    date = date,
-                    previous = RelativePath(value = "journal/2026-10-22.md"),
-                    next = null
+                    date,
+                    RelativePath("journal/2026-10-22.md"),
+                    null
                 ),
                 null
             ),
-            actual = listOf(
+            listOf(
                 "journal/2026-10-22.md",
                 "journal/2026-10-26.md",
                 "journal/Ideas.md"
             ).map {
                 dailyNotes.neighborsOf(
-                    path = RelativePath(value = it),
-                    notes = notes,
-                    settings = DailyNoteSettings.DEFAULT
+                    RelativePath(it),
+                    notes,
+                    DailyNoteSettings.DEFAULT
                 )
             }
         )

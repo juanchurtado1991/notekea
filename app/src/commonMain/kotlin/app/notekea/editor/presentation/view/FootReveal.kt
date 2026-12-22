@@ -11,11 +11,11 @@ import kotlinx.coroutines.launch
  */
 @Stable
 class FootReveal {
-    private val requests = Channel<Unit>(capacity = Channel.CONFLATED)
+    private val requests = Channel<Unit>(Channel.CONFLATED)
 
     /** Asks the note's list to scroll to its foot. */
     fun reveal() {
-        requests.trySend(element = Unit)
+        requests.trySend(Unit)
     }
 
     /**

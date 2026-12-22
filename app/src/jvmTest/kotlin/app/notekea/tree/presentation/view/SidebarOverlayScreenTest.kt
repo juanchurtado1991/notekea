@@ -18,12 +18,12 @@ import kotlin.test.assertEquals
 class SidebarOverlayScreenTest {
     @Test
     fun `a narrow window leaves the note its room, a wide one docks the sidebar`() {
-        val narrow = contentWidthAt(width = TreePreferences.SIDEBAR_OVERLAY_BELOW_DP - 1)
-        val wide = contentWidthAt(width = TreePreferences.SIDEBAR_OVERLAY_BELOW_DP)
+        val narrow = contentWidthAt(TreePreferences.SIDEBAR_OVERLAY_BELOW_DP - 1)
+        val wide = contentWidthAt(TreePreferences.SIDEBAR_OVERLAY_BELOW_DP)
 
         assertEquals(
-            expected = true,
-            actual = narrow > wide
+            true,
+            narrow > wide
         )
     }
 
@@ -31,16 +31,16 @@ class SidebarOverlayScreenTest {
         var contentWidth = 0
 
         UiThread.run {
-            ImageComposeScene(width = width, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = width, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     VaultTreeContent(
-                        state = TreePreviewData.state(),
-                        vaultName = TreePreviewData.VAULT_NAME,
-                        onIntent = {},
-                        rail = SidebarRailActions()
+                        TreePreviewData.state(),
+                        TreePreviewData.VAULT_NAME,
+                        {},
+                        SidebarRailActions()
                     ) {
                         Box(
-                            modifier = Modifier.fillMaxSize().onSizeChanged {
+                            Modifier.fillMaxSize().onSizeChanged {
                                 contentWidth =
                                     it.width
                             }
@@ -48,7 +48,7 @@ class SidebarOverlayScreenTest {
                     }
                 }
             }.use { scene ->
-                repeat(times = FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(FRAMES) { scene.render(it * FRAME_NANOS) }
             }
         }
 

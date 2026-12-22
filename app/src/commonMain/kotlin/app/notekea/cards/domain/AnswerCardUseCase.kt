@@ -16,20 +16,20 @@ class AnswerCardUseCase(private val noteContentStore: NoteContentStore) {
         answer: CardAnswer,
         today: CalendarDate
     ): AnsweredCard? {
-        val text = noteContentStore.read(vaultPath = vaultPath, path = card.note) ?: return null
+        val text = noteContentStore.read(vaultPath, card.note) ?: return null
 
-        val found = CardFormat.located(text = text, card = card) ?: return null
+        val found = CardFormat.located(text, card) ?: return null
 
-        val scheduled = CardSchedule.after(card = found, answer = answer, today = today)
+        val scheduled = CardSchedule.after(found, answer, today)
 
         val written = noteContentStore.write(
-            vaultPath = vaultPath,
-            path = card.note,
-            content = CardFormat.scheduled(text = text, card = scheduled)
+            vaultPath,
+            card.note,
+            CardFormat.scheduled(text, scheduled)
         )
 
         if (written is Outcome.Failure) return null
 
-        return AnsweredCard(card = scheduled, original = text)
+        return AnsweredCard(scheduled, text)
     }
 }

@@ -13,17 +13,17 @@ internal class CaseWorkspace(
     private val dataSources: List<Path>
 ) {
     fun prepare(caseId: String): CaseFolders {
-        val root = caseRoot(caseId = caseId)
+        val root = caseRoot(caseId)
         root.deleteRecursively()
 
         val folders = CaseFolders(
-            appData = Files.createDirectories(root.resolve(APP_DATA)),
-            data = Files.createDirectories(root.resolve(DATA))
+            Files.createDirectories(root.resolve(APP_DATA)),
+            Files.createDirectories(root.resolve(DATA))
         )
 
         dataSources.forEach {
             it.copyToRecursively(
-                target = folders.data,
+                folders.data,
                 followLinks = false,
                 copyAction = copyKeepingTimes()
             )
@@ -37,7 +37,7 @@ internal class CaseWorkspace(
      * deleted now is deleted when the process ends.
      */
     fun clean(caseId: String) {
-        val root = caseRoot(caseId = caseId)
+        val root = caseRoot(caseId)
 
         val isDeleted = runCatching { root.deleteRecursively() }.isSuccess
 
@@ -50,16 +50,18 @@ internal class CaseWorkspace(
         }
     }
 
-    fun screenshotFile(caseId: String): Path = Files.createDirectories(
-        workFolder.resolve(SCREENSHOTS)
-    ).resolve("${fileName(caseId = caseId)}.png")
+    fun screenshotFile(caseId: String): Path = Files
+        .createDirectories(
+            workFolder.resolve(SCREENSHOTS)
+        ).resolve("${fileName(caseId)}.png")
 
-    private fun caseRoot(caseId: String): Path = workFolder.resolve(
-        CASES
-    ).resolve(fileName(caseId = caseId))
+    private fun caseRoot(caseId: String): Path = workFolder
+        .resolve(
+            CASES
+        ).resolve(fileName(caseId))
 
     private fun fileName(caseId: String): String = caseId.replace(
-        Regex(pattern = "[^A-Za-z0-9._-]"),
+        Regex("[^A-Za-z0-9._-]"),
         "_"
     )
 

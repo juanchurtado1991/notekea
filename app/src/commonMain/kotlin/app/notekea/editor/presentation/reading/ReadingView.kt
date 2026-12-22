@@ -48,14 +48,15 @@ fun ReadingView(
     val readLinks = remember { ReadModeLinks() }
 
     val segments = remember(text, attachments, textStart, isTextShown) {
-        ReadingSegment.of(
-            text = text,
-            attachments = attachments,
-            headings = OutlineFinder().headings(text = text),
-            offset = textStart
-        ).filter {
-            isTextShown || it !is ReadingSegment.Markdown
-        }
+        ReadingSegment
+            .of(
+                text = text,
+                attachments = attachments,
+                headings = OutlineFinder().headings(text),
+                offset = textStart
+            ).filter {
+                isTextShown || it !is ReadingSegment.Markdown
+            }
     }
 
     if (segments.isEmpty()) return
@@ -66,31 +67,31 @@ fun ReadingView(
     val imagePainter = remember(attachments, density) {
         { address: String ->
             inlineImage(
-                address = address,
-                attachments = attachments,
-                readLinks = readLinks,
-                density = density
+                address,
+                attachments,
+                readLinks,
+                density
             )
         }
     }
 
     val onLinkClick = { uri: String ->
-        when (val link = readLinks.classify(uri = uri)) {
-            is ReadLink.External -> systemUriHandler.openUri(uri = link.uri)
+        when (val link = readLinks.classify(uri)) {
+            is ReadLink.External -> systemUriHandler.openUri(link.uri)
             null -> Unit
-            else -> openLink(link = link, attachments = attachments, onIntent = onIntent)
+            else -> openLink(link, attachments, onIntent)
         }
     }
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM)
     ) {
         segments.forEach { segment ->
             when (segment) {
                 is ReadingSegment.Markdown -> {
                     NotekeaMarkdown(
-                        content = remember(segment.text) { readLinks.prepare(body = segment.text) },
+                        remember(segment.text) { readLinks.prepare(segment.text) },
                         onLinkClick = onLinkClick,
                         marks = marks,
                         isSelectable = isSelectable,
@@ -114,11 +115,11 @@ fun ReadingView(
                 }
 
                 is ReadingSegment.Attachment -> {
-                    AttachmentBlock(view = segment.view, onIntent = onIntent)
+                    AttachmentBlock(segment.view, onIntent)
                 }
 
                 is ReadingSegment.Query -> {
-                    QuerySegment(segment = segment)
+                    QuerySegment(segment)
                 }
             }
         }
@@ -135,13 +136,13 @@ internal fun taskClicks(
     textStart: Int,
     onIntent: (EditorIntent) -> Unit
 ): (Int, Int) -> Unit = { index, count ->
-    val tasks = TaskFinder().tasks(text = segment.text)
+    val tasks = TaskFinder().tasks(segment.text)
 
     // The segment's own start, never a search for its text: an earlier segment with the same text would get the
     // click.
     if (tasks.size == count) {
         val stateIndex = textStart + segment.start + tasks[index].stateIndex
-        onIntent(EditorIntent.OnTaskToggle(stateIndex = stateIndex))
+        onIntent(EditorIntent.OnTaskToggle(stateIndex))
     }
 }
 
@@ -161,7 +162,7 @@ private fun linkEdits(
             .elements
             .sortedBy { it.start }
             .filter {
-                val written = segment.text.substring(startIndex = it.start, endIndex = it.end)
+                val written = segment.text.substring(it.start, it.end)
                 val link = PieceText.read(written = written) as? PieceContent.Link
 
                 val isOfButton = link != null && link.hasButton
@@ -175,19 +176,19 @@ private fun linkEdits(
             val link = links[index]
 
             onIntent(
-                EditorIntent.OnPieceEdit(range = start + link.start until start + link.end)
+                EditorIntent.OnPieceEdit(start + link.start until start + link.end)
             )
         }
     }
 
     return LinkEditing(
-        isEditable = { address ->
-            when (readLinks.classify(uri = address)) {
+        { address ->
+            when (readLinks.classify(address)) {
                 is ReadLink.Note, is ReadLink.External -> true
                 else -> false
             }
         },
-        onEdit = { index, count -> edit(index = index, count = count) }
+        { index, count -> edit(index, count) }
     )
 }
 
@@ -197,7 +198,7 @@ private fun QuerySegment(segment: ReadingSegment.Query) {
     val block = LocalQueryBlock.current
 
     if (block == null) {
-        NotekeaMarkdown(content = segment.source)
+        NotekeaMarkdown(segment.source)
     } else {
         block(segment.text, segment.source)
     }
@@ -213,28 +214,28 @@ private fun inlineImage(
     readLinks: ReadModeLinks,
     density: Density
 ): Painter? {
-    val (target, width) = if (address.startsWith(prefix = ReadModeLinks.FILE_SCHEME)) {
-        readLinks.fileOf(address = address)
+    val (target, width) = if (address.startsWith(ReadModeLinks.FILE_SCHEME)) {
+        readLinks.fileOf(address)
     } else {
         percentDecoded(target = address) to null
     }
 
-    val image = attachments.firstOrNull {
-        it.embed.target == target && it.isPicture
-    }?.image ?: return null
+    val image = attachments
+        .firstOrNull {
+            it.embed.target == target && it.isPicture
+        }?.image ?: return null
 
     val size = attachmentImageSize(
-        imageWidth = image.width,
-        imageHeight = image.height,
-        maxWidth = MAX_INLINE_WIDTH_DP,
-        requestedWidth = width?.toFloat()
+        image.width,
+        image.height,
+        MAX_INLINE_WIDTH_DP,
+        width?.toFloat()
     )
 
     return ScaledBitmapPainter(
-        bitmap = image,
-        size = Size(
-            width = size.width * density.density,
-            height =
+        image,
+        Size(
+            size.width * density.density,
             size.height * density.density
         )
     )
@@ -248,15 +249,15 @@ internal fun openLink(
 ) {
     when (link) {
         is ReadLink.Note -> {
-            onIntent(EditorIntent.OnLinkClick(link = link))
+            onIntent(EditorIntent.OnLinkClick(link))
         }
 
         is ReadLink.Tag -> {
-            onIntent(EditorIntent.OnTagClick(tag = link.name))
+            onIntent(EditorIntent.OnTagClick(link.name))
         }
 
         is ReadLink.File -> {
-            openFile(target = link.target, attachments = attachments, onIntent = onIntent)
+            openFile(link.target, attachments, onIntent)
         }
 
         is ReadLink.External -> {}
@@ -275,9 +276,9 @@ private fun openFile(
 
     onIntent(
         if (path != null) {
-            EditorIntent.OnAttachmentOpen(path = path)
+            EditorIntent.OnAttachmentOpen(path)
         } else {
-            EditorIntent.OnAttachmentLocate(embed = view.embed)
+            EditorIntent.OnAttachmentLocate(view.embed)
         }
     )
 }
@@ -286,7 +287,7 @@ private fun openFile(
 @Composable
 private fun ReadingViewPreview() {
     NotekeaPreviewThemes {
-        ReadingView(text = PREVIEW_TEXT, attachments = emptyList(), onIntent = {})
+        ReadingView(PREVIEW_TEXT, emptyList(), {})
     }
 }
 

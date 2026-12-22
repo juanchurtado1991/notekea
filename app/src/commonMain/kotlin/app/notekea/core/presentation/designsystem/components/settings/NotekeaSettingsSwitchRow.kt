@@ -26,12 +26,12 @@ fun NotekeaSettingsSwitchRow(
     detail: String? = null,
     spotlitAt: Int? = null
 ) {
-    NotekeaSpotlight(shownAt = spotlitAt, modifier = modifier) {
-        NotekeaSettingsRow(label = label, detail = detail) {
+    NotekeaSpotlight(spotlitAt, modifier) {
+        NotekeaSettingsRow(label, detail = detail) {
             NotekeaSwitch(
-                isOn = isOn,
-                onToggle = { onToggle() },
-                label = label
+                isOn,
+                { onToggle() },
+                label
             )
         }
     }
@@ -42,11 +42,11 @@ fun NotekeaSettingsSwitchRow(
 private fun NotekeaSettingsSwitchRowPreview() {
     NotekeaPreviewThemes {
         NotekeaSettingsSwitchRow(
-            label = PREVIEW_LABEL,
-            isOn = true,
-            onToggle = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            detail = PREVIEW_DETAIL
+            PREVIEW_LABEL,
+            true,
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            PREVIEW_DETAIL
         )
     }
 }

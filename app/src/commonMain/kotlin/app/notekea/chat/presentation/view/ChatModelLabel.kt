@@ -29,8 +29,8 @@ internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
     }
 
     Text(
-        text = stringResource(resource = name),
-        modifier = modifier.padding(all = NotekeaDimensions.SpacingXs),
+        stringResource(name),
+        modifier.padding(NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
@@ -42,8 +42,8 @@ internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
 @Composable
 private fun ChatModelLabelPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
-            ChatModelLabel(tier = ModelTier.STANDARD)
+        Box(Modifier.padding(NotekeaDimensions.SpacingS)) {
+            ChatModelLabel(ModelTier.STANDARD)
         }
     }
 }

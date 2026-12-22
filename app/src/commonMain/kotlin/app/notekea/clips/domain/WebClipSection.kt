@@ -16,7 +16,7 @@ object WebClipSection {
     private const val MENU_RUN = 8
     private const val SHARED_SHARE = 3
     private const val SHARED_SHARE_DIVISOR = 5
-    private val SITE_SUFFIX = Regex(pattern = "\\s[-|–—]\\s[^-|–—]+$")
+    private val SITE_SUFFIX = Regex("\\s[-|–—]\\s[^-|–—]+$")
 
     /**
      * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its
@@ -26,18 +26,18 @@ object WebClipSection {
         done: SectionStep.Done,
         today: String,
         levels: Int = 1,
-        name: String = nameOf(done = done)
+        name: String = nameOf(done)
     ): List<Pair<RelativePath, String>> = notesOfCleaned(
-        done = cleaned(done = done),
-        today = today,
-        levels = levels,
-        name = name
+        cleaned(done),
+        today,
+        levels,
+        name
     )
 
     /** The section's title, once [cleaned], as a file name: its index's and its folder's. */
     fun nameOf(
         done: SectionStep.Done
-    ): String = WebClipNote.nameOf(title = cleaned(done = done).main.title)
+    ): String = WebClipNote.nameOf(cleaned(done).main.title)
 
     /** Whether a section of [pages] pages, its index included, is enough to tell the site's repeated text apart. */
     fun isCleanable(pages: Int): Boolean = pages >= MIN_SHARED
@@ -48,7 +48,7 @@ object WebClipSection {
      */
     fun cleaned(done: SectionStep.Done): SectionStep.Done {
         val clips = listOf(done.main) + done.pages
-        if (!isCleanable(pages = clips.size)) return done
+        if (!isCleanable(clips.size)) return done
 
         val shared = clips
             .flatMap { it.article.paragraphs.distinct() }
@@ -56,31 +56,29 @@ object WebClipSection {
             .eachCount()
             .filterValues {
                 it * SHARED_SHARE_DIVISOR >= clips.size * SHARED_SHARE
-            }
-            .keys
+            }.keys
 
         val suffix = SITE_SUFFIX
-            .find(input = done.main.title)
+            .find(done.main.title)
             ?.value
             ?.takeIf { suffix ->
-                done.pages.any { it.title.endsWith(suffix = suffix) }
+                done.pages.any { it.title.endsWith(suffix) }
             }
 
         fun WebClip.trimmed() = copy(
-            title = suffix?.let { title.removeSuffix(suffix = it) } ?: title,
+            title = suffix?.let { title.removeSuffix(it) } ?: title,
             article = article.copy(
                 paragraphs = withoutMenus(
                     paragraphs = article.paragraphs.filterNot {
                         it in shared
                     }
-                )
-                    .ifEmpty { article.paragraphs }
+                ).ifEmpty { article.paragraphs }
             )
         )
 
         return done.copy(
-            main = done.main.trimmed(),
-            pages = done.pages.map { it.trimmed() }
+            done.main.trimmed(),
+            done.pages.map { it.trimmed() }
         )
     }
 
@@ -95,7 +93,7 @@ object WebClipSection {
 
         while (start < paragraphs.size) {
             var end = start
-            while (isSameRun(isShort = isShort, start = start, end = end)) end++
+            while (isSameRun(isShort, start, end)) end++
             val isMenu = isShort[start] && end - start >= MENU_RUN
             if (!isMenu) kept += paragraphs.subList(start, end)
             start = end
@@ -116,21 +114,21 @@ object WebClipSection {
         levels: Int,
         name: String
     ): List<Pair<RelativePath, String>> {
-        val folder = WebClipNote.FOLDER.child(name = name.lowercase())
+        val folder = WebClipNote.FOLDER.child(name.lowercase())
         val taken = mutableSetOf<String>()
 
         val pages = done.pages.map { clip ->
             val name = uniqueName(
-                wanted = WebClipNote.nameOf(title = clip.title),
-                taken = taken
+                WebClipNote.nameOf(clip.title),
+                taken
             )
 
-            val path = folder.child(name = "$name${RelativePath.MARKDOWN_EXTENSION}")
+            val path = folder.child("$name${RelativePath.MARKDOWN_EXTENSION}")
 
             Triple(
                 path,
                 name,
-                WebClipNote.textOf(clip = clip, today = today)
+                WebClipNote.textOf(clip, today)
             )
         }
 
@@ -140,8 +138,7 @@ object WebClipSection {
                 .about[clip.url]
                 ?.takeIf {
                     ": " in it
-                }
-                ?.substringAfter(delimiter = ": ")
+                }?.substringAfter(delimiter = ": ")
         }
 
         val listed = buildString {
@@ -162,10 +159,10 @@ object WebClipSection {
         }
 
         val index = WebClipNote.textOf(
-            clip = done.main,
-            today = today,
-            before = listed,
-            levels = levels
+            done.main,
+            today,
+            listed,
+            levels
         )
 
         val main = WebClipNote.FOLDER.child(name = name + RelativePath.MARKDOWN_EXTENSION) to index

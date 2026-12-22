@@ -19,8 +19,8 @@ import kotlin.test.assertEquals
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class WorkspaceOnDiskTest {
     private val testDispatcher = StandardTestDispatcher()
-    private val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
-    private val appData = createTempDirectory(prefix = TEMP_PREFIX)
+    private val dispatchers = FakeAppDispatchers(testDispatcher)
+    private val appData = createTempDirectory(TEMP_PREFIX)
 
     @AfterTest
     fun tearDown() {
@@ -29,30 +29,29 @@ class WorkspaceOnDiskTest {
 
     @Test
     fun `the tabs and the split of one run are back in the next`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val workspace = listOf(
             "Recipes/Café con leche.md",
             "Journal/2026-10-21.md",
             "attachments",
             "Notes with spaces.md"
-        )
-            .map { RelativePath(value = it) }
-            .fold(initial = Workspace.EMPTY) { it, path -> it.open(path = path) }
+        ).map { RelativePath(it) }
+            .fold(Workspace.EMPTY) { it, path -> it.open(path) }
             .splitRight()
 
-        store().write(vaultPath = VAULT, workspace = workspace)
+        store().write(VAULT, workspace)
 
         assertEquals(
-            expected = workspace,
-            actual = store().read(vaultPath = VAULT)
+            workspace,
+            store().read(VAULT)
         )
     }
 
     /** A store over the settings file as a new run of the app opens it. */
     private fun store(): SettingsWorkspaceStore = SettingsWorkspaceStore(
-        settings = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create(),
-        dispatchers = dispatchers
+        PropertiesFileSettingsFactory(appData.toString()).create(),
+        dispatchers
     )
 
     companion object {

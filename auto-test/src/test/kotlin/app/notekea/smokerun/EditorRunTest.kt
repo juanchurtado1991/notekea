@@ -20,74 +20,74 @@ import kotlin.test.Test
 class EditorRunTest {
     @Test
     fun `typing in a note is saved to its file once typing pauses`() = smokeRun(
-        name = "editor-typing"
+        "editor-typing"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
-        editor(textPart = PANCAKES_TEXT).performTextInputSelection(selection = TextRange(index = 0))
-        editor(textPart = PANCAKES_TEXT).performTextInput(text = TYPED)
-        waitForFile(app = app, path = PANCAKES_FILE, part = TYPED)
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(PANCAKES, PANCAKES_TEXT)
+        editor(textPart = PANCAKES_TEXT).performTextInputSelection(TextRange(0))
+        editor(textPart = PANCAKES_TEXT).performTextInput(TYPED)
+        waitForFile(app, PANCAKES_FILE, TYPED)
     }
 
     @Test
     fun `mod+enter checks the task on the cursor line, and the file says so`() = smokeRun(
-        name = "editor-tasks"
+        "editor-tasks"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        openNote(name = TASKS, shownText = OPEN_TASK)
+        openNote(TASKS, OPEN_TASK)
 
         editor(
             textPart = OPEN_TASK
-        ).performTextInputSelection(selection = TextRange(index = TASKS_LINE_OFFSET))
+        ).performTextInputSelection(TextRange(TASKS_LINE_OFFSET))
 
-        pressShortcut(key = Key.Enter)
+        pressShortcut(Key.Enter)
 
-        waitForFile(app = app, path = TASKS_FILE, part = CHECKED_TASK)
+        waitForFile(app, TASKS_FILE, CHECKED_TASK)
     }
 
     @Test
     fun `the outline lists the note's headings beside it`() = smokeRun(
-        name = "editor-outline"
+        "editor-outline"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        openNote(name = AREPAS, shownText = INGREDIENTS)
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(AREPAS, INGREDIENTS)
 
         // A narrow pane shows the outline as a toolbar button, a wide one in the note's margin.
-        val button = hasContentDescription(value = OUTLINE)
-        val list = hasContentDescription(value = OUTLINE_LIST)
+        val button = hasContentDescription(OUTLINE)
+        val list = hasContentDescription(OUTLINE_LIST)
 
-        waitUntilAtLeastOneExists(matcher = button or list)
+        waitUntilAtLeastOneExists(button or list)
 
-        if (onAllNodes(matcher = list).fetchSemanticsNodes().isEmpty()) {
-            onNode(matcher = button).performClick()
+        if (onAllNodes(list).fetchSemanticsNodes().isEmpty()) {
+            onNode(button).performClick()
         }
 
         waitUntilAtLeastOneExists(
-            matcher = hasText(text = STEPS) and hasAnyAncestor(matcher = list)
+            hasText(text = STEPS) and hasAnyAncestor(list)
         )
     }
 
     @Test
     fun `bold from the toolbar wraps the selection, saved like typing`() = smokeRun(
-        name = "editor-toolbar"
+        "editor-toolbar"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
+        openNote(PANCAKES, PANCAKES_TEXT)
 
-        val start = PANCAKES_BODY.indexOf(string = FLOUR)
+        val start = PANCAKES_BODY.indexOf(FLOUR)
 
         editor(textPart = PANCAKES_TEXT).performTextInputSelection(
-            selection = TextRange(
-                start = start,
-                end = start + FLOUR.length
+            TextRange(
+                start,
+                start + FLOUR.length
             )
         )
 
-        onNode(matcher = hasContentDescription(value = BOLD)).performClick()
+        onNode(hasContentDescription(BOLD)).performClick()
 
-        waitForFile(app = app, path = PANCAKES_FILE, part = BOLD_FLOUR)
+        waitForFile(app, PANCAKES_FILE, BOLD_FLOUR)
     }
 
     companion object {

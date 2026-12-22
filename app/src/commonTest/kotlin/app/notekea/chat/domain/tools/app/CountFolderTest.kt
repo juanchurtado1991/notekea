@@ -16,62 +16,59 @@ import kotlin.test.assertEquals
  * those folder names, as whole names.
  */
 class CountFolderTest {
-    private val count =
-        CountTool(noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()))
+    private val count = CountTool(NoteTextCache(FakeNoteContentStore()))
 
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(
+        VAULT,
+        listOf(
             "Projects/Web/Site.md",
             "Projects/Web/Shop.md",
             "Archive/Web/Old site.md",
             "Archive/Retro.md",
             "Work/Projects/Mobile/App.md"
-        ).map { entry(path = it) },
-        task = "how many notes are in Web?",
-        openNote = null
+        ).map { entry(it) },
+        "how many notes are in Web?",
+        null
     )
 
     private suspend fun said(where: String): String = count
         .run(
-            call = ToolCall(
-                name = CountTool.NAME,
-                arguments = mapOf(CountTool.WHAT to "notes", CountTool.WHERE to where)
+            ToolCall(
+                CountTool.NAME,
+                mapOf(CountTool.WHAT to "notes", CountTool.WHERE to where)
             ),
-            context = context
-        )
-        .forModel
+            context
+        ).forModel
 
     @Test
-    fun `a folder name two folders share is asked, a folder's path counts that folder alone`() =
-        runTest {
-            assertEquals(
-                expected = listOf(
-                    "count: 2 folders are named \"Web\" (Projects/Web, Archive/Web). Call count with the whole " +
-                        "path of the one the task means, or with each when it means them all.",
-                    "count: 2 notes in Projects/Web.",
-                    "count: 2 notes in Archive."
-                ),
-                actual = listOf(
-                    said(where = "Web"),
-                    said(where = "Projects/Web"),
-                    said(where = "Archive")
-                )
+    fun `a folder name two folders share is asked, a folder's path counts that folder alone`() = runTest {
+        assertEquals(
+            listOf(
+                "count: 2 folders are named \"Web\" (Projects/Web, Archive/Web). Call count with the whole " +
+                    "path of the one the task means, or with each when it means them all.",
+                "count: 2 notes in Projects/Web.",
+                "count: 2 notes in Archive."
+            ),
+            listOf(
+                said("Web"),
+                said("Projects/Web"),
+                said("Archive")
             )
-        }
+        )
+    }
 
     // The replay of that review matched a folder's whole path or its last name only: "Projects/Mobile" no longer found
     // Work/Projects/Mobile (code review of the replay, 2026-12-21).
     @Test
     fun `the last folder names of a path find their folder, as whole names only`() = runTest {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "count: 1 notes in Projects/Mobile.",
                 "count: 5 notes in the vault."
             ),
-            actual = listOf(
-                said(where = "Projects/Mobile"),
-                said(where = "jects/Mobile")
+            listOf(
+                said("Projects/Mobile"),
+                said("jects/Mobile")
             )
         )
     }

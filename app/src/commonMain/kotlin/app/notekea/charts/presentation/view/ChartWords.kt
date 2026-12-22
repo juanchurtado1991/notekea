@@ -46,14 +46,14 @@ import kotlin.math.roundToInt
 internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit) -> Unit) {
     val id = editing.writing ?: return
     val view = editing.view ?: return
-    val target = WordsTarget.of(chart = chart, id = id, view = view) ?: return
+    val target = WordsTarget.of(chart, id, view) ?: return
     val density = LocalDensity.current
     val paint = ChartPaint.current()
     val focus = remember(id) { FocusRequester() }
-    var text by remember(id) { mutableStateOf(value = target.text) }
+    var text by remember(id) { mutableStateOf(target.text) }
 
     // The field says it has no focus when it first shows, before it takes it: only a focus lost ends the writing.
-    var hasHadFocus by remember(id) { mutableStateOf(value = false) }
+    var hasHadFocus by remember(id) { mutableStateOf(false) }
 
     val said = {
         if (editing.writing == id) {
@@ -71,14 +71,14 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     val behind = if (target.isBox) Color.Transparent else MaterialTheme.colorScheme.surface
 
     val corner = IntOffset(
-        x = target.frame.left.roundToInt(),
-        y = target.frame.top.roundToInt()
+        target.frame.left.roundToInt(),
+        target.frame.top.roundToInt()
     )
 
     BasicTextField(
-        value = text,
-        onValueChange = { text = it },
-        modifier = Modifier
+        text,
+        { text = it },
+        Modifier
             .offset { corner }
             .size(width = width, height = height)
             .background(color = behind)
@@ -89,8 +89,7 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
                 } else if (hasHadFocus) {
                     said()
                 }
-            }
-            .onPreviewKeyEvent { event ->
+            }.onPreviewKeyEvent { event ->
                 val isDown = event.type == KeyEventType.KeyDown
 
                 when {
@@ -112,15 +111,15 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
                 }
             },
         textStyle = paint.textStyle.copy(
-            color = paint.text,
+            paint.text,
             textAlign = TextAlign.Center,
             fontSize = paint.textStyle.fontSize * (view.scale / density.density)
         ),
-        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         decorationBox = { field ->
             Box(
-                modifier = Modifier.fillMaxSize().padding(horizontal = padding),
-                contentAlignment = Alignment.Center
+                Modifier.fillMaxSize().padding(horizontal = padding),
+                Alignment.Center
             ) { field() }
         }
     )
@@ -137,18 +136,18 @@ private fun ChartWordsPreview() {
     val editing = remember {
         ChartEditing(chart = { chart }).apply {
             fit(
-                size = Size(width = 600f, height = 400f),
-                density = 1f
+                Size(600f, 400f),
+                1f
             )
 
-            click(at = 0L, doubleTap = 1L, isAdding = false, id = id)
-            click(at = 1L, doubleTap = 1L, isAdding = false, id = id)
+            click(0L, 1L, false, id)
+            click(1L, 1L, false, id)
         }
     }
 
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.size(width = 600.dp, height = 400.dp)) {
-            ChartWords(chart = chart, editing = editing, onEdit = {})
+        Box(Modifier.size(600.dp, 400.dp)) {
+            ChartWords(chart, editing, {})
         }
     }
 }

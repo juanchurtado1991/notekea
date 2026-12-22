@@ -30,34 +30,33 @@ import kotlin.test.Test
  */
 class WebEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val embedder = LlamaTextEmbedder(
-        modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-        nativeFolder = natives
+        System.getProperty("notekea.embedding.model").orEmpty(),
+        natives
     )
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = SLOTS,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        SLOTS,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = natives,
-        dispatchers = dispatchers
+        { Outcome.Success(setup) },
+        natives,
+        dispatchers
     )
 
-    private val trace = EvalTrace(engine = engine)
+    private val trace = EvalTrace(engine)
 
-    private val web = WebEvalTools(engine = engine, embedder = embedder, dispatchers = dispatchers)
+    private val web = WebEvalTools(engine, embedder, dispatchers)
 
     @AfterTest
     fun tearDown() {
@@ -80,23 +79,22 @@ class WebEvalChatModelTest {
             picked.isEmpty() || picked.any { it in case.task.lowercase() }
         }
 
-        val slots = Semaphore(permits = SLOTS)
+        val slots = Semaphore(SLOTS)
 
         val results = coroutineScope {
             cases
                 .map { case ->
                     async {
-                        slots.withPermit { worked(case = case) }
+                        slots.withPermit { worked(case) }
                     }
-                }
-                .awaitAll()
+                }.awaitAll()
         }
 
         File("build/reports/web-eval-${size.id}.md").run {
             parentFile.mkdirs()
 
             writeText(
-                text = WebEvalReport.of(size = size.id, results = results, trace = trace)
+                WebEvalReport.of(size.id, results, trace)
             )
         }
 
@@ -108,40 +106,40 @@ class WebEvalChatModelTest {
         val start = System.nanoTime()
 
         val indexed = EvalVault.of(
-            vault = AgentWideCases.VAULT,
-            embedder = embedder,
-            dispatchers = dispatchers
+            AgentWideCases.VAULT,
+            embedder,
+            dispatchers
         )
 
         val notes = AgentEvalSetup.withWritten(
-            indexed = indexed,
-            notes = AgentEvalSetup.withMetadata(indexed, dispatchers),
-            written = case.memory?.let { mapOf(VaultGuide.MEMORY.value to it) }.orEmpty()
+            indexed,
+            AgentEvalSetup.withMetadata(indexed, dispatchers),
+            case.memory?.let { mapOf(VaultGuide.MEMORY.value to it) }.orEmpty()
         )
 
-        val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
         val runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
 
         val loop = LoopEval.loopOf(
-            engine = trace.recorded,
-            embedder = embedder,
-            indexed = indexed,
-            runner = runner,
-            pageReader = web.clips,
-            webSearch = web.search,
-            clipper = web.clips
+            trace.recorded,
+            embedder,
+            indexed,
+            runner,
+            web.clips,
+            web.search,
+            web.clips
         )
 
-        val context = AgentEvalSetup.contextOf(notes = notes)
+        val context = AgentEvalSetup.contextOf(notes)
 
-        val turns = WebPerson.turnsOf(task = case.task) { asked ->
+        val turns = WebPerson.turnsOf(case.task) { asked ->
             loop(asked, indexed.path, notes, context, null).toList()
         }
 
         return WebEvalResult(
-            case = case,
-            turns = turns,
-            seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
+            case,
+            turns,
+            (System.nanoTime() - start) / NANOS_PER_SECOND
         )
     }
 

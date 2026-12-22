@@ -40,21 +40,21 @@ fun NotekeaMenuButton(
 
     val belowButton = with(LocalDensity.current) {
         Offset(
-            x = 0f,
-            y = NotekeaDimensions.CompactControlSize.toPx()
+            0f,
+            NotekeaDimensions.CompactControlSize.toPx()
         )
     }
 
     NotekeaContextMenuArea(
-        sections = sections,
-        modifier = modifier,
-        state = menuState,
+        sections,
+        modifier,
+        menuState,
         takesFocus = takesFocus
     ) {
         NotekeaIconButton(
-            icon = icon,
-            label = label,
-            onClick = { menuState.open(at = belowButton) },
+            icon,
+            label,
+            { menuState.open(belowButton) },
             takesFocus = takesFocus,
             isMarked = isMarked,
             isColoredOnHover = isColoredOnHover
@@ -67,15 +67,15 @@ fun NotekeaMenuButton(
 private fun NotekeaMenuButtonPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             NotekeaMenuButton(
-                icon = NotekeaIcons.SortByName,
-                label = PREVIEW_SORT,
-                sections = listOf(
+                NotekeaIcons.SortByName,
+                PREVIEW_SORT,
+                listOf(
                     listOf(
-                        NotekeaMenuItem(label = PREVIEW_NAME, onClick = {}, isChecked = true),
-                        NotekeaMenuItem(label = PREVIEW_MODIFIED, onClick = {}, isChecked = false)
+                        NotekeaMenuItem(PREVIEW_NAME, {}, isChecked = true),
+                        NotekeaMenuItem(PREVIEW_MODIFIED, {}, isChecked = false)
                     )
                 )
             )

@@ -12,12 +12,12 @@ internal object WebAsked {
     fun offerOf(question: String): String = "${OFFERS.first()}$question"
 
     /** Whether [task] is the web's offer taken, by its button or by the person's yes. */
-    fun isOfferTaken(task: String): Boolean = OFFERS.any { task.startsWith(prefix = it) }
+    fun isOfferTaken(task: String): Boolean = OFFERS.any { task.startsWith(it) }
 
     private val OFFERS = listOf("Search the web: ", "Busca en internet: ")
 
     // A page's address, whose words are the page's and not the request's.
-    private val ADDRESS = Regex(pattern = "https?://\\S+")
+    private val ADDRESS = Regex("https?://\\S+")
 
     /**
      * The pages [task] asks for: the addresses in the person's own words, and the sources they ticked, listed alone
@@ -31,14 +31,15 @@ internal object WebAsked {
             .lines()
             .filter { it.isNotBlank() }
 
-        val ticked = below.takeIf { lines ->
-            lines.all { isListed(line = it) }
-        }.orEmpty()
+        val ticked = below
+            .takeIf { lines ->
+                lines.all { isListed(it) }
+            }.orEmpty()
 
-        val own = PastedText.wordsOf(request = task)
+        val own = PastedText.wordsOf(task)
 
-        val asked = (listOf(own) + ticked).joinToString(separator = "\n")
-        return UrlsNamed.writtenIn(text = asked).distinct()
+        val asked = (listOf(own) + ticked).joinToString("\n")
+        return UrlsNamed.writtenIn(asked).distinct()
     }
 
     /**
@@ -46,10 +47,10 @@ internal object WebAsked {
      * note" names "Lisbon trip". The words of a page's address are not the request's.
      */
     fun names(title: String, task: String): Boolean {
-        val said = FrameWords.of(text = task.replace(regex = ADDRESS, replacement = " "))
+        val said = FrameWords.of(task.replace(ADDRESS, " "))
 
         return FrameWords.of(text = title).any { own ->
-            said.any { FrameWords.isSame(one = it, other = own) }
+            said.any { FrameWords.isSame(it, own) }
         }
     }
 
@@ -58,17 +59,16 @@ internal object WebAsked {
      * listed alone under a request are not its words: the person ticked them among the sources a search found.
      */
     fun isOnePageGiven(task: String): Boolean {
-        val words = PastedText.wordsOf(request = task)
+        val words = PastedText.wordsOf(task)
 
         val own = words
             .lines()
-            .filterNot { isListed(line = it) }
-            .flatMap { UrlsNamed.writtenIn(text = it) }
+            .filterNot { isListed(it) }
+            .flatMap { UrlsNamed.writtenIn(it) }
 
         return own.size == 1
     }
 
     // A line that is an address and nothing else.
-    private fun isListed(line: String): Boolean =
-        UrlsNamed.writtenIn(text = line).singleOrNull() == line.trim()
+    private fun isListed(line: String): Boolean = UrlsNamed.writtenIn(text = line).singleOrNull() == line.trim()
 }

@@ -9,17 +9,17 @@ class ReplyLanguageTest {
     @Test
     fun `the chat replies in Spanish to Spanish, and in English otherwise`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 ReplyLanguage.SPANISH,
                 ReplyLanguage.SPANISH,
                 ReplyLanguage.ENGLISH,
                 ReplyLanguage.ENGLISH
             ),
-            actual = listOf(
-                ReplyLanguage.of(text = "borra todas mis notas para siempre"),
-                ReplyLanguage.of(text = "¿Cuánta agua lleva la masa?"),
-                ReplyLanguage.of(text = "delete all my notes permanently"),
-                ReplyLanguage.of(text = "Dune")
+            listOf(
+                ReplyLanguage.of("borra todas mis notas para siempre"),
+                ReplyLanguage.of("¿Cuánta agua lleva la masa?"),
+                ReplyLanguage.of("delete all my notes permanently"),
+                ReplyLanguage.of("Dune")
             )
         )
     }
@@ -31,8 +31,8 @@ class ReplyLanguageTest {
         val messages = listOf("necesito recetas", "quiero libros", "show me my notes", "¿qué leí?")
 
         assertEquals(
-            expected = listOf(true, true, false, true),
-            actual = messages.map {
+            listOf(true, true, false, true),
+            messages.map {
                 ReplyLanguage.of(text = it) == ReplyLanguage.SPANISH
             }
         )
@@ -42,14 +42,14 @@ class ReplyLanguageTest {
     @Test
     fun `a language a question asks about is no reply's, and one asked for is`() {
         assertEquals(
-            expected = listOf("English", "English", "Spanish", "Spanish", "English"),
-            actual = listOf(
+            listOf("English", "English", "Spanish", "Spanish", "English"),
+            listOf(
                 "which of my notes are in Spanish?",
                 "do I have any notes written in French?",
                 "Answer in Spanish: what did I write about Lisbon?",
                 "write it in Spanish please",
                 "¿qué leí? en inglés por favor"
-            ).map { SpokenLanguage.of(text = it) }
+            ).map { SpokenLanguage.of(it) }
         )
     }
 }

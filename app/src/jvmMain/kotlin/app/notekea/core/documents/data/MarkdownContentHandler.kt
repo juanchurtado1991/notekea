@@ -42,8 +42,8 @@ internal class MarkdownContentHandler(
 
         // The trimmed end may be shorter than where the last part closed.
         return DocumentText(
-            text = written,
-            parts = parts.map {
+            written,
+            parts.map {
                 it.copy(range = it.range.first until minOf(it.range.last + 1, written.length))
             }
         )
@@ -61,9 +61,9 @@ internal class MarkdownContentHandler(
         when {
             name == DIV &&
                 css == PAGE &&
-                format == DocumentFormat.PDF -> part(kind = DocumentPartKind.PAGE)
+                format == DocumentFormat.PDF -> part(DocumentPartKind.PAGE)
 
-            name == DIV && css == SLIDE -> part(kind = DocumentPartKind.SLIDE)
+            name == DIV && css == SLIDE -> part(DocumentPartKind.SLIDE)
 
             name == DIV &&
                 (css == SHEET || css == PAGE) &&
@@ -73,7 +73,7 @@ internal class MarkdownContentHandler(
 
             name.length == 2 &&
                 name[0] == 'h' &&
-                name[1].isDigit() -> start(level = name[1].digitToInt())
+                name[1].isDigit() -> start(name[1].digitToInt())
 
             name == LIST_ITEM -> startItem()
 
@@ -140,7 +140,7 @@ internal class MarkdownContentHandler(
 
     private fun start(level: Int) {
         flush()
-        heading = level.coerceIn(minimumValue = 1, maximumValue = MAX_HEADING)
+        heading = level.coerceIn(1, MAX_HEADING)
     }
 
     private fun endHeading() {
@@ -149,11 +149,11 @@ internal class MarkdownContentHandler(
 
         if (isSheetTitle) {
             isSheetTitle = false
-            part(kind = DocumentPartKind.SHEET, title = title)
+            part(DocumentPartKind.SHEET, title)
         } else if (title.isNotEmpty()) {
             // A document's own headings sit under the page or slide headings.
             val level = if (parts.isEmpty()) heading else heading + 2
-            paragraph(value = "#".repeat(n = level.coerceAtMost(maximumValue = MAX_HEADING)) + " " + title)
+            paragraph("#".repeat(n = level.coerceAtMost(MAX_HEADING)) + " " + title)
         }
 
         heading = 0
@@ -170,13 +170,13 @@ internal class MarkdownContentHandler(
 
         text
             .append("| ")
-            .append(row.joinToString(separator = " | "))
+            .append(row.joinToString(" | "))
             .append(" |\n")
 
         if (rowsInTable == 0) {
             text
                 .append("|")
-                .append(" --- |".repeat(n = row.size))
+                .append(" --- |".repeat(row.size))
                 .append('\n')
         }
 
@@ -209,10 +209,10 @@ internal class MarkdownContentHandler(
         text.append(heading).append("\n\n")
 
         parts += DocumentPart(
-            kind = kind,
-            number = number,
-            title = name,
-            range = start until start
+            kind,
+            number,
+            name,
+            start until start
         )
     }
 
@@ -228,7 +228,7 @@ internal class MarkdownContentHandler(
         val isAfterTable = rowsInTable > 0 && !text.endsWith("\n\n")
         if (isAfterTable) text.append('\n')
         rowsInTable = 0
-        paragraph(value = if (isListItem) "- $value" else value)
+        paragraph(if (isListItem) "- $value" else value)
     }
 
     private fun paragraph(value: String) {
@@ -249,9 +249,8 @@ internal class MarkdownContentHandler(
         const val CELL = "td"
         const val HEAD_CELL = "th"
         const val MAX_HEADING = 6
-        val BLOCKS =
-            setOf("p", "div", "blockquote", "pre", "br", "ul", "ol", "table", "section", "article")
-        val WHITESPACE = Regex(pattern = "\\s+")
+        val BLOCKS = setOf("p", "div", "blockquote", "pre", "br", "ul", "ol", "table", "section", "article")
+        val WHITESPACE = Regex("\\s+")
         val LABELS = mapOf(
             DocumentPartKind.PAGE to "Page",
             DocumentPartKind.SLIDE to "Slide",

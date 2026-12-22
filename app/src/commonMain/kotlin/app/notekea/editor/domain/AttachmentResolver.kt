@@ -18,27 +18,27 @@ class AttachmentResolver(
     private val byLowerName = files.groupBy { it.name.lowercase() }
 
     fun resolve(embed: Embed, note: RelativePath): RelativePath? {
-        val target = MarkdownPatterns.noteOfTarget(target = embed.target).trim()
+        val target = MarkdownPatterns.noteOfTarget(embed.target).trim()
 
         val noteFolder = note.folder
 
         if (embed.kind == EmbedKind.MARKDOWN) {
-            resolvedFrom(folder = noteFolder, target = target)?.let { find(path = it) }?.let {
+            resolvedFrom(noteFolder, target)?.let { find(it) }?.let {
                 return it
             }
         }
 
         if (RelativePath.SEPARATOR in target) {
             return resolvedFrom(
-                folder = RelativePath.ROOT,
-                target = target
-            )?.let { find(path = it) }
+                RelativePath.ROOT,
+                target
+            )?.let { find(it) }
         }
 
         val candidates = byLowerName[target.lowercase()].orEmpty()
 
         return candidates.minWithOrNull(
-            comparator = compareBy<RelativePath>(
+            compareBy<RelativePath>(
                 { it.parent != noteFolder },
                 { it.parent != attachmentFolder },
                 { path ->

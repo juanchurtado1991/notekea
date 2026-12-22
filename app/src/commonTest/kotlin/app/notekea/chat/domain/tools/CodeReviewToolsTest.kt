@@ -26,40 +26,41 @@ class CodeReviewToolsTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
     private val runner = FakeActionRunner()
-    private val lease = RelativePath(value = "Home/Lease.md")
+    private val lease = RelativePath("Home/Lease.md")
 
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(
+        VAULT,
+        listOf(
             entry(
-                path = lease.value,
+                lease.value,
                 metadata = NoteMetadata.NONE.copy(
                     properties = listOf(
                         NoteProperty(
-                            key = "keywords",
-                            value = PropertyValue.Number(text = "3")
+                            "keywords",
+                            PropertyValue.Number("3")
                         )
                     )
                 )
             )
         ),
-        task = "what is due until tomorrow?",
-        openNote = null,
-        today = CalendarDate(year = 2026, month = 11, day = 14)
+        "what is due until tomorrow?",
+        null,
+        CalendarDate(2026, 11, 14)
     )
 
     private suspend fun said(
         tool: ChatTool,
         vararg arguments: Pair<String, String>
-    ): String = tool.run(
-        call = ToolCall(
-            name = tool.name,
-            arguments = arguments.toMap()
-        ),
-        context = context
-    ).forModel
+    ): String = tool
+        .run(
+            ToolCall(
+                tool.name,
+                arguments.toMap()
+            ),
+            context
+        ).forModel
 
     // The code review of 2026-11-22: "today" and "tomorrow" were not read, and every task came back unfiltered.
     @Test
@@ -68,25 +69,25 @@ class CodeReviewToolsTest {
             isTasks = true,
             rows = listOf(
                 row(
-                    text = "water the plants",
-                    date = CalendarDate(year = 2026, month = 11, day = 15)
+                    "water the plants",
+                    CalendarDate(2026, 11, 15)
                 ),
                 row(
-                    text = "renew the passport",
-                    date = CalendarDate(year = 2027, month = 2, day = 3)
+                    "renew the passport",
+                    CalendarDate(2027, 2, 3)
                 )
             )
         )
 
-        val tasks = TasksTool(actionRunner = runner)
+        val tasks = TasksTool(runner)
         val soon = said(tasks, "from" to "today", "to" to "tomorrow")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("water the plants"),
                 "tasks: I cannot tell which day soon is. Write it as 2026-12-06."
             ),
-            actual = listOf(
+            listOf(
                 listOf("water the plants", "renew the passport").filter {
                     it in soon
                 },
@@ -103,18 +104,18 @@ class CodeReviewToolsTest {
             isTasks = true,
             rows = listOf(
                 row(
-                    text = "book the flights",
-                    date = CalendarDate(year = 2026, month = 11, day = 1)
+                    "book the flights",
+                    CalendarDate(2026, 11, 1)
                 )
             )
         )
 
-        val tasks = TasksTool(actionRunner = runner)
+        val tasks = TasksTool(runner)
         val pending = said(tasks, "from" to "2026-11-15", "to" to "2027-11-15")
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(
+            listOf(true, true),
+            listOf(
                 "No open task is dated 2026-11-15 to 2027-11-15." in pending,
                 "book the flights" in pending
             )
@@ -123,19 +124,18 @@ class CodeReviewToolsTest {
 
     // The user suite of 2026-12-08: "how many notes do I have?" was asked where "none", and never answered.
     @Test
-    fun `a place the task does not write and the vault does not hold counts the whole vault`() =
-        runTest {
-            val count = CountTool(noteTextCache = cache)
+    fun `a place the task does not write and the vault does not hold counts the whole vault`() = runTest {
+        val count = CountTool(cache)
 
-            val counted = listOf("none", "tomorrow").map {
-                said(count, "what" to "notes", "where" to it)
-            }
-
-            assertEquals(
-                expected = listOf("count: 1 notes in the vault.", "count: no folder, tag or note \"tomorrow\"."),
-                actual = counted
-            )
+        val counted = listOf("none", "tomorrow").map {
+            said(count, "what" to "notes", "where" to it)
         }
+
+        assertEquals(
+            listOf("count: 1 notes in the vault.", "count: no folder, tag or note \"tomorrow\"."),
+            counted
+        )
+    }
 
     // The code review of 2026-11-22: a model failure inside a digest was not caught, and ended the whole turn.
     @Test
@@ -144,14 +144,14 @@ class CodeReviewToolsTest {
         engine.failure = LlmError.EngineFailed
 
         val digest = said(
-            DigestTool(llmEngine = engine, noteTextCache = cache),
+            DigestTool(engine, cache),
             "notes" to "Lease",
             "question" to "how much is the rent?"
         )
 
         assertEquals(
-            expected = true,
-            actual = "could not be read, as the model failed" in digest
+            true,
+            "could not be read, as the model failed" in digest
         )
     }
 
@@ -161,13 +161,13 @@ class CodeReviewToolsTest {
         store.texts[lease] = "The rent is 950 euros a month."
 
         assertEquals(
-            expected = "count: keywords sums 3 over 1 notes (Lease 3).",
-            actual = said(CountTool(noteTextCache = cache), "what" to "keywords")
+            "count: keywords sums 3 over 1 notes (Lease 3).",
+            said(CountTool(cache), "what" to "keywords")
         )
     }
 
     private fun row(
         text: String,
         date: CalendarDate
-    ) = FoundRow(note = lease, cells = listOf(text), due = "later", date = date)
+    ) = FoundRow(lease, listOf(text), due = "later", date = date)
 }

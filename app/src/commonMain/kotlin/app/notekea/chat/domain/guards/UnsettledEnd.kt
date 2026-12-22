@@ -20,13 +20,13 @@ internal object UnsettledEnd {
         // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
         // a phone property asks about none of her entries; nor does a new note or chart where the work is writing one,
         // which changes none of them (a pie of the budget's four rows).
-        val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state = state)
+        val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state)
         if (isWholeNote) return null
 
         val what = if (frame.openNotes.isNotEmpty()) "notes" else "entries"
 
         return "(Not done: the task means one of ${frame.options.size} $what and does not say which: " +
-            "${frame.options.joinToString(separator = "; ")}. Ask the person with ask_user, these as the options.)"
+            "${frame.options.joinToString("; ")}. Ask the person with ask_user, these as the options.)"
     }
 
     // Whether the proposal holds changes, every one of them to a note as a whole or a new file.
@@ -41,6 +41,5 @@ internal object UnsettledEnd {
 
     const val MUST_ASK = "must ask"
 
-    private val NEW_FILES =
-        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
+    private val NEW_FILES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 }

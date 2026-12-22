@@ -29,19 +29,19 @@ class FakeNoteContentStore : NoteContentStore {
         onRead()
 
         if (path in unreadable) {
-            return Outcome.Failure(error = NotesError.Unreadable(path = path.value))
+            return Outcome.Failure(NotesError.Unreadable(path.value))
         }
 
         val text = staleReads.removeFirstOrNull() ?: texts[path]
 
-        return text?.let { Outcome.Success(value = it) }
-            ?: Outcome.Failure(error = NotesError.EntryMissing(path = path.value))
+        return text?.let { Outcome.Success(it) }
+            ?: Outcome.Failure(NotesError.EntryMissing(path.value))
     }
 
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = readText(vaultPath = vaultPath, path = path).valueOrNull()
+    ): String? = readText(vaultPath, path).valueOrNull()
 
     override suspend fun write(
         vaultPath: String,
@@ -51,11 +51,11 @@ class FakeNoteContentStore : NoteContentStore {
         if (suspendsLikeDisk) yield()
 
         if (path in refused) {
-            return Outcome.Failure(error = NotesError.OperationFailed(path = path.value))
+            return Outcome.Failure(NotesError.OperationFailed(path.value))
         }
 
         texts[path] = content
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 }

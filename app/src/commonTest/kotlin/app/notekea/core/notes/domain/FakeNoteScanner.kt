@@ -30,14 +30,14 @@ class FakeNoteScanner : NoteScanner {
 
         val error = failure
             ?: return Outcome.Success(
-                value = VaultListing(
-                    folders = folders.toSet(),
-                    files = files.values.toList(),
-                    attachments = attachments.values.toList()
+                VaultListing(
+                    folders.toSet(),
+                    files.values.toList(),
+                    attachments.values.toList()
                 )
             )
 
-        return Outcome.Failure(error = error)
+        return Outcome.Failure(error)
     }
 
     override suspend fun stat(vaultPath: String, path: RelativePath): NoteFile? = files[path]

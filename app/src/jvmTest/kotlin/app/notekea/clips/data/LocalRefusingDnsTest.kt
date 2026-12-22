@@ -27,8 +27,8 @@ class LocalRefusingDnsTest {
         )
 
         assertEquals(
-            expected = List(size = LOCAL) { true } + List(size = PUBLIC) { false },
-            actual = addresses.map { LocalRefusingDns.isLocal(address = InetAddress.getByName(it)) }
+            List(size = LOCAL) { true } + List(PUBLIC) { false },
+            addresses.map { LocalRefusingDns.isLocal(InetAddress.getByName(it)) }
         )
     }
 

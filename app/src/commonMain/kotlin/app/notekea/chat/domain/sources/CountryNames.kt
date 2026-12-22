@@ -73,8 +73,18 @@ internal object CountryNames {
         "FR" to listOf("france", "francia"),
         "GA" to listOf("gabon"),
         "GB" to listOf(
-            "united kingdom", "uk", "u.k.", "great britain", "britain", "england", "scotland",
-            "northern ireland", "reino unido", "gran bretana", "inglaterra", "escocia",
+            "united kingdom",
+            "uk",
+            "u.k.",
+            "great britain",
+            "britain",
+            "england",
+            "scotland",
+            "northern ireland",
+            "reino unido",
+            "gran bretana",
+            "inglaterra",
+            "escocia",
             "irlanda del norte"
         ),
         "GD" to listOf("grenada"),
@@ -202,8 +212,15 @@ internal object CountryNames {
         "UA" to listOf("ukraine", "ucrania"),
         "UG" to listOf("uganda"),
         "US" to listOf(
-            "united states", "usa", "u.s.a.", "u.s.", "the us", "estados unidos", "ee. uu.",
-            "ee.uu.", "eeuu"
+            "united states",
+            "usa",
+            "u.s.a.",
+            "u.s.",
+            "the us",
+            "estados unidos",
+            "ee. uu.",
+            "ee.uu.",
+            "eeuu"
         ),
         "UY" to listOf("uruguay"),
         "UZ" to listOf("uzbekistan"),
@@ -222,8 +239,28 @@ internal object CountryNames {
 
     /** The names that are also a word or a person's: "usa la web", "chile relleno", "a turkey", "ask Jordan". */
     val ALSO_WORDS: Set<String> = setOf(
-        "usa", "the us", "chile", "cuba", "panama", "el salvador", "turkey", "china", "india", "jordan",
-        "chad", "georgia", "guinea", "jamaica", "malta", "suiza", "catar", "palau", "israel", "kenya",
-        "kenia", "grecia", "holland"
+        "usa",
+        "the us",
+        "chile",
+        "cuba",
+        "panama",
+        "el salvador",
+        "turkey",
+        "china",
+        "india",
+        "jordan",
+        "chad",
+        "georgia",
+        "guinea",
+        "jamaica",
+        "malta",
+        "suiza",
+        "catar",
+        "palau",
+        "israel",
+        "kenya",
+        "kenia",
+        "grecia",
+        "holland"
     )
 }

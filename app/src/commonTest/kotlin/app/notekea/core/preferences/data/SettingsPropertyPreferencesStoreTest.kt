@@ -16,42 +16,41 @@ class SettingsPropertyPreferencesStoreTest {
     private val settings = MapSettings()
 
     private fun store() = SettingsPropertyPreferencesStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
-    fun `custom properties keep the value new notes start at for the next run`() =
-        runTest(context = testDispatcher) {
-            val custom = listOf(
-                CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan Pablo"),
-                CustomProperty(name = "budget", type = PropertyType.NUMBER, start = ""),
-                CustomProperty(name = "review", type = PropertyType.DATE)
-            )
+    fun `custom properties keep the value new notes start at for the next run`() = runTest(testDispatcher) {
+        val custom = listOf(
+            CustomProperty("assignee", PropertyType.TEXT, "Juan Pablo"),
+            CustomProperty("budget", PropertyType.NUMBER, ""),
+            CustomProperty("review", PropertyType.DATE)
+        )
 
-            store().update { it.copy(custom = custom) }
+        store().update { it.copy(custom = custom) }
 
-            assertEquals(
-                expected = custom,
-                actual = store().observe().first().custom
-            )
-        }
+        assertEquals(
+            custom,
+            store().observe().first().custom
+        )
+    }
 
     @Test
     fun `default tags typed before tags had a switch stay on, and a switch turned off stays off`() =
-        runTest(context = testDispatcher) {
-            settings.putString(key = "properties.new_note", value = "CREATED")
-            settings.putString(key = "properties.tags", value = "inbox")
+        runTest(testDispatcher) {
+            settings.putString("properties.new_note", "CREATED")
+            settings.putString("properties.tags", "inbox")
             val before = store().observe().first().newNote
 
-            store().update { it.copy(newNote = it.newNote - KnownProperty.TAGS) }
+            store().update { it.copy(it.newNote - KnownProperty.TAGS) }
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     setOf(KnownProperty.CREATED, KnownProperty.TAGS),
                     setOf(KnownProperty.CREATED)
                 ),
-                actual = listOf(before, store().observe().first().newNote)
+                listOf(before, store().observe().first().newNote)
             )
         }
 }

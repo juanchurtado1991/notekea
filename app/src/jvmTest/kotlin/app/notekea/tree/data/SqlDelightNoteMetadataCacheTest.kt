@@ -28,121 +28,127 @@ class SqlDelightNoteMetadataCacheTest {
         NotekeaDatabase.Schema.create(it)
     }
     private val cache = SqlDelightNoteMetadataCache(
-        database = NotekeaDatabase(driver = driver),
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        NotekeaDatabase(driver),
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `notes come back with their metadata in order, per vault`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(AREPAS, LISBON),
-            removed = emptyList()
+            NOTES,
+            listOf(AREPAS, LISBON),
+            emptyList()
         )
 
-        cache.update(vaultPath = WORK, upserted = listOf(LISBON), removed = emptyList())
+        cache.update(WORK, listOf(LISBON), emptyList())
 
         assertEquals(
-            expected = listOf(AREPAS, LISBON),
-            actual = cache.read(vaultPath = NOTES).sortedBy { it.file.path.value }
+            listOf(AREPAS, LISBON),
+            cache.read(vaultPath = NOTES).sortedBy { it.file.path.value }
         )
 
         assertEquals(
-            expected = listOf(LISBON),
-            actual = cache.read(vaultPath = WORK)
+            listOf(LISBON),
+            cache.read(WORK)
         )
     }
 
     @Test
     fun `a vault cached before tasks is read again from its notes`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        val old = JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY)
+        val old = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         NotekeaDatabase.Schema.create(old)
         old.execute(null, "DROP TABLE note_cache_task", 0)
         old.execute(null, "INSERT INTO note_cache (vault, path) VALUES ('$NOTES', 'Old.md')", 0)
 
         NotekeaDatabase.Schema.migrate(
             old,
-            oldVersion = 5,
-            newVersion = NotekeaDatabase.Schema.version
+            5,
+            NotekeaDatabase.Schema.version
         )
 
         val cached = SqlDelightNoteMetadataCache(
-            database = NotekeaDatabase(driver = old),
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
-        ).read(vaultPath = NOTES)
+            database = NotekeaDatabase(old),
+            dispatchers = FakeAppDispatchers(testDispatcher)
+        ).read(NOTES)
 
-        assertEquals(expected = emptyList(), actual = cached)
+        assertEquals(emptyList(), cached)
     }
 
     @Test
     fun `a note's tasks come back as they were, and go with it`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val task = NoteTask(
-            stateIndex = 3,
-            endIndex = 20,
-            text = "Book the flights",
-            isDone = false,
-            heading = "Bookings",
-            date = CalendarDate(year = 2026, month = 11, day = 20)
+            3,
+            20,
+            "Book the flights",
+            false,
+            "Bookings",
+            CalendarDate(2026, 11, 20)
         )
 
         val planned = AREPAS.copy(
-            metadata = AREPAS.metadata.copy(tasks = listOf(task, task.copy(stateIndex = 25)))
+            metadata = AREPAS.metadata.copy(tasks = listOf(task, task.copy(25)))
         )
 
-        cache.update(vaultPath = NOTES, upserted = listOf(planned), removed = emptyList())
+        cache.update(NOTES, listOf(planned), emptyList())
 
-        val kept = cache.read(vaultPath = NOTES).single().metadata.tasks
+        val kept = cache
+            .read(NOTES)
+            .single()
+            .metadata.tasks
 
-        cache.update(vaultPath = NOTES, upserted = emptyList(), removed = listOf(planned.file.path))
+        cache.update(NOTES, emptyList(), listOf(planned.file.path))
 
-        cache.update(vaultPath = NOTES, upserted = listOf(AREPAS), removed = emptyList())
+        cache.update(NOTES, listOf(AREPAS), emptyList())
 
-        assertEquals(expected = planned.metadata.tasks, actual = kept)
+        assertEquals(planned.metadata.tasks, kept)
 
         assertEquals(
-            expected = emptyList(),
-            actual = cache.read(vaultPath = NOTES).single().metadata.tasks
+            emptyList(),
+            cache
+                .read(NOTES)
+                .single()
+                .metadata.tasks
         )
     }
 
     @Test
     fun `a changed note replaces its tags and a removed one is forgotten`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(AREPAS, LISBON),
-            removed = emptyList()
+            NOTES,
+            listOf(AREPAS, LISBON),
+            emptyList()
         )
 
         val retagged = AREPAS.copy(
             metadata = AREPAS.metadata.copy(
-                tags = listOf("dinner"),
-                aliases = emptyList(),
+                listOf("dinner"),
+                emptyList(),
                 textTags = listOf("lunch")
             )
         )
 
         cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(retagged),
-            removed = listOf(LISBON.file.path)
+            NOTES,
+            listOf(retagged),
+            listOf(LISBON.file.path)
         )
 
         assertEquals(
-            expected = listOf(retagged),
-            actual = cache.read(vaultPath = NOTES)
+            listOf(retagged),
+            cache.read(NOTES)
         )
     }
 
     @Test
-    fun `a bug is not taken for a broken database`() = runTest(context = testDispatcher) {
+    fun `a bug is not taken for a broken database`() = runTest(testDispatcher) {
         val buggy = object : SqlDriver by driver {
             override fun <R> executeQuery(
                 identifier: Int?,
@@ -154,26 +160,26 @@ class SqlDelightNoteMetadataCacheTest {
         }
 
         val cache = SqlDelightNoteMetadataCache(
-            database = NotekeaDatabase(driver = buggy),
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+            NotekeaDatabase(buggy),
+            FakeAppDispatchers(testDispatcher)
         )
 
-        assertFailsWith<IllegalStateException> { cache.read(vaultPath = NOTES) }
+        assertFailsWith<IllegalStateException> { cache.read(NOTES) }
     }
 
     @Test
     fun `a broken database reads as empty and skips updates instead of failing`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        cache.update(vaultPath = NOTES, upserted = listOf(AREPAS), removed = emptyList())
+        cache.update(NOTES, listOf(AREPAS), emptyList())
 
-        driver.execute(identifier = null, sql = "DROP TABLE note_cache", parameters = 0)
+        driver.execute(null, "DROP TABLE note_cache", 0)
 
-        cache.update(vaultPath = NOTES, upserted = listOf(LISBON), removed = emptyList())
+        cache.update(NOTES, listOf(LISBON), emptyList())
 
         assertEquals(
-            expected = emptyList(),
-            actual = cache.read(vaultPath = NOTES)
+            emptyList(),
+            cache.read(NOTES)
         )
     }
 
@@ -181,55 +187,55 @@ class SqlDelightNoteMetadataCacheTest {
         private const val NOTES = "/home/ana/Notes"
         private const val WORK = "/home/ana/Work"
         private val AREPAS = NoteEntry(
-            file = NoteFile(
-                path = RelativePath(value = "Recipes/Arepas.md"),
-                size = 120L,
-                modifiedAt = Instant.fromEpochMilliseconds(epochMilliseconds = 1_800_000_000_000L)
+            NoteFile(
+                RelativePath("Recipes/Arepas.md"),
+                120L,
+                Instant.fromEpochMilliseconds(1_800_000_000_000L)
             ),
-            metadata = NoteMetadata(
-                tags = listOf("recipe", "venezuelan"),
-                aliases = listOf("Arepa", "Corn bread"),
-                title = "Arepas",
-                textTags = listOf("weekend", "recipe/drinks"),
-                properties = listOf(
+            NoteMetadata(
+                listOf("recipe", "venezuelan"),
+                listOf("Arepa", "Corn bread"),
+                "Arepas",
+                listOf("weekend", "recipe/drinks"),
+                listOf(
                     NoteProperty(
-                        key = "author",
-                        value = PropertyValue.Text(text = "Ana")
+                        "author",
+                        PropertyValue.Text("Ana")
                     ),
                     NoteProperty(
-                        key = "rating",
-                        value = PropertyValue.Number(text = "4.5")
+                        "rating",
+                        PropertyValue.Number("4.5")
                     ),
                     NoteProperty(
-                        key = "finished",
-                        value = PropertyValue.Checkbox(isChecked = true)
+                        "finished",
+                        PropertyValue.Checkbox(true)
                     ),
                     NoteProperty(
-                        key = "read",
-                        value = PropertyValue.Date(date = CalendarDate(2026, 3, 2))
+                        "read",
+                        PropertyValue.Date(CalendarDate(2026, 3, 2))
                     ),
                     NoteProperty(
-                        key = "tags",
-                        value = PropertyValue.Items(items = listOf("recipe", "venezuelan"))
+                        "tags",
+                        PropertyValue.Items(listOf("recipe", "venezuelan"))
                     ),
                     NoteProperty(
-                        key = "none",
-                        value = PropertyValue.Items(items = emptyList())
+                        "none",
+                        PropertyValue.Items(emptyList())
                     ),
                     NoteProperty(
-                        key = "nested",
-                        value = PropertyValue.Other(source = "nested:\n  a: 1")
+                        "nested",
+                        PropertyValue.Other("nested:\n  a: 1")
                     )
                 )
             )
         )
         private val LISBON = NoteEntry(
-            file = NoteFile(
-                path = RelativePath(value = "Travel/Lisbon trip.md"),
-                size = null,
-                modifiedAt = null
+            NoteFile(
+                RelativePath("Travel/Lisbon trip.md"),
+                null,
+                null
             ),
-            metadata = NoteMetadata.NONE
+            NoteMetadata.NONE
         )
     }
 }

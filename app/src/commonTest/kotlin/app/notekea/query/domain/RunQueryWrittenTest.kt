@@ -22,13 +22,13 @@ class RunQueryWrittenTest {
         )
 
         assertEquals(
-            expected = listOf("Dune", "Emma"),
-            actual = namesOf(notes, filter(QueryCondition.IS_EMPTY, "rating", ""))
+            listOf("Dune", "Emma"),
+            namesOf(notes, filter(QueryCondition.IS_EMPTY, "rating", ""))
         )
 
         assertEquals(
-            expected = listOf("Sapiens"),
-            actual = namesOf(notes, filter(QueryCondition.IS, "rating", ""))
+            listOf("Sapiens"),
+            namesOf(notes, filter(QueryCondition.IS, "rating", ""))
         )
     }
 
@@ -40,11 +40,11 @@ class RunQueryWrittenTest {
             note("Books/Gamma.md", NoteProperty("rating", PropertyValue.Number("1")))
         )
 
-        val rows = run(VaultQuery(sort = QuerySort(property = "rating")), notes).rows
+        val rows = run(VaultQuery(sort = QuerySort("rating")), notes).rows
 
         assertEquals(
-            expected = listOf("Gamma", "Beta", "Alpha"),
-            actual = rows.map { it.path.nameWithoutExtension }
+            listOf("Gamma", "Beta", "Alpha"),
+            rows.map { it.path.nameWithoutExtension }
         )
     }
 
@@ -57,18 +57,18 @@ class RunQueryWrittenTest {
         )
 
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(notes, filter(QueryCondition.BEFORE, "due", "2026-02-01"))
+            listOf("Dune"),
+            namesOf(notes, filter(QueryCondition.BEFORE, "due", "2026-02-01"))
         )
 
         assertEquals(
-            expected = listOf("Emma"),
-            actual = namesOf(notes, filter(QueryCondition.AFTER, "due", "2026-02-01T00:00"))
+            listOf("Emma"),
+            namesOf(notes, filter(QueryCondition.AFTER, "due", "2026-02-01T00:00"))
         )
 
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(notes, filter(QueryCondition.IS, "due", "2026-01-05"))
+            listOf("Dune"),
+            namesOf(notes, filter(QueryCondition.IS, "due", "2026-01-05"))
         )
     }
 
@@ -81,24 +81,24 @@ class RunQueryWrittenTest {
         )
 
         val query = VaultQuery(
-            filters = listOf(filter(QueryCondition.CONTAINS, "status", "o")),
-            sort = QuerySort(property = "Status"),
-            columns = listOf("status")
+            listOf(filter(QueryCondition.CONTAINS, "status", "o")),
+            QuerySort("Status"),
+            listOf("status")
         )
 
         val result = run(query, notes)
 
         assertEquals(
-            expected = listOf("Dune", "Emma"),
-            actual = result.rows.map { it.path.nameWithoutExtension }
+            listOf("Dune", "Emma"),
+            result.rows.map { it.path.nameWithoutExtension }
         )
 
         assertEquals(
-            expected = listOf(text("Status", "done"), text("status", "open")),
-            actual = result.rows.map { it.cells.single() }
+            listOf(text("Status", "done"), text("status", "open")),
+            result.rows.map { it.cells.single() }
         )
 
-        assertEquals(expected = emptyList(), actual = result.unknown)
+        assertEquals(emptyList(), result.unknown)
     }
 
     @Test
@@ -110,8 +110,8 @@ class RunQueryWrittenTest {
         )
 
         assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(notes, QueryFilter(QueryCondition.IN_FOLDER, value = "books"))
+            listOf("Dune"),
+            namesOf(notes, QueryFilter(QueryCondition.IN_FOLDER, value = "books"))
         )
     }
 
@@ -119,12 +119,12 @@ class RunQueryWrittenTest {
         condition: QueryCondition,
         property: String,
         value: String
-    ) = QueryFilter(condition = condition, property = property, value = value)
+    ) = QueryFilter(condition, property, value)
 
     private fun namesOf(
         notes: List<NoteEntry>,
         filter: QueryFilter
-    ): List<String> = run(VaultQuery(filters = listOf(filter)), notes).rows.map {
+    ): List<String> = run(VaultQuery(listOf(filter)), notes).rows.map {
         it.path.nameWithoutExtension
     }
 
@@ -132,13 +132,13 @@ class RunQueryWrittenTest {
         fun text(key: String, text: String) = NoteProperty(key, PropertyValue.Text(text))
 
         fun note(path: String, vararg properties: NoteProperty) = NoteEntry(
-            file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
-            metadata = NoteMetadata(
-                tags = emptyList(),
-                aliases = emptyList(),
-                title = null,
-                textTags = emptyList(),
-                properties = properties.toList()
+            NoteFile(RelativePath(path), null, null),
+            NoteMetadata(
+                emptyList(),
+                emptyList(),
+                null,
+                emptyList(),
+                properties.toList()
             )
         )
     }

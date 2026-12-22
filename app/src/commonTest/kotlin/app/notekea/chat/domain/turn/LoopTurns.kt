@@ -30,22 +30,22 @@ fun loopTurn(
     clipper: WebPageClipper? = null,
     helpGuide: HelpGuideSource? = null
 ): RunTurnUseCase = RunTurnUseCase(
-    llmEngine = engine,
-    toolsets = toolsets,
-    vaultGuide = VaultGuide(noteTextCache = cache),
-    proposal = ProposalCheck(
-        checkPlan = CheckPlanUseCase(),
-        composeNotes = ComposeNotesUseCase(
-            llmEngine = engine,
-            noteTextCache = cache,
-            notesReader = GhostTextNotesReader(),
-            clipper = clipper
+    engine,
+    toolsets,
+    VaultGuide(cache),
+    ProposalCheck(
+        CheckPlanUseCase(),
+        ComposeNotesUseCase(
+            engine,
+            cache,
+            GhostTextNotesReader(),
+            clipper
         )
     ),
-    clock = Clock.System,
-    modelJson = GhostModelJson(),
-    stepMemory = stepMemory,
-    wholeLast = wholeLast,
+    Clock.System,
+    GhostModelJson(),
+    stepMemory,
+    wholeLast,
     frames = frames,
     helpGuide = helpGuide
 )

@@ -5,7 +5,7 @@ import app.notekea.core.domain.markdown.WebAddress
 /** A page's address as one name, however it is written: the rule the clips' sections and their updates share. */
 object PageAddress {
     // A copy of a page for machines: the same page, by another name.
-    internal val COPY = Regex(pattern = "\\.(md|txt|html?)$", option = RegexOption.IGNORE_CASE)
+    internal val COPY = Regex("\\.(md|txt|html?)$", RegexOption.IGNORE_CASE)
 
     /**
      * [address] (a whole address or a path of one) without its query, fragment, scheme, "www.", "/_llms/", last
@@ -21,7 +21,7 @@ object PageAddress {
             .replace(oldValue = "/_llms/", newValue = "/")
             .trimEnd('/')
             .replace(regex = COPY, replacement = "")
-            .removeSuffix(suffix = "/index")
+            .removeSuffix("/index")
 
         return if (isCaseKept) key else key.lowercase()
     }

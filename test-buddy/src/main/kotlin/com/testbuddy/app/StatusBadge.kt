@@ -18,14 +18,14 @@ internal fun StatusBadge(status: CaseStatus) {
     val color = status.color()
 
     Box(
-        modifier = Modifier.size(size = 20.dp).background(
-            color = color.copy(alpha = 0.15f),
-            shape = CircleShape
+        Modifier.size(size = 20.dp).background(
+            color.copy(0.15f),
+            CircleShape
         ),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Text(
-            text = status.symbol(),
+            status.symbol(),
             color = color,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold

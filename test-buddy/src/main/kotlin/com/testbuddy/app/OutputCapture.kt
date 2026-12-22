@@ -17,14 +17,14 @@ internal object OutputCapture {
 
         System.setOut(
             PrintStream(
-                Both(first = System.out, second = copy),
+                Both(System.out, copy),
                 true
             )
         )
 
         System.setErr(
             PrintStream(
-                Both(first = System.err, second = copy),
+                Both(System.err, copy),
                 true
             )
         )

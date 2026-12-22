@@ -18,14 +18,13 @@ data class Remembering(
     fun lineFor(option: String): String? {
         val chosen = option.trim().lowercase()
 
-        val named = namedIn(chosen = chosen)
+        val named = namedIn(chosen)
 
         // "Laura" within "Laura Castro" is no second note the option names.
         val note = named
             .filterNot { candidate ->
-                named.any { isWithin(note = candidate, other = it) }
-            }
-            .singleOrNull() ?: return null
+                named.any { isWithin(candidate, it) }
+            }.singleOrNull() ?: return null
 
         val isShared = notes.count { it.nameWithoutExtension == note.nameWithoutExtension } > 1
 
@@ -40,9 +39,9 @@ data class Remembering(
 
     // The notes [chosen] is the path or the name of, else those whose path, else whose name, it holds.
     private fun namedIn(chosen: String): List<RelativePath> {
-        val exact = notes.filter { writtenOf(note = it).contains(element = chosen) }
-        val byPath = notes.filter { chosen.contains(other = it.bare().lowercase()) }
-        val byName = notes.filter { chosen.contains(other = it.nameWithoutExtension.lowercase()) }
+        val exact = notes.filter { writtenOf(note = it).contains(chosen) }
+        val byPath = notes.filter { chosen.contains(it.bare().lowercase()) }
+        val byName = notes.filter { chosen.contains(it.nameWithoutExtension.lowercase()) }
         return exact.ifEmpty { byPath }.ifEmpty { byName }
     }
 

@@ -51,55 +51,56 @@ internal fun ChatAnswerText(
     }
 
     val shown = remember(text, byNumber, isWriting) {
-        AnswerMarkdown.of(text = text, numbers = byNumber.keys, isWriting = isWriting)
+        AnswerMarkdown.of(text, byNumber.keys, isWriting)
     }
 
-    val inline = byNumber.map { (number, source) ->
-        "${AnswerMarkdown.CITATION}$number" to InlineTextContent(
-            placeholder = Placeholder(
-                width = 1.45.em,
-                height = 1.3.em,
-                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
-            )
-        ) {
-            NotekeaCitationChip(
-                number = number,
-                snippet = source.text,
-                onClick = { onSourceClick(source) }
-            )
-        }
-    }.toMap() + (AnswerMarkdown.CARET to caretContent())
+    val inline = byNumber
+        .map { (number, source) ->
+            "${AnswerMarkdown.CITATION}$number" to InlineTextContent(
+                Placeholder(
+                    1.45.em,
+                    1.3.em,
+                    PlaceholderVerticalAlign.TextCenter
+                )
+            ) {
+                NotekeaCitationChip(
+                    number,
+                    source.text,
+                    { onSourceClick(source) }
+                )
+            }
+        }.toMap() + (AnswerMarkdown.CARET to caretContent())
 
-    NotekeaMarkdown(content = shown, modifier = modifier, inlineContent = inline, isCompact = true)
+    NotekeaMarkdown(shown, modifier, inlineContent = inline, isCompact = true)
 }
 
 /** The caret of an answer being written: a thin bar in the theme's color, blinking unless motion is reduced. */
 @Composable
 private fun caretContent(): InlineTextContent = InlineTextContent(
-    placeholder = Placeholder(
-        width = 0.5.em,
-        height = 1.1.em,
-        placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter
+    Placeholder(
+        0.5.em,
+        1.1.em,
+        PlaceholderVerticalAlign.TextCenter
     )
 ) {
     val reduceMotion = LocalReduceMotion.current
     val blink = rememberInfiniteTransition()
 
     val alpha by blink.animateFloat(
-        initialValue = 1f,
-        targetValue = if (reduceMotion) 1f else 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = CARET_BLINK_MILLIS, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
+        1f,
+        if (reduceMotion) 1f else 0f,
+        infiniteRepeatable(
+            tween(CARET_BLINK_MILLIS, easing = LinearEasing),
+            RepeatMode.Reverse
         )
     )
 
     Box(
-        modifier = Modifier
+        Modifier
             .width(width = CARET_WIDTH_DP.dp)
             .fillMaxSize()
             .alpha(alpha = alpha)
-            .background(color = MaterialTheme.colorScheme.primary)
+            .background(MaterialTheme.colorScheme.primary)
     )
 }
 
@@ -108,10 +109,10 @@ private fun caretContent(): InlineTextContent = InlineTextContent(
 private fun ChatAnswerTextPreview() {
     NotekeaPreviewThemes {
         ChatAnswerText(
-            text = ChatPreviewData.writing.answer,
-            sources = ChatPreviewData.sources,
-            isWriting = true,
-            onSourceClick = {}
+            ChatPreviewData.writing.answer,
+            ChatPreviewData.sources,
+            true,
+            {}
         )
     }
 }

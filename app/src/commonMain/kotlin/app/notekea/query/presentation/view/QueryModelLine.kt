@@ -42,7 +42,7 @@ internal fun QueryModelLine(
 
     val reason = when (readiness) {
         ModelReadiness.NOT_ENOUGH_MEMORY, ModelReadiness.FAILED -> {
-            modelNoticeTitle(readiness = readiness)
+            modelNoticeTitle(readiness)
         }
 
         else -> {
@@ -51,26 +51,25 @@ internal fun QueryModelLine(
     }
 
     Row(
-        modifier = modifier
+        modifier
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = colors.outlineVariant,
                 shape = MaterialTheme.shapes.medium
-            )
-            .padding(all = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+            ).padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = NotekeaIcons.ChatModel,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = colors.onSurfaceVariant
+            NotekeaIcons.ChatModel,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            colors.onSurfaceVariant
         )
 
         Text(
-            text = stringResource(resource = reason),
-            modifier = Modifier.weight(weight = 1f),
+            stringResource(reason),
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
             maxLines = 1,
@@ -78,10 +77,10 @@ internal fun QueryModelLine(
         )
 
         NotekeaToolButton(
-            icon = NotekeaIcons.ChatModel,
-            text = stringResource(resource = Res.string.model_choose),
-            onClick = onChooseModel,
-            tint = colors.primary
+            NotekeaIcons.ChatModel,
+            stringResource(Res.string.model_choose),
+            onChooseModel,
+            colors.primary
         )
     }
 }
@@ -91,9 +90,9 @@ internal fun QueryModelLine(
 private fun QueryModelLinePreview() {
     NotekeaPreviewThemes {
         QueryModelLine(
-            readiness = ModelReadiness.NOT_ENOUGH_MEMORY,
-            onChooseModel = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            ModelReadiness.NOT_ENOUGH_MEMORY,
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

@@ -9,7 +9,7 @@ class MarkdownLineStripperTest {
     @Test
     fun `block markers at the start of a line are removed`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Tomato plan",
                 "Add tomatoes",
                 "Buy flour",
@@ -20,7 +20,7 @@ class MarkdownLineStripperTest {
                 "Folded",
                 "Water the beds"
             ),
-            actual = listOf(
+            listOf(
                 "# Tomato plan",
                 "- Add tomatoes",
                 "  * [ ] Buy flour",
@@ -30,21 +30,21 @@ class MarkdownLineStripperTest {
                 "> [!summary] Ripe by July",
                 "> [!tip]- Folded",
                 "> - [ ] Water the beds"
-            )
-                .map { stripper.strip(line = it, ranges = emptyList()).text }
+            ).map { stripper.strip(it, emptyList()).text }
         )
     }
 
     @Test
     fun `links keep only what a reader sees, an alias instead of its target`() {
         assertEquals(
-            expected = "Notes in Tomato plan, see the coffee and the recipe or a photo.",
-            actual = stripper.strip(
-                line =
-                "Notes in [[Tomato plan]], see [[Café con leche|the coffee]] and [the recipe](Recipes/Arepas.md) " +
-                    "or ![a photo](photo.png).",
-                ranges = emptyList()
-            ).text
+            "Notes in Tomato plan, see the coffee and the recipe or a photo.",
+            stripper
+                .strip(
+                    "Notes in [[Tomato plan]], see [[Café con leche|the coffee]] and [the " +
+                        "recipe](Recipes/Arepas.md) " +
+                        "or ![a photo](photo.png).",
+                    emptyList()
+                ).text
         )
     }
 
@@ -52,41 +52,43 @@ class MarkdownLineStripperTest {
     @Test
     fun `a link whose target holds parentheses shows only its text`() {
         assertEquals(
-            expected = "Read Dune tonight.",
-            actual = stripper.strip(
-                line = "Read [Dune](https://en.wikipedia.org/wiki/Dune_(novel)#Plot) tonight.",
-                ranges = emptyList()
-            ).text
+            "Read Dune tonight.",
+            stripper
+                .strip(
+                    "Read [Dune](https://en.wikipedia.org/wiki/Dune_(novel)#Plot) tonight.",
+                    emptyList()
+                ).text
         )
     }
 
     @Test
     fun `emphasis and code marks go, while snake_case, tags and code content stay`() {
         assertEquals(
-            expected = "2 cups of pre-cooked corn, so tasty, done, snake_case #recipe and **raw** code",
-            actual = stripper.strip(
-                line = "2 cups of **pre-cooked** corn, *so* _tasty_, ~~done~~, snake_case #recipe and `**raw** code`",
-                ranges = emptyList()
-            ).text
+            "2 cups of pre-cooked corn, so tasty, done, snake_case #recipe and **raw** code",
+            stripper
+                .strip(
+                    "2 cups of **pre-cooked** corn, *so* _tasty_, ~~done~~, snake_case #recipe and `**raw** " +
+                        "code`",
+                    emptyList()
+                ).text
         )
     }
 
     @Test
     fun `highlights move with the text they cover and vanish with removed syntax`() {
         val line = "- Planted **tomato** seedlings; notes in [[Tomato plan]]."
-        val tomato = line.indexOf(string = "tomato")
-        val linked = line.indexOf(string = "Tomato plan")
-        val brackets = line.indexOf(string = "[[")
+        val tomato = line.indexOf("tomato")
+        val linked = line.indexOf("Tomato plan")
+        val brackets = line.indexOf("[[")
 
         val plain = stripper.strip(
-            line = line,
-            ranges = listOf(tomato..tomato + 5, linked..linked + 5, brackets..brackets + 1)
+            line,
+            listOf(tomato..tomato + 5, linked..linked + 5, brackets..brackets + 1)
         )
 
         assertEquals(
-            expected =
             "Planted tomato seedlings; notes in Tomato plan." to listOf("tomato", "Tomato"),
-            actual = plain.text to plain.ranges.map { plain.text.substring(range = it) }
+            plain.text to plain.ranges.map { plain.text.substring(it) }
         )
     }
 
@@ -99,8 +101,8 @@ class MarkdownLineStripperTest {
         )
 
         assertEquals(
-            expected = listOf("Knead it well", "Knead it", "Write <!-- this -->"),
-            actual = lines.map { stripper.strip(line = it, ranges = emptyList()).text }
+            listOf("Knead it well", "Knead it", "Write <!-- this -->"),
+            lines.map { stripper.strip(it, emptyList()).text }
         )
     }
 }

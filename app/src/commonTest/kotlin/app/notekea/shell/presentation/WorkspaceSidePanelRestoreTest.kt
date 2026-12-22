@@ -15,13 +15,13 @@ class WorkspaceSidePanelRestoreTest : WorkspaceViewModelTestBase() {
             preferences.isSidePanelUnreadable = true
             val viewModel = started()
 
-            viewModel.onIntent(intent = WorkspaceIntent.OnOpen(path = AREPAS))
-            viewModel.onIntent(intent = WorkspaceIntent.OnSidePanelToggle)
+            viewModel.onIntent(WorkspaceIntent.OnOpen(AREPAS))
+            viewModel.onIntent(WorkspaceIntent.OnSidePanelToggle)
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf(false, false, true),
-                actual = listOf(
+                listOf(false, false, true),
+                listOf(
                     viewModel.state.value.sidePanel.isVisible,
                     preferences.sidePanel.isVisible,
                     viewModel.state.value.isRestored

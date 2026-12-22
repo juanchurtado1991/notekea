@@ -12,29 +12,29 @@ class TableTextTest {
         val text = "| Name | Qty |\n| :-- | --: |\n| Corn flour |2|\n|  | \\| |\n"
 
         val table = assertNotNull(
-            actual = TableText.of(text = text, offset = OFFSET)
+            TableText.of(text, OFFSET)
         )
 
         assertEquals(
-            expected = listOf(listOf("Name", "Qty"), listOf("Corn flour", "2"), listOf("", "\\|")),
-            actual = table.rows.map { row ->
+            listOf(listOf("Name", "Qty"), listOf("Corn flour", "2"), listOf("", "\\|")),
+            table.rows.map { row ->
                 row.map {
                     text.substring(
-                        startIndex = it.start - OFFSET,
-                        endIndex = it.end - OFFSET
+                        it.start - OFFSET,
+                        it.end - OFFSET
                     )
                 }
             }
         )
 
         assertEquals(
-            expected = listOf(TableAlignment.LEFT, TableAlignment.RIGHT),
-            actual = table.alignments
+            listOf(TableAlignment.LEFT, TableAlignment.RIGHT),
+            table.alignments
         )
 
         assertEquals(
-            expected = OFFSET to OFFSET + text.length - 1,
-            actual = table.start to table.end
+            OFFSET to OFFSET + text.length - 1,
+            table.start to table.end
         )
     }
 
@@ -44,16 +44,16 @@ class TableTextTest {
         val text = "| Name | Qty |\r\n| :-- | --: |\r\n| Corn flour | 2 |\r\n| Salt | 1 |\r\n"
 
         val table = assertNotNull(
-            actual = TableText.of(text = text, offset = OFFSET)
+            TableText.of(text, OFFSET)
         )
 
         assertEquals(
-            expected = listOf(listOf("Name", "Qty"), listOf("Corn flour", "2"), listOf("Salt", "1")),
-            actual = table.rows.map { row ->
+            listOf(listOf("Name", "Qty"), listOf("Corn flour", "2"), listOf("Salt", "1")),
+            table.rows.map { row ->
                 row.map {
                     text.substring(
-                        startIndex = it.start - OFFSET,
-                        endIndex = it.end - OFFSET
+                        it.start - OFFSET,
+                        it.end - OFFSET
                     )
                 }
             }
@@ -62,11 +62,11 @@ class TableTextTest {
 
     @Test
     fun `an empty cell keeps the cursor between its two spaces, and a cell keeps one typed space at its end`() {
-        val table = assertNotNull(actual = TableText.of(text = "|  | a  |\n| --- | --- |"))
+        val table = assertNotNull(TableText.of("|  | a  |\n| --- | --- |"))
 
         assertEquals(
-            expected = listOf(2 to 2, 5 to 7),
-            actual = table.rows[0].map {
+            listOf(2 to 2, 5 to 7),
+            table.rows[0].map {
                 it.start to it.end
             }
         )
@@ -75,20 +75,20 @@ class TableTextTest {
     @Test
     fun `text that is not just a table of whole rows is not edited by cells`() {
         assertEquals(
-            expected = List(size = NOT_TABLES.size) { null },
-            actual = NOT_TABLES.map { TableText.of(text = it) }
+            List(NOT_TABLES.size) { null },
+            NOT_TABLES.map { TableText.of(it) }
         )
     }
 
     @Test
     fun `an offset outside the cells belongs to the nearest one`() {
         val text = "| a | b |\n| --- | --- |\n| c | d |\n\n"
-        val table = assertNotNull(actual = TableText.of(text = text))
+        val table = assertNotNull(TableText.of(text))
 
         assertEquals(
-            expected = listOf(0 to 0, 0 to 0, 0 to 1, 0 to 1, 1 to 0, 1 to 1),
-            actual = listOf(0, 2, 5, 12, 25, text.length).map {
-                val cell = table.cellAt(offset = it)
+            listOf(0 to 0, 0 to 0, 0 to 1, 0 to 1, 1 to 0, 1 to 1),
+            listOf(0, 2, 5, 12, 25, text.length).map {
+                val cell = table.cellAt(it)
                 cell.row to cell.column
             }
         )
@@ -96,12 +96,12 @@ class TableTextTest {
 
     @Test
     fun `text can be written under a table only after a blank line`() {
-        assertNull(actual = TableText.of(text = "| a |\n| --- |\n")?.afterStart)
-        assertNull(actual = TableText.of(text = "| a |\n| --- |")?.afterStart)
+        assertNull(TableText.of("| a |\n| --- |\n")?.afterStart)
+        assertNull(TableText.of("| a |\n| --- |")?.afterStart)
 
         assertEquals(
-            expected = OFFSET + 15,
-            actual = TableText.of(text = "| a |\n| --- |\n\n", offset = OFFSET)?.afterStart
+            OFFSET + 15,
+            TableText.of("| a |\n| --- |\n\n", OFFSET)?.afterStart
         )
     }
 

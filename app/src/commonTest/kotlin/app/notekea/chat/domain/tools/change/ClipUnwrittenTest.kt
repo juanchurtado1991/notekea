@@ -17,28 +17,27 @@ class ClipUnwrittenTest {
     fun `a clip of an address the task does not write goes to write_note`() = runTest {
         val said = listOf("si, guárdalo", "clip $PAGE please", "clip $PAGE/ please").map { task ->
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Projects/Trip to Lisbon.md")),
-                task = task,
-                openNote = null
+                VAULT,
+                listOf(entry("Projects/Trip to Lisbon.md")),
+                task,
+                null
             )
 
             val call = ToolCall(
-                name = ChangeTools.clip.name,
-                arguments = mapOf("url" to PAGE)
+                ChangeTools.clip.name,
+                mapOf("url" to PAGE)
             )
 
-            "write_note" in ChangeTools.clip.run(call = call, context = context).forModel
+            "write_note" in ChangeTools.clip.run(call, context).forModel
         }
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = said
+            listOf(true, false, false),
+            said
         )
     }
 
     private companion object {
-        const val PAGE =
-            "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
+        const val PAGE = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
     }
 }

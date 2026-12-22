@@ -44,29 +44,29 @@ internal fun GeneralSettings(
     modifier: Modifier = Modifier
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_general),
-        modifier = modifier
+        stringResource(Res.string.settings_section_general),
+        modifier
     ) {
-        WebUpdateSetting(preferences = preferences, onIntent = onIntent)
+        WebUpdateSetting(preferences, onIntent)
 
         NotekeaSettingsGroup(
-            header = stringResource(resource = Res.string.settings_language_group),
+            header = stringResource(Res.string.settings_language_group),
             rows = listOf(
-                { Language(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
+                { Language(preferences, onIntent, spotlight) },
                 {
                     OpenLastVault(
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        spotlight = spotlight
+                        preferences,
+                        onIntent,
+                        spotlight
                     )
                 }
             ),
-            footnote = stringResource(resource = Res.string.settings_language_hint)
+            footnote = stringResource(Res.string.settings_language_hint)
         )
 
         NotekeaSettingsGroup(
-            rows = listOf({ ShowWelcome(onIntent = onIntent, spotlight = spotlight) }),
-            footnote = stringResource(resource = Res.string.settings_show_welcome_hint)
+            listOf({ ShowWelcome(onIntent, spotlight) }),
+            footnote = stringResource(Res.string.settings_show_welcome_hint)
         )
     }
 }
@@ -77,19 +77,19 @@ private fun Language(
     onIntent: (PreferencesIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val label = stringResource(resource = Res.string.settings_language)
+    val label = stringResource(Res.string.settings_language)
 
     NotekeaSettingsChoiceRow(
-        label = label,
-        choice = stringResource(resource = nameOf(language = preferences.language)),
-        choices = AppLanguage.entries.map {
+        label,
+        stringResource(nameOf(preferences.language)),
+        AppLanguage.entries.map {
             NotekeaMenuItem(
-                label = stringResource(resource = nameOf(language = it)),
-                onClick = { onIntent(PreferencesIntent.OnLanguageChoose(language = it)) },
+                stringResource(nameOf(it)),
+                { onIntent(PreferencesIntent.OnLanguageChoose(it)) },
                 isChecked = it == preferences.language
             )
         },
-        spotlitAt = spotlight?.serialFor(place = SettingsPlace.GENERAL_LANGUAGE)
+        spotlitAt = spotlight?.serialFor(SettingsPlace.GENERAL_LANGUAGE)
     )
 }
 
@@ -99,26 +99,26 @@ private fun OpenLastVault(
     onIntent: (PreferencesIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val label = stringResource(resource = Res.string.settings_open_last_vault)
+    val label = stringResource(Res.string.settings_open_last_vault)
 
     NotekeaSettingsSwitchRow(
-        label = label,
-        isOn = preferences.opensLastVault,
-        onToggle = { onIntent(PreferencesIntent.OnOpenLastVaultToggle) },
-        detail = stringResource(resource = Res.string.settings_open_last_vault_hint),
-        spotlitAt = spotlight?.serialFor(place = SettingsPlace.GENERAL_OPEN_LAST_VAULT)
+        label,
+        preferences.opensLastVault,
+        { onIntent(PreferencesIntent.OnOpenLastVaultToggle) },
+        detail = stringResource(Res.string.settings_open_last_vault_hint),
+        spotlitAt = spotlight?.serialFor(SettingsPlace.GENERAL_OPEN_LAST_VAULT)
     )
 }
 
 @Composable
 private fun ShowWelcome(onIntent: (PreferencesIntent) -> Unit, spotlight: SettingsSpotlight?) {
     NotekeaSpotlight(
-        shownAt = spotlight?.serialFor(place = SettingsPlace.GENERAL_SHOW_WELCOME)
+        spotlight?.serialFor(SettingsPlace.GENERAL_SHOW_WELCOME)
     ) {
-        NotekeaSettingsRow(label = stringResource(resource = Res.string.settings_show_welcome)) {
+        NotekeaSettingsRow(stringResource(Res.string.settings_show_welcome)) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.settings_show_welcome_button),
-                onClick = { onIntent(PreferencesIntent.OnShowWelcomeAgain) },
+                stringResource(Res.string.settings_show_welcome_button),
+                { onIntent(PreferencesIntent.OnShowWelcomeAgain) },
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
@@ -135,6 +135,6 @@ private fun nameOf(language: AppLanguage): StringResource = when (language) {
 @Composable
 private fun GeneralSettingsPreview() {
     NotekeaPreviewThemes {
-        GeneralSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
+        GeneralSettings(AppPreferences(), {}, null)
     }
 }

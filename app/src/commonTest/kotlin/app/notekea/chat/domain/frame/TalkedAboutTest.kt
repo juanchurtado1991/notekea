@@ -13,15 +13,15 @@ import kotlin.test.assertEquals
  */
 class TalkedAboutTest {
     private val engine = FakeLlmEngine()
-    private val framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson())
+    private val framer = TaskFramer(engine, GhostModelJson())
 
-    private val readingList = candidate(path = "Books/Reading list.md")
-    private val deepWork = candidate(path = "Books/Deep Work.md", isTalkedAbout = true)
+    private val readingList = candidate("Books/Reading list.md")
+    private val deepWork = candidate("Books/Deep Work.md", true)
 
     private fun candidate(path: String, isTalkedAbout: Boolean = false) = FrameCandidates.Candidate(
-        path = RelativePath(value = path),
-        gist = "",
-        entries = emptyList(),
+        RelativePath(path),
+        "",
+        emptyList(),
         isTalkedAbout = isTalkedAbout
     )
 
@@ -58,59 +58,58 @@ class TalkedAboutTest {
             }
         }
 
-        return framer.frameOf(
-            task = "agrégale a esa nota la etiqueta lectura",
-            candidates = candidates,
-            memory = emptyList(),
-            isChange = isChange
-        )?.notes
+        return framer
+            .frameOf(
+                "agrégale a esa nota la etiqueta lectura",
+                candidates,
+                emptyList(),
+                isChange
+            )?.notes
     }
 
     @Test
     fun `that note is the one the chat is on, asked alone`() = runTest {
-        assertEquals(expected = listOf(deepWork.path), actual = frameOf(alone = "N1"))
+        assertEquals(listOf(deepWork.path), frameOf("N1"))
     }
 
     // "Now format that note with a table" after a summary of Dune: "note" found the note named "Related notes".
     @Test
-    fun `a set found by the word note alone is no name, so that note is the one the chat is on`() =
-        runTest {
-            val related = candidate(path = "Ideas/Related notes.md")
+    fun `a set found by the word note alone is no name, so that note is the one the chat is on`() = runTest {
+        val related = candidate("Ideas/Related notes.md")
 
-            assertEquals(
-                expected = listOf(deepWork.path),
-                actual = frameOf(
-                    alone = "N1",
-                    candidates = listOf(related, deepWork),
-                    words = "that note"
-                )
-            )
-        }
-
-    @Test
-    fun `the note the chat is on said to be none of it leaves every note to pick from`() = runTest {
         assertEquals(
-            expected = listOf(readingList.path),
-            actual = frameOf(alone = FramePrompts.NOT_SAID)
+            listOf(deepWork.path),
+            frameOf(
+                "N1",
+                candidates = listOf(related, deepWork),
+                words = "that note"
+            )
         )
     }
 
     @Test
-    fun `a question is asked of every note, as before, an open note being no that-note to it`() =
-        runTest {
-            assertEquals(
-                expected = listOf(readingList.path),
-                actual = frameOf(alone = "N1", isChange = false)
-            )
-        }
+    fun `the note the chat is on said to be none of it leaves every note to pick from`() = runTest {
+        assertEquals(
+            listOf(readingList.path),
+            frameOf(FramePrompts.NOT_SAID)
+        )
+    }
+
+    @Test
+    fun `a question is asked of every note, as before, an open note being no that-note to it`() = runTest {
+        assertEquals(
+            listOf(readingList.path),
+            frameOf("N1", false)
+        )
+    }
 
     @Test
     fun `the note talked about, picked, is not asked about again with its namesakes`() = runTest {
-        val namesake = candidate(path = "Work/Deep Work.md")
+        val namesake = candidate("Work/Deep Work.md")
 
         assertEquals(
-            expected = listOf(deepWork.path) to 1,
-            actual = frameOf(
+            listOf(deepWork.path) to 1,
+            frameOf(
                 alone = "N1",
                 candidates = listOf(deepWork, namesake)
             ) to picks.size
@@ -120,8 +119,8 @@ class TalkedAboutTest {
     @Test
     fun `every note talked about and none picked is not asked again`() = runTest {
         assertEquals(
-            expected = emptyList<RelativePath>() to 1,
-            actual = frameOf(
+            emptyList<RelativePath>() to 1,
+            frameOf(
                 alone = FramePrompts.NOT_SAID,
                 candidates = listOf(deepWork)
             ) to picks.size

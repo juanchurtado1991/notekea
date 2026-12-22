@@ -9,5 +9,5 @@ object WindowTitle {
         activeTabName,
         vaultName,
         APP_NAME
-    ).joinToString(separator = SEPARATOR)
+    ).joinToString(SEPARATOR)
 }

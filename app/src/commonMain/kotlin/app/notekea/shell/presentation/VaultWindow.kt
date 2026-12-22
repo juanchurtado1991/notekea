@@ -97,7 +97,7 @@ fun VaultWindow(
     viewModel: VaultTreeViewModel = vaultViewModel(vaultPath),
     workspaceViewModel: WorkspaceViewModel = vaultViewModel(vaultPath),
     editorViewModels: List<EditorViewModel> =
-        List(size = Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) },
+        List(Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) },
     switcherViewModel: QuickSwitcherViewModel = vaultViewModel(vaultPath),
     tagPickerViewModel: TagPickerViewModel = vaultViewModel(vaultPath),
     templatePickerViewModel: TemplatePickerViewModel = vaultViewModel(vaultPath),
@@ -113,7 +113,7 @@ fun VaultWindow(
     syncViewModel: SyncStatusViewModel = vaultViewModel(vaultPath),
     clipViewModel: ClipViewModel = vaultViewModel(vaultPath),
     panes: List<EditorPaneTools> = remember(vaultPath) {
-        List(size = Workspace.MAX_PANES) { EditorPaneTools() }
+        List(Workspace.MAX_PANES) { EditorPaneTools() }
     }
 ) {
     val state by viewModel.state.collectAsState()
@@ -124,25 +124,24 @@ fun VaultWindow(
     }
 
     val sidePanel = remember(workspaceViewModel, chatViewModel) {
-        chatSidePanel(workspace = workspaceViewModel, chat = chatViewModel)
+        chatSidePanel(workspaceViewModel, chatViewModel)
     }
 
-    val footer =
-        rememberFooter(workspaceViewModel, relatedViewModel, mentionsViewModel, editors, state)
+    val footer = rememberFooter(workspaceViewModel, relatedViewModel, mentionsViewModel, editors, state)
 
     val viewModels = WorkspaceViewModels(
-        graph = graphViewModel,
-        query = queryViewModel,
-        tasks = tasksViewModel,
-        study = studyViewModel,
-        tree = viewModel,
-        workspace = workspaceViewModel,
-        editors = editorViewModels,
-        onSwitcher = switcherViewModel::onIntent,
-        onTagPicker = tagPickerViewModel::onIntent,
-        onTemplatePicker = templatePickerViewModel::onIntent,
-        documentFocus = editors.documents,
-        onClipRequest = { clipViewModel.onIntent(intent = ClipIntent.OnOpen) }
+        graphViewModel,
+        queryViewModel,
+        tasksViewModel,
+        studyViewModel,
+        viewModel,
+        workspaceViewModel,
+        editorViewModels,
+        switcherViewModel::onIntent,
+        tagPickerViewModel::onIntent,
+        templatePickerViewModel::onIntent,
+        editors.documents,
+        { clipViewModel.onIntent(ClipIntent.OnOpen) }
     )
 
     FollowVault(
@@ -156,21 +155,21 @@ fun VaultWindow(
 
     FollowAssistants(chatViewModel, clipViewModel, state, viewModels, editors, searchIndexViewModel)
 
-    Box(modifier = modifier) {
+    Box(modifier) {
         WithVaultLocals(rememberNoteLooks(state), clipViewModel, chatViewModel, viewModels) {
             VaultWorkspace(
-                state = state,
-                workspaceState = workspaceState,
-                vaultName = vaultName,
-                viewModels = viewModels,
-                panes = panes,
-                sidePanel = sidePanel,
-                onSwitchVault = onSwitchVault,
-                footer = footer,
-                searchIndex = {
+                state,
+                workspaceState,
+                vaultName,
+                viewModels,
+                panes,
+                sidePanel,
+                onSwitchVault,
+                footer,
+                {
                     VaultStatusOf(syncViewModel, searchIndexViewModel, modelDownloadViewModel)
                 },
-                banner = { SyncConflictsOf(syncViewModel, state.platformConventions) }
+                { SyncConflictsOf(syncViewModel, state.platformConventions) }
             )
         }
 
@@ -184,13 +183,13 @@ fun VaultWindow(
         )
 
         Pickers(
-            state = state,
-            workspaceState = workspaceState,
-            tree = viewModel,
-            editors = editors,
-            switcher = switcherViewModel,
-            tagPicker = tagPickerViewModel,
-            templatePicker = templatePickerViewModel
+            state,
+            workspaceState,
+            viewModel,
+            editors,
+            switcherViewModel,
+            tagPickerViewModel,
+            templatePickerViewModel
         )
     }
 }
@@ -200,7 +199,7 @@ fun VaultWindow(
 private inline fun <reified T : ViewModel> vaultViewModel(
     vaultPath: String,
     pane: Int = 0
-): T = koinViewModel(key = vaultViewModelKey<T>(vaultPath = vaultPath, pane = pane)) {
+): T = koinViewModel(key = vaultViewModelKey<T>(vaultPath, pane)) {
     parametersOf(vaultPath)
 }
 
@@ -212,15 +211,14 @@ internal inline fun <reified T : ViewModel> vaultViewModelKey(
 
 /** How the notes of the vault in [state] look: which are daily notes or templates. */
 @Composable
-private fun rememberNoteLooks(state: VaultTreeState): NoteLooks =
-    remember(state.dailyFolder, state.templatesFolder) {
-        NoteLooks(dailyFolder = state.dailyFolder, templatesFolder = state.templatesFolder)
-    }
+private fun rememberNoteLooks(state: VaultTreeState): NoteLooks = remember(state.dailyFolder, state.templatesFolder) {
+    NoteLooks(state.dailyFolder, state.templatesFolder)
+}
 
 /** [onChange] hears the name the active tab shows, for the window's title, and null once the vault closes. */
 @Composable
 private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
-    val currentOnChange by rememberUpdatedState(newValue = onChange)
+    val currentOnChange by rememberUpdatedState(onChange)
 
     LaunchedEffect(name) { currentOnChange(name) }
 
@@ -238,7 +236,7 @@ private fun rememberFooter(
     editors: PaneEditors,
     tree: VaultTreeState
 ): NoteFooter {
-    val currentNotes by rememberUpdatedState(newValue = tree.tree.notes.keys)
+    val currentNotes by rememberUpdatedState(tree.tree.notes.keys)
 
     // Read in the footer's items, so a change lays out the note's list again, not the workspace.
     val states = related.state.collectAsState() to mentions.state.collectAsState()
@@ -269,15 +267,15 @@ private fun BoxScope.IndexFollower(
     val isIndexReady = !state.isRunning && state.readyNotes != null
 
     LaunchedEffect(switcher, isIndexReady) {
-        switcher.onIntent(intent = QuickSwitcherIntent.OnIndexChange(isReady = isIndexReady))
+        switcher.onIntent(QuickSwitcherIntent.OnIndexChange(isIndexReady))
     }
 
     FollowConnections(
-        tree = tree,
-        editor = viewModels.editors[tabs.workspace.activePane],
-        isIndexReady = isIndexReady,
-        related = related,
-        mentions = mentions
+        tree,
+        viewModels.editors[tabs.workspace.activePane],
+        isIndexReady,
+        related,
+        mentions
     )
 
     LaunchedEffect(tree.tree, tree.isLoading) {
@@ -287,15 +285,15 @@ private fun BoxScope.IndexFollower(
         val isLoaded = !tree.isLoading && tree.loadError == null
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = isLoaded)
+            SearchIndexIntent.OnNotesChange(notes, isLoaded)
         )
     }
 
     if (!state.showsNotice) return
 
     SearchIndexNotice(
-        onIntent = viewModel::onIntent,
-        modifier = Modifier
+        viewModel::onIntent,
+        Modifier
             .align(alignment = Alignment.TopCenter)
             .padding(all = NotekeaDimensions.SpacingL)
             .widthIn(max = NOTICE_MAX_WIDTH_DP.dp)
@@ -312,9 +310,9 @@ private fun FollowVault(
     searchIndex: SearchIndexViewModel,
     onActiveTabChange: (String?) -> Unit
 ) {
-    FollowWorkspace(state = state, viewModels = viewModels, sidePanel = sidePanel)
-    FollowActiveTab(name = workspaceState.activeTabName, onChange = onActiveTabChange)
-    FollowTools(viewModels = viewModels, state = state, searchIndex = searchIndex)
+    FollowWorkspace(state, viewModels, sidePanel)
+    FollowActiveTab(workspaceState.activeTabName, onActiveTabChange)
+    FollowTools(viewModels, state, searchIndex)
 }
 
 /**
@@ -334,40 +332,40 @@ private fun Pickers(
     val editor = editors.active
 
     FollowQuickSwitcher(
-        switcher = switcher,
-        tree = tree,
-        editors = editors,
-        notes = state.tree.notes
+        switcher,
+        tree,
+        editors,
+        state.tree.notes
     )
 
-    FollowTagPicker(tagPicker = tagPicker, editor = editor, notes = state.tree.notes.values)
+    FollowTagPicker(tagPicker, editor, state.tree.notes.values)
 
     FollowTemplatePicker(
-        templatePicker = templatePicker,
-        tree = tree,
-        editor = editor,
-        state = state
+        templatePicker,
+        tree,
+        editor,
+        state
     )
 
     TemplateShortcut(
-        platformConventions = state.platformConventions,
-        workspaceState = workspaceState,
-        editor = editor,
-        onTemplatePicker = templatePicker::onIntent
+        state.platformConventions,
+        workspaceState,
+        editor,
+        templatePicker::onIntent
     )
 
     val switcherState by switcher.state.collectAsState()
     val tagPickerState by tagPicker.state.collectAsState()
     val templatePickerState by templatePicker.state.collectAsState()
 
-    QuickSwitcherContent(state = switcherState, onIntent = switcher::onIntent)
+    QuickSwitcherContent(switcherState, switcher::onIntent)
 
-    TagPickerContent(state = tagPickerState, onIntent = tagPicker::onIntent)
+    TagPickerContent(tagPickerState, tagPicker::onIntent)
 
     TemplatePickerContent(
-        state = templatePickerState,
-        platformConventions = state.platformConventions,
-        onIntent = templatePicker::onIntent
+        templatePickerState,
+        state.platformConventions,
+        templatePicker::onIntent
     )
 }
 
@@ -383,23 +381,23 @@ private fun TemplateShortcut(
     editor: EditorViewModel,
     onTemplatePicker: (TemplatePickerIntent) -> Unit
 ) {
-    val currentState by rememberUpdatedState(newValue = workspaceState)
-    val currentEditor by rememberUpdatedState(newValue = editor)
+    val currentState by rememberUpdatedState(workspaceState)
+    val currentEditor by rememberUpdatedState(editor)
 
-    WindowShortcut(shortcut = platformConventions.templateShortcut) {
+    WindowShortcut(platformConventions.templateShortcut) {
         val active = currentState.workspace.activePath
 
-        val kind = active?.let { currentState.kindOf(path = it) }
+        val kind = active?.let { currentState.kindOf(it) }
 
         if (kind == TabKind.NOTE) {
-            currentEditor.onIntent(intent = EditorIntent.OnTemplateRequest)
+            currentEditor.onIntent(EditorIntent.OnTemplateRequest)
         } else {
             val folder = if (kind == TabKind.FOLDER) active else active?.parent
 
             onTemplatePicker(
                 TemplatePickerIntent.OnOpen(
-                    target = TemplateTarget.NewNote(
-                        folder = folder ?: RelativePath.ROOT
+                    TemplateTarget.NewNote(
+                        folder ?: RelativePath.ROOT
                     )
                 )
             )
@@ -412,10 +410,10 @@ private fun TemplateShortcut(
 private fun VaultWindowPreview() {
     NotekeaPreviewThemes {
         VaultTreeContent(
-            state = TreePreviewData.state(),
-            vaultName = TreePreviewData.VAULT_NAME,
-            onIntent = {},
-            rail = SidebarRailActions()
-        ) { PreviewNoteContent(path = TreePreviewData.state().selectedPath) }
+            TreePreviewData.state(),
+            TreePreviewData.VAULT_NAME,
+            {},
+            SidebarRailActions()
+        ) { PreviewNoteContent(TreePreviewData.state().selectedPath) }
     }
 }

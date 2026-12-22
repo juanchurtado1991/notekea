@@ -9,23 +9,22 @@ class WindowCloseGuardTest {
     private val guard = WindowCloseGuard()
 
     @Test
-    fun `closing runs every registered handler, the most recent first, and none once removed`() =
-        runTest {
-            val ran = mutableListOf<String>()
+    fun `closing runs every registered handler, the most recent first, and none once removed`() = runTest {
+        val ran = mutableListOf<String>()
 
-            guard.register { ran += "tree" }
+        guard.register { ran += "tree" }
 
-            val removeEditor = guard.register { ran += "editor" }
+        val removeEditor = guard.register { ran += "editor" }
 
-            guard.beforeClose()
-            removeEditor()
-            guard.beforeClose()
+        guard.beforeClose()
+        removeEditor()
+        guard.beforeClose()
 
-            assertEquals(
-                expected = listOf("editor", "tree", "tree"),
-                actual = ran
-            )
-        }
+        assertEquals(
+            listOf("editor", "tree", "tree"),
+            ran
+        )
+    }
 
     @Test
     fun `a stuck handler is given up after its timeout, so the window still closes`() = runTest {
@@ -33,6 +32,6 @@ class WindowCloseGuardTest {
         guard.register { ran += "after" }
         guard.register { awaitCancellation() }
         guard.beforeClose()
-        assertEquals(expected = listOf("after"), actual = ran)
+        assertEquals(listOf("after"), ran)
     }
 }

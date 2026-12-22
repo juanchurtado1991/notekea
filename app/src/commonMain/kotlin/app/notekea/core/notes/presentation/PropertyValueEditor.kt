@@ -42,7 +42,7 @@ private const val ITEM_FIELD_WIDTH_DP = 120
 private const val OTHER_MAX_LINES = 2
 private const val PREVIEW_WIDTH_DP = 420
 private const val TAG_MARK = "#"
-private val NUMBER = Regex(pattern = "-?\\d+(\\.\\d+)?")
+private val NUMBER = Regex("-?\\d+(\\.\\d+)?")
 
 /**
  * A property's value edited in place, by its type: text and numbers as fields, a checkbox, a date typed or picked on a
@@ -59,31 +59,31 @@ fun PropertyValueEditor(
     when (val value = property.value) {
         is PropertyValue.Text -> {
             NotekeaPropertyField(
-                value = value.text,
-                onCommit = { change(PropertyValue.Text(text = it)) },
-                placeholder = stringResource(resource = Res.string.properties_empty)
+                value.text,
+                { change(PropertyValue.Text(it)) },
+                placeholder = stringResource(Res.string.properties_empty)
             )
         }
 
         is PropertyValue.Number -> {
             NotekeaPropertyField(
-                value = value.text,
-                onCommit = { change(PropertyValue.Number(text = it)) },
-                isValid = { NUMBER.matches(input = it) }
+                value.text,
+                { change(PropertyValue.Number(it)) },
+                isValid = { NUMBER.matches(it) }
             )
         }
 
         is PropertyValue.Checkbox -> {
             NotekeaCheckbox(
-                checked = value.isChecked,
-                onClick = { change(PropertyValue.Checkbox(isChecked = !value.isChecked)) },
-                label = property.key,
-                modifier = Modifier.padding(start = NotekeaDimensions.SpacingXs)
+                value.isChecked,
+                { change(PropertyValue.Checkbox(!value.isChecked)) },
+                property.key,
+                Modifier.padding(start = NotekeaDimensions.SpacingXs)
             )
         }
 
         is PropertyValue.Date -> {
-            DateEditor(value = value, today = today, change = change)
+            DateEditor(value, today, change)
         }
 
         is PropertyValue.Items -> {
@@ -91,7 +91,7 @@ fun PropertyValueEditor(
         }
 
         is PropertyValue.Other -> {
-            OtherValue(source = value.source)
+            OtherValue(value.source)
         }
     }
 }
@@ -105,20 +105,21 @@ private fun DateEditor(
     val format = remember { MomentFormat() }
 
     NotekeaDateField(
-        date = value.date,
-        text = format.format(
-            moment = LocalMoment(date = value.date),
-            pattern = MomentFormat.ISO_DATE
+        value.date,
+        format.format(
+            LocalMoment(value.date),
+            MomentFormat.ISO_DATE
         ),
-        onTextCommit = { text ->
-            format.parseDate(
-                text = text,
-                pattern = MomentFormat.ISO_DATE
-            )?.let { change(PropertyValue.Date(date = it)) }
+        { text ->
+            format
+                .parseDate(
+                    text,
+                    MomentFormat.ISO_DATE
+                )?.let { change(PropertyValue.Date(it)) }
         },
-        onDatePick = { change(PropertyValue.Date(date = it)) },
-        calendarLabel = stringResource(resource = Res.string.properties_calendar),
-        displayText = readableDate(date = value.date),
+        { change(PropertyValue.Date(it)) },
+        stringResource(Res.string.properties_calendar),
+        displayText = readableDate(value.date),
         today = today,
         isValid = {
             format.parseDate(text = it, pattern = MomentFormat.ISO_DATE) != null
@@ -134,38 +135,38 @@ private fun ItemsEditor(
     fieldWidth: Dp,
     change: (PropertyValue) -> Unit
 ) {
-    val isTags = PropertyKeys.isTags(key = property.key)
-    val removeLabel = stringResource(resource = Res.string.properties_remove_item)
+    val isTags = PropertyKeys.isTags(property.key)
+    val removeLabel = stringResource(Res.string.properties_remove_item)
 
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
         items.forEach { item ->
             NotekeaChip(
-                label = if (isTags) TAG_MARK + item else item,
-                onRemove = { change(PropertyValue.Items(items = items - item)) },
+                if (isTags) TAG_MARK + item else item,
+                onRemove = { change(PropertyValue.Items(items - item)) },
                 removeLabel = removeLabel,
                 containerColor = MaterialTheme.colorScheme.surface
             )
         }
 
         fun addItem(text: String) {
-            val item = (if (isTags) MarkdownSyntax.tagNameOf(written = text) else text).trim()
+            val item = (if (isTags) MarkdownSyntax.tagNameOf(text) else text).trim()
 
             if (item.isNotEmpty() && item !in items) {
-                change(PropertyValue.Items(items = items + item))
+                change(PropertyValue.Items(items + item))
             }
         }
 
         // A new field after each change, so what was typed does not stay once it is added.
         key(items) {
-            Box(modifier = Modifier.width(width = fieldWidth)) {
+            Box(Modifier.width(fieldWidth)) {
                 NotekeaPropertyField(
-                    value = "",
-                    onCommit = { addItem(it) },
-                    placeholder = stringResource(resource = Res.string.properties_add_item)
+                    "",
+                    { addItem(it) },
+                    placeholder = stringResource(Res.string.properties_add_item)
                 )
             }
         }
@@ -176,11 +177,11 @@ private fun ItemsEditor(
 @Composable
 private fun OtherValue(source: String) {
     Text(
-        text = source
+        source
             .substringAfter(delimiter = SOURCE_KEY_SEPARATOR)
             .trim()
-            .ifEmpty { stringResource(resource = Res.string.properties_other) },
-        modifier = Modifier.padding(start = NotekeaDimensions.SpacingXs),
+            .ifEmpty { stringResource(Res.string.properties_other) },
+        Modifier.padding(start = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = OTHER_MAX_LINES,
@@ -196,14 +197,14 @@ private val PREVIEW_ITEMS = listOf("recipe", "breakfast")
 @Composable
 private fun PropertyValueEditorPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             PropertyValueEditor(
-                property = NoteProperty(
-                    key = PREVIEW_KEY,
-                    value = PropertyValue.Items(items = PREVIEW_ITEMS)
+                NoteProperty(
+                    PREVIEW_KEY,
+                    PropertyValue.Items(PREVIEW_ITEMS)
                 ),
-                change = {},
-                today = null
+                {},
+                null
             )
         }
     }

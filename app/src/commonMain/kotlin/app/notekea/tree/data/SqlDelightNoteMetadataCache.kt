@@ -25,17 +25,17 @@ class SqlDelightNoteMetadataCache(
     private val database: NotekeaDatabase,
     private val dispatchers: AppDispatchers
 ) : NoteMetadataCache {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val queries = database.noteCacheQueries
     private val codec = CachedPropertyCodec()
     private val momentFormat = MomentFormat()
 
     override suspend fun read(vaultPath: String): List<NoteEntry> = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
-        guarded(fallback = emptyList(), failureMessage = READ_FAILED) {
+        guarded(emptyList(), READ_FAILED) {
             // One transaction: the six reads share a connection and see the same snapshot.
-            queries.transactionWithResult { readNotes(vaultPath = vaultPath) }
+            queries.transactionWithResult { readNotes(vaultPath) }
         }
     }
 
@@ -59,7 +59,7 @@ class SqlDelightNoteMetadataCache(
             .selectProperties(vault = vaultPath)
             .executeAsList()
             .groupBy({ it.path }, {
-                codec.decode(key = it.property_, type = it.type, value = it.value_)
+                codec.decode(it.property_, it.type, it.value_)
             })
 
         val tasks = queries
@@ -72,20 +72,20 @@ class SqlDelightNoteMetadataCache(
             .executeAsList()
             .map { row ->
                 NoteEntry(
-                    file = NoteFile(
-                        path = RelativePath(value = row.path),
-                        size = row.size,
-                        modifiedAt = row.modified_at?.let {
-                            Instant.fromEpochMilliseconds(epochMilliseconds = it)
+                    NoteFile(
+                        RelativePath(row.path),
+                        row.size,
+                        row.modified_at?.let {
+                            Instant.fromEpochMilliseconds(it)
                         }
                     ),
-                    metadata = NoteMetadata(
-                        tags = tags[row.path].orEmpty(),
-                        aliases = aliases[row.path].orEmpty(),
-                        title = row.title,
-                        textTags = textTags[row.path].orEmpty(),
-                        properties = properties[row.path].orEmpty(),
-                        tasks = tasks[row.path].orEmpty()
+                    NoteMetadata(
+                        tags[row.path].orEmpty(),
+                        aliases[row.path].orEmpty(),
+                        row.title,
+                        textTags[row.path].orEmpty(),
+                        properties[row.path].orEmpty(),
+                        tasks[row.path].orEmpty()
                     )
                 )
             }
@@ -95,111 +95,110 @@ class SqlDelightNoteMetadataCache(
         vaultPath: String,
         upserted: List<NoteEntry>,
         removed: List<RelativePath>
-    ) = withContext(context = dispatchers.io) {
-        guarded(fallback = Unit, failureMessage = UPDATE_FAILED) {
+    ) = withContext(dispatchers.io) {
+        guarded(Unit, UPDATE_FAILED) {
             database.transaction {
-                removed.forEach { delete(vaultPath = vaultPath, path = it.value) }
-                upserted.forEach { upsert(vaultPath = vaultPath, entry = it) }
+                removed.forEach { delete(vaultPath, it.value) }
+                upserted.forEach { upsert(vaultPath, it) }
             }
         }
     }
 
     private fun delete(vaultPath: String, path: String) {
-        queries.deleteNote(vault = vaultPath, path = path)
-        queries.deleteTags(vault = vaultPath, path = path)
-        queries.deleteAliases(vault = vaultPath, path = path)
-        queries.deleteTextTags(vault = vaultPath, path = path)
-        queries.deleteProperties(vault = vaultPath, path = path)
-        queries.deleteTasks(vault = vaultPath, path = path)
+        queries.deleteNote(vaultPath, path)
+        queries.deleteTags(vaultPath, path)
+        queries.deleteAliases(vaultPath, path)
+        queries.deleteTextTags(vaultPath, path)
+        queries.deleteProperties(vaultPath, path)
+        queries.deleteTasks(vaultPath, path)
     }
 
     private fun <T> guarded(fallback: T, failureMessage: String, block: () -> T): T = try {
         block()
     } catch (exception: Exception) {
-        if (!isDatabaseFailure(exception = exception)) throw exception
-        logger.w(throwable = exception) { failureMessage }
+        if (!isDatabaseFailure(exception)) throw exception
+        logger.w(exception) { failureMessage }
         fallback
     }
 
     private fun upsert(vaultPath: String, entry: NoteEntry) {
         val path = entry.file.path.value
 
-        delete(vaultPath = vaultPath, path = path)
+        delete(vaultPath, path)
 
         queries.upsertNote(
-            vault = vaultPath,
-            path = path,
-            size = entry.file.size,
-            modified_at = entry.file.modifiedAt?.toEpochMilliseconds(),
-            title = entry.metadata.title
+            vaultPath,
+            path,
+            entry.file.size,
+            entry.file.modifiedAt?.toEpochMilliseconds(),
+            entry.metadata.title
         )
 
         entry.metadata.tags.forEachIndexed { index, tag ->
             queries.insertTag(
-                vault = vaultPath,
-                path = path,
-                position = index.toLong(),
-                tag = tag
+                vaultPath,
+                path,
+                index.toLong(),
+                tag
             )
         }
 
         entry.metadata.aliases.forEachIndexed { index, alias ->
             queries.insertAlias(
-                vault = vaultPath,
-                path = path,
-                position = index.toLong(),
-                alias = alias
+                vaultPath,
+                path,
+                index.toLong(),
+                alias
             )
         }
 
         entry.metadata.textTags.forEachIndexed { index, tag ->
             queries.insertTextTag(
-                vault = vaultPath,
-                path = path,
-                position = index.toLong(),
-                tag = tag
+                vaultPath,
+                path,
+                index.toLong(),
+                tag
             )
         }
 
         entry.metadata.properties.forEachIndexed { index, property ->
-            val (type, value) = codec.encode(value = property.value)
+            val (type, value) = codec.encode(property.value)
             queries.insertProperty(vaultPath, path, index.toLong(), property.key, type, value)
         }
 
-        insertTasks(vaultPath = vaultPath, path = path, tasks = entry.metadata.tasks)
+        insertTasks(vaultPath, path, entry.metadata.tasks)
     }
 
     private fun insertTasks(vaultPath: String, path: String, tasks: List<NoteTask>) {
         tasks.forEachIndexed { index, task ->
             queries.insertTask(
-                vault = vaultPath,
-                path = path,
-                position = index.toLong(),
-                state_index = task.stateIndex.toLong(),
-                end_index = task.endIndex.toLong(),
-                text = task.text,
-                is_done = task.isDone,
-                heading = task.heading,
-                date = task.date?.let {
-                    momentFormat.format(LocalMoment(date = it), MomentFormat.ISO_DATE)
+                vaultPath,
+                path,
+                index.toLong(),
+                task.stateIndex.toLong(),
+                task.endIndex.toLong(),
+                task.text,
+                task.isDone,
+                task.heading,
+                task.date?.let {
+                    momentFormat.format(LocalMoment(it), MomentFormat.ISO_DATE)
                 }
             )
         }
     }
 
     private fun taskOf(row: SelectTasks) = NoteTask(
-        stateIndex = row.state_index.toInt(),
-        endIndex = row.end_index.toInt(),
-        text = row.text,
-        isDone = row.is_done,
-        heading = row.heading,
-        date = row.date?.let { momentFormat.parseDate(text = it, pattern = MomentFormat.ISO_DATE) }
+        row.state_index.toInt(),
+        row.end_index.toInt(),
+        row.text,
+        row.is_done,
+        row.heading,
+        row.date?.let { momentFormat.parseDate(it, MomentFormat.ISO_DATE) }
     )
 
     companion object {
         private const val LOG_TAG = "NoteMetadataCache"
         private const val READ_FAILED = "Note cache unreadable; reading the notes from disk"
-        private const val UPDATE_FAILED =
-            "Note cache update failed; it will be refreshed on the next scan"
+        private const val UPDATE_FAILED = "Note cache update failed; it will be refreshed on the next scan"
     }
 }

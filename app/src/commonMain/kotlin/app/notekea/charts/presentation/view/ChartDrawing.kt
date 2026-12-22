@@ -45,19 +45,19 @@ internal fun DrawScope.drawChart(
     writing: String? = null
 ) {
     val (groups, boxes) = chart.nodes.partition { it.kind == ChartNodeKind.GROUP }
-    groups.forEach { drawGroup(node = it, view = view, paint = paint, measurer = measurer) }
+    groups.forEach { drawGroup(it, view, paint, measurer) }
 
     chart.edges.forEach { edge ->
-        val ends = ChartGeometry.endsOf(chart = chart, edge = edge) ?: return@forEach
+        val ends = ChartGeometry.endsOf(chart, edge) ?: return@forEach
         val shown = if (edge.id == writing) edge.copy(label = "") else edge
 
         drawEdge(
-            edge = shown,
-            ends = ends,
-            view = view,
-            paint = paint,
-            measurer = measurer,
-            isChosen = edge.id in chosen
+            shown,
+            ends,
+            view,
+            paint,
+            measurer,
+            edge.id in chosen
         )
     }
 
@@ -65,11 +65,11 @@ internal fun DrawScope.drawChart(
         val shown = if (it.id == writing) it.copy(text = "") else it
 
         drawBox(
-            node = shown,
-            view = view,
-            paint = paint,
-            measurer = measurer,
-            isChosen = it.id in chosen
+            shown,
+            view,
+            paint,
+            measurer,
+            it.id in chosen
         )
     }
 }
@@ -82,24 +82,24 @@ private fun DrawScope.drawBox(
     isChosen: Boolean
 ) {
     val topLeft = view.screenOf(
-        x = node.x.toFloat(),
-        y = node.y.toFloat()
+        node.x.toFloat(),
+        node.y.toFloat()
     )
 
     val size = Size(
-        width = node.width * view.scale,
-        height = node.height * view.scale
+        node.width * view.scale,
+        node.height * view.scale
     )
 
-    drawOutline(node = node, topLeft = topLeft, size = size, paint = paint, isChosen = isChosen)
+    drawOutline(node, topLeft, size, paint, isChosen)
 
     drawWords(
-        text = node.text,
-        topLeft = topLeft,
-        size = size,
-        view = view,
-        paint = paint,
-        measurer = measurer
+        node.text,
+        topLeft,
+        size,
+        view,
+        paint,
+        measurer
     )
 }
 
@@ -110,40 +110,40 @@ private fun DrawScope.drawGroup(
     measurer: TextMeasurer
 ) {
     val topLeft = view.screenOf(
-        x = node.x.toFloat(),
-        y = node.y.toFloat()
+        node.x.toFloat(),
+        node.y.toFloat()
     )
 
     val size = Size(
-        width = node.width * view.scale,
-        height = node.height * view.scale
+        node.width * view.scale,
+        node.height * view.scale
     )
 
     // Its colour, as Obsidian shows it, lighter than its boxes'.
-    val tint = CanvasColors.of(written = node.color)?.copy(alpha = GROUP_TINT)
+    val tint = CanvasColors.of(node.color)?.copy(alpha = GROUP_TINT)
 
     drawRoundRect(
-        color = tint ?: paint.group,
-        topLeft = topLeft,
-        size = size,
-        cornerRadius = CornerRadius(CORNER, CORNER)
+        tint ?: paint.group,
+        topLeft,
+        size,
+        CornerRadius(CORNER, CORNER)
     )
 
     if (node.text.isEmpty()) return
 
     val label = measurer.measure(
-        text = node.text,
-        style = paint.textStyle.copy(
-            color = paint.text,
-            fontSize = paint.textStyle.fontSize * (view.scale / density)
+        node.text,
+        paint.textStyle.copy(
+            paint.text,
+            paint.textStyle.fontSize * (view.scale / density)
         )
     )
 
     drawText(
-        textLayoutResult = label,
+        label,
         topLeft = Offset(
-            x = topLeft.x + WORDS_PADDING * view.scale,
-            y = topLeft.y + WORDS_PADDING * view.scale
+            topLeft.x + WORDS_PADDING * view.scale,
+            topLeft.y + WORDS_PADDING * view.scale
         )
     )
 }
@@ -156,69 +156,69 @@ private fun DrawScope.drawEdge(
     measurer: TextMeasurer,
     isChosen: Boolean
 ) {
-    val start = view.screenOf(x = ends.start.x, y = ends.start.y)
-    val end = view.screenOf(x = ends.end.x, y = ends.end.y)
+    val start = view.screenOf(ends.start.x, ends.start.y)
+    val end = view.screenOf(ends.end.x, ends.end.y)
     val color = if (isChosen) paint.chosen else paint.line
 
     drawLine(
-        color = color,
-        start = start,
-        end = end,
-        strokeWidth = if (isChosen) CHOSEN_STROKE else STROKE
+        color,
+        start,
+        end,
+        if (isChosen) CHOSEN_STROKE else STROKE
     )
 
     val angle = atan2(
-        y = end.y - start.y,
-        x = end.x - start.x
+        end.y - start.y,
+        end.x - start.x
     )
 
     val head = Path().apply {
-        moveTo(x = end.x, y = end.y)
+        moveTo(end.x, end.y)
 
         lineTo(
-            x = end.x - ARROW_HEAD * cos(angle - ARROW_ANGLE),
-            y = end.y - ARROW_HEAD * sin(angle - ARROW_ANGLE)
+            end.x - ARROW_HEAD * cos(angle - ARROW_ANGLE),
+            end.y - ARROW_HEAD * sin(angle - ARROW_ANGLE)
         )
 
         lineTo(
-            x = end.x - ARROW_HEAD * cos(angle + ARROW_ANGLE),
-            y = end.y - ARROW_HEAD * sin(angle + ARROW_ANGLE)
+            end.x - ARROW_HEAD * cos(angle + ARROW_ANGLE),
+            end.y - ARROW_HEAD * sin(angle + ARROW_ANGLE)
         )
 
         close()
     }
 
-    drawPath(path = head, color = color)
+    drawPath(head, color)
     if (edge.label.isEmpty()) return
 
     val label = measurer.measure(
-        text = edge.label,
-        style = paint.textStyle.copy(
-            color = paint.text,
-            fontSize = paint.textStyle.fontSize * (view.scale / density)
+        edge.label,
+        paint.textStyle.copy(
+            paint.text,
+            paint.textStyle.fontSize * (view.scale / density)
         )
     )
 
     val middle = Offset(
-        x = (start.x + end.x) / 2,
-        y = (start.y + end.y) / 2
+        (start.x + end.x) / 2,
+        (start.y + end.y) / 2
     )
 
     val topLeft = Offset(
-        x = middle.x - label.size.width / 2f,
-        y = middle.y - label.size.height / 2f
+        middle.x - label.size.width / 2f,
+        middle.y - label.size.height / 2f
     )
 
     drawRect(
-        color = paint.box,
-        topLeft = topLeft,
-        size = Size(
+        paint.box,
+        topLeft,
+        Size(
             label.size.width.toFloat(),
             label.size.height.toFloat()
         )
     )
 
-    drawText(textLayoutResult = label, topLeft = topLeft)
+    drawText(label, topLeft = topLeft)
 }
 
 // A box's words, centred and wrapped to its width, cut with an ellipsis when they do not fit its height; their size
@@ -233,19 +233,19 @@ private fun DrawScope.drawWords(
 ) {
     if (text.isEmpty()) return
     val padding = WORDS_PADDING * view.scale
-    val width = (size.width - padding * 2).toInt().coerceAtLeast(minimumValue = 1)
-    val height = (size.height - padding).toInt().coerceAtLeast(minimumValue = 1)
+    val width = (size.width - padding * 2).toInt().coerceAtLeast(1)
+    val height = (size.height - padding).toInt().coerceAtLeast(1)
 
     val style = paint.textStyle.copy(
-        color = paint.text,
+        paint.text,
         textAlign = TextAlign.Center,
         fontSize = paint.textStyle.fontSize * (view.scale / density)
     )
 
     val words = measurer.measure(
-        text = text,
-        style = style,
-        overflow = TextOverflow.Ellipsis,
+        text,
+        style,
+        TextOverflow.Ellipsis,
         constraints = Constraints(maxWidth = width, maxHeight = height)
     )
 
@@ -253,8 +253,8 @@ private fun DrawScope.drawWords(
     val top = topLeft.y + (size.height - words.size.height) / 2
 
     drawText(
-        textLayoutResult = words,
-        topLeft = Offset(x = left, y = top)
+        words,
+        topLeft = Offset(left, top)
     )
 }
 
@@ -266,20 +266,20 @@ private fun DrawScope.drawOutline(
     paint: ChartPaint,
     isChosen: Boolean
 ) {
-    val color = CanvasColors.of(written = node.color)
-    val outline = outlineOf(shape = node.shape, topLeft = topLeft, size = size)
+    val color = CanvasColors.of(node.color)
+    val outline = outlineOf(node.shape, topLeft, size)
     val isBare = node.shape == ChartShape.TEXT
 
     val fill = when {
-        node.shape == ChartShape.STICKY -> color?.copy(alpha = TINT) ?: paint.sticky
-        color != null -> color.copy(alpha = TINT)
+        node.shape == ChartShape.STICKY -> color?.copy(TINT) ?: paint.sticky
+        color != null -> color.copy(TINT)
         else -> paint.box
     }
 
-    if (!isBare) drawPath(path = outline, color = paint.box)
-    if (!isBare) drawPath(path = outline, color = fill)
+    if (!isBare) drawPath(outline, paint.box)
+    if (!isBare) drawPath(outline, fill)
     val border = if (isChosen) paint.chosen else color ?: paint.border
     val isBordered = isChosen || (!isBare && node.shape != ChartShape.STICKY)
-    val stroke = Stroke(width = if (isChosen) CHOSEN_STROKE else STROKE)
-    if (isBordered) drawPath(path = outline, color = border, style = stroke)
+    val stroke = Stroke(if (isChosen) CHOSEN_STROKE else STROKE)
+    if (isBordered) drawPath(outline, border, style = stroke)
 }

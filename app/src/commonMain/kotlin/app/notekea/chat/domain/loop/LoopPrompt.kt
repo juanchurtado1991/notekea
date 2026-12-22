@@ -92,7 +92,7 @@ Tools:
 
     /** What every step's prompt holds whatever was found, at its longest: what the budget counts as fixed. */
     fun fixedOf(system: String, task: String, context: ActionContext): String =
-        "$system\n${head(task = task, context = context)}\n\n\n${tail(left = 0, isEnding = true)}"
+        "$system\n${head(task, context)}\n\n\n${tail(0, true)}"
 
     fun messages(
         system: String,
@@ -105,17 +105,17 @@ Tools:
         val seen = found.joinToString(separator = "\n\n").ifEmpty { "Nothing yet." }
 
         return listOf(
-            ChatMessage(role = ChatRole.SYSTEM, text = system),
+            ChatMessage(ChatRole.SYSTEM, system),
             ChatMessage(
-                role = ChatRole.USER,
-                text = "${head(task = task, context = context)}\n\nResults so far:\n$seen\n\n" +
-                    tail(left = left, isEnding = isEnding)
+                ChatRole.USER,
+                "${head(task, context)}\n\nResults so far:\n$seen\n\n" +
+                    tail(left, isEnding)
             )
         )
     }
 
     private fun head(task: String, context: ActionContext): String =
-        context.copy(notes = context.notes.take(n = MAX_NAMES)).described() + "\n\nTask: $task"
+        context.copy(notes = context.notes.take(MAX_NAMES)).described() + "\n\nTask: $task"
 
     private fun tail(left: Int, isEnding: Boolean): String = "Steps left: $left. " +
         if (isEnding) MUST_END else "Your next call:"

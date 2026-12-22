@@ -25,13 +25,13 @@ import kotlin.test.assertTrue
 class MentionSuggestionEvalRealModelTest {
     private val links = JetBrainsMarkdownLinkFinder()
     private val finder = MentionsFinder(
-        linkFinder = links,
-        mentionFinder = JetBrainsMarkdownMentionFinder()
+        links,
+        JetBrainsMarkdownMentionFinder()
     )
 
     @Test
     fun `mentions are found as the links they were, and seldom where there was none`() {
-        val results = VAULTS.map { measure(vault = it) }
+        val results = VAULTS.map { measure(it) }
         val removed = results.sumOf { it.removed.size }
         val found = results.sumOf { it.found.size }
 
@@ -45,28 +45,27 @@ class MentionSuggestionEvalRealModelTest {
             (result.found - result.removed).map { "${result.vault}: $it" }
         }
 
-        val report =
-            "Links written back as words: $removed; suggested $found, of them links $right " +
-                "(recall ${percent(right, removed)} %, " +
-                "precision at least ${percent(right, found)} %)\n\n" +
-                "Suggested where there was no link:\n" + others.joinToString(separator = "\n")
+        val report = "Links written back as words: $removed; suggested $found, of them links $right " +
+            "(recall ${percent(right, removed)} %, " +
+            "precision at least ${percent(right, found)} %)\n\n" +
+            "Suggested where there was no link:\n" + others.joinToString("\n")
 
         File(REPORT).run {
             parentFile.mkdirs()
-            writeText(text = report + "\n")
+            writeText(report + "\n")
         }
 
         println(report)
 
         assertTrue(
-            actual = percent(right, found) >= LEAST_PRECISION,
-            message = report
+            percent(right, found) >= LEAST_PRECISION,
+            report
         )
     }
 
     private fun measure(vault: String): Measured {
-        val texts = EvalVault.committed(vault = vault)
-        val resolver = LinkResolver(notePaths = texts.keys)
+        val texts = EvalVault.committed(vault)
+        val resolver = LinkResolver(texts.keys)
         val removed = mutableSetOf<Pair<RelativePath, RelativePath>>()
 
         val unlinked = texts.mapValues { (source, text) ->
@@ -74,47 +73,46 @@ class MentionSuggestionEvalRealModelTest {
 
             wiki
                 .sortedByDescending { it.targetStart }
-                .fold(initial = text) { written, link ->
+                .fold(text) { written, link ->
                     val target = resolver.closest(
-                        link = link,
-                        source = source
+                        link,
+                        source
                     ) ?: return@fold written
 
                     removed += source to target
-                    val start = written.lastIndexOf(string = "[[", startIndex = link.targetStart)
+                    val start = written.lastIndexOf("[[", link.targetStart)
                     val end = written.indexOf(string = "]]", startIndex = link.targetEnd) + 2
 
                     val words = written.substring(
-                        startIndex = link.targetStart,
-                        endIndex = written.indexOf(string = "]]", startIndex = link.targetEnd)
+                        link.targetStart,
+                        written.indexOf("]]", link.targetEnd)
                     )
 
-                    val shown =
-                        words.substringAfter(delimiter = "|").substringBefore(delimiter = "#")
+                    val shown = words.substringAfter(delimiter = "|").substringBefore("#")
 
-                    written.replaceRange(startIndex = start, endIndex = end, replacement = shown)
+                    written.replaceRange(start, end, shown)
                 }
         }
 
         val notes = texts.keys.map {
             NoteEntry(
-                file = NoteFile(path = it, size = null, modifiedAt = null),
-                metadata = NoteMetadata.NONE
+                NoteFile(it, null, null),
+                NoteMetadata.NONE
             )
         }
 
         val look = VaultLook(
-            notes = notes,
-            texts = unlinked.mapValues {
+            notes,
+            unlinked.mapValues {
                 NoteText(
-                    body = it.value,
-                    folded = it.value.lowercase()
+                    it.value,
+                    it.value.lowercase()
                 )
             },
-            attachments = emptyList(),
-            today = CalendarDate(year = 2026, month = 12, day = 6),
-            daily = DailyNoteSettings.DEFAULT,
-            templatesFolder = null
+            emptyList(),
+            CalendarDate(2026, 12, 6),
+            DailyNoteSettings.DEFAULT,
+            null
         )
 
         val found = finder.of(look = look).flatMap { suggestion ->
@@ -124,9 +122,9 @@ class MentionSuggestionEvalRealModelTest {
         }
 
         return Measured(
-            vault = vault,
-            removed = removed,
-            found = found.toSet()
+            vault,
+            removed,
+            found.toSet()
         )
     }
 

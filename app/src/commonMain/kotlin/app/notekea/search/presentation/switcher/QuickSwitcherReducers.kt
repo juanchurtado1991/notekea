@@ -17,9 +17,9 @@ internal fun reduceOpened(
     query: String,
     purpose: QuickSwitcherPurpose
 ): QuickSwitcherState = state.copy(
-    isOpen = true,
-    mode = mode,
-    query = query,
+    true,
+    mode,
+    query,
     isAnswered = false,
     selectedIndex = 0,
     purpose = purpose
@@ -28,7 +28,7 @@ internal fun reduceOpened(
 /** Moves the selection by [step], wrapping around at both ends as `Enter` / `Shift+Enter` do in Find in note. */
 internal fun reduceSelectionMove(state: QuickSwitcherState, step: Int): QuickSwitcherState {
     if (state.rows.isEmpty()) return state
-    return state.copy(selectedIndex = (state.selectedIndex + step).mod(other = state.rows.size))
+    return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
 }
 
 internal fun noteRowOf(result: NoteSearchResult): QuickSwitcherRow {
@@ -41,12 +41,12 @@ internal fun noteRowOf(result: NoteSearchResult): QuickSwitcherRow {
     val nameRanges = if (isName) result.ranges else emptyList()
 
     return QuickSwitcherRow(
-        path = path,
-        name = path.nameWithoutExtension,
-        nameRanges = nameRanges,
-        detailRanges = detailRanges,
-        folder = folderOf(path = path),
-        detail = result.text.takeIf { hasDetail }
+        path,
+        path.nameWithoutExtension,
+        nameRanges,
+        detailRanges,
+        folderOf(path),
+        result.text.takeIf { hasDetail }
     )
 }
 
@@ -54,10 +54,10 @@ internal fun contentRowOf(result: ContentSearchResult): QuickSwitcherRow {
     val path = result.note.file.path
 
     return QuickSwitcherRow(
-        path = path,
-        name = path.nameWithoutExtension,
+        path,
+        path.nameWithoutExtension,
         detailRanges = result.ranges,
-        folder = folderOf(path = path),
+        folder = folderOf(path),
         detail = result.snippet,
         passage = result.line
     )
@@ -67,10 +67,10 @@ internal fun passageRowOf(result: PassageResult): QuickSwitcherRow {
     val path = result.note.file.path
 
     return QuickSwitcherRow(
-        path = path,
-        name = path.nameWithoutExtension,
+        path,
+        path.nameWithoutExtension,
         detailRanges = result.ranges,
-        folder = listOfNotNull(folderOf(path = path), result.heading)
+        folder = listOfNotNull(folderOf(path), result.heading)
             .joinToString(separator = PLACE_SEPARATOR)
             .ifEmpty { null },
         detail = result.snippet,
@@ -88,10 +88,10 @@ internal fun reduceHybridAnswer(
     exact: List<QuickSwitcherRow>,
     outcome: Outcome<List<PassageResult>, IndexRunError>
 ): QuickSwitcherState {
-    val passages = outcome.valueOrNull().orEmpty().map(transform = ::passageRowOf)
+    val passages = outcome.valueOrNull().orEmpty().map(::passageRowOf)
 
-    val found = passages.mapTo(destination = HashSet()) { it.path }
-    val exactPaths = exact.mapTo(destination = HashSet()) { it.path }
+    val found = passages.mapTo(HashSet()) { it.path }
+    val exactPaths = exact.mapTo(HashSet()) { it.path }
     val roomForMeaning = SearchNoteContentUseCase.DEFAULT_LIMIT - exact.size
     var meaning = 0
 
@@ -103,11 +103,11 @@ internal fun reduceHybridAnswer(
         it.path !in found
     }
 
-    val selected = state.rows.getOrNull(index = state.selectedIndex)?.path
+    val selected = state.rows.getOrNull(state.selectedIndex)?.path
 
     return state.copy(
         rows = rows,
-        selectedIndex = rows.indexOfFirst { it.path == selected }.coerceAtLeast(minimumValue = 0),
+        selectedIndex = rows.indexOfFirst { it.path == selected }.coerceAtLeast(0),
         isSearching = false,
         isMeaningOff = outcome is Outcome.Failure
     )

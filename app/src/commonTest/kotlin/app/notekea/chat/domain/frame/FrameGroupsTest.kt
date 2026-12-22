@@ -10,38 +10,38 @@ import kotlin.test.assertEquals
  */
 class FrameGroupsTest {
     private fun candidate(path: String) = FrameCandidates.Candidate(
-        path = RelativePath(value = path),
-        gist = "",
-        entries = emptyList()
+        RelativePath(path),
+        "",
+        emptyList()
     )
 
-    private val castro = candidate(path = "People/Laura Castro.md")
-    private val mendez = candidate(path = "People/Laura Méndez.md")
-    private val contacts = candidate(path = "Personal/Contactos.md")
-    private val home = candidate(path = "Home/Budget 2026.md")
-    private val work = candidate(path = "Work/Budget 2026.md")
+    private val castro = candidate("People/Laura Castro.md")
+    private val mendez = candidate("People/Laura Méndez.md")
+    private val contacts = candidate("Personal/Contactos.md")
+    private val home = candidate("Home/Budget 2026.md")
+    private val work = candidate("Work/Budget 2026.md")
 
-    private val dune = candidate(path = "Books/Dune.md")
-    private val habits = candidate(path = "Books/Atomic Habits.md")
+    private val dune = candidate("Books/Dune.md")
+    private val habits = candidate("Books/Atomic Habits.md")
     private val shown = listOf(castro, mendez, contacts, home, work, dune, habits)
 
     // Dev, 2026-11-25: of the sets left open across folders by names that differ, none was right to ask.
     @Test
     fun `rivals are notes of one folder or one name, and a meeting with Marco is no rival of Marco`() {
-        val marco = candidate(path = "People/Marco Brandt.md")
-        val meeting = candidate(path = "Meetings/2026-10-28 Marco Brandt.md")
-        val laura = candidate(path = "Contacts/Laura Castro.md")
+        val marco = candidate("People/Marco Brandt.md")
+        val meeting = candidate("Meetings/2026-10-28 Marco Brandt.md")
+        val laura = candidate("Contacts/Laura Castro.md")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 emptyList(),
                 listOf(castro, mendez),
                 listOf(castro, laura)
             ),
-            actual = listOf(
-                FrameGroups.rivalsOf(group = listOf(marco, meeting)),
-                FrameGroups.rivalsOf(group = listOf(castro, mendez, meeting)),
-                FrameGroups.rivalsOf(group = listOf(castro, laura, home))
+            listOf(
+                FrameGroups.rivalsOf(listOf(marco, meeting)),
+                FrameGroups.rivalsOf(listOf(castro, mendez, meeting)),
+                FrameGroups.rivalsOf(listOf(castro, laura, home))
             )
         )
     }
@@ -50,15 +50,15 @@ class FrameGroupsTest {
     // meeting with her too.
     @Test
     fun `notes at the vault's root are no rivals by their folder, only by their name`() {
-        val marco = candidate(path = "Marco Brandt.md")
-        val meeting = candidate(path = "2026-10-28 Marco Brandt.md")
-        val namesake = candidate(path = "Clients/Marco Brandt.md")
+        val marco = candidate("Marco Brandt.md")
+        val meeting = candidate("2026-10-28 Marco Brandt.md")
+        val namesake = candidate("Clients/Marco Brandt.md")
 
         assertEquals(
-            expected = listOf(emptyList(), listOf(marco, namesake)),
-            actual = listOf(
-                FrameGroups.rivalsOf(group = listOf(marco, meeting)),
-                FrameGroups.rivalsOf(group = listOf(marco, meeting, namesake))
+            listOf(emptyList(), listOf(marco, namesake)),
+            listOf(
+                FrameGroups.rivalsOf(listOf(marco, meeting)),
+                FrameGroups.rivalsOf(listOf(marco, meeting, namesake))
             )
         )
     }
@@ -66,13 +66,13 @@ class FrameGroupsTest {
     @Test
     fun `the notes whose names share a word the task writes are a set`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf(listOf(castro, mendez)),
                 listOf(listOf(home, work))
             ),
-            actual = listOf(
-                FrameGroups.of(task = "what is Laura's phone?", candidates = shown),
-                FrameGroups.of(task = "what is the total of the budget?", candidates = shown)
+            listOf(
+                FrameGroups.of("what is Laura's phone?", shown),
+                FrameGroups.of("what is the total of the budget?", shown)
             )
         )
     }
@@ -80,24 +80,24 @@ class FrameGroupsTest {
     // The frame alone, 2026-11-18: "the food in the Azores" was open between two notes named Food.
     @Test
     fun `notes sharing one word of several the names write are no set, and one name writing them all is one`() {
-        val bank = candidate(path = "Hobbies/Food bank shifts.md")
-        val vocabulary = candidate(path = "Japanese/Vocabulary - Food.md")
-        val azores = candidate(path = "Travel/Azores trip.md")
-        val azoresFood = candidate(path = "Travel/Azores food.md")
+        val bank = candidate("Hobbies/Food bank shifts.md")
+        val vocabulary = candidate("Japanese/Vocabulary - Food.md")
+        val azores = candidate("Travel/Azores trip.md")
+        val azoresFood = candidate("Travel/Azores food.md")
 
         val none = FrameGroups.of(
-            task = "the food in the azores",
-            candidates = listOf(bank, vocabulary, azores)
+            "the food in the azores",
+            listOf(bank, vocabulary, azores)
         )
 
         val named = FrameGroups.of(
-            task = "the food in the azores",
-            candidates = listOf(bank, vocabulary, azores, azoresFood)
+            "the food in the azores",
+            listOf(bank, vocabulary, azores, azoresFood)
         )
 
         assertEquals(
-            expected = listOf(emptyList(), listOf(listOf(azoresFood))),
-            actual = listOf(none, named)
+            listOf(emptyList(), listOf(listOf(azoresFood))),
+            listOf(none, named)
         )
     }
 
@@ -105,15 +105,15 @@ class FrameGroupsTest {
     // Chris made no set and the model picked one.
     @Test
     fun `a name the task writes makes its set alone`() {
-        val doyle = candidate(path = "People/Chris Doyle.md")
-        val okafor = candidate(path = "People/Chris Okafor.md")
-        val minutes = candidate(path = "Work/Meeting Notes.md")
+        val doyle = candidate("People/Chris Doyle.md")
+        val okafor = candidate("People/Chris Okafor.md")
+        val minutes = candidate("Work/Meeting Notes.md")
 
         assertEquals(
-            expected = listOf(listOf(doyle, okafor)),
-            actual = FrameGroups.of(
-                task = "Chris's note",
-                candidates = listOf(doyle, okafor, minutes)
+            listOf(listOf(doyle, okafor)),
+            FrameGroups.of(
+                "Chris's note",
+                listOf(doyle, okafor, minutes)
             )
         )
     }
@@ -122,15 +122,15 @@ class FrameGroupsTest {
     // two letters.
     @Test
     fun `initials the task writes make a set of the notes they name`() {
-        val three = candidate(path = "Handover/Bed 3 JM.md")
-        val seven = candidate(path = "Handover/Bed 7 JM.md")
-        val five = candidate(path = "Handover/Bed 5 RT.md")
+        val three = candidate("Handover/Bed 3 JM.md")
+        val seven = candidate("Handover/Bed 7 JM.md")
+        val five = candidate("Handover/Bed 5 RT.md")
 
         assertEquals(
-            expected = listOf(listOf(three, seven)),
-            actual = FrameGroups.of(
-                task = "JM's handover",
-                candidates = listOf(three, seven, five)
+            listOf(listOf(three, seven)),
+            FrameGroups.of(
+                "JM's handover",
+                listOf(three, seven, five)
             )
         )
     }
@@ -140,34 +140,34 @@ class FrameGroupsTest {
     @Test
     fun `a word of three letters of what tells the thing apart tells a note apart, one of the rest does not`() {
         fun client(path: String, words: Set<String>) = FrameCandidates.Candidate(
-            path = RelativePath(value = path),
-            gist = "",
-            entries = emptyList(),
+            RelativePath(path),
+            "",
+            emptyList(),
             words = words
         )
 
         val becker = client(
-            path = "Clients/Jonas Becker.md",
-            words = setOf("the", "koi", "back")
+            "Clients/Jonas Becker.md",
+            setOf("the", "koi", "back")
         )
 
         val wolf = client(
-            path = "Clients/Jonas Wolf.md",
-            words = setOf("the", "sleeve")
+            "Clients/Jonas Wolf.md",
+            setOf("the", "sleeve")
         )
 
         val group = listOf(becker, wolf)
 
         assertEquals(
-            expected = listOf(listOf(becker), emptyList(), emptyList()),
-            actual = listOf(
+            listOf(listOf(becker), emptyList(), emptyList()),
+            listOf(
                 FrameGroups.toldOf(
-                    task = "the jonas with the koi",
-                    which = "with the koi",
-                    group = group
+                    "the jonas with the koi",
+                    "with the koi",
+                    group
                 ),
-                FrameGroups.toldOf(task = "the koi of the jonas", which = "", group = group),
-                FrameGroups.toldOf(task = "the jonas", which = "", group = group)
+                FrameGroups.toldOf("the koi of the jonas", "", group),
+                FrameGroups.toldOf("the jonas", "", group)
             )
         )
     }
@@ -177,55 +177,55 @@ class FrameGroupsTest {
     @Test
     fun `a set whose notes write none of a word another note writes is not what the task is about`() {
         fun note(path: String, words: Set<String>) = FrameCandidates.Candidate(
-            path = RelativePath(value = path),
-            gist = "",
-            entries = emptyList(),
+            RelativePath(path),
+            "",
+            emptyList(),
             words = words
         )
 
         val deliveries = note(
-            path = "Entregas/Octubre.md",
-            words = setOf("entregas", "maiz")
+            "Entregas/Octubre.md",
+            setOf("entregas", "maiz")
         )
 
         val payments = note(
-            path = "Pagos/Octubre.md",
-            words = setOf("pagos", "socios")
+            "Pagos/Octubre.md",
+            setOf("pagos", "socios")
         )
 
         val fuel = note(
-            path = "Camioneta/Bitácora de combustible.md",
-            words = setOf("diesel", "litros")
+            "Camioneta/Bitácora de combustible.md",
+            setOf("diesel", "litros")
         )
 
         val shown = listOf(deliveries, payments, fuel)
 
-        val doyle = note(path = "People/Chris Doyle.md", words = setOf("nurse"))
+        val doyle = note("People/Chris Doyle.md", setOf("nurse"))
 
-        val okafor = note(path = "People/Chris Okafor.md", words = setOf("nurse"))
+        val okafor = note("People/Chris Okafor.md", setOf("nurse"))
 
         val minutes = note(
-            path = "Work/Meeting Notes.md",
-            words = setOf("note", "rota")
+            "Work/Meeting Notes.md",
+            setOf("note", "rota")
         )
 
         assertEquals(
-            expected = listOf(false, true, false),
-            actual = listOf(
+            listOf(false, true, false),
+            listOf(
                 FrameGroups.isElsewhere(
-                    task = "Chris's note",
-                    group = listOf(doyle, okafor),
-                    candidates = listOf(doyle, okafor, minutes)
+                    "Chris's note",
+                    listOf(doyle, okafor),
+                    listOf(doyle, okafor, minutes)
                 ),
                 FrameGroups.isElsewhere(
-                    task = "diésel en octubre",
-                    group = listOf(deliveries, payments),
-                    candidates = shown
+                    "diésel en octubre",
+                    listOf(deliveries, payments),
+                    shown
                 ),
                 FrameGroups.isElsewhere(
-                    task = "los pagos de octubre",
-                    group = listOf(deliveries, payments),
-                    candidates = shown
+                    "los pagos de octubre",
+                    listOf(deliveries, payments),
+                    shown
                 )
             )
         )
@@ -236,34 +236,34 @@ class FrameGroupsTest {
     @Test
     fun `the one note writing a full name the task writes is the one meant, and a single name tells none`() {
         fun book(path: String, words: Set<String>) = FrameCandidates.Candidate(
-            path = RelativePath(value = path),
-            gist = "",
-            entries = emptyList(),
+            RelativePath(path),
+            "",
+            emptyList(),
             words = words
         )
 
         val first = book(
-            path = "Classes/Period 1 Gradebook.md",
-            words = setOf("isabella", "march", "unit")
+            "Classes/Period 1 Gradebook.md",
+            setOf("isabella", "march", "unit")
         )
 
         val third = book(
-            path = "Classes/Period 3 Gradebook.md",
-            words = setOf("isabella", "cruz", "unit")
+            "Classes/Period 3 Gradebook.md",
+            setOf("isabella", "cruz", "unit")
         )
 
         val group = listOf(first, third)
 
         assertEquals(
-            expected = listOf(third, null),
-            actual = listOf(
+            listOf(third, null),
+            listOf(
                 FrameGroups.fullNamedOf(
-                    task = "Isabella Cruz got 76 on her retake, put it in the gradebook",
-                    group = group
+                    "Isabella Cruz got 76 on her retake, put it in the gradebook",
+                    group
                 ),
                 FrameGroups.fullNamedOf(
-                    task = "the March unit test is in the gradebook",
-                    group = group
+                    "the March unit test is in the gradebook",
+                    group
                 )
             )
         )
@@ -274,21 +274,21 @@ class FrameGroupsTest {
     // of her own note, missed the recommendation letters.
     @Test
     fun `the one note whose name writes the task's words is a set of one, not a person's alone`() {
-        val retreat = candidate(path = "Retreat/Blue Mountains Retreat.md")
-        val bookings = candidate(path = "Retreat/Bookings.md")
-        val ruth = candidate(path = "People/Ruth Abernathy.md")
-        val letters = candidate(path = "Applications/Recommendation Letters.md")
+        val retreat = candidate("Retreat/Blue Mountains Retreat.md")
+        val bookings = candidate("Retreat/Bookings.md")
+        val ruth = candidate("People/Ruth Abernathy.md")
+        val letters = candidate("Applications/Recommendation Letters.md")
 
         assertEquals(
-            expected = listOf(listOf(listOf(retreat)), emptyList()),
-            actual = listOf(
+            listOf(listOf(listOf(retreat)), emptyList()),
+            listOf(
                 FrameGroups.of(
-                    task = "the retreat",
-                    candidates = listOf(bookings, retreat)
+                    "the retreat",
+                    listOf(bookings, retreat)
                 ),
                 FrameGroups.of(
-                    task = "Dr. Abernathy's letter",
-                    candidates = listOf(ruth, letters)
+                    "Dr. Abernathy's letter",
+                    listOf(ruth, letters)
                 )
             )
         )
@@ -298,10 +298,10 @@ class FrameGroupsTest {
     @Test
     fun `a folder's word makes no set`() {
         assertEquals(
-            expected = listOf(listOf(home, work)),
-            actual = FrameGroups.of(
-                task = "how much of the books budget is still unspent?",
-                candidates = shown
+            listOf(listOf(home, work)),
+            FrameGroups.of(
+                "how much of the books budget is still unspent?",
+                shown
             )
         )
     }
@@ -309,19 +309,19 @@ class FrameGroupsTest {
     @Test
     fun `a word of one name or folder the task writes settles the set, and none leaves it to the notes`() {
         assertEquals(
-            expected = listOf(castro, work, null),
-            actual = listOf(
+            listOf(castro, work, null),
+            listOf(
                 FrameGroups.settledOf(
-                    task = "what is Laura Castro's email?",
-                    group = listOf(castro, mendez)
+                    "what is Laura Castro's email?",
+                    listOf(castro, mendez)
                 ),
                 FrameGroups.settledOf(
-                    task = "the work budget's total",
-                    group = listOf(home, work)
+                    "the work budget's total",
+                    listOf(home, work)
                 ),
                 FrameGroups.settledOf(
-                    task = "the budget's total",
-                    group = listOf(home, work)
+                    "the budget's total",
+                    listOf(home, work)
                 )
             )
         )
@@ -331,16 +331,16 @@ class FrameGroupsTest {
     @Test
     fun `a word another name writes in another form settles nothing`() {
         val lots = listOf(
-            candidate(path = "Finca/Renovación de lotes.md"),
-            candidate(path = "Cosecha/Lote El Higuerón.md"),
-            candidate(path = "Cosecha/Lote La Quebrada.md")
+            candidate("Finca/Renovación de lotes.md"),
+            candidate("Cosecha/Lote El Higuerón.md"),
+            candidate("Cosecha/Lote La Quebrada.md")
         )
 
         assertEquals(
-            expected = null,
-            actual = FrameGroups.settledOf(
-                task = "poné el status del lote como terminado",
-                group = lots
+            null,
+            FrameGroups.settledOf(
+                "poné el status del lote como terminado",
+                lots
             )
         )
     }
@@ -349,19 +349,19 @@ class FrameGroupsTest {
     // The frame alone, 2026-11-18: "pon Jaén 9 como reservado" was open between the flat and its visits.
     @Test
     fun `the one note whose whole name the task writes settles the set, and two do not`() {
-        val flat = candidate(path = "Pisos/Jaén 9.md")
-        val visits = candidate(path = "Visitas/Visitas Jaén 9.md")
+        val flat = candidate("Pisos/Jaén 9.md")
+        val visits = candidate("Visitas/Visitas Jaén 9.md")
 
         assertEquals(
-            expected = listOf(flat, null),
-            actual = listOf(
+            listOf(flat, null),
+            listOf(
                 FrameGroups.settledOf(
-                    task = "pon Jaén 9 como reservado",
-                    group = listOf(flat, visits)
+                    "pon Jaén 9 como reservado",
+                    listOf(flat, visits)
                 ),
                 FrameGroups.settledOf(
-                    task = "the budget 2026's total",
-                    group = listOf(home, work)
+                    "the budget 2026's total",
+                    listOf(home, work)
                 )
             )
         )
@@ -370,17 +370,17 @@ class FrameGroupsTest {
     @Test
     fun `a number of one name the task writes settles the set, and a number of none does not`() {
         val sprints = listOf(
-            candidate(path = "Projects/Sprint 46.md"),
-            candidate(path = "Projects/Sprint 47.md")
+            candidate("Projects/Sprint 46.md"),
+            candidate("Projects/Sprint 47.md")
         )
 
         assertEquals(
-            expected = listOf(sprints[1], null),
-            actual = listOf(
-                FrameGroups.settledOf(task = "rename sprint 47 to Sprint 47 beta", group = sprints),
+            listOf(sprints[1], null),
+            listOf(
+                FrameGroups.settledOf("rename sprint 47 to Sprint 47 beta", sprints),
                 FrameGroups.settledOf(
-                    task = "add a task to the sprint for 470 users",
-                    group = sprints
+                    "add a task to the sprint for 470 users",
+                    sprints
                 )
             )
         )
@@ -390,35 +390,35 @@ class FrameGroupsTest {
     @Test
     fun `the notes that write a task word no other writes are told apart, and none tells nothing`() {
         val herrera = FrameCandidates.Candidate(
-            path = RelativePath(value = "People/Tomás Herrera.md"),
-            gist = "",
-            entries = emptyList(),
+            RelativePath("People/Tomás Herrera.md"),
+            "",
+            emptyList(),
             words = setOf("tomas", "herrera", "japan", "phone")
         )
 
         val vargas = herrera.copy(
-            path = RelativePath(value = "People/Tomás Vargas.md"),
+            RelativePath("People/Tomás Vargas.md"),
             words = setOf("tomas", "vargas", "chess", "club", "phone")
         )
 
         assertEquals(
-            expected = listOf(listOf(vargas), emptyList(), emptyList()),
-            actual = listOf(
+            listOf(listOf(vargas), emptyList(), emptyList()),
+            listOf(
                 FrameGroups.toldOf(
-                    task = "the phone of Tomás from the chess club",
-                    which = "",
-                    group = listOf(herrera, vargas)
+                    "the phone of Tomás from the chess club",
+                    "",
+                    listOf(herrera, vargas)
                 ),
                 FrameGroups.toldOf(
-                    task = "Tomás's phone",
-                    which = "",
-                    group = listOf(herrera, vargas)
+                    "Tomás's phone",
+                    "",
+                    listOf(herrera, vargas)
                 ),
                 // What it quotes is what it writes: Japan tells no Tomás apart.
                 FrameGroups.toldOf(
-                    task = "add 'Japan photos' to Tomás's note",
-                    which = "",
-                    group = listOf(herrera, vargas)
+                    "add 'Japan photos' to Tomás's note",
+                    "",
+                    listOf(herrera, vargas)
                 )
             )
         )
@@ -428,21 +428,21 @@ class FrameGroupsTest {
     // "the team budget" between two whose first heading says which is the team's.
     @Test
     fun `a folder of three letters and a note's own title settle the set`() {
-        val lab = candidate(path = "Lab/Budget.md")
-        val travel = candidate(path = "Travel/Budget.md")
+        val lab = candidate("Lab/Budget.md")
+        val travel = candidate("Travel/Budget.md")
         val admin = candidate(path = "Admin/Budget.md").copy(title = "# Team budget 2026")
         val hiring = candidate(path = "Hiring/Budget.md").copy(title = "# Open roles")
 
         assertEquals(
-            expected = listOf(lab, admin),
-            actual = listOf(
+            listOf(lab, admin),
+            listOf(
                 FrameGroups.settledOf(
-                    task = "how much of my lab budget is paid?",
-                    group = listOf(lab, travel)
+                    "how much of my lab budget is paid?",
+                    listOf(lab, travel)
                 ),
                 FrameGroups.settledOf(
-                    task = "how much of the team budget is left?",
-                    group = listOf(admin, hiring)
+                    "how much of the team budget is left?",
+                    listOf(admin, hiring)
                 )
             )
         )

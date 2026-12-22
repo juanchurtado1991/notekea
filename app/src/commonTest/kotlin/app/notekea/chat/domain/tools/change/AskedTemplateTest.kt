@@ -20,63 +20,61 @@ class AskedTemplateTest {
     // What the tool says of the new note the model asked for with Templates/Meeting, for [task].
     private suspend fun saidFor(task: String, template: String = ""): String {
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf("Templates/Meeting.md", "Meetings/1-1 Ana.md").map { entry(path = it) },
-            task = task,
-            openNote = null,
+            VAULT,
+            listOf("Templates/Meeting.md", "Meetings/1-1 Ana.md").map { entry(it) },
+            task,
+            null,
             words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
         )
 
         return ChangeTools
             .createNote
             .run(
-                call = ToolCall(
-                    name = ChangeTools.createNote.name,
-                    arguments = mapOf("title" to "Reunión con Ana", "template" to "Templates/Meeting")
+                ToolCall(
+                    ChangeTools.createNote.name,
+                    mapOf("title" to "Reunión con Ana", "template" to "Templates/Meeting")
                 ),
-                context = context
-            )
-            .forModel
+                context
+            ).forModel
     }
 
     @Test
-    fun `a template of the vault the task asks for in other words is kept, never one it does not ask for`() =
-        runTest {
-            val asked = "crea una nota de reunión con Ana usando la plantilla de reuniones"
-            val unasked = "crea una nota vacía llamada Reunión semanal"
+    fun `a template of the vault the task asks for in other words is kept, never one it does not ask for`() = runTest {
+        val asked = "crea una nota de reunión con Ana usando la plantilla de reuniones"
+        val unasked = "crea una nota vacía llamada Reunión semanal"
 
-            val leftOut = "the template \"Templates/Meeting\""
+        val leftOut = "the template \"Templates/Meeting\""
 
-            assertEquals(
-                expected = listOf(false, true),
-                actual = listOf(
-                    saidFor(task = asked, template = "la plantilla de reuniones"),
-                    saidFor(task = unasked)
-                ).map {
-                    leftOut in it
-                }
-            )
-        }
+        assertEquals(
+            listOf(false, true),
+            listOf(
+                saidFor(asked, "la plantilla de reuniones"),
+                saidFor(unasked)
+            ).map {
+                leftOut in it
+            }
+        )
+    }
 
     // Suite3 9 (2026-12-16): "creala como nota en Meetings" made the meeting template, and kept none of the answer.
     @Test
     fun `an answer to keep is never made from a template, its text would be lost`() = runTest {
         val said = saidFor(
-            task = "creala como nota en Meetings${PastedText.KEPT}El lanzamiento es en noviembre.",
-            template = "Meetings"
+            "creala como nota en Meetings${PastedText.KEPT}El lanzamiento es en noviembre.",
+            "Meetings"
         )
 
-        assertTrue(actual = "the template \"Templates/Meeting\"" in said)
+        assertTrue("the template \"Templates/Meeting\"" in said)
     }
 
     // The review of 2026-12-16: a thanks under the request left out the template it names.
     @Test
     fun `a second line under the request leaves the template it names`() = runTest {
         val said = saidFor(
-            task = "crea una nota de reunión con Ana usando la plantilla de reuniones\n\ngracias!",
-            template = "Templates/Meeting"
+            "crea una nota de reunión con Ana usando la plantilla de reuniones\n\ngracias!",
+            "Templates/Meeting"
         )
 
-        assertTrue(actual = "Left out" !in said && "left out" !in said)
+        assertTrue("Left out" !in said && "left out" !in said)
     }
 }

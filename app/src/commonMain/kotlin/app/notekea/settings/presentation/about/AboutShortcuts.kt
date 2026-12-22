@@ -50,141 +50,141 @@ object AboutShortcuts {
     fun groups(conventions: PlatformConventions): List<AboutShortcutGroup> = with(conventions) {
         listOf(
             AboutShortcutGroup(
-                title = Res.string.about_group_notes,
-                shortcuts = listOf(
+                Res.string.about_group_notes,
+                listOf(
                     AboutShortcut(
-                        label = Res.string.about_shortcut_open_note,
-                        shortcut = quickSwitcherShortcut
+                        Res.string.about_shortcut_open_note,
+                        quickSwitcherShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_new_note,
-                        shortcut = newNoteShortcut
+                        Res.string.about_shortcut_new_note,
+                        newNoteShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_search_notes,
-                        shortcut = searchNotesShortcut
+                        Res.string.about_shortcut_search_notes,
+                        searchNotesShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_today,
-                        shortcut = todayShortcut
+                        Res.string.about_shortcut_today,
+                        todayShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_previous_day,
-                        shortcut = previousDayShortcut
+                        Res.string.about_shortcut_previous_day,
+                        previousDayShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_next_day,
-                        shortcut = nextDayShortcut
+                        Res.string.about_shortcut_next_day,
+                        nextDayShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_template,
-                        shortcut = templateShortcut
+                        Res.string.about_shortcut_template,
+                        templateShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_bookmark,
-                        shortcut = bookmarkShortcut
+                        Res.string.about_shortcut_bookmark,
+                        bookmarkShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_graph,
-                        shortcut = graphShortcut
+                        Res.string.about_shortcut_graph,
+                        graphShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_open_selected,
-                        shortcut = openSelectedShortcut
+                        Res.string.about_shortcut_open_selected,
+                        openSelectedShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_rename,
-                        shortcut = renameShortcut
+                        Res.string.about_shortcut_rename,
+                        renameShortcut
                     ),
                     AboutShortcut(
-                        label = Res.string.about_shortcut_delete,
-                        shortcut = deleteShortcut
+                        Res.string.about_shortcut_delete,
+                        deleteShortcut
                     )
                 )
             ),
-            writing(conventions = conventions),
-            workspace(conventions = conventions)
+            writing(conventions),
+            workspace(conventions)
         )
     }
 
     private fun writing(conventions: PlatformConventions) = with(conventions) {
         AboutShortcutGroup(
-            title = Res.string.about_group_writing,
-            shortcuts = listOf(
+            Res.string.about_group_writing,
+            listOf(
                 AboutShortcut(
-                    label = Res.string.about_shortcut_source,
-                    shortcut = toggleSourceShortcut
+                    Res.string.about_shortcut_source,
+                    toggleSourceShortcut
                 ),
-                AboutShortcut(label = Res.string.about_shortcut_find, shortcut = findShortcut),
-                AboutShortcut(label = Res.string.about_shortcut_bold, shortcut = boldShortcut),
-                AboutShortcut(label = Res.string.about_shortcut_italic, shortcut = italicShortcut),
+                AboutShortcut(Res.string.about_shortcut_find, findShortcut),
+                AboutShortcut(Res.string.about_shortcut_bold, boldShortcut),
+                AboutShortcut(Res.string.about_shortcut_italic, italicShortcut),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_note_link,
-                    shortcut = noteLinkShortcut
-                ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_web_link,
-                    shortcut = webLinkShortcut
+                    Res.string.about_shortcut_note_link,
+                    noteLinkShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_task,
-                    shortcut = toggleTaskShortcut
+                    Res.string.about_shortcut_web_link,
+                    webLinkShortcut
                 ),
-                AboutShortcut(label = Res.string.about_shortcut_save, shortcut = saveShortcut)
+                AboutShortcut(
+                    Res.string.about_shortcut_task,
+                    toggleTaskShortcut
+                ),
+                AboutShortcut(Res.string.about_shortcut_save, saveShortcut)
             )
         )
     }
 
     private fun workspace(conventions: PlatformConventions) = with(conventions) {
         AboutShortcutGroup(
-            title = Res.string.about_group_workspace,
-            shortcuts = listOf(
+            Res.string.about_group_workspace,
+            listOf(
                 AboutShortcut(
-                    label = Res.string.about_shortcut_sidebar,
-                    shortcut = toggleSidebarShortcut
+                    Res.string.about_shortcut_sidebar,
+                    toggleSidebarShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_side_panel,
-                    shortcut = toggleSidePanelShortcut
+                    Res.string.about_shortcut_side_panel,
+                    toggleSidePanelShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_outline,
-                    shortcut = outlineShortcut
+                    Res.string.about_shortcut_outline,
+                    outlineShortcut
                 ),
-                AboutShortcut(label = Res.string.about_shortcut_chat, shortcut = chatShortcut),
+                AboutShortcut(Res.string.about_shortcut_chat, chatShortcut),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_close_tab,
-                    shortcut = closeTabShortcut
-                ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_close_window,
-                    shortcut = closeWindowShortcut
-                ),
-                AboutShortcut(label = Res.string.about_shortcut_quit, shortcut = quitShortcut),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_next_tab,
-                    shortcut = nextTabShortcut
+                    Res.string.about_shortcut_close_tab,
+                    closeTabShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_previous_tab,
-                    shortcut = previousTabShortcut
+                    Res.string.about_shortcut_close_window,
+                    closeWindowShortcut
+                ),
+                AboutShortcut(Res.string.about_shortcut_quit, quitShortcut),
+                AboutShortcut(
+                    Res.string.about_shortcut_next_tab,
+                    nextTabShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_split,
-                    shortcut = splitRightShortcut
+                    Res.string.about_shortcut_previous_tab,
+                    previousTabShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_settings,
-                    shortcut = settingsShortcut
-                ),
-                AboutShortcut(label = Res.string.about_shortcut_zoom_in, shortcut = zoomInShortcut),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_zoom_out,
-                    shortcut = zoomOutShortcut
+                    Res.string.about_shortcut_split,
+                    splitRightShortcut
                 ),
                 AboutShortcut(
-                    label = Res.string.about_shortcut_zoom_reset,
-                    shortcut = zoomResetShortcut
+                    Res.string.about_shortcut_settings,
+                    settingsShortcut
+                ),
+                AboutShortcut(Res.string.about_shortcut_zoom_in, zoomInShortcut),
+                AboutShortcut(
+                    Res.string.about_shortcut_zoom_out,
+                    zoomOutShortcut
+                ),
+                AboutShortcut(
+                    Res.string.about_shortcut_zoom_reset,
+                    zoomResetShortcut
                 )
             )
         )

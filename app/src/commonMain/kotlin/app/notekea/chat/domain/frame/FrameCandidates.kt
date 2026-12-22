@@ -41,19 +41,19 @@ internal object FrameCandidates {
         keys: Map<RelativePath, List<String>> = emptyMap()
     ): List<Candidate> = paths.map { path ->
         val text = texts[path].orEmpty()
-        val entries = NoteEntries.of(text = text)
+        val entries = NoteEntries.of(text)
 
         Candidate(
-            path = path,
-            gist = gistOf(text = text),
-            entries = entriesOf(task = task, entries = entries),
-            lines = linesOf(task = task, text = text),
-            words = FrameWords.of(text = text) + FrameWords.shortOf(text = text),
-            title = text.lineSequence().firstOrNull(::isTitle).orEmpty(),
-            properties = keys[path].orEmpty().flatMapTo(destination = mutableSetOf()) {
-                FrameWords.of(text = it) + FrameWords.shortOf(text = it)
+            path,
+            gistOf(text),
+            entriesOf(task, entries),
+            linesOf(task, text),
+            FrameWords.of(text = text) + FrameWords.shortOf(text),
+            text.lineSequence().firstOrNull(::isTitle).orEmpty(),
+            keys[path].orEmpty().flatMapTo(mutableSetOf()) {
+                FrameWords.of(text = it) + FrameWords.shortOf(it)
             },
-            headings = entries.associate {
+            entries.associate {
                 it.shown to it.heading
             }
         )
@@ -63,13 +63,13 @@ internal object FrameCandidates {
     fun optionOf(candidate: Candidate): String {
         val path = candidate.path.bare()
 
-        val title = LineMarks.of(line = candidate.title).headingTitle
+        val title = LineMarks.of(candidate.title).headingTitle
 
-        val named = FrameWords.of(text = candidate.path.nameWithoutExtension)
+        val named = FrameWords.of(candidate.path.nameWithoutExtension)
 
         // Personal/Mantenimiento and Taller/Mantenimiento tell no one which is the van's.
         val says = FrameWords.of(text = title).any { word ->
-            named.none { FrameWords.isSame(one = it, other = word) }
+            named.none { FrameWords.isSame(it, word) }
         }
 
         return if (says) "$path ($title)" else path
@@ -77,18 +77,17 @@ internal object FrameCandidates {
 
     // The lines of [text] that write a word of [task], headings left out: what tells a note apart from its namesake.
     private fun linesOf(task: String, text: String): List<String> {
-        val words = FrameWords.of(text = task)
+        val words = FrameWords.of(task)
 
         return text
             .lineSequence()
             .map { it.trim() }
             .filter {
                 it.isNotEmpty() &&
-                    !LineMarks.of(line = it).isHeadingOrTag &&
-                    touches(line = it, words = words)
-            }
-            .map { it.take(n = ENTRY) }
-            .take(n = MOST_LINES)
+                    !LineMarks.of(it).isHeadingOrTag &&
+                    touches(it, words)
+            }.map { it.take(ENTRY) }
+            .take(MOST_LINES)
             .toList()
     }
 
@@ -99,7 +98,7 @@ internal object FrameCandidates {
         found: List<RelativePath>,
         first: List<RelativePath>
     ): List<RelativePath> {
-        val words = FrameWords.of(text = task)
+        val words = FrameWords.of(task)
 
         val markdown = notes
             .map { it.file.path }
@@ -110,7 +109,7 @@ internal object FrameCandidates {
             val title = path.bare()
 
             FrameWords.of(text = title).any { word ->
-                words.any { FrameWords.isSame(one = it, other = word) }
+                words.any { FrameWords.isSame(it, word) }
             }
         }
 
@@ -124,22 +123,21 @@ internal object FrameCandidates {
 
         val (byName, byWord) = named.partition { path ->
             FrameWords.of(text = path.nameWithoutExtension).any { word ->
-                names.any { FrameWords.isSame(one = it, other = word) }
+                names.any { FrameWords.isSame(it, word) }
             }
         }
 
         val picked = (first + byName + byWord + found)
             .filter {
                 it in markdown
-            }
-            .distinct()
-            .take(n = MOST)
+            }.distinct()
+            .take(MOST)
 
         val namesakes = picked.flatMap { path ->
             markdown.filter {
                 val isNamesake = it.nameWithoutExtension.equals(
-                    other = path.nameWithoutExtension,
-                    ignoreCase = true
+                    path.nameWithoutExtension,
+                    true
                 )
 
                 it != path && isNamesake
@@ -148,7 +146,7 @@ internal object FrameCandidates {
 
         // The namesakes come after the notes picked, past their limit: the choice between them is the one the frame
         // must see.
-        return (picked + namesakes).distinct().take(n = MOST + NAMESAKES)
+        return (picked + namesakes).distinct().take(MOST + NAMESAKES)
     }
 
     // A heading of the first level at a line's start: the note's title.
@@ -164,11 +162,10 @@ internal object FrameCandidates {
         .map { it.trim() }
         .firstOrNull {
             it.isNotEmpty() &&
-                !LineMarks.of(line = it).isHeadingOrTag &&
-                !MarkdownSyntax.RULE_LINE.matches(input = it)
-        }
-        .orEmpty()
-        .take(n = GIST)
+                !LineMarks.of(it).isHeadingOrTag &&
+                !MarkdownSyntax.RULE_LINE.matches(it)
+        }.orEmpty()
+        .take(GIST)
 
     /**
      * The [entries] of a note, its lists, task lists and tables, that the task's words touch: by a word of their own,
@@ -176,7 +173,7 @@ internal object FrameCandidates {
      * entry when fewer than two are touched.
      */
     fun entriesOf(task: String, entries: List<NoteEntries.Entry>): List<String> {
-        val words = FrameWords.of(text = task)
+        val words = FrameWords.of(task)
         if (words.isEmpty()) return emptyList()
 
         // An entry that writes a code of the task, letters with digits, is touched first: "change B-05 severity to
@@ -208,7 +205,7 @@ internal object FrameCandidates {
             .ifEmpty { every }
             .map { it.shown }
             .distinct()
-            .take(n = MOST_ENTRIES)
+            .take(MOST_ENTRIES)
     }
 
     /** The entries of [text] that write one of [words]. */
@@ -217,13 +214,13 @@ internal object FrameCandidates {
         .filter { touches(it.line, words) }
         .map { it.shown }
         .distinct()
-        .take(n = MOST_ENTRIES)
+        .take(MOST_ENTRIES)
 
     private fun touches(
         line: String,
         words: Set<String>
     ): Boolean = FrameWords.of(text = line).any { word ->
-        words.any { FrameWords.isSame(one = it, other = word) }
+        words.any { FrameWords.isSame(it, word) }
     }
 
     private const val MOST = 10

@@ -36,9 +36,9 @@ class ClipEndsTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
 
     private val page = SourcePage(
-        url = "https://x.org/docs/store",
-        about = "Set up a store",
-        section = "Web sources/Docs.md"
+        "https://x.org/docs/store",
+        "Set up a store",
+        "Web sources/Docs.md"
     )
 
     private val sites = object : SourceSites {
@@ -59,8 +59,8 @@ class ClipEndsTest : ViewModelTestBase() {
 
             return pages.map {
                 ClippedPage(
-                    path = RelativePath(value = "Web sources/Docs/Store.md"),
-                    text = "A store needs the shop plugin."
+                    RelativePath("Web sources/Docs/Store.md"),
+                    "A store needs the shop plugin."
                 )
             }
         }
@@ -79,9 +79,9 @@ class ClipEndsTest : ViewModelTestBase() {
             val isFromPages = "shop plugin" in messages.last().text
 
             when {
-                asked.startsWith(prefix = ROUTER) -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"NOT_FOUND"}"""
-                isFromPages && failsOnPages -> throw LlmException(error = LlmError.EngineFailed)
+                asked.startsWith(ROUTER) -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"NOT_FOUND"}"""
+                isFromPages && failsOnPages -> throw LlmException(LlmError.EngineFailed)
                 isFromPages -> "Install the **shop plugin**."
                 else -> "NOT_FOUND"
             }
@@ -93,11 +93,11 @@ class ClipEndsTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             failsOnPages = true
             val viewModel = withSites()
-            val clipped = clipped(viewModel = viewModel)
+            val clipped = clipped(viewModel)
 
             assertEquals(
-                expected = TurnOutcome.FAILED to ChatError.Model(error = LlmError.EngineFailed),
-                actual = clipped.outcome to clipped.error
+                TurnOutcome.FAILED to ChatError.Model(LlmError.EngineFailed),
+                clipped.outcome to clipped.error
             )
         }
 
@@ -106,63 +106,68 @@ class ClipEndsTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             failsOnPages = true
             val viewModel = withSites()
-            clipped(viewModel = viewModel)
+            clipped(viewModel)
 
             assertEquals(
-                expected = ModelReadiness.of(error = LlmError.EngineFailed),
-                actual = viewModel.state.value.model
+                ModelReadiness.of(LlmError.EngineFailed),
+                viewModel.state.value.model
             )
         }
 
     @Test
-    fun `a clip stopped before it answered keeps its pages, which clip again`() =
-        runTest(testDispatcher) {
-            val viewModel = withSites()
-            held = CompletableDeferred()
-            clipped(viewModel = viewModel)
-            send(viewModel, ChatIntent.OnStop)
-            val stopped = viewModel.state.value.entries.last()
-            held = null
-            send(viewModel, ChatIntent.OnSiteClip(id = stopped.id))
+    fun `a clip stopped before it answered keeps its pages, which clip again`() = runTest(testDispatcher) {
+        val viewModel = withSites()
+        held = CompletableDeferred()
+        clipped(viewModel)
+        send(viewModel, ChatIntent.OnStop)
+        val stopped = viewModel.state.value.entries
+            .last()
+        held = null
+        send(viewModel, ChatIntent.OnSiteClip(stopped.id))
 
-            assertEquals(
-                expected = listOf<Any?>(TurnOutcome.STOPPED, listOf(page), TurnOutcome.ANSWERED),
-                actual = listOf(
-                    stopped.outcome,
-                    stopped.sitePages,
-                    viewModel.state.value.entries.last().outcome
-                )
+        assertEquals(
+            listOf<Any?>(TurnOutcome.STOPPED, listOf(page), TurnOutcome.ANSWERED),
+            listOf(
+                stopped.outcome,
+                stopped.sitePages,
+                viewModel.state.value.entries
+                    .last()
+                    .outcome
             )
-        }
+        )
+    }
 
     // A turn not found, its site's pages listed, and the ones ticked clipped.
     private fun TestScope.clipped(viewModel: ChatViewModel): ChatEntry {
-        send(viewModel, ChatIntent.OnQuestionChange(text = "how do I open a store?"))
+        send(viewModel, ChatIntent.OnQuestionChange("how do I open a store?"))
         send(viewModel, ChatIntent.OnSend)
-        val id = viewModel.state.value.entries.last().id
-        send(viewModel, ChatIntent.OnSiteSearch(id = id))
-        send(viewModel, ChatIntent.OnSiteClip(id = id))
-        return viewModel.state.value.entries.last()
+        val id = viewModel.state.value.entries
+            .last()
+            .id
+        send(viewModel, ChatIntent.OnSiteSearch(id))
+        send(viewModel, ChatIntent.OnSiteClip(id))
+        return viewModel.state.value.entries
+            .last()
     }
 
     private fun TestScope.send(viewModel: ChatViewModel, intent: ChatIntent) {
-        viewModel.onIntent(intent = intent)
+        viewModel.onIntent(intent)
         advanceUntilIdle()
     }
 
     private fun TestScope.withSites(): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
             sourceSites = sites
         )
 
-        send(viewModel, ChatIntent.OnIndexChange(isReady = true))
+        send(viewModel, ChatIntent.OnIndexChange(true))
         return viewModel
     }
 

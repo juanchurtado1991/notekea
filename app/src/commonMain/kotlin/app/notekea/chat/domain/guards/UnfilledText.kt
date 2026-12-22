@@ -16,23 +16,22 @@ internal object UnfilledText {
         if (call.name !in ADDING) return null
 
         val slot = Placeholders.slotIn(
-            text = call.text(name = ActionField.TEXT.written),
+            call.text(ActionField.TEXT.written),
             // What the loop said of it, this check's own word first, writes the slot and is no source of it.
-            sources = state
+            state
                 .found
                 .filter { it.isResult }
                 .map { it.text } + state.task
         ) ?: return null
 
         // Words left to be filled may be what is asked for.
-        val blanks = state.turn.wordsFor(question = WordsQuestions.BLANKS)
-        val isHeld = if (blanks == null) state.told.add(element = slot) else blanks.isEmpty()
+        val blanks = state.turn.wordsFor(WordsQuestions.BLANKS)
+        val isHeld = if (blanks == null) state.told.add(slot) else blanks.isEmpty()
         if (!isHeld) return null
 
         return "(Not done: the text leaves $slot to be filled, which nothing read says. Write what was found in " +
             "its place, or leave it out.)"
     }
 
-    private val ADDING =
-        setOf(ChangeTools.append.name, ChangeTools.addTask.name, ChangeTools.changeLine.name)
+    private val ADDING = setOf(ChangeTools.append.name, ChangeTools.addTask.name, ChangeTools.changeLine.name)
 }

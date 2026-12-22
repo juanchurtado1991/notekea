@@ -28,44 +28,43 @@ internal class StudiedText private constructor(
          * the fact of what the note is about it is, not a line about the note itself.
          */
         fun of(text: String, subject: String? = null): StudiedText {
-            val written = WholeLines.of(lines = text.lines())
-            val own = OwnProperties.of(lines = written)
-            val properties = 1 until OwnProperties.endOf(lines = written)
+            val written = WholeLines.of(text.lines())
+            val own = OwnProperties.of(written)
+            val properties = 1 until OwnProperties.endOf(written)
             val fences = FenceTracker()
 
             // A code block's lines are kept as they are, none a card's: "# install" in a script is no heading.
             val kept = written
                 .mapIndexed { index, line ->
                     KeptLine(
-                        text = line,
-                        isCode = fences.read(text = line),
-                        isProperty = subject != null && index in properties
+                        line,
+                        fences.read(line),
+                        subject != null && index in properties
                     )
-                }
-                .filterIndexed { index, line ->
-                    index !in own && (line.isCode || !isLeftOut(line = line.text))
+                }.filterIndexed { index, line ->
+                    index !in own && (line.isCode || !isLeftOut(line.text))
                 }
 
-            val tables = TableLines.of(lines = kept.map { it.text })
+            val tables = TableLines.of(kept.map { it.text })
             val lines = mutableMapOf<Int, StudiedLine>()
             var headings = emptyList<Heading>()
             val facts = mutableListOf<Int>()
 
             val numbered = kept.mapIndexed { index, keptLine ->
                 val line = keptLine.text
-                if (!keptLine.isCode) headings = headingsAt(line = line, above = headings)
+                if (!keptLine.isCode) headings = headingsAt(line, headings)
                 val isRead = !keptLine.isCode && index !in tables.heads
-                val sentences = if (isRead) sentencesOf(line = line) else emptyList()
+                val sentences = if (isRead) sentencesOf(line) else emptyList()
                 val row = tables.rows[index] ?: line
                 val shown = row.trim()
 
                 val read = StudiedLine(
-                    shown = shown,
-                    headings = headings.map { it.title },
-                    sentences = sentences
+                    shown,
+                    headings.map { it.title },
+                    sentences
                 )
 
-                val isFactStudied = keptLine.isProperty && isFact(line = line)
+                val isFactStudied = keptLine.isProperty && isFact(line)
                 val named = if (keptLine.isProperty) "$subject, $row" else row
 
                 if (sentences.isNotEmpty()) lines[lines.size + 1] = read
@@ -74,15 +73,15 @@ internal class StudiedText private constructor(
             }
 
             val parallel = ParallelSections.of(
-                read = lines.values.map {
+                lines.values.map {
                     it.headings to it.shown
                 }
             )
 
             return StudiedText(
-                text = numbered.joinToString(separator = "\n"),
-                lines = lines.mapValues { (_, read) -> read.among(parallel = parallel) },
-                properties = facts
+                numbered.joinToString("\n"),
+                lines.mapValues { (_, read) -> read.among(parallel) },
+                facts
             )
         }
 
@@ -90,16 +89,16 @@ internal class StudiedText private constructor(
         // under its name, a time, a long number or an id, a link or an address alone, a yes or no, nor a class the
         // note is shown with.
         private fun isFact(line: String): Boolean {
-            val match = PropertyKeys.LINE.matchEntire(input = line.trim()) ?: return false
+            val match = PropertyKeys.LINE.matchEntire(line.trim()) ?: return false
             val (name, value) = match.destructured
-            val isShown = name.lowercase().startsWith(prefix = "cssclass")
+            val isShown = name.lowercase().startsWith("cssclass")
             // Obsidian writes a property's links quoted, and a list of them in brackets.
-            val unlinked = MarkdownPatterns.LINK.replace(input = value, replacement = "")
-            val said = CardPatterns.ADDRESS.replace(input = unlinked, replacement = "")
-            val isLinkAlone = LIST_MARKS.matches(input = said)
-            val isFlag = CardPatterns.isFlag(value = value)
-            val isTime = TIME.containsMatchIn(input = value)
-            val isSaid = WORD.containsMatchIn(input = said) || NUMBER.matches(input = value.trim())
+            val unlinked = MarkdownPatterns.LINK.replace(value, "")
+            val said = CardPatterns.ADDRESS.replace(unlinked, "")
+            val isLinkAlone = LIST_MARKS.matches(said)
+            val isFlag = CardPatterns.isFlag(value)
+            val isTime = TIME.containsMatchIn(value)
+            val isSaid = WORD.containsMatchIn(said) || NUMBER.matches(value.trim())
 
             val isJunk =
                 isShown ||
@@ -126,21 +125,21 @@ internal class StudiedText private constructor(
         // The headings [line] is under: with itself when it is a heading, after those [above] it of a higher level
         // ("# A", "### B", "### C" puts C under A, not under B).
         private fun headingsAt(line: String, above: List<Heading>): List<Heading> {
-            val marks = LineMarks.of(line = line)
+            val marks = LineMarks.of(line)
             if (!marks.isSectionHeading) return above
             val higher = above.filter { it.level < marks.headingLevel }
-            return higher + Heading(level = marks.headingLevel, title = marks.headingTitle)
+            return higher + Heading(marks.headingLevel, marks.headingTitle)
         }
 
         // A line nobody studies: a card already, a task, a line that starts with a date, links and nothing else (an
         // index's way to other notes), a template's blank to fill in ("[IMPORTE] euros").
         private fun isLeftOut(line: String): Boolean {
-            val isCard = CardFormat.isCardLine(line = line)
+            val isCard = CardFormat.isCardLine(line)
             val isTask = TASKS.markerIn(line = line, lineStart = 0) != null
-            val said = LineMarks.of(line = line).text
-            val isDated = DATED.containsMatchIn(input = said)
-            val isIndex = LINKS_ALONE.matches(input = said)
-            val isBlank = BLANK.containsMatchIn(input = line)
+            val said = LineMarks.of(line).text
+            val isDated = DATED.containsMatchIn(said)
+            val isIndex = LINKS_ALONE.matches(said)
+            val isBlank = BLANK.containsMatchIn(line)
 
             return isCard ||
                 isTask ||
@@ -153,42 +152,41 @@ internal class StudiedText private constructor(
         // be found in the note again; a line of short pieces only ("Dr. Paz. Sala 2. 9:00.") is one, and a short
         // fact by its name whole ("servings: 6").
         private fun sentencesOf(line: String): List<String> {
-            val marks = LineMarks.of(line = line)
+            val marks = LineMarks.of(line)
             if (marks.isSectionHeading) return emptyList()
 
-            val written = TableRow.withoutEdges(line = marks.text)
+            val written = TableRow.withoutEdges(marks.text)
 
             return written
                 .split(SENTENCE_END)
                 .filter(CardFormat::isSentence)
                 .ifEmpty {
                     listOf(written).filter { whole ->
-                        CardFormat.isSentence(text = whole) || CardFormat.isNamedFact(text = whole)
+                        CardFormat.isSentence(whole) || CardFormat.isNamedFact(whole)
                     }
                 }
         }
 
         // A word that says something: two letters or more, not a piece of a code ("A1", "x2").
-        private val WORD = Regex(pattern = "(?<![\\p{L}\\p{N}])\\p{L}{2,}(?![\\p{L}\\p{N}])")
-        private val NUMBER = Regex(pattern = "\\d{1,4}(?:[.,]\\d+)?")
-        private val TIME = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}|\\d{1,2}:\\d{2}")
-        private val LIST_MARKS = Regex(pattern = "[\\s\"',\\[\\]]*")
+        private val WORD = Regex("(?<![\\p{L}\\p{N}])\\p{L}{2,}(?![\\p{L}\\p{N}])")
+        private val NUMBER = Regex("\\d{1,4}(?:[.,]\\d+)?")
+        private val TIME = Regex("\\d{4}-\\d{2}-\\d{2}|\\d{1,2}:\\d{2}")
+        private val LIST_MARKS = Regex("[\\s\"',\\[\\]]*")
         private val TASKS = TaskFinder()
-        private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
+        private val SENTENCE_END = Regex("(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
 
         // A line of links and what joins them, past its marks (LineMarks): "- [[Outline]]",
         // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |"; an image or embed alone too.
-        private val LINKS_ALONE = MarkdownPatterns.linksAlone(joiner = "[\\s·,;|/–—-]|→")
+        private val LINKS_ALONE = MarkdownPatterns.linksAlone("[\\s·,;|/–—-]|→")
 
         // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
         // "[NOMBRE DEL INQUILINO]", "{{date}}"; a link and a task's box are no blank.
         private val BLANK = Regex(
-            pattern = "(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}"
+            "(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}"
         )
 
         // A date where a line's text starts, past its marks (LineMarks) and what emphasises or links it:
         // "- 2026-11-02 — ice: $370", "| 02/11/2026 | water | $57 |", "- **2026-11-02**: …", "- [[2026-11-02]] …".
-        private val DATED =
-            Regex(pattern = "^[*_\\[]*(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)")
+        private val DATED = Regex("^[*_\\[]*(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4})(?!\\d)")
     }
 }

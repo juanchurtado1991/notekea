@@ -5,19 +5,19 @@ package app.notekea.core.domain.markdown
  * written type, ignoring letter case; an unknown type is a [NOTE], so it never shows as broken text.
  */
 enum class CalloutKind(val aliases: List<String>) {
-    NOTE(aliases = emptyList()),
-    ABSTRACT(aliases = listOf("summary", "tldr")),
-    INFO(aliases = emptyList()),
-    TODO(aliases = emptyList()),
-    TIP(aliases = listOf("hint", "important")),
-    SUCCESS(aliases = listOf("check", "done")),
-    QUESTION(aliases = listOf("help", "faq")),
-    WARNING(aliases = listOf("caution", "attention")),
-    FAILURE(aliases = listOf("fail", "missing")),
-    DANGER(aliases = listOf("error")),
-    BUG(aliases = emptyList()),
-    EXAMPLE(aliases = emptyList()),
-    QUOTE(aliases = listOf("cite"));
+    NOTE(emptyList()),
+    ABSTRACT(listOf("summary", "tldr")),
+    INFO(emptyList()),
+    TODO(emptyList()),
+    TIP(listOf("hint", "important")),
+    SUCCESS(listOf("check", "done")),
+    QUESTION(listOf("help", "faq")),
+    WARNING(listOf("caution", "attention")),
+    FAILURE(listOf("fail", "missing")),
+    DANGER(listOf("error")),
+    BUG(emptyList()),
+    EXAMPLE(emptyList()),
+    QUOTE(listOf("cite"));
 
     companion object {
         fun of(type: String): CalloutKind {

@@ -16,50 +16,50 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class WindowBoundsViewModelTest : ViewModelTestBase() {
     private val store = SettingsWindowBoundsStore(
-        settings = MapSettings(),
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        MapSettings(),
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
     fun `a window never kept has no bounds, and one moved is kept for the next run`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val firstRun = store.bounds()
-        val viewModel = WindowBoundsViewModel(windowBoundsStore = store)
+        val viewModel = WindowBoundsViewModel(store)
 
-        viewModel.onIntent(intent = WindowBoundsIntent.OnFloating(bounds = BOUNDS))
+        viewModel.onIntent(WindowBoundsIntent.OnFloating(BOUNDS))
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(null, BOUNDS),
-            actual = listOf(firstRun, store.bounds())
+            listOf(null, BOUNDS),
+            listOf(firstRun, store.bounds())
         )
     }
 
     @Test
-    fun `a maximized window keeps the size it goes back to`() = runTest(context = testDispatcher) {
-        store.save(bounds = BOUNDS)
-        val viewModel = WindowBoundsViewModel(windowBoundsStore = store)
+    fun `a maximized window keeps the size it goes back to`() = runTest(testDispatcher) {
+        store.save(BOUNDS)
+        val viewModel = WindowBoundsViewModel(store)
         advanceUntilIdle()
 
-        viewModel.onIntent(intent = WindowBoundsIntent.OnMaximized)
+        viewModel.onIntent(WindowBoundsIntent.OnMaximized)
         advanceUntilIdle()
 
         assertEquals(
-            expected = BOUNDS.copy(isMaximized = true),
-            actual = store.bounds()
+            BOUNDS.copy(isMaximized = true),
+            store.bounds()
         )
     }
 
     @Test
     fun `a window that cannot be kept stays as it is, without an error`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        val viewModel = WindowBoundsViewModel(windowBoundsStore = FailingStore())
+        val viewModel = WindowBoundsViewModel(FailingStore())
         advanceUntilIdle()
-        viewModel.onIntent(intent = WindowBoundsIntent.OnFloating(bounds = BOUNDS))
+        viewModel.onIntent(WindowBoundsIntent.OnFloating(BOUNDS))
         advanceUntilIdle()
-        assertEquals(expected = BOUNDS, actual = viewModel.state.value.bounds)
+        assertEquals(BOUNDS, viewModel.state.value.bounds)
     }
 
     private class FailingStore : WindowBoundsStore {
@@ -71,8 +71,8 @@ class WindowBoundsViewModelTest : ViewModelTestBase() {
     private companion object {
         const val MESSAGE = "The settings file is read-only"
         val BOUNDS = WindowBounds(
-            widthDp = 900,
-            heightDp = 700,
+            900,
+            700,
             xDp = null,
             yDp = null,
             isMaximized = false

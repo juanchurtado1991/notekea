@@ -6,62 +6,69 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindVetClinicChanges {
     val all = listOf(
         change(
-            task = "add a task to vaccine stock to reorder canine influenza",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("Vaccine Stock", "canine influenza")
+            "add a task to vaccine stock to reorder canine influenza",
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("Vaccine Stock", "canine influenza")
         ),
         change(
-            task = "set Rook's weight to 5.2 kg",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("Rook", "5.2")
+            "set Rook's weight to 5.2 kg",
+            Kind.DOCUMENT,
+            listOf("read", "set_property", "propose"),
+            listOf("Rook", "5.2")
         ),
         change(
-            task = "tag Clover's note #exotic",
-            kind = Kind.DOCUMENT,
-            tools = listOf("add_tag", "propose"),
-            holds = listOf("Clover", "exotic")
+            "tag Clover's note #exotic",
+            Kind.DOCUMENT,
+            listOf("add_tag", "propose"),
+            listOf("Clover", "exotic")
         ),
         change(
-            task = "add to my nov 9 journal that the autoclave passed its spore test",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "append", "propose"),
-            holds = listOf("2026-11-09", "spore test")
+            "add to my nov 9 journal that the autoclave passed its spore test",
+            Kind.DOCUMENT,
+            listOf("read", "append", "propose"),
+            listOf("2026-11-09", "spore test")
         ),
         change(
-            task = "make a note called Unpaid Invoices listing who owes me what",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "write_note", "propose"),
-            holds = listOf(
-                "Unpaid Invoices", "Dana Pruitt", "Dana Whitcomb", "Ellis Thibault", "Marta Ashby",
-                "415", "128", "74", "187"
+            "make a note called Unpaid Invoices listing who owes me what",
+            Kind.DOCUMENT,
+            listOf("read", "write_note", "propose"),
+            listOf(
+                "Unpaid Invoices",
+                "Dana Pruitt",
+                "Dana Whitcomb",
+                "Ellis Thibault",
+                "Marta Ashby",
+                "415",
+                "128",
+                "74",
+                "187"
             ),
             lacks = listOf("Victor Delacroix", "Ruth Hollins")
         ),
         change(
-            task = "move my reading list into the Conference folder",
-            kind = Kind.DOCUMENT,
-            tools = listOf("move", "propose"),
-            holds = listOf("Reading List", "Conference")
+            "move my reading list into the Conference folder",
+            Kind.DOCUMENT,
+            listOf("move", "propose"),
+            listOf("Reading List", "Conference")
         ),
         change(
-            task = "rename Payroll October to Payroll 2026-10",
-            kind = Kind.DOCUMENT,
-            tools = listOf("rename", "propose"),
-            holds = listOf("Payroll 2026-10")
+            "rename Payroll October to Payroll 2026-10",
+            Kind.DOCUMENT,
+            listOf("rename", "propose"),
+            listOf("Payroll 2026-10")
         ),
         change(
-            task = "move Biscuit's dental surgery to 2026-11-24",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Surgeries", "Biscuit", "2026-11-24")
+            "move Biscuit's dental surgery to 2026-11-24",
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Surgeries", "Biscuit", "2026-11-24")
         ),
         change(
-            task = "tag every owner with an unpaid invoice #overdue",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "add_tag", "add_tag", "add_tag", "add_tag", "propose"),
-            holds = listOf(
+            "tag every owner with an unpaid invoice #overdue",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "add_tag", "add_tag", "add_tag", "add_tag", "propose"),
+            listOf(
                 "Dana Pruitt",
                 "Dana Whitcomb",
                 "Ellis Thibault",
@@ -71,10 +78,10 @@ internal object BlindVetClinicChanges {
             lacks = listOf("Ruth Hollins", "Victor Delacroix")
         ),
         change(
-            task = "tag every patient whose rabies is due before the end of the year #rabies-due",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "add_tag", "add_tag", "add_tag", "propose"),
-            holds = listOf("Max Hollins", "Biscuit", "Rook", "rabies-due"),
+            "tag every patient whose rabies is due before the end of the year #rabies-due",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "add_tag", "add_tag", "add_tag", "propose"),
+            listOf("Max Hollins", "Biscuit", "Rook", "rabies-due"),
             lacks = listOf("Max Thibault", "Pepper")
         )
     )

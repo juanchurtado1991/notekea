@@ -30,24 +30,23 @@ internal class EditorNoteInfo(
      */
     suspend fun read(body: String) {
         val note = host.state.value.notePath ?: return
-        val outline = outlineFinder.headings(text = body)
+        val outline = outlineFinder.headings(body)
         val properties = host.state.value.propertiesSource
 
-        val isDeck =
-            StudyDeck.isTagged(text = FrontmatterBlocks.headerOf(properties = properties) + body)
+        val isDeck = StudyDeck.isTagged(FrontmatterBlocks.headerOf(properties = properties) + body)
 
         host.reduce {
             if (it.notePath == note) it.copy(outline = outline, isDeck = isDeck) else it
         }
 
-        val tags = propertyTagsOf(content = host.state.value.properties)
+        val tags = propertyTagsOf(host.state.value.properties)
 
-        val stats = withContext(context = noteInfoTools.dispatchers.default) {
-            noteInfoTools.getNoteStats(body = body, propertyTags = tags)
+        val stats = withContext(noteInfoTools.dispatchers.default) {
+            noteInfoTools.getNoteStats(body, tags)
         }
 
         host.reduce {
-            if (it.notePath == note) it.copy(info = it.info.copy(stats = stats)) else it
+            if (it.notePath == note) it.copy(info = it.info.copy(stats)) else it
         }
     }
 
@@ -56,7 +55,7 @@ internal class EditorNoteInfo(
         val note = host.state.value.notePath ?: return
 
         host.launch {
-            val times = noteInfoTools.noteTimesReader.times(vaultPath = vaultPath, path = note)
+            val times = noteInfoTools.noteTimesReader.times(vaultPath, note)
 
             host.reduce {
                 if (it.notePath != note) return@reduce it
@@ -72,10 +71,9 @@ internal class EditorNoteInfo(
     }
 
     /** The tags listed in the note's properties, which Note info counts with the text's. */
-    private fun propertyTagsOf(content: FrontmatterContent): List<String> =
-        (content as? FrontmatterContent.Properties)
-            ?.properties
-            .orEmpty()
-            .filter { PropertyKeys.isTags(key = it.key) }
-            .flatMap { (it.value as? PropertyValue.Items)?.items.orEmpty() }
+    private fun propertyTagsOf(content: FrontmatterContent): List<String> = (content as? FrontmatterContent.Properties)
+        ?.properties
+        .orEmpty()
+        .filter { PropertyKeys.isTags(it.key) }
+        .flatMap { (it.value as? PropertyValue.Items)?.items.orEmpty() }
 }

@@ -28,8 +28,8 @@ class AskedOtherwiseTest {
     @Test
     fun `a change that answers none of those asked is told so`() {
         assertEquals(
-            expected = List(size = 5) { true },
-            actual = listOf(
+            List(5) { true },
+            listOf(
                 toldOf(ActionKind.ADD_TASK, AskedChange.TAG),
                 toldOf(ActionKind.ADD_TASK, AskedChange.RENAME),
                 toldOf(ActionKind.APPEND_TEXT, AskedChange.ADD_TASK),
@@ -42,8 +42,8 @@ class AskedOtherwiseTest {
     @Test
     fun `one that answers a change asked, or a request read with none, is left alone`() {
         assertEquals(
-            expected = List(size = 6) { false },
-            actual = listOf(
+            List(6) { false },
+            listOf(
                 toldOf(ActionKind.ADD_TASK, AskedChange.TAG, AskedChange.ADD_TASK),
                 toldOf(ActionKind.ADD_TASK, AskedChange.ADD_TEXT),
                 toldOf(ActionKind.ADD_TASK),
@@ -70,8 +70,8 @@ class AskedOtherwiseTest {
         val tasked = setOf(ActionKind.ADD_TASK)
 
         assertEquals(
-            expected = listOf(true, true, false, false, false),
-            actual = listOf(
+            listOf(true, true, false, false, false),
+            listOf(
                 besideOf(ActionKind.ADD_TAG, tasked, AskedChange.ADD_TASK),
                 besideOf(ActionKind.SET_PROPERTY, setOf(ActionKind.MOVE), AskedChange.MOVE),
                 besideOf(ActionKind.ADD_TAG, tasked, AskedChange.ADD_TASK, AskedChange.TAG),
@@ -86,28 +86,28 @@ class AskedOtherwiseTest {
     fun `a change of an earlier message goes on only while its card waits`() = runTest {
         val told = listOf(emptySet(), setOf(ActionKind.APPEND_TEXT)).map { waiting ->
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Trip.md")),
-                task = "add pack the bags to Trip${PastedText.GOES_ON}and tag it travel",
-                openNote = null,
+                VAULT,
+                listOf(entry("Trip.md")),
+                "add pack the bags to Trip${PastedText.GOES_ON}and tag it travel",
+                null,
                 waiting = waiting,
-                reading = Asked(web = "", changes = setOf(AskedChange.TAG))
+                reading = Asked("", setOf(AskedChange.TAG))
             )
 
             val call = ToolCall(
-                name = ChangeTools.append.name,
-                arguments = mapOf("note" to "Trip", "text" to "Pack the bags")
+                ChangeTools.append.name,
+                mapOf("note" to "Trip", "text" to "Pack the bags")
             )
 
             "does not ask for that" in ChangeTools
                 .append
-                .run(call = call, context = context)
+                .run(call, context)
                 .forModel
         }
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = told
+            listOf(true, false),
+            told
         )
     }
 
@@ -116,20 +116,20 @@ class AskedOtherwiseTest {
     fun `a change of an earlier message never done is asked still`() = runTest {
         val told = listOf(setOf(AskedChange.ADD_TASK), emptySet()).map { earlier ->
             AskedOtherwise.heldOf(
-                step = PlannedStep(kind = ActionKind.ADD_TASK, fields = emptyMap()),
+                step = PlannedStep(ActionKind.ADD_TASK, emptyMap()),
                 context = ToolContext(
-                    vaultPath = VAULT,
-                    notes = emptyList(),
-                    task = "and tag it travel",
-                    openNote = null,
-                    reading = Asked(web = "", changes = setOf(AskedChange.TAG), earlier = earlier)
+                    VAULT,
+                    emptyList(),
+                    "and tag it travel",
+                    null,
+                    reading = Asked("", setOf(AskedChange.TAG), earlier = earlier)
                 )
             ) != null
         }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = told
+            listOf(false, true),
+            told
         )
     }
 
@@ -138,48 +138,48 @@ class AskedOtherwiseTest {
     fun `a change beside part of what is asked is refused without calling it whole`() {
         val told = listOf(setOf(ActionKind.MOVE), setOf(ActionKind.MOVE, ActionKind.ADD_TAG)).map {
             val said = AskedOtherwise.besideOf(
-                kind = ActionKind.LINK_NOTES,
-                asked = setOf(AskedChange.MOVE, AskedChange.TAG),
-                made = it
+                ActionKind.LINK_NOTES,
+                setOf(AskedChange.MOVE, AskedChange.TAG),
+                it
             )
 
             "holds what the task asks" in said.orEmpty()
         }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = told
+            listOf(false, true),
+            told
         )
     }
 
     // "Pasa lo de A a B y borra A", read as a text to add alone: the words are asked before it is refused for good.
     @Test
     fun `a change the reading left out is made when the words ask for it`() = runTest {
-        val trash = requireNotNull(ChangeQuestions.of(kind = ActionKind.TRASH))
+        val trash = requireNotNull(ChangeQuestions.of(ActionKind.TRASH))
 
         val told = listOf("borra A", "").map { words ->
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = emptyList(),
-                task = "pasa lo de A a B y borra A",
-                openNote = null,
-                reading = Asked(web = "", changes = setOf(AskedChange.ADD_TEXT)),
+                VAULT,
+                emptyList(),
+                "pasa lo de A a B y borra A",
+                null,
+                reading = Asked("", setOf(AskedChange.ADD_TEXT)),
                 words = SaidWords(trash to listOf(words))
             )
 
             context.work.change(
-                step = PlannedStep(kind = ActionKind.APPEND_TEXT, fields = emptyMap())
+                PlannedStep(ActionKind.APPEND_TEXT, emptyMap())
             )
 
             AskedOtherwise.heldOf(
-                step = PlannedStep(kind = ActionKind.TRASH, fields = emptyMap()),
+                step = PlannedStep(ActionKind.TRASH, emptyMap()),
                 context = context
             ) != null
         }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = told
+            listOf(false, true),
+            told
         )
     }
 }

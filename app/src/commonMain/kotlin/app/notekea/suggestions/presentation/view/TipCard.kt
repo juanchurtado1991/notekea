@@ -36,42 +36,42 @@ internal fun TipCard(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                imageVector = NotekeaIcons.Suggestions,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                NotekeaIcons.Suggestions,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Text(
-                text = stringResource(resource = titleOf(tip = tip)),
-                modifier = Modifier.padding(start = NotekeaDimensions.SpacingS),
+                stringResource(titleOf(tip)),
+                Modifier.padding(start = NotekeaDimensions.SpacingS),
                 style = MaterialTheme.typography.titleSmall
             )
         }
 
         Text(
-            text = stringResource(resource = bodyOf(tip = tip)),
+            stringResource(bodyOf(tip)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             if (tip.tryIt != null) {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.suggestions_tip_try),
-                    onClick = onTry,
+                    stringResource(Res.string.suggestions_tip_try),
+                    onTry,
                     style = NotekeaButtonStyle.SECONDARY
                 )
             }
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.suggestions_tip_done),
-                onClick = onDone,
+                stringResource(Res.string.suggestions_tip_done),
+                onDone,
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -81,5 +81,5 @@ internal fun TipCard(
 @Preview
 @Composable
 private fun TipCardPreview() {
-    NotekeaPreviewThemes { TipCard(tip = Tip.LINK_NOTES, onTry = {}, onDone = {}) }
+    NotekeaPreviewThemes { TipCard(Tip.LINK_NOTES, {}, {}) }
 }

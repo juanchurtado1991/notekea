@@ -13,29 +13,27 @@ import kotlin.test.assertEquals
 class ListTasksUseCaseTest {
     private val list = ListTasksUseCase()
 
-    private fun titles(result: TaskList): List<Pair<Any, List<String>>> =
-        result.groups.map { group ->
-            val title: Any =
-                if (group is TaskGroup.OfDate) group.date else (group as TaskGroup.OfNote).path.name
+    private fun titles(result: TaskList): List<Pair<Any, List<String>>> = result.groups.map { group ->
+        val title: Any = if (group is TaskGroup.OfDate) group.date else (group as TaskGroup.OfNote).path.name
 
-            title to group.rows.map { it.task.text }
-        }
+        title to group.rows.map { it.task.text }
+    }
 
     @Test
     fun `by note lists open tasks in name order, each note's in its order, and counts the done ones`() {
         val result = list(TaskView(), NOTES, TODAY)
 
         assertEquals(
-            expected = listOf<Pair<Any, List<String>>>(
+            listOf<Pair<Any, List<String>>>(
                 "Launch.md" to listOf("Old", "Now", "Soon", "Far", "Whenever"),
                 "Trip.md" to listOf("Book")
             ),
-            actual = titles(result = result)
+            titles(result)
         )
 
         assertEquals(
-            expected = 6 to 7,
-            actual = result.open to result.total
+            6 to 7,
+            result.open to result.total
         )
     }
 
@@ -44,7 +42,7 @@ class ListTasksUseCaseTest {
         val launch = list(TaskView(), NOTES, TODAY).groups.first() as TaskGroup.OfNote
 
         assertEquals(
-            expected = Triple(
+            Triple(
                 1,
                 6,
                 listOf(
@@ -55,20 +53,20 @@ class ListTasksUseCaseTest {
                     TaskWhen.NO_DATE
                 )
             ),
-            actual = Triple(launch.done, launch.total, launch.rows.map { it.due })
+            Triple(launch.done, launch.total, launch.rows.map { it.due })
         )
     }
 
     @Test
     fun `by date splits overdue, today, this week, later and no date, with the done ones last`() {
         val result = list(
-            TaskView(grouping = TaskGrouping.DATE, showsDone = true),
+            TaskView(TaskGrouping.DATE, showsDone = true),
             NOTES,
             TODAY
         )
 
         assertEquals(
-            expected = listOf<Pair<Any, List<String>>>(
+            listOf<Pair<Any, List<String>>>(
                 TaskWhen.OVERDUE to listOf("Old"),
                 TaskWhen.TODAY to listOf("Now"),
                 TaskWhen.THIS_WEEK to listOf("Soon"),
@@ -76,7 +74,7 @@ class ListTasksUseCaseTest {
                 TaskWhen.NO_DATE to listOf("Whenever", "Book"),
                 TaskWhen.DONE to listOf("Finished")
             ),
-            actual = titles(result = result)
+            titles(result)
         )
     }
 
@@ -86,58 +84,58 @@ class ListTasksUseCaseTest {
         val tagged = list(TaskView(tag = "work"), NOTES, TODAY)
 
         assertEquals(
-            expected = listOf("Book"),
-            actual = inFolder.groups.flatMap { g ->
+            listOf("Book"),
+            inFolder.groups.flatMap { g ->
                 g.rows.map { it.task.text }
             }
         )
 
         assertEquals(
-            expected = 1 to 1,
-            actual = inFolder.open to inFolder.total
+            1 to 1,
+            inFolder.open to inFolder.total
         )
 
         assertEquals(
-            expected = 5 to 6,
-            actual = tagged.open to tagged.total
+            5 to 6,
+            tagged.open to tagged.total
         )
 
         assertEquals(
-            expected = listOf("Projects", "Travel"),
-            actual = inFolder.folders
+            listOf("Projects", "Travel"),
+            inFolder.folders
         )
 
-        assertEquals(expected = listOf("work"), actual = inFolder.tags)
+        assertEquals(listOf("work"), inFolder.tags)
     }
 
     @Test
     fun `a tag limit takes the tags nested under it, whatever their case`() {
         val nested = note(
-            path = "Inbox.md",
-            tasks = listOf(task(text = "Nested")),
-            tags = listOf("Work/Urgent")
+            "Inbox.md",
+            listOf(task("Nested")),
+            listOf("Work/Urgent")
         )
 
         val result = list(TaskView(tag = "work"), listOf(nested), TODAY)
 
-        assertEquals(expected = 1, actual = result.total)
+        assertEquals(1, result.total)
     }
 
     @Test
     fun `no note with tasks is no group`() {
-        val result = list(TaskView(), listOf(note(path = "Empty.md")), TODAY)
-        assertEquals(expected = TaskList(), actual = result)
+        val result = list(TaskView(), listOf(note("Empty.md")), TODAY)
+        assertEquals(TaskList(), result)
     }
 
     private companion object {
-        val TODAY = CalendarDate(year = 2026, month = 11, day = 6)
+        val TODAY = CalendarDate(2026, 11, 6)
 
         fun task(text: String, days: Long? = null, isDone: Boolean = false) = NoteTask(
-            stateIndex = text.length,
-            endIndex = text.length + 1,
-            text = text,
-            isDone = isDone,
-            date = days?.let { TODAY.plusDays(days = it) }
+            text.length,
+            text.length + 1,
+            text,
+            isDone,
+            date = days?.let { TODAY.plusDays(it) }
         )
 
         fun note(
@@ -145,28 +143,28 @@ class ListTasksUseCaseTest {
             tasks: List<NoteTask> = emptyList(),
             tags: List<String> = emptyList()
         ) = NoteEntry(
-            file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
-            metadata = NoteMetadata.NONE.copy(tags = tags, tasks = tasks)
+            NoteFile(RelativePath(path), null, null),
+            NoteMetadata.NONE.copy(tags, tasks = tasks)
         )
 
         val NOTES = listOf(
-            note(path = "Travel/Trip.md", tasks = listOf(task(text = "Book"))),
+            note("Travel/Trip.md", listOf(task("Book"))),
             note(
-                path = "Projects/Launch.md",
+                "Projects/Launch.md",
                 tags = listOf("work"),
                 tasks = listOf(
                     task(
-                        text = "Old",
-                        days = -1
+                        "Old",
+                        -1
                     ),
-                    task(text = "Now", days = 0),
-                    task(text = "Soon", days = 7),
-                    task(text = "Far", days = 8),
-                    task(text = "Whenever"),
+                    task("Now", 0),
+                    task("Soon", 7),
+                    task("Far", 8),
+                    task("Whenever"),
                     task(
-                        text = "Finished",
-                        days = -9,
-                        isDone = true
+                        "Finished",
+                        -9,
+                        true
                     )
                 )
             )

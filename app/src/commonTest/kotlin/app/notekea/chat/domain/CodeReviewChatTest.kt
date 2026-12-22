@@ -11,7 +11,7 @@ class CodeReviewChatTest {
     @Test
     fun `a right sum keeps its thousands marks, a wrong one is done again, and a decimal total reads as one`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "4,500 + 300 = 4,800",
                 "1.500 + 300 = 1.800",
                 "1,250,000 + 5 = 1,250,005",
@@ -19,29 +19,29 @@ class CodeReviewChatTest {
                 "0.1 + 0.2 = 0.3",
                 "7050 (4500 + 300 + 2000 + 250)"
             ),
-            actual = listOf(
+            listOf(
                 "4,500 + 300 = 4,800",
                 "1.500 + 300 = 1.800",
                 "1,250,000 + 5 = 1,250,005",
                 "4,500 + 300 = 5,000",
                 "0.1 + 0.2 = 0.4",
                 "9250 (4500 + 300 + 2000 + 250)"
-            ).map { SumsChecked.corrected(text = it) }
+            ).map { SumsChecked.corrected(it) }
         )
     }
 
     @Test
     fun `a text pasted as one long paragraph is read whole, in parts, and a long number in brackets is no citation`() {
-        val line = "A fact about the harvest. ".repeat(n = 10)
-        val text = List(size = 80) { line }.joinToString(separator = "\n")
-        val parts = TextParts.of(text = text)
+        val line = "A fact about the harvest. ".repeat(10)
+        val text = List(size = 80) { line }.joinToString("\n")
+        val parts = TextParts.of(text)
 
         assertEquals(
-            expected = listOf<Any>(true, true, "See [202311081234]."),
-            actual = listOf(
+            listOf<Any>(true, true, "See [202311081234]."),
+            listOf(
                 parts.size > 1,
                 parts.sumOf { it.length } >= text.length - parts.size * 2 - 80,
-                AnswerCitations.of(text = "See [202311081234].", read = emptyList()).text
+                AnswerCitations.of("See [202311081234].", emptyList()).text
             )
         )
     }

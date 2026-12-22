@@ -39,8 +39,7 @@ import app.notekea.resources.study_title
 import org.jetbrains.compose.resources.stringResource
 
 private const val CARD_MAX_WIDTH_DP = 620
-private val ANSWER_KEYS =
-    mapOf(Key.One to CardAnswer.HARD, Key.Two to CardAnswer.GOOD, Key.Three to CardAnswer.EASY)
+private val ANSWER_KEYS = mapOf(Key.One to CardAnswer.HARD, Key.Two to CardAnswer.GOOD, Key.Three to CardAnswer.EASY)
 private val CHOICE_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four)
 private val NEXT_KEYS = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
 
@@ -62,34 +61,34 @@ fun StudyContent(
     }
 
     Box(
-        modifier = modifier
+        modifier
             .fillMaxSize()
             .focusRequester(focusRequester = focus)
             .focusable()
             .onKeyEvent { event ->
                 val isDown = event.type == KeyEventType.KeyDown
-                isDown && keyOf(key = event.key, state = state, onIntent = onIntent)
+                isDown && keyOf(event.key, state, onIntent)
             },
-        contentAlignment = Alignment.TopCenter
+        Alignment.TopCenter
     ) {
         Column(
-            modifier = Modifier
+            Modifier
                 .widthIn(max = CARD_MAX_WIDTH_DP.dp)
-                .padding(all = NotekeaDimensions.SpacingXl),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
+                .padding(NotekeaDimensions.SpacingXl),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingL)
         ) {
             Text(
-                text = stringResource(resource = Res.string.study_title),
+                stringResource(Res.string.study_title),
                 style = MaterialTheme.typography.titleLarge
             )
 
             // The decks show once there are two to choose between.
             if (state.decks.size > 1) {
                 StudyDeckChips(
-                    decks = state.decks,
-                    allDue = state.allDue,
-                    onChoose = { onIntent(StudyIntent.OnDeckChoose(folder = it)) },
-                    chosen = state.deck
+                    state.decks,
+                    state.allDue,
+                    { onIntent(StudyIntent.OnDeckChoose(it)) },
+                    state.deck
                 )
             }
 
@@ -99,12 +98,12 @@ fun StudyContent(
                 state.isLoading -> {}
 
                 current != null -> {
-                    StudyCardView(state = state, card = current, onIntent = onIntent)
+                    StudyCardView(state, current, onIntent)
                 }
 
                 else -> {
                     NotekeaMutedText(
-                        text = emptyText(state = state),
+                        emptyText(state),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -119,7 +118,7 @@ private fun emptyText(state: StudyState): String {
 
     return when {
         state.total == 0 -> {
-            stringResource(resource = Res.string.study_empty)
+            stringResource(Res.string.study_empty)
         }
 
         // A date as people read it, not the date's code form.
@@ -127,7 +126,7 @@ private fun emptyText(state: StudyState): String {
             stringResource(
                 Res.string.study_next,
                 state.reviewed,
-                readableDate(date = next)
+                readableDate(next)
             )
         }
 
@@ -153,11 +152,11 @@ private fun keyOf(key: Key, state: StudyState, onIntent: (StudyIntent) -> Unit):
             CHOICE_KEYS
                 .indexOf(element = key)
                 .takeIf { it >= 0 }
-                ?.let { StudyIntent.OnChoose(index = it) }
+                ?.let { StudyIntent.OnChoose(it) }
         }
 
         state.isShown -> {
-            ANSWER_KEYS[key]?.let { StudyIntent.OnAnswer(answer = it) }
+            ANSWER_KEYS[key]?.let { StudyIntent.OnAnswer(it) }
         }
 
         key == Key.Spacebar -> {
@@ -179,26 +178,26 @@ private fun keyOf(key: Key, state: StudyState, onIntent: (StudyIntent) -> Unit):
 private fun StudyContentPreview() {
     NotekeaPreviewThemes {
         StudyContent(
-            state = StudyState(
-                isLoading = false,
-                due = listOf(
+            StudyState(
+                false,
+                listOf(
                     StudyCard(
-                        note = RelativePath(value = "Lisbon trip.md"),
-                        line = 4,
-                        question = "Which tram climbs to Alfama?",
-                        answer = "Line 28"
+                        RelativePath("Lisbon trip.md"),
+                        4,
+                        "Which tram climbs to Alfama?",
+                        "Line 28"
                     )
                 ),
                 reviewed = 2,
                 isShown = true,
                 total = 6,
                 choices = CardChoices(
-                    options = listOf("Line 15", "Line 28", "Line 12", "Line 24"),
-                    correct = 1
+                    listOf("Line 15", "Line 28", "Line 12", "Line 24"),
+                    1
                 ),
                 chosen = 2
             ),
-            onIntent = {}
+            {}
         )
     }
 }

@@ -30,8 +30,8 @@ data class ChartsState(
         } else {
             paths.filter {
                 it.chartName.contains(
-                    other = find.trim(),
-                    ignoreCase = true
+                    find.trim(),
+                    true
                 )
             }
         }

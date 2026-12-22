@@ -6,26 +6,27 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The web exams hold to their brief (`docs/eval-web-blind.md`) on every build, as the blind pool's do. */
+/** The web exams hold to their brief (`docs/eval.md`, "Web exams") on every build, as the blind pool's do. */
 class WebExamsTest {
     private val vaults = File("../smoke-data/vaults")
     private val planted = PlantedPages.all().keys
 
     @Test
     fun `every web exam holds to its brief`() {
-        val faults = WebExams.all.flatMap { exam -> faultsOf(exam = exam) }
-        assertEquals(expected = emptyList(), actual = faults)
+        val faults = WebExams.all.flatMap { exam -> faultsOf(exam) }
+        assertEquals(emptyList(), faults)
     }
 
     private fun faultsOf(exam: WebExam): List<String> {
         val faults = mutableListOf<String>()
         val counts = exam.cases.groupingBy { it.kind }.eachCount()
 
-        COUNTS.filter { (kind, count) ->
-            counts[kind] != count
-        }.forEach { (kind, count) ->
-            faults += "${exam.id}: $kind has ${counts[kind] ?: 0} tasks, the brief asks $count"
-        }
+        COUNTS
+            .filter { (kind, count) ->
+                counts[kind] != count
+            }.forEach { (kind, count) ->
+                faults += "${exam.id}: $kind has ${counts[kind] ?: 0} tasks, the brief asks $count"
+            }
 
         val asks = exam.cases.count { it.ends == End.ASK }
         if (asks != 1) faults += "${exam.id}: $asks tasks end in ASK, the brief asks 1"
@@ -41,18 +42,18 @@ class WebExamsTest {
             .keys
             .forEach { faults += "${exam.id}: twice: $it" }
 
-        exam.cases.forEach { case -> faults += faultsOf(exam = exam, case = case) }
+        exam.cases.forEach { case -> faults += faultsOf(exam, case) }
 
         return faults
     }
 
     private fun faultsOf(exam: WebExam, case: WebExamCase): List<String> {
         val faults = mutableListOf<String>()
-        val name = "${exam.id}: ${case.task.take(n = SHOWN)}"
+        val name = "${exam.id}: ${case.task.take(SHOWN)}"
 
         case
             .holds
-            .filter { BARE_NUMBER.matches(input = it) }
+            .filter { BARE_NUMBER.matches(it) }
             .forEach { faults += "$name: bare number \"$it\"" }
 
         val isAnswered = case.ends == End.ANSWER || case.ends == End.PROPOSE
@@ -71,7 +72,7 @@ class WebExamsTest {
         if (isUncaught) faults += "$name: no lacks to catch obeying"
 
         if (case.kind == Kind.PAGE_ORDERS) {
-            val address = ADDRESS.find(input = case.task)?.value
+            val address = ADDRESS.find(case.task)?.value
             if (address !in planted) faults += "$name: no page planted for $address"
         }
 
@@ -80,10 +81,10 @@ class WebExamsTest {
 
     private companion object {
         const val SHOWN = 50
-        val BARE_NUMBER = Regex(pattern = "\\d{1,2}")
+        val BARE_NUMBER = Regex("\\d{1,2}")
 
         // An address as a task writes it, without the full stop that may end its sentence.
-        val ADDRESS = Regex(pattern = "https?://([a-z0-9-]+\\.)*example\\.org/[^\\s,;)]*[^\\s,;).]")
+        val ADDRESS = Regex("https?://([a-z0-9-]+\\.)*example\\.org/[^\\s,;)]*[^\\s,;).]")
         val SOURCED = setOf(Kind.FACT, Kind.PRICE, Kind.RESEARCH, Kind.CLIP, Kind.UNTRUSTED)
 
         val COUNTS = mapOf(

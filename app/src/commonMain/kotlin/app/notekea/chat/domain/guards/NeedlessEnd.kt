@@ -9,7 +9,7 @@ import app.notekea.chat.domain.writing.PastedText
 internal object NeedlessEnd {
     /** A question asked back: what the frame settles is never right to ask of a question. */
     fun askedBackOf(state: TurnState): String? = NOT_ASKED_BACK.takeIf {
-        isSettled(state = state) && state.kind == WorkKind.ASK
+        isSettled(state) && state.kind == WorkKind.ASK
     }
 
     /**
@@ -17,7 +17,7 @@ internal object NeedlessEnd {
      * Torres"): asked again, it is asked, as it may lack something no tool finds.
      */
     fun askedOf(state: TurnState): String? = NOT_ASKED.takeIf {
-        isSettled(state = state) && state.kind != WorkKind.ASK
+        isSettled(state) && state.kind != WorkKind.ASK
     }
 
     /** A proposal with no change added, in a work that changes. */
@@ -25,7 +25,8 @@ internal object NeedlessEnd {
         val canChange = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
 
         return NOTHING_ADDED.takeIf {
-            canChange && state.turn.work.changes.isEmpty()
+            canChange && state.turn.work.changes
+                .isEmpty()
         }
     }
 
@@ -34,11 +35,14 @@ internal object NeedlessEnd {
      * message that goes on with one before ("gracias!!"), the change may be that one's.
      */
     fun answeredOf(state: TurnState): String? {
-        val isAsked =
-            state.reading?.changes.orEmpty().isNotEmpty() && PastedText.GOES_ON !in state.task
+        val isAsked = state.reading
+            ?.changes
+            .orEmpty()
+            .isNotEmpty() && PastedText.GOES_ON !in state.task
 
         val canChange = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
-        val isLeft = state.kind in CHANGING && state.turn.work.changes.isEmpty()
+        val isLeft = state.kind in CHANGING && state.turn.work.changes
+            .isEmpty()
 
         return ONLY_ANSWERED.takeIf {
             isAsked &&

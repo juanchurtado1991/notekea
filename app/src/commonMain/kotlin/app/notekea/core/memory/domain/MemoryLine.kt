@@ -20,18 +20,16 @@ data class MemoryLine(
         get() {
             if (section != MemorySection.PEOPLE) return emptyList()
 
-            val note =
-                MarkdownPatterns.notesLinkedIn(text = text).firstOrNull() ?: return emptyList()
+            val note = MarkdownPatterns.notesLinkedIn(text).firstOrNull() ?: return emptyList()
 
             return QUOTED
-                .findAll(input = text.take(n = firstLinkAt(text = text)))
+                .findAll(input = text.take(firstLinkAt(text)))
                 .map {
                     Named(
-                        said = it.groupValues[1],
-                        note = note
+                        it.groupValues[1],
+                        note
                     )
-                }
-                .toList()
+                }.toList()
         }
 
     /** "[said]" means the note [note], as a wikilink names it: a title or a path. */
@@ -41,10 +39,12 @@ data class MemoryLine(
     )
 
     private companion object {
-        val QUOTED = Regex(pattern = "[\"“«]([^\"”»]+)[\"”»]")
+        val QUOTED = Regex("[\"“«]([^\"”»]+)[\"”»]")
 
         // Where the first wiki link of [text] starts: the phrases before it are what it means.
-        fun firstLinkAt(text: String): Int =
-            MarkdownPatterns.WIKI_LINK.find(input = text)?.range?.first ?: text.length
+        fun firstLinkAt(text: String): Int = MarkdownPatterns.WIKI_LINK
+            .find(text)
+            ?.range
+            ?.first ?: text.length
     }
 }

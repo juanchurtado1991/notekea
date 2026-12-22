@@ -17,6 +17,6 @@ class WritingToolsTest {
             .tools
             .map { it.name }
 
-        assertTrue(actual = CalculateTool.NAME in names)
+        assertTrue(CalculateTool.NAME in names)
     }
 }

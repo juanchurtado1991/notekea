@@ -9,21 +9,21 @@ class CalloutParserTest {
     @Test
     fun `a header gives the kind, the title and how it folds`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 CalloutHeader(
-                    kind = CalloutKind.TIP,
-                    title = "Soak the beans",
-                    fold = CalloutFold.NONE
+                    CalloutKind.TIP,
+                    "Soak the beans",
+                    CalloutFold.NONE
                 ),
                 CalloutHeader(
-                    kind = CalloutKind.WARNING,
-                    title = "Hot oil",
-                    fold = CalloutFold.COLLAPSED
+                    CalloutKind.WARNING,
+                    "Hot oil",
+                    CalloutFold.COLLAPSED
                 ),
-                CalloutHeader(kind = CalloutKind.NOTE, title = "Note", fold = CalloutFold.EXPANDED)
+                CalloutHeader(CalloutKind.NOTE, "Note", CalloutFold.EXPANDED)
             ),
-            actual = listOf("[!tip] Soak the beans", "[!WARNING]- Hot oil", "[!note]+").map {
-                parser.header(line = it)
+            listOf("[!tip] Soak the beans", "[!WARNING]- Hot oil", "[!note]+").map {
+                parser.header(it)
             }
         )
     }
@@ -31,13 +31,13 @@ class CalloutParserTest {
     @Test
     fun `aliases mean their type, the alias is the title, and unknown types are notes`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 CalloutKind.WARNING to "Caution",
                 CalloutKind.ABSTRACT to "Tldr",
                 CalloutKind.DANGER to "Error",
                 CalloutKind.NOTE to "Recipe"
             ),
-            actual = listOf("[!caution]", "[!tldr]", "[!error]", "[!recipe]").map { line ->
+            listOf("[!caution]", "[!tldr]", "[!error]", "[!recipe]").map { line ->
                 parser.header(line = line)!!.let {
                     it.kind to it.title
                 }
@@ -48,8 +48,8 @@ class CalloutParserTest {
     @Test
     fun `lines that are not a callout header are not read as one`() {
         assertEquals(
-            expected = listOf(null, null, null),
-            actual = listOf("A quote", "[!] empty", "[link](url)").map { parser.header(line = it) }
+            listOf(null, null, null),
+            listOf("A quote", "[!] empty", "[link](url)").map { parser.header(it) }
         )
     }
 }

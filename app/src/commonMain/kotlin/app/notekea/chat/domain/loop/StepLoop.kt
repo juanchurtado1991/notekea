@@ -52,13 +52,13 @@ internal class StepLoop(
             }
 
             val call = callOf(
-                state = state,
-                left = RunTurnUseCase.MAX_STEPS - number + 1,
-                isEnding = isEnding
+                state,
+                RunTurnUseCase.MAX_STEPS - number + 1,
+                isEnding
             ) ?: return unread(state)
 
             val tool = state.tools[call.name]
-            val draft = call.text(name = AnswerTool.TEXT)
+            val draft = call.text(AnswerTool.TEXT)
             val isDraft = call.name == AnswerTool.NAME && draft.isNotBlank()
             if (isDraft) state.drafts += draft
 
@@ -67,40 +67,40 @@ internal class StepLoop(
             if (isStopped) return unread(state)
 
             // A conclusion from search results alone: the loop reads the note first, and the model works it out again.
-            val held = heldOf(number = number, call = call, state = state, tool = tool)
+            val held = heldOf(number, call, state, tool)
 
             when {
                 held != null -> if (notMade(call, held, state)) return unread(state)
 
                 tool == null -> Unit
 
-                tool is HandTool -> return cardOr(AgentStep.Replied(kind = tool.kind), state)
+                tool is HandTool -> return cardOr(AgentStep.Replied(tool.kind), state)
 
                 tool is ShowTool -> when (val show = tool.shown(call, state.turn)) {
-                    is Outcome.Success -> return cardOr(AgentStep.Shown(steps = show.value), state)
+                    is Outcome.Success -> return cardOr(AgentStep.Shown(show.value), state)
                     is Outcome.Failure -> if (notMade(call, show.error, state)) return unread(state)
                 }
 
                 tool.effect == ToolEffect.ENDS -> return ended(call, tool, state)
 
-                else -> made(number = number, call = call, tool = tool, state = state)
+                else -> made(number, call, tool, state)
             }
 
             // New sources found on the web wait for the person, unless this turn already says which to read.
             val web = state.turn.web
-            val isApproved = WebAsked.pagesOf(task = state.task).isNotEmpty()
+            val isApproved = WebAsked.pagesOf(state.task).isNotEmpty()
 
             if (web.isWaiting && !isApproved) {
                 return cardOr(
-                    step = AgentStep.SourcesFound(sources = web.found, omitted = web.omitted),
-                    state = state
+                    AgentStep.SourcesFound(web.found, web.omitted),
+                    state
                 )
             }
         }
 
         // Held on the last step for the question it must ask: one call more, which may only ask it.
-        val mustAsk = UnsettledEnd.mustAsk(state = state)
-        val asked = if (mustAsk) callOf(state, left = 1, isEnding = true) else null
+        val mustAsk = UnsettledEnd.mustAsk(state)
+        val asked = if (mustAsk) callOf(state, 1, true) else null
 
         val asking = asked?.let {
             state.tools[it.name]
@@ -109,19 +109,18 @@ internal class StepLoop(
         val isAsked = asked?.name == AskUserTool.NAME && asking != null
 
         if (isAsked) {
-            return ended(call = asked, tool = asking, state = state)
+            return ended(asked, asking, state)
         }
 
-        emit(value = turnEnd.unread(state) { emit(value = it) })
+        emit(turnEnd.unread(state) { emit(it) })
     }
 
     // An end that shows no card keeps the changes the turn added: their card comes in its place ([TurnEnd.cardOr]).
     private suspend fun FlowCollector<AgentStep>.cardOr(step: AgentStep, state: TurnState) =
-        emit(value = turnEnd.cardOr(step = step, state = state) { emit(value = it) })
+        emit(turnEnd.cardOr(step, state) { emit(it) })
 
     // The turn ended on what it has: the changes it added on their card, else an answer from what it found.
-    private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) =
-        emit(value = turnEnd.unread(state) { emit(value = it) })
+    private suspend fun FlowCollector<AgentStep>.unread(state: TurnState) = emit(turnEnd.unread(state) { emit(it) })
 
     // What the model is told instead of its call being made, else null: a hold the loop answers by reading first
     // has that read made, as the model's own call.
@@ -131,7 +130,7 @@ internal class StepLoop(
         state: TurnState,
         tool: ChatTool?
     ): String? {
-        val first = rules.readFirstOf(call = call, state = state)
+        val first = rules.readFirstOf(call, state)
 
         if (first != null) {
             made(number, first.call, first.tool, state)
@@ -139,7 +138,7 @@ internal class StepLoop(
         }
 
         val next = if (number + 1 >= RunTurnUseCase.MAX_STEPS) state.tools.ending() else state.tools
-        return rules.heldOf(call = call, state = state, tool = tool, next = next)
+        return rules.heldOf(call, state, tool, next)
     }
 
     // A call that reads or works: shown as a step, run once, and told when it is made again.
@@ -154,34 +153,34 @@ internal class StepLoop(
         // Another call is made: a tool withheld for its refusal is offered again.
         state.withheld.clear()
 
-        val shared = SharedNames.of(call = call, state = state)
+        val shared = SharedNames.of(call, state)
 
         emit(
-            value = AgentStep.Moving(
-                number = number,
-                move = call.name,
-                target = target,
-                isChange = tool.effect == ToolEffect.PROPOSES
+            AgentStep.Moving(
+                number,
+                call.name,
+                target,
+                tool.effect == ToolEffect.PROPOSES
             )
         )
 
-        MadeCalls.record(call = call, tool = tool, target = target, shared = shared, state = state)
+        MadeCalls.record(call, tool, target, shared = shared, state = state)
     }
 
     private suspend fun FlowCollector<AgentStep>.ended(
         call: ToolCall,
         tool: ChatTool,
         state: TurnState
-    ) = emit(value = turnEnd.stepOf(call, tool, state) { emit(value = it) })
+    ) = emit(turnEnd.stepOf(call, tool, state) { emit(it) })
 
     // The next call, asked again once with more room when it cannot be read or the model failed; null when it
     // cannot twice. The model is told its call could not be read only when it replied.
     private suspend fun callOf(state: TurnState, left: Int, isEnding: Boolean): ToolCall? {
-        val first = asked(state = state, left = left, isEnding = isEnding, tokens = CALL_TOKENS)
+        val first = asked(state, left, isEnding, CALL_TOKENS)
         if (first != null) return first
-        val unread = Found(text = LoopPrompt.UNREAD, origin = FoundOrigin.UNREAD)
+        val unread = Found(LoopPrompt.UNREAD, FoundOrigin.UNREAD)
         if (state.failures.isEmpty()) state.found += unread
-        return asked(state = state, left = left, isEnding = isEnding, tokens = RETRY_TOKENS)
+        return asked(state, left, isEnding, RETRY_TOKENS)
     }
 
     private suspend fun asked(
@@ -190,24 +189,24 @@ internal class StepLoop(
         isEnding: Boolean,
         tokens: Int
     ): ToolCall? {
-        val fitted = StepRecall.shownOf(state = state)
+        val fitted = StepRecall.shownOf(state)
 
-        val tools = OfferedTools.of(state = state, isEnding = isEnding)
+        val tools = OfferedTools.of(state, isEnding)
 
         val json = try {
             ReplyText.of(
-                llmEngine = llmEngine,
-                messages = LoopPrompt.messages(
-                    system = state.system,
-                    task = state.task,
-                    context = state.context,
-                    found = fitted.entries,
-                    left = left,
-                    isEnding = isEnding
+                llmEngine,
+                LoopPrompt.messages(
+                    state.system,
+                    state.task,
+                    state.context,
+                    fitted.entries,
+                    left,
+                    isEnding
                 ),
-                options = GenerationOptions(
-                    maxTokens = tokens,
-                    temperature = 0f,
+                GenerationOptions(
+                    tokens,
+                    0f,
                     jsonSchema = tools.schema()
                 )
             )
@@ -220,8 +219,8 @@ internal class StepLoop(
         state.failures.clear()
 
         return modelJson
-            .fields(json = json)
-            ?.let { ToolCall.of(fields = it) }
+            .fields(json)
+            ?.let { ToolCall.of(it) }
     }
 
     companion object {

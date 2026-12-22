@@ -19,14 +19,14 @@ class CheckPlanUseCase {
         pages: List<ReadPage> = emptyList(),
         charts: Collection<RelativePath> = emptyList()
     ): Outcome<List<ActionStep>, ActionProblem> {
-        val vault = VaultNames(notes = notes, openNote = openNote, pages = pages, charts = charts)
+        val vault = VaultNames(notes, openNote, pages, charts)
 
         val checked = mutableListOf<ActionStep>()
 
         steps.forEach { step ->
-            when (val one = check(step = MovedInto.of(step = step), vault = vault)) {
+            when (val one = check(MovedInto.of(step), vault)) {
                 is Outcome.Success -> {
-                    checked += withOwnTask(step = one.value, before = checked, notes = notes)
+                    checked += withOwnTask(one.value, checked, notes)
                 }
 
                 is Outcome.Failure -> {
@@ -35,7 +35,7 @@ class CheckPlanUseCase {
             }
         }
 
-        return Outcome.Success(value = checked.toList())
+        return Outcome.Success(checked.toList())
     }
 
     // A task to tick as the note writes it: the card shows the note's own task, and Do it finds that one alone.
@@ -48,8 +48,8 @@ class CheckPlanUseCase {
         if (step.kind != ActionKind.COMPLETE_TASK || note == null) return step
 
         val match = TaskMatch.of(
-            tasks = TaskMatch.tasksOf(note = note, notes = notes, before = before),
-            wanted = step.text.orEmpty()
+            TaskMatch.tasksOf(note, notes, before),
+            step.text.orEmpty()
         )
 
         return (match as? TaskMatch.One)?.let { step.copy(text = it.task.text.trim()) } ?: step
@@ -60,39 +60,39 @@ class CheckPlanUseCase {
 
         if (missing != null) {
             return Outcome.Failure(
-                error = ActionProblem.Missing(kind = step.kind, field = missing)
+                ActionProblem.Missing(step.kind, missing)
             )
         }
 
-        val targets = vault.targetsOf(step = step)
+        val targets = vault.targetsOf(step)
         if (targets is Outcome.Failure) return targets
         val found = (targets as Outcome.Success).value
 
         val isTooMany = found.notes.size > MAX_NOTES
-        if (isTooMany) return Outcome.Failure(error = ActionProblem.TooManyNotes(found.notes.size))
+        if (isTooMany) return Outcome.Failure(ActionProblem.TooManyNotes(found.notes.size))
 
         return Outcome.Success(
-            value = ActionStep(
-                kind = step.kind,
-                notes = found.notes,
-                folder = found.folder,
-                target = found.target,
-                template = found.template,
-                title = step[ActionField.TITLE]?.let {
-                    if (step.kind == ActionKind.RENAME) NoteFileName.renamed(title = it) else it
+            ActionStep(
+                step.kind,
+                found.notes,
+                found.folder,
+                found.target,
+                found.template,
+                step[ActionField.TITLE]?.let {
+                    if (step.kind == ActionKind.RENAME) NoteFileName.renamed(it) else it
                 },
-                text = step[ActionField.TEXT],
-                line = step[ActionField.LINE],
-                property = step[ActionField.PROPERTY],
-                value = step[ActionField.VALUE],
-                tag = step[ActionField.TAG]?.let { tagOf(written = it) },
-                due = step[ActionField.DUE],
-                period = step[ActionField.PERIOD],
-                panel = step[ActionField.PANEL],
-                theme = step[ActionField.THEME],
-                request = step[ActionField.REQUEST],
-                url = step[ActionField.URL],
-                pages = found.pages
+                step[ActionField.TEXT],
+                step[ActionField.LINE],
+                step[ActionField.PROPERTY],
+                step[ActionField.VALUE],
+                step[ActionField.TAG]?.let { tagOf(it) },
+                step[ActionField.DUE],
+                step[ActionField.PERIOD],
+                step[ActionField.PANEL],
+                step[ActionField.THEME],
+                step[ActionField.REQUEST],
+                step[ActionField.URL],
+                found.pages
             )
         )
     }
@@ -101,7 +101,7 @@ class CheckPlanUseCase {
         /** The most notes one step may cover ("tag every note in Recipes"), all listed on the card. */
         const val MAX_NOTES = 50
 
-        private val SPACES = Regex(pattern = "\\s+")
+        private val SPACES = Regex("\\s+")
 
         /**
          * A tag as a tag list holds it: "# road trip" is `road-trip`, as a space in it breaks a scalar tag list.
@@ -111,8 +111,7 @@ class CheckPlanUseCase {
             .tagNameOf(
                 written = written.trim(),
                 isEveryMarkCut = true
-            )
-            .trim()
-            .replace(regex = SPACES, replacement = "-")
+            ).trim()
+            .replace(SPACES, "-")
     }
 }

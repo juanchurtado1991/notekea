@@ -17,20 +17,20 @@ class NotekeaTooltipTest {
     @Test
     fun `a press on selectable text with a tooltip shown does not crash`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 SelectionContainer {
                     Column {
-                        Text(text = ANSWER)
-                        NotekeaTooltip(label = PASSAGE) { Text(text = CITATION) }
+                        Text(ANSWER)
+                        NotekeaTooltip(PASSAGE) { Text(CITATION) }
                     }
                 }
             }
         }
 
-        onNodeWithText(text = CITATION).performMouseInput { moveTo(position = center) }
-        mainClock.advanceTimeBy(milliseconds = SHOWN_AFTER_MILLIS)
+        onNodeWithText(text = CITATION).performMouseInput { moveTo(center) }
+        mainClock.advanceTimeBy(SHOWN_AFTER_MILLIS)
         waitForIdle()
-        onNodeWithText(text = PASSAGE).assertExists()
+        onNodeWithText(PASSAGE).assertExists()
 
         onNodeWithText(text = ANSWER).performMouseInput { click() }
         waitForIdle()

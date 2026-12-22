@@ -17,15 +17,15 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     is AgentStep.Moving -> {
         copy(
             moves = moves + AgentMoveLine(
-                move = step.move,
-                target = step.target,
-                isChange = step.isChange
+                step.move,
+                step.target,
+                step.isChange
             )
         )
     }
 
     is AgentStep.Routed -> {
-        copy(goal = ChatGoal.of(kind = step.kind, tools = step.tools))
+        copy(goal = ChatGoal.of(step.kind, step.tools))
     }
 
     // Its notes being written, a clip's pages counted as they come; or its answer so far.
@@ -41,7 +41,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
         ended(outcome = TurnOutcome.ACTED).copy(
             answer = step.summary,
             action = ChatAction(
-                status = ActionStatus.PROPOSED,
+                ActionStatus.PROPOSED,
                 steps = step.steps,
                 problem = step.leftOut
             )
@@ -49,7 +49,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     }
 
     is AgentStep.Finished -> {
-        finished(step = step)
+        finished(step)
     }
 
     is AgentStep.Asked -> {
@@ -63,7 +63,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
 
     is AgentStep.Shown -> {
         ended(outcome = TurnOutcome.ACTED).copy(
-            action = ChatAction(status = ActionStatus.FINISHED, shown = step.steps)
+            action = ChatAction(ActionStatus.FINISHED, shown = step.steps)
         )
     }
 
@@ -80,7 +80,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     }
 
     is AgentStep.Stopped -> {
-        stopped(step = step)
+        stopped(step)
     }
 
     // The chat's own reply is written next; a failing model is shown as a failing answer's, before the entry changes.
@@ -99,7 +99,7 @@ private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
 // an answer that says what the notes lack beside what they hold is shown. The notes or tasks found show as tables
 // under the answer, each row opening its note.
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
-    if (AnswerPrompt.isNotFoundReply(text = step.summary)) {
+    if (AnswerPrompt.isNotFoundReply(step.summary)) {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(
             answer = "",
             canSearchWeb = step.isWebOffered,
@@ -111,7 +111,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     val found = step
         .tables
         .takeIf { it.isNotEmpty() }
-        ?.let { ChatAction(status = ActionStatus.FINISHED, found = it) }
+        ?.let { ChatAction(ActionStatus.FINISHED, it) }
 
     return ended(outcome = TurnOutcome.ANSWERED).copy(
         answer = step.summary,
@@ -135,7 +135,7 @@ private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
 
     return ended(outcome = TurnOutcome.ACTED).copy(
         action = ChatAction(
-            status = ActionStatus.FAILED,
+            ActionStatus.FAILED,
             problem = step.problem ?: ActionProblem.AgentStopped
         )
     )

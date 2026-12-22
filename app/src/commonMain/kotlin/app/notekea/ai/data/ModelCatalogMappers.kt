@@ -7,26 +7,26 @@ import app.notekea.ai.domain.ModelSize
 
 /** The catalog, keeping only the models of a size this version knows, smallest first. */
 fun ModelCatalogDto.toDomain(): ModelCatalog = ModelCatalog(
-    models = models.mapNotNull { it.toDomain() }.sortedBy { it.size },
-    reranker = reranker.toDomain()
+    models.mapNotNull { it.toDomain() }.sortedBy { it.size },
+    reranker.toDomain()
 )
 
 /** The model, or null when its size is not one this version knows. */
-fun ChatModelDto.toDomain(): ChatModel? = ModelSize.fromId(id = size)?.let {
+fun ChatModelDto.toDomain(): ChatModel? = ModelSize.fromId(size)?.let {
     ChatModel(
-        size = it,
-        name = name,
-        file = file.toDomain(),
-        minimumMemoryGb = minimumMemoryGb,
-        minimumMemoryWithGpuGb = minimumMemoryWithGpuGb,
-        minimumVideoMemoryGb = minimumVideoMemoryGb,
-        isTested = isTested
+        it,
+        name,
+        file.toDomain(),
+        minimumMemoryGb,
+        minimumMemoryWithGpuGb,
+        minimumVideoMemoryGb,
+        isTested
     )
 }
 
 fun ModelFileDto.toDomain(): ModelFile = ModelFile(
-    fileName = fileName,
-    url = url,
-    sizeBytes = sizeBytes,
-    sha256 = sha256.lowercase()
+    fileName,
+    url,
+    sizeBytes,
+    sha256.lowercase()
 )

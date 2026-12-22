@@ -20,13 +20,13 @@ import app.notekea.charts.domain.ChartShape
  */
 @Stable
 internal class ChartEditing(private val chart: () -> Chart) {
-    var view by mutableStateOf<ChartView?>(value = null)
+    var view by mutableStateOf<ChartView?>(null)
         private set
-    var chosen by mutableStateOf<Set<String>>(value = emptySet())
-    var writing by mutableStateOf<String?>(value = null)
-    var joining by mutableStateOf<ChartJoin?>(value = null)
-    var framing by mutableStateOf<Rect?>(value = null)
-    var dropping by mutableStateOf<Pair<ChartShape, Offset>?>(value = null)
+    var chosen by mutableStateOf<Set<String>>(emptySet())
+    var writing by mutableStateOf<String?>(null)
+    var joining by mutableStateOf<ChartJoin?>(null)
+    var framing by mutableStateOf<Rect?>(null)
+    var dropping by mutableStateOf<Pair<ChartShape, Offset>?>(null)
     var copied: Pair<List<ChartNode>, List<ChartEdge>>? = null
 
     private var lastTap = 0L
@@ -42,11 +42,11 @@ internal class ChartEditing(private val chart: () -> Chart) {
         this.density = density
 
         view = ChartView.fitting(
-            frame = ChartGeometry.boundsOf(chart = chart()),
-            size = size,
-            padding = FIT_PADDING * density,
-            least = MIN_SCALE * density,
-            most = density
+            ChartGeometry.boundsOf(chart()),
+            size,
+            FIT_PADDING * density,
+            MIN_SCALE * density,
+            density
         )
     }
 
@@ -68,7 +68,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
                 at - lastTap <= doubleTap
 
         writing = id.takeIf {
-            isSecond && isWritable(id = id)
+            isSecond && isWritable(id)
         }
 
         chosen = when {
@@ -85,8 +85,8 @@ internal class ChartEditing(private val chart: () -> Chart) {
     /** The boxes inside [frame], on screen, chosen; with [isAdding], beside what was chosen. */
     fun chooseIn(frame: Rect, isAdding: Boolean) {
         val canvas = view ?: return
-        val start = canvas.canvasOf(screen = frame.topLeft)
-        val end = canvas.canvasOf(screen = frame.bottomRight)
+        val start = canvas.canvasOf(frame.topLeft)
+        val end = canvas.canvasOf(frame.bottomRight)
 
         val inside = chart().nodes.filter { node ->
             node.x >= start.x &&
@@ -101,7 +101,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
 
     // Words go in a text box or on an arrow; a file's, link's or group's box shows what it points to.
     private fun isWritable(id: String): Boolean {
-        val node = chart().nodeOf(id = id) ?: return true
+        val node = chart().nodeOf(id) ?: return true
         return node.kind == ChartNodeKind.TEXT
     }
 
@@ -111,28 +111,28 @@ internal class ChartEditing(private val chart: () -> Chart) {
 
     fun pan(by: Offset) {
         val current = view ?: return
-        view = current.copy(offset = current.offset + by)
+        view = current.copy(current.offset + by)
     }
 
     fun zoom(by: Float, around: Offset) {
         val current = view ?: return
-        val scale = (current.scale * by).coerceIn(range = MIN_SCALE * density..MAX_SCALE * density)
-        val kept = current.canvasOf(screen = around)
+        val scale = (current.scale * by).coerceIn(MIN_SCALE * density..MAX_SCALE * density)
+        val kept = current.canvasOf(around)
 
         view = ChartView(
-            offset = Offset(
-                x = around.x - kept.x * scale,
-                y = around.y - kept.y * scale
+            Offset(
+                around.x - kept.x * scale,
+                around.y - kept.y * scale
             ),
-            scale = scale
+            scale
         )
     }
 
     /** The middle of the canvas as it shows in [size], where a new box goes. */
     fun middleOf(size: Size): ChartGeometry.Point? = view?.canvasOf(
-        screen = Offset(
-            x = size.width / 2,
-            y = size.height / 2
+        Offset(
+            size.width / 2,
+            size.height / 2
         )
     )
 

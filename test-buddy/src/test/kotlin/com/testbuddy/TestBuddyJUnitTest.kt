@@ -8,13 +8,13 @@ import kotlin.test.assertTrue
 
 class TestBuddyJUnitTest {
     private val suite = sampleSuite {
-        automated(id = "1.1-01", title = "Shows the button") { expectText(text = "Save later") }
-        automated(id = "1.1-02", title = "Shows a ghost") { expectText(text = "Ghost") }
+        automated("1.1-01", "Shows the button") { expectText("Save later") }
+        automated("1.1-02", "Shows a ghost") { expectText("Ghost") }
     }
 
     @Test
     fun `each automated case becomes a test named after its ID, which fails as the case does`() {
-        val tests = object : TestBuddyJUnit(suite = suite) {}.automatedCases()
+        val tests = object : TestBuddyJUnit(suite) {}.automatedCases()
 
         assertEquals(
             listOf("1.1-01 Shows the button", "1.1-02 Shows a ghost"),
@@ -37,13 +37,13 @@ class TestBuddyJUnitTest {
     fun `a case whose precondition is not met is aborted, which JUnit reports as skipped`() {
         val needy = sampleSuite {
             automated(
-                id = "3.3-02",
-                title = "Answers",
-                precondition = Precondition(missing = "a chat model") { false }
+                "3.3-02",
+                "Answers",
+                precondition = Precondition("a chat model") { false }
             ) { error("must not run") }
         }
 
-        val test = object : TestBuddyJUnit(suite = needy) {}.automatedCases().single()
+        val test = object : TestBuddyJUnit(needy) {}.automatedCases().single()
 
         val skipped = assertFailsWith<TestAbortedException> { test.executable.execute() }
         assertEquals("Assumption failed: Skipped: it needs a chat model", skipped.message)

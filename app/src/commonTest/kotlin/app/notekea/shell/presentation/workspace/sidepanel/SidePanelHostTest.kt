@@ -10,22 +10,22 @@ class SidePanelHostTest {
     fun `while the panel floats over a narrow window, its button opens and closes it there only`() {
         val sent = mutableListOf<WorkspaceIntent.SidePanel>()
 
-        val host = SidePanelHost(send = { sent += it })
+        val host = SidePanelHost({ sent += it })
 
-        host.onIntent(intent = WorkspaceIntent.OnSidePanelToggle)
+        host.onIntent(WorkspaceIntent.OnSidePanelToggle)
         host.isOverlay = true
-        host.onIntent(intent = WorkspaceIntent.OnSidePanelToggle)
+        host.onIntent(WorkspaceIntent.OnSidePanelToggle)
         val opened = host.isOverlayOpen
-        host.onIntent(intent = WorkspaceIntent.OnSidePanelToggle)
-        host.onIntent(intent = WorkspaceIntent.OnOutlineFocusRequest)
+        host.onIntent(WorkspaceIntent.OnSidePanelToggle)
+        host.onIntent(WorkspaceIntent.OnOutlineFocusRequest)
 
         assertEquals(
-            expected = Triple(
+            Triple(
                 true,
                 false,
                 listOf(WorkspaceIntent.OnSidePanelToggle, WorkspaceIntent.OnOutlineFocusRequest)
             ),
-            actual = Triple(opened, host.isOverlayOpen, sent.toList())
+            Triple(opened, host.isOverlayOpen, sent.toList())
         )
     }
 }

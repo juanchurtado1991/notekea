@@ -29,8 +29,9 @@ internal class EditorFocus(
     fun leave(path: RelativePath?) {
         if (path != pending) pending = null
         if (path != revealed?.first) revealed = null
-        textEdits.releasePickerSelection(isCancelled = false)
-        host.state.value.notePath?.let { selections[it] = host.buffer.selection }
+        textEdits.releasePickerSelection(false)
+        host.state.value.notePath
+            ?.let { selections[it] = host.buffer.selection }
     }
 
     /**
@@ -39,16 +40,16 @@ internal class EditorFocus(
      */
     fun arrive(path: RelativePath) {
         val underTitle = TitleHeading
-            .endOf(text = host.buffer.text, title = path.nameWithoutExtension)
-            ?.let { TextRange(index = it) }
+            .endOf(host.buffer.text, path.nameWithoutExtension)
+            ?.let { TextRange(it) }
 
         (selections[path] ?: underTitle)?.let { kept ->
             val length = host.buffer.text.length
 
             host.buffer.edit {
                 selection = TextRange(
-                    start = kept.start.coerceAtMost(length),
-                    end = kept.end.coerceAtMost(length)
+                    kept.start.coerceAtMost(length),
+                    kept.end.coerceAtMost(length)
                 )
             }
         }
@@ -56,16 +57,16 @@ internal class EditorFocus(
 
     /** Called once the open note is shown: the text takes the keyboard when a request waited for it. */
     fun onShown(path: RelativePath) {
-        revealed?.takeIf { it.first == path }?.let { (_, range) -> select(range = range) }
+        revealed?.takeIf { it.first == path }?.let { (_, range) -> select(range) }
         if (pending == path) focusText()
     }
 
     /** [range] of [path]'s body is selected, so the text scrolls to it, now if the note is open or once it opens. */
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
-        textEdits.releasePickerSelection(isCancelled = false)
+        textEdits.releasePickerSelection(false)
 
-        if (host.state.value.isOpen(path = path)) {
-            select(range = range)
+        if (host.state.value.isOpen(path)) {
+            select(range)
             if (!isShownOnly) focusText()
         } else {
             revealed = path to range
@@ -81,14 +82,14 @@ internal class EditorFocus(
         val start = range.first.coerceAtMost(length)
         val end = (range.last + 1).coerceAtMost(length)
         host.reduce { it.copy(isRevealing = true) }
-        host.buffer.edit { selection = TextRange(start = start, end = end) }
+        host.buffer.edit { selection = TextRange(start, end) }
     }
 
     /** The text of [path] (the open note when null) takes the keyboard now if it is open, or once it opens. */
     fun request(path: RelativePath?) {
-        textEdits.releasePickerSelection(isCancelled = false)
+        textEdits.releasePickerSelection(false)
         val target = path ?: host.state.value.notePath ?: return
-        if (host.state.value.isOpen(path = target)) focusText() else pending = target
+        if (host.state.value.isOpen(target)) focusText() else pending = target
     }
 
     /**
@@ -96,23 +97,24 @@ internal class EditorFocus(
      * and takes the keyboard, so typing goes on there.
      */
     fun revealHeading(index: Int) {
-        val heading = host.state.value.outline.getOrNull(index = index) ?: return
+        val heading = host.state.value.outline
+            .getOrNull(index) ?: return
 
         val text = host.buffer.text
         if (heading.offset > text.length) return
         val isEditable = host.state.value.isEditable
 
         if (isEditable) {
-            val lineEnd = text.lineEndAt(index = heading.offset)
-            host.buffer.edit { selection = TextRange(index = lineEnd) }
+            val lineEnd = text.lineEndAt(heading.offset)
+            host.buffer.edit { selection = TextRange(lineEnd) }
         }
 
-        host.emit(effect = EditorEffect.RevealHeading(heading = heading))
+        host.emit(EditorEffect.RevealHeading(heading))
         if (isEditable) focusText()
     }
 
     private fun focusText() {
         pending = null
-        host.emit(effect = EditorEffect.FocusText)
+        host.emit(EditorEffect.FocusText)
     }
 }

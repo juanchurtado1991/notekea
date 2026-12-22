@@ -23,7 +23,7 @@ class NaturalNameComparatorTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "2026-10-9",
                 "2026-10-10",
                 "apple",
@@ -33,7 +33,7 @@ class NaturalNameComparatorTest {
                 "Note 02b",
                 "Note 10"
             ),
-            actual = names.sortedWith(comparator)
+            names.sortedWith(comparator)
         )
     }
 
@@ -48,52 +48,52 @@ class NaturalNameComparatorTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Arepa",
                 "Arepas",
                 "arepas",
                 "v99999999999999999999999",
                 "v100000000000000000000000"
             ),
-            actual = names.sortedWith(comparator)
+            names.sortedWith(comparator)
         )
     }
 
     @Test
     fun `the order is the one the earlier pattern-based comparison gave, for any names`() {
-        val random = Random(seed = SEED)
+        val random = Random(SEED)
 
-        val names = List(size = NAME_COUNT) { randomName(random = random) }
+        val names = List(NAME_COUNT) { randomName(random) }
 
         names.zipWithNext().forEach { (a, b) ->
             assertEquals(
-                expected = referenceCompare(a = a, b = b).sign,
-                actual = comparator.compare(a, b).sign,
-                message = "\"$a\" against \"$b\""
+                referenceCompare(a, b).sign,
+                comparator.compare(a, b).sign,
+                "\"$a\" against \"$b\""
             )
         }
     }
 
     @Test
     fun `the order holds across three names when one has digits of another script`() {
-        val random = Random(seed = SEED)
+        val random = Random(SEED)
 
-        repeat(times = NAME_COUNT) {
-            val (a, b, c) = List(size = TRIPLE) { randomName(random = random) }
+        repeat(NAME_COUNT) {
+            val (a, b, c) = List(TRIPLE) { randomName(random) }
             val isChain = comparator.compare(a, b) < 0 && comparator.compare(b, c) < 0
 
             if (isChain) {
                 assertTrue(
-                    actual = comparator.compare(a, c) < 0,
-                    message = "\"$a\" < \"$b\" < \"$c\", but \"$a\" is not before \"$c\""
+                    comparator.compare(a, c) < 0,
+                    "\"$a\" < \"$b\" < \"$c\", but \"$a\" is not before \"$c\""
                 )
             }
         }
     }
 
     private fun randomName(random: Random): String = String(
-        CharArray(size = random.nextInt(until = MAX_NAME_LENGTH)) {
-            ALPHABET.random(random = random)
+        CharArray(random.nextInt(MAX_NAME_LENGTH)) {
+            ALPHABET.random(random)
         }
     )
 
@@ -118,7 +118,7 @@ class NaturalNameComparatorTest {
             val result = if (areNumbers) {
                 compareValuesBy(chunkA.trimStart('0'), chunkB.trimStart('0'), { it.length }, { it })
             } else {
-                chunkA.lowercase().compareTo(other = chunkB.lowercase())
+                chunkA.lowercase().compareTo(chunkB.lowercase())
             }
 
             if (result != 0) return result
@@ -126,7 +126,7 @@ class NaturalNameComparatorTest {
 
         return compareValues(chunksA.size, chunksB.size).takeIf {
             it != 0
-        } ?: a.compareTo(other = b)
+        } ?: a.compareTo(b)
     }
 
     companion object {
@@ -136,6 +136,6 @@ class NaturalNameComparatorTest {
         private const val NAME_COUNT = 20_000
         private const val SEED = 118
         private const val TRIPLE = 3
-        private val CHUNK = Regex(pattern = "\\d+|\\D+")
+        private val CHUNK = Regex("\\d+|\\D+")
     }
 }

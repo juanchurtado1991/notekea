@@ -14,32 +14,32 @@ import kotlin.test.assertEquals
 /** The thumbs on a turn (the developer's design B with C, 2026-12-09): set, taken back, and what was expected. */
 class EntryFeedbackTest {
     private val answered = ChatEntry(
-        id = 1,
-        question = "¿qué tareas tengo pendientes?",
-        scope = ChatScope.VAULT,
-        step = ChatStep.DONE,
-        answer = "Book the flights.",
-        sources = emptyList(),
-        scopeName = null,
-        outcome = TurnOutcome.ANSWERED,
-        error = null
+        1,
+        "¿qué tareas tengo pendientes?",
+        ChatScope.VAULT,
+        ChatStep.DONE,
+        "Book the flights.",
+        emptyList(),
+        null,
+        TurnOutcome.ANSWERED,
+        null
     )
 
     @Test
     fun `a thumb is set, the same thumb takes it back, and only a thumbs down keeps what was expected`() {
-        val down = EntryFeedback.rated(entry = answered, isGood = false)
-        val expected = EntryFeedback.expected(entry = down, expected = FeedbackExpected.WRONG_NOTE)
-        val takenBack = EntryFeedback.rated(entry = expected, isGood = false)
-        val up = EntryFeedback.rated(entry = answered, isGood = true)
-        val upExpected = EntryFeedback.expected(entry = up, expected = FeedbackExpected.OTHER)
+        val down = EntryFeedback.rated(answered, false)
+        val expected = EntryFeedback.expected(down, FeedbackExpected.WRONG_NOTE)
+        val takenBack = EntryFeedback.rated(expected, false)
+        val up = EntryFeedback.rated(answered, true)
+        val upExpected = EntryFeedback.expected(up, FeedbackExpected.OTHER)
 
         assertEquals(
-            expected = listOf(
-                AnswerFeedback(isGood = false, expected = FeedbackExpected.WRONG_NOTE),
+            listOf(
+                AnswerFeedback(false, FeedbackExpected.WRONG_NOTE),
                 null,
-                AnswerFeedback(isGood = true)
+                AnswerFeedback(true)
             ),
-            actual = listOf(expected.feedback, takenBack.feedback, upExpected.feedback)
+            listOf(expected.feedback, takenBack.feedback, upExpected.feedback)
         )
     }
 
@@ -51,17 +51,17 @@ class EntryFeedbackTest {
 
         val pages = answered.copy(
             sectionAsked = SectionAsked(
-                url = "https://a.example/docs",
-                prefix = "/docs",
-                count = 3,
-                more = 0
+                "https://a.example/docs",
+                "/docs",
+                3,
+                0
             )
         )
 
         assertEquals(
-            expected = listOf(true, false, false, false),
-            actual = listOf(answered, failed, asked, pages).map {
-                EntryFeedback.isJudged(entry = it)
+            listOf(true, false, false, false),
+            listOf(answered, failed, asked, pages).map {
+                EntryFeedback.isJudged(it)
             }
         )
     }

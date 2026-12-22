@@ -21,9 +21,9 @@ internal object OnlyNewLines : InputTransformation {
         var end = 0
 
         for (change in 0 until changes.changeCount) {
-            val range = changes.getRange(changeIndex = change)
-            start = min(a = start, b = range.min)
-            end = max(a = end, b = range.max)
+            val range = changes.getRange(change)
+            start = min(start, range.min)
+            end = max(end, range.max)
         }
 
         for (index in minOf(end, length - 1) - 1 downTo start) {
@@ -32,9 +32,9 @@ internal object OnlyNewLines : InputTransformation {
 
             if (isCrLf) {
                 replace(
-                    start = index,
-                    end = index + 1,
-                    text = ""
+                    index,
+                    index + 1,
+                    ""
                 )
             }
         }

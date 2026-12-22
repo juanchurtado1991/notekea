@@ -18,15 +18,15 @@ internal object WholeLines {
     // paragraph, and a line with a mark of its own (a quote, an item of a list) starts one.
     private fun paragraphsOf(lines: List<String>): List<List<String>> {
         val fences = FenceTracker()
-        val textStart = OwnProperties.endOf(lines = lines)
+        val textStart = OwnProperties.endOf(lines)
         val groups = mutableListOf<MutableList<String>>()
         var isOpen = false
 
         lines.forEachIndexed { index, line ->
-            val isCode = fences.read(text = line)
+            val isCode = fences.read(line)
             val isWritten = index >= textStart && !isCode
-            val marks = LineMarks.of(line = line)
-            val isProse = isWritten && !isApart(line = line, marks = marks)
+            val marks = LineMarks.of(line)
+            val isProse = isWritten && !isApart(line, marks)
 
             val startsOne =
                 !isOpen ||
@@ -51,11 +51,11 @@ internal object WholeLines {
 
         return paragraph
             .zipWithNext()
-            .fold(initial = listOf(paragraph.first())) { whole, (line, next) ->
+            .fold(listOf(paragraph.first())) { whole, (line, next) ->
                 val text = next.trim()
-                val word = text.substringBefore(delimiter = ' ')
+                val word = text.substringBefore(' ')
                 val isAtWidth = isWrapped && line.trimEnd().length + 1 + word.length > width
-                val isCut = isAtWidth || (isProse && goesOn(line = line, next = text))
+                val isCut = isAtWidth || (isProse && goesOn(line, text))
                 val joined = "${whole.last().trimEnd()} $text"
                 if (isCut) whole.dropLast(n = 1) + joined else whole + next
             }
@@ -65,8 +65,7 @@ internal object WholeLines {
     // width: a PDF's column cuts "cronogramas de todos los" from "proyectos". Not a line its
     // writer broke on purpose, nor a field or a card ("autor:: Frank Herbert", "q::a").
     private fun goesOn(line: String, next: String): Boolean {
-        val isBroken =
-            MarkdownBlocks.endsInHardBreak(line = line) || BREAK_TAG.containsMatchIn(input = line)
+        val isBroken = MarkdownBlocks.endsInHardBreak(line) || BREAK_TAG.containsMatchIn(line)
 
         val isField = FIELD in line || FIELD in next
         val last = line.trimEnd().lastOrNull() ?: return false
@@ -83,7 +82,7 @@ internal object WholeLines {
         line.isBlank() ||
             marks.isHeading ||
             marks.isTableRow ||
-            MarkdownSyntax.RULE_LINE.matches(input = line)
+            MarkdownSyntax.RULE_LINE.matches(line)
 
     private fun endsSentence(line: String): Boolean {
         val last = line.trimEnd().lastOrNull() ?: return false
@@ -95,7 +94,7 @@ internal object WholeLines {
     private const val FIELD = "::"
 
     // A break its writer put as HTML; Markdown's own, two spaces or a backslash, is core's.
-    private val BREAK_TAG = Regex(pattern = "<br\\s*/?>$")
+    private val BREAK_TAG = Regex("<br\\s*/?>$")
 
     // No editor wraps text narrower than this: lines that short were ended by their writer.
     private const val NARROWEST = 60

@@ -18,7 +18,7 @@ suspend fun decodedImage(
     bytes: ByteArray,
     dispatcher: CoroutineDispatcher,
     maxWidth: Int? = null
-): ImageBitmap? = withContext(context = dispatcher) {
+): ImageBitmap? = withContext(dispatcher) {
     try {
         val whole = bytes.decodeToImageBitmap()
         val isSmall = maxWidth == null || whole.width <= maxWidth
@@ -26,7 +26,7 @@ suspend fun decodedImage(
         if (isSmall) {
             whole
         } else {
-            narrowed(image = whole, width = maxWidth)
+            narrowed(whole, maxWidth)
         }
     } catch (_: IllegalArgumentException) {
         null
@@ -34,14 +34,13 @@ suspend fun decodedImage(
 }
 
 private fun narrowed(image: ImageBitmap, width: Int): ImageBitmap {
-    val height =
-        (image.height.toLong() * width / image.width).toInt().coerceAtLeast(minimumValue = 1)
+    val height = (image.height.toLong() * width / image.width).toInt().coerceAtLeast(1)
 
-    val narrow = ImageBitmap(width = width, height = height)
+    val narrow = ImageBitmap(width, height)
 
     Canvas(image = narrow).drawImageRect(
-        image = image,
-        dstSize = IntSize(width = width, height = height),
+        image,
+        dstSize = IntSize(width, height),
         paint = Paint().apply { filterQuality = FilterQuality.High }
     )
 

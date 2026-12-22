@@ -45,26 +45,25 @@ import kotlin.time.Clock
 class KanbanViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
-    private val properties =
-        FakePropertyPreferencesStore(PropertyPreferences(statuses = listOf("TODO", "DONE")))
+    private val properties = FakePropertyPreferencesStore(PropertyPreferences(statuses = listOf("TODO", "DONE")))
 
     private val viewModel by lazy {
-        val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        val apply = ApplyLinkUpdatesUseCase(store)
 
         QueryViewModel(
-            vaultPath = VAULT,
-            runQuery = RunQueryUseCase(),
-            buildCatalog = BuildQueryCatalogUseCase(),
-            setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply),
-            saveQuery = SaveQueryUseCase(store, apply, QueryYaml()),
-            preferencesStore = KeptQuery(),
-            translateQuery = TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
-            localCalendar = FakeLocalCalendar(),
-            clock = Clock.System,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-            propertyPreferences = properties,
-            createNote = CreateNotes.withoutProperties(operations = files),
-            modelReadiness = FakeModelReadinessSource()
+            VAULT,
+            RunQueryUseCase(),
+            BuildQueryCatalogUseCase(),
+            SetPropertyUseCase(store, apply),
+            SaveQueryUseCase(store, apply, QueryYaml()),
+            KeptQuery(),
+            TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
+            FakeLocalCalendar(),
+            Clock.System,
+            FakeAppDispatchers(testDispatcher),
+            properties,
+            CreateNotes.withoutProperties(files),
+            FakeModelReadinessSource()
         )
     }
 
@@ -74,13 +73,13 @@ class KanbanViewModelTest : ViewModelTestBase() {
     }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher,
+        testDispatcher,
         testBody = block
     )
 
     private fun TestScope.show() {
-        viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES))
-        viewModel.onIntent(intent = QueryIntent.OnShownChange(isShown = true))
+        viewModel.onIntent(QueryIntent.OnNotesChange(NOTES))
+        viewModel.onIntent(QueryIntent.OnShownChange(true))
         advanceUntilIdle()
     }
 
@@ -89,68 +88,66 @@ class KanbanViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the board's columns are the person's statuses, and a status added there is one more`() =
-        test {
-            show()
+    fun `the board's columns are the person's statuses, and a status added there is one more`() = test {
+        show()
 
-            assertEquals(
-                expected = listOf("TODO" to emptyList<String>(), "DONE" to emptyList()),
-                actual = columns()
-            )
+        assertEquals(
+            listOf("TODO" to emptyList<String>(), "DONE" to emptyList()),
+            columns()
+        )
 
-            properties.kept.value = PropertyPreferences(statuses = listOf("TODO", "WAITING", "DONE"))
-            advanceUntilIdle()
+        properties.kept.value = PropertyPreferences(statuses = listOf("TODO", "WAITING", "DONE"))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf("TODO", "WAITING", "DONE"),
-                actual = columns().map { it.first }
-            )
-        }
+        assertEquals(
+            listOf("TODO", "WAITING", "DONE"),
+            columns().map { it.first }
+        )
+    }
 
     @Test
-    fun `a card dropped on a column writes that status in its note, and moves there at once`() =
-        test {
-            store.texts[DUNE] = "Dune\n"
-            show()
+    fun `a card dropped on a column writes that status in its note, and moves there at once`() = test {
+        store.texts[DUNE] = "Dune\n"
+        show()
 
-            viewModel.onIntent(intent = QueryIntent.OnCardMove(path = DUNE, value = "DONE"))
-            advanceUntilIdle()
+        viewModel.onIntent(QueryIntent.OnCardMove(DUNE, "DONE"))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = "---\nstatus: DONE\n---\nDune\n",
-                actual = store.texts[DUNE]
-            )
+        assertEquals(
+            "---\nstatus: DONE\n---\nDune\n",
+            store.texts[DUNE]
+        )
 
-            assertEquals(
-                expected = "DONE" to listOf("Dune"),
-                actual = columns()[1]
-            )
-        }
+        assertEquals(
+            "DONE" to listOf("Dune"),
+            columns()[1]
+        )
+    }
 
     @Test
     fun `a filter shows the table, with every property the notes found have`() = test {
         show()
 
-        viewModel.onIntent(intent = QueryIntent.OnSortChange(sort = QuerySort(property = "rating")))
+        viewModel.onIntent(QueryIntent.OnSortChange(QuerySort("rating")))
         advanceUntilIdle()
-        assertEquals(expected = QueryView.BOARD, actual = viewModel.state.value.view)
+        assertEquals(QueryView.BOARD, viewModel.state.value.view)
 
         val rated = QueryFilter(
-            condition = QueryCondition.MORE_THAN,
-            property = "rating",
-            value = "3"
+            QueryCondition.MORE_THAN,
+            "rating",
+            "3"
         )
 
-        viewModel.onIntent(intent = QueryIntent.OnFilterAdd(filter = rated))
+        viewModel.onIntent(QueryIntent.OnFilterAdd(rated))
         advanceUntilIdle()
 
-        assertEquals(expected = QueryView.TABLE, actual = viewModel.state.value.view)
-        assertEquals(expected = listOf("rating"), actual = viewModel.state.value.result.columns)
+        assertEquals(QueryView.TABLE, viewModel.state.value.view)
+        assertEquals(listOf("rating"), viewModel.state.value.result.columns)
     }
 
     @Test
     fun `a new note in a column starts with its status and opens`() = test {
-        val created = RelativePath(value = "Untitled.md")
+        val created = RelativePath("Untitled.md")
         store.texts[created] = ""
         val opened = mutableListOf<QueryEffect>()
         show()
@@ -159,19 +156,19 @@ class KanbanViewModelTest : ViewModelTestBase() {
             viewModel.effects.collect { opened += it }
         }
 
-        viewModel.onIntent(intent = QueryIntent.OnCardAdd(value = "TODO", name = "Untitled"))
+        viewModel.onIntent(QueryIntent.OnCardAdd("TODO", "Untitled"))
         advanceUntilIdle()
 
         collector.cancel()
 
         assertEquals(
-            expected = "---\nstatus: TODO\n---\n",
-            actual = store.texts[created]
+            "---\nstatus: TODO\n---\n",
+            store.texts[created]
         )
 
         assertEquals(
-            expected = QueryEffect.OpenNote(path = created),
-            actual = opened.last()
+            QueryEffect.OpenNote(created),
+            opened.last()
         )
     }
 }

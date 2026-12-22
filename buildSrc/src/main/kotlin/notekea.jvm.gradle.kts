@@ -13,7 +13,7 @@ private val ktlintRulesPath = ":ktlint-rules"
 listOf("org.jetbrains.kotlin.jvm", "org.jetbrains.kotlin.multiplatform").forEach { kotlinPlugin ->
     pluginManager.withPlugin(kotlinPlugin) {
         extensions.getByType<KotlinTopLevelExtension>().jvmToolchain(
-            NotekeaVersions.jdk(project = project)
+            NotekeaVersions.jdk(project)
         )
     }
 }
@@ -31,7 +31,8 @@ tasks.withType<KotlinCompilationTask<*>>().configureEach {
 }
 
 ktlint {
-    version.set(NotekeaVersions.ktlint(project = project))
+    version.set(NotekeaVersions.ktlint(project))
+    android.set(true)
     verbose.set(true)
     ignoreFailures.set(false)
 }

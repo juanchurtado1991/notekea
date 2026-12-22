@@ -17,11 +17,10 @@ class ImportVaultUseCaseTest {
     private var crash: Throwable? = null
 
     private val import = ImportVaultUseCase(
-        vaultFileSystem = fileSystem,
-        validateFileName = ValidateFileNameUseCase(),
-        importer = object : VaultImporter {
-            override fun isAddress(remoteUrl: String): Boolean =
-                remoteUrl.startsWith(prefix = "https://")
+        fileSystem,
+        ValidateFileNameUseCase(),
+        object : VaultImporter {
+            override fun isAddress(remoteUrl: String): Boolean = remoteUrl.startsWith("https://")
 
             override suspend fun import(
                 vaultPath: String,
@@ -34,13 +33,13 @@ class ImportVaultUseCaseTest {
                     throw it
                 }
 
-                return failure?.let { Outcome.Failure(error = it) } ?: Outcome.Success(value = Unit)
+                return failure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
             }
         },
-        openVault = OpenVaultUseCase(
-            vaultFileSystem = fileSystem,
-            recentVaultsStore = recents,
-            clock = Clock.System
+        OpenVaultUseCase(
+            fileSystem,
+            recents,
+            Clock.System
         )
     )
 
@@ -49,10 +48,10 @@ class ImportVaultUseCaseTest {
         url: String = " https://github.com/ana/notes.git ",
         token: String? = " "
     ) = import(
-        parentPath = FakeVaultFileSystem.DEFAULT_PARENT,
-        name = name,
-        remoteUrl = url,
-        token = token
+        FakeVaultFileSystem.DEFAULT_PARENT,
+        name,
+        url,
+        token
     )
 
     @Test
@@ -61,11 +60,11 @@ class ImportVaultUseCaseTest {
         val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
 
         assertEquals(
-            expected = listOf<Any?>(
+            listOf<Any?>(
                 folder,
                 listOf(listOf(folder, "https://github.com/ana/notes.git", null))
             ),
-            actual = listOf<Any?>(
+            listOf<Any?>(
                 (vault as Outcome.Success).value.path,
                 imports
             )
@@ -78,37 +77,36 @@ class ImportVaultUseCaseTest {
         val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
 
         assertEquals(
-            expected = listOf<Any?>(
-                Outcome.Failure(error = VaultError.RepositoryRefused),
+            listOf<Any?>(
+                Outcome.Failure(VaultError.RepositoryRefused),
                 listOf(folder)
             ),
-            actual = listOf<Any?>(run(), fileSystem.discarded)
+            listOf<Any?>(run(), fileSystem.discarded)
         )
     }
 
     // Code review 2026-12-11: an empty folder the person already had was removed when the import failed.
     @Test
-    fun `a failed import into a folder that was already there empties it and never removes it`() =
-        runTest {
-            failure = VaultError.RepositoryRefused
-            val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
-            fileSystem.folders[folder] = FolderAccess.AVAILABLE
+    fun `a failed import into a folder that was already there empties it and never removes it`() = runTest {
+        failure = VaultError.RepositoryRefused
+        val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
+        fileSystem.folders[folder] = FolderAccess.AVAILABLE
 
-            run()
+        run()
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    listOf(folder),
-                    emptyList<String>(),
-                    FolderAccess.AVAILABLE
-                ),
-                actual = listOf<Any?>(
-                    fileSystem.emptied,
-                    fileSystem.discarded,
-                    fileSystem.access(path = folder)
-                )
+        assertEquals(
+            listOf<Any?>(
+                listOf(folder),
+                emptyList<String>(),
+                FolderAccess.AVAILABLE
+            ),
+            listOf<Any?>(
+                fileSystem.emptied,
+                fileSystem.discarded,
+                fileSystem.access(folder)
             )
-        }
+        )
+    }
 
     // Code review 2026-12-11: only a cancellation took the half-made folder away; any other throw left it.
     @Test
@@ -119,41 +117,40 @@ class ImportVaultUseCaseTest {
         val thrown = assertFailsWith<IllegalStateException> { run() }
 
         assertEquals(
-            expected = listOf<Any?>("broken", listOf(folder)),
-            actual = listOf<Any?>(thrown.message, fileSystem.discarded)
+            listOf<Any?>("broken", listOf(folder)),
+            listOf<Any?>(thrown.message, fileSystem.discarded)
         )
     }
 
     @Test
-    fun `a folder that holds files is never imported into, and no address is asked of Git`() =
-        runTest {
-            val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
-            fileSystem.filled += folder
+    fun `a folder that holds files is never imported into, and no address is asked of Git`() = runTest {
+        val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
+        fileSystem.filled += folder
 
-            val taken = run()
-            val unnamed = run(name = "a/b")
-            val noAddress = run(url = "  ")
-            val notOne = run(url = "github.com/ana/notes")
+        val taken = run()
+        val unnamed = run("a/b")
+        val noAddress = run(url = "  ")
+        val notOne = run(url = "github.com/ana/notes")
 
-            assertEquals(
-                expected = listOf<Any?>(
-                    Outcome.Failure(error = VaultError.FolderAlreadyExists(path = folder)),
-                    Outcome.Failure(error = VaultError.InvalidName),
-                    Outcome.Failure(error = VaultError.RepositoryBadAddress),
-                    emptyList<Any>()
-                ),
-                actual = listOf<Any?>(taken, unnamed, noAddress, imports)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(
+                Outcome.Failure(VaultError.FolderAlreadyExists(folder)),
+                Outcome.Failure(VaultError.InvalidName),
+                Outcome.Failure(VaultError.RepositoryBadAddress),
+                emptyList<Any>()
+            ),
+            listOf<Any?>(taken, unnamed, noAddress, imports)
+        )
+    }
 
     @Test
     fun `the folder is suggested after the repository's name`() {
         assertEquals(
-            expected = listOf("notes", "notes", "vault"),
-            actual = listOf(
-                ImportVaultUseCase.nameOf(remoteUrl = "https://github.com/ana/notes.git"),
-                ImportVaultUseCase.nameOf(remoteUrl = "https://github.com/ana/notes/"),
-                ImportVaultUseCase.nameOf(remoteUrl = "file:/home/ana/vault")
+            listOf("notes", "notes", "vault"),
+            listOf(
+                ImportVaultUseCase.nameOf("https://github.com/ana/notes.git"),
+                ImportVaultUseCase.nameOf("https://github.com/ana/notes/"),
+                ImportVaultUseCase.nameOf("file:/home/ana/vault")
             )
         )
     }

@@ -17,32 +17,32 @@ class FrontmatterPatchTest {
     @Test
     fun `a value keeps the property's quotes, list style and indentation, and the rest stays byte for byte`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 "\uFEFF---\r\n# kept\r\ntitle: 'It''s new'\r\ntags: [a, b]\r\naliases:\r\n    - One\r\ndone: false\r\n---\r\n",
                 "\uFEFF---\r\n# kept\r\ntitle: 'Old'\r\ntags: [a, \"b: c\"]\r\naliases:\r\n    - One\r\ndone: false\r\n---\r\n",
                 "\uFEFF---\r\n# kept\r\ntitle: 'Old'\r\ntags: [a, b]\r\naliases:\r\n    - One\r\n    - Two\r\ndone: false\r\n---\r\n",
                 "\uFEFF---\r\n# kept\r\ntitle: 'Old'\r\ntags: [a, b]\r\naliases:\r\n    - One\r\ndone: true\r\n---\r\n"
             ),
-            actual = listOf(
+            listOf(
                 patch.set(
-                    header = header,
-                    key = "title",
-                    value = PropertyValue.Text(text = "It's new")
+                    header,
+                    "title",
+                    PropertyValue.Text("It's new")
                 ),
                 patch.set(
-                    header = header,
-                    key = "tags",
-                    value = PropertyValue.Items(items = listOf("a", "b: c"))
+                    header,
+                    "tags",
+                    PropertyValue.Items(listOf("a", "b: c"))
                 ),
                 patch.set(
-                    header = header,
-                    key = "aliases",
-                    value = PropertyValue.Items(items = listOf("One", "Two"))
+                    header,
+                    "aliases",
+                    PropertyValue.Items(listOf("One", "Two"))
                 ),
                 patch.set(
-                    header = header,
-                    key = "done",
-                    value = PropertyValue.Checkbox(isChecked = true)
+                    header,
+                    "done",
+                    PropertyValue.Checkbox(true)
                 )
             )
         )
@@ -53,7 +53,7 @@ class FrontmatterPatchTest {
         val plain = "---\nstatus: draft\n---\n"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "\"true\"",
                 "\"42\"",
                 "\"2026-10-27\"",
@@ -62,16 +62,16 @@ class FrontmatterPatchTest {
                 "2026-10-27",
                 "7"
             ),
-            actual = listOf(
-                PropertyValue.Text(text = "true"),
-                PropertyValue.Text(text = "42"),
-                PropertyValue.Text(text = "2026-10-27"),
-                PropertyValue.Text(text = "#tag"),
-                PropertyValue.Text(text = "in progress"),
+            listOf(
+                PropertyValue.Text("true"),
+                PropertyValue.Text("42"),
+                PropertyValue.Text("2026-10-27"),
+                PropertyValue.Text("#tag"),
+                PropertyValue.Text("in progress"),
                 PropertyValue.Date(
-                    date = CalendarDate(year = 2026, month = 10, day = 27)
+                    CalendarDate(2026, 10, 27)
                 ),
-                PropertyValue.Number(text = "7")
+                PropertyValue.Number("7")
             ).map {
                 patch
                     .set(header = plain, key = "status", value = it)
@@ -84,35 +84,35 @@ class FrontmatterPatchTest {
     @Test
     fun `a property is added, renamed and removed, and the last one takes the frontmatter along`() {
         val added = patch.add(
-            header = "",
-            key = "status",
-            value = PropertyValue.Text(text = "draft")
+            "",
+            "status",
+            PropertyValue.Text("draft")
         )
 
         val more = patch.add(
-            header = added,
-            key = "tags",
-            value = PropertyValue.Items(items = listOf("work"))
+            added,
+            "tags",
+            PropertyValue.Items(listOf("work"))
         )
 
-        val renamed = patch.rename(header = more, from = "status", to = "state")
+        val renamed = patch.rename(more, "status", "state")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "---\nstatus: draft\n---\n",
                 "---\nstatus: draft\ntags:\n  - work\n---\n",
                 "---\nstate: draft\ntags:\n  - work\n---\n",
                 "---\ntags:\n  - work\n---\n",
                 ""
             ),
-            actual = listOf(
+            listOf(
                 added,
                 more,
                 renamed,
-                patch.remove(header = renamed, key = "state"),
+                patch.remove(renamed, "state"),
                 patch.remove(
-                    header = patch.remove(header = renamed, key = "state"),
-                    key = "tags"
+                    patch.remove(renamed, "state"),
+                    "tags"
                 )
             )
         )
@@ -123,11 +123,11 @@ class FrontmatterPatchTest {
         val header = "---\nauthors: [\"Smith, John\", JS]\n---\n"
 
         assertEquals(
-            expected = "---\nauthors: [\"Smith, John\", JS, \"Doe, Jane\"]\n---\n",
-            actual = patch.set(
-                header = header,
-                key = "authors",
-                value = PropertyValue.Items(items = listOf("Smith, John", "JS", "Doe, Jane"))
+            "---\nauthors: [\"Smith, John\", JS, \"Doe, Jane\"]\n---\n",
+            patch.set(
+                header,
+                "authors",
+                PropertyValue.Items(listOf("Smith, John", "JS", "Doe, Jane"))
             )
         )
     }
@@ -142,21 +142,20 @@ class FrontmatterPatchTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "tags: [\"work\", \"x\"]",
                 "author: [Ana, Bob]",
                 "tags: work, x"
             ),
-            actual = values.map { (line, items) ->
-                val key = line.substringBefore(delimiter = ":")
+            values.map { (line, items) ->
+                val key = line.substringBefore(":")
 
                 patch
                     .set(
                         header = "---\n$line\n---\n",
                         key = key,
-                        value = PropertyValue.Items(items = items)
-                    )
-                    .lines()[1]
+                        value = PropertyValue.Items(items)
+                    ).lines()[1]
             }
         )
     }
@@ -167,18 +166,18 @@ class FrontmatterPatchTest {
         val header = "---\nstatus: draft # for now\ntags: [a] # mine\n---\n"
 
         val edited = patch.set(
-            header = patch.set(
-                header = header,
-                key = "status",
-                value = PropertyValue.Text(text = "done")
+            patch.set(
+                header,
+                "status",
+                PropertyValue.Text("done")
             ),
-            key = "tags",
-            value = PropertyValue.Items(items = listOf("a", "b"))
+            "tags",
+            PropertyValue.Items(listOf("a", "b"))
         )
 
         assertEquals(
-            expected = "---\nstatus: done # for now\ntags: [a, b] # mine\n---\n",
-            actual = edited
+            "---\nstatus: done # for now\ntags: [a, b] # mine\n---\n",
+            edited
         )
     }
 
@@ -192,8 +191,8 @@ class FrontmatterPatchTest {
         val properties = (reader.read(header = written) as FrontmatterContent.Properties).properties
 
         assertEquals(
-            expected = listOf(written, written),
-            actual = properties.map { patch.set(header = written, key = it.key, value = it.value) }
+            listOf(written, written),
+            properties.map { patch.set(written, it.key, it.value) }
         )
     }
 
@@ -203,11 +202,11 @@ class FrontmatterPatchTest {
         val header = "---\nrelated: [a]\n---\n"
 
         assertEquals(
-            expected = "---\nrelated: [a, \"see [[Note]]\", \"{x}\"]\n---\n",
-            actual = patch.set(
-                header = header,
-                key = "related",
-                value = PropertyValue.Items(items = listOf("a", "see [[Note]]", "{x}"))
+            "---\nrelated: [a, \"see [[Note]]\", \"{x}\"]\n---\n",
+            patch.set(
+                header,
+                "related",
+                PropertyValue.Items(listOf("a", "see [[Note]]", "{x}"))
             )
         )
     }
@@ -216,11 +215,11 @@ class FrontmatterPatchTest {
     @Test
     fun `a property added to a note with a byte order mark and no frontmatter keeps the mark`() {
         assertEquals(
-            expected = "\uFEFF---\nstatus: draft\n---\n",
-            actual = patch.add(
-                header = "\uFEFF",
-                key = "status",
-                value = PropertyValue.Text(text = "draft")
+            "\uFEFF---\nstatus: draft\n---\n",
+            patch.add(
+                "\uFEFF",
+                "status",
+                PropertyValue.Text("draft")
             )
         )
     }

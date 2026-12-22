@@ -10,10 +10,10 @@ class ListLineTest {
     @Test
     fun `a line holding a character Regex takes for a line end is still read, whole`() {
         assertEquals(
-            expected = LINE_ENDS.map {
+            LINE_ENDS.map {
                 "- " to "a${it}b"
             },
-            actual = LINE_ENDS.map { char ->
+            LINE_ENDS.map { char ->
                 ListLine.of(line = "- a${char}b").let {
                     it.marker to it.content
                 }
@@ -24,8 +24,8 @@ class ListLineTest {
     @Test
     fun `a line ending in such a character keeps it`() {
         assertEquals(
-            expected = LINE_ENDS.map { "a$it" },
-            actual = LINE_ENDS.map { ListLine.of(line = "- a$it").content }
+            LINE_ENDS.map { "a$it" },
+            LINE_ENDS.map { ListLine.of("- a$it").content }
         )
     }
 
@@ -36,21 +36,21 @@ class ListLineTest {
             val end = text.length
 
             assertEquals(
-                expected = "- a\n- b${char}c\n- ",
-                actual = applied(text = text, cursor = end, action = ListAction.NEW_ITEM)
+                "- a\n- b${char}c\n- ",
+                applied(text, end, ListAction.NEW_ITEM)
             )
 
             assertEquals(
-                expected = "- a\n  - b${char}c",
-                actual = applied(text = text, cursor = end, action = ListAction.INDENT)
+                "- a\n  - b${char}c",
+                applied(text, end, ListAction.INDENT)
             )
 
             assertEquals(
-                expected = "- a\nb${char}c",
-                actual = applied(
-                    text = text,
-                    cursor = text.indexOf(char = 'b'),
-                    action = ListAction.REMOVE_MARKER
+                "- a\nb${char}c",
+                applied(
+                    text,
+                    text.indexOf('b'),
+                    ListAction.REMOVE_MARKER
                 )
             )
         }
@@ -59,17 +59,17 @@ class ListLineTest {
     private fun applied(text: String, cursor: Int, action: ListAction): String {
         val edit = requireNotNull(
             editing.edit(
-                text = text,
-                selectionStart = cursor,
-                selectionEnd = cursor,
-                action = action
+                text,
+                cursor,
+                cursor,
+                action
             )
         )
 
         return text.replaceRange(
-            startIndex = edit.start,
-            endIndex = edit.end,
-            replacement = edit.replacement
+            edit.start,
+            edit.end,
+            edit.replacement
         )
     }
 

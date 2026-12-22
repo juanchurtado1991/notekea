@@ -16,7 +16,7 @@ class NoteBlocks private constructor(
     fun start(index: Int): Int = starts[index]
 
     /** Where the block ends, not included: the start of the next block, or the end of the text. */
-    fun end(index: Int): Int = starts.getOrElse(index = index + 1) { textLength }
+    fun end(index: Int): Int = starts.getOrElse(index + 1) { textLength }
 
     /** The block holding the character at [offset]; the last one for the end of the text. */
     fun at(offset: Int): Int {
@@ -35,7 +35,7 @@ class NoteBlocks private constructor(
     fun window(
         selectionMin: Int,
         selectionMax: Int
-    ): IntRange = at(offset = selectionMin)..at(offset = selectionMax)
+    ): IntRange = at(offset = selectionMin)..at(selectionMax)
 
     /**
      * Where the text of the blocks of [window] ends, not included. The line break that ends the last block's blank
@@ -58,20 +58,20 @@ class NoteBlocks private constructor(
         /** The blocks of [text]; the line [written] starts is being typed: not a study card, nor code's fence, yet. */
         fun of(text: CharSequence, isDeck: Boolean = false, written: Int? = null): NoteBlocks {
             val starts = mutableListOf(0)
-            val reader = BlockReader(text = text, isDeck = isDeck, written = written)
+            val reader = BlockReader(text, isDeck, written)
             var line = LineRead()
             var lineStart = 0
 
             while (lineStart < text.length) {
-                val lineEnd = text.lineEndAt(index = lineStart)
-                line = reader.read(before = line, start = lineStart, end = lineEnd)
+                val lineEnd = text.lineEndAt(lineStart)
+                line = reader.read(line, lineStart, lineEnd)
                 if (line.opensBlock) starts += lineStart
                 lineStart = lineEnd + 1
             }
 
             return NoteBlocks(
-                starts = starts.toIntArray(),
-                textLength = text.length
+                starts.toIntArray(),
+                text.length
             )
         }
     }

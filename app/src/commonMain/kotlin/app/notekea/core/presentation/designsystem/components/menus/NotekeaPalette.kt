@@ -78,29 +78,29 @@ fun NotekeaPalette(
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        Scrim(onDismiss = onDismiss)
+    Box(modifier.fillMaxSize()) {
+        Scrim(onDismiss)
 
-        PaletteCard(modifier = Modifier.align(alignment = Alignment.TopCenter)) {
+        PaletteCard(Modifier.align(Alignment.TopCenter)) {
             header?.invoke()
 
             PaletteField(
-                query = query,
-                onQueryChange = onQueryChange,
-                placeholder = placeholder,
-                modifier = Modifier.onPreviewKeyEvent { event ->
+                query,
+                onQueryChange,
+                placeholder,
+                Modifier.onPreviewKeyEvent { event ->
                     handlePaletteKey(
-                        event = event,
-                        onMove = onMove,
-                        onConfirm = onConfirm,
-                        onDismiss = onDismiss,
-                        onTab = onTab
+                        event,
+                        onMove,
+                        onConfirm,
+                        onDismiss,
+                        onTab
                     )
                 }
             )
 
             HorizontalDivider(
-                modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingS),
+                Modifier.padding(vertical = NotekeaDimensions.SpacingS),
                 color = MaterialTheme.colorScheme.outlineVariant
             )
 
@@ -115,14 +115,13 @@ private fun Scrim(onDismiss: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxSize()
             .background(
-                color = MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA)
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
+                color = MaterialTheme.colorScheme.scrim.copy(SCRIM_ALPHA)
+            ).clickable(
+                interactionSource,
+                null,
                 onClick = onDismiss
             )
     )
@@ -133,22 +132,22 @@ private fun PaletteCard(modifier: Modifier, content: @Composable ColumnScope.() 
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier
+        modifier
             .padding(
                 top = PALETTE_TOP_DP.dp,
                 start = NotekeaDimensions.SpacingL,
                 end = NotekeaDimensions.SpacingL
-            )
-            .width(width = PALETTE_WIDTH_DP.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline),
+            ).width(PALETTE_WIDTH_DP.dp),
+        MaterialTheme.shapes.medium,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline),
         shadowElevation = SHADOW_DP.dp
     ) {
         Column(
-            modifier = Modifier.padding(
-                all = NotekeaDimensions.SpacingS
-            ).testTag(tag = TestTags.PALETTE_RESULTS),
+            Modifier
+                .padding(
+                    all = NotekeaDimensions.SpacingS
+                ).testTag(TestTags.PALETTE_RESULTS),
             content = content
         )
     }
@@ -168,12 +167,12 @@ private fun PaletteField(
 
     var field by remember {
         mutableStateOf(
-            value = TextFieldValue(text = query, selection = TextRange(index = query.length))
+            TextFieldValue(query, TextRange(query.length))
         )
     }
 
     if (field.text != query) {
-        field = TextFieldValue(text = query, selection = TextRange(index = query.length))
+        field = TextFieldValue(query, TextRange(query.length))
     }
 
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
@@ -184,28 +183,27 @@ private fun PaletteField(
     }
 
     BasicTextField(
-        value = field,
-        onValueChange = { changeField(it) },
-        modifier = modifier
+        field,
+        { changeField(it) },
+        modifier
             .fillMaxWidth()
             .focusRequester(focusRequester = focusRequester)
             .semantics { contentDescription = placeholder },
-        textStyle = paletteTextStyle().copy(color = colors.onSurface),
+        textStyle = paletteTextStyle().copy(colors.onSurface),
         singleLine = true,
-        cursorBrush = SolidColor(value = colors.primary),
+        cursorBrush = SolidColor(colors.primary),
         decorationBox = { field ->
             Box(
-                modifier = Modifier
+                Modifier
                     .height(
                         height =
-                        NotekeaDimensions.CompactControlSize + NotekeaDimensions.SpacingS
-                    )
-                    .padding(horizontal = NotekeaDimensions.SpacingS),
-                contentAlignment = Alignment.CenterStart
+                            NotekeaDimensions.CompactControlSize + NotekeaDimensions.SpacingS
+                    ).padding(horizontal = NotekeaDimensions.SpacingS),
+                Alignment.CenterStart
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = placeholder,
+                        placeholder,
                         style = paletteTextStyle(),
                         color = colors.onSurfaceVariant
                     )
@@ -227,9 +225,9 @@ private fun handlePaletteKey(
     if (event.type != KeyEventType.KeyDown) return false
 
     val action = PaletteKeyAction.of(
-        key = event.key,
-        isShiftPressed = event.isShiftPressed,
-        canSwitch = onTab != null
+        event.key,
+        event.isShiftPressed,
+        onTab != null
     )
 
     when (action) {
@@ -249,27 +247,27 @@ private fun handlePaletteKey(
 private fun NotekeaPalettePreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             NotekeaPalette(
-                query = PREVIEW_QUERY,
-                onQueryChange = {},
-                placeholder = PREVIEW_PLACEHOLDER,
-                onMove = {},
-                onConfirm = {},
-                onDismiss = {}
+                PREVIEW_QUERY,
+                {},
+                PREVIEW_PLACEHOLDER,
+                {},
+                {},
+                {}
             ) {
                 NotekeaPaletteItem(
-                    title = PREVIEW_AREPAS,
-                    onClick = {},
+                    PREVIEW_AREPAS,
+                    {},
                     titleHighlights = listOf(0..2),
                     selected = true,
                     supportingText = PREVIEW_FOLDER
                 )
 
                 NotekeaPaletteItem(
-                    title = PREVIEW_PREPARE,
-                    onClick = {},
+                    PREVIEW_PREPARE,
+                    {},
                     titleHighlights = listOf(3..5)
                 )
             }
@@ -279,5 +277,4 @@ private fun NotekeaPalettePreview() {
 
 /** The query's type: the interface's, a size up (`bodyLarge` is the note's reading type, in the serif). */
 @Composable
-private fun paletteTextStyle(): TextStyle =
-    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)
+private fun paletteTextStyle(): TextStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)

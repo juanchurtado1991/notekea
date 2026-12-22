@@ -21,7 +21,7 @@ class FakeVideoCompressor(
     ): Boolean = (sizes[source] ?: 0L) > maxBytes
 
     override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = flow {
-        steps.forEach { emit(value = it) }
+        steps.forEach { emit(it) }
         if (isStuck) awaitCancellation()
     }
 

@@ -19,13 +19,13 @@ class EmbedFinder {
 
         text.forEachLineOutsideCode { start, end ->
             embeds += embedsOf(
-                line = text.substring(startIndex = start, endIndex = end),
-                offset = start
+                text.substring(start, end),
+                start
             )
         }
 
         return embeds.filter {
-            val isShown = EmbedTarget.isFile(target = it.target) || isYouTube(target = it.target)
+            val isShown = EmbedTarget.isFile(it.target) || isYouTube(it.target)
             if (it.isNote) includeNotes else isShown
         }
     }
@@ -36,78 +36,77 @@ class EmbedFinder {
             .map { it.range }
             .toList()
 
-        val wiki = MarkdownPatterns.WIKI_EMBED.findAll(input = line)
+        val wiki = MarkdownPatterns.WIKI_EMBED.findAll(line)
 
         val markdown = MarkdownPatterns.MARKDOWN_EMBED.findAll(input = line).filter {
             it.groupValues[3].isNotBlank()
         }
 
-        val found = wiki.map { wikiEmbed(match = it, line = line, offset = offset) } +
-            markdown.map { markdownEmbed(match = it, line = line, offset = offset) }
+        val found = wiki.map { wikiEmbed(it, line, offset) } +
+            markdown.map { markdownEmbed(it, line, offset) }
 
         return found
             .filter { embed ->
                 code.none {
                     it.first <= embed.range.first - offset && embed.range.last - offset <= it.last
                 }
-            }
-            .sortedBy { it.range.first }
+            }.sortedBy { it.range.first }
             .toList()
     }
 
     private fun wikiEmbed(match: MatchResult, line: String, offset: Int): Embed {
         val option = match.groups[3]?.value
 
-        val target = MarkdownPatterns.withoutTableEscape(target = match.groupValues[2]).trim()
+        val target = MarkdownPatterns.withoutTableEscape(match.groupValues[2]).trim()
 
         return Embed(
-            range = match.range.first + offset..match.range.last + offset,
+            match.range.first + offset..match.range.last + offset,
             // In a table the `|` before a width is escaped (`![[photo.png\|80]]`), so the target ends with the `\`.
-            target = target,
-            kind = EmbedKind.WIKI,
-            isOwnLine = line.trim() == match.value,
-            label = option?.takeIf {
+            target,
+            EmbedKind.WIKI,
+            line.trim() == match.value,
+            option?.takeIf {
                 WIDTH.matchEntire(input = it) == null
             },
-            width = option?.let {
+            option?.let {
                 WIDTH
-                    .matchEntire(input = it)
+                    .matchEntire(it)
                     ?.groupValues
                     ?.get(index = 1)
                     ?.toInt()
             },
-            isNote = !EmbedTarget.isFile(target = target)
+            !EmbedTarget.isFile(target)
         )
     }
 
     private fun markdownEmbed(match: MatchResult, line: String, offset: Int): Embed {
         val alt = match.groupValues[2]
-        val width = WIDTH_AFTER_ALT.find(input = alt)
+        val width = WIDTH_AFTER_ALT.find(alt)
         val written = match.groupValues[3].trim()
 
-        val isInAngles = MarkdownPatterns.isBracketed(written = written)
+        val isInAngles = MarkdownPatterns.isBracketed(written)
 
         val target = if (isInAngles) {
-            MarkdownPatterns.unbracketed(written = written)
+            MarkdownPatterns.unbracketed(written)
         } else {
-            percentDecoded(target = written)
+            percentDecoded(written)
         }
 
         val label = (
             if (width != null) {
-                alt.removeRange(range = width.range)
+                alt.removeRange(width.range)
             } else {
                 alt
             }
-            ).ifBlank { null }
+        ).ifBlank { null }
 
         return Embed(
-            range = match.range.first + offset..match.range.last + offset,
-            target = target,
-            kind = EmbedKind.MARKDOWN,
-            isOwnLine = line.trim() == match.value,
-            label = label,
-            width = width?.groupValues?.get(index = 1)?.toInt()
+            match.range.first + offset..match.range.last + offset,
+            target,
+            EmbedKind.MARKDOWN,
+            line.trim() == match.value,
+            label,
+            width?.groupValues?.get(1)?.toInt()
         )
     }
 

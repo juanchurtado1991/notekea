@@ -15,20 +15,20 @@ import kotlin.test.Test
 class NotekeaMarkdownCodeTest {
     @Test
     fun `code blocks colored at the same time never mix their texts`() {
-        val isShown = mutableStateOf(value = true)
+        val isShown = mutableStateOf(true)
 
         UiThread.run {
             ImageComposeScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
                 NotekeaTheme {
-                    if (isShown.value) NotekeaMarkdown(content = NOTE)
+                    if (isShown.value) NotekeaMarkdown(NOTE)
                 }
             }.use { scene ->
-                repeat(times = TOGGLES) { toggle ->
+                repeat(TOGGLES) { toggle ->
                     isShown.value = toggle % 2 == 0
 
                     // Several frames per toggle: the renderer parses, then every block is colored in the background.
-                    repeat(times = FRAMES_PER_TOGGLE) { frame ->
-                        scene.render(nanoTime = (toggle * FRAMES_PER_TOGGLE + frame) * FRAME_NANOS)
+                    repeat(FRAMES_PER_TOGGLE) { frame ->
+                        scene.render((toggle * FRAMES_PER_TOGGLE + frame) * FRAME_NANOS)
                         Thread.sleep(COLORING_MILLIS)
                     }
                 }
@@ -43,11 +43,11 @@ class NotekeaMarkdownCodeTest {
         private const val SCENE_HEIGHT = 2400
         private const val SCENE_WIDTH = 800
         private const val TOGGLES = 60
-        private val NOTE = (1..12).joinToString(separator = "\n\n") { block ->
+        private val NOTE = (1..12).joinToString("\n\n") { block ->
             "```kotlin\nfun servings$block(people: Int): Int {\n    val perPerson = 2 // arepas per person\n" +
                 "    return people * perPerson\n}\n```\n\n```python\ndef greet(name):\n" +
                 "    return f\"Hello, {name}\"  # [[not a link inside code]]" +
-                " ".repeat(n = block) +
+                " ".repeat(block) +
                 "\n```"
         }
     }

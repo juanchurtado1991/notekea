@@ -13,10 +13,10 @@ class StudiedLine internal constructor(
 ) {
     /** The sentence of the line that writes the most of [answer]: what a card of that answer comes from. */
     fun sentenceOf(answer: String): String {
-        val asked = CardWords.namingOf(text = answer)
+        val asked = CardWords.namingOf(answer)
 
         val closest = sentences.maxByOrNull { sentence ->
-            asked.count { CardWords.writes(text = sentence, word = it) }
+            asked.count { CardWords.writes(sentence, it) }
         }
 
         return closest.orEmpty()
@@ -24,9 +24,9 @@ class StudiedLine internal constructor(
 
     /** This line, [isParallel] when its section is one of [parallel]. */
     internal fun among(parallel: Set<List<String>>): StudiedLine = StudiedLine(
-        shown = shown,
-        headings = headings,
-        sentences = sentences,
-        isParallel = headings in parallel
+        shown,
+        headings,
+        sentences,
+        headings in parallel
     )
 }

@@ -6,8 +6,7 @@ package app.notekea.chat.domain.guards
  */
 internal object RuleClash {
     /** A line for each clash, empty when the rules agree. */
-    fun of(rules: List<TurnRule>): List<String> =
-        sameNames(rules = rules) + deadEnds(rules = rules) + circles(rules = rules)
+    fun of(rules: List<TurnRule>): List<String> = sameNames(rules = rules) + deadEnds(rules) + circles(rules)
 
     private fun sameNames(rules: List<TurnRule>): List<String> = rules
         .groupBy { it.name }
@@ -22,19 +21,18 @@ internal object RuleClash {
         return standingOf(rules = rules)
             .filter {
                 it.asks == null && it.holds.any { move -> move in asked }
-            }
-            .map { "\"${it.name}\" holds back what another rule asks for, and asks for nothing: it must yield." }
+            }.map { "\"${it.name}\" holds back what another rule asks for, and asks for nothing: it must yield." }
     }
 
     // Followed from what each asks for, rules that do not give way lead back to the move first held: the model would
     // go round between them.
     private fun circles(rules: List<TurnRule>): List<String> {
-        val standing = standingOf(rules = rules)
+        val standing = standingOf(rules)
 
         return standing.mapNotNull { first ->
             val reached = reachedFrom(
-                move = first.asks ?: return@mapNotNull null,
-                standing = standing
+                first.asks ?: return@mapNotNull null,
+                standing
             )
 
             val back = reached.firstOrNull {
@@ -49,14 +47,13 @@ internal object RuleClash {
         val reached = mutableSetOf(move)
 
         // Each pass adds a move at least, or it is done.
-        repeat(times = Move.entries.size) {
+        repeat(Move.entries.size) {
             reached += standing
                 .filter { rule ->
                     rule.holds.any {
                         it in reached
                     }
-                }
-                .mapNotNull { it.asks }
+                }.mapNotNull { it.asks }
         }
 
         return reached

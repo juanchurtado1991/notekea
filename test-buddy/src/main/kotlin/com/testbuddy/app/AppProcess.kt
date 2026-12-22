@@ -26,11 +26,12 @@ internal object AppProcess {
         arguments: List<String>,
         environment: Map<String, String> = emptyMap(),
         output: Path? = null
-    ): Process = ProcessBuilder(command() + arguments).apply {
-        environment().putAll(environment)
-        redirectErrorStream(true)
-        if (output != null) redirectOutput(output.toFile())
-    }.start()
+    ): Process = ProcessBuilder(command() + arguments)
+        .apply {
+            environment().putAll(environment)
+            redirectErrorStream(true)
+            if (output != null) redirectOutput(output.toFile())
+        }.start()
 
     private fun command(): List<String> {
         val java = Path.of(
@@ -61,7 +62,11 @@ internal object AppProcess {
         }
 
         return listOf(
-            ProcessHandle.current().info().command().orElseThrow()
+            ProcessHandle
+                .current()
+                .info()
+                .command()
+                .orElseThrow()
         )
     }
 

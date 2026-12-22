@@ -25,30 +25,30 @@ class VaultScopeScreenTest {
 
     @Test
     fun `leaving a vault saves first, then clears its view models once it is gone`() {
-        var isOpen by mutableStateOf(value = true)
+        var isOpen by mutableStateOf(true)
         var close: ((() -> Unit) -> Unit)? = null
 
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 if (isOpen) {
-                    VaultScope(vaultPath = VAULT) { onClose ->
+                    VaultScope(VAULT) { onClose ->
                         close = onClose
-                        viewModel { RecordingViewModel(events = events) }
+                        viewModel { RecordingViewModel(events) }
                         BeforeWindowClose { events += SAVED }
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 close?.invoke { events += LEFT }
-                scene.render(nanoTime = 1L)
+                scene.render(1L)
                 isOpen = false
-                scene.render(nanoTime = 2L)
+                scene.render(2L)
             }
         }
 
         assertEquals(
-            expected = listOf(SAVED, LEFT, CLEARED),
-            actual = events
+            listOf(SAVED, LEFT, CLEARED),
+            events
         )
     }
 
@@ -59,17 +59,17 @@ class VaultScopeScreenTest {
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 CompositionLocalProvider(LocalWindowCloseGuard provides window) {
-                    VaultScope(vaultPath = VAULT) {
+                    VaultScope(VAULT) {
                         BeforeWindowClose { events += SAVED }
                     }
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
+                scene.render(0L)
                 runBlocking { window.beforeClose() }
             }
         }
 
-        assertEquals(expected = listOf(SAVED), actual = events)
+        assertEquals(listOf(SAVED), events)
     }
 
     private class RecordingViewModel(private val events: MutableList<String>) : ViewModel() {

@@ -21,11 +21,11 @@ class SuiteRunnerTest {
         val seen = mutableListOf<String>()
 
         val suite = sampleSuite {
-            automated(id = "A", title = "Changes the note") {
+            automated("A", "Changes the note") {
                 val original = sampleData().resolve("notes/draft.txt")
-                val copied = Files.getLastModifiedTime(file(path = "notes/draft.txt")).toMillis()
+                val copied = Files.getLastModifiedTime(file("notes/draft.txt")).toMillis()
                 seen += (copied == Files.getLastModifiedTime(original).toMillis()).toString()
-                seen += file(path = "notes/draft.txt").readText()
+                seen += file("notes/draft.txt").readText()
                 file(path = "notes/draft.txt").writeText("changed")
 
                 folders
@@ -34,13 +34,16 @@ class SuiteRunnerTest {
                     .writeText("A")
             }
 
-            automated(id = "B", title = "Sees the original") {
-                seen += file(path = "notes/draft.txt").readText()
-                seen += folders.appData.listDirectoryEntries().size.toString()
+            automated("B", "Sees the original") {
+                seen += file("notes/draft.txt").readText()
+                seen += folders.appData
+                    .listDirectoryEntries()
+                    .size
+                    .toString()
             }
         }
 
-        val results = runner(suite = suite).run()
+        val results = runner(suite).run()
 
         assertTrue(
             results.all {
@@ -56,8 +59,8 @@ class SuiteRunnerTest {
     @Test
     fun `a failure does not stop the run and keeps a screenshot`() {
         val suite = sampleSuite {
-            automated(id = "1.2-03", title = "Fails") { expectText(text = "Nowhere") }
-            automated(id = "1.2-04", title = "Passes") { expectText(text = "Save later") }
+            automated("1.2-03", "Fails") { expectText("Nowhere") }
+            automated("1.2-04", "Passes") { expectText("Save later") }
         }
 
         val reported = mutableListOf<String>()
@@ -78,23 +81,29 @@ class SuiteRunnerTest {
 
         val suite = sampleSuite {
             automated(
-                id = "W",
-                title = "Narrow",
-                window = WindowSize(width = 320, height = 480)
-            ) { width = ui.onRoot().fetchSemanticsNode().size.width.toFloat() }
+                "W",
+                "Narrow",
+                window = WindowSize(320, 480)
+            ) {
+                width = ui
+                    .onRoot()
+                    .fetchSemanticsNode()
+                    .size.width
+                    .toFloat()
+            }
         }
 
-        assertIs<CaseResult.Passed>(runner(suite = suite).run().single())
+        assertIs<CaseResult.Passed>(runner(suite).run().single())
         assertEquals(320f, width)
     }
 
     @Test
     fun `an unexpected error is reported with its type`() {
         val suite = sampleSuite {
-            automated(id = "E", title = "Throws") { error("the disk is full") }
+            automated("E", "Throws") { error("the disk is full") }
         }
 
-        val failed = assertIs<CaseResult.Failed>(runner(suite = suite).run().single())
+        val failed = assertIs<CaseResult.Failed>(runner(suite).run().single())
         assertEquals("IllegalStateException: the disk is full", failed.message)
     }
 
@@ -103,39 +112,39 @@ class SuiteRunnerTest {
         var stop = false
 
         val suite = sampleSuite {
-            automated(id = "1", title = "Runs") { stop = true }
-            automated(id = "2", title = "Skipped") { error("must not run") }
+            automated("1", "Runs") { stop = true }
+            automated("2", "Skipped") { error("must not run") }
         }
 
         val results = runner(suite = suite).run(shouldStop = { stop })
         assertIs<CaseResult.Passed>(results[0])
-        assertEquals(CaseResult.Skipped(id = "2"), results[1])
+        assertEquals(CaseResult.Skipped("2"), results[1])
     }
 
     @Test
     fun `a case whose precondition is not met is skipped, and one whose precondition is met runs`() {
         val suite = sampleSuite {
             automated(
-                id = "1",
-                title = "Needs a model",
-                precondition = Precondition(missing = "a model") { false }
+                "1",
+                "Needs a model",
+                precondition = Precondition("a model") { false }
             ) { error("must not run") }
 
             automated(
-                id = "2",
-                title = "Has its model",
-                precondition = Precondition(missing = "a model") { true }
-            ) { expectText(text = "Save later") }
+                "2",
+                "Has its model",
+                precondition = Precondition("a model") { true }
+            ) { expectText("Save later") }
         }
 
-        val results = runner(suite = suite).run()
-        assertEquals(CaseResult.Skipped(id = "1"), results[0])
+        val results = runner(suite).run()
+        assertEquals(CaseResult.Skipped("1"), results[0])
         assertIs<CaseResult.Passed>(results[1])
     }
 
     private fun runner(suite: Suite) = SuiteRunner(
-        suite = suite,
-        workFolder = workFolder,
+        suite,
+        workFolder,
         waitMillis = 2_000L
     )
 }

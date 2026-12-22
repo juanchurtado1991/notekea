@@ -27,11 +27,10 @@ import app.notekea.shell.presentation.workspace.sidepanel.SidePanelHost
 import app.notekea.tree.presentation.model.VaultTreeState
 
 /** The side panel's host, with the vault's [chat]; its requests go to the tabs ([workspace]). */
-internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost =
-    SidePanelHost(
-        send = workspace::onIntent,
-        chat = { inputFocus -> VaultChatPanel(chat = chat, inputFocus = inputFocus) }
-    )
+internal fun chatSidePanel(workspace: WorkspaceViewModel, chat: ChatViewModel): SidePanelHost = SidePanelHost(
+    workspace::onIntent,
+    { inputFocus -> VaultChatPanel(chat, inputFocus) }
+)
 
 /**
  * The active note's connections under a line that ends it: "Linked from" and "Mentioned without a link" ([mentions]),
@@ -46,17 +45,17 @@ internal fun connectionsFooter(
     editors: PaneEditors,
     notes: () -> Set<RelativePath>
 ): NoteFooter {
-    val actions = connectionActions(workspace = workspace, editors = editors, notes = notes)
+    val actions = connectionActions(workspace, editors, notes)
     val (relatedState, mentionsState) = states
 
     return NoteFooter { page ->
         connectionItems(
-            related = relatedState.value,
-            mentions = mentionsState.value,
-            onRelatedIntent = related::onIntent,
-            onMentionsIntent = mentions::onIntent,
-            actions = actions,
-            page = page
+            relatedState.value,
+            mentionsState.value,
+            related::onIntent,
+            mentions::onIntent,
+            actions,
+            page
         )
     }
 }
@@ -68,40 +67,40 @@ internal fun connectionActions(
     notes: () -> Set<RelativePath>
 ): ConnectionActions {
     fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
-        workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = path))
+        workspace.onIntent(WorkspaceIntent.OnOpen(path))
 
         // A document opens in its own tab at the passage, not in a note's editor.
         if (DocumentFormat.of(path = path) != null) {
-            return editors.documents.reveal(path = path, range = range)
+            return editors.documents.reveal(path, range)
         }
 
         editors.of(path = path).onIntent(
-            intent = EditorIntent.OnRevealRequest(
-                path = path,
-                range = range,
-                isShownOnly = isShownOnly
+            EditorIntent.OnRevealRequest(
+                path,
+                range,
+                isShownOnly
             )
         )
     }
 
     fun insertLink(path: RelativePath) {
-        val target = LinkResolver(notePaths = notes()).wikiTarget(path = path)
+        val target = LinkResolver(notePaths = notes()).wikiTarget(path)
 
         val link = FormatAction.NoteLink(
-            target = target,
-            path = path,
-            source = editors.active.state.value.notePath
+            target,
+            path,
+            editors.active.state.value.notePath
         )
 
-        editors.active.onIntent(intent = EditorIntent.OnFormat(action = link))
+        editors.active.onIntent(EditorIntent.OnFormat(link))
     }
 
     return ConnectionActions(
-        onOpen = { workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = it)) },
-        onReveal = { path, range -> reveal(path, range) },
-        onOpenBeside = { workspace.onIntent(intent = WorkspaceIntent.OnOpenBeside(path = it)) },
-        onInsertLink = { insertLink(it) },
-        onShow = { path, range -> reveal(path, range, isShownOnly = true) }
+        { workspace.onIntent(WorkspaceIntent.OnOpen(it)) },
+        { path, range -> reveal(path, range) },
+        { workspace.onIntent(WorkspaceIntent.OnOpenBeside(it)) },
+        { insertLink(it) },
+        { path, range -> reveal(path, range, true) }
     )
 }
 
@@ -120,16 +119,16 @@ fun FollowConnections(
     val editorState by editor.state.collectAsState()
 
     FollowRelatedNotes(
-        buffer = editor.buffer,
-        notes = tree.tree.notes.keys,
-        isIndexReady = isIndexReady,
-        onIntent = related::onIntent,
-        note = editorState.notePath
+        editor.buffer,
+        tree.tree.notes.keys,
+        isIndexReady,
+        related::onIntent,
+        editorState.notePath
     )
 
     FollowNoteMentions(
-        notes = tree.tree.notes,
-        onIntent = mentions::onIntent,
-        note = editorState.notePath
+        tree.tree.notes,
+        mentions::onIntent,
+        editorState.notePath
     )
 }

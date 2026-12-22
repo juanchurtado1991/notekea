@@ -29,12 +29,12 @@ class KtorYouTubeDetails(
     private val folder: Path,
     private val dispatchers: AppDispatchers
 ) : YouTubeDetails {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
-    override suspend fun fetch(id: String): String? = withContext(context = dispatchers.io) {
+    override suspend fun fetch(id: String): String? = withContext(dispatchers.io) {
         try {
-            val response = client.get(urlString = OEMBED) {
-                parameter("url", YouTubeLinks.pageOf(id = id))
+            val response = client.get(OEMBED) {
+                parameter("url", YouTubeLinks.pageOf(id))
                 parameter("format", "json")
             }
 
@@ -43,8 +43,8 @@ class KtorYouTubeDetails(
 
             details
                 .thumbnailUrl
-                ?.takeIf { isYouTubePicture(url = it) }
-                ?.let { keepThumbnail(id = id, url = it) }
+                ?.takeIf { isYouTubePicture(it) }
+                ?.let { keepThumbnail(id, it) }
 
             details.title?.takeIf { it.isNotBlank() }
         } catch (exception: CancellationException) {
@@ -55,8 +55,8 @@ class KtorYouTubeDetails(
         }
     }
 
-    override suspend fun thumbnail(id: String): ByteArray? = withContext(context = dispatchers.io) {
-        val file = fileOf(id = id) ?: return@withContext null
+    override suspend fun thumbnail(id: String): ByteArray? = withContext(dispatchers.io) {
+        val file = fileOf(id) ?: return@withContext null
 
         try {
             if (Files.isRegularFile(file)) Files.readAllBytes(file) else null
@@ -66,8 +66,8 @@ class KtorYouTubeDetails(
     }
 
     private suspend fun keepThumbnail(id: String, url: String) {
-        val file = fileOf(id = id) ?: return
-        val response: HttpResponse = client.get(urlString = url)
+        val file = fileOf(id) ?: return
+        val response: HttpResponse = client.get(url)
         if (!response.status.isSuccess()) return
         val bytes = response.bodyAsBytes()
         if (bytes.size > MAX_PICTURE_BYTES) return
@@ -77,14 +77,14 @@ class KtorYouTubeDetails(
 
     // The id is YouTube's eleven letters, digits, "-" and "_", so it never names a file outside the folder.
     private fun fileOf(id: String): Path? = id
-        .takeIf { ID.matches(input = it) }
+        .takeIf { ID.matches(it) }
         ?.let { folder.resolve("$it$PICTURE_EXTENSION") }
 
-    private fun isYouTubePicture(url: String): Boolean = PICTURE_HOST.containsMatchIn(input = url)
+    private fun isYouTubePicture(url: String): Boolean = PICTURE_HOST.containsMatchIn(url)
 
     companion object {
         /** The client these details are asked with, given up after [TIMEOUT_MILLIS]. */
-        fun client(): HttpClient = HttpClient(engineFactory = OkHttp) {
+        fun client(): HttpClient = HttpClient(OkHttp) {
             expectSuccess = false
             install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
         }
@@ -94,7 +94,7 @@ class KtorYouTubeDetails(
         private const val TIMEOUT_MILLIS = 15_000L
         private const val MAX_PICTURE_BYTES = 2_000_000
         private const val PICTURE_EXTENSION = ".jpg"
-        private val ID = Regex(pattern = "[A-Za-z0-9_-]{11}")
-        private val PICTURE_HOST = Regex(pattern = "^https://i\\d?\\.ytimg\\.com/")
+        private val ID = Regex("[A-Za-z0-9_-]{11}")
+        private val PICTURE_HOST = Regex("^https://i\\d?\\.ytimg\\.com/")
     }
 }

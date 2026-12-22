@@ -52,33 +52,33 @@ internal fun ModelProgress(
     }
 
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        modifier,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         NotekeaProgressBar(
             fraction = downloading?.let {
-                it.doneBytes.toFloat() / it.totalBytes.coerceAtLeast(minimumValue = 1)
+                it.doneBytes.toFloat() / it.totalBytes.coerceAtLeast(1)
             },
-            label = stringResource(resource = Res.string.models_progress_label),
+            label = stringResource(Res.string.models_progress_label),
             modifier = Modifier.fillMaxWidth()
         )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             Text(
-                text = progressText(
-                    progress = status.progress,
-                    isPaused = status.isPaused
+                progressText(
+                    status.progress,
+                    status.isPaused
                 ).orEmpty(),
-                modifier = Modifier.weight(weight = 1f),
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (downloading != null) {
-                ProgressButtons(size = size, isPaused = status.isPaused, onIntent = onIntent)
+                ProgressButtons(size, status.isPaused, onIntent)
             }
         }
     }
@@ -92,14 +92,14 @@ private fun ProgressButtons(
     onIntent: (ModelManagerIntent) -> Unit
 ) {
     NotekeaButton(
-        text = stringResource(
-            resource = if (isPaused) Res.string.models_resume else Res.string.models_pause
+        stringResource(
+            if (isPaused) Res.string.models_resume else Res.string.models_pause
         ),
-        onClick = {
+        {
             onIntent(
                 if (isPaused) {
                     ModelManagerIntent.OnInstall(
-                        size = size
+                        size
                     )
                 } else {
                     ModelManagerIntent.OnPause
@@ -110,8 +110,8 @@ private fun ProgressButtons(
     )
 
     NotekeaButton(
-        text = stringResource(resource = Res.string.models_cancel),
-        onClick = { onIntent(ModelManagerIntent.OnCancel) },
+        stringResource(Res.string.models_cancel),
+        { onIntent(ModelManagerIntent.OnCancel) },
         style = NotekeaButtonStyle.TEXT
     )
 }
@@ -119,11 +119,11 @@ private fun ProgressButtons(
 @Composable
 private fun progressText(progress: InstallProgress, isPaused: Boolean): String? {
     val downloading = progress as? InstallProgress.Downloading
-        ?: return stringResource(resource = Res.string.models_verifying)
+        ?: return stringResource(Res.string.models_verifying)
 
     if (downloading.totalBytes == 0L) return null
-    val done = formatBytes(bytes = downloading.doneBytes)
-    val total = formatBytes(bytes = downloading.totalBytes)
+    val done = formatBytes(downloading.doneBytes)
+    val total = formatBytes(downloading.totalBytes)
     val speed = downloading.bytesPerSecond
 
     return when {
@@ -140,7 +140,7 @@ private fun progressText(progress: InstallProgress, isPaused: Boolean): String? 
                 resource = Res.string.models_progress_speed,
                 done,
                 total,
-                formatSpeed(bytesPerSecond = speed)
+                formatSpeed(speed)
             )
         }
     }
@@ -150,28 +150,28 @@ private fun progressText(progress: InstallProgress, isPaused: Boolean): String? 
 @Composable
 private fun ModelProgressPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             listOf(false, true).forEach { isPaused ->
                 ModelProgress(
-                    size = ModelSize.STANDARD,
-                    status = ModelStatus.Installing(
-                        progress = InstallProgress.Downloading(
-                            doneBytes = PREVIEW_DONE,
-                            totalBytes = PREVIEW_TOTAL
+                    ModelSize.STANDARD,
+                    ModelStatus.Installing(
+                        InstallProgress.Downloading(
+                            PREVIEW_DONE,
+                            PREVIEW_TOTAL
                         ),
-                        isPaused = isPaused
+                        isPaused
                     ),
-                    onIntent = {}
+                    {}
                 )
             }
 
             ModelProgress(
-                size = ModelSize.STANDARD,
-                status = ModelStatus.Installing(
-                    progress = InstallProgress.Verifying,
-                    isPaused = false
+                ModelSize.STANDARD,
+                ModelStatus.Installing(
+                    InstallProgress.Verifying,
+                    false
                 ),
-                onIntent = {}
+                {}
             )
         }
     }

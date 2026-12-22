@@ -21,23 +21,23 @@ import kotlinx.coroutines.launch
  * catches unexpected exceptions, always rethrowing cancellation; [launchLogged] logs them with [logger].
  */
 abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
-    private val effectChannel = Channel<E>(capacity = Channel.BUFFERED)
-    private val mutableState = MutableStateFlow(value = initialState)
+    private val effectChannel = Channel<E>(Channel.BUFFERED)
+    private val mutableState = MutableStateFlow(initialState)
 
-    protected val logger: Logger = Logger.withTag(tag = this::class.simpleName.orEmpty())
+    protected val logger: Logger = Logger.withTag(this::class.simpleName.orEmpty())
 
     val effects: Flow<E> = effectChannel.receiveAsFlow()
     val state: StateFlow<S> = mutableState.asStateFlow()
 
     fun onIntent(intent: I) {
-        IntentTrail.record(owner = this, intent = intent)
-        handleIntent(intent = intent)
+        IntentTrail.record(this, intent)
+        handleIntent(intent)
     }
 
     protected abstract fun handleIntent(intent: I)
 
     protected fun emit(effect: E) {
-        effectChannel.trySend(element = effect)
+        effectChannel.trySend(effect)
     }
 
     /** Returns the launched job, so a caller can skip a second submit while the first one runs. */
@@ -60,32 +60,30 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
         severity: Severity = Severity.Error,
         block: suspend () -> Unit
     ): Job = launchGuarded(
-        onError = {
-            logger.log(severity = severity, tag = logger.tag, throwable = it, message = message)
+        {
+            logger.log(severity, logger.tag, it, message)
         },
-        block = block
+        block
     )
 
     /**
      * This ViewModel as a [ViewModelHost] whose [ViewModelHost.launch] hands failures to [onError]: what a screen's
      * host delegates to, adding only what its parts need besides.
      */
-    protected fun hostOf(onError: (Throwable) -> Unit): ViewModelHost<S, E> =
-        object : ViewModelHost<S, E> {
-            override val state: StateFlow<S> get() = this@BaseViewModel.state
+    protected fun hostOf(onError: (Throwable) -> Unit): ViewModelHost<S, E> = object : ViewModelHost<S, E> {
+        override val state: StateFlow<S> get() = this@BaseViewModel.state
 
-            override fun reduce(transform: (S) -> S) =
-                this@BaseViewModel.reduce(transform = transform)
+        override fun reduce(transform: (S) -> S) = this@BaseViewModel.reduce(transform)
 
-            override fun emit(effect: E) = this@BaseViewModel.emit(effect = effect)
+        override fun emit(effect: E) = this@BaseViewModel.emit(effect)
 
-            override fun launch(block: suspend () -> Unit): Job = launchGuarded(
-                onError = onError,
-                block = block
-            )
-        }
+        override fun launch(block: suspend () -> Unit): Job = launchGuarded(
+            onError,
+            block
+        )
+    }
 
     protected fun reduce(transform: (S) -> S) {
-        mutableState.update(function = transform)
+        mutableState.update(transform)
     }
 }

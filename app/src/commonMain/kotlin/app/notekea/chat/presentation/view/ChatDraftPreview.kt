@@ -27,22 +27,21 @@ private val EMPHASIS = InlineMarks.BOLD_MARK
 @Composable
 internal fun DraftPreview(draft: NoteDraft, shown: String) {
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = MaterialTheme.shapes.small
-            )
-            .padding(all = NotekeaDimensions.SpacingS)
+            ).padding(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = draft.path.bare(),
+            draft.path.bare(),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = shown,
+            shown,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = PREVIEW_LINES,
@@ -72,7 +71,7 @@ internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
         .filter { it.isNotBlank() }
         .drop(n = if (isWhole) 0 else 1)
         .take(n = if (isWhole) Int.MAX_VALUE else PREVIEW_LINES)
-        .joinToString(separator = "\n") { readable(line = it) }
+        .joinToString("\n") { readable(it) }
 }
 
 /**
@@ -80,12 +79,12 @@ internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
  * links as they show ([MarkdownPatterns.withLinksShown]), bold as words.
  */
 private fun readable(line: String): String {
-    val marks = LineMarks.of(line = line)
+    val marks = LineMarks.of(line)
 
     val words = if (marks.isHeading) {
         marks.headingTitle
     } else {
-        line.substring(startIndex = marks.blockStart)
+        line.substring(marks.blockStart)
     }
 
     return MarkdownPatterns
@@ -98,8 +97,8 @@ private fun readable(line: String): String {
 private fun DraftPreviewPreview() {
     NotekeaPreviewThemes {
         DraftPreview(
-            draft = NoteDraft(path = RelativePath(value = "Recipes/Arepas.md"), text = ""),
-            shown = "Arepas\nMix the flour, the water and the salt."
+            NoteDraft(RelativePath("Recipes/Arepas.md"), ""),
+            "Arepas\nMix the flour, the water and the salt."
         )
     }
 }

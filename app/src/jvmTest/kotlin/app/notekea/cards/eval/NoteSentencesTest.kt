@@ -25,13 +25,13 @@ class NoteSentencesTest {
         """.trimMargin()
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Vive en Usaquén con su perrita Canela.",
                 "Tiene diabetes tipo 2.",
                 "2026-11-27 — endocrinóloga, en ayunas",
                 "Metformina ; 850 mg ; con el desayuno"
             ),
-            actual = NoteSentences.of(text = text)
+            NoteSentences.of(text)
         )
     }
 }

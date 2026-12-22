@@ -11,11 +11,11 @@ object NoteParts {
         if (text.length <= max) return listOf(text)
 
         val pieces = sections
-            .map { text.substring(range = it.range).trim() }
+            .map { text.substring(it.range).trim() }
             .filter { it.isNotEmpty() }
-            .flatMap { cut(text = it, max = max) }
+            .flatMap { cut(it, max) }
 
-        return packed(pieces = pieces, max = max)
+        return packed(pieces, max)
     }
 
     // [text] in pieces of [max] characters at most: at its paragraphs, never inside a code block, and a block too long
@@ -25,10 +25,10 @@ object NoteParts {
         if (text.length <= max) return listOf(text)
 
         val pieces = blocksOf(text = text).flatMap { block ->
-            if (block.length <= max) listOf(block) else linesOf(block = block, max = max)
+            if (block.length <= max) listOf(block) else linesOf(block, max)
         }
 
-        return packed(pieces = pieces, max = max)
+        return packed(pieces, max)
     }
 
     // The paragraphs of [text], a code block whole with its blank lines.
@@ -38,21 +38,21 @@ object NoteParts {
         var block = mutableListOf<String>()
 
         text.lines().forEach { line ->
-            val isCode = fences.read(text = line) || fences.isOpen
+            val isCode = fences.read(line) || fences.isOpen
             val isEnd = line.isBlank() && !isCode
-            if (isEnd && block.isNotEmpty()) blocks += block.joinToString(separator = "\n")
+            if (isEnd && block.isNotEmpty()) blocks += block.joinToString("\n")
             if (isEnd) block = mutableListOf() else block += line
         }
 
-        if (block.isNotEmpty()) blocks += block.joinToString(separator = "\n")
+        if (block.isNotEmpty()) blocks += block.joinToString("\n")
         return blocks
     }
 
     // A block too long, in runs of whole lines of [max] characters at most, each joined by its line breaks.
     private fun linesOf(block: String, max: Int): List<String> = block
         .lines()
-        .flatMap { it.chunked(size = max) }
-        .fold(initial = emptyList()) { runs, line ->
+        .flatMap { it.chunked(max) }
+        .fold(emptyList()) { runs, line ->
             val last = runs.lastOrNull()
             val isFitting = last != null && last.length + 1 + line.length <= max
             if (isFitting) runs.dropLast(n = 1) + (last + "\n" + line) else runs + line
@@ -62,7 +62,7 @@ object NoteParts {
     private fun packed(
         pieces: List<String>,
         max: Int
-    ): List<String> = pieces.fold(initial = emptyList()) { parts, piece ->
+    ): List<String> = pieces.fold(emptyList()) { parts, piece ->
         val last = parts.lastOrNull()
         val isFitting = last != null && last.length + PARAGRAPH.length + piece.length <= max
         if (isFitting) parts.dropLast(n = 1) + (last + PARAGRAPH + piece) else parts + piece

@@ -11,7 +11,7 @@ import app.notekea.chat.domain.turn.TurnState
 internal object SharedNames {
     /** What the model is told when [call] names a note by a bare name several notes share; else null. */
     fun of(call: ToolCall, state: TurnState): String? {
-        val named = listOf(call.text(name = NOTE)) + call.list(name = NOTES)
+        val named = listOf(call.text(NOTE)) + call.list(NOTES)
 
         return named
             .filter { it.isNotEmpty() }
@@ -20,7 +20,7 @@ internal object SharedNames {
                     .turn
                     .sharing(name = name)
                     .takeIf { it.isNotEmpty() }
-                    ?.let { paths -> toldOf(name = name, paths = paths, frame = state.frame) }
+                    ?.let { paths -> toldOf(name, paths, state.frame) }
             }
     }
 
@@ -32,21 +32,26 @@ internal object SharedNames {
             ?.map { it.bare() }
             ?.filter {
                 it in paths
-            }
-            .orEmpty()
+            }.orEmpty()
 
         return when {
-            frame?.isSeveral == true -> "$shared The task means them all: call again with each whole path.)"
+            frame?.isSeveral == true -> {
+                "$shared The task means them all: call again with each whole path.)"
+            }
 
-            meant.size == 1 -> "$shared The task means ${meant.single()}: call again with that whole path.)"
+            meant.size == 1 -> {
+                "$shared The task means ${meant.single()}: call again with that whole path.)"
+            }
 
-            meant.size > 1 ->
+            meant.size > 1 -> {
                 "$shared The task means one of them and does not say which: ask_user with " +
                     "${meant.joinToString()} as the options.)"
+            }
 
-            else ->
+            else -> {
                 "$shared Call again with the whole path of the one the task means, or with each when it " +
                     "means them all.)"
+            }
         }
     }
 

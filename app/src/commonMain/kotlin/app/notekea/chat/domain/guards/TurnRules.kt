@@ -18,13 +18,13 @@ internal class TurnRules(
     private val reads: List<ReadsFirst> = emptyList()
 ) {
     init {
-        val clash = RuleClash.of(rules = rules)
-        require(value = clash.isEmpty()) { clash.joinToString(separator = "\n") }
+        val clash = RuleClash.of(rules)
+        require(clash.isEmpty()) { clash.joinToString("\n") }
     }
 
     /** The read the loop makes itself in place of [call], the first of [reads] that holds it; else null. */
     suspend fun readFirstOf(call: ToolCall, state: TurnState): ReadFirst? =
-        reads.firstNotNullOfOrNull { it.readOf(call = call, state = state) }
+        reads.firstNotNullOfOrNull { it.readOf(call, state) }
 
     /** What the model is told in place of [call], else null; [next] are the tools its next call may be. */
     suspend fun heldOf(
@@ -34,14 +34,13 @@ internal class TurnRules(
         next: ToolRegistry = state.tools
     ): String? {
         if (tool == null) return "(No tool \"${call.name}\". Call one of the tools listed.)"
-        val move = Move.of(call = call, tool = tool)
-        val left = OfferedTools.leftOf(state = state, next = next)
+        val move = Move.of(call, tool)
+        val left = OfferedTools.leftOf(state, next)
 
         return rules
             .filter {
                 move in it.holds
-            }
-            .firstNotNullOfOrNull { heldBy(it, move, call, state, left) }
+            }.firstNotNullOfOrNull { heldBy(it, move, call, state, left) }
     }
 
     private suspend fun heldBy(
@@ -57,7 +56,7 @@ internal class TurnRules(
 
         is TurnRule.Correction -> {
             rule
-                .takeIf { canTell(rule = it, move = move, state = state, left = left) }
+                .takeIf { canTell(it, move, state, left) }
                 ?.told(call, state)
                 ?.also {
                     state.told += rule.name
@@ -73,8 +72,8 @@ internal class TurnRules(
         left: ToolRegistry
     ): Boolean {
         val isSaid = rule.times == Times.ONCE && rule.name in state.told
-        val isGivingWay = rule.against == Against.YIELDS && isAsked(move = move, state = state)
-        val isPossible = rule.asks?.let { canMake(move = it, state = state, left = left) } ?: true
+        val isGivingWay = rule.against == Against.YIELDS && isAsked(move, state)
+        val isPossible = rule.asks?.let { canMake(it, state, left) } ?: true
 
         return !isSaid &&
             !isGivingWay &&

@@ -28,31 +28,30 @@ class SampleVaultTest {
             it.isFile &&
                 it.extension == MARKDOWN &&
                 !it.path.contains(SETTINGS_FOLDER)
-        }
-        .associate {
-            RelativePath(value = it.relativeTo(base = vault).invariantSeparatorsPath) to
+        }.associate {
+            RelativePath(value = it.relativeTo(vault).invariantSeparatorsPath) to
                 it.readText()
         }
 
     @Test
     fun `every wiki link leads to a note, but the missing note and picture the guides show on purpose`() {
-        val resolver = LinkResolver(notePaths = notes.keys)
+        val resolver = LinkResolver(notes.keys)
         val finder = JetBrainsMarkdownLinkFinder()
 
-        val unresolved = notes.flatMap { (path, text) ->
-            finder
-                .find(markdown = text)
-                .filter { it.kind == LinkKind.WIKI }
-                .map { it.target.substringBefore(delimiter = ANCHOR) }
-                .filter {
-                    it.isNotEmpty() && !it.contains(other = FILE_DOT)
-                }
-                .filter {
-                    resolver.closestWiki(target = it, source = path) == null
-                }
-        }.toSet()
+        val unresolved = notes
+            .flatMap { (path, text) ->
+                finder
+                    .find(markdown = text)
+                    .filter { it.kind == LinkKind.WIKI }
+                    .map { it.target.substringBefore(ANCHOR) }
+                    .filter {
+                        it.isNotEmpty() && !it.contains(FILE_DOT)
+                    }.filter {
+                        resolver.closestWiki(target = it, source = path) == null
+                    }
+            }.toSet()
 
-        assertEquals(expected = setOf("Shopping list"), actual = unresolved)
+        assertEquals(setOf("Shopping list"), unresolved)
     }
 
     @Test
@@ -65,36 +64,38 @@ class SampleVaultTest {
 
         val reader = FrontmatterReader()
 
-        val invalid = notes.filter { (_, text) ->
-            reader.read(
-                header = NoteDocument.fromText(text = text).header
-            ) is FrontmatterContent.Invalid
-        }.keys
+        val invalid = notes
+            .filter { (_, text) ->
+                reader.read(
+                    header = NoteDocument.fromText(text).header
+                ) is FrontmatterContent.Invalid
+            }.keys
 
         assertEquals(
-            expected = CALLOUT_TYPES to emptySet(),
-            actual = callouts.filter {
-                it in CALLOUT_TYPES
-            }.toSet() to invalid
+            CALLOUT_TYPES to emptySet(),
+            callouts
+                .filter {
+                    it in CALLOUT_TYPES
+                }.toSet() to invalid
         )
     }
 
     @Test
     fun `its Obsidian settings put attachments, daily notes and templates in their folders`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val settings = ObsidianVaultSettingsReader(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+                FileSystem.SYSTEM,
+                FakeAppDispatchers(testDispatcher)
             )
 
             val path = vault.path
 
             assertEquals(
-                expected = listOf("Assets", "Journal/Daily", "Templates", 40),
-                actual = listOf(
-                    settings.attachmentFolderPath(vaultPath = path),
-                    settings.dailyNotes(vaultPath = path)?.folder,
-                    settings.templates(vaultPath = path)?.folder,
+                listOf("Assets", "Journal/Daily", "Templates", 40),
+                listOf(
+                    settings.attachmentFolderPath(path),
+                    settings.dailyNotes(path)?.folder,
+                    settings.templates(path)?.folder,
                     notes.size
                 )
             )
@@ -107,8 +108,19 @@ class SampleVaultTest {
         private const val SAMPLE_VAULT = "../smoke-data/vaults/Sample Vault"
         private const val SETTINGS_FOLDER = ".obsidian"
         private val CALLOUT_TYPES = setOf(
-            "note", "abstract", "info", "todo", "tip", "success", "question", "warning", "failure", "danger", "bug",
-            "example", "quote"
+            "note",
+            "abstract",
+            "info",
+            "todo",
+            "tip",
+            "success",
+            "question",
+            "warning",
+            "failure",
+            "danger",
+            "bug",
+            "example",
+            "quote"
         )
     }
 }

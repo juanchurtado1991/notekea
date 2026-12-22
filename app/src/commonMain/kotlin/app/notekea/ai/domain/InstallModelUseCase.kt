@@ -19,9 +19,9 @@ class InstallModelUseCase(
         reranker: ModelFile,
         counted: List<ModelFile>? = null
     ): Flow<InstallProgress> = flow {
-        val missing = ModelFiles.missing(storage = storage, model = model, reranker = reranker)
+        val missing = ModelFiles.missing(storage, model, reranker)
 
-        val partial = missing.associateWith { storage.partialBytes(file = it) }
+        val partial = missing.associateWith { storage.partialBytes(it) }
 
         val countedFiles = counted ?: missing
         val totalBytes = countedFiles.sumOf { it.sizeBytes }
@@ -30,9 +30,8 @@ class InstallModelUseCase(
 
         if (freeBytes < neededBytes + SPARE_BYTES) {
             emit(
-                value = InstallProgress.Failed(
-                    error = ModelError.NotEnoughDisk(
-                        neededBytes =
+                InstallProgress.Failed(
+                    ModelError.NotEnoughDisk(
                         neededBytes + SPARE_BYTES - freeBytes
                     )
                 )
@@ -45,21 +44,21 @@ class InstallModelUseCase(
 
         for (file in missing) {
             val failure = install(
-                file = file,
-                fromByte = partial.getValue(key = file),
-                doneBefore = doneBefore,
-                totalBytes = totalBytes
+                file,
+                partial.getValue(file),
+                doneBefore,
+                totalBytes
             )
 
             if (failure != null) {
-                emit(value = InstallProgress.Failed(error = failure))
+                emit(InstallProgress.Failed(failure))
                 return@flow
             }
 
             doneBefore += file.sizeBytes
         }
 
-        emit(value = InstallProgress.Installed)
+        emit(InstallProgress.Installed)
     }
 
     /** Downloads and verifies one file, reporting its bytes after the [doneBefore] of the files before it. */
@@ -70,9 +69,9 @@ class InstallModelUseCase(
         totalBytes: Long
     ): ModelError? {
         emit(
-            value = InstallProgress.Downloading(
-                doneBytes = doneBefore + fromByte,
-                totalBytes = totalBytes
+            InstallProgress.Downloading(
+                doneBefore + fromByte,
+                totalBytes
             )
         )
 
@@ -83,9 +82,9 @@ class InstallModelUseCase(
                 when (step) {
                     is DownloadStep.Received -> {
                         emit(
-                            value = InstallProgress.Downloading(
-                                doneBytes = doneBefore + step.bytesOnDisk,
-                                totalBytes = totalBytes
+                            InstallProgress.Downloading(
+                                doneBefore + step.bytesOnDisk,
+                                totalBytes
                             )
                         )
                     }
@@ -98,9 +97,9 @@ class InstallModelUseCase(
         }
 
         if (failure != null) return failure
-        emit(value = InstallProgress.Verifying)
+        emit(InstallProgress.Verifying)
 
-        return storage.verifyAndInstall(file = file).errorOrNull()
+        return storage.verifyAndInstall(file).errorOrNull()
     }
 
     private companion object {

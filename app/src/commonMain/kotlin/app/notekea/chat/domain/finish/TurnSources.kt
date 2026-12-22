@@ -25,14 +25,13 @@ internal object TurnSources {
         val whole = read
             .filterNot {
                 it in passed
-            }
-            .map {
+            }.map {
                 AnswerSource(
-                    number = 0,
-                    note = it,
-                    headingPath = emptyList(),
-                    range = IntRange.EMPTY,
-                    text = ""
+                    0,
+                    it,
+                    emptyList(),
+                    IntRange.EMPTY,
+                    ""
                 )
             }
 
@@ -40,11 +39,10 @@ internal object TurnSources {
 
         val named = all
             .mapNotNull { source ->
-                namedAt(answer = answer, name = source.note.nameWithoutExtension)?.let {
+                namedAt(answer, source.note.nameWithoutExtension)?.let {
                     it to source
                 }
-            }
-            .sortedBy { it.first }
+            }.sortedBy { it.first }
             .map { (_, source) -> source }
 
         // Asked short ("only yes or no"), it names none: the notes read for it are its sources.
@@ -56,7 +54,7 @@ internal object TurnSources {
             named
         }
 
-        return shown.mapIndexed { index, source -> source.copy(number = index + 1) }
+        return shown.mapIndexed { index, source -> source.copy(index + 1) }
     }
 
     /**
@@ -75,25 +73,23 @@ internal object TurnSources {
             // An answer that tells of another note's task is of more than the one: "what else, besides the trip?".
             val isOfOne =
                 table.isTasks &&
-                    own.any { isFrom(answer = answer, row = it) } &&
-                    others.none { isQuoted(answer = answer, row = it) }
+                    own.any { isFrom(answer, it) } &&
+                    others.none { isQuoted(answer, it) }
 
             if (isOfOne) table.copy(rows = own) else table
-        }
-        .distinctBy { table ->
+        }.distinctBy { table ->
             if (table.isTasks && meant != null) table.rows else table
-        }
-        .filter { table ->
-            table.rows.any { isFrom(answer = answer, row = it) }
+        }.filter { table ->
+            table.rows.any { isFrom(answer, it) }
         }
 
     private fun isFrom(answer: String, row: FoundRow): Boolean {
         val isNamed = namedAt(answer, row.note.nameWithoutExtension) != null
-        return isNamed || isQuoted(answer = answer, row = row)
+        return isNamed || isQuoted(answer, row)
     }
 
     private fun isQuoted(answer: String, row: FoundRow): Boolean = row.cells.any {
-        it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
+        it.length >= MIN_CELL && answer.contains(it, true)
     }
 
     /**
@@ -110,10 +106,9 @@ internal object TurnSources {
 
     /** Where [answer] first names the note [name] as a whole word: "Art" is not named by "start". */
     fun namedAt(answer: String, name: String): Int? = Regex(
-        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = name)}(?![\\p{L}\\p{N}])",
+        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])",
         option = RegexOption.IGNORE_CASE
-    )
-        .find(input = answer)
+    ).find(answer)
         ?.range
         ?.first
 }

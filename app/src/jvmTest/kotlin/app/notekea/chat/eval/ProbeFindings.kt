@@ -14,13 +14,13 @@ import kotlin.time.Clock
 /** What the app finds to mend in a probed vault, as the app wires it: the vault's own settings, today's date. */
 internal object ProbeFindings {
     fun of(): VaultFindings = SuggestionsForChat(
-        findSuggestions = FindSuggestionsUseCase(
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            mentionFinder = JetBrainsMarkdownMentionFinder()
+        FindSuggestionsUseCase(
+            JetBrainsMarkdownLinkFinder(),
+            JetBrainsMarkdownMentionFinder()
         ),
-        vaultSettingsReader = ObsidianVaultSettingsReader(FileSystem.SYSTEM, JvmAppDispatchers()),
-        localCalendar = JvmLocalCalendar(),
-        clock = Clock.System,
-        dispatchers = JvmAppDispatchers()
+        ObsidianVaultSettingsReader(FileSystem.SYSTEM, JvmAppDispatchers()),
+        JvmLocalCalendar(),
+        Clock.System,
+        JvmAppDispatchers()
     )
 }

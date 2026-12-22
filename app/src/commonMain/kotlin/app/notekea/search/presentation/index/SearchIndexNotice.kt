@@ -18,16 +18,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SearchIndexNotice(onIntent: (SearchIndexIntent) -> Unit, modifier: Modifier = Modifier) {
     NotekeaNotice(
-        message = stringResource(Res.string.search_index_notice),
-        icon = NotekeaIcons.FeatureAi,
-        dismissLabel = stringResource(Res.string.search_index_dismiss),
-        onDismiss = { onIntent(SearchIndexIntent.OnNoticeDismiss) },
-        modifier = modifier
+        stringResource(Res.string.search_index_notice),
+        NotekeaIcons.FeatureAi,
+        stringResource(Res.string.search_index_dismiss),
+        { onIntent(SearchIndexIntent.OnNoticeDismiss) },
+        modifier
     )
 }
 
 @Preview
 @Composable
 private fun SearchIndexNoticePreview() {
-    NotekeaPreviewThemes { SearchIndexNotice(onIntent = {}) }
+    NotekeaPreviewThemes { SearchIndexNotice({}) }
 }

@@ -27,257 +27,247 @@ class OkioNoteContentStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val fakeFileSystem = FakeFileSystem().apply {
         createDirectories(
-            dir =
             VAULT.toPath() / FOLDER
         )
     }
     private val attributes = FakeNoteFileAttributes()
 
     @Test
-    fun `text round-trips exactly, byte order mark and windows line endings included`() =
-        runStoreTest {
-            val text = "\uFEFF# Arepas\r\n\r\nSee [[Café con leche]].\r\n"
-            writeNote(content = ORIGINAL)
+    fun `text round-trips exactly, byte order mark and windows line endings included`() = runStoreTest {
+        val text = "\uFEFF# Arepas\r\n\r\nSee [[Café con leche]].\r\n"
+        writeNote(ORIGINAL)
 
-            val written = store().write(vaultPath = VAULT, path = NOTE, content = text)
+        val written = store().write(VAULT, NOTE, text)
 
-            assertEquals(
-                expected = Outcome.Success(value = Unit) to text,
-                actual = written to store().read(vaultPath = VAULT, path = NOTE)
-            )
-
-            assertEquals(
-                expected = listOf("Arepas.md"),
-                actual = fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-            )
-        }
-
-    @Test
-    fun `a failed write leaves the note as it was and no temporary file behind`() = runStoreTest {
-        writeNote(content = ORIGINAL)
-
-        val outcome = store(fileSystem = refusingMoves()).write(
-            vaultPath = VAULT,
-            path = NOTE,
-            content = "changed"
+        assertEquals(
+            Outcome.Success(value = Unit) to text,
+            written to store().read(VAULT, NOTE)
         )
 
         assertEquals(
-            expected =
-            Outcome.Failure(error = NotesError.OperationFailed(path = NOTE.value)) to ORIGINAL,
-            actual = outcome to store().read(vaultPath = VAULT, path = NOTE)
-        )
-
-        assertEquals(
-            expected = listOf("Arepas.md"),
-            actual = fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
+            listOf("Arepas.md"),
+            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
         )
     }
 
     @Test
-    fun `a write cancelled between two tries of the move leaves no temporary file behind`() =
-        runStoreTest {
-            writeNote(content = ORIGINAL)
+    fun `a failed write leaves the note as it was and no temporary file behind`() = runStoreTest {
+        writeNote(ORIGINAL)
 
-            val write = launch {
-                store(fileSystem = refusingMoves()).write(
-                    vaultPath = VAULT,
-                    path = NOTE,
-                    content = TEXT
-                )
-            }
+        val outcome = store(fileSystem = refusingMoves()).write(
+            VAULT,
+            NOTE,
+            "changed"
+        )
 
-            runCurrent()
-            write.cancelAndJoin()
+        assertEquals(
+            Outcome.Failure(error = NotesError.OperationFailed(NOTE.value)) to ORIGINAL,
+            outcome to store().read(VAULT, NOTE)
+        )
 
-            assertEquals(
-                expected = listOf("Arepas.md"),
-                actual = fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
+        assertEquals(
+            listOf("Arepas.md"),
+            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
+        )
+    }
+
+    @Test
+    fun `a write cancelled between two tries of the move leaves no temporary file behind`() = runStoreTest {
+        writeNote(ORIGINAL)
+
+        val write = launch {
+            store(fileSystem = refusingMoves()).write(
+                VAULT,
+                NOTE,
+                TEXT
             )
         }
 
+        runCurrent()
+        write.cancelAndJoin()
+
+        assertEquals(
+            listOf("Arepas.md"),
+            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
+        )
+    }
+
     @Test
     fun `a temporary file that cannot be removed does not hide the failed save`() = runStoreTest {
-        writeNote(content = ORIGINAL)
+        writeNote(ORIGINAL)
 
-        val refusingDeletes = object : ForwardingFileSystem(delegate = refusingMoves()) {
+        val refusingDeletes = object : ForwardingFileSystem(refusingMoves()) {
             override fun delete(path: Path, mustExist: Boolean) = throw IOException(DENIED)
         }
 
         val outcome = store(fileSystem = refusingDeletes).write(
-            vaultPath = VAULT,
-            path = NOTE,
-            content = TEXT
+            VAULT,
+            NOTE,
+            TEXT
         )
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.OperationFailed(path = NOTE.value)),
-            actual = outcome
+            Outcome.Failure(NotesError.OperationFailed(NOTE.value)),
+            outcome
         )
     }
 
     @Test
-    fun `a move refused for a moment, as Windows does while the note is being read, is tried again`() =
-        runStoreTest {
-            writeNote(content = ORIGINAL)
+    fun `a move refused for a moment, as Windows does while the note is being read, is tried again`() = runStoreTest {
+        writeNote(ORIGINAL)
 
-            val outcome = store(fileSystem = refusingMoves(times = 3)).write(
-                vaultPath = VAULT,
-                path = NOTE,
-                content = TEXT
-            )
+        val outcome = store(fileSystem = refusingMoves(3)).write(
+            VAULT,
+            NOTE,
+            TEXT
+        )
 
-            assertEquals(
-                expected = Outcome.Success(value = Unit) to TEXT,
-                actual = outcome to store().read(vaultPath = VAULT, path = NOTE)
-            )
+        assertEquals(
+            Outcome.Success(value = Unit) to TEXT,
+            outcome to store().read(VAULT, NOTE)
+        )
 
-            assertEquals(
-                expected = listOf("Arepas.md"),
-                actual = fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
-            )
-        }
+        assertEquals(
+            listOf("Arepas.md"),
+            fakeFileSystem.list(dir = VAULT.toPath() / FOLDER).map { it.name }
+        )
+    }
 
     @Test
-    fun `a save reaches the disk before it replaces the note, so a power cut cannot lose both`() =
-        runStoreTest {
-            writeNote(content = ORIGINAL)
-            val steps = mutableListOf<String>()
+    fun `a save reaches the disk before it replaces the note, so a power cut cannot lose both`() = runStoreTest {
+        writeNote(ORIGINAL)
+        val steps = mutableListOf<String>()
 
-            val recording = object : ForwardingFileSystem(delegate = fakeFileSystem) {
-                override fun openReadWrite(
-                    file: Path,
-                    mustCreate: Boolean,
-                    mustExist: Boolean
-                ): FileHandle = RecordingFileHandle(
-                    delegate = super.openReadWrite(
-                        file = file,
-                        mustCreate = mustCreate,
-                        mustExist = mustExist
-                    ),
-                    onFlush = { steps += "flush" }
-                )
+        val recording = object : ForwardingFileSystem(fakeFileSystem) {
+            override fun openReadWrite(
+                file: Path,
+                mustCreate: Boolean,
+                mustExist: Boolean
+            ): FileHandle = RecordingFileHandle(
+                super.openReadWrite(
+                    file,
+                    mustCreate,
+                    mustExist
+                ),
+                { steps += "flush" }
+            )
 
-                override fun atomicMove(source: Path, target: Path) {
-                    steps += "move"
-                    super.atomicMove(source = source, target = target)
-                }
+            override fun atomicMove(source: Path, target: Path) {
+                steps += "move"
+                super.atomicMove(source, target)
             }
-
-            store(fileSystem = recording).write(vaultPath = VAULT, path = NOTE, content = TEXT)
-
-            assertEquals(
-                expected = listOf("flush", "move"),
-                actual = steps
-            )
-
-            assertEquals(
-                expected = TEXT,
-                actual = store().read(vaultPath = VAULT, path = NOTE)
-            )
         }
 
-    @Test
-    fun `the temporary file takes the note's attributes before it replaces the note`() =
-        runStoreTest {
-            writeNote(content = ORIGINAL)
-            var noteAtCopy: String? = null
+        store(fileSystem = recording).write(VAULT, NOTE, TEXT)
 
-            attributes.onCopy = {
-                noteAtCopy = fakeFileSystem.read(VAULT.toPath() / NOTE.value) { readUtf8() }
+        assertEquals(
+            listOf("flush", "move"),
+            steps
+        )
+
+        assertEquals(
+            TEXT,
+            store().read(VAULT, NOTE)
+        )
+    }
+
+    @Test
+    fun `the temporary file takes the note's attributes before it replaces the note`() = runStoreTest {
+        writeNote(ORIGINAL)
+        var noteAtCopy: String? = null
+
+        attributes.onCopy = {
+            noteAtCopy = fakeFileSystem.read(VAULT.toPath() / NOTE.value) { readUtf8() }
+        }
+
+        store().write(VAULT, NOTE, TEXT)
+
+        assertEquals(
+            "$VAULT/${NOTE.value}",
+            attributes.copies.single().first
+        )
+
+        assertEquals(
+            "$VAULT/$FOLDER",
+            attributes.copies
+                .single()
+                .second
+                .substringBeforeLast("/")
+        )
+
+        assertEquals(ORIGINAL, noteAtCopy)
+    }
+
+    @Test
+    fun `the temporary name has the same short length for every note, however long its name is`() = runStoreTest {
+        val longest = RelativePath("$FOLDER/${"é".repeat(126)}.md")
+
+        store().write(VAULT, NOTE, TEXT)
+
+        store().write(VAULT, longest, TEXT)
+
+        assertEquals(
+            listOf(TEMPORARY_NAME_BYTES, TEMPORARY_NAME_BYTES),
+            attributes.copies.map { (_, temporary) ->
+                temporary.substringAfterLast("/").length
             }
-
-            store().write(vaultPath = VAULT, path = NOTE, content = TEXT)
-
-            assertEquals(
-                expected = "$VAULT/${NOTE.value}",
-                actual = attributes.copies.single().first
-            )
-
-            assertEquals(
-                expected = "$VAULT/$FOLDER",
-                actual = attributes.copies.single().second.substringBeforeLast("/")
-            )
-
-            assertEquals(expected = ORIGINAL, actual = noteAtCopy)
-        }
+        )
+    }
 
     @Test
-    fun `the temporary name has the same short length for every note, however long its name is`() =
-        runStoreTest {
-            val longest = RelativePath(value = "$FOLDER/${"é".repeat(n = 126)}.md")
+    fun `a note that is gone says so, and reads as null for who only needs the text`() = runStoreTest {
+        val gone = RelativePath("Gone.md")
 
-            store().write(vaultPath = VAULT, path = NOTE, content = TEXT)
-
-            store().write(vaultPath = VAULT, path = longest, content = TEXT)
-
-            assertEquals(
-                expected = listOf(TEMPORARY_NAME_BYTES, TEMPORARY_NAME_BYTES),
-                actual = attributes.copies.map { (_, temporary) ->
-                    temporary.substringAfterLast("/").length
-                }
+        assertEquals(
+            Outcome.Failure(error = NotesError.EntryMissing("Gone.md")) to null,
+            store().readText(vaultPath = VAULT, path = gone) to store().read(
+                VAULT,
+                gone
             )
-        }
-
-    @Test
-    fun `a note that is gone says so, and reads as null for who only needs the text`() =
-        runStoreTest {
-            val gone = RelativePath(value = "Gone.md")
-
-            assertEquals(
-                expected =
-                Outcome.Failure(error = NotesError.EntryMissing(path = "Gone.md")) to null,
-                actual = store().readText(vaultPath = VAULT, path = gone) to store().read(
-                    vaultPath = VAULT,
-                    path = gone
-                )
-            )
-        }
+        )
+    }
 
     @Test
     fun `a note in another encoding is never read as text, so it is never rewritten with replaced bytes`() =
         runStoreTest {
-            val latin1 =
-                byteArrayOf('c'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte())
+            val latin1 = byteArrayOf('c'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte())
 
-            fakeFileSystem.write(file = VAULT.toPath() / NOTE.value) { write(latin1) }
+            fakeFileSystem.write(VAULT.toPath() / NOTE.value) { write(latin1) }
 
             assertEquals(
-                expected = Outcome.Failure(error = NotesError.Unreadable(path = NOTE.value)),
-                actual = store().readText(vaultPath = VAULT, path = NOTE)
+                Outcome.Failure(NotesError.Unreadable(NOTE.value)),
+                store().readText(VAULT, NOTE)
             )
         }
 
     /** A file system that refuses the first [times] moves, every move unless told. */
-    private fun refusingMoves(times: Int = Int.MAX_VALUE): FileSystem =
-        object : ForwardingFileSystem(
-            delegate = fakeFileSystem
-        ) {
-            private var refused = 0
+    private fun refusingMoves(times: Int = Int.MAX_VALUE): FileSystem = object : ForwardingFileSystem(
+        fakeFileSystem
+    ) {
+        private var refused = 0
 
-            override fun atomicMove(source: Path, target: Path) {
-                if (refused < times) {
-                    refused++
-                    throw IOException(DENIED)
-                }
-
-                super.atomicMove(source = source, target = target)
+        override fun atomicMove(source: Path, target: Path) {
+            if (refused < times) {
+                refused++
+                throw IOException(DENIED)
             }
+
+            super.atomicMove(source, target)
         }
+    }
 
     private fun runStoreTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
-    private fun store(fileSystem: FileSystem = fakeFileSystem): OkioNoteContentStore =
-        OkioNoteContentStore(
-            fileSystem = fileSystem,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher),
-            attributes = attributes
-        )
+    private fun store(fileSystem: FileSystem = fakeFileSystem): OkioNoteContentStore = OkioNoteContentStore(
+        fileSystem,
+        FakeAppDispatchers(testDispatcher),
+        attributes
+    )
 
     private fun writeNote(content: String) {
-        fakeFileSystem.write(file = VAULT.toPath() / NOTE.value) { writeUtf8(string = content) }
+        fakeFileSystem.write(VAULT.toPath() / NOTE.value) { writeUtf8(content) }
     }
 
     companion object {
@@ -287,6 +277,6 @@ class OkioNoteContentStoreTest {
         private const val TEMPORARY_NAME_BYTES = 21
         private const val TEXT = "# Arepas\n\nServe them warm.\n"
         private const val VAULT = "/home/ana/Notes"
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

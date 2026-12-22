@@ -35,75 +35,75 @@ class ProposalLeftOutTest {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String): Outcome<NoteDraft, PageProblem> = if (url == DOCS) {
             Outcome.Success(
-                value = NoteDraft(path = RelativePath(value = "Docs.md"), text = "# Docs")
+                NoteDraft(RelativePath("Docs.md"), "# Docs")
             )
         } else {
-            Outcome.Failure(error = PageProblem.NOT_ARTICLE)
+            Outcome.Failure(PageProblem.NOT_ARTICLE)
         }
 
         override suspend fun sectionOf(
             url: String,
             language: String?
-        ): Outcome<SectionAsked, PageProblem> = Outcome.Failure(error = PageProblem.REFUSED)
+        ): Outcome<SectionAsked, PageProblem> = Outcome.Failure(PageProblem.REFUSED)
 
         override suspend fun counted(
             url: String,
             depth: Int,
             onProgress: suspend (PageProgress) -> Unit
-        ): Outcome<SectionAsked, PageProblem> = Outcome.Failure(error = PageProblem.REFUSED)
+        ): Outcome<SectionAsked, PageProblem> = Outcome.Failure(PageProblem.REFUSED)
 
         override suspend fun clipSection(
             url: String,
             isEvery: Boolean,
             depth: Int,
             onProgress: suspend (PageProgress) -> Unit
-        ): Outcome<List<NoteDraft>, PageProblem> = Outcome.Failure(error = PageProblem.REFUSED)
+        ): Outcome<List<NoteDraft>, PageProblem> = Outcome.Failure(PageProblem.REFUSED)
     }
 
     private val engine = FakeLlmEngine()
     private val failed = ActionProblem.Failed(
-        error = ChatError.Model(error = LlmError.EngineFailed)
+        ChatError.Model(LlmError.EngineFailed)
     )
     private val store = FakeNoteContentStore()
-    private val ghost = RelativePath(value = "Ghost.md")
+    private val ghost = RelativePath("Ghost.md")
 
     private val check = ProposalCheck(
-        checkPlan = CheckPlanUseCase(),
-        composeNotes = ComposeNotesUseCase(
-            llmEngine = engine,
-            noteTextCache = NoteTextCache(contentStore = store),
-            notesReader = GhostTextNotesReader(),
-            clipper = clipper,
-            cardMaker = CardMaker { _, _, _ -> Outcome.Failure(error = failed) }
+        CheckPlanUseCase(),
+        ComposeNotesUseCase(
+            engine,
+            NoteTextCache(store),
+            GhostTextNotesReader(),
+            clipper,
+            CardMaker { _, _, _ -> Outcome.Failure(failed) }
         )
     )
 
     private val notArticle = ActionProblem.PageFailed(
-        reason = PageProblem.NOT_ARTICLE,
-        url = REPOSITORY
+        PageProblem.NOT_ARTICLE,
+        REPOSITORY
     )
 
     private fun clipsOf(vararg urls: String) = AgentProposal(
         steps = urls.map {
             PlannedStep(
-                kind = ActionKind.CLIP_URL,
-                fields = mapOf(ActionField.URL to it)
+                ActionKind.CLIP_URL,
+                mapOf(ActionField.URL to it)
             )
         }
     )
 
-    private suspend fun endOf(vararg urls: String): AgentStep = endOf(proposal = clipsOf(*urls))
+    private suspend fun endOf(vararg urls: String): AgentStep = endOf(clipsOf(*urls))
 
     private suspend fun endOf(proposal: AgentProposal): AgentStep = check.stepOf(
-        proposal = proposal,
-        unreadable = emptyList(),
-        task = "clip $REPOSITORY and $DOCS, and write a summary of Ghost",
-        vault = ProposalVault(
-            path = VAULT,
-            notes = listOf(entry(path = ghost.value)),
-            openNote = null
+        proposal,
+        emptyList(),
+        "clip $REPOSITORY and $DOCS, and write a summary of Ghost",
+        ProposalVault(
+            VAULT,
+            listOf(entry(ghost.value)),
+            null
         ),
-        report = {}
+        {}
     )
 
     @Test
@@ -111,19 +111,19 @@ class ProposalLeftOutTest {
         val proposed = endOf(REPOSITORY, DOCS) as AgentStep.Proposed
 
         assertEquals(
-            expected = listOf<Any?>(
+            listOf<Any?>(
                 listOf(DOCS),
                 notArticle
             ),
-            actual = listOf(proposed.steps.map { it.url }, proposed.leftOut)
+            listOf(proposed.steps.map { it.url }, proposed.leftOut)
         )
     }
 
     @Test
     fun `nothing that can be kept stops the turn with why`() = runTest {
         assertEquals(
-            expected = AgentStep.Stopped(problem = notArticle),
-            actual = endOf(REPOSITORY)
+            AgentStep.Stopped(notArticle),
+            endOf(REPOSITORY)
         )
     }
 
@@ -133,15 +133,15 @@ class ProposalLeftOutTest {
         store.texts[ghost] = "# Ghost\n\nA serializer."
 
         val cards = PlannedStep(
-            kind = ActionKind.MAKE_CARDS,
-            fields = mapOf(ActionField.NOTE to "Ghost")
+            ActionKind.MAKE_CARDS,
+            mapOf(ActionField.NOTE to "Ghost")
         )
 
-        val ended = endOf(proposal = AgentProposal(steps = clipsOf(DOCS).steps + cards))
+        val ended = endOf(AgentProposal(steps = clipsOf(DOCS).steps + cards))
 
         assertEquals(
-            expected = AgentStep.Stopped(problem = failed),
-            actual = ended
+            AgentStep.Stopped(failed),
+            ended
         )
     }
 

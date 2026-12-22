@@ -56,13 +56,13 @@ fun NotekeaInlineTextField(
 
     var selection by remember {
         mutableStateOf(
-            value = TextRange(start = 0, end = value.length)
+            TextRange(0, value.length)
         )
     }
 
-    var hasHadFocus by remember { mutableStateOf(value = false) }
+    var hasHadFocus by remember { mutableStateOf(false) }
 
-    LaunchedEffect(key1 = focusRequester) { focusRequester.requestFocus() }
+    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
 
     fun changeField(field: TextFieldValue) {
         selection = field.selection
@@ -70,23 +70,22 @@ fun NotekeaInlineTextField(
     }
 
     BasicTextField(
-        value = TextFieldValue(text = value, selection = selection),
-        onValueChange = { changeField(it) },
-        modifier = modifier
+        TextFieldValue(value, selection),
+        { changeField(it) },
+        modifier
             .fillMaxWidth()
             .focusRequester(focusRequester = focusRequester)
             .onFocusChanged { state ->
                 if (state.isFocused) hasHadFocus = true
                 if (!state.isFocused && hasHadFocus) onFocusLost?.invoke()
-            }
-            .submitOrCancelOnKeys(onSubmit = onSubmit, onCancel = onCancel)
+            }.submitOrCancelOnKeys(onSubmit = onSubmit, onCancel = onCancel)
             // Space is typed as text; its key events must not reach a clickable parent (a tree row), where Space
             // clicks, which would take focus from the field and end the edit.
             .onKeyEvent { it.key == Key.Spacebar },
-        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(colors.onSurface),
         singleLine = true,
-        cursorBrush = SolidColor(value = colors.primary),
-        decorationBox = { field -> InlineFieldFrame(isError = isError, field = field) }
+        cursorBrush = SolidColor(colors.primary),
+        decorationBox = { field -> InlineFieldFrame(isError, field) }
     )
 }
 
@@ -95,14 +94,14 @@ private fun InlineFieldFrame(isError: Boolean, field: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Box(
-        modifier = Modifier
+        Modifier
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = if (isError) colors.error else colors.primary,
                 shape = MaterialTheme.shapes.extraSmall
             ).padding(
-                horizontal = NotekeaDimensions.SpacingXs,
-                vertical = FIELD_VERTICAL_PADDING_DP.dp
+                NotekeaDimensions.SpacingXs,
+                FIELD_VERTICAL_PADDING_DP.dp
             )
     ) { field() }
 }
@@ -111,12 +110,12 @@ private fun InlineFieldFrame(isError: Boolean, field: @Composable () -> Unit) {
 @Composable
 private fun NotekeaInlineTextFieldPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaInlineTextField(
-                value = PREVIEW_NAME,
-                onValueChange = {},
-                onSubmit = {},
-                onCancel = {}
+                PREVIEW_NAME,
+                {},
+                {},
+                {}
             )
         }
     }
@@ -126,12 +125,12 @@ private fun NotekeaInlineTextFieldPreview() {
 @Composable
 private fun NotekeaInlineTextFieldErrorPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Box(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaInlineTextField(
-                value = PREVIEW_NAME,
-                onValueChange = {},
-                onSubmit = {},
-                onCancel = {},
+                PREVIEW_NAME,
+                {},
+                {},
+                {},
                 isError = true
             )
         }

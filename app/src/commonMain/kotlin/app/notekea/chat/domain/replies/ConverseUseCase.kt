@@ -24,7 +24,7 @@ class ConverseUseCase(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache
 ) {
-    private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
+    private val attachedTexts = AttachedTexts(noteTextCache)
 
     operator fun invoke(
         message: String,
@@ -38,16 +38,16 @@ class ConverseUseCase(
     ): Flow<AnswerStep> = flow {
         // With the documents it attaches: talk about a note that holds a pasted PDF is about the PDF's text.
         val body = note
-            ?.let { attachedTexts.of(vaultPath = vaultPath, note = it, notes = notes).text }
+            ?.let { attachedTexts.of(vaultPath, it, notes).text }
             .orEmpty()
 
         val source = note?.let {
             AnswerSource(
-                number = 1,
-                note = it.file.path,
-                headingPath = emptyList(),
-                range = 0 until body.length.coerceAtMost(maximumValue = SNIPPET_CHARS),
-                text = body.take(n = SNIPPET_CHARS)
+                1,
+                it.file.path,
+                emptyList(),
+                0 until body.length.coerceAtMost(SNIPPET_CHARS),
+                body.take(SNIPPET_CHARS)
             )
         }
 
@@ -66,17 +66,15 @@ class ConverseUseCase(
                             },
                             today = today,
                             working = working
-                        )
-                        .inLanguage(language = language),
-                    options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = TEMPERATURE)
-                )
-                .collect { piece ->
+                        ).inLanguage(language),
+                    options = GenerationOptions(MAX_TOKENS, TEMPERATURE)
+                ).collect { piece ->
                     written.append(piece)
 
                     emit(
-                        value = AnswerStep.Writing(
-                            text = written.toString().trim(),
-                            read = read
+                        AnswerStep.Writing(
+                            written.toString().trim(),
+                            read
                         )
                     )
                 }
@@ -85,11 +83,11 @@ class ConverseUseCase(
         }
 
         emit(
-            value = AnswerStep.Done(
-                answer = Answer(
-                    text = written.toString().trim(),
-                    sources = read,
-                    read = read
+            AnswerStep.Done(
+                Answer(
+                    written.toString().trim(),
+                    read,
+                    read
                 )
             )
         )

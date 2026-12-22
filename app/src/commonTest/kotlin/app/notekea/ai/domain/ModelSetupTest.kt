@@ -5,29 +5,29 @@ import kotlin.test.assertEquals
 
 class ModelSetupTest {
     private val medium = ChatModel(
-        size = ModelSize.STANDARD,
-        name = "Gemma 4 12B",
-        file = ModelFile(
-            fileName = "m.gguf",
-            url = "https://example.com/m.gguf",
-            sizeBytes = 1,
-            sha256 = "0"
+        ModelSize.STANDARD,
+        "Gemma 4 12B",
+        ModelFile(
+            "m.gguf",
+            "https://example.com/m.gguf",
+            1,
+            "0"
         ),
-        minimumMemoryGb = 16,
-        minimumMemoryWithGpuGb = 8,
-        minimumVideoMemoryGb = 4
+        16,
+        8,
+        4
     )
 
     @Test
     fun `a GPU that holds the model gets every layer and 4 slots, the CPU 2 from 16 GB and 1 below`() {
         assertEquals(
-            expected = listOf(true to 4, false to 2, false to 1, true to 4, false to 1),
-            actual = listOf(
-                setup(memoryGb = 16, videoMemoryGb = 8),
-                setup(memoryGb = 32, videoMemoryGb = 1),
-                setup(memoryGb = 8, videoMemoryGb = null),
-                setup(memoryGb = 16, videoMemoryGb = null, sharesMemoryWithGpu = true),
-                setup(memoryGb = 4, videoMemoryGb = null, sharesMemoryWithGpu = true)
+            listOf(true to 4, false to 2, false to 1, true to 4, false to 1),
+            listOf(
+                setup(16, 8),
+                setup(32, 1),
+                setup(8, null),
+                setup(16, null, true),
+                setup(4, null, true)
             ).map {
                 it.onGpu to it.slots
             }
@@ -39,8 +39,8 @@ class ModelSetupTest {
     @Test
     fun `a GPU that holds half the model or more, past what no share makes smaller, takes its share`() {
         assertEquals(
-            expected = listOf(1f, 2f / 3, 0f, 0f),
-            actual = listOf(4, 3, 2, 1).map { setup(memoryGb = 16, videoMemoryGb = it).gpuShare }
+            listOf(1f, 2f / 3, 0f, 0f),
+            listOf(4, 3, 2, 1).map { setup(16, it).gpuShare }
         )
     }
 
@@ -49,13 +49,13 @@ class ModelSetupTest {
         videoMemoryGb: Int?,
         sharesMemoryWithGpu: Boolean = false
     ): ModelSetup = ModelSetup.of(
-        model = medium,
-        hardware = Hardware(
-            memoryGb = memoryGb,
-            videoMemoryGb = videoMemoryGb,
-            sharesMemoryWithGpu = sharesMemoryWithGpu
+        medium,
+        Hardware(
+            memoryGb,
+            videoMemoryGb,
+            sharesMemoryWithGpu
         ),
-        modelPath = "m.gguf",
-        rerankerPath = "r.gguf"
+        "m.gguf",
+        "r.gguf"
     )
 }

@@ -31,14 +31,13 @@ import kotlin.test.assertNull
  * added to it; then the contradictions found in it that day, each by the turn that showed it.
  */
 class ChatRulesTest {
-    private val read =
-        ReadTool(noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()))
-    private val search = WebSearchTool(provider = { _, _ -> Outcome.Success(value = emptyList()) })
+    private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))
+    private val search = WebSearchTool({ _, _ -> Outcome.Success(emptyList()) })
     private val tools = listOf(read, search, AnswerTool(), AskUserTool())
 
     private val answer = ToolCall(
-        name = AnswerTool.NAME,
-        arguments = mapOf(AnswerTool.TEXT to "Done.")
+        AnswerTool.NAME,
+        mapOf(AnswerTool.TEXT to "Done.")
     )
 
     private suspend fun told(
@@ -47,12 +46,12 @@ class ChatRulesTest {
         rules: TurnRules = RulesOfApp.rules
     ): String? {
         val tool: ChatTool? = state.tools[call.name]
-        return rules.heldOf(call = call, state = state, tool = tool)
+        return rules.heldOf(call, state, tool)
     }
 
     private fun correction(name: String, holds: Move, against: Against, asks: Move?) = Correction(
-        name = name,
-        holds = setOf(holds),
+        name,
+        setOf(holds),
         asks = asks,
         against = against
     ) { _, _ -> name }
@@ -60,8 +59,8 @@ class ChatRulesTest {
     @Test
     fun `the rules of the app agree`() {
         assertEquals(
-            expected = emptyList(),
-            actual = RuleClash.of(rules = RulesOfApp.rules.rules)
+            emptyList(),
+            RuleClash.of(RulesOfApp.rules.rules)
         )
     }
 
@@ -84,53 +83,53 @@ class ChatRulesTest {
         )
 
         assertEquals(
-            expected = listOf(true, true, true, false),
-            actual = clashes.map { RuleClash.of(rules = it).isNotEmpty() }
+            listOf(true, true, true, false),
+            clashes.map { RuleClash.of(it).isNotEmpty() }
         )
     }
 
     @Test
     fun `what a rule asks for is not held back by another`() = runTest {
         val rules = TurnRules(
-            rules = listOf(
+            listOf(
                 correction("rarely ask", Move.ASK, Against.YIELDS, null),
                 correction("ask which", Move.ANSWER, Against.YIELDS, Move.ASK)
             )
         )
 
-        val state = RulesOfApp.stateOf(task = TASK, tools = tools)
-        val ask = ToolCall(name = AskUserTool.NAME)
+        val state = RulesOfApp.stateOf(TASK, tools)
+        val ask = ToolCall(AskUserTool.NAME)
 
-        assertNotNull(actual = told(call = answer, state = state, rules = rules))
-        assertNull(actual = told(call = ask, state = state, rules = rules))
+        assertNotNull(told(answer, state, rules))
+        assertNull(told(ask, state, rules))
     }
 
     @Test
     fun `nothing is asked for that a ban refused or no tool can do`() = runTest {
         val rules = TurnRules(
-            rules = listOf(
-                Ban(name = "never search", holds = setOf(Move.SEARCH_WEB)) { _, _ -> "never" },
+            listOf(
+                Ban("never search", setOf(Move.SEARCH_WEB)) { _, _ -> "never" },
                 correction("search", Move.ANSWER, Against.YIELDS, Move.SEARCH_WEB)
             )
         )
 
-        val banned = RulesOfApp.stateOf(task = TASK, tools = tools)
-        told(call = ToolCall(name = WebSearchTool.NAME), state = banned, rules = rules)
+        val banned = RulesOfApp.stateOf(TASK, tools)
+        told(ToolCall(WebSearchTool.NAME), banned, rules)
 
         // Three calls made again: the next may only end the turn.
-        val ending = RulesOfApp.stateOf(task = TASK, tools = tools)
-        repeat(times = 3) { ending.repeated += "read:a" }
+        val ending = RulesOfApp.stateOf(TASK, tools)
+        repeat(3) { ending.repeated += "read:a" }
 
         val states = listOf(
             banned,
             ending,
-            RulesOfApp.stateOf(task = TASK, tools = listOf(AnswerTool())),
-            RulesOfApp.stateOf(task = TASK, tools = tools)
+            RulesOfApp.stateOf(TASK, listOf(AnswerTool())),
+            RulesOfApp.stateOf(TASK, tools)
         )
 
         assertEquals(
-            expected = listOf(null, null, null, "search"),
-            actual = states.map { told(call = answer, state = it, rules = rules) }
+            listOf(null, null, null, "search"),
+            states.map { told(answer, it, rules) }
         )
     }
 
@@ -138,47 +137,47 @@ class ChatRulesTest {
     @Test
     fun `a search refused is not asked for again`() = runTest {
         val state = RulesOfApp.stateOf(
-            task = "search the web for Laura Castro's phone number",
-            tools = tools,
-            notes = listOf(entry(path = "People/Laura Castro.md")),
+            "search the web for Laura Castro's phone number",
+            tools,
+            listOf(entry("People/Laura Castro.md")),
             isWeb = true,
             words = SaidWords(WordsQuestions.CONTACT to listOf("phone number"))
         )
 
         val searched = ToolCall(
-            name = WebSearchTool.NAME,
-            arguments = mapOf(WebSearchTool.QUERY to "Laura Castro phone number")
+            WebSearchTool.NAME,
+            mapOf(WebSearchTool.QUERY to "Laura Castro phone number")
         )
 
-        assertNotNull(actual = told(call = searched, state = state))
-        assertNull(actual = told(call = answer, state = state))
+        assertNotNull(told(searched, state))
+        assertNull(told(answer, state))
     }
 
     // "Read Work/Budget too, it is about the same topic", and then "leave Work/Budget out of the answer".
     @Test
     fun `a namesake the answer leaves out is not asked to be read`() = runTest {
-        val home = RelativePath(value = "Home/Budget.md")
-        val work = RelativePath(value = "Work/Budget.md")
+        val home = RelativePath("Home/Budget.md")
+        val work = RelativePath("Work/Budget.md")
 
         val frame = TaskFrame(
-            targets = listOf(FrameTarget(note = home)),
-            count = FrameCount.ONE,
-            candidates = listOf(home, work),
-            words = "my home budget",
+            listOf(FrameTarget(home)),
+            FrameCount.ONE,
+            listOf(home, work),
+            "my home budget",
             reason = FrameReason.WORDS
         )
 
         val state = RulesOfApp.stateOf(
-            task = "what is in my home budget?",
-            tools = tools,
-            notes = listOf(home, work).map { entry(path = it.value) },
-            frame = frame
+            "what is in my home budget?",
+            tools,
+            listOf(home, work).map { entry(it.value) },
+            frame
         )
 
-        state.turn.reads.add(note = home)
-        state.turn.reads.relate(notes = listOf(work))
+        state.turn.reads.add(home)
+        state.turn.reads.relate(listOf(work))
 
-        assertNull(actual = told(call = answer, state = state))
+        assertNull(told(answer, state))
     }
 
     private companion object {

@@ -29,8 +29,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val ACCENT_WIDTH_DP = 3
 private const val PREVIEW_ACTION = "Create note"
-private const val PREVIEW_CIRCULAR =
-    "Circular embed: this note is already shown above, so it stops here."
+private const val PREVIEW_CIRCULAR = "Circular embed: this note is already shown above, so it stops here."
 private const val PREVIEW_MISSING = "This note does not exist yet."
 private const val PREVIEW_PLAN = "Tasks › Plan"
 private const val PREVIEW_TITLE = "Weekend menu"
@@ -52,41 +51,41 @@ fun NotekeaEmbedNotice(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = colors.surface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+        modifier.fillMaxWidth(),
+        MaterialTheme.shapes.small,
+        colors.surface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         // The bar is drawn behind the content, as on an embedded note.
         val bar = if (isWarning) NotekeaColors.warning else colors.onSurfaceVariant
 
         Box(
-            modifier = Modifier.drawBehind {
+            Modifier.drawBehind {
                 drawRect(
-                    color = bar,
+                    bar,
                     size = Size(
-                        width = ACCENT_WIDTH_DP.dp.toPx(),
-                        height = size.height
+                        ACCENT_WIDTH_DP.dp.toPx(),
+                        size.height
                     )
                 )
             }
         ) {
             Column(
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                Modifier.padding(NotekeaDimensions.SpacingM),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS)
             ) {
-                NoticeTitle(title = title)
+                NoticeTitle(title)
 
                 Text(
-                    text = message,
+                    message,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant
                 )
 
                 actionLabel?.let {
                     NotekeaButton(
-                        text = it,
-                        onClick = onAction,
+                        it,
+                        onAction,
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }
@@ -100,18 +99,18 @@ private fun NoticeTitle(title: String) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = NotekeaIcons.Note,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = muted
+            NotekeaIcons.Note,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            muted
         )
 
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.titleSmall,
             color = muted,
             maxLines = 1,
@@ -124,14 +123,14 @@ private fun NoticeTitle(title: String) {
 @Composable
 private fun NotekeaEmbedNoticePreview() {
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingM)) {
             NotekeaEmbedNotice(
-                title = PREVIEW_TITLE,
-                message = PREVIEW_MISSING,
+                PREVIEW_TITLE,
+                PREVIEW_MISSING,
                 actionLabel = PREVIEW_ACTION
             )
 
-            NotekeaEmbedNotice(title = PREVIEW_PLAN, message = PREVIEW_CIRCULAR, isWarning = true)
+            NotekeaEmbedNotice(PREVIEW_PLAN, PREVIEW_CIRCULAR, isWarning = true)
         }
     }
 }

@@ -25,25 +25,25 @@ import kotlin.test.assertEquals
 class WebOfferQueryTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
-    private val arepas = RelativePath(value = "Recipes/Arepas.md")
+    private val cache = NoteTextCache(store)
+    private val arepas = RelativePath("Recipes/Arepas.md")
 
     private val turn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.ORGANIZE).associateWith {
-                listOf(ReadTool(noteTextCache = cache), AnswerTool())
+        engine,
+        cache,
+        Toolsets(
+            listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.ORGANIZE).associateWith {
+                listOf(ReadTool(cache), AnswerTool())
             }
         ),
         // The note the request means when it names it.
-        frames = FrameSource { task, _, _, _, _, _, _ ->
+        FrameSource { task, _, _, _, _, _, _ ->
             TaskFrame(
-                targets = listOf(FrameTarget(note = arepas)).filter {
+                listOf(FrameTarget(arepas)).filter {
                     "Arepas" in task
                 },
-                count = FrameCount.ONE,
-                candidates = listOf(arepas)
+                FrameCount.ONE,
+                listOf(arepas)
             )
         }
     )
@@ -51,8 +51,8 @@ class WebOfferQueryTest {
     @Test
     fun `an answer the notes lack offers the web for what the request asks`() = runTest {
         assertEquals(
-            expected = true to "ranas",
-            actual = offeredFor(work = "ask", task = "investiga qué comen las ranas")
+            true to "ranas",
+            offeredFor("ask", "investiga qué comen las ranas")
         )
     }
 
@@ -60,27 +60,26 @@ class WebOfferQueryTest {
     @Test
     fun `a note to write the notes have nothing for offers the web too`() = runTest {
         assertEquals(
-            expected = true to "ranas",
-            actual = offeredFor(work = "write", task = "crea notas sobre ranas")
+            true to "ranas",
+            offeredFor("write", "crea notas sobre ranas")
         )
     }
 
     // "averigua cuántas páginas tiene dune y ponlo en su nota" (practice web, 2026-12-17) offered nothing.
     @Test
-    fun `a change that needs what the notes lack offers the web, a note to tag not there does not`() =
-        runTest {
-            assertEquals(
-                expected = listOf(true to "ranas", false to null, false to null),
-                actual = listOf(
-                    offeredFor(
-                        work = "organize",
-                        task = "averigua qué comen las ranas y ponlo en Arepas"
-                    ),
-                    offeredFor(work = "organize", task = "tag the note about frogs"),
-                    offeredFor(work = "organize", task = "add the tag frogs to my Berlin note")
-                )
+    fun `a change that needs what the notes lack offers the web, a note to tag not there does not`() = runTest {
+        assertEquals(
+            listOf(true to "ranas", false to null, false to null),
+            listOf(
+                offeredFor(
+                    "organize",
+                    "averigua qué comen las ranas y ponlo en Arepas"
+                ),
+                offeredFor("organize", "tag the note about frogs"),
+                offeredFor("organize", "add the tag frogs to my Berlin note")
             )
-        }
+        )
+    }
 
     private suspend fun offeredFor(work: String, task: String): Pair<Boolean, String?> {
         store.texts[arepas] = "Mix the flour with water."
@@ -90,7 +89,7 @@ class WebOfferQueryTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> {
+                asked.startsWith("You say how a request") -> {
                     """{"work":"$work","skill":"none"}"""
                 }
 
@@ -102,23 +101,23 @@ class WebOfferQueryTest {
                     }
                 }
 
-                asked.startsWith(prefix = "You say what a request") -> {
+                asked.startsWith("You say what a request") -> {
                     """{"query":"ranas"}"""
                 }
 
-                asked.startsWith(prefix = CALLS) && calls++ == 0 -> {
+                asked.startsWith(CALLS) && calls++ == 0 -> {
                     """{"tool":"read","note":"Arepas"}"""
                 }
 
-                asked.startsWith(prefix = CALLS) -> {
+                asked.startsWith(CALLS) -> {
                     """{"tool":"answer","text":"Not there."}"""
                 }
 
-                asked.startsWith(prefix = "Say how much") -> {
+                asked.startsWith("Say how much") -> {
                     """{"holds":"part"}"""
                 }
 
-                asked.startsWith(prefix = "Write the answer") -> {
+                asked.startsWith("Write the answer") -> {
                     "The notes do not say what frogs eat."
                 }
 
@@ -129,11 +128,11 @@ class WebOfferQueryTest {
         }
 
         val steps = turn(
-            task = task,
-            vaultPath = VAULT,
-            notes = listOf(entry(path = arepas.value)),
-            context = ActionContext(today = "2026-12-14", notes = listOf("Recipes/Arepas")),
-            openNote = null
+            task,
+            VAULT,
+            listOf(entry(arepas.value)),
+            ActionContext("2026-12-14", notes = listOf("Recipes/Arepas")),
+            null
         ).toList()
 
         val last = steps.last() as AgentStep.Finished

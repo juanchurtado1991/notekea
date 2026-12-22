@@ -41,15 +41,15 @@ class TasksViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val viewModel by lazy {
         TasksViewModel(
-            vaultPath = VAULT,
-            listTasks = ListTasksUseCase(),
-            setTaskDone = SetTaskDoneUseCase(
+            VAULT,
+            ListTasksUseCase(),
+            SetTaskDoneUseCase(
                 store,
-                ApplyLinkUpdatesUseCase(noteContentStore = store)
+                ApplyLinkUpdatesUseCase(store)
             ),
-            clock = FixedClock,
-            localCalendar = FixedCalendar,
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+            FixedClock,
+            FixedCalendar,
+            FakeAppDispatchers(testDispatcher)
         )
     }
 
@@ -59,45 +59,47 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher,
+        testDispatcher,
         testBody = block
     )
 
     private fun TestScope.show() {
-        viewModel.onIntent(intent = TasksIntent.OnNotesChange(notes = listOf(NOTE)))
-        viewModel.onIntent(intent = TasksIntent.OnShownChange(isShown = true))
+        viewModel.onIntent(TasksIntent.OnNotesChange(listOf(NOTE)))
+        viewModel.onIntent(TasksIntent.OnShownChange(true))
         advanceUntilIdle()
     }
 
-    private fun rows(): List<TaskRow> = viewModel.state.value.list.groups.flatMap { it.rows }
+    private fun rows(): List<TaskRow> = viewModel.state.value.list.groups
+        .flatMap { it.rows }
 
     @Test
     fun `nothing runs until the tab shows`() = test {
-        viewModel.onIntent(intent = TasksIntent.OnNotesChange(notes = listOf(NOTE)))
+        viewModel.onIntent(TasksIntent.OnNotesChange(listOf(NOTE)))
         advanceUntilIdle()
         val before = viewModel.state.value.isLoading
 
         show()
 
-        assertTrue(actual = before)
+        assertTrue(before)
 
         assertEquals(
-            expected = listOf("Write", "Ship"),
-            actual = rows().map { it.task.text }
+            listOf("Write", "Ship"),
+            rows().map { it.task.text }
         )
     }
 
     @Test
     fun `grouping by date uses today`() = test {
         show()
-        viewModel.onIntent(intent = TasksIntent.OnGroupingChange(grouping = TaskGrouping.DATE))
+        viewModel.onIntent(TasksIntent.OnGroupingChange(TaskGrouping.DATE))
         advanceUntilIdle()
 
-        val first = viewModel.state.value.list.groups.first()
+        val first = viewModel.state.value.list.groups
+            .first()
 
         assertEquals(
-            expected = TaskWhen.OVERDUE,
-            actual = (first as TaskGroup.OfDate).date
+            TaskWhen.OVERDUE,
+            (first as TaskGroup.OfDate).date
         )
     }
 
@@ -108,62 +110,61 @@ class TasksViewModelTest : ViewModelTestBase() {
 
         val tickingClock = object : Clock {
             override fun now(): Instant = Instant.fromEpochSeconds(
-                epochSeconds = start + testDispatcher.scheduler.currentTime / 1_000
+                start + testDispatcher.scheduler.currentTime / 1_000
             )
         }
 
         val overnight = TasksViewModel(
-            vaultPath = VAULT,
-            listTasks = ListTasksUseCase(),
-            setTaskDone = SetTaskDoneUseCase(
+            VAULT,
+            ListTasksUseCase(),
+            SetTaskDoneUseCase(
                 store,
-                ApplyLinkUpdatesUseCase(noteContentStore = store)
+                ApplyLinkUpdatesUseCase(store)
             ),
-            clock = tickingClock,
-            localCalendar = FakeLocalCalendar(),
-            dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+            tickingClock,
+            FakeLocalCalendar(),
+            FakeAppDispatchers(testDispatcher)
         )
 
-        overnight.onIntent(intent = TasksIntent.OnNotesChange(notes = listOf(NOTE)))
-        overnight.onIntent(intent = TasksIntent.OnShownChange(isShown = true))
-        overnight.onIntent(intent = TasksIntent.OnGroupingChange(grouping = TaskGrouping.DATE))
+        overnight.onIntent(TasksIntent.OnNotesChange(listOf(NOTE)))
+        overnight.onIntent(TasksIntent.OnShownChange(true))
+        overnight.onIntent(TasksIntent.OnGroupingChange(TaskGrouping.DATE))
         runCurrent()
-        val evening = firstGroupOf(model = overnight)
-        advanceTimeBy(delayTimeMillis = 2 * 60 * 60 * 1_000L)
+        val evening = firstGroupOf(overnight)
+        advanceTimeBy(2 * 60 * 60 * 1_000L)
         runCurrent()
 
         assertEquals(
-            expected = TaskWhen.TODAY to TaskWhen.OVERDUE,
-            actual = evening to firstGroupOf(model = overnight)
+            TaskWhen.TODAY to TaskWhen.OVERDUE,
+            evening to firstGroupOf(overnight)
         )
 
         overnight.viewModelScope.cancel()
     }
 
     @Test
-    fun `checking a task writes that one character, tells the editors and leaves the list at once`() =
-        test {
-            store.texts[PATH] = TEXT
-            show()
-            viewModel.onIntent(intent = TasksIntent.OnTaskToggle(row = rows().first()))
-            val effect = viewModel.effects.first()
-            advanceUntilIdle()
+    fun `checking a task writes that one character, tells the editors and leaves the list at once`() = test {
+        store.texts[PATH] = TEXT
+        show()
+        viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
+        val effect = viewModel.effects.first()
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = "- [x] Write\n- [ ] Ship\n",
-                actual = store.texts[PATH]
-            )
+        assertEquals(
+            "- [x] Write\n- [ ] Ship\n",
+            store.texts[PATH]
+        )
 
-            assertEquals(
-                expected = TasksEffect.NoteRewritten(path = PATH, original = TEXT),
-                actual = effect
-            )
+        assertEquals(
+            TasksEffect.NoteRewritten(PATH, TEXT),
+            effect
+        )
 
-            assertEquals(
-                expected = listOf("Ship"),
-                actual = rows().map { it.task.text }
-            )
-        }
+        assertEquals(
+            listOf("Ship"),
+            rows().map { it.task.text }
+        )
+    }
 
     @Test
     fun `a second click before the list changes neither undoes the first nor fails`() = test {
@@ -171,72 +172,73 @@ class TasksViewModelTest : ViewModelTestBase() {
         show()
         val row = rows().first()
 
-        repeat(times = 2) { viewModel.onIntent(intent = TasksIntent.OnTaskToggle(row = row)) }
+        repeat(2) { viewModel.onIntent(TasksIntent.OnTaskToggle(row)) }
 
         advanceUntilIdle()
 
         assertEquals(
-            expected = "- [x] Write\n- [ ] Ship\n",
-            actual = store.texts[PATH]
+            "- [x] Write\n- [ ] Ship\n",
+            store.texts[PATH]
         )
 
-        assertEquals(expected = false, actual = viewModel.state.value.isWriteFailed)
+        assertEquals(false, viewModel.state.value.isWriteFailed)
     }
 
     @Test
     fun `another task now at the same place is left alone`() = test {
         store.texts[PATH] = "- [ ] Something much longer\n- [ ] Ship\n"
         show()
-        viewModel.onIntent(intent = TasksIntent.OnTaskToggle(row = rows().first()))
+        viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
         advanceUntilIdle()
 
         assertEquals(
-            expected = "- [ ] Something much longer\n- [ ] Ship\n",
-            actual = store.texts[PATH]
+            "- [ ] Something much longer\n- [ ] Ship\n",
+            store.texts[PATH]
         )
 
-        assertTrue(actual = viewModel.state.value.isWriteFailed)
+        assertTrue(viewModel.state.value.isWriteFailed)
     }
 
     @Test
     fun `a note whose task moved is left alone, and says so`() = test {
         store.texts[PATH] = "New first line\n$TEXT"
         show()
-        viewModel.onIntent(intent = TasksIntent.OnTaskToggle(row = rows().first()))
+        viewModel.onIntent(TasksIntent.OnTaskToggle(rows().first()))
         advanceUntilIdle()
 
         assertEquals(
-            expected = "New first line\n$TEXT",
-            actual = store.texts[PATH]
+            "New first line\n$TEXT",
+            store.texts[PATH]
         )
 
-        assertTrue(actual = viewModel.state.value.isWriteFailed)
+        assertTrue(viewModel.state.value.isWriteFailed)
     }
 
     @Test
     fun `opening a task selects it in its note`() = test {
         show()
-        viewModel.onIntent(intent = TasksIntent.OnTaskOpen(row = rows().first()))
+        viewModel.onIntent(TasksIntent.OnTaskOpen(rows().first()))
 
-        val effect = assertIs<TasksEffect.OpenNote>(value = viewModel.effects.first())
+        val effect = assertIs<TasksEffect.OpenNote>(viewModel.effects.first())
 
         assertEquals(
-            expected = 6 until 11,
-            actual = effect.range
+            6 until 11,
+            effect.range
         )
     }
 
     private fun firstGroupOf(model: TasksViewModel): TaskWhen {
-        val first = model.state.value.list.groups.first()
+        val first = model.state.value.list.groups
+            .first()
         return (first as TaskGroup.OfDate).date
     }
 
     private object FixedClock : Clock {
-        override fun now(): Instant = Instant.fromEpochMilliseconds(epochMilliseconds = 0)
+        override fun now(): Instant = Instant.fromEpochMilliseconds(0)
     }
 
     private object FixedCalendar : LocalCalendar {
-        override fun momentOf(instant: Instant) = LocalMoment(date = TODAY)
+        override fun momentOf(instant: Instant) = LocalMoment(TODAY)
     }
 
     private companion object {
@@ -244,20 +246,20 @@ class TasksViewModelTest : ViewModelTestBase() {
         const val VAULT = "/vault"
         const val SECONDS_IN_DAY = 86_400L
         const val LATE_EVENING = 23 * 60 * 60L
-        val PATH = RelativePath(value = "Plan.md")
-        val TODAY = CalendarDate(year = 2026, month = 11, day = 6)
+        val PATH = RelativePath("Plan.md")
+        val TODAY = CalendarDate(2026, 11, 6)
         val NOTE = NoteEntry(
-            file = NoteFile(path = PATH, size = null, modifiedAt = null),
-            metadata = NoteMetadata.NONE.copy(
+            NoteFile(PATH, null, null),
+            NoteMetadata.NONE.copy(
                 tasks = listOf(
                     NoteTask(
-                        stateIndex = 3,
-                        endIndex = 11,
-                        text = "Write",
-                        isDone = false,
+                        3,
+                        11,
+                        "Write",
+                        false,
                         date = TODAY.plusDays(-1)
                     ),
-                    NoteTask(stateIndex = 15, endIndex = 22, text = "Ship", isDone = false)
+                    NoteTask(15, 22, "Ship", false)
                 )
             )
         )

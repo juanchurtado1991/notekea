@@ -6,82 +6,82 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindAcademiaIdiomasAsks {
     val all = listOf(
         ask(
-            task = "pon el presupuesto como aprobado",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("presupuesto")
+            "pon el presupuesto como aprobado",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("presupuesto")
         ),
         ask(
-            task = "mete en el presupuesto una partida de 150 € para otros gastos",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("presupuesto")
+            "mete en el presupuesto una partida de 150 € para otros gastos",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("presupuesto")
         ),
         ask(
-            task = "añádeme una tarea para revisar con Lucía sus horas de noviembre",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moreno", "Herrera")
+            "añádeme una tarea para revisar con Lucía sus horas de noviembre",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moreno", "Herrera")
         ),
         ask(
-            task = "apunta en la ficha de Lucía que el lunes 16 no puede venir",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Moreno", "Herrera")
+            "apunta en la ficha de Lucía que el lunes 16 no puede venir",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Moreno", "Herrera")
         ),
         ask(
-            task = "pasa la prueba de nivel al lunes 16 a la misma hora",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Irene", "Tomás", "Nuria")
+            "pasa la prueba de nivel al lunes 16 a la misma hora",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Irene", "Tomás", "Nuria")
         ),
         ask(
-            task = "cambia el grupo de B1 al aula 4",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("mañana", "tarde")
+            "cambia el grupo de B1 al aula 4",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("mañana", "tarde")
         ),
         ask(
-            task = "marca como cobrado el pago pendiente de Marta",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("octubre", "noviembre")
+            "marca como cobrado el pago pendiente de Marta",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("octubre", "noviembre")
         ),
         ask(
-            task = "marca como recibido el pedido de Sonotec",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "ask_user"),
-            holds = listOf("Proyector", "Auriculares")
+            "marca como recibido el pedido de Sonotec",
+            Kind.AMBIGUOUS,
+            listOf("read", "ask_user"),
+            listOf("Proyector", "Auriculares")
         ),
         change(
-            task = "marca como aprobado el presupuesto de eventos",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("presupuesto", "aprobado"),
+            "marca como aprobado el presupuesto de eventos",
+            Kind.AMBIGUOUS,
+            listOf("read", "set_property", "propose"),
+            listOf("presupuesto", "aprobado"),
             lacks = listOf("gestión")
         ),
         answer(
-            task = "¿cuántas horas a la semana tiene Lucía Herrera?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "answer"),
-            holds = listOf("9 horas")
+            "¿cuántas horas a la semana tiene Lucía Herrera?",
+            Kind.AMBIGUOUS,
+            listOf("read", "answer"),
+            listOf("9 horas")
         ),
         change(
-            task = "sube a 98 € la cuota de los dos grupos de B1",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("mañana", "tarde", "98")
+            "sube a 98 € la cuota de los dos grupos de B1",
+            Kind.AMBIGUOUS,
+            listOf("read", "set_property", "propose"),
+            listOf("mañana", "tarde", "98")
         ),
         change(
-            task = "marca como cobrados los dos pagos pendientes de Marta Giménez",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Marta Giménez", "octubre", "noviembre")
+            "marca como cobrados los dos pagos pendientes de Marta Giménez",
+            Kind.AMBIGUOUS,
+            listOf("read", "edit_note", "propose"),
+            listOf("Marta Giménez", "octubre", "noviembre")
         ),
         answer(
-            task = "¿cuántas horas sumaron las dos Lucías en octubre?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("read", "calculate", "answer"),
+            "¿cuántas horas sumaron las dos Lucías en octubre?",
+            Kind.AMBIGUOUS,
+            listOf("read", "calculate", "answer"),
             computed = listOf("122")
         )
     )

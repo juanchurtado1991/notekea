@@ -21,73 +21,73 @@ import kotlin.test.assertTrue
 class VaultRunTest {
     @Test
     fun `a vault opens, is left for the welcome screen and opens again from Recent`() = smokeRun(
-        name = "vault"
+        "vault"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
         leaveVault()
-        waitForText(text = RECENT)
-        onNode(matcher = hasText(text = SAMPLE_VAULT)).performClick()
-        waitForText(text = HOME)
+        waitForText(RECENT)
+        onNode(hasText(SAMPLE_VAULT)).performClick()
+        waitForText(HOME)
     }
 
     @Test
     fun `leaving the vault right after typing keeps what was typed in the file`() = smokeRun(
-        name = "vault-leave"
+        "vault-leave"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
+        openNote(PANCAKES, PANCAKES_TEXT)
 
-        editor(textPart = PANCAKES_TEXT).performTextInputSelection(selection = TextRange(index = 0))
-        editor(textPart = PANCAKES_TEXT).performTextInput(text = TYPED)
+        editor(textPart = PANCAKES_TEXT).performTextInputSelection(TextRange(0))
+        editor(textPart = PANCAKES_TEXT).performTextInput(TYPED)
         leaveVault()
-        waitForText(text = RECENT)
+        waitForText(RECENT)
 
         // Checked at once, not after the autosave's pause: leaving the vault clears its editors, so it saves first.
         assertTrue(
-            actual = File(
-                app.vaultPath(name = SAMPLE_VAULT),
+            File(
+                app.vaultPath(SAMPLE_VAULT),
                 PANCAKES_FILE
-            ).readText().contains(other = TYPED)
+            ).readText().contains(TYPED)
         )
     }
 
     @Test
     fun `a folder opens in the tree, and notes open in tabs that close`() = smokeRun(
-        name = "tree-and-tabs"
+        "tree-and-tabs"
     ) { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openVault(app, SAMPLE_VAULT, HOME)
 
-        onNode(matcher = hasText(text = RECIPES)).performClick()
-        waitForText(text = PANCAKES)
+        onNode(hasText(RECIPES)).performClick()
+        waitForText(PANCAKES)
 
-        openNote(name = AREPAS, shownText = INGREDIENTS)
+        openNote(AREPAS, INGREDIENTS)
 
-        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
+        openNote(PANCAKES, PANCAKES_TEXT)
 
         val before = onAllNodes(
-            matcher = hasContentDescription(value = CLOSE_TAB)
+            hasContentDescription(CLOSE_TAB)
         ).fetchSemanticsNodes().size
 
-        pressShortcut(key = Key.W)
+        pressShortcut(Key.W)
         waitForIdle()
 
         val after = onAllNodes(
-            matcher = hasContentDescription(value = CLOSE_TAB)
+            hasContentDescription(CLOSE_TAB)
         ).fetchSemanticsNodes().size
 
         assertEquals(
-            expected = before - 1,
-            actual = after
+            before - 1,
+            after
         )
     }
 
     @Test
-    fun `the open note is bookmarked with its shortcut`() = smokeRun(name = "bookmarks") { app ->
-        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
-        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
-        pressShortcut(key = Key.B, withShift = true)
-        waitForText(text = BOOKMARKS)
+    fun `the open note is bookmarked with its shortcut`() = smokeRun("bookmarks") { app ->
+        openVault(app, SAMPLE_VAULT, HOME)
+        openNote(PANCAKES, PANCAKES_TEXT)
+        pressShortcut(Key.B, true)
+        waitForText(BOOKMARKS)
     }
 
     companion object {

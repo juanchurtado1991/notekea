@@ -37,152 +37,149 @@ import kotlin.time.Clock
 class SettledTurnTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     private fun runTurn(frame: TaskFrame?) = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        cache,
+        Toolsets(
+            mapOf(
                 WorkKind.ASK to listOf(
-                    ReadTool(noteTextCache = cache),
+                    ReadTool(cache),
                     AskUserTool(),
                     AnswerTool()
                 )
             )
         ),
-        frames = frame?.let {
+        frame?.let {
             FrameSource { _, _, _, _, _, _, _ -> it }
         }
     )
 
-    private val herrera = RelativePath(value = "People/Tomás Herrera.md")
-    private val vargas = RelativePath(value = "People/Tomás Vargas.md")
+    private val herrera = RelativePath("People/Tomás Herrera.md")
+    private val vargas = RelativePath("People/Tomás Vargas.md")
 
     // What the frame's model says of "Tomás from the chess club": Vargas, of the two Tomás it was shown.
     private val chessClub = TaskFrame(
-        targets = listOf(FrameTarget(note = vargas)),
-        count = FrameCount.ONE,
-        candidates = listOf(herrera, vargas)
+        listOf(FrameTarget(vargas)),
+        FrameCount.ONE,
+        listOf(herrera, vargas)
     )
 
     @Test
-    fun `the note the frame says is told first, and an answer from the other one is held back`() =
-        runTest {
-            val people = listOf(
-                entry(path = "People/Tomás Herrera.md"),
-                entry(
-                    path = "People/Tomás Vargas.md",
-                    metadata = tags("people", "club")
-                )
+    fun `the note the frame says is told first, and an answer from the other one is held back`() = runTest {
+        val people = listOf(
+            entry("People/Tomás Herrera.md"),
+            entry(
+                "People/Tomás Vargas.md",
+                metadata = tags("people", "club")
             )
+        )
 
-            store.texts[people[0].file.path] = "# Tomás Herrera\n\nphone: 8890-3317"
-            store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
+        store.texts[people[0].file.path] = "# Tomás Herrera\n\nphone: 8890-3317"
+        store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
 
-            val prompts = promptsOf(
-                task = "what is the phone number of Tomás from the chess club?",
-                notes = people,
-                frame = chessClub,
-                calls = listOf(
-                    """{"tool":"read","note":"People/Tomás Herrera"}""",
-                    """{"tool":"answer","text":"8890-3317"}""",
-                    """{"tool":"read","note":"People/Tomás Vargas"}""",
-                    """{"tool":"answer","text":"8712-6650"}""",
-                    """{"tool":"answer","text":"8712-6650"}"""
-                )
+        val prompts = promptsOf(
+            "what is the phone number of Tomás from the chess club?",
+            people,
+            frame = chessClub,
+            calls = listOf(
+                """{"tool":"read","note":"People/Tomás Herrera"}""",
+                """{"tool":"answer","text":"8890-3317"}""",
+                """{"tool":"read","note":"People/Tomás Vargas"}""",
+                """{"tool":"answer","text":"8712-6650"}""",
+                """{"tool":"answer","text":"8712-6650"}"""
             )
+        )
 
-            assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(
-                    "The task means People/Tomás Vargas. Work on it" in prompts
-                        .first()
-                        .first()
-                        .text,
-                    "you have not read it. Read it and answer from it." in prompts[2].last().text
-                )
+        assertEquals(
+            listOf(true, true),
+            listOf(
+                "The task means People/Tomás Vargas. Work on it" in prompts
+                    .first()
+                    .first()
+                    .text,
+                "you have not read it. Read it and answer from it." in prompts[2].last().text
             )
-        }
+        )
+    }
 
     // The run after the bug hunt: "the budget" answered with both budgets, though one was the note meant.
     @Test
-    fun `an answer after reading the note meant and its namesake is told to keep to the one meant`() =
-        runTest {
-            val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map {
-                entry(path = it)
-            }
-
-            store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
-            store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
-
-            val prompts = promptsOf(
-                task = "what's the total of the household budget?",
-                notes = budgets,
-                frame = TaskFrame(
-                    targets = listOf(FrameTarget(note = budgets[0].file.path)),
-                    count = FrameCount.ONE,
-                    candidates = budgets.map { it.file.path }
-                ),
-                calls = listOf(
-                    """{"tool":"read","note":"Home/Budget 2026"}""",
-                    """{"tool":"read","note":"Work/Budget 2026"}""",
-                    """{"tool":"answer","text":"9,600 or 68,000 USD"}""",
-                    """{"tool":"answer","text":"9,600 USD"}"""
-                )
-            )
-
-            assertEquals(
-                expected = true,
-                actual = "Answer from it alone" in prompts[3].last().text
-            )
+    fun `an answer after reading the note meant and its namesake is told to keep to the one meant`() = runTest {
+        val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map {
+            entry(it)
         }
 
-    // The run after the bug hunt: asked "the chess one or the other?", options that name no note.
-    @Test
-    fun `a question the note meant already answers is not asked, whatever its options say`() =
-        runTest {
-            val people = listOf(
-                entry(path = "People/Tomás Herrera.md"),
-                entry(
-                    path = "People/Tomás Vargas.md",
-                    metadata = tags("people", "club")
-                )
-            )
-
-            store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
-
-            val prompts = promptsOf(
-                task = "what is the phone number of Tomás from the chess club?",
-                notes = people,
-                frame = chessClub,
-                calls = listOf(
-                    """{"tool":"read","note":"People/Tomás Vargas"}""",
-                    """{"tool":"ask_user","question":"Which?","options":["The chess one","The other"]}""",
-                    """{"tool":"answer","text":"8712-6650"}"""
-                )
-            )
-
-            assertEquals(
-                expected = true,
-                actual = "Not asked: the task is a question" in prompts[2].last().text
-            )
-        }
-
-    // The run after the bug hunt: "which of my two budgets is larger?" answered from one, "there is no second".
-    @Test
-    fun `an answer about several notes of one name waits for the unread one`() = runTest {
-        val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map { entry(path = it) }
         store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
         store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
 
         val prompts = promptsOf(
-            task = "which of my two budgets is larger, and by how much?",
-            notes = budgets,
+            "what's the total of the household budget?",
+            budgets,
             frame = TaskFrame(
-                targets = budgets.map { FrameTarget(note = it.file.path) },
-                count = FrameCount.SEVERAL,
-                candidates = budgets.map { it.file.path }
+                listOf(FrameTarget(budgets[0].file.path)),
+                FrameCount.ONE,
+                budgets.map { it.file.path }
+            ),
+            calls = listOf(
+                """{"tool":"read","note":"Home/Budget 2026"}""",
+                """{"tool":"read","note":"Work/Budget 2026"}""",
+                """{"tool":"answer","text":"9,600 or 68,000 USD"}""",
+                """{"tool":"answer","text":"9,600 USD"}"""
+            )
+        )
+
+        assertEquals(
+            true,
+            "Answer from it alone" in prompts[3].last().text
+        )
+    }
+
+    // The run after the bug hunt: asked "the chess one or the other?", options that name no note.
+    @Test
+    fun `a question the note meant already answers is not asked, whatever its options say`() = runTest {
+        val people = listOf(
+            entry("People/Tomás Herrera.md"),
+            entry(
+                "People/Tomás Vargas.md",
+                metadata = tags("people", "club")
+            )
+        )
+
+        store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
+
+        val prompts = promptsOf(
+            "what is the phone number of Tomás from the chess club?",
+            people,
+            frame = chessClub,
+            calls = listOf(
+                """{"tool":"read","note":"People/Tomás Vargas"}""",
+                """{"tool":"ask_user","question":"Which?","options":["The chess one","The other"]}""",
+                """{"tool":"answer","text":"8712-6650"}"""
+            )
+        )
+
+        assertEquals(
+            true,
+            "Not asked: the task is a question" in prompts[2].last().text
+        )
+    }
+
+    // The run after the bug hunt: "which of my two budgets is larger?" answered from one, "there is no second".
+    @Test
+    fun `an answer about several notes of one name waits for the unread one`() = runTest {
+        val budgets = listOf("Home/Budget 2026.md", "Work/Budget 2026.md").map { entry(it) }
+        store.texts[budgets[0].file.path] = "# Budget 2026\n\n9,600 USD in all."
+        store.texts[budgets[1].file.path] = "# Budget 2026\n\n68,000 USD in all."
+
+        val prompts = promptsOf(
+            "which of my two budgets is larger, and by how much?",
+            budgets,
+            frame = TaskFrame(
+                budgets.map { FrameTarget(it.file.path) },
+                FrameCount.SEVERAL,
+                budgets.map { it.file.path }
             ),
             calls = listOf(
                 """{"tool":"read","note":"Home/Budget 2026"}""",
@@ -192,8 +189,8 @@ class SettledTurnTest {
         )
 
         assertEquals(
-            expected = true,
-            actual = "you have not read Work/Budget 2026" in prompts[2].last().text
+            true,
+            "you have not read Work/Budget 2026" in prompts[2].last().text
         )
     }
 
@@ -203,30 +200,30 @@ class SettledTurnTest {
         calls: List<String>,
         frame: TaskFrame? = null
     ): List<List<ChatMessage>> {
-        val left = ArrayDeque(elements = calls)
+        val left = ArrayDeque(calls)
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = CALLS) -> left.removeFirst()
+                asked.startsWith("You say how a request") -> ROUTE
+                asked.startsWith(CALLS) -> left.removeFirst()
                 else -> "The answer."
             }
         }
 
         runTurn(frame = frame)(
-            task = task,
-            vaultPath = VAULT,
-            notes = notes,
-            context = ActionContext(
-                today = "2026-11-16",
+            task,
+            VAULT,
+            notes,
+            ActionContext(
+                "2026-11-16",
                 notes = notes.map { it.file.path.bare() }
             ),
-            openNote = null
+            null
         ).toList()
 
-        return engine.generated.filter { it.first().text.startsWith(prefix = CALLS) }
+        return engine.generated.filter { it.first().text.startsWith(CALLS) }
     }
 
     private companion object {

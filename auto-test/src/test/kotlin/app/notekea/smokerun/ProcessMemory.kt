@@ -17,7 +17,7 @@ internal object ProcessMemory {
     private const val OS_NAME = "os.name"
     private const val MAC = "mac"
     private const val WINDOWS = "windows"
-    private val DIGITS = Regex(pattern = "[^0-9]")
+    private val DIGITS = Regex("[^0-9]")
 
     /** The Java heap in use, in megabytes, after asking for a collection so garbage does not count. */
     fun heapUsedMegabytes(): Long {
@@ -31,13 +31,13 @@ internal object ProcessMemory {
         val os = System.getProperty(OS_NAME).lowercase()
 
         val kilobytes = when {
-            os.contains(other = WINDOWS) -> {
+            os.contains(WINDOWS) -> {
                 windowsKilobytes()
             }
 
-            os.contains(other = MAC) -> {
+            os.contains(MAC) -> {
                 commandKilobytes(
-                    command = listOf("ps", "-o", "rss=", "-p", pid())
+                    listOf("ps", "-o", "rss=", "-p", pid())
                 )
             }
 
@@ -46,7 +46,7 @@ internal object ProcessMemory {
             }
         }
 
-        return kilobytes?.div(other = KILOBYTES_PER_MEGABYTE)
+        return kilobytes?.div(KILOBYTES_PER_MEGABYTE)
     }
 
     private fun pid(): String = ProcessHandle.current().pid().toString()
@@ -54,14 +54,14 @@ internal object ProcessMemory {
     private fun linuxKilobytes(): Long? = File(LINUX_STATUS)
         .takeIf { it.exists() }
         ?.readLines()
-        ?.firstOrNull { it.startsWith(prefix = LINUX_RESIDENT) }
+        ?.firstOrNull { it.startsWith(LINUX_RESIDENT) }
         ?.replace(regex = DIGITS, replacement = "")
         ?.toLongOrNull()
 
     /** `tasklist` writes `"java.exe","1234","Console","1","345,678 K"`: the last field is the memory. */
     private fun windowsKilobytes(): Long? {
         val line = commandOutput(
-            command = listOf("tasklist", "/FI", "PID eq ${pid()}", "/FO", "CSV", "/NH")
+            listOf("tasklist", "/FI", "PID eq ${pid()}", "/FO", "CSV", "/NH")
         )
 
         return line
@@ -72,7 +72,7 @@ internal object ProcessMemory {
     }
 
     private fun commandKilobytes(command: List<String>): Long? = commandOutput(
-        command = command
+        command
     )?.trim()?.toLongOrNull()
 
     private fun commandOutput(command: List<String>): String? = runCatching {

@@ -26,38 +26,38 @@ internal fun NoteTextSize(content: @Composable () -> Unit) {
     if (size == AppPreferences.DEFAULT_TEXT_SIZE) return content()
 
     val scaled = remember(typography, size) {
-        typography.scaledBy(factor = size.toFloat() / AppPreferences.DEFAULT_TEXT_SIZE)
+        typography.scaledBy(size.toFloat() / AppPreferences.DEFAULT_TEXT_SIZE)
     }
 
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme,
-        shapes = MaterialTheme.shapes,
-        typography = scaled,
-        content = content
+        MaterialTheme.colorScheme,
+        MaterialTheme.shapes,
+        scaled,
+        content
     )
 }
 
 private fun Typography.scaledBy(factor: Float): Typography = Typography(
-    displayLarge = displayLarge.scaledBy(factor = factor),
-    displayMedium = displayMedium.scaledBy(factor = factor),
-    displaySmall = displaySmall.scaledBy(factor = factor),
-    headlineLarge = headlineLarge.scaledBy(factor = factor),
-    headlineMedium = headlineMedium.scaledBy(factor = factor),
-    headlineSmall = headlineSmall.scaledBy(factor = factor),
-    titleLarge = titleLarge.scaledBy(factor = factor),
-    titleMedium = titleMedium.scaledBy(factor = factor),
-    titleSmall = titleSmall.scaledBy(factor = factor),
-    bodyLarge = bodyLarge.scaledBy(factor = factor),
-    bodyMedium = bodyMedium.scaledBy(factor = factor),
-    bodySmall = bodySmall.scaledBy(factor = factor),
-    labelLarge = labelLarge.scaledBy(factor = factor),
-    labelMedium = labelMedium.scaledBy(factor = factor),
-    labelSmall = labelSmall.scaledBy(factor = factor)
+    displayLarge.scaledBy(factor),
+    displayMedium.scaledBy(factor),
+    displaySmall.scaledBy(factor),
+    headlineLarge.scaledBy(factor),
+    headlineMedium.scaledBy(factor),
+    headlineSmall.scaledBy(factor),
+    titleLarge.scaledBy(factor),
+    titleMedium.scaledBy(factor),
+    titleSmall.scaledBy(factor),
+    bodyLarge.scaledBy(factor),
+    bodyMedium.scaledBy(factor),
+    bodySmall.scaledBy(factor),
+    labelLarge.scaledBy(factor),
+    labelMedium.scaledBy(factor),
+    labelSmall.scaledBy(factor)
 )
 
 private fun TextStyle.scaledBy(factor: Float): TextStyle = copy(
-    fontSize = fontSize.scaledBy(factor = factor),
-    lineHeight = lineHeight.scaledBy(factor = factor)
+    fontSize = fontSize.scaledBy(factor),
+    lineHeight = lineHeight.scaledBy(factor)
 )
 
 private fun TextUnit.scaledBy(factor: Float): TextUnit = if (isSpecified) factor * this else this
@@ -66,7 +66,7 @@ private fun TextUnit.scaledBy(factor: Float): TextUnit = if (isSpecified) factor
 @Composable
 private fun NoteTextSizePreview() {
     NotekeaPreviewThemes {
-        NoteTextSize { Text(text = PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge) }
+        NoteTextSize { Text(PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 

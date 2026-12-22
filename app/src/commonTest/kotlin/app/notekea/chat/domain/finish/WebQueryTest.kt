@@ -12,32 +12,32 @@ import kotlin.test.assertEquals
  */
 class WebQueryTest {
     private val engine = FakeLlmEngine()
-    private val query = WebQuery(llmEngine = engine, modelJson = GhostModelJson())
+    private val query = WebQuery(engine, GhostModelJson())
 
     private suspend fun queryOf(task: String, said: String): String? {
         engine.reply = { """{"query":"$said"}""" }
-        return query.of(task = task)
+        return query.of(task)
     }
 
     @Test
     fun `the query is the model's, made only of the request's words`() = runTest {
         val queries = listOf(
             queryOf(
-                task = "como arreglo un celular android?",
-                said = "como arreglo un celular android"
+                "como arreglo un celular android?",
+                "como arreglo un celular android"
             ),
-            queryOf(task = "haz una nota sobre Ranas", said = "Ranas"),
+            queryOf("haz una nota sobre Ranas", "Ranas"),
             queryOf(
-                task = "crea una nota sobre el origen de las especies",
-                said = "el origen de las especies"
+                "crea una nota sobre el origen de las especies",
+                "el origen de las especies"
             ),
-            queryOf(task = "investiga sobre la fotosíntesis", said = "la fotosintesis"),
-            queryOf(task = "crea una nota sobre ranas", said = "ranas venenosas de Costa Rica"),
-            queryOf(task = "crea una nota sobre ranas", said = "")
+            queryOf("investiga sobre la fotosíntesis", "la fotosintesis"),
+            queryOf("crea una nota sobre ranas", "ranas venenosas de Costa Rica"),
+            queryOf("crea una nota sobre ranas", "")
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "como arreglo un celular android",
                 "Ranas",
                 "el origen de las especies",
@@ -45,7 +45,7 @@ class WebQueryTest {
                 null,
                 null
             ),
-            actual = queries
+            queries
         )
     }
 }

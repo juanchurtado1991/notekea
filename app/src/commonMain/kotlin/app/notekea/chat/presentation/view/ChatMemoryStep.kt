@@ -53,49 +53,48 @@ internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifi
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
-    var hasFocus by remember { mutableStateOf(value = false) }
+    var hasFocus by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    val forget = replyString(resource = Res.string.chat_memory_forget)
+    val forget = replyString(Res.string.chat_memory_forget)
     val showsForget = isHovered || hasFocus
-    val fill = if (showsForget) colors.onSurface.copy(alpha = HOVER_ALPHA) else Color.Transparent
+    val fill = if (showsForget) colors.onSurface.copy(HOVER_ALPHA) else Color.Transparent
 
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .onFocusChanged { hasFocus = it.hasFocus }
             .focusRequester(focusRequester = focus)
             .focusable(interactionSource = interaction)
             .pointerInput(Unit) {
                 detectTapGestures { focus.requestFocus() }
-            }
-            .semantics { customActions = listOf(forgetAction(label = forget, onForget = onForget)) }
+            }.semantics { customActions = listOf(forgetAction(forget, onForget)) }
             .clip(shape = MaterialTheme.shapes.extraSmall)
             .background(color = fill)
             .hoverable(interactionSource = interaction)
             .padding(end = NotekeaDimensions.SpacingXs),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(size = MARK_DP.dp),
-            contentAlignment = Alignment.Center
+            Modifier.size(MARK_DP.dp),
+            Alignment.Center
         ) {
             Icon(
-                imageVector = NotekeaIcons.Bookmark,
-                contentDescription = null,
+                NotekeaIcons.Bookmark,
+                null,
                 tint = colors.primary
             )
         }
 
         Text(
-            text = text,
-            modifier = Modifier.weight(weight = 1f),
+            text,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
 
         if (showsForget) {
-            NotekeaButton(text = forget, onClick = onForget, style = NotekeaButtonStyle.TEXT)
+            NotekeaButton(forget, onForget, style = NotekeaButtonStyle.TEXT)
         }
     }
 }
@@ -104,7 +103,7 @@ internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifi
 private fun forgetAction(
     label: String,
     onForget: () -> Unit
-) = CustomAccessibilityAction(label = label) {
+) = CustomAccessibilityAction(label) {
     onForget()
     true
 }
@@ -113,6 +112,6 @@ private fun forgetAction(
 @Composable
 private fun ChatMemoryStepPreview() {
     NotekeaPreviewThemes {
-        ChatMemoryStep(text = "From your memory: \"Laura\" is [[Laura Castro]]", onForget = {})
+        ChatMemoryStep("From your memory: \"Laura\" is [[Laura Castro]]", {})
     }
 }

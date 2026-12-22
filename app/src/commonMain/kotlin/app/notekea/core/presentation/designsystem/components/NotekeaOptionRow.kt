@@ -55,13 +55,13 @@ fun NotekeaOptionRow(
     val isHovered by interaction.collectIsHoveredAsState()
 
     val fill = when {
-        isSuggested -> colors.primary.copy(alpha = TINT_ALPHA)
-        isHovered -> colors.onSurface.copy(alpha = HOVER_ALPHA)
+        isSuggested -> colors.primary.copy(TINT_ALPHA)
+        isHovered -> colors.onSurface.copy(HOVER_ALPHA)
         else -> Color.Transparent
     }
 
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .clip(shape = shape)
             .background(color = fill)
@@ -69,31 +69,29 @@ fun NotekeaOptionRow(
                 width = NotekeaDimensions.BorderWidth,
                 color = if (isSuggested) colors.primary else colors.outlineVariant,
                 shape = shape
-            )
-            .focusBorder(color = colors.primary, shape = shape)
+            ).focusBorder(color = colors.primary, shape = shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 role = Role.Button,
                 onClick = onClick
-            )
-            .pointerHoverIcon(icon = PointerIcon.Hand)
+            ).pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingS
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
         Column(
-            modifier = Modifier.weight(weight = 1f),
-            verticalArrangement = Arrangement.spacedBy(space = 2.dp)
+            Modifier.weight(1f),
+            Arrangement.spacedBy(2.dp)
         ) {
-            OptionTitle(title = title, badge = badge)
+            OptionTitle(title, badge)
 
             supportingText?.let {
                 Text(
-                    text = it,
+                    it,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -102,7 +100,7 @@ fun NotekeaOptionRow(
 
         trailing?.let {
             Text(
-                text = it,
+                it,
                 style = MaterialTheme.typography.labelLarge,
                 color = if (isSuggested) colors.primary else colors.onSurfaceVariant,
                 maxLines = 1,
@@ -119,22 +117,22 @@ private fun OptionTitle(title: String, badge: String?) {
     // Where the two do not fit on a line the badge goes under the title, whole: squeezed beside it, its word would
     // break in two.
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = colors.onSurface
         )
 
         badge?.let {
             Text(
-                text = it,
-                modifier = Modifier
+                it,
+                Modifier
                     .background(color = colors.primary, shape = MaterialTheme.shapes.extraSmall)
-                    .padding(horizontal = NotekeaDimensions.SpacingXs, vertical = 1.dp),
+                    .padding(NotekeaDimensions.SpacingXs, 1.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onPrimary,
                 maxLines = 1,
@@ -149,19 +147,19 @@ private fun OptionTitle(title: String, badge: String?) {
 private fun NotekeaOptionRowPreview() {
     NotekeaPreviewThemes {
         Column(
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
             NotekeaOptionRow(
-                title = "Only this page",
-                onClick = {},
+                "Only this page",
+                {},
                 supportingText = "The page you pasted",
                 trailing = "1 page"
             )
 
             NotekeaOptionRow(
-                title = "Go deeper",
-                onClick = {},
+                "Go deeper",
+                {},
                 supportingText = "Also the links inside those pages",
                 trailing = "2 levels",
                 badge = "Recommended",

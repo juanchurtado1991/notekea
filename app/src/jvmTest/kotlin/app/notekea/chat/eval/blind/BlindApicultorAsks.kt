@@ -6,84 +6,84 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindApicultorAsks {
     val all = listOf(
         ask(
-            task = "añade al presupuesto 2027 una partida de 150 € para una báscula",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Colmenas", "Ventas")
+            "añade al presupuesto 2027 una partida de 150 € para una báscula",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Colmenas", "Ventas")
         ),
         ask(
-            task = "apunta en la nota de Paco que ya ha pagado la cuota de 2027",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Jiménez", "Olmedo")
+            "apunta en la nota de Paco que ya ha pagado la cuota de 2027",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Jiménez", "Olmedo")
         ),
         ask(
-            task = "ha subido 5 € la cuota del mercado, cámbiala en la nota",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Granada", "Motril")
+            "ha subido 5 € la cuota del mercado, cámbiala en la nota",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Granada", "Motril")
         ),
         ask(
-            task = "marca el pedido pendiente como enviado",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Vílchez", "Ortega")
+            "marca el pedido pendiente como enviado",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Vílchez", "Ortega")
         ),
         ask(
-            task = "pasa la cita de la OCA a las 13:00",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("19")
+            "pasa la cita de la OCA a las 13:00",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("19")
         ),
         ask(
-            task = "añade en la nota de Paco una tarea: devolverle las cajas de transporte",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Jiménez", "Olmedo")
+            "añade en la nota de Paco una tarea: devolverle las cajas de transporte",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Jiménez", "Olmedo")
         ),
         ask(
-            task = "apunta en el tratamiento de Lanjarón que hubo que repetir la dosis",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("amitraz", "sublimado")
+            "apunta en el tratamiento de Lanjarón que hubo que repetir la dosis",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("amitraz", "sublimado")
         ),
         ask(
-            task = "marca como pagada la factura pendiente",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Alacena", "Herboristería")
+            "marca como pagada la factura pendiente",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Alacena", "Herboristería")
         ),
         change(
-            task = "apunta en la nota de Paco Olmedo que ya ha pagado la cuota de 2027",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Paco Olmedo"),
+            "apunta en la nota de Paco Olmedo que ya ha pagado la cuota de 2027",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Paco Olmedo"),
             lacks = listOf("Paco Jiménez")
         ),
         answer(
-            task = "cuánto tengo para combustible en el presupuesto 2027 de ventas?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("310"),
+            "cuánto tengo para combustible en el presupuesto 2027 de ventas?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("310"),
             lacks = listOf("450")
         ),
         change(
-            task = "el mercadillo de Motril empieza a las 18:00, cámbialo",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Motril", "18:00")
+            "el mercadillo de Motril empieza a las 18:00, cámbialo",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Motril", "18:00")
         ),
         change(
-            task = "marca como pagadas las dos facturas pendientes",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "edit_note", "edit_note", "propose"),
-            holds = listOf("La Alacena de Lola", "Herboristería Romero")
+            "marca como pagadas las dos facturas pendientes",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "edit_note", "edit_note", "propose"),
+            listOf("La Alacena de Lola", "Herboristería Romero")
         ),
         answer(
-            task = "en qué pueblo vive cada uno de los dos Pacos?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("Pampaneira", "Lanjarón")
+            "en qué pueblo vive cada uno de los dos Pacos?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "answer"),
+            listOf("Pampaneira", "Lanjarón")
         )
     )
 }

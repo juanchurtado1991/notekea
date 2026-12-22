@@ -52,17 +52,17 @@ internal fun NotekeaMarkdownList(
 ) {
     val items = node.children.filter { it.type == MarkdownElementTypes.LIST_ITEM }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         items.forEachIndexed { index, item ->
             key(item.startOffset) {
-                if (index > 0) BlankLines(node = item, content = content, style = style)
+                if (index > 0) BlankLines(item, content, style)
 
                 ListItem(
-                    content = content,
-                    item = item,
-                    style = style,
-                    linkEditing = linkEditing,
-                    onTaskClick = onTaskClick
+                    content,
+                    item,
+                    style,
+                    linkEditing,
+                    onTaskClick
                 )
             }
         }
@@ -84,83 +84,84 @@ private fun ListItem(
     }
 
     val text = blocks.firstOrNull()?.takeIf { it.type == MarkdownElementTypes.PARAGRAPH }
-    val marks = marksOf(content = content, item = item)
-    val boxStart = ListGlyphs.boxIn(shown = marks)
+    val marks = marksOf(content, item)
+    val boxStart = ListGlyphs.boxIn(marks)
 
     fun toggle() {
-        val boxes = nodesOf(node = item, types = setOf(GFMTokenTypes.CHECK_BOX))
+        val boxes = nodesOf(item, setOf(GFMTokenTypes.CHECK_BOX))
         val own = item.children.first { it.type == GFMTokenTypes.CHECK_BOX }
-        onTaskClick(boxes.indexOf(element = own), boxes.size)
+        onTaskClick(boxes.indexOf(own), boxes.size)
     }
 
     EditableLinksText(
-        content = content,
-        node = text ?: item,
-        style = style,
-        editing = linkEditing,
+        content,
+        text ?: item,
+        style,
+        linkEditing,
         textNode = text,
-        prefix = prefixOf(marks = marks, boxStart = boxStart)
+        prefix = prefixOf(marks, boxStart)
     ) { layout ->
         if (boxStart != null) {
             TaskBoxOver(
-                layout = layout,
-                boxStart = boxStart,
-                isDone = marks[boxStart + 1] == DONE_STATE,
-                onClick = { toggle() }
+                layout,
+                boxStart,
+                marks[boxStart + 1] == DONE_STATE,
+                { toggle() }
             )
         }
     }
 
-    blocks.filter {
-        it !== text
-    }.forEach { block ->
-        key(block.startOffset) {
-            BlankLines(node = block, content = content, style = style)
+    blocks
+        .filter {
+            it !== text
+        }.forEach { block ->
+            key(block.startOffset) {
+                BlankLines(block, content, style)
 
-            MarkdownElement(
-                node = block,
-                components = components,
-                content = content,
-                includeSpacer = false
-            )
+                MarkdownElement(
+                    block,
+                    components,
+                    content,
+                    false
+                )
+            }
         }
-    }
 }
 
 /** The marks of [item]'s line, as they are shown. */
 private fun marksOf(content: String, item: ASTNode): String {
-    val before = content.substring(startIndex = 0, endIndex = item.startOffset)
+    val before = content.substring(0, item.startOffset)
     val start = before.lastIndexOf(char = NEW_LINE_CHAR) + 1
-    val line = content.substring(startIndex = start).substringBefore(delimiter = NEW_LINE_CHAR)
+    val line = content.substring(startIndex = start).substringBefore(NEW_LINE_CHAR)
 
     return ListGlyphs.of(
-        line = line.replaceFirst(regex = MarkdownSyntax.QUOTE_MARKS, replacement = "")
+        line.replaceFirst(MarkdownSyntax.QUOTE_MARKS, "")
     )
 }
 
 /** [marks] with a task's brackets unseen, under its checkbox. */
 private fun prefixOf(marks: String, boxStart: Int?): AnnotatedString = buildAnnotatedString {
     if (boxStart == null) {
-        append(text = marks)
+        append(marks)
     } else {
-        withStyle(style = SpanStyle(color = Color.Transparent)) { append(text = marks) }
+        withStyle(SpanStyle(Color.Transparent)) { append(marks) }
     }
 }
 
 /** The empty lines before [node], as tall as the editor's field writes them. */
 @Composable
 internal fun BlankLines(node: ASTNode, content: String, style: TextStyle) {
-    val lines = blankLinesBefore(node = node, content = content)
+    val lines = blankLinesBefore(node, content)
     if (lines == 0) return
     val height = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Spacer(modifier = Modifier.height(height = height * lines))
+    Spacer(Modifier.height(height * lines))
 }
 
 @Preview
 @Composable
 private fun NotekeaMarkdownListPreview() {
     NotekeaPreviewThemes {
-        NotekeaMarkdown(content = PREVIEW_LIST, isSelectable = false, isAsWritten = true)
+        NotekeaMarkdown(PREVIEW_LIST, isSelectable = false, isAsWritten = true)
     }
 }
 
@@ -168,6 +169,6 @@ private fun NotekeaMarkdownListPreview() {
 @Composable
 private fun BlankLinesPreview() {
     NotekeaPreviewThemes {
-        NotekeaMarkdown(content = "- One\n\n- Two", isSelectable = false, isAsWritten = true)
+        NotekeaMarkdown("- One\n\n- Two", isSelectable = false, isAsWritten = true)
     }
 }

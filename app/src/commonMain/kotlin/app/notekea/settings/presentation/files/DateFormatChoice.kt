@@ -13,8 +13,7 @@ data class DateFormatChoice(
 ) {
     companion object {
         /** The formats offered, the first being Obsidian's own. */
-        val FORMATS =
-            listOf("YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "YYYY.MM.DD", "DD.MM.YYYY", "YYYYMMDD")
+        val FORMATS = listOf("YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "YYYY.MM.DD", "DD.MM.YYYY", "YYYYMMDD")
         private const val MONTHS = 12
         private const val SAMPLE_DAY = 25
         private const val FOUR = 4
@@ -33,26 +32,24 @@ data class DateFormatChoice(
                 val sample = if (today.day > MONTHS) today else today.copy(day = SAMPLE_DAY)
 
                 val example = if (isKnown) {
-                    written(format = format, date = sample)
+                    written(format, sample)
                 } else {
                     format
                 }
 
-                DateFormatChoice(format = format, example = example)
+                DateFormatChoice(format, example)
             }
 
         private fun written(format: String, date: CalendarDate): String = format
             .replace(
                 oldValue = "YYYY",
-                newValue = date.year.toString().padStart(length = FOUR, padChar = '0')
-            )
-            .replace(
+                newValue = date.year.toString().padStart(FOUR, '0')
+            ).replace(
                 oldValue = "MM",
                 newValue = date.month.twoDigits()
-            )
-            .replace(
-                oldValue = "DD",
-                newValue = date.day.twoDigits()
+            ).replace(
+                "DD",
+                date.day.twoDigits()
             )
     }
 }

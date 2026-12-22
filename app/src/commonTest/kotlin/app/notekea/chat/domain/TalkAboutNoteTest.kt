@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 class TalkAboutNoteTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
     @Test
     fun `talk about a note reads it and shows it as the source`() = runTest {
@@ -27,19 +27,19 @@ class TalkAboutNoteTest {
         val talk = ConverseUseCase(llmEngine = engine, noteTextCache = cache)(
             message = "what do you think of it?",
             history = listOf(
-                ChatExchange(question = "How do I make arepas?", reply = "Mix corn flour.")
+                ChatExchange("How do I make arepas?", "Mix corn flour.")
             ),
             vaultPath = VAULT,
-            note = entry(path = AREPAS.value)
+            note = entry(AREPAS.value)
         ).toList().last() as AnswerStep.Done
 
         assertEquals(
-            expected = listOf(AREPAS),
-            actual = talk.answer.sources.map { it.note }
+            listOf(AREPAS),
+            talk.answer.sources.map { it.note }
         )
     }
 
     private companion object {
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
+        val AREPAS = RelativePath("Recipes/Arepas.md")
     }
 }

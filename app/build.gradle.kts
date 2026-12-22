@@ -279,14 +279,15 @@ tasks.register<Test>("chatModelTest") {
     systemProperty("notekea.chat.tasks", providers.gradleProperty("chatTasks").getOrElse(""))
     // Only the tasks a file lists, a line each: the fast set of a round that tunes (scripts/loop-eval/fastset.py).
     systemProperty("notekea.chat.taskFile", providers.gradleProperty("chatTaskFile").getOrElse(""))
-    // The blind pool (docs/eval-blind.md): -PchatPool=sample measures ten unsealed exams picked by -PchatPoolSeed,
+    // The blind pool (docs/eval.md, "Blind exams"): -PchatPool=sample measures ten unsealed exams picked by
+    // -PchatPoolSeed,
     // -PchatPool=all the 40 unsealed ones, -PchatPool=sealed the ten sealed ones, only for the final number.
     systemProperty("notekea.chat.pool", providers.gradleProperty("chatPool").getOrElse("sample"))
     systemProperty("notekea.cards.judged", providers.gradleProperty("cardsJudged").getOrElse(""))
     systemProperty("notekea.chat.poolSeed", providers.gradleProperty("chatPoolSeed").getOrElse("1"))
     // Only the first of the sample's ten exams, a quick check before the whole pool (scripts/loop-eval/check.sh).
     systemProperty("notekea.chat.poolExams", providers.gradleProperty("chatPoolExams").getOrElse("10"))
-    // The web exams (docs/eval-web-blind.md), picked as the pool's: -PwebExams=sample|all|sealed, -PwebExamsSeed.
+    // The web exams (docs/eval.md, "Web exams"), picked as the pool's: -PwebExams=sample|all|sealed, -PwebExamsSeed.
     systemProperty("notekea.web.exams", providers.gradleProperty("webExams").getOrElse("sample"))
     systemProperty("notekea.web.examsSeed", providers.gradleProperty("webExamsSeed").getOrElse("1"))
     // A web run's folder whose where-to-buy answers the 12B judges (WebShopJudgeChatModelTest).

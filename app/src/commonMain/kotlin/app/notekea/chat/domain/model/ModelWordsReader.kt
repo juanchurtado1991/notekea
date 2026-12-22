@@ -18,39 +18,39 @@ internal class ModelWordsReader(
 
     override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? {
         val asked = question to text
-        if (asked !in read) read[asked] = readOf(question = question, text = text)
+        if (asked !in read) read[asked] = readOf(question, text)
         return read[asked]
     }
 
     private suspend fun readOf(question: WordsQuestion, text: String): Map<String, String>? {
         val fields = ModelQuestion.fieldsOf(
-            llmEngine = llmEngine,
-            modelJson = modelJson,
-            messages = messagesOf(question = question, text = text),
-            maxTokens = question.fields.size * FIELD_TOKENS,
-            schema = question.schema
+            llmEngine,
+            modelJson,
+            messagesOf(question, text),
+            question.fields.size * FIELD_TOKENS,
+            question.schema
         ) ?: return null
 
         return question.fields.associate { (name, _) ->
             name to CopiedWords.of(
-                words = fields[name].orEmpty(),
-                text = text,
-                copy = CopiedWords.Copy.AS_WRITTEN
+                fields[name].orEmpty(),
+                text,
+                CopiedWords.Copy.AS_WRITTEN
             )
         }
     }
 
     private fun messagesOf(question: WordsQuestion, text: String): List<ChatMessage> {
         val shown = question.examples.flatMap { (request, reply) ->
-            listOf(askedOf(text = request), ChatMessage(role = ChatRole.ASSISTANT, text = reply))
+            listOf(askedOf(request), ChatMessage(ChatRole.ASSISTANT, reply))
         }
 
         return listOf(
-            ChatMessage(role = ChatRole.SYSTEM, text = question.system)
-        ) + shown + askedOf(text = text)
+            ChatMessage(ChatRole.SYSTEM, question.system)
+        ) + shown + askedOf(text)
     }
 
-    private fun askedOf(text: String) = ChatMessage(role = ChatRole.USER, text = "Request: $text")
+    private fun askedOf(text: String) = ChatMessage(ChatRole.USER, "Request: $text")
 
     private companion object {
         const val FIELD_TOKENS = 80

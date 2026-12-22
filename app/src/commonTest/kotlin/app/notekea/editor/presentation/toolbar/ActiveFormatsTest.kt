@@ -9,8 +9,8 @@ class ActiveFormatsTest {
     @Test
     fun `plain text has no format`() {
         assertEquals(
-            expected = emptySet(),
-            actual = at(text = "Mix the flour.", words = "flour")
+            emptySet(),
+            at("Mix the flour.", "flour")
         )
     }
 
@@ -19,15 +19,15 @@ class ActiveFormatsTest {
         val text = "Mix the **corn flour** with *warm* water, see [[Masa]] #recipe"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 setOf(ToolbarFormat.BOLD),
                 setOf(ToolbarFormat.ITALIC),
                 setOf(ToolbarFormat.NOTE_LINK),
                 setOf(ToolbarFormat.TAG),
                 emptySet()
             ),
-            actual = listOf("flour", "arm", "asa", "ecipe", "water").map {
-                at(text = text, words = it)
+            listOf("flour", "arm", "asa", "ecipe", "water").map {
+                at(text, it)
             }
         )
     }
@@ -37,15 +37,15 @@ class ActiveFormatsTest {
         val text = "## Dough\n- **corn** flour\n- [x] warm water\nplain"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 setOf(ToolbarFormat.HEADING),
                 setOf(ToolbarFormat.BULLET_LIST, ToolbarFormat.BOLD),
                 setOf(ToolbarFormat.BULLET_LIST),
                 setOf(ToolbarFormat.CHECKLIST),
                 emptySet()
             ),
-            actual = listOf("ough", "orn", "flour", "warm", "plain").map {
-                at(text = text, words = it)
+            listOf("ough", "orn", "flour", "warm", "plain").map {
+                at(text, it)
             }
         )
     }
@@ -53,8 +53,8 @@ class ActiveFormatsTest {
     @Test
     fun `only the cursor's line is read`() {
         assertEquals(
-            expected = emptySet(),
-            actual = at(text = "**bold**\nplain\n- list", words = "plain")
+            emptySet(),
+            at("**bold**\nplain\n- list", "plain")
         )
     }
 
@@ -62,18 +62,18 @@ class ActiveFormatsTest {
     @Test
     fun `a list item inside a quote marks its line too`() {
         assertEquals(
-            expected = listOf(setOf(ToolbarFormat.CHECKLIST), setOf(ToolbarFormat.BULLET_LIST)),
-            actual = listOf("> - [ ] buy", "> - milk").map {
+            listOf(setOf(ToolbarFormat.CHECKLIST), setOf(ToolbarFormat.BULLET_LIST)),
+            listOf("> - [ ] buy", "> - milk").map {
                 at(
-                    text = it,
-                    words = it.takeLast(n = 3)
+                    it,
+                    it.takeLast(3)
                 )
             }
         )
     }
 
     private fun at(text: String, words: String): Set<ToolbarFormat> = formats.at(
-        text = text,
-        cursor = text.indexOf(string = words)
+        text,
+        text.indexOf(words)
     )
 }

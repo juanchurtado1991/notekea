@@ -5,15 +5,15 @@ package app.notekea.chat.domain.language
  * match the reply the model writes; anything else is English, the language of the app's strings.
  */
 enum class ReplyLanguage {
-    ENGLISH, SPANISH;
+    ENGLISH,
+    SPANISH;
 
     companion object {
         private const val SPANISH_NAME = "Spanish"
 
-        fun of(text: String): ReplyLanguage = named(language = SpokenLanguage.of(text = text))
+        fun of(text: String): ReplyLanguage = named(SpokenLanguage.of(text))
 
         /** The app's lines for a reply in [language], a language [SpokenLanguage] named, or null. */
-        fun named(language: String?): ReplyLanguage =
-            if (language == SPANISH_NAME) SPANISH else ENGLISH
+        fun named(language: String?): ReplyLanguage = if (language == SPANISH_NAME) SPANISH else ENGLISH
     }
 }

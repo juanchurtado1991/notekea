@@ -34,20 +34,20 @@ internal fun dotsOf(
         val shownRadius = if (isCenter) maxOf(radius, CENTER_RADIUS) else radius
 
         GraphDot(
-            path = node.path,
-            name = node.name,
-            folder = node.folder,
-            x = point.x,
-            y = point.y,
-            radius = shownRadius,
-            depth = depth
+            node.path,
+            node.name,
+            node.folder,
+            point.x,
+            point.y,
+            shownRadius,
+            depth
         )
     }
 }
 
 private fun radiusOf(node: GraphNode): Float = (
     BASE_RADIUS + sqrt(node.links.toFloat()) * RADIUS_PER_LINK
-    ).coerceAtMost(maximumValue = MAX_RADIUS)
+).coerceAtMost(MAX_RADIUS)
 
 /** The notes of [paths] named like [query], best first; the same score goes by path, so the order holds. */
 internal fun matchesOf(
@@ -62,11 +62,9 @@ internal fun matchesOf(
             matcher.match(query, path.nameWithoutExtension)?.let {
                 path to it.score
             }
-        }
-        .sortedWith(
+        }.sortedWith(
             compareByDescending<Pair<RelativePath, Int>> { it.second }.thenBy { it.first.value }
-        )
-        .map { it.first }
+        ).map { it.first }
 }
 
 /** The note an arrow key leads to: of those joined to [selected], the nearest that way; null when none is. */
@@ -78,30 +76,28 @@ internal fun noteTowards(
 ): RelativePath? {
     val from = dots.firstOrNull { it.path == selected } ?: return null
 
-    val joined = lines.mapNotNull {
-        when (selected) {
-            it.first -> it.second
-            it.second -> it.first
-            else -> null
-        }
-    }.toSet()
+    val joined = lines
+        .mapNotNull {
+            when (selected) {
+                it.first -> it.second
+                it.second -> it.first
+                else -> null
+            }
+        }.toSet()
 
     return dots
         .filter {
             it.path in joined
-        }
-        .map { dot ->
+        }.map { dot ->
             dot to scoreOf(
-                direction = direction,
-                dx = dot.x - from.x,
-                dy = dot.y - from.y
+                direction,
+                dot.x - from.x,
+                dot.y - from.y
             )
-        }
-        .filter { (_, score) -> score != null }
+        }.filter { (_, score) -> score != null }
         .minByOrNull { (_, score) ->
             score ?: Float.MAX_VALUE
-        }
-        ?.first
+        }?.first
         ?.path
 }
 

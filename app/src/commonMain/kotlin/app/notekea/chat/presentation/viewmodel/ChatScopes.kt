@@ -41,7 +41,7 @@ internal fun notesOf(
 
             notes
                 .map { it.file.path }
-                .filter { it.value.startsWith(prefix = prefix) }
+                .filter { it.value.startsWith(prefix) }
                 .toSet()
         }
     }

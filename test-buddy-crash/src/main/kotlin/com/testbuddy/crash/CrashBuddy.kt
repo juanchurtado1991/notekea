@@ -20,14 +20,14 @@ public class CrashBuddy(
     public val config: CrashConfig,
     private val onError: (Throwable) -> Unit = {},
     private val record: (Throwable, String) -> CrashReport = { error, thread ->
-        CrashReports.record(config = config, error = error, threadName = thread)
+        CrashReports.record(config, error, thread)
     },
     private val fallback: (
         CrashReport
-    ) -> Unit = { SwingCrashNotice(config = config).show(crash = it) },
+    ) -> Unit = { SwingCrashNotice(config = config).show(it) },
     private val later: (() -> Unit) -> Unit = { SwingUtilities.invokeLater(it) }
 ) {
-    private val mutableCrash = MutableStateFlow<CrashReport?>(value = null)
+    private val mutableCrash = MutableStateFlow<CrashReport?>(null)
     private val failedWindow = AtomicReference<Any?>(null)
     private val closeFailedWindow = AtomicReference<(() -> Unit)?>(null)
     private val hasFallenBack = AtomicBoolean(false)
@@ -39,22 +39,21 @@ public class CrashBuddy(
     /** Keeps an error of any thread as a report. */
     public fun installThreadHandler() {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            keep(error = error, threadName = thread.name)
+            keep(error, thread.name)
         }
     }
 
     /** For `LocalWindowExceptionHandlerFactory`: each window's error goes to [onWindowCrash]. */
     @OptIn(ExperimentalComposeUiApi::class)
-    public fun windowExceptionHandlers(): WindowExceptionHandlerFactory =
-        WindowExceptionHandlerFactory { window ->
-            WindowExceptionHandler { error ->
-                onWindowCrash(
-                    error = error,
-                    threadName = Thread.currentThread().name,
-                    window = window
-                ) { window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING)) }
-            }
+    public fun windowExceptionHandlers(): WindowExceptionHandlerFactory = WindowExceptionHandlerFactory { window ->
+        WindowExceptionHandler { error ->
+            onWindowCrash(
+                error,
+                Thread.currentThread().name,
+                window
+            ) { window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING)) }
         }
+    }
 
     /** Keeps the first error of [window] and publishes it; see the class for what later errors do. */
     public fun onWindowCrash(
@@ -65,7 +64,7 @@ public class CrashBuddy(
     ) {
         if (failedWindow.compareAndSet(null, window)) {
             closeFailedWindow.set(closeWindow)
-            mutableCrash.value = keep(error = error, threadName = threadName)
+            mutableCrash.value = keep(error, threadName)
             return
         }
 
@@ -77,7 +76,7 @@ public class CrashBuddy(
 
         if (isHandled) return
 
-        val crash = mutableCrash.value ?: keep(error = error, threadName = threadName)
+        val crash = mutableCrash.value ?: keep(error, threadName)
 
         later {
             fallback(crash)
@@ -105,8 +104,8 @@ public class CrashBuddy(
             onError(failure)
 
             CrashReport(
-                text = error.stackTraceToString(),
-                path = null
+                error.stackTraceToString(),
+                null
             )
         }
     }

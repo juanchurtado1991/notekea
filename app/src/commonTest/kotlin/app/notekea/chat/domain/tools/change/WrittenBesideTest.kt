@@ -14,32 +14,31 @@ import kotlin.test.assertEquals
  */
 class WrittenBesideTest {
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf("Recipes/Arepas.md", "Recipes/Tacos.md", "Recipes/Summary.md").map {
-            entry(path = it)
+        VAULT,
+        listOf("Recipes/Arepas.md", "Recipes/Tacos.md", "Recipes/Summary.md").map {
+            entry(it)
         },
-        task = "write a note Summary of my arepas and tacos recipes",
-        openNote = null
+        "write a note Summary of my arepas and tacos recipes",
+        null
     )
 
     @Test
-    fun `a note written beside its sources, where one of its name is, is refused before the card`() =
-        runTest {
-            val said = ChangeTools.writeNote.run(
-                call = ToolCall(
-                    name = ChangeTools.writeNote.name,
-                    arguments = mapOf(
-                        "title" to "Summary",
-                        "notes" to "Recipes/Arepas\nRecipes/Tacos",
-                        "text" to "What the two recipes need."
-                    )
-                ),
-                context = context
-            )
+    fun `a note written beside its sources, where one of its name is, is refused before the card`() = runTest {
+        val said = ChangeTools.writeNote.run(
+            ToolCall(
+                ChangeTools.writeNote.name,
+                mapOf(
+                    "title" to "Summary",
+                    "notes" to "Recipes/Arepas\nRecipes/Tacos",
+                    "text" to "What the two recipes need."
+                )
+            ),
+            context
+        )
 
-            assertEquals(
-                expected = "write_note: not added",
-                actual = said.forModel.substringBefore(delimiter = ".")
-            )
-        }
+        assertEquals(
+            "write_note: not added",
+            said.forModel.substringBefore(".")
+        )
+    }
 }

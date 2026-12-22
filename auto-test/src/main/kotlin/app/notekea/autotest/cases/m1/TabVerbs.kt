@@ -26,46 +26,44 @@ internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
     var found: SemanticsNodeInteraction? = null
 
     ui.waitUntil(timeoutMillis = 10_000) {
-        found = tabsShowing(name = name).firstOrNull()
+        found = tabsShowing(name).firstOrNull()
         found != null
     }
 
-    return found ?: throw CaseFailure(message = "expected a tab \"$name\", there is none")
+    return found ?: throw CaseFailure("expected a tab \"$name\", there is none")
 }
 
 /** The tabs showing [name], from left to right. */
 internal fun CaseScope.tabsShowing(name: String): List<SemanticsNodeInteraction> {
-    val nodes = ui.onAllNodes(matcher = hasText(text = name))
+    val nodes = ui.onAllNodes(hasText(name))
     val count = nodes.fetchSemanticsNodes().size
 
     return (0 until count)
         .map {
             nodes[it]
-        }
-        .filter {
+        }.filter {
             it.isShown() && it.fetchSemanticsNode().boundsInRoot.bottom < TAB_STRIP_BOTTOM
-        }
-        .sortedBy { it.fetchSemanticsNode().boundsInRoot.left }
+        }.sortedBy { it.fetchSemanticsNode().boundsInRoot.left }
 }
 
 /** Fails unless the tabs [names] are in that order from left to right. */
 internal fun CaseScope.expectTabOrder(names: List<String>) {
-    val lefts = names.map { tab(name = it).fetchSemanticsNode().boundsInRoot.left }
+    val lefts = names.map { tab(it).fetchSemanticsNode().boundsInRoot.left }
 
     if (lefts != lefts.sorted()) {
-        throw CaseFailure(message = "expected the tabs ${names.joinToString()} in that order")
+        throw CaseFailure("expected the tabs ${names.joinToString()} in that order")
     }
 }
 
 internal fun CaseScope.expectNoTab(name: String) {
-    ui.waitUntil(timeoutMillis = 10_000) { tabsShowing(name = name).isEmpty() }
+    ui.waitUntil(timeoutMillis = 10_000) { tabsShowing(name).isEmpty() }
 }
 
 internal fun CaseScope.middleClick(node: SemanticsNodeInteraction) {
     node.performMouseInput {
-        moveTo(position = center)
-        press(button = MouseButton.Tertiary)
-        release(button = MouseButton.Tertiary)
+        moveTo(center)
+        press(MouseButton.Tertiary)
+        release(MouseButton.Tertiary)
     }
 }
 
@@ -76,26 +74,27 @@ internal fun CaseScope.rightClickTab(name: String) {
 /** Clicks [node] holding the system's main modifier (Cmd on macOS, Ctrl elsewhere), as Mod+click. */
 internal fun CaseScope.modClick(node: SemanticsNodeInteraction) {
     val mod = if (system == HostSystem.MACOS) Key.MetaLeft else Key.CtrlLeft
-    node.performKeyInput { keyDown(key = mod) }
+    node.performKeyInput { keyDown(mod) }
     node.performMouseInput { this.click() }
-    node.performKeyInput { keyUp(key = mod) }
+    node.performKeyInput { keyUp(mod) }
 }
 
 /** Hovers the tab [name], so its ✕ shows, and clicks the ✕. */
 internal fun CaseScope.closeTabWithX(name: String) {
-    tab(name = name).performMouseInput { moveTo(position = center) }
+    tab(name = name).performMouseInput { moveTo(center) }
 
-    val closes = ui.onAllNodes(matcher = hasContentDescription(value = "Close tab"))
+    val closes = ui.onAllNodes(hasContentDescription("Close tab"))
     ui.waitUntil(timeoutMillis = 10_000) { closes.fetchSemanticsNodes().isNotEmpty() }
-    val tabBounds = tab(name = name).fetchSemanticsNode().boundsInRoot
+    val tabBounds = tab(name).fetchSemanticsNode().boundsInRoot
     val count = closes.fetchSemanticsNodes().size
 
-    val close = (0 until count).map {
-        closes[it]
-    }.minBy {
-        val bounds = it.fetchSemanticsNode().boundsInRoot
-        kotlin.math.abs(bounds.left - tabBounds.right)
-    }
+    val close = (0 until count)
+        .map {
+            closes[it]
+        }.minBy {
+            val bounds = it.fetchSemanticsNode().boundsInRoot
+            kotlin.math.abs(bounds.left - tabBounds.right)
+        }
 
     close.performMouseInput { this.click() }
 }
@@ -103,20 +102,20 @@ internal fun CaseScope.closeTabWithX(name: String) {
 /** Drags the tab [name] with the mouse by [by] pixels, slowly, as a person would, and lets it go. */
 internal fun CaseScope.dragTab(name: String, by: Offset) {
     tab(name = name).performMouseInput {
-        moveTo(position = center)
+        moveTo(center)
         press()
-        repeat(times = DRAG_STEPS) { moveBy(delta = by / DRAG_STEPS.toFloat()) }
+        repeat(DRAG_STEPS) { moveBy(by / DRAG_STEPS.toFloat()) }
         release()
     }
 }
 
 /** The left edge of the tab [name], to drag another tab next to it. */
-internal fun CaseScope.tabLeft(name: String): Float = tab(name = name)
+internal fun CaseScope.tabLeft(name: String): Float = tab(name)
     .fetchSemanticsNode()
     .boundsInRoot
     .left
 
-internal fun CaseScope.tabCenterX(name: String): Float = tab(name = name)
+internal fun CaseScope.tabCenterX(name: String): Float = tab(name)
     .fetchSemanticsNode()
     .boundsInRoot
     .center
@@ -127,8 +126,8 @@ internal fun CaseScope.tabCenterX(name: String): Float = tab(name = name)
  * cases about the order of tabs do not want.
  */
 internal fun CaseScope.expandInTree(name: String) {
-    clickInTree(text = name)
-    tab(name = name)
-    pressInWindow(shortcut = Mod + Key.W)
-    expectNoTab(name = name)
+    clickInTree(name)
+    tab(name)
+    pressInWindow(Mod + Key.W)
+    expectNoTab(name)
 }

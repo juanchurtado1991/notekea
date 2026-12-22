@@ -12,8 +12,8 @@ data class LineMark(
     val callout: String? = null
 ) {
     fun movedBy(offset: Int): LineMark = copy(
-        start = start + offset,
-        quoteEnd = quoteEnd + offset,
-        end = end + offset
+        start + offset,
+        quoteEnd + offset,
+        end + offset
     )
 }

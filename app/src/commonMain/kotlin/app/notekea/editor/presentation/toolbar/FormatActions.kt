@@ -27,16 +27,16 @@ data class FormatActions(
 ) {
     /** A table of [columns] (up to [TABLE_MAX_COLUMNS]) and [rows] rows of sample text to type over. */
     fun table(columns: Int, rows: Int): FormatAction.Table = FormatAction.Table(
-        columnNames = tableColumnNames.take(n = columns),
-        rows = rows,
-        cellText = tableCellText
+        tableColumnNames.take(columns),
+        rows,
+        tableCellText
     )
 
     fun callout(kind: CalloutKind, isFolded: Boolean): FormatAction.Callout = FormatAction.Callout(
-        type = kind.name.lowercase(),
-        title = calloutTitles.getValue(kind),
-        placeholder = calloutPlaceholder,
-        isFolded = isFolded
+        kind.name.lowercase(),
+        calloutTitles.getValue(kind),
+        calloutPlaceholder,
+        isFolded
     )
 
     companion object {
@@ -44,7 +44,7 @@ data class FormatActions(
         const val QUERY_TEXT = "sort:\n  property: title\n  order: ascending\ncolumns: [tags]"
 
         /** The web link the toolbar's button opens in its dialog, to be written there. */
-        val NEW_WEB_LINK = PieceContent.Link(text = "", address = "", isNote = false)
+        val NEW_WEB_LINK = PieceContent.Link("", "", false)
 
         /** The largest table the toolbar's size picker offers. */
         const val TABLE_MAX_COLUMNS = 8

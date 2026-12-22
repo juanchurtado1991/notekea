@@ -20,22 +20,22 @@ private const val RIGHT = "Right!"
  */
 internal fun SuiteBuilder.studyChoiceCases() {
     automated(
-        id = "4.6-03",
-        title = "With a chat model a study card offers four options, and the right one with Enter is Good",
-        timeout = MODEL_CASE_TIMEOUT,
+        "4.6-03",
+        "With a chat model a study card offers four options, and the right one with Enter is Good",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        Files.writeString(file(path = "$PLAYGROUND/$CARDS"), "# Rivers\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
+        Files.writeString(file("$PLAYGROUND/$CARDS"), "# Rivers\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
         notekea().useChatModel()
         openPlayground()
-        clickIcon(label = "Study cards")
-        expectText(text = QUESTION, substring = true)
-        expectText(text = "D")
-        expectNoText(text = "Show answer")
-        click(text = ANSWER)
-        expectText(text = RIGHT)
-        press(key = Key.Enter)
-        expectText(text = "All done for today", substring = true)
-        expectFile(path = "$PLAYGROUND/$CARDS", containing = ",3,250-->")
+        clickIcon("Study cards")
+        expectText(QUESTION, true)
+        expectText("D")
+        expectNoText("Show answer")
+        click(ANSWER)
+        expectText(RIGHT)
+        press(Key.Enter)
+        expectText("All done for today", true)
+        expectFile("$PLAYGROUND/$CARDS", containing = ",3,250-->")
     }
 }

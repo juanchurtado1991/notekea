@@ -16,8 +16,8 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class KeepInWindowTest {
     private val window = TextRange(
-        start = TEXT.indexOf(string = "two"),
-        end = TEXT.indexOf(string = "two") + "two".length
+        TEXT.indexOf("two"),
+        TEXT.indexOf(string = "two") + "two".length
     )
 
     @Test
@@ -26,39 +26,38 @@ class KeepInWindowTest {
 
         setContent {
             BasicTextField(
-                state = buffer,
+                buffer,
                 inputTransformation = KeepInWindow { window }
             )
         }
 
         onNode(matcher = hasSetTextAction()).performTextInputSelection(
-            selection = TextRange(start = 0, end = TEXT.length)
+            TextRange(0, TEXT.length)
         )
 
-        assertEquals(expected = window, actual = buffer.selection)
+        assertEquals(window, buffer.selection)
     }
 
     @Test
-    fun `a change that reaches outside the window deletes only its part of the window`() =
-        runComposeUiTest {
-            val buffer = buffer()
+    fun `a change that reaches outside the window deletes only its part of the window`() = runComposeUiTest {
+        val buffer = buffer()
 
-            setContent {
-                BasicTextField(
-                    state = buffer,
-                    inputTransformation = KeepInWindow { window }
-                )
-            }
-
-            onNode(matcher = hasSetTextAction()).performTextReplacement(text = "")
-
-            assertEquals(
-                expected = "one\n\n\n\nthree",
-                actual = buffer.text.toString()
+        setContent {
+            BasicTextField(
+                buffer,
+                inputTransformation = KeepInWindow { window }
             )
-
-            assertEquals(expected = TextRange(index = window.min), actual = buffer.selection)
         }
+
+        onNode(matcher = hasSetTextAction()).performTextReplacement("")
+
+        assertEquals(
+            "one\n\n\n\nthree",
+            buffer.text.toString()
+        )
+
+        assertEquals(TextRange(window.min), buffer.selection)
+    }
 
     @Test
     fun `text typed inside the window goes in`() = runComposeUiTest {
@@ -66,22 +65,22 @@ class KeepInWindowTest {
 
         setContent {
             BasicTextField(
-                state = buffer,
+                buffer,
                 inputTransformation = KeepInWindow { window }
             )
         }
 
-        onNode(matcher = hasSetTextAction()).performTextInput(text = "2")
+        onNode(matcher = hasSetTextAction()).performTextInput("2")
 
         assertEquals(
-            expected = "one\n\n2two\n\nthree",
-            actual = buffer.text.toString()
+            "one\n\n2two\n\nthree",
+            buffer.text.toString()
         )
     }
 
     private fun buffer() = TextFieldState(
-        initialText = TEXT,
-        initialSelection = TextRange(index = window.min)
+        TEXT,
+        TextRange(window.min)
     )
 
     companion object {

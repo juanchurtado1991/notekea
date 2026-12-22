@@ -21,15 +21,14 @@ internal data class EvalStep(
             .get("fields")
             .properties()
             .all { (name, value) ->
-                val planned =
-                    listOfNotNull(fields[name]) + if (name == "note") notes else emptyList()
+                val planned = listOfNotNull(fields[name]) + if (name == "note") notes else emptyList()
 
                 val expected = value.asText().lowercase()
 
                 val isFolderListed =
                     name == "folder" &&
                         notes.isNotEmpty() &&
-                        notes.all { it.lowercase().startsWith(prefix = "$expected/") }
+                        notes.all { it.lowercase().startsWith("$expected/") }
 
                 isFolderListed || planned.any { expected.isEmpty() || expected in it.lowercase() }
             }
@@ -43,16 +42,15 @@ internal data class EvalStep(
             if (written == null || name.isEmpty()) return null
 
             return EvalStep(
-                action = name,
-                fields = written
+                name,
+                written
                     .properties()
                     .filter {
                         it.value.isTextual && it.key != EvalTools.NAMED
-                    }
-                    .associate {
+                    }.associate {
                         it.key to it.value.asText()
                     },
-                notes = written
+                written
                     .path("notes")
                     .map { it.asText() }
             )
@@ -77,16 +75,16 @@ internal class ToolArm(
         context: ActionContext
     ): Pair<RawReply, EvalStep?> {
         val user = ChatMessage(
-            role = ChatRole.USER,
-            text = "${context.described()}\n\nRequest: $asked"
+            ChatRole.USER,
+            "${context.described()}\n\nRequest: $asked"
         )
 
         val reply = model.reply(
-            messages = listOf(
-                ChatMessage(role = ChatRole.SYSTEM, text = system),
+            listOf(
+                ChatMessage(ChatRole.SYSTEM, system),
                 user
             ),
-            maxTokens = MAX_TOKENS
+            MAX_TOKENS
         ) { request(model) }
 
         return reply to read(reply, model)
@@ -97,30 +95,30 @@ internal class ToolArm(
 
         /** The model's own tool calls over [tools]. */
         fun native(tools: List<EvalTool>): ToolArm = native(
-            name = "native calls",
-            system = EvalTools.SYSTEM,
-            tools = tools
+            "native calls",
+            EvalTools.SYSTEM,
+            tools
         )
 
         private fun native(name: String, system: String, tools: List<EvalTool>): ToolArm = ToolArm(
-            name = name,
-            system = system,
-            request = { model ->
-                set<JsonNode>("tools", model.tree(text = EvalTools.native(tools = tools)))
+            name,
+            system,
+            { model ->
+                set<JsonNode>("tools", model.tree(EvalTools.native(tools)))
                 put("tool_choice", "required")
                 put("parallel_tool_calls", false)
             },
-            read = { reply, _ -> EvalStep.of(written = reply.arguments, action = reply.tool) }
+            { reply, _ -> EvalStep.of(reply.arguments, reply.tool) }
         )
 
         /** One call in our JSON over [tools]: the same descriptions as [native], listed in the prompt. */
         fun ours(tools: List<EvalTool>): ToolArm = ToolArm(
-            name = "our JSON, a grammar per tool",
-            system = EvalTools.SYSTEM + "\n" + EvalTools.listed(tools = tools),
-            request = { model ->
-                set<JsonNode>("json_schema", model.tree(text = EvalTools.call(tools = tools)))
+            "our JSON, a grammar per tool",
+            EvalTools.SYSTEM + "\n" + EvalTools.listed(tools),
+            { model ->
+                set<JsonNode>("json_schema", model.tree(EvalTools.call(tools)))
             },
-            read = { reply, model -> EvalStep.of(written = model.parsed(text = reply.text)) }
+            { reply, model -> EvalStep.of(model.parsed(reply.text)) }
         )
     }
 }
@@ -156,33 +154,36 @@ internal class ArmRun(
         file.parentFile.mkdirs()
 
         file.writeText(
-            text = rows.joinToString(separator = "\n") { row ->
+            rows.joinToString(separator = "\n") { row ->
                 val replied = row.reply.tool?.let { "$it ${row.reply.arguments}" } ?: row.reply.text
 
                 listOf(
                     row.isRight,
-                    row.asked.lines().first().take(n = ASKED_SHOWN),
+                    row.asked
+                        .lines()
+                        .first()
+                        .take(ASKED_SHOWN),
                     row.wanted.get("action").asText(),
-                    replied.replace(oldChar = '\n', newChar = ' ')
-                ).joinToString(separator = "\t")
+                    replied.replace('\n', ' ')
+                ).joinToString("\t")
             } + "\n"
         )
     }
 
-    private fun median(of: (RawReply) -> Int): Int = rows.map {
-        of(it.reply)
-    }.sorted()[rows.size / 2]
+    private fun median(of: (RawReply) -> Int): Int = rows
+        .map {
+            of(it.reply)
+        }.sorted()[rows.size / 2]
 
     companion object {
-        const val HEADER =
-            "| action right | action and fields right | failed | prompt tokens | written tokens | ms |\n"
+        const val HEADER = "| action right | action and fields right | failed | prompt tokens | written tokens | ms |\n"
 
         private const val ASKED_SHOWN = 80
 
         /** [arm] over [requests], one after another on [model], each graded on its first step. */
         fun of(arm: ToolArm, model: RawChatModel, requests: List<JsonNode>): ArmRun = ArmRun(
-            arm = arm,
-            rows = requests.map { request ->
+            arm,
+            requests.map { request ->
                 val asked = request.get("request").asText()
 
                 val open = request
@@ -191,16 +192,16 @@ internal class ArmRun(
                     ?.asText()
 
                 val (reply, step) = arm.asked(
-                    model = model,
-                    asked = asked,
-                    context = SampleVaultNames.context(openNote = open)
+                    model,
+                    asked,
+                    SampleVaultNames.context(open)
                 )
 
                 Row(
-                    asked = asked,
-                    reply = reply,
-                    wanted = request.get("steps").get(0),
-                    step = step
+                    asked,
+                    reply,
+                    request.get("steps").get(0),
+                    step
                 )
             }
         )

@@ -36,8 +36,8 @@ internal object FrameSnapshots {
     fun decisionOf(frame: TaskFrame?): String {
         if (frame == null) return NO_FRAME
 
-        val targets = frame.targets.joinToString(separator = " ; ") { target ->
-            val entries = target.entries.joinToString(separator = " | ")
+        val targets = frame.targets.joinToString(" ; ") { target ->
+            val entries = target.entries.joinToString(" | ")
             if (entries.isEmpty()) target.note.value else "${target.note.value} { $entries }"
         }
 
@@ -53,17 +53,17 @@ internal object FrameSnapshots {
             .getInstance("SHA-256")
             .digest(asked.toByteArray())
             .joinToString(separator = "") { "%02x".format(it) }
-            .take(n = KEY_LENGTH)
+            .take(KEY_LENGTH)
     }
 
     fun write(vault: Vault) {
         folder.mkdirs()
         val lines = mutableListOf("vault\t${escaped(vault.name)}")
         vault.notes.forEach { lines += "note\t${escaped(it.value)}" }
-        vault.records.forEach { lines += linesOf(record = it) }
+        vault.records.forEach { lines += linesOf(it) }
 
         File(folder, "${vault.name}.frames").writeText(
-            lines.joinToString(separator = "\n", postfix = "\n")
+            lines.joinToString("\n", postfix = "\n")
         )
     }
 
@@ -71,7 +71,7 @@ internal object FrameSnapshots {
         .listFiles { file -> file.extension == EXTENSION }
         .orEmpty()
         .sortedBy { it.name }
-        .map { read(file = it) }
+        .map { read(it) }
 
     private fun linesOf(record: Record): List<String> {
         val inputs = record.inputs
@@ -110,7 +110,7 @@ internal object FrameSnapshots {
                     }
 
                     "note" -> {
-                        notes += RelativePath(value = parts[1])
+                        notes += RelativePath(parts[1])
                     }
 
                     "end" -> {
@@ -119,12 +119,12 @@ internal object FrameSnapshots {
                     }
 
                     else -> {
-                        draft.add(parts = parts)
+                        draft.add(parts)
                     }
                 }
             }
 
-        return Vault(name = name, notes = notes, records = records)
+        return Vault(name, notes, records)
     }
 
     // A record read line by line.
@@ -139,9 +139,9 @@ internal object FrameSnapshots {
         fun add(parts: List<String>) {
             when (parts.first()) {
                 "memory" -> memory += MemoryLine(MemorySection.valueOf(parts[1]), parts[2], null)
-                "found" -> found += RelativePath(value = parts[1])
-                "first" -> first += RelativePath(value = parts[1])
-                "near" -> near += RelativePath(value = parts[1])
+                "found" -> found += RelativePath(parts[1])
+                "first" -> first += RelativePath(parts[1])
+                "near" -> near += RelativePath(parts[1])
                 "reply" -> replies[parts[1]] = parts[2]
                 else -> values[parts.first()] = parts[1]
             }
@@ -149,19 +149,19 @@ internal object FrameSnapshots {
 
         fun record(): Record {
             val inputs = FrameInputs(
-                task = values.getValue("task"),
-                found = found,
-                first = first,
-                memory = memory,
-                isChange = values["change"] == "true",
-                today = values["today"],
-                near = near
+                values.getValue("task"),
+                found,
+                first,
+                memory,
+                values["change"] == "true",
+                values["today"],
+                near
             )
 
             return Record(
-                inputs = inputs,
-                replies = replies,
-                decision = values.getValue("decision")
+                inputs,
+                replies,
+                values.getValue("decision")
             )
         }
     }

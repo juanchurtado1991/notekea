@@ -20,14 +20,14 @@ class BuildBoardUseCase {
     ): List<BoardColumn> {
         val byPath = notes.associateBy { it.file.path }
 
-        val order = if (KnownProperty.isStatus(key = groupBy)) statuses else emptyList()
+        val order = if (KnownProperty.isStatus(groupBy)) statuses else emptyList()
 
         // A value written in another case ("todo") goes in its status's column ("TODO"), not in one of its own.
         val grouped = rows.mapNotNull { row ->
             byPath[row.path]?.let { entry ->
-                val value = valueOf(entry = entry, key = groupBy)
-                val known = order.firstOrNull { it.equals(other = value, ignoreCase = true) }
-                (known ?: value) to cardOf(entry = entry, groupBy = groupBy)
+                val value = valueOf(entry, groupBy)
+                val known = order.firstOrNull { it.equals(value, true) }
+                (known ?: value) to cardOf(entry, groupBy)
             }
         }
 
@@ -35,14 +35,13 @@ class BuildBoardUseCase {
             .mapNotNull { it.first }
             .filter {
                 it !in order
-            }
-            .distinct()
+            }.distinct()
             .sorted()
 
         return (order + others).map { value ->
             BoardColumn(
-                value = value,
-                cards = grouped.filter { it.first == value }.map { it.second }
+                value,
+                grouped.filter { it.first == value }.map { it.second }
             )
         }
     }
@@ -52,13 +51,13 @@ class BuildBoardUseCase {
         val property = entry
             .metadata
             .properties
-            .firstOrNull { it.key.equals(other = key, ignoreCase = true) }
+            .firstOrNull { it.key.equals(key, true) }
 
         val value = property?.value ?: return null
-        if (value is PropertyValue.Other || values.isEmpty(value = value)) return null
+        if (value is PropertyValue.Other || values.isEmpty(value)) return null
 
         return values
-            .textsOf(value = value)
+            .textsOf(value)
             .firstOrNull()
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
@@ -66,10 +65,10 @@ class BuildBoardUseCase {
 
     private fun cardOf(entry: NoteEntry, groupBy: String): BoardCard {
         val shown = entry.metadata.properties.filterNot { property ->
-            property.key.equals(other = groupBy, ignoreCase = true) ||
-                property.key.equals(other = KnownProperty.TAGS.key, ignoreCase = true)
+            property.key.equals(groupBy, true) ||
+                property.key.equals(KnownProperty.TAGS.key, true)
         }
 
-        return BoardCard(path = entry.file.path, properties = shown, tags = entry.metadata.tags)
+        return BoardCard(entry.file.path, shown, entry.metadata.tags)
     }
 }

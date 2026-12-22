@@ -19,15 +19,13 @@ sealed interface PieceContent {
         val isNote: Boolean
     ) : PieceContent {
         /** Whether it leads to a note of the vault, a Markdown link's too: an address with no scheme (`https:`). */
-        val isInVault: Boolean get() =
-            isNote || (address.isNotBlank() && !SCHEME.containsMatchIn(input = address))
+        val isInVault: Boolean get() = isNote || (address.isNotBlank() && !SCHEME.containsMatchIn(address))
 
         /** Whether its button edits it: an address that is no web page's, and is all its text, is edited as text. */
-        val hasButton: Boolean get() =
-            isNote || WebAddress.isEditable(address = address, text = text)
+        val hasButton: Boolean get() = isNote || WebAddress.isEditable(address, text)
 
         private companion object {
-            val SCHEME = Regex(pattern = "^[A-Za-z][A-Za-z0-9+.-]*:")
+            val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
         }
     }
 

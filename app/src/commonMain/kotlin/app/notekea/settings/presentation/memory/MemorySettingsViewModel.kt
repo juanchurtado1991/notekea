@@ -35,8 +35,8 @@ class MemorySettingsViewModel(
     private val clock: Clock,
     private val vaultPath: String?
 ) : BaseViewModel<MemorySettingsState, MemorySettingsIntent, Nothing>(
-    initialState = MemorySettingsState(hasVault = vaultPath != null)
-) {
+        MemorySettingsState(vaultPath != null)
+    ) {
 
     // Each field waits for its own pause, so typing in one never drops another's write (as Settings → Files does).
     private val saving = mutableMapOf<MemoryField, Job>()
@@ -46,39 +46,39 @@ class MemorySettingsViewModel(
     private val writing = Mutex()
 
     init {
-        launchGuarded(onError = ::logError) { load() }
+        launchGuarded(::logError) { load() }
     }
 
     override fun handleIntent(intent: MemorySettingsIntent) {
         when (intent) {
             MemorySettingsIntent.OnShown -> {
-                launchGuarded(onError = ::logError) { load() }
+                launchGuarded(::logError) { load() }
             }
 
             MemorySettingsIntent.OnToggle -> {
-                launchGuarded(onError = ::logError) {
+                launchGuarded(::logError) {
                     val preferences = preferencesStore.observe().first()
                     val toggled = preferences.copy(chatMemory = !preferences.chatMemory)
-                    preferencesStore.save(preferences = toggled)
+                    preferencesStore.save(toggled)
                     reduce { it.copy(isOn = !preferences.chatMemory) }
                 }
             }
 
             MemorySettingsIntent.OnPagesAskToggle -> {
-                launchGuarded(onError = ::logError) {
+                launchGuarded(::logError) {
                     val preferences = preferencesStore.observe().first()
                     val asks = !preferences.asksBeforePages
-                    preferencesStore.save(preferences = preferences.copy(asksBeforePages = asks))
+                    preferencesStore.save(preferences.copy(asksBeforePages = asks))
                     reduce { it.copy(asksBeforePages = asks) }
                 }
             }
 
             is MemorySettingsIntent.OnFieldChange -> {
-                changeField(field = intent.field, value = intent.value)
+                changeField(intent.field, intent.value)
             }
 
             is MemorySettingsIntent.OnForget -> {
-                edit { MemoryEdit.forgotten(note = it, line = intent.text) }
+                edit { MemoryEdit.forgotten(it, intent.text) }
             }
 
             MemorySettingsIntent.OnForgetAll -> {
@@ -90,7 +90,7 @@ class MemorySettingsViewModel(
             }
 
             MemorySettingsIntent.OnForgetAllConfirm -> {
-                launchGuarded(onError = ::logError) { forgetAll() }
+                launchGuarded(::logError) { forgetAll() }
             }
         }
     }
@@ -104,17 +104,17 @@ class MemorySettingsViewModel(
 
         val jobs = saving.toMap()
         val unsaved = jobs.filterValues { it.isActive }.keys
-        val note = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH).orEmpty()
+        val note = noteContentStore.read(vault, MemoryNote.PATH).orEmpty()
 
-        val folders = attachmentStore.folders(vaultPath = vault)
+        val folders = attachmentStore.folders(vault)
 
         val read = MemoryField.entries.associateWith {
-            MemoryEdit.fieldOf(note = note, section = it.section, prefix = it.prefix)
+            MemoryEdit.fieldOf(note, it.section, it.prefix)
         }
 
         val learnt = MemoryNote.linesOf(text = note).filterNot { line ->
             MemoryField.entries.any {
-                line.section == it.section && line.text.startsWith(prefix = it.prefix)
+                line.section == it.section && line.text.startsWith(it.prefix)
             }
         }
 
@@ -129,7 +129,7 @@ class MemorySettingsViewModel(
                 isOn = isOn,
                 asksBeforePages = asks,
                 fields = read.mapValues { (field, value) ->
-                    if (field in kept) it.valueOf(field = field) else value
+                    if (field in kept) it.valueOf(field) else value
                 },
                 lines = learnt,
                 folders = folders
@@ -150,49 +150,49 @@ class MemorySettingsViewModel(
 
         saving[field]?.cancel()
 
-        saving[field] = launchGuarded(onError = ::logError) {
-            delay(duration = PAUSE)
+        saving[field] = launchGuarded(::logError) {
+            delay(PAUSE)
 
             write { note ->
                 MemoryEdit.withField(
-                    note = note,
-                    section = field.section,
-                    prefix = field.prefix,
-                    value = value,
-                    origin = originOf()
+                    note,
+                    field.section,
+                    field.prefix,
+                    value,
+                    originOf()
                 )
             }
         }
     }
 
     private fun edit(change: (String) -> String) {
-        launchGuarded(onError = ::logError) {
-            write(change = change)
+        launchGuarded(::logError) {
+            write(change)
             load()
         }
     }
 
     // The memory's note read, changed and written whole; made when missing, with its folder.
     private suspend fun write(change: (String) -> String) {
-        writing.withLock { writeUnlocked(change = change) }
+        writing.withLock { writeUnlocked(change) }
     }
 
     private suspend fun writeUnlocked(change: (String) -> String) {
         val vault = vaultPath ?: return
 
-        val before = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH)
+        val before = noteContentStore.read(vault, MemoryNote.PATH)
 
         val after = change(before.orEmpty())
         if (after == before.orEmpty()) return
 
         if (before == null) {
-            noteFileOperations.createFolder(vaultPath = vault, path = MemoryNote.FOLDER)
+            noteFileOperations.createFolder(vault, MemoryNote.FOLDER)
         }
 
         val written = noteContentStore.write(
-            vaultPath = vault,
-            path = MemoryNote.PATH,
-            content = after
+            vault,
+            MemoryNote.PATH,
+            after
         )
 
         if (written is Outcome.Failure) reduce { it.copy(hasFailed = true) }
@@ -206,7 +206,7 @@ class MemorySettingsViewModel(
         saving.values.forEach { it.cancel() }
 
         val isTrashed = writing.withLock {
-            noteTrash.moveToTrash(vaultPath = vault, path = MemoryNote.PATH)
+            noteTrash.moveToTrash(vault, MemoryNote.PATH)
         }
 
         reduce {
@@ -222,12 +222,12 @@ class MemorySettingsViewModel(
     // When and how a field was written, kept as its line's hidden comment: "2026-11-15, settings".
     private fun originOf(): String =
         "${CalendarDate.today(
-            localCalendar = localCalendar,
-            clock = clock
+            localCalendar,
+            clock
         ).iso}, settings"
 
     private fun logError(throwable: Throwable) {
-        logger.w(throwable = throwable) { FAILED_MESSAGE }
+        logger.w(throwable) { FAILED_MESSAGE }
         reduce { it.copy(hasFailed = true) }
     }
 

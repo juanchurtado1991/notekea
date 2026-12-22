@@ -16,13 +16,13 @@ import app.notekea.editor.presentation.view.EditorPageState.Companion.WINDOW_KEY
  */
 internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = pointerInput(page) {
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val down = awaitFirstDown(false, PointerEventPass.Initial)
 
         val isOnField = page.fieldY(position = down.position)?.let {
-            page.isInField(y = it)
+            page.isInField(it)
         } == true
 
-        val isOnToolbar = page.isOnToolbar(y = down.position.y)
+        val isOnToolbar = page.isOnToolbar(down.position.y)
 
         if (!isOnField || isOnToolbar) return@awaitEachGesture
 
@@ -35,15 +35,16 @@ internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = poin
                 ?.takeIf { it.pressed } ?: break
 
             val isInside = page.fieldY(position = change.position)?.let {
-                page.isInField(y = it)
+                page.isInField(it)
             } == true
 
             if (anchor == null && isInside) continue
 
-            val start = anchor ?: page.buffer.selection.start.also { anchor = it }
+            val start = anchor ?: page.buffer.selection.start
+                .also { anchor = it }
 
-            page.dragTarget(position = change.position)?.let { target ->
-                page.buffer.edit { selection = TextRange(start = start, end = target) }
+            page.dragTarget(change.position)?.let { target ->
+                page.buffer.edit { selection = TextRange(start, target) }
             }
 
             change.consume()
@@ -55,13 +56,12 @@ internal fun Modifier.selectAcrossBlocks(page: EditorPageState): Modifier = poin
 private fun EditorPageState.fieldPosition(position: Offset): Offset? {
     val field = fieldPlace?.takeIf { it.isAttached } ?: return null
     val list = listPlace?.takeIf { it.isAttached } ?: return null
-    return field.localPositionOf(sourceCoordinates = list, relativeToSource = position)
+    return field.localPositionOf(list, position)
 }
 
-private fun EditorPageState.fieldY(position: Offset): Float? = fieldPosition(position = position)?.y
+private fun EditorPageState.fieldY(position: Offset): Float? = fieldPosition(position)?.y
 
-private fun EditorPageState.isInField(y: Float): Boolean =
-    y >= 0f && y < (fieldPlace?.size?.height ?: 0)
+private fun EditorPageState.isInField(y: Float): Boolean = y >= 0f && y < (fieldPlace?.size?.height ?: 0)
 
 /** Whether [y], in the list, is on the toolbar, which stays over the text field scrolled under it. */
 private fun EditorPageState.isOnToolbar(y: Float): Boolean {
@@ -79,11 +79,11 @@ private fun EditorPageState.isOnToolbar(y: Float): Boolean {
 private fun EditorPageState.dragTarget(position: Offset): Int? {
     val window = items.window
     val range = items.shown
-    val inField = fieldPosition(position = position) ?: return null
+    val inField = fieldPosition(position) ?: return null
 
-    if (isInField(y = inField.y)) {
+    if (isInField(inField.y)) {
         return currentLayout()?.let {
-            shown.toNote(offset = it.getOffsetForPosition(position = inField - textInset))
+            shown.toNote(it.getOffsetForPosition(inField - textInset))
         }
     }
 
@@ -98,21 +98,17 @@ private fun EditorPageState.dragTarget(position: Offset): Int? {
         drawn
             .map {
                 it to it.key as Int
-            }
-            .firstOrNull { (item, block) ->
+            }.firstOrNull { (item, block) ->
                 block < window.first && y < item.offset + item.size
-            }
-            ?.let { (_, block) -> items.blocks.start(index = block) }
+            }?.let { (_, block) -> items.blocks.start(block) }
             ?: range.min
     } else {
         drawn
             .map {
                 it to it.key as Int
-            }
-            .lastOrNull { (item, block) ->
+            }.lastOrNull { (item, block) ->
                 block > window.last && y >= item.offset
-            }
-            ?.let { (_, block) -> items.blocks.textEnd(window = block..block) }
+            }?.let { (_, block) -> items.blocks.textEnd(block..block) }
             ?: range.max
     }
 }

@@ -8,13 +8,13 @@ class ToolbarFitTest {
     @Test
     fun `a wide toolbar shows every group, a narrower one moves the lists, then the links, into More`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 ToolbarFit.ALL,
                 ToolbarFit.ALL,
                 ToolbarFit.WITHOUT_LISTS,
                 ToolbarFit.TEXT_ONLY
             ),
-            actual = listOf(800.dp, 446.dp, 445.dp, 345.dp).map { ToolbarFit.of(width = it) }
+            listOf(800.dp, 446.dp, 445.dp, 345.dp).map { ToolbarFit.of(it) }
         )
     }
 }

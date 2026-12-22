@@ -57,24 +57,24 @@ internal fun AboutSettings(
     modifier: Modifier = Modifier
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_about),
-        modifier = modifier
+        stringResource(Res.string.settings_section_about),
+        modifier
     ) {
         NotekeaSpotlight(
-            shownAt = spotlight?.serialFor(place = SettingsPlace.ABOUT_VERSION)
+            spotlight?.serialFor(SettingsPlace.ABOUT_VERSION)
         ) { Identity() }
 
         NotekeaSpotlight(
-            shownAt = spotlight?.serialFor(place = SettingsPlace.ABOUT_DIAGNOSTICS)
+            spotlight?.serialFor(SettingsPlace.ABOUT_DIAGNOSTICS)
         ) {
             NotekeaSettingsGroup(
-                rows = listOf({ Diagnostics(state = state, onIntent = onIntent) }),
-                footnote = stringResource(resource = Res.string.settings_about_diagnostics_hint)
+                listOf({ Diagnostics(state, onIntent) }),
+                footnote = stringResource(Res.string.settings_about_diagnostics_hint)
             )
         }
 
         NotekeaSpotlight(
-            shownAt = spotlight?.serialFor(place = SettingsPlace.ABOUT_PRIVACY)
+            spotlight?.serialFor(SettingsPlace.ABOUT_PRIVACY)
         ) { PrivacyAndLicenses() }
     }
 }
@@ -82,21 +82,21 @@ internal fun AboutSettings(
 @Composable
 private fun Identity() {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         NotekeaLogo(size = LOGO_SIZE_DP.dp)
         NotekeaWordmark()
 
         Text(
-            text = stringResource(Res.string.about_version, LocalAppVersion.current),
+            stringResource(Res.string.about_version, LocalAppVersion.current),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Text(
-            text = stringResource(resource = Res.string.about_tagline),
+            stringResource(Res.string.about_tagline),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -112,10 +112,10 @@ private fun Diagnostics(state: AboutState, onIntent: (AboutIntent) -> Unit) {
         else -> Res.string.about_copy_diagnostics
     }
 
-    NotekeaSettingsRow(label = stringResource(resource = Res.string.settings_about_diagnostics)) {
+    NotekeaSettingsRow(stringResource(Res.string.settings_about_diagnostics)) {
         NotekeaButton(
-            text = stringResource(resource = label),
-            onClick = { onIntent(AboutIntent.OnCopyDiagnostics) },
+            stringResource(label),
+            { onIntent(AboutIntent.OnCopyDiagnostics) },
             style = NotekeaButtonStyle.SECONDARY
         )
     }
@@ -126,22 +126,22 @@ private fun PrivacyAndLicenses() {
     val uriHandler = LocalUriHandler.current
 
     NotekeaSettingsGroup(
-        header = stringResource(resource = Res.string.settings_about_privacy_group),
+        header = stringResource(Res.string.settings_about_privacy_group),
         rows = listOf(
             {
                 NotekeaSettingsRow(
-                    label = stringResource(resource = Res.string.settings_about_privacy),
-                    detail = stringResource(resource = Res.string.settings_about_privacy_text)
+                    stringResource(Res.string.settings_about_privacy),
+                    detail = stringResource(Res.string.settings_about_privacy_text)
                 )
             },
             {
                 NotekeaSettingsRow(
-                    label = stringResource(resource = Res.string.settings_about_licenses),
-                    detail = stringResource(resource = Res.string.settings_about_licenses_text)
+                    stringResource(Res.string.settings_about_licenses),
+                    detail = stringResource(Res.string.settings_about_licenses_text)
                 ) {
                     NotekeaButton(
-                        text = stringResource(resource = Res.string.about_github),
-                        onClick = { uriHandler.openUri(uri = REPOSITORY_URL) },
+                        stringResource(Res.string.about_github),
+                        { uriHandler.openUri(REPOSITORY_URL) },
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }
@@ -153,5 +153,5 @@ private fun PrivacyAndLicenses() {
 @Preview
 @Composable
 private fun AboutSettingsPreview() {
-    NotekeaPreviewThemes { AboutSettings(state = AboutState(), onIntent = {}, spotlight = null) }
+    NotekeaPreviewThemes { AboutSettings(AboutState(), {}, null) }
 }

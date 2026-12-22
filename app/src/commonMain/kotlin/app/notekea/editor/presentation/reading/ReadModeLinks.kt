@@ -24,72 +24,71 @@ class ReadModeLinks {
 
         return body
             .split(NEW_LINE_CHAR)
-            .joinToString(separator = NEW_LINE) { line ->
-                if (fences.read(text = line)) line else linkLine(line = line)
+            .joinToString(NEW_LINE) { line ->
+                if (fences.read(line)) line else linkLine(line)
             }
     }
 
     fun classify(uri: String): ReadLink? = when {
-        uri.startsWith(prefix = TAG_SCHEME) -> {
+        uri.startsWith(TAG_SCHEME) -> {
             ReadLink.Tag(
-                name = percentDecoded(target = uri.removePrefix(prefix = TAG_SCHEME))
+                percentDecoded(uri.removePrefix(TAG_SCHEME))
             )
         }
 
-        uri.startsWith(prefix = FILE_SCHEME) -> {
-            ReadLink.File(target = fileOf(address = uri).first)
+        uri.startsWith(FILE_SCHEME) -> {
+            ReadLink.File(fileOf(uri).first)
         }
 
-        uri.startsWith(prefix = SCHEME) -> {
+        uri.startsWith(SCHEME) -> {
             ReadLink.Note(
-                target = percentDecoded(target = uri.removePrefix(prefix = SCHEME)),
-                kind = LinkKind.WIKI
+                percentDecoded(uri.removePrefix(SCHEME)),
+                LinkKind.WIKI
             )
         }
 
-        MarkdownPatterns.isOwnNoteTarget(target = uri) -> {
+        MarkdownPatterns.isOwnNoteTarget(uri) -> {
             null
         }
 
-        OTHER_SCHEME.containsMatchIn(input = uri) -> {
-            ReadLink.External(uri = uri)
+        OTHER_SCHEME.containsMatchIn(uri) -> {
+            ReadLink.External(uri)
         }
 
         else -> {
             ReadLink.Note(
-                target = MarkdownPatterns.noteOfTarget(target = uri),
-                kind = LinkKind.MARKDOWN_ENCODED
+                MarkdownPatterns.noteOfTarget(uri),
+                LinkKind.MARKDOWN_ENCODED
             )
         }
     }
 
     /** Where one link leads, as a note writes it ([written], with its marks); null for a heading of the same note. */
     fun linkOf(written: String): ReadLink? {
-        val alone = MarkdownPatterns.unbracketed(written = written)
-        if (WebAddress.BARE.matches(input = alone)) return ReadLink.External(uri = alone)
+        val alone = MarkdownPatterns.unbracketed(written)
+        if (WebAddress.BARE.matches(alone)) return ReadLink.External(alone)
 
-        val link =
-            MarkdownPatterns.MARKDOWN_LINK.findAll(input = linkLine(line = written)).lastOrNull()
+        val link = MarkdownPatterns.MARKDOWN_LINK.findAll(linkLine(written)).lastOrNull()
 
-        val address = link?.groupValues?.get(index = TARGET_GROUP).orEmpty()
-        return address.takeIf { it.isNotBlank() }?.let { classify(uri = it) }
+        val address = link?.groupValues?.get(TARGET_GROUP).orEmpty()
+        return address.takeIf { it.isNotBlank() }?.let { classify(it) }
     }
 
     /** Rewrites the tags and wiki links of one line that are not inside inline code. */
     private fun linkLine(line: String): String {
-        val withTags = tagLine(line = line)
+        val withTags = tagLine(line)
 
         val code = MarkdownPatterns.INLINE_CODE
             .findAll(input = withTags)
             .map { it.range }
             .toList()
 
-        return MarkdownPatterns.WIKI_LINK.replace(input = withTags) { match ->
+        return MarkdownPatterns.WIKI_LINK.replace(withTags) { match ->
             val inCode = code.any {
                 it.first <= match.range.first && match.range.last <= it.last
             }
 
-            val (target, label) = MarkdownPatterns.wikiPartsOf(link = match)
+            val (target, label) = MarkdownPatterns.wikiPartsOf(match)
 
             when {
                 inCode -> {
@@ -97,16 +96,16 @@ class ReadModeLinks {
                 }
 
                 match.groupValues[1] == MarkdownPatterns.EMBED_MARK &&
-                    EmbedTarget.isFile(target = target) -> {
+                    EmbedTarget.isFile(target) -> {
                     fileEmbed(
-                        target = target.trim(),
-                        afterPipe = label
+                        target.trim(),
+                        label
                     )
                 }
 
                 // Unescaped ([MarkdownPatterns.wikiPartsOf]), or a table's `[[A\|b]]` would lead to a note `A\`.
                 else -> {
-                    markdownLink(written = target, label = label) ?: match.value
+                    markdownLink(target, label) ?: match.value
                 }
             }
         }
@@ -124,12 +123,12 @@ class ReadModeLinks {
             pattern.findAll(input = line).map { it.range }
         }
 
-        return MarkdownSyntax.TAG.replace(input = line) { match ->
+        return MarkdownSyntax.TAG.replace(line) { match ->
             val isProtected = protected.any {
                 it.first <= match.range.first && match.range.last <= it.last
             }
 
-            val isDeckTag = match.groupValues[1].equals(other = StudyDeck.TAG, ignoreCase = true)
+            val isDeckTag = match.groupValues[1].equals(StudyDeck.TAG, true)
 
             when {
                 isProtected -> {
@@ -143,8 +142,8 @@ class ReadModeLinks {
 
                 else -> {
                     link(
-                        text = match.value,
-                        address = TAG_SCHEME + encoded(text = match.groupValues[1])
+                        match.value,
+                        TAG_SCHEME + encoded(match.groupValues[1])
                     )
                 }
             }
@@ -155,18 +154,18 @@ class ReadModeLinks {
     private fun markdownLink(written: String, label: String?): String? {
         val shown = (label ?: written).trim()
 
-        val target = MarkdownPatterns.noteOfTarget(target = written, isBareBlockCut = true).trim()
+        val target = MarkdownPatterns.noteOfTarget(written, true).trim()
 
         if (target.isEmpty()) return null
 
         val escaped = shown.replace(
-            oldValue = MarkdownSyntax.LINK_TEXT_CLOSE,
-            newValue = ESCAPED_LINK_TEXT_CLOSE
+            MarkdownSyntax.LINK_TEXT_CLOSE,
+            ESCAPED_LINK_TEXT_CLOSE
         )
 
         return link(
-            text = escaped,
-            address = SCHEME + encoded(text = target)
+            escaped,
+            SCHEME + encoded(target)
         )
     }
 
@@ -178,35 +177,37 @@ class ReadModeLinks {
     private fun fileEmbed(target: String, afterPipe: String?): String {
         val option = afterPipe?.trim() ?: target
 
-        val width = option.takeIf {
-            WIDTH.matches(input = it)
-        }?.substringBefore(delimiter = WIDTH_HEIGHT_SEPARATOR)
+        val width = option
+            .takeIf {
+                WIDTH.matches(it)
+            }?.substringBefore(delimiter = WIDTH_HEIGHT_SEPARATOR)
 
         val label = if (width != null || option == target) target else option
-        val address = FILE_SCHEME + encoded(text = target)
+        val address = FILE_SCHEME + encoded(target)
 
         if (AttachmentKind.of(name = target) != AttachmentKind.IMAGE) {
-            return link(text = label, address = address)
+            return link(label, address)
         }
 
         return MarkdownPatterns.EMBED_MARK + link(
-            text = label,
-            address = address + (
-                width?.let {
-                    WIDTH_QUERY + it
-                }.orEmpty()
-                )
+            label,
+            address + (
+                width
+                    ?.let {
+                        WIDTH_QUERY + it
+                    }.orEmpty()
+            )
         )
     }
 
     /** The file and the width a file address of [prepare] names, from `notekea-file:photo.png?width=80`. */
     fun fileOf(address: String): Pair<String, Int?> {
-        val written = address.removePrefix(prefix = FILE_SCHEME)
-        val target = percentDecoded(target = written.substringBefore(delimiter = WIDTH_QUERY))
+        val written = address.removePrefix(FILE_SCHEME)
+        val target = percentDecoded(written.substringBefore(WIDTH_QUERY))
 
         val width = written.substringAfter(
-            delimiter = WIDTH_QUERY,
-            missingDelimiterValue = StringPatterns.EMPTY
+            WIDTH_QUERY,
+            StringPatterns.EMPTY
         )
 
         return target to width.toIntOrNull()
@@ -223,7 +224,7 @@ class ReadModeLinks {
     /** Percent-encodes everything but unreserved characters and `/`, so the renderer keeps the address whole. */
     private fun encoded(text: String): String = text
         .encodeToByteArray()
-        .joinToString(separator = StringPatterns.EMPTY) { byte ->
+        .joinToString(StringPatterns.EMPTY) { byte ->
             val char = (byte.toInt() and BYTE_MASK).toChar()
 
             val isUnreserved = byte >= 0 && (char.isLetterOrDigit() || char in UNRESERVED)
@@ -234,7 +235,7 @@ class ReadModeLinks {
                 PERCENT + (byte.toInt() and BYTE_MASK)
                     .toString(radix = HEX_RADIX)
                     .uppercase()
-                    .padStart(length = HEX_DIGITS, padChar = StringPatterns.ZERO_CHAR)
+                    .padStart(HEX_DIGITS, StringPatterns.ZERO_CHAR)
             }
         }
 
@@ -252,13 +253,13 @@ class ReadModeLinks {
         private const val BYTE_MASK = 0xFF
         private const val WIDTH_HEIGHT_SEPARATOR = "x"
         private const val WIDTH_QUERY = "?width="
-        private val WIDTH = Regex(pattern = "\\d{1,5}(?:x\\d{1,5})?")
+        private val WIDTH = Regex("\\d{1,5}(?:x\\d{1,5})?")
         private const val ESCAPED_LINK_TEXT_CLOSE = "\\]"
         private const val HEX_DIGITS = 2
         private const val PERCENT = "%"
         private const val HEX_RADIX = 16
         private const val UNRESERVED = "-._~/"
-        private val OTHER_SCHEME = Regex(pattern = "^[a-zA-Z][a-zA-Z0-9+.-]+:")
-        private val WEB_ADDRESS = Regex(pattern = "[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")
+        private val OTHER_SCHEME = Regex("^[a-zA-Z][a-zA-Z0-9+.-]+:")
+        private val WEB_ADDRESS = Regex("[a-zA-Z][a-zA-Z0-9+.-]*://\\S+")
     }
 }

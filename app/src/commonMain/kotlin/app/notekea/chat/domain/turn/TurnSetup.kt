@@ -40,8 +40,7 @@ internal object TurnSetup {
      * The person's notes of [notes]: Notekea's own folder (the memory, the instructions, the skills) is read through
      * the vault guide alone, never worked on.
      */
-    fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> =
-        notes.filterNot { MemoryNote.isOwn(path = it.file.path) }
+    fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> = notes.filterNot { MemoryNote.isOwn(it.file.path) }
 
     /** The [own] notes a task asked of a note or a folder means: those in its [scope], or all of them. */
     fun lookedOf(
@@ -71,17 +70,17 @@ internal object TurnSetup {
         memory: StepMemory?
     ): ToolRegistry {
         val given = toolsets.of(
-            kind = route.kind,
-            task = turn.task,
-            isWeb = route.isWeb,
-            writes = route.asked?.writes,
-            isChange = route.asked?.changes?.isNotEmpty() == true,
-            isAsked = QuestionBeside.isIn(context = turn)
+            route.kind,
+            turn.task,
+            route.isWeb,
+            route.asked?.writes,
+            route.asked?.changes?.isNotEmpty() == true,
+            QuestionBeside.isIn(turn)
         )
 
         return StepRecall.toolsOf(
-            tools = given.without(names = route.withheld),
-            memory = memory
+            given.without(route.withheld),
+            memory
         )
     }
 
@@ -107,21 +106,21 @@ internal object TurnSetup {
         words: WordsReader? = null,
         templates: String? = null
     ): ToolContext = ToolContext(
-        vaultPath = vaultPath,
-        notes = notes,
+        vaultPath,
+        notes,
         scope = scope,
         task = task,
         openNote = openNote,
-        today = CalendarDate.ofIso(text = today),
-        country = countryOf(task = task, remembered = remembered),
-        trust = SourceTrust(sources = sources, memory = remembered),
+        today = CalendarDate.ofIso(today),
+        country = countryOf(task, remembered),
+        trust = SourceTrust(sources, remembered),
         frame = frame,
         asksFirst = asksFirst,
         charts = charts,
         skill = skill,
         lastNotes = lastNotes,
         lastProperties = lastProperties,
-        newNotes = newNotesOf(remembered = remembered),
+        newNotes = newNotesOf(remembered),
         remembered = remembered.map { it.text },
         routed = routed,
         lastAnswer = lastAnswer,
@@ -146,11 +145,11 @@ internal object TurnSetup {
         frames: FrameSource?,
         openNote: RelativePath?
     ): TaskFrame? = frames?.of(
-        task = task,
-        vaultPath = vaultPath,
-        notes = notes,
-        memory = memory,
-        near = nearOf(context = context, notes = notes, openNote = openNote),
+        task,
+        vaultPath,
+        notes,
+        memory,
+        near = nearOf(context, notes, openNote),
         isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
         today = context.today
     )
@@ -168,14 +167,13 @@ internal object TurnSetup {
             notes
                 .firstOrNull {
                     it.file.path.bare() == named
-                }
-                ?.file
+                }?.file
                 ?.path
                 ?: notes.firstOrNull { it.file.path.nameWithoutExtension == named }?.file?.path
         }
 
         // A few: an answer that cited many notes would push out of the frame a note the next task names.
-        return (listOfNotNull(openNote) + last.take(n = MOST_LAST)).distinct()
+        return (listOfNotNull(openNote) + last.take(MOST_LAST)).distinct()
     }
 
     /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */
@@ -183,7 +181,7 @@ internal object TurnSetup {
         task: String,
         remembered: List<MemoryLine>,
         isWeb: Boolean
-    ): List<MemoryLine> = MemoryLines.relevantTo(lines = remembered, task = task, isWeb = isWeb)
+    ): List<MemoryLine> = MemoryLines.relevantTo(remembered, task, isWeb)
 
     /**
      * The lines the loop's model is given: the [relevant] ones, but not a line naming a note the frame shows and says
@@ -199,7 +197,7 @@ internal object TurnSetup {
             line.names.any { named ->
                 val link = named
                     .note
-                    .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+                    .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
                     .lowercase()
 
                 others.any {
@@ -215,7 +213,7 @@ internal object TurnSetup {
     // The folder Settings → Chat memory says new notes go in, as its line writes it.
     private fun newNotesOf(remembered: List<MemoryLine>): String? {
         val prefix = MemoryField.NEW_NOTES.prefix
-        val line = remembered.firstOrNull { it.text.startsWith(prefix = prefix) } ?: return null
+        val line = remembered.firstOrNull { it.text.startsWith(prefix) } ?: return null
 
         return line
             .text
@@ -227,14 +225,14 @@ internal object TurnSetup {
     private fun countryOf(
         task: String,
         remembered: List<MemoryLine>
-    ): String? = Countries.codeIn(text = task) ?: remembered
+    ): String? = Countries.codeIn(task) ?: remembered
         .filter { it.section == MemorySection.ABOUT }
-        .sortedByDescending { it.text.startsWith(prefix = MemoryField.COUNTRY.prefix) }
-        .firstNotNullOfOrNull { Countries.codeIn(text = it.text) }
+        .sortedByDescending { it.text.startsWith(MemoryField.COUNTRY.prefix) }
+        .firstNotNullOfOrNull { Countries.codeIn(it.text) }
 
     /** The vault's charts, and the ones the last answer drew. */
     fun chartsOf(context: ActionContext): Set<RelativePath> = (context.lastNotes + context.charts)
-        .map { RelativePath(value = it) }
+        .map { RelativePath(it) }
         .filter { it.isChart }
         .toSet()
 }

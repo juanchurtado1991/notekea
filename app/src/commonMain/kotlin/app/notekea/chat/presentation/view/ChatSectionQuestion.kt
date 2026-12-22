@@ -54,11 +54,11 @@ internal fun ChatSectionQuestion(
     section: SectionAsked,
     onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         if (section.isCounted) {
-            Counted(section = section, onChoose = onChoose)
+            Counted(section, onChoose)
         } else {
-            Found(section = section, onChoose = onChoose)
+            Found(section, onChoose)
         }
     }
 }
@@ -68,34 +68,34 @@ private fun Found(
     section: SectionAsked,
     onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit
 ) {
-    Heading(text = replyString(Res.string.chat_section_found, section.count + section.more))
+    Heading(replyString(Res.string.chat_section_found, section.count + section.more))
 
-    section.summary?.let { NotekeaMutedText(text = it) }
+    section.summary?.let { NotekeaMutedText(it) }
 
     if (section.isIndex) {
-        NotekeaMutedText(text = replyString(resource = Res.string.chat_section_index))
+        NotekeaMutedText(replyString(Res.string.chat_section_index))
     }
 
-    val recommended = replyString(resource = Res.string.chat_section_recommended)
+    val recommended = replyString(Res.string.chat_section_recommended)
     val isDeepSuggested = section.isIndex && section.canGoDeeper
 
     val closest = if (section.more > 0) {
         replyString(Res.string.chat_section_closest, section.count, section.count + section.more)
     } else {
-        replyString(resource = Res.string.chat_section_links_hint)
+        replyString(Res.string.chat_section_links_hint)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         NotekeaOptionRow(
-            title = replyString(resource = Res.string.chat_section_only),
-            onClick = { onChoose(false, false, 1) },
-            supportingText = replyString(resource = Res.string.chat_section_only_hint),
-            trailing = replyString(resource = Res.string.chat_section_one_page)
+            replyString(Res.string.chat_section_only),
+            { onChoose(false, false, 1) },
+            supportingText = replyString(Res.string.chat_section_only_hint),
+            trailing = replyString(Res.string.chat_section_one_page)
         )
 
         NotekeaOptionRow(
-            title = replyString(resource = Res.string.chat_section_links),
-            onClick = { onChoose(true, false, 1) },
+            replyString(Res.string.chat_section_links),
+            { onChoose(true, false, 1) },
             supportingText = closest,
             trailing = replyString(Res.string.chat_section_pages, section.count + 1),
             badge = recommended.takeIf { !isDeepSuggested },
@@ -105,9 +105,9 @@ private fun Found(
         // An index of the site already lists every page: there is no deeper level to follow.
         if (section.canGoDeeper) {
             NotekeaOptionRow(
-                title = replyString(resource = Res.string.chat_section_deep),
-                onClick = { onChoose(true, false, DEEPER) },
-                supportingText = replyString(resource = Res.string.chat_section_deep_hint),
+                replyString(Res.string.chat_section_deep),
+                { onChoose(true, false, DEEPER) },
+                supportingText = replyString(Res.string.chat_section_deep_hint),
                 trailing = replyString(Res.string.chat_section_levels, DEEPER),
                 badge = recommended.takeIf { isDeepSuggested },
                 isSuggested = isDeepSuggested
@@ -115,15 +115,15 @@ private fun Found(
         }
 
         val all = if (section.canGoDeeper) {
-            replyString(resource = Res.string.chat_section_full_all)
+            replyString(Res.string.chat_section_full_all)
         } else {
             replyString(Res.string.chat_section_pages, section.count + section.more + 1)
         }
 
         NotekeaOptionRow(
-            title = replyString(resource = Res.string.chat_section_full),
-            onClick = { onChoose(true, true, ClipAsked.FULL_DEPTH) },
-            supportingText = replyString(resource = Res.string.chat_section_full_hint),
+            replyString(Res.string.chat_section_full),
+            { onChoose(true, true, ClipAsked.FULL_DEPTH) },
+            supportingText = replyString(Res.string.chat_section_full_hint),
             trailing = all
         )
     }
@@ -143,31 +143,31 @@ private fun Counted(
         replyString(Res.string.chat_section_counted, pages, section.depth)
     }
 
-    Heading(text = found)
+    Heading(found)
 
     if (section.more > 0) {
-        NotekeaMutedText(text = replyString(Res.string.chat_section_left_out, section.more))
+        NotekeaMutedText(replyString(Res.string.chat_section_left_out, section.more))
     }
 
     if (section.count > SUMMARIZED_PAGES) {
-        NotekeaMutedText(text = replyString(resource = Res.string.chat_section_no_summaries))
+        NotekeaMutedText(replyString(Res.string.chat_section_no_summaries))
     }
 
-    val minutes = (pages * SECONDS_A_PAGE / MINUTE).coerceAtLeast(minimumValue = 1)
+    val minutes = (pages * SECONDS_A_PAGE / MINUTE).coerceAtLeast(1)
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         NotekeaOptionRow(
-            title = replyString(Res.string.chat_section_clip, pages),
-            onClick = { onChoose(true, isFull, section.depth) },
+            replyString(Res.string.chat_section_clip, pages),
+            { onChoose(true, isFull, section.depth) },
             supportingText = replyString(Res.string.chat_section_clip_hint, minutes),
             isSuggested = true
         )
 
         NotekeaOptionRow(
-            title = replyString(resource = Res.string.chat_section_only),
-            onClick = { onChoose(false, false, 1) },
-            supportingText = replyString(resource = Res.string.chat_section_only_hint),
-            trailing = replyString(resource = Res.string.chat_section_one_page)
+            replyString(Res.string.chat_section_only),
+            { onChoose(false, false, 1) },
+            supportingText = replyString(Res.string.chat_section_only_hint),
+            trailing = replyString(Res.string.chat_section_one_page)
         )
     }
 }
@@ -175,7 +175,7 @@ private fun Counted(
 @Composable
 private fun Heading(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -185,29 +185,29 @@ private fun Heading(text: String) {
 @Composable
 private fun ChatSectionQuestionPreview() {
     NotekeaPreviewThemes {
-        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)) {
+        Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingL)) {
             ChatSectionQuestion(
-                section = SectionAsked(
-                    url = "https://example.com/docs/",
-                    prefix = "https://example.com/docs/",
-                    count = 23,
-                    more = 0,
+                SectionAsked(
+                    "https://example.com/docs/",
+                    "https://example.com/docs/",
+                    23,
+                    0,
                     canGoDeeper = true,
                     isIndex = true
                 ),
-                onChoose = { _, _, _ -> }
+                { _, _, _ -> }
             )
 
             ChatSectionQuestion(
-                section = SectionAsked(
-                    url = "https://example.com/docs/",
-                    prefix = "https://example.com/docs/",
-                    count = 176,
-                    more = 0,
+                SectionAsked(
+                    "https://example.com/docs/",
+                    "https://example.com/docs/",
+                    176,
+                    0,
                     depth = 2,
                     isCounted = true
                 ),
-                onChoose = { _, _, _ -> }
+                { _, _, _ -> }
             )
         }
     }

@@ -12,34 +12,34 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 object LineEdit {
     /** The marks [line] is written after ([LineMarks]), its indent first; empty when it has none. */
     fun marksOf(line: String): String = line.substring(
-        startIndex = 0,
-        endIndex = LineMarks.of(line = line).textStart
+        0,
+        LineMarks.of(line).textStart
     )
 
     /** The task box [line] is written after, ticked or not, lowercase: "x", " ", or empty when it has none. */
     fun boxOf(line: String): String {
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
         return if (marks.isCheckbox) marks.taskState.toString().lowercase() else ""
     }
 
     /** [line]'s text without the marks it is written after. */
-    fun textOf(line: String): String = line.removePrefix(prefix = marksOf(line = line)).trim()
+    fun textOf(line: String): String = line.removePrefix(marksOf(line)).trim()
 
     /** [new] as written in place of [old]: after [old]'s marks when it has none of its own, else at [old]'s indent. */
     fun written(old: String, new: String): String {
         val trimmed = new.trim()
-        val isBare = marksOf(line = trimmed).isBlank()
-        val indent = LineMarks.of(line = old).indent
+        val isBare = marksOf(trimmed).isBlank()
+        val indent = LineMarks.of(old).indent
         return if (isBare) keptMarksOf(old = old, new = trimmed) + trimmed else indent + trimmed
     }
 
     // [old]'s marks, its task box left out when [new] writes one of its own after them: "[x] Restock gloves" ticks
     // "- [ ] Restock gloves", never "- [ ] [x] Restock gloves" (the code review of 2026-12-11).
     private fun keptMarksOf(old: String, new: String): String {
-        val marks = LineMarks.of(line = old)
-        val beforeBox = old.substring(startIndex = 0, endIndex = marks.boxStart)
-        val isBoxWritten = marks.isTask && LineMarks.of(line = beforeBox + new).isTask
-        return if (isBoxWritten) beforeBox else marksOf(line = old)
+        val marks = LineMarks.of(old)
+        val beforeBox = old.substring(0, marks.boxStart)
+        val isBoxWritten = marks.isTask && LineMarks.of(beforeBox + new).isTask
+        return if (isBoxWritten) beforeBox else marksOf(old)
     }
 
     /**
@@ -48,24 +48,23 @@ object LineEdit {
      * a rest that is no sentence, so whether it goes cannot be told.
      */
     fun inPlaceOf(part: String, old: String, new: String): String? {
-        val piece = textOf(line = part)
-        val line = textOf(line = old)
-        val at = line.indexOf(string = piece)
+        val piece = textOf(part)
+        val line = textOf(old)
+        val at = line.indexOf(piece)
         if (piece.isEmpty() || at < 0) return new
 
-        val before = line.substring(startIndex = 0, endIndex = at)
-        val after = line.substring(startIndex = at + piece.length)
+        val before = line.substring(0, at)
+        val after = line.substring(at + piece.length)
 
         val left = listOf(before, after)
             .filter { rest ->
                 rest.any { it.isLetterOrDigit() }
-            }
-            .filter {
+            }.filter {
                 it.trim() !in new
             }
 
-        val isSentence = (before.isBlank() || ENDED.containsMatchIn(input = before)) &&
-            (after.isBlank() || BEGUN.containsMatchIn(input = piece.takeLast(n = 1) + after))
+        val isSentence = (before.isBlank() || ENDED.containsMatchIn(before)) &&
+            (after.isBlank() || BEGUN.containsMatchIn(piece.takeLast(n = 1) + after))
 
         val isAllLeft = left.size == listOf(before, after).count { it.isNotBlank() }
 
@@ -73,7 +72,7 @@ object LineEdit {
             left.isEmpty() -> new
 
             // With the new one's own marks, a box it ticks above all.
-            isSentence && isAllLeft -> marksOf(line = new) + before + textOf(line = new) + after
+            isSentence && isAllLeft -> marksOf(line = new) + before + textOf(new) + after
 
             else -> null
         }
@@ -85,18 +84,17 @@ object LineEdit {
      */
     fun changed(text: String, old: String, new: String): String? {
         val lines = text.split('\n')
-        val (at, line) = lineOf(lines = lines, old = old) ?: return null
-        val ending = if (lines[at].endsWith(suffix = "\r")) "\r" else ""
+        val (at, line) = lineOf(lines, old) ?: return null
+        val ending = if (lines[at].endsWith("\r")) "\r" else ""
 
         return lines
             .toMutableList()
             .apply {
                 set(
-                    index = at,
-                    element = written(old = line, new = new) + ending
+                    at,
+                    written(old = line, new = new) + ending
                 )
-            }
-            .joinToString(separator = "\n")
+            }.joinToString("\n")
     }
 
     /**
@@ -105,28 +103,27 @@ object LineEdit {
      */
     fun removed(text: String, old: String): String? {
         val lines = text.split('\n')
-        val start = bodyStartOf(lines = lines)
+        val start = bodyStartOf(lines)
 
         val at = lines
             .indices
             .filter {
                 it >= start && lines[it].trim() == old.trim()
-            }
-            .singleOrNull() ?: return null
+            }.singleOrNull() ?: return null
 
         return lines
             .filterIndexed { index, _ -> index != at }
-            .joinToString(separator = "\n")
+            .joinToString("\n")
     }
 
     // Where the one line of [lines] that reads like [old] is, the frontmatter left out, and the line itself.
     private fun lineOf(lines: List<String>, old: String): Pair<Int, String>? {
-        val start = bodyStartOf(lines = lines)
+        val start = bodyStartOf(lines)
 
         val match = LineMatch.of(
             lines = lines
                 .drop(n = start)
-                .map { it.removeSuffix(suffix = "\r") },
+                .map { it.removeSuffix("\r") },
             wanted = old,
             isShown = true
         ) as? LineMatch.One
@@ -137,10 +134,9 @@ object LineEdit {
     }
 
     // The index of the first line after the frontmatter: 0 when the note has none, or it is never closed.
-    private fun bodyStartOf(lines: List<String>): Int =
-        FrontmatterBlocks.closingLineOf(lines = lines)?.plus(other = 1) ?: 0
+    private fun bodyStartOf(lines: List<String>): Int = FrontmatterBlocks.closingLineOf(lines)?.plus(other = 1) ?: 0
 
     // A sentence's end before a piece of a line, and after it, the stop the piece's own or the rest's.
-    private val ENDED = Regex(pattern = "[.;!?]\\s+$")
-    private val BEGUN = Regex(pattern = "^(.?[.;!?]|[.;!?])(\\s|$)")
+    private val ENDED = Regex("[.;!?]\\s+$")
+    private val BEGUN = Regex("^(.?[.;!?]|[.;!?])(\\s|$)")
 }

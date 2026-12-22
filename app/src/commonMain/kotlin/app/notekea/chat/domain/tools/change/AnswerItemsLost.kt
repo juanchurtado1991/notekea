@@ -18,7 +18,7 @@ internal object AnswerItemsLost {
         val answer = context.lastAnswer
         if (step.kind != ActionKind.APPEND_TEXT || answer == null) return null
 
-        val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(text = it) }
+        val lines = step[ActionField.TEXT].orEmpty().lines().map { wordsOf(it) }
 
         // Each name as its words read: bold italic's too, no emphasis inside the bold (`**_Dune_**` is "Dune").
         val named = InlineMarks
@@ -28,15 +28,14 @@ internal object AnswerItemsLost {
                     .strip(line = it, ranges = emptyList())
                     .text
                     .trim(' ', ':')
-            }
-            .filter { it.isNotEmpty() }
+            }.filter { it.isNotEmpty() }
             .distinctBy { it.lowercase() }
 
         // A line with every word of it says it: "Regular pruning and harvesting" is not lost from "Regular pruning and
         // frequent harvesting".
         val (added, left) = named.partition { item ->
-            val words = wordsOf(text = item)
-            lines.any { it.containsAll(elements = words) }
+            val words = wordsOf(item)
+            lines.any { it.containsAll(words) }
         }
 
         val isLost =
@@ -46,14 +45,14 @@ internal object AnswerItemsLost {
 
         if (!isLost) return null
 
-        val isFirst = context.work.warn(about = "answer items")
+        val isFirst = context.work.warn("answer items")
         if (!isFirst) return null
 
         return "The last answer also named ${left.joinToString()}. When the task means all of them, add those too; " +
             "when it means only some, call ${ChangeTools.append.name} again with the same text."
     }
 
-    private fun wordsOf(text: String): Set<String> = TextFolder.words(text = text).toSet()
+    private fun wordsOf(text: String): Set<String> = TextFolder.words(text).toSet()
 
     private const val LEAST = 2
     private val STRIPPER = MarkdownLineStripper()

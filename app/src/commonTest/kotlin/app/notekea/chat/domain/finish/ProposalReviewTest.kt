@@ -19,54 +19,56 @@ import kotlin.test.assertEquals
 /** The notes of a change to many the model marks as not asked, taken out before the card, and only those. */
 class ProposalReviewTest {
     private val engine = FakeLlmEngine()
-    private val review = ProposalReview(llmEngine = engine, modelJson = GhostModelJson())
+    private val review = ProposalReview(engine, GhostModelJson())
 
     // The code review of 2026-12-01: every note not yet in the vault was one, so one marked "no" took out them all.
     @Test
     fun `a new note marked no is taken out alone, the new notes marked yes stay`() = runTest {
         engine.reply = { "{\"N1\":\"no\",\"N2\":\"yes\"}" }
 
-        val state = stateOf(task = "create Trip ideas and Packing list, and tag them lisbon")
+        val state = stateOf("create Trip ideas and Packing list, and tag them lisbon")
 
         listOf("Trip ideas", "Packing list").forEach {
             state.turn.work.change(
-                step = PlannedStep(
-                    kind = ActionKind.CREATE_NOTE,
-                    fields = mapOf(ActionField.TITLE to it)
+                PlannedStep(
+                    ActionKind.CREATE_NOTE,
+                    mapOf(ActionField.TITLE to it)
                 )
             )
         }
 
         state.turn.work.change(
-            step = PlannedStep(
-                kind = ActionKind.ADD_TAG,
-                fields = mapOf(ActionField.TAG to "lisbon"),
-                notes = listOf("Trip ideas", "Packing list")
+            PlannedStep(
+                ActionKind.ADD_TAG,
+                mapOf(ActionField.TAG to "lisbon"),
+                listOf("Trip ideas", "Packing list")
             )
         )
 
-        val isCut = review.review(state = state, found = emptyList())
+        val isCut = review.review(state, emptyList())
 
         assertEquals(
-            expected = listOf<Any>(true, listOf("Packing list")),
-            actual = listOf(
+            listOf<Any>(true, listOf("Packing list")),
+            listOf(
                 isCut,
-                state.turn.work.changes.single { it.kind == ActionKind.ADD_TAG }.notes
+                state.turn.work.changes
+                    .single { it.kind == ActionKind.ADD_TAG }
+                    .notes
             )
         )
     }
 
     private fun stateOf(task: String): TurnState = TurnState(
-        task = task,
-        context = ActionContext(today = "2026-12-01"),
-        system = "",
-        tools = ToolRegistry(tools = emptyList()),
-        turn = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Home.md")),
-            task = task,
-            openNote = null
+        task,
+        ActionContext("2026-12-01"),
+        "",
+        ToolRegistry(emptyList()),
+        ToolContext(
+            VAULT,
+            listOf(entry("Home.md")),
+            task,
+            null
         ),
-        budget = ContextBudget(llmEngine = engine, tokens = 4_096, fixed = "", replyTokens = 500)
+        ContextBudget(engine, 4_096, "", 500)
     )
 }

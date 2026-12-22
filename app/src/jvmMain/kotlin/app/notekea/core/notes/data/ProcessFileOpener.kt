@@ -24,12 +24,12 @@ class ProcessFileOpener(
     override suspend fun open(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
+    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
         val file = Path(vaultPath, path.value)
 
         if (!file.exists()) {
             return@withContext Outcome.Failure(
-                error = NotesError.EntryMissing(path = path.value)
+                NotesError.EntryMissing(path.value)
             )
         }
 
@@ -43,9 +43,9 @@ class ProcessFileOpener(
         }
 
         if (runCommand(command) == SUCCESS) {
-            Outcome.Success(value = Unit)
+            Outcome.Success(Unit)
         } else {
-            Outcome.Failure(error = NotesError.OpenFailed(path = path.value))
+            Outcome.Failure(NotesError.OpenFailed(path.value))
         }
     }
 

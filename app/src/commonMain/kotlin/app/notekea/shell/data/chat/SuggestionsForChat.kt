@@ -40,32 +40,35 @@ class SuggestionsForChat(
         texts: Map<RelativePath, NoteText>
     ): List<String> {
         val look = VaultLook(
-            notes = notes,
-            texts = texts,
-            attachments = emptyList(),
-            today = CalendarDate.today(localCalendar = localCalendar, clock = clock),
-            daily = vaultSettingsReader.dailyNotesOrDefault(vaultPath = vaultPath),
-            templatesFolder = vaultSettingsReader.templates(vaultPath = vaultPath)?.folder
+            notes,
+            texts,
+            emptyList(),
+            CalendarDate.today(localCalendar, clock),
+            vaultSettingsReader.dailyNotesOrDefault(vaultPath),
+            vaultSettingsReader.templates(vaultPath)?.folder
         )
 
         // Every note parsed, as the suggestions' screen does: off the thread the chat is collected on.
-        val found = withContext(context = dispatchers.default) {
-            findSuggestions(look = look, kinds = KINDS).mapNotNull { lineOf(suggestion = it) }
+        val found = withContext(dispatchers.default) {
+            findSuggestions(look = look, kinds = KINDS).mapNotNull { lineOf(it) }
         }
 
-        val past = pastOf(look = look).take(n = MOST_LINES / 2)
-        return (past + crossedOf(look = look) + found).take(n = MOST_LINES)
+        val past = pastOf(look = look).take(MOST_LINES / 2)
+        return (past + crossedOf(look) + found).take(MOST_LINES)
     }
 
     // A task that is only a link to a note, checked unlike that note's one checkbox property: told by the code, as
     // the 12B asked to find such disagreements made one up between two notes that agree (fresh 25, batch 20i).
     private fun crossedOf(look: VaultLook): List<String> {
-        val byName = look.written.associateBy { it.file.path.nameWithoutExtension.lowercase() }
+        val byName = look.written.associateBy {
+            it.file.path.nameWithoutExtension
+                .lowercase()
+        }
 
         return look.written.flatMap { note ->
             note.metadata.tasks.mapNotNull { task ->
-                linkedOf(task = task, byName = byName)?.let {
-                    crossedLine(list = note, task = task, linked = it)
+                linkedOf(task, byName)?.let {
+                    crossedLine(note, task, it)
                 }
             }
         }
@@ -73,11 +76,11 @@ class SuggestionsForChat(
 
     // The note a task names alone, as `[[Deep Work]]`.
     private fun linkedOf(task: NoteTask, byName: Map<String, NoteEntry>): NoteEntry? {
-        val match = MarkdownPatterns.WIKI_LINK.matchEntire(input = task.text.trim()) ?: return null
+        val match = MarkdownPatterns.WIKI_LINK.matchEntire(task.text.trim()) ?: return null
         if (match.groupValues[MarkdownPatterns.EMBED_GROUP].isNotEmpty()) return null
 
         val name = MarkdownPatterns
-            .notesLinkedIn(text = match.value)
+            .notesLinkedIn(match.value)
             .firstOrNull()
             ?.lowercase() ?: return null
 

@@ -18,7 +18,7 @@ internal object AnswerCited {
         read: List<ReadPage> = emptyList(),
         task: String = ""
     ): List<PlannedStep> {
-        val pages = pagesOf(answer = answer.orEmpty())
+        val pages = pagesOf(answer.orEmpty())
         val isFromWeb = pages.isNotEmpty() || read.isNotEmpty()
         if (!isFromWeb) return steps
 
@@ -28,21 +28,20 @@ internal object AnswerCited {
             if (!isAppended) return@map step
 
             val cited = PageCited.of(
-                text = text.orEmpty(),
-                pages = pages
+                text.orEmpty(),
+                pages
             )
 
             val sourced = PageCited.underOf(
-                text = cited,
-                pages = pages + read,
-                read = read,
-                task = task
+                cited,
+                pages + read,
+                read,
+                task
             )
 
             // Still with no link, each line is of the page read that backs it: the answer may say a page's lines in
             // other words.
-            val linked =
-                if ("http" in sourced) sourced else PageCited.of(text = sourced, pages = read)
+            val linked = if ("http" in sourced) sourced else PageCited.of(sourced, read)
 
             step.copy(fields = step.fields + (ActionField.TEXT to linked))
         }
@@ -53,33 +52,31 @@ internal object AnswerCited {
      * with no link at all, the page that backs each line linked after it.
      */
     fun inAnswer(answer: String, read: List<ReadPage>): String {
-        val linked = PageLinks.kept(text = answer, pages = read)
+        val linked = PageLinks.kept(answer, read)
         if ("http" in linked) return linked
-        return PageCited.of(text = linked, pages = read)
+        return PageCited.of(linked, read)
     }
 
     // Each page [answer] links, with the answer's lines that link it, their links taken out, as its text.
     private fun pagesOf(answer: String): List<ReadPage> {
         val cited = answer.lines().flatMap { line ->
-            val said = LINK.replace(input = line, replacement = "")
+            val said = LINK.replace(line, "")
 
             LINK
                 .findAll(input = line)
                 .map { link ->
                     link.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP] to said
-                }
-                .toList()
+                }.toList()
         }
 
         return cited
             .groupBy(
                 keySelector = { it.first },
                 valueTransform = { it.second }
-            )
-            .map { (address, lines) ->
+            ).map { (address, lines) ->
                 ReadPage(
-                    address = address,
-                    text = lines.joinToString(separator = "\n")
+                    address,
+                    lines.joinToString("\n")
                 )
             }
     }

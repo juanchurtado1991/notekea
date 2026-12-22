@@ -25,12 +25,12 @@ public data class AppEnvironment(
     public companion object {
         /** This process's machine; the screen says "no screen" when there is none (CI on Linux). */
         public fun current(): AppEnvironment = AppEnvironment(
-            system = "${System.getProperty(
+            "${System.getProperty(
                 "os.name"
             )} ${System.getProperty("os.version")} (${System.getProperty("os.arch")})",
-            java = System.getProperty("java.version").orEmpty(),
-            language = Locale.getDefault().toLanguageTag(),
-            screen = screen()
+            System.getProperty("java.version").orEmpty(),
+            Locale.getDefault().toLanguageTag(),
+            screen()
         )
 
         private fun screen(): String {

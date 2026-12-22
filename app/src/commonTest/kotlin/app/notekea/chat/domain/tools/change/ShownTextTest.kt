@@ -10,15 +10,14 @@ import kotlin.test.assertEquals
 class ShownTextTest {
     @Test
     fun `a long text is cut at a word and said to be kept whole, a short one is as it is`() {
-        val long =
-            "Pinch off flower buds as soon as they appear and trim back the stems to encourage growth."
+        val long = "Pinch off flower buds as soon as they appear and trim back the stems to encourage growth."
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Pinch off flower buds as soon as they appear and trim back… (89 characters in all, kept whole)",
                 "Water early."
             ),
-            actual = listOf(long, "Water early.").map { ShownText.of(text = it, max = 60) }
+            listOf(long, "Water early.").map { ShownText.of(it, 60) }
         )
     }
 }

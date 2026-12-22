@@ -30,20 +30,20 @@ internal fun QueryDescribeField(
     onStop: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var request by rememberSaveable { mutableStateOf(value = "") }
+    var request by rememberSaveable { mutableStateOf("") }
 
     NotekeaPromptField(
-        value = request,
-        onValueChange = { request = it },
-        placeholder = stringResource(resource = Res.string.query_describe),
-        sendLabel = stringResource(resource = Res.string.query_describe_fill),
-        stopLabel = stringResource(resource = Res.string.query_describe_wait),
-        isRunning = isDescribing,
-        canSend = request.isNotBlank() && !isDescribing,
-        onSend = { onDescribe(request.trim()) },
-        onStop = onStop,
-        modifier = modifier,
-        isCompact = true
+        request,
+        { request = it },
+        stringResource(Res.string.query_describe),
+        stringResource(Res.string.query_describe_fill),
+        stringResource(Res.string.query_describe_wait),
+        isDescribing,
+        request.isNotBlank() && !isDescribing,
+        { onDescribe(request.trim()) },
+        onStop,
+        modifier,
+        true
     )
 }
 
@@ -52,10 +52,10 @@ internal fun QueryDescribeField(
 private fun QueryDescribeFieldPreview() {
     NotekeaPreviewThemes {
         QueryDescribeField(
-            isDescribing = false,
-            onDescribe = {},
-            onStop = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            false,
+            {},
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

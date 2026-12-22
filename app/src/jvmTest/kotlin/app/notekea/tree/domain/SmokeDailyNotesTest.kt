@@ -27,35 +27,36 @@ class SmokeDailyNotesTest {
 
     @Test
     fun `1_10-03 the journal's notes are daily notes under the defaults, each next to its neighbors`() {
-        val notes = notesOf(folder = PERSONAL_NOTES)
+        val notes = notesOf(PERSONAL_NOTES)
 
         assertEquals(
-            expected = listOf(null, "Journal/2026-10-20.md", "Journal/2026-10-21.md") to
+            listOf(null, "Journal/2026-10-20.md", "Journal/2026-10-21.md") to
                 listOf("Journal/2026-10-21.md", "Journal/2026-10-22.md", null),
-            actual = JOURNAL.map {
-                dailyNotes.neighborsOf(
-                    path = it,
-                    notes = notes,
-                    settings = DailyNoteSettings.DEFAULT
-                )
-            }.let { found ->
-                found.map { it?.previous?.value } to found.map { it?.next?.value }
-            }
+            JOURNAL
+                .map {
+                    dailyNotes.neighborsOf(
+                        it,
+                        notes,
+                        DailyNoteSettings.DEFAULT
+                    )
+                }.let { found ->
+                    found.map { it?.previous?.value } to found.map { it?.next?.value }
+                }
         )
     }
 
     @Test
     fun `1_10-04 the Daily Vault's settings name its notes, Ideas is not one, and the template fills in`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val reader = ObsidianVaultSettingsReader(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+                FileSystem.SYSTEM,
+                FakeAppDispatchers(testDispatcher)
             )
 
             val settings = reader.dailyNotes(vaultPath = DAILY_VAULT)!!
-            val notes = notesOf(folder = DAILY_VAULT)
+            val notes = notesOf(DAILY_VAULT)
 
-            val today = CalendarDate(year = 2026, month = 10, day = 27)
+            val today = CalendarDate(2026, 10, 27)
 
             val template = File(
                 DAILY_VAULT,
@@ -63,31 +64,30 @@ class SmokeDailyNotesTest {
             ).readText()
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     "Diary/2026/October/Tuesday, October 27th 2026.md",
                     "Diary/2026/October/Thursday, October 22nd 2026.md",
                     null,
                     "# Tuesday, October 27th 2026\n\nCreated at 09:15.\n\n## Plan for Tuesday\n\n- [ ] \n"
                 ),
-                actual = listOf(
-                    dailyNotes.pathOf(date = today, settings = settings).value,
+                listOf(
+                    dailyNotes.pathOf(today, settings).value,
                     dailyNotes
                         .neighborsOf(
-                            path = dailyNotes.pathOf(date = today, settings = settings),
-                            notes = notes + dailyNotes.pathOf(date = today, settings = settings),
-                            settings = settings
-                        )
-                        ?.previous
+                            dailyNotes.pathOf(today, settings),
+                            notes + dailyNotes.pathOf(today, settings),
+                            settings
+                        )?.previous
                         ?.value,
                     dailyNotes.dateOf(
-                        path = RelativePath(value = "Diary/Ideas.md"),
-                        settings = settings
+                        RelativePath("Diary/Ideas.md"),
+                        settings
                     ),
                     TemplateFiller().fill(
-                        template = template,
-                        moment = LocalMoment(date = today, hour = 9, minute = 15),
-                        title = "Tuesday, October 27th 2026",
-                        dateFormat = settings.format
+                        template,
+                        LocalMoment(today, 9, 15),
+                        "Tuesday, October 27th 2026",
+                        settings.format
                     )
                 )
             )
@@ -97,13 +97,11 @@ class SmokeDailyNotesTest {
     private fun notesOf(folder: String): List<RelativePath> = File(folder)
         .walkTopDown()
         .filter {
-            it.isFile && it.name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION)
-        }
-        .map { it.relativeTo(base = File(folder)).invariantSeparatorsPath }
+            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
+        }.map { it.relativeTo(File(folder)).invariantSeparatorsPath }
         .filterNot { path ->
             path.split("/").any { it.startsWith(".") }
-        }
-        .map { RelativePath(value = it) }
+        }.map { RelativePath(it) }
         .toList()
 
     companion object {
@@ -113,7 +111,6 @@ class SmokeDailyNotesTest {
             "Journal/2026-10-20.md",
             "Journal/2026-10-21.md",
             "Journal/2026-10-22.md"
-        )
-            .map { RelativePath(value = it) }
+        ).map { RelativePath(it) }
     }
 }

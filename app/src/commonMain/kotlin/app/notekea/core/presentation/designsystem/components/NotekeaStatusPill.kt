@@ -29,23 +29,22 @@ private val PREVIEW_STATUSES = listOf("TODO", "IN PROGRESS", "DONE", "BLOCKED")
 @Composable
 fun NotekeaStatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier
+        modifier
             .background(
-                color = color.copy(alpha = FILL_ALPHA),
+                color = color.copy(FILL_ALPHA),
                 shape = CircleShape
-            )
-            .padding(horizontal = NotekeaDimensions.SpacingS, vertical = PILL_VERTICAL_DP.dp),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
+            ).padding(NotekeaDimensions.SpacingS, PILL_VERTICAL_DP.dp),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = DOT_DP.dp)
-                .background(color = color, shape = CircleShape)
+                .background(color, CircleShape)
         )
 
         Text(
-            text = text,
+            text,
             style = MaterialTheme.typography.labelMedium,
             color = color,
             maxLines = 1,
@@ -58,11 +57,11 @@ fun NotekeaStatusPill(text: String, color: Color, modifier: Modifier = Modifier)
 @Composable
 private fun NotekeaStatusPillPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
             PREVIEW_STATUSES.forEachIndexed { index, status ->
                 NotekeaStatusPill(
-                    text = status,
-                    color = NotekeaColors.statusAt(index = index)
+                    status,
+                    NotekeaColors.statusAt(index)
                 )
             }
         }

@@ -16,7 +16,7 @@ class UiArchitectureTest : ArchitectureTestBase() {
             .assertFalse(
                 additionalMessage = "LIBRARIES.md §2: add the icon to NotekeaIcons and use it from there"
             ) { file ->
-                file.imports.any { it.name.startsWith(prefix = ICON_LIBRARY_PACKAGE) }
+                file.imports.any { it.name.startsWith(ICON_LIBRARY_PACKAGE) }
             }
     }
 
@@ -28,11 +28,10 @@ class UiArchitectureTest : ArchitectureTestBase() {
                 PREVIEW_EXEMPT_PACKAGES.any {
                     file.packagee?.name?.startsWith(prefix = it) == true
                 }
-            }
-            .assertTrue(
+            }.assertTrue(
                 additionalMessage = "GUIDELINES.md §6: add a @Preview named <Composable>…Preview"
             ) { file ->
-                val functions = file.functions(includeNested = false, includeLocal = false)
+                val functions = file.functions(false, false)
 
                 val previews = functions.filter { it.hasAnnotationWithName(PREVIEW_ANNOTATION) }
 
@@ -40,12 +39,11 @@ class UiArchitectureTest : ArchitectureTestBase() {
                 functions
                     .filter {
                         it.hasAnnotationWithName(COMPOSABLE_ANNOTATION) && !it.hasPrivateModifier
-                    }
-                    .filterNot { it.hasActualModifier }
-                    .filterNot { it.name.startsWith(prefix = FOLLOWER_PREFIX) }
+                    }.filterNot { it.hasActualModifier }
+                    .filterNot { it.name.startsWith(FOLLOWER_PREFIX) }
                     .filterNot { it.hasAnnotationWithName(PREVIEW_ANNOTATION) }
                     .all { composable ->
-                        previews.any { it.name.startsWith(prefix = composable.name) }
+                        previews.any { it.name.startsWith(composable.name) }
                     }
             }
     }
@@ -56,9 +54,8 @@ class UiArchitectureTest : ArchitectureTestBase() {
             .files
             .filterNot {
                 it.packagee?.name?.startsWith(prefix = THEME_PACKAGE) == true
-            }
-            .assertFalse(additionalMessage = "ARCHITECTURE.md §1: use theme tokens") {
-                it.text.contains(other = COLOR_LITERAL)
+            }.assertFalse(additionalMessage = "ARCHITECTURE.md §1: use theme tokens") {
+                it.text.contains(COLOR_LITERAL)
             }
     }
 
@@ -71,11 +68,11 @@ class UiArchitectureTest : ArchitectureTestBase() {
             "LocalResizePointerIcon"
         )
 
-        (productionScope + Konsist.scopeFromProduction(moduleName = AUTO_TEST_MODULE_NAME))
+        (productionScope + Konsist.scopeFromProduction(AUTO_TEST_MODULE_NAME))
             .files
             .filterNot { it.name == ROOT_FILE }
             .assertFalse(additionalMessage = "audit 64: provide them in NotekeaRoot") { file ->
-                rootLocals.any { local -> file.text.contains(other = "$local provides") }
+                rootLocals.any { local -> file.text.contains("$local provides") }
             }
     }
 
@@ -87,15 +84,14 @@ class UiArchitectureTest : ArchitectureTestBase() {
                 DESIGN_SYSTEM_PACKAGES.any {
                     file.packagee?.name?.startsWith(prefix = it) == true
                 }
-            }
-            .assertFalse(
+            }.assertFalse(
                 additionalMessage = "ARCHITECTURE.md §11: use or add a component in the design system's components"
             ) { file ->
                 file.imports.any {
                     val isMaterialWildcard = it
                         .text
                         .trim()
-                        .endsWith(suffix = "$MATERIAL3_PACKAGE.*")
+                        .endsWith("$MATERIAL3_PACKAGE.*")
 
                     isMaterialWildcard || it.name in designSystemOnlyImports
                 }
@@ -110,12 +106,11 @@ class UiArchitectureTest : ArchitectureTestBase() {
             .files
             .filterNot {
                 it.name in ARROW_FILES
-            }
-            .assertFalse(additionalMessage = "add .pointerHoverIcon(icon = PointerIcon.Hand) after the clickable") {
-                val isClickable = it.text.contains(other = ".clickable(") ||
-                    it.text.contains(other = ".combinedClickable(")
+            }.assertFalse(additionalMessage = "add .pointerHoverIcon(icon = PointerIcon.Hand) after the clickable") {
+                val isClickable = it.text.contains(".clickable(") ||
+                    it.text.contains(".combinedClickable(")
 
-                isClickable && !it.text.contains(other = "pointerHoverIcon(")
+                isClickable && !it.text.contains("pointerHoverIcon(")
             }
     }
 

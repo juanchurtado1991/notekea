@@ -29,39 +29,39 @@ class EmbeddedNoteScreenTest {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     AttachmentBlock(
-                        view = AttachmentView(
-                            embed = Embed(
-                                range = 0..0,
-                                target = TARGET,
-                                kind = EmbedKind.WIKI,
-                                isOwnLine = true
+                        AttachmentView(
+                            Embed(
+                                0..0,
+                                TARGET,
+                                EmbedKind.WIKI,
+                                true
                             ),
-                            kind = AttachmentKind.NOTE,
-                            path = PATH,
+                            AttachmentKind.NOTE,
+                            PATH,
                             noteText = TEXT
                         ),
-                        onIntent = { intents += it }
+                        { intents += it }
                     )
                 }
             }.use { scene ->
-                scene.render(nanoTime = 0L)
-                scene.sendPointerEvent(eventType = PointerEventType.Press, position = TITLE)
-                scene.sendPointerEvent(eventType = PointerEventType.Release, position = TITLE)
-                scene.render(nanoTime = FRAME_NANOS)
+                scene.render(0L)
+                scene.sendPointerEvent(PointerEventType.Press, TITLE)
+                scene.sendPointerEvent(PointerEventType.Release, TITLE)
+                scene.render(FRAME_NANOS)
             }
         }
 
         assertEquals(
-            expected = listOf<EditorIntent>(
+            listOf<EditorIntent>(
                 EditorIntent.OnLinkClick(
-                    link = ReadLink.Note(target = "Editor/Shopping basics", kind = LinkKind.WIKI)
+                    ReadLink.Note("Editor/Shopping basics", LinkKind.WIKI)
                 )
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -72,7 +72,7 @@ class EmbeddedNoteScreenTest {
         private const val TEXT = "## Dairy\n\n- Fresh cheese"
         private const val WINDOW_HEIGHT = 300
         private const val WINDOW_WIDTH = 600
-        private val PATH = RelativePath(value = "Editor/Shopping basics.md")
-        private val TITLE = Offset(x = 60f, y = 21f)
+        private val PATH = RelativePath("Editor/Shopping basics.md")
+        private val TITLE = Offset(60f, 21f)
     }
 }

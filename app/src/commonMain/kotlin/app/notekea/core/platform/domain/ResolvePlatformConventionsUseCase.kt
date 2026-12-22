@@ -6,29 +6,29 @@ package app.notekea.core.platform.domain
  * folder and the per-user application data directory, honoring `APPDATA` and `XDG_DATA_HOME` when they are set.
  */
 class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnvironment) {
-    private val macosNamePattern = Regex(pattern = MACOS_NAME_MARKERS)
+    private val macosNamePattern = Regex(MACOS_NAME_MARKERS)
 
     operator fun invoke(): PlatformConventions = conventionsFor(
-        operatingSystem = detectOperatingSystem(name = systemEnvironment.operatingSystemName)
+        detectOperatingSystem(systemEnvironment.operatingSystemName)
     )
 
     /** The shortcuts and conventions of [operatingSystem]: most shortcuts use its primary modifier (Cmd or Ctrl). */
     private fun conventionsFor(operatingSystem: OperatingSystem): PlatformConventions {
-        val primaryModifier = primaryModifierFor(operatingSystem = operatingSystem)
+        val primaryModifier = primaryModifierFor(operatingSystem)
 
         val primary = { key: ShortcutKey, extra: ShortcutModifier? ->
             shortcut(key, primaryModifier, extra)
         }
 
         return PlatformConventions(
-            operatingSystem = operatingSystem,
-            primaryModifier = primaryModifier,
-            openFolderShortcut = primary(ShortcutKey.O, null),
+            operatingSystem,
+            primaryModifier,
+            primary(ShortcutKey.O, null),
             newNoteShortcut = primary(ShortcutKey.N, null),
-            quitShortcut = quitShortcutFor(operatingSystem = operatingSystem),
-            renameShortcut = renameShortcutFor(operatingSystem = operatingSystem),
-            openSelectedShortcut = openSelectedShortcutFor(operatingSystem = operatingSystem),
-            deleteShortcut = deleteShortcutFor(operatingSystem = operatingSystem),
+            quitShortcut = quitShortcutFor(operatingSystem),
+            renameShortcut = renameShortcutFor(operatingSystem),
+            openSelectedShortcut = openSelectedShortcutFor(operatingSystem),
+            deleteShortcut = deleteShortcutFor(operatingSystem),
             toggleSidebarShortcut = primary(ShortcutKey.BACKSLASH, null),
             saveShortcut = primary(ShortcutKey.S, null),
             findShortcut = primary(ShortcutKey.F, null),
@@ -49,16 +49,16 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
             nextDayShortcut = primary(ShortcutKey.RIGHT, ShortcutModifier.ALT),
             closeTabShortcut = primary(ShortcutKey.W, null),
             closeWindowShortcut = primary(ShortcutKey.W, ShortcutModifier.SHIFT),
-            nextTabShortcut = controlTab(extra = null),
-            previousTabShortcut = controlTab(extra = ShortcutModifier.SHIFT),
+            nextTabShortcut = controlTab(null),
+            previousTabShortcut = controlTab(ShortcutModifier.SHIFT),
             splitRightShortcut = primary(ShortcutKey.D, ShortcutModifier.SHIFT),
             templateShortcut = primary(ShortcutKey.T, null),
             bookmarkShortcut = primary(ShortcutKey.B, ShortcutModifier.SHIFT),
             goToTabShortcuts = DIGITS.map { primary(it, null) },
-            dialogButtonOrder = dialogButtonOrderFor(operatingSystem = operatingSystem),
-            appDataDirectory = appDataDirectoryFor(operatingSystem = operatingSystem),
+            dialogButtonOrder = dialogButtonOrderFor(operatingSystem),
+            appDataDirectory = appDataDirectoryFor(operatingSystem),
             homeDirectory = systemEnvironment.userHome,
-            alternateDeleteShortcut = alternateDeleteShortcutFor(operatingSystem = operatingSystem)
+            alternateDeleteShortcut = alternateDeleteShortcutFor(operatingSystem)
         )
     }
 
@@ -75,125 +75,118 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
         modifier: ShortcutModifier,
         extra: ShortcutModifier?
     ): Shortcut = Shortcut(
-        key = key,
-        modifiers = setOfNotNull(modifier, extra)
+        key,
+        setOfNotNull(modifier, extra)
     )
 
-    private fun appDataDirectoryFor(operatingSystem: OperatingSystem): String =
-        when (operatingSystem) {
-            OperatingSystem.LINUX -> {
-                linuxAppDataDirectory()
-            }
-
-            OperatingSystem.MACOS -> {
-                joinUnixPath(
-                    systemEnvironment.userHome,
-                    MACOS_APPLICATION_SUPPORT,
-                    APP_DATA_FOLDER
-                )
-            }
-
-            OperatingSystem.WINDOWS -> {
-                windowsAppDataDirectory()
-            }
+    private fun appDataDirectoryFor(operatingSystem: OperatingSystem): String = when (operatingSystem) {
+        OperatingSystem.LINUX -> {
+            linuxAppDataDirectory()
         }
 
-    private fun deleteShortcutFor(operatingSystem: OperatingSystem): Shortcut =
-        when (operatingSystem) {
-            OperatingSystem.MACOS -> {
-                Shortcut(key = ShortcutKey.BACKSPACE, modifiers = setOf(ShortcutModifier.COMMAND))
-            }
-
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
-                Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet())
-            }
+        OperatingSystem.MACOS -> {
+            joinUnixPath(
+                systemEnvironment.userHome,
+                MACOS_APPLICATION_SUPPORT,
+                APP_DATA_FOLDER
+            )
         }
+
+        OperatingSystem.WINDOWS -> {
+            windowsAppDataDirectory()
+        }
+    }
+
+    private fun deleteShortcutFor(operatingSystem: OperatingSystem): Shortcut = when (operatingSystem) {
+        OperatingSystem.MACOS -> {
+            Shortcut(ShortcutKey.BACKSPACE, setOf(ShortcutModifier.COMMAND))
+        }
+
+        OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+            Shortcut(ShortcutKey.DELETE, emptySet())
+        }
+    }
 
     private fun alternateDeleteShortcutFor(operatingSystem: OperatingSystem): Shortcut? = Shortcut(
         key = ShortcutKey.BACKSPACE,
         modifiers = emptySet()
-    )
-        .takeIf { operatingSystem == OperatingSystem.MACOS }
+    ).takeIf { operatingSystem == OperatingSystem.MACOS }
 
     private fun detectOperatingSystem(name: String): OperatingSystem {
         val normalizedName = name.trim().lowercase()
 
         return when {
-            normalizedName.startsWith(prefix = WINDOWS_NAME_PREFIX) -> OperatingSystem.WINDOWS
-            macosNamePattern.containsMatchIn(input = normalizedName) -> OperatingSystem.MACOS
+            normalizedName.startsWith(WINDOWS_NAME_PREFIX) -> OperatingSystem.WINDOWS
+            macosNamePattern.containsMatchIn(normalizedName) -> OperatingSystem.MACOS
             else -> OperatingSystem.LINUX
         }
     }
 
-    private fun dialogButtonOrderFor(operatingSystem: OperatingSystem): DialogButtonOrder =
-        when (operatingSystem) {
-            OperatingSystem.WINDOWS -> DialogButtonOrder.PRIMARY_THEN_CANCEL
-            OperatingSystem.LINUX, OperatingSystem.MACOS -> DialogButtonOrder.CANCEL_THEN_PRIMARY
-        }
+    private fun dialogButtonOrderFor(operatingSystem: OperatingSystem): DialogButtonOrder = when (operatingSystem) {
+        OperatingSystem.WINDOWS -> DialogButtonOrder.PRIMARY_THEN_CANCEL
+        OperatingSystem.LINUX, OperatingSystem.MACOS -> DialogButtonOrder.CANCEL_THEN_PRIMARY
+    }
 
     private fun joinUnixPath(vararg segments: String): String = segments
-        .joinToString(separator = UNIX_SEPARATOR) { it.removeSuffix(suffix = UNIX_SEPARATOR) }
+        .joinToString(UNIX_SEPARATOR) { it.removeSuffix(UNIX_SEPARATOR) }
 
     private fun joinWindowsPath(vararg segments: String): String = segments
-        .joinToString(separator = WINDOWS_SEPARATOR) { it.removeSuffix(suffix = WINDOWS_SEPARATOR) }
+        .joinToString(WINDOWS_SEPARATOR) { it.removeSuffix(WINDOWS_SEPARATOR) }
 
     private fun linuxAppDataDirectory(): String {
-        val dataHome = nonBlankVariable(name = XDG_DATA_HOME_VARIABLE)
+        val dataHome = nonBlankVariable(XDG_DATA_HOME_VARIABLE)
             ?: joinUnixPath(systemEnvironment.userHome, LINUX_DEFAULT_DATA_HOME)
 
         return joinUnixPath(dataHome, LINUX_APP_DATA_FOLDER)
     }
 
-    private fun nonBlankVariable(name: String): String? = systemEnvironment.environmentVariable(
-        name = name
-    )?.takeIf { it.isNotBlank() }
+    private fun nonBlankVariable(name: String): String? = systemEnvironment
+        .environmentVariable(
+            name
+        )?.takeIf { it.isNotBlank() }
 
-    private fun primaryModifierFor(operatingSystem: OperatingSystem): ShortcutModifier =
-        when (operatingSystem) {
-            OperatingSystem.MACOS -> ShortcutModifier.COMMAND
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> ShortcutModifier.CONTROL
+    private fun primaryModifierFor(operatingSystem: OperatingSystem): ShortcutModifier = when (operatingSystem) {
+        OperatingSystem.MACOS -> ShortcutModifier.COMMAND
+        OperatingSystem.LINUX, OperatingSystem.WINDOWS -> ShortcutModifier.CONTROL
+    }
+
+    private fun quitShortcutFor(operatingSystem: OperatingSystem): Shortcut = when (operatingSystem) {
+        OperatingSystem.LINUX -> {
+            Shortcut(ShortcutKey.Q, setOf(ShortcutModifier.CONTROL))
         }
 
-    private fun quitShortcutFor(operatingSystem: OperatingSystem): Shortcut =
-        when (operatingSystem) {
-            OperatingSystem.LINUX -> {
-                Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.CONTROL))
-            }
-
-            OperatingSystem.MACOS -> {
-                Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.COMMAND))
-            }
-
-            OperatingSystem.WINDOWS -> {
-                Shortcut(key = ShortcutKey.F4, modifiers = setOf(ShortcutModifier.ALT))
-            }
+        OperatingSystem.MACOS -> {
+            Shortcut(ShortcutKey.Q, setOf(ShortcutModifier.COMMAND))
         }
+
+        OperatingSystem.WINDOWS -> {
+            Shortcut(ShortcutKey.F4, setOf(ShortcutModifier.ALT))
+        }
+    }
 
     // Finder renames with Enter and opens with Cmd+Down; File Explorer and Linux file managers open with Enter.
-    private fun openSelectedShortcutFor(operatingSystem: OperatingSystem): Shortcut =
-        when (operatingSystem) {
-            OperatingSystem.MACOS -> {
-                Shortcut(key = ShortcutKey.DOWN, modifiers = setOf(ShortcutModifier.COMMAND))
-            }
-
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
-                Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet())
-            }
+    private fun openSelectedShortcutFor(operatingSystem: OperatingSystem): Shortcut = when (operatingSystem) {
+        OperatingSystem.MACOS -> {
+            Shortcut(ShortcutKey.DOWN, setOf(ShortcutModifier.COMMAND))
         }
 
-    private fun renameShortcutFor(operatingSystem: OperatingSystem): Shortcut =
-        when (operatingSystem) {
-            OperatingSystem.MACOS -> {
-                Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet())
-            }
-
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
-                Shortcut(key = ShortcutKey.F2, modifiers = emptySet())
-            }
+        OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+            Shortcut(ShortcutKey.ENTER, emptySet())
         }
+    }
+
+    private fun renameShortcutFor(operatingSystem: OperatingSystem): Shortcut = when (operatingSystem) {
+        OperatingSystem.MACOS -> {
+            Shortcut(ShortcutKey.ENTER, emptySet())
+        }
+
+        OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+            Shortcut(ShortcutKey.F2, emptySet())
+        }
+    }
 
     private fun windowsAppDataDirectory(): String {
-        val appData = nonBlankVariable(name = WINDOWS_APP_DATA_VARIABLE)
+        val appData = nonBlankVariable(WINDOWS_APP_DATA_VARIABLE)
             ?: joinWindowsPath(systemEnvironment.userHome, WINDOWS_DEFAULT_APP_DATA)
 
         return joinWindowsPath(appData, APP_DATA_FOLDER)
@@ -202,7 +195,7 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
     companion object {
         // Mod+1 to Mod+9 go to tabs; Mod+0 resets the zoom.
         private val DIGITS = ShortcutKey.entries.filter {
-            it.name.startsWith(prefix = DIGIT_PREFIX) &&
+            it.name.startsWith(DIGIT_PREFIX) &&
                 it != ShortcutKey.DIGIT_0
         }
         private const val DIGIT_PREFIX = "DIGIT_"

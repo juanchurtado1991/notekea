@@ -15,24 +15,24 @@ class SettingsRecentVaultsStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : RecentVaultsStore {
-    override suspend fun read(): List<RecentVault> = withContext(context = dispatchers.io) {
+    override suspend fun read(): List<RecentVault> = withContext(dispatchers.io) {
         (
-            0 until settings.getInt(key = COUNT_KEY, defaultValue = 0)
-            ).mapNotNull { readEntry(index = it) }
+            0 until settings.getInt(COUNT_KEY, 0)
+        ).mapNotNull { readEntry(it) }
     }
 
     override suspend fun write(recentVaults: List<RecentVault>) = withContext(
-        context = dispatchers.io
+        dispatchers.io
     ) {
-        val previousCount = settings.getInt(key = COUNT_KEY, defaultValue = 0)
+        val previousCount = settings.getInt(COUNT_KEY, 0)
 
-        (recentVaults.size until previousCount).forEach { removeEntry(index = it) }
+        (recentVaults.size until previousCount).forEach { removeEntry(it) }
 
         recentVaults.forEachIndexed { index, recentVault ->
-            writeEntry(index = index, recentVault = recentVault)
+            writeEntry(index, recentVault)
         }
 
-        settings.putInt(key = COUNT_KEY, value = recentVaults.size)
+        settings.putInt(COUNT_KEY, recentVaults.size)
     }
 
     private fun openedAtKey(index: Int): String = KEY_PREFIX + index + OPENED_AT_SUFFIX
@@ -40,26 +40,26 @@ class SettingsRecentVaultsStore(
     private fun pathKey(index: Int): String = KEY_PREFIX + index + PATH_SUFFIX
 
     private fun readEntry(index: Int): RecentVault? {
-        val path = settings.getStringOrNull(key = pathKey(index = index)) ?: return null
-        val openedAtMillis = settings.getLongOrNull(key = openedAtKey(index = index)) ?: 0L
+        val path = settings.getStringOrNull(pathKey(index)) ?: return null
+        val openedAtMillis = settings.getLongOrNull(openedAtKey(index)) ?: 0L
 
         return RecentVault(
-            path = path,
-            lastOpenedAt = Instant.fromEpochMilliseconds(epochMilliseconds = openedAtMillis)
+            path,
+            Instant.fromEpochMilliseconds(openedAtMillis)
         )
     }
 
     private fun removeEntry(index: Int) {
-        settings.remove(key = pathKey(index = index))
-        settings.remove(key = openedAtKey(index = index))
+        settings.remove(pathKey(index))
+        settings.remove(openedAtKey(index))
     }
 
     private fun writeEntry(index: Int, recentVault: RecentVault) {
-        settings.putString(key = pathKey(index = index), value = recentVault.path)
+        settings.putString(pathKey(index), recentVault.path)
 
         settings.putLong(
-            key = openedAtKey(index = index),
-            value = recentVault.lastOpenedAt.toEpochMilliseconds()
+            openedAtKey(index),
+            recentVault.lastOpenedAt.toEpochMilliseconds()
         )
     }
 

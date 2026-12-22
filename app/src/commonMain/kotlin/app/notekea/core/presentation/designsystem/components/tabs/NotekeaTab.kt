@@ -32,22 +32,22 @@ fun NotekeaTab(
     badgeCount: Int? = null
 ) {
     Tab(
-        selected = selected,
-        onClick = onClick,
-        modifier = modifier.focusBorder(
-            color = MaterialTheme.colorScheme.primary,
-            shape = MaterialTheme.shapes.small
+        selected,
+        onClick,
+        modifier.focusBorder(
+            MaterialTheme.colorScheme.primary,
+            MaterialTheme.shapes.small
         ),
         selectedContentColor = MaterialTheme.colorScheme.primary,
         unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     ) {
         Row(
-            modifier = Modifier.padding(vertical = NotekeaDimensions.SpacingS),
+            Modifier.padding(vertical = NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = text,
-                modifier = Modifier.weight(weight = 1f, fill = false),
+                text,
+                Modifier.weight(1f, false),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -55,12 +55,12 @@ fun NotekeaTab(
 
             badgeCount?.let {
                 Badge(
-                    modifier = Modifier.padding(start = NotekeaDimensions.SpacingXs),
-                    containerColor = MaterialTheme.colorScheme.tertiary,
-                    contentColor = MaterialTheme.colorScheme.onTertiary
+                    Modifier.padding(start = NotekeaDimensions.SpacingXs),
+                    MaterialTheme.colorScheme.tertiary,
+                    MaterialTheme.colorScheme.onTertiary
                 ) {
                     Text(
-                        text = it.toString(),
+                        it.toString(),
                         maxLines = 1,
                         softWrap = false
                     )
@@ -74,13 +74,13 @@ fun NotekeaTab(
 @Composable
 private fun NotekeaTabPreview() {
     NotekeaPreviewThemes {
-        NotekeaTabRow(selectedTabIndex = 0) {
-            NotekeaTab(text = PREVIEW_RELATED, selected = true, onClick = {})
+        NotekeaTabRow(0) {
+            NotekeaTab(PREVIEW_RELATED, true, {})
 
             NotekeaTab(
-                text = PREVIEW_BACKLINKS,
-                selected = false,
-                onClick = {},
+                PREVIEW_BACKLINKS,
+                false,
+                {},
                 badgeCount = PREVIEW_BADGE_COUNT
             )
         }

@@ -11,8 +11,7 @@ import app.notekea.core.notes.domain.RelativePath
  * without a word about where.
  */
 object NewNotePlace {
-    private val PLACED =
-        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
+    private val PLACED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
 
     /**
      * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together, so
@@ -24,7 +23,10 @@ object NewNotePlace {
     }
 
     /** The folder [step]'s note will be created in. */
-    fun of(step: ActionStep): RelativePath = step.content.firstOrNull()?.path?.parent
+    fun of(step: ActionStep): RelativePath = step.content
+        .firstOrNull()
+        ?.path
+        ?.parent
         ?: step.folder
         ?: RelativePath.ROOT
 
@@ -35,8 +37,8 @@ object NewNotePlace {
     fun placed(step: ActionStep, folder: RelativePath): ActionStep = step.copy(
         folder = folder,
         content = step.content.map { draft ->
-            indexIn(step = step, draft = draft, folder = folder)
-                ?: draft.copy(path = folder.child(name = draft.path.name))
+            indexIn(step, draft, folder)
+                ?: draft.copy(folder.child(draft.path.name))
         }
     )
 
@@ -53,8 +55,8 @@ object NewNotePlace {
         if (!isIndex || folder.isRoot) return null
 
         return NoteDraft(
-            path = folder.child(name = folder.name + RelativePath.MARKDOWN_EXTENSION),
-            text = retitled(text = draft.text, old = old.name, new = folder.name)
+            folder.child(folder.name + RelativePath.MARKDOWN_EXTENSION),
+            retitled(draft.text, old.name, folder.name)
         )
     }
 
@@ -72,8 +74,8 @@ object NewNotePlace {
 
         if (at < 0) return text
         val title = MarkdownSyntax.HEADING_MARK + " " + new
-        val retitled = lines.take(n = at) + title + lines.drop(n = at + 1)
-        return retitled.joinToString(separator = LINE_BREAK)
+        val retitled = lines.take(n = at) + title + lines.drop(at + 1)
+        return retitled.joinToString(LINE_BREAK)
     }
 
     private const val LINE_BREAK = "\n"
@@ -99,6 +101,6 @@ object NewNotePlace {
             }
         }
 
-        return listOf(RelativePath.ROOT) + folders.map { RelativePath(value = it) }
+        return listOf(RelativePath.ROOT) + folders.map { RelativePath(it) }
     }
 }

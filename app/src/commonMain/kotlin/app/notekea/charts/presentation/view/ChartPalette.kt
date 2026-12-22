@@ -117,8 +117,8 @@ private fun Modifier.draggedOut(
         }
 
         detectDragGestures(
-            onDragStart = { drag.at = drag.origin + it },
-            onDrag = { change, amount -> moved(change = change, amount = amount) },
+            { drag.at = drag.origin + it },
+            onDrag = { change, amount -> moved(change, amount) },
             onDragEnd = { onDrag()(shape, null) },
             onDragCancel = { onDrag()(shape, null) }
         )
@@ -135,13 +135,13 @@ internal fun ChartPalette(
     modifier: Modifier = Modifier
 ) {
     NotekeaFloatingBar(
-        groups = SHAPE_GROUPS.map { group ->
+        SHAPE_GROUPS.map { group ->
             {
-                group.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) }
+                group.forEach { ShapeButton(it, onShape, onDrag) }
             }
         },
-        modifier = modifier,
-        isVertical = true
+        modifier,
+        true
     )
 }
 
@@ -152,9 +152,9 @@ private fun ShapeButton(
     onDrag: (ChartShape, Offset?) -> Unit
 ) {
     val corner = MaterialTheme.shapes.small
-    val label = stringResource(resource = shapeLabelOf(shape = shape))
+    val label = stringResource(shapeLabelOf(shape))
     val drag = remember { PaletteDrag() }
-    val dragging by rememberUpdatedState(newValue = onDrag)
+    val dragging by rememberUpdatedState(onDrag)
 
     val button = Modifier
         .size(size = NotekeaDimensions.ControlHeight)
@@ -165,10 +165,9 @@ private fun ShapeButton(
             shape = shape,
             drag = drag,
             onDrag = { dragging }
-        )
-        .semantics { contentDescription = label }
+        ).semantics { contentDescription = label }
 
-    NotekeaTooltip(label = label, isBeside = true) { ShapeGlyph(shape = shape, modifier = button) }
+    NotekeaTooltip(label, isBeside = true) { ShapeGlyph(shape, button) }
 }
 
 // The shape drawn as it shows on the chart, or its icon.
@@ -178,35 +177,35 @@ private fun ShapeGlyph(shape: ChartShape, modifier: Modifier) {
     val icon = ICONS[shape]
 
     if (icon != null) {
-        Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Icon(imageVector = icon, contentDescription = null, tint = color)
+        Box(modifier, Alignment.Center) {
+            Icon(icon, null, tint = color)
         }
 
         return
     }
 
-    Canvas(modifier = modifier) {
+    Canvas(modifier) {
         val side = SHAPE_DP.dp.toPx()
         val isFlat = shape !in SQUARE
         val height = if (isFlat) side * FLAT else side
 
         val topLeft = Offset(
-            x = (size.width - side) / 2,
-            y = (size.height - height) / 2
+            (size.width - side) / 2,
+            (size.height - height) / 2
         )
 
         val outline = outlineOf(
-            shape = shape,
-            topLeft = topLeft,
-            size = Size(width = side, height = height)
+            shape,
+            topLeft,
+            Size(side, height)
         )
 
-        drawPath(path = outline, color = color, style = Stroke(width = 1.5f))
+        drawPath(outline, color, style = Stroke(1.5f))
     }
 }
 
 @Preview
 @Composable
 private fun ChartPalettePreview() {
-    NotekeaPreviewThemes { ChartPalette(onShape = {}, onDrag = { _, _ -> }) }
+    NotekeaPreviewThemes { ChartPalette({}, { _, _ -> }) }
 }

@@ -15,13 +15,13 @@ import app.notekea.core.presentation.requestFocusWhenLaidOut
 class OutlineFocus {
     val requester = FocusRequester()
 
-    var opens by mutableIntStateOf(value = 0)
+    var opens by mutableIntStateOf(0)
         private set
 
     /** Opens the outline's card, then gives its list the keyboard once it is laid out. */
     suspend fun focus() {
         opens++
-        requester.requestFocusWhenLaidOut(frames = FOCUS_FRAMES)
+        requester.requestFocusWhenLaidOut(FOCUS_FRAMES)
     }
 
     private companion object {

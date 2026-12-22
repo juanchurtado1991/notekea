@@ -54,7 +54,7 @@ class EditorToolbarTest {
     @Test
     fun `buttons format, link to a note and insert template ask to choose one, Source and the tabs switch modes`() {
         val intents = clickAll(
-            positions = listOf(
+            listOf(
                 BOLD,
                 NOTE_LINK,
                 CHECKLIST,
@@ -65,38 +65,38 @@ class EditorToolbarTest {
         )
 
         assertEquals(
-            expected = listOf(
-                EditorIntent.OnFormat(action = FormatAction.Bold(placeholder = "bold text")),
+            listOf(
+                EditorIntent.OnFormat(FormatAction.Bold("bold text")),
                 EditorIntent.OnNoteLinkRequest,
-                EditorIntent.OnFormat(action = FormatAction.Checklist(placeholder = "To do")),
+                EditorIntent.OnFormat(FormatAction.Checklist("To do")),
                 EditorIntent.OnTemplateRequest,
                 EditorIntent.OnSourceModeToggle,
                 EditorIntent.OnFindOpen
             ),
-            actual = intents
+            intents
         )
     }
 
     @Test
     fun `code block writes the chosen language, and the table picked on the grid has that size`() {
         val intents = clickAll(
-            positions = listOf(MORE, CODE_BLOCK, KOTLIN, MORE, TABLE_ROW, FOUR_BY_THREE)
+            listOf(MORE, CODE_BLOCK, KOTLIN, MORE, TABLE_ROW, FOUR_BY_THREE)
         )
 
         assertEquals(
-            expected = listOf<EditorIntent>(
+            listOf<EditorIntent>(
                 EditorIntent.OnPieceAdd(
-                    content = PieceContent.Code(language = "kotlin", text = "")
+                    PieceContent.Code("kotlin", "")
                 ),
                 EditorIntent.OnFormat(
-                    action = FormatAction.Table(
-                        columnNames = listOf("Column 1", "Column 2", "Column 3", "Column 4"),
-                        rows = 3,
-                        cellText = "Text"
+                    FormatAction.Table(
+                        listOf("Column 1", "Column 2", "Column 3", "Column 4"),
+                        3,
+                        "Text"
                     )
                 )
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -105,21 +105,21 @@ class EditorToolbarTest {
         val rows = listOf("Strikethrough", "Highlight", "Inline code", "Query", "Embed a note")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 EditorIntent.OnFormat(
-                    action = FormatAction.Strikethrough(placeholder = "crossed out text")
+                    FormatAction.Strikethrough("crossed out text")
                 ),
                 EditorIntent.OnFormat(
-                    action = FormatAction.Highlight(placeholder = "highlighted text")
+                    FormatAction.Highlight("highlighted text")
                 ),
-                EditorIntent.OnFormat(action = FormatAction.InlineCode(placeholder = "code")),
+                EditorIntent.OnFormat(FormatAction.InlineCode("code")),
                 EditorIntent.OnPieceAdd(
-                    content = PieceContent.Query(text = FormatActions.QUERY_TEXT)
+                    PieceContent.Query(FormatActions.QUERY_TEXT)
                 ),
                 EditorIntent.OnNoteEmbedRequest
             ),
-            actual = clickAll(
-                positions = rows.flatMap { listOf(MORE, ToolbarSpot.Row(text = it)) }
+            clickAll(
+                rows.flatMap { listOf(MORE, ToolbarSpot.Row(it)) }
             )
         )
     }
@@ -127,7 +127,7 @@ class EditorToolbarTest {
     @Test
     fun `menus write a heading and a folded callout of the chosen type, and tag asks for the tag picker`() {
         val intents = clickAll(
-            positions = listOf(
+            listOf(
                 HEADING,
                 MEDIUM_HEADING,
                 TAG,
@@ -139,21 +139,21 @@ class EditorToolbarTest {
         )
 
         assertEquals(
-            expected = listOf<EditorIntent>(
+            listOf<EditorIntent>(
                 EditorIntent.OnFormat(
-                    action = FormatAction.Heading(level = 2, placeholder = "Heading")
+                    FormatAction.Heading(2, "Heading")
                 ),
                 EditorIntent.OnTagRequest,
                 EditorIntent.OnFormat(
-                    action = FormatAction.Callout(
-                        type = "tip",
-                        title = "Tip",
-                        placeholder = "Write here",
-                        isFolded = true
+                    FormatAction.Callout(
+                        "tip",
+                        "Tip",
+                        "Write here",
+                        true
                     )
                 )
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -162,27 +162,27 @@ class EditorToolbarTest {
         val intents = mutableListOf<EditorIntent>()
 
         scene(
-            intents = intents
+            intents
         ) { scene ->
-            click(scene = scene, position = TEXT)
+            click(scene, TEXT)
 
             listOf(Key.B, Key.I, Key.K).forEach { key ->
-                scene.sendKeyEvent(event = ctrlKeyDown(key = key))
+                scene.sendKeyEvent(ctrlKeyDown(key))
             }
 
             scene.sendKeyEvent(
-                event = ctrlKeyDown(key = Key.K, isShiftPressed = true)
+                ctrlKeyDown(Key.K, true)
             )
         }
 
         assertEquals(
-            expected = listOf(
-                EditorIntent.OnFormat(action = FormatAction.Bold(placeholder = "bold text")),
-                EditorIntent.OnFormat(action = FormatAction.Italic(placeholder = "italic text")),
+            listOf(
+                EditorIntent.OnFormat(FormatAction.Bold("bold text")),
+                EditorIntent.OnFormat(FormatAction.Italic("italic text")),
                 EditorIntent.OnNoteLinkRequest,
-                EditorIntent.OnPieceAdd(content = FormatActions.NEW_WEB_LINK)
+                EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK)
             ),
-            actual = intents.filterNot { it == EditorIntent.OnFocusLost }
+            intents.filterNot { it == EditorIntent.OnFocusLost }
         )
     }
 
@@ -191,70 +191,70 @@ class EditorToolbarTest {
         val intents = mutableListOf<EditorIntent>()
 
         scene(
-            intents = intents
+            intents
         ) { scene ->
             scene.sendPointerEvent(
-                eventType = PointerEventType.Scroll,
-                position = TEXT,
-                scrollDelta = Offset(x = 0f, y = SCROLL_TICKS)
+                PointerEventType.Scroll,
+                TEXT,
+                Offset(0f, SCROLL_TICKS)
             )
 
-            settle(scene = scene)
+            settle(scene)
 
             click(
-                scene = scene,
-                position = BOLD_SPOT.copy(y = STUCK_BUTTON_Y)
+                scene,
+                BOLD_SPOT.copy(y = STUCK_BUTTON_Y)
             )
         }
 
         assertEquals(
-            expected = listOf<EditorIntent>(
-                EditorIntent.OnFormat(action = FormatAction.Bold(placeholder = "bold text"))
+            listOf<EditorIntent>(
+                EditorIntent.OnFormat(FormatAction.Bold("bold text"))
             ),
-            actual = intents
+            intents
         )
     }
 
     @Test
     fun `mouse-selected lines stay selected for a button, a menu and Source, which leave the keyboard in the text`() {
         val intents = mutableListOf<EditorIntent>()
-        val buffer = TextFieldState(initialText = BODY)
+        val buffer = TextFieldState(BODY)
         val selections = mutableListOf<String>()
 
-        scene(intents = intents, buffer = buffer) { scene ->
+        scene(intents, buffer) { scene ->
             drag(
-                scene = scene,
-                from = TEXT.copy(x = TEXT_LEFT),
-                to = THIRD_STEP
+                scene,
+                TEXT.copy(TEXT_LEFT),
+                THIRD_STEP
             )
 
-            click(scene = scene, spot = CHECKLIST)
+            click(scene, CHECKLIST)
 
-            selections += buffer.text.substring(range = buffer.selection.min..<buffer.selection.max)
+            selections += buffer.text.substring(buffer.selection.min..<buffer.selection.max)
 
-            click(scene = scene, spot = MORE)
+            click(scene, MORE)
 
-            selections += buffer.text.substring(range = buffer.selection.min..<buffer.selection.max)
+            selections += buffer.text.substring(buffer.selection.min..<buffer.selection.max)
 
-            click(scene = scene, spot = TOOLBAR_GAP)
+            click(scene, TOOLBAR_GAP)
 
-            click(scene = scene, spot = SOURCE)
+            click(scene, SOURCE)
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Step 1 of the recipe.\nStep 2 of the recipe.\nStep ",
                 "Step 1 of the recipe.\nStep 2 of the recipe.\nStep "
             ),
-            actual = selections
+            selections
         )
 
         assertEquals(
-            expected = listOf<EditorIntent>(
-                EditorIntent.OnFormat(action = FormatAction.Checklist(placeholder = "To do")),
+            listOf<EditorIntent>(
+                EditorIntent.OnFormat(FormatAction.Checklist("To do")),
                 EditorIntent.OnSourceModeToggle
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -263,17 +263,17 @@ class EditorToolbarTest {
         val intents = mutableListOf<EditorIntent>()
 
         scene(
-            intents = intents
+            intents
         ) { scene ->
-            click(scene = scene, position = THIRD_STEP)
-            click(scene = scene, position = BOLD_SPOT)
+            click(scene, THIRD_STEP)
+            click(scene, BOLD_SPOT)
         }
 
         assertEquals(
-            expected = listOf<EditorIntent>(
-                EditorIntent.OnFormat(action = FormatAction.Bold(placeholder = "bold text"))
+            listOf<EditorIntent>(
+                EditorIntent.OnFormat(FormatAction.Bold("bold text"))
             ),
-            actual = intents
+            intents
         )
     }
 
@@ -282,50 +282,50 @@ class EditorToolbarTest {
         val intents = mutableListOf<EditorIntent>()
 
         scene(
-            intents = intents,
-            buffer = TextFieldState(initialText = "# Ingredients\n\n- Flour\n- Salt")
+            intents,
+            TextFieldState("# Ingredients\n\n- Flour\n- Salt")
         ) { scene ->
             click(
-                scene = scene,
-                position = TEXT.copy(x = LINE_END_X)
+                scene,
+                TEXT.copy(LINE_END_X)
             )
 
-            listOf(Key.Enter, Key.Tab).forEach { scene.sendKeyEvent(event = keyDown(key = it)) }
+            listOf(Key.Enter, Key.Tab).forEach { scene.sendKeyEvent(keyDown(it)) }
 
             scene.sendKeyEvent(
-                event = keyDown(key = Key.Tab, isShiftPressed = true)
+                keyDown(Key.Tab, true)
             )
 
-            scene.sendKeyEvent(event = keyDown(key = Key.Backspace))
+            scene.sendKeyEvent(keyDown(Key.Backspace))
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 ListAction.NEW_ITEM,
                 ListAction.INDENT,
                 ListAction.OUTDENT
-            ).map<ListAction, EditorIntent> { EditorIntent.OnListKey(action = it) },
-            actual = intents
+            ).map<ListAction, EditorIntent> { EditorIntent.OnListKey(it) },
+            intents
         )
     }
 
     private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = from)
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = from)
-        settle(scene = scene)
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = to)
-        settle(scene = scene)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = to)
-        settle(scene = scene)
+        scene.sendPointerEvent(PointerEventType.Move, from)
+        scene.sendPointerEvent(PointerEventType.Press, from)
+        settle(scene)
+        scene.sendPointerEvent(PointerEventType.Move, to)
+        settle(scene)
+        scene.sendPointerEvent(PointerEventType.Release, to)
+        settle(scene)
     }
 
     private fun clickAll(positions: List<ToolbarSpot>): List<EditorIntent> {
         val intents = mutableListOf<EditorIntent>()
 
         scene(
-            intents = intents
+            intents
         ) { scene ->
-            positions.forEach { click(scene = scene, spot = it) }
+            positions.forEach { click(scene, it) }
         }
 
         return intents
@@ -333,57 +333,57 @@ class EditorToolbarTest {
 
     private fun scene(
         intents: MutableList<EditorIntent>,
-        buffer: TextFieldState = TextFieldState(initialText = BODY),
+        buffer: TextFieldState = TextFieldState(BODY),
         actions: (ImageComposeScene) -> Unit
     ) {
         UiThread.run {
             ImageComposeScene(
                 width = WINDOW_WIDTH,
                 height = WINDOW_HEIGHT,
-                density = Density(density = DENSITY)
+                density = Density(DENSITY)
             ) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = RelativePath(value = NOTE)),
-                        buffer = buffer,
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = { intents += it }
+                        EditorState(RelativePath(NOTE)),
+                        buffer,
+                        PreviewPlatformConventions.linux,
+                        { intents += it }
                     )
                 }
             }.use { scene ->
-                settle(scene = scene)
+                settle(scene)
                 actions(scene)
             }
         }
 
         // Closing the scene takes the keyboard from the text; only what happened before matters.
         if (intents.lastOrNull() == EditorIntent.OnFocusLost) {
-            intents.removeAt(index = intents.lastIndex)
+            intents.removeAt(intents.lastIndex)
         }
     }
 
     private fun click(scene: ImageComposeScene, spot: ToolbarSpot) {
-        val next = { settle(scene = scene) }
+        val next = { settle(scene) }
 
         when (spot) {
-            is ToolbarSpot.Button -> scene.clickDescription(description = spot.label, frames = next)
-            is ToolbarSpot.Row -> scene.clickText(text = spot.text, frames = next)
-            is ToolbarSpot.At -> click(scene = scene, position = spot.position)
+            is ToolbarSpot.Button -> scene.clickDescription(spot.label, next)
+            is ToolbarSpot.Row -> scene.clickText(spot.text, frames = next)
+            is ToolbarSpot.At -> click(scene, spot.position)
         }
     }
 
     private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
-        settle(scene = scene)
+        scene.sendPointerEvent(PointerEventType.Move, position)
+        scene.sendPointerEvent(PointerEventType.Press, position)
+        scene.sendPointerEvent(PointerEventType.Release, position)
+        settle(scene)
     }
 
     /** Renders frames far enough apart for menus to open and close, which animate. */
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) {
+        repeat(SETTLE_FRAMES) {
             frame += MENU_FRAME_NANOS
-            scene.render(nanoTime = frame)
+            scene.render(frame)
         }
     }
 
@@ -400,8 +400,7 @@ class EditorToolbarTest {
         private const val STUCK_BUTTON_Y = 42f
         private const val WINDOW_HEIGHT = 900
         private const val WINDOW_WIDTH = 1200
-        private val BODY =
-            "# Arepas\n\n" + (1..40).joinToString(separator = "") { "Step $it of the recipe.\n" }
+        private val BODY = "# Arepas\n\n" + (1..40).joinToString("") { "Step $it of the recipe.\n" }
         private const val LINE_END_X = 700f
         private const val TEXT_LEFT = 78f
     }

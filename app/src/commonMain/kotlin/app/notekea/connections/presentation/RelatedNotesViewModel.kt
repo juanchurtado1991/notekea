@@ -19,8 +19,8 @@ class RelatedNotesViewModel(
     private val vaultPath: String,
     private val findRelatedNotes: FindRelatedNotesUseCase
 ) : BaseViewModel<RelatedNotesState, RelatedNotesIntent, Nothing>(
-    initialState = RelatedNotesState()
-) {
+        RelatedNotesState()
+    ) {
     private var text = ""
     private var notes: List<RelativePath> = emptyList()
     private var search: Job? = null
@@ -28,7 +28,7 @@ class RelatedNotesViewModel(
     override fun handleIntent(intent: RelatedNotesIntent) {
         when (intent) {
             is RelatedNotesIntent.OnNoteChange -> {
-                onNoteChange(text = intent.text, note = intent.note)
+                onNoteChange(intent.text, intent.note)
             }
 
             is RelatedNotesIntent.OnNotesChange -> {
@@ -37,7 +37,7 @@ class RelatedNotesViewModel(
 
             is RelatedNotesIntent.OnIndexChange -> {
                 reduce { it.copy(isIndexReady = intent.isReady) }
-                if (intent.isReady) find(after = NOTE_DELAY)
+                if (intent.isReady) find(NOTE_DELAY)
             }
 
             RelatedNotesIntent.OnLinkedToggle -> {
@@ -54,7 +54,7 @@ class RelatedNotesViewModel(
         if (isOtherNote) {
             reduce {
                 RelatedNotesState(
-                    note = note,
+                    note,
                     isIndexReady = it.isIndexReady,
                     isLoading = note != null
                 )
@@ -64,7 +64,7 @@ class RelatedNotesViewModel(
         if (note == null) {
             search?.cancel()
         } else {
-            find(after = if (isOtherNote) NOTE_DELAY else TYPING_DELAY)
+            find(if (isOtherNote) NOTE_DELAY else TYPING_DELAY)
         }
     }
 
@@ -73,14 +73,14 @@ class RelatedNotesViewModel(
         val note = state.value.note ?: return
         search?.cancel()
 
-        search = launchGuarded(onError = ::logUnexpectedError) {
-            delay(duration = after)
+        search = launchGuarded(::logUnexpectedError) {
+            delay(after)
 
             val outcome = findRelatedNotes(
-                vaultPath = vaultPath,
-                note = note,
-                text = text,
-                notes = notes
+                vaultPath,
+                note,
+                text,
+                notes
             )
 
             reduce {
@@ -104,7 +104,7 @@ class RelatedNotesViewModel(
     }
 
     private fun logUnexpectedError(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
+        logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }
         reduce { it.copy(isLoading = false, error = IndexRunError.Index) }
     }
 

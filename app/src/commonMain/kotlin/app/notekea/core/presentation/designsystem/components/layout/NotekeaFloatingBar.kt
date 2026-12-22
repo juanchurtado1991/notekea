@@ -38,7 +38,7 @@ fun NotekeaFloatingBar(
     isVertical: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
-    val corner = RoundedCornerShape(size = NotekeaDimensions.CardRadius)
+    val corner = RoundedCornerShape(NotekeaDimensions.CardRadius)
 
     val surface = modifier
         .shadow(elevation = SHADOW_DP.dp, shape = corner)
@@ -47,30 +47,29 @@ fun NotekeaFloatingBar(
             width = NotekeaDimensions.BorderWidth,
             color = colors.outlineVariant,
             shape = corner
-        )
-        .padding(all = NotekeaDimensions.SpacingXs)
+        ).padding(NotekeaDimensions.SpacingXs)
 
     val tools: @Composable () -> Unit = {
         groups.forEachIndexed { index, group ->
-            if (index > 0) BarDivider(isVertical = isVertical)
+            if (index > 0) BarDivider(isVertical)
             group()
         }
     }
 
     if (isVertical) {
         Column(
-            modifier = surface,
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs / 2),
-            horizontalAlignment = Alignment.CenterHorizontally
+            surface,
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs / 2),
+            Alignment.CenterHorizontally
         ) { tools() }
 
         return
     }
 
     Row(
-        modifier = surface,
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs / 2),
-        verticalAlignment = Alignment.CenterVertically
+        surface,
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs / 2),
+        Alignment.CenterVertically
     ) { tools() }
 }
 
@@ -83,15 +82,15 @@ private fun BarDivider(isVertical: Boolean) {
         Modifier
             .padding(vertical = NotekeaDimensions.SpacingXs)
             .width(width = length)
-            .height(height = NotekeaDimensions.BorderWidth)
+            .height(NotekeaDimensions.BorderWidth)
     } else {
         Modifier
             .padding(horizontal = NotekeaDimensions.SpacingXs)
             .width(width = NotekeaDimensions.BorderWidth)
-            .height(height = length)
+            .height(length)
     }
 
-    Box(modifier = line.background(color = MaterialTheme.colorScheme.outline))
+    Box(line.background(MaterialTheme.colorScheme.outline))
 }
 
 @Preview
@@ -99,16 +98,16 @@ private fun BarDivider(isVertical: Boolean) {
 private fun NotekeaFloatingBarPreview() {
     NotekeaPreviewThemes {
         NotekeaFloatingBar(
-            groups = listOf(
+            listOf(
                 {
-                    NotekeaIconButton(icon = NotekeaIcons.Undo, label = PREVIEW_UNDO, onClick = {})
-                    NotekeaIconButton(icon = NotekeaIcons.Redo, label = PREVIEW_REDO, onClick = {})
+                    NotekeaIconButton(NotekeaIcons.Undo, PREVIEW_UNDO, {})
+                    NotekeaIconButton(NotekeaIcons.Redo, PREVIEW_REDO, {})
                 },
                 {
                     NotekeaIconButton(
-                        icon = NotekeaIcons.Delete,
-                        label = PREVIEW_DELETE,
-                        onClick = {}
+                        NotekeaIcons.Delete,
+                        PREVIEW_DELETE,
+                        {}
                     )
                 }
             )

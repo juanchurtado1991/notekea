@@ -5,5 +5,15 @@ package app.notekea.shell.presentation.tabs
  * its editor, or a path that no longer exists.
  */
 enum class TabKind {
-    NOTE, FILE, FOLDER, GRAPH, QUERY, TASKS, STUDY, CHARTS, CHART, SUGGESTIONS, MISSING
+    NOTE,
+    FILE,
+    FOLDER,
+    GRAPH,
+    QUERY,
+    TASKS,
+    STUDY,
+    CHARTS,
+    CHART,
+    SUGGESTIONS,
+    MISSING
 }

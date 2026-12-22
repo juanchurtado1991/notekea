@@ -10,23 +10,23 @@ class VideoBitrateTest {
         val limit = 100_000_000L
 
         assertEquals(
-            expected = listOf<Any?>(
-                VideoBitrate(videoKbps = 6205, audioKbps = 128, maxHeight = null),
-                VideoBitrate(videoKbps = 1138, audioKbps = 128, maxHeight = 720),
-                VideoBitrate(videoKbps = 147, audioKbps = 64, maxHeight = 480),
+            listOf<Any?>(
+                VideoBitrate(6205, 128, null),
+                VideoBitrate(1138, 128, 720),
+                VideoBitrate(147, 64, 480),
                 "linux-x86_64",
                 "macosx-arm64",
                 "windows-x86_64",
                 null
             ),
-            actual = listOf(
-                VideoBitrate.of(seconds = 120.0, maxBytes = limit),
-                VideoBitrate.of(seconds = 600.0, maxBytes = limit),
-                VideoBitrate.of(seconds = 3600.0, maxBytes = limit),
-                FfmpegTool.of(system = "linux", architecture = "amd64")?.folder,
-                FfmpegTool.of(system = "macosx", architecture = "aarch64")?.folder,
-                FfmpegTool.of(system = "windows", architecture = "amd64")?.folder,
-                FfmpegTool.of(system = "freebsd", architecture = "amd64")
+            listOf(
+                VideoBitrate.of(120.0, limit),
+                VideoBitrate.of(600.0, limit),
+                VideoBitrate.of(3600.0, limit),
+                FfmpegTool.of("linux", "amd64")?.folder,
+                FfmpegTool.of("macosx", "aarch64")?.folder,
+                FfmpegTool.of("windows", "amd64")?.folder,
+                FfmpegTool.of("freebsd", "amd64")
             )
         )
     }

@@ -13,24 +13,24 @@ import kotlin.test.Test
 class GhostSerializerMemoryRunTest {
     @Test
     fun `memory of the Ghost Serializer vault comes back after its notes and the vault close`() =
-        smokeRun(name = RUN, vaults = listOf(VAULT)) { app ->
+        smokeRun(RUN, listOf(VAULT)) { app ->
             openVault(
-                app = app,
-                name = VAULT,
-                shownNote = FIRST_MODULE,
-                timeoutMillis = OPEN_MILLIS
+                app,
+                VAULT,
+                FIRST_MODULE,
+                OPEN_MILLIS
             )
 
             measureVault(
-                app = app,
-                run = RUN,
-                vault = VAULT,
-                notes = NOTES.map {
-                    it to firstLineOf(note = it)
+                app,
+                RUN,
+                VAULT,
+                NOTES.map {
+                    it to firstLineOf(it)
                 },
-                search = SEARCH,
-                openMillis = OPEN_MILLIS,
-                longNote = null
+                SEARCH,
+                OPEN_MILLIS,
+                null
             )
         }
 
@@ -40,9 +40,8 @@ class GhostSerializerMemoryRunTest {
         .first { it.name == "$note.md" }
         .readLines()
         .dropWhile {
-            !it.startsWith(prefix = TITLE)
-        }
-        .drop(n = 1)
+            !it.startsWith(TITLE)
+        }.drop(n = 1)
         .first { it.isNotBlank() }
 
     companion object {
@@ -56,11 +55,26 @@ class GhostSerializerMemoryRunTest {
 
         // Large notes from every module: the parsers, writers, code generation and integrations.
         private val NOTES = listOf(
-            "Ghost", "GhostJsonFlatReader", "GhostJsonStringReader", "GhostJsonReader", "GhostJsonWriter",
-            "GhostJsonStringWriter", "FlatByteArrayWriter", "GhostDoubleFormatter", "PerfectHashFinder",
-            "DeserializeCodeEmitter", "SerializerImportResolver", "BaseDeserializeEmitter", "GhostYamlCursorTraversal",
-            "GhostEiselLemirePowers", "GhostJsonFloatParseHelpers", "GhostJsonValueCaptureScan",
-            "GhostHttpMessageConverter", "ProtoTimestampCodec", "ListSerializer", "GhostSerializerLookup"
+            "Ghost",
+            "GhostJsonFlatReader",
+            "GhostJsonStringReader",
+            "GhostJsonReader",
+            "GhostJsonWriter",
+            "GhostJsonStringWriter",
+            "FlatByteArrayWriter",
+            "GhostDoubleFormatter",
+            "PerfectHashFinder",
+            "DeserializeCodeEmitter",
+            "SerializerImportResolver",
+            "BaseDeserializeEmitter",
+            "GhostYamlCursorTraversal",
+            "GhostEiselLemirePowers",
+            "GhostJsonFloatParseHelpers",
+            "GhostJsonValueCaptureScan",
+            "GhostHttpMessageConverter",
+            "ProtoTimestampCodec",
+            "ListSerializer",
+            "GhostSerializerLookup"
         )
     }
 }

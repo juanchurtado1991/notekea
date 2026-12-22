@@ -7,8 +7,8 @@ object MarkdownBlocks {
     private const val BACKTICK = '`'
     private const val RULE_CHARS = "-*_"
     private const val SETEXT_ONE_CHAR = '='
-    private val SETEXT_UNDERLINE = Regex(pattern = "^ {0,3}(=+|-+)[ \\t]*$")
-    private val HARD_BREAK = Regex(pattern = "(?: {2,}|\\\\)$")
+    private val SETEXT_UNDERLINE = Regex("^ {0,3}(=+|-+)[ \\t]*$")
+    private val HARD_BREAK = Regex("(?: {2,}|\\\\)$")
     private const val LINE_BREAK = "\n"
 
     /** How an embed opens, a wiki one or a Markdown one: `![`. */
@@ -18,17 +18,16 @@ object MarkdownBlocks {
     fun isFenceChar(char: Char): Boolean = char in FENCE_CHARS
 
     /** Whether [text] opens with a fence of backticks. */
-    fun opensFence(text: CharSequence): Boolean = text.startsWith(prefix = MarkdownSyntax.FENCE)
+    fun opensFence(text: CharSequence): Boolean = text.startsWith(MarkdownSyntax.FENCE)
 
     /** Whether [text] may still become a fence of backticks as more is written: "`" and "``" may. */
-    fun mayBecomeFence(text: CharSequence): Boolean = MarkdownSyntax.FENCE.startsWith(prefix = text)
+    fun mayBecomeFence(text: CharSequence): Boolean = MarkdownSyntax.FENCE.startsWith(text)
 
     /** Whether [char] may belong to the end of a fence of backticks, blanks included. */
     fun isFenceEnd(char: Char): Boolean = char == BACKTICK || char.isWhitespace()
 
     /** [text] without the fence of backticks that closes it. */
-    fun withoutClosingFence(text: String): String =
-        text.trimEnd().removeSuffix(suffix = MarkdownSyntax.FENCE).trimEnd()
+    fun withoutClosingFence(text: String): String = text.trimEnd().removeSuffix(MarkdownSyntax.FENCE).trimEnd()
 
     /** [code] in a fenced block, of [language] if named: tildes fence it when it holds a fence of backticks. */
     fun fenced(code: String, language: String = ""): String {
@@ -43,16 +42,14 @@ object MarkdownBlocks {
             .split(LINE_BREAK)
             .mapNotNull {
                 MarkdownSyntax.FENCE_LINE
-                    .find(input = it)
+                    .find(it)
                     ?.groupValues
                     ?.get(index = 1)
-            }
-            .filter {
+            }.filter {
                 it.first() == BACKTICK
-            }
-            .maxOfOrNull { it.length } ?: 0
+            }.maxOfOrNull { it.length } ?: 0
 
-        return BACKTICK.toString().repeat(n = maxOf(MarkdownSyntax.FENCE.length, longest + 1))
+        return BACKTICK.toString().repeat(maxOf(MarkdownSyntax.FENCE.length, longest + 1))
     }
 
     /** Whether [text] may hold a query block: the cheap check before reading its fences. */
@@ -67,7 +64,7 @@ object MarkdownBlocks {
      */
     fun isRule(line: String, isIndentAllowed: Boolean = true): Boolean {
         val isIndented = line.firstOrNull()?.isWhitespace() == true
-        return MarkdownSyntax.RULE_LINE.matches(input = line) && (isIndentAllowed || !isIndented)
+        return MarkdownSyntax.RULE_LINE.matches(line) && (isIndentAllowed || !isIndented)
     }
 
     /** Whether [char] may make a rule: `-`, `*` or `_`. */
@@ -79,7 +76,7 @@ object MarkdownBlocks {
      */
     fun setextLevelOf(line: CharSequence): Int {
         val run = SETEXT_UNDERLINE
-            .matchEntire(input = line)
+            .matchEntire(line)
             ?.groupValues
             ?.get(1) ?: return 0
 
@@ -91,7 +88,7 @@ object MarkdownBlocks {
      * [isTagLineText] false a line of tags is none (`#recipe` over `---`), as notes write their tags over a rule.
      */
     fun isSetextText(line: String, isTagLineText: Boolean = true): Boolean {
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
         val isTagLine = !isTagLineText && marks.isHeadingOrTag
 
         return line.isNotBlank() &&
@@ -100,11 +97,10 @@ object MarkdownBlocks {
     }
 
     /** Whether [line] ends in CommonMark's hard line break: two spaces or more, or a backslash. */
-    fun endsInHardBreak(line: String): Boolean = HARD_BREAK.containsMatchIn(input = line)
+    fun endsInHardBreak(line: String): Boolean = HARD_BREAK.containsMatchIn(line)
 
     /** Whether [text] opens an embed at [startIndex], wiki or Markdown: `![[file]]`, `![alt](path)`. */
-    fun opensEmbed(text: CharSequence, startIndex: Int = 0): Boolean =
-        text.startsWith(prefix = EMBED_OPEN, startIndex = startIndex)
+    fun opensEmbed(text: CharSequence, startIndex: Int = 0): Boolean = text.startsWith(EMBED_OPEN, startIndex)
 
     /** Whether [text] may hold a wiki embed: the cheap check before reading its links. */
     fun mayHoldWikiEmbed(text: CharSequence): Boolean = MarkdownPatterns.WIKI_EMBED_OPEN in text

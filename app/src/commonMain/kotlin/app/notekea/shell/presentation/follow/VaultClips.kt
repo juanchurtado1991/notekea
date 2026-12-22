@@ -47,19 +47,19 @@ internal fun FollowAssistants(
 ) {
     FollowChat(chat, state, viewModels, editors, searchIndex)
 
-    FollowChatVaultChanges(vaultPath = state.vaultPath, viewModels = viewModels)
+    FollowChatVaultChanges(state.vaultPath, viewModels)
 
-    FollowSuggestions(chat = chat, viewModels = viewModels, state = state)
+    FollowSuggestions(chat, viewModels, state)
 
-    ReportLoaded(vaultPath = state.vaultPath, isLoading = state.isLoading)
+    ReportLoaded(state.vaultPath, state.isLoading)
 
-    ReportWebSources(clip = clip)
+    ReportWebSources(clip)
 
     ClipsOf(
-        clip = clip,
-        workspace = viewModels.workspace,
-        buttonOrder = state.platformConventions.dialogButtonOrder,
-        onRewritten = viewModels::noteRewritten
+        clip,
+        viewModels.workspace,
+        state.platformConventions.dialogButtonOrder,
+        viewModels::noteRewritten
     )
 }
 
@@ -77,7 +77,7 @@ private fun ReportWebSources(clip: ClipViewModel) {
     }
 
     DisposableEffect(clip) {
-        sources.updateNow = { updateAll(clip = clip) }
+        sources.updateNow = { updateAll(clip) }
 
         onDispose {
             sources.updateNow = null
@@ -89,7 +89,7 @@ private fun ReportWebSources(clip: ClipViewModel) {
 }
 
 private fun updateAll(clip: ClipViewModel) = clip.onIntent(
-    intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = false)
+    ClipIntent.OnUpdate(WebSourcesFolder.PATH, false)
 )
 
 // The window is told once this vault's first scan ended, and that it is gone when the vault closes.
@@ -122,7 +122,7 @@ internal fun ClipsOf(
         clip.effects.collect { effect ->
             when (effect) {
                 is ClipEffect.Opened -> {
-                    workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = effect.path))
+                    workspace.onIntent(WorkspaceIntent.OnOpen(effect.path))
                 }
 
                 // A note an update rewrote is read again by an editor that has it open, its unsaved edits kept on
@@ -134,9 +134,9 @@ internal fun ClipsOf(
         }
     }
 
-    ClipDialog(state = state, buttonOrder = buttonOrder, onIntent = clip::onIntent)
+    ClipDialog(state, buttonOrder, clip::onIntent)
 
-    ClipUpdateDialog(state = state, onIntent = clip::onIntent)
+    ClipUpdateDialog(state, clip::onIntent)
 }
 
 /**
@@ -151,14 +151,14 @@ internal fun WithVaultLocals(
     viewModels: WorkspaceViewModels,
     content: @Composable () -> Unit
 ) {
-    val update = { path: RelativePath -> clip.onIntent(intent = ClipIntent.OnUpdate(path = path)) }
-    val ask = chatAsker(chat = chat, workspace = viewModels.workspace)
+    val update = { path: RelativePath -> clip.onIntent(ClipIntent.OnUpdate(path)) }
+    val ask = chatAsker(chat, viewModels.workspace)
 
     CompositionLocalProvider(
         LocalNoteLooks provides looks,
         LocalWebSourceUpdater provides update,
         LocalChatAsker provides ask,
-        LocalGraphOpener provides { note -> openGraphAround(viewModels = viewModels, note = note) },
+        LocalGraphOpener provides { note -> openGraphAround(viewModels, note) },
         LocalVaultClips provides clip,
         content = content
     )
@@ -168,7 +168,7 @@ internal fun WithVaultLocals(
 @Composable
 private fun WithVaultLocalsPreview() {
     NotekeaPreviewThemes {
-        ClipUpdateDialog(state = ClipState(isUpdateShown = true), onIntent = {})
+        ClipUpdateDialog(ClipState(isUpdateShown = true), {})
     }
 }
 
@@ -177,9 +177,9 @@ private fun WithVaultLocalsPreview() {
 private fun ClipsOfPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            state = ClipState(isOpen = true),
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onIntent = {}
+            ClipState(true),
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {}
         )
     }
 }
@@ -189,9 +189,9 @@ private fun ClipsOfPreview() {
 private fun FollowAssistantsPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            state = ClipState(isOpen = true, url = "https://example.com/sleep"),
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onIntent = {}
+            ClipState(true, "https://example.com/sleep"),
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {}
         )
     }
 }

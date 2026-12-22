@@ -28,26 +28,27 @@ class AutomaticWebUpdate(
     fun turns(vaultPath: String): Flow<Unit> = flow {
         while (true) {
             val isDue = preferences.observe().first().webUpdate.isDue(
-                today = today(),
-                lastDay = log.lastDay(vaultPath = vaultPath)
+                today(),
+                log.lastDay(vaultPath)
             )
 
-            if (isDue) emit(value = Unit)
-            delay(duration = pause)
+            if (isDue) emit(Unit)
+            delay(pause)
         }
     }
 
     /** The update of the vault at [vaultPath] read its pages today: its next turn counts from here. */
-    suspend fun done(vaultPath: String) = log.mark(vaultPath = vaultPath, day = today())
+    suspend fun done(vaultPath: String) = log.mark(vaultPath, today())
 
     /** How many days ago the vault at [vaultPath]'s web sources were last updated: 0 for today, null for never. */
     suspend fun daysSinceLast(vaultPath: String): Int? = log
-        .lastDay(vaultPath = vaultPath)
-        ?.let { (today() - it).toInt().coerceAtLeast(minimumValue = 0) }
+        .lastDay(vaultPath)
+        ?.let { (today() - it).toInt().coerceAtLeast(0) }
 
     // The person's own day, not UTC's: at 22:00 in Bogotá it is still today there.
-    private fun today(): Long = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
-    ).epochDay
+    private fun today(): Long = CalendarDate
+        .today(
+            localCalendar,
+            clock
+        ).epochDay
 }

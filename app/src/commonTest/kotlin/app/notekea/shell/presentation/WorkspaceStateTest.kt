@@ -12,29 +12,29 @@ class WorkspaceStateTest {
     @Test
     fun `the note being read may be the one beside the active tab`() {
         val workspace = Workspace(
-            panes = listOf(
-                EditorPane(tabs = listOf(Workspace.GRAPH), active = 0),
-                EditorPane(listOf(NOTE), active = 0)
+            listOf(
+                EditorPane(listOf(Workspace.GRAPH), 0),
+                EditorPane(listOf(NOTE), 0)
             )
         )
 
         assertEquals(
-            expected = NOTE,
-            actual = WorkspaceState(workspace = workspace).noteShown
+            NOTE,
+            WorkspaceState(workspace).noteShown
         )
     }
 
     @Test
     fun `with only the graph open no note is being read`() {
         val workspace = Workspace(
-            panes = listOf(
-                EditorPane(tabs = listOf(Workspace.GRAPH), active = 0)
+            listOf(
+                EditorPane(listOf(Workspace.GRAPH), 0)
             )
         )
 
         assertEquals(
-            expected = null,
-            actual = WorkspaceState(workspace = workspace).noteShown
+            null,
+            WorkspaceState(workspace).noteShown
         )
     }
 
@@ -42,17 +42,17 @@ class WorkspaceStateTest {
     @Test
     fun `a note hidden behind a tool's tab is still at hand`() {
         val pane = EditorPane(
-            tabs = listOf(NOTE, Workspace.QUERY),
-            active = 1
+            listOf(NOTE, Workspace.QUERY),
+            1
         )
 
         assertEquals(
-            expected = NOTE,
-            actual = WorkspaceState(workspace = Workspace(panes = listOf(pane))).noteAtHand
+            NOTE,
+            WorkspaceState(Workspace(listOf(pane))).noteAtHand
         )
     }
 
     private companion object {
-        val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

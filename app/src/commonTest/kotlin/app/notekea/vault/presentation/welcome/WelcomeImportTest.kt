@@ -27,8 +27,7 @@ class WelcomeImportTest : ViewModelTestBase() {
     private val imported = mutableListOf<List<String?>>()
 
     private val importer = object : VaultImporter {
-        override fun isAddress(remoteUrl: String): Boolean =
-            remoteUrl.startsWith(prefix = "https://")
+        override fun isAddress(remoteUrl: String): Boolean = remoteUrl.startsWith("https://")
 
         override suspend fun import(
             vaultPath: String,
@@ -39,29 +38,29 @@ class WelcomeImportTest : ViewModelTestBase() {
             importGate?.await()
 
             return importFailure?.let {
-                Outcome.Failure(error = it)
-            } ?: Outcome.Success(value = Unit)
+                Outcome.Failure(it)
+            } ?: Outcome.Success(Unit)
         }
     }
 
     private fun runWelcomeTest(block: suspend TestScope.() -> Unit) = runTest(
-        context = testDispatcher
+        testDispatcher
     ) { block() }
 
     private fun TestScope.startedViewModel(): WelcomeViewModel {
         val viewModel = WelcomeViewModel(
-            platformConventions = WelcomePreviewData.platformConventions,
-            createVault = fixture.createVault,
-            getRecentVaults = fixture.getRecentVaults,
-            locateVault = fixture.locateVault,
-            openVault = fixture.openVault,
-            folderPicker = fixture.folderPicker,
-            removeRecentVault = fixture.removeRecentVault,
-            restoreLastVault = fixture.restoreLastVault,
-            vaultFileSystem = fixture.fileSystem,
-            preferencesStore = FakeAppPreferencesStore(initial = AppPreferences()),
-            sampleVault = { Outcome.Success(value = Unit) },
-            importVault = fixture.importVault(importer = importer)
+            WelcomePreviewData.platformConventions,
+            fixture.createVault,
+            fixture.getRecentVaults,
+            fixture.locateVault,
+            fixture.openVault,
+            fixture.folderPicker,
+            fixture.removeRecentVault,
+            fixture.restoreLastVault,
+            fixture.fileSystem,
+            FakeAppPreferencesStore(AppPreferences()),
+            { Outcome.Success(Unit) },
+            fixture.importVault(importer)
         )
 
         advanceUntilIdle()
@@ -74,11 +73,11 @@ class WelcomeImportTest : ViewModelTestBase() {
         url: String = REPOSITORY,
         token: String = ""
     ) {
-        viewModel.onIntent(intent = WelcomeIntent.OnImportClick)
+        viewModel.onIntent(WelcomeIntent.OnImportClick)
         advanceUntilIdle()
-        viewModel.onIntent(intent = WelcomeIntent.OnImportUrlChange(url = url))
-        viewModel.onIntent(intent = WelcomeIntent.OnImportTokenChange(token = token))
-        viewModel.onIntent(intent = WelcomeIntent.OnImportConfirm)
+        viewModel.onIntent(WelcomeIntent.OnImportUrlChange(url))
+        viewModel.onIntent(WelcomeIntent.OnImportTokenChange(token))
+        viewModel.onIntent(WelcomeIntent.OnImportConfirm)
         advanceUntilIdle()
     }
 
@@ -87,89 +86,90 @@ class WelcomeImportTest : ViewModelTestBase() {
         runWelcomeTest {
             val viewModel = startedViewModel()
 
-            importing(viewModel = viewModel, token = "secret")
+            importing(viewModel, token = "secret")
 
             val state = viewModel.state.value
 
             assertEquals(
-                expected = listOf<Any?>(
-                    Vault.fromPath(path = IMPORTED),
+                listOf<Any?>(
+                    Vault.fromPath(IMPORTED),
                     null,
                     listOf(listOf(IMPORTED, REPOSITORY, "secret")),
                     false
                 ),
-                actual = listOf<Any?>(state.openedVault, state.importForm, imported, state.isBusy)
+                listOf<Any?>(state.openedVault, state.importForm, imported, state.isBusy)
             )
         }
 
     @Test
     fun `the folder follows the address until the person names it`() = runWelcomeTest {
         val viewModel = startedViewModel()
-        viewModel.onIntent(intent = WelcomeIntent.OnImportClick)
+        viewModel.onIntent(WelcomeIntent.OnImportClick)
         advanceUntilIdle()
-        viewModel.onIntent(intent = WelcomeIntent.OnImportUrlChange(url = REPOSITORY))
-        val followed = viewModel.state.value.importForm?.name
-        viewModel.onIntent(intent = WelcomeIntent.OnImportNameChange(name = "Work"))
-        viewModel.onIntent(intent = WelcomeIntent.OnImportUrlChange(url = "https://example.com/other.git"))
+        viewModel.onIntent(WelcomeIntent.OnImportUrlChange(REPOSITORY))
+        val followed = viewModel.state.value.importForm
+            ?.name
+        viewModel.onIntent(WelcomeIntent.OnImportNameChange("Work"))
+        viewModel.onIntent(WelcomeIntent.OnImportUrlChange("https://example.com/other.git"))
 
         assertEquals(
-            expected = "notes" to "Work",
-            actual = followed to viewModel.state.value.importForm?.name
+            "notes" to "Work",
+            followed to viewModel.state.value.importForm
+                ?.name
         )
     }
 
     @Test
-    fun `each way an import fails keeps the panel open with its problem, and leaves no folder`() =
-        runWelcomeTest {
-            val problems = listOf(
-                VaultError.RepositoryRefused,
-                VaultError.RepositoryOffline,
-                VaultError.RepositoryBadAddress,
-                VaultError.RepositoryFailed(message = "not a repository")
-            )
+    fun `each way an import fails keeps the panel open with its problem, and leaves no folder`() = runWelcomeTest {
+        val problems = listOf(
+            VaultError.RepositoryRefused,
+            VaultError.RepositoryOffline,
+            VaultError.RepositoryBadAddress,
+            VaultError.RepositoryFailed("not a repository")
+        )
 
-            val seen = problems.map { problem ->
-                val viewModel = startedViewModel()
-                importFailure = problem
-                importing(viewModel = viewModel)
-                val state = viewModel.state.value
-                listOf(state.error, state.importForm != null, state.isBusy, state.openedVault)
-            }
-
-            assertEquals(
-                expected = problems.map {
-                    listOf(it, true, false, null)
-                } to List(size = 4) { IMPORTED },
-                actual = seen to fixture.fileSystem.discarded
-            )
+        val seen = problems.map { problem ->
+            val viewModel = startedViewModel()
+            importFailure = problem
+            importing(viewModel)
+            val state = viewModel.state.value
+            listOf(state.error, state.importForm != null, state.isBusy, state.openedVault)
         }
+
+        assertEquals(
+            problems.map {
+                listOf(it, true, false, null)
+            } to List(4) { IMPORTED },
+            seen to fixture.fileSystem.discarded
+        )
+    }
 
     @Test
     fun `no address, a name no folder can have and a folder that holds files are said without asking Git`() =
         runWelcomeTest {
             fixture.fileSystem.filled += IMPORTED
 
-            val noAddress = startedViewModel().also { importing(viewModel = it, url = "  ") }
+            val noAddress = startedViewModel().also { importing(it, "  ") }
 
-            val taken = startedViewModel().also { importing(viewModel = it) }
+            val taken = startedViewModel().also { importing(it) }
 
             val badName = startedViewModel().also {
-                it.onIntent(intent = WelcomeIntent.OnImportClick)
+                it.onIntent(WelcomeIntent.OnImportClick)
                 advanceUntilIdle()
-                it.onIntent(intent = WelcomeIntent.OnImportUrlChange(url = REPOSITORY))
-                it.onIntent(intent = WelcomeIntent.OnImportNameChange(name = "a/b"))
-                it.onIntent(intent = WelcomeIntent.OnImportConfirm)
+                it.onIntent(WelcomeIntent.OnImportUrlChange(REPOSITORY))
+                it.onIntent(WelcomeIntent.OnImportNameChange("a/b"))
+                it.onIntent(WelcomeIntent.OnImportConfirm)
                 advanceUntilIdle()
             }
 
             assertEquals(
-                expected = listOf<Any?>(
+                listOf<Any?>(
                     VaultError.RepositoryBadAddress,
-                    VaultError.FolderAlreadyExists(path = IMPORTED),
+                    VaultError.FolderAlreadyExists(IMPORTED),
                     VaultError.InvalidName,
                     emptyList<Any>()
                 ),
-                actual = listOf<Any?>(
+                listOf<Any?>(
                     noAddress.state.value.error,
                     taken.state.value.error,
                     badName.state.value.error,
@@ -179,54 +179,53 @@ class WelcomeImportTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `Cancel stops an import half way, takes its folder away and leaves the panel to try again`() =
-        runWelcomeTest {
-            val viewModel = startedViewModel()
-            importGate = CompletableDeferred()
-            importing(viewModel = viewModel)
-            val busy = viewModel.state.value.isBusy
+    fun `Cancel stops an import half way, takes its folder away and leaves the panel to try again`() = runWelcomeTest {
+        val viewModel = startedViewModel()
+        importGate = CompletableDeferred()
+        importing(viewModel)
+        val busy = viewModel.state.value.isBusy
 
-            viewModel.onIntent(intent = WelcomeIntent.OnImportCancel)
-            advanceUntilIdle()
-            val stopped = viewModel.state.value
+        viewModel.onIntent(WelcomeIntent.OnImportCancel)
+        advanceUntilIdle()
+        val stopped = viewModel.state.value
 
-            viewModel.onIntent(intent = WelcomeIntent.OnImportCancel)
-            advanceUntilIdle()
+        viewModel.onIntent(WelcomeIntent.OnImportCancel)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf<Any?>(true, false, true, null, listOf(IMPORTED), null),
-                actual = listOf<Any?>(
-                    busy,
-                    stopped.isBusy,
-                    stopped.importForm != null,
-                    stopped.openedVault,
-                    fixture.fileSystem.discarded,
-                    viewModel.state.value.importForm
-                )
+        assertEquals(
+            listOf<Any?>(true, false, true, null, listOf(IMPORTED), null),
+            listOf<Any?>(
+                busy,
+                stopped.isBusy,
+                stopped.importForm != null,
+                stopped.openedVault,
+                fixture.fileSystem.discarded,
+                viewModel.state.value.importForm
             )
-        }
+        )
+    }
 
     @Test
-    fun `the import's folder can be put elsewhere, and editing a field clears its problem`() =
-        runWelcomeTest {
-            val viewModel = startedViewModel()
-            importFailure = VaultError.RepositoryRefused
-            importing(viewModel = viewModel)
-            val failed = viewModel.state.value.error
+    fun `the import's folder can be put elsewhere, and editing a field clears its problem`() = runWelcomeTest {
+        val viewModel = startedViewModel()
+        importFailure = VaultError.RepositoryRefused
+        importing(viewModel)
+        val failed = viewModel.state.value.error
 
-            fixture.folderPicker.nextPick = "/home/ana/Work"
-            viewModel.onIntent(intent = WelcomeIntent.OnImportLocationClick)
-            advanceUntilIdle()
+        fixture.folderPicker.nextPick = "/home/ana/Work"
+        viewModel.onIntent(WelcomeIntent.OnImportLocationClick)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf<Any?>(VaultError.RepositoryRefused, null, "/home/ana/Work"),
-                actual = listOf<Any?>(
-                    failed,
-                    viewModel.state.value.error,
-                    viewModel.state.value.importForm?.parentPath
-                )
+        assertEquals(
+            listOf<Any?>(VaultError.RepositoryRefused, null, "/home/ana/Work"),
+            listOf<Any?>(
+                failed,
+                viewModel.state.value.error,
+                viewModel.state.value.importForm
+                    ?.parentPath
             )
-        }
+        )
+    }
 
     /** For the welcome screen's other tests, which import nothing. */
     object NoImporter : VaultImporter {
@@ -236,7 +235,7 @@ class WelcomeImportTest : ViewModelTestBase() {
             vaultPath: String,
             remoteUrl: String,
             token: String?
-        ): Outcome<Unit, VaultError> = Outcome.Failure(error = VaultError.RepositoryBadAddress)
+        ): Outcome<Unit, VaultError> = Outcome.Failure(VaultError.RepositoryBadAddress)
     }
 
     private companion object {

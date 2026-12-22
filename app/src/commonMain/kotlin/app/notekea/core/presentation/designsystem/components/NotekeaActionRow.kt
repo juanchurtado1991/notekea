@@ -50,7 +50,7 @@ fun NotekeaActionRow(
     val shape = MaterialTheme.shapes.small
 
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = ROW_HEIGHT_DP.dp)
             .focusBorder(color = MaterialTheme.colorScheme.primary, shape = shape)
@@ -58,24 +58,24 @@ fun NotekeaActionRow(
             .clickable(role = Role.Button, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(horizontal = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = MaterialTheme.colorScheme.primary
+            icon,
+            null,
+            Modifier.size(NotekeaDimensions.IconSize),
+            MaterialTheme.colorScheme.primary
         )
 
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
-        NotekeaKeycaps(keys = keys)
+        Spacer(Modifier.weight(1f))
+        NotekeaKeycaps(keys)
     }
 }
 
@@ -83,19 +83,19 @@ fun NotekeaActionRow(
 @Composable
 private fun NotekeaActionRowPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaActionRow(
-                icon = NotekeaIcons.Find,
-                label = PREVIEW_FIND,
-                keys = PREVIEW_FIND_KEYS.split(" "),
-                onClick = {}
+                NotekeaIcons.Find,
+                PREVIEW_FIND,
+                PREVIEW_FIND_KEYS.split(" "),
+                {}
             )
 
             NotekeaActionRow(
-                icon = NotekeaIcons.Today,
-                label = PREVIEW_TODAY,
-                keys = PREVIEW_TODAY_KEYS.split(" "),
-                onClick = {}
+                NotekeaIcons.Today,
+                PREVIEW_TODAY,
+                PREVIEW_TODAY_KEYS.split(" "),
+                {}
             )
         }
     }

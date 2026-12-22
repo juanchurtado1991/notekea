@@ -53,51 +53,51 @@ fun ConflictDialog(
     onDismiss: () -> Unit
 ) {
     NotekeaFormDialog(
-        title = stringResource(
+        stringResource(
             resource = Res.string.sync_conflict_title,
             review.note.nameWithoutExtension
         ),
-        onDismiss = onDismiss,
-        modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp),
-        explanation = stringResource(resource = Res.string.sync_conflict_explain)
+        onDismiss,
+        Modifier.size(DIALOG_WIDTH_DP.dp, DIALOG_HEIGHT_DP.dp),
+        stringResource(Res.string.sync_conflict_explain)
     ) {
         Row(
-            modifier = Modifier.weight(weight = 1f),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            Modifier.weight(1f),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
             Version(
-                title = stringResource(resource = Res.string.sync_conflict_mine),
-                text = review.mine
+                stringResource(Res.string.sync_conflict_mine),
+                review.mine
             )
 
             Version(
-                title = stringResource(resource = Res.string.sync_conflict_theirs),
-                text = review.theirs
+                stringResource(Res.string.sync_conflict_theirs),
+                review.theirs
             )
         }
 
-        Choices(buttonOrder = buttonOrder, onChoose = onChoose)
+        Choices(buttonOrder, onChoose)
     }
 }
 
 @Composable
 private fun RowScope.Version(title: String, text: String) {
     Column(
-        modifier = Modifier.weight(weight = 1f).fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        Modifier.weight(1f).fillMaxHeight(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         Text(
-            text = title,
+            title,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        NotekeaCard(modifier = Modifier.fillMaxWidth().weight(weight = 1f)) {
+        NotekeaCard(Modifier.fillMaxWidth().weight(1f)) {
             Text(
-                text = text,
-                modifier = Modifier
+                text,
+                Modifier
                     .verticalScroll(state = rememberScrollState())
-                    .padding(all = NotekeaDimensions.SpacingM),
+                    .padding(NotekeaDimensions.SpacingM),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
             )
         }
@@ -107,30 +107,30 @@ private fun RowScope.Version(title: String, text: String) {
 @Composable
 private fun Choices(buttonOrder: DialogButtonOrder, onChoose: (ConflictChoice) -> Unit) {
     NotekeaDialogButtons(
-        buttonOrder = buttonOrder,
-        buttons = listOf(
+        buttonOrder,
+        listOf(
             {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.sync_keep_both),
-                    onClick = { onChoose(ConflictChoice.BOTH) },
+                    stringResource(Res.string.sync_keep_both),
+                    { onChoose(ConflictChoice.BOTH) },
                     style = NotekeaButtonStyle.SECONDARY
                 )
             },
             {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.sync_keep_theirs),
-                    onClick = { onChoose(ConflictChoice.THEIRS) },
+                    stringResource(Res.string.sync_keep_theirs),
+                    { onChoose(ConflictChoice.THEIRS) },
                     style = NotekeaButtonStyle.SECONDARY
                 )
             },
             {
                 NotekeaButton(
-                    text = stringResource(resource = Res.string.sync_keep_mine),
-                    onClick = { onChoose(ConflictChoice.MINE) }
+                    stringResource(Res.string.sync_keep_mine),
+                    { onChoose(ConflictChoice.MINE) }
                 )
             }
         ),
-        modifier = Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth()
     )
 }
 
@@ -139,14 +139,14 @@ private fun Choices(buttonOrder: DialogButtonOrder, onChoose: (ConflictChoice) -
 private fun ConflictDialogPreview() {
     NotekeaPreviewThemes {
         ConflictDialog(
-            review = ConflictReview(
-                note = RelativePath(value = "Plan.md"),
-                mine = "# Plan\n\nBuy seeds on Monday.\n",
-                theirs = "# Plan\n\nBuy seeds on Friday.\n"
+            ConflictReview(
+                RelativePath("Plan.md"),
+                "# Plan\n\nBuy seeds on Monday.\n",
+                "# Plan\n\nBuy seeds on Friday.\n"
             ),
-            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-            onChoose = {},
-            onDismiss = {}
+            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            {},
+            {}
         )
     }
 }

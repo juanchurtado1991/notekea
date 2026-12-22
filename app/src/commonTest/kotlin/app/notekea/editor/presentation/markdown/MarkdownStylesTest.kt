@@ -13,34 +13,34 @@ class MarkdownStylesTest {
     private val colors = lightColorScheme()
     private val typography = Typography()
     private val styles = MarkdownStyles.from(
-        colorScheme = colors,
-        typography = typography,
-        codeFontFamily = FontFamily.Monospace
+        colors,
+        typography,
+        FontFamily.Monospace
     )
 
     @Test
     fun `every kind has a style taken from the theme`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 colors.primary,
                 colors.primary,
                 colors.primary,
                 colors.onSurfaceVariant
             ),
-            actual = listOf(
+            listOf(
                 HighlightKind.LINK,
                 HighlightKind.WIKI_LINK,
                 HighlightKind.TAG,
                 HighlightKind.SYNTAX
-            ).map { styles.of(kind = it).color }
+            ).map { styles.of(it).color }
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 FontFamily.Monospace to Color.Unspecified,
                 FontFamily.Monospace to colors.surfaceVariant
             ),
-            actual = listOf(HighlightKind.CODE_BLOCK, HighlightKind.CODE_INLINE).map { kind ->
+            listOf(HighlightKind.CODE_BLOCK, HighlightKind.CODE_INLINE).map { kind ->
                 styles.of(kind = kind).let {
                     it.fontFamily to it.background
                 }
@@ -51,9 +51,9 @@ class MarkdownStylesTest {
     @Test
     fun `code shows what is typed, without ligatures`() {
         assertEquals(
-            expected = listOf(NO_LIGATURES, NO_LIGATURES),
-            actual = listOf(HighlightKind.CODE_BLOCK, HighlightKind.CODE_INLINE).map {
-                styles.of(kind = it).fontFeatureSettings
+            listOf(NO_LIGATURES, NO_LIGATURES),
+            listOf(HighlightKind.CODE_BLOCK, HighlightKind.CODE_INLINE).map {
+                styles.of(it).fontFeatureSettings
             }
         )
     }
@@ -64,34 +64,34 @@ class MarkdownStylesTest {
         val current = styles.currentFindMatch.background
 
         assertEquals(
-            expected = listOf(colors.tertiary.red, colors.tertiary.red),
-            actual = listOf(match.red, current.red)
+            listOf(colors.tertiary.red, colors.tertiary.red),
+            listOf(match.red, current.red)
         )
 
         assertEquals(
-            expected = true,
-            actual = current.alpha > match.alpha
+            true,
+            current.alpha > match.alpha
         )
     }
 
     @Test
     fun `headings follow the note's own type scale, largest first`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 typography.displayMedium.fontSize,
                 typography.displaySmall.fontSize,
                 typography.bodyLarge.fontSize
             ),
-            actual = listOf(
+            listOf(
                 HighlightKind.HEADING_1,
                 HighlightKind.HEADING_2,
                 HighlightKind.HEADING_6
-            ).map { styles.of(kind = it).fontSize }
+            ).map { styles.of(it).fontSize }
         )
 
         assertEquals(
-            expected = FontWeight.SemiBold,
-            actual = styles.of(kind = HighlightKind.HEADING_1).fontWeight
+            FontWeight.SemiBold,
+            styles.of(HighlightKind.HEADING_1).fontWeight
         )
     }
 }

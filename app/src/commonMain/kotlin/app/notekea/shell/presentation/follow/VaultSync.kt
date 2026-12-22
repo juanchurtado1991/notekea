@@ -39,8 +39,8 @@ internal fun SyncStatusOf(sync: SyncStatusViewModel) {
     }
 
     SyncStatusItem(
-        status = state.status,
-        onClick = { sync.onIntent(SyncStatusIntent.OnOpenSettings) }
+        state.status,
+        { sync.onIntent(SyncStatusIntent.OnOpenSettings) }
     )
 }
 
@@ -56,10 +56,10 @@ internal fun VaultStatusOf(
 ) {
     LocalVaultClips.current?.let {
         val clips by it.state.collectAsState()
-        WebUpdateStatus(state = clips, onIntent = it::onIntent)
+        WebUpdateStatus(clips, it::onIntent)
     }
 
-    SyncStatusOf(sync = sync)
+    SyncStatusOf(sync)
     AiStatusOf(searchIndex, modelDownload)
 }
 
@@ -69,36 +69,36 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel, platformConventions: Pla
     val state by sync.state.collectAsState()
 
     ConflictBanner(
-        notes = state.conflicts,
-        onReview = { sync.onIntent(SyncStatusIntent.OnReview(note = it)) }
+        state.conflicts,
+        { sync.onIntent(SyncStatusIntent.OnReview(it)) }
     )
 
     RepairBanner(
-        isShown = state.unfinished != null,
-        onRepair = { sync.onIntent(SyncStatusIntent.OnRepairShow) }
+        state.unfinished != null,
+        { sync.onIntent(SyncStatusIntent.OnRepairShow) }
     )
 
     if (state.isRepairShown) {
         RepairDialog(
-            changedHere = state.unfinished.orEmpty(),
-            onChoose = { sync.onIntent(SyncStatusIntent.OnRepair(choice = it)) },
-            onDismiss = { sync.onIntent(SyncStatusIntent.OnRepairDismiss) }
+            state.unfinished.orEmpty(),
+            { sync.onIntent(SyncStatusIntent.OnRepair(it)) },
+            { sync.onIntent(SyncStatusIntent.OnRepairDismiss) }
         )
     }
 
     if (state.leftOut.isNotEmpty()) {
         LargeFilesDialog(
-            files = state.leftOut,
-            onDismiss = { sync.onIntent(SyncStatusIntent.OnLeftOutDismiss) }
+            state.leftOut,
+            { sync.onIntent(SyncStatusIntent.OnLeftOutDismiss) }
         )
     }
 
     state.review?.let { review ->
         ConflictDialog(
-            review = review,
-            buttonOrder = platformConventions.dialogButtonOrder,
-            onChoose = { sync.onIntent(SyncStatusIntent.OnChoose(choice = it)) },
-            onDismiss = { sync.onIntent(SyncStatusIntent.OnReviewDismiss) }
+            review,
+            platformConventions.dialogButtonOrder,
+            { sync.onIntent(SyncStatusIntent.OnChoose(it)) },
+            { sync.onIntent(SyncStatusIntent.OnReviewDismiss) }
         )
     }
 }
@@ -106,14 +106,14 @@ internal fun SyncConflictsOf(sync: SyncStatusViewModel, platformConventions: Pla
 @Preview
 @Composable
 private fun SyncStatusOfPreview() {
-    NotekeaPreviewThemes { SyncStatusItem(status = SyncStatus.UpToDate, onClick = {}) }
+    NotekeaPreviewThemes { SyncStatusItem(SyncStatus.UpToDate, {}) }
 }
 
 @Preview
 @Composable
 private fun SyncConflictsOfPreview() {
     NotekeaPreviewThemes {
-        ConflictBanner(notes = listOf(RelativePath(value = "Plan.md")), onReview = {})
+        ConflictBanner(listOf(RelativePath("Plan.md")), {})
     }
 }
 
@@ -122,8 +122,8 @@ private fun SyncConflictsOfPreview() {
 private fun VaultStatusOfPreview() {
     NotekeaPreviewThemes {
         SyncStatusItem(
-            status = SyncStatus.Pending(changes = 2),
-            onClick = {}
+            SyncStatus.Pending(2),
+            {}
         )
     }
 }

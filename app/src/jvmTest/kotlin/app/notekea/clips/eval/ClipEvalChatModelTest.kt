@@ -27,22 +27,21 @@ import kotlin.test.assertTrue
  */
 class ClipEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
+    private val size = ModelSize.fromId(System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
 
     private val setup = ModelSetup(
-        size = size,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(size)).toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
-        slots = 4,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        size,
+        folder.resolve(EvalModels.FILES.getValue(size)).toString(),
+        folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        4,
+        ModelSetup.CONTEXT_TOKENS,
+        true
     )
 
     private val engine = LlamaLlmEngine(
-        setupSource = { Outcome.Success(value = setup) },
-        nativeFolder = Files.createTempDirectory("notekea-natives").toString(),
-        dispatchers = JvmAppDispatchers()
+        { Outcome.Success(setup) },
+        Files.createTempDirectory("notekea-natives").toString(),
+        JvmAppDispatchers()
     )
 
     @AfterTest
@@ -60,10 +59,9 @@ class ClipEvalChatModelTest {
             .filter { it.extension == "html" }
             .sortedBy { it.name }
 
-        val report =
-            StringBuilder("# Web clips (${size.id})\n\n| Page | Sentences | Backed |\n|---|---|---|\n")
+        val report = StringBuilder("# Web clips (${size.id})\n\n| Page | Sentences | Backed |\n|---|---|---|\n")
 
-        val results = pages.map { clipped(file = it) }
+        val results = pages.map { clipped(it) }
 
         results.forEach { report.append("| ${it.name} | ${it.sentences} | ${it.backed} |\n") }
 
@@ -81,7 +79,7 @@ class ClipEvalChatModelTest {
 
         report.append("\n$withNotes of ${pages.size} pages with notes; $backed of $sentences sentences ($share %) ")
         report.append("backed by the article's words; $clean of ${pages.size} articles without the site's menu.\n")
-        File("build/reports/clip-eval.md").writeText(text = report.toString())
+        File("build/reports/clip-eval.md").writeText(report.toString())
         println(report)
 
         val isGood =
@@ -90,41 +88,42 @@ class ClipEvalChatModelTest {
                 clean == pages.size
 
         assertTrue(
-            actual = isGood,
-            message = report.toString()
+            isGood,
+            report.toString()
         )
     }
 
     private suspend fun clipped(file: File): PageResult {
         val page = FetchedPage(
-            url = "https://example.com/${file.nameWithoutExtension}",
-            html = file.readText()
+            "https://example.com/${file.nameWithoutExtension}",
+            file.readText()
         )
 
         val clip = ClipWebPageUseCase(
-            fetcher = { Outcome.Success(value = page) },
-            extractor = ReadabilityArticleExtractor(),
-            llmEngine = engine,
-            supportCheck = SupportCheck(llmEngine = engine)
+            { Outcome.Success(page) },
+            ReadabilityArticleExtractor(),
+            engine,
+            SupportCheck(engine)
         )
 
         val done = clip(url = page.url).toList().last() as? ClipStep.Done
             ?: return PageResult(
-                name = file.name,
-                sentences = 0,
-                backed = 0,
-                isClean = false,
-                notes = ""
+                file.name,
+                0,
+                0,
+                false,
+                ""
             )
 
-        val article = done.clip.article.text.lowercase()
+        val article = done.clip.article.text
+            .lowercase()
 
         val notes = done
             .clip
             .notes
             .lines()
             .filterNot { it.startsWith("#") }
-            .joinToString(separator = " ")
+            .joinToString(" ")
 
         // The opening sentence says what the article is about, as the prompt asks: it states no fact to check.
         val kept = SENTENCE
@@ -132,21 +131,20 @@ class ClipEvalChatModelTest {
             .map { it.value.trim() }
             .filter {
                 it.split(' ').size >= MIN_WORDS
-            }
-            .drop(n = 1)
+            }.drop(1)
             .toList()
 
-        val unbacked = kept.filterNot { isBacked(sentence = it, article = article) }
+        val unbacked = kept.filterNot { isBacked(it, article) }
 
         return PageResult(
-            name = file.name,
-            sentences = kept.size,
-            backed = kept.size - unbacked.size,
-            isClean = NAVIGATION.none {
+            file.name,
+            kept.size,
+            kept.size - unbacked.size,
+            NAVIGATION.none {
                 it in done.clip.article.text
             },
-            notes = done.clip.notes,
-            unbacked = unbacked
+            done.clip.notes,
+            unbacked
         )
     }
 
@@ -183,7 +181,7 @@ class ClipEvalChatModelTest {
         const val STEM = 5
         const val MIN_WORDS = 3
         val NAVIGATION = listOf("Subscribe", "Privacy", "Ten tips")
-        val SENTENCE = Regex(pattern = "[^.!?]+[.!?]")
-        val WORD = Regex(pattern = "[\\p{L}]+")
+        val SENTENCE = Regex("[^.!?]+[.!?]")
+        val WORD = Regex("[\\p{L}]+")
     }
 }

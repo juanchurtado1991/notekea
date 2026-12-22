@@ -10,11 +10,11 @@ class MomentFormat {
     private val readers = mutableMapOf<String, Pair<List<Token>, Regex>>()
 
     fun format(moment: LocalMoment, pattern: String): String = tokensOf(pattern = pattern)
-        .joinToString(separator = "") { token ->
+        .joinToString("") { token ->
             if (token.isLiteral) {
                 token.text
             } else {
-                write(token = token.text, moment = moment)
+                write(token.text, moment)
             }
         }
 
@@ -23,39 +23,38 @@ class MomentFormat {
      * with [pattern], is exactly [text] (so `2026-10-5` is not `YYYY-MM-DD`, and a wrong weekday does not match).
      */
     fun parseDate(text: String, pattern: String): CalendarDate? {
-        val (tokens, regex) = readers.getOrPut(key = pattern) { readerOf(pattern = pattern) }
+        val (tokens, regex) = readers.getOrPut(pattern) { readerOf(pattern) }
 
         val values = regex
-            .matchEntire(input = text)
+            .matchEntire(text)
             ?.groupValues
             ?.drop(n = 1) ?: return null
 
         val fields = tokens
             .filterNot {
                 it.isLiteral || readPatternOf(token = it.text).startsWith(NON_CAPTURING)
-            }
-            .map { it.text }
-            .zip(other = values)
+            }.map { it.text }
+            .zip(values)
             .toMap()
 
-        val date = dateOf(fields = fields) ?: return null
+        val date = dateOf(fields) ?: return null
 
         return date.takeIf {
-            it.isValid && format(moment = LocalMoment(date = it), pattern = pattern) == text
+            it.isValid && format(moment = LocalMoment(it), pattern = pattern) == text
         }
     }
 
     private fun readerOf(pattern: String): Pair<List<Token>, Regex> {
-        val tokens = tokensOf(pattern = pattern)
+        val tokens = tokensOf(pattern)
 
         val regex = Regex(
-            pattern = tokens.joinToString(separator = "", prefix = "^", postfix = "$") { token ->
+            tokens.joinToString("", "^", "$") { token ->
                 if (token.isLiteral) {
                     Regex.escape(
-                        literal = token.text
+                        token.text
                     )
                 } else {
-                    readPatternOf(token = token.text)
+                    readPatternOf(token.text)
                 }
             }
         )
@@ -77,18 +76,18 @@ class MomentFormat {
                 MONTH_NAMES.indexOf(element = it) + 1
             }
             ?: fields[MONTH_SHORT_NAME]?.let { name ->
-                MONTH_NAMES.indexOfFirst { it.startsWith(prefix = name) } + 1
+                MONTH_NAMES.indexOfFirst { it.startsWith(name) } + 1
             }
 
         val day = (fields[DAY_PADDED] ?: fields[DAY] ?: fields[DAY_ORDINAL])?.toIntOrNull()
 
         return when {
             month != null && day != null -> {
-                CalendarDate(year = year, month = month, day = day)
+                CalendarDate(year, month, day)
             }
 
             dayOfYear != null -> {
-                CalendarDate(year = year, month = 1, day = 1).plusDays(days = dayOfYear - 1L)
+                CalendarDate(year = year, month = 1, day = 1).plusDays(dayOfYear - 1L)
             }
 
             else -> {
@@ -101,33 +100,57 @@ class MomentFormat {
         val date = moment.date
 
         return when (token) {
-            YEAR ->
-                date.year.toString().padStart(length = YEAR_DIGITS, padChar = ZERO)
+            YEAR -> {
+                date.year.toString().padStart(YEAR_DIGITS, ZERO)
+            }
 
-            SHORT_YEAR -> date.year.mod(other = CENTURY).twoDigits()
+            SHORT_YEAR -> {
+                date.year.mod(CENTURY).twoDigits()
+            }
 
-            QUARTER -> ((date.month - 1) / MONTHS_IN_QUARTER + 1).toString()
+            QUARTER -> {
+                ((date.month - 1) / MONTHS_IN_QUARTER + 1).toString()
+            }
 
-            MONTH_NAME -> MONTH_NAMES[date.month - 1]
+            MONTH_NAME -> {
+                MONTH_NAMES[date.month - 1]
+            }
 
-            MONTH_SHORT_NAME -> MONTH_NAMES[date.month - 1].take(n = SHORT_NAME_LENGTH)
+            MONTH_SHORT_NAME -> {
+                MONTH_NAMES[date.month - 1].take(SHORT_NAME_LENGTH)
+            }
 
-            MONTH_PADDED -> date.month.twoDigits()
+            MONTH_PADDED -> {
+                date.month.twoDigits()
+            }
 
-            MONTH -> date.month.toString()
+            MONTH -> {
+                date.month.toString()
+            }
 
-            DAY_OF_YEAR_PADDED ->
-                date.dayOfYear.toString().padStart(length = DAY_OF_YEAR_DIGITS, padChar = ZERO)
+            DAY_OF_YEAR_PADDED -> {
+                date.dayOfYear.toString().padStart(DAY_OF_YEAR_DIGITS, ZERO)
+            }
 
-            DAY_OF_YEAR -> date.dayOfYear.toString()
+            DAY_OF_YEAR -> {
+                date.dayOfYear.toString()
+            }
 
-            DAY_ORDINAL -> date.day.toString() + ordinalSuffix(day = date.day)
+            DAY_ORDINAL -> {
+                date.day.toString() + ordinalSuffix(date.day)
+            }
 
-            DAY_PADDED -> date.day.twoDigits()
+            DAY_PADDED -> {
+                date.day.twoDigits()
+            }
 
-            DAY -> date.day.toString()
+            DAY -> {
+                date.day.toString()
+            }
 
-            else -> writeWeekOrTime(token = token, moment = moment)
+            else -> {
+                writeWeekOrTime(token, moment)
+            }
         }
     }
 
@@ -138,8 +161,8 @@ class MomentFormat {
 
         return when (token) {
             WEEKDAY_NAME -> weekday
-            WEEKDAY_SHORT_NAME -> weekday.take(n = SHORT_NAME_LENGTH)
-            WEEKDAY_MIN_NAME -> weekday.take(n = MIN_NAME_LENGTH)
+            WEEKDAY_SHORT_NAME -> weekday.take(SHORT_NAME_LENGTH)
+            WEEKDAY_MIN_NAME -> weekday.take(MIN_NAME_LENGTH)
             WEEKDAY_NUMBER -> (moment.date.dayOfWeek % CalendarDate.DAYS_IN_WEEK).toString()
             ISO_WEEK_YEAR -> weekYear.toString()
             ISO_WEEK_PADDED -> week.twoDigits()
@@ -172,15 +195,15 @@ class MomentFormat {
         }
 
         MONTH_NAME -> {
-            MONTH_NAMES.joinToString(separator = "|", prefix = "(", postfix = ")")
+            MONTH_NAMES.joinToString("|", "(", ")")
         }
 
         MONTH_SHORT_NAME -> {
             MONTH_NAMES.joinToString(
-                separator = "|",
-                prefix = "(",
-                postfix = ")"
-            ) { it.take(n = SHORT_NAME_LENGTH) }
+                "|",
+                "(",
+                ")"
+            ) { it.take(SHORT_NAME_LENGTH) }
         }
 
         DAY_ORDINAL -> {
@@ -215,28 +238,29 @@ class MomentFormat {
 
         while (index < pattern.length) {
             if (pattern[index] == ESCAPE_OPEN) {
-                val end = pattern.indexOf(
-                    char = ESCAPE_CLOSE,
-                    startIndex = index
-                ).takeIf { it > 0 } ?: pattern.length
+                val end = pattern
+                    .indexOf(
+                        char = ESCAPE_CLOSE,
+                        startIndex = index
+                    ).takeIf { it > 0 } ?: pattern.length
 
                 tokens += Token(
-                    text = pattern.substring(
-                        startIndex = index + 1,
-                        endIndex = end
+                    pattern.substring(
+                        index + 1,
+                        end
                     ),
-                    isLiteral = true
+                    true
                 )
 
                 index = end + 1
                 continue
             }
 
-            val token = TOKENS.firstOrNull { pattern.startsWith(prefix = it, startIndex = index) }
+            val token = TOKENS.firstOrNull { pattern.startsWith(it, index) }
 
             tokens += Token(
-                text = token ?: pattern[index].toString(),
-                isLiteral = token == null
+                token ?: pattern[index].toString(),
+                token == null
             )
 
             index += token?.length ?: 1
@@ -307,18 +331,51 @@ class MomentFormat {
         private const val YEAR_DIGITS = 4
         private const val ZERO = '0'
         private val TEENS = 11..13
-        private val DAY_NAMES =
-            listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        private val DAY_NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
         private val MONTH_NAMES = listOf(
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
         )
         private val TOKENS = listOf(
-            YEAR, SHORT_YEAR, QUARTER, MONTH_NAME, MONTH_SHORT_NAME, MONTH_PADDED, MONTH,
-            DAY_OF_YEAR_PADDED, DAY_OF_YEAR, DAY_ORDINAL, DAY_PADDED, DAY, WEEKDAY_NAME,
-            WEEKDAY_SHORT_NAME, WEEKDAY_MIN_NAME, WEEKDAY_NUMBER, ISO_WEEK_YEAR, ISO_WEEK_PADDED,
-            ISO_WEEK, HOUR_PADDED, HOUR, TWELVE_HOUR_PADDED, TWELVE_HOUR, MINUTE_PADDED, MINUTE,
-            SECOND_PADDED, SECOND, MERIDIEM_UPPER, MERIDIEM_LOWER
+            YEAR,
+            SHORT_YEAR,
+            QUARTER,
+            MONTH_NAME,
+            MONTH_SHORT_NAME,
+            MONTH_PADDED,
+            MONTH,
+            DAY_OF_YEAR_PADDED,
+            DAY_OF_YEAR,
+            DAY_ORDINAL,
+            DAY_PADDED,
+            DAY,
+            WEEKDAY_NAME,
+            WEEKDAY_SHORT_NAME,
+            WEEKDAY_MIN_NAME,
+            WEEKDAY_NUMBER,
+            ISO_WEEK_YEAR,
+            ISO_WEEK_PADDED,
+            ISO_WEEK,
+            HOUR_PADDED,
+            HOUR,
+            TWELVE_HOUR_PADDED,
+            TWELVE_HOUR,
+            MINUTE_PADDED,
+            MINUTE,
+            SECOND_PADDED,
+            SECOND,
+            MERIDIEM_UPPER,
+            MERIDIEM_LOWER
         )
     }
 }

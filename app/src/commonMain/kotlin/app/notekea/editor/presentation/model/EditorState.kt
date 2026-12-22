@@ -56,11 +56,11 @@ data class EditorState(
     /** What "Add property" offers: the names of the note's properties, as its frontmatter has them, and the custom. */
     val propertyChoices: PropertyChoices
         get() = PropertyChoices(
-            keys = (properties as? FrontmatterContent.Properties)
+            (properties as? FrontmatterContent.Properties)
                 ?.properties
                 .orEmpty()
                 .map(NoteProperty::key),
-            custom = customProperties
+            customProperties
         )
 
     /** Whether the text can be changed now: a note is open and loaded; one that failed to load is not. */

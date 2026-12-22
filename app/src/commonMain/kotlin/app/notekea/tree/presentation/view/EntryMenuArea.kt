@@ -54,12 +54,12 @@ internal fun EntryMenuArea(
     content: @Composable () -> Unit
 ) {
     NotekeaContextMenuArea(
-        menu = {
+        {
             menuSections(
-                row = row,
-                state = state(),
-                createItems = createItems(),
-                onIntent = onIntent
+                row,
+                state(),
+                createItems(),
+                onIntent
             )
         },
         state = menuState,
@@ -71,15 +71,15 @@ internal fun EntryMenuArea(
 /** The row a folder's card stands for, in what its menu says and does. */
 internal fun FolderCard.asTreeRow(): TreeRow = when (kind) {
     FolderCard.Kind.FOLDER -> {
-        TreeRow.Folder(path = path, depth = 0, fileCount = 0, isExpanded = false)
+        TreeRow.Folder(path, 0, 0, false)
     }
 
     FolderCard.Kind.NOTE -> {
-        TreeRow.Note(path = path, depth = 0, modifiedAt = null)
+        TreeRow.Note(path, 0, null)
     }
 
     FolderCard.Kind.IMAGE, FolderCard.Kind.FILE -> {
-        TreeRow.File(path = path, depth = 0, modifiedAt = null)
+        TreeRow.File(path, 0, null)
     }
 }
 
@@ -90,12 +90,12 @@ private fun menuSections(
     createItems: List<NotekeaMenuItem>,
     onIntent: (VaultTreeIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    val actedOn = state.actedOn(path = row.path)
+    val actedOn = state.actedOn(row.path)
 
     if (actedOn.size > 1) {
         return listOf(
             listOf(
-                deleteAllItem(count = actedOn.size, state = state, onIntent = onIntent)
+                deleteAllItem(actedOn.size, state, onIntent)
             )
         )
     }
@@ -108,21 +108,21 @@ private fun menuSections(
 
     return listOf(
         createItems,
-        webSection(row = row),
-        cardsSection(row = row) + listOfNotNull(graphItem(row = row)),
-        editSection(row = row, state = state, onIntent = onIntent),
+        webSection(row),
+        cardsSection(row = row) + listOfNotNull(graphItem(row)),
+        editSection(row, state, onIntent),
         listOf(
             NotekeaMenuItem(
-                label = stringResource(resource = deleteResource),
-                onClick = {
-                    onIntent(VaultTreeIntent.OnDeleteRequest(path = row.path, isWithChosen = true))
+                stringResource(deleteResource),
+                {
+                    onIntent(VaultTreeIntent.OnDeleteRequest(row.path, true))
                 },
-                icon = NotekeaIcons.Delete,
-                shortcutHint = state
+                NotekeaIcons.Delete,
+                state
                     .platformConventions
                     .deleteShortcut
-                    .label(operatingSystem = state.platformConventions.operatingSystem),
-                isDestructive = true
+                    .label(state.platformConventions.operatingSystem),
+                true
             )
         )
     ).filter { it.isNotEmpty() }
@@ -137,19 +137,18 @@ private fun deleteAllItem(
 ): NotekeaMenuItem {
     val conventions = state.platformConventions
 
-    val shortcutHint =
-        conventions.deleteShortcut.label(operatingSystem = conventions.operatingSystem)
+    val shortcutHint = conventions.deleteShortcut.label(conventions.operatingSystem)
 
     return NotekeaMenuItem(
-        label = pluralStringResource(Res.plurals.tree_delete_many, count, count),
-        onClick = {
+        pluralStringResource(Res.plurals.tree_delete_many, count, count),
+        {
             onIntent(
-                VaultTreeIntent.OnDeleteRequest(path = state.selectedPath, isWithChosen = true)
+                VaultTreeIntent.OnDeleteRequest(state.selectedPath, true)
             )
         },
-        icon = NotekeaIcons.Delete,
-        shortcutHint = shortcutHint,
-        isDestructive = true
+        NotekeaIcons.Delete,
+        shortcutHint,
+        true
     )
 }
 
@@ -157,14 +156,14 @@ private fun deleteAllItem(
 @Composable
 private fun webSection(row: TreeRow): List<NotekeaMenuItem> {
     val update = LocalWebSourceUpdater.current ?: return emptyList()
-    val isWebSource = WebSourcesFolder.holds(path = row.path) && row !is TreeRow.File
+    val isWebSource = WebSourcesFolder.holds(row.path) && row !is TreeRow.File
     if (!isWebSource) return emptyList()
 
     return listOf(
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.tree_update_web),
-            onClick = { update(row.path) },
-            icon = NotekeaIcons.Refresh
+            stringResource(Res.string.tree_update_web),
+            { update(row.path) },
+            NotekeaIcons.Refresh
         )
     )
 }
@@ -182,9 +181,9 @@ private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
 
     return listOf(
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.tree_make_cards),
-            onClick = { ask(request) },
-            icon = NotekeaIcons.Study
+            stringResource(Res.string.tree_make_cards),
+            { ask(request) },
+            NotekeaIcons.Study
         )
     )
 }
@@ -193,13 +192,13 @@ private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
 @Composable
 private fun graphItem(row: TreeRow): NotekeaMenuItem? {
     val open = LocalGraphOpener.current ?: return null
-    val label = stringResource(resource = Res.string.graph_open_note)
+    val label = stringResource(Res.string.graph_open_note)
     if (row !is TreeRow.Note) return null
 
     return NotekeaMenuItem(
-        label = label,
-        onClick = { open(row.path) },
-        icon = NotekeaIcons.Graph
+        label,
+        { open(row.path) },
+        NotekeaIcons.Graph
     )
 }
 
@@ -212,27 +211,26 @@ private fun editSection(
     val os = state.platformConventions.operatingSystem
     val strings = Res.string
 
-    val bookmarkLabel =
-        if (row.path in state.bookmarks) strings.tree_bookmark_remove else strings.tree_bookmark_add
+    val bookmarkLabel = if (row.path in state.bookmarks) strings.tree_bookmark_remove else strings.tree_bookmark_add
 
     return listOfNotNull(
         NotekeaMenuItem(
-            label = stringResource(resource = bookmarkLabel),
-            onClick = { onIntent(BookmarkIntent.OnToggle(path = row.path)) },
-            icon = NotekeaIcons.Bookmark,
-            shortcutHint = state.platformConventions.bookmarkShortcut.label(operatingSystem = os)
+            stringResource(bookmarkLabel),
+            { onIntent(BookmarkIntent.OnToggle(row.path)) },
+            NotekeaIcons.Bookmark,
+            state.platformConventions.bookmarkShortcut.label(os)
         ),
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.tree_rename),
-            onClick = { onIntent(VaultTreeIntent.OnRenameRequest(path = row.path)) },
-            icon = NotekeaIcons.Rename,
-            shortcutHint = state.platformConventions.renameShortcut.label(operatingSystem = os)
+            stringResource(Res.string.tree_rename),
+            { onIntent(VaultTreeIntent.OnRenameRequest(row.path)) },
+            NotekeaIcons.Rename,
+            state.platformConventions.renameShortcut.label(os)
         ),
-        duplicateItem(row = row, onIntent = onIntent),
+        duplicateItem(row, onIntent),
         NotekeaMenuItem(
-            label = stringResource(resource = revealLabel(operatingSystem = os)),
-            onClick = { onIntent(VaultTreeIntent.OnRevealRequest(path = row.path)) },
-            icon = NotekeaIcons.Reveal
+            stringResource(revealLabel(os)),
+            { onIntent(VaultTreeIntent.OnRevealRequest(row.path)) },
+            NotekeaIcons.Reveal
         )
     )
 }
@@ -240,18 +238,18 @@ private fun editSection(
 // A copy of a note beside it; a folder or another file has none.
 @Composable
 private fun duplicateItem(row: TreeRow, onIntent: (VaultTreeIntent) -> Unit): NotekeaMenuItem? {
-    val suffix = stringResource(resource = Res.string.tree_copy_suffix)
-    val label = stringResource(resource = Res.string.tree_duplicate)
+    val suffix = stringResource(Res.string.tree_copy_suffix)
+    val label = stringResource(Res.string.tree_duplicate)
     if (row !is TreeRow.Note) return null
 
     return NotekeaMenuItem(
-        label = label,
-        onClick = {
+        label,
+        {
             onIntent(
-                VaultTreeIntent.OnDuplicate(path = row.path, suffix = suffix)
+                VaultTreeIntent.OnDuplicate(row.path, suffix)
             )
         },
-        icon = NotekeaIcons.Duplicate
+        NotekeaIcons.Duplicate
     )
 }
 
@@ -262,9 +260,9 @@ private fun EntryMenuAreaPreview() {
 
     NotekeaPreviewThemes {
         EntryMenuArea(
-            row = state.rows.first(),
-            state = { state },
-            onIntent = {}
-        ) { Text(text = TreePreviewData.VAULT_NAME) }
+            state.rows.first(),
+            { state },
+            {}
+        ) { Text(TreePreviewData.VAULT_NAME) }
     }
 }

@@ -6,7 +6,7 @@ import app.notekea.core.logging.domain.LogStore
 import app.notekea.core.platform.domain.SystemEnvironment
 
 /**
- * What About's Copy diagnostics puts on the clipboard for a tester's report (`qa/README.md`, piece 6): the app, the
+ * What About's Copy diagnostics puts on the clipboard for a tester's report: the app, the
  * operating system and Java versions, and the last [LOG_LINES] lines of the app's log. The log never holds note text
  * (`ARCHITECTURE.md` §9), so neither does this.
  */
@@ -25,7 +25,7 @@ class GetDiagnosticsUseCase(
 
         val log = logStore.recentLines(count = LOG_LINES).ifEmpty { listOf(NO_LOG) }
 
-        return (header + LOG_TITLE + log).joinToString(separator = NEW_LINE, postfix = NEW_LINE)
+        return (header + LOG_TITLE + log).joinToString(NEW_LINE, postfix = NEW_LINE)
     }
 
     companion object {

@@ -20,17 +20,17 @@ class LinkResolver(
 
     fun resolve(link: NoteLink, source: RelativePath): ResolvedLink? = when (link.kind) {
         LinkKind.WIKI -> {
-            resolveWiki(target = link.target, source = source)?.let {
-                ResolvedLink(target = it, isRelativeToSource = false)
+            resolveWiki(link.target, source)?.let {
+                ResolvedLink(it, false)
             }
         }
 
         LinkKind.MARKDOWN_ANGLE -> {
-            resolveMarkdown(target = link.target, source = source)
+            resolveMarkdown(link.target, source)
         }
 
         LinkKind.MARKDOWN_ENCODED -> {
-            resolveMarkdown(target = percentDecoded(target = link.target), source = source)
+            resolveMarkdown(percentDecoded(link.target), source)
         }
     }
 
@@ -41,7 +41,7 @@ class LinkResolver(
     fun closest(
         link: NoteLink,
         source: RelativePath
-    ): RelativePath? = resolve(link = link, source = source)?.target
+    ): RelativePath? = resolve(link, source)?.target
         ?: closestWiki(target = link.target, source = source).takeIf { link.kind == LinkKind.WIKI }
 
     /**
@@ -50,7 +50,7 @@ class LinkResolver(
      * note matches. Only for reading a link: an ambiguous link is still never rewritten.
      */
     fun closestWiki(target: String, source: RelativePath): RelativePath? {
-        val name = wikiPath(target = target, source = source)?.value?.lowercase() ?: return null
+        val name = wikiPath(target, source)?.value?.lowercase() ?: return null
 
         val candidates = if (RelativePath.SEPARATOR in name) {
             val withExtension = name + RelativePath.MARKDOWN_EXTENSION
@@ -59,14 +59,14 @@ class LinkResolver(
                 val path = it.value.lowercase()
 
                 path == withExtension ||
-                    path.endsWith(suffix = RelativePath.SEPARATOR + withExtension)
+                    path.endsWith(RelativePath.SEPARATOR + withExtension)
             }
         } else {
             byLowerName[name].orEmpty()
         }
 
         return candidates.minWithOrNull(
-            comparator = compareBy<RelativePath>(
+            compareBy<RelativePath>(
                 { it.parent != source.parent },
                 { path ->
                     path.value.count {
@@ -79,12 +79,11 @@ class LinkResolver(
     }
 
     /** How a new wiki link to [path] is written: its name when that is unique in the vault, else its path. */
-    fun wikiTarget(path: RelativePath): String =
-        if (isUniqueName(name = path.nameWithoutExtension)) {
-            path.nameWithoutExtension
-        } else {
-            withoutMarkdownExtension(target = path.value)
-        }
+    fun wikiTarget(path: RelativePath): String = if (isUniqueName(path.nameWithoutExtension)) {
+        path.nameWithoutExtension
+    } else {
+        withoutMarkdownExtension(path.value)
+    }
 
     /** Whether a bare `[[name]]` would point to exactly one note or attachment. */
     fun isUniqueName(name: String): Boolean {
@@ -94,26 +93,26 @@ class LinkResolver(
 
     private fun resolveMarkdown(target: String, source: RelativePath): ResolvedLink? {
         // A leading "/" starts at the vault's root, never at the linking note's folder.
-        val isFromRoot = target.startsWith(prefix = RelativePath.SEPARATOR)
+        val isFromRoot = target.startsWith(RelativePath.SEPARATOR)
 
         val fromSource = if (isFromRoot) {
             null
         } else {
-            fileAt(folder = source.folder, target = target)
+            fileAt(source.folder, target)
         }
 
         if (fromSource != null) {
-            return ResolvedLink(target = fromSource, isRelativeToSource = true)
+            return ResolvedLink(fromSource, true)
         }
 
         val fromRoot = fileAt(
-            folder = RelativePath.ROOT,
-            target = target.removePrefix(prefix = RelativePath.SEPARATOR)
+            RelativePath.ROOT,
+            target.removePrefix(RelativePath.SEPARATOR)
         )
 
         return (
-            fromRoot ?: resolveWiki(target = target, source = source)
-            )?.let { ResolvedLink(target = it, isRelativeToSource = false) }
+            fromRoot ?: resolveWiki(target, source)
+        )?.let { ResolvedLink(it, false) }
     }
 
     /**
@@ -121,9 +120,9 @@ class LinkResolver(
      * for a target with no extension, the note it names (`[text](Note)` opens `Note.md`, as Obsidian does).
      */
     private fun fileAt(folder: RelativePath, target: String): RelativePath? {
-        val path = resolvedFrom(folder = folder, target = target) ?: return null
+        val path = resolvedFrom(folder, target) ?: return null
 
-        val note = RelativePath(value = path.value + RelativePath.MARKDOWN_EXTENSION)
+        val note = RelativePath(path.value + RelativePath.MARKDOWN_EXTENSION)
         val hasExtension = EXTENSION_MARK in path.name
 
         return listOfNotNull(path, note.takeUnless { hasExtension })
@@ -135,8 +134,8 @@ class LinkResolver(
     }
 
     private fun resolveWiki(target: String, source: RelativePath): RelativePath? {
-        val name = wikiPath(target = target, source = source)?.value?.lowercase() ?: return null
-        return resolveWikiNote(name = name, source = source) ?: resolveWikiAttachment(name = name)
+        val name = wikiPath(target, source)?.value?.lowercase() ?: return null
+        return resolveWikiNote(name, source) ?: resolveWikiAttachment(name)
     }
 
     private fun resolveWikiNote(name: String, source: RelativePath): RelativePath? {
@@ -149,7 +148,7 @@ class LinkResolver(
                         it
                             .value
                             .lowercase()
-                            .endsWith(suffix = RelativePath.SEPARATOR + withExtension)
+                            .endsWith(RelativePath.SEPARATOR + withExtension)
                     }.singleOrNull()
         }
 
@@ -168,7 +167,7 @@ class LinkResolver(
             it.value.lowercase() == name
         }
 
-        return exact ?: attachments.singleOrNull { it.value.lowercase().endsWith(suffix = suffix) }
+        return exact ?: attachments.singleOrNull { it.value.lowercase().endsWith(suffix) }
     }
 
     companion object {
@@ -176,13 +175,13 @@ class LinkResolver(
 
         fun withoutMarkdownExtension(target: String): String {
             val isMarkdown = target.endsWith(
-                suffix = RelativePath.MARKDOWN_EXTENSION,
-                ignoreCase = true
+                RelativePath.MARKDOWN_EXTENSION,
+                true
             )
 
             if (!isMarkdown) return target
 
-            return target.dropLast(n = RelativePath.MARKDOWN_EXTENSION.length)
+            return target.dropLast(RelativePath.MARKDOWN_EXTENSION.length)
         }
     }
 }

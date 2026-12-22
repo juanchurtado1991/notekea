@@ -30,23 +30,22 @@ import kotlin.test.assertEquals
 class DraftedConclusionTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
-    private val cache = NoteTextCache(contentStore = store)
+    private val cache = NoteTextCache(store)
 
-    private val launch = RelativePath(value = "Projects/Launch.md")
-    private val trip = RelativePath(value = "Projects/Trip.md")
+    private val launch = RelativePath("Projects/Launch.md")
+    private val trip = RelativePath("Projects/Trip.md")
 
     @Test
-    fun `an answer held, then no readable call, is written with the held draft as its conclusion`() =
-        runTest {
-            turnOf(written = "Overdue: the announcement.")
+    fun `an answer held, then no readable call, is written with the held draft as its conclusion`() = runTest {
+        turnOf("Overdue: the announcement.")
 
-            val isConcluded = engine.generated.any { prompt ->
-                prompt.last().text.contains(other = "Your conclusion while working") &&
-                    prompt.last().text.contains(other = DRAFT)
-            }
-
-            assertEquals(expected = true, actual = isConcluded)
+        val isConcluded = engine.generated.any { prompt ->
+            prompt.last().text.contains("Your conclusion while working") &&
+                prompt.last().text.contains(DRAFT)
         }
+
+        assertEquals(true, isConcluded)
+    }
 
     @Test
     fun `a held draft is never shown as the answer when the writer fails`() = runTest {
@@ -56,7 +55,7 @@ class DraftedConclusionTest {
 
         val isShown = DRAFT in shown
 
-        assertEquals(expected = false, actual = isShown)
+        assertEquals(false, isShown)
     }
 
     // Read the trip, answer (held: the launch is the note meant, unread), answer blank, then nothing readable; the
@@ -65,21 +64,21 @@ class DraftedConclusionTest {
         store.texts[launch] = "- [ ] Write the announcement 2026-10-30"
         store.texts[trip] = "- [ ] Book the flights 2026-11-20"
 
-        val calls = ArrayDeque(elements = listOf(READ, ANSWER, BLANK))
+        val calls = ArrayDeque(listOf(READ, ANSWER, BLANK))
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> {
+                asked.startsWith("You say how a request") -> {
                     """{"work":"ask","skill":"none"}"""
                 }
 
-                asked.startsWith(prefix = CALLS) -> {
+                asked.startsWith(CALLS) -> {
                     calls.removeFirstOrNull() ?: "not a call"
                 }
 
-                asked.startsWith(prefix = "Say how much") -> {
+                asked.startsWith("Say how much") -> {
                     """{"holds":"all"}"""
                 }
 
@@ -90,10 +89,10 @@ class DraftedConclusionTest {
         }
 
         val frame = TaskFrame(
-            targets = listOf(FrameTarget(note = launch)),
-            count = FrameCount.ONE,
-            candidates = listOf(launch, trip),
-            words = "the launch",
+            listOf(FrameTarget(launch)),
+            FrameCount.ONE,
+            listOf(launch, trip),
+            "the launch",
             reason = FrameReason.WORDS
         )
 
@@ -101,20 +100,20 @@ class DraftedConclusionTest {
             engine = engine,
             cache = cache,
             toolsets = Toolsets(
-                byKind = mapOf(
-                    WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool())
+                mapOf(
+                    WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())
                 )
             ),
             frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
-            task = "what is pending for the launch?",
-            vaultPath = VAULT,
-            notes = listOf(launch, trip).map { entry(path = it.value) },
-            context = ActionContext(
-                today = "2026-12-12",
+            "what is pending for the launch?",
+            VAULT,
+            listOf(launch, trip).map { entry(it.value) },
+            ActionContext(
+                "2026-12-12",
                 notes = listOf(launch, trip).map { it.bare() }
             ),
-            openNote = null
+            null
         ).toList()
     }
 

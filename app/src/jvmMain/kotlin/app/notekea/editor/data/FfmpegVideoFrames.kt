@@ -15,17 +15,32 @@ internal class FfmpegVideoFrames(
     private val installer: FfmpegInstaller,
     private val dispatchers: AppDispatchers
 ) {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     suspend fun frameAt(
         file: String,
         seconds: Int
-    ): ByteArray? = withContext(context = dispatchers.io) {
-        val program = installer.program(onDownload = {}) ?: return@withContext null
+    ): ByteArray? = withContext(dispatchers.io) {
+        val program = installer.program({}) ?: return@withContext null
 
         val arguments = listOf(
-            program, "-hide_banner", "-loglevel", "error", "-ss", seconds.toString(), "-i", file,
-            "-frames:v", "1", "-vf", "scale=$WIDTH:-2", "-f", "image2pipe", "-vcodec", "png", "-"
+            program,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-ss",
+            seconds.toString(),
+            "-i",
+            file,
+            "-frames:v",
+            "1",
+            "-vf",
+            "scale=$WIDTH:-2",
+            "-f",
+            "image2pipe",
+            "-vcodec",
+            "png",
+            "-"
         )
 
         try {

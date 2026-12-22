@@ -13,7 +13,7 @@ internal object ShownText {
             .take(n = max)
             .substringBeforeLast(delimiter = ' ')
             .trimEnd()
-            .ifBlank { text.take(n = max) }
+            .ifBlank { text.take(max) }
 
         return "$cut… (${text.length} characters in all, kept whole)"
     }

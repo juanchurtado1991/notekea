@@ -21,78 +21,75 @@ class TemplateUseCasesTest {
     private val operations = FakeNoteFileOperations()
     private val store = FakeNoteContentStore()
     private val fillTemplate = FillTemplateUseCase(
-        vaultSettingsReader = settings,
-        noteContentStore = store,
-        localCalendar = FakeLocalCalendar(offsetHours = 2),
-        clock = FakeClock(currentTime = Instant.parse(input = "2026-10-27T07:05:00Z"))
+        settings,
+        store,
+        FakeLocalCalendar(2),
+        FakeClock(Instant.parse("2026-10-27T07:05:00Z"))
     )
-    private val meeting = RelativePath(value = "templates/Meeting notes.md")
+    private val meeting = RelativePath("templates/Meeting notes.md")
 
     @Test
-    fun `a template's text after a closing line that ended the file leaves the properties in place`() =
-        runTest {
-            val note = RelativePath(value = "Untitled.md")
-            store.texts[note] = "---\na: 1\n---"
-            store.texts[meeting] = "# {{title}}\n"
+    fun `a template's text after a closing line that ended the file leaves the properties in place`() = runTest {
+        val note = RelativePath("Untitled.md")
+        store.texts[note] = "---\na: 1\n---"
+        store.texts[meeting] = "# {{title}}\n"
 
-            ApplyTemplateUseCase(fillTemplate, store)(
-                vaultPath = VAULT,
-                note = note,
-                template = meeting
-            )
+        ApplyTemplateUseCase(fillTemplate, store)(
+            VAULT,
+            note,
+            meeting
+        )
 
-            assertEquals(
-                expected = "---\na: 1\n---\n# Untitled\n",
-                actual = store.texts[note]
-            )
-        }
-
-    @Test
-    fun `a template's properties that end its file stay properties above the note's text`() =
-        runTest {
-            val note = RelativePath(value = "Untitled.md")
-            store.texts[note] = "Some text"
-            store.texts[meeting] = "---\ntags: meeting\n---"
-
-            ApplyTemplateUseCase(fillTemplate, store)(
-                vaultPath = VAULT,
-                note = note,
-                template = meeting
-            )
-
-            assertEquals(
-                expected = "---\ntags: meeting\n---\nSome text",
-                actual = store.texts[note]
-            )
-        }
+        assertEquals(
+            "---\na: 1\n---\n# Untitled\n",
+            store.texts[note]
+        )
+    }
 
     @Test
-    fun `a template is filled in with the title, and now where the user is in the vault's formats`() =
-        runTest {
-            store.texts[meeting] = "---\ntags: meeting\n---\n# {{title}}\n{{date}} at {{time}}\n"
+    fun `a template's properties that end its file stay properties above the note's text`() = runTest {
+        val note = RelativePath("Untitled.md")
+        store.texts[note] = "Some text"
+        store.texts[meeting] = "---\ntags: meeting\n---"
 
-            val defaults = fillTemplate(vaultPath = VAULT, template = meeting, title = "Team sync")
+        ApplyTemplateUseCase(fillTemplate, store)(
+            VAULT,
+            note,
+            meeting
+        )
 
-            settings.templates = TemplateSettings(
-                folder = "templates",
-                dateFormat = "DD/MM/YYYY",
-                timeFormat = "h:mm A"
-            )
+        assertEquals(
+            "---\ntags: meeting\n---\nSome text",
+            store.texts[note]
+        )
+    }
 
-            val vaults = fillTemplate(vaultPath = VAULT, template = meeting, title = "Team sync")
+    @Test
+    fun `a template is filled in with the title, and now where the user is in the vault's formats`() = runTest {
+        store.texts[meeting] = "---\ntags: meeting\n---\n# {{title}}\n{{date}} at {{time}}\n"
 
-            assertEquals(
-                expected = listOf(
-                    NoteDocument.fromText(
-                        text = "---\ntags: meeting\n---\n# Team sync\n2026-10-27 at 09:05\n"
-                    ),
-                    NoteDocument.fromText(
-                        text = "---\ntags: meeting\n---\n# Team sync\n27/10/2026 at 9:05 AM\n"
-                    )
+        val defaults = fillTemplate(VAULT, meeting, "Team sync")
+
+        settings.templates = TemplateSettings(
+            "templates",
+            "DD/MM/YYYY",
+            "h:mm A"
+        )
+
+        val vaults = fillTemplate(VAULT, meeting, "Team sync")
+
+        assertEquals(
+            listOf(
+                NoteDocument.fromText(
+                    "---\ntags: meeting\n---\n# Team sync\n2026-10-27 at 09:05\n"
                 ),
-                actual = listOf(defaults, vaults).map { (it as Outcome.Success).value }
-            )
-        }
+                NoteDocument.fromText(
+                    "---\ntags: meeting\n---\n# Team sync\n27/10/2026 at 9:05 AM\n"
+                )
+            ),
+            listOf(defaults, vaults).map { (it as Outcome.Success).value }
+        )
+    }
 
     // Held-out 20 (2026-12-12): a meeting note made for tomorrow was dated today. The day the note is for fills
     // the date; the time stays now.
@@ -101,114 +98,109 @@ class TemplateUseCasesTest {
         store.texts[meeting] = "date: {{date}}\n# {{title}}\n"
 
         val filled = fillTemplate(
-            vaultPath = VAULT,
-            template = meeting,
-            title = "Call with Marta",
-            on = CalendarDate(year = 2026, month = 10, day = 28)
+            VAULT,
+            meeting,
+            "Call with Marta",
+            CalendarDate(2026, 10, 28)
         )
 
         assertEquals(
-            expected = Outcome.Success(
-                value = NoteDocument.fromText(text = "date: 2026-10-28\n# Call with Marta\n")
+            Outcome.Success(
+                NoteDocument.fromText("date: 2026-10-28\n# Call with Marta\n")
             ),
-            actual = filled
+            filled
         )
     }
 
     @Test
     fun `a template that cannot be read fails, and applying it leaves the note alone`() = runTest {
-        val note = RelativePath(value = "Untitled.md")
+        val note = RelativePath("Untitled.md")
         store.texts[note] = ""
 
         val applied = ApplyTemplateUseCase(fillTemplate = fillTemplate, noteContentStore = store)(
-            vaultPath = VAULT,
-            note = note,
-            template = meeting
+            VAULT,
+            note,
+            meeting
         )
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.EntryMissing(path = meeting.value)) to "",
-            actual = applied to store.texts[note]
+            Outcome.Failure(error = NotesError.EntryMissing(meeting.value)) to "",
+            applied to store.texts[note]
         )
     }
 
     @Test
-    fun `a new note made from a template becomes the template, titled with the note's name`() =
-        runTest {
-            val note = RelativePath(value = "Projects/Kickoff.md")
-            store.texts[meeting] = "---\ntags: meeting\n---\n# {{title}}\n"
-            store.texts[note] = ""
+    fun `a new note made from a template becomes the template, titled with the note's name`() = runTest {
+        val note = RelativePath("Projects/Kickoff.md")
+        store.texts[meeting] = "---\ntags: meeting\n---\n# {{title}}\n"
+        store.texts[note] = ""
 
-            val applied = ApplyTemplateUseCase(
-                fillTemplate = fillTemplate,
-                noteContentStore = store
-            )(vaultPath = VAULT, note = note, template = meeting)
+        val applied = ApplyTemplateUseCase(
+            fillTemplate = fillTemplate,
+            noteContentStore = store
+        )(VAULT, note, meeting)
 
-            assertEquals(
-                expected = Outcome.Success(value = Unit) to "---\ntags: meeting\n---\n# Kickoff\n",
-                actual = applied to store.texts[note]
-            )
-        }
+        assertEquals(
+            Outcome.Success(value = Unit) to "---\ntags: meeting\n---\n# Kickoff\n",
+            applied to store.texts[note]
+        )
+    }
 
     @Test
-    fun `the templates folder is made with its example once, in the folder the vault's settings name`() =
-        runTest {
-            settings.templates = TemplateSettings.DEFAULT.copy(folder = "Meta/Templates")
+    fun `the templates folder is made with its example once, in the folder the vault's settings name`() = runTest {
+        settings.templates = TemplateSettings.DEFAULT.copy("Meta/Templates")
 
-            val createFolder = CreateTemplatesFolderUseCase(
-                vaultSettingsReader = settings,
-                noteFileOperations = operations,
-                noteContentStore = store
-            )
+        val createFolder = CreateTemplatesFolderUseCase(
+            settings,
+            operations,
+            store
+        )
 
-            val first = createFolder(
-                vaultPath = VAULT,
-                exampleName = "Meeting notes",
-                exampleText = "# {{title}}\n"
-            )
+        val first = createFolder(
+            VAULT,
+            "Meeting notes",
+            "# {{title}}\n"
+        )
 
-            val example = RelativePath(value = "Meta/Templates/Meeting notes.md")
-            operations.existing += example
-            store.texts[example] = "edited"
+        val example = RelativePath("Meta/Templates/Meeting notes.md")
+        operations.existing += example
+        store.texts[example] = "edited"
 
-            val second = createFolder(
-                vaultPath = VAULT,
-                exampleName = "Meeting notes",
-                exampleText = "# {{title}}\n"
-            )
+        val second = createFolder(
+            VAULT,
+            "Meeting notes",
+            "# {{title}}\n"
+        )
 
-            assertEquals(
-                expected =
-                listOf(Outcome.Success(value = example), Outcome.Success(value = example)) to
-                    listOf("Meta", "Meta/Templates", example.value) to "edited",
-                actual =
-                listOf(first, second) to operations.existing.map { it.value } to
-                    store.texts[example]
-            )
-        }
+        assertEquals(
+            listOf(Outcome.Success(example), Outcome.Success(example)) to
+                listOf("Meta", "Meta/Templates", example.value) to "edited",
+            listOf(first, second) to operations.existing.map { it.value } to
+                store.texts[example]
+        )
+    }
 
     // A template listed while it was still empty inserted nothing (1.12-01, about 1 run in 30 under load).
     @Test
     fun `the example never exists without its text`() = runTest {
-        val example = RelativePath(value = "templates/Meeting notes.md")
+        val example = RelativePath("templates/Meeting notes.md")
         store.refused += example
 
         val createFolder = CreateTemplatesFolderUseCase(
-            vaultSettingsReader = settings,
-            noteFileOperations = operations,
-            noteContentStore = store
+            settings,
+            operations,
+            store
         )
 
         val outcome = createFolder(
-            vaultPath = VAULT,
-            exampleName = "Meeting notes",
-            exampleText = "# {{title}}\n"
+            VAULT,
+            "Meeting notes",
+            "# {{title}}\n"
         )
 
         assertEquals(
-            expected =
-            Outcome.Failure(error = NotesError.OperationFailed(path = example.value)) to false,
-            actual = outcome to (example in operations.existing)
+            Outcome.Failure(error = NotesError.OperationFailed(example.value)) to false,
+            outcome to (example in operations.existing)
         )
     }
 }

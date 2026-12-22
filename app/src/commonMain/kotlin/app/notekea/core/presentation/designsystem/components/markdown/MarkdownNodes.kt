@@ -7,14 +7,14 @@ import org.intellij.markdown.ast.ASTNode
 
 /** Every node of [types] in the document [node] is in, in the text's order. */
 internal fun nodesOf(node: ASTNode, types: Set<IElementType>): List<ASTNode> {
-    val root = generateSequence(seed = node) { it.parent }.last()
+    val root = generateSequence(node) { it.parent }.last()
     val found = mutableListOf<ASTNode>()
-    val pending = ArrayDeque(elements = listOf(root))
+    val pending = ArrayDeque(listOf(root))
 
     while (pending.isNotEmpty()) {
         val next = pending.removeFirst()
         if (next.type in types) found += next
-        pending.addAll(index = 0, elements = next.children)
+        pending.addAll(0, next.children)
     }
 
     return found
@@ -30,7 +30,7 @@ internal fun blankLinesBefore(node: ASTNode, content: String): Int {
     val gap = lines.asReversed().takeWhile(::isEmptyQuoted)
     val breaks = if (gap.size == lines.size) gap.size - 1 else gap.size
 
-    return (breaks - 1).coerceAtLeast(minimumValue = 0)
+    return (breaks - 1).coerceAtLeast(0)
 }
 
 // A line with no words: blank, or quote marks alone (">", "> >").

@@ -12,25 +12,25 @@ class RetrievalEvalSetTest {
     @Test
     fun `it holds 50 questions on the Sample Vault and 30 on the Ghost Serializer vault`() {
         assertEquals(
-            expected = mapOf(
+            mapOf(
                 RetrievalEvalSet.SAMPLE_VAULT to 50,
                 RetrievalEvalSet.GHOST_VAULT to 30
             ),
-            actual = questions.groupingBy { it.vault }.eachCount()
+            questions.groupingBy { it.vault }.eachCount()
         )
     }
 
     @Test
     fun `every question is different, and every expected note exists`() {
         val missing = questions.flatMap { question ->
-            question.notes.filterNot { noteOf(question = question, path = it).isFile }
+            question.notes.filterNot { noteOf(question, it).isFile }
         }
 
-        assertEquals(expected = emptyList(), actual = missing)
+        assertEquals(emptyList(), missing)
 
         assertEquals(
-            expected = questions.size,
-            actual = questions.map { it.question }.distinct().size
+            questions.size,
+            questions.map { it.question }.distinct().size
         )
     }
 
@@ -40,16 +40,16 @@ class RetrievalEvalSetTest {
             val heading = question.heading
 
             heading != null && question.notes.none { path ->
-                val text = noteOf(question = question, path = path).readText()
+                val text = noteOf(question, path).readText()
                 OutlineFinder().headings(text = text).any { it.text == heading }
             }
         }
 
-        assertEquals(expected = emptyList(), actual = missing)
+        assertEquals(emptyList(), missing)
     }
 
     private fun noteOf(
         question: RetrievalQuestion,
         path: String
-    ) = File(RetrievalEvalSet.folderOf(vault = question.vault), path)
+    ) = File(RetrievalEvalSet.folderOf(question.vault), path)
 }

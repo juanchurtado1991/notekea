@@ -35,82 +35,80 @@ class ChatFollowingTest {
     private val entry = ChatPreviewData.writing.copy(step = ChatStep.WRITING, sources = emptyList())
 
     @Test
-    fun `the end of an answer far longer than the panel is in view as it is written`() =
-        runComposeUiTest {
-            var answer by mutableStateOf(value = "Start")
+    fun `the end of an answer far longer than the panel is in view as it is written`() = runComposeUiTest {
+        var answer by mutableStateOf("Start")
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    Box(modifier = Modifier.size(size = PANEL_DP.dp)) {
-                        ChatMessages(
-                            entries = listOf(ChatPreviewData.answered, entry.copy(answer = answer)),
-                            onIntent = {}
-                        )
-                    }
+        setContent {
+            NotekeaTheme(false) {
+                Box(Modifier.size(PANEL_DP.dp)) {
+                    ChatMessages(
+                        listOf(ChatPreviewData.answered, entry.copy(answer = answer)),
+                        {}
+                    )
                 }
             }
-
-            waitForIdle()
-
-            repeat(times = PARAGRAPHS) {
-                answer += "\n\nParagraph $it of a long answer."
-                waitForIdle()
-            }
-
-            answer += "\n\nThe last words."
-            waitForIdle()
-
-            onNodeWithText(text = "The last words.", substring = true).assertIsDisplayed()
         }
 
+        waitForIdle()
+
+        repeat(PARAGRAPHS) {
+            answer += "\n\nParagraph $it of a long answer."
+            waitForIdle()
+        }
+
+        answer += "\n\nThe last words."
+        waitForIdle()
+
+        onNodeWithText("The last words.", true).assertIsDisplayed()
+    }
+
     @Test
-    fun `the chat follows again once the person who scrolled while it wrote is back at the end`() =
-        runComposeUiTest {
-            val list = LazyListState()
-            var answer by mutableStateOf(value = "Start")
-            lateinit var scope: CoroutineScope
+    fun `the chat follows again once the person who scrolled while it wrote is back at the end`() = runComposeUiTest {
+        val list = LazyListState()
+        var answer by mutableStateOf("Start")
+        lateinit var scope: CoroutineScope
 
-            setContent {
-                scope = rememberCoroutineScope()
+        setContent {
+            scope = rememberCoroutineScope()
 
-                Box(modifier = Modifier.size(size = PANEL_DP.dp)) {
-                    val entries = listOf(entry.copy(answer = answer))
+            Box(Modifier.size(PANEL_DP.dp)) {
+                val entries = listOf(entry.copy(answer = answer))
 
-                    FollowNewest(list = list, entries = entries)
+                FollowNewest(list, entries)
 
-                    LazyColumn(state = list) {
-                        items(
-                            items = entries,
-                            key = { it.id }
-                        ) { shown ->
-                            Column {
-                                shown
-                                    .answer
-                                    .split("\n\n")
-                                    .forEach { Text(text = it) }
-                            }
+                LazyColumn(state = list) {
+                    items(
+                        entries,
+                        { it.id }
+                    ) { shown ->
+                        Column {
+                            shown
+                                .answer
+                                .split("\n\n")
+                                .forEach { Text(it) }
                         }
                     }
                 }
             }
-
-            repeat(times = PARAGRAPHS) {
-                answer += "\n\nParagraph $it of a long answer."
-                waitForIdle()
-            }
-
-            personScrolls(
-                list = list,
-                scope = scope,
-                pixels = -UP_PX
-            ) { answer += "\n\nWritten while the person reads." }
-
-            personScrolls(list = list, scope = scope, pixels = TO_THE_END)
-            answer += "\n\nThe last words."
-            waitForIdle()
-
-            onNodeWithText(text = "The last words.").assertIsDisplayed()
         }
+
+        repeat(PARAGRAPHS) {
+            answer += "\n\nParagraph $it of a long answer."
+            waitForIdle()
+        }
+
+        personScrolls(
+            list,
+            scope,
+            -UP_PX
+        ) { answer += "\n\nWritten while the person reads." }
+
+        personScrolls(list, scope, TO_THE_END)
+        answer += "\n\nThe last words."
+        waitForIdle()
+
+        onNodeWithText("The last words.").assertIsDisplayed()
+    }
 
     /** The person's own scroll by [pixels], held while [during] happens, as a hand on the wheel. */
     private fun ComposeUiTest.personScrolls(
@@ -122,8 +120,8 @@ class ChatFollowingTest {
         val hand = CompletableDeferred<Unit>()
 
         scope.launch {
-            list.scroll(scrollPriority = MutatePriority.UserInput) {
-                scrollBy(pixels = pixels)
+            list.scroll(MutatePriority.UserInput) {
+                scrollBy(pixels)
                 hand.await()
             }
         }
@@ -131,7 +129,7 @@ class ChatFollowingTest {
         waitForIdle()
         during()
         waitForIdle()
-        hand.complete(value = Unit)
+        hand.complete(Unit)
         waitForIdle()
     }
 

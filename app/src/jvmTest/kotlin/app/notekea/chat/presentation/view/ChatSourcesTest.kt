@@ -21,24 +21,24 @@ class ChatSourcesTest {
         val sources = ChatPreviewData.sources
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatSources(
-                    sources = sources,
-                    pages = emptyList(),
-                    onSourceClick = { opened += it }
+                    sources,
+                    emptyList(),
+                    { opened += it }
                 )
             }
         }
 
-        val buttons = onAllNodes(matcher = hasClickAction(), useUnmergedTree = true)
+        val buttons = onAllNodes(hasClickAction(), true)
             .fetchSemanticsNodes()
 
-        onNodeWithText(text = STEPS_PLACE).performClick()
-        onNodeWithText(text = "1", useUnmergedTree = true).performClick()
+        onNodeWithText(STEPS_PLACE).performClick()
+        onNodeWithText("1", useUnmergedTree = true).performClick()
 
         assertEquals(
-            expected = sources.size to listOf(sources[1], sources[0]),
-            actual = buttons.size to opened.toList()
+            sources.size to listOf(sources[1], sources[0]),
+            buttons.size to opened.toList()
         )
     }
 
@@ -47,19 +47,19 @@ class ChatSourcesTest {
     @Test
     fun `the notes and the web pages an answer is from are listed apart`() = runComposeUiTest {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 ChatSources(
-                    sources = ChatPreviewData.sources,
-                    pages = listOf(
-                        ReadPage(address = "https://ghost.dev/start", text = "Getting started")
+                    ChatPreviewData.sources,
+                    listOf(
+                        ReadPage("https://ghost.dev/start", "Getting started")
                     ),
-                    onSourceClick = {}
+                    {}
                 )
             }
         }
 
         listOf("From your notes", "From the web", "Getting started · ghost.dev").forEach {
-            onNodeWithText(text = it).assertExists()
+            onNodeWithText(it).assertExists()
         }
     }
 

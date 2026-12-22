@@ -27,44 +27,44 @@ class MarkdownFormatter {
         selectionEnd: Int,
         action: FormatAction
     ): TextEdit {
-        val start = minOf(selectionStart, selectionEnd).coerceIn(range = 0..text.length)
-        val end = maxOf(selectionStart, selectionEnd).coerceIn(range = 0..text.length)
+        val start = minOf(selectionStart, selectionEnd).coerceIn(0..text.length)
+        val end = maxOf(selectionStart, selectionEnd).coerceIn(0..text.length)
 
-        lineStyleOf(action = action)?.let { (style, placeholder) ->
+        lineStyleOf(action)?.let { (style, placeholder) ->
             return styleLines(
-                text = text,
-                start = start,
-                end = end,
-                style = style,
-                placeholder = placeholder
+                text,
+                start,
+                end,
+                style,
+                placeholder
             )
         }
 
-        if (action is FormatAction.Embed && isTableRow(text = text, offset = start)) {
+        if (action is FormatAction.Embed && isTableRow(text, start)) {
             // In a table the file goes into the cell, its `|` escaped so the row keeps its columns.
             val markdown = action.markdown.replace(
-                oldValue = MarkdownSyntax.LINK_LABEL_SEPARATOR,
-                newValue = MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED
+                MarkdownSyntax.LINK_LABEL_SEPARATOR,
+                MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED
             )
 
             return TextEdit(start, end, markdown, start + markdown.length, start + markdown.length)
         }
 
-        blocks.of(action = action)?.let { build ->
+        blocks.of(action)?.let { build ->
             // A table or a divider holds no text: it goes after the selection, which stays in the note.
             val holdsNothing = action is FormatAction.Table || action == FormatAction.Divider
 
             // After an embedded file or a divider, typing goes on under it.
             return blocks.edit(
-                text = text,
-                start = if (holdsNothing) end else start,
-                end = end,
-                isCursorUnder = action is FormatAction.Embed || action == FormatAction.Divider,
-                build = build
+                text,
+                if (holdsNothing) end else start,
+                end,
+                action is FormatAction.Embed || action == FormatAction.Divider,
+                build
             )
         }
 
-        return inline(text = text, start = start, end = end, action = action)
+        return inline(text, start, end, action)
     }
 
     /** The line style a line action applies, with its placeholder; null for other actions. */
@@ -85,21 +85,21 @@ class MarkdownFormatter {
     ): TextEdit = when (action) {
         is FormatAction.Bold -> {
             wrap(
-                text = text,
-                start = start,
-                end = end,
-                mark = MarkdownSyntax.BOLD,
-                placeholder = action.placeholder
+                text,
+                start,
+                end,
+                MarkdownSyntax.BOLD,
+                action.placeholder
             )
         }
 
         is FormatAction.Italic -> {
             wrap(
-                text = text,
-                start = start,
-                end = end,
-                mark = MarkdownSyntax.ITALIC,
-                placeholder = action.placeholder
+                text,
+                start,
+                end,
+                MarkdownSyntax.ITALIC,
+                action.placeholder
             )
         }
 
@@ -116,7 +116,7 @@ class MarkdownFormatter {
         }
 
         is FormatAction.NoteLink -> {
-            noteLink(text = text, start = start, end = end, action = action)
+            noteLink(text, start, end, action)
         }
 
         is FormatAction.WebLink -> {
@@ -125,7 +125,7 @@ class MarkdownFormatter {
         }
 
         is FormatAction.Tag -> {
-            tag(text = text, start = start, end = end, action = action)
+            tag(text, start, end, action)
         }
 
         else -> {
@@ -145,15 +145,15 @@ class MarkdownFormatter {
         placeholder: String
     ): TextEdit {
         val word = if (start == end) {
-            wordAround(text = text, offset = start)
+            wordAround(text, start)
         } else {
             start until end
         }
 
         if (word == null) {
             return insert(
-                start = start,
-                end = end,
+                start,
+                end,
                 before = mark,
                 selected = placeholder,
                 after = mark
@@ -163,26 +163,26 @@ class MarkdownFormatter {
         val from = word.first
         val to = word.last + 1
 
-        val selected = text.substring(startIndex = from, endIndex = to)
+        val selected = text.substring(from, to)
 
-        if (InlineMarks.isWrapped(selected = selected, mark = mark)) {
+        if (InlineMarks.isWrapped(selected, mark)) {
             val inner = selected.substring(
-                startIndex = mark.length,
-                endIndex = selected.length - mark.length
+                mark.length,
+                selected.length - mark.length
             )
 
-            return insert(start = from, end = to, selected = inner)
+            return insert(from, to, inner)
         }
 
-        if (isMarkedAround(text = text, start = from, end = to, mark = mark)) {
+        if (isMarkedAround(text, from, to, mark)) {
             return insert(
-                start = from - mark.length,
-                end = to + mark.length,
-                selected = selected
+                from - mark.length,
+                to + mark.length,
+                selected
             )
         }
 
-        return insert(start = from, end = to, before = mark, selected = selected, after = mark)
+        return insert(from, to, before = mark, selected = selected, after = mark)
     }
 
     /** The word [offset] is inside (letters or digits on both sides), or null between words. */
@@ -213,31 +213,33 @@ class MarkdownFormatter {
         end: Int,
         mark: String
     ): Boolean = if (mark == MarkdownSyntax.ITALIC) {
-        isItalicAround(text = text, start = start, end = end)
+        isItalicAround(text, start, end)
     } else {
         text.regionMatches(
-            thisOffset = start - mark.length,
-            other = mark,
-            otherOffset = 0,
-            length = mark.length
+            start - mark.length,
+            mark,
+            0,
+            mark.length
         ) &&
             text.regionMatches(
-                thisOffset = end,
-                other = mark,
-                otherOffset = 0,
-                length = mark.length
+                end,
+                mark,
+                0,
+                mark.length
             )
     }
 
     /** Whether the same stars stand on both sides and hold an italic: one, or three with bold; two are bold alone. */
     private fun isItalicAround(text: String, start: Int, end: Int): Boolean {
-        val before = (start - 1 downTo 0).takeWhile {
-            text[it] == MarkdownSyntax.ITALIC_CHAR
-        }.size
+        val before = (start - 1 downTo 0)
+            .takeWhile {
+                text[it] == MarkdownSyntax.ITALIC_CHAR
+            }.size
 
-        val after = (end until text.length).takeWhile {
-            text[it] == MarkdownSyntax.ITALIC_CHAR
-        }.size
+        val after = (end until text.length)
+            .takeWhile {
+                text[it] == MarkdownSyntax.ITALIC_CHAR
+            }.size
 
         return before == after &&
             before > 0 &&
@@ -252,27 +254,27 @@ class MarkdownFormatter {
         style: LineStyle,
         placeholder: String
     ): TextEdit {
-        val lineStart = text.lineStartAt(index = start)
+        val lineStart = text.lineStartAt(start)
 
         val hasLastNewLine = end > start && text.getOrNull(index = end - 1) == NEW_LINE_CHAR
         val lastLineEnd = if (hasLastNewLine) end - 1 else end
 
-        val lineEnd = text.lineEndAt(index = lastLineEnd)
+        val lineEnd = text.lineEndAt(lastLineEnd)
 
         val lines = text.substring(startIndex = lineStart, endIndex = lineEnd).split(NEW_LINE_CHAR)
 
         if (start == end && lines.single().isBlank()) {
             return insert(
-                start = lineStart,
-                end = lineEnd,
-                before = style.add(line = StringPatterns.EMPTY, number = 1),
+                lineStart,
+                lineEnd,
+                before = style.add(StringPatterns.EMPTY, 1),
                 selected = placeholder
             )
         }
 
         val filled = lines.filter { it.isNotBlank() }
 
-        val isOn = filled.isNotEmpty() && filled.all { style.matches(line = it) }
+        val isOn = filled.isNotEmpty() && filled.all { style.matches(it) }
         var number = 0
 
         val styled = lines.map { line ->
@@ -282,19 +284,19 @@ class MarkdownFormatter {
                 }
 
                 isOn -> {
-                    style.remove(line = line)
+                    style.remove(line)
                 }
 
                 else -> {
                     style.add(
-                        line = line,
-                        number = ++number
+                        line,
+                        ++number
                     )
                 }
             }
         }
 
-        val replacement = styled.joinToString(separator = NEW_LINE)
+        val replacement = styled.joinToString(NEW_LINE)
 
         if (start != end) {
             return TextEdit(
@@ -307,15 +309,15 @@ class MarkdownFormatter {
         }
 
         val cursor = (start + styled.first().length - lines.first().length).coerceAtLeast(
-            minimumValue = lineStart
+            lineStart
         )
 
         return TextEdit(
-            start = lineStart,
-            end = lineEnd,
-            replacement = replacement,
-            selectionStart = cursor,
-            selectionEnd = cursor
+            lineStart,
+            lineEnd,
+            replacement,
+            cursor,
+            cursor
         )
     }
 
@@ -327,16 +329,16 @@ class MarkdownFormatter {
     ): TextEdit {
         val target = action.target
 
-        val selected = text.substring(startIndex = start, endIndex = end)
+        val selected = text.substring(start, end)
 
         // `[[C# notes]]` would point to a heading of "C": such a name is reached by a Markdown link instead.
-        val markdownSource = action.source?.takeUnless { isWikiLinkable(target = target) }
+        val markdownSource = action.source?.takeUnless { isWikiLinkable(target) }
 
         if (markdownSource != null) {
             val link = markdownLink(
-                label = selected.ifBlank { action.path.nameWithoutExtension },
-                target = action.path,
-                source = markdownSource
+                selected.ifBlank { action.path.nameWithoutExtension },
+                action.path,
+                markdownSource
             )
 
             return TextEdit(start, end, link, start + link.length, start + link.length)
@@ -346,12 +348,12 @@ class MarkdownFormatter {
             it.isNotBlank() && it != target
         }
 
-        val labelPart = label?.let {
-            MarkdownSyntax.LINK_LABEL_SEPARATOR + it
-        }.orEmpty()
+        val labelPart = label
+            ?.let {
+                MarkdownSyntax.LINK_LABEL_SEPARATOR + it
+            }.orEmpty()
 
-        val link =
-            MarkdownSyntax.WIKI_LINK_OPEN + target + labelPart + MarkdownSyntax.WIKI_LINK_CLOSE
+        val link = MarkdownSyntax.WIKI_LINK_OPEN + target + labelPart + MarkdownSyntax.WIKI_LINK_CLOSE
 
         return TextEdit(start, end, link, start + link.length, start + link.length)
     }
@@ -372,11 +374,11 @@ class MarkdownFormatter {
         before: String = StringPatterns.EMPTY,
         after: String = StringPatterns.EMPTY
     ): TextEdit = TextEdit(
-        start = start,
-        end = end,
-        replacement = before + selected + after,
-        selectionStart = start + before.length,
-        selectionEnd = start + before.length + selected.length
+        start,
+        end,
+        before + selected + after,
+        start + before.length,
+        start + before.length + selected.length
     )
 
     companion object {

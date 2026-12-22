@@ -72,53 +72,52 @@ fun NotekeaTreeItem(
     val shape = MaterialTheme.shapes.small
 
     Surface(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .height(height = NotekeaDimensions.TreeRowHeight)
             .focusRing(
                 isShown = focused && !selected,
                 color = colors.primary,
                 shape = shape
-            )
-            .treeSemantics(
-                selected = selected,
-                isExpanded = isExpanded,
-                onToggleExpanded = onToggleExpanded
+            ).treeSemantics(
+                selected,
+                isExpanded,
+                onToggleExpanded
             ),
-        shape = shape,
-        color = rowColor(selected = selected, focused = focused),
-        contentColor = if (selected && focused) colors.onPrimary else colors.onSurface
+        shape,
+        rowColor(selected, focused),
+        if (selected && focused) colors.onPrimary else colors.onSurface
     ) {
         // On the filled selection the muted parts take the row's own color, as macOS's source list does.
         val muted = if (selected && focused) LocalContentColor.current else colors.onSurfaceVariant
 
         Row(
-            modifier = Modifier
+            Modifier
                 .focusBorder(color = colors.primary, shape = shape)
                 .rowClick(onClick = onClick, onClickLabel = onClickLabel, takesFocus = takesFocus)
                 .padding(
-                    start = NotekeaDimensions.SpacingXs + NotekeaDimensions.TreeIndent * depth,
+                    NotekeaDimensions.SpacingXs + NotekeaDimensions.TreeIndent * depth,
                     end = NotekeaDimensions.SpacingS
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Chevron(color = muted, isExpanded = isExpanded, onToggleExpanded = onToggleExpanded)
+            Chevron(muted, isExpanded, onToggleExpanded)
 
             icon?.let {
                 RowIcon(
-                    icon = it,
-                    selected = selected && focused,
-                    tint = iconTint
+                    it,
+                    selected && focused,
+                    iconTint
                 )
             }
 
-            Box(modifier = Modifier.weight(weight = 1f)) {
-                labelContent?.invoke() ?: TreeLabel(label = label)
+            Box(Modifier.weight(1f)) {
+                labelContent?.invoke() ?: TreeLabel(label)
             }
 
             badge?.invoke()
 
-            trailingText?.let { TreeCount(text = it, color = muted) }
+            trailingText?.let { TreeCount(it, muted) }
         }
     }
 }
@@ -129,7 +128,7 @@ private fun Modifier.focusRing(
     color: Color,
     shape: Shape
 ): Modifier = if (isShown) {
-    border(width = NotekeaDimensions.FocusRingWidth, color = color, shape = shape)
+    border(NotekeaDimensions.FocusRingWidth, color, shape)
 } else {
     this
 }
@@ -146,13 +145,13 @@ private fun RowIcon(icon: ImageVector, selected: Boolean, tint: Color?) {
     }
 
     Icon(
-        imageVector = icon,
-        contentDescription = null,
-        modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-        tint = iconColor
+        icon,
+        null,
+        Modifier.size(NotekeaDimensions.IconSize),
+        iconColor
     )
 
-    Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+    Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 }
 
 /** The theme's color while the tree has the keyboard, a grey for a selection without it, else nothing. */
@@ -174,25 +173,25 @@ private fun Chevron(color: Color, isExpanded: Boolean?, onToggleExpanded: (() ->
     }
 
     Box(
-        modifier = Modifier.size(size = NotekeaDimensions.IconSize).then(other = toggle),
-        contentAlignment = Alignment.Center
+        Modifier.size(size = NotekeaDimensions.IconSize).then(toggle),
+        Alignment.Center
     ) {
         if (isExpanded != null) {
             Icon(
-                imageVector = if (isExpanded) NotekeaIcons.Collapse else NotekeaIcons.Expand,
-                contentDescription = null,
+                if (isExpanded) NotekeaIcons.Collapse else NotekeaIcons.Expand,
+                null,
                 tint = color
             )
         }
     }
 
-    Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingXs))
+    Spacer(Modifier.width(NotekeaDimensions.SpacingXs))
 }
 
 @Composable
 private fun TreeLabel(label: String) {
     Text(
-        text = label,
+        label,
         style = MaterialTheme.typography.bodyMedium,
         color = LocalContentColor.current,
         maxLines = 1,
@@ -229,9 +228,9 @@ private fun Modifier.treeSemantics(
 @Composable
 private fun NotekeaTreeItemPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaTreeItem(
-                label = PREVIEW_FOLDER,
+                PREVIEW_FOLDER,
                 icon = NotekeaIcons.FolderOpen,
                 depth = 0,
                 onClick = {},
@@ -241,7 +240,7 @@ private fun NotekeaTreeItemPreview() {
             )
 
             NotekeaTreeItem(
-                label = PREVIEW_GARDEN,
+                PREVIEW_GARDEN,
                 icon = NotekeaIcons.Folder,
                 depth = 1,
                 onClick = {},
@@ -251,7 +250,7 @@ private fun NotekeaTreeItemPreview() {
             )
 
             NotekeaTreeItem(
-                label = PREVIEW_NOTE,
+                PREVIEW_NOTE,
                 icon = NotekeaIcons.Note,
                 depth = 1,
                 onClick = {},
@@ -259,7 +258,7 @@ private fun NotekeaTreeItemPreview() {
                 focused = true
             )
 
-            NotekeaTreeItem(label = PREVIEW_LONG, icon = NotekeaIcons.Note, depth = 1, onClick = {})
+            NotekeaTreeItem(PREVIEW_LONG, icon = NotekeaIcons.Note, depth = 1, onClick = {})
         }
     }
 }
@@ -268,24 +267,24 @@ private fun NotekeaTreeItemPreview() {
 @Composable
 private fun NotekeaTreeItemRenamingPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             NotekeaTreeItem(
-                label = PREVIEW_NOTE,
+                PREVIEW_NOTE,
                 icon = NotekeaIcons.Note,
                 depth = 1,
                 onClick = {},
                 labelContent = {
                     NotekeaInlineTextField(
-                        value = PREVIEW_RENAMED,
-                        onValueChange = {},
-                        onSubmit = {},
-                        onCancel = {}
+                        PREVIEW_RENAMED,
+                        {},
+                        {},
+                        {}
                     )
                 }
             )
 
             NotekeaTreeItem(
-                label = PREVIEW_LONG,
+                PREVIEW_LONG,
                 icon = NotekeaIcons.Note,
                 depth = 1,
                 onClick = {},

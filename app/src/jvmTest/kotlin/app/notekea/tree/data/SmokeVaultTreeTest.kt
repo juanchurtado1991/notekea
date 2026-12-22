@@ -25,53 +25,55 @@ class SmokeVaultTreeTest {
 
     @Test
     fun `the personal notes vault lists its twelve notes with their frontmatter`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val tree = loadTree()
 
-        assertEquals(expected = 12, actual = tree.notes.size)
+        assertEquals(12, tree.notes.size)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("recipe", "venezuelan"),
                 listOf("travel"),
                 listOf("ideas", "notekea"),
                 emptyList()
             ),
-            actual = listOf(AREPAS, LISBON, ROADMAP_THOUGHTS, CAFE).map {
-                tree.notes.getValue(RelativePath(value = it)).metadata.tags
+            listOf(AREPAS, LISBON, ROADMAP_THOUGHTS, CAFE).map {
+                tree.notes
+                    .getValue(RelativePath(it))
+                    .metadata.tags
             }
         )
 
         assertEquals(
-            expected = emptyList(),
-            actual = tree.folders.filter { folder ->
+            emptyList(),
+            tree.folders.filter { folder ->
                 folder
                     .value
                     .split(RelativePath.SEPARATOR)
-                    .any { it.startsWith(prefix = ".") }
+                    .any { it.startsWith(".") }
             }
         )
     }
 
     private suspend fun loadTree(): VaultTree {
-        val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        val dispatchers = FakeAppDispatchers(testDispatcher)
 
         val observeVaultTree = ObserveVaultTreeUseCase(
-            noteScanner = OkioNoteScanner(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+            OkioNoteScanner(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            noteMetadataReader = OkioNoteMetadataReader(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = dispatchers
+            OkioNoteMetadataReader(
+                FileSystem.SYSTEM,
+                dispatchers
             ),
-            fileWatcher = FakeFileWatcher(),
-            noteMetadataCache = FakeNoteMetadataCache()
+            FakeFileWatcher(),
+            FakeNoteMetadataCache()
         )
 
         val outcome = observeVaultTree(
-            vaultPath = (VAULTS_DIRECTORY.toPath() / PERSONAL).toString()
+            (VAULTS_DIRECTORY.toPath() / PERSONAL).toString()
         ).first()
 
         return (outcome as Outcome.Success).value

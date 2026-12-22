@@ -28,10 +28,10 @@ class ChatWorkTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
 
     private val arepas = WorkContext(
-        place = WorkPlace.NOTE,
-        name = "Recipes/Arepas",
-        section = "Ingredients",
-        selected = "2 1/2 cups warm water"
+        WorkPlace.NOTE,
+        "Recipes/Arepas",
+        "Ingredients",
+        "2 1/2 cups warm water"
     )
 
     private var route = TALK
@@ -42,8 +42,8 @@ class ChatWorkTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> route
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"It is short."}"""
+                asked.startsWith("You say how a request") -> route
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"It is short."}"""
                 else -> "It is short."
             }
         }
@@ -54,20 +54,24 @@ class ChatWorkTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started()
 
-            viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = arepas))
+            viewModel.onIntent(ChatIntent.OnWorkChange(arepas))
             route = ASK
-            asked(viewModel = viewModel)
+            asked(viewModel)
 
-            val call = engine.generated.first { it.first().text.startsWith(prefix = CALLS) }
+            val call = engine.generated.first { it.first().text.startsWith(CALLS) }
 
             route = TALK
-            asked(viewModel = viewModel)
+            asked(viewModel)
 
             assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(
+                listOf(true, true),
+                listOf(
                     call.last().text.contains(LINE),
-                    engine.generated.last().last().text.contains(LINE)
+                    engine.generated
+                        .last()
+                        .last()
+                        .text
+                        .contains(LINE)
                 )
             )
         }
@@ -75,64 +79,63 @@ class ChatWorkTest : ViewModelTestBase() {
     // The developer's smoke of 2026-12-14: with Journal open, notes made from an attachment went to Journal. The place
     // is told only once its chip is added, a selection unless removed, and both end when the person moves on.
     @Test
-    fun `the place is told only once added, and no longer after the person moves on`() =
-        runTest(testDispatcher) {
-            val viewModel = started()
-            val place = arepas.copy(selected = null)
+    fun `the place is told only once added, and no longer after the person moves on`() = runTest(testDispatcher) {
+        val viewModel = started()
+        val place = arepas.copy(selected = null)
 
-            viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = place))
-            val untold = viewModel.state.value.shared
+        viewModel.onIntent(ChatIntent.OnWorkChange(place))
+        val untold = viewModel.state.value.shared
 
-            viewModel.onIntent(intent = ChatIntent.OnWorkShare)
-            viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = arepas))
-            viewModel.onIntent(intent = ChatIntent.OnWorkRemove(part = WorkPart.SELECTED))
-            val added = viewModel.state.value.shared
+        viewModel.onIntent(ChatIntent.OnWorkShare)
+        viewModel.onIntent(ChatIntent.OnWorkChange(arepas))
+        viewModel.onIntent(ChatIntent.OnWorkRemove(WorkPart.SELECTED))
+        val added = viewModel.state.value.shared
 
-            val graph = WorkContext(place = WorkPlace.GRAPH)
-            viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = graph))
-            advanceUntilIdle()
+        val graph = WorkContext(WorkPlace.GRAPH)
+        viewModel.onIntent(ChatIntent.OnWorkChange(graph))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf<Any?>(null, place, null),
-                actual = listOf(untold, added, viewModel.state.value.shared)
-            )
-        }
+        assertEquals(
+            listOf<Any?>(null, place, null),
+            listOf(untold, added, viewModel.state.value.shared)
+        )
+    }
 
     @Test
     fun `the context says the place, its section and the selection`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 LINE + " They selected this text: \"2 1/2 cups warm water\".",
                 "What \"here\" or \"this\" means, if the task says so (never what the task is about): the graph view."
             ),
-            actual = listOf(
+            listOf(
                 arepas.described(),
-                WorkContext(place = WorkPlace.GRAPH).described()
+                WorkContext(WorkPlace.GRAPH).described()
             )
         )
     }
 
     private fun TestScope.started(): ChatViewModel {
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = FakeActionRunner(),
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            FakeActionRunner(),
+            FakeChatHistoryStore(),
+            FakeTextClipboard()
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = listOf(entry(path = "Recipes/Arepas.md"))))
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Recipes/Arepas.md"))))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         return viewModel
     }
 
     private fun TestScope.asked(viewModel: ChatViewModel) {
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "what do you think of this?"))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange("what do you think of this?"))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
     }
 

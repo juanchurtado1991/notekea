@@ -21,26 +21,26 @@ class WebUpdateStatusTest {
             val intents = mutableListOf<ClipIntent>()
 
             var state by mutableStateOf(
-                value = ClipState(
-                    update = UpdateStep.Reading(done = 11, total = 45, url = "https://x.com/docs")
+                ClipState(
+                    update = UpdateStep.Reading(11, 45, "https://x.com/docs")
                 )
             )
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     WebUpdateStatus(
-                        state = state,
-                        onIntent = { intents += it }
+                        state,
+                        { intents += it }
                     )
                 }
             }
 
-            onNodeWithText(text = "Web sources · 12 of 45").performClick()
+            onNodeWithText("Web sources · 12 of 45").performClick()
             state = state.copy(update = UpdateStep.Done())
             waitForIdle()
 
-            onNodeWithText(text = "Web sources", substring = true).assertDoesNotExist()
+            onNodeWithText("Web sources", true).assertDoesNotExist()
 
-            assertEquals(expected = listOf<ClipIntent>(ClipIntent.OnUpdateShow), actual = intents)
+            assertEquals(listOf<ClipIntent>(ClipIntent.OnUpdateShow), intents)
         }
 }

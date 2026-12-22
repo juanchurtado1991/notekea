@@ -12,10 +12,10 @@ class AddTagUseCaseTest {
     private val store = FakeNoteContentStore()
 
     private val addTag = AddTagUseCase(
-        noteContentStore = store,
-        setProperty = SetPropertyUseCase(
-            noteContentStore = store,
-            applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+        store,
+        SetPropertyUseCase(
+            store,
+            ApplyLinkUpdatesUseCase(store)
         )
     )
 
@@ -23,12 +23,12 @@ class AddTagUseCaseTest {
     fun `a tag joins the tags, and one held in any case is not added again`() = runTest {
         store.texts[NOTE] = "---\ntags: [reading]\n---\nDune\n"
 
-        val added = addTag(vaultPath = VAULT, path = NOTE, tag = "scifi")
-        val again = addTag(vaultPath = VAULT, path = NOTE, tag = "SciFi")
+        val added = addTag(VAULT, NOTE, "scifi")
+        val again = addTag(VAULT, NOTE, "SciFi")
 
         assertEquals(
-            expected = listOf("---\ntags: [reading, scifi]\n---\nDune\n", null),
-            actual = listOf(added?.updated, again?.updated)
+            listOf("---\ntags: [reading, scifi]\n---\nDune\n", null),
+            listOf(added?.updated, again?.updated)
         )
     }
 
@@ -37,12 +37,12 @@ class AddTagUseCaseTest {
     fun `tags under a key in capitals keep theirs and the new one, under that key`() = runTest {
         store.texts[NOTE] = "---\nTags: reading\n---\nDune\n"
 
-        addTag(vaultPath = VAULT, path = NOTE, tag = "scifi")
-        val again = addTag(vaultPath = VAULT, path = NOTE, tag = "Reading")
+        addTag(VAULT, NOTE, "scifi")
+        val again = addTag(VAULT, NOTE, "Reading")
 
         assertEquals(
-            expected = listOf<Any?>("---\nTags: reading, scifi\n---\nDune\n", null),
-            actual = listOf(store.texts[NOTE], again)
+            listOf<Any?>("---\nTags: reading, scifi\n---\nDune\n", null),
+            listOf(store.texts[NOTE], again)
         )
     }
 
@@ -50,16 +50,16 @@ class AddTagUseCaseTest {
     fun `a note with no tags gets them`() = runTest {
         store.texts[NOTE] = "Dune\n"
 
-        addTag(vaultPath = VAULT, path = NOTE, tag = "scifi")
+        addTag(VAULT, NOTE, "scifi")
 
         assertEquals(
-            expected = "---\ntags:\n  - scifi\n---\nDune\n",
-            actual = store.texts[NOTE]
+            "---\ntags:\n  - scifi\n---\nDune\n",
+            store.texts[NOTE]
         )
     }
 
     private companion object {
         const val VAULT = "/vault"
-        val NOTE = RelativePath(value = "Books/Dune.md")
+        val NOTE = RelativePath("Books/Dune.md")
     }
 }

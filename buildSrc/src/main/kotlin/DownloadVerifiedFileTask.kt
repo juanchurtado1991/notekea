@@ -42,8 +42,8 @@ abstract class DownloadVerifiedFileTask : DefaultTask() {
         target.parentFile.mkdirs()
         val partial = File(target.parentFile, target.name + PARTIAL_SUFFIX)
         try {
-            fetch(partial = partial)
-            val actual = sha256Of(file = partial)
+            fetch(partial)
+            val actual = sha256Of(partial)
             if (actual != sha256.get()) {
                 error("${url.get()} has SHA-256 $actual, not ${sha256.get()}")
             }
@@ -70,7 +70,7 @@ abstract class DownloadVerifiedFileTask : DefaultTask() {
                 digest.update(buffer, 0, read)
             }
         }
-        return digest.digest().joinToString(separator = "") { "%02x".format(it) }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private companion object {

@@ -31,40 +31,40 @@ class PointedAppendTest {
         change: AskedChange = AskedChange.ADD_TEXT,
         others: List<String> = emptyList()
     ): Int {
-        val target = framed?.let { RelativePath(value = "$it.md") }
+        val target = framed?.let { RelativePath("$it.md") }
 
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = (listOf("Home.md", "Journal/2026-10-25.md", "Projects/Garden.md") + others)
-                .map { entry(path = it) },
-            task = task,
-            openNote = null,
-            reading = Asked(web = "", changes = setOf(change), place = place),
+            VAULT,
+            (listOf("Home.md", "Journal/2026-10-25.md", "Projects/Garden.md") + others)
+                .map { entry(it) },
+            task,
+            null,
+            reading = Asked("", setOf(change), place = place),
             frame = target?.let {
                 TaskFrame(
-                    targets = listOf(FrameTarget(note = it)),
-                    count = FrameCount.ONE,
-                    candidates = listOf(it)
+                    listOf(FrameTarget(it)),
+                    FrameCount.ONE,
+                    listOf(it)
                 )
             }
         )
 
         made?.let {
             ChangeTools.createNote.run(
-                call = ToolCall(
-                    name = ChangeTools.createNote.name,
-                    arguments = mapOf("title" to it)
+                ToolCall(
+                    ChangeTools.createNote.name,
+                    mapOf("title" to it)
                 ),
-                context = context
+                context
             )
         }
 
         ChangeTools.append.run(
-            call = ToolCall(
-                name = ChangeTools.append.name,
-                arguments = mapOf("note" to note, "text" to "a line")
+            ToolCall(
+                ChangeTools.append.name,
+                mapOf("note" to note, "text" to "a line")
             ),
-            context = context
+            context
         )
 
         return context.work.changes.count { it.kind == ActionKind.APPEND_TEXT }
@@ -73,38 +73,38 @@ class PointedAppendTest {
     @Test
     fun `text goes only to a note the task points at, by name or by the frame`() = runTest {
         assertEquals(
-            expected = listOf(0, 1, 1, 1, 1, 0, 0),
-            actual = listOf(
-                addedTo(note = "Home", task = "remember that I am allergic to peanuts"),
+            listOf(0, 1, 1, 1, 1, 0, 0),
+            listOf(
+                addedTo("Home", "remember that I am allergic to peanuts"),
                 addedTo(
-                    note = "Projects/Garden",
-                    task = "add to my garden plan that the beds need mulch"
+                    "Projects/Garden",
+                    "add to my garden plan that the beds need mulch"
                 ),
                 addedTo(
-                    note = "Journal/2026-10-25",
-                    task = "add to today's journal that I ran 5 km",
-                    framed = "Journal/2026-10-25"
+                    "Journal/2026-10-25",
+                    "add to today's journal that I ran 5 km",
+                    "Journal/2026-10-25"
                 ),
                 addedTo(
-                    note = "Shopping list",
-                    task = "make a note for my shopping and write milk in it",
+                    "Shopping list",
+                    "make a note for my shopping and write milk in it",
                     made = "Shopping list"
                 ),
                 // Practice web 14 (2026-12-15): the answer kept in the note named in another language.
                 addedTo(
-                    note = "Projects/Garden",
-                    task = "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania.",
+                    "Projects/Garden",
+                    "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania.",
                     place = "en la nota del huerto"
                 ),
                 // Held-out web 3 (2026-12-15): only the answer's own text names the note, or the frame guesses it.
                 addedTo(
-                    note = "Projects/Garden",
-                    task = "si guárdalo${PastedText.KEPT}The garden train to Sintra costs 2,55 €.",
-                    framed = "Projects/Garden"
+                    "Projects/Garden",
+                    "si guárdalo${PastedText.KEPT}The garden train to Sintra costs 2,55 €.",
+                    "Projects/Garden"
                 ),
                 addedTo(
-                    note = "Projects/Garden",
-                    task = "guárdalo en la carpeta Projects${PastedText.KEPT}The garden beds need mulch.",
+                    "Projects/Garden",
+                    "guárdalo en la carpeta Projects${PastedText.KEPT}The garden beds need mulch.",
                     place = "en la carpeta Projects",
                     change = AskedChange.NEW_NOTE
                 )
@@ -115,29 +115,28 @@ class PointedAppendTest {
     // The review of 2026-12-19 (T2): a word of a note's name counted when the task held it anywhere, so "To Do",
     // "My Ideas" and "Home" were named in almost any task.
     @Test
-    fun `a name is said by whole words, never by a short word or one cut inside another`() =
-        runTest {
-            val lists = listOf("To Do.md", "My Ideas.md")
+    fun `a name is said by whole words, never by a short word or one cut inside another`() = runTest {
+        val lists = listOf("To Do.md", "My Ideas.md")
 
-            assertEquals(
-                expected = listOf(0, 0, 0, 1, 1),
-                actual = listOf(
-                    addedTo(
-                        note = "To Do",
-                        task = "add to my garden plan that it rained",
-                        others = lists
-                    ),
-                    addedTo(
-                        note = "My Ideas",
-                        task = "add to my garden plan that it rained",
-                        others = lists
-                    ),
-                    addedTo(note = "Home", task = "add that I finished my homework"),
-                    addedTo(note = "To Do", task = "put milk on my to-do list", others = lists),
-                    addedTo(note = "My Ideas", task = "add a podcast to the ideas", others = lists)
-                )
+        assertEquals(
+            listOf(0, 0, 0, 1, 1),
+            listOf(
+                addedTo(
+                    "To Do",
+                    "add to my garden plan that it rained",
+                    others = lists
+                ),
+                addedTo(
+                    "My Ideas",
+                    "add to my garden plan that it rained",
+                    others = lists
+                ),
+                addedTo("Home", "add that I finished my homework"),
+                addedTo("To Do", "put milk on my to-do list", others = lists),
+                addedTo("My Ideas", "add a podcast to the ideas", others = lists)
             )
-        }
+        )
+    }
 
     // The review of 2026-12-15: the person's words say where a kept answer goes, by a word of the note's name or a
     // place text is added to, in any language; a place something new goes to is asked about once.
@@ -150,20 +149,20 @@ class PointedAppendTest {
             tries: Int = 1
         ): Int {
             val context = ToolContext(
-                vaultPath = VAULT,
-                notes = listOf(entry(path = "Projects/Trip to Lisbon.md")),
-                task = "$message${PastedText.KEPT}The train from Lisbon costs 2,55 €.",
-                openNote = RelativePath(value = "Projects/Trip to Lisbon.md"),
-                reading = Asked(web = "", changes = setOf(change), place = place)
+                VAULT,
+                listOf(entry("Projects/Trip to Lisbon.md")),
+                "$message${PastedText.KEPT}The train from Lisbon costs 2,55 €.",
+                RelativePath("Projects/Trip to Lisbon.md"),
+                reading = Asked("", setOf(change), place = place)
             )
 
-            repeat(times = tries) {
+            repeat(tries) {
                 ChangeTools.append.run(
-                    call = ToolCall(
-                        name = ChangeTools.append.name,
-                        arguments = mapOf("note" to "Projects/Trip to Lisbon", "text" to "2,55 €")
+                    ToolCall(
+                        ChangeTools.append.name,
+                        mapOf("note" to "Projects/Trip to Lisbon", "text" to "2,55 €")
                     ),
-                    context = context
+                    context
                 )
             }
 
@@ -173,18 +172,18 @@ class PointedAppendTest {
         val new = AskedChange.NEW_NOTE
 
         assertEquals(
-            expected = listOf(1, 1, 1, 0, 0, 1),
-            actual = listOf(
-                kept(message = "add it to Lisbon", place = ""),
-                kept(message = "agrégalo aquí", place = "aquí"),
-                kept(message = "mets-le dans la note du voyage", place = "dans la note du voyage"),
-                kept(message = "si guárdalo", place = "", change = new, tries = 2),
-                kept(message = "save it in the app", place = "in the app", change = new),
+            listOf(1, 1, 1, 0, 0, 1),
+            listOf(
+                kept("add it to Lisbon", ""),
+                kept("agrégalo aquí", "aquí"),
+                kept("mets-le dans la note du voyage", "dans la note du voyage"),
+                kept("si guárdalo", "", new, 2),
+                kept("save it in the app", "in the app", new),
                 kept(
-                    message = "save it in the trip",
-                    place = "in the trip",
-                    change = new,
-                    tries = 2
+                    "save it in the trip",
+                    "in the trip",
+                    new,
+                    2
                 )
             )
         )

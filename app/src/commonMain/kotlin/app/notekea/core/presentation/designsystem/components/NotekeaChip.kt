@@ -44,26 +44,26 @@ fun NotekeaChip(
     containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     labelColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
-    val shape = RoundedCornerShape(percent = FULL_ROUND)
+    val shape = RoundedCornerShape(FULL_ROUND)
     val endPadding = if (onRemove == null) NotekeaDimensions.SpacingS else 0.dp
 
     Row(
-        modifier = modifier
+        modifier
             .clip(shape = shape)
             .background(color = containerColor, shape = shape)
-            .padding(start = NotekeaDimensions.SpacingS, end = endPadding),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs / 2),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(NotekeaDimensions.SpacingS, end = endPadding),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs / 2),
+        Alignment.CenterVertically
     ) {
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = labelColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
 
-        onRemove?.let { ChipRemove(onRemove = it, removeLabel = removeLabel) }
+        onRemove?.let { ChipRemove(it, removeLabel) }
     }
 }
 
@@ -72,22 +72,22 @@ private const val FULL_ROUND = 50
 /** The chip's small ✕. */
 @Composable
 private fun ChipRemove(onRemove: () -> Unit, removeLabel: String?) {
-    val shape = RoundedCornerShape(percent = FULL_ROUND)
+    val shape = RoundedCornerShape(FULL_ROUND)
 
     Box(
-        modifier = Modifier
+        Modifier
             .focusProperties { canFocus = false }
             .clip(shape = shape)
             .clickable(onClickLabel = removeLabel, role = Role.Button, onClick = onRemove)
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .padding(all = NotekeaDimensions.SpacingXs),
-        contentAlignment = Alignment.Center
+            .padding(NotekeaDimensions.SpacingXs),
+        Alignment.Center
     ) {
         Icon(
-            imageVector = NotekeaIcons.Close,
-            contentDescription = removeLabel,
-            modifier = Modifier.size(size = NotekeaDimensions.BadgeIconSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            NotekeaIcons.Close,
+            removeLabel,
+            Modifier.size(NotekeaDimensions.BadgeIconSize),
+            MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -96,12 +96,12 @@ private fun ChipRemove(onRemove: () -> Unit, removeLabel: String?) {
 @Composable
 private fun NotekeaChipPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
             PREVIEW_ITEMS.forEach {
-                NotekeaChip(label = it, onRemove = {}, removeLabel = PREVIEW_REMOVE)
+                NotekeaChip(it, onRemove = {}, removeLabel = PREVIEW_REMOVE)
             }
 
-            NotekeaChip(label = PREVIEW_REMOVE)
+            NotekeaChip(PREVIEW_REMOVE)
         }
     }
 }

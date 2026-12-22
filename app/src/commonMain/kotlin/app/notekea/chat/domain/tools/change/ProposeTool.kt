@@ -26,7 +26,7 @@ class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
             }
 
     override val arguments = (if (isAsked) listOf(ANSWER, SUMMARY) else listOf(SUMMARY)).map {
-        ToolArgument(name = it)
+        ToolArgument(it)
     }
 
     override val effect = ToolEffect.ENDS
@@ -36,7 +36,7 @@ class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
     override suspend fun run(
         call: ToolCall,
         context: ToolContext
-    ): ToolResult = ToolResult(forModel = call.text(name = SUMMARY))
+    ): ToolResult = ToolResult(call.text(SUMMARY))
 
     companion object {
         const val NAME = "propose"

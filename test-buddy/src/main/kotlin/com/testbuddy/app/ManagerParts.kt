@@ -33,15 +33,15 @@ internal fun TabLayout(
     body: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(space = 10.dp)
+        Modifier.fillMaxSize(),
+        Arrangement.spacedBy(10.dp)
     ) {
         Column(
-            modifier = Modifier
+            Modifier
                 .weight(weight = 1f)
                 .fillMaxWidth()
-                .verticalScroll(state = rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(space = 10.dp),
+                .verticalScroll(rememberScrollState()),
+            Arrangement.spacedBy(10.dp),
             content = body
         )
 
@@ -53,15 +53,14 @@ internal fun TabLayout(
 @Composable
 internal fun CountChip(text: String, color: Color) {
     Text(
-        text = text,
+        text,
         fontSize = 11.sp,
         color = color,
         modifier = Modifier
             .background(
-                color = color.copy(alpha = 0.1f),
-                shape = RoundedCornerShape(size = 10.dp)
-            )
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+                color = color.copy(0.1f),
+                shape = RoundedCornerShape(10.dp)
+            ).padding(8.dp, 3.dp)
     )
 }
 
@@ -73,11 +72,10 @@ internal fun UnmetNote(cases: List<AutomatedCase>, results: Collection<CaseResul
     cases
         .filter {
             it.id in skipped && !it.canRun()
-        }
-        .groupBy { it.precondition?.missing }
+        }.groupBy { it.precondition?.missing }
         .forEach { (missing, needy) ->
             Text(
-                text = LocalTesterTexts.current.skippedNeed(needy.size, missing.orEmpty()),
+                LocalTesterTexts.current.skippedNeed(needy.size, missing.orEmpty()),
                 fontSize = 12.sp,
                 color = AutoTestColors.Muted
             )
@@ -88,7 +86,7 @@ internal fun UnmetNote(cases: List<AutomatedCase>, results: Collection<CaseResul
 @Composable
 internal fun SectionLabel(text: String) {
     Text(
-        text = text,
+        text,
         fontSize = 10.sp,
         color = AutoTestColors.Muted,
         fontWeight = FontWeight.SemiBold
@@ -105,23 +103,23 @@ internal fun StepTimeline(
     current: String?,
     pending: List<String> = emptyList()
 ) {
-    done.forEach { StepRow(text = it, status = CaseStatus.PASSED) }
-    current?.let { StepRow(text = it, status = CaseStatus.RUNNING) }
-    pending.forEach { StepRow(text = it, status = CaseStatus.WAITING) }
+    done.forEach { StepRow(it, CaseStatus.PASSED) }
+    current?.let { StepRow(it, CaseStatus.RUNNING) }
+    pending.forEach { StepRow(it, CaseStatus.WAITING) }
 }
 
 @Composable
 private fun StepRow(text: String, status: CaseStatus) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Top
     ) {
-        StatusBadge(status = status)
+        StatusBadge(status)
 
         val isRunning = status == CaseStatus.RUNNING
 
         Text(
-            text = text,
+            text,
             fontSize = 12.sp,
             fontWeight = if (isRunning) FontWeight.SemiBold else FontWeight.Normal,
             color = if (status == CaseStatus.WAITING) AutoTestColors.Muted else Color.Unspecified

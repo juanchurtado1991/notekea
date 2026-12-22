@@ -49,23 +49,23 @@ class LoopTools(
     private val webSearch: WebSearchProvider
 ) {
     fun toolsets(): Toolsets {
-        val search = SearchTool(passageSearch = passageSearch, noteTextCache = noteTextCache)
+        val search = SearchTool(passageSearch, noteTextCache)
 
-        val read = ReadTool(noteTextCache = noteTextCache)
-        val outline = OutlineTool(noteTextCache = noteTextCache)
-        val list = ListTool(actionRunner = actionRunner)
-        val find = FindTool(actionRunner = actionRunner)
-        val tasks = TasksTool(actionRunner = actionRunner)
+        val read = ReadTool(noteTextCache)
+        val outline = OutlineTool(noteTextCache)
+        val list = ListTool(actionRunner)
+        val find = FindTool(actionRunner)
+        val tasks = TasksTool(actionRunner)
         val ask = AskUserTool()
         val answer = AnswerTool()
         val propose = ProposeTool()
 
-        val digest = DigestTool(llmEngine = llmEngine, noteTextCache = noteTextCache)
+        val digest = DigestTool(llmEngine, noteTextCache)
 
         val links = LinksTool(
-            noteTextCache = noteTextCache,
-            linkFinder = linkFinder,
-            actionRunner = actionRunner
+            noteTextCache,
+            linkFinder,
+            actionRunner
         )
 
         val looking = listOf(search, read, find, tasks, list)
@@ -73,11 +73,11 @@ class LoopTools(
         // "Tag every note that links to Budget 2026", "the recipes the menu uses": a change to the notes a note's
         // links name, so organizing and writing have the links too.
         val linking = looking + links
-        val shows = ShowTools.of(setTheme = { actionRunner.setTheme(theme = it) })
+        val shows = ShowTools.of({ actionRunner.setTheme(it) })
         val changes = ChangeTools
 
         return Toolsets(
-            byKind = mapOf(
+            mapOf(
                 WorkKind.ASK to linking + listOf(outline, digest) + figures() + listOf(ask, answer),
                 WorkKind.WRITE to linking + listOf(
                     outline,
@@ -98,14 +98,14 @@ class LoopTools(
                     propose
                 ),
                 WorkKind.ORGANIZE to linking + organizing(
-                    ask = ask,
-                    ends = listOf(propose, answer)
+                    ask,
+                    listOf(propose, answer)
                 ),
                 // Shown at once, after looking up the note or the heading the request means.
                 WorkKind.APP to looking + shows + listOf(HandTool.help, ask, answer),
                 WorkKind.WEB to listOf(
-                    WebSearchTool(provider = webSearch),
-                    FetchTool(pageReader = pageReader, pagePassages = pagePassages),
+                    WebSearchTool(webSearch),
+                    FetchTool(pageReader, pagePassages),
                     search,
                     read,
                     changes.clip,
@@ -123,12 +123,13 @@ class LoopTools(
     }
 
     // Figures worked out by the app: from the lines the model names, checked against the notes (`tally`), an
-    // expression, days between dates, and a figure a note writes many times (`docs/agent-figures.md`).
+    // expression, days between dates, and a figure a note writes many times (`docs/agent-loop.md`, "Figures and
+    // topics").
     private fun figures(): List<ChatTool> = listOf(
-        TallyTool(noteTextCache = noteTextCache),
+        TallyTool(noteTextCache),
         CalculateTool(),
         DaysTool(),
-        CountTool(noteTextCache = noteTextCache)
+        CountTool(noteTextCache)
     )
 
     // Organizing, with a note to write as it is often asked with the tasks or tags it is about, a note's own text put
@@ -143,7 +144,7 @@ class LoopTools(
         ChangeTools.setProperty,
         ChangeTools.addTask,
         ChangeTools.completeTask,
-        ChangeLineTool(noteTextCache = noteTextCache),
+        ChangeLineTool(noteTextCache),
         ChangeTools.link,
         ChangeTools.move,
         ChangeTools.rename,

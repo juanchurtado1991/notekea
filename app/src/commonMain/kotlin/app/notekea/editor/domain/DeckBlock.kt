@@ -18,12 +18,12 @@ data class DeckBlock(val cards: List<PlacedCard>) {
             var start = 0
 
             for (line in text.lines()) {
-                val card = CardLine.of(line = line)
+                val card = CardLine.of(line)
 
                 val isOther =
                     card == null &&
                         line.isNotBlank() &&
-                        !CardLine.isSchedule(line = line)
+                        !CardLine.isSchedule(line)
 
                 if (isOther) return null
                 val range = start until start + line.length
@@ -34,7 +34,7 @@ data class DeckBlock(val cards: List<PlacedCard>) {
                         cards.isNotEmpty()
 
                 if (card != null) {
-                    cards += PlacedCard(card = card, line = range)
+                    cards += PlacedCard(card, range)
                 } else if (isScheduleOfLast) {
                     val scheduled = cards.last()
 

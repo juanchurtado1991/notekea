@@ -34,11 +34,11 @@ class AnsweringOffersTest : ViewModelTestBase() {
     private var calls = 0
 
     private val toolsets = Toolsets(
-        byKind = mapOf(
+        mapOf(
             WorkKind.WEB to listOf(
                 FetchTool(
-                    pageReader = { Outcome.Success(value = PAGE) },
-                    pagePassages = pagePassagesOf(engine = engine)
+                    { Outcome.Success(PAGE) },
+                    pagePassagesOf(engine)
                 ),
                 AnswerTool()
             )
@@ -50,28 +50,28 @@ class AnsweringOffersTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = ROUTER) -> """{"work":"web","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"fetch","url":"$URL"}"""
-                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Big pots, as $URL says."}"""
+                asked.startsWith(ROUTER) -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(CALLS) && calls++ == 0 -> """{"tool":"fetch","url":"$URL"}"""
+                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Big pots, as $URL says."}"""
                 else -> "Big pots, as $URL says."
             }
         }
 
         val viewModel = chatViewModel(
-            engine = engine,
-            store = FakeNoteContentStore(),
-            index = FakeVectorIndex(),
-            embedder = FakeTextEmbedder(),
-            runner = runner,
-            history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard(),
+            engine,
+            FakeNoteContentStore(),
+            FakeVectorIndex(),
+            FakeTextEmbedder(),
+            runner,
+            FakeChatHistoryStore(),
+            FakeTextClipboard(),
             toolsets = toolsets
         )
 
-        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(ChatIntent.OnIndexChange(true))
         advanceUntilIdle()
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "what does $URL say of pots?"))
-        viewModel.onIntent(intent = ChatIntent.OnSend)
+        viewModel.onIntent(ChatIntent.OnQuestionChange("what does $URL say of pots?"))
+        viewModel.onIntent(ChatIntent.OnSend)
         advanceUntilIdle()
         return viewModel
     }
@@ -81,20 +81,21 @@ class AnsweringOffersTest : ViewModelTestBase() {
     fun `clicked while a turn answers, the save offer stays open and Remember keeps nothing`() =
         runTest(testDispatcher) {
             val viewModel = answered()
-            val first = viewModel.state.value.entries.single()
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "and of seeds?"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
+            val first = viewModel.state.value.entries
+                .single()
+            viewModel.onIntent(ChatIntent.OnQuestionChange("and of seeds?"))
+            viewModel.onIntent(ChatIntent.OnSend)
 
-            viewModel.onIntent(intent = ChatIntent.OnWebSaveClose(id = first.id))
-            viewModel.onIntent(intent = ChatIntent.OnRemember(line = "Laura is Laura Castro"))
-            viewModel.onIntent(intent = ChatIntent.OnFollowUp(id = first.id, text = "Laura Castro"))
+            viewModel.onIntent(ChatIntent.OnWebSaveClose(first.id))
+            viewModel.onIntent(ChatIntent.OnRemember("Laura is Laura Castro"))
+            viewModel.onIntent(ChatIntent.OnFollowUp(first.id, "Laura Castro"))
             advanceUntilIdle()
 
             val entries = viewModel.state.value.entries
 
             assertEquals(
-                expected = listOf<Any>(true, 2, emptyList<Any>()),
-                actual = listOf(entries.first().isSaveOffered, entries.size, runner.ran)
+                listOf<Any>(true, 2, emptyList<Any>()),
+                listOf(entries.first().isSaveOffered, entries.size, runner.ran)
             )
         }
 
@@ -102,17 +103,18 @@ class AnsweringOffersTest : ViewModelTestBase() {
     fun `New note asks for the note and closes the offer, and asks nothing while a turn answers`() =
         runTest(testDispatcher) {
             val viewModel = answered()
-            val first = viewModel.state.value.entries.single()
-            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "and of seeds?"))
-            viewModel.onIntent(intent = ChatIntent.OnSend)
-            viewModel.onIntent(intent = ChatIntent.OnWebSave(id = first.id, request = SAVE))
+            val first = viewModel.state.value.entries
+                .single()
+            viewModel.onIntent(ChatIntent.OnQuestionChange("and of seeds?"))
+            viewModel.onIntent(ChatIntent.OnSend)
+            viewModel.onIntent(ChatIntent.OnWebSave(first.id, SAVE))
 
             val during = viewModel.state.value.entries.map {
                 it.isSaveOffered to it.question
             }
 
             advanceUntilIdle()
-            viewModel.onIntent(intent = ChatIntent.OnWebSave(id = first.id, request = SAVE))
+            viewModel.onIntent(ChatIntent.OnWebSave(first.id, SAVE))
             advanceUntilIdle()
 
             val after = viewModel.state.value.entries.map {
@@ -120,8 +122,8 @@ class AnsweringOffersTest : ViewModelTestBase() {
             }
 
             assertEquals(
-                expected = listOf(true, false, SAVE),
-                actual = listOf(during.first().first, after.first().first, after.last().second)
+                listOf(true, false, SAVE),
+                listOf(during.first().first, after.first().first, after.last().second)
             )
         }
 

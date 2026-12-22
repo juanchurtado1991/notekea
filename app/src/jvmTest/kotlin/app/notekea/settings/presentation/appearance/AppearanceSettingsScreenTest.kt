@@ -36,7 +36,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(InternalComposeUiApi::class)
 class AppearanceSettingsScreenTest {
-    private val clock = SceneClock(frames = 5)
+    private val clock = SceneClock(5)
 
     @Test
     fun `a theme is chosen with the mouse or the keyboard, and the mode with its segment`() {
@@ -44,8 +44,8 @@ class AppearanceSettingsScreenTest {
         val kept = mutableListOf<Appearance>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     SettingsDialog(
                         platformConventions = PreviewPlatformConventions.linux,
                         vaultPath = null,
@@ -53,38 +53,38 @@ class AppearanceSettingsScreenTest {
                         aiModelSection = { _, _ -> },
                         syncSection = { _, _ -> },
                         initialSection = SettingsSection.APPEARANCE,
-                        viewModels = testSettingsViewModels(appearanceStore = store)
+                        viewModels = testSettingsViewModels(store)
                     )
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
-                scene.clickText(text = "Forest") { clock.settle(scene = scene) }
+                clock.settle(scene)
+                scene.clickText("Forest") { clock.settle(scene) }
                 kept += store.kept
 
-                focusCard(scene = scene, name = "Paper")
+                focusCard(scene, "Paper")
 
                 scene.sendKeyEvent(
-                    event = KeyEvent(key = Key.Enter, type = KeyEventType.KeyDown)
+                    KeyEvent(Key.Enter, KeyEventType.KeyDown)
                 )
 
                 scene.sendKeyEvent(
-                    event = KeyEvent(key = Key.Enter, type = KeyEventType.KeyUp)
+                    KeyEvent(Key.Enter, KeyEventType.KeyUp)
                 )
 
-                clock.settle(scene = scene)
+                clock.settle(scene)
                 kept += store.kept
-                scene.clickText(text = "Dark") { clock.settle(scene = scene) }
+                scene.clickText("Dark") { clock.settle(scene) }
                 kept += store.kept
             }
         }
 
         assertEquals(
-            expected = listOf(
-                Appearance(theme = ColorTheme.FOREST),
-                Appearance(theme = ColorTheme.PAPER),
-                Appearance(theme = ColorTheme.PAPER, mode = ThemeMode.DARK)
+            listOf(
+                Appearance(ColorTheme.FOREST),
+                Appearance(ColorTheme.PAPER),
+                Appearance(ColorTheme.PAPER, ThemeMode.DARK)
             ),
-            actual = kept
+            kept
         )
     }
 
@@ -92,12 +92,12 @@ class AppearanceSettingsScreenTest {
     private fun focusCard(scene: ImageComposeScene, name: String) {
         val card = scene.nodes().first { node ->
             node.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton &&
-                name in textsUnder(node = node)
+                name in textsUnder(node)
         }
 
         card.config[SemanticsActions.RequestFocus].action?.invoke()
 
-        clock.settle(scene = scene)
+        clock.settle(scene)
     }
 
     private fun textsUnder(node: SemanticsNode): List<String> = node.children.flatMap { child ->
@@ -105,7 +105,7 @@ class AppearanceSettingsScreenTest {
             .config
             .getOrNull(SemanticsProperties.Text)
             .orEmpty()
-            .map { it.text } + textsUnder(node = child)
+            .map { it.text } + textsUnder(child)
     }
 
     companion object {

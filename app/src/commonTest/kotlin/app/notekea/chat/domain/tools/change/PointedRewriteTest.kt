@@ -25,21 +25,21 @@ class PointedRewriteTest {
         others: List<String> = emptyList(),
         lastNotes: List<String> = listOf("Summary of Dune")
     ): Int {
-        val dune = RelativePath(value = "Books/Dune.md")
+        val dune = RelativePath("Books/Dune.md")
 
         // The frame's model guessed Dune, as in the probe: a guess is no pointing.
         val paths = listOf("Books/Dune.md", "Books/Summary of Dune.md") + others
 
         val context = ToolContext(
-            vaultPath = VAULT,
-            notes = paths.map { entry(path = it) },
+            VAULT,
+            paths.map { entry(it) },
             // Joined to the request it goes on with, as the router does: Dune is named there, not in the message.
-            task = "summarize my Dune note in a new note${PastedText.GOES_ON}now format that note with a table",
-            openNote = null,
+            "summarize my Dune note in a new note${PastedText.GOES_ON}now format that note with a table",
+            null,
             frame = TaskFrame(
-                targets = listOf(FrameTarget(note = dune)),
-                count = FrameCount.ONE,
-                candidates = listOf(dune)
+                listOf(FrameTarget(dune)),
+                FrameCount.ONE,
+                listOf(dune)
             ),
             lastNotes = lastNotes
         )
@@ -47,40 +47,38 @@ class PointedRewriteTest {
         told += ChangeTools
             .rewriteNote
             .run(
-                call = ToolCall(
-                    name = ChangeTools.rewriteNote.name,
-                    arguments = mapOf("note" to note, "text" to "a table of its points")
+                ToolCall(
+                    ChangeTools.rewriteNote.name,
+                    mapOf("note" to note, "text" to "a table of its points")
                 ),
-                context = context
-            )
-            .forModel
+                context
+            ).forModel
 
         return context.work.changes.size
     }
 
     @Test
     fun `the note just written is rewritten, never the one it was written from`() = runTest {
-        val done =
-            listOf(rewrittenOf(note = "Books/Summary of Dune"), rewrittenOf(note = "Books/Dune"))
+        val done = listOf(rewrittenOf("Books/Summary of Dune"), rewrittenOf("Books/Dune"))
 
         assertEquals(
-            expected = listOf<Any>(1, 0, true),
-            actual = done + ("is Books/Summary of Dune: rewrite_note that one" in told.last())
+            listOf<Any>(1, 0, true),
+            done + ("is Books/Summary of Dune: rewrite_note that one" in told.last())
         )
     }
 
     @Test
     fun `the refusal names no chart, and no path a name two notes share could mean`() = runTest {
         rewrittenOf(
-            note = "Books/Dune",
+            "Books/Dune",
             lastNotes = listOf("Plan.canvas", "Summary of Dune")
         )
 
-        rewrittenOf(note = "Books/Dune", others = listOf("Archive/Summary of Dune.md"))
+        rewrittenOf("Books/Dune", listOf("Archive/Summary of Dune.md"))
 
         assertEquals(
-            expected = listOf("is Books/Summary of Dune:", "is Summary of Dune:"),
-            actual = told.map { Regex(pattern = "is [^.]+:").find(it)?.value }
+            listOf("is Books/Summary of Dune:", "is Summary of Dune:"),
+            told.map { Regex(pattern = "is [^.]+:").find(it)?.value }
         )
     }
 }

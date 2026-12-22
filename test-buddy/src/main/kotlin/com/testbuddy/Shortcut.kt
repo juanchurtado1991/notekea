@@ -8,12 +8,12 @@ public class Shortcut internal constructor(
     internal val key: Key
 ) {
     internal fun modifierKeysOn(system: HostSystem): List<Key> = modifiers.map {
-        it.keyOn(system = system)
+        it.keyOn(system)
     }
 
     override fun toString(): String = (
         modifiers.map { it.toString() } + key.toString()
-        ).joinToString(separator = "+")
+    ).joinToString("+")
 
     /** As a person reads it on [system]: `Ctrl+Shift+F`, `Cmd+P` on macOS. */
     internal fun describe(system: HostSystem): String {
@@ -24,7 +24,7 @@ public class Shortcut internal constructor(
             }
         }
 
-        return (names + keyName(key = key)).joinToString(separator = "+")
+        return (names + keyName(key)).joinToString("+")
     }
 }
 

@@ -51,41 +51,40 @@ class LlamaLlmEngineChatModelTest {
     fun `a reply streams in pieces, and the same seed writes the same reply`() = runBlocking {
         val engine = engine()
 
-        val first = engine.generate(messages = question(text = QUESTION)).toList()
-        val second = engine.generate(messages = question(text = QUESTION)).toList()
+        val first = engine.generate(question(QUESTION)).toList()
+        val second = engine.generate(question(QUESTION)).toList()
 
         assertTrue(
-            actual = first.size > 1,
-            message = "$first"
+            first.size > 1,
+            "$first"
         )
 
         assertEquals(
-            expected = first.joinToString(separator = ""),
-            actual = second.joinToString(separator = "")
+            first.joinToString(""),
+            second.joinToString("")
         )
 
-        assertTrue(actual = "agua" in first.joinToString(separator = "").lowercase())
+        assertTrue("agua" in first.joinToString("").lowercase())
     }
 
     @Test
-    fun `the reranker scores in the order of the texts, the one that answers highest`() =
-        runBlocking {
-            val scores = (
-                engine().rerank(
-                    query = QUESTION,
-                    texts = listOf(UNRELATED, RECIPE, UNRELATED)
-                ) as Outcome.Success
-                ).value
+    fun `the reranker scores in the order of the texts, the one that answers highest`() = runBlocking {
+        val scores = (
+            engine().rerank(
+                query = QUESTION,
+                texts = listOf(UNRELATED, RECIPE, UNRELATED)
+            ) as Outcome.Success
+        ).value
 
-            assertEquals(expected = 3, actual = scores.size)
+        assertEquals(3, scores.size)
 
-            assertTrue(
-                actual = scores[1] > scores[0] &&
-                    scores[1] > scores[2] &&
-                    scores[0] == scores[2],
-                message = "$scores"
-            )
-        }
+        assertTrue(
+            scores[1] > scores[0] &&
+                scores[1] > scores[2] &&
+                scores[0] == scores[2],
+            "$scores"
+        )
+    }
 
     @Test
     fun `a reply cancelled stops the model, and replies side by side all end`() = runBlocking {
@@ -93,29 +92,27 @@ class LlamaLlmEngineChatModelTest {
 
         val few = engine
             .generate(
-                messages = question(text = "Write a long story about bread."),
-                options = GenerationOptions(maxTokens = 400)
-            )
-            .take(count = 3)
+                messages = question("Write a long story about bread."),
+                options = GenerationOptions(400)
+            ).take(3)
             .toList()
 
-        val together = withTimeout(timeMillis = WAIT_MILLIS) {
-            List(size = 4) {
+        val together = withTimeout(WAIT_MILLIS) {
+            List(4) {
                 async {
                     engine
                         .generate(
-                            messages = question(text = QUESTION),
+                            messages = question(QUESTION),
                             options = GenerationOptions(seed = it)
-                        )
-                        .toList()
-                        .joinToString(separator = "")
+                        ).toList()
+                        .joinToString("")
                 }
             }.awaitAll()
         }
 
         assertEquals(
-            expected = listOf(3, 4),
-            actual = listOf(few.size, together.count { it.isNotBlank() })
+            listOf(3, 4),
+            listOf(few.size, together.count { it.isNotBlank() })
         )
     }
 
@@ -123,41 +120,39 @@ class LlamaLlmEngineChatModelTest {
     fun `a JSON schema keeps the reply valid JSON of that shape`() = runBlocking {
         val reply = engine()
             .generate(
-                messages = question(text = "Give two search queries for: arepa dough water."),
+                messages = question("Give two search queries for: arepa dough water."),
                 options = GenerationOptions(
-                    maxTokens = 120,
+                    120,
                     jsonSchema = """{"type":"object","properties":{"queries":{"type":"array",""" +
                         """"items":{"type":"string"},"maxItems":3}},"required":["queries"]}"""
                 )
-            )
-            .toList()
-            .joinToString(separator = "")
+            ).toList()
+            .joinToString("")
             .trim()
 
         assertTrue(
-            actual = reply.startsWith(prefix = "{\"queries\"") && reply.endsWith(suffix = "}"),
-            message = reply
+            reply.startsWith("{\"queries\"") && reply.endsWith("}"),
+            reply
         )
     }
 
     @Test
-    fun `the model leaves memory when idle, and a missing file fails as the engine failing`() =
-        runBlocking {
-            val engine = engine(idleMillis = 200)
-            engine.generate(messages = question(text = "Hola")).toList()
+    fun `the model leaves memory when idle, and a missing file fails as the engine failing`() = runBlocking {
+        val engine = engine(idleMillis = 200)
+        engine.generate(question("Hola")).toList()
 
-            withTimeout(timeMillis = WAIT_MILLIS) {
-                while (engine.isLoaded) delay(timeMillis = 50)
-            }
-
-            val missing = engine(modelFile = "missing.gguf")
-
-            val error = assertFailsWith<LlmException> {
-                missing.generate(messages = question(text = "Hola")).toList()
-            }
-
-            assertEquals(expected = LlmError.EngineFailed, actual = error.error)
+        withTimeout(WAIT_MILLIS) {
+            while (engine.isLoaded) delay(50)
         }
+
+        val missing = engine("missing.gguf")
+
+        val error = assertFailsWith<LlmException> {
+            missing.generate(question("Hola")).toList()
+        }
+
+        assertEquals(LlmError.EngineFailed, error.error)
+    }
 
     private fun engine(
         modelFile: String = SMALL_FILE,
@@ -168,16 +163,16 @@ class LlamaLlmEngineChatModelTest {
         assumeTrue(Files.isRegularFile(folder.resolve(SMALL_FILE)) && Files.isRegularFile(reranker))
 
         val setup = ModelSetup(
-            size = ModelSize.COMPACT,
-            modelPath = model.toString(),
-            rerankerPath = reranker.toString(),
-            slots = 4,
-            contextTokens = ModelSetup.CONTEXT_TOKENS,
-            onGpu = true
+            ModelSize.COMPACT,
+            model.toString(),
+            reranker.toString(),
+            4,
+            ModelSetup.CONTEXT_TOKENS,
+            true
         )
 
         return LlamaLlmEngine(
-            setupSource = { Outcome.Success(value = setup) },
+            setupSource = { Outcome.Success(setup) },
             nativeFolder = natives,
             dispatchers = dispatchers,
             idleMillis = idleMillis
@@ -188,7 +183,7 @@ class LlamaLlmEngineChatModelTest {
     }
 
     private fun question(text: String): List<ChatMessage> = listOf(
-        ChatMessage(role = ChatRole.USER, text = text)
+        ChatMessage(ChatRole.USER, text)
     )
 
     private companion object {
@@ -196,8 +191,7 @@ class LlamaLlmEngineChatModelTest {
         val SMALL_FILE = EvalModels.FILES.getValue(ModelSize.COMPACT)
         const val WAIT_MILLIS = 120_000L
         const val QUESTION = "¿Cuánta agua lleva la masa de las arepas? Responde en una frase."
-        const val RECIPE =
-            "Arepas: two cups of pre-cooked corn flour and two and a half cups of warm water."
+        const val RECIPE = "Arepas: two cups of pre-cooked corn flour and two and a half cups of warm water."
         const val UNRELATED = "Quartz counters, six weeks. The quote goes into the budget."
     }
 }

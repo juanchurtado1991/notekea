@@ -34,40 +34,39 @@ class OkioNoteMetadataReader(
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): NoteMetadata? = withContext(context = dispatchers.io) {
+    ): NoteMetadata? = withContext(dispatchers.io) {
         try {
             fileSystem
                 .source(file = vaultPath.toPath() / path.value)
                 .buffer()
                 .use { source ->
-                    val firstLine = lineOf(source = source)?.removePrefix(prefix = BYTE_ORDER_MARK)
+                    val firstLine = lineOf(source)?.removePrefix(prefix = BYTE_ORDER_MARK)
 
                     // What the frontmatter's search read: when it is never closed these are the note's text, and
                     // its tags and tasks are kept.
                     val readAhead = mutableListOf<String>()
 
-                    val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(line = it) }?.let {
-                        frontmatterOf(source = source, lines = readAhead)
+                    val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(it) }?.let {
+                        frontmatterOf(source, readAhead)
                     }
 
-                    val start =
-                        if (yaml == null) sequenceOf(firstLine) + readAhead else emptySequence()
+                    val start = if (yaml == null) sequenceOf(firstLine) + readAhead else emptySequence()
 
-                    val text = start + linesOf(source = source)
+                    val text = start + linesOf(source)
 
                     val tasks = NoteTaskCollector()
 
                     val textTags = textTagFinder.tags(
-                        lines = text.filterNotNull().onEach { tasks.read(line = it) }
+                        text.filterNotNull().onEach { tasks.read(it) }
                     )
 
-                    val header = yaml?.let { FrontmatterBlocks.headerOf(properties = it) }
+                    val header = yaml?.let { FrontmatterBlocks.headerOf(it) }
 
                     val metadata = header?.let {
-                        frontmatterReader.metadataOf(header = it)
+                        frontmatterReader.metadataOf(it)
                     } ?: NoteMetadata.NONE
 
-                    val properties = header?.let { propertiesOf(header = it) }.orEmpty()
+                    val properties = header?.let { propertiesOf(it) }.orEmpty()
 
                     metadata.copy(textTags = textTags, properties = properties, tasks = tasks.tasks)
                 }
@@ -82,7 +81,7 @@ class OkioNoteMetadataReader(
             frontmatterReader.read(
                 header = header
             ) as? FrontmatterContent.Properties
-            )?.properties.orEmpty()
+        )?.properties.orEmpty()
     }
 
     /** The frontmatter after its opening `---`, or null when it is not closed in time. */
@@ -90,12 +89,12 @@ class OkioNoteMetadataReader(
         var length = 0
 
         while (length <= MAX_FRONTMATTER_CHARACTERS) {
-            val line = lineOf(source = source) ?: return null
+            val line = lineOf(source) ?: return null
 
             // The same rule as NoteDocument's: a `...` closing read here alone listed tasks that could not be
             // toggled, as their offsets were counted from another body.
-            if (FrontmatterBlocks.isDelimiter(line = line)) {
-                return lines.joinToString(separator = LINE_SEPARATOR)
+            if (FrontmatterBlocks.isDelimiter(line)) {
+                return lines.joinToString(LINE_SEPARATOR)
             }
 
             lines += line
@@ -111,25 +110,25 @@ class OkioNoteMetadataReader(
      */
     private fun lineOf(source: BufferedSource): String? {
         val end = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)
-        val isShort = end != -1L || !source.request(byteCount = MAX_LINE_BYTES)
+        val isShort = end != -1L || !source.request(MAX_LINE_BYTES)
         if (isShort) return source.readUtf8Line()
 
-        val start = source.readUtf8(byteCount = MAX_LINE_BYTES)
+        val start = source.readUtf8(MAX_LINE_BYTES)
 
         while (true) {
             val next = source.indexOf(NEW_LINE, 0, MAX_LINE_BYTES)
 
             if (next != -1L) {
-                source.skip(byteCount = next + 1)
+                source.skip(next + 1)
                 break
             }
 
-            if (!source.request(byteCount = MAX_LINE_BYTES)) {
-                source.skip(byteCount = source.buffer.size)
+            if (!source.request(MAX_LINE_BYTES)) {
+                source.skip(source.buffer.size)
                 break
             }
 
-            source.skip(byteCount = MAX_LINE_BYTES)
+            source.skip(MAX_LINE_BYTES)
         }
 
         return start
@@ -140,9 +139,8 @@ class OkioNoteMetadataReader(
         var read = 0
 
         return generateSequence {
-            source.takeIf { read < MAX_TEXT_CHARACTERS }?.let { lineOf(source = it) }
-        }
-            .onEach { read += it.length + 1 }
+            source.takeIf { read < MAX_TEXT_CHARACTERS }?.let { lineOf(it) }
+        }.onEach { read += it.length + 1 }
     }
 
     companion object {

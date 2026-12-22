@@ -55,7 +55,7 @@ class QueryViewModel(
     private val createNote: CreateNoteUseCase,
     modelReadiness: ModelReadinessSource,
     private val buildBoard: BuildBoardUseCase = BuildBoardUseCase()
-) : BaseViewModel<QueryState, QueryIntent, QueryEffect>(initialState = QueryState()) {
+) : BaseViewModel<QueryState, QueryIntent, QueryEffect>(QueryState()) {
     private var notes: Collection<NoteEntry> = emptyList()
     private var isShown = false
     private var isQueryRead = false
@@ -65,21 +65,21 @@ class QueryViewModel(
     private val noteSaves = Mutex()
 
     init {
-        launchLogged(message = UNEXPECTED_ERROR) {
-            val query = preferencesStore.read(vaultPath = vaultPath)
+        launchLogged(UNEXPECTED_ERROR) {
+            val query = preferencesStore.read(vaultPath)
             isQueryRead = true
-            reduce { it.copy(query = query) }
+            reduce { it.copy(query) }
             refresh()
         }
 
-        launchLogged(message = UNEXPECTED_ERROR) {
+        launchLogged(UNEXPECTED_ERROR) {
             propertyPreferences.observe().collect { chosen ->
                 reduce { it.copy(statuses = chosen.statuses) }
                 refresh()
             }
         }
 
-        launchLogged(message = UNEXPECTED_ERROR) {
+        launchLogged(UNEXPECTED_ERROR) {
             modelReadiness.observe().collect { model ->
                 reduce { it.copy(model = model) }
             }
@@ -89,7 +89,7 @@ class QueryViewModel(
     override fun handleIntent(intent: QueryIntent) {
         when (intent) {
             is QueryIntent.OnNotesChange -> {
-                setNotes(changed = intent.notes)
+                setNotes(intent.notes)
             }
 
             is QueryIntent.OnShownChange -> {
@@ -98,15 +98,15 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnNoteOpen -> {
-                emit(effect = QueryEffect.OpenNote(path = intent.path))
+                emit(QueryEffect.OpenNote(intent.path))
             }
 
             is QueryIntent.OnCellChange -> {
-                write(path = intent.path, property = intent.property)
+                write(intent.path, intent.property)
             }
 
             is QueryIntent.OnSave -> {
-                save(path = intent.path)
+                save(intent.path)
             }
 
             QueryIntent.OnNoticeDismiss -> {
@@ -114,7 +114,7 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnDescribe -> {
-                describe(request = intent.request)
+                describe(intent.request)
             }
 
             QueryIntent.OnDescribeStop -> {
@@ -123,7 +123,7 @@ class QueryViewModel(
             }
 
             QueryIntent.OnModelSettingsOpen -> {
-                emit(effect = QueryEffect.OpenModelSettings)
+                emit(QueryEffect.OpenModelSettings)
             }
 
             is QueryIntent.OnViewChange -> {
@@ -136,20 +136,20 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnCardMove -> {
-                val value = PropertyValue.Text(text = intent.value)
+                val value = PropertyValue.Text(intent.value)
 
                 write(
-                    path = intent.path,
-                    property = NoteProperty(key = state.value.groupBy, value = value)
+                    intent.path,
+                    NoteProperty(state.value.groupBy, value)
                 )
             }
 
             is QueryIntent.OnCardAdd -> {
-                addCard(value = intent.value, name = intent.name)
+                addCard(intent.value, intent.name)
             }
 
             else -> {
-                onQueryChange(intent = intent)
+                onQueryChange(intent)
             }
         }
     }
@@ -158,13 +158,13 @@ class QueryViewModel(
     private fun onQueryChange(intent: QueryIntent) {
         when (intent) {
             is QueryIntent.OnFilterAdd -> {
-                change(isFiltering = true) { it.copy(filters = it.filters + intent.filter) }
+                change(true) { it.copy(it.filters + intent.filter) }
             }
 
             is QueryIntent.OnFilterChange -> {
-                change(isFiltering = true) { query ->
+                change(true) { query ->
                     query.copy(
-                        filters = query.filters.mapIndexed { i, old ->
+                        query.filters.mapIndexed { i, old ->
                             if (i == intent.index) {
                                 intent.filter
                             } else {
@@ -176,9 +176,9 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnFilterRemove -> {
-                change(isFiltering = true) { query ->
+                change(true) { query ->
                     query.copy(
-                        filters = query.filters.filterIndexed { i, _ -> i != intent.index }
+                        query.filters.filterIndexed { i, _ -> i != intent.index }
                     )
                 }
             }
@@ -188,7 +188,7 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnColumnToggle -> {
-                change { toggled(query = it, column = intent.column) }
+                change { toggled(it, intent.column) }
             }
 
             else -> {}
@@ -207,21 +207,21 @@ class QueryViewModel(
         reduce { it.copy(isDescribing = true, notice = null) }
 
         // Any failure ends the filling with a notice: it stayed on "Filling the rules…" for good.
-        describeJob = launchGuarded(onError = ::describeFailed) {
-            val iso = CalendarDate.today(localCalendar = localCalendar, clock = clock).iso
-            val catalog = withContext(context = dispatchers.default) { buildCatalog(notes) }
-            val translated = translateQuery(request = request, catalog = catalog, today = iso)
+        describeJob = launchGuarded(::describeFailed) {
+            val iso = CalendarDate.today(localCalendar, clock).iso
+            val catalog = withContext(dispatchers.default) { buildCatalog(notes) }
+            val translated = translateQuery(request, catalog, iso)
 
             if (translated is QueryTranslation.Query) {
-                change(isFiltering = true) { translated.query.copy(columns = it.columns) }
+                change(true) { translated.query.copy(columns = it.columns) }
             }
 
-            reduce { it.copy(isDescribing = false, notice = noticeOf(translated = translated)) }
+            reduce { it.copy(isDescribing = false, notice = noticeOf(translated)) }
         }
     }
 
     private fun describeFailed(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR }
+        logger.e(throwable) { UNEXPECTED_ERROR }
         reduce { it.copy(isDescribing = false, notice = QueryNotice.NotUnderstood) }
     }
 
@@ -256,7 +256,7 @@ class QueryViewModel(
     /** What [query], a block's, finds in the vault as this view model knows it. */
     suspend fun resultOf(query: VaultQuery): QueryResult {
         val shown = notes
-        return withContext(context = dispatchers.default) { runQuery(query, shown) }
+        return withContext(dispatchers.default) { runQuery(query, shown) }
     }
 
     private fun setNotes(changed: Collection<NoteEntry>) {
@@ -269,13 +269,13 @@ class QueryViewModel(
     private fun change(isFiltering: Boolean = false, update: (VaultQuery) -> VaultQuery) {
         reduce {
             val view = if (isFiltering) QueryView.TABLE else it.view
-            it.copy(query = update(it.query), notice = null, view = view)
+            it.copy(update(it.query), notice = null, view = view)
         }
 
-        launchLogged(message = UNEXPECTED_ERROR) {
+        launchLogged(UNEXPECTED_ERROR) {
             // The latest query, in turn: of two quick changes, the first must not be the one that stays.
             queryWrites.withLock {
-                preferencesStore.write(vaultPath = vaultPath, query = state.value.query)
+                preferencesStore.write(vaultPath, state.value.query)
             }
         }
 
@@ -292,8 +292,8 @@ class QueryViewModel(
             it.groupBy to it.statuses
         }
 
-        refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
-            val (result, catalog) = withContext(context = dispatchers.default) {
+        refreshJob = launchLogged(UNEXPECTED_ERROR) {
+            val (result, catalog) = withContext(dispatchers.default) {
                 withEveryProperty(
                     result = runQuery(query, shown),
                     query = query,
@@ -301,12 +301,12 @@ class QueryViewModel(
                 ) to buildCatalog(shown)
             }
 
-            val board = withContext(context = dispatchers.default) {
+            val board = withContext(dispatchers.default) {
                 buildBoard(
-                    rows = result.rows,
-                    notes = shown,
-                    groupBy = groupBy,
-                    statuses = statuses
+                    result.rows,
+                    shown,
+                    groupBy,
+                    statuses
                 )
             }
 
@@ -334,12 +334,12 @@ class QueryViewModel(
 
     // A cell changes its note, whose row shows the new value at once.
     private fun write(path: RelativePath, property: NoteProperty) {
-        launchGuarded(onError = ::showFailure) {
-            val rewrite = setProperty(vaultPath = vaultPath, path = path, property = property)
+        launchGuarded(::showFailure) {
+            val rewrite = setProperty(vaultPath, path, property)
 
-            if (finishWrite(rewrite = rewrite)) {
+            if (finishWrite(rewrite)) {
                 setNotes(
-                    changed = notes.map {
+                    notes.map {
                         if (it.file.path == path) withProperty(it, property) else it
                     }
                 )
@@ -351,11 +351,11 @@ class QueryViewModel(
     private fun addCard(value: String, name: String) {
         val groupBy = state.value.groupBy
 
-        launchGuarded(onError = ::showFailure) {
+        launchGuarded(::showFailure) {
             val created = createNote(
-                vaultPath = vaultPath,
-                folder = RelativePath.ROOT,
-                baseName = name
+                vaultPath,
+                RelativePath.ROOT,
+                name
             )
 
             val path = (created as? Outcome.Success)?.value
@@ -366,40 +366,40 @@ class QueryViewModel(
             }
 
             val property = NoteProperty(
-                key = groupBy,
-                value = PropertyValue.Text(text = value)
+                groupBy,
+                PropertyValue.Text(value)
             )
 
             // Opened all the same: the note exists, and a failed write says so (finishWrite's notice).
             finishWrite(
-                rewrite = setProperty(vaultPath = vaultPath, path = path, property = property)
+                setProperty(vaultPath, path, property)
             )
 
-            emit(effect = QueryEffect.OpenNote(path = path))
+            emit(QueryEffect.OpenNote(path))
         }
     }
 
     private fun save(path: RelativePath) {
         val query = state.value.query
 
-        launchGuarded(onError = ::showFailure) {
+        launchGuarded(::showFailure) {
             // In turn: the second of two quick clicks must find the first one's block.
             val saved = noteSaves.withLock {
-                saveQuery(vaultPath = vaultPath, path = path, query = query)
+                saveQuery(vaultPath, path, query)
             }
 
             when (saved) {
                 is QuerySave.Written -> {
-                    finishWrite(rewrite = saved.rewrite)
-                    reduce { it.copy(notice = QueryNotice.Saved(path = path)) }
+                    finishWrite(saved.rewrite)
+                    reduce { it.copy(notice = QueryNotice.Saved(path)) }
                 }
 
                 QuerySave.AlreadyThere -> {
-                    reduce { it.copy(notice = QueryNotice.AlreadySaved(path = path)) }
+                    reduce { it.copy(notice = QueryNotice.AlreadySaved(path)) }
                 }
 
                 QuerySave.Failed -> {
-                    finishWrite(rewrite = null)
+                    finishWrite(null)
                 }
             }
         }
@@ -413,7 +413,7 @@ class QueryViewModel(
         }
 
         emit(
-            effect = QueryEffect.NoteRewritten(path = rewrite.path, original = rewrite.original)
+            QueryEffect.NoteRewritten(rewrite.path, rewrite.original)
         )
 
         return true
@@ -423,12 +423,12 @@ class QueryViewModel(
         val properties = entry.metadata.properties
 
         val written = properties.firstOrNull {
-            it.key.equals(other = property.key, ignoreCase = true)
+            it.key.equals(property.key, true)
         }
 
         val changed = if (written != null) {
             properties.map {
-                if (it === written) property.copy(key = written.key) else it
+                if (it === written) property.copy(written.key) else it
             }
         } else {
             properties + property
@@ -438,7 +438,7 @@ class QueryViewModel(
     }
 
     private fun showFailure(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR }
+        logger.e(throwable) { UNEXPECTED_ERROR }
         reduce { it.copy(notice = QueryNotice.WriteFailed) }
     }
 

@@ -19,12 +19,12 @@ class VaultActionRunnerChartTest {
     private val store = fixture.store
 
     private fun redrawn(before: String) = ActionStep(
-        kind = ActionKind.CREATE_CHART,
+        ActionKind.CREATE_CHART,
         title = "FODA",
         text = "## Fortalezas\nConstancia\n## Debilidades\nTiempo",
         notes = listOf(FODA),
         line = before,
-        content = listOf(NoteDraft(path = FODA, text = AFTER))
+        content = listOf(NoteDraft(FODA, AFTER))
     )
 
     // Followed, the chart drawn again opens as a chart made does.
@@ -32,14 +32,14 @@ class VaultActionRunnerChartTest {
     fun `the chart is written over and opened, and Undo brings it back`() = runTest {
         store.texts[FODA] = BEFORE
 
-        val done = fixture.run(emptyList(), redrawn(before = BEFORE))
+        val done = fixture.run(emptyList(), redrawn(BEFORE))
         val after = store.texts[FODA]
         val opened = (done as Outcome.Success).value.opened
-        fixture.undo(done = done)
+        fixture.undo(done)
 
         assertEquals(
-            expected = listOf(AFTER, FODA, BEFORE),
-            actual = listOf(after, opened, store.texts[FODA])
+            listOf(AFTER, FODA, BEFORE),
+            listOf(after, opened, store.texts[FODA])
         )
     }
 
@@ -48,16 +48,16 @@ class VaultActionRunnerChartTest {
         val edited = "{\"nodes\":[{\"id\":\"moved\"}],\"edges\":[]}"
         store.texts[FODA] = edited
 
-        val done = fixture.run(emptyList(), redrawn(before = BEFORE))
+        val done = fixture.run(emptyList(), redrawn(BEFORE))
 
         assertEquals(
-            expected = listOf<Any?>(Outcome.Failure(error = ActionProblem.NoteChanged(name = "FODA")), edited),
-            actual = listOf(done, store.texts[FODA])
+            listOf<Any?>(Outcome.Failure(ActionProblem.NoteChanged("FODA")), edited),
+            listOf(done, store.texts[FODA])
         )
     }
 
     private companion object {
-        val FODA = RelativePath(value = "FODA.canvas")
+        val FODA = RelativePath("FODA.canvas")
         const val BEFORE = "{\"nodes\":[],\"edges\":[]}"
         const val AFTER = "{\"nodes\":[{\"id\":\"g1\"}],\"edges\":[]}"
     }

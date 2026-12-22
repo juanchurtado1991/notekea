@@ -28,8 +28,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             "note's name; the whole vault when left out); you get the number, or every such line and their sum."
 
     override val arguments = listOf(
-        ToolArgument(name = WHAT),
-        ToolArgument(name = WHERE, isRequired = false)
+        ToolArgument(WHAT),
+        ToolArgument(WHERE, false)
     )
 
     override val effect = ToolEffect.READS
@@ -37,26 +37,26 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = "${call.text(name = WHAT)} ${call.text(name = WHERE)}".trim()
+    ): String = "${call.text(WHAT)} ${call.text(WHERE)}".trim()
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val what = call.text(name = WHAT).lowercase()
-        val written = call.text(name = WHERE)
-        val shared = sharedFoldersSaid(where = written, context = context)
-        if (shared != null) return ToolResult(forModel = shared)
+        val what = call.text(WHAT).lowercase()
+        val written = call.text(WHERE)
+        val shared = sharedFoldersSaid(written, context)
+        if (shared != null) return ToolResult(shared)
 
         // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?") is
         // left out: the whole vault is counted, as when no place is given.
         val isMadeUp = notesIn(where = written, context = context) == null &&
-            !ChangeMisuse.isWritten(value = written, task = context.task)
+            !ChangeMisuse.isWritten(written, context.task)
 
         val where = if (isMadeUp) "" else written
         val place = where.ifEmpty { "the vault" }
 
         val notes = notesIn(
-            where = where,
-            context = context
-        ) ?: return ToolResult(forModel = "count: no folder, tag or note \"$where\".")
+            where,
+            context
+        ) ?: return ToolResult("count: no folder, tag or note \"$where\".")
 
         val tasks = notes.flatMap { it.metadata.tasks }
 
@@ -64,36 +64,36 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         // "footnotes" as notes.
         val asked = what
             .split(regex = NOT_WORD)
-            .map { it.removeSuffix(suffix = PLURAL) }
+            .map { it.removeSuffix(PLURAL) }
 
         val count = when {
-            "word" in asked -> wordsIn(notes = notes, context = context)
+            "word" in asked -> wordsIn(notes, context)
 
             "open" in asked -> tasks.count { !it.isDone }
 
             "done" in asked -> tasks.count { it.isDone }
 
             // "completed tasks" were all of them: every count of tasks says how many are open and how many done.
-            "task" in asked -> return ToolResult(forModel = tasksOf(tasks = tasks, place = place))
+            "task" in asked -> return ToolResult(tasksOf(tasks, place))
 
             "note" in asked -> notes.size
 
             else -> return ToolResult(
-                forModel = summed(property = what, notes = notes) ?: WrittenFigures.of(
-                    word = what,
-                    place = place,
-                    texts = noteTextCache
+                summed(what, notes) ?: WrittenFigures.of(
+                    what,
+                    place,
+                    noteTextCache
                         .textsOf(vaultPath = context.vaultPath, notes = notes)
                         .map {
                             it.key.nameWithoutExtension to it.value.body
                         },
-                    task = context.task
+                    context.task
                 ) ?: "count: I count notes, words, tasks, open tasks or done tasks, sum a property, or add up " +
                     "the figures a word is written with; nothing there writes \"$what\"."
             )
         }
 
-        return ToolResult(forModel = "count: $count $what in $place.")
+        return ToolResult("count: $count $what in $place.")
     }
 
     private fun tasksOf(tasks: List<NoteTask>, place: String): String {
@@ -105,15 +105,19 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun notesIn(where: String, context: ToolContext): List<NoteEntry>? {
         val all = context.looked.filter { it.file.path.isMarkdown }
         if (where.isEmpty()) return all
-        if (MarkdownSyntax.isTagWritten(word = where)) return all.filter { it.hasTag(tag = where) }
+        if (MarkdownSyntax.isTagWritten(where)) return all.filter { it.hasTag(where) }
 
-        val folder = foldersNamed(where = where, notes = all).singleOrNull()
+        val folder = foldersNamed(where, all).singleOrNull()
 
-        val inFolder = folder?.let { found ->
-            all.filter { it.file.path.value.startsWith(prefix = "$found/") }
-        }.orEmpty()
+        val inFolder = folder
+            ?.let { found ->
+                all.filter {
+                    it.file.path.value
+                        .startsWith("$found/")
+                }
+            }.orEmpty()
 
-        val note = context.lookedNamed(name = where)
+        val note = context.lookedNamed(where)
 
         return when {
             inFolder.isNotEmpty() -> inFolder
@@ -126,7 +130,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     // up Projects/Web and Archive/Web (the code review of 2026-12-11).
     private fun sharedFoldersSaid(where: String, context: ToolContext): String? {
         val notes = context.looked.filter { it.file.path.isMarkdown }
-        val shared = foldersNamed(where = where, notes = notes)
+        val shared = foldersNamed(where, notes)
         if (shared.size < 2) return null
 
         return "count: ${shared.size} folders are named \"$where\" (${shared.joinToString()}). Call count with " +
@@ -137,18 +141,18 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     // names only: "Projects/Web" is Work/Projects/Web, "Web" both Projects/Web and Archive/Web, "eb" neither.
     private fun foldersNamed(where: String, notes: Collection<NoteEntry>): List<String> {
         val wanted = where.trim('/')
-        val folders = notes.flatMap { foldersOf(path = it.file.path.value) }.distinct()
-        val atPath = folders.filter { it.equals(other = wanted, ignoreCase = true) }
+        val folders = notes.flatMap { foldersOf(it.file.path.value) }.distinct()
+        val atPath = folders.filter { it.equals(wanted, true) }
 
         return atPath.ifEmpty {
-            folders.filter { it.endsWith(suffix = "/$wanted", ignoreCase = true) }
+            folders.filter { it.endsWith("/$wanted", true) }
         }
     }
 
     // The folders [path] is in, outermost first: "A/B/c.md" is in "A" and "A/B".
     private fun foldersOf(path: String): List<String> {
-        val parts = path.split('/').dropLast(n = 1)
-        return parts.indices.map { parts.take(n = it + 1).joinToString(separator = "/") }
+        val parts = path.split('/').dropLast(1)
+        return parts.indices.map { parts.take(n = it + 1).joinToString("/") }
     }
 
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
@@ -160,11 +164,10 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
                 .properties
                 .firstOrNull {
                     it.key.equals(
-                        other = property.trim(),
-                        ignoreCase = true
+                        property.trim(),
+                        true
                     )
-                }
-                ?.let { numberOf(value = it.value) }
+                }?.let { numberOf(it.value) }
                 ?.let {
                     note.file.path.nameWithoutExtension to it
                 }
@@ -172,8 +175,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         if (values.isEmpty()) return null
 
-        val total = Arithmetic.written(value = values.sumOf { it.second })
-        val each = values.joinToString { "${it.first} ${Arithmetic.written(value = it.second)}" }
+        val total = Arithmetic.written(values.sumOf { it.second })
+        val each = values.joinToString { "${it.first} ${Arithmetic.written(it.second)}" }
 
         return "count: $property sums $total over ${values.size} notes ($each)."
     }
@@ -182,18 +185,18 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         is PropertyValue.Number -> value.text
         is PropertyValue.Text -> value.text
         else -> null
-    }?.trim()?.let { FigureValues.valueOf(written = it) }
+    }?.trim()?.let { FigureValues.valueOf(it) }
 
     private suspend fun wordsIn(notes: List<NoteEntry>, context: ToolContext): Int = noteTextCache
         .textsOf(vaultPath = context.vaultPath, notes = notes)
         .values
-        .sumOf { TextOutline.wordsIn(text = it.body) }
+        .sumOf { TextOutline.wordsIn(it.body) }
 
     companion object {
         const val NAME = "count"
         const val WHAT = "what"
         const val WHERE = "where"
         private const val PLURAL = "s"
-        private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+        private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
     }
 }

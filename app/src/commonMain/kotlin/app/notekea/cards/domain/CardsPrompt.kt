@@ -13,12 +13,11 @@ object CardsPrompt {
     const val LINE_CARDS = 3
 
     // A card's subject is written before the question that must name it.
-    val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"cards\":{\"type\":\"array\",\"minItems\":1," +
-            "\"maxItems\":$LINE_CARDS,\"items\":{\"type\":\"object\",\"properties\":{" +
-            "\"subject\":{\"type\":\"string\"},\"question\":{\"type\":\"string\"}," +
-            "\"answer\":{\"type\":\"string\"}},\"required\":[\"subject\",\"question\",\"answer\"]}}}," +
-            "\"required\":[\"cards\"]}"
+    val SCHEMA = "{\"type\":\"object\",\"properties\":{\"cards\":{\"type\":\"array\",\"minItems\":1," +
+        "\"maxItems\":$LINE_CARDS,\"items\":{\"type\":\"object\",\"properties\":{" +
+        "\"subject\":{\"type\":\"string\"},\"question\":{\"type\":\"string\"}," +
+        "\"answer\":{\"type\":\"string\"}},\"required\":[\"subject\",\"question\",\"answer\"]}}}," +
+        "\"required\":[\"cards\"]}"
 
     // A card is studied alone, without the note's title or folder: its question names its subject and asks one fact,
     // and its answer says only what its line says.
@@ -36,14 +35,14 @@ object CardsPrompt {
 
     /** [title] is the note's folders and title; [line] one of its lines, with the headings it is under. */
     fun messages(title: String, line: StudiedLine, language: String): List<ChatMessage> {
-        val under = line.headings.joinToString(separator = " › ")
+        val under = line.headings.joinToString(" › ")
         val place = if (under.isEmpty()) "" else ", under \"$under\""
 
         return listOf(
-            ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
+            ChatMessage(ChatRole.SYSTEM, INSTRUCTIONS),
             ChatMessage(
-                role = ChatRole.USER,
-                text = "Note \"$title\"$place\nLanguage: $language\nLine: ${line.shown}"
+                ChatRole.USER,
+                "Note \"$title\"$place\nLanguage: $language\nLine: ${line.shown}"
             )
         )
     }

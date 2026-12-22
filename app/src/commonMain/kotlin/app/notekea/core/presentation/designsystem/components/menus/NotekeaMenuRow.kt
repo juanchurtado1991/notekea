@@ -58,7 +58,7 @@ private const val SHORTCUT_MIN_WIDTH_DP = 48
 @Composable
 internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
     if (item.isHeading) {
-        NotekeaMenuHeading(text = item.label)
+        NotekeaMenuHeading(item.label)
         return
     }
 
@@ -80,8 +80,8 @@ internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu
 
     Box {
         DropdownMenuItem(
-            text = { MenuRowText(item = item, color = color) },
-            onClick = {
+            { MenuRowText(item, color) },
+            {
                 if (item.opensSubmenu) {
                     submenu.onHover()
                 } else {
@@ -89,7 +89,7 @@ internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu
                     item.onClick()
                 }
             },
-            modifier = menuRowHeight(item = item)
+            menuRowHeight(item = item)
                 .currentWash(isCurrent = item.isCurrent)
                 .hoverable(interactionSource = interactionSource)
                 .onPreviewKeyEvent { event ->
@@ -97,20 +97,20 @@ internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu
                         if (it) submenu.onEnter()
                     }
                 },
-            leadingIcon = leadingIconOf(item = item, color = color),
-            trailingIcon = trailingOf(item = item),
-            enabled = item.enabled,
+            leadingIconOf(item, color),
+            trailingOf(item),
+            item.enabled,
             interactionSource = interactionSource
         )
 
-        val panel = item.submenu ?: item.items?.let { sections -> submenuOf(sections = sections) }
+        val panel = item.submenu ?: item.items?.let { sections -> submenuOf(sections) }
 
         if (submenu.isOpen && panel != null) {
             Submenu(
-                hasKeyboard = submenu.hasKeyboard,
-                onChosen = onChosen,
-                onLeave = submenu.onLeave,
-                content = panel
+                submenu.hasKeyboard,
+                onChosen,
+                submenu.onLeave,
+                panel
             )
         }
     }
@@ -126,12 +126,12 @@ private val KeyEvent.entersSubmenu: Boolean
 private fun submenuOf(
     sections: List<List<NotekeaMenuItem>>
 ): @Composable (onChosen: () -> Unit) -> Unit = { onChosen ->
-    Column(modifier = Modifier.width(intrinsicSize = IntrinsicSize.Max)) {
+    Column(Modifier.width(IntrinsicSize.Max)) {
         sections.forEachIndexed { index, items ->
             if (index > 0) NotekeaMenuDivider()
 
             items.forEach { item ->
-                NotekeaMenuRow(item = item, onChosen = onChosen, submenu = SubmenuControl.NONE)
+                NotekeaMenuRow(item, onChosen, SubmenuControl.NONE)
             }
         }
     }
@@ -142,7 +142,7 @@ private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     Column {
         // One line, cut with an ellipsis: a long name (a tab's) would otherwise wrap out of its 32 dp row.
         Text(
-            text = item.label,
+            item.label,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = if (item.isCurrent) FontWeight.SemiBold else FontWeight.Normal
             ),
@@ -153,7 +153,7 @@ private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
 
         item.supportingText?.let {
             Text(
-                text = it,
+                it,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -170,16 +170,17 @@ private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
     return semantics { selected = true }
         .padding(horizontal = NotekeaDimensions.SpacingXs)
         .clip(shape = shape)
-        .background(color = MaterialTheme.colorScheme.primaryContainer, shape = shape)
+        .background(MaterialTheme.colorScheme.primaryContainer, shape)
 }
 
 /** Desktop menus have 32 dp rows; a row with a second line grows to hold it. */
 private fun menuRowHeight(item: NotekeaMenuItem): Modifier = if (item.supportingText == null) {
-    Modifier.height(height = NotekeaDimensions.MenuItemHeight)
+    Modifier.height(NotekeaDimensions.MenuItemHeight)
 } else {
-    Modifier.heightIn(
-        min = NotekeaDimensions.MenuItemHeight
-    ).padding(vertical = NotekeaDimensions.SpacingXs)
+    Modifier
+        .heightIn(
+            min = NotekeaDimensions.MenuItemHeight
+        ).padding(vertical = NotekeaDimensions.SpacingXs)
 }
 
 /** The shortcut at the end of the row, or a chevron for an item that opens a submenu. */
@@ -187,10 +188,10 @@ private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when 
     item.opensSubmenu -> {
         {
             Icon(
-                imageVector = NotekeaIcons.Expand,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                NotekeaIcons.Expand,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -198,8 +199,8 @@ private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when 
     item.shortcutHint != null -> {
         {
             Text(
-                text = item.shortcutHint,
-                modifier = Modifier.widthIn(min = SHORTCUT_MIN_WIDTH_DP.dp),
+                item.shortcutHint,
+                Modifier.widthIn(SHORTCUT_MIN_WIDTH_DP.dp),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End
@@ -227,31 +228,31 @@ private fun Submenu(
     val position = remember { SubmenuPositionProvider() }
 
     Popup(
-        popupPositionProvider = position,
-        onDismissRequest = onLeave.takeIf { hasKeyboard },
-        properties = PopupProperties(focusable = hasKeyboard)
+        position,
+        onLeave.takeIf { hasKeyboard },
+        PopupProperties(hasKeyboard)
     ) {
         val focusManager = LocalFocusManager.current
 
         LaunchedEffect(hasKeyboard) {
             // One frame later: its rows are not laid out before.
             withFrameNanos { }
-            if (hasKeyboard) focusManager.moveFocus(focusDirection = FocusDirection.Next)
+            if (hasKeyboard) focusManager.moveFocus(FocusDirection.Next)
         }
 
         Surface(
-            modifier = Modifier.onPreviewKeyEvent { event ->
-                handleSubmenuKey(event = event, focusManager = focusManager, onLeave = onLeave)
+            Modifier.onPreviewKeyEvent { event ->
+                handleSubmenuKey(event, focusManager, onLeave)
             },
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.surface,
+            MaterialTheme.shapes.small,
+            MaterialTheme.colorScheme.surface,
             border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = MaterialTheme.colorScheme.outline
+                NotekeaDimensions.BorderWidth,
+                MaterialTheme.colorScheme.outline
             ),
             shadowElevation = NotekeaDimensions.SpacingXs
         ) {
-            Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) { content(onChosen) }
+            Box(Modifier.padding(NotekeaDimensions.SpacingS)) { content(onChosen) }
         }
     }
 }
@@ -265,8 +266,8 @@ private fun handleSubmenuKey(
     if (event.type != KeyEventType.KeyDown) return false
 
     when (event.key) {
-        Key.DirectionDown -> focusManager.moveFocus(focusDirection = FocusDirection.Next)
-        Key.DirectionUp -> focusManager.moveFocus(focusDirection = FocusDirection.Previous)
+        Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Next)
+        Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Previous)
         Key.DirectionLeft, Key.Escape -> onLeave()
         else -> return false
     }
@@ -285,17 +286,17 @@ private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () 
     if (icon == null && item.isChecked == null) return null
 
     return {
-        val iconModifier = Modifier.size(size = NotekeaDimensions.IconSize)
+        val iconModifier = Modifier.size(NotekeaDimensions.IconSize)
 
         if (icon != null) {
             Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = iconModifier,
-                tint = color
+                icon,
+                null,
+                iconModifier,
+                color
             )
         } else {
-            Box(modifier = iconModifier)
+            Box(iconModifier)
         }
     }
 }
@@ -304,13 +305,12 @@ private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () 
 @Composable
 private fun NotekeaMenuHeading(text: String) {
     Text(
-        text = text,
-        modifier = Modifier
+        text,
+        Modifier
             .padding(
                 horizontal = NotekeaDimensions.SpacingM,
                 vertical = NotekeaDimensions.SpacingXs
-            )
-            .semantics { heading() },
+            ).semantics { heading() },
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -320,11 +320,11 @@ private fun NotekeaMenuHeading(text: String) {
 @Composable
 internal fun NotekeaMenuDivider() {
     Box(
-        modifier = Modifier
+        Modifier
             .padding(vertical = NotekeaDimensions.SpacingXs)
             .fillMaxWidth()
             .height(height = NotekeaDimensions.BorderWidth)
-            .background(color = MaterialTheme.colorScheme.outline)
+            .background(MaterialTheme.colorScheme.outline)
     )
 }
 
@@ -332,11 +332,11 @@ internal fun NotekeaMenuDivider() {
 @Composable
 private fun NotekeaMenuRowPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(intrinsicSize = IntrinsicSize.Max)) {
+        Column(Modifier.width(IntrinsicSize.Max)) {
             NotekeaMenuRow(
-                item = NotekeaMenuItem(label = PREVIEW_ROW, onClick = {}),
-                onChosen = {},
-                submenu = SubmenuControl.NONE
+                NotekeaMenuItem(PREVIEW_ROW, {}),
+                {},
+                SubmenuControl.NONE
             )
         }
     }
@@ -346,6 +346,6 @@ private fun NotekeaMenuRowPreview() {
 @Composable
 private fun NotekeaMenuDividerPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = SHORTCUT_MIN_WIDTH_DP.dp)) { NotekeaMenuDivider() }
+        Column(Modifier.width(SHORTCUT_MIN_WIDTH_DP.dp)) { NotekeaMenuDivider() }
     }
 }

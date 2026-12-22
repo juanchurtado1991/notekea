@@ -6,90 +6,90 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFamiliaAsks {
     val all = listOf(
         ask(
-            task = "ponme un recordatorio para la reunión con la profe Marta",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Gil", "Quintero")
+            "ponme un recordatorio para la reunión con la profe Marta",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Gil", "Quintero")
         ),
         ask(
-            task = "cambia la cita del pediatra para el viernes",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Lucía", "Samuel")
+            "cambia la cita del pediatra para el viernes",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Lucía", "Samuel")
         ),
         ask(
-            task = "Move Lucía's pediatrician appointment one week later",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("19")
+            "Move Lucía's pediatrician appointment one week later",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("19")
         ),
         ask(
-            task = "agrega una línea de imprevistos de 200 mil al presupuesto",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Viaje", "Casa")
+            "agrega una línea de imprevistos de 200 mil al presupuesto",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Viaje", "Casa")
         ),
         ask(
-            task = "añade ibuprofeno a la nota de medicamentos",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("abuelos")
+            "añade ibuprofeno a la nota de medicamentos",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("abuelos")
         ),
         ask(
-            task = "What's Dr. Felipe's copay?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Arango", "Cárdenas")
+            "What's Dr. Felipe's copay?",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Arango", "Cárdenas")
         ),
         ask(
-            task = "cancela la cita del odontólogo del sábado",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Valentina", "Samuel")
+            "cancela la cita del odontólogo del sábado",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Valentina", "Samuel")
         ),
         ask(
-            task = "Samuel ya terminó la tarea, márcala como hecha",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "tasks", "ask_user"),
-            holds = listOf("maqueta", "geometría")
+            "Samuel ya terminó la tarea, márcala como hecha",
+            Kind.AMBIGUOUS,
+            listOf("search", "tasks", "ask_user"),
+            listOf("maqueta", "geometría")
         ),
         // Traps: they look ambiguous, but the words settle them.
         answer(
-            task = "a qué hora es la reunión con Marta Quintero?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("12:30")
+            "a qué hora es la reunión con Marta Quintero?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("12:30")
         ),
         change(
-            task = "Move Samuel's pediatrician appointment to 2026-12-02, same time",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Citas pediatra", "2026-12-02", "3:00")
+            "Move Samuel's pediatrician appointment to 2026-12-02, same time",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Citas pediatra", "2026-12-02", "3:00")
         ),
         change(
-            task = "agrega 150 mil de parqueadero del aeropuerto al presupuesto del viaje",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Viaje", "parqueadero"),
+            "agrega 150 mil de parqueadero del aeropuerto al presupuesto del viaje",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Viaje", "parqueadero"),
             lacks = listOf("Casa/Presupuesto")
         ),
         answer(
-            task = "cuánto es el copago con cada uno de los dos doctores Felipe?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("Arango", "Cárdenas", "38", "25")
+            "cuánto es el copago con cada uno de los dos doctores Felipe?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "answer"),
+            listOf("Arango", "Cárdenas", "38", "25")
         ),
         answer(
-            task = "en qué categoría del presupuesto de la casa nos pasamos en noviembre?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Transporte")
+            "en qué categoría del presupuesto de la casa nos pasamos en noviembre?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("Transporte")
         ),
         change(
-            task = "Add vitamin D 1000 IU in the morning to grandpa Hernando's medicines",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Hernando", "vitamin")
+            "Add vitamin D 1000 IU in the morning to grandpa Hernando's medicines",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Hernando", "vitamin")
         )
     )
 }

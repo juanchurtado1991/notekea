@@ -43,8 +43,8 @@ private const val UI_SUBTITLE_SIZE_SP = 15
 @Composable
 fun notekeaCodeTextStyle(): TextStyle = TextStyle(
     fontFamily = FontFamily(
-        Font(resource = Res.font.jetbrains_mono_regular, weight = FontWeight.Normal),
-        Font(resource = Res.font.jetbrains_mono_bold, weight = FontWeight.Bold)
+        Font(Res.font.jetbrains_mono_regular, FontWeight.Normal),
+        Font(Res.font.jetbrains_mono_bold, FontWeight.Bold)
     ),
     fontSize = CODE_SIZE_SP.sp
 )
@@ -52,33 +52,33 @@ fun notekeaCodeTextStyle(): TextStyle = TextStyle(
 @Composable
 fun notekeaTypography(): Typography {
     val inter = FontFamily(
-        Font(resource = Res.font.inter_regular, weight = FontWeight.Normal),
-        Font(resource = Res.font.inter_medium, weight = FontWeight.Medium),
-        Font(resource = Res.font.inter_semibold, weight = FontWeight.SemiBold),
-        Font(resource = Res.font.inter_bold, weight = FontWeight.Bold)
+        Font(Res.font.inter_regular, FontWeight.Normal),
+        Font(Res.font.inter_medium, FontWeight.Medium),
+        Font(Res.font.inter_semibold, FontWeight.SemiBold),
+        Font(Res.font.inter_bold, FontWeight.Bold)
     )
 
     val serif = FontFamily(
-        Font(resource = Res.font.noto_serif_regular, weight = FontWeight.Normal),
+        Font(Res.font.noto_serif_regular, FontWeight.Normal),
         Font(
-            resource = Res.font.noto_serif_italic,
-            weight = FontWeight.Normal,
-            style = FontStyle.Italic
+            Res.font.noto_serif_italic,
+            FontWeight.Normal,
+            FontStyle.Italic
         ),
-        Font(resource = Res.font.noto_serif_bold, weight = FontWeight.Bold)
+        Font(Res.font.noto_serif_bold, FontWeight.Bold)
     )
 
     val base = Typography()
 
     return Typography(
         // The note's headings keep the line heights they always had, from the slots they used before 3A.
-        displayLarge = base.headlineSmall.withFamily(
+        base.headlineSmall.withFamily(
             serif,
             FontWeight.Bold,
             UI_LARGE_TITLE_SIZE_SP
         ),
-        displayMedium = base.headlineMedium.withFamily(serif, FontWeight.Bold, NOTE_H1_SIZE_SP),
-        displaySmall = base.titleLarge.withFamily(serif, FontWeight.Bold, NOTE_H2_SIZE_SP),
+        base.headlineMedium.withFamily(serif, FontWeight.Bold, NOTE_H1_SIZE_SP),
+        base.titleLarge.withFamily(serif, FontWeight.Bold, NOTE_H2_SIZE_SP),
         headlineMedium = base.headlineMedium.withFamily(
             inter,
             FontWeight.SemiBold,

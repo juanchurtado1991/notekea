@@ -19,7 +19,7 @@ internal object JGitBranches {
         val remote = repository
             .refDatabase
             .getRefsByPrefix(REMOTE_PREFIX)
-            .map { it.name.removePrefix(prefix = REMOTE_PREFIX) }
+            .map { it.name.removePrefix(REMOTE_PREFIX) }
             .filter { it != Constants.HEAD }
 
         if (remote.isEmpty() || local in remote) return

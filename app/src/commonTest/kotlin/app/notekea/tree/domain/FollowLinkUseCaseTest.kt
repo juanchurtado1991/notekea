@@ -16,137 +16,136 @@ import kotlin.test.assertEquals
 class FollowLinkUseCaseTest {
     private val operations = FakeNoteFileOperations()
     private val followLink = FollowLinkUseCase(
-        createNote = CreateNotes.withoutProperties(operations = operations),
-        noteFileOperations = operations,
-        validateFileName = ValidateFileNameUseCase()
+        CreateNotes.withoutProperties(operations),
+        operations,
+        ValidateFileNameUseCase()
     )
-    private val notes = setOf(AREPAS, WELCOME, JOURNAL).map { RelativePath(value = it) }.toSet()
+    private val notes = setOf(AREPAS, WELCOME, JOURNAL).map { RelativePath(it) }.toSet()
 
     @Test
     fun `a wiki link opens the note it names, ignoring letter case`() = runTest {
         assertEquals(
-            expected = Outcome.Success(
-                value = FollowedLink(path = RelativePath(value = AREPAS), isNew = false)
+            Outcome.Success(
+                FollowedLink(RelativePath(AREPAS), false)
             ),
-            actual = follow(target = "arepas", kind = LinkKind.WIKI)
+            follow("arepas", LinkKind.WIKI)
         )
     }
 
     @Test
-    fun `a markdown link is read from the linking note's folder, then from the vault root`() =
-        runTest {
-            assertEquals(
-                expected = listOf(RelativePath(value = AREPAS), RelativePath(value = AREPAS)),
-                actual = listOf(
-                    follow(
-                        target = "../Recipes/Arepas.md",
-                        kind = LinkKind.MARKDOWN_ANGLE,
-                        source = JOURNAL
-                    ),
-                    follow(
-                        target = "Recipes/Arepas.md",
-                        kind = LinkKind.MARKDOWN_ANGLE,
-                        source = JOURNAL
-                    )
-                ).map { (it as Outcome.Success).value.path }
-            )
-        }
+    fun `a markdown link is read from the linking note's folder, then from the vault root`() = runTest {
+        assertEquals(
+            listOf(RelativePath(AREPAS), RelativePath(AREPAS)),
+            listOf(
+                follow(
+                    "../Recipes/Arepas.md",
+                    LinkKind.MARKDOWN_ANGLE,
+                    JOURNAL
+                ),
+                follow(
+                    "Recipes/Arepas.md",
+                    LinkKind.MARKDOWN_ANGLE,
+                    JOURNAL
+                )
+            ).map { (it as Outcome.Success).value.path }
+        )
+    }
 
     @Test
     fun `a name two notes share opens the closest one and creates nothing`() = runTest {
-        val shared = setOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_TRAVEL, WELCOME, JOURNAL).map {
-            RelativePath(value = it)
-        }.toSet()
+        val shared = setOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_TRAVEL, WELCOME, JOURNAL)
+            .map {
+                RelativePath(it)
+            }.toSet()
 
         // From the vault root and from Journal the shallowest wins (Recipes before Travel by name); from Archive, its
         // own.
         assertEquals(
-            expected = listOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_RECIPES).map {
+            listOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_RECIPES).map {
                 Outcome.Success(
-                    value = FollowedLink(path = RelativePath(value = it), isNew = false)
+                    FollowedLink(RelativePath(it), false)
                 )
             },
-            actual = listOf(WELCOME, "Projects/Archive/Ideas.md", JOURNAL).map { source ->
+            listOf(WELCOME, "Projects/Archive/Ideas.md", JOURNAL).map { source ->
                 follow(
-                    target = "Pasta e fagioli",
-                    kind = LinkKind.WIKI,
-                    source = source,
-                    notes = shared
+                    "Pasta e fagioli",
+                    LinkKind.WIKI,
+                    source,
+                    shared
                 )
             }
         )
 
-        assertEquals(expected = emptySet(), actual = operations.existing)
+        assertEquals(emptySet(), operations.existing)
     }
 
     @Test
     fun `a bare wiki link to a missing note creates it at the vault root`() = runTest {
-        val outcome = follow(target = "Café con leche", kind = LinkKind.WIKI, source = JOURNAL)
+        val outcome = follow("Café con leche", LinkKind.WIKI, JOURNAL)
 
         assertEquals(
-            expected = Outcome.Success(
-                value = FollowedLink(path = RelativePath(value = "Café con leche.md"), isNew = true)
+            Outcome.Success(
+                FollowedLink(RelativePath("Café con leche.md"), true)
             ),
-            actual = outcome
+            outcome
         )
     }
 
     // Audit: [[folder/New]] made New.md at the root, which never matched the link, so every click made another.
     @Test
-    fun `a wiki link with a folder creates the note there, folders too, and then opens it`() =
-        runTest {
-            val created = follow(target = "Ideas/2026/Café", kind = LinkKind.WIKI)
+    fun `a wiki link with a folder creates the note there, folders too, and then opens it`() = runTest {
+        val created = follow("Ideas/2026/Café", LinkKind.WIKI)
 
-            val path = RelativePath(value = "Ideas/2026/Café.md")
+        val path = RelativePath("Ideas/2026/Café.md")
 
-            val again = follow(
-                target = "Ideas/2026/Café",
-                kind = LinkKind.WIKI,
-                notes = notes + path
-            )
+        val again = follow(
+            "Ideas/2026/Café",
+            LinkKind.WIKI,
+            notes = notes + path
+        )
 
-            assertEquals(
-                expected = FollowedLink(path = path, isNew = true) to FollowedLink(
-                    path = path,
-                    isNew = false
-                ),
-                actual = (created as Outcome.Success).value to (again as Outcome.Success).value
-            )
+        assertEquals(
+            FollowedLink(path = path, isNew = true) to FollowedLink(
+                path,
+                false
+            ),
+            (created as Outcome.Success).value to (again as Outcome.Success).value
+        )
 
-            assertEquals(
-                expected = setOf(
-                    RelativePath(value = "Ideas"),
-                    RelativePath(value = "Ideas/2026"),
-                    path
-                ),
-                actual = operations.existing
-            )
-        }
+        assertEquals(
+            setOf(
+                RelativePath("Ideas"),
+                RelativePath("Ideas/2026"),
+                path
+            ),
+            operations.existing
+        )
+    }
 
     @Test
     fun `dots and a leading slash are read as paths, to open a note and to create one`() = runTest {
         val opened = listOf(
-            follow(target = "./Arepas", kind = LinkKind.WIKI, source = "Recipes/Soup.md"),
-            follow(target = "../Recipes/Arepas", kind = LinkKind.WIKI, source = JOURNAL),
-            follow(target = "/Recipes/Arepas", kind = LinkKind.WIKI)
+            follow("./Arepas", LinkKind.WIKI, "Recipes/Soup.md"),
+            follow("../Recipes/Arepas", LinkKind.WIKI, JOURNAL),
+            follow("/Recipes/Arepas", LinkKind.WIKI)
         )
 
         val created = listOf(
-            follow(target = "./New", kind = LinkKind.WIKI, source = "Recipes/Soup.md"),
-            follow(target = "../Other", kind = LinkKind.WIKI, source = "Recipes/Soup.md"),
-            follow(target = "/Recipes/Rooted", kind = LinkKind.WIKI, source = JOURNAL)
+            follow("./New", LinkKind.WIKI, "Recipes/Soup.md"),
+            follow("../Other", LinkKind.WIKI, "Recipes/Soup.md"),
+            follow("/Recipes/Rooted", LinkKind.WIKI, JOURNAL)
         )
 
         assertEquals(
-            expected = List(size = 3) {
-                FollowedLink(path = RelativePath(value = AREPAS), isNew = false)
+            List(3) {
+                FollowedLink(RelativePath(AREPAS), false)
             },
-            actual = opened.map { (it as Outcome.Success).value }
+            opened.map { (it as Outcome.Success).value }
         )
 
         assertEquals(
-            expected = listOf("Recipes/New.md", "Other.md", "Recipes/Rooted.md"),
-            actual = created.map { (it as Outcome.Success).value.path.value }
+            listOf("Recipes/New.md", "Other.md", "Recipes/Rooted.md"),
+            created.map { (it as Outcome.Success).value.path.value }
         )
     }
 
@@ -159,29 +158,29 @@ class FollowLinkUseCaseTest {
             "a/../../../evil",
             "a:b",
             "folder\\evil"
-        ).map { follow(target = it, kind = LinkKind.WIKI, source = JOURNAL) }
+        ).map { follow(it, LinkKind.WIKI, JOURNAL) }
 
         assertEquals(
-            expected = List(size = 5) { Outcome.Failure(error = NotesError.InvalidName) },
-            actual = refused
+            List(5) { Outcome.Failure(NotesError.InvalidName) },
+            refused
         )
 
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.HiddenName),
-            actual = follow(target = ".obsidian/evil", kind = LinkKind.WIKI)
+            Outcome.Failure(NotesError.HiddenName),
+            follow(".obsidian/evil", LinkKind.WIKI)
         )
 
-        assertEquals(expected = emptySet(), actual = operations.existing)
+        assertEquals(emptySet(), operations.existing)
     }
 
     @Test
     fun `a markdown link to a missing file is reported, nothing is created`() = runTest {
         assertEquals(
-            expected = Outcome.Failure(error = NotesError.EntryMissing(path = "Missing.md")),
-            actual = follow(target = "Missing.md", kind = LinkKind.MARKDOWN_ANGLE)
+            Outcome.Failure(NotesError.EntryMissing("Missing.md")),
+            follow("Missing.md", LinkKind.MARKDOWN_ANGLE)
         )
 
-        assertEquals(expected = emptySet(), actual = operations.existing)
+        assertEquals(emptySet(), operations.existing)
     }
 
     private suspend fun follow(
@@ -190,11 +189,11 @@ class FollowLinkUseCaseTest {
         source: String = WELCOME,
         notes: Set<RelativePath> = this.notes
     ): Outcome<FollowedLink, NotesError> = followLink(
-        vaultPath = VAULT,
-        notes = notes,
-        source = RelativePath(value = source),
-        target = target,
-        kind = kind
+        VAULT,
+        notes,
+        RelativePath(source),
+        target,
+        kind
     )
 
     companion object {

@@ -13,13 +13,13 @@ class OverviewPromptTest {
         val path = "Links/Sites.md"
 
         val map = OverviewPrompt.mapOf(
-            notes = listOf(NoteFixtures.entry(path = path)),
-            texts = mapOf(RelativePath(value = path) to "See <https://x.com> and <b>bold</b> %%hidden%% here")
+            listOf(NoteFixtures.entry(path)),
+            mapOf(RelativePath(value = path) to "See <https://x.com> and <b>bold</b> %%hidden%% here")
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = listOf("See https://x.com and bold here" in map, "hidden" in map, "<b>" in map)
+            listOf(true, false, false),
+            listOf("See https://x.com and bold here" in map, "hidden" in map, "<b>" in map)
         )
     }
 }

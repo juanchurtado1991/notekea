@@ -63,13 +63,13 @@ fun NotekeaChoiceRow(
     }
 
     val fill = when {
-        accent != null -> accent.copy(alpha = TINT_ALPHA)
-        isHovered && state == ChoiceState.IDLE -> colors.onSurface.copy(alpha = HOVER_ALPHA)
+        accent != null -> accent.copy(TINT_ALPHA)
+        isHovered && state == ChoiceState.IDLE -> colors.onSurface.copy(HOVER_ALPHA)
         else -> Color.Transparent
     }
 
     Row(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .alpha(alpha = if (state == ChoiceState.DIMMED) DIMMED_ALPHA else 1f)
             .clip(shape = shape)
@@ -78,27 +78,25 @@ fun NotekeaChoiceRow(
                 width = NotekeaDimensions.BorderWidth,
                 color = accent ?: colors.outlineVariant,
                 shape = shape
-            )
-            .focusBorder(color = colors.primary, shape = shape)
+            ).focusBorder(color = colors.primary, shape = shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = state == ChoiceState.IDLE,
                 role = Role.Button,
                 onClick = onClick
-            )
-            .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
+            ).padding(
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingS
             ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingM),
+        Alignment.CenterVertically
     ) {
-        LetterBadge(letter = letter, accent = accent)
+        LetterBadge(letter, accent)
 
         Text(
-            text = text,
-            modifier = Modifier.weight(weight = 1f),
+            text,
+            Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
             color = colors.onSurface
         )
@@ -111,10 +109,10 @@ fun NotekeaChoiceRow(
 
         if (icon != null && accent != null) {
             Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(size = ICON_DP.dp),
-                tint = accent
+                icon,
+                null,
+                Modifier.size(ICON_DP.dp),
+                accent
             )
         }
     }
@@ -125,16 +123,16 @@ private fun LetterBadge(letter: String, accent: Color?) {
     val colors = MaterialTheme.colorScheme
 
     Box(
-        modifier = Modifier
+        Modifier
             .size(size = BADGE_DP.dp)
             .background(
-                color = accent ?: colors.surfaceVariant,
-                shape = MaterialTheme.shapes.extraSmall
+                accent ?: colors.surfaceVariant,
+                MaterialTheme.shapes.extraSmall
             ),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         Text(
-            text = letter,
+            letter,
             style = MaterialTheme.typography.labelMedium,
             color = if (accent != null) colors.surface else colors.onSurfaceVariant
         )
@@ -146,8 +144,8 @@ private fun LetterBadge(letter: String, accent: Color?) {
 private fun NotekeaChoiceRowPreview() {
     NotekeaPreviewThemes {
         Column(
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             listOf(
                 "Line 15" to ChoiceState.DIMMED,
@@ -156,10 +154,10 @@ private fun NotekeaChoiceRowPreview() {
                 "Line 24" to ChoiceState.IDLE
             ).forEachIndexed { index, (text, state) ->
                 NotekeaChoiceRow(
-                    letter = "${'A' + index}",
-                    text = text,
-                    state = state,
-                    onClick = {}
+                    "${'A' + index}",
+                    text,
+                    state,
+                    {}
                 )
             }
         }

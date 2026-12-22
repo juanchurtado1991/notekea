@@ -71,7 +71,7 @@ data class ChatEntry(
     val place: RelativePath? = null,
     // The language the chat replies to it in: the question's, or the chat's before it when the question is too short
     // to tell ("ok"), as the reply the model writes.
-    val language: ReplyLanguage = ReplyLanguage.of(text = question),
+    val language: ReplyLanguage = ReplyLanguage.of(question),
     // The request the loop worked on: the question, unless a button or an earlier question back worded it.
     val task: String = question,
     // What the turn asked the person back, which the next message answers.
@@ -96,12 +96,12 @@ data class ChatEntry(
      */
     val isKept: Boolean get() = sectionAsked == null
 
-    fun toTurn(): ChatTurn = EntryTurns.turnOf(entry = this)
+    fun toTurn(): ChatTurn = EntryTurns.turnOf(this)
 
     val isAnswering: Boolean get() = outcome == null
 
     companion object {
         /** A [turn] of the history, shown again as entry [id]. */
-        fun of(turn: ChatTurn, id: Long): ChatEntry = EntryTurns.entryOf(turn = turn, id = id)
+        fun of(turn: ChatTurn, id: Long): ChatEntry = EntryTurns.entryOf(turn, id)
     }
 }

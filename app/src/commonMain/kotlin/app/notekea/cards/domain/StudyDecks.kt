@@ -17,8 +17,8 @@ object StudyDecks {
             .sortedWith(compareBy({ it.isRoot }, { it.value.lowercase() }))
             .map {
                 FolderDeck(
-                    folder = it,
-                    due = counts[it] ?: 0
+                    it,
+                    counts[it] ?: 0
                 )
             }
     }

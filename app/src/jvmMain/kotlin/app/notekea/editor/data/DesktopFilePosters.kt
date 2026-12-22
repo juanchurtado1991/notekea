@@ -30,16 +30,16 @@ internal class DesktopFilePosters(
     override suspend fun of(vaultPath: String, path: RelativePath): ByteArray? = making.withLock {
         val file = File(vaultPath, path.value)
         if (!file.isFile) return@withLock null
-        val kept = folder.resolve(nameOf(file = file))
+        val kept = folder.resolve(nameOf(file))
 
-        withContext(context = dispatchers.io) {
+        withContext(dispatchers.io) {
             if (Files.isRegularFile(kept)) Files.readAllBytes(kept) else null
         }
             // Made to its end and kept even when who asked stopped waiting (the note was typed in): else each
             // keystroke would throw the poster away as it was ready and start FFmpeg again.
-            ?: withContext(context = NonCancellable) {
-                made(vaultPath = vaultPath, path = path, file = file)?.also { poster ->
-                    withContext(context = dispatchers.io) {
+            ?: withContext(NonCancellable) {
+                made(vaultPath, path, file)?.also { poster ->
+                    withContext(dispatchers.io) {
                         Files.createDirectories(folder)
                         Files.write(kept, poster)
                     }
@@ -48,12 +48,17 @@ internal class DesktopFilePosters(
     }
 
     private suspend fun made(vaultPath: String, path: RelativePath, file: File): ByteArray? = when {
-        FilesShownHere.isPdf(path = path) -> pdfPage(vaultPath, path)
+        FilesShownHere.isPdf(path) -> {
+            pdfPage(vaultPath, path)
+        }
 
-        FilesShownHere.isVideo(path = path) ->
-            VideoPoster(frameAt = { videoFrame(file.absolutePath, it) }).pick()
+        FilesShownHere.isVideo(path) -> {
+            VideoPoster({ videoFrame(file.absolutePath, it) }).pick()
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
     private fun nameOf(file: File): String {
@@ -62,7 +67,7 @@ internal class DesktopFilePosters(
         val digest = MessageDigest
             .getInstance(SHA_256)
             .digest(key.toByteArray())
-            .joinToString(separator = "") { HEX.format(it) }
+            .joinToString("") { HEX.format(it) }
 
         return "$digest$PNG"
     }

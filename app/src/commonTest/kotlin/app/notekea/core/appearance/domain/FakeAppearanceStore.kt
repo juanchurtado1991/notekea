@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * [AppearanceStore] in memory: [observe] gives the [kept] appearance and then each one saved, as the real store does.
  */
 class FakeAppearanceStore(initial: Appearance = Appearance()) : AppearanceStore {
-    private val current = MutableStateFlow(value = initial)
+    private val current = MutableStateFlow(initial)
 
     /** Thrown by every save, as a bug in the store would. */
     var failure: Throwable? = null

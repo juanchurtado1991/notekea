@@ -25,16 +25,16 @@ fun NotekeaLogo(modifier: Modifier = Modifier, size: Dp = DEFAULT_SIZE_DP.dp) {
 
     val logo = remember(colors.primaryContainer, colors.primary, colors.tertiary) {
         NotekeaBrand.logoOf(
-            note = colors.primaryContainer,
-            mark = colors.primary,
-            fold = colors.tertiary
+            colors.primaryContainer,
+            colors.primary,
+            colors.tertiary
         )
     }
 
     Image(
-        imageVector = logo,
-        contentDescription = null,
-        modifier = modifier.size(size = size)
+        logo,
+        null,
+        modifier.size(size)
     )
 }
 

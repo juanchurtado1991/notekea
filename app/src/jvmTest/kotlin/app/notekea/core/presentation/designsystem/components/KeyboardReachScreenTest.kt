@@ -36,19 +36,19 @@ class KeyboardReachScreenTest {
 
         UiThread.run {
             scene().use { scene ->
-                clock.settle(scene = scene)
+                clock.settle(scene)
 
-                repeat(times = STOPS.size) {
-                    scene.sendKeyEvent(event = keyDown(key = Key.Tab))
-                    clock.settle(scene = scene)
+                repeat(STOPS.size) {
+                    scene.sendKeyEvent(keyDown(Key.Tab))
+                    clock.settle(scene)
                     reached += scene.nodes().firstOrNull { it.isFocused() }?.name()
                 }
             }
         }
 
         assertEquals(
-            expected = STOPS,
-            actual = reached.map { it.orEmpty() }
+            STOPS,
+            reached.map { it.orEmpty() }
         )
     }
 
@@ -57,72 +57,71 @@ class KeyboardReachScreenTest {
         var folds = 0
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     NotekeaSectionHeader(
-                        title = HEADER,
+                        HEADER,
                         onToggle = {
                             folds++
                         }
                     )
                 }
             }.use { scene ->
-                clock.settle(scene = scene)
-                scene.sendKeyEvent(event = keyDown(key = Key.Tab))
-                clock.settle(scene = scene)
-                scene.sendKeyEvent(event = keyDown(key = Key.Enter))
-                scene.sendKeyEvent(event = keyUp(key = Key.Enter))
-                clock.settle(scene = scene)
+                clock.settle(scene)
+                scene.sendKeyEvent(keyDown(Key.Tab))
+                clock.settle(scene)
+                scene.sendKeyEvent(keyDown(Key.Enter))
+                scene.sendKeyEvent(keyUp(Key.Enter))
+                clock.settle(scene)
             }
         }
 
-        assertEquals(expected = 1, actual = folds)
+        assertEquals(1, folds)
     }
 
     private fun scene() = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
+        WIDTH,
+        HEIGHT,
+        Density(1f)
     ) {
-        NotekeaTheme(darkTheme = false) {
+        NotekeaTheme(false) {
             Row {
                 NotekeaToolRail(
-                    items = listOf(
-                        NotekeaToolRailItem(icon = NotekeaIcons.Find, label = DAILY, onClick = {})
+                    listOf(
+                        NotekeaToolRailItem(NotekeaIcons.Find, DAILY, {})
                     ),
-                    label = RAIL,
+                    RAIL,
                     bottomItems = listOf(
-                        NotekeaToolRailItem(icon = NotekeaIcons.Find, label = BOTTOM, onClick = {})
+                        NotekeaToolRailItem(NotekeaIcons.Find, BOTTOM, {})
                     )
                 )
 
                 Column {
-                    NotekeaSectionHeader(title = HEADER, onToggle = {})
+                    NotekeaSectionHeader(HEADER, onToggle = {})
 
                     NotekeaSegmentedControl(
-                        segments = listOf(
+                        listOf(
                             NotekeaSegment(icon = NotekeaIcons.Chat, label = SEGMENT)
                         ),
-                        selectedIndex = 0,
-                        onSelect = {}
+                        0,
+                        {}
                     )
 
                     NotekeaTreeItem(
-                        label = BOOKMARK,
-                        depth = 1,
-                        onClick = {},
-                        icon = null,
+                        BOOKMARK,
+                        1,
+                        {},
+                        null,
                         takesFocus = true
                     )
 
-                    NotekeaTreeItem(label = TREE_ROW, depth = 1, onClick = {}, icon = null)
+                    NotekeaTreeItem(TREE_ROW, 1, {}, null)
                 }
             }
         }
     }
 
-    private fun SemanticsNode.isFocused(): Boolean =
-        config.getOrNull(SemanticsProperties.Focused) == true
+    private fun SemanticsNode.isFocused(): Boolean = config.getOrNull(SemanticsProperties.Focused) == true
 
     /** What the node says, from itself or the text it holds. */
     private fun SemanticsNode.name(): String? {

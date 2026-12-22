@@ -23,14 +23,14 @@ internal class ChartPaint(
             val colors = MaterialTheme.colorScheme
 
             return ChartPaint(
-                line = colors.onSurfaceVariant,
-                box = colors.surface,
-                border = colors.primary,
-                text = colors.onSurface,
-                chosen = colors.tertiary,
-                group = colors.surfaceVariant,
-                sticky = colors.secondaryContainer,
-                textStyle = MaterialTheme.typography.bodyMedium
+                colors.onSurfaceVariant,
+                colors.surface,
+                colors.primary,
+                colors.onSurface,
+                colors.tertiary,
+                colors.surfaceVariant,
+                colors.secondaryContainer,
+                MaterialTheme.typography.bodyMedium
             )
         }
     }

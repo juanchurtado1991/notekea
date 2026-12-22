@@ -22,17 +22,17 @@ import kotlin.test.assertEquals
  */
 class HelpOffGuideTest {
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val guide = HelpGuide.of(
-        markdown = "# Create a note\nwords: create a note, crear una nota, creo una nota\n\nPress {newNote}.\n"
+        "# Create a note\nwords: create a note, crear una nota, creo una nota\n\nPress {newNote}.\n"
     )
 
     private val turn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = Toolsets(
-            byKind = mapOf(WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()))
+        engine,
+        cache,
+        Toolsets(
+            mapOf(WorkKind.ASK to listOf(ReadTool(cache), AnswerTool()))
         ),
         helpGuide = { guide }
     )
@@ -42,7 +42,7 @@ class HelpOffGuideTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> {
+                asked.startsWith("You say how a request") -> {
                     """{"work":"help"}"""
                 }
 
@@ -50,7 +50,7 @@ class HelpOffGuideTest {
                     ReadingReply.of(web = webWords)
                 }
 
-                asked.startsWith(prefix = PERSON_ASKED) -> {
+                asked.startsWith(PERSON_ASKED) -> {
                     """{"person":"no"}"""
                 }
 
@@ -61,43 +61,42 @@ class HelpOffGuideTest {
         }
 
         val steps = turn(
-            task = task,
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Arepas.md")),
-            context = ActionContext(today = "2026-12-14", notes = listOf("Arepas")),
-            openNote = null
+            task,
+            VAULT,
+            listOf(entry("Arepas.md")),
+            ActionContext("2026-12-14", notes = listOf("Arepas")),
+            null
         ).toList()
 
         return steps.first()
     }
 
     @Test
-    fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help`() =
-        runTest {
-            assertEquals(
-                expected = listOf(
-                    AgentStep.Routed(kind = WorkKind.ASK),
-                    AgentStep.Replied(kind = WorkKind.HELP)
-                ),
-                actual = listOf(
-                    firstOf(task = "como creo un click listener en android"),
-                    firstOf(task = "como creo una nota")
-                )
+    fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help`() = runTest {
+        assertEquals(
+            listOf(
+                AgentStep.Routed(WorkKind.ASK),
+                AgentStep.Replied(WorkKind.HELP)
+            ),
+            listOf(
+                firstOf("como creo un click listener en android"),
+                firstOf("como creo una nota")
             )
-        }
+        )
+    }
 
     // The web offer's own request, 2026-12-14: "Busca en internet: como arreglo un iphone" was explained as how to
     // search the web in Notekea.
     @Test
     fun `a how-to that asks the web in its own words is searched, not help`() = runTest {
         val first = firstOf(
-            task = "Busca en internet: como arreglo un iphone",
-            webWords = "Busca en internet"
+            "Busca en internet: como arreglo un iphone",
+            "Busca en internet"
         )
 
         assertEquals(
-            expected = AgentStep.Routed(kind = WorkKind.WEB),
-            actual = first
+            AgentStep.Routed(WorkKind.WEB),
+            first
         )
     }
 

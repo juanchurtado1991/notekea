@@ -8,45 +8,43 @@ import kotlin.test.assertNull
 class ChartScriptTest {
     @Test
     fun `steps and arrows with their labels make the chart, list marks aside`() {
-        val chart =
-            ChartScript.chartOf(script = "1. Pedido\n- ¿Pagó?\nPedido -> ¿Pagó?\n¿Pagó? -> Enviar: sí")
+        val chart = ChartScript.chartOf("1. Pedido\n- ¿Pagó?\nPedido -> ¿Pagó?\n¿Pagó? -> Enviar: sí")
 
         val boxes = chart?.nodes?.map { "${it.text} ${it.shape}" }
         val arrows = chart?.edges?.map { "${it.from}>${it.to} ${it.label}" }
 
-        val expected =
-            listOf("Pedido ROUNDED", "¿Pagó? DIAMOND", "Enviar ROUNDED", "n1>n2 ", "n2>n3 sí")
+        val expected = listOf("Pedido ROUNDED", "¿Pagó? DIAMOND", "Enviar ROUNDED", "n1>n2 ", "n2>n3 sí")
 
         assertEquals(
-            expected = expected,
-            actual = boxes.orEmpty() + arrows.orEmpty()
+            expected,
+            boxes.orEmpty() + arrows.orEmpty()
         )
     }
 
     @Test
     fun `a script with no step is no chart`() {
-        assertNull(actual = ChartScript.chartOf(script = " \n- \n"))
+        assertNull(ChartScript.chartOf(" \n- \n"))
     }
 
     // Suite3 14 (2026-12-15): the recipes' mind map was drawn as a chain, its steps named "-> Arepas".
     @Test
     fun `arrows with nothing before them leave the step written above`() {
-        val chart = ChartScript.chartOf(script = "Recipes\n\n-> Arepas\n-> Pancakes")
+        val chart = ChartScript.chartOf("Recipes\n\n-> Arepas\n-> Pancakes")
 
         assertEquals(
-            expected = listOf("Recipes", "Arepas", "Pancakes", "n1>n2", "n1>n3"),
-            actual = chart?.nodes?.map { it.text }.orEmpty() +
+            listOf("Recipes", "Arepas", "Pancakes", "n1>n2", "n1>n3"),
+            chart?.nodes?.map { it.text }.orEmpty() +
                 chart?.edges?.map { "${it.from}>${it.to}" }.orEmpty()
         )
     }
 
     @Test
     fun `an arrow with nothing before it leaves what the arrow above it left, and each step its own`() {
-        val chart = ChartScript.chartOf(script = "Soups -> Tomato\n-> Lentil\nSalads\n-> Greek")
+        val chart = ChartScript.chartOf("Soups -> Tomato\n-> Lentil\nSalads\n-> Greek")
 
         assertEquals(
-            expected = setOf("Soups>Tomato", "Soups>Lentil", "Salads>Greek"),
-            actual = chart
+            setOf("Soups>Tomato", "Soups>Lentil", "Salads>Greek"),
+            chart
                 ?.edges
                 .orEmpty()
                 .map { edge ->
@@ -55,33 +53,32 @@ class ChartScriptTest {
                     }
 
                     "${names[edge.from]}>${names[edge.to]}"
-                }
-                .toSet()
+                }.toSet()
         )
     }
 
     // The Mac's probe of the charts PR: the E4B's last call listed the steps alone, and the chart had no arrow.
     @Test
     fun `steps with no arrow follow each other in their order`() {
-        val chart = ChartScript.chartOf(script = "Llega el pedido\nRevisar el pago\nEnviar")
+        val chart = ChartScript.chartOf("Llega el pedido\nRevisar el pago\nEnviar")
         val arrows = chart?.edges?.map { "${it.from}>${it.to}" }
 
         assertEquals(
-            expected = listOf("n1>n2", "n2>n3"),
-            actual = arrows
+            listOf("n1>n2", "n2>n3"),
+            arrows
         )
     }
 
     // The charts review: a chain on one line, the longer arrows, and a colon in a step's own words.
     @Test
     fun `a chain of arrows on one line joins each step to the next, the label on the last`() {
-        val chart = ChartScript.chartOf(script = "Pedido --> Pago 10:30 → Enviar: listo")
+        val chart = ChartScript.chartOf("Pedido --> Pago 10:30 → Enviar: listo")
         val boxes = chart?.nodes?.map { it.text }
         val arrows = chart?.edges?.map { "${it.from}>${it.to} ${it.label}" }
 
         assertEquals(
-            expected = listOf("Pedido", "Pago 10:30", "Enviar", "n1>n2 ", "n2>n3 listo"),
-            actual = boxes.orEmpty() + arrows.orEmpty()
+            listOf("Pedido", "Pago 10:30", "Enviar", "n1>n2 ", "n2>n3 listo"),
+            boxes.orEmpty() + arrows.orEmpty()
         )
     }
 
@@ -90,21 +87,20 @@ class ChartScriptTest {
     @Test
     fun `an answer before its step inside a chain labels the arrow to it, and a step never points at itself`() {
         val chart = ChartScript.chartOf(
-            script = "Llega -> ¿Pagó? -> Pagó: Preparar -> Enviar\n¿Pagó? -> ¿Pagó? -> Recordar: no"
+            "Llega -> ¿Pagó? -> Pagó: Preparar -> Enviar\n¿Pagó? -> ¿Pagó? -> Recordar: no"
         )
 
         val byText = chart
             ?.nodes
             ?.associate {
                 it.id to it.text
-            }
-            .orEmpty()
+            }.orEmpty()
 
         val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
 
         assertEquals(
-            expected = listOf("Llega>¿Pagó?", "¿Pagó?>Preparar Pagó", "Preparar>Enviar", "¿Pagó?>Recordar no"),
-            actual = arrows
+            listOf("Llega>¿Pagó?", "¿Pagó?>Preparar Pagó", "Preparar>Enviar", "¿Pagó?>Recordar no"),
+            arrows
         )
     }
 
@@ -112,21 +108,20 @@ class ChartScriptTest {
     @Test
     fun `an answer after its question labels the arrow from it, and chains split by a semicolon`() {
         val chart = ChartScript.chartOf(
-            script = "Publicar -> ¿Sirve?: Sí -> Oferta; ¿Sirve?: No -> Publicar"
+            "Publicar -> ¿Sirve?: Sí -> Oferta; ¿Sirve?: No -> Publicar"
         )
 
         val byText = chart
             ?.nodes
             ?.associate {
                 it.id to it.text
-            }
-            .orEmpty()
+            }.orEmpty()
 
         val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
 
         assertEquals(
-            expected = listOf("Publicar>¿Sirve?", "¿Sirve?>Oferta Sí", "¿Sirve?>Publicar No"),
-            actual = arrows
+            listOf("Publicar>¿Sirve?", "¿Sirve?>Oferta Sí", "¿Sirve?>Publicar No"),
+            arrows
         )
     }
 
@@ -135,7 +130,7 @@ class ChartScriptTest {
     @Test
     fun `a colon after a question is an answer, a step's own colon and semicolon stay, a loop alone is no box`() {
         val chart = ChartScript.chartOf(
-            script = "Start -> Meeting: 10:00 -> Lunch\nLunch -> Paid? -> yes: Ship\nPaid? -> Paid?: no\n" +
+            "Start -> Meeting: 10:00 -> Lunch\nLunch -> Paid? -> yes: Ship\nPaid? -> Paid?: no\n" +
                 "Mix flour; add water"
         )
 
@@ -143,17 +138,16 @@ class ChartScriptTest {
             ?.nodes
             ?.associate {
                 it.id to it.text
-            }
-            .orEmpty()
+            }.orEmpty()
 
         val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
 
         assertEquals(
-            expected = listOf<Any?>(
+            listOf<Any?>(
                 listOf("Start>Meeting: 10:00", "Meeting: 10:00>Lunch", "Lunch>Paid?", "Paid?>Ship yes"),
                 true
             ),
-            actual = listOf(arrows, "Mix flour; add water" in byText.values)
+            listOf(arrows, "Mix flour; add water" in byText.values)
         )
     }
 }

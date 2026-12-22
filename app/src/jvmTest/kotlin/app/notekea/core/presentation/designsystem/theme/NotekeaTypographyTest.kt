@@ -18,7 +18,7 @@ class NotekeaTypographyTest {
 
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     val typography = MaterialTheme.typography
 
                     SideEffect {
@@ -41,8 +41,8 @@ class NotekeaTypographyTest {
         }
 
         assertEquals(
-            expected = listOf(1, 1, false),
-            actual = listOf(note.size, ui.size, note.first() == ui.first())
+            listOf(1, 1, false),
+            listOf(note.size, ui.size, note.first() == ui.first())
         )
     }
 

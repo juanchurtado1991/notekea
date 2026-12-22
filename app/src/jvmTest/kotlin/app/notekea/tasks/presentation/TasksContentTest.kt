@@ -21,39 +21,39 @@ class TasksContentTest {
         val intents = mutableListOf<TasksIntent>()
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 TasksContent(
-                    state = TasksPreviewData.state,
-                    onIntent = { intents += it }
+                    TasksPreviewData.state,
+                    { intents += it }
                 )
             }
         }
 
-        onNodeWithText(text = "Write the announcement").performClick()
-        onNodeWithText(text = "By date").performClick()
+        onNodeWithText("Write the announcement").performClick()
+        onNodeWithText("By date").performClick()
         waitForIdle()
 
         assertEquals(
-            expected = listOf(
-                TasksIntent.OnTaskOpen(row = TasksPreviewData.row),
-                TasksIntent.OnGroupingChange(grouping = TaskGrouping.DATE)
+            listOf(
+                TasksIntent.OnTaskOpen(TasksPreviewData.row),
+                TasksIntent.OnGroupingChange(TaskGrouping.DATE)
             ),
-            actual = intents
+            intents
         )
     }
 
     @Test
     fun `the foot counts, and no task says what to do`() = runComposeUiTest {
-        var state by mutableStateOf(value = TasksPreviewData.state)
+        var state by mutableStateOf(TasksPreviewData.state)
 
         setContent {
-            NotekeaTheme(darkTheme = false) { TasksContent(state = state, onIntent = {}) }
+            NotekeaTheme(false) { TasksContent(state, {}) }
         }
 
-        onNodeWithText(text = "1 open of 2 tasks").assertExists()
+        onNodeWithText("1 open of 2 tasks").assertExists()
         state = state.copy(list = TaskList())
         waitForIdle()
 
-        onNodeWithText(text = "No open tasks here").assertExists()
+        onNodeWithText("No open tasks here").assertExists()
     }
 }

@@ -32,22 +32,22 @@ fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() ->
     val gap = with(LocalDensity.current) { NotekeaDimensions.SpacingXs.roundToPx() }
 
     Popup(
-        popupPositionProvider = remember(gap) { DropdownPositionProvider(gap = gap) },
-        onDismissRequest = onDismiss,
-        properties = PopupProperties(focusable = true)
+        remember(gap) { DropdownPositionProvider(gap) },
+        onDismiss,
+        PopupProperties(true)
     ) {
         Surface(
-            modifier = Modifier.width(width = WIDTH_DP.dp),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
+            Modifier.width(WIDTH_DP.dp),
+            MaterialTheme.shapes.medium,
+            MaterialTheme.colorScheme.surface,
             border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = MaterialTheme.colorScheme.outline
+                NotekeaDimensions.BorderWidth,
+                MaterialTheme.colorScheme.outline
             ),
             shadowElevation = NotekeaDimensions.SpacingS
         ) {
             Column(
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingL),
+                Modifier.padding(NotekeaDimensions.SpacingL),
                 content = content
             )
         }
@@ -58,6 +58,6 @@ fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() ->
 @Composable
 private fun NotekeaPopoverPreview() {
     NotekeaPreviewThemes {
-        NotekeaPopover(onDismiss = {}) { Text(text = PREVIEW_TEXT) }
+        NotekeaPopover({}) { Text(PREVIEW_TEXT) }
     }
 }

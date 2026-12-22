@@ -21,42 +21,42 @@ class CardSectionsTest {
     private val engine = FakeLlmEngine()
 
     private val makeCards = MakeCardsUseCase(
-        llmEngine = engine,
-        reader = GhostCardsReader(),
-        noteContentStore = store,
-        noteSections = NoteSections(outlineFinder = OutlineFinder())
+        engine,
+        GhostCardsReader(),
+        store,
+        NoteSections(OutlineFinder())
     )
 
     @Test
-    fun `a card of an aspect's section is named by the note, with no heading of its name`() =
-        runTest {
-            val note = RelativePath(value = "Recipes/Arepas.md")
-            store.texts[note] = "## Ingredients\n\n- 2½ cups of warm water\n\n## Steps\n\nCook them five minutes a side."
+    fun `a card of an aspect's section is named by the note, with no heading of its name`() = runTest {
+        val note = RelativePath("Recipes/Arepas.md")
+        store.texts[note] =
+            "## Ingredients\n\n- 2½ cups of warm water\n\n## Steps\n\nCook them five minutes a side."
 
-            script(
-                question = "How much warm water is needed for Arepas?",
-                subject = "Arepas Ingredients"
-            )
+        script(
+            "How much warm water is needed for Arepas?",
+            "Arepas Ingredients"
+        )
 
-            assertEquals(expected = listOf(CardVerdict.KEPT), actual = verdictsOf(note = note))
-        }
+        assertEquals(listOf(CardVerdict.KEPT), verdictsOf(note))
+    }
 
     @Test
     fun `a card of a section among like ones names it`() = runTest {
-        val note = RelativePath(value = "Flats.md")
+        val note = RelativePath("Flats.md")
         store.texts[note] = "# Flats\n\n## Toledo 14\n\nRent: 900 € a month.\n\n## Delicias 40\n\nRent: 870 € a month."
 
         script(
-            question = "How much is the monthly rent of the flats?",
-            subject = "Flats Delicias 40",
-            lines = listOf(2)
+            "How much is the monthly rent of the flats?",
+            "Flats Delicias 40",
+            listOf(2)
         )
 
-        assertEquals(expected = listOf(CardVerdict.UNNAMED), actual = verdictsOf(note = note))
+        assertEquals(listOf(CardVerdict.UNNAMED), verdictsOf(note))
     }
 
     private suspend fun verdictsOf(note: RelativePath): List<CardVerdict> {
-        val judged = makeCards.judged(vaultPath = VAULT, note = note)
+        val judged = makeCards.judged(VAULT, note)
         return (judged as Outcome.Success).value.map { it.verdict }
     }
 
@@ -67,12 +67,12 @@ class CardSectionsTest {
 
         engine.reply = { messages ->
             val task = messages.first().text
-            val line = messages.last().text.substringAfter(delimiter = "Line: ")
-            val answer = ANSWER.find(input = line)?.value.orEmpty()
+            val line = messages.last().text.substringAfter("Line: ")
+            val answer = ANSWER.find(line)?.value.orEmpty()
 
             when {
-                task.startsWith(prefix = CHOOSING) -> "{\"language\":\"English\",\"lines\":$lines}"
-                task.startsWith(prefix = SORTING) -> "{\"kind\":\"${CardKind.KNOWLEDGE.id}\"}"
+                task.startsWith(CHOOSING) -> "{\"language\":\"English\",\"lines\":$lines}"
+                task.startsWith(SORTING) -> "{\"kind\":\"${CardKind.KNOWLEDGE.id}\"}"
                 else -> "{\"cards\":[{\"subject\":\"$subject\",\"question\":\"$question\",\"answer\":\"$answer\"}]}"
             }
         }
@@ -81,6 +81,6 @@ class CardSectionsTest {
     private companion object {
         const val CHOOSING = "You choose the lines"
         const val SORTING = "You sort a study flashcard"
-        val ANSWER = Regex(pattern = "\\d+[^ ]* (cups|€)")
+        val ANSWER = Regex("\\d+[^ ]* (cups|€)")
     }
 }

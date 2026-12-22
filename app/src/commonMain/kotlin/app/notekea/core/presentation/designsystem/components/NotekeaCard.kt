@@ -24,14 +24,14 @@ fun NotekeaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = colors.surface,
-        contentColor = colors.onSurface,
-        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
+        modifier,
+        MaterialTheme.shapes.medium,
+        colors.surface,
+        colors.onSurface,
+        border = BorderStroke(NotekeaDimensions.BorderWidth, colors.outline)
     ) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingXs),
+            Modifier.padding(NotekeaDimensions.SpacingXs),
             content = content
         )
     }
@@ -41,11 +41,11 @@ fun NotekeaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
 @Composable
 private fun NotekeaCardPreview() {
     NotekeaPreviewThemes {
-        NotekeaCard(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        NotekeaCard(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             Text(
-                text = PREVIEW_TEXT,
+                PREVIEW_TEXT,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM)
+                modifier = Modifier.padding(NotekeaDimensions.SpacingM)
             )
         }
     }

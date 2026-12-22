@@ -36,11 +36,11 @@ internal class ManagerSession(
         ).also { it.start() }
     }
 ) {
-    private val resultStore = ResultStore(file = folders.work.resolve(RESULTS))
-    private val answerStore = AnswerStore(file = folders.work.resolve(ANSWERS))
-    private val position = PositionStore(file = folders.work.resolve(POSITION))
-    private val manualData = ManualData(sources = suite.dataSources, target = folders.data)
-    private val mutableState = MutableStateFlow(value = restoredState())
+    private val resultStore = ResultStore(folders.work.resolve(RESULTS))
+    private val answerStore = AnswerStore(folders.work.resolve(ANSWERS))
+    private val position = PositionStore(folders.work.resolve(POSITION))
+    private val manualData = ManualData(suite.dataSources, folders.data)
+    private val mutableState = MutableStateFlow(restoredState())
     private var run: AutomaticRun? = null
 
     // Written by the tester's clicks and read on the run's own thread when it ends.
@@ -76,43 +76,43 @@ internal class ManagerSession(
         if (tab == ManagerTab.REPORT) writeReport()
 
         if (tab == ManagerTab.MANUAL) {
-            showManual(index = mutableState.value.manualIndex, step = mutableState.value.manualStep)
+            showManual(mutableState.value.manualIndex, mutableState.value.manualStep)
         }
 
-        mutableState.update { it.copy(tab = tab) }
+        mutableState.update { it.copy(tab) }
 
         savePosition()
     }
 
-    fun nextStep() = moveStep(by = 1)
+    fun nextStep() = moveStep(1)
 
-    fun previousStep() = moveStep(by = -1)
+    fun previousStep() = moveStep(-1)
 
-    fun pass() = answer(answer = ManualAnswer.Passed(id = currentManual().id))
+    fun pass() = answer(ManualAnswer.Passed(currentManual().id))
 
     fun fail(note: String, screenshot: Path?) {
         val id = currentManual().id
 
-        val name = screenshot?.let { copyIntoReport(file = it, name = "$id.${it.extension}") }
+        val name = screenshot?.let { copyIntoReport(it, "$id.${it.extension}") }
 
         answer(
-            answer = ManualAnswer.Failed(
-                id = id,
-                note = note.trim(),
-                screenshot = name,
-                steps = Breadcrumbs.recent()
+            ManualAnswer.Failed(
+                id,
+                note.trim(),
+                name,
+                Breadcrumbs.recent()
             )
         )
     }
 
     fun skip() = showManual(
-        index = mutableState.value.manualIndex + 1,
-        step = 0
+        mutableState.value.manualIndex + 1,
+        0
     )
 
     fun previousCase() = showManual(
-        index = mutableState.value.manualIndex - 1,
-        step = 0
+        mutableState.value.manualIndex - 1,
+        0
     )
 
     /** The current case's own variables for a restart (a crash test), none for the others. */
@@ -130,7 +130,7 @@ internal class ManagerSession(
 
             is RunnerEvent.Step -> {
                 mutableState.update {
-                    it.copy(runningSteps = (it.runningSteps + event.text).takeLast(n = SHOWN_STEPS))
+                    it.copy(runningSteps = (it.runningSteps + event.text).takeLast(SHOWN_STEPS))
                 }
             }
 
@@ -138,11 +138,11 @@ internal class ManagerSession(
                 mutableState.update {
                     it.copy(
                         results =
-                        it.results + (event.result.id to event.result)
+                            it.results + (event.result.id to event.result)
                     )
                 }
 
-                resultStore.save(results = mutableState.value.results.values)
+                resultStore.save(mutableState.value.results.values)
             }
 
             RunnerEvent.Done -> {
@@ -154,7 +154,7 @@ internal class ManagerSession(
     /** A run that ends without its [RunnerEvent.Done] or with an error died, unless the tester stopped it. */
     private fun onEnd(exitCode: Int) {
         val hasDied = !isStopping && (!sawDone || exitCode != 0)
-        if (hasDied) failStoppedCase(exitCode = exitCode)
+        if (hasDied) failStoppedCase(exitCode)
         mutableState.update { it.copy(isRunning = false, runningId = null) }
     }
 
@@ -169,20 +169,19 @@ internal class ManagerSession(
                 .automated
                 .firstOrNull {
                     it.id !in current.results
-                }
-                ?.id
+                }?.id
             ?: return
 
         val failed = CaseResult.Failed(
-            id = id,
-            message = "the test process stopped (exit code $exitCode)",
-            duration = Duration.ZERO,
+            id,
+            "the test process stopped (exit code $exitCode)",
+            Duration.ZERO,
             steps = current.runningSteps
         )
 
         mutableState.update { it.copy(results = it.results + (id to failed)) }
 
-        resultStore.save(results = mutableState.value.results.values)
+        resultStore.save(mutableState.value.results.values)
     }
 
     private fun moveStep(by: Int) {
@@ -190,7 +189,7 @@ internal class ManagerSession(
 
         mutableState.update {
             it.copy(
-                manualStep = (it.manualStep + by).coerceIn(minimumValue = 0, maximumValue = steps)
+                manualStep = (it.manualStep + by).coerceIn(0, steps)
             )
         }
 
@@ -200,19 +199,19 @@ internal class ManagerSession(
     private fun answer(answer: ManualAnswer) {
         mutableState.update { it.copy(answers = it.answers + (answer.id to answer)) }
 
-        answerStore.save(answers = mutableState.value.answers.values)
+        answerStore.save(mutableState.value.answers.values)
         val next = mutableState.value.manualIndex + 1
 
         if (next < suite.manual.size) {
-            showManual(index = next, step = 0)
+            showManual(next, 0)
         } else {
-            select(tab = ManagerTab.REPORT)
+            select(ManagerTab.REPORT)
         }
     }
 
     private fun showManual(index: Int, step: Int) {
         val case = suite.manual.getOrNull(index) ?: return
-        manualData.prepare(folders = case.data)
+        manualData.prepare(case.data)
         mutableState.update { it.copy(manualIndex = index, manualStep = step) }
         savePosition()
     }
@@ -223,11 +222,11 @@ internal class ManagerSession(
         val current = mutableState.value
 
         val automatic = suite.automated.map {
-            current.results[it.id] ?: CaseResult.Skipped(id = it.id)
+            current.results[it.id] ?: CaseResult.Skipped(it.id)
         }
 
         val manual = suite.manual.map {
-            current.answers[it.id] ?: ManualAnswer.NotRun(id = it.id)
+            current.answers[it.id] ?: ManualAnswer.NotRun(it.id)
         }
 
         automatic.filterIsInstance<CaseResult.Failed>().forEach { failed ->
@@ -236,8 +235,8 @@ internal class ManagerSession(
                 ?.takeIf(Files::isRegularFile)
                 ?.let {
                     copyIntoReport(
-                        file = it,
-                        name = it.fileName.toString()
+                        it,
+                        it.fileName.toString()
                     )
                 }
         }
@@ -256,7 +255,7 @@ internal class ManagerSession(
     }
 
     private fun savePosition() = mutableState.value.let {
-        position.save(tab = it.tab, index = it.manualIndex, step = it.manualStep)
+        position.save(it.tab, it.manualIndex, it.manualStep)
     }
 
     private fun restoredState(): ManagerState {
@@ -264,14 +263,14 @@ internal class ManagerSession(
         val saved = position.load()
 
         val state = ManagerState(
-            tab = saved?.tab ?: ManagerTab.AUTOMATIC,
-            results = resultStore.load(),
+            saved?.tab ?: ManagerTab.AUTOMATIC,
+            resultStore.load(),
             manualIndex = saved?.index ?: 0,
             manualStep = saved?.step ?: 0,
             answers = answerStore.load()
         )
 
-        return if (state.tab == ManagerTab.REPORT) state.copy(tab = ManagerTab.MANUAL) else state
+        return if (state.tab == ManagerTab.REPORT) state.copy(ManagerTab.MANUAL) else state
     }
 
     private companion object {

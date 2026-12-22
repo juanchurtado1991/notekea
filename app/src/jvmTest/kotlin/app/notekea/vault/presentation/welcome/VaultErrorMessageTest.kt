@@ -20,17 +20,17 @@ class VaultErrorMessageTest {
             VaultError.RepositoryBadAddress,
             VaultError.RepositoryRefused,
             VaultError.RepositoryOffline,
-            VaultError.RepositoryFailed(message = "not a repository")
+            VaultError.RepositoryFailed("not a repository")
         )
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 Column {
                     errors.forEach {
                         Text(
-                            text = vaultErrorMessage(
-                                error = it,
-                                platformConventions = PreviewPlatformConventions.linux
+                            vaultErrorMessage(
+                                it,
+                                PreviewPlatformConventions.linux
                             )
                         )
                     }
@@ -39,9 +39,9 @@ class VaultErrorMessageTest {
         }
 
         assertEquals(
-            expected = listOf(1, 1, 1, 1),
-            actual = listOf("HTTPS address", "refused the token", "could not be reached", "not a repository").map {
-                onAllNodesWithText(text = it, substring = true).fetchSemanticsNodes().size
+            listOf(1, 1, 1, 1),
+            listOf("HTTPS address", "refused the token", "could not be reached", "not a repository").map {
+                onAllNodesWithText(it, true).fetchSemanticsNodes().size
             }
         )
     }

@@ -9,9 +9,9 @@ class FuzzyMatcher {
     fun match(query: String, text: String): FuzzyMatch? {
         val pattern = TextFolder.fold(text = query).filterNot { it.isWhitespace() }
         if (pattern.isEmpty()) return FuzzyMatch.EVERYTHING
-        val target = TextFolder.fold(text = text)
-        if (!isSubsequence(pattern = pattern, target = target)) return null
-        return bestMatch(pattern = pattern, target = target, text = text)
+        val target = TextFolder.fold(text)
+        if (!isSubsequence(pattern, target)) return null
+        return bestMatch(pattern, target, text)
     }
 
     /**
@@ -19,12 +19,12 @@ class FuzzyMatcher {
      * in `pattern × text` steps): `scores[i][j]` is the best score with letter `i` matched at character `j`.
      */
     private fun bestMatch(pattern: String, target: String, text: String): FuzzyMatch {
-        val scores = Array(size = pattern.length) {
-            IntArray(size = target.length) { NO_MATCH }
+        val scores = Array(pattern.length) {
+            IntArray(target.length) { NO_MATCH }
         }
 
-        val previous = Array(size = pattern.length) {
-            IntArray(size = target.length) {
+        val previous = Array(pattern.length) {
+            IntArray(target.length) {
                 -1
             }
         }
@@ -33,22 +33,21 @@ class FuzzyMatcher {
             .indices
             .filter {
                 target[it] == pattern[0]
-            }
-            .forEach { j ->
+            }.forEach { j ->
                 scores[0][j] = MATCH + bonusAt(
-                    text = text,
-                    index = j
+                    text,
+                    j
                 ) - minOf(j, MAX_LEADING_GAP) * LEADING_GAP
             }
 
         for (i in 1 until pattern.length) {
             fillRow(
-                row = i,
-                pattern = pattern,
-                target = target,
-                text = text,
-                scores = scores,
-                previous = previous
+                i,
+                pattern,
+                target,
+                text,
+                scores,
+                previous
             )
         }
 
@@ -58,8 +57,7 @@ class FuzzyMatcher {
             .indices
             .filter {
                 last[it] != NO_MATCH
-            }
-            .associateWith { end ->
+            }.associateWith { end ->
                 last[end] - (target.length - 1 - end) * TRAILING_GAP
             }
 
@@ -67,14 +65,13 @@ class FuzzyMatcher {
 
         val matched = generateSequence(seed = pattern.lastIndex to end) { (i, j) ->
             if (i == 0) null else i - 1 to previous[i][j]
-        }
-            .map { it.second }
+        }.map { it.second }
             .toList()
             .reversed()
 
         return FuzzyMatch(
-            score = finalScores.getValue(key = end),
-            ranges = runsOf(indices = matched)
+            finalScores.getValue(end),
+            runsOf(matched)
         )
     }
 
@@ -115,7 +112,7 @@ class FuzzyMatcher {
             val best = maxOf(adjacent ?: NO_MATCH, gapped ?: NO_MATCH)
             if (best == NO_MATCH) continue
 
-            scores[row][j] = best + MATCH + bonusAt(text = text, index = j)
+            scores[row][j] = best + MATCH + bonusAt(text, j)
 
             previous[row][j] =
                 if (adjacent != null && adjacent >= (gapped ?: NO_MATCH)) j - 1 else bestGappedAt
@@ -147,7 +144,7 @@ class FuzzyMatcher {
     }
 
     private fun runsOf(indices: List<Int>): List<IntRange> = indices
-        .fold(initial = mutableListOf<IntRange>()) { runs, index ->
+        .fold(mutableListOf<IntRange>()) { runs, index ->
             val last = runs.lastOrNull()
 
             if (last != null && last.last + 1 == index) {

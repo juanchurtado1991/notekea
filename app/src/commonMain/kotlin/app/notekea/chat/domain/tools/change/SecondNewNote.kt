@@ -30,11 +30,10 @@ internal object SecondNewNote {
             .changes
             .firstOrNull { change ->
                 change.kind in NOTES
-            }
-            ?.get(ActionField.TITLE)
+            }?.get(ActionField.TITLE)
             ?: return null
 
-        if (!context.work.warn(about = WARNED)) return null
+        if (!context.work.warn(WARNED)) return null
 
         return "$tool: not added yet. The proposal makes the new note \"$first\" already. If this is that note, call " +
             "$tool with its title \"$first\"; if the task asks for another note too, call $tool again."

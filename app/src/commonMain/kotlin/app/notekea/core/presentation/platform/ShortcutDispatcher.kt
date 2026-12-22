@@ -18,14 +18,14 @@ class ShortcutDispatcher(private val clock: TimeSource = TimeSource.Monotonic) {
     private var lastPressedAt: TimeMark? = null
 
     fun dispatch(event: KeyEvent): Boolean {
-        val action = actions.lastOrNull { it.shortcut.matches(event = event) }
+        val action = actions.lastOrNull { it.shortcut.matches(event) }
 
         if (action != null) {
             lastPressed = action.shortcut
             lastPressedAt = clock.markNow()
         }
 
-        return run(action = action)
+        return run(action)
     }
 
     /**
@@ -43,13 +43,13 @@ class ShortcutDispatcher(private val clock: TimeSource = TimeSource.Monotonic) {
         if (wasJustPressed) return true
 
         return run(
-            action = actions.lastOrNull { it.shortcut == shortcut }
+            actions.lastOrNull { it.shortcut == shortcut }
         )
     }
 
     /** Adds [shortcut], which does [onTrigger], and returns the function that removes it. */
     fun register(shortcut: Shortcut, onTrigger: () -> Unit): () -> Unit {
-        val action = Action(shortcut = shortcut, onTrigger = onTrigger)
+        val action = Action(shortcut, onTrigger)
         actions += action
         return { actions -= action }
     }

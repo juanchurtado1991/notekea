@@ -40,191 +40,186 @@ import kotlin.time.Instant
 class VaultActionFinderTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
-    private val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
-    private val setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply)
-    private val home = RelativePath(value = "Home.md")
+    private val apply = ApplyLinkUpdatesUseCase(store)
+    private val setProperty = SetPropertyUseCase(store, apply)
+    private val home = RelativePath("Home.md")
 
     private val finder = VaultActionFinder(
-        translateQuery = TranslateQueryUseCase(llmEngine = engine, reader = GhostQueryJsonReader()),
-        buildCatalog = BuildQueryCatalogUseCase(),
-        runQuery = RunQueryUseCase(),
-        queryYaml = QueryYaml(),
-        listTasks = ListTasksUseCase(),
-        setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
-        setPropertyUseCase = setProperty,
-        addTag = AddTagUseCase(noteContentStore = store, setProperty = setProperty),
-        noteTextCache = NoteTextCache(contentStore = store),
-        linkFinder = JetBrainsMarkdownLinkFinder(),
-        localCalendar = FakeLocalCalendar(),
-        clock = FakeClock(currentTime = Instant.parse(input = "2026-11-17T09:00:00Z"))
+        TranslateQueryUseCase(engine, GhostQueryJsonReader()),
+        BuildQueryCatalogUseCase(),
+        RunQueryUseCase(),
+        QueryYaml(),
+        ListTasksUseCase(),
+        SetTaskDoneUseCase(store, apply),
+        setProperty,
+        AddTagUseCase(store, setProperty),
+        NoteTextCache(store),
+        JetBrainsMarkdownLinkFinder(),
+        FakeLocalCalendar(),
+        FakeClock(Instant.parse("2026-11-17T09:00:00Z"))
     )
 
     @Test
-    fun `the task of the step's words is checked, not a shorter one they hold nor an empty one`() =
-        runTest {
-            store.texts[home] = "- [ ] \n- [ ] Pay\n- [ ] Pay rent\n"
+    fun `the task of the step's words is checked, not a shorter one they hold nor an empty one`() = runTest {
+        store.texts[home] = "- [ ] \n- [ ] Pay\n- [ ] Pay rent\n"
 
-            val note = entry(
-                path = home.value,
-                metadata = NoteMetadata.NONE.copy(
-                    tasks = listOf(
-                        task(state = 3, end = 6, text = ""),
-                        task(state = 10, end = 16, text = "Pay"),
-                        task(state = 20, end = 31, text = "Pay rent")
-                    )
+        val note = entry(
+            home.value,
+            metadata = NoteMetadata.NONE.copy(
+                tasks = listOf(
+                    task(3, 6, ""),
+                    task(10, 16, "Pay"),
+                    task(20, 31, "Pay rent")
                 )
             )
+        )
 
-            finder.completeTask(
-                vaultPath = VAULT,
-                step = ActionStep(
-                    kind = ActionKind.COMPLETE_TASK,
-                    notes = listOf(home),
-                    text = "Pay rent"
-                ),
-                tasks = note.metadata.tasks
-            )
+        finder.completeTask(
+            VAULT,
+            ActionStep(
+                ActionKind.COMPLETE_TASK,
+                listOf(home),
+                text = "Pay rent"
+            ),
+            note.metadata.tasks
+        )
 
-            assertEquals(
-                expected = "- [ ] \n- [ ] Pay\n- [x] Pay rent\n",
-                actual = store.texts[home]
-            )
-        }
+        assertEquals(
+            "- [ ] \n- [ ] Pay\n- [x] Pay rent\n",
+            store.texts[home]
+        )
+    }
 
     @Test
     fun `a task copied with its day is found, and of two it holds the longer one`() = runTest {
         store.texts[home] = "- [ ] Buy milk\n- [ ] Buy milk and eggs 📅 2027-01-05\n"
 
         val note = entry(
-            path = home.value,
+            home.value,
             metadata = NoteMetadata.NONE.copy(
                 tasks = listOf(
-                    task(state = 3, end = 14, text = "Buy milk"),
-                    task(state = 18, end = 52, text = "Buy milk and eggs")
+                    task(3, 14, "Buy milk"),
+                    task(18, 52, "Buy milk and eggs")
                 )
             )
         )
 
         finder.completeTask(
-            vaultPath = VAULT,
-            step = ActionStep(
-                kind = ActionKind.COMPLETE_TASK,
-                notes = listOf(home),
+            VAULT,
+            ActionStep(
+                ActionKind.COMPLETE_TASK,
+                listOf(home),
                 text = "Buy milk and eggs 📅 2027-01-05"
             ),
-            tasks = note.metadata.tasks
+            note.metadata.tasks
         )
 
         assertEquals(
-            expected = "- [ ] Buy milk\n- [x] Buy milk and eggs 📅 2027-01-05\n",
-            actual = store.texts[home]
+            "- [ ] Buy milk\n- [x] Buy milk and eggs 📅 2027-01-05\n",
+            store.texts[home]
         )
     }
 
     @Test
-    fun `a second tag on a note keeps the first, read from the note and not from the index`() =
-        runTest {
-            store.texts[home] = "---\ntags: [x]\n---\n# Home\n"
-            val notes = listOf(entry(path = home.value))
+    fun `a second tag on a note keeps the first, read from the note and not from the index`() = runTest {
+        store.texts[home] = "---\ntags: [x]\n---\n# Home\n"
+        val notes = listOf(entry(home.value))
 
-            listOf("a", "b", "A").forEach { tag ->
-                finder.setProperty(
-                    vaultPath = VAULT,
-                    step = ActionStep(kind = ActionKind.ADD_TAG, notes = listOf(home), tag = tag),
-                    path = home,
-                    notes = notes
-                )
-            }
-
-            assertEquals(
-                expected = "---\ntags: [x, a, b]\n---\n# Home\n",
-                actual = store.texts[home]
+        listOf("a", "b", "A").forEach { tag ->
+            finder.setProperty(
+                VAULT,
+                ActionStep(ActionKind.ADD_TAG, listOf(home), tag = tag),
+                home,
+                notes
             )
         }
+
+        assertEquals(
+            "---\ntags: [x, a, b]\n---\n# Home\n",
+            store.texts[home]
+        )
+    }
 
     @Test
-    fun `a request the model turns into no filter and no order is no choice by properties`() =
-        runTest {
-            engine.reply = { """{"filters":[]}""" }
+    fun `a request the model turns into no filter and no order is no choice by properties`() = runTest {
+        engine.reply = { """{"filters":[]}""" }
 
-            val found = finder.find(
-                vaultPath = VAULT,
-                step = ActionStep(
-                    kind = ActionKind.FIND_NOTES,
-                    request = "projects that still have open tasks"
-                ),
-                notes = listOf(entry(path = home.value))
-            )
+        val found = finder.find(
+            VAULT,
+            ActionStep(
+                ActionKind.FIND_NOTES,
+                request = "projects that still have open tasks"
+            ),
+            listOf(entry(home.value))
+        )
 
-            assertEquals(
-                expected = Outcome.Failure(error = ActionProblem.UnknownQuery(property = null)),
-                actual = found
-            )
-        }
+        assertEquals(
+            Outcome.Failure(ActionProblem.UnknownQuery(null)),
+            found
+        )
+    }
 
     @Test
-    fun `no priority is every note when none writes one yet, in a folder named by its own name`() =
-        runTest {
-            engine.reply = { NO_PRIORITY }
+    fun `no priority is every note when none writes one yet, in a folder named by its own name`() = runTest {
+        engine.reply = { NO_PRIORITY }
 
-            val found = finder.find(
-                vaultPath = VAULT,
-                step = ActionStep(
-                    kind = ActionKind.FIND_NOTES,
-                    request = "projects with no priority"
-                ),
-                notes = listOf(entry(path = "Work/Projects/Garden.md"), entry(path = home.value))
-            ) as Outcome.Success
+        val found = finder.find(
+            vaultPath = VAULT,
+            step = ActionStep(
+                ActionKind.FIND_NOTES,
+                request = "projects with no priority"
+            ),
+            notes = listOf(entry("Work/Projects/Garden.md"), entry(home.value))
+        ) as Outcome.Success
 
-            assertEquals(
-                expected = listOf("Work/Projects/Garden.md"),
-                actual = found.value.rows.map { it.note.value }
-            )
-        }
+        assertEquals(
+            listOf("Work/Projects/Garden.md"),
+            found.value.rows.map { it.note.value }
+        )
+    }
 
     // The 12B's blind pool, 2026-11-29: "socios con status activo" found none, as no socio's note has status, and
     // the model asked for status again until its steps ran out.
     @Test
-    fun `a query that finds nothing says which properties the notes of its folder do have`() =
-        runTest {
-            engine.reply = {
-                """{"filters":[{"property":"","condition":"in folder","value":"Socios"},""" +
-                    """{"property":"status","condition":"is","value":"activo"}]}"""
-            }
-
-            fun member(path: String, keys: List<String>) = entry(
-                path = path,
-                metadata = NoteMetadata.NONE.copy(
-                    properties = keys.map {
-                        NoteProperty(
-                            key = it,
-                            value = PropertyValue.Text(text = "1")
-                        )
-                    }
-                )
-            )
-
-            val found = finder.find(
-                vaultPath = VAULT,
-                step = ActionStep(
-                    kind = ActionKind.FIND_NOTES,
-                    request = "socios con status activo"
-                ),
-                notes = listOf(
-                    member(
-                        path = "Socios/Aurelio Cruz.md",
-                        keys = listOf("socio", "comunidad")
-                    ),
-                    member(path = "Socios/Bartolo García.md", keys = listOf("socio")),
-                    member(path = "Proyectos/Casa.md", keys = listOf("status"))
-                )
-            ) as Outcome.Success
-
-            assertEquals(
-                expected = listOf("socio", "comunidad"),
-                actual = found.value.nearby
-            )
+    fun `a query that finds nothing says which properties the notes of its folder do have`() = runTest {
+        engine.reply = {
+            """{"filters":[{"property":"","condition":"in folder","value":"Socios"},""" +
+                """{"property":"status","condition":"is","value":"activo"}]}"""
         }
+
+        fun member(path: String, keys: List<String>) = entry(
+            path,
+            metadata = NoteMetadata.NONE.copy(
+                properties = keys.map {
+                    NoteProperty(
+                        it,
+                        PropertyValue.Text("1")
+                    )
+                }
+            )
+        )
+
+        val found = finder.find(
+            vaultPath = VAULT,
+            step = ActionStep(
+                ActionKind.FIND_NOTES,
+                request = "socios con status activo"
+            ),
+            notes = listOf(
+                member(
+                    "Socios/Aurelio Cruz.md",
+                    listOf("socio", "comunidad")
+                ),
+                member("Socios/Bartolo García.md", listOf("socio")),
+                member("Proyectos/Casa.md", listOf("status"))
+            )
+        ) as Outcome.Success
+
+        assertEquals(
+            listOf("socio", "comunidad"),
+            found.value.nearby
+        )
+    }
 
     // A7: "call" ticked "Call mom" of "Call mom" and "Call dentist".
     @Test
@@ -232,77 +227,75 @@ class VaultActionFinderTest {
         store.texts[home] = "- [ ] Call mom\n- [ ] Call dentist\n"
 
         val done = finder.completeTask(
-            vaultPath = VAULT,
-            step = ActionStep(kind = ActionKind.COMPLETE_TASK, notes = listOf(home), text = "call"),
-            tasks = listOf(
-                task(state = 3, end = 14, text = "Call mom"),
-                task(state = 18, end = 33, text = "Call dentist")
+            VAULT,
+            ActionStep(ActionKind.COMPLETE_TASK, listOf(home), text = "call"),
+            listOf(
+                task(3, 14, "Call mom"),
+                task(18, 33, "Call dentist")
             )
         )
 
         assertEquals(
-            expected = listOf<Any?>(
-                Outcome.Failure(error = ActionProblem.UnknownTask(text = "call")),
+            listOf<Any?>(
+                Outcome.Failure(ActionProblem.UnknownTask("call")),
                 "- [ ] Call mom\n- [ ] Call dentist\n"
             ),
-            actual = listOf(done, store.texts[home])
+            listOf(done, store.texts[home])
         )
     }
 
     // A8: a zip code lost its zero and a phone its plus in any YAML reader.
     @Test
-    fun `only a plain decimal is written as a number, text that looks like one stays text`() =
-        runTest {
-            val written = listOf("08001", "007", "0.5", "42").map { value ->
-                store.texts[home] = "# Home\n"
+    fun `only a plain decimal is written as a number, text that looks like one stays text`() = runTest {
+        val written = listOf("08001", "007", "0.5", "42").map { value ->
+            store.texts[home] = "# Home\n"
 
-                finder.setProperty(
-                    vaultPath = VAULT,
-                    step = ActionStep(
-                        kind = ActionKind.SET_PROPERTY,
-                        notes = listOf(home),
-                        property = "code",
-                        value = value
-                    ),
-                    path = home,
-                    notes = emptyList()
-                )
-
-                store.texts[home].orEmpty().lines()[1]
-            }
-
-            assertEquals(
-                expected = listOf(
-                    "code: \"08001\"",
-                    "code: \"007\"",
-                    "code: 0.5",
-                    "code: 42"
+            finder.setProperty(
+                VAULT,
+                ActionStep(
+                    ActionKind.SET_PROPERTY,
+                    listOf(home),
+                    property = "code",
+                    value = value
                 ),
-                actual = written
+                home,
+                emptyList()
             )
+
+            store.texts[home].orEmpty().lines()[1]
         }
+
+        assertEquals(
+            listOf(
+                "code: \"08001\"",
+                "code: \"007\"",
+                "code: 0.5",
+                "code: 42"
+            ),
+            written
+        )
+    }
 
     // T14: "tomorrow" is no period here, and its tasks were every open task, shown as tomorrow's.
     @Test
     fun `a period of no name here is no period`() = runTest {
         val found = finder.find(
             vaultPath = VAULT,
-            step = ActionStep(kind = ActionKind.SHOW_TASKS, period = "tomorrow"),
+            step = ActionStep(ActionKind.SHOW_TASKS, period = "tomorrow"),
             notes = emptyList()
         ) as Outcome.Success
 
-        assertEquals(expected = null, actual = found.value.period)
+        assertEquals(null, found.value.period)
     }
 
     private fun task(
         state: Int,
         end: Int,
         text: String
-    ) = NoteTask(stateIndex = state, endIndex = end, text = text, isDone = false)
+    ) = NoteTask(state, end, text, false)
 
     private companion object {
-        const val NO_PRIORITY =
-            """{"filters":[{"property":"","condition":"in folder","value":"Projects"},""" +
-                """{"property":"priority","condition":"is empty","value":""}]}"""
+        const val NO_PRIORITY = """{"filters":[{"property":"","condition":"in folder","value":"Projects"},""" +
+            """{"property":"priority","condition":"is empty","value":""}]}"""
     }
 }

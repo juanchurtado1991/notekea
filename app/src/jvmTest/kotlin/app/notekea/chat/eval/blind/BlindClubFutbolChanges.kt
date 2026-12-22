@@ -6,35 +6,35 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindClubFutbolChanges {
     val all = listOf(
         change(
-            task = "agregá a mis pendientes: cobrarle a Matías Cabrera setiembre, " +
+            "agregá a mis pendientes: cobrarle a Matías Cabrera setiembre, " +
                 "octubre y noviembre",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("Pendientes", "Matías Cabrera")
+            Kind.DOCUMENT,
+            listOf("search", "add_task", "propose"),
+            listOf("Pendientes", "Matías Cabrera")
         ),
         change(
-            task = "ponele status cerrado a Gastos octubre",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "set_property", "propose"),
-            holds = listOf("Gastos octubre", "cerrado")
+            "ponele status cerrado a Gastos octubre",
+            Kind.DOCUMENT,
+            listOf("search", "set_property", "propose"),
+            listOf("Gastos octubre", "cerrado")
         ),
         change(
-            task = "agregale el tag #moroso a la nota de Rodrigo Pereira",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_tag", "propose"),
-            holds = listOf("Rodrigo Pereira", "moroso")
+            "agregale el tag #moroso a la nota de Rodrigo Pereira",
+            Kind.DOCUMENT,
+            listOf("search", "add_tag", "propose"),
+            listOf("Rodrigo Pereira", "moroso")
         ),
         change(
-            task = "anotá en caja chica: 2026-11-11 cal para marcar la cancha −$480",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "append", "propose"),
-            holds = listOf("Caja chica", "480")
+            "anotá en caja chica: 2026-11-11 cal para marcar la cancha −$480",
+            Kind.DOCUMENT,
+            listOf("search", "append", "propose"),
+            listOf("Caja chica", "480")
         ),
         change(
-            task = "haceme una nota Deudores noviembre con los socios que deben noviembre",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "write_note", "propose"),
-            holds = listOf(
+            "haceme una nota Deudores noviembre con los socios que deben noviembre",
+            Kind.DOCUMENT,
+            listOf("search", "read", "write_note", "propose"),
+            listOf(
                 "Deudores noviembre",
                 "Rodrigo Suárez",
                 "Matías Cabrera",
@@ -43,49 +43,49 @@ internal object BlindClubFutbolChanges {
             )
         ),
         change(
-            task = "mové la nota de Néstor Píriz a Personas",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "move", "propose"),
-            holds = listOf("Néstor Píriz", "Personas")
+            "mové la nota de Néstor Píriz a Personas",
+            Kind.DOCUMENT,
+            listOf("search", "move", "propose"),
+            listOf("Néstor Píriz", "Personas")
         ),
         change(
-            task = "renombrá Rifa fin de año a Rifa Navidad 2026",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Rifa Navidad 2026")
+            "renombrá Rifa fin de año a Rifa Navidad 2026",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Rifa Navidad 2026")
         ),
         change(
-            task = "las camisetas ahora llegan el 2026-11-28, cambialo en pedidos",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Pedidos", "2026-11-28")
+            "las camisetas ahora llegan el 2026-11-28, cambialo en pedidos",
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Pedidos", "2026-11-28")
         ),
         change(
-            task = "poné el tag #debe-rifa en las notas de los vendedores que no rindieron todo",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "calculate", "search", "add_tag", "add_tag", "propose"),
-            holds = listOf("Valeria Rodríguez", "Rodrigo Pereira", "debe-rifa")
+            "poné el tag #debe-rifa en las notas de los vendedores que no rindieron todo",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "calculate", "search", "add_tag", "add_tag", "propose"),
+            listOf("Valeria Rodríguez", "Rodrigo Pereira", "debe-rifa")
         ),
         change(
-            task = "en alquiler de cancha agregá una tarea: pagarle a Néstor la seña " +
+            "en alquiler de cancha agregá una tarea: pagarle a Néstor la seña " +
                 "del amistoso",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("Alquiler de cancha", "seña")
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("Alquiler de cancha", "seña")
         ),
         change(
-            task = "en plantel primera linkeá a Rodrigo Suárez a su nota",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "link", "propose"),
-            holds = listOf("Plantel primera", "Rodrigo Suárez")
+            "en plantel primera linkeá a Rodrigo Suárez a su nota",
+            Kind.DOCUMENT,
+            listOf("read", "link", "propose"),
+            listOf("Plantel primera", "Rodrigo Suárez")
         ),
         change(
-            task = "escribime una nota Resumen rifa para la comisión: cuántos números " +
+            "escribime una nota Resumen rifa para la comisión: cuántos números " +
                 "se vendieron, cuánto se rindió y quién debe",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "read", "calculate", "write_note", "propose"),
-            holds = listOf("Resumen rifa", "Valeria Rodríguez", "Rodrigo Pereira"),
-            computed = listOf("135", "23200", "3800")
+            Kind.SEVERAL_NOTES,
+            listOf("read", "read", "calculate", "write_note", "propose"),
+            listOf("Resumen rifa", "Valeria Rodríguez", "Rodrigo Pereira"),
+            listOf("135", "23200", "3800")
         )
     )
 }

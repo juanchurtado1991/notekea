@@ -17,7 +17,7 @@ object MemoryLines {
     fun relevantTo(lines: List<MemoryLine>, task: String, isWeb: Boolean): List<MemoryLine> {
         val said = TextFolder
             .words(text = task)
-            .flatMap { formsOf(word = it) }
+            .flatMap { formsOf(it) }
             .toSet()
 
         val picked = lines.filter { line ->
@@ -38,7 +38,7 @@ object MemoryLines {
             }
         }
 
-        val sizes = picked.runningFold(initial = 0) { total, line ->
+        val sizes = picked.runningFold(0) { total, line ->
             total + line.text.length + 1
         }
 
@@ -54,8 +54,8 @@ object MemoryLines {
 
     /** Whether a line of [text]'s words says each word of [said], in order or not: "Laura" in "call Laura". */
     fun says(text: String, said: String): Boolean {
-        val words = TextFolder.words(text = text).toSet()
-        val wanted = TextFolder.words(text = said)
+        val words = TextFolder.words(text).toSet()
+        val wanted = TextFolder.words(said)
         return wanted.isNotEmpty() && wanted.all { it in words }
     }
 
@@ -64,12 +64,12 @@ object MemoryLines {
         val names = line.names
 
         val keys = if (names.isEmpty()) {
-            keyWordsOf(text = line.text)
+            keyWordsOf(line.text)
         } else {
-            names.flatMap { nameKeysOf(said = it.said) }
+            names.flatMap { nameKeysOf(it.said) }
         }
 
-        return keys.flatMap { formsOf(word = it) }
+        return keys.flatMap { formsOf(it) }
     }
 
     /**
@@ -77,16 +77,15 @@ object MemoryLines {
      * telling words of a longer one. The linked note's words are not the name: "Castro" brought in "Laura"'s line.
      */
     private fun nameKeysOf(said: String): List<String> {
-        val words = TextFolder.words(text = said)
-        return if (words.size == 1) words else keyWordsOf(text = said)
+        val words = TextFolder.words(said)
+        return if (words.size == 1) words else keyWordsOf(said)
     }
 
     private fun keyWordsOf(text: String): List<String> = TextFolder.words(text = text).filter {
         it.length >= MIN_WORD && it !in COMMON
     }
 
-    private fun formsOf(word: String): List<String> =
-        PluralForms.of(word = word, shortest = MIN_WORD)
+    private fun formsOf(word: String): List<String> = PluralForms.of(word, MIN_WORD)
 
     private const val MIN_WORD = 3
 
@@ -94,7 +93,27 @@ object MemoryLines {
 
     // Words a line's text may hold that say nothing of what it names.
     private val COMMON = setOf(
-        "the", "and", "are", "goes", "into", "with", "los", "las", "van", "son", "una", "para", "con", "del", "means",
-        "tagged", "folder", "note", "notes", "nota", "notas", "carpeta"
+        "the",
+        "and",
+        "are",
+        "goes",
+        "into",
+        "with",
+        "los",
+        "las",
+        "van",
+        "son",
+        "una",
+        "para",
+        "con",
+        "del",
+        "means",
+        "tagged",
+        "folder",
+        "note",
+        "notes",
+        "nota",
+        "notas",
+        "carpeta"
     )
 }

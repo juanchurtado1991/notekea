@@ -57,29 +57,29 @@ class EditorSteadyBlocksTest {
     @Test
     fun `a block keeps its size and its margins when the cursor enters it`() {
         val moved = steady.mapNotNull { (name, text) ->
-            val (drawn, withCursor) = paintedOf(text = text)
+            val (drawn, withCursor) = paintedOf(text)
 
             // The two lines and the block: with less, the block was not painted and nothing was compared.
             assertTrue(
-                actual = drawn.size > 2,
-                message = "$name: $drawn"
+                drawn.size > 2,
+                "$name: $drawn"
             )
 
             "$name: $drawn -> $withCursor".takeIf { drawn != withCursor }
         }
 
-        assertEquals(expected = emptyList(), actual = moved)
+        assertEquals(emptyList(), moved)
     }
 
     @Test
     fun `what is under a table, a divider or a picture does not move when the cursor enters it`() =
         edited.forEach { (name, text) ->
-            val (drawn, withCursor) = paintedOf(text = text)
+            val (drawn, withCursor) = paintedOf(text)
 
             assertEquals(
-                expected = drawn.last(),
-                actual = withCursor.last(),
-                message = name
+                drawn.last(),
+                withCursor.last(),
+                name
             )
         }
 
@@ -89,8 +89,8 @@ class EditorSteadyBlocksTest {
 
         return painted(note = note, cursor = 0) to
             painted(
-                note = note,
-                cursor = note.indexOf(string = text) + 1
+                note,
+                note.indexOf(string = text) + 1
             )
     }
 
@@ -98,24 +98,24 @@ class EditorSteadyBlocksTest {
         var found = emptyList<Painted>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     EditorContent(
-                        state = EditorState(notePath = RelativePath(value = "Note.md")),
-                        buffer = TextFieldState(
-                            initialText = note,
-                            initialSelection = TextRange(index = cursor)
+                        EditorState(RelativePath("Note.md")),
+                        TextFieldState(
+                            note,
+                            TextRange(cursor)
                         ),
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
+                        PreviewPlatformConventions.linux,
+                        {}
                     )
                 }
             }.use { scene ->
-                repeat(times = FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(FRAMES) { scene.render(it * FRAME_NANOS) }
 
                 found = paintedIn(
-                    pixels = scene
-                        .render(nanoTime = FRAMES * FRAME_NANOS)
+                    scene
+                        .render(FRAMES * FRAME_NANOS)
                         .toComposeImageBitmap()
                         .toPixelMap()
                 )
@@ -137,18 +137,18 @@ class EditorSteadyBlocksTest {
             if (columns.isEmpty()) null else y to columns.first()..columns.last()
         }
 
-        return rows.fold(initial = emptyList()) { groups, (y, columns) ->
+        return rows.fold(emptyList()) { groups, (y, columns) ->
             val last = groups.lastOrNull()
 
             if (last == null || last.rows.last != y - 1) {
                 groups + Painted(
-                    rows = y..y,
-                    columns = columns
+                    y..y,
+                    columns
                 )
             } else {
                 groups.dropLast(n = 1) + Painted(
-                    rows = last.rows.first..y,
-                    columns = last
+                    last.rows.first..y,
+                    last
                         .columns
                         .union(other = columns)
                         .let {
@@ -166,6 +166,6 @@ class EditorSteadyBlocksTest {
         const val LINE = "Next."
         const val TEXT_TOP = 110
         const val WIDTH = 800
-        val LONG = "word ".repeat(n = 40).trim()
+        val LONG = "word ".repeat(40).trim()
     }
 }

@@ -10,8 +10,15 @@ internal object ReadShapes {
     private val BRACKETS = listOf("[", "]")
 
     private val PIPE_READS = setOf(
-        "split", "splitToSequence", "substringBefore", "substringAfter", "substringBeforeLast", "substringAfterLast",
-        "indexOf", "lastIndexOf", "contains"
+        "split",
+        "splitToSequence",
+        "substringBefore",
+        "substringAfter",
+        "substringBeforeLast",
+        "substringAfterLast",
+        "indexOf",
+        "lastIndexOf",
+        "contains"
     )
 
     private val PATH_LINKS = setOf(".", "?.", "::")
@@ -43,18 +50,15 @@ internal object ReadShapes {
 
         return (from until to)
             .filter { at ->
-                val isPathStart =
-                    tokens[at].isName && tokens.getOrNull(index = at - 1)?.text !in PATH_LINKS
+                val isPathStart = tokens[at].isName && tokens.getOrNull(index = at - 1)?.text !in PATH_LINKS
 
                 tokens[at].literal != null || isPathStart
-            }
-            .mapNotNull { at ->
+            }.mapNotNull { at ->
                 values.valueOf(
-                    from = at,
-                    to = pathEnd(tokens = tokens, from = at)
+                    at,
+                    pathEnd(tokens, at)
                 )
-            }
-            .flatMap { it.texts }
+            }.flatMap { it.texts }
     }
 
     // `A.B.C` from [from], a literal alone: where the names joined by dots end, before a call (`A.B.repeat(2)`,
@@ -62,11 +66,10 @@ internal object ReadShapes {
     private fun pathEnd(tokens: List<SourceToken>, from: Int): Int {
         var end = from + 1
         if (tokens[from].literal != null) return end
-        while (isPathLink(tokens = tokens, at = end)) end += 2
+        while (isPathLink(tokens, end)) end += 2
         return end
     }
 
-    private fun isPathLink(tokens: List<SourceToken>, at: Int): Boolean =
-        tokens.getOrNull(index = at)?.text == "." &&
-            tokens.getOrNull(index = at + 2)?.text !in CALL_OPENERS
+    private fun isPathLink(tokens: List<SourceToken>, at: Int): Boolean = tokens.getOrNull(index = at)?.text == "." &&
+        tokens.getOrNull(index = at + 2)?.text !in CALL_OPENERS
 }

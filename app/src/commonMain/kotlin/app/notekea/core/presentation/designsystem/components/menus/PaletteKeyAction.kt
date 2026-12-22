@@ -5,7 +5,11 @@ import app.notekea.core.presentation.designsystem.components.fields.SUBMIT_KEYS
 
 /** What a key pressed in a [NotekeaPalette]'s field does; any other key types into the field. */
 enum class PaletteKeyAction {
-    MOVE_DOWN, MOVE_UP, CONFIRM, DISMISS, SWITCH;
+    MOVE_DOWN,
+    MOVE_UP,
+    CONFIRM,
+    DISMISS,
+    SWITCH;
 
     companion object {
         /** The action of [key]; Tab switches only when the palette [canSwitch], and Shift+Tab never does. */

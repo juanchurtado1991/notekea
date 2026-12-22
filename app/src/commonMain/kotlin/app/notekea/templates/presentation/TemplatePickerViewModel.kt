@@ -26,8 +26,8 @@ class TemplatePickerViewModel(
     private val createTemplatesFolder: CreateTemplatesFolderUseCase,
     private val fuzzyMatcher: FuzzyMatcher
 ) : BaseViewModel<TemplatePickerState, TemplatePickerIntent, TemplatePickerEffect>(
-    initialState = TemplatePickerState()
-) {
+        TemplatePickerState()
+    ) {
     private val templates = Templates()
     private var tree = VaultTree.EMPTY
     private var settings = TemplateSettings.DEFAULT
@@ -35,44 +35,44 @@ class TemplatePickerViewModel(
     override fun handleIntent(intent: TemplatePickerIntent) {
         when (intent) {
             is TemplatePickerIntent.OnOpen -> {
-                open(target = intent.target)
+                open(intent.target)
             }
 
             TemplatePickerIntent.OnClose -> {
-                close(effect = TemplatePickerEffect.Dismissed)
+                close(TemplatePickerEffect.Dismissed)
             }
 
             TemplatePickerIntent.OnConfirm -> {
-                choose(index = state.value.selectedIndex)
+                choose(state.value.selectedIndex)
             }
 
             is TemplatePickerIntent.OnQueryChange -> {
-                reduce { rowsFor(state = it.copy(query = intent.query)) }
+                reduce { rowsFor(it.copy(query = intent.query)) }
             }
 
             is TemplatePickerIntent.OnRowClick -> {
-                choose(index = intent.index)
+                choose(intent.index)
             }
 
             TemplatePickerIntent.OnSelectNext -> {
-                reduce { moved(state = it, step = 1) }
+                reduce { moved(it, 1) }
             }
 
             TemplatePickerIntent.OnSelectPrevious -> {
                 reduce {
                     moved(
-                        state = it,
-                        step = -1
+                        it,
+                        -1
                     )
                 }
             }
 
             is TemplatePickerIntent.OnCreateFolderClick -> {
-                createFolder(intent = intent)
+                createFolder(intent)
             }
 
             is TemplatePickerIntent.OnTreeChange -> {
-                changeTree(tree = intent.tree)
+                changeTree(intent.tree)
             }
         }
     }
@@ -80,19 +80,19 @@ class TemplatePickerViewModel(
     private fun open(target: TemplateTarget) {
         reduce {
             rowsFor(
-                state = TemplatePickerState(
-                    isOpen = true,
-                    target = target,
+                TemplatePickerState(
+                    true,
+                    target,
                     folder = settings.folder
                 )
             )
         }
 
-        launchGuarded(onError = ::showCreateFailure) {
-            settings = vaultSettings.templatesOrDefault(vaultPath = vaultPath)
+        launchGuarded(::showCreateFailure) {
+            settings = vaultSettings.templatesOrDefault(vaultPath)
 
             reduce {
-                if (it.isOpen) rowsFor(state = it.copy(folder = settings.folder)) else it
+                if (it.isOpen) rowsFor(it.copy(folder = settings.folder)) else it
             }
         }
     }
@@ -101,7 +101,7 @@ class TemplatePickerViewModel(
         this.tree = tree
 
         if (state.value.isOpen) {
-            reduce { rowsFor(state = it) }
+            reduce { rowsFor(it) }
         }
     }
 
@@ -111,11 +111,11 @@ class TemplatePickerViewModel(
 
         reduce { it.copy(isCreating = true, error = null) }
 
-        launchGuarded(onError = ::showCreateFailure) {
+        launchGuarded(::showCreateFailure) {
             val outcome = createTemplatesFolder(
-                vaultPath = vaultPath,
-                exampleName = intent.exampleName,
-                exampleText = intent.exampleText
+                vaultPath,
+                intent.exampleName,
+                intent.exampleText
             )
 
             when (outcome) {
@@ -124,8 +124,8 @@ class TemplatePickerViewModel(
                 }
 
                 is Outcome.Success -> {
-                    tree = tree.withNote(note = createdNote(path = outcome.value))
-                    reduce { rowsFor(state = it.copy(isCreating = false)) }
+                    tree = tree.withNote(createdNote(outcome.value))
+                    reduce { rowsFor(it.copy(isCreating = false)) }
                 }
             }
         }
@@ -133,50 +133,49 @@ class TemplatePickerViewModel(
 
     /** An unexpected failure while reading the settings or making the folder: reported as a failed operation. */
     private fun showCreateFailure(throwable: Throwable) {
-        logger.w(throwable = throwable) { UNEXPECTED_MESSAGE }
+        logger.w(throwable) { UNEXPECTED_MESSAGE }
 
         reduce {
             it.copy(
                 isCreating = false,
-                error = NotesError.OperationFailed(path = settings.folder)
+                error = NotesError.OperationFailed(settings.folder)
             )
         }
     }
 
     private fun choose(index: Int) {
-        val row = state.value.rows.getOrNull(index = index) ?: return
+        val row = state.value.rows.getOrNull(index) ?: return
 
         close(
-            effect = TemplatePickerEffect.TemplateChosen(
-                template = row.path,
-                target = state.value.target
+            TemplatePickerEffect.TemplateChosen(
+                row.path,
+                state.value.target
             )
         )
     }
 
     private fun close(effect: TemplatePickerEffect) {
         reduce { TemplatePickerState(folder = settings.folder) }
-        emit(effect = effect)
+        emit(effect)
     }
 
     /** The rows for the state's query, best match first (all of them, in natural order, without a query). */
     private fun rowsFor(state: TemplatePickerState): TemplatePickerState {
-        val listing = templates.listing(tree = tree, settings = settings)
+        val listing = templates.listing(tree, settings)
 
         val found = (listing as? TemplateListing.Found)?.templates.orEmpty().map {
             TemplatePickerRow(
-                path = it,
-                name = templates.nameOf(template = it, settings = settings)
+                it,
+                templates.nameOf(it, settings)
             )
         }
 
         val rows = found
             .mapNotNull { row ->
-                fuzzyMatcher.match(query = state.query, text = row.name)?.let {
+                fuzzyMatcher.match(state.query, row.name)?.let {
                     row to it
                 }
-            }
-            .sortedByDescending { (_, match) -> match.score }
+            }.sortedByDescending { (_, match) -> match.score }
             .map { (row, _) -> row }
 
         return state.copy(
@@ -190,12 +189,12 @@ class TemplatePickerViewModel(
     /** Moves the selection by [step], wrapping around at both ends. */
     private fun moved(state: TemplatePickerState, step: Int): TemplatePickerState {
         if (state.rows.isEmpty()) return state
-        return state.copy(selectedIndex = (state.selectedIndex + step).mod(other = state.rows.size))
+        return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
     }
 
     private fun createdNote(path: RelativePath): NoteEntry = NoteEntry(
-        file = NoteFile(path = path, size = null, modifiedAt = null),
-        metadata = NoteMetadata.NONE
+        NoteFile(path, null, null),
+        NoteMetadata.NONE
     )
 
     companion object {

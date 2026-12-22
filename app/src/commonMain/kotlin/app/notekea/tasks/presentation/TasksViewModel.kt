@@ -27,7 +27,7 @@ class TasksViewModel(
     private val clock: Clock,
     private val localCalendar: LocalCalendar,
     private val dispatchers: AppDispatchers
-) : BaseViewModel<TasksState, TasksIntent, TasksEffect>(initialState = TasksState()) {
+) : BaseViewModel<TasksState, TasksIntent, TasksEffect>(TasksState()) {
     private val writes = Mutex()
     private var notes: Collection<NoteEntry> = emptyList()
     private var isShown = false
@@ -47,7 +47,7 @@ class TasksViewModel(
             }
 
             is TasksIntent.OnGroupingChange -> {
-                change { it.copy(grouping = intent.grouping) }
+                change { it.copy(intent.grouping) }
             }
 
             is TasksIntent.OnFolderChange -> {
@@ -63,11 +63,11 @@ class TasksViewModel(
             }
 
             is TasksIntent.OnTaskToggle -> {
-                toggle(row = intent.row)
+                toggle(intent.row)
             }
 
             is TasksIntent.OnTaskOpen -> {
-                emit(effect = openEffectOf(row = intent.row))
+                emit(openEffectOf(intent.row))
             }
 
             TasksIntent.OnNoticeDismiss -> {
@@ -78,13 +78,13 @@ class TasksViewModel(
 
     private fun openEffectOf(row: TaskRow): TasksEffect {
         return TasksEffect.OpenNote(
-            path = row.path,
-            range = row.task.textStart until row.task.endIndex
+            row.path,
+            row.task.textStart until row.task.endIndex
         )
     }
 
     private fun change(update: (TaskView) -> TaskView) {
-        reduce { it.copy(view = update(it.view)) }
+        reduce { it.copy(update(it.view)) }
         refresh()
     }
 
@@ -97,13 +97,13 @@ class TasksViewModel(
         val view = state.value.view
         val shown = notes
         val now = clock.now()
-        val today = localCalendar.momentOf(instant = now).date
+        val today = localCalendar.momentOf(now).date
         refreshJob?.cancel()
 
-        followMidnight(now = now)
+        followMidnight(now)
 
-        refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
-            val list = withContext(context = dispatchers.default) { listTasks(view, shown, today) }
+        refreshJob = launchLogged(UNEXPECTED_ERROR) {
+            val list = withContext(dispatchers.default) { listTasks(view, shown, today) }
             reduce { it.copy(list = list, isLoading = false) }
         }
     }
@@ -116,27 +116,27 @@ class TasksViewModel(
     private fun followMidnight(now: Instant) {
         midnightJob?.cancel()
 
-        midnightJob = launchLogged(message = UNEXPECTED_ERROR) {
-            delay(duration = localCalendar.momentOf(instant = now).untilNextMidnight)
+        midnightJob = launchLogged(UNEXPECTED_ERROR) {
+            delay(localCalendar.momentOf(now).untilNextMidnight)
             if (clock.now() > now) refresh()
         }
     }
 
     private fun toggle(row: TaskRow) {
-        launchGuarded(onError = ::showFailure) {
+        launchGuarded(::showFailure) {
             // In turn: a second click on the same note must read what the first one wrote.
-            val rewrite = writes.withLock { setTaskDone(vaultPath = vaultPath, row = row) }
+            val rewrite = writes.withLock { setTaskDone(vaultPath, row) }
 
             if (rewrite == null) {
                 reduce { it.copy(isWriteFailed = true) }
             } else {
                 emit(
-                    effect = TasksEffect.NoteRewritten(path = row.path, original = rewrite.original)
+                    TasksEffect.NoteRewritten(row.path, rewrite.original)
                 )
 
                 notes = notes.map {
                     if (it.file.path == row.path) {
-                        toggled(entry = it, row = row)
+                        toggled(it, row)
                     } else {
                         it
                     }
@@ -160,7 +160,7 @@ class TasksViewModel(
     }
 
     private fun showFailure(throwable: Throwable) {
-        logger.e(throwable = throwable) { UNEXPECTED_ERROR }
+        logger.e(throwable) { UNEXPECTED_ERROR }
         reduce { it.copy(isWriteFailed = true) }
     }
 

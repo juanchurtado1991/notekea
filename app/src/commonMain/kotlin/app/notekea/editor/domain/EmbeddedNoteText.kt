@@ -16,24 +16,25 @@ class EmbeddedNoteText {
     private val outlineFinder = OutlineFinder()
 
     fun of(text: String, target: String): String? {
-        val body = NoteDocument.fromText(text = text).body
+        val body = NoteDocument.fromText(text).body
 
-        val anchor = MarkdownPatterns.anchorOfTarget(target = target)
+        val anchor = MarkdownPatterns.anchorOfTarget(target)
 
         if (anchor.isEmpty()) return body.trim()
 
-        if (anchor.startsWith(char = MarkdownSyntax.BLOCK_ANCHOR_CHAR)) {
+        if (anchor.startsWith(MarkdownSyntax.BLOCK_ANCHOR_CHAR)) {
             return block(
-                body = body,
-                id = anchor.removePrefix(
-                    prefix = MarkdownSyntax.BLOCK_ANCHOR_CHAR.toString()
-                ).trim()
+                body,
+                anchor
+                    .removePrefix(
+                        MarkdownSyntax.BLOCK_ANCHOR_CHAR.toString()
+                    ).trim()
             )
         }
 
         return section(
-            body = body,
-            path = MarkdownPatterns.headingsOfAnchor(anchor = anchor)
+            body,
+            MarkdownPatterns.headingsOfAnchor(anchor)
         )
     }
 
@@ -42,11 +43,11 @@ class EmbeddedNoteText {
      * block above it, across one blank line at most, as Obsidian writes it under a table or a quote.
      */
     private fun block(body: String, id: String): String? {
-        val marker = blockMarker(id = id)
+        val marker = blockMarker(id)
 
         val lines = body.split(StringPatterns.NEW_LINE_CHAR).map { it.trimEnd() }
 
-        val marked = lines.indexOfFirst { marker.containsMatchIn(input = it) }
+        val marked = lines.indexOfFirst { marker.containsMatchIn(it) }
 
         if (id.isEmpty() || marked < 0) return null
         val isOwnLine = lines[marked].trim() == MarkdownSyntax.BLOCK_ANCHOR_CHAR + id
@@ -59,7 +60,7 @@ class EmbeddedNoteText {
 
         val start = when {
             isOwnLine -> (end downTo 0).firstOrNull { lines[it].isBlank() }?.plus(1) ?: 0
-            MarkdownSyntax.LIST_ITEM.containsMatchIn(input = lines[marked]) -> marked
+            MarkdownSyntax.LIST_ITEM.containsMatchIn(lines[marked]) -> marked
             else -> (marked downTo 0).firstOrNull { lines[it].isBlank() }?.plus(1) ?: 0
         }
 
@@ -69,24 +70,22 @@ class EmbeddedNoteText {
             .subList(
                 fromIndex = start,
                 toIndex = end + 1
-            )
-            .joinToString(separator = StringPatterns.NEW_LINE)
-            .replace(regex = marker, replacement = StringPatterns.EMPTY)
+            ).joinToString(separator = StringPatterns.NEW_LINE)
+            .replace(marker, StringPatterns.EMPTY)
             .trim()
     }
 
     /** ` ^id` at the end of a line, or `^id` alone on it. */
     private fun blockMarker(id: String): Regex = Regex(
-        pattern =
-        "(^|\\s)\\^" + Regex.escape(literal = id) + "\\s*$"
+        "(^|\\s)\\^" + Regex.escape(id) + "\\s*$"
     )
 
     private fun section(body: String, path: List<String>): String? {
-        val headings = outlineFinder.headings(text = body)
+        val headings = outlineFinder.headings(body)
 
-        val parts = path.map { normalized(heading = it) }.filter { it.isNotEmpty() }
+        val parts = path.map { normalized(it) }.filter { it.isNotEmpty() }
 
-        val index = indexOf(headings = headings, path = parts) ?: return null
+        val index = indexOf(headings, parts) ?: return null
 
         val start = headings[index]
 
@@ -95,7 +94,7 @@ class EmbeddedNoteText {
             .firstOrNull { it.level <= start.level }
             ?.offset ?: body.length
 
-        return body.substring(startIndex = start.offset, endIndex = end).trim()
+        return body.substring(start.offset, end).trim()
     }
 
     /** Where [path] leads, each part a heading under the one before; leaving a parent's section starts over. */
@@ -122,11 +121,11 @@ class EmbeddedNoteText {
 
     /** [heading] as links compare it: lowercase, with punctuation and runs of spaces as one space. */
     private fun normalized(heading: String): String = NOT_IN_ANCHOR
-        .replace(input = heading, replacement = StringPatterns.SPACE)
+        .replace(heading, StringPatterns.SPACE)
         .trim()
         .lowercase()
 
     companion object {
-        private val NOT_IN_ANCHOR = Regex(pattern = "[!\"#\$%&()*+,.:;<=>?@^`{|}~/\\[\\]\\\\\\s]+")
+        private val NOT_IN_ANCHOR = Regex("[!\"#\$%&()*+,.:;<=>?@^`{|}~/\\[\\]\\\\\\s]+")
     }
 }

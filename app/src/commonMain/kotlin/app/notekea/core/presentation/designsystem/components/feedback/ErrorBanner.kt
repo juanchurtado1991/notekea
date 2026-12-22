@@ -45,40 +45,40 @@ fun ErrorBanner(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier.fillMaxWidth().border(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.error,
-            shape = MaterialTheme.shapes.small
+        modifier.fillMaxWidth().border(
+            NotekeaDimensions.BorderWidth,
+            colors.error,
+            MaterialTheme.shapes.small
         ),
-        shape = MaterialTheme.shapes.small,
-        color = colors.surface,
-        contentColor = colors.error
+        MaterialTheme.shapes.small,
+        colors.surface,
+        colors.error
     ) {
         BoxWithConstraints(
-            modifier = Modifier.padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
+            Modifier.padding(
+                NotekeaDimensions.SpacingM,
+                NotekeaDimensions.SpacingS
             )
         ) {
             val buttons: @Composable () -> Unit = {
-                BannerButtons(onDismiss = onDismiss, action = action)
+                BannerButtons(onDismiss, action)
             }
 
             if (maxWidth < STACKED_BELOW_DP.dp) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                    verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)
                 ) {
-                    BannerMessage(message = message, modifier = Modifier)
+                    BannerMessage(message, Modifier)
 
                     if (action != null || onDismiss != null) {
-                        Row(modifier = Modifier.align(alignment = Alignment.End)) { buttons() }
+                        Row(Modifier.align(Alignment.End)) { buttons() }
                     }
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     BannerMessage(
-                        message = message,
-                        modifier = Modifier.weight(weight = 1f)
+                        message,
+                        Modifier.weight(1f)
                     )
 
                     buttons()
@@ -90,7 +90,7 @@ fun ErrorBanner(
 
 @Composable
 private fun BannerMessage(message: String, modifier: Modifier) {
-    Text(text = message, modifier = modifier, style = MaterialTheme.typography.bodyMedium)
+    Text(message, modifier, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -99,8 +99,8 @@ private fun BannerButtons(onDismiss: (() -> Unit)?, action: (@Composable () -> U
 
     onDismiss?.let {
         NotekeaButton(
-            text = stringResource(resource = Res.string.error_banner_dismiss),
-            onClick = it,
+            stringResource(Res.string.error_banner_dismiss),
+            it,
             style = NotekeaButtonStyle.TEXT
         )
     }
@@ -111,22 +111,22 @@ private fun BannerButtons(onDismiss: (() -> Unit)?, action: (@Composable () -> U
 private fun ErrorBannerPreview() {
     NotekeaPreviewThemes {
         Column(
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.width(PREVIEW_WIDTH_DP.dp),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
             ErrorBanner(
-                message = PREVIEW_MESSAGE,
+                PREVIEW_MESSAGE,
                 onDismiss = {},
                 action = {
                     NotekeaButton(
-                        text = PREVIEW_ACTION,
-                        onClick = {},
+                        PREVIEW_ACTION,
+                        {},
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }
             )
 
-            ErrorBanner(message = PREVIEW_MESSAGE)
+            ErrorBanner(PREVIEW_MESSAGE)
         }
     }
 }
@@ -135,14 +135,14 @@ private fun ErrorBannerPreview() {
 @Composable
 private fun ErrorBannerNarrowPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_NARROW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_NARROW_WIDTH_DP.dp)) {
             ErrorBanner(
-                message = PREVIEW_MESSAGE,
+                PREVIEW_MESSAGE,
                 onDismiss = {},
                 action = {
                     NotekeaButton(
-                        text = PREVIEW_ACTION,
-                        onClick = {},
+                        PREVIEW_ACTION,
+                        {},
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }

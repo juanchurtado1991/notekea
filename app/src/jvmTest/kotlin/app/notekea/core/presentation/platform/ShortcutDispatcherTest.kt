@@ -20,8 +20,8 @@ import kotlin.time.TestTimeSource
 @OptIn(InternalComposeUiApi::class)
 class ShortcutDispatcherTest {
     private val openFolder = Shortcut(
-        key = ShortcutKey.O,
-        modifiers = setOf(ShortcutModifier.CONTROL)
+        ShortcutKey.O,
+        setOf(ShortcutModifier.CONTROL)
     )
     private val dispatcher = ShortcutDispatcher()
 
@@ -29,88 +29,88 @@ class ShortcutDispatcherTest {
     fun `a registered shortcut handles its key press and nothing else`() {
         var triggered = 0
 
-        dispatcher.register(shortcut = openFolder) {
+        dispatcher.register(openFolder) {
             triggered++
         }
 
         val handled = listOf(
             dispatcher.dispatch(
-                event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
+                keyEvent(KeyEventType.KeyDown, true)
             ),
             dispatcher.dispatch(
-                event = keyEvent(type = KeyEventType.KeyUp, isCtrlPressed = true)
+                keyEvent(KeyEventType.KeyUp, true)
             ),
             dispatcher.dispatch(
-                event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = false)
+                keyEvent(KeyEventType.KeyDown, false)
             )
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
-            actual = handled
+            listOf(true, false, false),
+            handled
         )
 
-        assertEquals(expected = 1, actual = triggered)
+        assertEquals(1, triggered)
     }
 
     @Test
     fun `the newest registration runs, and unregistering removes it`() {
         val calls = mutableListOf<String>()
-        dispatcher.register(shortcut = openFolder) { calls += FIRST }
-        val unregister = dispatcher.register(shortcut = openFolder) { calls += SECOND }
+        dispatcher.register(openFolder) { calls += FIRST }
+        val unregister = dispatcher.register(openFolder) { calls += SECOND }
 
         dispatcher.dispatch(
-            event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
+            keyEvent(KeyEventType.KeyDown, true)
         )
 
         unregister()
 
         dispatcher.dispatch(
-            event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
+            keyEvent(KeyEventType.KeyDown, true)
         )
 
         assertEquals(
-            expected = listOf(SECOND, FIRST),
-            actual = calls
+            listOf(SECOND, FIRST),
+            calls
         )
     }
 
     private fun keyEvent(
         type: KeyEventType,
         isCtrlPressed: Boolean
-    ): KeyEvent = KeyEvent(key = Key.O, type = type, isCtrlPressed = isCtrlPressed)
+    ): KeyEvent = KeyEvent(Key.O, type, isCtrlPressed = isCtrlPressed)
 
     @Test
     fun `a menu's item does what its shortcut does, and nothing when no screen has it`() {
         var opened = 0
 
-        val before = dispatcher.trigger(shortcut = openFolder)
-        dispatcher.register(shortcut = openFolder) { opened += 1 }
-        val after = dispatcher.trigger(shortcut = openFolder)
+        val before = dispatcher.trigger(openFolder)
+        dispatcher.register(openFolder) { opened += 1 }
+        val after = dispatcher.trigger(openFolder)
 
         assertEquals(
-            expected = listOf(false, true, 1),
-            actual = listOf(before, after, opened)
+            listOf(false, true, 1),
+            listOf(before, after, opened)
         )
     }
 
     @Test
     fun `a key press the window handled is not done again by the menu that sees it too`() {
         val clock = TestTimeSource()
-        val withClock = ShortcutDispatcher(clock = clock)
+        val withClock = ShortcutDispatcher(clock)
         var opened = 0
 
-        withClock.register(shortcut = openFolder) { opened += 1 }
+        withClock.register(openFolder) { opened += 1 }
 
         withClock.dispatch(
-            event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
+            keyEvent(KeyEventType.KeyDown, true)
         )
 
-        withClock.trigger(shortcut = openFolder)
+        withClock.trigger(openFolder)
         clock += 1.seconds
-        withClock.trigger(shortcut = openFolder)
+        withClock.trigger(openFolder)
 
-        assertEquals(expected = 2, actual = opened)
+        assertEquals(2, opened)
     }
 
     companion object {

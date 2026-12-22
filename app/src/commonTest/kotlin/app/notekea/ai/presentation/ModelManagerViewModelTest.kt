@@ -29,55 +29,55 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
     private val installer = FakeModelInstaller()
 
     private fun viewModel() = ModelManagerViewModel(
-        catalogSource = FakeModelCatalogSource(),
-        hardwareProbe = hardware,
-        storage = storage,
-        activeModelStore = activeModelStore,
-        installer = installer,
-        recommendModel = RecommendModelUseCase(),
-        deleteModel = DeleteModelUseCase(
-            storage = storage,
-            activeModelStore = activeModelStore,
-            catalogSource = FakeModelCatalogSource()
+        FakeModelCatalogSource(),
+        hardware,
+        storage,
+        activeModelStore,
+        installer,
+        RecommendModelUseCase(),
+        DeleteModelUseCase(
+            storage,
+            activeModelStore,
+            FakeModelCatalogSource()
         ),
-        platformConventions = PreviewPlatformConventions.linux
+        PreviewPlatformConventions.linux
     )
 
     @Test
     fun `a 16 GB computer is shown Medium first, with what Large lacks`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = viewModel()
         val loading = viewModel.state.value.isLoading
         advanceUntilIdle()
         val state = viewModel.state.value
 
-        assertEquals(expected = true, actual = loading)
+        assertEquals(true, loading)
 
         assertEquals(
-            expected = ModelSize.STANDARD to ModelSize.STANDARD,
-            actual = state.recommended to state.featured
+            ModelSize.STANDARD to ModelSize.STANDARD,
+            state.recommended to state.featured
         )
 
         assertEquals(
-            expected = listOf(true, true, false),
-            actual = state.models.map { it.fits }
+            listOf(true, true, false),
+            state.models.map { it.fits }
         )
 
         assertEquals(
-            expected = ModelStatus.NotInstalled,
-            actual = state.statusOf(size = ModelSize.STANDARD)
+            ModelStatus.NotInstalled,
+            state.statusOf(ModelSize.STANDARD)
         )
     }
 
     @Test
     fun `the model in use is shown first, even when another size is recommended`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed += ModelCatalogs.small.file.fileName
         activeModelStore.kept.value = ModelSize.COMPACT
 
-        hardware.hardware = Hardware(memoryGb = 32, videoMemoryGb = null)
+        hardware.hardware = Hardware(32, null)
 
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -85,54 +85,54 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         val state = viewModel.state.value
 
         assertEquals(
-            expected = ModelSize.LARGE to ModelSize.COMPACT,
-            actual = state.recommended to state.featured
+            ModelSize.LARGE to ModelSize.COMPACT,
+            state.recommended to state.featured
         )
 
         assertEquals(
-            expected = ModelStatus.InUse,
-            actual = state.statusOf(size = ModelSize.COMPACT)
+            ModelStatus.InUse,
+            state.statusOf(ModelSize.COMPACT)
         )
     }
 
     @Test
     fun `download, pause, resume and cancel go to the installer`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(intent = ModelManagerIntent.OnInstall(size = ModelSize.STANDARD))
-        viewModel.onIntent(intent = ModelManagerIntent.OnPause)
-        viewModel.onIntent(intent = ModelManagerIntent.OnInstall(size = ModelSize.STANDARD))
-        viewModel.onIntent(intent = ModelManagerIntent.OnCancel)
+        viewModel.onIntent(ModelManagerIntent.OnInstall(ModelSize.STANDARD))
+        viewModel.onIntent(ModelManagerIntent.OnPause)
+        viewModel.onIntent(ModelManagerIntent.OnInstall(ModelSize.STANDARD))
+        viewModel.onIntent(ModelManagerIntent.OnCancel)
 
         assertEquals(
-            expected = listOf(ModelSize.STANDARD, ModelSize.STANDARD),
-            actual = installer.started
+            listOf(ModelSize.STANDARD, ModelSize.STANDARD),
+            installer.started
         )
 
         assertEquals(
-            expected = 1 to 1,
-            actual = installer.pauses to installer.cancels
+            1 to 1,
+            installer.pauses to installer.cancels
         )
     }
 
     @Test
     fun `while one size installs, the others wait, and its end shows it downloaded`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = viewModel()
         advanceUntilIdle()
 
         installer.current.value = InstallSession(
-            size = ModelSize.STANDARD,
-            progress = InstallProgress.Downloading(doneBytes = 10, totalBytes = 240)
+            ModelSize.STANDARD,
+            InstallProgress.Downloading(10, 240)
         )
 
         advanceUntilIdle()
 
-        val during = ModelSize.entries.map { viewModel.state.value.statusOf(size = it) }
+        val during = ModelSize.entries.map { viewModel.state.value.statusOf(it) }
 
         storage.installed += ModelCatalogs.medium.file.fileName
         storage.installed += ModelCatalogs.reranker.fileName
@@ -140,79 +140,78 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 ModelStatus.Waiting,
                 ModelStatus.Installing(
-                    progress = InstallProgress.Downloading(doneBytes = 10, totalBytes = 240),
-                    isPaused = false
+                    InstallProgress.Downloading(10, 240),
+                    false
                 ),
                 ModelStatus.Waiting,
                 ModelStatus.Waiting
             ),
-            actual = during
+            during
         )
 
         assertEquals(
-            expected = ModelStatus.Installed,
-            actual = viewModel.state.value.statusOf(size = ModelSize.STANDARD)
+            ModelStatus.Installed,
+            viewModel.state.value.statusOf(ModelSize.STANDARD)
         )
 
-        assertEquals(expected = true, actual = viewModel.state.value.isRerankerInstalled)
+        assertEquals(true, viewModel.state.value.isRerankerInstalled)
     }
 
     @Test
     fun `deleting the model in use asks first, then frees it and leaves none in use`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed += ModelCatalogs.medium.file.fileName
         activeModelStore.kept.value = ModelSize.STANDARD
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteAsk(size = ModelSize.STANDARD))
+        viewModel.onIntent(ModelManagerIntent.OnDeleteAsk(ModelSize.STANDARD))
         val asked = viewModel.state.value.pendingDelete
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteConfirm)
+        viewModel.onIntent(ModelManagerIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(expected = ModelSize.STANDARD, actual = asked)
+        assertEquals(ModelSize.STANDARD, asked)
 
         assertEquals(
-            expected = listOf("standard.gguf", "reranker.gguf"),
-            actual = storage.deleted
+            listOf("standard.gguf", "reranker.gguf"),
+            storage.deleted
         )
 
         assertEquals(
-            expected = null to null,
-            actual =
+            null to null,
             activeModelStore.kept.value to viewModel.state.value.pendingDelete
         )
 
         assertEquals(
-            expected = ModelStatus.NotInstalled,
-            actual = viewModel.state.value.statusOf(size = ModelSize.STANDARD)
+            ModelStatus.NotInstalled,
+            viewModel.state.value.statusOf(ModelSize.STANDARD)
         )
     }
 
     @Test
     fun `dismissing the question deletes nothing, and Use switches the model`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed += ModelCatalogs.small.file.fileName
         val viewModel = viewModel()
         advanceUntilIdle()
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteAsk(size = ModelSize.COMPACT))
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteDismiss)
-        viewModel.onIntent(intent = ModelManagerIntent.OnUse(size = ModelSize.COMPACT))
-        viewModel.onIntent(intent = ModelManagerIntent.OnOtherSizesToggle)
+        viewModel.onIntent(ModelManagerIntent.OnDeleteAsk(ModelSize.COMPACT))
+        viewModel.onIntent(ModelManagerIntent.OnDeleteDismiss)
+        viewModel.onIntent(ModelManagerIntent.OnUse(ModelSize.COMPACT))
+        viewModel.onIntent(ModelManagerIntent.OnOtherSizesToggle)
         advanceUntilIdle()
-        assertEquals(expected = emptyList(), actual = storage.deleted)
-        assertEquals(expected = ModelSize.COMPACT, actual = activeModelStore.kept.value)
-        assertEquals(expected = true, actual = viewModel.state.value.isOtherSizesShown)
+        assertEquals(emptyList(), storage.deleted)
+        assertEquals(ModelSize.COMPACT, activeModelStore.kept.value)
+        assertEquals(true, viewModel.state.value.isOtherSizesShown)
     }
 
     @Test
     fun `the reranker stays while another chat model is installed`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed +=
             listOf(
@@ -224,53 +223,52 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteAsk(size = ModelSize.STANDARD))
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteConfirm)
+        viewModel.onIntent(ModelManagerIntent.OnDeleteAsk(ModelSize.STANDARD))
+        viewModel.onIntent(ModelManagerIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(expected = listOf("standard.gguf"), actual = storage.deleted)
+        assertEquals(listOf("standard.gguf"), storage.deleted)
     }
 
     // The code review of 2026-12-20: a Use that failed turned the whole screen into "could not be read".
     @Test
-    fun `a model that cannot be put in use leaves the models shown and says the change failed`() =
-        runTest(
-            context = testDispatcher
-        ) {
-            storage.installed += ModelCatalogs.small.file.fileName
-            activeModelStore.isRefusing = true
+    fun `a model that cannot be put in use leaves the models shown and says the change failed`() = runTest(
+        testDispatcher
+    ) {
+        storage.installed += ModelCatalogs.small.file.fileName
+        activeModelStore.isRefusing = true
 
-            val viewModel = viewModel()
-            advanceUntilIdle()
-            viewModel.onIntent(intent = ModelManagerIntent.OnUse(size = ModelSize.COMPACT))
-            advanceUntilIdle()
-            val state = viewModel.state.value
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onIntent(ModelManagerIntent.OnUse(ModelSize.COMPACT))
+        advanceUntilIdle()
+        val state = viewModel.state.value
 
-            assertEquals(
-                expected = listOf(false, true, 3),
-                actual = listOf(state.hasLoadFailed, state.hasChangeFailed, state.models.size)
-            )
-        }
+        assertEquals(
+            listOf(false, true, 3),
+            listOf(state.hasLoadFailed, state.hasChangeFailed, state.models.size)
+        )
+    }
 
     // Review 2026-12-11: the download in progress had skipped the installed reranker and finished without one.
     @Test
     fun `deleting the last model while another size installs keeps the reranker`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         storage.installed += listOf(ModelCatalogs.small.file.fileName, "reranker.gguf")
 
         installer.current.value = InstallSession(
-            size = ModelSize.STANDARD,
-            progress = InstallProgress.Downloading(doneBytes = 10, totalBytes = 240)
+            ModelSize.STANDARD,
+            InstallProgress.Downloading(10, 240)
         )
 
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteAsk(size = ModelSize.COMPACT))
-        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteConfirm)
+        viewModel.onIntent(ModelManagerIntent.OnDeleteAsk(ModelSize.COMPACT))
+        viewModel.onIntent(ModelManagerIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(expected = listOf("compact.gguf"), actual = storage.deleted)
+        assertEquals(listOf("compact.gguf"), storage.deleted)
     }
 }

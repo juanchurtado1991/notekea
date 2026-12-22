@@ -7,7 +7,8 @@ import kotlin.test.assertEquals
 class NoteEntriesTest {
     @Test
     fun `items, tasks and rows are entries of their section, and a table's heading row and its rule are not`() {
-        val text = """
+        val text =
+            """
             # Home
             A line of text.
             1. Call the bank
@@ -18,16 +19,16 @@ class NoteEntriesTest {
             | Water | no |
             - [ ] Pay the rent
             * Keep the receipts
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("1. Call the bank", NoteEntryKind.ITEM, "# Home", 1),
                 listOf("| Water | no |", NoteEntryKind.ROW, "## Bills", 2),
                 listOf("- [ ] Pay the rent", NoteEntryKind.TASK, "## Bills", 2),
                 listOf("* Keep the receipts", NoteEntryKind.ITEM, "## Bills", 2)
             ),
-            actual = NoteEntries
+            NoteEntries
                 .of(text = text)
                 .map { listOf(it.line, it.kind, it.heading, it.section) }
         )
@@ -39,8 +40,8 @@ class NoteEntriesTest {
         val text = "---\ntags:\n  - book\n  - meeting\n---\n# Dune\n\n- Read in October"
 
         assertEquals(
-            expected = listOf("- Read in October"),
-            actual = NoteEntries.of(text = text).map { it.line }
+            listOf("- Read in October"),
+            NoteEntries.of(text = text).map { it.line }
         )
     }
 
@@ -50,8 +51,8 @@ class NoteEntriesTest {
         val text = "## Orders\n#galleries\n- One\n```\n# comment\n- code\n```\n- Two"
 
         assertEquals(
-            expected = listOf("- One" to "## Orders", "- Two" to "## Orders"),
-            actual = NoteEntries.of(text = text).map {
+            listOf("- One" to "## Orders", "- Two" to "## Orders"),
+            NoteEntries.of(text = text).map {
                 it.line to it.heading
             }
         )
@@ -63,8 +64,8 @@ class NoteEntriesTest {
         val text = "| Bill | Paid |\n|---|---|\n| Water | no |\n|  |  |\n| Rent | yes |"
 
         assertEquals(
-            expected = listOf("| Water | no |", "| Rent | yes |"),
-            actual = NoteEntries.of(text = text).map { it.line }
+            listOf("| Water | no |", "| Rent | yes |"),
+            NoteEntries.of(text = text).map { it.line }
         )
     }
 
@@ -74,8 +75,8 @@ class NoteEntriesTest {
         val text = "# Setup\n~~~\n- not an entry\n~~~\n- Install the app"
 
         assertEquals(
-            expected = listOf("- Install the app"),
-            actual = NoteEntries.of(text = text).map { it.line }
+            listOf("- Install the app"),
+            NoteEntries.of(text = text).map { it.line }
         )
     }
 }

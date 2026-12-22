@@ -5,4 +5,4 @@ import app.notekea.core.notes.domain.RelativePath
 
 /** A chart's name as the list, its tab and the status bar say it: its file's, without `.canvas`. */
 val RelativePath.chartName: String
-    get() = if (isChart) name.dropLast(n = ChartFile.EXTENSION.length) else name
+    get() = if (isChart) name.dropLast(ChartFile.EXTENSION.length) else name

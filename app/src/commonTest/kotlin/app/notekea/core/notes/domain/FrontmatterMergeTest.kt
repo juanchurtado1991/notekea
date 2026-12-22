@@ -12,14 +12,12 @@ class FrontmatterMergeTest {
     fun `missing properties are added, existing ones keep their value, and lists gain the items they lack`() {
         val note = "---\nstatus: draft\ntags: [work, idea]\naliases:\n  - Plan\n---\n"
 
-        val template =
-            "---\nstatus: todo\ntype: meeting\ntags:\n  - meeting\n  - work\naliases: Plan\n---\n"
+        val template = "---\nstatus: todo\ntype: meeting\ntags:\n  - meeting\n  - work\naliases: Plan\n---\n"
 
         assertEquals(
-            expected =
             "---\nstatus: draft\ntags:\n  - work\n  - idea\n  - meeting\naliases:\n  - Plan\n" +
                 "type: meeting\n---\n",
-            actual = merge.merge(noteHeader = note, templateHeader = template)
+            merge.merge(note, template)
         )
     }
 
@@ -28,11 +26,11 @@ class FrontmatterMergeTest {
         val properties = "---\ntags: meeting\n---\n"
 
         assertEquals(
-            expected = listOf(properties, properties, ""),
-            actual = listOf(
-                merge.merge(noteHeader = "", templateHeader = properties),
-                merge.merge(noteHeader = properties, templateHeader = ""),
-                merge.merge(noteHeader = "", templateHeader = "")
+            listOf(properties, properties, ""),
+            listOf(
+                merge.merge("", properties),
+                merge.merge(properties, ""),
+                merge.merge("", "")
             )
         )
     }
@@ -43,8 +41,8 @@ class FrontmatterMergeTest {
         val template = "---\nauthor:\n  name: Template\nproject: Notekea\n---\n"
 
         assertEquals(
-            expected = "\uFEFF---\r\n# kept\r\nauthor:\r\n  name: Ana\r\nproject: Notekea\r\n---\r\n",
-            actual = merge.merge(noteHeader = note, templateHeader = template)
+            "\uFEFF---\r\n# kept\r\nauthor:\r\n  name: Ana\r\nproject: Notekea\r\n---\r\n",
+            merge.merge(note, template)
         )
     }
 
@@ -54,8 +52,8 @@ class FrontmatterMergeTest {
         val template = "---\ntags:\n  - \"New: one\"\n  - \"#b\"\n  - old\n---\n"
 
         assertEquals(
-            expected = "---\ntags:\n  - \"Foo: bar\"\n  - \"#a\"\n  - 'old'\n  - \"New: one\"\n  - \"#b\"\n---\n",
-            actual = merge.merge(noteHeader = note, templateHeader = template)
+            "---\ntags:\n  - \"Foo: bar\"\n  - \"#a\"\n  - 'old'\n  - \"New: one\"\n  - \"#b\"\n---\n",
+            merge.merge(note, template)
         )
     }
 
@@ -66,13 +64,13 @@ class FrontmatterMergeTest {
         val template = "---\ntags:\n  - meeting\naliases:\n  - Plan\n---\n"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "---\ntags:\n  group: work\naliases:\n  - Plan\n---\n",
                 "---\naliases: |\n  first\n  second\ntags:\n  - meeting\n---\n"
             ),
-            actual = listOf(
-                merge.merge(noteHeader = nested, templateHeader = template),
-                merge.merge(noteHeader = text, templateHeader = template)
+            listOf(
+                merge.merge(nested, template),
+                merge.merge(text, template)
             )
         )
     }
@@ -83,8 +81,8 @@ class FrontmatterMergeTest {
         val template = "---\ntags: meeting\n---\n"
 
         assertEquals(
-            expected = "\uFEFF$template",
-            actual = merge.merge(noteHeader = "\uFEFF", templateHeader = template)
+            "\uFEFF$template",
+            merge.merge("\uFEFF", template)
         )
     }
 }

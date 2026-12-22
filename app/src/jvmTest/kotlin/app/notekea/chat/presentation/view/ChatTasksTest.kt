@@ -22,12 +22,12 @@ import kotlin.test.Test
 class ChatTasksTest {
     @Test
     fun `the steps fold under the goal, and open counted`() = runComposeUiTest {
-        val read = AgentMoveLine(move = ReadTool.NAME, target = "CV Daniela")
+        val read = AgentMoveLine(ReadTool.NAME, "CV Daniela")
 
         val written = AgentMoveLine(
-            move = "write_note",
-            target = "Perfil de Daniela",
-            isChange = true
+            "write_note",
+            "Perfil de Daniela",
+            true
         )
 
         val entry = ChatPreviewData.writing.copy(
@@ -38,21 +38,21 @@ class ChatTasksTest {
         )
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 CompositionLocalProvider(LocalReplyLanguage provides ReplyLanguage.SPANISH) {
-                    ChatTasks(entry = entry)
+                    ChatTasks(entry)
                 }
             }
         }
 
-        onNodeWithText(text = "Escribir en tus notas · Pasos: 2").assertExists()
-        onNodeWithText(text = "Leí CV Daniela").assertDoesNotExist()
+        onNodeWithText("Escribir en tus notas · Pasos: 2").assertExists()
+        onNodeWithText("Leí CV Daniela").assertDoesNotExist()
 
-        onNodeWithText(text = "Escribir en tus notas · Pasos: 2").performClick()
+        onNodeWithText("Escribir en tus notas · Pasos: 2").performClick()
 
-        onNodeWithText(text = "Leí CV Daniela").assertExists()
-        onNodeWithText(text = "×3").assertExists()
-        onNodeWithText(text = "Preparé Perfil de Daniela").assertExists()
+        onNodeWithText("Leí CV Daniela").assertExists()
+        onNodeWithText("×3").assertExists()
+        onNodeWithText("Preparé Perfil de Daniela").assertExists()
     }
 
     // The review of 2026-12-07: a greeting got "What I did · 2 steps". A reply that made no move folds nothing.
@@ -64,9 +64,9 @@ class ChatTasksTest {
         )
 
         setContent {
-            NotekeaTheme(darkTheme = false) { ChatTasks(entry = entry) }
+            NotekeaTheme(false) { ChatTasks(entry) }
         }
 
-        onNodeWithText(text = "Steps", substring = true).assertDoesNotExist()
+        onNodeWithText("Steps", true).assertDoesNotExist()
     }
 }

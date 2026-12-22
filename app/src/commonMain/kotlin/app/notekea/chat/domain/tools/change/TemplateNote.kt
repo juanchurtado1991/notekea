@@ -21,14 +21,14 @@ internal object TemplateNote {
         if (step.kind != ActionKind.WRITE_FROM_NOTES) return step
 
         val template = step.notes.distinct().singleOrNull {
-            isAsked && ChangeChecks.isTemplate(name = it, context = context)
+            isAsked && ChangeChecks.isTemplate(it, context)
         }
-            ?: proposedOf(step = step, context = context)
+            ?: proposedOf(step, context)
             ?: return step
 
         val isFromOthers = PastedText.of(request = context.task) != null ||
             step.notes.any {
-                it != template && isNamed(note = it, template = template, context = context)
+                it != template && isNamed(it, template, context)
             }
 
         if (isFromOthers) return step
@@ -38,8 +38,8 @@ internal object TemplateNote {
         }
 
         return PlannedStep(
-            kind = ActionKind.CREATE_NOTE,
-            fields = kept + (ActionField.TEMPLATE to template)
+            ActionKind.CREATE_NOTE,
+            kept + (ActionField.TEMPLATE to template)
         )
     }
 
@@ -57,18 +57,17 @@ internal object TemplateNote {
             .changes
             .lastOrNull { other ->
                 val place = other[ActionField.FOLDER]
-                val isSameFolder = folder == null || folder.equals(other = place, ignoreCase = true)
+                val isSameFolder = folder == null || folder.equals(place, true)
 
                 val isSameTitle = other[ActionField.TITLE].equals(
-                    other = step[ActionField.TITLE],
-                    ignoreCase = true
+                    step[ActionField.TITLE],
+                    true
                 )
 
                 other.kind == ActionKind.CREATE_NOTE &&
                     isSameTitle &&
                     isSameFolder
-            }
-            ?.get(field = ActionField.TEMPLATE)
+            }?.get(field = ActionField.TEMPLATE)
     }
 
     // A note the task names by its name or by a folder it is in: "my Dune notes" names Books/Dune, "the notes in my
@@ -76,18 +75,18 @@ internal object TemplateNote {
     // template), names no source: its word is the template's.
     private fun isNamed(note: String, template: String, context: ToolContext): Boolean {
         val parts = note.split('/')
-        val own = template.substringAfterLast(delimiter = '/')
+        val own = template.substringAfterLast('/')
 
-        val isTemplate = context.isTemplate(path = RelativePath(value = note))
+        val isTemplate = context.isTemplate(RelativePath(note))
 
         val folders = if (isTemplate) {
             emptyList()
         } else {
-            parts.dropLast(n = 1).filterNot { ChangeMisuse.isWritten(value = it, task = own) }
+            parts.dropLast(n = 1).filterNot { ChangeMisuse.isWritten(it, own) }
         }
 
         return (folders + parts.last()).any {
-            ChangeMisuse.isWritten(value = it, task = context.task)
+            ChangeMisuse.isWritten(it, context.task)
         }
     }
 
@@ -96,14 +95,15 @@ internal object TemplateNote {
      * this turn from the person's own words, when that is one day, not today and no task's due date.
      */
     fun dated(changes: List<PlannedStep>, context: ToolContext): List<PlannedStep> {
-        val due = changes.mapNotNull { step ->
-            step[ActionField.DUE]
-        }.toSet()
+        val due = changes
+            .mapNotNull { step ->
+                step[ActionField.DUE]
+            }.toSet()
 
         val day = context
             .work
             .days
-            .filterKeys { ChangeMisuse.isWritten(value = it, task = context.task) }
+            .filterKeys { ChangeMisuse.isWritten(it, context.task) }
             .values
             .distinct()
             .singleOrNull()

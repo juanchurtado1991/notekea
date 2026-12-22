@@ -13,7 +13,7 @@ internal class AutomaticRun(
     private val onEvent: (RunnerEvent) -> Unit,
     private val onEnd: (exitCode: Int) -> Unit,
     private val startProcess: () -> Process = {
-        AppProcess.start(arguments = AppProcess.runnerArguments())
+        AppProcess.start(AppProcess.runnerArguments())
     }
 ) {
     private var process: Process? = null
@@ -26,7 +26,7 @@ internal class AutomaticRun(
             // The code review of 2026-11-22: an event that broke the manager ended this thread before the end was
             // told, and the manager stayed on "running". A run nobody reads any more is stopped, then told as ended.
             try {
-                read(started = started)
+                read(started)
             } catch (failure: Throwable) {
                 stop()
                 throw failure
@@ -39,7 +39,7 @@ internal class AutomaticRun(
     private fun read(started: Process) {
         log.toFile().bufferedWriter().use { writer ->
             started.inputStream.bufferedReader().forEachLine { line ->
-                val event = RunnerEvent.parse(line = line)
+                val event = RunnerEvent.parse(line)
                 if (event == null) writer.appendLine(line) else onEvent(event)
             }
         }

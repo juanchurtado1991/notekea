@@ -60,10 +60,10 @@ internal object ChatTranscript {
                 appendLine(if (isSpanish) PERSON_SHOWN_ES else PERSON_SHOWN)
             }
 
-            sources(sources = entry.sources)
+            sources(entry.sources)
             entry.pages.forEach { appendLine("Page: ${it.title} ${it.address}") }
-            entry.action?.let { action(action = it) }
-            offers(entry = entry)
+            entry.action?.let { action(it) }
+            offers(entry)
         }
     }
 
@@ -82,7 +82,7 @@ internal object ChatTranscript {
         if (offers.isEmpty()) return
 
         appendLine()
-        appendLine("Offered: ${offers.joinToString(separator = "; ")}")
+        appendLine("Offered: ${offers.joinToString("; ")}")
     }
 
     private fun StringBuilder.sources(sources: List<AnswerSource>) {
@@ -92,13 +92,13 @@ internal object ChatTranscript {
         appendLine("Sources:")
 
         sources.forEach { source ->
-            val place = (listOf(source.note.value) + source.headingPath.drop(n = 1))
-                .joinToString(separator = " › ")
+            val place = (listOf(source.note.value) + source.headingPath.drop(1))
+                .joinToString(" › ")
 
             val snippet = source
                 .text
                 .replace(oldChar = '\n', newChar = ' ')
-                .take(n = SNIPPET_CHARS)
+                .take(SNIPPET_CHARS)
 
             appendLine("[${source.number}] $place: $snippet")
         }
@@ -109,13 +109,13 @@ internal object ChatTranscript {
         appendLine("Action: ${action.status.name.lowercase()}")
         action.problem?.let { appendLine("Problem: $it") }
 
-        (action.shown + action.steps).forEach { appendLine("- ${stepOf(step = it)}") }
+        (action.shown + action.steps).forEach { appendLine("- ${stepOf(it)}") }
 
         action.found.forEach { found ->
             appendLine("Found ${found.rows.size}${found.query?.let { " with $it" }.orEmpty()}:")
 
             found.rows.forEach { row ->
-                appendLine("  - ${row.note.value} ${row.cells.joinToString(separator = " · ")}")
+                appendLine("  - ${row.note.value} ${row.cells.joinToString(" · ")}")
             }
         }
 
@@ -139,14 +139,14 @@ internal object ChatTranscript {
         // Whole, its lines indented under the step: the text is what the card proposes to write, and cut it would
         // hide it.
         step.text?.let { text ->
-            "text=" + text.replace(oldValue = "\n", newValue = "\n    ")
+            "text=" + text.replace("\n", "\n    ")
         },
         step.due?.let { "due=$it" },
         step
             .content
             .takeIf { it.isNotEmpty() }
-            ?.joinToString(separator = "\n") { draft -> writtenOf(draft = draft, step = step) }
-    ).joinToString(separator = " ")
+            ?.joinToString(separator = "\n") { draft -> writtenOf(draft, step) }
+    ).joinToString(" ")
 
     // A new note's text, whole and indented, unless the step's text already wrote it: "writes Focus.md" alone hid
     // what the card proposes to write.
@@ -159,7 +159,7 @@ internal object ChatTranscript {
 
         if (isShown) return "writes ${draft.path.value}"
 
-        val indented = draft.text.trimEnd().replace(oldValue = "\n", newValue = "\n    ")
+        val indented = draft.text.trimEnd().replace("\n", "\n    ")
 
         return "writes ${draft.path.value}:\n    $indented"
     }

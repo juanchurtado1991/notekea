@@ -23,13 +23,13 @@ internal class TreeDays(
     private var inputs: Triple<Any?, Any?, DailyNoteSettings>? = null
 
     suspend fun loadSettings() {
-        settings = days.vaultSettings.dailyNotesOrDefault(vaultPath = vaultPath)
+        settings = days.vaultSettings.dailyNotesOrDefault(vaultPath)
         host.reduce { it.copy(dailyFolder = settings.folder) }
     }
 
     fun onIntent(intent: VaultTreeIntent.Day) {
         when (intent) {
-            is VaultTreeIntent.OnDayStep -> step(step = intent.step)
+            is VaultTreeIntent.OnDayStep -> step(intent.step)
             VaultTreeIntent.OnTodayClick -> openToday()
         }
     }
@@ -49,7 +49,7 @@ internal class TreeDays(
         inputs = Triple(current.selectedPath, current.tree.notes, settings)
 
         val neighbors = current.selectedPath?.let {
-            dailyNotes.neighborsOf(path = it, notes = current.tree.notes.keys, settings = settings)
+            dailyNotes.neighborsOf(it, current.tree.notes.keys, settings)
         }
 
         if (neighbors != current.dayNeighbors) {
@@ -61,15 +61,15 @@ internal class TreeDays(
     private fun openToday() {
         host.launch {
             loadSettings()
-            val outcome = days.openDailyNote(vaultPath = vaultPath)
-            host.updateTree { reduceFollowedLink(state = it, outcome = outcome) }
-            host.open(path = outcome.valueOrNull()?.path)
+            val outcome = days.openDailyNote(vaultPath)
+            host.updateTree { reduceFollowedLink(it, outcome) }
+            host.open(outcome.valueOrNull()?.path)
         }
     }
 
     private fun step(step: Int) {
         val neighbors = host.state.value.dayNeighbors ?: return
         val target = (if (step < 0) neighbors.previous else neighbors.next) ?: return
-        host.reveal(path = target)
+        host.reveal(target)
     }
 }

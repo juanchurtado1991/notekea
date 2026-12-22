@@ -32,102 +32,101 @@ class ChatMemoryChatModelTest {
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val setup = ModelSetup(
-        size = ModelSize.COMPACT,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(ModelSize.COMPACT)).toString(),
-        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
-        slots = 1,
-        contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = false
+        ModelSize.COMPACT,
+        folder.resolve(EvalModels.FILES.getValue(ModelSize.COMPACT)).toString(),
+        folder.resolve(EvalModels.RERANKER_FILE).toString(),
+        1,
+        ModelSetup.CONTEXT_TOKENS,
+        false
     )
 
     @Test
-    fun `chatting with Small on the CPU stays under the budget and gives the memory back`() =
-        runBlocking {
-            assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
+    fun `chatting with Small on the CPU stays under the budget and gives the memory back`() = runBlocking {
+        assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-            val embedder = LlamaTextEmbedder(
-                modelPath = System.getProperty("notekea.embedding.model").orEmpty(),
-                nativeFolder = natives
-            )
+        val embedder = LlamaTextEmbedder(
+            System.getProperty("notekea.embedding.model").orEmpty(),
+            natives
+        )
 
-            val indexed = EvalVault.of(
-                vault = "Sample Vault",
-                embedder = embedder,
-                dispatchers = dispatchers
-            )
+        val indexed = EvalVault.of(
+            "Sample Vault",
+            embedder,
+            dispatchers
+        )
 
-            val engine = LlamaLlmEngine(
-                setupSource = { Outcome.Success(value = setup) },
-                nativeFolder = natives,
-                dispatchers = dispatchers
-            )
+        val engine = LlamaLlmEngine(
+            { Outcome.Success(setup) },
+            natives,
+            dispatchers
+        )
 
-            val cache = NoteTextCache(contentStore = indexed.store)
+        val cache = NoteTextCache(indexed.store)
 
-            // The chat's one loop, as every question of the whole vault is answered.
-            val loop = LoopEval.loopOf(
-                engine = engine,
-                embedder = embedder,
-                indexed = indexed,
-                runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
-            )
+        // The chat's one loop, as every question of the whole vault is answered.
+        val loop = LoopEval.loopOf(
+            engine,
+            embedder,
+            indexed,
+            AgentEvalSetup.runnerOf(indexed, cache, engine)
+        )
 
-            val context = AgentEvalSetup.contextOf(notes = indexed.notes)
+        val context = AgentEvalSetup.contextOf(indexed.notes)
 
-            val before = residentMb()
-            var peak = before
+        val before = residentMb()
+        var peak = before
 
-            val sampler = launch(context = Dispatchers.Default) {
-                while (isActive) {
-                    peak = maxOf(peak, residentMb())
-                    delay(timeMillis = SAMPLE_MILLIS)
-                }
+        val sampler = launch(Dispatchers.Default) {
+            while (isActive) {
+                peak = maxOf(peak, residentMb())
+                delay(SAMPLE_MILLIS)
             }
-
-            val firsts = QUESTIONS.map { question ->
-                val start = System.nanoTime()
-                var first = 0L
-
-                loop(
-                    task = question,
-                    vaultPath = indexed.path,
-                    notes = indexed.notes,
-                    context = context,
-                    openNote = null
-                ).collect { step ->
-                    val isWritten = step is AgentStep.Writing && step.answer != null
-                    val isFirst = (isWritten || step is AgentStep.Finished) && first == 0L
-                    if (isFirst) first = (System.nanoTime() - start) / NANOS_PER_MILLI
-                }
-
-                first
-            }
-
-            sampler.cancel()
-            engine.close()
-            System.gc()
-            delay(timeMillis = SETTLE_MILLIS)
-            val after = residentMb()
-
-            val report =
-                "Small on the CPU, 1 slot: resident before the model $before MB, peak over ${QUESTIONS.size} " +
-                    "answers $peak MB, after it is let go $after MB; first words ms median ${firsts.sorted()[firsts.size / 2]}, " +
-                    "max ${firsts.max()}"
-
-            File("build/reports/chat-memory.txt").writeText(text = report + "\n")
-            println(report)
-            embedder.close()
-
-            assertTrue(
-                actual = peak < BUDGET_MB,
-                message = report
-            )
         }
+
+        val firsts = QUESTIONS.map { question ->
+            val start = System.nanoTime()
+            var first = 0L
+
+            loop(
+                task = question,
+                vaultPath = indexed.path,
+                notes = indexed.notes,
+                context = context,
+                openNote = null
+            ).collect { step ->
+                val isWritten = step is AgentStep.Writing && step.answer != null
+                val isFirst = (isWritten || step is AgentStep.Finished) && first == 0L
+                if (isFirst) first = (System.nanoTime() - start) / NANOS_PER_MILLI
+            }
+
+            first
+        }
+
+        sampler.cancel()
+        engine.close()
+        System.gc()
+        delay(SETTLE_MILLIS)
+        val after = residentMb()
+
+        val report = "Small on the CPU, 1 slot: resident before the model $before MB, peak over ${QUESTIONS.size} " +
+            "answers $peak MB, after it is let go $after MB; first words ms median " +
+            "${firsts.sorted()[firsts.size / 2]}, " +
+            "max ${firsts.max()}"
+
+        File("build/reports/chat-memory.txt").writeText(report + "\n")
+        println(report)
+        embedder.close()
+
+        assertTrue(
+            peak < BUDGET_MB,
+            report
+        )
+    }
 
     private fun residentMb(): Long = File("/proc/self/status")
         .readLines()
-        .first { it.startsWith(prefix = "VmRSS:") }
-        .split(Regex(pattern = "\\s+"))[1]
+        .first { it.startsWith("VmRSS:") }
+        .split(Regex("\\s+"))[1]
         .toLong() / KB_PER_MB
 
     private companion object {

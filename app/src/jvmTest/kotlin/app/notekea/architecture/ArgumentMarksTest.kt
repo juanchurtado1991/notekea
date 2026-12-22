@@ -13,30 +13,28 @@ class ArgumentMarksTest {
     // apart by name in [MarkdownGrammarTest]).
     @Test
     fun `a mark is read wherever the arguments hold it`() {
-        val missed = READS.filter { copiesOf(source = it).isEmpty() }
-        assertEquals(expected = emptyList(), actual = missed)
-        val flagged = NOT_READS.filter { copiesOf(source = it).isNotEmpty() }
-        assertEquals(expected = emptyList(), actual = flagged)
+        val missed = READS.filter { copiesOf(it).isEmpty() }
+        assertEquals(emptyList(), missed)
+        val flagged = NOT_READS.filter { copiesOf(it).isNotEmpty() }
+        assertEquals(emptyList(), flagged)
     }
 
     // The twenty-first review: a word after a bang (`!inside`) is no `!in`.
     @Test
     fun `a bang before a word that starts with in is no negated in`() {
-        val texts =
-            KotlinSource(source = "val a = !inside && x !in y && b!=c ?: d").tokens.map { it.text }
+        val texts = KotlinSource(source = "val a = !inside && x !in y && b!=c ?: d").tokens.map { it.text }
 
         assertEquals(
-            expected = listOf("val", "a", "=", "!", "inside", "&&", "x", "!in", "y", "&&", "b", "!=", "c", "?:", "d"),
-            actual = texts
+            listOf("val", "a", "=", "!", "inside", "&&", "x", "!in", "y", "&&", "b", "!=", "c", "?:", "d"),
+            texts
         )
     }
 
-    private fun copiesOf(source: String): List<GrammarCopy> =
-        GrammarCopies(source = "package app.p\n$source", core = CORE).copies()
+    private fun copiesOf(source: String): List<GrammarCopy> = GrammarCopies("package app.p\n$source", CORE).copies()
 
     private companion object {
         val CORE = FileConstants.of(
-            sources = listOf(
+            listOf(
                 "package app.ext\nobject Rows {\n    const val SEPARATOR = \"|\"\n    const val PIPE = \"|\"\n" +
                     "    const val CELL_SEPARATOR = \"\$PIPE\"\n}",
                 "package app.ext\nconst val TOP_SEPARATOR = \"|\"",

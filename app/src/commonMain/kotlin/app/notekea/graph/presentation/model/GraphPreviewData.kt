@@ -5,60 +5,60 @@ import app.notekea.core.notes.domain.RelativePath
 /** A small graph for the previews. */
 internal object GraphPreviewData {
     private const val RADIUS = 11f
-    private val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-    private val MENU = RelativePath(value = "Recipes/Weekly menu.md")
-    private val TASKS = RelativePath(value = "Guides/Tasks.md")
-    private val GARDEN = RelativePath(value = "Projects/Garden plan.md")
-    private val SOUP = RelativePath(value = "Recipes/Tomato soup.md")
+    private val AREPAS = RelativePath("Recipes/Arepas.md")
+    private val MENU = RelativePath("Recipes/Weekly menu.md")
+    private val TASKS = RelativePath("Guides/Tasks.md")
+    private val GARDEN = RelativePath("Projects/Garden plan.md")
+    private val SOUP = RelativePath("Recipes/Tomato soup.md")
 
     val state = GraphState(
-        isLoading = false,
-        scope = GraphScope.THIS_NOTE,
+        false,
+        GraphScope.THIS_NOTE,
         center = AREPAS,
         selected = MENU,
         folders = listOf("Guides", "Projects", "Recipes"),
         dots = listOf(
-            GraphDot(AREPAS, "Arepas", "Recipes", x = 0f, y = 0f, radius = 18f, depth = 0),
+            GraphDot(AREPAS, "Arepas", "Recipes", 0f, 0f, 18f, 0),
             GraphDot(
                 MENU,
                 "Weekly menu",
                 "Recipes",
-                x = 140f,
-                y = -90f,
-                radius = RADIUS,
-                depth = 1
+                140f,
+                -90f,
+                RADIUS,
+                1
             ),
             GraphDot(
                 TASKS,
                 "Tasks",
                 "Guides",
-                x = -130f,
-                y = -80f,
-                radius = RADIUS,
-                depth = 1
+                -130f,
+                -80f,
+                RADIUS,
+                1
             ),
             GraphDot(
                 GARDEN,
                 "Garden plan",
                 "Projects",
-                x = 40f,
-                y = 210f,
-                radius = RADIUS,
-                depth = 2
+                40f,
+                210f,
+                RADIUS,
+                2
             )
         ),
         lines = listOf(
-            GraphLine(first = AREPAS, second = MENU, isRelated = false),
-            GraphLine(first = AREPAS, second = TASKS, isRelated = false),
-            GraphLine(first = AREPAS, second = GARDEN, isRelated = true)
+            GraphLine(AREPAS, MENU, false),
+            GraphLine(AREPAS, TASKS, false),
+            GraphLine(AREPAS, GARDEN, true)
         ),
         preview = GraphPreview(
-            path = MENU,
-            name = "Weekly menu",
-            folder = "Recipes",
-            snippet = "Monday arepas, Tuesday tomato soup, Wednesday leftovers.",
-            connected = listOf(AREPAS),
-            suggested = listOf(GARDEN, SOUP)
+            MENU,
+            "Weekly menu",
+            "Recipes",
+            "Monday arepas, Tuesday tomato soup, Wednesday leftovers.",
+            listOf(AREPAS),
+            listOf(GARDEN, SOUP)
         )
     )
 }

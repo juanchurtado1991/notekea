@@ -13,8 +13,8 @@ public class ManualCaseBuilder internal constructor(
     private var title: String? = null
     private var steps: String? = null
     private var expected: String? = null
-    private var passLabel = TesterTexts.of(language = language).passed
-    private var failLabel = TesterTexts.of(language = language).failed
+    private var passLabel = TesterTexts.of(language).passed
+    private var failLabel = TesterTexts.of(language).failed
     private val launchEnvironment = mutableMapOf<String, String>()
 
     /** The folders of the suite's data this case needs, prepared before the tester starts it. */
@@ -46,14 +46,14 @@ public class ManualCaseBuilder internal constructor(
     }
 
     internal fun build(): ManualCase = ManualCase(
-        id = id,
-        reason = reason,
-        data = data.toList(),
-        title = requireNotNull(title) { "Manual case $id has no title" },
-        steps = requireNotNull(steps) { "Manual case $id has no steps" },
-        expected = requireNotNull(expected) { "Manual case $id has no expected result" },
-        passLabel = passLabel,
-        failLabel = failLabel,
-        launchEnvironment = launchEnvironment.toMap()
+        id,
+        reason,
+        data.toList(),
+        requireNotNull(title) { "Manual case $id has no title" },
+        requireNotNull(steps) { "Manual case $id has no steps" },
+        requireNotNull(expected) { "Manual case $id has no expected result" },
+        passLabel,
+        failLabel,
+        launchEnvironment.toMap()
     )
 }

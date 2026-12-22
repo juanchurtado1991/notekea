@@ -14,6 +14,5 @@ class TagRanking {
         .entries
         .sortedWith(
             compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key.lowercase() }
-        )
-        .map { it.key }
+        ).map { it.key }
 }

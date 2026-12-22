@@ -10,9 +10,9 @@ class JsonFenceTest {
 
         (1..reply.length).forEach { size ->
             assertEquals(
-                expected = JSON,
-                actual = read(pieces = reply.chunked(size = size)),
-                message = "pieces of $size"
+                JSON,
+                read(reply.chunked(size)),
+                "pieces of $size"
             )
         }
     }
@@ -20,8 +20,8 @@ class JsonFenceTest {
     @Test
     fun `a fence with no language and blanks around it is taken off too`() {
         assertEquals(
-            expected = JSON,
-            actual = read(pieces = listOf("\n ``", "`\n", JSON, "\n```\n"))
+            JSON,
+            read(listOf("\n ``", "`\n", JSON, "\n```\n"))
         )
     }
 
@@ -29,9 +29,9 @@ class JsonFenceTest {
     fun `a bare reply passes as it is, with the backticks its text holds`() {
         (1..JSON.length).forEach { size ->
             assertEquals(
-                expected = JSON,
-                actual = read(pieces = JSON.chunked(size = size)),
-                message = "pieces of $size"
+                JSON,
+                read(JSON.chunked(size)),
+                "pieces of $size"
             )
         }
     }
@@ -41,16 +41,16 @@ class JsonFenceTest {
         val fence = JsonFence()
 
         assertEquals(
-            expected = "{\"text\":",
-            actual = fence.taken(piece = "{\"text\":")
+            "{\"text\":",
+            fence.taken("{\"text\":")
         )
     }
 
     @Test
     fun `a reply cut before its fence closes keeps what was written`() {
         assertEquals(
-            expected = "{\"text\": \"cut",
-            actual = read(pieces = listOf("```json\n{\"text\": \"cut"))
+            "{\"text\": \"cut",
+            read(listOf("```json\n{\"text\": \"cut"))
         )
     }
 
@@ -60,9 +60,9 @@ class JsonFenceTest {
 
         (1..reply.length).forEach { size ->
             assertEquals(
-                expected = JSON,
-                actual = read(pieces = reply.chunked(size = size)),
-                message = "pieces of $size"
+                JSON,
+                read(reply.chunked(size)),
+                "pieces of $size"
             )
         }
     }
@@ -70,21 +70,20 @@ class JsonFenceTest {
     @Test
     fun `a thought with words in it is taken off too, and one never closed is kept as written`() {
         assertEquals(
-            expected = listOf(JSON, "<|channel>thought\nThe cards are"),
-            actual = listOf(
-                read(pieces = listOf("<|channel>thought\nFirst the note.", "<channel|>", JSON)),
-                read(pieces = listOf("<|channel>thought\nThe cards are"))
+            listOf(JSON, "<|channel>thought\nThe cards are"),
+            listOf(
+                read(listOf("<|channel>thought\nFirst the note.", "<channel|>", JSON)),
+                read(listOf("<|channel>thought\nThe cards are"))
             )
         )
     }
 
     private fun read(pieces: List<String>): String {
         val fence = JsonFence()
-        return pieces.joinToString(separator = "") { fence.taken(piece = it) } + fence.ended()
+        return pieces.joinToString(separator = "") { fence.taken(it) } + fence.ended()
     }
 
     private companion object {
-        const val JSON =
-            "{\"tool\": \"answer\", \"text\": \"Run ```kotlin\\nval a = 1\\n``` and `b`\"}"
+        const val JSON = "{\"tool\": \"answer\", \"text\": \"Run ```kotlin\\nval a = 1\\n``` and `b`\"}"
     }
 }

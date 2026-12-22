@@ -25,32 +25,32 @@ internal class AgentEvalReport(
         val categories = results.mapNotNull { result ->
             result.problem?.let {
                 EvalTraceReport.categoryOf(
-                    problem = it,
-                    end = result.steps.last(),
-                    calls = result.callsOf(trace = trace)
+                    it,
+                    result.steps.last(),
+                    result.callsOf(trace)
                 )
             }
         }
 
-        append(EvalTraceReport.summary(categories = categories))
-        append("\n${reliabilityOf(results = results)}\n")
+        append(EvalTraceReport.summary(categories))
+        append("\n${reliabilityOf(results)}\n")
 
         results.forEach { result ->
-            val calls = result.callsOf(trace = trace)
+            val calls = result.callsOf(trace)
 
             append("\n## ${if (result.problem == null) "✓" else "✗"} ${result.case.task}\n\n")
 
-            EvalTraceReport.routeOf(calls = calls)?.let { append("Routed to $it.\n\n") }
+            EvalTraceReport.routeOf(calls)?.let { append("Routed to $it.\n\n") }
 
             trace
-                .frameOf(task = result.case.task)
-                ?.let { append("Frame: ${EvalTraceReport.frameOf(frame = it)}.\n\n") }
+                .frameOf(result.case.task)
+                ?.let { append("Frame: ${EvalTraceReport.frameOf(it)}.\n\n") }
 
-            result.steps.forEach { append("- ${shown(step = it)}\n") }
+            result.steps.forEach { append("- ${shown(it)}\n") }
 
             result.problem?.let {
                 append(
-                    failed(result = result, problem = it)
+                    failed(result, it)
                 )
             }
 
@@ -62,35 +62,35 @@ internal class AgentEvalReport(
     private fun reliabilityOf(results: List<AgentResult>): String {
         val tasks = results.map { result ->
             Reliability.Task(
-                traits = result.case.traits,
-                end = result.steps.last(),
-                read = result.callsOf(trace = trace).map { it.prompt },
-                isRight = result.problem == null
+                result.case.traits,
+                result.steps.last(),
+                result.callsOf(trace = trace).map { it.prompt },
+                result.problem == null
             )
         }
 
-        return "${Reliability.lineOf(tasks = tasks)}\n\n${Reliability.failuresOf(tasks = tasks)}"
+        return "${Reliability.lineOf(tasks)}\n\n${Reliability.failuresOf(tasks)}"
     }
 
     private fun shown(step: AgentStep): String = when (step) {
         is AgentStep.Moving -> "${step.move} ${step.target}"
-        else -> step.toString().take(n = STEP_CHARS)
+        else -> step.toString().take(STEP_CHARS)
     }
 
     // What went wrong, with what the agent had found by its last move.
     private fun failed(result: AgentResult, problem: String): String = buildString {
-        val calls = result.callsOf(trace = trace)
+        val calls = result.callsOf(trace)
         val category = EvalTraceReport.categoryOf(problem, result.steps.last(), calls)
 
         append("\n**$problem**\n\nKind: $category.\n")
 
-        trace.lastPrompt(task = result.asked.last())?.let { prompt ->
+        trace.lastPrompt(result.asked.last())?.let { prompt ->
             append("\n<details><summary>Found by the last move</summary>\n\n```\n")
-            append(prompt.substringAfter(delimiter = "so far:\n").take(n = PROMPT_CHARS))
+            append(prompt.substringAfter(delimiter = "so far:\n").take(PROMPT_CHARS))
             append("\n```\n</details>\n")
         }
 
-        append(EvalTraceReport.traced(calls = calls))
+        append(EvalTraceReport.traced(calls))
     }
 
     private companion object {

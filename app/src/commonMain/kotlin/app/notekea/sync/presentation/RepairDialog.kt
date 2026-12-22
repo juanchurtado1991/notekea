@@ -47,33 +47,33 @@ fun RepairDialog(
     onDismiss: () -> Unit
 ) {
     NotekeaFormDialog(
-        title = stringResource(resource = Res.string.sync_repair_title),
-        onDismiss = onDismiss,
-        modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = stringResource(resource = Res.string.sync_repair_explain)
+        stringResource(Res.string.sync_repair_title),
+        onDismiss,
+        Modifier.width(DIALOG_WIDTH_DP.dp),
+        stringResource(Res.string.sync_repair_explain)
     ) {
         NotekeaOptionRow(
-            title = stringResource(resource = Res.string.sync_repair_keep),
-            onClick = { onChoose(RepairChoice.KEEP_MINE) },
-            supportingText = stringResource(resource = Res.string.sync_repair_keep_hint),
+            stringResource(Res.string.sync_repair_keep),
+            { onChoose(RepairChoice.KEEP_MINE) },
+            supportingText = stringResource(Res.string.sync_repair_keep_hint),
             isSuggested = true
         )
 
         NotekeaOptionRow(
-            title = stringResource(resource = Res.string.sync_repair_remote),
-            onClick = { onChoose(RepairChoice.TAKE_REMOTE) },
-            supportingText = stringResource(resource = Res.string.sync_repair_remote_hint)
+            stringResource(Res.string.sync_repair_remote),
+            { onChoose(RepairChoice.TAKE_REMOTE) },
+            supportingText = stringResource(Res.string.sync_repair_remote_hint)
         )
 
-        ChangedHere(changedHere = changedHere)
+        ChangedHere(changedHere)
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End
+            Modifier.fillMaxWidth(),
+            Arrangement.End
         ) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.sync_repair_later),
-                onClick = onDismiss,
+                stringResource(Res.string.sync_repair_later),
+                onDismiss,
                 style = NotekeaButtonStyle.SECONDARY
             )
         }
@@ -91,7 +91,7 @@ private fun ChangedHere(changedHere: List<RelativePath>) {
         if (more > 0) " +$more" else ""
 
     Text(
-        text = stringResource(Res.string.sync_repair_changed, names),
+        stringResource(Res.string.sync_repair_changed, names),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 2,
@@ -104,9 +104,9 @@ private fun ChangedHere(changedHere: List<RelativePath>) {
 private fun RepairDialogPreview() {
     NotekeaPreviewThemes {
         RepairDialog(
-            changedHere = listOf(RelativePath(value = "Ideas/Plan.md"), RelativePath(value = "Lisbon trip.md")),
-            onChoose = {},
-            onDismiss = {}
+            listOf(RelativePath("Ideas/Plan.md"), RelativePath("Lisbon trip.md")),
+            {},
+            {}
         )
     }
 }

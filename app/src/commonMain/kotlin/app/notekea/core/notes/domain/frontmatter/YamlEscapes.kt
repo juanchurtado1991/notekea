@@ -11,8 +11,7 @@ internal object YamlEscapes {
     private const val LAST_CODE_POINT = 0x10FFFF
     private const val LOW_SURROGATE_MASK = 0x3FF
     private const val ZERO = '0'
-    private val ESCAPE =
-        Regex(pattern = "\\\\(?:x(\\p{XDigit}{2})|u(\\p{XDigit}{4})|U(\\p{XDigit}{8})|([\\s\\S]))")
+    private val ESCAPE = Regex("\\\\(?:x(\\p{XDigit}{2})|u(\\p{XDigit}{4})|U(\\p{XDigit}{8})|([\\s\\S]))")
     private val READ = mapOf(
         '0' to "\u0000",
         'a' to "\u0007",
@@ -44,7 +43,7 @@ internal object YamlEscapes {
     fun needsEscapes(text: String): Boolean = text.any { it < FIRST_PRINTABLE }
 
     /** [text], the inside of a double-quoted YAML text, with its escapes undone; an unknown one stays as written. */
-    fun decoded(text: String): String = ESCAPE.replace(input = text) { match ->
+    fun decoded(text: String): String = ESCAPE.replace(text) { match ->
         val named = match.groupValues[4].firstOrNull()
 
         if (named != null) {
@@ -55,7 +54,7 @@ internal object YamlEscapes {
                 .subList(fromIndex = 1, toIndex = 4)
                 .first { it.isNotEmpty() }
 
-            digits.toIntOrNull(radix = HEX_RADIX)?.let { textOf(codePoint = it) } ?: match.value
+            digits.toIntOrNull(HEX_RADIX)?.let { textOf(it) } ?: match.value
         }
     }
 
@@ -74,7 +73,7 @@ internal object YamlEscapes {
                         char
                             .code
                             .toString(radix = HEX_RADIX)
-                            .padStart(length = HEX_ESCAPE_DIGITS, padChar = ZERO)
+                            .padStart(HEX_ESCAPE_DIGITS, ZERO)
                     )
                 }
 
@@ -92,7 +91,7 @@ internal object YamlEscapes {
         }
 
         codePoint < FIRST_SUPPLEMENTARY -> {
-            Char(code = codePoint).toString()
+            Char(codePoint).toString()
         }
 
         else -> {

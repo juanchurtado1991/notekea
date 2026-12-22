@@ -22,14 +22,14 @@ class PageNoteLinksTest {
     private val engine = FakeLlmEngine()
 
     private val compose = ComposeNotesUseCase(
-        llmEngine = engine,
-        noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        notesReader = GhostTextNotesReader()
+        engine,
+        NoteTextCache(FakeNoteContentStore()),
+        GhostTextNotesReader()
     )
 
     private val page = ReadPage(
-        address = "https://www.ecojardin.org/plantas-para-pimientos",
-        text = "Plantas para pimientos: la albahaca repele pulgones."
+        "https://www.ecojardin.org/plantas-para-pimientos",
+        "Plantas para pimientos: la albahaca repele pulgones."
     )
 
     @Test
@@ -37,18 +37,21 @@ class PageNoteLinksTest {
         engine.reply = { "- La albahaca repele pulgones [[ecojardin.org](${page.address})]." }
 
         val written = compose(
-            ActionStep(kind = ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Plantas"),
+            ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Plantas"),
             "hazme una nota con fuentes",
             VAULT,
             emptyList()
         )
 
-        val text = (written as Outcome.Success).value.content.single().text
+        val text = (written as Outcome.Success)
+            .value.content
+            .single()
+            .text
         val asked = engine.generated.first().joinToString { it.text }
 
         assertEquals(
-            expected = listOf(true, true, false),
-            actual = listOf(
+            listOf(true, true, false),
+            listOf(
                 "[ecojardin.org](${page.address})" in asked,
                 "- La albahaca repele pulgones [ecojardin.org](${page.address})." in text,
                 "[[" in text
@@ -61,7 +64,7 @@ class PageNoteLinksTest {
         engine.reply = { "- La albahaca repele pulgones [ecojardin.org](${page.address})." }
 
         val step = ActionStep(
-            kind = ActionKind.WRITE_FROM_NOTES,
+            ActionKind.WRITE_FROM_NOTES,
             pages = listOf(page),
             title = "Plantas"
         )
@@ -69,19 +72,19 @@ class PageNoteLinksTest {
         compose(step, "hazme una nota con fuentes", VAULT, emptyList())
 
         // Three tokens a word, and a page's links two hundred.
-        val words = WritePrompt.wordsFor(notes = 1, chars = page.text.length)
+        val words = WritePrompt.wordsFor(1, page.text.length)
         val most = engine.options.first().maxTokens
         val expected = words * 3 + 200
-        assertEquals(expected = expected, actual = most)
+        assertEquals(expected, most)
     }
 
     // The first batch's 2 (2026-12-16): five notes of a line each asked for 240 words were filled with what none says.
     @Test
     fun `a note is asked for no more words than what it is written from`() {
         assertEquals(
-            expected = listOf(60, 150, 240),
-            actual = listOf(100, 900, 9_000).map { chars ->
-                WritePrompt.askedFor(words = 240, chars = chars)
+            listOf(60, 150, 240),
+            listOf(100, 900, 9_000).map { chars ->
+                WritePrompt.askedFor(240, chars)
             }
         )
     }

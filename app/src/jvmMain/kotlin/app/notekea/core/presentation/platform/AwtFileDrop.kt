@@ -16,10 +16,10 @@ import kotlin.io.path.toPath
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun awtFileDrop(handlers: FileDropHandlers): Modifier = Modifier.dragAndDropTarget(
-    shouldStartDragAndDrop = {
+    {
         it.dragData() is DragData.FilesList
     },
-    target = object : DragAndDropTarget {
+    object : DragAndDropTarget {
         override fun onEntered(event: DragAndDropEvent) = handlers.onOver(true)
 
         override fun onExited(event: DragAndDropEvent) = handlers.onOver(false)

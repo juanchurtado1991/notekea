@@ -31,20 +31,20 @@ object CardFormat {
 
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
     fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
-        if (!StudyDeck.isTagged(text = text)) return emptyList()
+        if (!StudyDeck.isTagged(text)) return emptyList()
 
-        val lines = text.split(LINE_BREAK).map { contentOf(line = it) }
+        val lines = text.split(LINE_BREAK).map { contentOf(it) }
         val fences = FenceTracker()
 
         return lines.flatMapIndexed { index, line ->
-            val inCode = fences.read(text = line)
+            val inCode = fences.read(line)
             if (inCode || SEPARATOR !in line) return@flatMapIndexed emptyList()
 
             cardsOn(
-                note = note,
-                index = index,
-                line = line,
-                below = lines.getOrNull(index = index + 1),
+                note,
+                index,
+                line,
+                below = lines.getOrNull(index + 1),
                 text = text
             )
         }
@@ -54,15 +54,15 @@ object CardFormat {
     fun scheduled(text: String, card: StudyCard): String {
         val lines = text.split(LINE_BREAK).toMutableList()
         val due = card.due ?: return text
-        val below = lines.getOrNull(index = card.line + 1)?.let { contentOf(line = it).trim() }
-        val isScheduleBelow = below != null && SCHEDULE.matches(input = below)
+        val below = lines.getOrNull(card.line + 1)?.let { contentOf(it).trim() }
+        val isScheduleBelow = below != null && SCHEDULE.matches(below)
         val at = if (isScheduleBelow) card.line + 1 else card.line
-        val line = contentOf(line = lines[at])
+        val line = contentOf(lines[at])
 
         // The other side's part of a two-way card's comment is kept: a second comment beside it breaks the card for
         // the plugin.
         val comment = CardScheduleComment.written(
-            comment = SCHEDULE.find(input = line)?.value,
+            comment = SCHEDULE.find(line)?.value,
             card = card,
             due = due
         )
@@ -73,8 +73,8 @@ object CardFormat {
             SCHEDULE.replace(input = line, replacement = "").trimEnd() + " " + comment
         }
 
-        lines[at] = written + endOf(line = lines[at])
-        return lines.joinToString(separator = LINE_BREAK)
+        lines[at] = written + endOf(lines[at])
+        return lines.joinToString(LINE_BREAK)
     }
 
     /**
@@ -82,7 +82,7 @@ object CardFormat {
      * (lines one under another read as one paragraph), each with its sentence in a comment.
      */
     fun blockOf(cards: List<ProposedCard>): String {
-        val lines = cards.joinToString(separator = "\n\n") { lineOf(card = it) }
+        val lines = cards.joinToString("\n\n") { lineOf(it) }
         return "\n" + HEADING + TAG + "\n\n" + lines + "\n"
     }
 
@@ -91,13 +91,13 @@ object CardFormat {
      * has no deck yet, so the plugin and Study find it.
      */
     fun handAdded(text: String, question: String, answer: String): String {
-        val line = CardLine.written(question = question, answer = answer)
-        val isLineStart = text.isEmpty() || text.endsWith(suffix = "\n")
+        val line = CardLine.written(question, answer)
+        val isLineStart = text.isEmpty() || text.endsWith("\n")
         val start = if (isLineStart) "" else "\n"
-        if (!StudyDeck.isTagged(text = text)) return start + HEADING + TAG + "\n\n" + line + "\n"
+        if (!StudyDeck.isTagged(text)) return start + HEADING + TAG + "\n\n" + line + "\n"
 
         // Apart from the card above it, as the chat's are.
-        val gap = if (text.endsWith(suffix = "\n\n")) "" else "\n"
+        val gap = if (text.endsWith("\n\n")) "" else "\n"
         return start + gap + line + "\n"
     }
 
@@ -124,41 +124,40 @@ object CardFormat {
      */
     fun replaced(text: String, card: StudyCard, with: ProposedCard): String {
         val lines = text.split(LINE_BREAK).toMutableList()
-        val line = contentOf(line = lines[card.line])
-        val marks = LineMarks.of(line = line)
-        val lead = line.take(n = marks.blockStart)
+        val line = contentOf(lines[card.line])
+        val marks = LineMarks.of(line)
+        val lead = line.take(marks.blockStart)
         val mark = if (marks.isListItem) marks.marker + " " else ""
 
         val wording = lineOf(
-            card = with,
-            marks = lead + mark,
-            isTwoWay = CardLine.of(line = line)?.isTwoWay == true
+            with,
+            lead + mark,
+            CardLine.of(line = line)?.isTwoWay == true
         )
 
-        lines[card.line] = lead + mark + wording + endOf(line = lines[card.line])
+        lines[card.line] = lead + mark + wording + endOf(lines[card.line])
 
-        val below = lines.getOrNull(index = card.line + 1)
-        val isScheduleBelow = below != null && SCHEDULE.matches(input = below.trim())
-        if (isScheduleBelow) lines.removeAt(index = card.line + 1)
-        return lines.joinToString(separator = LINE_BREAK)
+        val below = lines.getOrNull(card.line + 1)
+        val isScheduleBelow = below != null && SCHEDULE.matches(below.trim())
+        if (isScheduleBelow) lines.removeAt(card.line + 1)
+        return lines.joinToString(LINE_BREAK)
     }
 
     // A card's line after [marks]: its question and answer, and its sentence in a comment the plugin keeps and shows
     // nothing of.
-    private fun lineOf(card: ProposedCard, marks: String = "", isTwoWay: Boolean = false): String =
-        CardLine.written(
-            question = card.question,
-            answer = card.answer,
-            marks = marks,
-            isTwoWay = isTwoWay
-        ) + " " +
-            SOURCE_OPEN + clean(card.sentence).replace(
-                oldValue = "--",
-                newValue = "-"
-            ) + SOURCE_CLOSE
+    private fun lineOf(card: ProposedCard, marks: String = "", isTwoWay: Boolean = false): String = CardLine.written(
+        question = card.question,
+        answer = card.answer,
+        marks = marks,
+        isTwoWay = isTwoWay
+    ) + " " +
+        SOURCE_OPEN + clean(card.sentence).replace(
+            "--",
+            "-"
+        ) + SOURCE_CLOSE
 
     /** Whether [line] is a card's or its schedule's, as [cardsOf] reads a note. */
-    fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line = line)
+    fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line)
 
     /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
     fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
@@ -170,24 +169,24 @@ object CardFormat {
     fun isNamedFact(text: String): Boolean {
         val value = CardPatterns
             .NAMED_FACT
-            .matchEntire(input = text.trim())
+            .matchEntire(text.trim())
             ?.groupValues
             ?.get(index = 1)
             ?: return false
 
-        val unlinked = MarkdownPatterns.LINK.replace(input = value, replacement = "")
-        val said = CardPatterns.ADDRESS.replace(input = unlinked, replacement = "")
+        val unlinked = MarkdownPatterns.LINK.replace(value, "")
+        val said = CardPatterns.ADDRESS.replace(unlinked, "")
         val isSaid = said.any { it.isLetterOrDigit() }
-        return isSaid && !CardPatterns.isFlag(value = said)
+        return isSaid && !CardPatterns.isFlag(said)
     }
 
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
     fun isQuoted(sentence: String, text: String): Boolean {
-        val unsourced = SOURCE.replace(input = text, replacement = "")
-        if (isSentence(text = sentence)) return plain(text = sentence) in plain(text = unsourced)
+        val unsourced = SOURCE.replace(text, "")
+        if (isSentence(sentence)) return plain(text = sentence) in plain(unsourced)
 
         // A short fact is found by its whole words: "servings: 6" is not in "servings: 60".
-        return isNamedFact(text = sentence) && " ${wordsOf(text = sentence)} " in " ${wordsOf(text = unsourced)} "
+        return isNamedFact(sentence) && " ${wordsOf(sentence)} " in " ${wordsOf(unsourced)} "
     }
 
     // The cards of a card's line: one, or a two-way card's two sides.
@@ -198,15 +197,15 @@ object CardFormat {
         text: String,
         below: String?
     ): List<StudyCard> {
-        val card = CardLine.of(line = line) ?: return emptyList()
+        val card = CardLine.of(line) ?: return emptyList()
 
-        val comment = SCHEDULE.find(input = line)?.value
-            ?: below?.trim()?.takeIf { SCHEDULE.matches(input = it) }
+        val comment = SCHEDULE.find(line)?.value
+            ?: below?.trim()?.takeIf { SCHEDULE.matches(it) }
 
-        val parts = comment?.let { CardScheduleComment.partsOf(comment = it) }.orEmpty()
+        val parts = comment?.let { CardScheduleComment.partsOf(it) }.orEmpty()
 
         val source = SOURCE
-            .find(input = line)
+            .find(line)
             ?.groupValues
             ?.get(1)
             ?.trim()
@@ -217,21 +216,22 @@ object CardFormat {
             question = card.question,
             answer = card.answer,
             source = source,
-            isOutdated = source != null && !isQuoted(sentence = source, text = text)
-        ).scheduledBy(part = parts.getOrNull(index = StudyCard.FORWARD))
+            isOutdated = source != null && !isQuoted(source, text)
+        ).scheduledBy(parts.getOrNull(StudyCard.FORWARD))
 
         // The plugin reads the parts in the sides' order, so the reverse side waits for the forward side's first
         // answer: answered first, its part would be read as the forward side's.
         if (!card.isTwoWay || parts.isEmpty()) return listOf(forward)
 
-        val reverse = forward.copy(
-            question = card.answer,
-            answer = card.question,
-            side = StudyCard.REVERSE,
-            due = null,
-            interval = 0,
-            ease = CardSchedule.START_EASE
-        ).scheduledBy(part = parts.getOrNull(index = StudyCard.REVERSE))
+        val reverse = forward
+            .copy(
+                question = card.answer,
+                answer = card.question,
+                side = StudyCard.REVERSE,
+                due = null,
+                interval = 0,
+                ease = CardSchedule.START_EASE
+            ).scheduledBy(parts.getOrNull(StudyCard.REVERSE))
 
         return listOf(forward, reverse)
     }
@@ -241,9 +241,9 @@ object CardFormat {
 
     // A line without the `\r` of a `\r\n` break, which [endOf] gives back when it is written: split by lines(), an
     // answer would turn the whole note's `\r\n` into `\n`.
-    private fun contentOf(line: String): String = line.removeSuffix(suffix = CARRIAGE_RETURN)
+    private fun contentOf(line: String): String = line.removeSuffix(CARRIAGE_RETURN)
 
-    private fun endOf(line: String): String = if (line.endsWith(suffix = CARRIAGE_RETURN)) {
+    private fun endOf(line: String): String = if (line.endsWith(CARRIAGE_RETURN)) {
         CARRIAGE_RETURN
     } else {
         StringPatterns.EMPTY
@@ -255,7 +255,7 @@ object CardFormat {
     private fun wordsOf(text: String): String = CardPatterns
         .WORD
         .findAll(input = text.lowercase())
-        .joinToString(separator = " ") { it.value }
+        .joinToString(" ") { it.value }
 
     private fun clean(text: String): String = text
         .replace(SEPARATOR, ":")

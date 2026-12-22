@@ -26,8 +26,8 @@ class WindowSizes(
             val area = usableArea() ?: return WINDOW
 
             return DpSize(
-                width = minOf(WINDOW.width, area.width),
-                height = minOf(WINDOW.height, area.height)
+                minOf(WINDOW.width, area.width),
+                minOf(WINDOW.height, area.height)
             )
         }
 
@@ -36,12 +36,12 @@ class WindowSizes(
      */
     fun opening(kept: WindowBounds?): WindowOpening {
         val isMaximized = kept?.isMaximized == true
-        val centered = WindowPosition.Aligned(alignment = Alignment.Center)
+        val centered = WindowPosition.Aligned(Alignment.Center)
 
         return WindowOpening(
-            placement = if (isMaximized) WindowPlacement.Maximized else WindowPlacement.Floating,
-            size = kept?.let { sizeOf(kept = it) } ?: initial,
-            position = kept?.let { positionOf(kept = it) } ?: centered
+            if (isMaximized) WindowPlacement.Maximized else WindowPlacement.Floating,
+            kept?.let { sizeOf(it) } ?: initial,
+            kept?.let { positionOf(it) } ?: centered
         )
     }
 
@@ -49,8 +49,8 @@ class WindowSizes(
         val area = usableArea() ?: WINDOW
 
         return DpSize(
-            width = kept.widthDp.dp.coerceIn(MINIMUM.width, maxOf(MINIMUM.width, area.width)),
-            height = kept.heightDp.dp.coerceIn(MINIMUM.height, maxOf(MINIMUM.height, area.height))
+            kept.widthDp.dp.coerceIn(MINIMUM.width, maxOf(MINIMUM.width, area.width)),
+            kept.heightDp.dp.coerceIn(MINIMUM.height, maxOf(MINIMUM.height, area.height))
         )
     }
 
@@ -60,7 +60,7 @@ class WindowSizes(
         val y = kept.yDp?.dp ?: return null
 
         return WindowPosition.Absolute(x = x, y = y).takeIf {
-            screens().any { it.shows(x = x, y = y) }
+            screens().any { it.shows(x, y) }
         }
     }
 
@@ -71,17 +71,17 @@ class WindowSizes(
 
     companion object {
         /** The tool rail and a note at its narrowest (480 dp); below 760 dp the sidebar floats over the note. */
-        val MINIMUM = DpSize(width = 560.dp, height = 400.dp)
+        val MINIMUM = DpSize(560.dp, 400.dp)
         private val TITLE_BAR_GRIP = 16.dp
-        private val WINDOW = DpSize(width = 1440.dp, height = 900.dp)
+        private val WINDOW = DpSize(1440.dp, 900.dp)
 
         /** The sizes for this computer's main screen. */
-        val system = WindowSizes(usableArea = ::screenArea, screens = ::connectedScreens)
+        val system = WindowSizes(::screenArea, ::connectedScreens)
 
         /** The main screen's area without the taskbar or dock; none without a screen. */
         private fun screenArea(): DpSize? = try {
             val bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
-            DpSize(width = bounds.width.dp, height = bounds.height.dp)
+            DpSize(bounds.width.dp, bounds.height.dp)
         } catch (_: HeadlessException) {
             null
         }
@@ -91,10 +91,10 @@ class WindowSizes(
                 val bounds = screen.defaultConfiguration.bounds
 
                 DpRect(
-                    left = bounds.x.dp,
-                    top = bounds.y.dp,
-                    right = (bounds.x + bounds.width).dp,
-                    bottom = (bounds.y + bounds.height).dp
+                    bounds.x.dp,
+                    bounds.y.dp,
+                    (bounds.x + bounds.width).dp,
+                    (bounds.y + bounds.height).dp
                 )
             }
         } catch (_: HeadlessException) {

@@ -75,59 +75,59 @@ internal fun GraphCanvas(
     onIntent: (GraphIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var size by remember { mutableStateOf(value = IntSize.Zero) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
 
-    var pan by remember { mutableStateOf(value = Offset.Zero) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
 
-    var zoom by remember { mutableFloatStateOf(value = 1f) }
+    var zoom by remember { mutableFloatStateOf(1f) }
 
-    var hovered by remember { mutableStateOf<RelativePath?>(value = null) }
+    var hovered by remember { mutableStateOf<RelativePath?>(null) }
 
     val scale = rememberFit(
-        target = fitOf(state = state, size = size)
+        target = fitOf(state, size)
     ) * zoom
 
-    val motion = rememberMotion(state = state)
+    val motion = rememberMotion(state)
 
-    val places = placesOf(dots = state.dots, motion = motion, size = size, pan = pan, scale = scale)
+    val places = placesOf(state.dots, motion, size, pan, scale)
 
-    val current by rememberUpdatedState(newValue = places)
-    val dots by rememberUpdatedState(newValue = state.dots)
-    val currentScale by rememberUpdatedState(newValue = scale)
+    val current by rememberUpdatedState(places)
+    val dots by rememberUpdatedState(state.dots)
+    val currentScale by rememberUpdatedState(scale)
 
     RevealNote(
         state.reveals,
-        pan = { pan },
-        zoom = { zoom }
+        { pan },
+        { zoom }
     ) { newPan, newZoom ->
         pan = newPan
         zoom = newZoom
     }
 
     val hit = { at: Offset ->
-        noteAt(point = at, dots = dots, places = current, scale = currentScale)
+        noteAt(at, dots, current, currentScale)
     }
 
     Box(
-        modifier = modifier
+        modifier
             .onSizeChanged { size = it }
             // Zoomed in or dragged, the notes stay in the map's area, never over the tabs and the bar around it.
             .clipToBounds()
             .mapGestures(
-                hit = hit,
-                onIntent = onIntent,
-                onPan = { pan += it },
-                onScroll = { zoom = zoomedBy(zoom = zoom, scroll = it) },
-                onHover = { hovered = it }
+                hit,
+                onIntent,
+                { pan += it },
+                { zoom = zoomedBy(zoom, it) },
+                { hovered = it }
             )
     ) {
         Map(
-            state = state,
-            motion = motion,
-            places = places,
-            scale = scale,
-            zoom = zoom,
-            hovered = hovered
+            state,
+            motion,
+            places,
+            scale,
+            zoom,
+            hovered
         )
 
         if (state.dots.size <= MAX_SEMANTIC_DOTS) NoteTargets(state, places, scale, onIntent)
@@ -144,34 +144,32 @@ private fun Modifier.mapGestures(
 ): Modifier = pointerInput(onIntent) {
     detectTapGestures(
         onTap = { at ->
-            hit(at)?.let { onIntent(GraphIntent.OnNoteSelect(path = it)) }
+            hit(at)?.let { onIntent(GraphIntent.OnNoteSelect(it)) }
         },
         onDoubleTap = { at ->
-            hit(at)?.let { onIntent(GraphIntent.OnNoteOpen(path = it)) }
+            hit(at)?.let { onIntent(GraphIntent.OnNoteOpen(it)) }
         }
     )
-}
-    .pointerInput(Unit) {
-        detectDragGestures { _, drag -> onPan(drag) }
-    }
-    .pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.first()
-                if (event.type == PointerEventType.Move) onHover(hit(change.position))
-                if (event.type == PointerEventType.Exit) onHover(null)
-                if (event.type == PointerEventType.Scroll) onScroll(change.scrollDelta.y)
-            }
+}.pointerInput(Unit) {
+    detectDragGestures { _, drag -> onPan(drag) }
+}.pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.first()
+            if (event.type == PointerEventType.Move) onHover(hit(change.position))
+            if (event.type == PointerEventType.Exit) onHover(null)
+            if (event.type == PointerEventType.Scroll) onScroll(change.scrollDelta.y)
         }
     }
+}
 
 private fun zoomedBy(
     zoom: Float,
     scroll: Float
 ): Float = (zoom * (1f - scroll * ZOOM_STEP)).coerceIn(
-    minimumValue = MIN_ZOOM,
-    maximumValue = MAX_ZOOM
+    MIN_ZOOM,
+    MAX_ZOOM
 )
 
 /** Moving to a note found by search also takes the map back to the middle, at its usual zoom. */
@@ -182,16 +180,16 @@ private fun RevealNote(
     zoom: () -> Float,
     onMove: (Offset, Float) -> Unit
 ) {
-    val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_LONGEST_MILLIS)
+    val spec = motionTween<Float>(NotekeaDimensions.MOTION_LONGEST_MILLIS)
 
     LaunchedEffect(reveals) {
         if (reveals == 0) return@LaunchedEffect
         val startPan = pan()
         val startZoom = zoom()
 
-        animate(initialValue = 0f, targetValue = 1f, animationSpec = spec) { value, _ ->
+        animate(0f, 1f, animationSpec = spec) { value, _ ->
             onMove(
-                lerp(start = startPan, stop = Offset.Zero, fraction = value),
+                lerp(startPan, Offset.Zero, value),
                 lerp(startZoom, 1f, value)
             )
         }
@@ -201,15 +199,15 @@ private fun RevealNote(
 /** The scale that fits the notes, moving to a new one, except from the first, when the map had no size yet. */
 @Composable
 private fun rememberFit(target: Float): Float {
-    val fit = remember { Animatable(initialValue = target) }
+    val fit = remember { Animatable(target) }
 
-    val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_LONGEST_MILLIS)
+    val spec = motionTween<Float>(NotekeaDimensions.MOTION_LONGEST_MILLIS)
 
     LaunchedEffect(target) {
         if (fit.value == 0f) {
-            fit.snapTo(targetValue = target)
+            fit.snapTo(target)
         } else {
-            fit.animateTo(target, animationSpec = spec)
+            fit.animateTo(target, spec)
         }
     }
 
@@ -219,17 +217,17 @@ private fun rememberFit(target: Float): Float {
 /** The move that goes on now, a new one each time the notes change. */
 @Composable
 private fun rememberMotion(state: GraphState): GraphMotion {
-    var last by remember { mutableStateOf<GraphMotion?>(value = null) }
+    var last by remember { mutableStateOf<GraphMotion?>(null) }
 
     val motion = remember(state.dots) {
-        GraphMotion.after(dots = state.dots, previous = last, center = state.center)
+        GraphMotion.after(state.dots, last, state.center)
     }
 
-    val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_LONGEST_MILLIS)
+    val spec = motionTween<Float>(NotekeaDimensions.MOTION_LONGEST_MILLIS)
 
     SideEffect { last = motion }
 
-    LaunchedEffect(motion) { motion.progress.animateTo(targetValue = 1f, animationSpec = spec) }
+    LaunchedEffect(motion) { motion.progress.animateTo(1f, spec) }
 
     return motion
 }
@@ -243,8 +241,8 @@ private fun placesOf(
     scale: Float
 ): Map<RelativePath, Offset> {
     val middle = Offset(
-        x = size.width / 2f,
-        y = size.height / 2f
+        size.width / 2f,
+        size.height / 2f
     )
 
     return (dots + motion.leaving).associate { dot ->
@@ -257,7 +255,7 @@ private fun placesOf(
 private fun fitOf(state: GraphState, size: IntSize): Float {
     val reach = state.dots.maxOfOrNull { max(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) } ?: 1f
     val scaleToFit = if (reach <= 0f) 1f else min(size.width, size.height) * FIT_MARGIN / reach
-    return min(a = scaleToFit, b = 1f)
+    return min(scaleToFit, 1f)
 }
 
 /** The note under [point]: the dot drawn on top of the others there, as [drawOrderOf] paints them. */
@@ -266,10 +264,11 @@ internal fun noteAt(
     dots: List<GraphDot>,
     places: Map<RelativePath, Offset>,
     scale: Float
-): RelativePath? = drawOrderOf(dots = dots).lastOrNull { dot ->
-    val place = places[dot.path]
-    place != null && (place - point).getDistance() <= dot.radius * scale + HIT_MARGIN
-}?.path
+): RelativePath? = drawOrderOf(dots = dots)
+    .lastOrNull { dot ->
+        val place = places[dot.path]
+        place != null && (place - point).getDistance() <= dot.radius * scale + HIT_MARGIN
+    }?.path
 
 @Composable
 private fun Map(
@@ -281,14 +280,14 @@ private fun Map(
     hovered: RelativePath?
 ) {
     val colors = MaterialTheme.colorScheme
-    val measurer = rememberTextMeasurer(cacheSize = MAX_SEMANTIC_DOTS)
+    val measurer = rememberTextMeasurer(MAX_SEMANTIC_DOTS)
 
-    val labelStyle = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface)
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(colors.onSurface)
 
     val paint = GraphPaint(
-        places = places,
-        scale = scale,
-        hovered = hovered?.let { neighborhoodOf(path = it, lines = state.lines) }.orEmpty(),
+        places,
+        scale,
+        hovered?.let { neighborhoodOf(it, state.lines) }.orEmpty(),
         selected = state.selected,
         matches = remember(state.matches, state.query) {
             state.matches.toSet().takeIf { state.query.isNotBlank() }
@@ -297,26 +296,26 @@ private fun Map(
         lineColor = colors.outline,
         accent = colors.primary,
         labelStyle = labelStyle,
-        labelBackground = colors.surface.copy(alpha = LABEL_BACKGROUND_ALPHA),
+        labelBackground = colors.surface.copy(LABEL_BACKGROUND_ALPHA),
         colorOf = { dot ->
             folderColor(
-                folder = dot.folder,
-                folders = state.folders,
-                root = colors.onSurfaceVariant
+                dot.folder,
+                state.folders,
+                colors.onSurfaceVariant
             )
         }
     )
 
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        drawDots(dots = motion.leaving, paint = paint, measurer = measurer, fade = motion.fade)
+    Canvas(Modifier.fillMaxSize()) {
+        drawDots(motion.leaving, paint, measurer, motion.fade)
 
-        drawLines(lines = state.lines, paint = paint)
+        drawLines(state.lines, paint)
 
         drawDots(
-            dots = drawOrderOf(dots = state.dots),
-            paint = paint,
-            measurer = measurer,
-            fade = 1f
+            drawOrderOf(state.dots),
+            paint,
+            measurer,
+            1f
         )
     }
 }
@@ -328,13 +327,12 @@ private fun drawOrderOf(dots: List<GraphDot>): List<GraphDot> = dots.sortedByDes
 internal fun folderColor(folder: String, folders: List<String>, root: Color): Color = folders
     .indexOf(element = folder)
     .takeIf { it >= 0 }
-    ?.let { GraphPalette.colorAt(index = it) } ?: root
+    ?.let { GraphPalette.colorAt(it) } ?: root
 
 private fun neighborhoodOf(path: RelativePath, lines: List<GraphLine>): Set<RelativePath> = lines
     .filter {
         it.first == path || it.second == path
-    }
-    .flatMapTo(destination = hashSetOf(path)) { listOf(it.first, it.second) }
+    }.flatMapTo(hashSetOf(path)) { listOf(it.first, it.second) }
 
 /** What a screen reader finds on the map, one target per note, in place: a canvas has no elements of its own. */
 @Composable
@@ -353,21 +351,20 @@ private fun NoteTargets(
         val side = with(density) { (radius * 2).toDp() }
 
         Box(
-            modifier = Modifier
+            Modifier
                 .offset {
                     IntOffset(
-                        x = (place.x - radius).toInt(),
-                        y = (place.y - radius).toInt()
+                        (place.x - radius).toInt(),
+                        (place.y - radius).toInt()
                     )
-                }
-                .size(size = side)
+                }.size(size = side)
                 .semantics {
                     contentDescription = dot.name
                     role = Role.Button
                     selected = dot.path == state.selected
 
                     onClick {
-                        onIntent(GraphIntent.OnNoteSelect(path = dot.path))
+                        onIntent(GraphIntent.OnNoteSelect(dot.path))
                         true
                     }
                 }
@@ -379,11 +376,11 @@ private fun NoteTargets(
 @Composable
 private fun GraphCanvasPreview() {
     NotekeaPreviewThemes {
-        Box(modifier = Modifier.size(size = PREVIEW_SIZE_DP.dp)) {
+        Box(Modifier.size(PREVIEW_SIZE_DP.dp)) {
             GraphCanvas(
-                state = GraphPreviewData.state,
-                onIntent = {},
-                modifier = Modifier.fillMaxSize()
+                GraphPreviewData.state,
+                {},
+                Modifier.fillMaxSize()
             )
         }
     }

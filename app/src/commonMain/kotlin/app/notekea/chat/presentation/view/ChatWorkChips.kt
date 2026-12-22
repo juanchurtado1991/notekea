@@ -64,22 +64,22 @@ internal fun ChatWorkChips(
     onRemove: (WorkPart) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val removeLabel = stringResource(resource = Res.string.chat_work_remove)
+    val removeLabel = stringResource(Res.string.chat_work_remove)
     val selected = working.selected?.takeUnless { isSelectedHidden }
 
     FlowRow(
-        modifier = modifier.padding(bottom = NotekeaDimensions.SpacingXs),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        modifier.padding(bottom = NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         if (isPlaceShared) {
             NotekeaChip(
-                label = placeOf(working = working),
+                placeOf(working),
                 onRemove = { onRemove(WorkPart.PLACE) },
                 removeLabel = removeLabel
             )
         } else {
-            PlaceToShare(label = placeOf(working = working), onShare = onShare)
+            PlaceToShare(placeOf(working), onShare)
         }
 
         if (selected != null) {
@@ -92,7 +92,7 @@ internal fun ChatWorkChips(
             }
 
             NotekeaChip(
-                label = stringResource(Res.string.chat_work_selected, start),
+                stringResource(Res.string.chat_work_selected, start),
                 onRemove = { onRemove(WorkPart.SELECTED) },
                 removeLabel = removeLabel
             )
@@ -103,18 +103,17 @@ internal fun ChatWorkChips(
 /** The place not told to the chat: dimmed, with a "+", and told once clicked. */
 @Composable
 private fun PlaceToShare(label: String, onShare: () -> Unit) {
-    val shape = RoundedCornerShape(percent = FULL_ROUND)
+    val shape = RoundedCornerShape(FULL_ROUND)
 
     NotekeaChip(
-        label = ADD_MARK + label,
-        modifier = Modifier
+        ADD_MARK + label,
+        Modifier
             .clip(shape = shape)
             .clickable(
-                onClickLabel = stringResource(resource = Res.string.chat_work_share),
+                onClickLabel = stringResource(Res.string.chat_work_share),
                 role = Role.Button,
                 onClick = onShare
-            )
-            .pointerHoverIcon(icon = PointerIcon.Hand),
+            ).pointerHoverIcon(PointerIcon.Hand),
         containerColor = MaterialTheme.colorScheme.surface,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     )
@@ -126,12 +125,12 @@ private fun placeOf(working: WorkContext): String {
     val view = VIEW_NAMES[working.place]
 
     val name = if (view != null) {
-        stringResource(resource = view)
+        stringResource(view)
     } else {
-        working.name.substringAfterLast(delimiter = '/')
+        working.name.substringAfterLast('/')
     }
 
-    return listOfNotNull(name, working.section).joinToString(separator = " · ")
+    return listOfNotNull(name, working.section).joinToString(" · ")
 }
 
 @Preview
@@ -139,17 +138,17 @@ private fun placeOf(working: WorkContext): String {
 private fun ChatWorkChipsPreview() {
     NotekeaPreviewThemes {
         ChatWorkChips(
-            working = WorkContext(
-                place = WorkPlace.NOTE,
-                name = "Recipes/Arepas",
-                section = "Ingredients",
-                selected = "2 1/2 cups warm water"
+            WorkContext(
+                WorkPlace.NOTE,
+                "Recipes/Arepas",
+                "Ingredients",
+                "2 1/2 cups warm water"
             ),
-            isPlaceShared = true,
-            isSelectedHidden = false,
-            onShare = {},
-            onRemove = {},
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            true,
+            false,
+            {},
+            {},
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

@@ -6,83 +6,83 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindFoodBankAsks {
     val all = listOf(
         ask(
-            task = "set Grace's status to on-leave",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("Kim", "Mensah")
+            "set Grace's status to on-leave",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("Kim", "Mensah")
         ),
         ask(
-            task = "add a line to the budget: new hand truck, $240",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("grant", "operat")
+            "add a line to the budget: new hand truck, $240",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("grant", "operat")
         ),
         ask(
-            task = "add 'check the fire extinguisher tags' to the checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "ask_user"),
-            holds = listOf("distribution")
+            "add 'check the fire extinguisher tags' to the checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "ask_user"),
+            listOf("distribution")
         ),
         ask(
-            task = "move the pickup to Friday",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Fairmount", "Riverside", "Brigid")
+            "move the pickup to Friday",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Fairmount", "Riverside", "Brigid")
         ),
         ask(
-            task = "take Grace off the Nov 22 shift",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Kim", "Mensah")
+            "take Grace off the Nov 22 shift",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Kim", "Mensah")
         ),
         ask(
-            task = "change the mobile pantry stop to start at 4pm",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Fishtown", "Hunting Park", "Eastwick")
+            "change the mobile pantry stop to start at 4pm",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Fishtown", "Hunting Park", "Eastwick")
         ),
         ask(
-            task = "push the training back to Dec 3",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("forklift")
+            "push the training back to Dec 3",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("forklift")
         ),
         ask(
-            task = "mark the turkey pledge as fully received",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "ask_user"),
-            holds = listOf("Riverside", "Ostrowski")
+            "mark the turkey pledge as fully received",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "ask_user"),
+            listOf("Riverside", "Ostrowski")
         ),
         answer(
-            task = "how many hours did Grace Mensah put in in October?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("13"),
+            "how many hours did Grace Mensah put in in October?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "answer"),
+            listOf("13"),
             lacks = listOf("21 hours")
         ),
         change(
-            task = "add 'restock nitrile gloves' to the distribution checklist",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "add_task", "propose"),
-            holds = listOf("Distribution", "restock nitrile gloves")
+            "add 'restock nitrile gloves' to the distribution checklist",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "add_task", "propose"),
+            listOf("Distribution", "restock nitrile gloves")
         ),
         change(
-            task = "push the Fairmount pickup to Friday",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("Pickups", "Fairmount")
+            "push the Fairmount pickup to Friday",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("Pickups", "Fairmount")
         ),
         answer(
-            task = "what's the total planned spend across both budgets?",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
+            "what's the total planned spend across both budgets?",
+            Kind.AMBIGUOUS,
+            listOf("search", "read", "read", "calculate", "answer"),
             computed = listOf("23360")
         ),
         change(
-            task = "tag both Graces with #saturday-crew",
-            kind = Kind.AMBIGUOUS,
-            tools = listOf("search", "add_tag", "add_tag", "propose"),
-            holds = listOf("Grace Kim", "Grace Mensah", "saturday-crew")
+            "tag both Graces with #saturday-crew",
+            Kind.AMBIGUOUS,
+            listOf("search", "add_tag", "add_tag", "propose"),
+            listOf("Grace Kim", "Grace Mensah", "saturday-crew")
         )
     )
 }

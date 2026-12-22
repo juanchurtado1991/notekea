@@ -25,20 +25,20 @@ import kotlin.math.roundToInt
 internal fun ChatMemoryRing(usage: Float, isCompacting: Boolean, modifier: Modifier = Modifier) {
     val percent = (
         usage.coerceIn(minimumValue = 0f, maximumValue = 1f) * PERCENT
-        ).roundToInt()
+    ).roundToInt()
 
     val label = if (isCompacting) {
-        stringResource(resource = Res.string.chat_compacting)
+        stringResource(Res.string.chat_compacting)
     } else {
         stringResource(resource = Res.string.chat_memory, percent)
     }
 
-    NotekeaTooltip(label = label) {
+    NotekeaTooltip(label) {
         Box(
-            modifier = modifier
+            modifier
                 .semantics { contentDescription = label }
-                .padding(all = NotekeaDimensions.SpacingXs)
-        ) { NotekeaStatusRing(fraction = usage) }
+                .padding(NotekeaDimensions.SpacingXs)
+        ) { NotekeaStatusRing(usage) }
     }
 }
 
@@ -47,5 +47,5 @@ private const val PERCENT = 100
 @Preview
 @Composable
 private fun ChatMemoryRingPreview() {
-    NotekeaPreviewThemes { ChatMemoryRing(usage = 0.45f, isCompacting = false) }
+    NotekeaPreviewThemes { ChatMemoryRing(0.45f, false) }
 }

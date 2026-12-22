@@ -16,7 +16,7 @@ data class FrontmatterBlocks(
     fun toHeader(): String {
         val lines = listOf(DELIMITER) + blocks.flatMap { it.lines } + DELIMITER
         val end = if (endsWithLineBreak) lineBreak else StringPatterns.EMPTY
-        return prefix + lines.joinToString(separator = lineBreak) + end
+        return prefix + lines.joinToString(lineBreak) + end
     }
 
     /** The block of [key], or null. */
@@ -24,7 +24,7 @@ data class FrontmatterBlocks(
 
     /** The block of the property [key] names in any case (`Status` from Obsidian for `status`), or null. */
     fun blockNamed(key: String): Block? = blocks.firstOrNull {
-        it.key.equals(other = key, ignoreCase = true)
+        it.key.equals(key, true)
     }
 
     /** One top-level property ([key] as written), or the lines before the first one (null key). */
@@ -38,18 +38,18 @@ data class FrontmatterBlocks(
                 .first()
                 .substringAfter(delimiter = KEY_SEPARATOR, missingDelimiterValue = "")
                 .trim()
-                .let { YamlValues.withoutComment(text = it) }
+                .let { YamlValues.withoutComment(it) }
 
         /** The lines under the key's line. */
         val continuation: List<String>
-            get() = lines.drop(n = 1)
+            get() = lines.drop(1)
     }
 
     companion object {
         const val DELIMITER = "---"
         const val KEY_SEPARATOR = ":"
         const val BYTE_ORDER_MARK = "\uFEFF"
-        private val TOP_LEVEL_KEY = Regex(pattern = "^([^\\s#-][^:]*):(\\s|$)")
+        private val TOP_LEVEL_KEY = Regex("^([^\\s#-][^:]*):(\\s|$)")
 
         /**
          * Whether [line] opens or closes a frontmatter block: `---` with nothing after it but spaces, as Obsidian
@@ -67,16 +67,16 @@ data class FrontmatterBlocks(
          */
         fun closingLineOf(lines: List<String>): Int? {
             val isOpened = lines.firstOrNull()?.let {
-                isDelimiter(line = it.removePrefix(prefix = BYTE_ORDER_MARK))
+                isDelimiter(it.removePrefix(BYTE_ORDER_MARK))
             }
 
             if (isOpened != true) return null
 
-            return (1 until lines.size).firstOrNull { isDelimiter(line = lines[it]) }
+            return (1 until lines.size).firstOrNull { isDelimiter(lines[it]) }
         }
 
         /** The byte order mark [header] opens with, or nothing. */
-        fun markOf(header: String): String = if (header.startsWith(prefix = BYTE_ORDER_MARK)) {
+        fun markOf(header: String): String = if (header.startsWith(BYTE_ORDER_MARK)) {
             BYTE_ORDER_MARK
         } else {
             StringPatterns.EMPTY
@@ -84,41 +84,42 @@ data class FrontmatterBlocks(
 
         /** The blocks of [header], or null when the note has no frontmatter. */
         fun of(header: String): FrontmatterBlocks? {
-            val prefix = markOf(header = header)
+            val prefix = markOf(header)
 
             val windows = StringPatterns.WINDOWS_NEW_LINE
 
             val text = header.removePrefix(prefix = prefix).replace(
-                oldValue = windows,
-                newValue = StringPatterns.NEW_LINE
+                windows,
+                StringPatterns.NEW_LINE
             )
 
-            if (!text.startsWith(prefix = DELIMITER)) return null
-            val endsWithLineBreak = text.endsWith(suffix = StringPatterns.NEW_LINE)
+            if (!text.startsWith(DELIMITER)) return null
+            val endsWithLineBreak = text.endsWith(StringPatterns.NEW_LINE)
 
-            val lines = text.removeSuffix(
-                suffix = StringPatterns.NEW_LINE
-            ).split(StringPatterns.NEW_LINE)
+            val lines = text
+                .removeSuffix(
+                    suffix = StringPatterns.NEW_LINE
+                ).split(StringPatterns.NEW_LINE)
 
-            val lineBreak = if (header.contains(other = windows)) {
+            val lineBreak = if (header.contains(windows)) {
                 windows
             } else {
                 StringPatterns.NEW_LINE
             }
 
             return FrontmatterBlocks(
-                blocks = blocksOf(
-                    lines = lines.subList(fromIndex = 1, toIndex = lines.lastIndex)
+                blocksOf(
+                    lines.subList(1, lines.lastIndex)
                 ),
-                prefix = prefix,
-                lineBreak = lineBreak,
-                endsWithLineBreak = endsWithLineBreak
+                prefix,
+                lineBreak,
+                endsWithLineBreak
             )
         }
 
         /** The key [line] starts, or null when it is not a property's first line. */
         fun keyOf(line: String): String? = TOP_LEVEL_KEY
-            .find(input = line)
+            .find(line)
             ?.groupValues
             ?.get(1)
             ?.trim()
@@ -127,17 +128,17 @@ data class FrontmatterBlocks(
             val blocks = mutableListOf<Block>()
 
             lines.forEach { line ->
-                val key = keyOf(line = line)
+                val key = keyOf(line)
                 val last = blocks.lastOrNull()
 
                 if (key == null && last != null) {
-                    blocks[blocks.lastIndex] = last.copy(lines = last.lines + line)
+                    blocks[blocks.lastIndex] = last.copy(last.lines + line)
                 } else {
-                    blocks += Block(lines = listOf(line), key = key)
+                    blocks += Block(listOf(line), key)
                 }
             }
 
-            return blocks.flatMap { withTrailingNotesApart(block = it) }
+            return blocks.flatMap { withTrailingNotesApart(it) }
         }
 
         /**
@@ -148,21 +149,21 @@ data class FrontmatterBlocks(
         private fun withTrailingNotesApart(block: Block): List<Block> {
             if (block.key == null) return listOf(block)
             val isScalar = block.inlineValue in YamlValues.BLOCK_SCALARS
-            val kept = block.lines.dropLastWhile { isNote(line = it, isScalar = isScalar) }
+            val kept = block.lines.dropLastWhile { isNote(it, isScalar) }
             if (kept.size == block.lines.size) return listOf(block)
 
             return listOf(
-                block.copy(lines = kept),
+                block.copy(kept),
                 Block(
-                    lines = block.lines.drop(n = kept.size),
-                    key = null
+                    block.lines.drop(kept.size),
+                    null
                 )
             )
         }
 
         private fun isNote(line: String, isScalar: Boolean): Boolean {
             val text = if (isScalar) line else line.trimStart()
-            val isComment = text.startsWith(prefix = YamlValues.COMMENT_MARK)
+            val isComment = text.startsWith(YamlValues.COMMENT_MARK)
             return text.isEmpty() || isComment
         }
     }

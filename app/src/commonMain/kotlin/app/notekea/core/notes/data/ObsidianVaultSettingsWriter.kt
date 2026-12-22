@@ -22,9 +22,9 @@ class ObsidianVaultSettingsWriter(
         vaultPath: String,
         folder: String
     ): Outcome<Unit, NotesError> = write(
-        vaultPath = vaultPath,
-        fileName = APP_FILE,
-        fields = mapOf(ATTACHMENTS to folder)
+        vaultPath,
+        APP_FILE,
+        mapOf(ATTACHMENTS to folder)
     )
 
     override suspend fun setDailyNotes(
@@ -32,48 +32,48 @@ class ObsidianVaultSettingsWriter(
         folder: String,
         format: String
     ): Outcome<Unit, NotesError> = write(
-        vaultPath = vaultPath,
-        fileName = DAILY_NOTES_FILE,
-        fields = mapOf(FOLDER to folder, FORMAT to format)
+        vaultPath,
+        DAILY_NOTES_FILE,
+        mapOf(FOLDER to folder, FORMAT to format)
     )
 
     override suspend fun setTemplatesFolder(
         vaultPath: String,
         folder: String
     ): Outcome<Unit, NotesError> = write(
-        vaultPath = vaultPath,
-        fileName = TEMPLATES_FILE,
-        fields = mapOf(FOLDER to folder)
+        vaultPath,
+        TEMPLATES_FILE,
+        mapOf(FOLDER to folder)
     )
 
     private suspend fun write(
         vaultPath: String,
         fileName: String,
         fields: Map<String, String>
-    ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
+    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
         val folder: Path = vaultPath.toPath() / SETTINGS_FOLDER
         val file = folder / fileName
 
         try {
-            fileSystem.createDirectories(dir = folder)
+            fileSystem.createDirectories(folder)
 
-            val before = if (fileSystem.exists(path = file)) {
-                fileSystem.read(file = file) { readUtf8() }
+            val before = if (fileSystem.exists(file)) {
+                fileSystem.read(file) { readUtf8() }
             } else {
                 ""
             }
 
-            val after = fields.entries.fold(initial = before) { json, (name, value) ->
-                JsonFields.withText(json = json, name = name, value = value)
+            val after = fields.entries.fold(before) { json, (name, value) ->
+                JsonFields.withText(json, name, value)
             }
 
             // A crash half way never leaves Obsidian a cut file, and a move refused (Windows, while
             // Obsidian reads the file) leaves no `app.json.notekea-tmp` behind.
-            fileSystem.writeWhole(file = file, content = after)
+            fileSystem.writeWhole(file, after)
 
-            Outcome.Success(value = Unit)
+            Outcome.Success(Unit)
         } catch (_: IOException) {
-            Outcome.Failure(error = NotesError.OperationFailed(path = "$SETTINGS_FOLDER/$fileName"))
+            Outcome.Failure(NotesError.OperationFailed("$SETTINGS_FOLDER/$fileName"))
         }
     }
 

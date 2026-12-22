@@ -5,27 +5,28 @@ import kotlin.test.assertEquals
 
 /** "[[Arepas]]" after every line of a recipe written from Arepas alone (the user suite of 2026-12-08). */
 class CitedOnceTest {
-    private val written = """
+    private val written =
+        """
         ### Ingredientes
         * **2 tazas** de harina de maíz [[Arepas]]
         * **1 cucharadita** de sal [[Recipes/Arepas]].
 
         Se trata de [[Arepas]] venezolanas.
-    """.trimIndent()
+        """.trimIndent()
 
     @Test
     fun `a note written from one note cites it once at its end, a link inside a sentence stays`() {
         assertEquals(
-            expected = """
-                ### Ingredientes
-                * **2 tazas** de harina de maíz
-                * **1 cucharadita** de sal.
+            """
+            ### Ingredientes
+            * **2 tazas** de harina de maíz
+            * **1 cucharadita** de sal.
 
-                Se trata de [[Arepas]] venezolanas.
+            Se trata de [[Arepas]] venezolanas.
 
-                [[Arepas]]
+            [[Arepas]]
             """.trimIndent(),
-            actual = CitedOnce.of(text = written, cited = listOf("[[Arepas]]"))
+            CitedOnce.of(written, listOf("[[Arepas]]"))
         )
     }
 
@@ -36,15 +37,16 @@ class CitedOnceTest {
         val cited = listOf(notes, page)
 
         assertEquals(
-            expected = listOf(written, written),
-            actual = cited.map { CitedOnce.of(text = written, cited = it) }
+            listOf(written, written),
+            cited.map { CitedOnce.of(written, it) }
         )
     }
 
     // The review of the fix: a line of the link alone, a label, an embed and code keep what they write.
     @Test
     fun `a link a line needs, an embed and code are left, and a link in another case is cut`() {
-        val text = """
+        val text =
+            """
             - [[Arepas]]
             Source: [[Arepas]]
             ![[Arepas]]
@@ -52,13 +54,13 @@ class CitedOnceTest {
             val note = "x" [[Arepas]]
             ```
             Corn flour and water [[arepas]]
-        """.trimIndent()
+            """.trimIndent()
 
-        val kept = text.replace(oldValue = " [[arepas]]", newValue = "")
+        val kept = text.replace(" [[arepas]]", "")
 
         assertEquals(
-            expected = "$kept\n\n[[Arepas]]",
-            actual = CitedOnce.of(text = text, cited = listOf("[[Arepas]]"))
+            "$kept\n\n[[Arepas]]",
+            CitedOnce.of(text, listOf("[[Arepas]]"))
         )
     }
 }

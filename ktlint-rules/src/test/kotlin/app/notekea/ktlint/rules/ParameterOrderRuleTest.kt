@@ -17,9 +17,9 @@ class ParameterOrderRuleTest {
             """.trimIndent()
 
         assertThatCode(code).hasLintViolationWithoutAutoCorrect(
-            line = 3,
-            col = 5,
-            detail = ERROR_MESSAGE
+            3,
+            5,
+            ERROR_MESSAGE
         )
     }
 
@@ -34,9 +34,9 @@ class ParameterOrderRuleTest {
             """.trimIndent()
 
         assertThatCode(code).hasLintViolationWithoutAutoCorrect(
-            line = 3,
-            col = 5,
-            detail = ERROR_MESSAGE
+            3,
+            5,
+            ERROR_MESSAGE
         )
     }
 
@@ -52,9 +52,9 @@ class ParameterOrderRuleTest {
             """.trimIndent()
 
         assertThatCode(code).hasLintViolationWithoutAutoCorrect(
-            line = 4,
-            col = 5,
-            detail = ERROR_MESSAGE
+            4,
+            5,
+            ERROR_MESSAGE
         )
     }
 

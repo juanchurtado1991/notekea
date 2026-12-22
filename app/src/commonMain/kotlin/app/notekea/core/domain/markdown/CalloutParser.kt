@@ -7,7 +7,7 @@ package app.notekea.core.domain.markdown
  */
 class CalloutParser {
     fun header(line: String): CalloutHeader? {
-        val match = HEADER.matchEntire(input = line.trim()) ?: return null
+        val match = HEADER.matchEntire(line.trim()) ?: return null
         val type = match.groupValues[TYPE_GROUP]
 
         val fold = when (match.groupValues[FOLD_GROUP]) {
@@ -21,9 +21,9 @@ class CalloutParser {
         }
 
         return CalloutHeader(
-            kind = CalloutKind.of(type = type),
-            title = title,
-            fold = fold
+            CalloutKind.of(type),
+            title,
+            fold
         )
     }
 
@@ -34,7 +34,7 @@ class CalloutParser {
         private const val TITLE_GROUP = 3
         private const val TYPE_GROUP = 1
         private val HEADER = Regex(
-            pattern = "\\[!(${MarkdownSyntax.CALLOUT_TYPE_PATTERN})]([+-]?)(?:\\s+(.*))?"
+            "\\[!(${MarkdownSyntax.CALLOUT_TYPE_PATTERN})]([+-]?)(?:\\s+(.*))?"
         )
     }
 }

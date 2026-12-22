@@ -34,9 +34,9 @@ object OverviewPrompt {
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
-    private val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
+    private val DATED = Regex("\\d{4}-\\d{2}-\\d{2}")
     private val DROPPED = Regex(
-        pattern = "${MarkdownPatterns.COMMENT.pattern}|<%.*?%>|<[^>\\n]+>|" +
+        "${MarkdownPatterns.COMMENT.pattern}|<%.*?%>|<[^>\\n]+>|" +
             "${MarkdownPatterns.WIKI_EMBED.pattern}|" +
             MarkdownPatterns.MARKDOWN_EMBED.pattern
     )
@@ -54,7 +54,7 @@ object OverviewPrompt {
         found: List<String> = emptyList()
     ): List<ChatMessage> {
         val map = if (kinds.any { it != OverviewKind.BETTER }) {
-            "Vault:\n${mapOf(notes = notes, texts = texts)}"
+            "Vault:\n${mapOf(notes, texts)}"
         } else {
             null
         }
@@ -62,20 +62,20 @@ object OverviewPrompt {
         val mended = if (OverviewKind.BETTER in kinds) {
             found
                 .ifEmpty { listOf("nothing") }
-                .joinToString(separator = "\n", prefix = "$FOUND\n") { "- $it" }
+                .joinToString("\n", "$FOUND\n") { "- $it" }
         } else {
             null
         }
 
-        val given = listOfNotNull(map, mended).joinToString(separator = "\n\n")
-        val instructions = kinds.joinToString(separator = "\n\n") { it.instructions }
+        val given = listOfNotNull(map, mended).joinToString("\n\n")
+        val instructions = kinds.joinToString("\n\n") { it.instructions }
 
         return listOf(
             ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = "$ASSISTANT $instructions $LANGUAGE\n\n$given"
+                ChatRole.SYSTEM,
+                "$ASSISTANT $instructions $LANGUAGE\n\n$given"
             ),
-            ChatMessage(role = ChatRole.USER, text = question)
+            ChatMessage(ChatRole.USER, question)
         )
     }
 
@@ -83,7 +83,7 @@ object OverviewPrompt {
     fun saidNotes(notes: Collection<NoteEntry>): List<NoteEntry> = notes
         .groupBy { it.file.path.parent }
         .values
-        .filterNot { isDated(notes = it) }
+        .filterNot { isDated(it) }
         .flatten()
 
     /** The vault as the model reads it: a line per folder, the root's notes, the tags; each note's [texts] begun. */
@@ -94,12 +94,14 @@ object OverviewPrompt {
             it.file.path.isMarkdown || it.file.path.isChart
         }
 
-        return mapOfWritten(notes = written, texts = texts)
+        return mapOfWritten(written, texts)
     }
 
     private fun mapOfWritten(notes: List<NoteEntry>, texts: Map<RelativePath, String>): String {
         val byFolder = notes.groupBy {
-            it.file.path.parent?.takeUnless { folder -> folder.isRoot }?.value
+            it.file.path.parent
+                ?.takeUnless { folder -> folder.isRoot }
+                ?.value
         }
 
         val folders = byFolder
@@ -107,17 +109,16 @@ object OverviewPrompt {
             .entries
             .sortedByDescending { it.value.size }
             .take(n = MAX_FOLDERS)
-            .map { (folder, inIt) -> folderOf(title = "$folder", notes = inIt, texts = texts) }
+            .map { (folder, inIt) -> folderOf("$folder", inIt, texts) }
 
         val root = byFolder[null]?.let {
-            folderOf(title = "At the root", notes = it, texts = texts)
+            folderOf("At the root", it, texts)
         }
 
         val tags = notes
             .flatMap {
                 it.metadata.tags + it.metadata.textTags
-            }
-            .groupingBy { it }
+            }.groupingBy { it }
             .eachCount()
             .entries
             .sortedByDescending { it.value }
@@ -136,19 +137,18 @@ object OverviewPrompt {
                 if (keys.isEmpty()) return@mapNotNull null
 
                 val said = NoteProperties.of(note = note).filter { line ->
-                    keys.any { line.startsWith(prefix = "${it.key}:") }
+                    keys.any { line.startsWith("${it.key}:") }
                 }
 
                 "${note.file.path.nameWithoutExtension} (${said.joinToString()})"
-            }
-            .take(n = NAMES_PER_FOLDER)
+            }.take(n = NAMES_PER_FOLDER)
             .joinToString(separator = "; ")
             .takeIf { it.isNotEmpty() }
             ?.let { "Marked: $it" }
 
         val lines = listOf("${notes.size} notes.") + folders + listOfNotNull(root, tags, marked)
 
-        return lines.joinToString(separator = "\n")
+        return lines.joinToString("\n")
     }
 
     // A note's properties but its tags, beside its name: what is written only in them (a launch's date, a project on
@@ -156,9 +156,8 @@ object OverviewPrompt {
     private fun propertiesOf(note: NoteEntry): String = NoteProperties
         .of(note = note)
         .filterNot { line ->
-            line.startsWith(prefix = "tags:") || line.startsWith(prefix = "aliases:")
-        }
-        .sortedByDescending { it.startsWith(prefix = "due:", ignoreCase = true) }
+            line.startsWith("tags:") || line.startsWith("aliases:")
+        }.sortedByDescending { it.startsWith("due:", true) }
         .takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "; ", prefix = " (", postfix = ")")
         .orEmpty()
@@ -172,14 +171,14 @@ object OverviewPrompt {
     ): String {
         // The folder's line names its notes as before, so a layout still sees where each note is: with the names only
         // under it, notes were moved to the folder they were in.
-        val folder = "- $title (${notes.size}): ${namesOf(notes = notes)}"
-        val isNamed = texts.isEmpty() || isDated(notes = notes)
+        val folder = "- $title (${notes.size}): ${namesOf(notes)}"
+        val isNamed = texts.isEmpty() || isDated(notes)
         if (isNamed) return folder
 
         // Each note's words fewer as the notes are more, so the map fits a small model's window.
         val length = (SAID_IN_ALL / texts.size).coerceIn(
-            minimumValue = SHORTEST_SAID,
-            maximumValue = SAID_LENGTH
+            SHORTEST_SAID,
+            SAID_LENGTH
         )
 
         val said = notes
@@ -187,12 +186,12 @@ object OverviewPrompt {
             .map { note ->
                 val name = note.file.path.nameWithoutExtension
                 val text = texts[note.file.path].orEmpty()
-                val words = saidOf(text = text, length = length)
-                val named = name + propertiesOf(note = note)
+                val words = saidOf(text, length)
+                val named = name + propertiesOf(note)
                 if (words.isEmpty()) "  - $named" else "  - $named: $words"
             }
 
-        return (listOf(folder) + said).joinToString(separator = "\n")
+        return (listOf(folder) + said).joinToString("\n")
     }
 
     // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
@@ -202,22 +201,22 @@ object OverviewPrompt {
 
         val prose = text
             .lines()
-            .filterNot { fences.read(text = it) }
-            .joinToString(separator = "\n")
+            .filterNot { fences.read(it) }
+            .joinToString("\n")
 
         // An autolink is its address, as the reading shows it, and no HTML tag dropped.
-        val linked = WebAddress.BRACKETED_ANY.replace(input = prose, replacement = "$1")
+        val linked = WebAddress.BRACKETED_ANY.replace(prose, "$1")
 
         val words = DROPPED
             .replace(input = linked, replacement = "\n")
             .lineSequence()
             .map(::unmarked)
-            .filter { line -> isSaid(line = line) }
+            .filter { line -> isSaid(line) }
             .take(n = MOST_LINES)
-            .map { line -> TableRow.cellsJoined(line = line, separator = ", ") }
+            .map { line -> TableRow.cellsJoined(line, ", ") }
             .joinToString(separator = " ")
             .let(MarkdownPatterns::withLinksShown)
-            .replace(regex = EMPHASIS, replacement = "")
+            .replace(EMPHASIS, "")
 
         if (words.length <= length) return words
         return words.take(n = length).substringBeforeLast(delimiter = ' ') + "…"
@@ -225,17 +224,16 @@ object OverviewPrompt {
 
     // [line] past its quote marks, a callout's header and a list's marker; a task's box and a heading's marks stay.
     private fun unmarked(line: String): String {
-        val marks = LineMarks.of(line = line)
+        val marks = LineMarks.of(line)
         val start = if (marks.isListItem) marks.boxStart else marks.blockStart
-        return line.substring(startIndex = start).trim()
+        return line.substring(start).trim()
     }
 
     // A line that says something: not blank, not a heading or a tag, not a table's rule.
     private fun isSaid(line: String): Boolean {
-        val isRule =
-            TableRow.isDelimiterRow(line = line) || MarkdownSyntax.RULE_LINE.matches(input = line)
+        val isRule = TableRow.isDelimiterRow(line) || MarkdownSyntax.RULE_LINE.matches(line)
 
-        val isMark = LineMarks.of(line = line).isHeadingOrTag || isRule
+        val isMark = LineMarks.of(line).isHeadingOrTag || isRule
         return line.isNotBlank() && !isMark
     }
 
@@ -243,7 +241,7 @@ object OverviewPrompt {
     // few names reads as "October 2026".
     private fun namesOf(notes: List<NoteEntry>): String {
         val names = notes.map { it.file.path.nameWithoutExtension }.sorted()
-        if (isDated(notes = notes)) return "dated ${names.first()} to ${names.last()}"
+        if (isDated(notes)) return "dated ${names.first()} to ${names.last()}"
         val more = names.size - NAMES_PER_FOLDER
         val rest = if (more > 0) " and $more more" else ""
         return names.take(n = NAMES_PER_FOLDER).joinToString() + rest
@@ -251,5 +249,5 @@ object OverviewPrompt {
 
     // A folder of daily notes: two or more, each named by its date.
     private fun isDated(notes: List<NoteEntry>): Boolean =
-        notes.size > 1 && notes.all { DATED.matches(input = it.file.path.nameWithoutExtension) }
+        notes.size > 1 && notes.all { DATED.matches(it.file.path.nameWithoutExtension) }
 }

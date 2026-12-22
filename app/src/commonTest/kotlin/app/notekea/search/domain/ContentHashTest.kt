@@ -11,18 +11,18 @@ class ContentHashTest {
         val text = "# Arepas\nCorn dough."
 
         assertEquals(
-            expected = ContentHash.of(text = text),
-            actual = ContentHash.of(text = "# Arepas\nCorn dough.")
+            ContentHash.of(text),
+            ContentHash.of("# Arepas\nCorn dough.")
         )
 
         assertNotEquals(
-            illegal = ContentHash.of(text = text),
-            actual = ContentHash.of(text = "# Arepas\nCorn dougH.")
+            ContentHash.of(text),
+            ContentHash.of("# Arepas\nCorn dougH.")
         )
 
         assertNotEquals(
-            illegal = ContentHash.of(text = ""),
-            actual = ContentHash.of(text = " ")
+            ContentHash.of(""),
+            ContentHash.of(" ")
         )
     }
 }

@@ -6,35 +6,35 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindTranslatorChanges {
     val all = listOf(
         change(
-            task = "add a task to the leaflet job: ask Tom about the dosage table",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_task", "propose"),
-            holds = listOf("leaflet", "dosage table")
+            "add a task to the leaflet job: ask Tom about the dosage table",
+            Kind.DOCUMENT,
+            listOf("search", "add_task", "propose"),
+            listOf("leaflet", "dosage table")
         ),
         change(
-            task = "set the status of the wine labels job to delivered",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "set_property", "propose"),
-            holds = listOf("wine labels", "delivered")
+            "set the status of the wine labels job to delivered",
+            Kind.DOCUMENT,
+            listOf("search", "set_property", "propose"),
+            listOf("wine labels", "delivered")
         ),
         change(
-            task = "tag the Northlight NDA note #legal",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "add_tag", "propose"),
-            holds = listOf("NDA Northlight", "legal")
+            "tag the Northlight NDA note #legal",
+            Kind.DOCUMENT,
+            listOf("search", "add_tag", "propose"),
+            listOf("NDA Northlight", "legal")
         ),
         change(
-            task = "add to yesterday's journal: called Rita about the label sizes",
-            kind = Kind.DOCUMENT,
-            tools = listOf("date", "search", "append", "propose"),
-            holds = listOf("2026-11-10", "label sizes")
+            "add to yesterday's journal: called Rita about the label sizes",
+            Kind.DOCUMENT,
+            listOf("date", "search", "append", "propose"),
+            listOf("2026-11-10", "label sizes")
         ),
         change(
-            task = "write a note called Overdue invoices listing each overdue one " +
+            "write a note called Overdue invoices listing each overdue one " +
                 "with client and amount",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "write_note", "propose"),
-            holds = listOf(
+            Kind.DOCUMENT,
+            listOf("search", "read", "write_note", "propose"),
+            listOf(
                 "Overdue invoices",
                 "INV-2026-036",
                 "INV-2026-039",
@@ -46,28 +46,28 @@ internal object BlindTranslatorChanges {
             lacks = listOf("INV-2026-041", "INV-2026-042", "INV-2026-043")
         ),
         change(
-            task = "move the 2026-10-28 journal note into a new Archive folder",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "create_folder", "move", "propose"),
-            holds = listOf("2026-10-28", "Archive")
+            "move the 2026-10-28 journal note into a new Archive folder",
+            Kind.DOCUMENT,
+            listOf("search", "create_folder", "move", "propose"),
+            listOf("2026-10-28", "Archive")
         ),
         change(
-            task = "rename the Software UI EN-PT glossary to UI strings EN-PT",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "rename", "propose"),
-            holds = listOf("Software UI EN-PT", "UI strings EN-PT")
+            "rename the Software UI EN-PT glossary to UI strings EN-PT",
+            Kind.DOCUMENT,
+            listOf("search", "rename", "propose"),
+            listOf("Software UI EN-PT", "UI strings EN-PT")
         ),
         change(
-            task = "change the due date of INV-2026-043 to 2026-12-20",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "edit_note", "propose"),
-            holds = listOf("INV-2026-043", "2026-12-20")
+            "change the due date of INV-2026-043 to 2026-12-20",
+            Kind.DOCUMENT,
+            listOf("search", "read", "edit_note", "propose"),
+            listOf("INV-2026-043", "2026-12-20")
         ),
         change(
-            task = "tag every client with an overdue invoice #chase",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "add_tag", "propose"),
-            holds = listOf(
+            "tag every client with an overdue invoice #chase",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "add_tag", "propose"),
+            listOf(
                 "Verba Global",
                 "Northlight Localization",
                 "Verba Translations",
@@ -76,22 +76,22 @@ internal object BlindTranslatorChanges {
             lacks = listOf("Okafor Studio", "Quinta do Vale Azul")
         ),
         change(
-            task = "set priority: high on every job due before 2026-11-21",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "set_property", "propose"),
-            holds = listOf("Patient leaflet", "UI strings", "high"),
+            "set priority: high on every job due before 2026-11-21",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "set_property", "propose"),
+            listOf("Patient leaflet", "UI strings", "high"),
             lacks = listOf("wine labels", "game dialogue", "museum brochure")
         ),
         change(
-            task = "link the leaflet job to the pharma glossary",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "search", "link", "propose"),
-            holds = listOf("Pharma EN-PT", "leaflet")
+            "link the leaflet job to the pharma glossary",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "search", "link", "propose"),
+            listOf("Pharma EN-PT", "leaflet")
         ),
         change(
-            task = "make a Rates summary note with every client's per-word rate",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf(
+            "make a Rates summary note with every client's per-word rate",
+            Kind.SEVERAL_NOTES,
+            listOf(
                 "search",
                 "read",
                 "read",
@@ -101,7 +101,7 @@ internal object BlindTranslatorChanges {
                 "write_note",
                 "propose"
             ),
-            holds = listOf("Rates summary", "0.09", "0.11", "0.10", "0.14", "0.12")
+            listOf("Rates summary", "0.09", "0.11", "0.10", "0.14", "0.12")
         )
     )
 }

@@ -13,25 +13,25 @@ class RequestOverTest {
     @Test
     fun `a change made leaves the request open, a note shown ends it`() {
         val moved = ChatAction(
-            status = ActionStatus.DONE,
+            ActionStatus.DONE,
             steps = listOf(
-                ActionStep(kind = ActionKind.MOVE, notes = listOf(DUNE), target = FAVOURITES)
+                ActionStep(ActionKind.MOVE, listOf(DUNE), target = FAVOURITES)
             )
         )
 
         val opened = ChatAction(
-            status = ActionStatus.DONE,
-            shown = listOf(ActionStep(kind = ActionKind.OPEN_NOTE, notes = listOf(DUNE)))
+            ActionStatus.DONE,
+            shown = listOf(ActionStep(ActionKind.OPEN_NOTE, listOf(DUNE)))
         )
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = listOf(moved.isOver, opened.isOver)
+            listOf(false, true),
+            listOf(moved.isOver, opened.isOver)
         )
     }
 
     private companion object {
-        val DUNE = RelativePath(value = "Books/Dune.md")
-        val FAVOURITES = RelativePath(value = "Books/favoritos")
+        val DUNE = RelativePath("Books/Dune.md")
+        val FAVOURITES = RelativePath("Books/favoritos")
     }
 }

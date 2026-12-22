@@ -86,57 +86,57 @@ fun TasksContent(
     onIntent: (TasksIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        TasksBar(view = state.view, list = state.list, onIntent = onIntent)
+    Column(modifier.fillMaxSize()) {
+        TasksBar(state.view, state.list, onIntent)
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        if (state.isWriteFailed) WriteFailed(onIntent = onIntent)
+        if (state.isWriteFailed) WriteFailed(onIntent)
 
         when {
             state.isLoading -> {
-                Spacer(modifier = Modifier.weight(weight = 1f))
+                Spacer(Modifier.weight(1f))
             }
 
             state.list.groups.isEmpty() -> {
-                EmptyTasks(modifier = Modifier.weight(weight = 1f))
+                EmptyTasks(Modifier.weight(1f))
             }
 
             else -> {
                 TaskGroups(
-                    list = state.list,
-                    onIntent = onIntent,
-                    modifier = Modifier.weight(weight = 1f)
+                    state.list,
+                    onIntent,
+                    Modifier.weight(1f)
                 )
             }
         }
 
-        if (!state.isLoading) TasksFoot(list = state.list)
+        if (!state.isLoading) TasksFoot(state.list)
     }
 }
 
 @Composable
 private fun WriteFailed(onIntent: (TasksIntent) -> Unit) {
     NotekeaNotice(
-        message = stringResource(resource = Res.string.tasks_write_failed),
-        icon = NotekeaIcons.CalloutWarning,
-        dismissLabel = stringResource(resource = Res.string.tasks_notice_dismiss),
-        onDismiss = { onIntent(TasksIntent.OnNoticeDismiss) },
-        modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS)
+        stringResource(Res.string.tasks_write_failed),
+        NotekeaIcons.CalloutWarning,
+        stringResource(Res.string.tasks_notice_dismiss),
+        { onIntent(TasksIntent.OnNoticeDismiss) },
+        Modifier.fillMaxWidth().padding(NotekeaDimensions.SpacingS)
     )
 }
 
 @Composable
 private fun TasksBar(view: TaskView, list: TaskList, onIntent: (TasksIntent) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(
-            horizontal = NotekeaDimensions.SpacingM,
-            vertical = NotekeaDimensions.SpacingXs
+        Modifier.fillMaxWidth().padding(
+            NotekeaDimensions.SpacingM,
+            NotekeaDimensions.SpacingXs
         ),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        verticalAlignment = Alignment.CenterVertically
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS),
+        Alignment.CenterVertically
     ) {
         NotekeaSegmentedControl(
-            segments = listOf(
+            listOf(
                 NotekeaSegment(
                     icon = NotekeaIcons.Note,
                     label = stringResource(Res.string.tasks_by_note)
@@ -146,15 +146,15 @@ private fun TasksBar(view: TaskView, list: TaskList, onIntent: (TasksIntent) -> 
                     label = stringResource(Res.string.tasks_by_date)
                 )
             ),
-            selectedIndex = view.grouping.ordinal,
-            onSelect = {
-                onIntent(TasksIntent.OnGroupingChange(grouping = TaskGrouping.entries[it]))
+            view.grouping.ordinal,
+            {
+                onIntent(TasksIntent.OnGroupingChange(TaskGrouping.entries[it]))
             }
         )
 
-        Spacer(modifier = Modifier.weight(weight = 1f))
+        Spacer(Modifier.weight(1f))
 
-        LimitMenus(view = view, list = list, onIntent = onIntent)
+        LimitMenus(view, list, onIntent)
 
         val doneLabel = if (view.showsDone) {
             Res.string.tasks_hide_done
@@ -163,9 +163,9 @@ private fun TasksBar(view: TaskView, list: TaskList, onIntent: (TasksIntent) -> 
         }
 
         NotekeaToolButton(
-            icon = NotekeaIcons.TasksShowDone,
-            text = stringResource(resource = doneLabel),
-            onClick = { onIntent(TasksIntent.OnShowDoneToggle) }
+            NotekeaIcons.TasksShowDone,
+            stringResource(doneLabel),
+            { onIntent(TasksIntent.OnShowDoneToggle) }
         )
     }
 }
@@ -173,24 +173,24 @@ private fun TasksBar(view: TaskView, list: TaskList, onIntent: (TasksIntent) -> 
 @Composable
 private fun LimitMenus(view: TaskView, list: TaskList, onIntent: (TasksIntent) -> Unit) {
     NotekeaToolMenu(
-        icon = NotekeaIcons.Folder,
-        text = view.folder ?: stringResource(resource = Res.string.tasks_filter_folder),
-        sections = limitSections(
-            all = stringResource(resource = Res.string.tasks_all_folders),
-            values = list.folders,
-            chosen = view.folder,
-            onChoose = { onIntent(TasksIntent.OnFolderChange(folder = it)) }
+        NotekeaIcons.Folder,
+        view.folder ?: stringResource(Res.string.tasks_filter_folder),
+        limitSections(
+            stringResource(Res.string.tasks_all_folders),
+            list.folders,
+            view.folder,
+            { onIntent(TasksIntent.OnFolderChange(it)) }
         )
     )
 
     NotekeaToolMenu(
-        icon = NotekeaIcons.Tag,
-        text = view.tag ?: stringResource(resource = Res.string.tasks_filter_tag),
-        sections = limitSections(
-            all = stringResource(resource = Res.string.tasks_all_tags),
-            values = list.tags,
-            chosen = view.tag,
-            onChoose = { onIntent(TasksIntent.OnTagChange(tag = it)) }
+        NotekeaIcons.Tag,
+        view.tag ?: stringResource(Res.string.tasks_filter_tag),
+        limitSections(
+            stringResource(Res.string.tasks_all_tags),
+            list.tags,
+            view.tag,
+            { onIntent(TasksIntent.OnTagChange(it)) }
         )
     )
 }
@@ -204,15 +204,15 @@ private fun limitSections(
 ): List<List<NotekeaMenuItem>> = listOf(
     listOf(
         NotekeaMenuItem(
-            label = all,
-            onClick = { onChoose(null) },
+            all,
+            { onChoose(null) },
             isChecked = chosen == null
         )
     ),
     values.map {
         NotekeaMenuItem(
-            label = it,
-            onClick = { onChoose(it) },
+            it,
+            { onChoose(it) },
             isChecked = it == chosen
         )
     }
@@ -221,12 +221,12 @@ private fun limitSections(
 @Composable
 private fun EmptyTasks(modifier: Modifier) {
     Box(
-        modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
+        modifier.fillMaxWidth(),
+        Alignment.Center
     ) {
         EmptyState(
-            title = stringResource(resource = Res.string.tasks_empty_title),
-            message = stringResource(resource = Res.string.tasks_empty_message)
+            stringResource(Res.string.tasks_empty_title),
+            stringResource(Res.string.tasks_empty_message)
         )
     }
 }
@@ -235,38 +235,38 @@ private fun EmptyTasks(modifier: Modifier) {
 private fun TaskGroups(list: TaskList, onIntent: (TasksIntent) -> Unit, modifier: Modifier) {
     val scroll = rememberLazyListState()
 
-    NotekeaLazyScrollArea(state = scroll, modifier = modifier) {
+    NotekeaLazyScrollArea(scroll, modifier) {
         LazyColumn(
             state = scroll,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                horizontal = NotekeaDimensions.SpacingXl,
-                vertical = NotekeaDimensions.SpacingS
+                NotekeaDimensions.SpacingXl,
+                NotekeaDimensions.SpacingS
             ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             list.groups.forEachIndexed { groupIndex, group ->
-                item(key = keyOf(group = group), contentType = HEAD) {
+                item(keyOf(group), HEAD) {
                     TaskGroupHead(
-                        group = group,
-                        isFirst = groupIndex == 0,
-                        modifier = Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp)
+                        group,
+                        groupIndex == 0,
+                        Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp)
                     )
                 }
 
                 itemsIndexed(
-                    items = group.rows,
-                    key = { _, row ->
+                    group.rows,
+                    { _, row ->
                         row.path.value + row.task.stateIndex
                     },
-                    contentType = { _, _ -> ROW }
+                    { _, _ -> ROW }
                 ) { index, row ->
                     TaskGroupRow(
-                        row = row,
-                        isInNote = group is TaskGroup.OfNote,
-                        isLast = index == group.rows.lastIndex,
-                        onIntent = onIntent,
-                        modifier = Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp)
+                        row,
+                        group is TaskGroup.OfNote,
+                        index == group.rows.lastIndex,
+                        onIntent,
+                        Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp)
                     )
                 }
             }
@@ -284,8 +284,8 @@ private fun TasksFoot(list: TaskList) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     Text(
-        text = stringResource(resource = Res.string.tasks_count, list.open, list.total),
-        modifier = Modifier.fillMaxWidth().padding(vertical = NotekeaDimensions.SpacingXs),
+        stringResource(resource = Res.string.tasks_count, list.open, list.total),
+        Modifier.fillMaxWidth().padding(vertical = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center
@@ -295,5 +295,5 @@ private fun TasksFoot(list: TaskList) {
 @Preview
 @Composable
 private fun TasksContentPreview() {
-    NotekeaPreviewThemes { TasksContent(state = TasksPreviewData.state, onIntent = {}) }
+    NotekeaPreviewThemes { TasksContent(TasksPreviewData.state, {}) }
 }

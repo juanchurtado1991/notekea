@@ -39,27 +39,27 @@ private const val LIST_MAX_HEIGHT_DP = 240
 @Composable
 fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
     NotekeaFormDialog(
-        title = stringResource(resource = Res.string.sync_large_title),
-        onDismiss = onDismiss,
-        modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = stringResource(resource = Res.string.sync_large_explain)
+        stringResource(Res.string.sync_large_title),
+        onDismiss,
+        Modifier.width(DIALOG_WIDTH_DP.dp),
+        stringResource(Res.string.sync_large_explain)
     ) {
         Column(
-            modifier = Modifier
+            Modifier
                 .heightIn(max = LIST_MAX_HEIGHT_DP.dp)
-                .verticalScroll(state = rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                .verticalScroll(rememberScrollState()),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
         ) {
-            files.forEach { Text(text = it.value, style = MaterialTheme.typography.bodyMedium) }
+            files.forEach { Text(it.value, style = MaterialTheme.typography.bodyMedium) }
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End
+            Modifier.fillMaxWidth(),
+            Arrangement.End
         ) {
             NotekeaButton(
-                text = stringResource(resource = Res.string.sync_large_ok),
-                onClick = onDismiss
+                stringResource(Res.string.sync_large_ok),
+                onDismiss
             )
         }
     }
@@ -70,8 +70,8 @@ fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
 private fun LargeFilesDialogPreview() {
     NotekeaPreviewThemes {
         LargeFilesDialog(
-            files = listOf(RelativePath(value = "Videos/Lisbon trip.mp4")),
-            onDismiss = {}
+            listOf(RelativePath("Videos/Lisbon trip.mp4")),
+            {}
         )
     }
 }

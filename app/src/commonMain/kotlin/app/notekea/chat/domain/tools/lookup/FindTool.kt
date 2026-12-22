@@ -12,7 +12,7 @@ import app.notekea.chat.domain.tools.ToolResult
 
 /** The notes chosen by the values of their properties, asked for in plain words (3.8). */
 class FindTool(actionRunner: ActionRunner) : ChatTool {
-    private val foundRows = FoundRows(actionRunner = actionRunner)
+    private val foundRows = FoundRows(actionRunner)
 
     override val name = NAME
 
@@ -21,20 +21,20 @@ class FindTool(actionRunner: ActionRunner) : ChatTool {
             "lists it (\"books rated 4\", \"books with finished true\"); never another property in " +
             "its place."
 
-    override val arguments = listOf(ToolArgument(name = QUERY))
+    override val arguments = listOf(ToolArgument(QUERY))
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(name = QUERY)
+    ): String = call.text(QUERY)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = foundRows.of(
-        step = ActionStep(
-            kind = ActionKind.FIND_NOTES,
+        ActionStep(
+            ActionKind.FIND_NOTES,
             request = call.arguments[QUERY]
         ),
-        context = context
+        context
     )
 
     companion object {

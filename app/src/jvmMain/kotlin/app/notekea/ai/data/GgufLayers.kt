@@ -19,7 +19,7 @@ internal object GgufLayers {
 
     fun of(path: String): Int? = try {
         DataInputStream(File(path).inputStream().buffered()).use { reader ->
-            countOf(reader = LittleEndian(reader))
+            countOf(LittleEndian(reader))
         }
     } catch (_: IOException) {
         null
@@ -31,14 +31,14 @@ internal object GgufLayers {
         if (reader.int() != MAGIC) return null
         reader.int() // version
         reader.long() // tensors
-        val keys = reader.long().coerceAtMost(maximumValue = MOST_KEYS.toLong())
+        val keys = reader.long().coerceAtMost(MOST_KEYS.toLong())
 
-        repeat(times = keys.toInt()) {
+        repeat(keys.toInt()) {
             val key = reader.text()
             val type = reader.int()
-            val isBlockCount = key.endsWith(suffix = BLOCK_COUNT) && type == UINT32
+            val isBlockCount = key.endsWith(BLOCK_COUNT) && type == UINT32
             if (isBlockCount) return reader.int()
-            reader.skip(type = type)
+            reader.skip(type)
         }
 
         return null
@@ -57,18 +57,18 @@ internal object GgufLayers {
 
     private class LittleEndian(private val input: DataInputStream) {
         fun int(): Int = ByteBuffer
-            .wrap(bytes(n = 4))
+            .wrap(bytes(4))
             .order(ByteOrder.LITTLE_ENDIAN)
             .int
 
         fun long(): Long = ByteBuffer
-            .wrap(bytes(n = 8))
+            .wrap(bytes(8))
             .order(ByteOrder.LITTLE_ENDIAN)
             .long
 
         fun text(): String {
-            val length = lengthOf(most = MOST_TEXT_BYTES.toLong())
-            return bytes(n = length.toInt()).decodeToString()
+            val length = lengthOf(MOST_TEXT_BYTES.toLong())
+            return bytes(length.toInt()).decodeToString()
         }
 
         // A length the header writes, refused when a broken file makes it negative or too large to read.
@@ -84,7 +84,7 @@ internal object GgufLayers {
 
                 ARRAY -> {
                     val itemType = int()
-                    repeat(times = long().toInt()) { skip(type = itemType) }
+                    repeat(long().toInt()) { skip(itemType) }
                 }
 
                 else -> {

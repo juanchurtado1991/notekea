@@ -26,14 +26,14 @@ private const val PREVIEW_WIDTH_DP = 240
 @Composable
 fun NotekeaLoadingLine(label: String, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .height(height = HEIGHT_DP.dp)
             .semantics { contentDescription = label },
-        color = MaterialTheme.colorScheme.primary,
-        trackColor = Color.Transparent,
-        strokeCap = StrokeCap.Butt,
-        gapSize = 0.dp
+        MaterialTheme.colorScheme.primary,
+        Color.Transparent,
+        StrokeCap.Butt,
+        0.dp
     )
 }
 
@@ -42,8 +42,8 @@ fun NotekeaLoadingLine(label: String, modifier: Modifier = Modifier) {
 private fun NotekeaLoadingLinePreview() {
     NotekeaPreviewThemes {
         NotekeaLoadingLine(
-            label = PREVIEW_LABEL,
-            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+            PREVIEW_LABEL,
+            Modifier.width(PREVIEW_WIDTH_DP.dp)
         )
     }
 }

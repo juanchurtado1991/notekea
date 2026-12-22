@@ -27,10 +27,10 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             val result = actionRunner.find(context.vaultPath, step, context.looked)
         ) {
             is Outcome.Success -> result.value
-            is Outcome.Failure -> return ToolResult(forModel = failedOf(step, result.error))
+            is Outcome.Failure -> return ToolResult(failedOf(step, result.error))
         }
 
-        val kept = found.rows.filter(predicate = keep)
+        val kept = found.rows.filter(keep)
 
         val isWidened =
             kept.isEmpty() &&
@@ -54,15 +54,15 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                 .orEmpty()
 
             return ToolResult(
-                forModel = "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby"
+                "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby"
             )
         }
 
         val lines = rows
             .take(n = ROWS)
-            .joinToString(separator = "\n") {
-                "- \"${it.note.bare()}\" ${cellsOf(row = it.cells)}" +
-                    whenOf(row = it)
+            .joinToString("\n") {
+                "- \"${it.note.bare()}\" ${cellsOf(it.cells)}" +
+                    whenOf(it)
             }
 
         // Said, so 30 rows are not taken for all of them.
@@ -79,7 +79,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             .orEmpty()
 
         return ToolResult(
-            forModel = "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more$outside"
+            "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more$outside"
         )
     }
 
@@ -108,7 +108,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
     private fun whenOf(row: FoundRow): String {
         val parts = listOfNotNull(
             row.due,
-            row.date?.let { "due ${DatePhrases.written(date = it)}" }
+            row.date?.let { "due ${DatePhrases.written(it)}" }
         )
 
         return if (parts.isEmpty()) "" else " (${parts.joinToString()})"
@@ -116,7 +116,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
 
     private fun cellsOf(row: List<String>): String = row
         .filter { it.isNotBlank() }
-        .joinToString(separator = " · ")
+        .joinToString(" · ")
 
     companion object {
         private const val ROWS = 30

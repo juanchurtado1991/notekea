@@ -13,13 +13,14 @@ internal object ProbeMemory {
         while (chat.state.value.isCompacting) {
             val isLate = System.nanoTime() - start >= limit
             if (isLate) break
-            delay(timeMillis = SETTLE_MILLIS)
+            delay(SETTLE_MILLIS)
         }
 
         val state = chat.state.value
         val waited = (System.nanoTime() - start) / NANOS_PER_SECOND
 
-        return "memory: ${(state.contextUsage * PERCENT).toInt()} %, compacting: ${state.isCompacting}, waited $waited s"
+        return "memory: ${(state.contextUsage * PERCENT).toInt()} %, compacting: ${state.isCompacting}, waited " +
+            "$waited s"
     }
 
     private const val SETTLE_MILLIS = 300L

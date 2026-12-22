@@ -22,8 +22,8 @@ class SidePanelHost(
 ) {
     val outline = OutlineFocus()
     val chatFocus = FocusRequester()
-    var isOverlay by mutableStateOf(value = false)
-    var isOverlayOpen by mutableStateOf(value = false)
+    var isOverlay by mutableStateOf(false)
+    var isOverlayOpen by mutableStateOf(false)
 
     /**
      * Sends a side panel request through [send], except showing or hiding the panel while it floats, which only
@@ -45,7 +45,7 @@ class SidePanelHost(
      */
     suspend fun focusChat() {
         if (isOverlay) isOverlayOpen = true
-        chatFocus.requestFocusWhenLaidOut(frames = FOCUS_FRAMES)
+        chatFocus.requestFocusWhenLaidOut(FOCUS_FRAMES)
     }
 
     companion object {

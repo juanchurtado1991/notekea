@@ -9,9 +9,9 @@ class TaskMatchTest {
     @Test
     fun `a task's marks are dropped whole, a run of underscores too`() {
         assertEquals(
-            expected = listOf("fill the form", "pay rent", "call mom"),
-            actual = listOf("Fill the ___ form", "**Pay** ~~rent~~", "`Call` ==mom==").map {
-                TaskMatch.plain(text = it)
+            listOf("fill the form", "pay rent", "call mom"),
+            listOf("Fill the ___ form", "**Pay** ~~rent~~", "`Call` ==mom==").map {
+                TaskMatch.plain(it)
             }
         )
     }

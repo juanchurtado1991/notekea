@@ -17,7 +17,7 @@ class FrameCandidatesTest {
         "People/Ana Ruiz.md",
         "People/Ana Torres.md",
         "Health/Dentist.md"
-    ).map { entry(path = it) }
+    ).map { entry(it) }
 
     private fun pathsOf(
         task: String,
@@ -27,29 +27,28 @@ class FrameCandidatesTest {
         .pathsOf(
             task = task,
             notes = notes,
-            found = found.map { RelativePath(value = it) },
-            first = first.map { RelativePath(value = it) }
-        )
-        .map { it.value }
+            found = found.map { RelativePath(it) },
+            first = first.map { RelativePath(it) }
+        ).map { it.value }
 
     // The 12B's blind pool, seed 10, 2026-11-28: asked between Personal/Mantenimiento and Taller/Mantenimiento, no
     // one could tell which was the van's.
     @Test
     fun `a note is offered with its title when the title says what its name does not`() {
         fun option(path: String, title: String) = FrameCandidates.optionOf(
-            candidate = FrameCandidates.Candidate(
-                path = RelativePath(value = path),
-                gist = "",
-                entries = emptyList(),
+            FrameCandidates.Candidate(
+                RelativePath(path),
+                "",
+                emptyList(),
                 title = title
             )
         )
 
         assertEquals(
-            expected = listOf("Taller/Mantenimiento (Mantenimiento de máquinas)", "Personal/Mantenimiento"),
-            actual = listOf(
-                option(path = "Taller/Mantenimiento.md", title = "# Mantenimiento de máquinas"),
-                option(path = "Personal/Mantenimiento.md", title = "# Mantenimiento")
+            listOf("Taller/Mantenimiento (Mantenimiento de máquinas)", "Personal/Mantenimiento"),
+            listOf(
+                option("Taller/Mantenimiento.md", "# Mantenimiento de máquinas"),
+                option("Personal/Mantenimiento.md", "# Mantenimiento")
             )
         )
     }
@@ -64,15 +63,14 @@ class FrameCandidatesTest {
         val shown = FrameCandidates
             .pathsOf(
                 task = "add to Callum's note that he came to office hours today",
-                notes = (hours + people).map { entry(path = it) },
+                notes = (hours + people).map { entry(it) },
                 found = emptyList(),
                 first = emptyList()
-            )
-            .map { it.value }
+            ).map { it.value }
 
         assertEquals(
-            expected = true,
-            actual = shown.containsAll(elements = people)
+            true,
+            shown.containsAll(people)
         )
     }
 
@@ -86,44 +84,45 @@ class FrameCandidatesTest {
             "| B-01 | Player clips through the stairs | high |",
             "| B-05 | Menu freezes on resume | medium |",
             "| B-07 | Text overflows the boxes | high |"
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         assertEquals(
-            expected = "| B-05 | Menu freezes on resume | medium |",
-            actual = FrameCandidates.entriesOf(
-                task = "change B-05 severity to high",
-                entries = NoteEntries.of(text = tracker)
-            ).first()
+            "| B-05 | Menu freezes on resume | medium |",
+            FrameCandidates
+                .entriesOf(
+                    "change B-05 severity to high",
+                    NoteEntries.of(tracker)
+                ).first()
         )
     }
 
     @Test
     fun `a candidate holds the keys of its frontmatter, as the index read them`() {
-        val ticket = RelativePath(value = "Tickets/T-1052.md")
+        val ticket = RelativePath("Tickets/T-1052.md")
 
         val shown = FrameCandidates.of(
-            task = "set the status",
-            paths = listOf(ticket),
-            texts = mapOf(ticket to "# T-1052\n"),
-            keys = mapOf(ticket to listOf("status", "ticket"))
+            "set the status",
+            listOf(ticket),
+            mapOf(ticket to "# T-1052\n"),
+            mapOf(ticket to listOf("status", "ticket"))
         )
 
         assertEquals(
-            expected = setOf("status", "ticket"),
-            actual = shown.single().properties
+            setOf("status", "ticket"),
+            shown.single().properties
         )
     }
 
     @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Home/Budget.md", "Work/Budget.md"),
                 listOf("People/Ana Ruiz.md", "People/Ana Torres.md")
             ),
-            actual = listOf(
-                pathsOf(task = "what's left in the budgets?"),
-                pathsOf(task = "what is Ana's phone?")
+            listOf(
+                pathsOf("what's left in the budgets?"),
+                pathsOf("what is Ana's phone?")
             )
         )
     }
@@ -131,11 +130,11 @@ class FrameCandidatesTest {
     @Test
     fun `the memory's notes come first, then the named ones, then those the search found, and a namesake follows`() {
         assertEquals(
-            expected = listOf("Health/Dentist.md", "Recipes/Arepas.md", "Home/Budget.md", "Work/Budget.md"),
-            actual = pathsOf(
-                task = "move my appointment",
-                found = listOf("Recipes/Arepas.md", "Home/Budget.md"),
-                first = listOf("Health/Dentist.md")
+            listOf("Health/Dentist.md", "Recipes/Arepas.md", "Home/Budget.md", "Work/Budget.md"),
+            pathsOf(
+                "move my appointment",
+                listOf("Recipes/Arepas.md", "Home/Budget.md"),
+                listOf("Health/Dentist.md")
             )
         )
     }
@@ -153,27 +152,27 @@ class FrameCandidatesTest {
         val shown = FrameCandidates
             .pathsOf(
                 task = "add to Callum's note about office hours",
-                notes = paths.map { entry(path = it) },
-                found = listOf(RelativePath(value = "Recipes/Arepas.md")),
-                first = listOf(RelativePath(value = "Health/Dentist.md"))
-            )
-            .map { it.value }
+                notes = paths.map { entry(it) },
+                found = listOf(RelativePath("Recipes/Arepas.md")),
+                first = listOf(RelativePath("Health/Dentist.md"))
+            ).map { it.value }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Health/Dentist.md",
                 "People/Callum Baird.md",
                 "Archive/Callum Baird.md",
                 "Teaching/Office hours.md",
                 "Recipes/Arepas.md"
             ),
-            actual = shown
+            shown
         )
     }
 
     @Test
     fun `entries are the list lines a task word touches, or every line under a heading it touches`() {
-        val text = """
+        val text =
+            """
             # Dentist
             Dr. Paz, Calle 4.
 
@@ -186,21 +185,21 @@ class FrameCandidatesTest {
             |---|---|
             | 2026-10-02 | 40 |
             - insurance card renewed
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("- 2026-12-01 10:00 cleaning", "- 2026-12-09 16:30 filling"),
                 listOf("| 2026-10-02 | 40 |", "- insurance card renewed")
             ),
-            actual = listOf(
+            listOf(
                 FrameCandidates.entriesOf(
-                    task = "change the appointment to 11:00",
-                    entries = NoteEntries.of(text = text)
+                    "change the appointment to 11:00",
+                    NoteEntries.of(text)
                 ),
                 FrameCandidates.entriesOf(
-                    task = "which bills did I pay?",
-                    entries = NoteEntries.of(text = text)
+                    "which bills did I pay?",
+                    NoteEntries.of(text)
                 )
             )
         )
@@ -209,18 +208,19 @@ class FrameCandidatesTest {
     // The frame alone, 2026-11-18: "my physio appointment" touched one session of two, which settled it.
     @Test
     fun `fewer than two entries touched shows every entry, for the model to mark`() {
-        val text = """
+        val text =
+            """
             # Physio
             ## Sessions
             - 2026-11-13 07:30 strength progression
             - 2026-11-20 07:30 physio review
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf("- 2026-11-13 07:30 strength progression", "- 2026-11-20 07:30 physio review"),
-            actual = FrameCandidates.entriesOf(
-                task = "move my physio appointment to 8:00",
-                entries = NoteEntries.of(text = text)
+            listOf("- 2026-11-13 07:30 strength progression", "- 2026-11-20 07:30 physio review"),
+            FrameCandidates.entriesOf(
+                "move my physio appointment to 8:00",
+                NoteEntries.of(text)
             )
         )
     }
@@ -228,18 +228,19 @@ class FrameCandidatesTest {
     // The frame alone, 2026-11-24: "| Bill | Amount | Paid |" was marked as the water bill to mark paid.
     @Test
     fun `a table's heading row and its rule are no entries`() {
-        val text = """
+        val text =
+            """
             | Bill | Amount | Paid |
             |---|---|---|
             | Water bill | 30 | no |
             | Power bill | 50 | no |
-        """.trimIndent()
+            """.trimIndent()
 
         assertEquals(
-            expected = listOf("| Water bill | 30 | no |", "| Power bill | 50 | no |"),
-            actual = FrameCandidates.entriesOf(
-                task = "mark the bill as paid",
-                entries = NoteEntries.of(text = text)
+            listOf("| Water bill | 30 | no |", "| Power bill | 50 | no |"),
+            FrameCandidates.entriesOf(
+                "mark the bill as paid",
+                NoteEntries.of(text)
             )
         )
     }
@@ -247,14 +248,14 @@ class FrameCandidatesTest {
     // The code review of 2026-11-30: the one row touched, of twenty, was cut by the entries shown.
     @Test
     fun `the one entry touched is shown when the note has more than are shown`() {
-        val rows = (1..20).joinToString(separator = "\n") { "- Row $it — low" }
+        val rows = (1..20).joinToString("\n") { "- Row $it — low" }
         val text = "# Bugs\n\n$rows\n- B-05 — crash on save — low"
 
         assertEquals(
-            expected = true,
-            actual = "- B-05 — crash on save — low" in FrameCandidates.entriesOf(
-                task = "change B-05 severity to high",
-                entries = NoteEntries.of(text = text)
+            true,
+            "- B-05 — crash on save — low" in FrameCandidates.entriesOf(
+                "change B-05 severity to high",
+                NoteEntries.of(text)
             )
         )
     }

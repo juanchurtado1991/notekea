@@ -29,37 +29,37 @@ class CompactControlsScreenTest {
         var heights = emptyMap<String, Float>()
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     Column {
                         NotekeaButtonStyle.entries.forEach {
                             NotekeaButton(
-                                text = it.name,
-                                onClick = {
+                                it.name,
+                                {
                                 },
-                                modifier = Modifier.testTag(tag = it.name),
-                                style = it
+                                Modifier.testTag(it.name),
+                                it
                             )
                         }
 
                         NotekeaTextField(
-                            value = "",
-                            onValueChange = {},
-                            modifier = Modifier.fillMaxWidth().testTag(tag = FIELD),
-                            placeholder = FIELD
+                            "",
+                            {},
+                            Modifier.fillMaxWidth().testTag(FIELD),
+                            FIELD
                         )
 
                         // The developer's smoke of 2026-12-14: a long placeholder in a narrow field wrapped.
                         NotekeaTextField(
-                            value = "",
-                            onValueChange = {},
-                            modifier = Modifier.width(width = NARROW_DP.dp).testTag(tag = NARROW),
-                            placeholder = LONG_PLACEHOLDER
+                            "",
+                            {},
+                            Modifier.width(width = NARROW_DP.dp).testTag(NARROW),
+                            LONG_PLACEHOLDER
                         )
                     }
                 }
             }.use { scene ->
-                repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
+                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
 
                 heights = scene
                     .nodes()
@@ -70,22 +70,20 @@ class CompactControlsScreenTest {
                             ?.let {
                                 it to node.boundsInRoot.height
                             }
-                    }
-                    .toMap()
+                    }.toMap()
             }
         }
 
         val button = NotekeaDimensions.PushButtonHeight.value
 
         assertEquals(
-            expected = NotekeaButtonStyle
+            NotekeaButtonStyle
                 .entries
                 .associate { style ->
                     style.name to button
-                }
-                .plus(FIELD to NotekeaDimensions.ControlHeight.value)
+                }.plus(FIELD to NotekeaDimensions.ControlHeight.value)
                 .plus(NARROW to NotekeaDimensions.ControlHeight.value),
-            actual = heights
+            heights
         )
     }
 

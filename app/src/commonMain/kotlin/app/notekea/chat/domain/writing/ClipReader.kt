@@ -9,14 +9,14 @@ internal class ClipReader(private val llmEngine: LlmEngine) {
     /** The app's own request is what the person chose in its question; any other is asked. Unread, it says neither. */
     suspend fun of(
         request: String
-    ): ClipAsked = ClipRequest.askedIn(request = request) ?: askedOf(reply = replyTo(request))
+    ): ClipAsked = ClipRequest.askedIn(request) ?: askedOf(replyTo(request))
 
     private suspend fun replyTo(request: String): String = ModelQuestion
         .jsonOf(
-            llmEngine = llmEngine,
-            messages = ClipPrompt.of(said = PastedText.wordsOf(request = request)),
-            maxTokens = MAX_TOKENS,
-            schema = ClipPrompt.SCHEMA
+            llmEngine,
+            ClipPrompt.of(PastedText.wordsOf(request)),
+            MAX_TOKENS,
+            ClipPrompt.SCHEMA
         ).orEmpty()
 
     private fun askedOf(reply: String): ClipAsked {
@@ -30,11 +30,11 @@ internal class ClipReader(private val llmEngine: LlmEngine) {
         val depth = if (isWhole) ClipAsked.FULL_DEPTH else levels.coerceIn(1, MAX_DEPTH)
 
         return ClipAsked(
-            isOnly = fields[ClipPrompt.PAGES] == ClipPrompt.ONE,
-            isSection = isWhole ||
+            fields[ClipPrompt.PAGES] == ClipPrompt.ONE,
+            isWhole ||
                 levels > 0 ||
                 fields[ClipPrompt.PAGES] == ClipPrompt.LINKED,
-            isEvery = fields[ClipPrompt.EVERY] == "true",
+            fields[ClipPrompt.EVERY] == "true",
             depth = depth
         )
     }
@@ -42,6 +42,6 @@ internal class ClipReader(private val llmEngine: LlmEngine) {
     private companion object {
         const val MAX_TOKENS = 60
         const val MAX_DEPTH = 3
-        val FIELD = Regex(pattern = "\"(\\w+)\"\\s*:\\s*\"?(\\w+)\"?")
+        val FIELD = Regex("\"(\\w+)\"\\s*:\\s*\"?(\\w+)\"?")
     }
 }

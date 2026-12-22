@@ -9,6 +9,6 @@ import androidx.compose.runtime.setValue
  * clicked control does not keep a focus ring ([focusBorder]) that no key put there.
  */
 class FocusVisibility {
-    var isKeyboard by mutableStateOf(value = true)
+    var isKeyboard by mutableStateOf(true)
         internal set
 }

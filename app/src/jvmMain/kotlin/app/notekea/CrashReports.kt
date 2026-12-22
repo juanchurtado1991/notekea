@@ -24,36 +24,35 @@ import java.nio.file.Path
 private const val CRASH_FOLDER = "crashes"
 private const val CRASH_LOG_TAG = "CrashBuddy"
 private const val CRASH_MESSAGE = "Unexpected error, kept as a crash report"
-private const val ISSUE_FORM =
-    "https://github.com/juanchurtado1991/notekea/issues/new?template=crash_report.yml"
+private const val ISSUE_FORM = "https://github.com/juanchurtado1991/notekea/issues/new?template=crash_report.yml"
 
 /** Notekea's crash reports: in the app data folder's `crashes`, with Notekea's texts and its GitHub form. */
 internal fun crashBuddyOf(koin: Koin, appName: String): CrashBuddy {
     val conventions = koin.get<PlatformConventions>()
-    val logger = Logger.withTag(tag = CRASH_LOG_TAG)
+    val logger = Logger.withTag(CRASH_LOG_TAG)
 
     return CrashBuddy(
-        config = CrashConfig(
-            appName = appName,
-            version = koin.get<SystemEnvironment>().appVersion,
-            reportFolder = Path.of(conventions.appDataDirectory, CRASH_FOLDER),
-            issueFormUrl = ISSUE_FORM,
-            texts = runBlocking { crashTexts() },
-            isCloseLast = conventions.dialogButtonOrder == DialogButtonOrder.CANCEL_THEN_PRIMARY
+        CrashConfig(
+            appName,
+            koin.get<SystemEnvironment>().appVersion,
+            Path.of(conventions.appDataDirectory, CRASH_FOLDER),
+            ISSUE_FORM,
+            runBlocking { crashTexts() },
+            conventions.dialogButtonOrder == DialogButtonOrder.CANCEL_THEN_PRIMARY
         ),
-        onError = {
-            logger.e(throwable = it) { CRASH_MESSAGE }
+        {
+            logger.e(it) { CRASH_MESSAGE }
         }
     )
 }
 
 private suspend fun crashTexts(): CrashTexts = CrashTexts(
-    title = getString(resource = Res.string.crash_title),
-    message = getString(resource = Res.string.crash_message),
-    saved = getString(resource = Res.string.crash_report_saved),
-    notSaved = getString(resource = Res.string.crash_report_not_saved),
-    copy = getString(resource = Res.string.crash_copy),
-    copied = getString(resource = Res.string.crash_copied),
-    report = getString(resource = Res.string.crash_report_github),
-    close = getString(resource = Res.string.crash_close)
+    getString(Res.string.crash_title),
+    getString(Res.string.crash_message),
+    getString(Res.string.crash_report_saved),
+    getString(Res.string.crash_report_not_saved),
+    getString(Res.string.crash_copy),
+    getString(Res.string.crash_copied),
+    getString(Res.string.crash_report_github),
+    getString(Res.string.crash_close)
 )

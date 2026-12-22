@@ -7,8 +7,8 @@ import app.notekea.core.domain.markdown.TableRow
 
 /** Whether the line of [text] holding [offset] is a row of a table (`| a | b |`). */
 internal fun isTableRow(text: String, offset: Int): Boolean {
-    val lineStart = text.lineStartAt(index = offset)
-    val lineEnd = text.lineEndAt(index = offset)
-    val line = text.substring(startIndex = lineStart, endIndex = lineEnd).trimStart()
-    return TableRow.opensRow(text = line)
+    val lineStart = text.lineStartAt(offset)
+    val lineEnd = text.lineEndAt(offset)
+    val line = text.substring(lineStart, lineEnd).trimStart()
+    return TableRow.opensRow(line)
 }

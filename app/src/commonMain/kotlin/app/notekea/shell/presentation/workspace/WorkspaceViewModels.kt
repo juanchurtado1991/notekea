@@ -37,15 +37,16 @@ internal class WorkspaceViewModels(
 ) {
     /** Opens [path] in a tab and sends [intent] to the editor of the pane that shows it. */
     fun openNote(path: RelativePath, intent: EditorIntent) {
-        workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = path))
-        val pane = workspace.state.value.workspace.paneOpening(path = path)
-        editors[pane].onIntent(intent = intent)
+        workspace.onIntent(WorkspaceIntent.OnOpen(path))
+        val pane = workspace.state.value.workspace
+            .paneOpening(path)
+        editors[pane].onIntent(intent)
     }
 
     /** Every editor reads [path] again, which a tool rewrote from [original]. */
     fun noteRewritten(path: RelativePath, original: String?) {
-        val rewritten = EditorIntent.OnNoteRewritten(path = path, original = original)
-        editors.forEach { it.onIntent(intent = rewritten) }
+        val rewritten = EditorIntent.OnNoteRewritten(path, original)
+        editors.forEach { it.onIntent(rewritten) }
     }
 
     /** Whether a pane has the tab of the tool at [tool] in front ([Workspace.GRAPH]…). */

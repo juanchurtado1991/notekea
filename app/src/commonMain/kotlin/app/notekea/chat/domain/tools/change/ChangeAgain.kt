@@ -18,16 +18,16 @@ internal object ChangeAgain {
         // Text appended again is held each time; the others one after the other, each once, and a hold not given
         // keeps its warning for the call after.
         return AppendedAgain.heldOf(
-            step = step,
-            context = context,
-            tool = tool,
-            earlier = earlier
+            step,
+            context,
+            tool,
+            earlier
         ) ?: SecondNewNote.heldOf(
-            step = step,
-            context = context,
-            tool = tool,
-            earlier = earlier
-        ) ?: WrittenOverItself.heldOf(step = step, context = context, tool = tool)
-            ?: NewNoteOfTarget.heldOf(step = step, context = context, tool = tool)
+            step,
+            context,
+            tool,
+            earlier
+        ) ?: WrittenOverItself.heldOf(step, context, tool)
+            ?: NewNoteOfTarget.heldOf(step, context, tool)
     }
 }

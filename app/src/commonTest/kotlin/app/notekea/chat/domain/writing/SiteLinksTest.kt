@@ -6,10 +6,10 @@ import kotlin.test.assertEquals
 /** Held-out web 5 (2026-12-15): the sites of a note from the web were left bare at its end, with nothing to open. */
 class SiteLinksTest {
     private val pepper = ReadPage(
-        address = "https://www.kardes.org/pimiento",
-        text = "El pimiento."
+        "https://www.kardes.org/pimiento",
+        "El pimiento."
     )
-    private val basil = ReadPage(address = "https://kardes.org/albahaca", text = "La albahaca.")
+    private val basil = ReadPage("https://kardes.org/albahaca", "La albahaca.")
     private val link = "[kardes.org](https://www.kardes.org/pimiento)"
 
     @Test
@@ -24,21 +24,22 @@ class SiteLinksTest {
         )
 
         assertEquals(
-            expected = listOf("Aleja pulgones ($link).", link, "- $link") + text.drop(n = 3),
-            actual = SiteLinks.of(
-                text = text.joinToString(separator = "\n"),
-                pages = listOf(pepper)
-            ).lines()
+            listOf("Aleja pulgones ($link).", link, "- $link") + text.drop(3),
+            SiteLinks
+                .of(
+                    text.joinToString("\n"),
+                    listOf(pepper)
+                ).lines()
         )
     }
 
     @Test
     fun `of two pages of one site, it stays as written`() {
         assertEquals(
-            expected = "kardes.org\n[[kardes.org]]",
-            actual = SiteLinks.of(
-                text = "kardes.org\n[[kardes.org]]",
-                pages = listOf(pepper, basil)
+            "kardes.org\n[[kardes.org]]",
+            SiteLinks.of(
+                "kardes.org\n[[kardes.org]]",
+                listOf(pepper, basil)
             )
         )
     }

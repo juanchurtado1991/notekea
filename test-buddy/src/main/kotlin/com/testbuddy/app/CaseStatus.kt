@@ -4,7 +4,11 @@ import com.testbuddy.CaseResult
 
 /** How an automatic case stands in the list. */
 internal enum class CaseStatus {
-    WAITING, RUNNING, PASSED, FAILED, SKIPPED;
+    WAITING,
+    RUNNING,
+    PASSED,
+    FAILED,
+    SKIPPED;
 
     companion object {
         fun of(id: String, state: ManagerState): CaseStatus = when (state.results[id]) {

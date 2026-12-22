@@ -21,35 +21,35 @@ class SwitchVaultDialogTest {
             var left = 0
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
+                NotekeaTheme(false) {
                     val ask = switchVaultAsked(
-                        vaultName = "Playground Vault",
-                        conventions = PreviewPlatformConventions.linux,
-                        onSwitchVault = {
+                        "Playground Vault",
+                        PreviewPlatformConventions.linux,
+                        {
                             left++
                         }
                     )
 
                     Text(
-                        text = RAIL_BUTTON,
-                        modifier = Modifier.clickable(onClick = ask)
+                        RAIL_BUTTON,
+                        Modifier.clickable(onClick = ask)
                     )
                 }
             }
 
-            onNodeWithText(text = RAIL_BUTTON).performClick()
-            onNodeWithText(text = "Open another vault?").assertExists()
+            onNodeWithText(RAIL_BUTTON).performClick()
+            onNodeWithText("Open another vault?").assertExists()
             val afterAsking = left
-            onNodeWithText(text = "Cancel").performClick()
-            onNodeWithText(text = "Open another vault?").assertDoesNotExist()
+            onNodeWithText("Cancel").performClick()
+            onNodeWithText("Open another vault?").assertDoesNotExist()
             val afterCancel = left
-            onNodeWithText(text = RAIL_BUTTON).performClick()
-            onNodeWithText(text = "Open another vault").performClick()
+            onNodeWithText(RAIL_BUTTON).performClick()
+            onNodeWithText("Open another vault").performClick()
             waitForIdle()
 
             assertEquals(
-                expected = listOf(0, 0, 1),
-                actual = listOf(afterAsking, afterCancel, left)
+                listOf(0, 0, 1),
+                listOf(afterAsking, afterCancel, left)
             )
         }
 

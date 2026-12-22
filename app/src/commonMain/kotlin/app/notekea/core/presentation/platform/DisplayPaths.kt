@@ -12,10 +12,9 @@ private const val HOME_SYMBOL = "~"
 private const val UNIX_SEPARATOR = "/"
 
 fun displayPath(path: String, platformConventions: PlatformConventions): String {
-    val home = platformConventions.homeDirectory.removeSuffix(suffix = UNIX_SEPARATOR)
+    val home = platformConventions.homeDirectory.removeSuffix(UNIX_SEPARATOR)
 
-    val usesHomeSymbol =
-        platformConventions.operatingSystem != OperatingSystem.WINDOWS && home.isNotEmpty()
+    val usesHomeSymbol = platformConventions.operatingSystem != OperatingSystem.WINDOWS && home.isNotEmpty()
 
     return when {
         !usesHomeSymbol -> {
@@ -26,9 +25,9 @@ fun displayPath(path: String, platformConventions: PlatformConventions): String 
             HOME_SYMBOL
         }
 
-        path.startsWith(prefix = home + UNIX_SEPARATOR) -> {
+        path.startsWith(home + UNIX_SEPARATOR) -> {
             HOME_SYMBOL +
-                path.removePrefix(prefix = home)
+                path.removePrefix(home)
         }
 
         else -> {

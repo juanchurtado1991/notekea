@@ -63,13 +63,12 @@ data class VaultTreeState(
         return all
             .filterNot { entry ->
                 all.any {
-                    it != entry && entry.isWithin(folder = it)
+                    it != entry && entry.isWithin(it)
                 }
-            }
-            .sortedBy { order.indexOf(it) }
+            }.sortedBy { order.indexOf(it) }
     }
 
     /** Whether [row] is a folder the selected entry is inside, the way to where the person is. */
     fun holdsSelection(row: TreeRow): Boolean = row is TreeRow.Folder &&
-        selectedPath?.let { it != row.path && it.isWithin(folder = row.path) } == true
+        selectedPath?.let { it != row.path && it.isWithin(row.path) } == true
 }

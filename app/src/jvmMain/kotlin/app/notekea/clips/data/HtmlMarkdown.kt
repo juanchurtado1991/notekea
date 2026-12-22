@@ -13,7 +13,7 @@ import org.jsoup.nodes.TextNode
 internal object HtmlMarkdown {
     fun blocksOf(root: Element): List<String> {
         val blocks = mutableListOf<String>()
-        collect(parent = root, blocks = blocks)
+        collect(root, blocks)
         return blocks
     }
 
@@ -29,51 +29,55 @@ internal object HtmlMarkdown {
                     run.append(node.text())
                 }
 
-                element == null || isLeftOut(element = element) -> {}
+                element == null || isLeftOut(element) -> {}
 
-                isInline(element = element) -> {
-                    run.append(HtmlInline.of(node = element))
+                isInline(element) -> {
+                    run.append(HtmlInline.of(element))
                 }
 
                 else -> {
-                    flush(run = run, blocks = blocks)
-                    block(element = element, blocks = blocks)
+                    flush(run, blocks)
+                    block(element, blocks)
                 }
             }
         }
 
-        flush(run = run, blocks = blocks)
+        flush(run, blocks)
     }
 
     private fun block(element: Element, blocks: MutableList<String>) {
         val tag = element.normalName()
 
         val made = when {
-            tag in HEADINGS -> headingOf(element = element)
-            tag == "p" || element.attr("data-as") == "p" -> HtmlInline.of(node = element)
-            tag == "ul" || tag == "ol" -> listOf(list = element)
-            tag == "pre" -> codeOf(pre = element)
-            tag == "blockquote" -> quoteOf(quote = element)
-            tag == "table" && element.select("table").size == 1 -> HtmlTable.of(table = element)
+            tag in HEADINGS -> headingOf(element)
+            tag == "p" || element.attr("data-as") == "p" -> HtmlInline.of(element)
+            tag == "ul" || tag == "ol" -> listOf(element)
+            tag == "pre" -> codeOf(element)
+            tag == "blockquote" -> quoteOf(element)
+            tag == "table" && element.select("table").size == 1 -> HtmlTable.of(element)
             tag == "hr" || tag == "br" -> ""
             else -> null
         }
 
         when {
-            made == null -> collect(parent = element, blocks = blocks)
+            made == null -> collect(element, blocks)
             made.isNotBlank() -> blocks += made
         }
     }
 
     private fun flush(run: StringBuilder, blocks: MutableList<String>) {
-        val text = HtmlInline.tidy(text = run.toString())
+        val text = HtmlInline.tidy(run.toString())
         if (text.isNotEmpty()) blocks += text
         run.clear()
     }
 
     // An article's own headings come under the note's "Original text", itself a second-level heading.
     private fun headingOf(element: Element): String {
-        val text = element.text().trim().trimEnd('¶', '#').trim()
+        val text = element
+            .text()
+            .trim()
+            .trimEnd('¶', '#')
+            .trim()
 
         if (text.isEmpty()) return ""
 
@@ -94,11 +98,10 @@ internal object HtmlMarkdown {
             .children()
             .filter {
                 it.normalName() == "li"
-            }
-            .mapIndexedNotNull { index, item ->
-                val inner = blocksOf(root = item)
+            }.mapIndexedNotNull { index, item ->
+                val inner = blocksOf(item)
                 val mark = if (isNumbered) "${index + 1}. " else "- "
-                val under = " ".repeat(n = mark.length)
+                val under = " ".repeat(mark.length)
 
                 inner
                     .takeIf { it.isNotEmpty() }
@@ -106,27 +109,26 @@ internal object HtmlMarkdown {
                     ?.lines()
                     ?.mapIndexed { line, text ->
                         if (line == 0) mark + text else under + text
-                    }
-                    ?.joinToString(separator = "\n")
+                    }?.joinToString(separator = "\n")
             }
 
-        return items.joinToString(separator = "\n")
+        return items.joinToString("\n")
     }
 
     private fun codeOf(pre: Element): String {
         val whole = pre.wholeText()
         // Lines drawn as elements of their own, with no line break between them (Tailwind's docs).
         val isOneLine = '\n' !in whole.trim() && pre.select("*").size > 2
-        val code = (if (isOneLine) linesOf(pre = pre) else whole).trim('\n', '\r')
+        val code = (if (isOneLine) linesOf(pre) else whole).trim('\n', '\r')
         if (code.isBlank()) return ""
 
         val language = LANGUAGE
-            .find(input = pre.className() + " " + pre.select("code").attr("class"))
+            .find(pre.className() + " " + pre.select("code").attr("class"))
             ?.groupValues
             ?.get(index = 1)
             .orEmpty()
 
-        return MarkdownBlocks.fenced(code = code, language = language)
+        return MarkdownBlocks.fenced(code, language)
     }
 
     // A line an element each, by its class or, where a reader took the classes away, by being all the code holds.
@@ -134,8 +136,8 @@ internal object HtmlMarkdown {
         val holder = pre.selectFirst("code") ?: pre
         val parts = holder.childNodes()
         val isAllLines = parts.size >= 2 && parts.all { it is Element }
-        if (isAllLines) return parts.joinToString(separator = "\n") { (it as Element).wholeText() }
-        return marked(node = pre)
+        if (isAllLines) return parts.joinToString("\n") { (it as Element).wholeText() }
+        return marked(pre)
     }
 
     private fun marked(node: Node): String = when {
@@ -148,8 +150,8 @@ internal object HtmlMarkdown {
         }
 
         node is Element -> {
-            val inner = node.childNodes().joinToString(separator = "") { marked(node = it) }
-            val isLine = node.isBlock || LINE.containsMatchIn(input = node.className())
+            val inner = node.childNodes().joinToString("") { marked(it) }
+            val isLine = node.isBlock || LINE.containsMatchIn(node.className())
             if (isLine && node.normalName() != "pre") inner + "\n" else inner
         }
 
@@ -159,8 +161,8 @@ internal object HtmlMarkdown {
     }
 
     private fun quoteOf(quote: Element): String = blocksOf(root = quote)
-        .joinToString(separator = "\n>\n") { block ->
-            block.lines().joinToString(separator = "\n") { "> $it" }
+        .joinToString("\n>\n") { block ->
+            block.lines().joinToString("\n") { "> $it" }
         }
 
     private fun isInline(element: Element): Boolean {
@@ -177,23 +179,42 @@ internal object HtmlMarkdown {
         val isHidden =
             element.hasAttr("hidden") ||
                 element.attr("aria-hidden") == "true" ||
-                HIDDEN.containsMatchIn(input = element.attr("style"))
+                HIDDEN.containsMatchIn(element.attr("style"))
 
         return isHidden || element.normalName() in LEFT_OUT
     }
 
     /** Whether [node] is something a page draws around or inside its text that a note does not keep. */
-    fun isLeftOut(node: Node): Boolean = node is Element && isLeftOut(element = node)
+    fun isLeftOut(node: Node): Boolean = node is Element && isLeftOut(node)
 
-    private val LINE = Regex(pattern = "\\bline\\b")
-    private const val BLOCKS_INSIDE =
-        "p, div, ul, ol, pre, table, blockquote, h1, h2, h3, h4, h5, h6, section"
+    private val LINE = Regex("\\bline\\b")
+    private const val BLOCKS_INSIDE = "p, div, ul, ol, pre, table, blockquote, h1, h2, h3, h4, h5, h6, section"
     private val HEADINGS = setOf("h1", "h2", "h3", "h4", "h5", "h6")
-    private val LANGUAGE = Regex(pattern = "(?:language|lang|highlight-source)-([\\w+#-]+)")
-    private val HIDDEN = Regex(pattern = "display\\s*:\\s*none|visibility\\s*:\\s*hidden")
+    private val LANGUAGE = Regex("(?:language|lang|highlight-source)-([\\w+#-]+)")
+    private val HIDDEN = Regex("display\\s*:\\s*none|visibility\\s*:\\s*hidden")
 
     private val LEFT_OUT = setOf(
-        "script", "style", "noscript", "template", "svg", "canvas", "nav", "aside", "footer", "form", "button",
-        "input", "select", "textarea", "iframe", "dialog", "video", "audio", "img", "picture", "object", "embed"
+        "script",
+        "style",
+        "noscript",
+        "template",
+        "svg",
+        "canvas",
+        "nav",
+        "aside",
+        "footer",
+        "form",
+        "button",
+        "input",
+        "select",
+        "textarea",
+        "iframe",
+        "dialog",
+        "video",
+        "audio",
+        "img",
+        "picture",
+        "object",
+        "embed"
     )
 }

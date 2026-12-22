@@ -13,73 +13,73 @@ class SettingsRecentVaultsStoreTest {
     private val testDispatcher = StandardTestDispatcher()
     private val settings = MapSettings()
     private val store = SettingsRecentVaultsStore(
-        settings = settings,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        settings,
+        FakeAppDispatchers(testDispatcher)
     )
 
     @Test
-    fun `recent vaults round-trip in order`() = runTest(context = testDispatcher) {
+    fun `recent vaults round-trip in order`() = runTest(testDispatcher) {
         val recentVaults = listOf(
-            recent(path = NOTES, millis = LATER),
-            recent(path = WORK, millis = EARLIER)
+            recent(NOTES, LATER),
+            recent(WORK, EARLIER)
         )
 
-        store.write(recentVaults = recentVaults)
+        store.write(recentVaults)
 
         assertEquals(
-            expected = recentVaults,
-            actual = store.read()
+            recentVaults,
+            store.read()
         )
     }
 
     @Test
     fun `a shorter list removes the entries it no longer has`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         store.write(
-            recentVaults = listOf(
-                recent(path = NOTES, millis = LATER),
-                recent(path = WORK, millis = EARLIER)
+            listOf(
+                recent(NOTES, LATER),
+                recent(WORK, EARLIER)
             )
         )
 
         store.write(
-            recentVaults = listOf(
-                recent(path = WORK, millis = LATER)
+            listOf(
+                recent(WORK, LATER)
             )
         )
 
         assertEquals(
-            expected = setOf(
+            setOf(
                 "vaults.recent.count",
                 "vaults.recent.0.path",
                 "vaults.recent.0.openedAt"
             ),
-            actual = settings.keys
+            settings.keys
         )
     }
 
     @Test
     fun `an entry without a path is dropped and one without a time is kept as long ago`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        settings.putInt(key = "vaults.recent.count", value = 2)
+        settings.putInt("vaults.recent.count", 2)
 
-        settings.putLong(key = "vaults.recent.0.openedAt", value = LATER)
+        settings.putLong("vaults.recent.0.openedAt", LATER)
 
-        settings.putString(key = "vaults.recent.1.path", value = WORK)
+        settings.putString("vaults.recent.1.path", WORK)
 
         assertEquals(
-            expected = listOf(
-                recent(path = WORK, millis = 0L)
+            listOf(
+                recent(WORK, 0L)
             ),
-            actual = store.read()
+            store.read()
         )
     }
 
     private fun recent(path: String, millis: Long): RecentVault = RecentVault(
-        path = path,
-        lastOpenedAt = Instant.fromEpochMilliseconds(epochMilliseconds = millis)
+        path,
+        Instant.fromEpochMilliseconds(millis)
     )
 
     companion object {

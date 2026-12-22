@@ -15,15 +15,15 @@ import kotlin.test.assertEquals
  */
 class PlaceNamedTest {
     private fun isNamed(task: String, folder: String, place: String?): Boolean = PlaceNamed.of(
-        field = ActionField.FOLDER,
-        value = folder,
+        ActionField.FOLDER,
+        folder,
         title = null,
         context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Projects/Garden plan.md")),
-            task = task,
-            openNote = null,
-            reading = place?.let { Asked(web = "", changes = emptySet(), place = it) }
+            VAULT,
+            listOf(entry("Projects/Garden plan.md")),
+            task,
+            null,
+            reading = place?.let { Asked("", emptySet(), place = it) }
         )
     )
 
@@ -32,17 +32,17 @@ class PlaceNamedTest {
         val asked = "save the recipe${PastedText.ASKED_BACK}Where?${PastedText.ANSWERS}in Drinks"
 
         val named = listOf(
-            isNamed(task = "make me some flashcards", folder = "Flashcards", place = ""),
-            isNamed(task = "in a new Cards folder", folder = "Cards", place = "a new Cards folder"),
-            isNamed(task = "make cards of it in Projects", folder = "Projects", place = ""),
-            isNamed(task = "ponla en Biología", folder = "Biologia", place = "en Biología"),
-            isNamed(task = asked, folder = "Drinks", place = ""),
-            isNamed(task = "mets-la dans Boissons", folder = "Boissons", place = null)
+            isNamed("make me some flashcards", "Flashcards", ""),
+            isNamed("in a new Cards folder", "Cards", "a new Cards folder"),
+            isNamed("make cards of it in Projects", "Projects", ""),
+            isNamed("ponla en Biología", "Biologia", "en Biología"),
+            isNamed(asked, "Drinks", ""),
+            isNamed("mets-la dans Boissons", "Boissons", null)
         )
 
         assertEquals(
-            expected = listOf(false, true, true, true, true, true),
-            actual = named
+            listOf(false, true, true, true, true, true),
+            named
         )
     }
 }

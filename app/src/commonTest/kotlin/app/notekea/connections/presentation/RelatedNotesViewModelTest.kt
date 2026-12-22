@@ -34,37 +34,37 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
     private val contents = FakeNoteContentStore()
     private val embedder = FakeTextEmbedder()
     private val index = FakeVectorIndex()
-    private val chunkNote =
-        ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder()))
+    private val chunkNote = ChunkNoteUseCase(NoteSections(OutlineFinder()))
 
     private fun viewModel() = RelatedNotesViewModel(
-        vaultPath = VAULT,
-        findRelatedNotes = FindRelatedNotesUseCase(
-            chunkNote = chunkNote,
-            textEmbedder = embedder,
-            vectorIndex = index,
-            noteContentStore = contents,
-            linkFinder = JetBrainsMarkdownLinkFinder()
+        VAULT,
+        FindRelatedNotesUseCase(
+            chunkNote,
+            embedder,
+            index,
+            contents,
+            JetBrainsMarkdownLinkFinder()
         )
     )
 
     @Test
     fun `opening a note finds its related notes, and another note starts again`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         indexed()
         val viewModel = viewModel()
 
         viewModel.onIntent(
-            intent = RelatedNotesIntent.OnNoteChange(text = "Tomatoes and basil.", note = GARDEN)
+            RelatedNotesIntent.OnNoteChange("Tomatoes and basil.", GARDEN)
         )
 
         advanceUntilIdle()
 
-        val garden = viewModel.state.value.related.map { it.path }
+        val garden = viewModel.state.value.related
+            .map { it.path }
 
         viewModel.onIntent(
-            intent = RelatedNotesIntent.OnNoteChange(text = "Quartz counters.", note = KITCHEN)
+            RelatedNotesIntent.OnNoteChange("Quartz counters.", KITCHEN)
         )
 
         val whileLoading = viewModel.state.value.let {
@@ -72,23 +72,23 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
         }
 
         assertEquals(
-            expected = SOUP,
-            actual = garden.first()
+            SOUP,
+            garden.first()
         )
 
         assertEquals(
-            expected = true to emptyList(),
-            actual = whileLoading
+            true to emptyList(),
+            whileLoading
         )
     }
 
     @Test
-    fun `typing searches once the person pauses`() = runTest(context = testDispatcher) {
+    fun `typing searches once the person pauses`() = runTest(testDispatcher) {
         indexed()
         val viewModel = viewModel()
 
         viewModel.onIntent(
-            intent = RelatedNotesIntent.OnNoteChange(text = "Tomatoes", note = GARDEN)
+            RelatedNotesIntent.OnNoteChange("Tomatoes", GARDEN)
         )
 
         advanceUntilIdle()
@@ -96,46 +96,45 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
 
         listOf("Tomatoes a", "Tomatoes an", "Tomatoes and basil").forEach {
             viewModel.onIntent(
-                intent = RelatedNotesIntent.OnNoteChange(text = it, note = GARDEN)
+                RelatedNotesIntent.OnNoteChange(it, GARDEN)
             )
 
-            advanceTimeBy(delayTimeMillis = 300)
+            advanceTimeBy(300)
         }
 
         advanceUntilIdle()
 
         assertEquals(
-            expected = 1,
-            actual = embedder.embedded.size - before
+            1,
+            embedder.embedded.size - before
         )
     }
 
     @Test
-    fun `a search that fails unexpectedly says so instead of looking like nothing related`() =
-        runTest(context = testDispatcher) {
-            indexed()
+    fun `a search that fails unexpectedly says so instead of looking like nothing related`() = runTest(testDispatcher) {
+        indexed()
 
-            contents.onRead = { error("bug") }
+        contents.onRead = { error("bug") }
 
-            val viewModel = viewModel()
+        val viewModel = viewModel()
 
-            viewModel.onIntent(
-                intent = RelatedNotesIntent.OnNoteChange(text = "Tomatoes.", note = GARDEN)
-            )
+        viewModel.onIntent(
+            RelatedNotesIntent.OnNoteChange("Tomatoes.", GARDEN)
+        )
 
-            advanceUntilIdle()
+        advanceUntilIdle()
 
-            assertEquals(expected = IndexRunError.Index, actual = viewModel.state.value.error)
-        }
+        assertEquals(IndexRunError.Index, viewModel.state.value.error)
+    }
 
     @Test
     fun `the end of an indexing run searches again, and a failing model is told`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val viewModel = viewModel()
 
         viewModel.onIntent(
-            intent = RelatedNotesIntent.OnNoteChange(text = "Tomatoes.", note = GARDEN)
+            RelatedNotesIntent.OnNoteChange("Tomatoes.", GARDEN)
         )
 
         advanceUntilIdle()
@@ -145,26 +144,27 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
         }
 
         indexed()
-        viewModel.onIntent(intent = RelatedNotesIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(RelatedNotesIntent.OnIndexChange(true))
         advanceUntilIdle()
 
-        val afterIndex = viewModel.state.value.related.isNotEmpty()
+        val afterIndex = viewModel.state.value.related
+            .isNotEmpty()
 
         embedder.failure = EmbeddingError.EngineFailed
-        viewModel.onIntent(intent = RelatedNotesIntent.OnIndexChange(isReady = true))
+        viewModel.onIntent(RelatedNotesIntent.OnIndexChange(true))
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf<Any?>(false to emptyList<Any>(), true, IndexRunError.Model),
-            actual = listOf(beforeIndex, afterIndex, viewModel.state.value.error)
+            listOf<Any?>(false to emptyList<Any>(), true, IndexRunError.Model),
+            listOf(beforeIndex, afterIndex, viewModel.state.value.error)
         )
     }
 
     @Test
-    fun `already linked opens and folds`() = runTest(context = testDispatcher) {
+    fun `already linked opens and folds`() = runTest(testDispatcher) {
         val viewModel = viewModel()
-        viewModel.onIntent(intent = RelatedNotesIntent.OnLinkedToggle)
-        assertEquals(expected = true, actual = viewModel.state.value.isLinkedOpen)
+        viewModel.onIntent(RelatedNotesIntent.OnLinkedToggle)
+        assertEquals(true, viewModel.state.value.isLinkedOpen)
     }
 
     private suspend fun indexed() {
@@ -176,9 +176,9 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
             contents.texts[path] = text
 
             NoteFile(
-                path = path,
-                size = text.length.toLong(),
-                modifiedAt = DATE
+                path,
+                text.length.toLong(),
+                DATE
             )
         }
 
@@ -189,14 +189,14 @@ class RelatedNotesViewModelTest : ViewModelTestBase() {
             textEmbedder = embedder,
             vectorIndex = index,
             indexStateStore = FakeIndexStateStore()
-        )(vaultPath = VAULT, notes = notes).last()
+        )(VAULT, notes).last()
     }
 
     private companion object {
         const val VAULT = "/home/ana/Notes"
-        val DATE = Instant.parse(input = "2026-11-03T10:00:00Z")
-        val SOUP = RelativePath(value = "Recipes/Tomato soup.md")
-        val KITCHEN = RelativePath(value = "Projects/Kitchen.md")
-        val GARDEN = RelativePath(value = "Projects/Garden.md")
+        val DATE = Instant.parse("2026-11-03T10:00:00Z")
+        val SOUP = RelativePath("Recipes/Tomato soup.md")
+        val KITCHEN = RelativePath("Projects/Kitchen.md")
+        val GARDEN = RelativePath("Projects/Garden.md")
     }
 }

@@ -17,9 +17,9 @@ public fun Suite.shard(
     val first = if (index == 0) kept else emptyList()
 
     return withCases(
-        automated = first + rest.filterIndexed { position, _ ->
+        first + rest.filterIndexed { position, _ ->
             position % count == index
         },
-        manual = shardManual
+        shardManual
     )
 }

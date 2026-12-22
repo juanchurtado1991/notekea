@@ -28,22 +28,22 @@ class ShowTool(
 ) : ChatTool {
     override val arguments = fields.map {
         ToolArgument(
-            name = it.written,
-            isRequired = it !in optional
+            it.written,
+            it !in optional
         )
     }
 
     override val effect = ToolEffect.ENDS
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = fields
-        .map { call.text(name = it.written) }
+        .map { call.text(it.written) }
         .filter { it.isNotEmpty() }
         .joinToString()
 
     override suspend fun run(
         call: ToolCall,
         context: ToolContext
-    ): ToolResult = ToolResult(forModel = "$name: shown.")
+    ): ToolResult = ToolResult("$name: shown.")
 
     /**
      * The step [call] shows, checked against the vault, or what is wrong with it for the model: in brackets, the
@@ -51,20 +51,20 @@ class ShowTool(
      */
     suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, String> {
         val step = PlannedStep(
-            kind = kind,
-            fields = fields
-                .associateWith { call.text(name = it.written) }
+            kind,
+            fields
+                .associateWith { call.text(it.written) }
                 .filterValues { it.isNotEmpty() }
         )
 
         val checked = checkPlan(
-            steps = listOf(step),
-            notes = context.notes,
-            openNote = context.openNote
+            listOf(step),
+            context.notes,
+            context.openNote
         )
 
         if (checked is Outcome.Failure) {
-            return Outcome.Failure(error = "($name: not shown, ${checked.error}. Correct it and call $name again.)")
+            return Outcome.Failure("($name: not shown, ${checked.error}. Correct it and call $name again.)")
         }
 
         val steps = (checked as Outcome.Success).value
@@ -72,9 +72,9 @@ class ShowTool(
         val isUnknownTheme = theme != null && setTheme?.invoke(theme) == false
 
         return if (isUnknownTheme) {
-            Outcome.Failure(error = "($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)")
+            Outcome.Failure("($name: no theme \"$theme\". Use one of the app's themes, or ask_user.)")
         } else {
-            Outcome.Success(value = steps)
+            Outcome.Success(steps)
         }
     }
 }

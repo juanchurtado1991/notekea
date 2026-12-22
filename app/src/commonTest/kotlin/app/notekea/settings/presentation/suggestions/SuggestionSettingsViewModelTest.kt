@@ -14,26 +14,26 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuggestionSettingsViewModelTest : ViewModelTestBase() {
     private val store = FakeSuggestionPreferencesStore(
-        initial = SuggestionPreferences(learnt = setOf("LINK_NOTES"), tip = "TAGS")
+        SuggestionPreferences(learnt = setOf("LINK_NOTES"), tip = "TAGS")
     )
 
     @Test
     fun `a kind and the tips turned off are kept, and the tips shown again forget what was learnt`() =
         runTest(testDispatcher) {
-            val viewModel = SuggestionSettingsViewModel(store = store)
+            val viewModel = SuggestionSettingsViewModel(store)
             advanceUntilIdle()
-            val toggle = SuggestionSettingsIntent.OnKindToggle(kind = SuggestionKind.DUPLICATES)
-            viewModel.onIntent(intent = toggle)
+            val toggle = SuggestionSettingsIntent.OnKindToggle(SuggestionKind.DUPLICATES)
+            viewModel.onIntent(toggle)
             advanceUntilIdle()
-            viewModel.onIntent(intent = SuggestionSettingsIntent.OnTipsToggle)
+            viewModel.onIntent(SuggestionSettingsIntent.OnTipsToggle)
             advanceUntilIdle()
-            viewModel.onIntent(intent = SuggestionSettingsIntent.OnTipsAgain)
+            viewModel.onIntent(SuggestionSettingsIntent.OnTipsAgain)
             advanceUntilIdle()
             val saved = store.saved.value
 
             assertEquals(
-                expected = listOf<Any?>(false, false, emptySet<String>(), null),
-                actual = listOf(
+                listOf<Any?>(false, false, emptySet<String>(), null),
+                listOf(
                     SuggestionKind.DUPLICATES in saved.kinds,
                     saved.showsTips,
                     saved.learnt,

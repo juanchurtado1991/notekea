@@ -13,104 +13,102 @@ import kotlin.time.Instant
 
 class AttachFileUseCaseTest {
     private val fileOperations = FakeNoteFileOperations()
-    private val store = FakeAttachmentStore(fileOperations = fileOperations)
+    private val store = FakeAttachmentStore(fileOperations)
     private val settings = FakeVaultSettingsReader()
     private val attachFile = AttachFileUseCase(
-        attachmentStore = store,
-        vaultSettingsReader = settings,
-        noteFileOperations = fileOperations,
-        localTimeFormatter = FakeLocalTimeFormatter(),
-        clock = FakeClock(currentTime = Instant.parse(input = "2026-10-26T14:30:05Z"))
+        store,
+        settings,
+        fileOperations,
+        FakeLocalTimeFormatter(),
+        FakeClock(Instant.parse("2026-10-26T14:30:05Z"))
     )
 
     @Test
     fun `a pasted image is saved in the attachments folder as Obsidian names it, numbered when the name is taken`() =
         runTest {
             val first = attachFile(
-                vaultPath = VAULT,
-                note = NOTE,
-                source = attachFile.pastedImage(bytes = PNG)
+                VAULT,
+                NOTE,
+                attachFile.pastedImage(PNG)
             )
 
             val second = attachFile(
-                vaultPath = VAULT,
-                note = NOTE,
-                source = attachFile.pastedImage(bytes = PNG)
+                VAULT,
+                NOTE,
+                attachFile.pastedImage(PNG)
             )
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     "attachments/Pasted image 20261026143005.png",
                     "attachments/Pasted image 20261026143005 1.png"
                 ),
-                actual = listOf(first, second).map { (it as Outcome.Success).value.value }
+                listOf(first, second).map { (it as Outcome.Success).value.value }
             )
         }
 
     @Test
     fun `a chart made from a note goes in the charts folder, not the attachments'`() = runTest {
-        val chart = AttachmentSource.Content(name = "Orders.canvas", bytes = PNG)
-        val made = attachFile(vaultPath = VAULT, note = NOTE, source = chart)
+        val chart = AttachmentSource.Content("Orders.canvas", PNG)
+        val made = attachFile(VAULT, NOTE, chart)
 
         assertEquals(
-            expected = "charts/Orders.canvas",
-            actual = (made as Outcome.Success).value.value
+            "charts/Orders.canvas",
+            (made as Outcome.Success).value.value
         )
     }
 
     @Test
-    fun `an outside file is copied next to the note when Obsidian says so, one inside is linked in place`() =
-        runTest {
-            settings.attachmentFolder = "./"
-            store.outside["/home/ana/Downloads/menu.pdf"] = PNG
+    fun `an outside file is copied next to the note when Obsidian says so, one inside is linked in place`() = runTest {
+        settings.attachmentFolder = "./"
+        store.outside["/home/ana/Downloads/menu.pdf"] = PNG
 
-            val copied = attachFile(
-                vaultPath = VAULT,
-                note = NOTE,
-                source = AttachmentSource.File(absolutePath = "/home/ana/Downloads/menu.pdf")
-            )
+        val copied = attachFile(
+            VAULT,
+            NOTE,
+            AttachmentSource.File("/home/ana/Downloads/menu.pdf")
+        )
 
-            val inside = attachFile(
-                vaultPath = VAULT,
-                note = NOTE,
-                source = AttachmentSource.File(absolutePath = "$VAULT/Travel/lisbon.jpg")
-            )
+        val inside = attachFile(
+            VAULT,
+            NOTE,
+            AttachmentSource.File("$VAULT/Travel/lisbon.jpg")
+        )
 
-            assertEquals(
-                expected = listOf("Recipes/menu.pdf", "Travel/lisbon.jpg"),
-                actual = listOf(copied, inside).map { (it as Outcome.Success).value.value }
-            )
+        assertEquals(
+            listOf("Recipes/menu.pdf", "Travel/lisbon.jpg"),
+            listOf(copied, inside).map { (it as Outcome.Success).value.value }
+        )
 
-            assertEquals(
-                expected = setOf(RelativePath(value = "Recipes/menu.pdf")),
-                actual = store.contents.keys
-            )
-        }
+        assertEquals(
+            setOf(RelativePath("Recipes/menu.pdf")),
+            store.contents.keys
+        )
+    }
 
     // A file such as `Game [0100][v0].nsp` cannot be embedded as `![[Game [0100][v0].nsp]]`: the first `]]` ends
     // that link, which shows as broken.
     @Test
-    fun `a file whose name would end its embed is saved under a name the embed can hold`() =
-        runTest {
-            store.outside["/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp"] = PNG
+    fun `a file whose name would end its embed is saved under a name the embed can hold`() = runTest {
+        store.outside["/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp"] = PNG
 
-            val copied = attachFile(
-                vaultPath = VAULT,
-                note = NOTE,
-                source = AttachmentSource.File(
-                    absolutePath = "/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp"
-                )
+        val copied = attachFile(
+            VAULT,
+            NOTE,
+            AttachmentSource.File(
+                "/home/ana/Downloads/Game [0100][v0] #1 | demo.nsp"
             )
+        )
 
-            assertEquals(
-                expected = "attachments/Game (0100)(v0) 1 demo.nsp",
-                actual = (copied as Outcome.Success).value.value
-            )
-        }
+        assertEquals(
+            "attachments/Game (0100)(v0) 1 demo.nsp",
+            (copied as Outcome.Success).value.value
+        )
+    }
 
     companion object {
         private const val VAULT = "/home/ana/Notes"
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
         private val PNG = byteArrayOf(1, 2, 3)
     }
 }

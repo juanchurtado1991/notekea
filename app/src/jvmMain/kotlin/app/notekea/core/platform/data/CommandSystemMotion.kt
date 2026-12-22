@@ -16,7 +16,7 @@ class CommandSystemMotion(
     // Internal so `ReadCommandTextTest` pins the default: a reader that never gives up blocks an IO thread.
     internal val run: (List<String>) -> String? = ::readCommandText
 ) : SystemMotion {
-    override suspend fun isReduced(): Boolean = withContext(context = dispatchers.io) {
+    override suspend fun isReduced(): Boolean = withContext(dispatchers.io) {
         when (operatingSystem) {
             OperatingSystem.LINUX -> {
                 run(LINUX_COMMAND)?.contains(other = LINUX_ANIMATIONS_OFF) ==
@@ -40,12 +40,19 @@ class CommandSystemMotion(
         private const val MACOS_REDUCED = "1"
         private const val WINDOWS_ANIMATIONS_OFF = " 0"
         private val LINUX_COMMAND = listOf(
-            "gdbus", "call", "--session", "--dest", "org.freedesktop.portal.Desktop",
-            "--object-path", "/org/freedesktop/portal/desktop",
-            "--method", "org.freedesktop.portal.Settings.ReadOne", "org.gnome.desktop.interface", "enable-animations"
+            "gdbus",
+            "call",
+            "--session",
+            "--dest",
+            "org.freedesktop.portal.Desktop",
+            "--object-path",
+            "/org/freedesktop/portal/desktop",
+            "--method",
+            "org.freedesktop.portal.Settings.ReadOne",
+            "org.gnome.desktop.interface",
+            "enable-animations"
         )
-        private val MACOS_COMMAND =
-            listOf("defaults", "read", "com.apple.universalaccess", "reduceMotion")
+        private val MACOS_COMMAND = listOf("defaults", "read", "com.apple.universalaccess", "reduceMotion")
         private val WINDOWS_COMMAND = listOf(
             "reg",
             "query",

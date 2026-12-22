@@ -27,61 +27,62 @@ import kotlin.test.assertEquals
  */
 class AppToolsTest {
     private val store = FakeNoteContentStore()
-    private val arepas = RelativePath(value = "Recipes/Arepas.md")
-    private val today = CalendarDate(year = 2026, month = 11, day = 14)
+    private val arepas = RelativePath("Recipes/Arepas.md")
+    private val today = CalendarDate(2026, 11, 14)
 
     private fun task(isDone: Boolean) = NoteTask(
-        stateIndex = 0,
-        endIndex = 0,
-        text = "a task",
-        isDone = isDone
+        0,
+        0,
+        "a task",
+        isDone
     )
 
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(
+        VAULT,
+        listOf(
             entry(
-                path = arepas.value,
+                arepas.value,
                 metadata = NoteMetadata.NONE.copy(
-                    tags = listOf("latin"),
-                    tasks = listOf(task(isDone = false), task(isDone = true), task(isDone = false))
+                    listOf("latin"),
+                    tasks = listOf(task(false), task(true), task(false))
                 )
             ),
             entry(
-                path = "Recipes/Soup.md",
+                "Recipes/Soup.md",
                 metadata = NoteMetadata.NONE.copy(
                     properties = listOf(
                         NoteProperty(
-                            key = "servings",
-                            value = PropertyValue.Number(text = "2")
+                            "servings",
+                            PropertyValue.Number("2")
                         )
                     )
                 )
             ),
-            entry(path = "Books/Dune.md")
+            entry("Books/Dune.md")
         ),
-        task = "how much is the rent a year?",
-        openNote = null,
-        today = today
+        "how much is the rent a year?",
+        null,
+        today
     )
 
     private suspend fun said(
         tool: ChatTool,
         vararg arguments: Pair<String, String>,
         task: String = context.task
-    ): String = tool.run(
-        call = ToolCall(
-            name = tool.name,
-            arguments = arguments.toMap()
-        ),
-        context = ToolContext(
-            vaultPath = context.vaultPath,
-            notes = context.notes,
-            task = task,
-            openNote = context.openNote,
-            today = context.today
-        )
-    ).forModel
+    ): String = tool
+        .run(
+            ToolCall(
+                tool.name,
+                arguments.toMap()
+            ),
+            ToolContext(
+                context.vaultPath,
+                context.notes,
+                task,
+                context.openNote,
+                context.today
+            )
+        ).forModel
 
     @Test
     fun `arithmetic is done with the usual precedence, percents and thousands, and what is not arithmetic is none`() {
@@ -98,11 +99,11 @@ class AppToolsTest {
         )
 
         assertEquals(
-            expected = listOf("51090", "36", "25", "-1.5", "2501", null, null, null, null),
-            actual = sums.map { sum ->
+            listOf("51090", "36", "25", "-1.5", "2501", null, null, null, null),
+            sums.map { sum ->
                 Arithmetic
-                    .valueOf(expression = sum)
-                    ?.let { Arithmetic.written(value = it) }
+                    .valueOf(sum)
+                    ?.let { Arithmetic.written(it) }
             }
         )
     }
@@ -113,28 +114,27 @@ class AppToolsTest {
         val sums = listOf("12345678.25 * 1", "1 / 2000", "-3^2 + 10", "2 ^ -1", "-(0.00001)")
 
         assertEquals(
-            expected = listOf("12345678.25", "0.0005", "1", "0.5", "0"),
-            actual = sums.map { sum ->
+            listOf("12345678.25", "0.0005", "1", "0.5", "0"),
+            sums.map { sum ->
                 Arithmetic
-                    .valueOf(expression = sum)
-                    ?.let { Arithmetic.written(value = it) }
+                    .valueOf(sum)
+                    ?.let { Arithmetic.written(it) }
             }
         )
     }
 
     @Test
-    fun `a sum is answered with what it comes to, and one it cannot do says how to write it`() =
-        runTest {
-            val calculate = CalculateTool()
+    fun `a sum is answered with what it comes to, and one it cannot do says how to write it`() = runTest {
+        val calculate = CalculateTool()
 
-            assertEquals(
-                expected = listOf("calculate: 950 * 12 = 11400", true),
-                actual = listOf(
-                    said(calculate, "expression" to "950 * 12"),
-                    "Write only numbers" in said(calculate, "expression" to "the rent times twelve")
-                )
+        assertEquals(
+            listOf("calculate: 950 * 12 = 11400", true),
+            listOf(
+                said(calculate, "expression" to "950 * 12"),
+                "Write only numbers" in said(calculate, "expression" to "the rent times twelve")
             )
-        }
+        )
+    }
 
     // The loop's dev run, 2026-11-18: "120 + (2027-03-01 - 2026-11-11)" came to 95.
     @Test
@@ -142,8 +142,8 @@ class AppToolsTest {
         val said = said(CalculateTool(), "expression" to "120 + (2027-03-01 - 2026-11-11)")
 
         assertEquals(
-            expected = true,
-            actual = "a date is no number" in said && DaysTool.NAME in said
+            true,
+            "a date is no number" in said && DaysTool.NAME in said
         )
     }
 
@@ -152,11 +152,11 @@ class AppToolsTest {
         store.texts[arepas] = "Corn flour and warm water."
 
         val count = CountTool(
-            noteTextCache = NoteTextCache(contentStore = store)
+            NoteTextCache(store)
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "count: 3 notes in the vault.",
                 "count: 2 notes in Recipes.",
                 "count: 1 notes in #latin.",
@@ -167,7 +167,7 @@ class AppToolsTest {
                 // A property summed: the loop's fifth run answered 10 and 4 for the 16 servings of the recipes.
                 "count: servings sums 2 over 1 notes (Soup 2)."
             ),
-            actual = listOf(
+            listOf(
                 said(count, "what" to "notes"),
                 said(count, "what" to "notes", "where" to "Recipes"),
                 said(count, "what" to "notes", "where" to "#latin"),
@@ -183,34 +183,34 @@ class AppToolsTest {
 
     // The loop's dev run, 2026-11-19: the unpaid sessions were counted as the first paid one, "2026" their one word.
     @Test
-    fun `a tally counts each figure on the line closest to its words, not the first that shares a year`() =
-        runTest {
-            store.texts[arepas] = listOf(
-                "| 1 | 2026-08-12 | Assessment | \$45 | paid |",
-                "| 7 | 2026-10-14 | Single-leg strength | \$45 | unpaid |",
-                "| 8 | 2026-10-28 | Hop tests | \$45 | unpaid |"
-            ).joinToString(separator = "\n")
+    fun `a tally counts each figure on the line closest to its words, not the first that shares a year`() = runTest {
+        store.texts[arepas] = listOf(
+            "| 1 | 2026-08-12 | Assessment | \$45 | paid |",
+            "| 7 | 2026-10-14 | Single-leg strength | \$45 | unpaid |",
+            "| 8 | 2026-10-28 | Hop tests | \$45 | unpaid |"
+        ).joinToString("\n")
 
-            val tally = TallyTool(
-                noteTextCache = NoteTextCache(contentStore = store)
-            )
+        val tally = TallyTool(
+            NoteTextCache(store)
+        )
 
-            val said = tally.run(
-                call = ToolCall(
-                    name = tally.name,
-                    arguments = mapOf(
+        val said = tally
+            .run(
+                ToolCall(
+                    tally.name,
+                    mapOf(
                         "how" to "sum",
                         "items" to "\$45 | 2026-10-14 Single-leg strength\n\$45 | 2026-10-28 Hop tests"
                     )
                 ),
-                context = context
+                context
             ).forModel
 
-            assertEquals(
-                expected = listOf(true, true, false),
-                actual = listOf("Single-leg" in said, "Hop tests" in said, "Assessment" in said)
-            )
-        }
+        assertEquals(
+            listOf(true, true, false),
+            listOf("Single-leg" in said, "Hop tests" in said, "Assessment" in said)
+        )
+    }
 
     // The E2B's blind pool, seed 10, 2026-11-27: "1.240 € | Pedido maderas octubre" was refused, as the table row
     // that writes it does not write the note's name.
@@ -219,23 +219,24 @@ class AppToolsTest {
         store.texts[arepas] = "| Roble francés | 0,6 m³ | 1.240 € |\n| Nogal americano | 0,5 m³ | 1.860 € |"
 
         val tally = TallyTool(
-            noteTextCache = NoteTextCache(contentStore = store)
+            NoteTextCache(store)
         )
 
-        val said = tally.run(
-            call = ToolCall(
-                name = tally.name,
-                arguments = mapOf(
-                    "how" to "sum",
-                    "items" to "1.240 € | Arepas\n1.860 € | Arepas"
-                )
-            ),
-            context = context
-        ).forModel
+        val said = tally
+            .run(
+                ToolCall(
+                    tally.name,
+                    mapOf(
+                        "how" to "sum",
+                        "items" to "1.240 € | Arepas\n1.860 € | Arepas"
+                    )
+                ),
+                context
+            ).forModel
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf(said.startsWith(prefix = "tally sum of 2:"), "Roble" in said)
+            listOf(true, true),
+            listOf(said.startsWith("tally sum of 2:"), "Roble" in said)
         )
     }
 
@@ -246,32 +247,34 @@ class AppToolsTest {
             "| 2026-08-05 | Cascade Pacific | gas | \$38 |",
             "| 2026-09-10 | Cascade Pacific | parking | \$12 |",
             "- [x] Cuota 1 (anteproyecto): \$3.500.000 — pagada 2025-12-03"
-        ).joinToString(separator = "\n")
+        ).joinToString("\n")
 
         val tally = TallyTool(
-            noteTextCache = NoteTextCache(contentStore = store)
+            NoteTextCache(store)
         )
 
         suspend fun sumOf(items: String) = tally
             .run(
-                call = ToolCall(
-                    name = tally.name,
-                    arguments = mapOf(
+                ToolCall(
+                    tally.name,
+                    mapOf(
                         "how" to "sum",
                         "items" to items
                     )
                 ),
-                context = context
-            )
-            .forModel
+                context
+            ).forModel
             .lines()
             .first()
 
         assertEquals(
-            expected = listOf("tally sum of 2: 50", "tally sum of 1: 3500000"),
-            actual = listOf(
-                sumOf(items = "| 2026-08-05 | Cascade Pacific | gas | \$38 |\n| 2026-09-10 | Cascade Pacific | parking | \$12 |"),
-                sumOf(items = "- [x] Cuota 1 (anteproyecto): \$3.500.000 — pagada 2025-12-03")
+            listOf("tally sum of 2: 50", "tally sum of 1: 3500000"),
+            listOf(
+                sumOf(
+                    "| 2026-08-05 | Cascade Pacific | gas | \$38 |\n| 2026-09-10 | Cascade Pacific | parking " +
+                        "| \$12 |"
+                ),
+                sumOf("- [x] Cuota 1 (anteproyecto): \$3.500.000 — pagada 2025-12-03")
             )
         )
     }
@@ -298,7 +301,7 @@ class AppToolsTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "2026-11-15 (Sunday)",
                 "2026-11-16 (Monday)",
                 "2026-11-20 (Friday)",
@@ -314,73 +317,71 @@ class AppToolsTest {
                 "2027-11-03 (Wednesday)",
                 null
             ),
-            actual = phrases.map { phrase ->
+            phrases.map { phrase ->
                 DatePhrases
-                    .of(phrase = phrase, today = today)
-                    ?.let { DatePhrases.written(date = it) }
+                    .of(phrase, today)
+                    ?.let { DatePhrases.written(it) }
             }
         )
     }
 
     @Test
-    fun `a month on from the 31st is the month's last day, and the tool says today with the date`() =
-        runTest {
-            val january = DatePhrases.of(
-                phrase = "in 1 month",
-                today = CalendarDate(year = 2026, month = 1, day = 31)
-            )
+    fun `a month on from the 31st is the month's last day, and the tool says today with the date`() = runTest {
+        val january = DatePhrases.of(
+            "in 1 month",
+            CalendarDate(2026, 1, 31)
+        )
 
-            assertEquals(
-                expected = listOf(
-                    "2026-02-28 (Saturday)",
-                    "date \"next Friday\": 2026-11-20 (Friday). Today is 2026-11-14 (Saturday).",
-                    true
-                ),
-                actual = listOf(
-                    january?.let { DatePhrases.written(date = it) },
-                    said(DateTool(), "phrase" to "next Friday"),
-                    "I cannot tell" in said(DateTool(), "phrase" to "someday")
-                )
+        assertEquals(
+            listOf(
+                "2026-02-28 (Saturday)",
+                "date \"next Friday\": 2026-11-20 (Friday). Today is 2026-11-14 (Saturday).",
+                true
+            ),
+            listOf(
+                january?.let { DatePhrases.written(it) },
+                said(DateTool(), "phrase" to "next Friday"),
+                "I cannot tell" in said(DateTool(), "phrase" to "someday")
             )
-        }
+        )
+    }
 
     // The code review of 2026-11-22: a tally refused, then made again with its figures put right, had the same key
     // ("sum of 2") and was told its result was above.
     @Test
     fun `two tallies of as many lines are two calls, and the same tally twice is one`() = runTest {
         val tally = TallyTool(
-            noteTextCache = NoteTextCache(contentStore = store)
+            NoteTextCache(store)
         )
 
-        val registry = ToolRegistry(tools = listOf(tally))
+        val registry = ToolRegistry(listOf(tally))
 
-        val keys =
-            listOf("45 | Hop tests\n54 | Assessment", "45 | Hop tests\n45 | Assessment").map {
-                registry.keyOf(
-                    call = ToolCall(
-                        name = tally.name,
-                        arguments = mapOf(
-                            "how" to "sum",
-                            "items" to it
-                        )
-                    ),
-                    context = context
-                )
-            }
+        val keys = listOf("45 | Hop tests\n54 | Assessment", "45 | Hop tests\n45 | Assessment").map {
+            registry.keyOf(
+                ToolCall(
+                    tally.name,
+                    mapOf(
+                        "how" to "sum",
+                        "items" to it
+                    )
+                ),
+                context
+            )
+        }
 
         assertEquals(
-            expected = listOf(false, "sum of 2"),
-            actual = listOf(
+            listOf(false, "sum of 2"),
+            listOf(
                 keys.first() == keys.last(),
                 tally.targetOf(
-                    call = ToolCall(
-                        name = tally.name,
-                        arguments = mapOf(
+                    ToolCall(
+                        tally.name,
+                        mapOf(
                             "how" to "sum",
                             "items" to "45 | Hop tests\n54 | Assessment"
                         )
                     ),
-                    context = context
+                    context
                 )
             )
         )

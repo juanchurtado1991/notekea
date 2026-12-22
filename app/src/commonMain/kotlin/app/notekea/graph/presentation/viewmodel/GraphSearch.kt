@@ -23,7 +23,7 @@ internal class GraphSearch(
     fun changeQuery(query: String) {
         host.reduce {
             withMatches(
-                state = it.copy(
+                it.copy(
                     query = query,
                     matchIndex = -1
                 )
@@ -34,14 +34,14 @@ internal class GraphSearch(
     fun withMatches(state: GraphState): GraphState {
         val paths = host
             .graph
-            ?.withoutFolders(folders = state.excludedFolders)
+            ?.withoutFolders(state.excludedFolders)
             ?.nodes
             ?.map { it.path }
             .orEmpty()
 
-        val matches = matchesOf(query = state.query, paths = paths, matcher = fuzzyMatcher)
+        val matches = matchesOf(state.query, paths, fuzzyMatcher)
 
-        val matchIndex = state.matchIndex.coerceAtMost(maximumValue = matches.lastIndex)
+        val matchIndex = state.matchIndex.coerceAtMost(matches.lastIndex)
 
         return state.copy(matches = matches, matchIndex = matchIndex)
     }

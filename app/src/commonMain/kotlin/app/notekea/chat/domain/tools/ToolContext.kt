@@ -30,7 +30,7 @@ class ToolContext(
     val openNote: RelativePath?,
     val today: CalendarDate? = null,
     val country: String? = null,
-    val trust: SourceTrust = SourceTrust(sources = emptyList(), memory = emptyList()),
+    val trust: SourceTrust = SourceTrust(emptyList(), emptyList()),
     val frame: TaskFrame? = null,
     val scope: Set<RelativePath>? = null,
     asksFirst: Boolean = false,
@@ -69,7 +69,7 @@ class ToolContext(
 
     val reads = TurnReads()
     val work = TurnWork()
-    val web = TurnWeb(asksFirst = asksFirst)
+    val web = TurnWeb(asksFirst)
 
     /** The tables the turn's finding calls made, in order: shown under its answer, each row opening its note. */
     val tables = mutableListOf<FoundNotes>()
@@ -77,7 +77,7 @@ class ToolContext(
     /** The passages the turn's searches gave the model: an answer's sources, with the notes it read. */
     val passages = mutableListOf<AnswerSource>()
 
-    private val names = VaultNames(notes = notes, openNote = openNote)
+    private val names = VaultNames(notes, openNote)
 
     /**
      * The words of [text], the request when none is given, that answer [question]'s first field: "" when none of them
@@ -85,35 +85,35 @@ class ToolContext(
      */
     suspend fun wordsFor(
         question: WordsQuestion,
-        text: String = PastedText.wordsOf(request = task)
-    ): String? = fieldsFor(question = question, text = text)?.values?.first()
+        text: String = PastedText.wordsOf(task)
+    ): String? = fieldsFor(question, text)?.values?.first()
 
     /** The same, of every field of [question] by its name. */
     suspend fun fieldsFor(
         question: WordsQuestion,
-        text: String = PastedText.wordsOf(request = task)
-    ): Map<String, String>? = words?.of(question = question, text = text)
+        text: String = PastedText.wordsOf(task)
+    ): Map<String, String>? = words?.of(question, text)
 
     /** The note [name] names (its name, its path, "this note"); null when the vault has none. */
     fun noteNamed(name: String): RelativePath? = runCatching {
-        names.noteOf(name = name)
+        names.noteOf(name)
     }.getOrNull()
 
     /** Whether [path], a note or a folder, is in the vault's folder of templates, or is that folder. */
     fun isTemplate(path: RelativePath): Boolean {
         val folder = templates.trim('/')
         val isSet = folder.isNotEmpty()
-        return isSet && "${path.value}/".startsWith(prefix = "$folder/", ignoreCase = true)
+        return isSet && "${path.value}/".startsWith("$folder/", true)
     }
 
     /** The note [name] names when it is one the looking tools see ([looked]); null otherwise. */
-    fun lookedNamed(name: String): RelativePath? = noteNamed(name = name)?.takeIf {
+    fun lookedNamed(name: String): RelativePath? = noteNamed(name)?.takeIf {
         scope == null || it in scope
     }
 
     /** The notes that share the bare name [name], by their paths: more than one is a name the person must settle. */
     fun sharing(name: String): List<String> {
-        val bare = name.trim().removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION).lowercase()
+        val bare = name.trim().removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
 
         if ('/' in bare) return emptyList()
 
@@ -121,12 +121,11 @@ class ToolContext(
             .map { it.file.path }
             .filter {
                 it.isMarkdown && it.nameWithoutExtension.lowercase() == bare
-            }
-            .map { it.bare() }
+            }.map { it.bare() }
             .takeIf { it.size > 1 }
             .orEmpty()
     }
 
     /** The vault's path of the note [name] names, without its extension; null when no note has that name. */
-    fun pathOf(name: String): String? = noteNamed(name = name)?.bare()
+    fun pathOf(name: String): String? = noteNamed(name)?.bare()
 }

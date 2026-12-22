@@ -22,64 +22,64 @@ internal fun SuiteBuilder.chatHelpCases() {
 
 private fun SuiteBuilder.howTo() {
     automated(
-        id = "3.3-09",
-        title = "How to do something is explained with the system's shortcut and offered, never done",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-09",
+        "How to do something is explained with the system's shortcut and offered, never done",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
-        ask(question = HOW_TO_NOTE)
-        ask(question = WHAT_CAN)
+        openChat(false)
+        ask(HOW_TO_NOTE)
+        ask(WHAT_CAN)
         val chat = copiedChat()
-        val howTo = replyTo(chat = chat, question = HOW_TO_NOTE)
+        val howTo = replyTo(chat, HOW_TO_NOTE)
         expectInChat(howTo, "Ctrl+N", "⌘N")
         expectInChat(howTo, "Outcome: answered")
-        expectNoAction(reply = howTo)
-        val whatCan = replyTo(chat = chat, question = WHAT_CAN)
+        expectNoAction(howTo)
+        val whatCan = replyTo(chat, WHAT_CAN)
         expectInChat(whatCan, "card", "Undo", "cite", "notes")
-        expectNoAction(reply = whatCan)
-        click(text = "Hazlo por mí")
-        expectText(text = "create a note called", substring = true)
+        expectNoAction(whatCan)
+        click("Hazlo por mí")
+        expectText("create a note called", true)
     }
 }
 
 private fun SuiteBuilder.overview() {
     automated(
-        id = "3.3-10",
-        title = "What is in the notes is told from the vault's folders, in the question's language",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-10",
+        "What is in the notes is told from the vault's folders, in the question's language",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
-        ask(question = WHAT_IS_IN)
-        val reply = replyTo(chat = copiedChat(), question = WHAT_IS_IN)
+        openChat(false)
+        ask(WHAT_IS_IN)
+        val reply = replyTo(copiedChat(), WHAT_IS_IN)
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, "Recipes", "Recetas", "recetas")
         expectInChat(reply, "Travel", "Viaje", "viaje")
         expectInChat(reply, " las ", " tus ", " notas")
-        expectNoAction(reply = reply)
+        expectNoAction(reply)
     }
 }
 
 private fun SuiteBuilder.sayAgain() {
     automated(
-        id = "3.3-11",
-        title = "\"en español\" says the last reply again in Spanish, without searching or acting",
-        timeout = MODEL_CASE_TIMEOUT,
+        "3.3-11",
+        "\"en español\" says the last reply again in Spanish, without searching or acting",
+        MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
-        openChat(withArepas = false)
-        ask(question = IN_ENGLISH)
-        ask(question = IN_SPANISH)
-        val reply = replyTo(chat = copiedChat(), question = IN_SPANISH)
+        openChat(false)
+        ask(IN_ENGLISH)
+        ask(IN_SPANISH)
+        val reply = replyTo(copiedChat(), IN_SPANISH)
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, " las ", " tus ", " notas")
         expectInChat(reply, "Recipes", "Recetas", "recetas", "Travel", "viaje")
-        expectNoAction(reply = reply)
+        expectNoAction(reply)
     }
 }
 
 /** Fails when [reply] (a [replyTo]) shows the chat planned or did an action: how to is explained, never done. */
 private fun expectNoAction(reply: String) {
-    if ("Action:" in reply) throw CaseFailure(message = "expected an explanation and no action, it acted:\n$reply")
+    if ("Action:" in reply) throw CaseFailure("expected an explanation and no action, it acted:\n$reply")
 }

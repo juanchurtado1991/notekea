@@ -23,17 +23,17 @@ internal fun TestDataCard(
     val texts = LocalTesterTexts.current
 
     Card {
-        SectionLabel(text = texts.testData)
+        SectionLabel(texts.testData)
 
         folders.forEach { name ->
             Text(
-                text = texts.freshCopyOf(name),
+                texts.freshCopyOf(name),
                 fontSize = 12.sp
             )
 
             SelectionContainer {
                 Text(
-                    text = dataFolder.resolve(name).toString(),
+                    dataFolder.resolve(name).toString(),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Medium
@@ -42,7 +42,7 @@ internal fun TestDataCard(
         }
 
         Text(
-            text = openDataHint ?: texts.openDataHint(appName),
+            openDataHint ?: texts.openDataHint(appName),
             fontSize = 11.sp,
             color = AutoTestColors.Muted
         )

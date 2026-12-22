@@ -9,10 +9,10 @@ import app.notekea.core.presentation.designsystem.theme.palette.HarborPalette
 /** The light and dark schemes of the Harbor theme, with the same roles as the app's theme roles. */
 object HarborSchemes {
     val dark: ColorScheme = darkColorScheme(
-        primary = HarborPalette.PrimaryDark,
-        onPrimary = HarborPalette.OnColorDark,
-        primaryContainer = HarborPalette.PrimaryContainerDark,
-        onPrimaryContainer = HarborPalette.InkDark,
+        HarborPalette.PrimaryDark,
+        HarborPalette.OnColorDark,
+        HarborPalette.PrimaryContainerDark,
+        HarborPalette.InkDark,
         secondary = HarborPalette.PrimaryDark,
         onSecondary = HarborPalette.OnColorDark,
         secondaryContainer = HarborPalette.SurfaceVariantDark,
@@ -41,10 +41,10 @@ object HarborSchemes {
     )
 
     val light: ColorScheme = lightColorScheme(
-        primary = HarborPalette.PrimaryLight,
-        onPrimary = HarborPalette.OnColorLight,
-        primaryContainer = HarborPalette.PrimaryContainerLight,
-        onPrimaryContainer = HarborPalette.OnPrimaryContainerLight,
+        HarborPalette.PrimaryLight,
+        HarborPalette.OnColorLight,
+        HarborPalette.PrimaryContainerLight,
+        HarborPalette.OnPrimaryContainerLight,
         secondary = HarborPalette.PrimaryLight,
         onSecondary = HarborPalette.OnColorLight,
         secondaryContainer = HarborPalette.SurfaceVariantLight,

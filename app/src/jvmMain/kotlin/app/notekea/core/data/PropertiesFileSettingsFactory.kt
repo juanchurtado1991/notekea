@@ -16,7 +16,7 @@ import java.util.Properties
  * move one away from the other; saves run one at a time. An unreadable file is logged and replaced by empty settings.
  */
 class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
 
     // The settings as this Notekea last read or wrote them: what differs from it is what it changed.
     private val written = Properties()
@@ -24,16 +24,16 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
     fun create(): Settings {
         val file = Path.of(appDataDirectory, SETTINGS_FILE_NAME)
 
-        val loaded = load(file = file)
+        val loaded = load(file)
         written.putAll(loaded)
 
         return PropertiesSettings(
-            delegate = loaded,
-            onModify = { save(properties = it, file = file) }
+            loaded,
+            { save(it, file) }
         )
     }
 
-    private fun load(file: Path): Properties = read(file = file) ?: Properties()
+    private fun load(file: Path): Properties = read(file) ?: Properties()
 
     /** The settings in [file], empty when there is none, or null when it is there but could not be read. */
     private fun read(file: Path): Properties? {
@@ -43,10 +43,10 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         try {
             Files.newInputStream(file).use { properties.load(it) }
         } catch (exception: IOException) {
-            logger.w(throwable = exception) { UNREADABLE_MESSAGE }
+            logger.w(exception) { UNREADABLE_MESSAGE }
             return null
         } catch (exception: IllegalArgumentException) {
-            logger.w(throwable = exception) { UNREADABLE_MESSAGE }
+            logger.w(exception) { UNREADABLE_MESSAGE }
             return null
         }
 
@@ -66,7 +66,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         }
     }
 
-    private fun save(properties: Properties, file: Path) = synchronized(lock = SAVING) {
+    private fun save(properties: Properties, file: Path) = synchronized(SAVING) {
         Files.createDirectories(file.parent)
         val temporaryFile = Files.createTempFile(file.parent, SETTINGS_FILE_NAME, TEMPORARY_SUFFIX)
 
@@ -74,7 +74,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         // is on disk now, never its whole memory, which would undo the other's settings. When the file cannot be read
         // now (another Notekea replacing it on Windows), the settings this one last read or wrote stand for it:
         // merged onto nothing, the save would keep only this one's changes and wipe every other setting.
-        val merged = read(file = file) ?: (written.clone() as Properties)
+        val merged = read(file) ?: (written.clone() as Properties)
 
         // One picture of the settings for the whole save: a key another thread adds after its names were read
         // would be taken as written without having been.
@@ -93,7 +93,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
 
         try {
             Files.newOutputStream(temporaryFile).use { merged.store(it, null) }
-            moveIntoPlace(source = temporaryFile, target = file)
+            moveIntoPlace(temporaryFile, file)
 
             // Only once it is on disk: taken as written before, a save that failed would never be tried again, and
             // the setting would go back at the next start.
@@ -109,7 +109,6 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         private const val LOG_TAG = "PropertiesFileSettings"
         private const val SETTINGS_FILE_NAME = "settings.properties"
         private const val TEMPORARY_SUFFIX = ".tmp"
-        private const val UNREADABLE_MESSAGE =
-            "Settings file is unreadable; starting with empty settings"
+        private const val UNREADABLE_MESSAGE = "Settings file is unreadable; starting with empty settings"
     }
 }

@@ -14,47 +14,47 @@ class CheckPlanUseCaseTest {
     private val check = CheckPlanUseCase()
 
     private val notes = listOf(
-        entry(path = "Recipes/Arepas.md", metadata = tags("food")),
-        entry(path = "Recipes/Pancakes.md"),
-        entry(path = "Books/Dune.md", metadata = tags("book")),
-        entry(path = "Home.md")
+        entry("Recipes/Arepas.md", metadata = tags("food")),
+        entry("Recipes/Pancakes.md"),
+        entry("Books/Dune.md", metadata = tags("book")),
+        entry("Home.md")
     )
 
     private fun checked(vararg steps: PlannedStep, open: String? = null) = check(
-        steps = steps.toList(),
-        notes = notes,
-        openNote = open?.let { RelativePath(value = it) }
+        steps.toList(),
+        notes,
+        open?.let { RelativePath(it) }
     )
 
     @Test
     fun `notes are found by their names, a folder or a tag stands for its notes, this note is the open one`() {
         val result = checked(
             PlannedStep(
-                kind = ActionKind.ADD_TAG,
-                fields = mapOf(ActionField.FOLDER to "recipes", ActionField.TAG to "#food")
+                ActionKind.ADD_TAG,
+                mapOf(ActionField.FOLDER to "recipes", ActionField.TAG to "#food")
             ),
             PlannedStep(
-                kind = ActionKind.SET_PROPERTY,
-                fields = mapOf(
+                ActionKind.SET_PROPERTY,
+                mapOf(
                     ActionField.NOTE to "dune",
                     ActionField.PROPERTY to "rating",
                     ActionField.VALUE to "5"
                 )
             ),
             PlannedStep(
-                kind = ActionKind.BOOKMARK,
-                fields = mapOf(ActionField.NOTE to "this note")
+                ActionKind.BOOKMARK,
+                mapOf(ActionField.NOTE to "this note")
             ),
             open = "Home.md"
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("Recipes/Arepas.md", "Recipes/Pancakes.md") to "food",
                 listOf("Books/Dune.md") to null,
                 listOf("Home.md") to null
             ),
-            actual = result.value.map { step ->
+            result.value.map { step ->
                 step.notes.map { it.value } to step.tag
             }
         )
@@ -69,36 +69,36 @@ class CheckPlanUseCaseTest {
             "2025/Archive/Old.md",
             "2026/Archive/New.md",
             "Retro.md"
-        ).map { entry(path = it) }
+        ).map { entry(it) }
 
         fun checkedOf(kind: ActionKind, vararg fields: Pair<ActionField, String>) = check(
-            steps = listOf(
+            listOf(
                 PlannedStep(
-                    kind = kind,
-                    fields = fields.toMap()
+                    kind,
+                    fields.toMap()
                 )
             ),
-            notes = shared,
-            openNote = null
+            shared,
+            null
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 Outcome.Failure(
-                    error = ActionProblem.SharedName(
-                        name = "Budget 2026",
-                        paths = listOf("Home/Budget 2026", "Work/Budget 2026")
+                    ActionProblem.SharedName(
+                        "Budget 2026",
+                        listOf("Home/Budget 2026", "Work/Budget 2026")
                     )
                 ),
                 Outcome.Failure(
-                    error = ActionProblem.SharedName(
-                        name = "Archive",
-                        paths = listOf("2025/Archive", "2026/Archive")
+                    ActionProblem.SharedName(
+                        "Archive",
+                        listOf("2025/Archive", "2026/Archive")
                     )
                 ),
                 true
             ),
-            actual = listOf(
+            listOf(
                 checkedOf(
                     ActionKind.LINK_NOTES,
                     ActionField.NOTE to "Retro",
@@ -122,12 +122,12 @@ class CheckPlanUseCaseTest {
     fun `a note made by an earlier step can be named by a later one`() {
         val result = checked(
             PlannedStep(
-                kind = ActionKind.CREATE_NOTE,
-                fields = mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "Recipes")
+                ActionKind.CREATE_NOTE,
+                mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "Recipes")
             ),
             PlannedStep(
-                kind = ActionKind.SET_PROPERTY,
-                fields = mapOf(
+                ActionKind.SET_PROPERTY,
+                mapOf(
                     ActionField.NOTE to "Budget",
                     ActionField.PROPERTY to "status",
                     ActionField.VALUE to "todo"
@@ -136,8 +136,8 @@ class CheckPlanUseCaseTest {
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf("Recipes/Budget.md"),
-            actual = result.value[1].notes.map { it.value }
+            listOf("Recipes/Budget.md"),
+            result.value[1].notes.map { it.value }
         )
     }
 
@@ -146,14 +146,14 @@ class CheckPlanUseCaseTest {
     fun `a folder the chat makes is named in lowercase, in a folder of the vault as it is named`() {
         val made = checked(
             PlannedStep(
-                kind = ActionKind.CREATE_NOTE,
-                fields = mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "recipes/Sweet Things")
+                ActionKind.CREATE_NOTE,
+                mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "recipes/Sweet Things")
             )
         ) as Outcome.Success
 
         assertEquals(
-            expected = RelativePath(value = "Recipes/sweet things"),
-            actual = made.value.single().folder
+            RelativePath("Recipes/sweet things"),
+            made.value.single().folder
         )
     }
 
@@ -161,38 +161,38 @@ class CheckPlanUseCaseTest {
     fun `a folder made by an earlier step can be moved into, and an unknown note stops the plan`() {
         val moved = checked(
             PlannedStep(
-                kind = ActionKind.CREATE_FOLDER,
-                fields = mapOf(ActionField.FOLDER to "Archive")
+                ActionKind.CREATE_FOLDER,
+                mapOf(ActionField.FOLDER to "Archive")
             ),
             PlannedStep(
-                kind = ActionKind.MOVE,
-                fields = mapOf(ActionField.NOTE to "Pancakes", ActionField.TARGET to "archive")
+                ActionKind.MOVE,
+                mapOf(ActionField.NOTE to "Pancakes", ActionField.TARGET to "archive")
             )
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf<Any?>(
-                RelativePath(value = "archive"),
-                Outcome.Failure(error = ActionProblem.UnknownNote(name = "Lasagna")),
+            listOf<Any?>(
+                RelativePath("archive"),
+                Outcome.Failure(ActionProblem.UnknownNote("Lasagna")),
                 Outcome.Failure(
-                    error = ActionProblem.Missing(
-                        kind = ActionKind.ADD_TAG,
-                        field = ActionField.TAG
+                    ActionProblem.Missing(
+                        ActionKind.ADD_TAG,
+                        ActionField.TAG
                     )
                 )
             ),
-            actual = listOf(
+            listOf(
                 moved.value[1].target,
                 checked(
                     PlannedStep(
-                        kind = ActionKind.OPEN_NOTE,
-                        fields = mapOf(ActionField.NOTE to "Lasagna")
+                        ActionKind.OPEN_NOTE,
+                        mapOf(ActionField.NOTE to "Lasagna")
                     )
                 ),
                 checked(
                     PlannedStep(
-                        kind = ActionKind.ADD_TAG,
-                        fields = mapOf(ActionField.NOTE to "Dune")
+                        ActionKind.ADD_TAG,
+                        mapOf(ActionField.NOTE to "Dune")
                     )
                 )
             )
@@ -205,20 +205,20 @@ class CheckPlanUseCaseTest {
     fun `a task or a text for one note may name it in the step's list`() {
         val result = checked(
             PlannedStep(
-                kind = ActionKind.ADD_TASK,
-                fields = mapOf(ActionField.TEXT to "Buy beans"),
-                notes = listOf("Arepas")
+                ActionKind.ADD_TASK,
+                mapOf(ActionField.TEXT to "Buy beans"),
+                listOf("Arepas")
             ),
             PlannedStep(
-                kind = ActionKind.APPEND_TEXT,
-                fields = mapOf(ActionField.TEXT to "More salt."),
-                notes = listOf("Dune")
+                ActionKind.APPEND_TEXT,
+                mapOf(ActionField.TEXT to "More salt."),
+                listOf("Dune")
             )
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf(listOf("Recipes/Arepas.md"), listOf("Books/Dune.md")),
-            actual = result.value.map { step ->
+            listOf(listOf("Recipes/Arepas.md"), listOf("Books/Dune.md")),
+            result.value.map { step ->
                 step.notes.map { it.value }
             }
         )
@@ -228,10 +228,10 @@ class CheckPlanUseCaseTest {
     @Test
     fun `a task to tick is the note's own open task its words mean, or one the plan adds before`() {
         val home = entry(
-            path = "Home.md",
+            "Home.md",
             metadata = NoteMetadata.NONE.copy(
                 tasks = listOf("Pay rent and utilities", "Call mom").map {
-                    NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+                    NoteTask(0, 0, it, false)
                 }
             )
         )
@@ -239,20 +239,20 @@ class CheckPlanUseCaseTest {
         val result = check(
             steps = listOf(
                 PlannedStep(
-                    kind = ActionKind.COMPLETE_TASK,
-                    fields = mapOf(
+                    ActionKind.COMPLETE_TASK,
+                    mapOf(
                         ActionField.NOTE to "Home",
                         ActionField.TEXT to "pay rent and utilities bill"
                     )
                 ),
                 PlannedStep(
-                    kind = ActionKind.ADD_TASK,
-                    fields = mapOf(ActionField.TEXT to "Call mom tonight"),
-                    notes = listOf("Home")
+                    ActionKind.ADD_TASK,
+                    mapOf(ActionField.TEXT to "Call mom tonight"),
+                    listOf("Home")
                 ),
                 PlannedStep(
-                    kind = ActionKind.COMPLETE_TASK,
-                    fields = mapOf(ActionField.NOTE to "Home", ActionField.TEXT to "Call mom tonight")
+                    ActionKind.COMPLETE_TASK,
+                    mapOf(ActionField.NOTE to "Home", ActionField.TEXT to "Call mom tonight")
                 )
             ),
             notes = listOf(home),
@@ -260,8 +260,8 @@ class CheckPlanUseCaseTest {
         ) as Outcome.Success
 
         assertEquals(
-            expected = listOf("Pay rent and utilities", "Call mom tonight", "Call mom tonight"),
-            actual = result.value.map { it.text }
+            listOf("Pay rent and utilities", "Call mom tonight", "Call mom tonight"),
+            result.value.map { it.text }
         )
     }
 }

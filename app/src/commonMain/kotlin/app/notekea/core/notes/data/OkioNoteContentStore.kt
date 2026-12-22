@@ -25,53 +25,53 @@ class OkioNoteContentStore(
     override suspend fun readText(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<String, NotesError> = withContext(context = dispatchers.io) {
-        val file = fileOf(vaultPath = vaultPath, path = path)
+    ): Outcome<String, NotesError> = withContext(dispatchers.io) {
+        val file = fileOf(vaultPath, path)
 
         try {
-            val bytes = fileSystem.read(file = file) { readByteArray() }
-            Outcome.Success(value = bytes.decodeToString(throwOnInvalidSequence = true))
+            val bytes = fileSystem.read(file) { readByteArray() }
+            Outcome.Success(bytes.decodeToString(throwOnInvalidSequence = true))
         } catch (_: IOException) {
             Outcome.Failure(
-                error = fileSystem.readFailureOf(file = file, path = path)
+                fileSystem.readFailureOf(file, path)
             )
         } catch (_: CharacterCodingException) {
-            Outcome.Failure(error = NotesError.Unreadable(path = path.value))
+            Outcome.Failure(NotesError.Unreadable(path.value))
         }
     }
 
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = readText(vaultPath = vaultPath, path = path).valueOrNull()
+    ): String? = readText(vaultPath, path).valueOrNull()
 
     override suspend fun write(
         vaultPath: String,
         path: RelativePath,
         content: String
-    ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        val file = fileOf(vaultPath = vaultPath, path = path)
+    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
+        val file = fileOf(vaultPath, path)
 
         try {
             fileSystem.writeWhole(
-                file = file,
-                content = content,
-                beforeMove = { temporary ->
+                file,
+                content,
+                { temporary ->
                     attributes.copy(
-                        sourcePath = file.toString(),
-                        targetPath = temporary.toString()
+                        file.toString(),
+                        temporary.toString()
                     )
                 }
             )
 
-            Outcome.Success(value = Unit)
+            Outcome.Success(Unit)
         } catch (_: IOException) {
-            Outcome.Failure(error = NotesError.OperationFailed(path = path.value))
+            Outcome.Failure(NotesError.OperationFailed(path.value))
         }
     }
 
     private fun fileOf(
         vaultPath: String,
         path: RelativePath
-    ): Path = fileSystem.inVault(vaultPath = vaultPath, path = path)
+    ): Path = fileSystem.inVault(vaultPath, path)
 }

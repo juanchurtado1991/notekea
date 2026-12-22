@@ -27,7 +27,7 @@ class FakeWorkspaceStore : WorkspaceStore {
             throw it
         }
 
-        writeMillis.removeFirstOrNull()?.let { delay(timeMillis = it) }
+        writeMillis.removeFirstOrNull()?.let { delay(it) }
 
         workspaces[vaultPath] = workspace
     }

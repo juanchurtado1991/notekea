@@ -62,35 +62,36 @@ internal class ChatAgent(
 
         // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault:
         // the person's, never Notekea's own folder, which "make_cards" would otherwise take as a folder of notes.
-        val own = TurnSetup.ownOf(notes = notes)
+        val own = TurnSetup.ownOf(notes)
 
-        val context = actions.contextOf(
-            request = task,
-            notes = own,
-            looked = TurnSetup.lookedOf(own = own, scope = scope),
-            openNote = openNote
-        ).copy(
-            history = history,
-            lastNotes = lastNotes,
-            lastProperties = lastProperties,
-            charts = host.charts.map { it.value }.sorted(),
-            language = SpokenLanguage.inChat(text = message, history = history),
-            asksBeforePages = preferencesStore.observe().first().asksBeforePages,
-            waiting = waiting,
-            done = done
-        )
+        val context = actions
+            .contextOf(
+                request = task,
+                notes = own,
+                looked = TurnSetup.lookedOf(own, scope),
+                openNote = openNote
+            ).copy(
+                history = history,
+                lastNotes = lastNotes,
+                lastProperties = lastProperties,
+                charts = host.charts.map { it.value }.sorted(),
+                language = SpokenLanguage.inChat(message, history),
+                asksBeforePages = preferencesStore.observe().first().asksBeforePages,
+                waiting = waiting,
+                done = done
+            )
 
         // With the memory turned off (Settings → Chat memory), a question back offers no Remember, and the turn does
         // not see the memory's note.
         val isRemembering = preferencesStore.observe().first().chatMemory
 
         val steps = runTurn(
-            task = task,
-            vaultPath = vaultPath,
-            notes = seenOf(notes = notes, isRemembering = isRemembering),
-            context = context,
-            openNote = openNote,
-            scope = scope
+            task,
+            vaultPath,
+            seenOf(notes, isRemembering),
+            context,
+            openNote,
+            scope
         )
 
         val replies = mutableListOf<ChatReply>()
@@ -98,31 +99,30 @@ internal class ChatAgent(
         steps.collect { step ->
             // The window acts outside the state's update, which may run more than once.
             if (step is AgentStep.Shown) {
-                step.steps.forEach { host.emit(ChatEffect.Show(step = it)) }
+                step.steps.forEach { host.emit(ChatEffect.Show(it)) }
             }
 
             if (step is AgentStep.Replied) {
-                replies += replyOf(kind = step.kind, task = task, scope = scope)
+                replies += replyOf(step.kind, task, scope)
             }
 
             // A failing model ends the turn as a failing answer does: on the question and on the chat.
             if (step is AgentStep.Failed) {
-                val failed = AnswerStep.Failed(error = ChatError.Model(error = step.error))
+                val failed = AnswerStep.Failed(ChatError.Model(step.error))
                 return@collect host.follow(id, failed)
             }
 
             // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
             // confirm would leave it unkept. Any other change waits for Do it.
-            val isKept =
-                step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
+            val isKept = step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
 
             val shown = shownOf(
-                step = DoneAgain.of(step = step, done = done),
-                isRemembering = isRemembering,
-                language = context.language
+                DoneAgain.of(step, done),
+                isRemembering,
+                context.language
             )
 
-            host.update(id) { entry -> entry.after(step = shown) }
+            host.update(id) { entry -> entry.after(shown) }
 
             if (isKept) {
                 host
@@ -130,7 +130,7 @@ internal class ChatAgent(
                     .value
                     .entries
                     .firstOrNull { it.id == id }
-                    ?.let { actions.confirm(entry = it, notes = notes) }
+                    ?.let { actions.confirm(it, notes) }
             }
         }
 
@@ -138,16 +138,13 @@ internal class ChatAgent(
     }
 
     /** [message], or the [earlier] request going on with it when it only goes on with that one. */
-    suspend fun requestOf(message: String, earlier: String?): String =
-        router.requestOf(task = message, earlier = earlier)
+    suspend fun requestOf(message: String, earlier: String?): String = router.requestOf(message, earlier)
 
     /** Whether [message] asks to keep the last [answer] as a note, word for word: "ok save that", "guárdalo". */
-    suspend fun isSaveAsked(message: String, answer: String): Boolean =
-        router.isSaveAsked(task = message, answer = answer)
+    suspend fun isSaveAsked(message: String, answer: String): Boolean = router.isSaveAsked(message, answer)
 
     /** Whether [message] takes the chat's offer to search the web for [question]: "dale", "yes please". */
-    suspend fun isSearchTaken(message: String, question: String): Boolean =
-        router.isSearchTaken(task = message, question = question)
+    suspend fun isSearchTaken(message: String, question: String): Boolean = router.isSearchTaken(message, question)
 
     // [notes] as a turn sees them: without the memory's note when the memory is turned off.
     private fun seenOf(
@@ -155,7 +152,7 @@ internal class ChatAgent(
         isRemembering: Boolean
     ): Collection<NoteEntry> {
         if (isRemembering) return notes
-        return notes.filterNot { MemoryNote.isMemory(path = it.file.path) }
+        return notes.filterNot { MemoryNote.isMemory(it.file.path) }
     }
 
     // With the memory off, a question back offers no Remember. A line kept at once is answered by the code, as the
@@ -170,7 +167,7 @@ internal class ChatAgent(
         }
 
         step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
-            step.copy(summary = RememberedReply.of(steps = step.steps, language = language))
+            step.copy(summary = RememberedReply.of(step.steps, language))
         }
 
         else -> {
@@ -184,8 +181,8 @@ internal class ChatAgent(
         task: String,
         scope: Set<RelativePath>?
     ): ChatReply = when (kind) {
-        WorkKind.HELP -> ChatReply.Help(request = task)
+        WorkKind.HELP -> ChatReply.Help(task)
         WorkKind.OVERVIEW -> ChatReply.Overview
-        else -> ChatReply.Talk(note = scope?.singleOrNull())
+        else -> ChatReply.Talk(scope?.singleOrNull())
     }
 }

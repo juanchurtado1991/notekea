@@ -9,22 +9,22 @@ class CardLineTest {
         val kept = "<!--source: The rent.--> <!--SR:!2026-12-01,3,250-->"
 
         assertEquals(
-            expected = "  - Rent now?::700 USD $kept",
-            actual = CardLine.rewritten(
-                line = "  - Rent?::650 USD $kept",
-                question = "Rent now?",
-                answer = "700 USD"
+            "  - Rent now?::700 USD $kept",
+            CardLine.rewritten(
+                "  - Rent?::650 USD $kept",
+                "Rent now?",
+                "700 USD"
             )
         )
     }
 
     @Test
     fun `a card written again stays one line with one separator`() {
-        val line = CardLine.rewritten(line = "Q::A", question = "std::move?", answer = "It\nmoves")
+        val line = CardLine.rewritten("Q::A", "std::move?", "It\nmoves")
 
         assertEquals(
-            expected = "std:move?::It moves" to CardLine("std:move?", "It moves"),
-            actual = line to CardLine.of(line = line)
+            "std:move?::It moves" to CardLine("std:move?", "It moves"),
+            line to CardLine.of(line)
         )
     }
 
@@ -35,16 +35,16 @@ class CardLineTest {
         val line = "- Capital of France:::Paris <!--SR:!2026-12-01,3,250!2026-12-02,4,270-->"
 
         val rewritten = CardLine.rewritten(
-            line = line,
-            question = "France's capital?",
-            answer = "Paris"
+            line,
+            "France's capital?",
+            "Paris"
         )
 
-        val read = CardLine(question = "Capital of France", answer = "Paris", isTwoWay = true)
+        val read = CardLine("Capital of France", "Paris", true)
 
         assertEquals(
-            expected = read to "- France's capital?:::Paris <!--SR:!2026-12-01,3,250!2026-12-02,4,270-->",
-            actual = CardLine.of(line = line) to rewritten
+            read to "- France's capital?:::Paris <!--SR:!2026-12-01,3,250!2026-12-02,4,270-->",
+            CardLine.of(line = line) to rewritten
         )
     }
 
@@ -63,12 +63,12 @@ class CardLineTest {
         )
 
         assertEquals(
-            expected = List(size = lines.size) { CardLine(question = "Q", answer = "A") },
-            actual = lines.map { CardLine.of(line = it) }
+            List(lines.size) { CardLine("Q", "A") },
+            lines.map { CardLine.of(it) }
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "1. New::B",
                 "1. [ ] New::B",
                 "* New::B",
@@ -78,11 +78,11 @@ class CardLineTest {
                 "  2) New::B <!--SR:!2026-12-01,3,250-->"
             ),
             // Read, then written back edited, as the editor does: read again, it is the edited card.
-            actual = lines.map { line ->
+            lines.map { line ->
                 CardLine.rewritten(line = line, question = "New", answer = "B").also {
                     assertEquals(
-                        expected = CardLine(question = "New", answer = "B"),
-                        actual = CardLine.of(line = it)
+                        CardLine("New", "B"),
+                        CardLine.of(it)
                     )
                 }
             }
@@ -92,27 +92,26 @@ class CardLineTest {
     // The fifth review of 2026-12-20: a question that opens with a mark lost it when read back.
     @Test
     fun `a question that opens with a mark is written escaped and reads back whole`() {
-        val questions =
-            listOf("1. Step one", "2) Two", "- dash", "* star", "+ plus", "> quoted", "> - [x] both")
+        val questions = listOf("1. Step one", "2) Two", "- dash", "* star", "+ plus", "> quoted", "> - [x] both")
 
         val read = questions.flatMap { question ->
             listOf("Q::A", "1. Q::A", "> Q::A").map { line ->
                 CardLine.of(
-                    line = CardLine.rewritten(line = line, question = question, answer = "B")
+                    CardLine.rewritten(line, question, "B")
                 )
             }
         }
 
         assertEquals(
-            expected = questions.flatMap { question ->
-                List(size = 3) { CardLine(question = question, answer = "B") }
+            questions.flatMap { question ->
+                List(3) { CardLine(question, "B") }
             },
-            actual = read
+            read
         )
 
         assertEquals(
-            expected = "1\\. Step one::B",
-            actual = CardLine.rewritten(line = "Q::A", question = "1. Step one", answer = "B")
+            "1\\. Step one::B",
+            CardLine.rewritten("Q::A", "1. Step one", "B")
         )
     }
 
@@ -128,19 +127,19 @@ class CardLineTest {
             "- \\\\- twice::y"
         )
 
-        val read = stored.map { CardLine.of(line = it)?.question }
+        val read = stored.map { CardLine.of(it)?.question }
 
         val saved = stored.map { line ->
-            val card = CardLine.of(line = line) ?: error("a card")
-            CardLine.rewritten(line = line, question = card.question, answer = card.answer)
+            val card = CardLine.of(line) ?: error("a card")
+            CardLine.rewritten(line, card.question, card.answer)
         }
 
         assertEquals(
-            expected = listOf("\\*Note\\*: x", "1\\.5 kg", "\\-5 C", "- not a list", "> x", "\\- twice"),
-            actual = read
+            listOf("\\*Note\\*: x", "1\\.5 kg", "\\-5 C", "- not a list", "> x", "\\- twice"),
+            read
         )
 
-        assertEquals(expected = stored, actual = saved)
+        assertEquals(stored, saved)
     }
 
     // The sixth review of 2026-12-20: a question that opens with a box, after a list's marker, was read as a task.
@@ -150,31 +149,32 @@ class CardLineTest {
 
         val read = questions.flatMap { question ->
             listOf("- Q::A", "1. Q::A", "> - Q::A", "Q::A").map { line ->
-                CardLine.of(
-                    line = CardLine.rewritten(line = line, question = question, answer = "B")
-                )?.question
+                CardLine
+                    .of(
+                        CardLine.rewritten(line, question, "B")
+                    )?.question
             }
         }
 
         assertEquals(
-            expected = questions.flatMap { question ->
-                List(size = 4) { question }
+            questions.flatMap { question ->
+                List(4) { question }
             },
-            actual = read
+            read
         )
 
         assertEquals(
-            expected = "- \\[1] Smith claims what?::B",
-            actual = CardLine.rewritten(
-                line = "- Q::A",
-                question = "[1] Smith claims what?",
-                answer = "B"
+            "- \\[1] Smith claims what?::B",
+            CardLine.rewritten(
+                "- Q::A",
+                "[1] Smith claims what?",
+                "B"
             )
         )
 
         assertEquals(
-            expected = "[1] Smith::B",
-            actual = CardLine.rewritten(line = "Q::A", question = "[1] Smith", answer = "B")
+            "[1] Smith::B",
+            CardLine.rewritten("Q::A", "[1] Smith", "B")
         )
     }
 
@@ -184,8 +184,8 @@ class CardLineTest {
         val line = "\\".repeat(n = 10_000) + "- x::A"
 
         assertEquals(
-            expected = "\\".repeat(n = 9_999) + "- x",
-            actual = CardLine.of(line = line)?.question
+            "\\".repeat(n = 9_999) + "- x",
+            CardLine.of(line)?.question
         )
     }
 
@@ -193,17 +193,17 @@ class CardLineTest {
     // writes it, escaped, not byte for byte as stored; read again it is the same card.
     @Test
     fun `a question that opens with a mark after a marker is saved escaped and reads back the same`() {
-        val card = CardLine.of(line = "- - x::A") ?: error("a card")
+        val card = CardLine.of("- - x::A") ?: error("a card")
 
         val saved = CardLine.rewritten(
-            line = "- - x::A",
-            question = card.question,
-            answer = card.answer
+            "- - x::A",
+            card.question,
+            card.answer
         )
 
         assertEquals(
-            expected = listOf("- x", "- \\- x::A", card),
-            actual = listOf(card.question, saved, CardLine.of(line = saved))
+            listOf("- x", "- \\- x::A", card),
+            listOf(card.question, saved, CardLine.of(saved))
         )
     }
 }

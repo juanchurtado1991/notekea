@@ -67,65 +67,65 @@ internal fun ImportVaultPanel(
     val addressFocus = remember { FocusRequester() }
     val onConfirm = { onIntent(WelcomeIntent.OnImportConfirm) }
     val onCancel = { onIntent(WelcomeIntent.OnImportCancel) }
-    val place = ImportProblemPlace.of(error = error)
+    val place = ImportProblemPlace.of(error)
 
     val message = error?.let {
-        vaultErrorMessage(error = it, platformConventions = platformConventions)
+        vaultErrorMessage(it, platformConventions)
     }
 
-    LaunchedEffect(key1 = Unit) { addressFocus.requestFocus() }
+    LaunchedEffect(Unit) { addressFocus.requestFocus() }
 
-    NotekeaCard(modifier = Modifier.fillMaxWidth().cancelImportOnEscape(onCancel = onCancel)) {
+    NotekeaCard(Modifier.fillMaxWidth().cancelImportOnEscape(onCancel)) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingL),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+            Modifier.padding(NotekeaDimensions.SpacingL),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingM)
         ) {
             Text(
-                text = stringResource(resource = Res.string.welcome_import_title),
+                stringResource(Res.string.welcome_import_title),
                 style = MaterialTheme.typography.titleMedium
             )
 
             ImportField(
-                label = stringResource(resource = Res.string.welcome_import_address_label),
-                value = form.url,
-                onValueChange = { onIntent(WelcomeIntent.OnImportUrlChange(url = it)) },
-                modifier = Modifier.focusRequester(focusRequester = addressFocus),
-                placeholder = stringResource(Res.string.welcome_import_address_placeholder),
-                errorText = message.takeIf { place == ImportProblemPlace.ADDRESS },
+                stringResource(Res.string.welcome_import_address_label),
+                form.url,
+                { onIntent(WelcomeIntent.OnImportUrlChange(it)) },
+                Modifier.focusRequester(addressFocus),
+                stringResource(Res.string.welcome_import_address_placeholder),
+                message.takeIf { place == ImportProblemPlace.ADDRESS },
                 onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             ImportField(
-                label = stringResource(resource = Res.string.welcome_import_token_label),
-                value = form.token,
-                onValueChange = { onIntent(WelcomeIntent.OnImportTokenChange(token = it)) },
-                placeholder = stringResource(resource = Res.string.welcome_import_token_hint),
+                stringResource(Res.string.welcome_import_token_label),
+                form.token,
+                { onIntent(WelcomeIntent.OnImportTokenChange(it)) },
+                placeholder = stringResource(Res.string.welcome_import_token_hint),
                 errorText = message.takeIf { place == ImportProblemPlace.TOKEN },
                 isSecret = true,
                 onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             ImportField(
-                label = stringResource(resource = Res.string.welcome_import_name_label),
-                value = form.name,
-                onValueChange = { onIntent(WelcomeIntent.OnImportNameChange(name = it)) },
+                stringResource(Res.string.welcome_import_name_label),
+                form.name,
+                { onIntent(WelcomeIntent.OnImportNameChange(it)) },
                 errorText = message.takeIf { place == ImportProblemPlace.NAME },
                 onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             ImportLocation(
-                form = form,
-                platformConventions = platformConventions,
-                onChangeLocation = { onIntent(WelcomeIntent.OnImportLocationClick) },
-                isBusy = isBusy,
-                errorText = message.takeIf { place == ImportProblemPlace.LOCATION }
+                form,
+                platformConventions,
+                { onIntent(WelcomeIntent.OnImportLocationClick) },
+                isBusy,
+                message.takeIf { place == ImportProblemPlace.LOCATION }
             )
 
             ImportButtons(
-                dialogButtonOrder = platformConventions.dialogButtonOrder,
-                onCancel = onCancel,
-                onConfirm = onConfirm,
-                isBusy = isBusy
+                platformConventions.dialogButtonOrder,
+                onCancel,
+                onConfirm,
+                isBusy
             )
         }
     }
@@ -142,18 +142,18 @@ private fun ImportField(
     isSecret: Boolean = false,
     onSubmit: (() -> Unit)? = null
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = label,
+            label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         NotekeaTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier.fillMaxWidth(),
-            placeholder = placeholder,
+            value,
+            onValueChange,
+            modifier.fillMaxWidth(),
+            placeholder,
             errorText = errorText,
             isSecret = isSecret,
             onSubmit = onSubmit
@@ -171,35 +171,35 @@ private fun ImportLocation(
 ) {
     val colors = MaterialTheme.colorScheme
 
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
         Text(
-            text = stringResource(resource = Res.string.welcome_new_vault_location_label),
+            stringResource(Res.string.welcome_new_vault_location_label),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurfaceVariant
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = displayPath(
-                    path = form.parentPath,
-                    platformConventions = platformConventions
+                displayPath(
+                    form.parentPath,
+                    platformConventions
                 ),
-                modifier = Modifier.weight(weight = 1f),
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
             NotekeaButton(
-                text = stringResource(resource = Res.string.welcome_new_vault_change_location),
-                onClick = onChangeLocation,
+                stringResource(Res.string.welcome_new_vault_change_location),
+                onChangeLocation,
                 style = NotekeaButtonStyle.SECONDARY,
                 enabled = !isBusy
             )
         }
 
         Text(
-            text = errorText ?: stringResource(resource = Res.string.welcome_import_summary),
+            errorText ?: stringResource(Res.string.welcome_import_summary),
             style = MaterialTheme.typography.bodySmall,
             color = if (errorText != null) colors.error else colors.onSurfaceVariant
         )
@@ -216,35 +216,35 @@ private fun ImportButtons(
     // Cancel stays live while it imports: it is how a slow or wrong repository is stopped.
     val cancel: @Composable () -> Unit = {
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_new_vault_cancel),
-            onClick = onCancel,
+            stringResource(Res.string.welcome_new_vault_cancel),
+            onCancel,
             style = NotekeaButtonStyle.SECONDARY
         )
     }
 
     val import: @Composable () -> Unit = {
         NotekeaButton(
-            text = stringResource(resource = Res.string.welcome_import_confirm),
-            onClick = onConfirm,
+            stringResource(Res.string.welcome_import_confirm),
+            onConfirm,
             enabled = !isBusy
         )
     }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(
-            space = NotekeaDimensions.SpacingS,
-            alignment = Alignment.End
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(
+            NotekeaDimensions.SpacingS,
+            Alignment.End
         ),
-        verticalAlignment = Alignment.CenterVertically
+        Alignment.CenterVertically
     ) {
         if (isBusy) {
-            val busy = stringResource(resource = Res.string.welcome_import_busy)
-            NotekeaProgressIndicator(label = busy)
+            val busy = stringResource(Res.string.welcome_import_busy)
+            NotekeaProgressIndicator(busy)
 
             Text(
-                text = stringResource(resource = Res.string.welcome_import_busy),
-                modifier = Modifier.weight(weight = 1f),
+                stringResource(Res.string.welcome_import_busy),
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -264,23 +264,22 @@ private fun ImportButtons(
     }
 }
 
-private fun Modifier.cancelImportOnEscape(onCancel: () -> Unit): Modifier =
-    onPreviewKeyEvent { event ->
-        val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
-        if (isEscape) onCancel()
-        isEscape
-    }
+private fun Modifier.cancelImportOnEscape(onCancel: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+    val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+    if (isEscape) onCancel()
+    isEscape
+}
 
 @Preview
 @Composable
 private fun ImportVaultPanelPreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             ImportVaultPanel(
-                form = WelcomePreviewData.importForm,
-                platformConventions = WelcomePreviewData.platformConventions,
-                onIntent = {},
-                error = VaultError.RepositoryRefused
+                WelcomePreviewData.importForm,
+                WelcomePreviewData.platformConventions,
+                {},
+                VaultError.RepositoryRefused
             )
         }
     }

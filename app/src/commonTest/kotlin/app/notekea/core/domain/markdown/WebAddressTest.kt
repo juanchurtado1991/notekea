@@ -23,15 +23,15 @@ class WebAddressTest {
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "https://example.com/a?b=1#c",
                 "https://example.com",
                 "https://localhost:3000/x",
                 "mailto:ana@example.com",
                 "obsidian://open?vault=a",
                 "https://example.com \"The site\""
-            ) + List(size = 6) { null },
-            actual = typed.map { WebAddress.completed(typed = it) }
+            ) + List(6) { null },
+            typed.map { WebAddress.completed(it) }
         )
     }
 
@@ -40,8 +40,8 @@ class WebAddressTest {
         val text = "See https://a.org, (https://b.org/x_(y)). **https://c.org** xhttps://d.org"
 
         assertEquals(
-            expected = listOf("https://a.org", "https://b.org/x_(y)", "https://c.org"),
-            actual = WebAddress.BARE
+            listOf("https://a.org", "https://b.org/x_(y)", "https://c.org"),
+            WebAddress.BARE
                 .findAll(input = text)
                 .map { it.value }
                 .toList()
@@ -51,16 +51,16 @@ class WebAddressTest {
     @Test
     fun `an address loses its fragment, and a fragment alone leads nowhere else`() {
         assertEquals(
-            expected = listOf("https://a.com/p", "https://a.com/p"),
-            actual = listOf("https://a.com/p#History", "https://a.com/p").map {
-                WebAddress.withoutFragment(address = it)
+            listOf("https://a.com/p", "https://a.com/p"),
+            listOf("https://a.com/p#History", "https://a.com/p").map {
+                WebAddress.withoutFragment(it)
             }
         )
 
         assertEquals(
-            expected = listOf(true, false),
-            actual = listOf("#top", "https://a.com/#top").map {
-                WebAddress.isFragmentOnly(href = it)
+            listOf(true, false),
+            listOf("#top", "https://a.com/#top").map {
+                WebAddress.isFragmentOnly(it)
             }
         )
     }
@@ -68,14 +68,13 @@ class WebAddressTest {
     // The seventh review of 2026-12-20: any `<…>` with no blank was an autolink, so `<#tag<x>` hid its tag.
     @Test
     fun `an autolink is CommonMark's, a scheme of two characters or more or an e-mail address`() {
-        val written =
-            listOf("<https://x.com>", "<mailto:a@b.c>", "<a@b.co>", "<ab:y>", "<x:y>", "<b>", "<#tag<x>")
+        val written = listOf("<https://x.com>", "<mailto:a@b.c>", "<a@b.co>", "<ab:y>", "<x:y>", "<b>", "<#tag<x>")
 
         assertEquals(
-            expected = listOf("https://x.com", "mailto:a@b.c", "a@b.co", "ab:y", null, null, null),
-            actual = written.map {
+            listOf("https://x.com", "mailto:a@b.c", "a@b.co", "ab:y", null, null, null),
+            written.map {
                 WebAddress.BRACKETED_ANY
-                    .find(input = it)
+                    .find(it)
                     ?.groupValues
                     ?.get(index = 1)
             }

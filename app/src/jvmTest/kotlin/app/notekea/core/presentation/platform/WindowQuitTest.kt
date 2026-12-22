@@ -17,13 +17,13 @@ class WindowQuitTest {
     private val closeGuard = WindowCloseGuard()
     private val steps = CopyOnWriteArrayList<String>()
     private val quit = WindowQuit(
-        closeGuard = closeGuard,
-        scope = CoroutineScope(context = Dispatchers.Default)
+        closeGuard,
+        CoroutineScope(Dispatchers.Default)
     )
 
     private fun saving() {
         closeGuard.register {
-            delay(timeMillis = SAVE_MILLIS)
+            delay(SAVE_MILLIS)
             steps += SAVED
         }
     }
@@ -36,7 +36,7 @@ class WindowQuitTest {
         val response = object : QuitResponse {
             override fun performQuit() {
                 steps += QUIT
-                answered.complete(value = Unit)
+                answered.complete(Unit)
             }
 
             override fun cancelQuit() {
@@ -44,13 +44,13 @@ class WindowQuitTest {
             }
         }
 
-        SystemQuit(quit = quit).onQuit(response = response)
+        SystemQuit(quit = quit).onQuit(response)
 
-        withTimeout(timeMillis = WAIT_MILLIS) { answered.await() }
+        withTimeout(WAIT_MILLIS) { answered.await() }
 
         assertEquals(
-            expected = listOf(SAVED, QUIT),
-            actual = steps.toList()
+            listOf(SAVED, QUIT),
+            steps.toList()
         )
     }
 
@@ -62,19 +62,19 @@ class WindowQuitTest {
 
         quit.request {
             steps += CLOSED
-            first.complete(value = Unit)
+            first.complete(Unit)
         }
 
         quit.request {
             steps += QUIT
-            second.complete(value = Unit)
+            second.complete(Unit)
         }
 
-        withTimeout(timeMillis = WAIT_MILLIS) { awaitAll(first, second) }
+        withTimeout(WAIT_MILLIS) { awaitAll(first, second) }
 
         assertEquals(
-            expected = SAVED to setOf(CLOSED, QUIT),
-            actual = steps.first() to steps.drop(n = 1).toSet()
+            SAVED to setOf(CLOSED, QUIT),
+            steps.first() to steps.drop(1).toSet()
         )
     }
 
@@ -87,8 +87,8 @@ class WindowQuitTest {
         quit.finishBeforeShutdown()
 
         assertEquals(
-            expected = listOf(listOf(SAVED), listOf(SAVED)),
-            actual = listOf(saved, steps.toList())
+            listOf(listOf(SAVED), listOf(SAVED)),
+            listOf(saved, steps.toList())
         )
     }
 

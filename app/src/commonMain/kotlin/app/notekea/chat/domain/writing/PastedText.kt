@@ -36,12 +36,12 @@ object PastedText {
     fun wordsOf(request: String): String {
         val parts = request.split(ASKED_BACK)
         val said = parts.first().trim().split(GOES_ON)
-        val first = said.first().substringBefore(delimiter = "\n\n")
+        val first = said.first().substringBefore("\n\n")
 
         val answers = parts.drop(n = 1).map {
-            it.substringAfter(delimiter = ANSWERS, missingDelimiterValue = "")
+            it.substringAfter(ANSWERS, "")
         }
 
-        return (listOf(first) + said.drop(n = 1) + answers).joinToString(separator = "\n")
+        return (listOf(first) + said.drop(1) + answers).joinToString("\n")
     }
 }

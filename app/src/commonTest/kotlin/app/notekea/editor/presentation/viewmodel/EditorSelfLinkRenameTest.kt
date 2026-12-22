@@ -18,7 +18,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
         operations.onMove = { from, to ->
             store
                 .texts
-                .remove(key = from)
+                .remove(from)
                 ?.let { store.texts[to] = it }
         }
 
@@ -27,140 +27,136 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
     @Test
     fun `the editor shows the rewritten link, and the next save is no conflict`() = runEditorTest {
-        open(path = AREPAS)
+        open(AREPAS)
 
         rename()
 
         assertEquals(
-            expected = "See [[Reina]].\n",
-            actual = viewModel.buffer.text.toString()
+            "See [[Reina]].\n",
+            viewModel.buffer.text.toString()
         )
 
-        typeAndSave(text = "See [[Reina]], typed.\n")
+        typeAndSave("See [[Reina]], typed.\n")
 
         assertEquals(
-            expected = false to "See [[Reina]], typed.\n",
-            actual = viewModel.state.value.hasConflict to store.texts[RENAMED]
+            false to "See [[Reina]], typed.\n",
+            viewModel.state.value.hasConflict to store.texts[RENAMED]
         )
     }
 
     @Test
-    fun `edits a save could not write stay on top of the rewritten file, with no conflict`() =
-        runEditorTest {
-            open(path = AREPAS)
-            store.refused += AREPAS
-            type(text = "See [[Arepas]], mine.\n")
+    fun `edits a save could not write stay on top of the rewritten file, with no conflict`() = runEditorTest {
+        open(AREPAS)
+        store.refused += AREPAS
+        type("See [[Arepas]], mine.\n")
 
-            rename()
+        rename()
 
-            assertEquals(
-                expected = "See [[Reina]].\n",
-                actual = store.texts[RENAMED]
-            )
+        assertEquals(
+            "See [[Reina]].\n",
+            store.texts[RENAMED]
+        )
 
-            // The code review of 2026-12-11: the rename's link update is carried onto edits that do not touch it.
-            assertEquals(
-                expected = "See [[Reina]], mine.\n",
-                actual = viewModel.buffer.text.toString()
-            )
+        // The code review of 2026-12-11: the rename's link update is carried onto edits that do not touch it.
+        assertEquals(
+            "See [[Reina]], mine.\n",
+            viewModel.buffer.text.toString()
+        )
 
-            typeAndSave(text = "See [[Reina]], mine.\n")
+        typeAndSave("See [[Reina]], mine.\n")
 
-            assertEquals(
-                expected = false to "See [[Reina]], mine.\n",
-                actual = viewModel.state.value.hasConflict to store.texts[RENAMED]
-            )
-        }
+        assertEquals(
+            false to "See [[Reina]], mine.\n",
+            viewModel.state.value.hasConflict to store.texts[RENAMED]
+        )
+    }
 
     // The code review of 2026-12-11: the buffer kept the old self-link, and the next autosave wrote it back.
     @Test
-    fun `text typed while the rename runs keeps the rewritten link, and the save does not undo it`() =
-        runEditorTest {
-            open(path = AREPAS)
+    fun `text typed while the rename runs keeps the rewritten link, and the save does not undo it`() = runEditorTest {
+        open(AREPAS)
 
-            operations.onMove = { from, to ->
-                store
-                    .texts
-                    .remove(key = from)
-                    ?.let { store.texts[to] = it }
+        operations.onMove = { from, to ->
+            store
+                .texts
+                .remove(from)
+                ?.let { store.texts[to] = it }
 
-                viewModel.buffer.edit {
-                    replace(start = length, end = length, text = "Typed meanwhile.\n")
-                }
+            viewModel.buffer.edit {
+                replace(length, length, "Typed meanwhile.\n")
             }
-
-            rename()
-            typeAndSave(text = viewModel.buffer.text.toString())
-
-            assertEquals(
-                expected = "See [[Reina]].\nTyped meanwhile.\n",
-                actual = store.texts[RENAMED]
-            )
         }
 
-    @Test
-    fun `a link update from the tree reaches the open note, whose next save is no conflict`() =
-        runEditorTest {
-            open(path = AREPAS)
-            store.texts[AREPAS] = "See [[Reina]].\n"
-
-            viewModel.onIntent(intent = EditorIntent.OnNoteRewritten(path = AREPAS))
-            runCurrent()
-            typeAndSave(text = "See [[Reina]], typed.\n")
-
-            assertEquals(
-                expected = false to "See [[Reina]], typed.\n",
-                actual = viewModel.state.value.hasConflict to store.texts[AREPAS]
-            )
-        }
-
-    @Test
-    fun `a link update from the tree clears the conflict the watcher saw first`() = runEditorTest {
-        open(path = AREPAS)
-        type(text = "See [[Arepas]], mine.\n")
-        changeOutside(text = "See [[Reina]].\n")
-
-        viewModel.onIntent(intent = EditorIntent.OnNoteRewritten(path = AREPAS))
-        runCurrent()
+        rename()
+        typeAndSave(viewModel.buffer.text.toString())
 
         assertEquals(
-            expected = false to "See [[Arepas]], mine.\n",
-            actual = viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
+            "See [[Reina]].\nTyped meanwhile.\n",
+            store.texts[RENAMED]
         )
     }
 
     @Test
-    fun `a link update from the tree keeps the question about an outside change that came first`() =
-        runEditorTest {
-            open(path = AREPAS)
-            type(text = "See [[Arepas]], mine.\n")
-            changeOutside(text = "Theirs, see [[Arepas]].\n")
-            store.texts[AREPAS] = "Theirs, see [[Reina]].\n"
+    fun `a link update from the tree reaches the open note, whose next save is no conflict`() = runEditorTest {
+        open(AREPAS)
+        store.texts[AREPAS] = "See [[Reina]].\n"
 
-            viewModel.onIntent(intent = EditorIntent.OnNoteRewritten(path = AREPAS))
-            runCurrent()
-            advanceTimeBy(delayTimeMillis = SECOND_MILLIS + 1)
-            runCurrent()
+        viewModel.onIntent(EditorIntent.OnNoteRewritten(AREPAS))
+        runCurrent()
+        typeAndSave("See [[Reina]], typed.\n")
 
-            assertEquals(
-                expected = true to "Theirs, see [[Reina]].\n",
-                actual = viewModel.state.value.hasConflict to store.texts[AREPAS]
-            )
-        }
+        assertEquals(
+            false to "See [[Reina]], typed.\n",
+            viewModel.state.value.hasConflict to store.texts[AREPAS]
+        )
+    }
+
+    @Test
+    fun `a link update from the tree clears the conflict the watcher saw first`() = runEditorTest {
+        open(AREPAS)
+        type("See [[Arepas]], mine.\n")
+        changeOutside("See [[Reina]].\n")
+
+        viewModel.onIntent(EditorIntent.OnNoteRewritten(AREPAS))
+        runCurrent()
+
+        assertEquals(
+            false to "See [[Arepas]], mine.\n",
+            viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
+        )
+    }
+
+    @Test
+    fun `a link update from the tree keeps the question about an outside change that came first`() = runEditorTest {
+        open(AREPAS)
+        type("See [[Arepas]], mine.\n")
+        changeOutside("Theirs, see [[Arepas]].\n")
+        store.texts[AREPAS] = "Theirs, see [[Reina]].\n"
+
+        viewModel.onIntent(EditorIntent.OnNoteRewritten(AREPAS))
+        runCurrent()
+        advanceTimeBy(SECOND_MILLIS + 1)
+        runCurrent()
+
+        assertEquals(
+            true to "Theirs, see [[Reina]].\n",
+            viewModel.state.value.hasConflict to store.texts[AREPAS]
+        )
+    }
 
     private fun TestScope.rename() {
-        viewModel.onIntent(intent = EditorIntent.OnTitleCommit(name = "Reina"))
+        viewModel.onIntent(EditorIntent.OnTitleCommit("Reina"))
         runCurrent()
     }
 
     private fun TestScope.typeAndSave(text: String) {
-        type(text = text)
-        advanceTimeBy(delayTimeMillis = SECOND_MILLIS + 1)
+        type(text)
+        advanceTimeBy(SECOND_MILLIS + 1)
         runCurrent()
     }
 
     companion object {
         private const val SELF_LINK = "See [[Arepas]].\n"
-        private val RENAMED = RelativePath(value = "Recipes/Reina.md")
+        private val RENAMED = RelativePath("Recipes/Reina.md")
     }
 }

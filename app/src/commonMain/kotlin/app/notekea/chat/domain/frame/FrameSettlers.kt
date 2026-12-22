@@ -19,15 +19,15 @@ internal object FrameSettlers {
 
     val ORDER = listOf(
         // A word of one note's name the task writes: "Laura Castro's email".
-        Settler(reason = FrameReason.NAMES) { task, group, _ ->
+        Settler(FrameReason.NAMES) { task, group, _ ->
             FrameGroups.settledOf(task, group)
         },
         // A line of the memory that names one: "Laura" is [[Laura Castro]].
-        Settler(reason = FrameReason.MEMORY) { task, group, memory ->
+        Settler(FrameReason.MEMORY) { task, group, memory ->
             FrameMemory.settledOf(task, group, memory)
         },
         // The one note that writes a full name the task writes: "Isabella Cruz … the gradebook".
-        Settler(reason = FrameReason.WORDS) { task, group, _ ->
+        Settler(FrameReason.WORDS) { task, group, _ ->
             FrameGroups.fullNamedOf(task, group)
         }
     )

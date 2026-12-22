@@ -18,7 +18,7 @@ abstract class ViewModelTestBase {
 
     @BeforeTest
     fun setMainDispatcher() {
-        Dispatchers.setMain(dispatcher = testDispatcher)
+        Dispatchers.setMain(testDispatcher)
     }
 
     @AfterTest

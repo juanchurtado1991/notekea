@@ -8,14 +8,14 @@ class OnboardingGateTest {
     @Test
     fun `the welcome waits for the startup and for the opened vault's first scan, then shows`() {
         assertEquals(
-            expected = listOf(false, false, false, true, true, false),
-            actual = listOf(
+            listOf(false, false, false, true, true, false),
+            listOf(
                 isOpen(isStarting = true),
                 isOpen(openedVault = "/vault"),
                 isOpen(openedVault = "/vault", loadedVault = "/other"),
                 isOpen(openedVault = "/vault", loadedVault = "/vault"),
                 isOpen(),
-                isOpen(isShown = false)
+                isOpen(false)
             )
         )
     }
@@ -26,9 +26,9 @@ class OnboardingGateTest {
         openedVault: String? = null,
         loadedVault: String? = null
     ): Boolean = OnboardingGate.isOpen(
-        isShown = isShown,
-        isStarting = isStarting,
-        openedVault = openedVault,
-        loadedVault = loadedVault
+        isShown,
+        isStarting,
+        openedVault,
+        loadedVault
     )
 }

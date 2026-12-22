@@ -27,23 +27,23 @@ class NoteCardTest {
         )
 
         assertEquals(
-            expected = cards.values.toList(),
-            actual = cards.keys.map { NoteCard.of(text = it, start = 0)?.kind }
+            cards.values.toList(),
+            cards.keys.map { NoteCard.of(it, 0)?.kind }
         )
     }
 
     @Test
     fun `a card knows its place in the note, without the blank lines after it`() {
-        val card = NoteCard.of(text = "![[photo.png]]\n\n", start = 10)
+        val card = NoteCard.of("![[photo.png]]\n\n", 10)
 
         assertEquals(
-            expected = 10 until 24,
-            actual = card?.range
+            10 until 24,
+            card?.range
         )
 
         assertEquals(
-            expected = 10 until 24,
-            actual = card?.embed?.range
+            10 until 24,
+            card?.embed?.range
         )
     }
 
@@ -52,11 +52,11 @@ class NoteCardTest {
         val texts = listOf("One\n![[a.png]]\nTwo", "One\n![[a.png]]", "![[a.png]]")
 
         assertEquals(
-            expected = listOf("One\nTwo", "One", ""),
-            actual = texts.map { text ->
-                val start = text.indexOf(string = "![[")
+            listOf("One\nTwo", "One", ""),
+            texts.map { text ->
+                val start = text.indexOf("![[")
                 val card = start until start + "![[a.png]]".length
-                text.removeRange(range = CardLines.lineOf(text = text, range = card))
+                text.removeRange(CardLines.lineOf(text, card))
             }
         )
     }

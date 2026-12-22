@@ -7,71 +7,71 @@ class ResolvePlatformConventionsUseCaseTest {
     @Test
     fun `linux honors XDG_DATA_HOME and ignores a trailing slash`() {
         val conventions = resolve(
-            operatingSystemName = LINUX_NAME,
-            userHome = LINUX_HOME,
-            environmentVariables = mapOf(XDG_DATA_HOME_VARIABLE to "/data/ana/")
+            LINUX_NAME,
+            LINUX_HOME,
+            mapOf(XDG_DATA_HOME_VARIABLE to "/data/ana/")
         )
 
-        assertEquals(expected = "/data/ana/notekea", actual = conventions.appDataDirectory)
+        assertEquals("/data/ana/notekea", conventions.appDataDirectory)
     }
 
     @Test
     fun `linux uses ctrl, ctrl+o, ctrl+q, f2, delete and cancel first with the default data home`() {
-        val conventions = resolve(operatingSystemName = LINUX_NAME, userHome = LINUX_HOME)
+        val conventions = resolve(LINUX_NAME, LINUX_HOME)
 
         assertEquals(
-            expected = expectedConventions(
-                operatingSystem = OperatingSystem.LINUX,
-                primary = ShortcutModifier.CONTROL,
-                quit = Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.CONTROL)),
-                rename = Shortcut(key = ShortcutKey.F2, modifiers = emptySet()),
-                open = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
-                delete = Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
-                buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-                appDataDirectory = "/home/ana/.local/share/notekea",
-                homeDirectory = LINUX_HOME
+            expectedConventions(
+                OperatingSystem.LINUX,
+                ShortcutModifier.CONTROL,
+                Shortcut(ShortcutKey.Q, setOf(ShortcutModifier.CONTROL)),
+                Shortcut(ShortcutKey.F2, emptySet()),
+                Shortcut(ShortcutKey.ENTER, emptySet()),
+                Shortcut(ShortcutKey.DELETE, emptySet()),
+                DialogButtonOrder.CANCEL_THEN_PRIMARY,
+                "/home/ana/.local/share/notekea",
+                LINUX_HOME
             ),
-            actual = conventions
+            conventions
         )
     }
 
     @Test
     fun `linux treats a blank XDG_DATA_HOME as unset`() {
         val conventions = resolve(
-            operatingSystemName = LINUX_NAME,
-            userHome = LINUX_HOME,
-            environmentVariables = mapOf(XDG_DATA_HOME_VARIABLE to "  ")
+            LINUX_NAME,
+            LINUX_HOME,
+            mapOf(XDG_DATA_HOME_VARIABLE to "  ")
         )
 
         assertEquals(
-            expected = "/home/ana/.local/share/notekea",
-            actual = conventions.appDataDirectory
+            "/home/ana/.local/share/notekea",
+            conventions.appDataDirectory
         )
     }
 
     @Test
     fun `macos uses cmd, cmd+o, cmd+q, enter, cmd+backspace, cancel first and application support`() {
-        val conventions = resolve(operatingSystemName = MACOS_NAME, userHome = MACOS_HOME)
+        val conventions = resolve(MACOS_NAME, MACOS_HOME)
 
         assertEquals(
-            expected = expectedConventions(
-                operatingSystem = OperatingSystem.MACOS,
-                primary = ShortcutModifier.COMMAND,
-                quit = Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.COMMAND)),
-                rename = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
-                open = Shortcut(
-                    key = ShortcutKey.DOWN,
-                    modifiers = setOf(ShortcutModifier.COMMAND)
+            expectedConventions(
+                OperatingSystem.MACOS,
+                ShortcutModifier.COMMAND,
+                Shortcut(ShortcutKey.Q, setOf(ShortcutModifier.COMMAND)),
+                Shortcut(ShortcutKey.ENTER, emptySet()),
+                Shortcut(
+                    ShortcutKey.DOWN,
+                    setOf(ShortcutModifier.COMMAND)
                 ),
-                delete = Shortcut(
-                    key = ShortcutKey.BACKSPACE,
-                    modifiers = setOf(ShortcutModifier.COMMAND)
+                Shortcut(
+                    ShortcutKey.BACKSPACE,
+                    setOf(ShortcutModifier.COMMAND)
                 ),
-                buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-                appDataDirectory = "/Users/ana/Library/Application Support/Notekea",
-                homeDirectory = MACOS_HOME
+                DialogButtonOrder.CANCEL_THEN_PRIMARY,
+                "/Users/ana/Library/Application Support/Notekea",
+                MACOS_HOME
             ),
-            actual = conventions
+            conventions
         )
     }
 
@@ -85,10 +85,10 @@ class ResolvePlatformConventionsUseCaseTest {
             LINUX_NAME,
             "FreeBSD",
             "SomethingNew"
-        ).map { resolve(operatingSystemName = it, userHome = LINUX_HOME).operatingSystem }
+        ).map { resolve(it, LINUX_HOME).operatingSystem }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 OperatingSystem.MACOS,
                 OperatingSystem.MACOS,
                 OperatingSystem.WINDOWS,
@@ -97,41 +97,41 @@ class ResolvePlatformConventionsUseCaseTest {
                 OperatingSystem.LINUX,
                 OperatingSystem.LINUX
             ),
-            actual = detected
+            detected
         )
     }
 
     @Test
     fun `windows falls back to the roaming folder when APPDATA is missing`() {
-        val conventions = resolve(operatingSystemName = WINDOWS_NAME, userHome = WINDOWS_HOME)
+        val conventions = resolve(WINDOWS_NAME, WINDOWS_HOME)
 
         assertEquals(
-            expected = "C:\\Users\\ana\\AppData\\Roaming\\Notekea",
-            actual = conventions.appDataDirectory
+            "C:\\Users\\ana\\AppData\\Roaming\\Notekea",
+            conventions.appDataDirectory
         )
     }
 
     @Test
     fun `windows uses ctrl, ctrl+o, alt+f4, f2, delete, primary first and APPDATA`() {
         val conventions = resolve(
-            operatingSystemName = WINDOWS_NAME,
-            userHome = WINDOWS_HOME,
-            environmentVariables = mapOf(APP_DATA_VARIABLE to "D:\\Profiles\\ana\\Roaming\\")
+            WINDOWS_NAME,
+            WINDOWS_HOME,
+            mapOf(APP_DATA_VARIABLE to "D:\\Profiles\\ana\\Roaming\\")
         )
 
         assertEquals(
-            expected = expectedConventions(
-                operatingSystem = OperatingSystem.WINDOWS,
-                primary = ShortcutModifier.CONTROL,
-                quit = Shortcut(key = ShortcutKey.F4, modifiers = setOf(ShortcutModifier.ALT)),
-                rename = Shortcut(key = ShortcutKey.F2, modifiers = emptySet()),
-                open = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
-                delete = Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
-                buttonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL,
-                appDataDirectory = "D:\\Profiles\\ana\\Roaming\\Notekea",
-                homeDirectory = WINDOWS_HOME
+            expectedConventions(
+                OperatingSystem.WINDOWS,
+                ShortcutModifier.CONTROL,
+                Shortcut(ShortcutKey.F4, setOf(ShortcutModifier.ALT)),
+                Shortcut(ShortcutKey.F2, emptySet()),
+                Shortcut(ShortcutKey.ENTER, emptySet()),
+                Shortcut(ShortcutKey.DELETE, emptySet()),
+                DialogButtonOrder.PRIMARY_THEN_CANCEL,
+                "D:\\Profiles\\ana\\Roaming\\Notekea",
+                WINDOWS_HOME
             ),
-            actual = conventions
+            conventions
         )
     }
 
@@ -147,64 +147,64 @@ class ResolvePlatformConventionsUseCaseTest {
         appDataDirectory: String,
         homeDirectory: String
     ): PlatformConventions = PlatformConventions(
-        operatingSystem = operatingSystem,
-        primaryModifier = primary,
-        openFolderShortcut = primary.with(ShortcutKey.O),
-        quitShortcut = quit,
-        newNoteShortcut = primary.with(ShortcutKey.N),
-        renameShortcut = rename,
-        openSelectedShortcut = open,
-        deleteShortcut = delete,
-        toggleSidebarShortcut = primary.with(ShortcutKey.BACKSLASH),
-        saveShortcut = primary.with(ShortcutKey.S),
-        findShortcut = primary.with(ShortcutKey.F),
-        toggleSourceShortcut = primary.with(ShortcutKey.E),
-        quickSwitcherShortcut = primary.with(ShortcutKey.P),
-        searchNotesShortcut = primary.withShift(ShortcutKey.F),
-        toggleTaskShortcut = primary.with(ShortcutKey.ENTER),
-        boldShortcut = primary.with(ShortcutKey.B),
-        italicShortcut = primary.with(ShortcutKey.I),
-        noteLinkShortcut = primary.with(ShortcutKey.K),
-        webLinkShortcut = primary.withShift(ShortcutKey.K),
-        pasteShortcut = primary.with(ShortcutKey.V),
-        toggleSidePanelShortcut = primary.withShift(ShortcutKey.BACKSLASH),
-        outlineShortcut = primary.withShift(ShortcutKey.O),
-        chatShortcut = primary.with(ShortcutKey.L),
-        todayShortcut = primary.with(ShortcutKey.D),
-        previousDayShortcut = Shortcut(
-            key = ShortcutKey.LEFT,
-            modifiers = setOf(primary, ShortcutModifier.ALT)
+        operatingSystem,
+        primary,
+        primary.with(ShortcutKey.O),
+        quit,
+        primary.with(ShortcutKey.N),
+        rename,
+        open,
+        delete,
+        primary.with(ShortcutKey.BACKSLASH),
+        primary.with(ShortcutKey.S),
+        primary.with(ShortcutKey.F),
+        primary.with(ShortcutKey.E),
+        primary.with(ShortcutKey.P),
+        primary.withShift(ShortcutKey.F),
+        primary.with(ShortcutKey.ENTER),
+        primary.with(ShortcutKey.B),
+        primary.with(ShortcutKey.I),
+        primary.with(ShortcutKey.K),
+        primary.withShift(ShortcutKey.K),
+        primary.with(ShortcutKey.V),
+        primary.withShift(ShortcutKey.BACKSLASH),
+        primary.withShift(ShortcutKey.O),
+        primary.with(ShortcutKey.L),
+        primary.with(ShortcutKey.D),
+        Shortcut(
+            ShortcutKey.LEFT,
+            setOf(primary, ShortcutModifier.ALT)
         ),
-        nextDayShortcut = Shortcut(
-            key = ShortcutKey.RIGHT,
-            modifiers = setOf(primary, ShortcutModifier.ALT)
+        Shortcut(
+            ShortcutKey.RIGHT,
+            setOf(primary, ShortcutModifier.ALT)
         ),
-        closeTabShortcut = primary.with(ShortcutKey.W),
-        closeWindowShortcut = primary.withShift(ShortcutKey.W),
-        nextTabShortcut = Shortcut(key = ShortcutKey.TAB, modifiers = CONTROL),
-        previousTabShortcut = Shortcut(
-            key = ShortcutKey.TAB,
-            modifiers = CONTROL + ShortcutModifier.SHIFT
+        primary.with(ShortcutKey.W),
+        primary.withShift(ShortcutKey.W),
+        Shortcut(ShortcutKey.TAB, CONTROL),
+        Shortcut(
+            ShortcutKey.TAB,
+            CONTROL + ShortcutModifier.SHIFT
         ),
-        splitRightShortcut = primary.withShift(ShortcutKey.D),
-        templateShortcut = primary.with(ShortcutKey.T),
-        bookmarkShortcut = primary.withShift(ShortcutKey.B),
-        goToTabShortcuts = DIGITS.map { primary.with(it) },
-        dialogButtonOrder = buttonOrder,
-        appDataDirectory = appDataDirectory,
-        homeDirectory = homeDirectory,
-        alternateDeleteShortcut = Shortcut(key = ShortcutKey.BACKSPACE, modifiers = emptySet())
+        primary.withShift(ShortcutKey.D),
+        primary.with(ShortcutKey.T),
+        primary.withShift(ShortcutKey.B),
+        DIGITS.map { primary.with(it) },
+        buttonOrder,
+        appDataDirectory,
+        homeDirectory,
+        Shortcut(key = ShortcutKey.BACKSPACE, modifiers = emptySet())
             .takeIf { operatingSystem == OperatingSystem.MACOS }
     )
 
     private fun ShortcutModifier.with(key: ShortcutKey) = Shortcut(
-        key = key,
-        modifiers = setOf(this)
+        key,
+        setOf(this)
     )
 
     private fun ShortcutModifier.withShift(key: ShortcutKey) = Shortcut(
-        key = key,
-        modifiers = setOf(this, ShortcutModifier.SHIFT)
+        key,
+        setOf(this, ShortcutModifier.SHIFT)
     )
 
     private fun resolve(
@@ -212,19 +212,25 @@ class ResolvePlatformConventionsUseCaseTest {
         userHome: String,
         environmentVariables: Map<String, String> = emptyMap()
     ): PlatformConventions = ResolvePlatformConventionsUseCase(
-        systemEnvironment = FakeSystemEnvironment(
-            operatingSystemName = operatingSystemName,
-            userHome = userHome,
-            environmentVariables = environmentVariables
+        FakeSystemEnvironment(
+            operatingSystemName,
+            userHome,
+            environmentVariables
         )
     ).invoke()
 
     companion object {
         private val CONTROL = setOf(ShortcutModifier.CONTROL)
         private val DIGITS = listOf(
-            ShortcutKey.DIGIT_1, ShortcutKey.DIGIT_2, ShortcutKey.DIGIT_3,
-            ShortcutKey.DIGIT_4, ShortcutKey.DIGIT_5, ShortcutKey.DIGIT_6,
-            ShortcutKey.DIGIT_7, ShortcutKey.DIGIT_8, ShortcutKey.DIGIT_9
+            ShortcutKey.DIGIT_1,
+            ShortcutKey.DIGIT_2,
+            ShortcutKey.DIGIT_3,
+            ShortcutKey.DIGIT_4,
+            ShortcutKey.DIGIT_5,
+            ShortcutKey.DIGIT_6,
+            ShortcutKey.DIGIT_7,
+            ShortcutKey.DIGIT_8,
+            ShortcutKey.DIGIT_9
         )
         private const val APP_DATA_VARIABLE = "APPDATA"
         private const val LINUX_HOME = "/home/ana"

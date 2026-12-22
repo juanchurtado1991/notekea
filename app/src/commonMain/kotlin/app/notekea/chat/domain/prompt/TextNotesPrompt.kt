@@ -10,11 +10,10 @@ import app.notekea.core.llm.domain.ChatRole
 object TextNotesPrompt {
     const val MAX_NOTES_PER_PART = 6
 
-    val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"notes\":{\"type\":\"array\",\"minItems\":1," +
-            "\"maxItems\":$MAX_NOTES_PER_PART,\"items\":{\"type\":\"object\",\"properties\":{\"title\":" +
-            "{\"type\":\"string\"},\"text\":{\"type\":\"string\"}},\"required\":[\"title\",\"text\"]}}}," +
-            "\"required\":[\"notes\"]}"
+    val SCHEMA = "{\"type\":\"object\",\"properties\":{\"notes\":{\"type\":\"array\",\"minItems\":1," +
+        "\"maxItems\":$MAX_NOTES_PER_PART,\"items\":{\"type\":\"object\",\"properties\":{\"title\":" +
+        "{\"type\":\"string\"},\"text\":{\"type\":\"string\"}},\"required\":[\"title\",\"text\"]}}}," +
+        "\"required\":[\"notes\"]}"
 
     private const val INSTRUCTIONS =
         "You split a text into notes for a notes app, one note per topic, in the language of the text. Each note " +
@@ -29,12 +28,12 @@ object TextNotesPrompt {
         usedTitles: List<String>
     ): List<ChatMessage> = listOf(
         ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS.replace("%s", usedTitles.ifEmpty { listOf("none") }.joinToString())
+            ChatRole.SYSTEM,
+            INSTRUCTIONS.replace("%s", usedTitles.ifEmpty { listOf("none") }.joinToString())
         ),
         ChatMessage(
-            role = ChatRole.USER,
-            text = "Request: ${request.lines().first().take(n = REQUEST_LINE)}\n\nText:\n$part"
+            ChatRole.USER,
+            "Request: ${request.lines().first().take(REQUEST_LINE)}\n\nText:\n$part"
         )
     )
 

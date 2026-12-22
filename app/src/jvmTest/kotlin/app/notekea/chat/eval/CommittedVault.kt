@@ -41,7 +41,7 @@ internal object CommittedVault {
             .split('\u0000')
             .filter { it.isNotEmpty() }
             .forEach { file ->
-                val target = File(vault, file.removePrefix(prefix = root))
+                val target = File(vault, file.removePrefix(root))
                 target.parentFile.mkdirs()
                 target.writeBytes(git("show", "HEAD:$file"))
 
@@ -61,13 +61,12 @@ internal object CommittedVault {
         notes: Collection<NoteEntry>,
         vault: File
     ): ChatIntent = ChatIntent.OnNotesChange(
-        notes = notes,
-        charts = vault
+        notes,
+        vault
             .walkTopDown()
             .filter {
-                it.isFile && it.name.endsWith(suffix = ChartFile.EXTENSION)
-            }
-            .map { RelativePath(value = it.relativeTo(vault).invariantSeparatorsPath) }
+                it.isFile && it.name.endsWith(ChartFile.EXTENSION)
+            }.map { RelativePath(it.relativeTo(vault).invariantSeparatorsPath) }
             .toList()
     )
 
@@ -82,7 +81,7 @@ internal object CommittedVault {
                 .resolve(File(folder).name)
                 .toFile()
 
-            File(folder).copyRecursively(target = copy)
+            File(folder).copyRecursively(copy)
             copy
         }
 
@@ -93,12 +92,10 @@ internal object CommittedVault {
             it.isFile &&
                 it.extension == "md" &&
                 it.lastModified() > started
-        }
-        .joinToString(separator = "") { "\n<!-- wrote ${it.name}:\n${it.readText()}\n-->" }
+        }.joinToString("") { "\n<!-- wrote ${it.name}:\n${it.readText()}\n-->" }
 
     private fun git(vararg arguments: String): ByteArray {
-        val process =
-            ProcessBuilder(listOf("git") + arguments).directory(File("..").canonicalFile).start()
+        val process = ProcessBuilder(listOf("git") + arguments).directory(File("..").canonicalFile).start()
 
         val output = process.inputStream.readBytes()
         check(process.waitFor() == 0) { "git ${arguments.first()} failed" }
@@ -113,18 +110,17 @@ internal object CommittedVault {
     ): FakeChatHistoryStore = FakeChatHistoryStore().apply {
         turns[vault.path] = (1..earlier).map {
             ChatTurn(
-                question = "How much water do the arepas need, take $it?",
-                scope = ChatScope.VAULT,
-                outcome = TurnOutcome.ANSWERED,
-                answer = EARLIER_ANSWER.repeat(n = EARLIER_REPEATS),
-                sources = emptyList(),
-                scopeName = null
+                "How much water do the arepas need, take $it?",
+                ChatScope.VAULT,
+                TurnOutcome.ANSWERED,
+                EARLIER_ANSWER.repeat(EARLIER_REPEATS),
+                emptyList(),
+                null
             )
         }
     }
 
-    private const val EARLIER_ANSWER =
-        "You wrote that the arepas need 2½ cups of warm water and rest five minutes. "
+    private const val EARLIER_ANSWER = "You wrote that the arepas need 2½ cups of warm water and rest five minutes. "
     private const val EARLIER_REPEATS = 6
     private const val VAULT_PROPERTY = "notekea.chat.vault"
     private const val MILLIS_PER_SECOND = 1_000L

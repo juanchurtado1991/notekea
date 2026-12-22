@@ -32,44 +32,44 @@ class TreeDeleteKeyScreenTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         val macos = PreviewPlatformConventions.linux.copy(
-            operatingSystem = OperatingSystem.MACOS,
+            OperatingSystem.MACOS,
             deleteShortcut = Shortcut(
-                key = ShortcutKey.BACKSPACE,
-                modifiers = setOf(ShortcutModifier.COMMAND)
+                ShortcutKey.BACKSPACE,
+                setOf(ShortcutModifier.COMMAND)
             ),
-            alternateDeleteShortcut = Shortcut(key = ShortcutKey.BACKSPACE, modifiers = emptySet())
+            alternateDeleteShortcut = Shortcut(ShortcutKey.BACKSPACE, emptySet())
         )
 
         UiThread.run {
-            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
-                NotekeaTheme(darkTheme = false) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(1f)) {
+                NotekeaTheme(false) {
                     TreeList(
-                        state = TreePreviewData.state().copy(platformConventions = macos),
-                        onIntent = {
+                        TreePreviewData.state().copy(platformConventions = macos),
+                        {
                             intents +=
                                 it
                         }
                     )
                 }
             }.use { scene ->
-                settle(scene = scene)
+                settle(scene)
 
                 scene.sendKeyEvent(
-                    event = KeyEvent(key = Key.Backspace, type = KeyEventType.KeyDown)
+                    KeyEvent(Key.Backspace, KeyEventType.KeyDown)
                 )
 
-                settle(scene = scene)
+                settle(scene)
             }
         }
 
         val request = VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
-        assertEquals(expected = listOf<VaultTreeIntent>(request), actual = intents)
+        assertEquals(listOf<VaultTreeIntent>(request), intents)
     }
 
     private fun settle(scene: ImageComposeScene) {
-        repeat(times = SETTLE_FRAMES) {
+        repeat(SETTLE_FRAMES) {
             frame += FRAME_NANOS
-            scene.render(nanoTime = frame)
+            scene.render(frame)
         }
     }
 

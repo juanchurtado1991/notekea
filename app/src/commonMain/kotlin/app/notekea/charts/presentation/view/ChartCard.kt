@@ -65,48 +65,48 @@ internal fun ChartCard(
     val colors = MaterialTheme.colorScheme
 
     val used = if (usedBy == 0) {
-        stringResource(resource = Res.string.charts_used_none)
+        stringResource(Res.string.charts_used_none)
     } else {
         pluralStringResource(Res.plurals.charts_used, usedBy, usedBy)
     }
 
     Column(
-        modifier = modifier
+        modifier
             .clip(shape = MaterialTheme.shapes.medium)
             .clickable(role = Role.Button) { actions.onOpen(path) }
-            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .pointerHoverIcon(PointerIcon.Hand)
     ) {
-        CardPicture(path = path, chart = chart)
+        CardPicture(path, chart)
 
         Row(
-            modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
+            Modifier.padding(top = NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = path.chartName,
-                modifier = Modifier.weight(weight = 1f),
+                path.chartName,
+                Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
-            CardMenu(path = path, actions = actions)
+            CardMenu(path, actions)
         }
 
         chart?.let {
             val boxes = it.nodes.size
-            Muted(text = pluralStringResource(Res.plurals.charts_boxes, boxes, boxes))
+            Muted(pluralStringResource(Res.plurals.charts_boxes, boxes, boxes))
         }
 
-        Muted(text = used)
+        Muted(used)
     }
 }
 
 @Composable
 private fun Muted(text: String) {
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
@@ -120,43 +120,43 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
     val shape = MaterialTheme.shapes.medium
 
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .height(height = PICTURE_DP.dp)
             .clip(shape = shape)
             .background(color = colors.surfaceContainerHigh)
             .border(
-                width = NotekeaDimensions.BorderWidth,
-                color = colors.outlineVariant,
-                shape = shape
+                NotekeaDimensions.BorderWidth,
+                colors.outlineVariant,
+                shape
             ),
-        contentAlignment = Alignment.Center
+        Alignment.Center
     ) {
         when {
             chart == null -> {
-                Muted(text = stringResource(resource = Res.string.charts_unreadable))
+                Muted(stringResource(Res.string.charts_unreadable))
             }
 
             chart.nodes.isEmpty() -> {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                    verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
                 ) {
                     Icon(
-                        imageVector = NotekeaIcons.Chart,
-                        contentDescription = null,
+                        NotekeaIcons.Chart,
+                        null,
                         tint = colors.onSurfaceVariant
                     )
 
-                    Muted(text = stringResource(resource = Res.string.charts_empty_chart))
+                    Muted(stringResource(Res.string.charts_empty_chart))
                 }
             }
 
             else -> {
                 ChartPicture(
-                    chart = chart,
-                    description = path.chartName,
-                    modifier = Modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingM)
+                    chart,
+                    path.chartName,
+                    Modifier.fillMaxSize().padding(NotekeaDimensions.SpacingM)
                 )
             }
         }
@@ -166,42 +166,42 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
 // More than its click: the card's own actions, Delete apart at the end.
 @Composable
 private fun CardMenu(path: RelativePath, actions: ChartCardActions) {
-    val copy = stringResource(resource = Res.string.charts_copy_suffix)
+    val copy = stringResource(Res.string.charts_copy_suffix)
 
     val main = listOf(
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.charts_open),
-            onClick = { actions.onOpen(path) },
-            icon = NotekeaIcons.Chart
+            stringResource(Res.string.charts_open),
+            { actions.onOpen(path) },
+            NotekeaIcons.Chart
         ),
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.charts_rename),
-            onClick = { actions.onRename(path) },
-            icon = NotekeaIcons.Rename
+            stringResource(Res.string.charts_rename),
+            { actions.onRename(path) },
+            NotekeaIcons.Rename
         ),
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.charts_duplicate),
-            onClick = { actions.onDuplicate(path, copy) },
-            icon = NotekeaIcons.Duplicate
+            stringResource(Res.string.charts_duplicate),
+            { actions.onDuplicate(path, copy) },
+            NotekeaIcons.Duplicate
         ),
         NotekeaMenuItem(
-            label = stringResource(resource = Res.string.charts_reveal),
-            onClick = { actions.onReveal(path) },
-            icon = NotekeaIcons.Files
+            stringResource(Res.string.charts_reveal),
+            { actions.onReveal(path) },
+            NotekeaIcons.Files
         )
     )
 
     val delete = NotekeaMenuItem(
-        label = stringResource(resource = Res.string.charts_delete),
-        onClick = { actions.onDelete(path) },
-        icon = NotekeaIcons.Delete,
+        stringResource(Res.string.charts_delete),
+        { actions.onDelete(path) },
+        NotekeaIcons.Delete,
         isDestructive = true
     )
 
     NotekeaMenuButton(
-        icon = NotekeaIcons.More,
-        label = stringResource(resource = Res.string.charts_options),
-        sections = listOf(main, listOf(delete)),
+        NotekeaIcons.More,
+        stringResource(Res.string.charts_options),
+        listOf(main, listOf(delete)),
         takesFocus = false
     )
 }
@@ -211,7 +211,7 @@ private fun CardMenu(path: RelativePath, actions: ChartCardActions) {
 private fun ChartCardPreview() {
     NotekeaPreviewThemes {
         ChartCard(
-            path = RelativePath(value = "charts/Orders.canvas"),
+            RelativePath("charts/Orders.canvas"),
             chart = ChartSamples.ORDERS,
             usedBy = 2,
             actions = ChartCardActions()

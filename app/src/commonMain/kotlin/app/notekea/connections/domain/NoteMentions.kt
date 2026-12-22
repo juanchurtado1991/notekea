@@ -11,6 +11,6 @@ data class NoteMentions(
     val unlinked: List<NoteMention>
 ) {
     companion object {
-        val NONE = NoteMentions(linked = emptyList(), unlinked = emptyList())
+        val NONE = NoteMentions(emptyList(), emptyList())
     }
 }

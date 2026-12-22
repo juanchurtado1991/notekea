@@ -33,30 +33,38 @@ fun ModelDownloadStatus(state: ModelDownloadState, onIntent: (ModelDownloadInten
     val fraction = state.fraction
     val percent = ((fraction ?: 0f) * PERCENT).toInt()
     val onClick = { onIntent(ModelDownloadIntent.OnOpen) }
-    val tooltip = stringResource(resource = Res.string.models_status_tooltip)
+    val tooltip = stringResource(Res.string.models_status_tooltip)
 
     val text = when {
-        session.progress is InstallProgress.Failed ->
-            stringResource(resource = Res.string.models_status_failed)
+        session.progress is InstallProgress.Failed -> {
+            stringResource(Res.string.models_status_failed)
+        }
 
-        session.progress == InstallProgress.Verifying ->
-            stringResource(resource = Res.string.models_status_verifying)
+        session.progress == InstallProgress.Verifying -> {
+            stringResource(Res.string.models_status_verifying)
+        }
 
-        session.isPaused -> stringResource(Res.string.models_status_paused, percent)
+        session.isPaused -> {
+            stringResource(Res.string.models_status_paused, percent)
+        }
 
-        fraction != null -> stringResource(Res.string.models_status_downloading, percent)
+        fraction != null -> {
+            stringResource(Res.string.models_status_downloading, percent)
+        }
 
-        else -> return
+        else -> {
+            return
+        }
     }
 
     val isRunning = fraction != null && !session.isPaused
 
     NotekeaStatusLabel(
-        text = text,
+        text,
         icon = NotekeaIcons.FeatureAi.takeUnless { isRunning },
         tooltip = tooltip,
         onClick = onClick,
-        leading = if (isRunning) ({ NotekeaStatusRing(fraction = fraction) }) else null
+        leading = if (isRunning) ({ NotekeaStatusRing(fraction) }) else null
     )
 }
 
@@ -64,8 +72,8 @@ fun ModelDownloadStatus(state: ModelDownloadState, onIntent: (ModelDownloadInten
 @Composable
 private fun ModelDownloadStatusPreview() {
     val downloading = InstallSession(
-        size = ModelSize.STANDARD,
-        progress = InstallProgress.Downloading(doneBytes = PREVIEW_DONE, totalBytes = PREVIEW_TOTAL)
+        ModelSize.STANDARD,
+        InstallProgress.Downloading(PREVIEW_DONE, PREVIEW_TOTAL)
     )
 
     NotekeaPreviewThemes {
@@ -74,9 +82,9 @@ private fun ModelDownloadStatusPreview() {
                 downloading,
                 downloading.copy(isPaused = true),
                 downloading.copy(progress = InstallProgress.Verifying),
-                downloading.copy(progress = InstallProgress.Failed(error = ModelError.Network))
+                downloading.copy(progress = InstallProgress.Failed(ModelError.Network))
             ).forEach {
-                ModelDownloadStatus(state = ModelDownloadState(session = it), onIntent = {})
+                ModelDownloadStatus(ModelDownloadState(it), {})
             }
         }
     }

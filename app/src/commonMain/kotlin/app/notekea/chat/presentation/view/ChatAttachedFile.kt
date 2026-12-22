@@ -68,27 +68,27 @@ import org.jetbrains.compose.resources.stringResource
 private const val PREVIEW_WIDTH_DP = 360
 private const val CARD_SCALE = 0.92f
 
-private val LANDING = spring<IntOffset>(dampingRatio = Spring.DampingRatioMediumBouncy)
+private val LANDING = spring<IntOffset>(Spring.DampingRatioMediumBouncy)
 private const val PREVIEW_WORDS = 1240
 
 private val ACTIONS = listOf(
     AttachedAction(
-        label = Res.string.chat_attached_note,
-        request = Res.string.chat_attached_note_request,
-        english = Res.string.chat_attached_note_request_en,
-        spanish = Res.string.chat_attached_note_request_es
+        Res.string.chat_attached_note,
+        Res.string.chat_attached_note_request,
+        Res.string.chat_attached_note_request_en,
+        Res.string.chat_attached_note_request_es
     ),
     AttachedAction(
-        label = Res.string.chat_attached_topics,
-        request = Res.string.chat_attached_topics_request,
-        english = Res.string.chat_attached_topics_request_en,
-        spanish = Res.string.chat_attached_topics_request_es
+        Res.string.chat_attached_topics,
+        Res.string.chat_attached_topics_request,
+        Res.string.chat_attached_topics_request_en,
+        Res.string.chat_attached_topics_request_es
     ),
     AttachedAction(
-        label = Res.string.chat_attached_cards,
-        request = Res.string.chat_attached_cards_request,
-        english = Res.string.chat_attached_cards_request_en,
-        spanish = Res.string.chat_attached_cards_request_es
+        Res.string.chat_attached_cards,
+        Res.string.chat_attached_cards_request,
+        Res.string.chat_attached_cards_request_en,
+        Res.string.chat_attached_cards_request_es
     )
 )
 
@@ -105,25 +105,25 @@ internal fun ChatAttachedFile(
     problem: AttachProblem?,
     language: ReplyLanguage? = null
 ) {
-    if (isReading) ReadingLine(onStop = onRemove)
+    if (isReading) ReadingLine(onRemove)
 
     // The card rises into place as the dropped file lands, with a little bounce; taken off, it folds away.
-    var shown by remember { mutableStateOf(value = attached) }
+    var shown by remember { mutableStateOf(attached) }
     if (attached != null) shown = attached
 
     AnimatedVisibility(
-        visible = attached != null,
-        enter = fadeIn() + slideInVertically(animationSpec = LANDING) {
+        attached != null,
+        enter = fadeIn() + slideInVertically(LANDING) {
             it / 2
         } + scaleIn(initialScale = CARD_SCALE),
         exit = fadeOut() + shrinkVertically()
     ) {
         shown?.let {
-            AttachedCard(attached = it, onRemove = onRemove, onAsk = onAsk, language = language)
+            AttachedCard(it, onRemove, onAsk, language)
         }
     }
 
-    problem?.let { AttachProblemText(problem = it) }
+    problem?.let { AttachProblemText(it) }
 }
 
 @Composable
@@ -133,22 +133,22 @@ private fun AttachedCard(
     onAsk: (request: String) -> Unit,
     language: ReplyLanguage?
 ) {
-    NotekeaCard(modifier = Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
+    NotekeaCard(Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
         Column(
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+            Modifier.padding(NotekeaDimensions.SpacingM),
+            Arrangement.spacedBy(NotekeaDimensions.SpacingS)
         ) {
-            FileLine(attached = attached, onRemove = onRemove)
+            FileLine(attached, onRemove)
 
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-                verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+                horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
+                verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
             ) {
                 ACTIONS.forEach { action ->
                     ActionButton(
-                        label = action.label,
-                        request = action.requestIn(language = language),
-                        onAsk = onAsk
+                        action.label,
+                        action.requestIn(language),
+                        onAsk
                     )
                 }
             }
@@ -162,21 +162,21 @@ private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
 
     val kind = attached
         .name
-        .substringAfterLast(delimiter = '.', missingDelimiterValue = "")
+        .substringAfterLast('.', "")
         .uppercase()
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(size = NotekeaDimensions.CompactControlSize)
-                .background(color = colors.primaryContainer, shape = MaterialTheme.shapes.small),
-            contentAlignment = Alignment.Center
+                .background(colors.primaryContainer, MaterialTheme.shapes.small),
+            Alignment.Center
         ) {
             Icon(
-                imageVector = NotekeaIcons.OtherFile,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-                tint = colors.onPrimaryContainer
+                NotekeaIcons.OtherFile,
+                null,
+                Modifier.size(NotekeaDimensions.IconSize),
+                colors.onPrimaryContainer
             )
         }
 
@@ -184,16 +184,16 @@ private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
             .weight(weight = 1f)
             .padding(horizontal = NotekeaDimensions.SpacingS)
 
-        Column(modifier = textColumn) {
+        Column(textColumn) {
             Text(
-                text = attached.name,
+                attached.name,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
             Text(
-                text = stringResource(
+                stringResource(
                     Res.string.chat_attached_words,
                     kind,
                     attached.words.toString()
@@ -204,7 +204,7 @@ private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
 
             if (attached.isCut) {
                 Text(
-                    text = stringResource(resource = Res.string.chat_attached_cut),
+                    stringResource(Res.string.chat_attached_cut),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant
                 )
@@ -212,9 +212,9 @@ private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
         }
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Close,
-            label = stringResource(resource = Res.string.chat_attached_remove),
-            onClick = onRemove
+            NotekeaIcons.Close,
+            stringResource(Res.string.chat_attached_remove),
+            onRemove
         )
     }
 }
@@ -225,11 +225,11 @@ private fun ActionButton(
     request: StringResource,
     onAsk: (request: String) -> Unit
 ) {
-    val asked = stringResource(resource = request)
+    val asked = stringResource(request)
 
     NotekeaButton(
-        text = stringResource(resource = label),
-        onClick = { onAsk(asked) },
+        stringResource(label),
+        { onAsk(asked) },
         style = NotekeaButtonStyle.SECONDARY
     )
 }
@@ -243,21 +243,21 @@ private fun AttachProblemText(problem: AttachProblem) {
     }
 
     val isProblem = problem != AttachProblem.ONE_AT_A_TIME
-    AttachNote(text = text, isProblem = isProblem)
+    AttachNote(text, isProblem)
 }
 
 // A file still read: what it waits on, and × to stop it, since nothing is sent meanwhile.
 @Composable
 private fun ReadingLine(onStop: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.weight(weight = 1f)) {
-            AttachNote(text = Res.string.chat_attach_reading, isProblem = false)
+        Box(Modifier.weight(1f)) {
+            AttachNote(Res.string.chat_attach_reading, false)
         }
 
         NotekeaIconButton(
-            icon = NotekeaIcons.Close,
-            label = stringResource(resource = Res.string.chat_attached_remove),
-            onClick = onStop
+            NotekeaIcons.Close,
+            stringResource(Res.string.chat_attached_remove),
+            onStop
         )
     }
 }
@@ -267,8 +267,8 @@ private fun AttachNote(text: StringResource, isProblem: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     Text(
-        text = stringResource(resource = text),
-        modifier = Modifier.padding(bottom = NotekeaDimensions.SpacingXs),
+        stringResource(text),
+        Modifier.padding(bottom = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.bodySmall,
         color = if (isProblem) colors.error else colors.onSurfaceVariant
     )
@@ -278,13 +278,13 @@ private fun AttachNote(text: StringResource, isProblem: Boolean) {
 @Composable
 private fun ChatAttachedFilePreview() {
     NotekeaPreviewThemes {
-        Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
+        Column(Modifier.width(PREVIEW_WIDTH_DP.dp)) {
             ChatAttachedFile(
                 attached = AttachedFile(
-                    name = "AeroClean_Triptico.pdf",
-                    text = "",
-                    words = PREVIEW_WORDS,
-                    isCut = false
+                    "AeroClean_Triptico.pdf",
+                    "",
+                    PREVIEW_WORDS,
+                    false
                 ),
                 problem = AttachProblem.ONE_AT_A_TIME,
                 onRemove = {},

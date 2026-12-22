@@ -49,15 +49,15 @@ private fun NotekeaScrollbarPreview() {
         val state = rememberScrollState()
 
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
-            Column(modifier = Modifier.verticalScroll(state = state)) {
-                repeat(times = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
+            Column(Modifier.verticalScroll(state)) {
+                repeat(PREVIEW_ROWS) { Text(PREVIEW_ROW + it) }
             }
 
             NotekeaScrollbar(
-                state = state,
-                modifier = Modifier.align(alignment = Alignment.CenterEnd).fillMaxHeight()
+                state,
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight()
             )
         }
     }
@@ -70,15 +70,15 @@ private fun NotekeaLazyScrollbarPreview() {
         val state = rememberLazyListState()
 
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             LazyColumn(state = state) {
-                items(count = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
+                items(PREVIEW_ROWS) { Text(PREVIEW_ROW + it) }
             }
 
             NotekeaLazyScrollbar(
-                state = state,
-                modifier = Modifier.align(alignment = Alignment.CenterEnd).fillMaxHeight()
+                state,
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight()
             )
         }
     }
@@ -91,15 +91,15 @@ private fun NotekeaHorizontalScrollbarPreview() {
         val state = rememberScrollState()
 
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
-            Row(modifier = Modifier.horizontalScroll(state = state)) {
-                repeat(times = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
+            Row(Modifier.horizontalScroll(state)) {
+                repeat(PREVIEW_ROWS) { Text(PREVIEW_ROW + it) }
             }
 
             NotekeaHorizontalScrollbar(
-                state = state,
-                modifier = Modifier.align(alignment = Alignment.BottomCenter).fillMaxWidth()
+                state,
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             )
         }
     }

@@ -11,15 +11,15 @@ class LinkResolverTest {
     @Test
     fun `a new wiki link names a note by its name when unique, and by its path when another shares it`() {
         val resolver = LinkResolver(
-            notePaths = listOf("Recipes/Arepas.md", "Ideas/Soup.md", "Recipes/Soup.md").map {
-                RelativePath(value = it)
+            listOf("Recipes/Arepas.md", "Ideas/Soup.md", "Recipes/Soup.md").map {
+                RelativePath(it)
             }
         )
 
         assertEquals(
-            expected = listOf("Arepas", "Ideas/Soup", "Recipes/Soup"),
-            actual = listOf("Recipes/Arepas.md", "Ideas/Soup.md", "Recipes/Soup.md").map {
-                resolver.wikiTarget(path = RelativePath(value = it))
+            listOf("Arepas", "Ideas/Soup", "Recipes/Soup"),
+            listOf("Recipes/Arepas.md", "Ideas/Soup.md", "Recipes/Soup.md").map {
+                resolver.wikiTarget(RelativePath(it))
             }
         )
     }
@@ -30,27 +30,27 @@ class LinkResolverTest {
         val resolver = resolver("Recipes/Arepas.md", "C/Note.md", "A/b.md")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 ResolvedLink(
-                    target = RelativePath(value = "Recipes/Arepas.md"),
-                    isRelativeToSource = true
+                    RelativePath("Recipes/Arepas.md"),
+                    true
                 ),
                 ResolvedLink(
-                    target = RelativePath(value = "Recipes/Arepas.md"),
-                    isRelativeToSource = false
+                    RelativePath("Recipes/Arepas.md"),
+                    false
                 ),
-                ResolvedLink(target = RelativePath(value = "C/Note.md"), isRelativeToSource = false)
+                ResolvedLink(RelativePath("C/Note.md"), false)
             ),
-            actual = listOf(
+            listOf(
                 resolver.resolve(
-                    link = markdownLink(target = "arepas.md"),
-                    source = RelativePath(value = "Recipes/x.md")
+                    markdownLink("arepas.md"),
+                    RelativePath("Recipes/x.md")
                 ),
                 resolver.resolve(
-                    link = markdownLink(target = "recipes/AREPAS.md"),
-                    source = A_NOTE
+                    markdownLink("recipes/AREPAS.md"),
+                    A_NOTE
                 ),
-                resolver.resolve(link = markdownLink(target = "Note.md"), source = A_NOTE)
+                resolver.resolve(markdownLink("Note.md"), A_NOTE)
             )
         )
     }
@@ -60,16 +60,17 @@ class LinkResolverTest {
         val resolver = resolver("note.md", "Note.md", "C/Soup.md", "D/Soup.md", "A/b.md")
 
         assertEquals(
-            expected = RelativePath(value = "Note.md"),
-            actual = resolver.resolve(
-                link = markdownLink(target = "Note.md"),
-                source = A_NOTE
-            )?.target
+            RelativePath("Note.md"),
+            resolver
+                .resolve(
+                    markdownLink("Note.md"),
+                    A_NOTE
+                )?.target
         )
 
         assertEquals(
-            expected = null,
-            actual = resolver.resolve(link = markdownLink(target = "Soup.md"), source = A_NOTE)
+            null,
+            resolver.resolve(markdownLink("Soup.md"), A_NOTE)
         )
     }
 
@@ -79,11 +80,11 @@ class LinkResolverTest {
         val resolver = resolver("Note.md", "A/Note.md", "A/b.md")
 
         assertEquals(
-            expected = ResolvedLink(
-                target = RelativePath(value = "Note.md"),
-                isRelativeToSource = false
+            ResolvedLink(
+                RelativePath("Note.md"),
+                false
             ),
-            actual = resolver.resolve(link = markdownLink(target = "/Note.md"), source = A_NOTE)
+            resolver.resolve(markdownLink("/Note.md"), A_NOTE)
         )
     }
 
@@ -93,52 +94,52 @@ class LinkResolverTest {
         val resolver = resolver("Note.md", "A/Note.md", "A/b.md")
 
         assertEquals(
-            expected = ResolvedLink(
-                target = RelativePath(value = "A/Note.md"),
-                isRelativeToSource = true
+            ResolvedLink(
+                RelativePath("A/Note.md"),
+                true
             ),
-            actual = resolver.resolve(link = markdownLink(target = "Note"), source = A_NOTE)
+            resolver.resolve(markdownLink("Note"), A_NOTE)
         )
     }
 
     // Bug hunt 2026-11-17 (A5): links and embeds to attachments resolved to nothing, so a rename left them broken.
     @Test
     fun `links and embeds to an attachment it knows resolve to it`() {
-        val pic = RelativePath(value = "assets/pic.png")
+        val pic = RelativePath("assets/pic.png")
 
-        val resolver = LinkResolver(notePaths = listOf(A_NOTE), attachmentPaths = listOf(pic))
+        val resolver = LinkResolver(listOf(A_NOTE), listOf(pic))
 
         val links = listOf(
-            markdownLink(target = "../assets/pic.png"),
-            wikiLink(target = "pic.png"),
-            wikiLink(target = "assets/pic.png")
+            markdownLink("../assets/pic.png"),
+            wikiLink("pic.png"),
+            wikiLink("assets/pic.png")
         )
 
         assertEquals(
-            expected = listOf(pic, pic, pic),
-            actual = links.map { resolver.resolve(link = it, source = A_NOTE)?.target }
+            listOf(pic, pic, pic),
+            links.map { resolver.resolve(it, A_NOTE)?.target }
         )
     }
 
     private fun wikiLink(target: String) = NoteLink(
-        targetStart = 0,
-        targetEnd = target.length,
-        target = target,
-        kind = LinkKind.WIKI
+        0,
+        target.length,
+        target,
+        LinkKind.WIKI
     )
 
     private fun resolver(vararg paths: String) = LinkResolver(
-        notePaths = paths.map { RelativePath(value = it) }
+        paths.map { RelativePath(it) }
     )
 
     private fun markdownLink(target: String) = NoteLink(
-        targetStart = 0,
-        targetEnd = target.length,
-        target = target,
-        kind = LinkKind.MARKDOWN_ANGLE
+        0,
+        target.length,
+        target,
+        LinkKind.MARKDOWN_ANGLE
     )
 
     private companion object {
-        val A_NOTE = RelativePath(value = "A/b.md")
+        val A_NOTE = RelativePath("A/b.md")
     }
 }

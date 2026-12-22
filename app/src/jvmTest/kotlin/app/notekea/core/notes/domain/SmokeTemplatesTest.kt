@@ -26,53 +26,53 @@ import kotlin.test.assertEquals
 class SmokeTemplatesTest {
     private val testDispatcher = StandardTestDispatcher()
     private val reader = ObsidianVaultSettingsReader(
-        fileSystem = FileSystem.SYSTEM,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        FileSystem.SYSTEM,
+        FakeAppDispatchers(testDispatcher)
     )
     private val templates = Templates()
     private val moment = LocalMoment(
-        date = CalendarDate(year = 2026, month = 10, day = 27),
-        hour = 14,
-        minute = 5
+        CalendarDate(2026, 10, 27),
+        14,
+        5
     )
 
     @Test
     fun `1_12-01 the Playground Vault has no templates folder and no Obsidian templates settings`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             assertEquals(
-                expected = null to TemplateListing.NoFolder,
-                actual = reader.templates(vaultPath = PERSONAL_NOTES) to
+                null to TemplateListing.NoFolder,
+                reader.templates(vaultPath = PERSONAL_NOTES) to
                     templates.listing(
-                        tree = treeOf(folder = PERSONAL_NOTES),
-                        settings = TemplateSettings.DEFAULT
+                        treeOf(PERSONAL_NOTES),
+                        TemplateSettings.DEFAULT
                     )
             )
         }
 
     @Test
     fun `1_12-02 Snippets' templates are listed, and Meeting goes into Kickoff notes with its properties`() =
-        runTest(context = testDispatcher) {
+        runTest(testDispatcher) {
             val settings = reader.templates(vaultPath = TEMPLATES_VAULT)!!
 
             val listing = templates.listing(
-                tree = treeOf(folder = TEMPLATES_VAULT),
-                settings = settings
+                treeOf(TEMPLATES_VAULT),
+                settings
             )
 
-            val note = NoteDocument.fromText(text = read(path = "Projects/Kickoff notes.md"))
+            val note = NoteDocument.fromText(read("Projects/Kickoff notes.md"))
 
-            val result = insert(note = note, title = "Kickoff notes", settings = settings)
+            val result = insert(note, "Kickoff notes", settings)
 
             assertEquals(
-                expected = listOf(
+                listOf(
                     listOf("Meeting", "Work/Weekly review"),
                     "---\ntags:\n  - project\n  - meeting\nstatus: active\ntype: meeting\n---\n",
                     "# Kickoff notes\n\nGoals for the launch.\n\nNotes from the call:\n# Kickoff notes\n\n" +
                         MEETING_BODY
                 ),
-                actual = listOf(
+                listOf(
                     (listing as TemplateListing.Found).templates.map {
-                        templates.nameOf(template = it, settings = settings)
+                        templates.nameOf(it, settings)
                     },
                     result.first,
                     result.second
@@ -82,20 +82,19 @@ class SmokeTemplatesTest {
 
     @Test
     fun `1_12-03 the empty note becomes Meeting whole, titled with its name`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
         val settings = reader.templates(vaultPath = TEMPLATES_VAULT)!!
 
         val result = insert(
-            note = NoteDocument.fromText(text = read(path = "Projects/Empty note.md")),
-            title = "Empty note",
-            settings = settings
+            NoteDocument.fromText(read("Projects/Empty note.md")),
+            "Empty note",
+            settings
         )
 
         assertEquals(
-            expected =
             "---\ntags: [meeting]\ntype: meeting\n---\n" to "# Empty note\n\n$MEETING_BODY",
-            actual = result
+            result
         )
     }
 
@@ -106,29 +105,29 @@ class SmokeTemplatesTest {
         settings: TemplateSettings
     ): Pair<String, String> {
         val filled = TemplateFiller().fill(
-            template = read(path = "Snippets/Meeting.md"),
-            moment = moment,
-            title = title,
-            dateFormat = settings.dateFormat,
-            timeFormat = settings.timeFormat
+            read("Snippets/Meeting.md"),
+            moment,
+            title,
+            settings.dateFormat,
+            settings.timeFormat
         )
 
         val end = note.body.length
 
         val result = TemplateInsertion().insert(
-            note = note,
-            selectionStart = end,
-            selectionEnd = end,
-            template = NoteDocument.fromText(text = filled)
+            note,
+            end,
+            end,
+            NoteDocument.fromText(filled)
         )
 
         val edit = result.edit
 
         return result.header to
             note.body.replaceRange(
-                startIndex = edit.start,
-                endIndex = edit.end,
-                replacement = edit.replacement
+                edit.start,
+                edit.end,
+                edit.replacement
             )
     }
 
@@ -138,13 +137,11 @@ class SmokeTemplatesTest {
     private fun treeOf(folder: String): VaultTree = File(folder)
         .walkTopDown()
         .filter {
-            it.isFile && it.name.endsWith(suffix = RelativePath.MARKDOWN_EXTENSION)
-        }
-        .map { it.relativeTo(base = File(folder)).invariantSeparatorsPath }
+            it.isFile && it.name.endsWith(RelativePath.MARKDOWN_EXTENSION)
+        }.map { it.relativeTo(File(folder)).invariantSeparatorsPath }
         .filterNot { path ->
             path.split("/").any { it.startsWith(".") }
-        }
-        .fold(initial = VaultTree.EMPTY) { tree, path -> tree.withNote(note = entry(path = path)) }
+        }.fold(VaultTree.EMPTY) { tree, path -> tree.withNote(entry(path)) }
 
     companion object {
         private const val MEETING_BODY =

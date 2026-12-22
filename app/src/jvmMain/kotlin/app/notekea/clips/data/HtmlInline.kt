@@ -8,20 +8,20 @@ import org.jsoup.nodes.TextNode
 
 /** The text of a paragraph, an item or a cell as Markdown: its bold, italic, code and links, on one line. */
 internal object HtmlInline {
-    fun of(node: Node): String = tidy(text = written(node = node))
+    fun of(node: Node): String = tidy(written(node))
 
     /** [text] on one line, its runs of spaces one space, no space before a point or a comma. */
     fun tidy(text: String): String = text
         .replace(SPACES, replacement = " ")
-        .replace(SPACE_BEFORE_MARK, replacement = "$1")
+        .replace(SPACE_BEFORE_MARK, "$1")
         .trim()
 
     private fun written(node: Node): String {
         if (node is TextNode) return node.text()
         val element = node as? Element ?: return ""
-        if (HtmlMarkdown.isLeftOut(node = element)) return ""
+        if (HtmlMarkdown.isLeftOut(element)) return ""
 
-        val inner = element.childNodes().joinToString(separator = "") { written(node = it) }
+        val inner = element.childNodes().joinToString("") { written(it) }
 
         val text = inner.trim()
         val tag = element.normalName()
@@ -36,28 +36,28 @@ internal object HtmlInline {
             }
 
             // A footnote's number, "[12]": it points into a page the note does not have.
-            tag == "sup" && FOOTNOTE.matches(input = text) -> {
+            tag == "sup" && FOOTNOTE.matches(text) -> {
                 ""
             }
 
             tag == "strong" || tag == "b" -> {
-                spaced(inner = inner, marked = "**$text**")
+                spaced(inner, "**$text**")
             }
 
             tag == "em" || tag == "i" -> {
-                spaced(inner = inner, marked = "*$text*")
+                spaced(inner, "*$text*")
             }
 
             tag == "code" ||
                 tag == "kbd" ||
                 tag == "samp" -> {
-                spaced(inner = inner, marked = "`${element.text().trim()}`")
+                spaced(inner, "`${element.text().trim()}`")
             }
 
             tag == "a" -> {
                 spaced(
-                    inner = inner,
-                    marked = linkOf(link = element, text = text)
+                    inner,
+                    linkOf(element, text)
                 )
             }
 
@@ -71,12 +71,12 @@ internal object HtmlInline {
     private fun linkOf(link: Element, text: String): String {
         val address = link.absUrl("href")
 
-        val isInPage = WebAddress.isFragmentOnly(href = link.attr("href"))
-        val isPage = address.startsWith(prefix = "http") && !isInPage
+        val isInPage = WebAddress.isFragmentOnly(link.attr("href"))
+        val isPage = address.startsWith("http") && !isInPage
 
         val isPlain =
             !isPage ||
-                MarkdownPatterns.opensCode(text = text) ||
+                MarkdownPatterns.opensCode(text) ||
                 '[' in text ||
                 ']' in text
 
@@ -85,7 +85,7 @@ internal object HtmlInline {
         val safe = address
             .replace(oldValue = "(", newValue = "%28")
             .replace(oldValue = ")", newValue = "%29")
-            .replace(oldValue = " ", newValue = "%20")
+            .replace(" ", "%20")
 
         return "[$text]($safe)"
     }
@@ -97,7 +97,7 @@ internal object HtmlInline {
         return before + marked + after
     }
 
-    private val SPACES = Regex(pattern = "\\s+")
-    private val SPACE_BEFORE_MARK = Regex(pattern = " ([.,;:!?)])")
-    private val FOOTNOTE = Regex(pattern = "\\[?[\\w ]{1,12}]?")
+    private val SPACES = Regex("\\s+")
+    private val SPACE_BEFORE_MARK = Regex(" ([.,;:!?)])")
+    private val FOOTNOTE = Regex("\\[?[\\w ]{1,12}]?")
 }

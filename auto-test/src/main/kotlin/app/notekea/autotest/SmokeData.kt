@@ -29,15 +29,15 @@ object SmokeData {
             }
         )
 
-        val bundle = BundledSmokeData.extract(target = root.resolve("bundle"))
+        val bundle = BundledSmokeData.extract(root.resolve("bundle"))
         val data = root.resolve("data")
 
-        SmokeScenarios(smokeData = bundle, scratch = data).prepare()
+        SmokeScenarios(bundle, data).prepare()
 
         Files.list(bundle.resolve("vaults")).use { vaults ->
             vaults.forEach {
                 it.copyToRecursively(
-                    target = data.resolve(it.fileName.toString()),
+                    data.resolve(it.fileName.toString()),
                     followLinks = false,
                     overwrite = true
                 )

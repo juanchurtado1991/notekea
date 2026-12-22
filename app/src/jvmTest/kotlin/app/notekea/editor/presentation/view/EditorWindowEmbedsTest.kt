@@ -24,61 +24,60 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class EditorWindowEmbedsTest {
     @Test
-    fun `a file embedded in the cursor's block is drawn under the field, once`() =
-        runComposeUiTest {
-            val buffer = TextFieldState(
-                initialText = FILE_NOTE,
-                initialSelection = TextRange(index = 0)
-            )
+    fun `a file embedded in the cursor's block is drawn under the field, once`() = runComposeUiTest {
+        val buffer = TextFieldState(
+            FILE_NOTE,
+            TextRange(0)
+        )
 
-            val file = AttachmentView(
-                embed = EmbedFinder().embeds(text = FILE_NOTE).single(),
-                kind = AttachmentKind.OTHER,
-                path = RelativePath(value = "Recipes/$FILE")
-            )
+        val file = AttachmentView(
+            EmbedFinder().embeds(FILE_NOTE).single(),
+            AttachmentKind.OTHER,
+            RelativePath("Recipes/$FILE")
+        )
 
-            setContent {
-                NotekeaTheme(darkTheme = false) {
-                    EditorContent(
-                        state = EditorState(notePath = NOTE, attachments = listOf(file)),
-                        buffer = buffer,
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
-                    )
-                }
+        setContent {
+            NotekeaTheme(false) {
+                EditorContent(
+                    EditorState(NOTE, attachments = listOf(file)),
+                    buffer,
+                    PreviewPlatformConventions.linux,
+                    {}
+                )
             }
-
-            onAllNodes(matcher = hasText(text = FILE)).assertCountEquals(expectedSize = 1)
-
-            buffer.edit { selection = TextRange(index = FILE_NOTE.length) }
-            waitForIdle()
-
-            onAllNodes(matcher = hasText(text = FILE)).assertCountEquals(expectedSize = 1)
         }
+
+        onAllNodes(matcher = hasText(FILE)).assertCountEquals(1)
+
+        buffer.edit { selection = TextRange(FILE_NOTE.length) }
+        waitForIdle()
+
+        onAllNodes(matcher = hasText(FILE)).assertCountEquals(1)
+    }
 
     @Test
     fun `a query block the cursor is in keeps its table under the field`() = runComposeUiTest {
         val buffer = TextFieldState(
-            initialText = QUERY_NOTE,
-            initialSelection = TextRange(index = 0)
+            QUERY_NOTE,
+            TextRange(0)
         )
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 CompositionLocalProvider(
-                    LocalQueryBlock provides { yaml, _ -> Text(text = TABLE + yaml.trim()) }
+                    LocalQueryBlock provides { yaml, _ -> Text(TABLE + yaml.trim()) }
                 ) {
                     EditorContent(
-                        state = EditorState(notePath = NOTE),
-                        buffer = buffer,
-                        platformConventions = PreviewPlatformConventions.linux,
-                        onIntent = {}
+                        EditorState(NOTE),
+                        buffer,
+                        PreviewPlatformConventions.linux,
+                        {}
                     )
                 }
             }
         }
 
-        onAllNodes(matcher = hasText(text = TABLE + YAML)).assertCountEquals(expectedSize = 1)
+        onAllNodes(matcher = hasText(TABLE + YAML)).assertCountEquals(1)
     }
 
     companion object {
@@ -87,6 +86,6 @@ class EditorWindowEmbedsTest {
         private const val TABLE = "Table of "
         private const val YAML = "from: notes"
         private const val QUERY_NOTE = "```query\n$YAML\n```\n\nEnd."
-        private val NOTE = RelativePath(value = "Recipes/Arepas.md")
+        private val NOTE = RelativePath("Recipes/Arepas.md")
     }
 }

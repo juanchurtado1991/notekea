@@ -6,79 +6,78 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindTattooStudioChanges {
     val all = listOf(
         change(
-            task = "add a task to jonas wolf's note: send deposit reminder",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("Jonas Wolf", "deposit reminder")
+            "add a task to jonas wolf's note: send deposit reminder",
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("Jonas Wolf", "deposit reminder")
         ),
         change(
-            task = "clara paid her deposit, update the deposits table",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Deposits", "Clara Hoffmann", "paid")
+            "clara paid her deposit, update the deposits table",
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Deposits", "Clara Hoffmann", "paid")
         ),
         change(
-            task = "set the moth chest design to approved",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "set_property", "propose"),
-            holds = listOf("Moth chest", "approved")
+            "set the moth chest design to approved",
+            Kind.DOCUMENT,
+            listOf("read", "set_property", "propose"),
+            listOf("Moth chest", "approved")
         ),
         change(
-            task = "tag every client with an unpaid deposit #deposit-due",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "add_tag", "propose"),
-            holds = listOf("Jonas Wolf", "Clara Hoffmann", "Nadia Kowalski", "deposit-due"),
+            "tag every client with an unpaid deposit #deposit-due",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "add_tag", "propose"),
+            listOf("Jonas Wolf", "Clara Hoffmann", "Nadia Kowalski", "deposit-due"),
             lacks = listOf("Priya Raman", "Theo Brandt")
         ),
         change(
-            task = "add to my nov 10 journal: called the inspector, re-check confirmed",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "append", "propose"),
-            holds = listOf("2026-11-10", "re-check confirmed")
+            "add to my nov 10 journal: called the inspector, re-check confirmed",
+            Kind.DOCUMENT,
+            listOf("read", "append", "propose"),
+            listOf("2026-11-10", "re-check confirmed")
         ),
         change(
-            task =
             "make a note Re-inspection prep with what the inspector flagged and " +
                 "when he comes back",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("read", "write_note", "propose"),
-            holds = listOf("Re-inspection prep", "sharps container", "2027-01-19")
+            Kind.LONG_NOTE,
+            listOf("read", "write_note", "propose"),
+            listOf("Re-inspection prep", "sharps container", "2027-01-19")
         ),
         change(
-            task = "move the flash sheet into Designs/Archive",
-            kind = Kind.DOCUMENT,
-            tools = listOf("find", "move", "propose"),
-            holds = listOf("Flash sheet November", "Archive")
+            "move the flash sheet into Designs/Archive",
+            Kind.DOCUMENT,
+            listOf("find", "move", "propose"),
+            listOf("Flash sheet November", "Archive")
         ),
         change(
-            task = "rename Script Aylin to Aylin collarbone script",
-            kind = Kind.DOCUMENT,
-            tools = listOf("find", "rename", "propose"),
-            holds = listOf("Script Aylin", "Aylin collarbone script")
+            "rename Script Aylin to Aylin collarbone script",
+            Kind.DOCUMENT,
+            listOf("find", "rename", "propose"),
+            listOf("Script Aylin", "Aylin collarbone script")
         ),
         change(
-            task = "push jonas becker's december session to 2026-12-12, same time",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "edit_note", "propose"),
-            holds = listOf("Jonas Becker", "2026-12-12", "12:00")
+            "push jonas becker's december session to 2026-12-12, same time",
+            Kind.DOCUMENT,
+            listOf("read", "edit_note", "propose"),
+            listOf("Jonas Becker", "2026-12-12", "12:00")
         ),
         change(
-            task = "link jonas becker's note to his koi design",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("read", "link", "propose"),
-            holds = listOf("Jonas Becker", "Koi back piece")
+            "link jonas becker's note to his koi design",
+            Kind.SEVERAL_NOTES,
+            listOf("read", "link", "propose"),
+            listOf("Jonas Becker", "Koi back piece")
         ),
         change(
-            task = "add to kenji's note: confirm flight for december",
-            kind = Kind.DOCUMENT,
-            tools = listOf("read", "add_task", "propose"),
-            holds = listOf("Kenji Arata", "confirm flight")
+            "add to kenji's note: confirm flight for december",
+            Kind.DOCUMENT,
+            listOf("read", "add_task", "propose"),
+            listOf("Kenji Arata", "confirm flight")
         ),
         change(
-            task = "tag the guest artists' notes #guest-artist",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("list", "read", "add_tag", "propose"),
-            holds = listOf("Rosa Mendel", "Kenji Arata", "guest-artist"),
+            "tag the guest artists' notes #guest-artist",
+            Kind.SEVERAL_NOTES,
+            listOf("list", "read", "add_tag", "propose"),
+            listOf("Rosa Mendel", "Kenji Arata", "guest-artist"),
             lacks = listOf("Dario Conti")
         )
     )

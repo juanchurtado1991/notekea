@@ -32,12 +32,12 @@ class ToolCountChatModelTest {
 
         RawChatModel(contextTokens = CONTEXT_TOKENS).use { model ->
             COUNTS.forEach { count ->
-                val tools = EvalTools.ALL.take(n = count)
+                val tools = EvalTools.ALL.take(count)
 
-                listOf(ToolArm.ours(tools = tools), ToolArm.native(tools = tools)).forEach { arm ->
-                    val run = ArmRun.of(arm = arm, model = model, requests = requests)
-                    report.append(run.line(label = "$count, ${arm.name}"))
-                    File(REPORTS, "tool-count.md").writeText(text = report.toString())
+                listOf(ToolArm.ours(tools), ToolArm.native(tools)).forEach { arm ->
+                    val run = ArmRun.of(arm, model, requests)
+                    report.append(run.line("$count, ${arm.name}"))
+                    File(REPORTS, "tool-count.md").writeText(report.toString())
                 }
             }
         }

@@ -27,56 +27,56 @@ import kotlin.test.assertEquals
 class UnsettledEndTest {
     private fun stateOf(step: PlannedStep): TurnState {
         val state = TurnState(
-            task = TASK,
-            context = ActionContext(today = "2026-12-13"),
-            system = "",
-            tools = ToolRegistry(tools = listOf(ProposeTool())),
-            turn = TurnSetup.contextOf(
-                task = TASK,
-                vaultPath = VAULT,
-                notes = emptyList(),
-                today = "2026-12-13",
-                remembered = emptyList(),
-                openNote = null
+            TASK,
+            ActionContext("2026-12-13"),
+            "",
+            ToolRegistry(listOf(ProposeTool())),
+            TurnSetup.contextOf(
+                TASK,
+                VAULT,
+                emptyList(),
+                "2026-12-13",
+                emptyList(),
+                null
             ),
-            budget = ContextBudget(
-                llmEngine = FakeLlmEngine(),
-                tokens = TOKENS,
-                fixed = "",
-                replyTokens = 0
+            ContextBudget(
+                FakeLlmEngine(),
+                TOKENS,
+                "",
+                0
             ),
             frame = TaskFrame(
-                targets = listOf(FrameTarget(note = ARE_PAS, entries = INGREDIENTS)),
-                count = FrameCount.ONE,
-                candidates = listOf(ARE_PAS)
+                listOf(FrameTarget(ARE_PAS, INGREDIENTS)),
+                FrameCount.ONE,
+                listOf(ARE_PAS)
             ),
             kind = WorkKind.WRITE
         )
 
-        state.turn.work.change(step = step)
+        state.turn.work.change(step)
         return state
     }
 
     @Test
     fun `an entry left open holds back no cards of the note nor a chart, and holds back a changed line`() {
-        val cards = PlannedStep(kind = ActionKind.MAKE_CARDS, notes = listOf(NOTE))
+        val cards = PlannedStep(ActionKind.MAKE_CARDS, notes = listOf(NOTE))
 
         val line = PlannedStep(
-            kind = ActionKind.CHANGE_LINE,
-            fields = mapOf(ActionField.TEXT to "3 cups of warm water", ActionField.LINE to "2"),
-            notes = listOf(NOTE)
+            ActionKind.CHANGE_LINE,
+            mapOf(ActionField.TEXT to "3 cups of warm water", ActionField.LINE to "2"),
+            listOf(NOTE)
         )
 
         // Practice 18 (2026-12-15): a pie of the budget's rows asked which row to update.
-        val chart = PlannedStep(kind = ActionKind.CREATE_CHART)
+        val chart = PlannedStep(ActionKind.CREATE_CHART)
 
         val held = listOf(cards, line, chart).map { step ->
-            UnsettledEnd.heldOf(state = stateOf(step = step))
+            UnsettledEnd.heldOf(stateOf(step))
         }
 
         assertEquals(
-            expected = listOf(false, true, false),
-            actual = held.map { it != null }
+            listOf(false, true, false),
+            held.map { it != null }
         )
     }
 
@@ -84,8 +84,7 @@ class UnsettledEndTest {
         const val TASK = "hazme tarjetas de estudio de la receta de arepas"
         const val NOTE = "Recipes/Arepas"
         const val TOKENS = 4_096
-        val ARE_PAS = RelativePath(value = "Recipes/Arepas.md")
-        val INGREDIENTS =
-            listOf("2 cups of pre-cooked corn flour", "2½ cups of warm water", "1 teaspoon of salt")
+        val ARE_PAS = RelativePath("Recipes/Arepas.md")
+        val INGREDIENTS = listOf("2 cups of pre-cooked corn flour", "2½ cups of warm water", "1 teaspoon of salt")
     }
 }

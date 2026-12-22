@@ -18,16 +18,16 @@ fun FollowRelatedNotes(
     onIntent: (RelatedNotesIntent) -> Unit,
     note: RelativePath?
 ) {
-    LaunchedEffect(notes) { onIntent(RelatedNotesIntent.OnNotesChange(notes = notes.toList())) }
+    LaunchedEffect(notes) { onIntent(RelatedNotesIntent.OnNotesChange(notes.toList())) }
 
     LaunchedEffect(isIndexReady) {
-        onIntent(RelatedNotesIntent.OnIndexChange(isReady = isIndexReady))
+        onIntent(RelatedNotesIntent.OnIndexChange(isIndexReady))
     }
 
     LaunchedEffect(note, buffer) {
         snapshotFlow { buffer.text.toString() }.collect { text ->
             onIntent(
-                RelatedNotesIntent.OnNoteChange(text = text, note = note)
+                RelatedNotesIntent.OnNoteChange(text, note)
             )
         }
     }

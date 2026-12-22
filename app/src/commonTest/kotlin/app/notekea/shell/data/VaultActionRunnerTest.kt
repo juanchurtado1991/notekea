@@ -56,58 +56,58 @@ class VaultActionRunnerTest {
     private val appearance = FakeAppearanceStore()
     private val settings = FakeVaultSettingsReader()
     private val calendar = FakeLocalCalendar()
-    private val clock = FakeClock(currentTime = Instant.parse(input = "2026-11-10T09:00:00Z"))
-    private val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
-    private val notes = listOf(entry(path = DUNE.value), entry(path = HOME.value))
+    private val clock = FakeClock(Instant.parse("2026-11-10T09:00:00Z"))
+    private val apply = ApplyLinkUpdatesUseCase(store)
+    private val notes = listOf(entry(DUNE.value), entry(HOME.value))
 
     private val runner = VaultActionRunner(
-        noteContentStore = store,
-        noteFileOperations = operations,
-        noteScanner = FakeNoteScanner(),
-        renameEntry = RenameEntryUseCase(
-            noteFileOperations = operations,
-            validateFileName = ValidateFileNameUseCase()
+        store,
+        operations,
+        FakeNoteScanner(),
+        RenameEntryUseCase(
+            operations,
+            ValidateFileNameUseCase()
         ),
-        updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-            planLinkUpdates = PlanLinkUpdatesUseCase(
-                noteContentStore = store,
-                linkFinder = JetBrainsMarkdownLinkFinder()
+        UpdateLinksAfterRenameUseCase(
+            PlanLinkUpdatesUseCase(
+                store,
+                JetBrainsMarkdownLinkFinder()
             ),
-            applyLinkUpdates = apply
+            apply
         ),
-        moveEntry = MoveEntryUseCase(noteFileOperations = operations),
-        applyLinkUpdates = apply,
-        applyTemplate = ApplyTemplateUseCase(
-            fillTemplate = FillTemplateUseCase(settings, store, calendar, clock),
-            noteContentStore = store
+        MoveEntryUseCase(operations),
+        apply,
+        ApplyTemplateUseCase(
+            FillTemplateUseCase(settings, store, calendar, clock),
+            store
         ),
-        openDailyNote = OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
-        bookmarkStore = bookmarks,
-        trash = trash,
-        finder = VaultActionFinder(
-            translateQuery = TranslateQueryUseCase(
-                llmEngine = FakeLlmEngine(),
-                reader = GhostQueryJsonReader()
+        OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
+        bookmarks,
+        trash,
+        VaultActionFinder(
+            TranslateQueryUseCase(
+                FakeLlmEngine(),
+                GhostQueryJsonReader()
             ),
-            buildCatalog = BuildQueryCatalogUseCase(),
-            runQuery = RunQueryUseCase(),
-            queryYaml = QueryYaml(),
-            listTasks = ListTasksUseCase(),
-            setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
-            setPropertyUseCase = SetPropertyUseCase(
-                noteContentStore = store,
-                applyLinkUpdates = apply
+            BuildQueryCatalogUseCase(),
+            RunQueryUseCase(),
+            QueryYaml(),
+            ListTasksUseCase(),
+            SetTaskDoneUseCase(store, apply),
+            SetPropertyUseCase(
+                store,
+                apply
             ),
-            addTag = AddTagUseCase(
-                noteContentStore = store,
-                setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply)
+            AddTagUseCase(
+                store,
+                SetPropertyUseCase(store, apply)
             ),
-            noteTextCache = NoteTextCache(contentStore = store),
-            linkFinder = JetBrainsMarkdownLinkFinder(),
-            localCalendar = calendar,
-            clock = clock
+            NoteTextCache(store),
+            JetBrainsMarkdownLinkFinder(),
+            calendar,
+            clock
         ),
-        appearanceStore = appearance
+        appearance
     )
 
     private suspend fun run(vararg steps: ActionStep): DonePlan = (
@@ -116,99 +116,101 @@ class VaultActionRunnerTest {
             steps = steps.toList(),
             notes = notes
         ) as Outcome.Success
-        ).value
+    ).value
 
     @Test
-    fun `a written note, an added line and a property are done, then Undo takes them all back`() =
-        runTest {
-            store.texts[DUNE] = "# Dune\n\nDesert politics.\n"
-            store.texts[HOME] = "# Home\n"
+    fun `a written note, an added line and a property are done, then Undo takes them all back`() = runTest {
+        store.texts[DUNE] = "# Dune\n\nDesert politics.\n"
+        store.texts[HOME] = "# Home\n"
 
-            val done = run(
-                ActionStep(
-                    kind = ActionKind.WRITE_FROM_NOTES,
-                    content = listOf(
-                        NoteDraft(path = SUMMARY, text = "# Summary\n\n- Desert [[Dune]]\n")
-                    )
-                ),
-                ActionStep(
-                    kind = ActionKind.APPEND_TEXT,
-                    notes = listOf(HOME),
-                    text = "Read [[Summary]]"
-                ),
-                ActionStep(
-                    kind = ActionKind.SET_PROPERTY,
-                    notes = listOf(DUNE),
-                    property = "rating",
-                    value = "5"
+        val done = run(
+            ActionStep(
+                ActionKind.WRITE_FROM_NOTES,
+                content = listOf(
+                    NoteDraft(SUMMARY, "# Summary\n\n- Desert [[Dune]]\n")
                 )
+            ),
+            ActionStep(
+                ActionKind.APPEND_TEXT,
+                listOf(HOME),
+                text = "Read [[Summary]]"
+            ),
+            ActionStep(
+                ActionKind.SET_PROPERTY,
+                listOf(DUNE),
+                property = "rating",
+                value = "5"
             )
+        )
 
-            val written = listOf(store.texts[SUMMARY], store.texts[HOME], store.texts[DUNE])
+        val written = listOf(store.texts[SUMMARY], store.texts[HOME], store.texts[DUNE])
 
-            runner.undo(vaultPath = VAULT, done = done)
+        runner.undo(VAULT, done)
 
-            assertEquals(
-                expected = listOf(
-                    listOf("# Summary\n\n- Desert [[Dune]]\n", "# Home\n\nRead [[Summary]]\n", "---\nrating: 5\n---\n# Dune\n\nDesert politics.\n"),
-                    listOf(SUMMARY),
-                    listOf("# Home\n", "# Dune\n\nDesert politics.\n"),
-                    done.created to done.changed
+        assertEquals(
+            listOf(
+                listOf(
+                    "# Summary\n\n- Desert [[Dune]]\n",
+                    "# Home\n\nRead [[Summary]]\n",
+                    "---\nrating: 5\n---\n# Dune\n\nDesert politics.\n"
                 ),
-                actual = listOf(
-                    written,
-                    trash.trashed.toList(),
-                    listOf(store.texts[HOME], store.texts[DUNE]),
-                    listOf(SUMMARY) to listOf(HOME, DUNE)
+                listOf(SUMMARY),
+                listOf("# Home\n", "# Dune\n\nDesert politics.\n"),
+                done.created to done.changed
+            ),
+            listOf(
+                written,
+                trash.trashed.toList(),
+                listOf(store.texts[HOME], store.texts[DUNE]),
+                listOf(SUMMARY) to listOf(HOME, DUNE)
+            )
+        )
+    }
+
+    @Test
+    fun `only the latest twenty plans can be undone, so the journals do not grow with the session`() = runTest {
+        store.texts[HOME] = "# Home\n"
+
+        val plans = (1..21).map {
+            run(
+                ActionStep(
+                    ActionKind.APPEND_TEXT,
+                    listOf(HOME),
+                    text = "Line $it"
                 )
             )
         }
 
-    @Test
-    fun `only the latest twenty plans can be undone, so the journals do not grow with the session`() =
-        runTest {
-            store.texts[HOME] = "# Home\n"
+        val oldest = runner.undo(
+            VAULT,
+            plans.first()
+        )
 
-            val plans = (1..21).map {
-                run(
-                    ActionStep(
-                        kind = ActionKind.APPEND_TEXT,
-                        notes = listOf(HOME),
-                        text = "Line $it"
-                    )
-                )
-            }
+        val afterOldest = store.texts[HOME]
 
-            val oldest = runner.undo(
-                vaultPath = VAULT,
-                done = plans.first()
+        val newest = runner.undo(
+            VAULT,
+            plans.last()
+        )
+
+        // The oldest journal was let go (memory leak hunt): undoing it does nothing, and says it cannot (the
+        // code review of 2026-11-13: it said "undone"); the newest still undoes.
+        assertEquals(
+            listOf<Any>(
+                Outcome.Failure(ActionProblem.CannotUndo),
+                Outcome.Success(Unit)
+            ),
+            listOf<Any>(oldest, newest)
+        )
+
+        assertEquals(
+            listOf(true, false),
+            listOf(
+                afterOldest.orEmpty().contains("Line 1\n"),
+                store.texts[HOME].orEmpty().contains("Line 21")
             )
-
-            val afterOldest = store.texts[HOME]
-
-            val newest = runner.undo(
-                vaultPath = VAULT,
-                done = plans.last()
-            )
-
-            // The oldest journal was let go (memory leak hunt): undoing it does nothing, and says it cannot (the
-            // code review of 2026-11-13: it said "undone"); the newest still undoes.
-            assertEquals(
-                expected = listOf<Any>(
-                    Outcome.Failure(error = ActionProblem.CannotUndo),
-                    Outcome.Success(value = Unit)
-                ),
-                actual = listOf<Any>(oldest, newest)
-            )
-
-            assertEquals(
-                expected = listOf(true, false),
-                actual = listOf(
-                    afterOldest.orEmpty().contains(other = "Line 1\n"),
-                    store.texts[HOME].orEmpty().contains(other = "Line 21")
-                )
-            )
-        }
+        )
+    }
 
     @Test
     fun `a note in the way is never overwritten, and the theme changes by its name`() = runTest {
@@ -216,24 +218,24 @@ class VaultActionRunnerTest {
         operations.existing += SUMMARY
 
         val failed = runner.run(
-            vaultPath = VAULT,
-            steps = listOf(
+            VAULT,
+            listOf(
                 ActionStep(
-                    kind = ActionKind.CREATE_NOTE,
+                    ActionKind.CREATE_NOTE,
                     title = "Summary",
                     content = listOf(
-                        NoteDraft(path = SUMMARY, text = "Theirs")
+                        NoteDraft(SUMMARY, "Theirs")
                     )
                 )
             ),
-            notes = notes
+            notes
         )
 
-        val isKnown = runner.setTheme(theme = "Forest")
+        val isKnown = runner.setTheme("Forest")
 
         assertEquals(
-            expected = Triple(true, "Mine", ColorTheme.FOREST),
-            actual = Triple(
+            Triple(true, "Mine", ColorTheme.FOREST),
+            Triple(
                 failed is Outcome.Failure && isKnown,
                 store.texts[SUMMARY],
                 appearance.observe().first().theme
@@ -250,10 +252,10 @@ class VaultActionRunnerTest {
                 vaultPath = VAULT,
                 steps = listOf(
                     ActionStep(
-                        kind = ActionKind.CREATE_NOTE,
+                        ActionKind.CREATE_NOTE,
                         title = "Summary",
                         content = listOf(
-                            NoteDraft(path = SUMMARY, text = "Theirs")
+                            NoteDraft(SUMMARY, "Theirs")
                         )
                     )
                 ),
@@ -262,75 +264,74 @@ class VaultActionRunnerTest {
 
             store.texts[SUMMARY] = "Theirs, and mine since"
 
-            runner.undo(vaultPath = VAULT, done = made.value)
+            runner.undo(VAULT, made.value)
 
             val outside = runner.run(
-                vaultPath = VAULT,
-                steps = listOf(
+                VAULT,
+                listOf(
                     ActionStep(
-                        kind = ActionKind.MOVE,
-                        notes = listOf(HOME),
-                        target = RelativePath(value = "..")
+                        ActionKind.MOVE,
+                        listOf(HOME),
+                        target = RelativePath("..")
                     )
                 ),
-                notes = notes
+                notes
             )
 
             assertEquals(
-                expected = listOf<Any?>(emptyList<RelativePath>(), true),
-                actual = listOf(trash.trashed, outside is Outcome.Failure)
+                listOf<Any?>(emptyList<RelativePath>(), true),
+                listOf(trash.trashed, outside is Outcome.Failure)
             )
         }
 
     @Test
-    fun `a plan that fails halfway takes back what it did, and an append with no note fails`() =
-        runTest {
-            store.texts[HOME] = "# Home\n"
-            store.texts[SUMMARY] = "Mine"
-            operations.existing += SUMMARY
+    fun `a plan that fails halfway takes back what it did, and an append with no note fails`() = runTest {
+        store.texts[HOME] = "# Home\n"
+        store.texts[SUMMARY] = "Mine"
+        operations.existing += SUMMARY
 
-            val halfway = runner.run(
-                vaultPath = VAULT,
-                steps = listOf(
-                    ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(HOME), text = "Added"),
-                    ActionStep(
-                        kind = ActionKind.CREATE_NOTE,
-                        title = "Summary",
-                        content = listOf(
-                            NoteDraft(path = SUMMARY, text = "Theirs")
-                        )
+        val halfway = runner.run(
+            VAULT,
+            listOf(
+                ActionStep(ActionKind.APPEND_TEXT, listOf(HOME), text = "Added"),
+                ActionStep(
+                    ActionKind.CREATE_NOTE,
+                    title = "Summary",
+                    content = listOf(
+                        NoteDraft(SUMMARY, "Theirs")
                     )
-                ),
-                notes = notes
-            )
-
-            val nowhere = runner.run(
-                vaultPath = VAULT,
-                steps = listOf(
-                    ActionStep(
-                        kind = ActionKind.APPEND_TEXT,
-                        notes = listOf(MISSING),
-                        text = "Lost"
-                    )
-                ),
-                notes = notes
-            )
-
-            assertEquals(
-                expected = Triple(true, "# Home\n", true),
-                actual = Triple(
-                    halfway is Outcome.Failure,
-                    store.texts[HOME],
-                    nowhere is Outcome.Failure
                 )
+            ),
+            notes
+        )
+
+        val nowhere = runner.run(
+            VAULT,
+            listOf(
+                ActionStep(
+                    ActionKind.APPEND_TEXT,
+                    listOf(MISSING),
+                    text = "Lost"
+                )
+            ),
+            notes
+        )
+
+        assertEquals(
+            Triple(true, "# Home\n", true),
+            Triple(
+                halfway is Outcome.Failure,
+                store.texts[HOME],
+                nowhere is Outcome.Failure
             )
-        }
+        )
+    }
 
     private companion object {
         const val VAULT = "/vault"
-        val DUNE = RelativePath(value = "Books/Dune.md")
-        val HOME = RelativePath(value = "Home.md")
-        val SUMMARY = RelativePath(value = "Books/Summary.md")
-        val MISSING = RelativePath(value = "Gone.md")
+        val DUNE = RelativePath("Books/Dune.md")
+        val HOME = RelativePath("Home.md")
+        val SUMMARY = RelativePath("Books/Summary.md")
+        val MISSING = RelativePath("Gone.md")
     }
 }

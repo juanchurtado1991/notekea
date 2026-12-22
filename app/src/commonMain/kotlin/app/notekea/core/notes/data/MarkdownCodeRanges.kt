@@ -12,19 +12,19 @@ import org.intellij.markdown.parser.MarkdownParser
  */
 class MarkdownCodeRanges {
     private val parser = MarkdownParser(
-        flavour = GFMFlavourDescriptor(),
-        assertionsEnabled = false,
-        cancellationToken = CancellationToken.NonCancellable
+        GFMFlavourDescriptor(),
+        false,
+        CancellationToken.NonCancellable
     )
 
     fun of(markdown: String): List<IntRange> = codeRanges(
-        node = parser.buildMarkdownTreeFromString(text = markdown as CharSequence)
+        parser.buildMarkdownTreeFromString(markdown as CharSequence)
     )
 
     private fun codeRanges(node: ASTNode): List<IntRange> = if (node.type in CODE_TYPES) {
         listOf(node.startOffset until node.endOffset)
     } else {
-        node.children.flatMap { codeRanges(node = it) }
+        node.children.flatMap { codeRanges(it) }
     }
 
     private companion object {

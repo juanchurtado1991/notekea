@@ -26,7 +26,7 @@ fun KoverProjectExtension.applyNotekeaCoverageRules() {
                     "app.notekea.CrashReportsKt",
                     "app.notekea.autotest.QaMainKt",
                     // What talks to the desktop or starts processes: the clipboard, the browser, Swing dialogs, the
-                    // app started again; checked in the QA run (qa/README.md), not by unit tests.
+                    // app started again; checked in the QA run, not by unit tests.
                     "com.testbuddy.crash.CrashActions",
                     "com.testbuddy.crash.SwingCrashNotice",
                     "com.testbuddy.app.DesktopActions",

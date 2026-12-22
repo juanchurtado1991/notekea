@@ -42,11 +42,11 @@ fun PropertySettings(
     modifier: Modifier = Modifier
 ) {
     NotekeaSettingsPage(
-        title = stringResource(resource = Res.string.settings_section_properties),
-        modifier = modifier
+        stringResource(Res.string.settings_section_properties),
+        modifier
     ) {
         Text(
-            text = stringResource(resource = Res.string.settings_properties_intro),
+            stringResource(Res.string.settings_properties_intro),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -54,34 +54,34 @@ fun PropertySettings(
         val cards: List<@Composable (Modifier) -> Unit> = KnownProperty.entries.map { property ->
             @Composable { cardModifier: Modifier ->
                 KnownPropertyCard(
-                    property = property,
-                    preferences = preferences,
-                    onIntent = onIntent,
-                    modifier = cardModifier
+                    property,
+                    preferences,
+                    onIntent,
+                    cardModifier
                 )
             }
         } + preferences.custom.map { property ->
             @Composable { cardModifier: Modifier ->
                 CustomPropertyCard(
-                    property = property,
-                    onIntent = onIntent,
-                    modifier = cardModifier
+                    property,
+                    onIntent,
+                    cardModifier
                 )
             }
         }
 
-        val newNoteShownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_NEW_NOTE)
-        val customShownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_CUSTOM)
-        val statusesShownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_STATUSES)
+        val newNoteShownAt = spotlight?.serialFor(SettingsPlace.PROPERTIES_NEW_NOTE)
+        val customShownAt = spotlight?.serialFor(SettingsPlace.PROPERTIES_CUSTOM)
+        val statusesShownAt = spotlight?.serialFor(SettingsPlace.PROPERTIES_STATUSES)
 
-        NotekeaSpotlight(shownAt = newNoteShownAt) { CardGrid(cards = cards) }
+        NotekeaSpotlight(newNoteShownAt) { CardGrid(cards) }
 
-        NotekeaSpotlight(shownAt = customShownAt) {
-            NewPropertyCard(preferences = preferences, onIntent = onIntent)
+        NotekeaSpotlight(customShownAt) {
+            NewPropertyCard(preferences, onIntent)
         }
 
-        NotekeaSpotlight(shownAt = statusesShownAt) {
-            StatusesGroup(preferences = preferences, onIntent = onIntent)
+        NotekeaSpotlight(statusesShownAt) {
+            StatusesGroup(preferences, onIntent)
         }
     }
 }
@@ -89,16 +89,16 @@ fun PropertySettings(
 /** The cards two a row, both of a row as tall as the taller. */
 @Composable
 private fun CardGrid(cards: List<@Composable (Modifier) -> Unit>) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+    Column(verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
         cards.chunked(size = COLUMNS).forEach { row ->
             Row(
-                modifier = Modifier.height(intrinsicSize = IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+                Modifier.height(IntrinsicSize.Min),
+                Arrangement.spacedBy(NotekeaDimensions.SpacingS)
             ) {
-                row.forEach { card -> card(Modifier.weight(weight = 1f).fillMaxHeight()) }
+                row.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
 
-                repeat(times = COLUMNS - row.size) {
-                    Spacer(modifier = Modifier.weight(weight = 1f))
+                repeat(COLUMNS - row.size) {
+                    Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -110,13 +110,13 @@ private fun CardGrid(cards: List<@Composable (Modifier) -> Unit>) {
 private fun PropertySettingsPreview() {
     NotekeaPreviewThemes {
         PropertySettings(
-            preferences = PropertyPreferences(
+            PropertyPreferences(
                 custom = listOf(
-                    CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan")
+                    CustomProperty("assignee", PropertyType.TEXT, "Juan")
                 )
             ),
-            onIntent = {},
-            spotlight = null
+            {},
+            null
         )
     }
 }

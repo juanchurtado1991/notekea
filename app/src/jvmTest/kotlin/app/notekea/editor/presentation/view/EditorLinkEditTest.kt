@@ -30,33 +30,31 @@ class EditorLinkEditTest {
     private val sent = mutableListOf<EditorIntent>()
 
     @Test
-    fun `the pointer over a link of the cursor's block shows its button, which edits that link`() =
-        runComposeUiTest {
-            show(cursor = 0)
+    fun `the pointer over a link of the cursor's block shows its button, which edits that link`() = runComposeUiTest {
+        show(0)
 
-            edit(
-                text = onAllNodes(matcher = hasSetTextAction())[1],
-                link = SITE
-            )
+        edit(
+            onAllNodes(matcher = hasSetTextAction())[1],
+            SITE
+        )
 
-            assertEquals(expected = listOf(rangeOf(link = FIRST)), actual = edited())
-        }
+        assertEquals(listOf(rangeOf(FIRST)), edited())
+    }
 
     @Test
-    fun `and over a link of a drawn block, past a tag and a bare address, edits that one`() =
-        runComposeUiTest {
-            show(cursor = 0)
-            val isDrawn = hasText(text = DOUGH, substring = true) and !hasSetTextAction()
-            edit(text = onNode(matcher = isDrawn), link = DOUGH)
-            assertEquals(expected = listOf(rangeOf(link = SECOND)), actual = edited())
-        }
+    fun `and over a link of a drawn block, past a tag and a bare address, edits that one`() = runComposeUiTest {
+        show(0)
+        val isDrawn = hasText(text = DOUGH, substring = true) and !hasSetTextAction()
+        edit(onNode(isDrawn), DOUGH)
+        assertEquals(listOf(rangeOf(SECOND)), edited())
+    }
 
     @Test
     fun `an address alone has its button too, in a drawn block`() = runComposeUiTest {
-        show(cursor = 0)
+        show(0)
         val isDrawn = hasText(text = DOUGH, substring = true) and !hasSetTextAction()
-        edit(text = onNode(matcher = isDrawn), link = ALONE)
-        assertEquals(expected = listOf(rangeOf(link = ALONE)), actual = edited())
+        edit(onNode(isDrawn), ALONE)
+        assertEquals(listOf(rangeOf(ALONE)), edited())
     }
 
     // It was drawn on the end of a link with nothing after it, and took the link's clicks.
@@ -64,56 +62,55 @@ class EditorLinkEditTest {
     fun `the button is never over its link, at the end of a short line or of a full one`() =
         listOf("Go to $SECOND", "word ".repeat(n = WORDS) + SECOND).forEach { line ->
             runComposeUiTest {
-                show(cursor = 0, note = "First\n\n$line")
+                show(0, "First\n\n$line")
                 val isDrawn = hasText(text = DOUGH, substring = true) and !hasSetTextAction()
-                val text = onNode(matcher = isDrawn)
-                val layout = layoutOf(text = text)
+                val text = onNode(isDrawn)
+                val layout = layoutOf(text)
                 val last = layout.layoutInput.text.lastIndex
-                val link = layout.getBoundingBox(offset = last)
-                text.performMouseInput { moveTo(position = link.center) }
+                val link = layout.getBoundingBox(last)
+                text.performMouseInput { moveTo(link.center) }
                 waitForIdle()
-                val button = onNode(matcher = hasContentDescription(value = BUTTON))
+                val button = onNode(hasContentDescription(BUTTON))
                 val place = button.fetchSemanticsNode().boundsInRoot
-                val shown = link.translate(offset = text.fetchSemanticsNode().boundsInRoot.topLeft)
+                val shown = link.translate(text.fetchSemanticsNode().boundsInRoot.topLeft)
 
                 assertFalse(
-                    actual = place.deflate(delta = 1f).overlaps(other = shown),
-                    message = "$place over $shown"
+                    place.deflate(delta = 1f).overlaps(shown),
+                    "$place over $shown"
                 )
             }
         }
 
     @Test
     fun `no button is shown away from a link`() = runComposeUiTest {
-        show(cursor = 0)
-        assertEquals(expected = 0, actual = buttons())
+        show(0)
+        assertEquals(0, buttons())
     }
 
-    private fun ComposeUiTest.buttons(): Int =
-        onAllNodes(matcher = hasContentDescription(value = BUTTON)).fetchSemanticsNodes().size
+    private fun ComposeUiTest.buttons(): Int = onAllNodes(hasContentDescription(BUTTON)).fetchSemanticsNodes().size
 
-    private fun edited(): List<IntRange> =
-        sent.filterIsInstance<EditorIntent.OnPieceEdit>().map { it.range }
+    private fun edited(): List<IntRange> = sent.filterIsInstance<EditorIntent.OnPieceEdit>().map { it.range }
 
     private fun rangeOf(link: String): IntRange {
-        val start = BODY.indexOf(string = link)
+        val start = BODY.indexOf(link)
         return start until start + link.length
     }
 
     /** Moves the pointer over [link] of the [text] shown and clicks the button that comes. */
     private fun ComposeUiTest.edit(text: SemanticsNodeInteraction, link: String) {
-        val layout = layoutOf(text = text)
-        val place = layout.layoutInput.text.text.indexOf(string = link) + 2
-        val at: Offset = layout.getBoundingBox(offset = place).center
+        val layout = layoutOf(text)
+        val place = layout.layoutInput.text.text
+            .indexOf(string = link) + 2
+        val at: Offset = layout.getBoundingBox(place).center
 
         text.performMouseInput {
-            moveTo(position = at)
-            moveBy(delta = Offset(x = 1f, y = 0f))
+            moveTo(at)
+            moveBy(Offset(1f, 0f))
         }
 
         waitForIdle()
-        val button = onNode(matcher = hasContentDescription(value = BUTTON))
-        button.performMouseInput { moveTo(position = center) }
+        val button = onNode(hasContentDescription(BUTTON))
+        button.performMouseInput { moveTo(center) }
         waitForIdle()
         button.performMouseInput { click() }
     }
@@ -132,15 +129,15 @@ class EditorLinkEditTest {
 
     private fun ComposeUiTest.show(cursor: Int, note: String = BODY) {
         setContent {
-            NotekeaTheme(darkTheme = false) {
+            NotekeaTheme(false) {
                 EditorContent(
-                    state = EditorState(notePath = RelativePath(value = "Note.md")),
-                    buffer = TextFieldState(
-                        initialText = note,
-                        initialSelection = TextRange(index = cursor)
+                    EditorState(RelativePath("Note.md")),
+                    TextFieldState(
+                        note,
+                        TextRange(cursor)
                     ),
-                    platformConventions = PreviewPlatformConventions.linux,
-                    onIntent = { sent += it }
+                    PreviewPlatformConventions.linux,
+                    { sent += it }
                 )
             }
         }

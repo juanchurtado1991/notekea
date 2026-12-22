@@ -16,7 +16,7 @@ import app.notekea.core.domain.time.CalendarDate
 
 /** The vault's open tasks with when each is due and the day it writes; only those due between two days, if given. */
 class TasksTool(actionRunner: ActionRunner) : ChatTool {
-    private val foundRows = FoundRows(actionRunner = actionRunner)
+    private val foundRows = FoundRows(actionRunner)
 
     override val name = NAME
 
@@ -25,8 +25,8 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "overdue, due or next. from and to (2027-01-01), both optional, keep only the tasks dated between them."
 
     override val arguments = listOf(
-        ToolArgument(name = FROM, isRequired = false),
-        ToolArgument(name = TO, isRequired = false)
+        ToolArgument(FROM, false),
+        ToolArgument(TO, false)
     )
 
     override val effect = ToolEffect.READS
@@ -34,9 +34,9 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = listOf(call.text(name = FROM), call.text(name = TO))
+    ): String = listOf(call.text(FROM), call.text(TO))
         .filter { it.isNotEmpty() }
-        .joinToString(separator = " to ")
+        .joinToString(" to ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         // A range only when the request names a day or a period: "q tareas tengo pendientes?" gets none, even when
@@ -44,11 +44,11 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         // Of the newest message alone: "y las demás?" after "what's due next week?" names no week of its own.
         val isRanged = context.reading?.time != ""
 
-        val written = listOf(call.text(name = FROM), call.text(name = TO)).map { day ->
+        val written = listOf(call.text(FROM), call.text(TO)).map { day ->
             day.takeIf { isRanged }.orEmpty()
         }
 
-        val days = written.map { dayOf(written = it, context = context) }
+        val days = written.map { dayOf(it, context) }
 
         // A day that is not read ("next Friday") is said, not left out without a word with every task coming back.
         val unread = written.filterIndexed { at, day ->
@@ -57,7 +57,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         if (unread.isNotEmpty()) {
             return ToolResult(
-                forModel = "tasks: I cannot tell which day ${unread.joinToString()} is. Write it as 2026-12-06."
+                "tasks: I cannot tell which day ${unread.joinToString()} is. Write it as 2026-12-06."
             )
         }
 
@@ -69,20 +69,20 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         // "What tasks do I have pending?" asked with a year from today would hide the late ones and those with no date:
         // a range that keeps none says so, then lists all.
-        val range = written.filter { it.isNotEmpty() }.joinToString(separator = " to ")
+        val range = written.filter { it.isNotEmpty() }.joinToString(" to ")
 
         return foundRows.of(
-            step = ActionStep(kind = ActionKind.SHOW_TASKS),
-            context = context,
-            keep = { row ->
+            ActionStep(ActionKind.SHOW_TASKS),
+            context,
+            { row ->
                 val isFrom = from == null || row.date?.let { it >= from } == true
                 val isTo = to == null || row.date?.let { it <= to } == true
                 isFrom && isTo
             },
-            noneKept = "No open task is dated $range. Every open task of the vault:".takeIf {
+            "No open task is dated $range. Every open task of the vault:".takeIf {
                 range.isNotEmpty()
             },
-            leftOut = { rows -> leftOutOf(rows = rows) }
+            { rows -> leftOutOf(rows) }
         )
     }
 
@@ -100,7 +100,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
     // A day as the date tool reads it: written whole, or a phrase counted from today ("tomorrow").
     private fun dayOf(written: String, context: ToolContext): CalendarDate? = written
         .takeIf { it.isNotEmpty() }
-        ?.let { DatePhrases.of(phrase = it, today = context.today) }
+        ?.let { DatePhrases.of(it, context.today) }
 
     companion object {
         const val NAME = "tasks"

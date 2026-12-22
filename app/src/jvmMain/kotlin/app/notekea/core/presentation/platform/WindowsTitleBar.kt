@@ -27,17 +27,18 @@ internal object WindowsTitleBar {
             val handle = Pointer(Native.getWindowID(window))
             val value = IntByReference(if (isDark) 1 else 0)
 
-            val isSet = set(handle = handle, attribute = DARK_MODE, value = value) ||
-                set(handle = handle, attribute = DARK_MODE_BEFORE_20H1, value = value)
+            val isSet = set(handle, DARK_MODE, value) ||
+                set(handle, DARK_MODE_BEFORE_20H1, value)
 
             if (isSet) {
-                user32.getFunction("SetWindowPos")
+                user32
+                    .getFunction("SetWindowPos")
                     .invokeInt(arrayOf<Any?>(handle, null, 0, 0, 0, 0, REDRAW_FRAME))
             }
         }
     }
 
-    private fun set(handle: Pointer, attribute: Int, value: IntByReference): Boolean =
-        dwm.getFunction("DwmSetWindowAttribute")
-            .invokeInt(arrayOf(handle, attribute, value, BOOL_SIZE)) == 0
+    private fun set(handle: Pointer, attribute: Int, value: IntByReference): Boolean = dwm
+        .getFunction("DwmSetWindowAttribute")
+        .invokeInt(arrayOf(handle, attribute, value, BOOL_SIZE)) == 0
 }

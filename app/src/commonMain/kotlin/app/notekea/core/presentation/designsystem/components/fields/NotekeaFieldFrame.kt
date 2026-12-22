@@ -22,17 +22,17 @@ private const val PREVIEW_VALUE = "Frank Herbert"
 @Composable
 fun NotekeaFieldFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(
-        modifier = modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = NotekeaDimensions.CompactControlSize)
             .border(
-                border = BorderStroke(
-                    width = NotekeaDimensions.BorderWidth,
-                    color = MaterialTheme.colorScheme.outlineVariant
+                BorderStroke(
+                    NotekeaDimensions.BorderWidth,
+                    MaterialTheme.colorScheme.outlineVariant
                 ),
-                shape = MaterialTheme.shapes.small
+                MaterialTheme.shapes.small
             ),
-        contentAlignment = Alignment.CenterStart
+        Alignment.CenterStart
     ) { content() }
 }
 
@@ -40,6 +40,6 @@ fun NotekeaFieldFrame(modifier: Modifier = Modifier, content: @Composable () -> 
 @Composable
 private fun NotekeaFieldFramePreview() {
     NotekeaPreviewThemes {
-        NotekeaFieldFrame { Text(text = PREVIEW_VALUE) }
+        NotekeaFieldFrame { Text(PREVIEW_VALUE) }
     }
 }

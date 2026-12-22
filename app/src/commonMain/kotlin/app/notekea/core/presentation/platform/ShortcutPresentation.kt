@@ -55,7 +55,7 @@ private val MODIFIER_ORDER = listOf(
 fun Shortcut.label(operatingSystem: OperatingSystem): String = keys(
     operatingSystem = operatingSystem
 ).joinToString(
-    separator = if (operatingSystem == OperatingSystem.MACOS) "" else KEY_SEPARATOR
+    if (operatingSystem == OperatingSystem.MACOS) "" else KEY_SEPARATOR
 )
 
 /** The shortcut's keys one by one, as keycaps show them: modifiers first, in the platform's order. */
@@ -77,8 +77,8 @@ fun Shortcut.keys(operatingSystem: OperatingSystem): List<String> {
 }
 
 fun Shortcut.matches(event: KeyEvent): Boolean = event.type == KeyEventType.KeyDown && matches(
-    key = event.key,
-    pressedModifiers = event.pressedModifiers()
+    event.key,
+    event.pressedModifiers()
 )
 
 fun Shortcut.matches(
@@ -87,10 +87,10 @@ fun Shortcut.matches(
 ): Boolean = key == this.key.composeKey() && pressedModifiers == modifiers
 
 private fun KeyEvent.pressedModifiers(): Set<ShortcutModifier> = buildSet {
-    if (isAltPressed) add(element = ShortcutModifier.ALT)
-    if (isMetaPressed) add(element = ShortcutModifier.COMMAND)
-    if (isCtrlPressed) add(element = ShortcutModifier.CONTROL)
-    if (isShiftPressed) add(element = ShortcutModifier.SHIFT)
+    if (isAltPressed) add(ShortcutModifier.ALT)
+    if (isMetaPressed) add(ShortcutModifier.COMMAND)
+    if (isCtrlPressed) add(ShortcutModifier.CONTROL)
+    if (isShiftPressed) add(ShortcutModifier.SHIFT)
 }
 
 internal fun ShortcutKey.composeKey(): Key = when (this) {
@@ -158,8 +158,7 @@ private val MAC_KEY_SYMBOLS = mapOf(
     ShortcutKey.TAB to MAC_TAB_SYMBOL
 )
 
-private fun ShortcutKey.displayName(): String =
-    KEY_NAMES[this] ?: name.removePrefix(prefix = DIGIT_PREFIX)
+private fun ShortcutKey.displayName(): String = KEY_NAMES[this] ?: name.removePrefix(DIGIT_PREFIX)
 
 private fun ShortcutKey.macLabel(): String = MAC_KEY_SYMBOLS[this] ?: displayName()
 

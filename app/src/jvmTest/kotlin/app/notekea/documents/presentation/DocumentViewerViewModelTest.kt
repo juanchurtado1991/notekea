@@ -27,72 +27,69 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
     private val pages = CountingPdfPages()
 
     private fun viewModel(reader: DocumentReader = TextReader()) = DocumentViewerViewModel(
-        vaultPath = VAULT,
-        path = GUIDE,
-        reader = reader,
-        pdfPages = pages,
-        fileOpener = FakeFileOpener(),
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        VAULT,
+        GUIDE,
+        reader,
+        pages,
+        FakeFileOpener(),
+        FakeAppDispatchers(testDispatcher)
     )
 
     // The code review of 2026-11-22: a page whose drawing threw was taken as still being drawn, for good.
     @Test
-    fun `a page whose drawing broke is drawn the next time it comes into view`() =
-        runTest(testDispatcher) {
-            val viewModel = viewModel()
+    fun `a page whose drawing broke is drawn the next time it comes into view`() = runTest(testDispatcher) {
+        val viewModel = viewModel()
 
-            pages.brokenRenders = 1
-            advanceUntilIdle()
-            viewModel.onIntent(intent = DocumentViewerIntent.OnPageShown(page = 0))
-            advanceUntilIdle()
-            val broken = viewModel.state.value.pages.keys
-            viewModel.onIntent(intent = DocumentViewerIntent.OnPageShown(page = 0))
-            advanceUntilIdle()
+        pages.brokenRenders = 1
+        advanceUntilIdle()
+        viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
+        advanceUntilIdle()
+        val broken = viewModel.state.value.pages.keys
+        viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf(emptySet<Int>(), setOf(0)),
-                actual = listOf(broken, viewModel.state.value.pages.keys)
-            )
-        }
+        assertEquals(
+            listOf(emptySet<Int>(), setOf(0)),
+            listOf(broken, viewModel.state.value.pages.keys)
+        )
+    }
 
     // The code review of 2026-11-22: a document whose reading threw left its tab on the spinner for good.
     @Test
     fun `a document whose reading breaks stops loading and says why`() = runTest(testDispatcher) {
-        val viewModel = viewModel(reader = BrokenReader())
+        val viewModel = viewModel(BrokenReader())
 
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf<Any?>(false, DocumentError.Unreadable(message = BROKEN)),
-            actual = listOf(viewModel.state.value.isLoading, viewModel.state.value.error)
+            listOf<Any?>(false, DocumentError.Unreadable(BROKEN)),
+            listOf(viewModel.state.value.isLoading, viewModel.state.value.error)
         )
     }
 
     @Test
-    fun `a page in view is drawn, and a hidden tab lets its pages and its PDF go`() =
-        runTest(testDispatcher) {
-            val viewModel = viewModel()
+    fun `a page in view is drawn, and a hidden tab lets its pages and its PDF go`() = runTest(testDispatcher) {
+        val viewModel = viewModel()
 
-            advanceUntilIdle()
-            viewModel.onIntent(intent = DocumentViewerIntent.OnPageShown(page = 0))
-            advanceUntilIdle()
-            val drawn = viewModel.state.value.pages.keys
-            viewModel.onIntent(intent = DocumentViewerIntent.OnHidden)
-            advanceUntilIdle()
+        advanceUntilIdle()
+        viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
+        advanceUntilIdle()
+        val drawn = viewModel.state.value.pages.keys
+        viewModel.onIntent(DocumentViewerIntent.OnHidden)
+        advanceUntilIdle()
 
-            assertEquals(
-                expected = listOf<Any>(setOf(0), emptySet<Int>(), 1),
-                actual = listOf(drawn, viewModel.state.value.pages.keys, pages.releases)
-            )
-        }
+        assertEquals(
+            listOf<Any>(setOf(0), emptySet<Int>(), 1),
+            listOf(drawn, viewModel.state.value.pages.keys, pages.releases)
+        )
+    }
 
     private class TextReader : DocumentReader {
         override suspend fun read(
             vaultPath: String,
             path: RelativePath,
             format: DocumentFormat?
-        ): Outcome<DocumentText, DocumentError> =
-            Outcome.Success(value = DocumentText(text = "## Page 1\n\nTrams.\n"))
+        ): Outcome<DocumentText, DocumentError> = Outcome.Success(DocumentText("## Page 1\n\nTrams.\n"))
     }
 
     private class BrokenReader : DocumentReader {
@@ -110,7 +107,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         override suspend fun count(
             vaultPath: String,
             path: RelativePath
-        ): Outcome<Int, DocumentError> = Outcome.Success(value = 3)
+        ): Outcome<Int, DocumentError> = Outcome.Success(3)
 
         override suspend fun render(
             vaultPath: String,
@@ -119,7 +116,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
             scale: Float
         ): Outcome<ByteArray, DocumentError> {
             if (brokenRenders-- > 0) error(BROKEN)
-            return Outcome.Success(value = Base64.decode(source = PNG))
+            return Outcome.Success(Base64.decode(PNG))
         }
 
         override suspend fun marks(
@@ -137,8 +134,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
     private companion object {
         const val VAULT = "/home/ana/Notes"
         const val BROKEN = "The PDF broke"
-        const val PNG =
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
-        val GUIDE = RelativePath(value = "Guide.pdf")
+        const val PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+        val GUIDE = RelativePath("Guide.pdf")
     }
 }

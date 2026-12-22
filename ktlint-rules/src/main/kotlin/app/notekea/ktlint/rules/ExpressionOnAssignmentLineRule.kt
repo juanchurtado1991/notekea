@@ -24,15 +24,15 @@ import org.jetbrains.kotlin.com.intellij.lang.ASTNode
  */
 class ExpressionOnAssignmentLineRule :
     Rule(
-        ruleId = RuleId(RULE_ID),
-        about = About(maintainer = RULE_SET_MAINTAINER),
-        visitorModifiers = setOf(
+        RuleId(RULE_ID),
+        About(RULE_SET_MAINTAINER),
+        setOf(
             VisitorModifier.RunAfterRule(
-                ruleId = RuleId("$RULE_SET_ID:parameters-layout"),
-                mode = REGARDLESS_WHETHER_RUN_AFTER_RULE_IS_LOADED_OR_DISABLED
+                RuleId("$RULE_SET_ID:parameters-layout"),
+                REGARDLESS_WHETHER_RUN_AFTER_RULE_IS_LOADED_OR_DISABLED
             )
         ),
-        usesEditorConfigProperties = setOf(MAX_LINE_LENGTH_PROPERTY)
+        setOf(MAX_LINE_LENGTH_PROPERTY)
     ),
     RuleAutocorrectApproveHandler {
     private val assignmentOwners = setOf(
@@ -63,25 +63,28 @@ class ExpressionOnAssignmentLineRule :
         val isOperandList = expression.isLogicalExpression() &&
             expression.logicalOperators().size + 1 >= MIN_LOGICAL_OPERANDS
         val fits =
-            !isOperandList && fitsOnAssignmentLine(assignment = node, expression = expression)
+            !isOperandList && fitsOnAssignmentLine(node, expression)
         when {
-            isOnNextLine && fits && !startsWithMultilineString(expression = expression) ->
+            isOnNextLine && fits && !startsWithMultilineString(expression) -> {
                 emit(node.startOffset, JOIN_MESSAGE, true).ifAutocorrectAllowed {
-                    expression.setWhiteSpaceBefore(text = SINGLE_SPACE)
+                    expression.setWhiteSpaceBefore(SINGLE_SPACE)
                 }
+            }
 
-            !isOnNextLine && !fits -> emit(
-                node.startOffset,
-                WRAP_MESSAGE,
-                true
-            ).ifAutocorrectAllowed {
-                expression.moveToNewLine(indent = node.lineIndent() + INDENT)
+            !isOnNextLine && !fits -> {
+                emit(
+                    node.startOffset,
+                    WRAP_MESSAGE,
+                    true
+                ).ifAutocorrectAllowed {
+                    expression.moveToNewLine(node.lineIndent() + INDENT)
+                }
             }
         }
     }
 
     private fun fitsOnAssignmentLine(assignment: ASTNode, expression: ASTNode): Boolean {
-        val firstLine = expression.text.substringBefore(delimiter = LINE_BREAK)
+        val firstLine = expression.text.substringBefore(LINE_BREAK)
         val trailing = if (firstLine == expression.text) expression.restOfLine().trimEnd() else ""
         return assignment.lineLengthUpToEnd() + SINGLE_SPACE.length + firstLine.length +
             trailing.length <= maxLineLength

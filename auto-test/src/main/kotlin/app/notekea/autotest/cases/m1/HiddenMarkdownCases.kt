@@ -16,16 +16,15 @@ internal fun SuiteBuilder.hiddenMarkdownCases() {
 }
 
 private fun SuiteBuilder.hiddenMarks() {
-    manual(id = "1.17-12", reason = ManualReason.EYES) {
+    manual("1.17-12", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
         title(
-            text = "Los símbolos no se ven al pasar el cursor, y borrar no deja ninguno " +
+            "Los símbolos no se ven al pasar el cursor, y borrar no deja ninguno " +
                 "suelto"
         )
 
         steps(
-            text =
             "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba) " +
                 "y la nota Editor/Formatting practice.\n2. Escribe en una línea " +
                 "**bold** ~~gone~~ ==kept== y en otra # Title.\n3. Pasa por las dos con " +
@@ -35,7 +34,6 @@ private fun SuiteBuilder.hiddenMarks() {
         )
 
         expected(
-            text =
             "Ningún símbolo aparece al pasar el cursor. Lo escrito al final de la " +
                 "negrita sale en negrita, y después de Flecha derecha no. Retroceso " +
                 "deja el título como texto normal, y en Source no queda ningún símbolo " +
@@ -45,13 +43,12 @@ private fun SuiteBuilder.hiddenMarks() {
 }
 
 private fun SuiteBuilder.cards() {
-    manual(id = "1.17-13", reason = ManualReason.EYES) {
+    manual("1.17-13", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "Archivos, código y consultas son siempre tarjetas con su botón")
+        title("Archivos, código y consultas son siempre tarjetas con su botón")
 
         steps(
-            text =
             "1. En la Playground Vault, abre una nota con una imagen, un video de " +
                 "YouTube, un PDF, un bloque de código y una consulta.\n2. Bájala con " +
                 "las flechas.\n3. Con una tarjeta elegida, pulsa Enter; elige otra y " +
@@ -60,7 +57,6 @@ private fun SuiteBuilder.cards() {
         )
 
         expected(
-            text =
             "Cada una se ve siempre como tarjeta y se elige completa, con un " +
                 "borde. Enter agrega una línea debajo y Retroceso la quita de la nota; " +
                 "el archivo sigue en la bóveda. El menú ⋯ abre, reemplaza o quita el " +
@@ -72,13 +68,12 @@ private fun SuiteBuilder.cards() {
 }
 
 private fun SuiteBuilder.steadyBlocks() {
-    manual(id = "1.17-14", reason = ManualReason.EYES) {
+    manual("1.17-14", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "Nada cambia de tamaño ni de margen al hacerle clic")
+        title("Nada cambia de tamaño ni de margen al hacerle clic")
 
         steps(
-            text =
             "1. En la misma nota, haz clic en un título, una lista con elementos " +
                 "anidados y una tarea, una cita, un destacado y una línea con un " +
                 "enlace, uno tras otro.\n2. Pasa el ratón por un bloque de código, haz " +
@@ -86,7 +81,6 @@ private fun SuiteBuilder.steadyBlocks() {
         )
 
         expected(
-            text =
             "Nada cambia de tamaño ni de margen al hacerle clic, y lo que está " +
                 "debajo no se mueve. Language es un menú con Plain text y diez " +
                 "lenguajes, con una marca en el del bloque."
@@ -95,13 +89,12 @@ private fun SuiteBuilder.steadyBlocks() {
 }
 
 private fun SuiteBuilder.linkedNote() {
-    manual(id = "1.17-15", reason = ManualReason.EYES) {
+    manual("1.17-15", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "La nota de un enlace se busca, no se escribe")
+        title("La nota de un enlace se busca, no se escribe")
 
         steps(
-            text =
             "1. Pasa el ratón por un enlace a una nota, haz clic en su lápiz, " +
                 "cambia su texto y haz clic en Search notes.\n2. Pulsa Esc.\n3. Haz clic " +
                 "otra vez en Search notes, escribe parte del nombre de otra nota y " +
@@ -109,7 +102,6 @@ private fun SuiteBuilder.linkedNote() {
         )
 
         expected(
-            text =
             "El buscador toma el lugar del diálogo. Esc devuelve el diálogo con el " +
                 "texto nuevo. La nota elegida aparece en él y, al guardar, el enlace " +
                 "tiene el texto nuevo y abre esa nota."
@@ -118,13 +110,12 @@ private fun SuiteBuilder.linkedNote() {
 }
 
 private fun SuiteBuilder.steadyPage() {
-    manual(id = "1.17-16", reason = ManualReason.EYES) {
+    manual("1.17-16", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "La página no salta ni parpadea al mover el cursor")
+        title("La página no salta ni parpadea al mover el cursor")
 
         steps(
-            text =
             "1. En una nota larga con títulos, tareas, código, un destacado e " +
                 "imágenes, baja y sube con las flechas.\n2. Haz clic en un bloque tras " +
                 "otro, también con la página desplazada de modo que el bloque del " +
@@ -132,7 +123,6 @@ private fun SuiteBuilder.steadyPage() {
         )
 
         expected(
-            text =
             "La página se mueve solo cuando el cursor saldría de la vista, y de " +
                 "inmediato. Ningún bloque parpadea, cambia de lugar ni muestra su " +
                 "Markdown, y el cursor aparece solo donde hiciste clic."
@@ -141,13 +131,12 @@ private fun SuiteBuilder.steadyPage() {
 }
 
 private fun SuiteBuilder.youTubeLink() {
-    manual(id = "1.17-17", reason = ManualReason.EYES) {
+    manual("1.17-17", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "Un enlace a YouTube es su video, y un archivo en una frase es un enlace")
+        title("Un enlace a YouTube es su video, y un archivo en una frase es un enlace")
 
         steps(
-            text =
             "1. Haz clic en More, Web link, escribe la dirección de un video de " +
                 "YouTube y pulsa Enter.\n2. En su menú ⋯ elige Edit the video, escribe " +
                 "https://example.com como dirección y haz clic en Save; luego escribe " +
@@ -157,7 +146,6 @@ private fun SuiteBuilder.youTubeLink() {
         )
 
         expected(
-            text =
             "El enlace se vuelve la tarjeta del video con su título. Una dirección " +
                 "que no es de un video se rechaza, y la segunda cambia la tarjeta. El " +
                 "archivo es un enlace con su nombre en los dos casos, y cada clic lo " +
@@ -167,13 +155,12 @@ private fun SuiteBuilder.youTubeLink() {
 }
 
 private fun SuiteBuilder.typedElements() {
-    manual(id = "1.17-18", reason = ManualReason.EYES) {
+    manual("1.17-18", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "Escribir cómo empieza un elemento y pulsar Enter lo crea")
+        title("Escribir cómo empieza un elemento y pulsar Enter lo crea")
 
         steps(
-            text =
             "1. En líneas vacías de una nota, escribe ```kotlin y pulsa Enter, " +
                 "luego Save; escribe ```query y pulsa Enter, luego Save.\n2. Escribe | " +
                 "Name | Price | y pulsa Enter.\n3. Escribe la dirección de un video de " +
@@ -182,7 +169,6 @@ private fun SuiteBuilder.typedElements() {
         )
 
         expected(
-            text =
             "El código y la consulta se abren en su diálogo y al guardar son " +
                 "tarjetas; el texto de abajo nunca se toma como código. La tabla tiene " +
                 "una fila vacía con el cursor en ella, la dirección es la tarjeta del " +
@@ -193,13 +179,12 @@ private fun SuiteBuilder.typedElements() {
 }
 
 private fun SuiteBuilder.studyCards() {
-    manual(id = "1.17-19", reason = ManualReason.EYES) {
+    manual("1.17-19", ManualReason.EYES) {
         prepare(PLAYGROUND)
 
-        title(text = "Las tarjetas de estudio son siempre tarjetas, con su menú")
+        title("Las tarjetas de estudio son siempre tarjetas, con su menú")
 
         steps(
-            text =
             "1. En una nota con #flashcards y tres tarjetas, haz clic entre ellas, " +
                 "debajo y en el texto que sigue.\n2. Haz clic en una tarjeta, cambia su " +
                 "respuesta y haz clic en Save.\n3. En el menú ⋯ de una tarjeta elige " +
@@ -209,7 +194,6 @@ private fun SuiteBuilder.studyCards() {
         )
 
         expected(
-            text =
             "Las tarjetas se ven siempre dibujadas y nada se mueve. El diálogo se " +
                 "abre con la pregunta y la respuesta, y la tarjeta muestra el cambio. " +
                 "La nueva va al final y solo se va la elegida. La línea escrita se " +

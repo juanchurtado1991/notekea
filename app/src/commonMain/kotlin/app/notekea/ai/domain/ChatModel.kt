@@ -36,7 +36,7 @@ data class ChatModel(
     fun gpuShareOn(hardware: Hardware): Float {
         val free = (hardware.videoMemoryGb ?: 0) - FIXED_VIDEO_GB
         val share = free.toFloat() / (minimumVideoMemoryGb - FIXED_VIDEO_GB)
-        return if (share < LEAST_GPU_SHARE) 0f else share.coerceAtMost(maximumValue = 1f)
+        return if (share < LEAST_GPU_SHARE) 0f else share.coerceAtMost(1f)
     }
 
     private companion object {

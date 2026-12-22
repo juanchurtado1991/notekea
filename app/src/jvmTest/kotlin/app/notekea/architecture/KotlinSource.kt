@@ -46,11 +46,11 @@ internal class KotlinSource(private val source: String) {
     val tokens: List<SourceToken>
 
     init {
-        codeFrom(index = 0, isTemplate = false)
+        codeFrom(0, false)
         code = blanked.concatToString()
         literals = found.sortedBy { it.start }
         literalAt = literals.associateBy { it.start }
-        tokens = tokensOf(start = 0, end = source.length)
+        tokens = tokensOf(0, source.length)
     }
 
     /** The line [offset] is on, counted from 1. */
@@ -76,7 +76,7 @@ internal class KotlinSource(private val source: String) {
                 }
 
                 char.isLetterOrDigit() || char == '_' -> {
-                    wordEnd(at = at)
+                    wordEnd(at)
                 }
 
                 char == '`' -> {
@@ -87,7 +87,7 @@ internal class KotlinSource(private val source: String) {
                 }
 
                 else -> {
-                    at + symbolLength(at = at)
+                    at + symbolLength(at)
                 }
             }
 
@@ -114,16 +114,17 @@ internal class KotlinSource(private val source: String) {
     }
 
     // A symbol that ends in a word's char ends a word there too: `!in` of `x !in y`, not of `!inside`.
-    private fun symbolLength(at: Int): Int = SYMBOLS.firstOrNull {
-        val next = code.getOrNull(index = at + it.length)
+    private fun symbolLength(at: Int): Int = SYMBOLS
+        .firstOrNull {
+            val next = code.getOrNull(at + it.length)
 
-        val isWordAfter =
-            isWordChar(char = it.last()) &&
-                next != null &&
-                isWordChar(char = next)
+            val isWordAfter =
+                isWordChar(it.last()) &&
+                    next != null &&
+                    isWordChar(next)
 
-        code.startsWith(prefix = it, startIndex = at) && !isWordAfter
-    }?.length ?: 1
+            code.startsWith(it, at) && !isWordAfter
+        }?.length ?: 1
 
     // Code from [index] to the end, or to the `}` that closes a template's expression; the index after it.
     private fun codeFrom(index: Int, isTemplate: Boolean): Int {
@@ -134,34 +135,35 @@ internal class KotlinSource(private val source: String) {
             val char = source[at]
 
             when {
-                source.startsWith(prefix = "//", startIndex = at) -> {
-                    at = lineCommentEnd(start = at)
+                source.startsWith("//", at) -> {
+                    at = lineCommentEnd(at)
                 }
 
-                source.startsWith(prefix = "/*", startIndex = at) -> {
-                    at = blockCommentEnd(start = at)
+                source.startsWith("/*", at) -> {
+                    at = blockCommentEnd(at)
                 }
 
-                source.startsWith(prefix = RAW, startIndex = at) -> {
-                    at = raw(start = at)
+                source.startsWith(RAW, at) -> {
+                    at = raw(at)
                 }
 
                 char == '"' -> {
-                    at = quoted(start = at)
+                    at = quoted(at)
                 }
 
                 char == '\'' -> {
-                    at = character(start = at)
+                    at = character(at)
                 }
 
                 // A name in backticks may hold a quote of its own (`a line's marks`).
                 char == '`' -> {
-                    at = source.indexOf(
-                        char = '`',
-                        startIndex = at + 1
-                    ).let {
-                        if (it < 0) source.length else it + 1
-                    }
+                    at = source
+                        .indexOf(
+                            char = '`',
+                            startIndex = at + 1
+                        ).let {
+                            if (it < 0) source.length else it + 1
+                        }
                 }
 
                 char == '}' &&
@@ -182,9 +184,9 @@ internal class KotlinSource(private val source: String) {
     }
 
     private fun lineCommentEnd(start: Int): Int {
-        val found = source.indexOf(char = '\n', startIndex = start)
+        val found = source.indexOf('\n', start)
         val end = if (found < 0) source.length else found
-        blank(from = start, to = end)
+        blank(start, end)
         return end
     }
 
@@ -195,12 +197,12 @@ internal class KotlinSource(private val source: String) {
 
         while (at < source.length) {
             when {
-                source.startsWith(prefix = "/*", startIndex = at) -> {
+                source.startsWith("/*", at) -> {
                     depth++
                     at += 2
                 }
 
-                source.startsWith(prefix = "*/", startIndex = at) -> {
+                source.startsWith("*/", at) -> {
                     depth--
                     at += 2
                     if (depth == 0) break
@@ -212,7 +214,7 @@ internal class KotlinSource(private val source: String) {
             }
         }
 
-        blank(from = start, to = at)
+        blank(start, at)
         return at
     }
 
@@ -220,29 +222,28 @@ internal class KotlinSource(private val source: String) {
         val parts = Parts()
         var at = start + RAW.length
 
-        while (isInRaw(at = at)) {
+        while (isInRaw(at)) {
             at = if (source[at] == '$') {
-                template(at = at, parts = parts)
+                template(at, parts)
             } else {
                 parts.char(source[at], at)
             }
         }
 
         // `""""` ends a raw string with a quote of its own.
-        while (source.startsWith(prefix = "$RAW\"", startIndex = at)) {
+        while (source.startsWith("$RAW\"", at)) {
             parts.char('"', at)
             at++
         }
 
         return literal(
-            start = start,
-            end = at + RAW.length,
-            parts = parts
+            start,
+            at + RAW.length,
+            parts
         )
     }
 
-    private fun isInRaw(at: Int): Boolean =
-        at < source.length && !source.startsWith(prefix = RAW, startIndex = at)
+    private fun isInRaw(at: Int): Boolean = at < source.length && !source.startsWith(RAW, at)
 
     // A quoted string ends at its quote, or at the line's end when it is left open.
     private fun isInQuoted(at: Int): Boolean = at < source.length && source[at] !in QUOTED_ENDS
@@ -251,18 +252,18 @@ internal class KotlinSource(private val source: String) {
         val parts = Parts()
         var at = start + 1
 
-        while (isInQuoted(at = at)) {
+        while (isInQuoted(at)) {
             at = when (source[at]) {
-                '\\' -> escape(at = at, parts = parts)
-                '$' -> template(at = at, parts = parts)
+                '\\' -> escape(at, parts)
+                '$' -> template(at, parts)
                 else -> parts.char(source[at], at)
             }
         }
 
         return literal(
-            start = start,
-            end = at + 1,
-            parts = parts
+            start,
+            at + 1,
+            parts
         )
     }
 
@@ -272,17 +273,17 @@ internal class KotlinSource(private val source: String) {
 
         val at = if (isEscaped) {
             escape(
-                at = start + 1,
-                parts = parts
+                start + 1,
+                parts
             )
         } else {
             parts.char(source[start + 1], start + 1)
         }
 
         return literal(
-            start = start,
-            end = at + 1,
-            parts = parts
+            start,
+            at + 1,
+            parts
         )
     }
 
@@ -291,42 +292,42 @@ internal class KotlinSource(private val source: String) {
 
         if (escaped == 'u') {
             val code = source.substring(
-                startIndex = at + 2,
-                endIndex = at + UNICODE_END
+                at + 2,
+                at + UNICODE_END
             )
 
-            parts.char(code.toInt(radix = HEX).toChar(), at, length = UNICODE_END)
+            parts.char(code.toInt(HEX).toChar(), at, UNICODE_END)
             return at + UNICODE_END
         }
 
-        parts.char(ESCAPES[escaped] ?: escaped, at, length = 2)
+        parts.char(ESCAPES[escaped] ?: escaped, at, 2)
         return at + 2
     }
 
     // `${…}` or `$name`, kept as code; a `$` alone is itself.
     private fun template(at: Int, parts: Parts): Int {
-        if (source.startsWith(prefix = "\${", startIndex = at)) {
+        if (source.startsWith("\${", at)) {
             val end = codeFrom(
-                index = at + 2,
-                isTemplate = true
+                at + 2,
+                true
             )
 
             parts.code(
-                start = at + 2,
-                end = end - 1
+                at + 2,
+                end - 1
             )
 
             return end
         }
 
         val name = NAME.matchAt(
-            input = source,
-            index = at + 1
+            source,
+            at + 1
         ) ?: return parts.char('$', at)
 
         parts.code(
-            start = at + 1,
-            end = at + 1 + name.value.length
+            at + 1,
+            at + 1 + name.value.length
         )
 
         return at + 1 + name.value.length
@@ -334,26 +335,26 @@ internal class KotlinSource(private val source: String) {
 
     private fun literal(start: Int, end: Int, parts: Parts): Int {
         found += SourceLiteral(
-            start = start,
-            end = end,
-            parts = parts.done()
+            start,
+            end,
+            parts.done()
         )
 
         parts.textSpans.forEach {
             blank(
-                from = it.first,
-                to = it.last + 1
+                it.first,
+                it.last + 1
             )
         }
 
         blank(
-            from = start,
-            to = start + 1
+            start,
+            start + 1
         )
 
         blank(
-            from = end - 1,
-            to = end
+            end - 1,
+            end
         )
 
         return end
@@ -379,7 +380,7 @@ internal class KotlinSource(private val source: String) {
 
         fun code(start: Int, end: Int) {
             flush()
-            read += LiteralPart.Code(start = start, end = end)
+            read += LiteralPart.Code(start, end)
         }
 
         fun done(): List<LiteralPart> {
@@ -388,7 +389,7 @@ internal class KotlinSource(private val source: String) {
         }
 
         private fun flush() {
-            if (text.isNotEmpty()) read += LiteralPart.Text(text = text.toString())
+            if (text.isNotEmpty()) read += LiteralPart.Text(text.toString())
             text.clear()
         }
     }
@@ -398,9 +399,8 @@ internal class KotlinSource(private val source: String) {
         private const val QUOTED_ENDS = "\"\n"
         private const val HEX = 16
         private const val UNICODE_END = 6
-        private val NAME = Regex(pattern = "[A-Za-z_][A-Za-z0-9_]*")
-        private val SYMBOLS =
-            listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=", "!in", "?:")
+        private val NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
+        private val SYMBOLS = listOf("?.", "!!", "==", "!=", "->", "&&", "||", "::", "<=", ">=", "!in", "?:")
 
         private val ESCAPES = mapOf(
             't' to '\t',

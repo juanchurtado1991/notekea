@@ -26,9 +26,9 @@ public fun CrashNotice(
     val report = crash ?: return
 
     DialogWindow(
-        onCloseRequest = crashBuddy::close,
-        state = rememberDialogState(
-            size = DpSize(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
+        crashBuddy::close,
+        rememberDialogState(
+            size = DpSize(WIDTH_DP.dp, HEIGHT_DP.dp)
         ),
         title = crashBuddy.config.texts.title,
         resizable = false
@@ -37,11 +37,11 @@ public fun CrashNotice(
 
         theme {
             CrashNoticeContent(
-                crash = report,
-                config = crashBuddy.config,
-                onCopy = { CrashActions.copy(text = report.text) },
-                onReport = { url -> CrashActions.report(text = report.text, url = url) },
-                onClose = crashBuddy::close
+                report,
+                crashBuddy.config,
+                { CrashActions.copy(report.text) },
+                { url -> CrashActions.report(report.text, url) },
+                crashBuddy::close
             )
         }
     }

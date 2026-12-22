@@ -14,31 +14,30 @@ import kotlin.test.assertEquals
  */
 class AppendedAgainTest {
     private val context = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf(entry(path = "Meetings/Call with Marta.md"), entry(path = "Meetings/Kickoff.md")),
-        task = "agenda of Call with Marta and Kickoff: go over the inspector panel",
-        openNote = null
+        VAULT,
+        listOf(entry("Meetings/Call with Marta.md"), entry("Meetings/Kickoff.md")),
+        "agenda of Call with Marta and Kickoff: go over the inspector panel",
+        null
     )
 
     private suspend fun appended(note: String, text: String): String = ChangeTools
         .append
         .run(
             call = ToolCall(
-                name = ChangeTools.append.name,
-                arguments = mapOf("note" to note, "text" to text)
+                ChangeTools.append.name,
+                mapOf("note" to note, "text" to text)
             ),
             context = context
-        )
-        .forModel
+        ).forModel
         .substringBefore(delimiter = ",")
-        .substringBefore(delimiter = ".")
+        .substringBefore(".")
 
     @Test
     fun `text an earlier append to the note holds is not added, other text is`() = runTest {
         val marta = "Meetings/Call with Marta"
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "append: added",
                 "append: not added",
                 "append: added",
@@ -47,14 +46,14 @@ class AppendedAgainTest {
                 "append: not added",
                 "append: added"
             ),
-            actual = listOf(
-                appended(note = marta, text = "## Agenda\n\n- Go over the inspector panel"),
-                appended(note = marta, text = "\n- Go over the inspector panel"),
-                appended(note = marta, text = "- Ask about the sidebar\n\n---"),
-                appended(note = "Meetings/Kickoff", text = "- Go over the inspector panel"),
-                appended(note = marta, text = "## Notes\n\n$REVIEW"),
-                appended(note = marta, text = REVIEW),
-                appended(note = marta, text = "---")
+            listOf(
+                appended(marta, "## Agenda\n\n- Go over the inspector panel"),
+                appended(marta, "\n- Go over the inspector panel"),
+                appended(marta, "- Ask about the sidebar\n\n---"),
+                appended("Meetings/Kickoff", "- Go over the inspector panel"),
+                appended(marta, "## Notes\n\n$REVIEW"),
+                appended(marta, REVIEW),
+                appended(marta, "---")
             )
         )
     }
@@ -65,11 +64,11 @@ class AppendedAgainTest {
         val marta = "Meetings/Call with Marta"
 
         assertEquals(
-            expected = listOf("append: added", "append: not added yet", "append: added"),
-            actual = listOf(
-                appended(note = marta, text = "- Digital Minimalism\n- Slow Productivity"),
-                appended(note = marta, text = "- Digital Minimalism"),
-                appended(note = marta, text = "- Digital Minimalism")
+            listOf("append: added", "append: not added yet", "append: added"),
+            listOf(
+                appended(marta, "- Digital Minimalism\n- Slow Productivity"),
+                appended(marta, "- Digital Minimalism"),
+                appended(marta, "- Digital Minimalism")
             )
         )
     }

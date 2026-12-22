@@ -27,10 +27,10 @@ class ContextBudget(
      * the prompt's start does not change at every move.
      */
     suspend fun fit(entries: List<String>, droppedBefore: Int = 0): FittedContext {
-        val room = tokens - countOf(text = fixed) - replyTokens - MARGIN_TOKENS
-        val sizes = entries.map { countOf(text = it) }
-        val most = (entries.size - 1).coerceAtLeast(minimumValue = 0)
-        val before = droppedBefore.coerceAtMost(maximumValue = most)
+        val room = tokens - countOf(fixed) - replyTokens - MARGIN_TOKENS
+        val sizes = entries.map { countOf(it) }
+        val most = (entries.size - 1).coerceAtLeast(0)
+        val before = droppedBefore.coerceAtMost(most)
         val isOver = sizes.drop(n = before).sum() > room
 
         // Down to a share of the room, not to its edge: the next entries then fit without dropping again.
@@ -47,26 +47,26 @@ class ContextBudget(
             canRecall = memory != null
         ).takeIf { dropped > 0 }
 
-        val lineTokens = if (line == null) 0 else countOf(text = line)
+        val lineTokens = if (line == null) 0 else countOf(line)
 
         val kept = keptOf(
-            entries = entries.drop(n = dropped),
-            room = room - lineTokens
+            entries.drop(dropped),
+            room - lineTokens
         )
 
         if (line == null) {
-            return FittedContext(entries = kept, dropped = 0)
+            return FittedContext(kept, 0)
         }
 
         val recalled = recalledOf(
-            entries = entries,
-            dropped = dropped,
-            free = room - kept.sumOf { countOf(text = it) } - countOf(text = line)
+            entries,
+            dropped,
+            room - kept.sumOf { countOf(it) } - countOf(line)
         )
 
         return FittedContext(
-            entries = listOfNotNull(line, recalled) + kept,
-            dropped = dropped
+            listOfNotNull(line, recalled) + kept,
+            dropped
         )
     }
 
@@ -74,17 +74,16 @@ class ContextBudget(
     // to the room, its start kept, rather than sent whole.
     private suspend fun keptOf(entries: List<String>, room: Int): List<String> {
         val newest = entries.singleOrNull() ?: return entries
-        val size = countOf(text = newest)
+        val size = countOf(newest)
         if (size <= room) return entries
 
         val share = room.coerceAtLeast(minimumValue = 0).toDouble() / size
 
         val cut = (0..MOST_CUTS)
             .map {
-                val length = newest.length * share * CUT_STEP.pow(n = it)
+                val length = newest.length * share * CUT_STEP.pow(it)
                 newest.take(n = length.toInt()) + CUT
-            }
-            .firstOrNull {
+            }.firstOrNull {
                 countOf(text = it) <= room
             } ?: CUT
 
@@ -101,13 +100,12 @@ class ContextBudget(
         val whole = wholeLast ?: return fitted
         if (memory == null) return fitted
 
-        val firstWhole = (entries.size - whole).coerceAtLeast(minimumValue = fitted.dropped)
+        val firstWhole = (entries.size - whole).coerceAtLeast(fitted.dropped)
 
         val folded = (fitted.dropped until firstWhole)
             .filter {
                 countOf(text = entries[it]) > FOLDED_TOKENS
-            }
-            .toSet()
+            }.toSet()
 
         if (folded.isEmpty()) return fitted
 
@@ -122,8 +120,8 @@ class ContextBudget(
 
                 if (at in folded) {
                     foldedLine(
-                        step = at + 1,
-                        entry = entries[at]
+                        at + 1,
+                        entries[at]
                     )
                 } else {
                     entry
@@ -131,14 +129,14 @@ class ContextBudget(
             }
 
         return fitted.copy(
-            entries = fitted.entries.take(n = lead) + shownEntries,
+            fitted.entries.take(n = lead) + shownEntries,
             folded = folded
         )
     }
 
     /** Forgets what the turn kept aside: called once, when the turn ends. */
     suspend fun forget() {
-        memory?.forget(space = space)
+        memory?.forget(space)
     }
 
     /**
@@ -149,26 +147,26 @@ class ContextBudget(
         if (hidden.isEmpty()) return null
 
         val parts = partsOf(
-            entries = entries,
-            hidden = hidden,
-            need = about,
-            room = RECALL_TOKENS
+            entries,
+            hidden,
+            about,
+            RECALL_TOKENS
         ) ?: return "recall \"$about\": nothing about it in the earlier results. Look it up again if it is needed."
 
         return "recall \"$about\", from the earlier results:\n$parts"
     }
 
     // The parts of the dropped results the task needs, as many as the [free] room holds, in their steps' order: a
-    // page read early is not lost to the notes read after it (`docs/agent-step-memory.md`).
+    // page read early is not lost to the notes read after it (`docs/agent-loop.md`, "A memory of the turn's steps").
     private suspend fun recalledOf(
         entries: List<String>,
         dropped: Int,
         free: Int
     ): String? = partsOf(
-        entries = entries,
-        hidden = (0 until dropped).toSet(),
-        need = need,
-        room = free - countOf(text = RECALLED)
+        entries,
+        (0 until dropped).toSet(),
+        need,
+        free - countOf(RECALLED)
     )?.let {
         RECALLED + it
     }
@@ -185,32 +183,31 @@ class ContextBudget(
             .indices
             .filterNot {
                 it in stored
-            }
-            .forEach {
+            }.forEach {
                 memory.keep(
-                    space = space,
-                    entry = it,
-                    chunks = StepChunks.of(entry = entries[it])
+                    space,
+                    it,
+                    StepChunks.of(entries[it])
                 )
 
                 stored += it
             }
 
         val ranked = memory.ranked(
-            space = space,
-            need = need,
-            entries = hidden,
-            most = MOST_RECALLED
+            space,
+            need,
+            hidden,
+            MOST_RECALLED
         )
 
-        val chosen = ranked.fold(initial = emptyList<Pair<StepChunk, String>>()) { taken, chunk ->
+        val chosen = ranked.fold(emptyList<Pair<StepChunk, String>>()) { taken, chunk ->
             val text = StepChunks
                 .of(entry = entries[chunk.entry])
-                .getOrNull(index = chunk.chunk)
+                .getOrNull(chunk.chunk)
                 ?: return@fold taken
 
-            val used = taken.sumOf { countOf(text = it.second) }
-            val isRoomy = used + countOf(text = text) <= room
+            val used = taken.sumOf { countOf(it.second) }
+            val isRoomy = used + countOf(text) <= room
 
             if (isRoomy) taken + (chunk to text) else taken
         }
@@ -221,16 +218,15 @@ class ContextBudget(
             .sortedWith(compareBy({ it.first.entry }, { it.first.chunk }))
             .groupBy { it.first.entry }
             .map { (entry, chunks) ->
-                val heading = StepChunks.headingOf(entry = entries[entry])
+                val heading = StepChunks.headingOf(entries[entry])
 
                 "From step ${entry + 1}, $heading:\n" + chunks
-                    .joinToString(separator = "\n(…)\n") { it.second }
-            }
-            .joinToString(separator = "\n\n")
+                    .joinToString("\n(…)\n") { it.second }
+            }.joinToString("\n\n")
     }
 
     private suspend fun countOf(text: String): Int = counted
-        .getOrPut(key = text) { llmEngine.countTokens(text = text) }
+        .getOrPut(text) { llmEngine.countTokens(text) }
 
     companion object {
         private const val MARGIN_TOKENS = 64

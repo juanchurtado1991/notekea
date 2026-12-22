@@ -31,7 +31,7 @@ class DescribeVaultUseCase(
         notes: Collection<NoteEntry>,
         language: String? = null
     ): Flow<AnswerStep> = flow {
-        val ask = VaultAskReader(llmEngine = llmEngine).askOf(question = question, notes = notes)
+        val ask = VaultAskReader(llmEngine = llmEngine).askOf(question, notes)
 
         val told = notes.filter { note ->
             ask.folder == null || ask.folder in note.folders
@@ -40,8 +40,8 @@ class DescribeVaultUseCase(
         // What the app finds goes only to a vault asked how it could be better, and the notes' words to all else.
         val isMended = OverviewKind.BETTER in ask.kinds
         val isMapped = ask.kinds != listOf(OverviewKind.BETTER)
-        val found = if (isMended) foundIn(vaultPath = vaultPath, notes = notes) else emptyList()
-        val texts = if (isMapped) textsOf(vaultPath = vaultPath, notes = told) else emptyMap()
+        val found = if (isMended) foundIn(vaultPath, notes) else emptyList()
+        val texts = if (isMapped) textsOf(vaultPath, told) else emptyMap()
 
         val messages = OverviewPrompt
             .messages(
@@ -50,19 +50,18 @@ class DescribeVaultUseCase(
                 notes = told,
                 texts = texts,
                 found = found
-            )
-            .inLanguage(language = language)
+            ).inLanguage(language)
 
         // Room for what it is given told again: an overview giving each note's first words is cut short at 600 tokens,
         // in the middle of its recipes. Never past the context less the prompt itself, even below the usual room.
         val givenTokens = messages.first().text.length / CHARS_PER_TOKEN
-        val prompt = messages.joinToString(separator = "\n") { it.text }
-        val context = ModelProfile.of(llmEngine = llmEngine).contextTokens
-        val room = (context - llmEngine.countTokens(text = prompt)).coerceAtLeast(minimumValue = 1)
+        val prompt = messages.joinToString("\n") { it.text }
+        val context = ModelProfile.of(llmEngine).contextTokens
+        val room = (context - llmEngine.countTokens(prompt)).coerceAtLeast(1)
 
         val options = GenerationOptions(
-            maxTokens = (MAX_TOKENS + givenTokens).coerceAtMost(maximumValue = room),
-            temperature = 0f
+            (MAX_TOKENS + givenTokens).coerceAtMost(room),
+            0f
         )
 
         // Only a layout sends notes anywhere, and none of its lines sends one where it is.
@@ -71,17 +70,17 @@ class DescribeVaultUseCase(
         }
 
         val kept: (String) -> String = if (isLayout) {
-            LayoutLines(notes = notes)::kept
+            LayoutLines(notes)::kept
         } else {
             { text -> text }
         }
 
         emitAll(
             streamedReply(
-                llmEngine = llmEngine,
-                messages = messages,
-                options = options,
-                kept = kept
+                llmEngine,
+                messages,
+                options,
+                kept
             )
         )
     }
@@ -91,7 +90,7 @@ class DescribeVaultUseCase(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): Map<RelativePath, String> {
-        val said = OverviewPrompt.saidNotes(notes = notes)
+        val said = OverviewPrompt.saidNotes(notes)
         if (said.size > OverviewPrompt.MOST_SAID) return emptyMap()
 
         return noteTextCache
@@ -101,8 +100,8 @@ class DescribeVaultUseCase(
 
     private suspend fun foundIn(vaultPath: String, notes: Collection<NoteEntry>): List<String> {
         if (notes.size > VaultFindings.MOST_NOTES) return emptyList()
-        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes)
-        return vaultFindings.of(vaultPath = vaultPath, notes = notes, texts = texts)
+        val texts = noteTextCache.textsOf(vaultPath, notes)
+        return vaultFindings.of(vaultPath, notes, texts)
     }
 
     private companion object {

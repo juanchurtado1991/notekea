@@ -46,10 +46,10 @@ fun TagPickerContent(
     if (!state.isOpen) return
 
     NotekeaPalette(
-        query = state.query,
-        onQueryChange = { onIntent(TagPickerIntent.OnQueryChange(query = it)) },
-        placeholder = stringResource(resource = Res.string.tag_picker_placeholder),
-        onMove = { step ->
+        state.query,
+        { onIntent(TagPickerIntent.OnQueryChange(it)) },
+        stringResource(Res.string.tag_picker_placeholder),
+        { step ->
             onIntent(
                 if (step > 0) {
                     TagPickerIntent.OnSelectNext
@@ -58,14 +58,14 @@ fun TagPickerContent(
                 }
             )
         },
-        onConfirm = { onIntent(TagPickerIntent.OnConfirm) },
-        onDismiss = { onIntent(TagPickerIntent.OnClose) },
-        modifier = modifier
+        { onIntent(TagPickerIntent.OnConfirm) },
+        { onIntent(TagPickerIntent.OnClose) },
+        modifier
     ) {
         if (state.rows.isEmpty()) {
-            NoTags(query = state.query)
+            NoTags(state.query)
         } else {
-            Rows(rows = state.rows, selectedIndex = state.selectedIndex, onIntent = onIntent)
+            Rows(state.rows, state.selectedIndex, onIntent)
         }
     }
 }
@@ -86,18 +86,18 @@ private fun Rows(
                 item.offset + item.size <= listState.layoutInfo.viewportEndOffset
         }
 
-        if (!isVisible) listState.scrollToItem(index = selectedIndex)
+        if (!isVisible) listState.scrollToItem(selectedIndex)
     }
 
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxWidth().heightIn(max = ROWS_MAX_HEIGHT_DP.dp),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)
     ) {
         // A new tag's name is never one of the found tags', so the name alone tells the rows apart.
         itemsIndexed(
-            items = rows,
-            key = { _, row -> row.name }
+            rows,
+            { _, row -> row.name }
         ) { index, row ->
             val title = if (row.isNew) {
                 stringResource(Res.string.tag_picker_new, row.name)
@@ -107,8 +107,8 @@ private fun Rows(
             }
 
             NotekeaPaletteItem(
-                title = title,
-                onClick = { onIntent(TagPickerIntent.OnRowClick(index = index)) },
+                title,
+                { onIntent(TagPickerIntent.OnRowClick(index)) },
                 selected = index == selectedIndex
             )
         }
@@ -126,9 +126,9 @@ private fun NoTags(query: String) {
     }
 
     EmptyState(
-        title = stringResource(resource = title),
-        message = stringResource(resource = message),
-        modifier = Modifier.fillMaxWidth()
+        stringResource(title),
+        stringResource(message),
+        Modifier.fillMaxWidth()
     )
 }
 
@@ -136,8 +136,8 @@ private fun NoTags(query: String) {
 private fun TagPickerPreviewFrame(state: TagPickerState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
-        ) { TagPickerContent(state = state, onIntent = {}) }
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
+        ) { TagPickerContent(state, {}) }
     }
 }
 
@@ -145,13 +145,13 @@ private fun TagPickerPreviewFrame(state: TagPickerState) {
 @Composable
 private fun TagPickerContentPreview() {
     TagPickerPreviewFrame(
-        state = TagPickerState(
-            isOpen = true,
-            query = "rec",
-            rows = listOf(
-                TagPickerRow(name = "recipe"),
-                TagPickerRow(name = "recipe/drinks"),
-                TagPickerRow(name = "rec", isNew = true)
+        TagPickerState(
+            true,
+            "rec",
+            listOf(
+                TagPickerRow("recipe"),
+                TagPickerRow("recipe/drinks"),
+                TagPickerRow("rec", true)
             )
         )
     )
@@ -160,5 +160,5 @@ private fun TagPickerContentPreview() {
 @Preview
 @Composable
 private fun TagPickerContentEmptyPreview() {
-    TagPickerPreviewFrame(state = TagPickerState(isOpen = true))
+    TagPickerPreviewFrame(TagPickerState(true))
 }

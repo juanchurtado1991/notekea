@@ -10,27 +10,28 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
  */
 class TagSearch {
     fun search(tags: List<String>, query: String, limit: Int): List<String> {
-        val typed = MarkdownSyntax.tagNameOf(written = query.trim()).lowercase()
+        val typed = MarkdownSyntax.tagNameOf(query.trim()).lowercase()
 
-        if (typed.isEmpty()) return tags.take(n = limit)
+        if (typed.isEmpty()) return tags.take(limit)
 
-        val (starting, others) = tags.filter { it.lowercase().contains(other = typed) }
-            .partition { it.lowercase().startsWith(prefix = typed) }
+        val (starting, others) = tags
+            .filter { it.lowercase().contains(typed) }
+            .partition { it.lowercase().startsWith(typed) }
 
-        return (starting + others).take(n = limit)
+        return (starting + others).take(limit)
     }
 
     /** [query] as a new tag (spaces become `-`), or null when it is empty, not a valid tag or already in `tags`. */
     fun newTag(tags: List<String>, query: String): String? {
         val name = MarkdownSyntax
             .tagNameOf(written = query.trim())
-            .replace(regex = StringPatterns.WHITESPACE, replacement = StringPatterns.HYPHEN)
+            .replace(StringPatterns.WHITESPACE, StringPatterns.HYPHEN)
 
-        val isValid = MarkdownSyntax.TAG_NAME.matches(input = name)
+        val isValid = MarkdownSyntax.TAG_NAME.matches(name)
 
         return name.takeIf {
             isValid && tags.none {
-                it.equals(other = name, ignoreCase = true)
+                it.equals(name, true)
             }
         }
     }

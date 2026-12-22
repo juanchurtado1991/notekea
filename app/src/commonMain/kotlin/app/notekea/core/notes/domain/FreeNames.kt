@@ -21,18 +21,18 @@ suspend fun createUnderFreeName(
 ): Outcome<RelativePath, NotesError> {
     for (number in 0 until MAX_CANDIDATES) {
         val path = folder.child(
-            name = candidateOf(baseName = baseName, extension = extension, number = number)
+            candidateOf(baseName, extension, number)
         )
 
-        if (noteFileOperations.exists(vaultPath = vaultPath, path = path)) continue
+        if (noteFileOperations.exists(vaultPath, path)) continue
 
         when (val created = createAt(path)) {
-            is Outcome.Success -> return Outcome.Success(value = path)
+            is Outcome.Success -> return Outcome.Success(path)
             is Outcome.Failure -> if (created.error !is NotesError.NameTaken) return created
         }
     }
 
-    return Outcome.Failure(error = NotesError.NameTaken(name = baseName + extension))
+    return Outcome.Failure(NotesError.NameTaken(baseName + extension))
 }
 
 /** The first name free in [folder], without creating it: for a file that is written later, once it is confirmed. */
@@ -44,13 +44,13 @@ suspend fun freePathOf(
     extension: String
 ): RelativePath {
     val candidates = (0 until MAX_CANDIDATES).asSequence().map {
-        folder.child(name = candidateOf(baseName = baseName, extension = extension, number = it))
+        folder.child(candidateOf(baseName, extension, it))
     }
 
     return candidates.firstOrNull {
-        !noteFileOperations.exists(vaultPath = vaultPath, path = it)
+        !noteFileOperations.exists(vaultPath, it)
     }
-        ?: folder.child(name = baseName + extension)
+        ?: folder.child(baseName + extension)
 }
 
 private fun candidateOf(baseName: String, extension: String, number: Int): String =

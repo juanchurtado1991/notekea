@@ -37,7 +37,7 @@ class StudyViewModel(
     private val replaceCard: ReplaceCardUseCase,
     private val localCalendar: LocalCalendar,
     private val clock: Clock
-) : BaseViewModel<StudyState, StudyIntent, StudyEffect>(initialState = StudyState()) {
+) : BaseViewModel<StudyState, StudyIntent, StudyEffect>(StudyState()) {
     private var notes: Collection<NoteEntry> = emptyList()
     private var loading: Job? = null
 
@@ -64,11 +64,11 @@ class StudyViewModel(
             }
 
             is StudyIntent.OnAnswer -> {
-                answer(answer = intent.answer)
+                answer(intent.answer)
             }
 
             is StudyIntent.OnChoose -> {
-                choose(index = intent.index)
+                choose(intent.index)
             }
 
             StudyIntent.OnNext -> {
@@ -104,7 +104,7 @@ class StudyViewModel(
             StudyIntent.OnOpenNote -> {
                 state.value.current?.let {
                     emit(
-                        effect = StudyEffect.OpenNote(path = it.note, line = it.line)
+                        StudyEffect.OpenNote(it.note, it.line)
                     )
                 }
             }
@@ -115,18 +115,19 @@ class StudyViewModel(
     private fun load() {
         loading?.cancel()
 
-        loading = launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        loading = launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val today = today()
 
             // After an answer being written, never beside it: read a moment before, the deck still has the card
             // as due and it comes back to be answered again.
-            val cards = writing.withLock { readDeck(vaultPath = vaultPath, notes = notes) }
+            val cards = writing.withLock { readDeck(vaultPath, notes) }
 
-            val allDue = cards.filter {
-                it.isDue(today = today)
-            }.sortedWith(compareBy({ it.isNew }, { it.due }))
+            val allDue = cards
+                .filter {
+                    it.isDue(today)
+                }.sortedWith(compareBy({ it.isNew }, { it.due }))
 
-            val decks = StudyDecks.of(due = allDue, cards = cards)
+            val decks = StudyDecks.of(allDue, cards)
 
             reduce {
                 // A deck whose cards are all gone gives way to all of them.
@@ -134,16 +135,16 @@ class StudyViewModel(
                     decks.any { d -> d.folder == chosen }
                 }
 
-                val due = StudyDecks.inDeck(cards = allDue, deck = deck)
+                val due = StudyDecks.inDeck(allDue, deck)
 
                 // The card on screen stays as it is (its answer, its choice) when only another card changed.
                 val shown = it.current?.let(::keyOf)
                 val isSame = shown != null && due.firstOrNull()?.let(::keyOf) == shown
 
                 it.copy(
-                    isLoading = false,
-                    due = due,
-                    isShown = isSame && it.isShown,
+                    false,
+                    due,
+                    isSame && it.isShown,
                     choices = if (isSame) it.choices else null,
                     chosen = if (isSame) it.chosen else null,
                     rewrite = if (isSame) it.rewrite else null,
@@ -172,21 +173,21 @@ class StudyViewModel(
 
         reduce { it.copy(isMakingChoices = true) }
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val choices = try {
-                choicesOf(card = card).await()
+                choicesOf(card).await()
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (exception: Exception) {
-                logger.w(throwable = exception) { FAILED_MESSAGE }
+                logger.w(exception) { FAILED_MESSAGE }
                 null
             }
 
             // Choices that could not be made (the model was not ready) are asked again next time, not kept as none.
-            if (choices == null) made.remove(key = keyOf(card = card))
+            if (choices == null) made.remove(keyOf(card))
 
             reduce {
-                val isStill = it.current?.let(::keyOf) == keyOf(card = card) && !it.isShown
+                val isStill = it.current?.let(::keyOf) == keyOf(card) && !it.isShown
 
                 it.copy(
                     isMakingChoices = false,
@@ -197,14 +198,14 @@ class StudyViewModel(
             state
                 .value
                 .due
-                .getOrNull(index = 1)
-                ?.let { choicesOf(card = it) }
+                .getOrNull(1)
+                ?.let { choicesOf(it) }
         }
     }
 
     private fun choicesOf(card: StudyCard): Deferred<CardChoices?> = made
-        .getOrPut(key = keyOf(card = card)) {
-            viewModelScope.async { makeChoices(card = card) }
+        .getOrPut(keyOf(card)) {
+            viewModelScope.async { makeChoices(card) }
         }
 
     private fun choose(index: Int) {
@@ -226,7 +227,7 @@ class StudyViewModel(
         val current = state.value
         val chosen = current.chosen ?: return
         val isCorrect = current.choices?.isCorrect(chosen = chosen) == true
-        answer(answer = if (isCorrect) CardAnswer.GOOD else CardAnswer.HARD)
+        answer(if (isCorrect) CardAnswer.GOOD else CardAnswer.HARD)
     }
 
     private fun answer(answer: CardAnswer) {
@@ -234,11 +235,11 @@ class StudyViewModel(
         val isAnswerShown = state.value.isShown
         if (!isAnswerShown) return
 
-        made.remove(key = keyOf(card = card))
+        made.remove(keyOf(card))
 
         reduce {
             it.copy(
-                due = it.due.drop(n = 1),
+                due = it.due.drop(1),
                 isShown = false,
                 choices = null,
                 chosen = null,
@@ -251,17 +252,17 @@ class StudyViewModel(
 
         askCurrent()
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val answered = writing.withLock {
-                answerCard(vaultPath = vaultPath, card = card, answer = answer, today = today())
+                answerCard(vaultPath, card, answer, today())
             }
 
             // With the text before: without it, unsaved edits take the schedule out again.
             if (answered != null) {
                 emit(
-                    effect = StudyEffect.NoteRewritten(
-                        path = card.note,
-                        original = answered.original
+                    StudyEffect.NoteRewritten(
+                        card.note,
+                        answered.original
                     )
                 )
             }
@@ -287,15 +288,15 @@ class StudyViewModel(
 
         reduce { it.copy(isRewriting = true, isRewriteFailed = false) }
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val written = try {
-                rewriteCard(card = card)
+                rewriteCard(card)
             } finally {
                 reduce { it.copy(isRewriting = false) }
             }
 
             reduce {
-                val isStill = it.current?.let(::keyOf) == keyOf(card = card)
+                val isStill = it.current?.let(::keyOf) == keyOf(card)
 
                 if (isStill) {
                     it.copy(
@@ -314,23 +315,23 @@ class StudyViewModel(
         val card = state.value.current ?: return
         val with = state.value.rewrite ?: return
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val replaced = writing.withLock {
-                replaceCard(vaultPath = vaultPath, card = card, with = with)
+                replaceCard(vaultPath, card, with)
             } ?: return@launchLogged
 
-            made.remove(key = keyOf(card = card))
+            made.remove(keyOf(card))
 
             emit(
-                effect = StudyEffect.NoteRewritten(path = card.note, original = replaced.original)
+                StudyEffect.NoteRewritten(card.note, replaced.original)
             )
 
             reduce {
-                val isStill = it.current?.let(::keyOf) == keyOf(card = card)
+                val isStill = it.current?.let(::keyOf) == keyOf(card)
                 if (!isStill) return@reduce it
 
                 it.copy(
-                    due = listOf(replaced.card) + it.due.drop(n = 1),
+                    due = listOf(replaced.card) + it.due.drop(1),
                     isShown = false,
                     choices = null,
                     chosen = null,
@@ -347,8 +348,8 @@ class StudyViewModel(
     private fun keyOf(card: StudyCard): Pair<String, String> = card.question to card.answer
 
     private fun today(): CalendarDate = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
+        localCalendar,
+        clock
     )
 
     private companion object {

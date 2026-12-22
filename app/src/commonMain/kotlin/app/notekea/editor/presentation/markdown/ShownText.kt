@@ -19,20 +19,21 @@ class ShownText(
     val lineMarks: List<LineMark> = emptyList(),
     styled: List<HighlightSpan> = emptyList()
 ) {
-    val text: String = StringBuilder(source).also { shown ->
-        glyphs.forEach { shown[it.index - window.min] = it.value }
+    val text: String = StringBuilder(source)
+        .also { shown ->
+            glyphs.forEach { shown[it.index - window.min] = it.value }
 
-        hidden.asReversed().forEach {
-            shown.deleteRange(
-                startIndex = it.first - window.min,
-                endIndex = it.last + 1 - window.min
-            )
-        }
-    }.toString()
+            hidden.asReversed().forEach {
+                shown.deleteRange(
+                    it.first - window.min,
+                    it.last + 1 - window.min
+                )
+            }
+        }.toString()
 
     val spans: List<HighlightSpan> = styled.mapNotNull { span ->
-        val start = toShown(offset = window.min + span.start)
-        val end = toShown(offset = window.min + span.end)
+        val start = toShown(window.min + span.start)
+        val end = toShown(window.min + span.end)
 
         if (end > start) {
             span.copy(start = start, end = end)
@@ -43,7 +44,7 @@ class ShownText(
 
     /** Where the note's [offset] is in the shown text: a hidden mark's characters are all where the mark was. */
     fun toShown(offset: Int): Int {
-        val inWindow = offset.coerceIn(minimumValue = window.min, maximumValue = window.max)
+        val inWindow = offset.coerceIn(window.min, window.max)
         var removed = 0
 
         for (range in hidden) {
@@ -56,7 +57,7 @@ class ShownText(
 
     /** Where the shown text's [offset] is in the note: after the marks hidden there, so before a line's text. */
     fun toNote(offset: Int): Int {
-        var inNote = window.min + offset.coerceIn(minimumValue = 0, maximumValue = text.length)
+        var inNote = window.min + offset.coerceIn(0, text.length)
 
         for (range in hidden) {
             if (range.first > inNote) break
@@ -78,7 +79,7 @@ class ShownText(
     /** The link, or the file that is not a picture, whose character is at the shown text's [index]; null elsewhere. */
     fun linkAt(index: Int): MarkdownElement? {
         if (index !in text.indices) return null
-        val inNote = toNote(offset = index)
+        val inNote = toNote(index)
 
         return elements.firstOrNull {
             it.isLink &&
@@ -92,13 +93,13 @@ class ShownText(
         val found = mutableListOf<ShownQuote>()
 
         lineMarks.filter { it.quoteEnd > it.start }.forEach { mark ->
-            val end = window.min + source.lineEndAt(index = mark.end - window.min)
+            val end = window.min + source.lineEndAt(mark.end - window.min)
             val before = found.lastOrNull()
 
             if (before?.end == mark.start - 1) {
                 found[found.lastIndex] = before.copy(end = end)
             } else {
-                found += quoteAt(mark = mark, end = end)
+                found += quoteAt(mark, end)
             }
         }
 
@@ -108,28 +109,28 @@ class ShownText(
     /** The quote that is all the text, but for the blank lines after it: it is drawn with its margins. */
     val wholeQuote: ShownQuote?
         get() = quotes.singleOrNull()?.takeIf {
-            it.start == window.min && source.substring(startIndex = it.end - window.min).isBlank()
+            it.start == window.min && source.substring(it.end - window.min).isBlank()
         }
 
     private fun quoteAt(mark: LineMark, end: Int): ShownQuote {
         val line = source.substring(
-            startIndex = mark.quoteEnd - window.min,
-            endIndex = end - window.min
+            mark.quoteEnd - window.min,
+            end - window.min
         )
 
         return ShownQuote(
-            start = mark.start,
-            end = end,
-            header = mark.callout?.let { CalloutParser().header(line = line) },
-            iconAt = mark.quoteEnd,
-            isTitled = end > mark.end
+            mark.start,
+            end,
+            mark.callout?.let { CalloutParser().header(line) },
+            mark.quoteEnd,
+            end > mark.end
         )
     }
 
     /** The note's characters of [element], its marks included. */
     fun written(element: MarkdownElement): String = source.substring(
-        startIndex = element.start - window.min,
-        endIndex = element.end - window.min
+        element.start - window.min,
+        element.end - window.min
     )
 
     companion object {

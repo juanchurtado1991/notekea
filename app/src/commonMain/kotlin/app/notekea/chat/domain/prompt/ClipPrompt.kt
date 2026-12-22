@@ -12,11 +12,10 @@ internal object ClipPrompt {
     const val ONE = "one"
     const val LINKED = "linked"
 
-    const val SCHEMA =
-        "{\"type\":\"object\",\"properties\":{\"$PAGES\":{\"enum\":[\"unsaid\",\"$ONE\",\"$LINKED\"]}," +
-            "\"$EVERY\":{\"type\":\"boolean\"},\"$LEVELS\":{\"type\":\"integer\"}," +
-            "\"$SITE\":{\"type\":\"boolean\"}}," +
-            "\"required\":[\"$PAGES\",\"$EVERY\",\"$LEVELS\",\"$SITE\"]}"
+    const val SCHEMA = "{\"type\":\"object\",\"properties\":{\"$PAGES\":{\"enum\":[\"unsaid\",\"$ONE\",\"$LINKED\"]}," +
+        "\"$EVERY\":{\"type\":\"boolean\"},\"$LEVELS\":{\"type\":\"integer\"}," +
+        "\"$SITE\":{\"type\":\"boolean\"}}," +
+        "\"required\":[\"$PAGES\",\"$EVERY\",\"$LEVELS\",\"$SITE\"]}"
 
     private const val SYSTEM =
         "A person asks their notes app to clip a web page, in whatever language. Reply with JSON that says which " +
@@ -43,13 +42,13 @@ internal object ClipPrompt {
 
     fun of(said: String): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (request, reply) ->
-            listOf(askedOf(said = request), ChatMessage(role = ChatRole.ASSISTANT, text = reply))
+            listOf(askedOf(request), ChatMessage(ChatRole.ASSISTANT, reply))
         }
 
         return listOf(
-            ChatMessage(role = ChatRole.SYSTEM, text = SYSTEM)
-        ) + shown + askedOf(said = said)
+            ChatMessage(ChatRole.SYSTEM, SYSTEM)
+        ) + shown + askedOf(said)
     }
 
-    private fun askedOf(said: String) = ChatMessage(role = ChatRole.USER, text = "Request: $said")
+    private fun askedOf(said: String) = ChatMessage(ChatRole.USER, "Request: $said")
 }

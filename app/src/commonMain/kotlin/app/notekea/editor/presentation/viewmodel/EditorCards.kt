@@ -25,7 +25,7 @@ internal class EditorCards(
             }
 
             is EditorIntent.OnCardEdit -> {
-                edit(range = intent.range)
+                edit(intent.range)
             }
 
             EditorIntent.OnCardClose -> {
@@ -33,7 +33,7 @@ internal class EditorCards(
             }
 
             is EditorIntent.OnCardAdd -> {
-                add(question = intent.question, answer = intent.answer)
+                add(intent.question, intent.answer)
             }
         }
     }
@@ -44,14 +44,14 @@ internal class EditorCards(
         // The note's own cards, selected, are no answer.
         val isDeck = NoteCard.of(text = selected, start = 0, isDeck = true) != null
         val answer = if (isDeck) "" else selected.trim()
-        host.reduce { it.copy(cardDraft = CardDraft(answer = answer)) }
+        host.reduce { it.copy(cardDraft = CardDraft(answer)) }
     }
 
     private fun edit(range: IntRange) {
         if (!host.state.value.isEditable) return
-        val written = textEdits.textAt(range = range) ?: return
-        val card = CardLine.of(line = written) ?: return
-        val draft = CardDraft(card.answer, card.question, range = range, written = written)
+        val written = textEdits.textAt(range) ?: return
+        val card = CardLine.of(written) ?: return
+        val draft = CardDraft(card.answer, card.question, range, written)
         host.reduce { it.copy(cardDraft = draft) }
     }
 
@@ -60,12 +60,12 @@ internal class EditorCards(
         val range = draft.range ?: return
 
         textEdits.replaceIfStill(
-            range = range,
-            written = draft.written,
-            replacement = CardLine.rewritten(
-                line = draft.written,
-                question = question,
-                answer = answer
+            range,
+            draft.written,
+            CardLine.rewritten(
+                draft.written,
+                question,
+                answer
             )
         )
     }
@@ -79,18 +79,17 @@ internal class EditorCards(
         val edited = state.cardDraft?.takeUnless { it.isNew }
 
         if (edited != null) {
-            rewrite(draft = edited, question = question, answer = answer)
+            rewrite(edited, question, answer)
             host.reduce { it.copy(cardDraft = null) }
-            return host.emit(effect = EditorEffect.FocusText)
+            return host.emit(EditorEffect.FocusText)
         }
 
         // The note's properties too: a deck tagged there gets no second heading.
-        val text =
-            FrontmatterBlocks.headerOf(properties = state.propertiesSource) + host.buffer.text
+        val text = FrontmatterBlocks.headerOf(properties = state.propertiesSource) + host.buffer.text
 
-        val added = handCards.added(text = text, question = question, answer = answer)
-        host.buffer.edit { replace(start = length, end = length, text = added) }
+        val added = handCards.added(text, question, answer)
+        host.buffer.edit { replace(length, length, added) }
         host.reduce { it.copy(cardDraft = null) }
-        host.emit(effect = EditorEffect.FocusText)
+        host.emit(EditorEffect.FocusText)
     }
 }

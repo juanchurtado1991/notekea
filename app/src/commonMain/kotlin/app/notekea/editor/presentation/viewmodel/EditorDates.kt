@@ -14,9 +14,9 @@ internal class EditorDates(
     private val localCalendar: LocalCalendar,
     private val clock: Clock
 ) {
-    fun now(): LocalMoment = momentOf(instant = clock.now())
+    fun now(): LocalMoment = momentOf(clock.now())
 
     fun today(): CalendarDate = now().date
 
-    fun momentOf(instant: Instant): LocalMoment = localCalendar.momentOf(instant = instant)
+    fun momentOf(instant: Instant): LocalMoment = localCalendar.momentOf(instant)
 }

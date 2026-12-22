@@ -14,13 +14,13 @@ class CardKinds(
     /** The kind of [card], of the note named [title]; null when the model fails or its reply is no kind. */
     suspend fun of(title: String, card: ProposedCard): CardKind? {
         val json = ModelQuestion.jsonOf(
-            llmEngine = llmEngine,
-            messages = CardKindPrompt.messages(title = title, card = card),
-            maxTokens = KIND_TOKENS,
-            schema = CardKindPrompt.SCHEMA
+            llmEngine,
+            CardKindPrompt.messages(title, card),
+            KIND_TOKENS,
+            CardKindPrompt.SCHEMA
         ) ?: return null
 
-        return reader.kind(json = json)
+        return reader.kind(json)
     }
 
     private companion object {

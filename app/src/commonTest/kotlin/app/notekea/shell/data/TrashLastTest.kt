@@ -11,35 +11,35 @@ import kotlin.test.assertEquals
 class TrashLastTest {
     @Test
     fun `trash steps go last in one step, a note inside a trashed folder going with the folder`() {
-        val append = ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(HOME))
+        val append = ActionStep(ActionKind.APPEND_TEXT, listOf(HOME))
 
         val ordered = TrashLast.ordered(
-            steps = listOf(
-                trash(path = IDEAS_NOTE),
+            listOf(
+                trash(IDEAS_NOTE),
                 append,
-                trash(path = IDEAS)
+                trash(IDEAS)
             )
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 append,
-                trash(path = IDEAS)
+                trash(IDEAS)
             ),
-            actual = ordered
+            ordered
         )
     }
 
     @Test
     fun `a trash a later step names stays where it was written`() {
         val steps = listOf(
-            trash(path = IDEAS),
-            ActionStep(kind = ActionKind.CREATE_FOLDER, folder = IDEAS)
+            trash(IDEAS),
+            ActionStep(ActionKind.CREATE_FOLDER, folder = IDEAS)
         )
 
         assertEquals(
-            expected = steps,
-            actual = TrashLast.ordered(steps = steps)
+            steps,
+            TrashLast.ordered(steps)
         )
     }
 
@@ -47,28 +47,28 @@ class TrashLastTest {
     @Test
     fun `a trash whose name a later rename takes stays where it was written`() {
         val steps = listOf(
-            trash(path = RelativePath(value = "Ideas.md")),
+            trash(RelativePath("Ideas.md")),
             ActionStep(
-                kind = ActionKind.RENAME,
-                notes = listOf(RelativePath(value = "Draft.md")),
+                ActionKind.RENAME,
+                listOf(RelativePath("Draft.md")),
                 title = "Ideas"
             )
         )
 
         assertEquals(
-            expected = steps,
-            actual = TrashLast.ordered(steps = steps)
+            steps,
+            TrashLast.ordered(steps)
         )
     }
 
     private fun trash(path: RelativePath) = ActionStep(
-        kind = ActionKind.TRASH,
-        notes = listOf(path)
+        ActionKind.TRASH,
+        listOf(path)
     )
 
     private companion object {
-        val HOME = RelativePath(value = "Home.md")
-        val IDEAS = RelativePath(value = "Ideas")
-        val IDEAS_NOTE = RelativePath(value = "Ideas/Arepas.md")
+        val HOME = RelativePath("Home.md")
+        val IDEAS = RelativePath("Ideas")
+        val IDEAS_NOTE = RelativePath("Ideas/Arepas.md")
     }
 }

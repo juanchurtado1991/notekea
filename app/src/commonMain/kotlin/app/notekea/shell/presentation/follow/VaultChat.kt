@@ -51,7 +51,7 @@ private const val PREVIEW_READY_NOTES = 40
 @Composable
 internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
     val state by chat.state.collectAsState()
-    ChatPanel(state = state, onIntent = chat::onIntent, inputFocus = inputFocus)
+    ChatPanel(state, chat::onIntent, inputFocus)
 }
 
 /**
@@ -62,8 +62,8 @@ internal fun chatAsker(
     chat: ChatViewModel,
     workspace: WorkspaceViewModel
 ): (String) -> Unit = { request ->
-    workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
-    chat.onIntent(intent = ChatIntent.OnRequest(text = request))
+    workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
+    chat.onIntent(ChatIntent.OnRequest(request))
 }
 
 /**
@@ -79,22 +79,22 @@ internal fun FollowChat(
     searchIndex: SearchIndexViewModel
 ) {
     // The window's view models are built again on each change of the tabs: the effects read the latest ones.
-    val currentViewModels by rememberUpdatedState(newValue = viewModels)
+    val currentViewModels by rememberUpdatedState(viewModels)
     val workspace = viewModels.workspace
     val tabs by workspace.state.collectAsState()
     val indexState by searchIndex.state.collectAsState()
     val activeEditor = remember(editors, tabs.workspace.activePane) { editors.active }
     val editorState by activeEditor.state.collectAsState()
     val dialogs = LocalWindowDialogs.current
-    val currentNotes by rememberUpdatedState(newValue = tree.tree.notes.keys)
+    val currentNotes by rememberUpdatedState(tree.tree.notes.keys)
     val isIndexReady = !indexState.isRunning && indexState.readyNotes != null
 
     LaunchedEffect(chat, tree.tree.notes, tree.tree.attachments, tree.tree.folders) {
         chat.onIntent(
-            intent = ChatIntent.OnNotesChange(
-                notes = tree.tree.readable,
-                charts = tree.tree.charts,
-                folders = tree.tree.folders
+            ChatIntent.OnNotesChange(
+                tree.tree.readable,
+                tree.tree.charts,
+                tree.tree.folders
             )
         )
     }
@@ -105,12 +105,12 @@ internal fun FollowChat(
     // A model downloaded while the chat shows is used at once: the chat said there was none until shown again.
     LaunchedEffect(chat, models, installer) {
         modelChangesOf(models = models, installer = installer).collect {
-            chat.onIntent(intent = ChatIntent.OnModelChange)
+            chat.onIntent(ChatIntent.OnModelChange)
         }
     }
 
     LaunchedEffect(chat, isIndexReady) {
-        chat.onIntent(intent = ChatIntent.OnIndexChange(isReady = isIndexReady))
+        chat.onIntent(ChatIntent.OnIndexChange(isIndexReady))
     }
 
     val activePath = tabs.workspace.activePath
@@ -120,23 +120,23 @@ internal fun FollowChat(
     val activeNote = editorState.notePath?.takeIf { it == activePath }
 
     LaunchedEffect(chat, activeNote) {
-        chat.onIntent(intent = ChatIntent.OnActiveNoteChange(path = activeNote))
+        chat.onIntent(ChatIntent.OnActiveNoteChange(activeNote))
     }
 
     FollowWork(
-        chat = chat,
-        editor = activeEditor,
-        outline = editorState.outline,
-        kind = activePath?.let { tabs.kindOf(path = it) },
-        path = activePath,
-        dialog = dialogs.shown
+        chat,
+        activeEditor,
+        editorState.outline,
+        activePath?.let { tabs.kindOf(it) },
+        activePath,
+        dialogs.shown
     )
 
     LaunchedEffect(chat, editors) {
         val actions = connectionActions(
-            workspace = workspace,
-            editors = editors,
-            notes = { currentNotes }
+            workspace,
+            editors,
+            { currentNotes }
         )
 
         chat.effects.collect { effect ->
@@ -151,12 +151,12 @@ internal fun FollowChat(
 
                 is ChatEffect.Open -> {
                     currentViewModels.workspace.onIntent(
-                        intent = WorkspaceIntent.OnOpen(path = effect.note)
+                        WorkspaceIntent.OnOpen(effect.note)
                     )
                 }
 
                 is ChatEffect.Show -> {
-                    showStep(step = effect.step, viewModels = currentViewModels, editors = editors)
+                    showStep(effect.step, currentViewModels, editors)
                 }
             }
         }
@@ -181,9 +181,9 @@ internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelD
         }
     }
 
-    ModelDownloadStatus(state = downloadState, onIntent = modelDownload::onIntent)
+    ModelDownloadStatus(downloadState, modelDownload::onIntent)
 
-    SearchIndexStatus(state = indexState, onIntent = searchIndex::onIntent)
+    SearchIndexStatus(indexState, searchIndex::onIntent)
 }
 
 @Preview
@@ -191,12 +191,12 @@ internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelD
 private fun VaultChatPanelPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             ChatPanel(
-                state = ChatPreviewData.state,
-                onIntent = {},
-                inputFocus = remember { FocusRequester() }
+                ChatPreviewData.state,
+                {},
+                remember { FocusRequester() }
             )
         }
     }
@@ -208,21 +208,21 @@ private fun AiStatusOfPreview() {
     NotekeaPreviewThemes {
         Row {
             ModelDownloadStatus(
-                state = ModelDownloadState(
-                    session = InstallSession(
-                        size = ModelSize.STANDARD,
-                        progress = InstallProgress.Downloading(
-                            doneBytes = PREVIEW_DONE_BYTES,
-                            totalBytes = PREVIEW_TOTAL_BYTES
+                ModelDownloadState(
+                    InstallSession(
+                        ModelSize.STANDARD,
+                        InstallProgress.Downloading(
+                            PREVIEW_DONE_BYTES,
+                            PREVIEW_TOTAL_BYTES
                         )
                     )
                 ),
-                onIntent = {}
+                {}
             )
 
             SearchIndexStatus(
-                state = SearchIndexState(readyNotes = PREVIEW_READY_NOTES),
-                onIntent = {}
+                SearchIndexState(readyNotes = PREVIEW_READY_NOTES),
+                {}
             )
         }
     }

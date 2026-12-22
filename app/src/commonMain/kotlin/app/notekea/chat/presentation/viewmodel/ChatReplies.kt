@@ -30,11 +30,11 @@ internal class ChatReplies(
         history: List<ChatExchange>,
         notes: Collection<NoteEntry>
     ): Flow<AnswerStep> = repliedIn(
-        reply = reply,
-        message = message,
-        history = history,
-        notes = notes,
-        language = SpokenLanguage.inChat(text = message, history = history)
+        reply,
+        message,
+        history,
+        notes,
+        SpokenLanguage.inChat(message, history)
     )
 
     private fun repliedIn(
@@ -46,33 +46,33 @@ internal class ChatReplies(
     ): Flow<AnswerStep> = when (reply) {
         is ChatReply.Talk -> {
             converse(
-                message = message,
-                history = history,
-                vaultPath = vaultPath,
-                note = notes.firstOrNull { it.file.path == reply.note },
-                language = language,
-                today = todayIn(notes),
-                working = working()?.described(),
-                notes = notes
+                message,
+                history,
+                vaultPath,
+                notes.firstOrNull { it.file.path == reply.note },
+                language,
+                todayIn(notes),
+                working()?.described(),
+                notes
             )
         }
 
         is ChatReply.Help -> {
             answerHelp(
-                question = message,
-                request = reply.request,
-                history = history,
-                shortcuts = shortcuts,
-                language = language
+                message,
+                reply.request,
+                history,
+                shortcuts,
+                language
             )
         }
 
         ChatReply.Overview -> {
             describeVault(
-                question = message,
-                vaultPath = vaultPath,
-                notes = notes,
-                language = language
+                message,
+                vaultPath,
+                notes,
+                language
             )
         }
     }

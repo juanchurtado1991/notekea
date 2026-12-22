@@ -19,25 +19,25 @@ class StatementSpansTest {
         }
 
         assertEquals(
-            expected = SPANS.map { listOf("cells") },
-            actual = named
+            SPANS.map { listOf("cells") },
+            named
         )
     }
 
     @Test
     fun `a constant set over lines, or typed, holds its whole value`() {
         val missed = VALUES.filter { code ->
-            GrammarCopies(source = "package app.p\n$code", core = emptyMap()).copies().isEmpty()
+            GrammarCopies("package app.p\n$code", emptyMap()).copies().isEmpty()
         }
 
-        assertEquals(expected = emptyList(), actual = missed)
+        assertEquals(emptyList(), missed)
     }
 
     @Test
     fun `an assignment to another value's member declares no constant`() {
         val code = "fun f(l: String, sep: String, o: Row) {\n    o.sep = \"|\"\n    l.split(sep)\n}"
-        val copies = GrammarCopies(source = "package app.p\n$code", core = emptyMap()).copies()
-        assertEquals(expected = emptyList(), actual = copies)
+        val copies = GrammarCopies("package app.p\n$code", emptyMap()).copies()
+        assertEquals(emptyList(), copies)
     }
 
     private companion object {

@@ -24,9 +24,9 @@ class FakeAttachmentStore(
         gate.pass()
 
         return if (listingFails) {
-            Outcome.Failure(error = NotesError.OperationFailed(path = vaultPath))
+            Outcome.Failure(NotesError.OperationFailed(vaultPath))
         } else {
-            Outcome.Success(value = contents.keys.sortedBy { it.value })
+            Outcome.Success(contents.keys.sortedBy { it.value })
         }
     }
 
@@ -45,7 +45,7 @@ class FakeAttachmentStore(
             folder
                 .value
                 .split('/')
-                .any { it.startsWith(prefix = ".") }
+                .any { it.startsWith(".") }
         }
     }
 
@@ -56,8 +56,8 @@ class FakeAttachmentStore(
         gate.pass()
         reads += path
 
-        return contents[path]?.let { Outcome.Success(value = it) }
-            ?: Outcome.Failure(error = NotesError.EntryMissing(path.value))
+        return contents[path]?.let { Outcome.Success(it) }
+            ?: Outcome.Failure(NotesError.EntryMissing(path.value))
     }
 
     override suspend fun write(
@@ -70,13 +70,13 @@ class FakeAttachmentStore(
         val isTaken = path in contents || path in fileOperations.existing
 
         if (isTaken) {
-            return Outcome.Failure(error = NotesError.NameTaken(name = path.name))
+            return Outcome.Failure(NotesError.NameTaken(path.name))
         }
 
         contents[path] = bytes
         fileOperations.existing += path
 
-        return Outcome.Success(value = Unit)
+        return Outcome.Success(Unit)
     }
 
     override suspend fun copy(
@@ -87,16 +87,17 @@ class FakeAttachmentStore(
         copied?.await()
 
         val bytes = outside[absolutePath]
-            ?: return Outcome.Failure(error = NotesError.EntryMissing(absolutePath))
+            ?: return Outcome.Failure(NotesError.EntryMissing(absolutePath))
 
-        return write(vaultPath = vaultPath, path = path, bytes = bytes)
+        return write(vaultPath, path, bytes)
     }
 
     override fun pathInVault(
         vaultPath: String,
         absolutePath: String
-    ): RelativePath? = absolutePath.takeIf { it.startsWith(prefix = "$vaultPath/") }
-        ?.let { RelativePath(value = it.removePrefix(prefix = "$vaultPath/")) }
+    ): RelativePath? = absolutePath
+        .takeIf { it.startsWith("$vaultPath/") }
+        ?.let { RelativePath(it.removePrefix("$vaultPath/")) }
 
     override fun absolutePath(
         vaultPath: String,

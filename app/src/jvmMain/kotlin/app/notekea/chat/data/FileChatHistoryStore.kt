@@ -24,54 +24,53 @@ class FileChatHistoryStore(
     private val folder: Path,
     private val dispatchers: AppDispatchers
 ) : ChatHistoryStore {
-    private val logger = Logger.withTag(tag = LOG_TAG)
+    private val logger = Logger.withTag(LOG_TAG)
     private val writing = Mutex()
 
-    override suspend fun load(vaultPath: String): Conversation =
-        withContext(context = dispatchers.io) {
-            val file = fileOf(vaultPath = vaultPath)
-            val isFile = fileSystem.metadataOrNull(path = file)?.isRegularFile == true
-            if (!isFile) return@withContext Conversation()
+    override suspend fun load(vaultPath: String): Conversation = withContext(dispatchers.io) {
+        val file = fileOf(vaultPath)
+        val isFile = fileSystem.metadataOrNull(path = file)?.isRegularFile == true
+        if (!isFile) return@withContext Conversation()
 
-            try {
-                val json = fileSystem.read(file = file) { readUtf8() }
-                val dto = Ghost.deserialize<ChatHistoryDto>(json)
-                ChatHistoryMappers.toDomain(dto = dto)
-            } catch (exception: IOException) {
-                logger.w(throwable = exception) { READ_FAILED_MESSAGE }
-                Conversation()
-            } catch (exception: RuntimeException) {
-                // A file written by another version or damaged: its turns are lost, not the chat.
-                logger.w(throwable = exception) { READ_FAILED_MESSAGE }
-                Conversation()
-            }
+        try {
+            val json = fileSystem.read(file) { readUtf8() }
+            val dto = Ghost.deserialize<ChatHistoryDto>(json)
+            ChatHistoryMappers.toDomain(dto)
+        } catch (exception: IOException) {
+            logger.w(exception) { READ_FAILED_MESSAGE }
+            Conversation()
+        } catch (exception: RuntimeException) {
+            // A file written by another version or damaged: its turns are lost, not the chat.
+            logger.w(exception) { READ_FAILED_MESSAGE }
+            Conversation()
         }
+    }
 
     override suspend fun save(
         vaultPath: String,
         conversation: Conversation
-    ) = withContext(context = dispatchers.io) {
-        writing.withLock { write(vaultPath = vaultPath, conversation = conversation) }
+    ) = withContext(dispatchers.io) {
+        writing.withLock { write(vaultPath, conversation) }
     }
 
     private suspend fun write(vaultPath: String, conversation: Conversation) {
-        val file = fileOf(vaultPath = vaultPath)
-        val json = Ghost.encodeToString(ChatHistoryMappers.toDto(conversation = conversation))
+        val file = fileOf(vaultPath)
+        val json = Ghost.encodeToString(ChatHistoryMappers.toDto(conversation))
 
         try {
-            fileSystem.createDirectories(dir = folder)
-            fileSystem.writeWhole(file = file, content = json)
+            fileSystem.createDirectories(folder)
+            fileSystem.writeWhole(file, json)
         } catch (exception: IOException) {
-            logger.w(throwable = exception) { WRITE_FAILED_MESSAGE }
+            logger.w(exception) { WRITE_FAILED_MESSAGE }
         }
     }
 
-    override suspend fun clear(vaultPath: String) = withContext(context = dispatchers.io) {
+    override suspend fun clear(vaultPath: String) = withContext(dispatchers.io) {
         writing.withLock {
             try {
-                fileSystem.delete(path = fileOf(vaultPath = vaultPath), mustExist = false)
+                fileSystem.delete(fileOf(vaultPath), false)
             } catch (exception: IOException) {
-                logger.w(throwable = exception) { WRITE_FAILED_MESSAGE }
+                logger.w(exception) { WRITE_FAILED_MESSAGE }
             }
         }
 
@@ -81,8 +80,8 @@ class FileChatHistoryStore(
     private fun fileOf(vaultPath: String): Path {
         val hash = MessageDigest
             .getInstance(SHA_256)
-            .digest(vaultPath.toByteArray(charset = Charsets.UTF_8))
-            .joinToString(separator = "") { "%02x".format(it) }
+            .digest(vaultPath.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
 
         return folder / "$hash$JSON_SUFFIX"
     }

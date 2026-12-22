@@ -62,16 +62,16 @@ internal fun EditorWindowItem(
 
     val frame = if (cell == null) Modifier else cellFrame()
 
-    KeepInCell(page = page)
-    KeepCardSelected(page = page)
-    ForgetTypedLine(page = page)
+    KeepInCell(page)
+    KeepCardSelected(page)
+    ForgetTypedLine(page)
 
     Layout(
-        content = {
+        {
             EditorWindow(
-                page = page,
-                platformConventions = platformConventions,
-                onIntent = onIntent,
+                page,
+                platformConventions,
+                onIntent,
                 find = find,
                 attachments = attachments,
                 modifier = frame
@@ -81,21 +81,21 @@ internal fun EditorWindowItem(
                 when {
                     mode is FieldMode.InCell -> {
                         WindowTable(
-                            page = page,
-                            table = mode.table,
-                            cell = mode.cell,
-                            place = place,
-                            attachments = attachments,
-                            onIntent = onIntent
+                            page,
+                            mode.table,
+                            mode.cell,
+                            place,
+                            attachments,
+                            onIntent
                         )
                     }
 
                     mode is FieldMode.Under -> {
                         WindowBlock(
-                            page = page,
-                            underStart = mode.start,
-                            attachments = attachments,
-                            onIntent = onIntent,
+                            page,
+                            mode.start,
+                            attachments,
+                            onIntent,
                             marks = marks,
                             isDeck = isDeck
                         )
@@ -103,31 +103,31 @@ internal fun EditorWindowItem(
 
                     mode is FieldMode.OnCard -> {
                         EditorBlockCard(
-                            card = mode.card,
-                            text = page.items.textOf(
-                                text = page.buffer.text,
-                                block = page.items.window.first
+                            mode.card,
+                            page.items.textOf(
+                                page.buffer.text,
+                                page.items.window.first
                             ),
-                            attachments = attachments,
-                            onIntent = onIntent,
-                            marks = marks,
+                            attachments,
+                            onIntent,
+                            marks,
                             isSelected = page.hasFocus
                         )
                     }
 
                     // Source is the note as written: no pictures nor query tables under it.
                     !isSource -> {
-                        WindowEmbeds(page = page, attachments = attachments, onIntent = onIntent)
+                        WindowEmbeds(page, attachments, onIntent)
                     }
                 }
             }
         },
-        modifier = modifier.fillMaxWidth().clipToBounds().onPlaced { place.container = it },
-        measurePolicy = windowPolicy(
-            isBlockDrawn = mode !is FieldMode.Blocks,
-            isCard = mode is FieldMode.OnCard,
-            place = place,
-            cell = cell
+        modifier.fillMaxWidth().clipToBounds().onPlaced { place.container = it },
+        windowPolicy(
+            mode !is FieldMode.Blocks,
+            mode is FieldMode.OnCard,
+            place,
+            cell
         )
     )
 }
@@ -137,7 +137,7 @@ internal fun EditorWindowItem(
 private fun cellFrame(): Modifier = Modifier
     .background(color = MaterialTheme.colorScheme.surface)
     .border(width = NotekeaDimensions.BorderWidth, color = MaterialTheme.colorScheme.primary)
-    .padding(all = NotekeaDimensions.TableCellPadding)
+    .padding(NotekeaDimensions.TableCellPadding)
 
 /**
  * Where the text field (the first child) and what is drawn with it (the second) go: the field over the [cell] being
@@ -150,21 +150,21 @@ private fun windowPolicy(
     place: CellPlace,
     cell: TableCell?
 ) = MeasurePolicy { measurables, constraints ->
-    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+    val loose = constraints.copy(0, minHeight = 0)
 
-    val rest = measurables[1].measure(constraints = loose)
-    val rect = cell?.let { place.of(cell = it) }
+    val rest = measurables[1].measure(loose)
+    val rect = cell?.let { place.of(it) }
 
     val overCell = rect?.let {
         Constraints(
-            minWidth = it.width.roundToInt(),
-            maxWidth = it.width.roundToInt(),
-            minHeight = it.height.roundToInt()
+            it.width.roundToInt(),
+            it.width.roundToInt(),
+            it.height.roundToInt()
         )
     }
 
     val ownConstraints = if (isCard) loose.copy(maxHeight = 1) else loose
-    val field = measurables[0].measure(constraints = overCell ?: ownConstraints)
+    val field = measurables[0].measure(overCell ?: ownConstraints)
 
     val fieldTop = when {
         cell != null -> rect?.top?.roundToInt() ?: 0
@@ -177,8 +177,8 @@ private fun windowPolicy(
         field.height + rest.height
     } else {
         max(
-            a = rest.height,
-            b = fieldTop + field.height
+            rest.height,
+            fieldTop + field.height
         )
     }
 
@@ -186,16 +186,16 @@ private fun windowPolicy(
     val isUnseen = isCard || (cell != null && rect == null)
     val fieldAlpha = if (isUnseen) 0f else 1f
 
-    layout(width = constraints.maxWidth, height = height) {
+    layout(constraints.maxWidth, height) {
         rest.place(
-            x = 0,
-            y = if (isBlockDrawn) 0 else field.height
+            0,
+            if (isBlockDrawn) 0 else field.height
         )
 
         field.placeWithLayer(
-            x = rect?.left?.roundToInt() ?: 0,
-            y = fieldTop,
-            zIndex = 1f
+            rect?.left?.roundToInt() ?: 0,
+            fieldTop,
+            1f
         ) { alpha = fieldAlpha }
     }
 }
@@ -215,29 +215,29 @@ private fun WindowBlock(
 ) {
     val block = page.items.window.first
 
-    val start = page.items.blocks.start(index = block)
+    val start = page.items.blocks.start(block)
 
     EditorBlock(
-        text = page.buffer.text.substring(
-            startIndex = start,
-            endIndex = underStart - 1
+        page.buffer.text.substring(
+            start,
+            underStart - 1
         ),
-        textStart = start,
-        attachments = attachments,
-        onIntent = onIntent,
-        onClick = { position, drawnHeight, isExtending ->
+        start,
+        attachments,
+        onIntent,
+        { position, drawnHeight, isExtending ->
             page.click(
-                block = block,
-                position = position,
-                drawnHeight = drawnHeight,
-                isExtending = isExtending
+                block,
+                position,
+                drawnHeight,
+                isExtending
             )
         },
-        onCellClick = { row, column, x ->
-            page.clickCell(block = block, row = row, column = column, x = x)
+        { row, column, x ->
+            page.clickCell(block, row, column, x)
         },
-        isDeck = isDeck,
-        marks = marks
+        isDeck,
+        marks
     )
 }
 
@@ -253,7 +253,7 @@ private fun WindowTable(
 ) {
     val block = page.items.window.first
 
-    val text = page.items.textOf(text = page.buffer.text, block = block)
+    val text = page.items.textOf(page.buffer.text, block)
 
     // Under the cell's field every blank line that ends the block keeps its height.
     val blankLines = text.count { it == NEW_LINE_CHAR } - text.trimEnd().count {
@@ -261,35 +261,36 @@ private fun WindowTable(
     }
 
     val lineHeight = with(LocalDensity.current) {
-        MaterialTheme.typography.bodyLarge.lineHeight.toDp()
+        MaterialTheme.typography.bodyLarge.lineHeight
+            .toDp()
     }
 
-    TableMenuArea(onIntent = onIntent) {
+    TableMenuArea(onIntent) {
         EditorTable(
-            text = text.trimEnd(),
-            textStart = table.start,
-            attachments = attachments,
-            onIntent = onIntent,
-            cells = { row, column ->
+            text.trimEnd(),
+            table.start,
+            attachments,
+            onIntent,
+            { row, column ->
                 val isEdited = cell.row == row && cell.column == column
 
-                val press = Modifier.cellPress(isMenuKept = true) { x ->
-                    page.clickCell(block = block, row = row, column = column, x = x)
+                val press = Modifier.cellPress(true) { x ->
+                    page.clickCell(block, row, column, x)
                 }
 
                 if (isEdited) {
                     press.then(
-                        other = place.watch(row = row, column = column)
+                        place.watch(row, column)
                     )
                 } else {
                     press
                 }
             },
-            bar = { TableBar(onIntent = onIntent) }
+            bar = { TableBar(onIntent) }
         )
     }
 
-    Spacer(modifier = Modifier.height(height = lineHeight * blankLines))
+    Spacer(Modifier.height(lineHeight * blankLines))
 }
 
 /**
@@ -302,7 +303,7 @@ private fun KeepInCell(page: EditorPageState) {
         snapshotFlow { page.strayCursor() }
             .filterNotNull()
             .collect {
-                page.buffer.edit { selection = TextRange(index = it) }
+                page.buffer.edit { selection = TextRange(it) }
             }
     }
 }
@@ -325,8 +326,7 @@ private fun ForgetTypedLine(page: EditorPageState) {
     LaunchedEffect(page) {
         snapshotFlow {
             page.typedLine != null && page.writtenAt == null
-        }
-            .filter { it }
+        }.filter { it }
             .collect { page.typedLine = null }
     }
 }
@@ -339,20 +339,20 @@ private fun EditorWindowItemPreview() {
 
     val page = remember(buffer, listState) {
         EditorPageState(
-            buffer = buffer,
-            listState = listState,
-            focusRequester = FocusRequester(),
-            isSource = { false }
+            buffer,
+            listState,
+            FocusRequester(),
+            { false }
         )
     }
 
     NotekeaPreviewThemes {
         EditorWindowItem(
-            page = page,
-            attachments = emptyList(),
-            isSource = false,
-            platformConventions = EditorPreviewData.platformConventions,
-            onIntent = {},
+            page,
+            emptyList(),
+            false,
+            EditorPreviewData.platformConventions,
+            {},
             find = null,
             marks = null,
             isDeck = false

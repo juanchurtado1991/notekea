@@ -7,7 +7,7 @@ package app.notekea.core.notes.domain
  */
 class NoteSections(private val outlineFinder: OutlineFinder) {
     fun of(body: String): List<NoteSection> {
-        val headings = outlineFinder.headings(text = body)
+        val headings = outlineFinder.headings(body)
         val open = ArrayDeque<Pair<Int, String>>()
 
         val paths = headings.map { heading ->
@@ -25,10 +25,9 @@ class NoteSections(private val outlineFinder: OutlineFinder) {
                 val headingPath = if (index == 0) emptyList() else paths[index - 1]
 
                 NoteSection(
-                    headingPath = headingPath,
-                    range = starts[index] until ends[index]
+                    headingPath,
+                    starts[index] until ends[index]
                 )
-            }
-            .filter { section -> body.substring(range = section.range).isNotBlank() }
+            }.filter { section -> body.substring(section.range).isNotBlank() }
     }
 }

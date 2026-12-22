@@ -18,38 +18,38 @@ class SmokeFormattingToolbarTest {
 
     @Test
     fun `1_17-02 headings toggle and resize, bold and italic wrap and unwrap, bold alone inserts text to type over`() {
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         val headings = listOf(1, 1, 2).map { level ->
             steps.atLineOf(
-                line = "Weekend arepas",
-                action = FormatAction.Heading(level = level, placeholder = HEADING)
+                "Weekend arepas",
+                FormatAction.Heading(level, HEADING)
             )
 
-            steps.lineWith(part = "Weekend arepas")
+            steps.lineWith("Weekend arepas")
         }
 
-        steps.select(part = "corn flour", action = BOLD)
+        steps.select("corn flour", BOLD)
 
-        val bold = steps.lineWith(part = "corn flour")
+        val bold = steps.lineWith("corn flour")
 
-        steps.select(part = "corn flour", action = BOLD)
+        steps.select("corn flour", BOLD)
 
         steps.select(
-            part = "fresh",
-            action = FormatAction.Italic(placeholder = "italic text")
+            "fresh",
+            FormatAction.Italic("italic text")
         )
 
         steps.at(
-            index = practice.indexOf(char = '\n'),
-            action = BOLD
+            practice.indexOf('\n'),
+            BOLD
         )
 
         val inserted = steps.selected()
-        steps.type(text = "soft")
+        steps.type("soft")
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 listOf("# Weekend arepas", "Weekend arepas", "## Weekend arepas"),
                 listOf(
                     "Buy **corn flour**",
@@ -61,72 +61,72 @@ class SmokeFormattingToolbarTest {
                     "Plain text to format with the toolbar: nothing below is Markdown yet.**soft**"
                 )
             ),
-            actual = listOf(
+            listOf(
                 headings,
-                listOf(bold, steps.lineWith(part = "corn flour"), steps.lineWith(part = "cheese")),
-                listOf(inserted, steps.lineWith(part = "Plain text"))
+                listOf(bold, steps.lineWith("corn flour"), steps.lineWith("cheese")),
+                listOf(inserted, steps.lineWith("Plain text"))
             )
         )
     }
 
     @Test
     fun `1_17-02 with the cursor in a word, bold makes it bold and takes it off again`() {
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         steps.at(
-            index = steps.text.indexOf(string = "beans") + 2,
-            action = BOLD
+            steps.text.indexOf(string = "beans") + 2,
+            BOLD
         )
 
-        val bold = steps.lineWith(part = "beans")
+        val bold = steps.lineWith("beans")
 
         steps.at(
-            index = steps.text.indexOf(string = "beans") + 2,
-            action = BOLD
+            steps.text.indexOf(string = "beans") + 2,
+            BOLD
         )
 
         assertEquals(
-            expected = "Soak the **beans**" to "Soak the beans",
-            actual = bold to steps.lineWith(part = "beans")
+            "Soak the **beans**" to "Soak the beans",
+            bold to steps.lineWith("beans")
         )
     }
 
     @Test
     fun `1_17-03 the three lines become a checklist, a numbered list, bullets and a checklist again`() {
         val lines = "Buy corn flour\nBuy fresh cheese\nSoak the beans"
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         val results = listOf(
             CHECKLIST,
-            FormatAction.NumberedList(placeholder = ITEM),
+            FormatAction.NumberedList(ITEM),
             BULLETS,
             CHECKLIST
         ).map { action ->
             steps.select(
-                part = steps.text.substring(
-                    range = steps.rangeOfLines(first = "corn flour", last = "beans")
+                steps.text.substring(
+                    steps.rangeOfLines("corn flour", "beans")
                 ),
-                action = action
+                action
             )
 
             steps.text.substring(
-                range = steps.rangeOfLines(first = "corn flour", last = "beans")
+                steps.rangeOfLines("corn flour", "beans")
             )
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- [ ] Buy corn flour\n- [ ] Buy fresh cheese\n- [ ] Soak the beans",
                 "1. Buy corn flour\n2. Buy fresh cheese\n3. Soak the beans",
                 "- Buy corn flour\n- Buy fresh cheese\n- Soak the beans",
                 "- [ ] Buy corn flour\n- [ ] Buy fresh cheese\n- [ ] Soak the beans"
             ),
-            actual = results
+            results
         )
 
         assertEquals(
-            expected = true,
-            actual = practice.contains(other = lines)
+            true,
+            practice.contains(lines)
         )
     }
 
@@ -139,178 +139,176 @@ class SmokeFormattingToolbarTest {
                     it.extension == "md" &&
                     ".obsidian" !in it.path &&
                     ".trash" !in it.path
-            }
-            .map {
+            }.map {
                 RelativePath(
-                    value = it.relativeTo(base = File(PLAYGROUND_SOURCE)).invariantSeparatorsPath
+                    it.relativeTo(File(PLAYGROUND_SOURCE)).invariantSeparatorsPath
                 )
-            }
-            .toList() + RelativePath(value = "Editor/Formatting practice.md")
+            }.toList() + RelativePath("Editor/Formatting practice.md")
 
-        val path = RelativePath(value = "Recipes/Café con leche.md")
+        val path = RelativePath("Recipes/Café con leche.md")
 
         val target = LinkResolver(
             notePaths = notePaths
-        ).wikiTarget(path = path)
+        ).wikiTarget(path)
 
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         steps.select(
-            part = "coffee",
-            action = FormatAction.NoteLink(
-                target = target,
-                path = path,
-                source = RelativePath(value = "Editor/Formatting practice.md")
+            "coffee",
+            FormatAction.NoteLink(
+                target,
+                path,
+                RelativePath("Editor/Formatting practice.md")
             )
         )
 
         assertEquals(
-            expected = "Fry the arepas in a hot pan and serve them with [[Café con leche|coffee]].",
-            actual = steps.lineWith(part = "Fry")
+            "Fry the arepas in a hot pan and serve them with [[Café con leche|coffee]].",
+            steps.lineWith("Fry")
         )
     }
 
     @Test
     fun `1_17-05 a web link takes the selected words, and a vault tag and a new one end the heading line`() {
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         steps.atLineOf(
-            line = "Weekend arepas",
-            action = FormatAction.Heading(level = 2, placeholder = HEADING)
+            "Weekend arepas",
+            FormatAction.Heading(2, HEADING)
         )
 
         steps.select(
-            part = "hot pan",
-            action = FormatAction.WebLink(markdown = "[hot pan](https://example.com)")
+            "hot pan",
+            FormatAction.WebLink("[hot pan](https://example.com)")
         )
 
         steps.at(
-            index = steps.text.indexOf(string = "arepas\n") + "arepas".length,
-            action = steps.tag(name = "recipe")
+            steps.text.indexOf(string = "arepas\n") + "arepas".length,
+            steps.tag("recipe")
         )
 
         steps.at(
-            index = steps.cursor,
-            action = steps.tag(name = "weekend")
+            steps.cursor,
+            steps.tag("weekend")
         )
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "Fry the arepas in a [hot pan](https://example.com) and serve them with coffee.",
                 "## Weekend arepas #recipe #weekend "
             ),
-            actual = listOf(steps.lineWith(part = "Fry"), steps.lineWith(part = "Weekend"))
+            listOf(steps.lineWith("Fry"), steps.lineWith("Weekend"))
         )
     }
 
     @Test
     fun `1_17-06 the reminder becomes a folded warning and a tip is typed at the end`() {
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         steps.select(
-            part = REMINDER,
-            action = callout(type = "warning", title = "Warning", isFolded = true)
+            REMINDER,
+            callout("warning", "Warning", true)
         )
 
         steps.at(
-            index = steps.text.length,
-            action = callout(type = "tip", title = "Tip", isFolded = false)
+            steps.text.length,
+            callout("tip", "Tip", false)
         )
 
         val placeholder = steps.selected()
-        steps.type(text = "Use a cast-iron pan")
+        steps.type("Use a cast-iron pan")
 
         assertEquals(
-            expected = "Write here" to
+            "Write here" to
                 "\n\n> [!warning]- Warning\n> $REMINDER\n\n> [!tip] Tip\n> Use a cast-iron pan\n",
-            actual = placeholder to steps.text.substringAfter(delimiter = "coffee.")
+            placeholder to steps.text.substringAfter("coffee.")
         )
     }
 
     @Test
     fun `1_17-07 a 3 x 2 table, a kotlin code block, a divider and a quote each go on lines of their own`() {
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         steps.at(
-            index = steps.text.length,
-            action = FormatAction.Table(
-                columnNames = listOf("Column 1", "Column 2", "Column 3"),
-                rows = 2,
-                cellText = "Text"
+            steps.text.length,
+            FormatAction.Table(
+                listOf("Column 1", "Column 2", "Column 3"),
+                2,
+                "Text"
             )
         )
 
         val header = steps.selected()
 
         steps.at(
-            index = steps.text.length,
+            steps.text.length,
             // As the dialog of More › Code block puts it in the note.
-            action = FormatAction.Embed(
-                markdown = PieceText.write(
-                    content = PieceContent.Code(language = "kotlin", text = "code")
+            FormatAction.Embed(
+                PieceText.write(
+                    PieceContent.Code("kotlin", "code")
                 )
             )
         )
 
-        steps.at(index = steps.text.length, action = FormatAction.Divider)
+        steps.at(steps.text.length, FormatAction.Divider)
 
         steps.at(
-            index = steps.text.length,
-            action = FormatAction.Quote(placeholder = "Quote")
+            steps.text.length,
+            FormatAction.Quote("Quote")
         )
 
         assertEquals(
-            expected = Pair(
+            Pair(
                 "| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n" +
                     "| Text | Text | Text |\n| Text | Text | Text |\n\n```kotlin\ncode\n```\n\n---\n\n> Quote",
                 "Column 1"
             ),
-            actual = Pair(steps.text.substringAfter(delimiter = "$REMINDER\n\n"), header)
+            Pair(steps.text.substringAfter("$REMINDER\n\n"), header)
         )
     }
 
     @Test
     fun `1_17-10 enter continues and ends a checklist, tab nests, backspace removes a marker, quotes continue`() {
-        val steps = FormattingSteps(text = practice)
+        val steps = FormattingSteps(practice)
 
         steps.select(
-            part = steps.text.substring(
-                range = steps.rangeOfLines(first = "corn flour", last = "beans")
+            steps.text.substring(
+                steps.rangeOfLines("corn flour", "beans")
             ),
-            action = CHECKLIST
+            CHECKLIST
         )
 
-        steps.atEndOf(line = "Soak the beans", key = ListAction.NEW_ITEM)
+        steps.atEndOf("Soak the beans", ListAction.NEW_ITEM)
 
-        steps.type(text = "Buy salt")
-        steps.key(action = ListAction.NEW_ITEM)
+        steps.type("Buy salt")
+        steps.key(ListAction.NEW_ITEM)
         val emptyItem = steps.lineAtCursor()
-        steps.key(action = ListAction.NEW_ITEM)
+        steps.key(ListAction.NEW_ITEM)
         val ended = steps.lineAtCursor()
 
-        steps.atEndOf(line = "Buy fresh cheese", key = ListAction.INDENT)
+        steps.atEndOf("Buy fresh cheese", ListAction.INDENT)
 
-        val nested = steps.lineWith(part = "cheese")
-        steps.key(action = ListAction.OUTDENT)
+        val nested = steps.lineWith("cheese")
+        steps.key(ListAction.OUTDENT)
 
         steps.at(
-            index = steps.text.indexOf(string = "Buy salt"),
-            action = null
+            steps.text.indexOf("Buy salt"),
+            null
         )
 
-        steps.key(action = ListAction.REMOVE_MARKER)
+        steps.key(ListAction.REMOVE_MARKER)
 
-        steps.atEndOf(line = REMINDER, key = null)
+        steps.atEndOf(REMINDER, null)
 
         steps.select(
-            part = REMINDER,
-            action = callout(type = "tip", title = "Tip", isFolded = false)
+            REMINDER,
+            callout("tip", "Tip", false)
         )
 
-        steps.atEndOf(line = REMINDER, key = ListAction.NEW_ITEM)
+        steps.atEndOf(REMINDER, ListAction.NEW_ITEM)
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 "- [ ] ",
                 "",
                 "  - [ ] Buy fresh cheese",
@@ -318,12 +316,12 @@ class SmokeFormattingToolbarTest {
                 "Buy salt",
                 "> "
             ),
-            actual = listOf(
+            listOf(
                 emptyItem,
                 ended,
                 nested,
-                steps.lineWith(part = "cheese"),
-                steps.lineWith(part = "salt"),
+                steps.lineWith("cheese"),
+                steps.lineWith("salt"),
                 steps.lineAtCursor()
             )
         )
@@ -334,10 +332,10 @@ class SmokeFormattingToolbarTest {
         title: String,
         isFolded: Boolean
     ): FormatAction.Callout = FormatAction.Callout(
-        type = type,
-        title = title,
-        placeholder = "Write here",
-        isFolded = isFolded
+        type,
+        title,
+        "Write here",
+        isFolded
     )
 
     companion object {
@@ -346,8 +344,8 @@ class SmokeFormattingToolbarTest {
         private const val PLAYGROUND_SOURCE = "../smoke-data/vaults/Personal Notes"
         private const val REMINDER = "Remember that the pan stays hot for a long time."
         private const val SMOKE_NOTE = "../smoke-data/notes/Formatting practice.md"
-        private val BOLD = FormatAction.Bold(placeholder = "bold text")
-        private val BULLETS = FormatAction.BulletList(placeholder = ITEM)
-        private val CHECKLIST = FormatAction.Checklist(placeholder = "To do")
+        private val BOLD = FormatAction.Bold("bold text")
+        private val BULLETS = FormatAction.BulletList(ITEM)
+        private val CHECKLIST = FormatAction.Checklist("To do")
     }
 }

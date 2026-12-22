@@ -50,7 +50,7 @@ class EditorViewModels(
     val store = FakeNoteContentStore()
     val propertyPreferences = FakePropertyPreferencesStore()
     val operations = FakeNoteFileOperations()
-    val attachmentStore = FakeAttachmentStore(fileOperations = operations)
+    val attachmentStore = FakeAttachmentStore(operations)
     val settings = FakeVaultSettingsReader()
     val picker = FakeAttachmentPicker()
     val clipboard = FakeClipboardReader()
@@ -58,74 +58,74 @@ class EditorViewModels(
     val videos = FakeVideoCompressor()
     val opener = FakeFileOpener()
     val times = FakeNoteTimesReader()
-    private val dispatchers = FakeAppDispatchers(dispatcher = dispatcher, io = io)
+    private val dispatchers = FakeAppDispatchers(dispatcher, io)
 
     fun create(): EditorViewModel = EditorViewModel(
-        vaultPath = VAULT,
-        noteContentStore = store,
-        saveNote = SaveNoteUseCase(noteContentStore = store),
-        observeNoteOnDisk = ObserveNoteOnDiskUseCase(
-            noteScanner = scanner,
-            noteContentStore = store
+        VAULT,
+        store,
+        SaveNoteUseCase(store),
+        ObserveNoteOnDiskUseCase(
+            scanner,
+            store
         ),
-        renameAndUpdateLinks = RenameAndUpdateLinksUseCase(
-            noteScanner = scanner,
-            renameEntry = RenameEntryUseCase(
-                noteFileOperations = operations,
-                validateFileName = ValidateFileNameUseCase()
+        RenameAndUpdateLinksUseCase(
+            scanner,
+            RenameEntryUseCase(
+                operations,
+                ValidateFileNameUseCase()
             ),
-            updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-                planLinkUpdates = PlanLinkUpdatesUseCase(
-                    noteContentStore = store,
-                    linkFinder = JetBrainsMarkdownLinkFinder()
+            UpdateLinksAfterRenameUseCase(
+                PlanLinkUpdatesUseCase(
+                    store,
+                    JetBrainsMarkdownLinkFinder()
                 ),
-                applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store)
+                ApplyLinkUpdatesUseCase(store)
             )
         ),
-        attachmentTools = AttachmentTools(
-            attachmentStore = attachmentStore,
-            vaultSettingsReader = settings,
-            attachFile = AttachFileUseCase(
-                attachmentStore = attachmentStore,
-                vaultSettingsReader = settings,
-                noteFileOperations = operations,
-                localTimeFormatter = FakeLocalTimeFormatter(),
-                clock = FakeClock(currentTime = Instant.parse(input = NOW))
+        AttachmentTools(
+            attachmentStore,
+            settings,
+            AttachFileUseCase(
+                attachmentStore,
+                settings,
+                operations,
+                FakeLocalTimeFormatter(),
+                FakeClock(Instant.parse(NOW))
             ),
-            fileOpener = opener,
-            attachmentPicker = picker,
-            clipboardReader = clipboard,
-            youTubeDetails = youTube,
-            videoCompressor = videos,
-            dispatchers = dispatchers
+            opener,
+            picker,
+            clipboard,
+            youTube,
+            videos,
+            dispatchers
         ),
-        fillTemplate = fillTemplate(),
-        propertyTools = propertyTools(),
+        fillTemplate(),
+        propertyTools(),
         keepUnsavedText = KeepUnsavedTextUseCase(
-            noteFileOperations = operations,
-            noteContentStore = store
+            operations,
+            store
         ),
         noteInfoTools = noteInfoTools(),
         handCards = HandCards(CardFormat::handAdded)
     )
 
     private fun noteInfoTools(): NoteInfoTools = NoteInfoTools(
-        getNoteStats = GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder()),
-        noteTimesReader = times,
-        dispatchers = dispatchers
+        GetNoteStatsUseCase(JetBrainsMarkdownLinkFinder()),
+        times,
+        dispatchers
     )
 
     private fun propertyTools(): PropertyTools = PropertyTools(
-        localCalendar = FakeLocalCalendar(),
-        clock = FakeClock(currentTime = Instant.parse(input = NOW)),
-        preferences = propertyPreferences
+        FakeLocalCalendar(),
+        FakeClock(Instant.parse(NOW)),
+        propertyPreferences
     )
 
     private fun fillTemplate(): FillTemplateUseCase = FillTemplateUseCase(
-        vaultSettingsReader = settings,
-        noteContentStore = store,
-        localCalendar = FakeLocalCalendar(),
-        clock = FakeClock(currentTime = Instant.parse(input = NOW))
+        settings,
+        store,
+        FakeLocalCalendar(),
+        FakeClock(Instant.parse(NOW))
     )
 
     companion object {

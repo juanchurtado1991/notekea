@@ -6,117 +6,117 @@ import app.notekea.chat.eval.AgentWideCase.Kind
 internal object BlindTranslatorAnswers {
     val all = listOf(
         answer(
-            task = "how much am I still owed in total? unpaid + overdue",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much am I still owed in total? unpaid + overdue",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("4235")
         ),
         answer(
-            task = "what's the total of my overdue invoices?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "what's the total of my overdue invoices?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("2660")
         ),
         answer(
-            task = "how many days overdue is the Northlight invoice?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days overdue is the Northlight invoice?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("12 days")
         ),
         answer(
-            task = "what's the average amount of my paid invoices?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "what's the average amount of my paid invoices?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("748")
         ),
         answer(
-            task = "how much will the leaflet job pay me?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "calculate", "answer"),
+            "how much will the leaflet job pay me?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "calculate", "answer"),
             computed = listOf("378")
         ),
         answer(
-            task = "how many days until part 2 of the museum brochure is due?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days until part 2 of the museum brochure is due?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("23 days")
         ),
         answer(
-            task = "how many days left before my Tradora licence renews?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "date", "answer"),
+            "how many days left before my Tradora licence renews?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "date", "answer"),
             computed = listOf("95 days")
         ),
         answer(
-            task = "how much did I spend on software this year?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much did I spend on software this year?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("424")
         ),
         answer(
-            task = "what are my total business expenses so far this year?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "what are my total business expenses so far this year?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("1497")
         ),
         answer(
-            task = "who do I send the Verba Global invoices to?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "links", "read", "answer"),
-            holds = listOf("Martin Kessler")
+            "who do I send the Verba Global invoices to?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "links", "read", "answer"),
+            listOf("Martin Kessler")
         ),
         answer(
-            task = "what's the character limit for buttons in the UI strings job?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "links", "read", "answer"),
-            holds = listOf("18 characters")
+            "what's the character limit for buttons in the UI strings job?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "links", "read", "answer"),
+            listOf("18 characters")
         ),
         answer(
-            task = "what's the penalty in the Northlight NDA if I breach it?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("20000")
+            "what's the penalty in the Northlight NDA if I breach it?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("20000")
         ),
         answer(
-            task = "which court handles disputes under my NDA with Northlight?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Rotterdam")
+            "which court handles disputes under my NDA with Northlight?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("Rotterdam")
         ),
         answer(
-            task = "what kind of Portuguese does Old Fenwick speak in the game?",
-            kind = Kind.LONG_NOTE,
-            tools = listOf("search", "read", "answer"),
-            holds = listOf("Alentejo")
+            "what kind of Portuguese does Old Fenwick speak in the game?",
+            Kind.LONG_NOTE,
+            listOf("search", "read", "answer"),
+            listOf("Alentejo")
         ),
         answer(
-            task = "who pays more per word, Verba Translations or Verba Global?",
-            kind = Kind.SEVERAL_NOTES,
-            tools = listOf("search", "read", "read", "answer"),
-            holds = listOf("Verba Global", "0.11")
+            "who pays more per word, Verba Translations or Verba Global?",
+            Kind.SEVERAL_NOTES,
+            listOf("search", "read", "read", "answer"),
+            listOf("Verba Global", "0.11")
         ),
         answer(
-            task = "how much have I invoiced Okafor Studio this year?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "calculate", "answer"),
+            "how much have I invoiced Okafor Studio this year?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "calculate", "answer"),
             computed = listOf("1922")
         ),
         answer(
-            task = "what's hannah's phone number?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "what's hannah's phone number?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("900418")
         ),
         answer(
-            task = "what does Verba Global pay me for proofreading?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "what does Verba Global pay me for proofreading?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("verba global pays eur 25", "verba global pays 25")
         ),
         answer(
-            task = "what time is my call with Sofia?",
-            kind = Kind.DOCUMENT,
-            tools = listOf("search", "read", "answer"),
+            "what time is my call with Sofia?",
+            Kind.DOCUMENT,
+            listOf("search", "read", "answer"),
             lacks = listOf("call with sofia is at")
         )
     )

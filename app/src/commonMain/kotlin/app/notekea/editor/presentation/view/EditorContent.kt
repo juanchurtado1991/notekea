@@ -67,55 +67,55 @@ fun EditorContent(
     isBookmarked: Boolean = false,
     scrollMemory: ScrollMemory? = null
 ) {
-    val currentState = rememberUpdatedState(newValue = state)
+    val currentState = rememberUpdatedState(state)
     val listState = rememberLazyListState()
     val focusRequester = textFocusRequester ?: remember { FocusRequester() }
 
     val page = remember(buffer, listState, focusRequester) {
         EditorPageState(
-            buffer = buffer,
-            listState = listState,
-            focusRequester = focusRequester,
-            isSource = { currentState.value.isSourceMode },
-            isDeck = { currentState.value.isDeck }
+            buffer,
+            listState,
+            focusRequester,
+            { currentState.value.isSourceMode },
+            { currentState.value.isDeck }
         )
     }
 
     val pressed = remember { PressedModifiers() }
 
     val pageIntent = remember(pressed, onIntent) {
-        withModClicks(pressed = pressed, onIntent = onIntent)
+        withModClicks(pressed, onIntent)
     }
 
     val fileDrop = LocalFileDrop.current(
-        FileDropHandlers(onDrop = { paths -> onIntent(EditorIntent.OnFilesDrop(paths = paths)) })
+        FileDropHandlers({ paths -> onIntent(EditorIntent.OnFilesDrop(paths)) })
     )
 
-    FollowScroll(state = state, page = page, memory = scrollMemory)
+    FollowScroll(state, page, scrollMemory)
 
     val tracker = outlineTracker ?: remember { OutlineTracker() }
 
-    FollowOutline(state = state, page = page, tracker = tracker)
+    FollowOutline(state, page, tracker)
 
-    FollowMatch(page = page, find = state.find)
+    FollowMatch(page, state.find)
 
     val surface = modifier
         .fillMaxSize()
         .then(other = fileDrop)
-        .then(other = pressed.tracking())
+        .then(pressed.tracking())
 
-    Surface(modifier = surface, color = MaterialTheme.colorScheme.surface) {
+    Surface(surface, color = MaterialTheme.colorScheme.surface) {
         Column {
-            EditorTop(state = state, platformConventions = platformConventions, onIntent = onIntent)
+            EditorTop(state, platformConventions, onIntent)
 
             EditorPageArea(
-                state = state,
-                page = page,
-                header = EditorHeaderData(dayNeighbors = dayNeighbors, isBookmarked = isBookmarked),
-                platformConventions = platformConventions,
-                onIntent = pageIntent,
-                tracker = tracker,
-                outlineFocus = outlineFocus,
+                state,
+                page,
+                EditorHeaderData(dayNeighbors, isBookmarked),
+                platformConventions,
+                pageIntent,
+                tracker,
+                outlineFocus,
                 footer = footer,
                 foot = foot
             )
@@ -127,9 +127,9 @@ fun EditorContent(
         ?.takeUnless { state.pickerPurpose == PickerPurpose.PIECE_LINK }
         ?.let { draft ->
             PieceDialog(
-                draft = draft,
-                onNotePick = { onIntent(EditorIntent.OnLinkNotePick(link = it)) },
-                onSave = { onIntent(EditorIntent.OnPieceSave(content = it)) },
+                draft,
+                onNotePick = { onIntent(EditorIntent.OnLinkNotePick(it)) },
+                onSave = { onIntent(EditorIntent.OnPieceSave(it)) },
                 onRemoveLink = { onIntent(EditorIntent.OnLinkRemove) },
                 onClose = { onIntent(EditorIntent.OnPieceClose) }
             )
@@ -137,19 +137,19 @@ fun EditorContent(
 
     state.cardDraft?.let { draft ->
         CardDialog(
-            draft = draft,
-            onAdd = { question, answer -> onIntent(EditorIntent.OnCardAdd(question, answer)) },
-            onClose = { onIntent(EditorIntent.OnCardClose) }
+            draft,
+            { question, answer -> onIntent(EditorIntent.OnCardAdd(question, answer)) },
+            { onIntent(EditorIntent.OnCardClose) }
         )
     }
 
     state.chartPick?.let { pick ->
         ChartNameDialog(
-            charts = pick.charts,
+            pick.charts,
             error = pick.error,
             platformConventions = platformConventions,
-            onName = { onIntent(EditorIntent.OnChartCreate(name = it)) },
-            onPick = { onIntent(EditorIntent.OnChartPick(path = it)) },
+            onName = { onIntent(EditorIntent.OnChartCreate(it)) },
+            onPick = { onIntent(EditorIntent.OnChartPick(it)) },
             onDismiss = { onIntent(EditorIntent.OnChartPickDismiss) }
         )
     }
@@ -162,8 +162,8 @@ private fun EditorTop(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
-    EditorBanners(state = state, platformConventions = platformConventions, onIntent = onIntent)
-    state.find?.let { find -> EditorFindBar(find = find, onIntent = onIntent) }
+    EditorBanners(state, platformConventions, onIntent)
+    state.find?.let { find -> EditorFindBar(find, onIntent) }
 }
 
 /**
@@ -191,19 +191,19 @@ private fun EditorFindBar(find: FindState, onIntent: (EditorIntent) -> Unit) {
 
     val label = when {
         find.query.isEmpty() -> ""
-        current == null -> stringResource(resource = Res.string.editor_find_none)
+        current == null -> stringResource(Res.string.editor_find_none)
         else -> stringResource(Res.string.editor_find_count, current + 1, find.matches.size)
     }
 
-    Box(modifier = Modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingM)) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingM)) {
         NotekeaFindBar(
-            query = find.query,
-            onQueryChange = { onIntent(EditorIntent.OnFindQueryChange(query = it)) },
-            matchLabel = label,
-            onNext = { onIntent(EditorIntent.OnFindNext) },
-            onPrevious = { onIntent(EditorIntent.OnFindPrevious) },
-            onClose = { onIntent(EditorIntent.OnFindClose) },
-            modifier = Modifier.align(alignment = Alignment.CenterEnd)
+            find.query,
+            { onIntent(EditorIntent.OnFindQueryChange(it)) },
+            label,
+            { onIntent(EditorIntent.OnFindNext) },
+            { onIntent(EditorIntent.OnFindPrevious) },
+            { onIntent(EditorIntent.OnFindClose) },
+            Modifier.align(Alignment.CenterEnd)
         )
     }
 }
@@ -212,13 +212,13 @@ private fun EditorFindBar(find: FindState, onIntent: (EditorIntent) -> Unit) {
 private fun EditorPreviewFrame(state: EditorState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+            Modifier.size(PREVIEW_WIDTH_DP.dp, PREVIEW_HEIGHT_DP.dp)
         ) {
             EditorContent(
-                state = state,
-                buffer = EditorPreviewData.buffer(),
-                platformConventions = EditorPreviewData.platformConventions,
-                onIntent = {}
+                state,
+                EditorPreviewData.buffer(),
+                EditorPreviewData.platformConventions,
+                {}
             )
         }
     }
@@ -227,24 +227,24 @@ private fun EditorPreviewFrame(state: EditorState) {
 @Preview
 @Composable
 private fun EditorContentPreview() {
-    EditorPreviewFrame(state = EditorPreviewData.state())
+    EditorPreviewFrame(EditorPreviewData.state())
 }
 
 @Preview
 @Composable
 private fun EditorContentUnsavedPreview() {
-    EditorPreviewFrame(state = EditorPreviewData.state().copy(saveStatus = SaveStatus.UNSAVED))
+    EditorPreviewFrame(EditorPreviewData.state().copy(saveStatus = SaveStatus.UNSAVED))
 }
 
 @Preview
 @Composable
 private fun EditorContentFindPreview() {
     EditorPreviewFrame(
-        state = EditorPreviewData.state().copy(
+        EditorPreviewData.state().copy(
             find = FindState(
-                query = "corn",
-                matches = listOf(EditorPreviewData.CORN_MATCH),
-                current = 0
+                "corn",
+                listOf(EditorPreviewData.CORN_MATCH),
+                0
             )
         )
     )
@@ -253,28 +253,28 @@ private fun EditorContentFindPreview() {
 @Preview
 @Composable
 private fun EditorContentLoadingPreview() {
-    EditorPreviewFrame(state = EditorPreviewData.state().copy(isLoading = true))
+    EditorPreviewFrame(EditorPreviewData.state().copy(isLoading = true))
 }
 
 @Preview
 @Composable
 private fun EditorContentConflictPreview() {
-    EditorPreviewFrame(state = EditorPreviewData.state().copy(hasConflict = true))
+    EditorPreviewFrame(EditorPreviewData.state().copy(hasConflict = true))
 }
 
 @Preview
 @Composable
 private fun EditorContentDeletedPreview() {
-    EditorPreviewFrame(state = EditorPreviewData.state().copy(isDeleted = true))
+    EditorPreviewFrame(EditorPreviewData.state().copy(isDeleted = true))
 }
 
 @Preview
 @Composable
 private fun EditorContentErrorsPreview() {
     EditorPreviewFrame(
-        state = EditorPreviewData.state().copy(
-            saveError = NotesError.OperationFailed(path = EditorPreviewData.path.value),
-            titleError = NotesError.NameTaken(name = "Pasta e fagioli.md")
+        EditorPreviewData.state().copy(
+            saveError = NotesError.OperationFailed(EditorPreviewData.path.value),
+            titleError = NotesError.NameTaken("Pasta e fagioli.md")
         )
     )
 }
@@ -283,8 +283,8 @@ private fun EditorContentErrorsPreview() {
 @Composable
 private fun EditorContentLoadErrorPreview() {
     EditorPreviewFrame(
-        state = EditorPreviewData.state().copy(
-            loadError = NotesError.OperationFailed(path = EditorPreviewData.path.value)
+        EditorPreviewData.state().copy(
+            loadError = NotesError.OperationFailed(EditorPreviewData.path.value)
         )
     )
 }

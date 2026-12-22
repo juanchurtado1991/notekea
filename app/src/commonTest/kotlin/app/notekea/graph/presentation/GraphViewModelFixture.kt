@@ -48,40 +48,39 @@ abstract class GraphViewModelFixture {
     protected val store = FakeNoteContentStore()
     protected val embedder = FakeTextEmbedder()
     protected val index = FakeVectorIndex()
-    protected val chunkNote =
-        ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder()))
+    protected val chunkNote = ChunkNoteUseCase(NoteSections(OutlineFinder()))
     protected val preferences = KeptPreferences()
     protected val viewModel by lazy {
-        val dispatchers = FakeAppDispatchers(dispatcher = dispatcher)
+        val dispatchers = FakeAppDispatchers(dispatcher)
         val finder = JetBrainsMarkdownLinkFinder()
 
         val cache = NoteTextCache(
-            contentStore = store
+            store
         )
 
         GraphViewModel(
-            vaultPath = VAULT,
-            buildNoteGraph = BuildNoteGraphUseCase(cache, finder, dispatchers),
-            findRelatedNotes = FindRelatedNotesUseCase(
-                chunkNote = chunkNote,
-                textEmbedder = embedder,
-                vectorIndex = index,
-                noteContentStore = store,
-                linkFinder = finder
+            VAULT,
+            BuildNoteGraphUseCase(cache, finder, dispatchers),
+            FindRelatedNotesUseCase(
+                chunkNote,
+                embedder,
+                index,
+                store,
+                finder
             ),
-            linkNotes = LinkNotesUseCase(store, ApplyLinkUpdatesUseCase(noteContentStore = store)),
-            applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = store),
-            fuzzyMatcher = FuzzyMatcher(),
-            noteTextCache = cache,
-            markdownLineStripper = MarkdownLineStripper(),
-            preferencesStore = preferences,
-            dispatchers = dispatchers
+            LinkNotesUseCase(store, ApplyLinkUpdatesUseCase(store)),
+            ApplyLinkUpdatesUseCase(store),
+            FuzzyMatcher(),
+            cache,
+            MarkdownLineStripper(),
+            preferences,
+            dispatchers
         )
     }
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(dispatcher = dispatcher)
+        Dispatchers.setMain(dispatcher)
         store.texts[AREPAS] = "Mix the **flour**. See [[Menu]]."
         store.texts[MENU] = "Back to [[Arepas]] and [[Tasks]]."
         store.texts[TASKS] = "Buy flour."
@@ -96,20 +95,20 @@ abstract class GraphViewModelFixture {
     protected suspend fun indexed(paths: List<RelativePath>) {
         paths.forEach { path ->
             val chunks = chunkNote(
-                note = path,
-                text = store.texts.getValue(key = path)
+                path,
+                store.texts.getValue(path)
             )
 
-            val embedded = embedChunks(embedder, title = path.nameWithoutExtension, chunks = chunks)
+            val embedded = embedChunks(embedder, path.nameWithoutExtension, chunks)
 
             val vectors = (embedded as Outcome.Success).value.map { (_, vector) -> vector }
 
-            index.put(vaultPath = VAULT, note = path, chunks = chunks, vectors = vectors)
+            index.put(VAULT, path, chunks, vectors)
         }
     }
 
     protected fun TestScope.send(intent: GraphIntent) {
-        viewModel.onIntent(intent = intent)
+        viewModel.onIntent(intent)
         advanceUntilIdle()
         runCurrent()
     }
@@ -117,17 +116,17 @@ abstract class GraphViewModelFixture {
     protected fun runGraphTest(
         prepare: () -> Unit = {},
         body: suspend TestScope.() -> Unit
-    ) = runTest(context = dispatcher) {
+    ) = runTest(dispatcher) {
         try {
             prepare()
 
             send(
                 GraphIntent.OnNotesChange(
-                    notes = listOf(AREPAS, MENU, TASKS, LONE).map { entry(path = it.value) }
+                    listOf(AREPAS, MENU, TASKS, LONE).map { entry(it.value) }
                 )
             )
 
-            send(GraphIntent.OnShownChange(isShown = true))
+            send(GraphIntent.OnShownChange(true))
             body()
         } finally {
             viewModel.viewModelScope.cancel()
@@ -145,11 +144,10 @@ abstract class GraphViewModelFixture {
     }
 
     protected companion object {
-        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
-        val MENU = RelativePath(value = "Recipes/Menu.md")
-        val TASKS = RelativePath(value = "Guides/Tasks.md")
-        val LONE = RelativePath(value = "Lone.md")
-        const val SAME_MEANING =
-            "Corn flour and water and salt make a soft dough for the griddle every single morning."
+        val AREPAS = RelativePath("Recipes/Arepas.md")
+        val MENU = RelativePath("Recipes/Menu.md")
+        val TASKS = RelativePath("Guides/Tasks.md")
+        val LONE = RelativePath("Lone.md")
+        const val SAME_MEANING = "Corn flour and water and salt make a soft dough for the griddle every single morning."
     }
 }

@@ -9,8 +9,8 @@ import kotlin.test.assertEquals
 /** A person's first use, 2026-12-04: asked "crea una carpeta", the E4B named the folder after a color theme. */
 class FolderNameTest {
     private fun folder(name: String) = PlannedStep(
-        kind = ActionKind.CREATE_FOLDER,
-        fields = mapOf(ActionField.FOLDER to name)
+        ActionKind.CREATE_FOLDER,
+        mapOf(ActionField.FOLDER to name)
     )
 
     @Test
@@ -21,12 +21,12 @@ class FolderNameTest {
             "crea una carpeta Clientes" to "Clientes",
             "crea una carpeta\\n\\nAsked back: ¿Qué nombre?\\nThe person answers: sky" to "sky"
         ).map { (task, name) ->
-            ChangeMisuse.folderUnnamed(task = task, step = folder(name = name)) != null
+            ChangeMisuse.folderUnnamed(task = task, step = folder(name)) != null
         }
 
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = held
+            listOf(true, true, false, false),
+            held
         )
     }
 
@@ -39,12 +39,12 @@ class FolderNameTest {
             Triple("Start a new note called Art", "Art", "Art"),
             Triple("in my Artwork folder, write a note called Art", "Artwork", "Art")
         ).map { (task, folder, title) ->
-            ChangeMisuse.isPlaceWritten(value = folder, title = title, task = task)
+            ChangeMisuse.isPlaceWritten(folder, title = title, task = task)
         }
 
         assertEquals(
-            expected = listOf(false, true, false, true),
-            actual = written
+            listOf(false, true, false, true),
+            written
         )
     }
 }

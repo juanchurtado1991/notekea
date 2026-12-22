@@ -42,7 +42,7 @@ private const val PREVIEW_REMOVE = "Remove"
 private const val PREVIEW_SHORTCUT = "Ctrl+O"
 private const val DISABLED_ALPHA = 0.38f
 private const val SHORTCUT_HINT_ALPHA = 0.72f
-private val BUTTON_PADDING = PaddingValues(horizontal = NotekeaDimensions.SpacingM, vertical = 0.dp)
+private val BUTTON_PADDING = PaddingValues(NotekeaDimensions.SpacingM, 0.dp)
 
 /**
  * A text button in the four Notekea weights, as macOS's push button (5A): 24 dp tall, the secondary one white with a
@@ -59,24 +59,24 @@ fun NotekeaButton(
     shortcutHint: String? = null
 ) {
     val label: @Composable RowScope.() -> Unit = {
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
-        shortcutHint?.let { ShortcutHint(text = it) }
+        Text(text, style = MaterialTheme.typography.labelLarge)
+        shortcutHint?.let { ShortcutHint(it) }
     }
 
     // Read from the focus modifier, not from interactions: a dialog may focus the button before it collects them.
-    var isFocused by remember { mutableStateOf(value = false) }
+    var isFocused by remember { mutableStateOf(false) }
 
     // Material's 48 dp touch target is for phones: a pointer needs none around the 24 dp button.
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
         StyledButton(
-            style = style,
-            onClick = onClick,
-            modifier = modifier
+            style,
+            onClick,
+            modifier
                 .heightIn(min = NotekeaDimensions.PushButtonHeight)
                 .onFocusChanged { isFocused = it.isFocused },
-            enabled = enabled,
-            border = borderOf(style = style, enabled = enabled, isFocused = isFocused),
-            label = label
+            enabled,
+            borderOf(style, enabled, isFocused),
+            label
         )
     }
 }
@@ -90,20 +90,19 @@ private fun StyledButton(
     border: BorderStroke?,
     label: @Composable RowScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(size = NotekeaDimensions.PushButtonRadius)
+    val shape = RoundedCornerShape(NotekeaDimensions.PushButtonRadius)
 
     // The hand while it can be pressed, the arrow once disabled.
-    val pointed =
-        modifier.pointerHoverIcon(icon = if (enabled) PointerIcon.Hand else PointerIcon.Default)
+    val pointed = modifier.pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
 
     when (style) {
         NotekeaButtonStyle.DESTRUCTIVE, NotekeaButtonStyle.PRIMARY -> {
             Button(
-                onClick = onClick,
-                modifier = pointed,
-                enabled = enabled,
-                shape = shape,
-                colors = filledColors(style = style),
+                onClick,
+                pointed,
+                enabled,
+                shape,
+                filledColors(style),
                 border = border,
                 contentPadding = BUTTON_PADDING
             ) { label() }
@@ -111,13 +110,13 @@ private fun StyledButton(
 
         NotekeaButtonStyle.SECONDARY -> {
             OutlinedButton(
-                onClick = onClick,
-                modifier = pointed,
-                enabled = enabled,
-                shape = shape,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
+                onClick,
+                pointed,
+                enabled,
+                shape,
+                ButtonDefaults.outlinedButtonColors(
+                    MaterialTheme.colorScheme.surface,
+                    MaterialTheme.colorScheme.onSurface
                 ),
                 border = border,
                 contentPadding = BUTTON_PADDING
@@ -126,10 +125,10 @@ private fun StyledButton(
 
         NotekeaButtonStyle.TEXT -> {
             TextButton(
-                onClick = onClick,
-                modifier = pointed,
-                enabled = enabled,
-                shape = shape,
+                onClick,
+                pointed,
+                enabled,
+                shape,
                 border = border,
                 contentPadding = BUTTON_PADDING
             ) { label() }
@@ -139,15 +138,14 @@ private fun StyledButton(
 
 /** The error colors for a destructive button, the primary ones otherwise. */
 @Composable
-private fun filledColors(style: NotekeaButtonStyle): ButtonColors =
-    if (style == NotekeaButtonStyle.DESTRUCTIVE) {
-        ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error,
-            contentColor = MaterialTheme.colorScheme.onError
-        )
-    } else {
-        ButtonDefaults.buttonColors()
-    }
+private fun filledColors(style: NotekeaButtonStyle): ButtonColors = if (style == NotekeaButtonStyle.DESTRUCTIVE) {
+    ButtonDefaults.buttonColors(
+        MaterialTheme.colorScheme.error,
+        MaterialTheme.colorScheme.onError
+    )
+} else {
+    ButtonDefaults.buttonColors()
+}
 
 /**
  * Keyboard focus is drawn as the button's own border (2 dp, on its shape, no gap): primary, or the text color on
@@ -161,18 +159,17 @@ private fun borderOf(
 ): BorderStroke? {
     val isFilled = style == NotekeaButtonStyle.PRIMARY || style == NotekeaButtonStyle.DESTRUCTIVE
 
-    val focusColor =
-        if (isFilled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
+    val focusColor = if (isFilled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
 
     return when {
         isFocused -> {
-            BorderStroke(width = NotekeaDimensions.FocusRingWidth, color = focusColor)
+            BorderStroke(NotekeaDimensions.FocusRingWidth, focusColor)
         }
 
         style == NotekeaButtonStyle.SECONDARY -> {
             val outline = MaterialTheme.colorScheme.outline
-            val color = if (enabled) outline else outline.copy(alpha = DISABLED_ALPHA)
-            BorderStroke(width = NotekeaDimensions.BorderWidth, color = color)
+            val color = if (enabled) outline else outline.copy(DISABLED_ALPHA)
+            BorderStroke(NotekeaDimensions.BorderWidth, color)
         }
 
         else -> {
@@ -183,12 +180,12 @@ private fun borderOf(
 
 @Composable
 private fun ShortcutHint(text: String) {
-    Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
+    Spacer(Modifier.width(NotekeaDimensions.SpacingS))
 
     Text(
-        text = text,
+        text,
         style = MaterialTheme.typography.labelMedium,
-        color = LocalContentColor.current.copy(alpha = SHORTCUT_HINT_ALPHA)
+        color = LocalContentColor.current.copy(SHORTCUT_HINT_ALPHA)
     )
 }
 
@@ -196,20 +193,20 @@ private fun ShortcutHint(text: String) {
 @Composable
 private fun NotekeaButtonPreview() {
     NotekeaPreviewThemes {
-        Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-            NotekeaButton(text = PREVIEW_OPEN, onClick = {}, shortcutHint = PREVIEW_SHORTCUT)
+        Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
+            NotekeaButton(PREVIEW_OPEN, {}, shortcutHint = PREVIEW_SHORTCUT)
 
-            NotekeaButton(text = PREVIEW_CANCEL, onClick = {}, style = NotekeaButtonStyle.SECONDARY)
+            NotekeaButton(PREVIEW_CANCEL, {}, style = NotekeaButtonStyle.SECONDARY)
 
             NotekeaButton(
-                text = PREVIEW_DELETE,
-                onClick = {},
+                PREVIEW_DELETE,
+                {},
                 style = NotekeaButtonStyle.DESTRUCTIVE
             )
 
-            NotekeaButton(text = PREVIEW_REMOVE, onClick = {}, style = NotekeaButtonStyle.TEXT)
+            NotekeaButton(PREVIEW_REMOVE, {}, style = NotekeaButtonStyle.TEXT)
 
-            NotekeaButton(text = PREVIEW_DISABLED, onClick = {}, enabled = false)
+            NotekeaButton(PREVIEW_DISABLED, {}, enabled = false)
         }
     }
 }

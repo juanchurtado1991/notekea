@@ -24,10 +24,10 @@ class DroppedChangesTest {
     private val engine = FakeLlmEngine()
 
     private val runTurn = loopTurn(
-        engine = engine,
-        cache = NoteTextCache(contentStore = FakeNoteContentStore()),
-        toolsets = Toolsets(
-            byKind = mapOf(
+        engine,
+        NoteTextCache(FakeNoteContentStore()),
+        Toolsets(
+            mapOf(
                 WorkKind.ORGANIZE to listOf(ChangeTools.setProperty, ProposeTool(), AnswerTool())
             )
         )
@@ -35,38 +35,36 @@ class DroppedChangesTest {
 
     @Test
     fun `a turn that answers after a change ends with the change on the card`() = runTest {
-        val calls = ArrayDeque(elements = listOf(SET, ANSWER, ANSWER))
+        val calls = ArrayDeque(listOf(SET, ANSWER, ANSWER))
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: ANSWER
+                asked.startsWith("You say how a request") -> """{"work":"organize","skill":"none"}"""
+                asked.startsWith(CALLS) -> calls.removeFirstOrNull() ?: ANSWER
                 else -> "Done."
             }
         }
 
         val last = runTurn(
-            task = "set the status of Sapiens to read",
-            vaultPath = VAULT,
-            notes = listOf(entry(path = "Books/Sapiens.md")),
-            context = ActionContext(today = "2026-12-09", notes = listOf("Books/Sapiens")),
-            openNote = null
-        )
-            .toList()
+            "set the status of Sapiens to read",
+            VAULT,
+            listOf(entry("Books/Sapiens.md")),
+            ActionContext("2026-12-09", notes = listOf("Books/Sapiens")),
+            null
+        ).toList()
             .last()
 
         assertEquals(
-            expected = listOf(true, 1),
-            actual = listOf(last is AgentStep.Proposed, (last as? AgentStep.Proposed)?.steps?.size)
+            listOf(true, 1),
+            listOf(last is AgentStep.Proposed, (last as? AgentStep.Proposed)?.steps?.size)
         )
     }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
-        const val SET =
-            """{"tool":"set_property","notes":["Books/Sapiens"],"property":"status","value":"read"}"""
+        const val SET = """{"tool":"set_property","notes":["Books/Sapiens"],"property":"status","value":"read"}"""
         const val ANSWER = """{"tool":"answer","text":"The status of Sapiens is now read."}"""
     }
 }

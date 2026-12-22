@@ -27,14 +27,14 @@ class SettingsViewModels(
         /** Settings' view models from Koin, Files' and Chat memory's for the vault at [vaultPath]. */
         @Composable
         fun fromKoin(vaultPath: String?): SettingsViewModels = SettingsViewModels(
-            appearance = koinViewModel(),
-            preferences = koinViewModel(),
-            files = koinViewModel(key = "FilesSettings:$vaultPath") { parametersOf(vaultPath) },
-            memory = koinViewModel(key = "MemorySettings:$vaultPath") { parametersOf(vaultPath) },
-            suggestions = koinViewModel(),
-            properties = koinViewModel(),
-            about = koinViewModel(),
-            help = koinViewModel()
+            koinViewModel(),
+            koinViewModel(),
+            koinViewModel(key = "FilesSettings:$vaultPath") { parametersOf(vaultPath) },
+            koinViewModel(key = "MemorySettings:$vaultPath") { parametersOf(vaultPath) },
+            koinViewModel(),
+            koinViewModel(),
+            koinViewModel(),
+            koinViewModel()
         )
     }
 }

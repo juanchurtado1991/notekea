@@ -28,25 +28,25 @@ private const val VISIBLE_RECENTS = 5
 @Composable
 internal fun RecentVaultsSection(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
+        Modifier.fillMaxWidth(),
+        Arrangement.spacedBy(NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = stringResource(resource = Res.string.welcome_recent_title),
-            modifier = Modifier.padding(horizontal = NotekeaDimensions.SpacingXs),
+            stringResource(Res.string.welcome_recent_title),
+            Modifier.padding(horizontal = NotekeaDimensions.SpacingXs),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         val scrollState = rememberScrollState()
 
-        NotekeaCard(modifier = Modifier.fillMaxWidth()) {
+        NotekeaCard(Modifier.fillMaxWidth()) {
             NotekeaScrollArea(
-                state = scrollState,
-                modifier = Modifier.heightIn(max = (VISIBLE_RECENTS * RECENT_ROW_HEIGHT_DP).dp)
+                scrollState,
+                Modifier.heightIn(max = (VISIBLE_RECENTS * RECENT_ROW_HEIGHT_DP).dp)
             ) {
-                Column(modifier = Modifier.verticalScroll(state = scrollState)) {
-                    RecentRows(state = state, onIntent = onIntent)
+                Column(Modifier.verticalScroll(scrollState)) {
+                    RecentRows(state, onIntent)
                 }
             }
         }
@@ -61,12 +61,12 @@ private fun RecentRows(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
 
         key(path) {
             RecentVaultRow(
-                recentVault = recentVault,
-                platformConventions = state.platformConventions,
-                onOpen = { onIntent(WelcomeIntent.OnRecentVaultClick(path = path)) },
-                onLocate = { onIntent(WelcomeIntent.OnLocateVaultClick(missingPath = path)) },
-                onRemove = { onIntent(WelcomeIntent.OnRemoveRecentVaultClick(path = path)) },
-                enabled = !state.isBusy
+                recentVault,
+                state.platformConventions,
+                { onIntent(WelcomeIntent.OnRecentVaultClick(path)) },
+                { onIntent(WelcomeIntent.OnLocateVaultClick(path)) },
+                { onIntent(WelcomeIntent.OnRemoveRecentVaultClick(path)) },
+                !state.isBusy
             )
         }
     }
@@ -77,7 +77,7 @@ private fun RecentRows(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
 private fun RecentVaultsSectionPreview() {
     NotekeaPreviewThemes {
         RecentVaultsSection(
-            state = WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults)
+            WelcomePreviewData.state().copy(recentVaults = WelcomePreviewData.recentVaults)
         ) {
         }
     }

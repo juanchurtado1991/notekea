@@ -14,35 +14,34 @@ class SyncVaultImporterTest {
     private val asked = mutableListOf<String>()
 
     private val importer = SyncVaultImporter(
-        vaultSyncs = { vaultPath ->
+        { vaultPath ->
             asked += vaultPath
             sync
         }
     )
 
     private suspend fun import(url: String = URL) = importer.import(
-        vaultPath = VAULT,
-        remoteUrl = url,
-        token = TOKEN
+        VAULT,
+        url,
+        TOKEN
     )
 
     @Test
-    fun `the folder is connected to the repository with its token, as Settings connects one`() =
-        runTest {
-            assertEquals(
-                expected = listOf<Any>(Outcome.Success(value = Unit), listOf(VAULT), listOf("connect $URL $TOKEN")),
-                actual = listOf<Any>(import(), asked, sync.calls)
-            )
-        }
+    fun `the folder is connected to the repository with its token, as Settings connects one`() = runTest {
+        assertEquals(
+            listOf<Any>(Outcome.Success(Unit), listOf(VAULT), listOf("connect $URL $TOKEN")),
+            listOf<Any>(import(), asked, sync.calls)
+        )
+    }
 
     @Test
     fun `what is no address of a repository is never asked of Git`() = runTest {
         assertEquals(
-            expected = listOf<Any>(
-                Outcome.Failure(error = VaultError.RepositoryBadAddress),
+            listOf<Any>(
+                Outcome.Failure(VaultError.RepositoryBadAddress),
                 emptyList<String>()
             ),
-            actual = listOf<Any>(import(url = "github.com/ana/notes"), sync.calls)
+            listOf<Any>(import("github.com/ana/notes"), sync.calls)
         )
     }
 
@@ -52,20 +51,20 @@ class SyncVaultImporterTest {
             SyncError.AuthFailed,
             SyncError.Offline,
             SyncError.BadAddress,
-            SyncError.Failed(message = "not a repository")
+            SyncError.Failed("not a repository")
         ).map { error ->
             sync.connectFailure = error
             (import() as Outcome.Failure).error
         }
 
         assertEquals(
-            expected = listOf(
+            listOf(
                 VaultError.RepositoryRefused,
                 VaultError.RepositoryOffline,
                 VaultError.RepositoryBadAddress,
-                VaultError.RepositoryFailed(message = "not a repository")
+                VaultError.RepositoryFailed("not a repository")
             ),
-            actual = problems
+            problems
         )
     }
 

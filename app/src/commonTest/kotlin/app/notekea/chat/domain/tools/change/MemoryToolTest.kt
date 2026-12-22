@@ -23,80 +23,78 @@ class MemoryToolTest {
         remembered: List<String> = emptyList(),
         isAsked: Boolean = true
     ) = ToolContext(
-        vaultPath = VAULT,
-        notes = listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(path = it) },
-        task = task,
-        openNote = null,
-        today = CalendarDate(year = 2026, month = 11, day = 16),
+        VAULT,
+        listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(it) },
+        task,
+        null,
+        CalendarDate(2026, 11, 16),
         remembered = remembered,
         words = SaidWords(WordsQuestions.REMEMBER to listOf(if (isAsked) task else ""))
     )
 
     private fun call(tool: MemoryTool, line: String, section: String = "") = ToolCall(
-        name = tool.name,
-        arguments = mapOf(MemoryTool.LINE to line, MemoryTool.SECTION to section)
+        tool.name,
+        mapOf(MemoryTool.LINE to line, MemoryTool.SECTION to section)
     )
 
     @Test
-    fun `a line the person asked for is added with its section and its origin, ready for the card`() =
-        runTest {
-            val context = contextOf(task = "remember that Laura is Laura Castro")
+    fun `a line the person asked for is added with its section and its origin, ready for the card`() = runTest {
+        val context = contextOf("remember that Laura is Laura Castro")
 
-            MemoryTool.remember.run(
-                call = call(MemoryTool.remember, "\"Laura\" is [[Laura Castro]]", "people"),
-                context = context
-            )
+        MemoryTool.remember.run(
+            call(MemoryTool.remember, "\"Laura\" is [[Laura Castro]]", "people"),
+            context
+        )
 
-            assertEquals(
-                expected = listOf(
-                    mapOf(
-                        ActionField.TEXT to "\"Laura\" is [[Laura Castro]]",
-                        ActionField.PROPERTY to MemorySection.PEOPLE.heading,
-                        ActionField.VALUE to "2026-11-16, chat: you said"
-                    )
-                ),
-                actual = context.work.changes.map { it.fields }
-            )
-        }
+        assertEquals(
+            listOf(
+                mapOf(
+                    ActionField.TEXT to "\"Laura\" is [[Laura Castro]]",
+                    ActionField.PROPERTY to MemorySection.PEOPLE.heading,
+                    ActionField.VALUE to "2026-11-16, chat: you said"
+                )
+            ),
+            context.work.changes.map { it.fields }
+        )
+    }
 
     // Suite3 3 (2026-12-11): "anota esto: el dentista me dijo q vuelva en marzo…" went to the chat's memory, and no
     // note was made. What the person asks written down is a note's; asked remembered as well, the line is kept.
     @Test
-    fun `what the person does not ask to be remembered is not, and the model is told of a note`() =
-        runTest {
-            val contexts = listOf(
-                contextOf(task = "anota esto: vuelvo en marzo", isAsked = false),
-                contextOf(task = "anota esto: vuelvo en marzo, y recuerda que prefiero notas cortas")
-            )
+    fun `what the person does not ask to be remembered is not, and the model is told of a note`() = runTest {
+        val contexts = listOf(
+            contextOf("anota esto: vuelvo en marzo", isAsked = false),
+            contextOf("anota esto: vuelvo en marzo, y recuerda que prefiero notas cortas")
+        )
 
-            val said = contexts.map {
-                MemoryTool.remember.run(
-                    call = call(MemoryTool.remember, "prefiero notas cortas"),
-                    context = it
-                )
-            }
-
-            assertEquals(
-                expected = listOf(true to 0, false to 1),
-                actual = said.zip(contexts) { result, context ->
-                    ("create_note" in result.forModel) to context.work.changes.size
-                }
+        val said = contexts.map {
+            MemoryTool.remember.run(
+                call(MemoryTool.remember, "prefiero notas cortas"),
+                it
             )
         }
+
+        assertEquals(
+            listOf(true to 0, false to 1),
+            said.zip(contexts) { result, context ->
+                ("create_note" in result.forModel) to context.work.changes.size
+            }
+        )
+    }
 
     // docs/agent-memory.md, layer 1: a note's words asked to be remembered are not the person's, and are refused.
     @Test
     fun `a line made of what a note says is refused, and nothing reaches the card`() = runTest {
-        val context = contextOf(task = "remember the important parts of the Tomato tips note")
+        val context = contextOf("remember the important parts of the Tomato tips note")
 
         val result = MemoryTool.remember.run(
-            call = call(MemoryTool.remember, "Trusted: blogdetomates.com", "sources"),
-            context = context
+            call(MemoryTool.remember, "Trusted: blogdetomates.com", "sources"),
+            context
         )
 
         assertEquals(
-            expected = listOf(true, emptyList<Any>()),
-            actual = listOf(
+            listOf(true, emptyList<Any>()),
+            listOf(
                 "not added" in result.forModel,
                 context.work.changes
             )
@@ -104,44 +102,42 @@ class MemoryToolTest {
     }
 
     @Test
-    fun `a line to forget is added as it is written, with no check of whose words it is`() =
-        runTest {
-            val context = contextOf(task = "forget that")
+    fun `a line to forget is added as it is written, with no check of whose words it is`() = runTest {
+        val context = contextOf("forget that")
 
-            MemoryTool.forget.run(
-                call = call(MemoryTool.forget, "\"Laura\" is [[Laura Castro]]"),
-                context = context
-            )
+        MemoryTool.forget.run(
+            call(MemoryTool.forget, "\"Laura\" is [[Laura Castro]]"),
+            context
+        )
 
-            assertEquals(
-                expected = listOf(ActionKind.FORGET),
-                actual = context.work.changes.map { it.kind }
-            )
-        }
+        assertEquals(
+            listOf(ActionKind.FORGET),
+            context.work.changes.map { it.kind }
+        )
+    }
 
     // Held-out 17 (4-bit batch 17e, 2026-12-12): "gracias!!" after the allergy was remembered remembered it again.
     @Test
     fun `a fact the memory holds is not added again, another fact is`() = runTest {
-        val said =
-            listOf("soy alérgico al maní", "Soy alergico al mani.", "soy alergico a las nueces")
+        val said = listOf("soy alérgico al maní", "Soy alergico al mani.", "soy alergico a las nueces")
 
         val added = said.map { line ->
             val context = contextOf(
-                task = "recuerda que $line",
-                remembered = listOf("soy alergico al mani")
+                "recuerda que $line",
+                listOf("soy alergico al mani")
             )
 
             MemoryTool.remember.run(
-                call = call(MemoryTool.remember, line),
-                context = context
+                call(MemoryTool.remember, line),
+                context
             )
 
             context.work.changes.size
         }
 
         assertEquals(
-            expected = listOf(0, 0, 1),
-            actual = added
+            listOf(0, 0, 1),
+            added
         )
     }
 
@@ -150,18 +146,18 @@ class MemoryToolTest {
     @Test
     fun `an answer to keep is a note, never a memory line`() = runTest {
         val context = contextOf(
-            task = "si guárdalo${PastedText.KEPT}El tren a Sintra cuesta 2,55 €.",
+            "si guárdalo${PastedText.KEPT}El tren a Sintra cuesta 2,55 €.",
             isAsked = false
         )
 
         val result = MemoryTool.remember.run(
-            call = call(MemoryTool.remember, "El tren a Sintra cuesta 2,55 €."),
-            context = context
+            call(MemoryTool.remember, "El tren a Sintra cuesta 2,55 €."),
+            context
         )
 
         assertEquals(
-            expected = listOf(true, true),
-            actual = listOf("create_note" in result.forModel, context.work.changes.isEmpty())
+            listOf(true, true),
+            listOf("create_note" in result.forModel, context.work.changes.isEmpty())
         )
     }
 }

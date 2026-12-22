@@ -18,7 +18,7 @@ class WaylandClipboardReader(
 ) : ClipboardReader {
     override fun image(): Outcome<ByteArray?, NotesError> {
         waylandImage()?.let {
-            return Outcome.Success(value = it)
+            return Outcome.Success(it)
         }
 
         val image = primary.image()
@@ -26,7 +26,7 @@ class WaylandClipboardReader(
 
         return if (isMissing) {
             Outcome.Failure(
-                error = NotesError.ClipboardToolMissing(tool = TOOL)
+                NotesError.ClipboardToolMissing(TOOL)
             )
         } else {
             image
@@ -43,12 +43,12 @@ class WaylandClipboardReader(
             .orEmpty()
 
         val type = types.firstOrNull { it == PNG_TYPE }
-            ?: types.firstOrNull { it.startsWith(prefix = IMAGE_TYPE_PREFIX) }
+            ?: types.firstOrNull { it.startsWith(IMAGE_TYPE_PREFIX) }
             ?: return null
 
         val bytes = readCommand(PASTE + type)?.takeIf { it.isNotEmpty() } ?: return null
 
-        return if (type == PNG_TYPE) bytes else png(bytes = bytes)
+        return if (type == PNG_TYPE) bytes else png(bytes)
     }
 
     /** The image in [bytes] encoded as PNG, or null when Java cannot read its format. */

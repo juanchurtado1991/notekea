@@ -25,34 +25,32 @@ class FfmpegVideoCompressorTest {
 
     @Test
     fun `a copy that never fits is deleted, and the compression says it failed`() = whereShellRuns {
-        val compressor = compressorWith(script = TOO_BIG)
+        val compressor = compressorWith(TOO_BIG)
 
         val steps = runBlocking {
             compressor
                 .compress(
-                    source = source.toString(),
-                    maxBytes = MAX_BYTES
-                )
-                .toList()
+                    source.toString(),
+                    MAX_BYTES
+                ).toList()
         }
 
         assertEquals(
-            expected = listOf<Any>(true, emptyList<Path>()),
-            actual = listOf(steps.last() is CompressStep.Failed, copiesLeft())
+            listOf<Any>(true, emptyList<Path>()),
+            listOf(steps.last() is CompressStep.Failed, copiesLeft())
         )
     }
 
     @Test
     fun `a cancelled compression stops FFmpeg and leaves no copy`() = whereShellRuns {
-        val compressor = compressorWith(script = SLOW_THEN_WRITES)
+        val compressor = compressorWith(SLOW_THEN_WRITES)
 
         runBlocking {
             compressor
                 .compress(
                     source = source.toString(),
                     maxBytes = MAX_BYTES
-                )
-                .first {
+                ).first {
                     it is CompressStep.Compressing
                 }
         }
@@ -60,7 +58,7 @@ class FfmpegVideoCompressorTest {
         // The stand-in writes a second line, then its copy a second later: left running, the copy would appear.
         Thread.sleep(LATER_MILLIS)
 
-        assertEquals(expected = emptyList(), actual = copiesLeft())
+        assertEquals(emptyList(), copiesLeft())
     }
 
     private fun whereShellRuns(test: () -> Unit) {
@@ -74,17 +72,17 @@ class FfmpegVideoCompressorTest {
         val program = installed.resolve(PROGRAM)
 
         Files.writeString(program, script)
-        assertTrue(actual = program.toFile().setExecutable(true))
+        assertTrue(program.toFile().setExecutable(true))
         Files.writeString(installed.resolve(INSTALLED_MARK), "stand-in")
 
         return FfmpegVideoCompressor(
-            installer = FfmpegInstaller(
-                client = FfmpegInstaller.client(),
-                folder = tools,
-                tool = FfmpegTool(folder = "stand-in", sha256 = "", size = 0, program = PROGRAM)
+            FfmpegInstaller(
+                FfmpegInstaller.client(),
+                tools,
+                FfmpegTool("stand-in", "", 0, PROGRAM)
             ),
-            workFolder = work,
-            dispatchers = FakeAppDispatchers(dispatcher = Dispatchers.IO)
+            work,
+            FakeAppDispatchers(Dispatchers.IO)
         )
     }
 

@@ -21,44 +21,44 @@ class ObsidianVaultSettingsReaderTest {
 
     @Test
     fun `a settings file that is not JSON falls back to the default`() = runTest(
-        context = testDispatcher
+        testDispatcher
     ) {
-        disk.createDirectories(dir = FOLDER)
+        disk.createDirectories(FOLDER)
 
-        disk.write(file = FOLDER / "app.json") { writeUtf8(string = "{ not json") }
+        disk.write(FOLDER / "app.json") { writeUtf8("{ not json") }
 
         assertEquals(
-            expected = null,
-            actual = reader(disk).attachmentFolderPath(vaultPath = VAULT)
+            null,
+            reader(disk).attachmentFolderPath(VAULT)
         )
     }
 
     @Test
-    fun `a disk that fails falls back to the default`() = runTest(context = testDispatcher) {
-        val failing = failing(exception = IOException("disk"))
+    fun `a disk that fails falls back to the default`() = runTest(testDispatcher) {
+        val failing = failing(IOException("disk"))
 
         assertEquals(
-            expected = null,
-            actual = reader(failing).attachmentFolderPath(vaultPath = VAULT)
+            null,
+            reader(failing).attachmentFolderPath(VAULT)
         )
     }
 
     @Test
-    fun `a bug is not taken for an unreadable file`() = runTest(context = testDispatcher) {
-        val buggy = failing(exception = IllegalStateException("a bug"))
+    fun `a bug is not taken for an unreadable file`() = runTest(testDispatcher) {
+        val buggy = failing(IllegalStateException("a bug"))
 
         assertFailsWith<IllegalStateException> {
-            reader(buggy).attachmentFolderPath(vaultPath = VAULT)
+            reader(buggy).attachmentFolderPath(VAULT)
         }
     }
 
     private fun reader(fileSystem: FileSystem) = ObsidianVaultSettingsReader(
-        fileSystem = fileSystem,
-        dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
+        fileSystem,
+        FakeAppDispatchers(testDispatcher)
     )
 
     private fun failing(exception: Exception): FileSystem = object : ForwardingFileSystem(
-        delegate = disk
+        disk
     ) {
         override fun metadataOrNull(path: Path): FileMetadata? = throw exception
     }

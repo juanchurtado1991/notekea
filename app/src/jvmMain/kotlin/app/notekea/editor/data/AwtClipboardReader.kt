@@ -27,24 +27,25 @@ class AwtClipboardReader(selectionTimeout: Duration? = null) : ClipboardReader {
     }
 
     override fun image(): Outcome<ByteArray?, NotesError> {
-        val clipboard = clipboard() ?: return Outcome.Success(value = null)
-        if (!isAvailable(flavor = DataFlavor.imageFlavor)) return Outcome.Success(value = null)
+        val clipboard = clipboard() ?: return Outcome.Success(null)
+        if (!isAvailable(DataFlavor.imageFlavor)) return Outcome.Success(null)
 
         val image = try {
             clipboard.getData(DataFlavor.imageFlavor) as? Image
         } catch (_: IOException) {
-            return Outcome.Failure(error = NotesError.ClipboardImageUnreadable)
+            return Outcome.Failure(NotesError.ClipboardImageUnreadable)
         } catch (_: UnsupportedFlavorException) {
             null
         } catch (_: IllegalStateException) {
             null
-        } ?: return Outcome.Success(value = null)
+        } ?: return Outcome.Success(null)
 
-        return Outcome.Success(value = png(image = image))
+        return Outcome.Success(png(image))
     }
 
     override fun text(): String? = try {
-        clipboard()?.takeIf { isAvailable(flavor = DataFlavor.stringFlavor) }
+        clipboard()
+            ?.takeIf { isAvailable(DataFlavor.stringFlavor) }
             ?.getData(DataFlavor.stringFlavor) as? String
     } catch (_: IOException) {
         null

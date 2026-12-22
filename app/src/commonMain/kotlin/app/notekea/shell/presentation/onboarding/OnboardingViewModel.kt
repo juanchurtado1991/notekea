@@ -12,23 +12,23 @@ import kotlinx.coroutines.flow.first
  */
 class OnboardingViewModel(
     private val store: AppPreferencesStore
-) : BaseViewModel<OnboardingState, OnboardingIntent, Nothing>(initialState = OnboardingState()) {
+) : BaseViewModel<OnboardingState, OnboardingIntent, Nothing>(OnboardingState()) {
 
     init {
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val hasSeen = store.observe().first().hasSeenWelcome
-            reduce { it.copy(isShown = !hasSeen) }
+            reduce { it.copy(!hasSeen) }
         }
     }
 
     override fun handleIntent(intent: OnboardingIntent) {
         when (intent) {
             OnboardingIntent.OnContinue -> {
-                move(by = 1)
+                move(1)
             }
 
             OnboardingIntent.OnBack -> {
-                move(by = -1)
+                move(-1)
             }
 
             OnboardingIntent.OnWait -> {
@@ -60,11 +60,11 @@ class OnboardingViewModel(
     }
 
     private fun finish() {
-        reduce { it.copy(isShown = false) }
+        reduce { it.copy(false) }
 
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        launchLogged(FAILED_MESSAGE, Severity.Warn) {
             val saved = store.observe().first()
-            store.save(preferences = saved.copy(hasSeenWelcome = true))
+            store.save(saved.copy(hasSeenWelcome = true))
         }
     }
 
