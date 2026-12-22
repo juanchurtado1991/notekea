@@ -34,14 +34,25 @@ class DocumentAwareContentStore(
         path: RelativePath
     ): String? = readText(vaultPath, path).valueOrNull()
 
+    override suspend fun replace(
+        vaultPath: String,
+        path: RelativePath,
+        expected: String,
+        content: String
+    ): Outcome<Unit, NotesError> = ofNote(path) { notes.replace(vaultPath, path, expected, content) }
+
     override suspend fun write(
         vaultPath: String,
         path: RelativePath,
         content: String
+    ): Outcome<Unit, NotesError> = ofNote(path) { notes.write(vaultPath, path, content) }
+
+    private suspend fun ofNote(
+        path: RelativePath,
+        write: suspend () -> Outcome<Unit, NotesError>
     ): Outcome<Unit, NotesError> {
         val isDocument = DocumentFormat.of(path = path) != null
         val refused = NotesError.OperationFailed(path.value)
-        if (isDocument) return Outcome.Failure(refused)
-        return notes.write(vaultPath, path, content)
+        return if (isDocument) Outcome.Failure(refused) else write()
     }
 }

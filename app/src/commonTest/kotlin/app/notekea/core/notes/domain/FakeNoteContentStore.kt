@@ -43,6 +43,22 @@ class FakeNoteContentStore : NoteContentStore {
         path: RelativePath
     ): String? = readText(vaultPath, path).valueOrNull()
 
+    override suspend fun replace(
+        vaultPath: String,
+        path: RelativePath,
+        expected: String,
+        content: String
+    ): Outcome<Unit, NotesError> = when (val held = readText(vaultPath, path)) {
+        is Outcome.Failure -> {
+            held
+        }
+
+        is Outcome.Success -> {
+            val changed = NotesError.ChangedOnDisk(path.value)
+            if (held.value == expected) write(vaultPath, path, content) else Outcome.Failure(changed)
+        }
+    }
+
     override suspend fun write(
         vaultPath: String,
         path: RelativePath,

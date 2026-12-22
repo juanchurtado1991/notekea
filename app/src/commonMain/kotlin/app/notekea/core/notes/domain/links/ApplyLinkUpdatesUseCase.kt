@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain.links
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NotesError
 
 /**
  * Writes planned rewrites only if each note's text is still exactly what they were planned from; a note edited
@@ -27,20 +28,17 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
         vaultPath: String,
         rewrite: NoteRewrite
     ): Outcome<NoteRewrite, RewriteProblem> {
-        val now = noteContentStore.read(vaultPath, rewrite.path)
-
-        if (now != rewrite.original) return Outcome.Failure(RewriteProblem.Changed)
-
-        val written = noteContentStore.write(
+        val written = noteContentStore.replace(
             vaultPath,
             rewrite.path,
+            rewrite.original,
             rewrite.updated
         )
 
-        return if (written is Outcome.Success) {
-            Outcome.Success(rewrite)
-        } else {
-            Outcome.Failure(RewriteProblem.NotWritten)
+        return when (written.errorOrNull()) {
+            null -> Outcome.Success(rewrite)
+            is NotesError.OperationFailed -> Outcome.Failure(RewriteProblem.NotWritten)
+            else -> Outcome.Failure(RewriteProblem.Changed)
         }
     }
 }
