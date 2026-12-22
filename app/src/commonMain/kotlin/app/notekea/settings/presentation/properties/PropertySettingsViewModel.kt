@@ -6,6 +6,8 @@ import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Settings → Properties: which properties new notes start with and at what value, the statuses offered, and the custom
@@ -16,6 +18,9 @@ class PropertySettingsViewModel(
 ) : BaseViewModel<PropertyPreferences, PropertySettingsIntent, Nothing>(
         PropertyPreferences()
     ) {
+    // Changes are saved in turn, so a flush that gets its own knows the ones before it are on the disk.
+    private val saves = Mutex()
+
     init {
         launchLogged(READ_FAILED) {
             store.observe().collect { preferences ->
@@ -100,6 +105,12 @@ class PropertySettingsViewModel(
             is PropertySettingsIntent.OnCustomStart -> {
                 saveCustom(intent.name) { it.copy(start = intent.text.trim()) }
             }
+
+            is PropertySettingsIntent.OnFlushRequest -> {
+                launchLogged(SAVE_FAILED) {
+                    saves.withLock { intent.done.complete(Unit) }
+                }
+            }
         }
     }
 
@@ -124,7 +135,9 @@ class PropertySettingsViewModel(
     }
 
     private fun save(change: (PropertyPreferences) -> PropertyPreferences) {
-        launchLogged(SAVE_FAILED) { store.update(change) }
+        launchLogged(SAVE_FAILED) {
+            saves.withLock { store.update(change) }
+        }
     }
 
     private companion object {

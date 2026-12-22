@@ -100,7 +100,8 @@ internal class EditorProperties(
         val status = intent.status.trim()
         if (status.isEmpty()) return
 
-        host.launch {
+        // In turn with the note's saves, which the window waits for as it closes.
+        saving.runSave {
             propertyPreferences.update { chosen ->
                 if (status in chosen.statuses) {
                     chosen
