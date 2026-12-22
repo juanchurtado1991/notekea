@@ -18,12 +18,12 @@ class TurnTaskTest {
         .answered("¿Con qué título?", "Ideas")
 
     @Test
-    fun `each shape of a task reads as the model was measured with`() {
+    fun `each shape of a task reads as the model was measured with, a web search without the person's texts`() {
         val tasks = listOf(
             TurnTask("Resume", "Texto"),
             TurnTask("ok save that", kept = "Dune [1]\n\n[1] [[Dune]]"),
             TurnTask("qué es Ghost", pages = listOf("https://ghost.dev/", "https://github.com/ghost")),
-            TurnTask("cual es la capital de australia").searched(),
+            TurnTask("cual es la capital de australia", "Contrato de Ana", "Dune [1]").searched(),
             TurnTask("open the budget").answered("Which budget?", "Work/Budget 2026"),
             long,
             TurnTask("a", "b").answered("c", "d").goingOn("e")

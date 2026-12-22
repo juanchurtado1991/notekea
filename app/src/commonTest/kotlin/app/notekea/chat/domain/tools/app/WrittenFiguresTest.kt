@@ -98,6 +98,24 @@ class WrittenFiguresTest {
         )
     }
 
+    // "total" is in one line too, and its sum alone hid the one asked for.
+    @Test
+    fun `every word of the task that picks lines tells their sum, not the first one alone`() {
+        val counted = WrittenFigures.of(
+            "spent",
+            "Japan journal",
+            listOf("Japan journal" to "$journal\n\n## The end\nTotal spent: 35,800 yen."),
+            "how much did I spend in total in Kyoto?"
+        )
+
+        assertEquals(
+            listOf(true, true),
+            listOf("write \"total\" add up to 35800,", "write \"kyoto\" add up to 19600,").map {
+                it in counted.orEmpty()
+            }
+        )
+    }
+
     // The code review of 2026-12-01: "1,234.56" was dropped, and 10.1 and 20.2 added up to 30.299999999999997.
     @Test
     fun `a figure with thousands and decimals is read, and a sum is written as a person writes it`() {

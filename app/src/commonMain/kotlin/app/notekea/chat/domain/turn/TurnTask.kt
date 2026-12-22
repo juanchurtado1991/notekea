@@ -64,8 +64,8 @@ data class TurnTask(
 
     fun answered(question: String, answer: String): TurnTask = with(TaskPart.Answered(question, answer))
 
-    /** The web searched for this task, as its offer asks. */
-    fun searched(): TurnTask = copy(said = "$SEARCH$said", choice = TaskChoice.Web)
+    /** The web searched for what was asked, without the file sent or the answer kept: what is the person's stays here. */
+    fun searched(): TurnTask = copy(said = "$SEARCH$said", file = null, kept = null, choice = TaskChoice.Web)
 
     private val answeredAt: Int
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
