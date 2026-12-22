@@ -3,6 +3,7 @@ package app.notekea.chat.domain.actions
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.RenameEntryUseCase
 
 /**
  * A planned step checked against the vault: its [notes], found by their names, the fields as written ([line] a line or
@@ -51,6 +52,14 @@ data class ActionStep(
 
             kind in ActionKind.ONE_NEW_NOTE -> listOf(NoteFileName.pathIn(title, newNoteFolder))
 
+            else -> emptyList()
+        }
+
+    /** Where a move or a rename takes each entry it acts on, by where it was; none for any other step. */
+    val moves: List<Pair<RelativePath, RelativePath>>
+        get() = when (kind) {
+            ActionKind.MOVE -> target?.let { into -> entries.map { it to into.child(it.name) } }.orEmpty()
+            ActionKind.RENAME -> listOfNotNull(renamed?.let { it to RenameEntryUseCase.targetOf(it, title.orEmpty()) })
             else -> emptyList()
         }
 

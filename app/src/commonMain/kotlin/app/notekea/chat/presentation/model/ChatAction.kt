@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.DonePlan
 import app.notekea.chat.domain.actions.FoundNotes
+import app.notekea.chat.domain.actions.PlanPaths
 
 /**
  * What the chat did or proposes for a request that is not a question: the tables it [found], the steps [shown] at once,
@@ -24,8 +25,11 @@ data class ChatAction(
      */
     val isOver: Boolean get() = shown.isNotEmpty()
 
+    /** [steps] as they are with those [left] out: a change of a note no longer moved finds it where it is. */
+    val current: List<ActionStep> get() = if (left.isEmpty()) steps else PlanPaths.of(steps, left)
+
     /** The steps Do it makes: those still checked. */
-    val chosen: List<ActionStep> get() = steps.filterIndexed { index, _ ->
+    val chosen: List<ActionStep> get() = current.filterIndexed { index, _ ->
         index !in left
     }
 
@@ -35,10 +39,13 @@ data class ChatAction(
      */
     fun toggled(index: Int): ChatAction {
         val isLeaving = index !in left
+        val makers = PlanPaths.makersOf(steps)
 
         val along = generateSequence(setOf(index)) { found ->
-            val more = steps.indices.filter { step ->
-                found.any { if (isLeaving) isFor(step, it) else isFor(it, step) }
+            val more = if (isLeaving) {
+                steps.indices.filter { step -> makers[step].any { it in found } }
+            } else {
+                found.flatMap { makers[it] }
             }
 
             (found + more).takeIf { it.size > found.size }
@@ -46,7 +53,4 @@ data class ChatAction(
 
         return copy(left = if (isLeaving) left + along else left - along)
     }
-
-    // Whether the step at [index] needs a note the one at [maker] makes.
-    private fun isFor(index: Int, maker: Int): Boolean = steps[index].needed.any { it in steps[maker].made }
 }

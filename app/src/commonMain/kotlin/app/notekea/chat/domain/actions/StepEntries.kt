@@ -1,6 +1,5 @@
-package app.notekea.shell.data.chat
+package app.notekea.chat.domain.actions
 
-import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.core.notes.domain.RelativePath
 
 /** What a move or a trash step acts on: its folder, or else its notes. */

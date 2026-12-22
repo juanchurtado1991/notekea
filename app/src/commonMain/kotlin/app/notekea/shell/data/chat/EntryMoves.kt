@@ -2,6 +2,8 @@ package app.notekea.shell.data.chat
 
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.entries
+import app.notekea.chat.domain.actions.renamed
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
