@@ -1,6 +1,5 @@
 package app.notekea.charts.presentation
 
-import androidx.lifecycle.ViewModelStore
 import app.notekea.charts.data.GhostChartCodec
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
@@ -17,8 +16,7 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.presentation.ViewModelTestBase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
@@ -46,12 +44,9 @@ class ChartsViewModelTest : ViewModelTestBase() {
             FindLinkersUseCase(
                 NoteTextCache(store),
                 JetBrainsMarkdownLinkFinder()
-            ),
-            closing
+            )
         )
     }
-
-    private var closing: CoroutineScope = CoroutineScope(Dispatchers.Unconfined)
 
     @Test
     fun `new chart asks a name, refuses one taken or none, and opens the chart named, made in the charts folder`() =
@@ -154,19 +149,114 @@ class ChartsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the edits not saved yet are saved when the window closes`() = runTest(testDispatcher) {
-        closing = this
+    fun `the window closing waits for the edits not saved yet`() = runTest(testDispatcher) {
+        store.suspendsLikeDisk = true
         onDisk(FLOW)
         show(setOf(FLOW), false)
         edited(FLOW)
-        ViewModelStore().apply { put("charts", viewModel) }.clear()
+        val saved = flushed()
+
+        assertEquals(listOf<Any?>(true, 1), listOf(saved, chartIn(FLOW)?.nodes?.size))
+    }
+
+    // The save's failure went unread: the edit was taken for saved, and the next change in the vault put the old file
+    // over it.
+    @Test
+    fun `an edit the disk refuses is said and kept, closed or not, until it can be written`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            store.refused += FLOW
+            edited(FLOW)
+            advanceUntilIdle()
+            val error = viewModel.state.value.saveError
+
+            viewModel.onIntent(ChartsIntent.OnFilesChange(listOf(FLOW)))
+            advanceUntilIdle()
+            show(emptySet(), false)
+            show(setOf(FLOW), false)
+            val kept = drawnIn(FLOW)
+            val isFlushed = flushed()
+
+            store.refused -= FLOW
+            show(emptySet(), false)
+
+            assertEquals(
+                listOf<Any?>(NotesError.OperationFailed(FLOW.value), 1, false, 1, null, null),
+                listOf(
+                    error,
+                    kept,
+                    isFlushed,
+                    chartIn(FLOW)?.nodes?.size,
+                    viewModel.state.value.saveError,
+                    drawnIn(FLOW)
+                )
+            )
+        }
+
+    // The rename went on, and the edit was left waiting for a path the chart no longer had.
+    @Test
+    fun `a rename waits for the edit the disk refuses, and says so`() = runTest(testDispatcher) {
+        onDisk(FLOW)
+        show(setOf(FLOW), false)
+        store.refused += FLOW
+        edited(FLOW)
+        viewModel.onIntent(ChartsIntent.OnRenameRequest(FLOW))
+        viewModel.onIntent(ChartsIntent.OnRenameNamed("Sales"))
         advanceUntilIdle()
+        val state = viewModel.state.value
 
         assertEquals(
-            1,
-            chartIn(FLOW)?.nodes?.size
+            listOf<Any?>(FLOW, NotesError.OperationFailed(FLOW.value)),
+            listOf(state.renaming, state.nameError)
         )
     }
+
+    // Both wrote without reading the result: an empty chart file stayed, and nothing was said.
+    @Test
+    fun `a new chart and a copy the disk refuses are said, and leave no empty file`() = runTest(testDispatcher) {
+        onDisk(FLOW)
+        val created = RelativePath("charts/Sales.canvas")
+        val copy = RelativePath("Flows/Orders copy.canvas")
+        store.refused += listOf(created, copy)
+
+        viewModel.onIntent(ChartsIntent.OnCreate)
+        viewModel.onIntent(ChartsIntent.OnCreateNamed("Sales"))
+        viewModel.onIntent(ChartsIntent.OnDuplicate(FLOW, "copy"))
+        advanceUntilIdle()
+        val state = viewModel.state.value
+
+        assertEquals(
+            listOf<Any?>(true, NotesError.OperationFailed(created.value), NotesError.OperationFailed(copy.value)),
+            listOf(state.isNaming, state.nameError, state.saveError)
+        )
+
+        assertEquals(emptySet(), files.existing intersect setOf(created, copy))
+    }
+
+    // Every chart a note ever showed was kept and read again for as long as the vault was open.
+    @Test
+    fun `a chart is kept while a tab or a note shows it, and a deleted one is no longer drawn`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            repeat(2) { embed(FLOW, true) }
+            show(emptySet(), false)
+            embed(FLOW, false)
+            val byOneNote = drawnIn(FLOW)
+            embed(FLOW, false)
+            val byNone = drawnIn(FLOW)
+
+            embed(FLOW, true)
+            store.texts -= FLOW
+            viewModel.onIntent(ChartsIntent.OnFilesChange(emptyList()))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(0, null, null),
+                listOf(byOneNote, byNone, drawnIn(FLOW))
+            )
+        }
 
     // A chart the chat drew again while open was saved over at the next edit with the old drawing (review of
     // 2026-12-08): an open chart with nothing waiting to be saved shows its file again; one edited keeps its edit.
@@ -194,11 +284,9 @@ class ChartsViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(changed)
             advanceTimeBy(1)
 
-            val open = viewModel.state.value.open
-
             assertEquals(
                 listOf(2, 1),
-                listOf(open[FLOW]?.nodes?.size, open[GONE]?.nodes?.size)
+                listOf(drawnIn(FLOW), drawnIn(GONE))
             )
         }
 
@@ -291,6 +379,21 @@ class ChartsViewModelTest : ViewModelTestBase() {
             listOf(1, 1),
             listOf(savedWhenRenamed, chartIn(copy)?.nodes?.size)
         )
+    }
+
+    private suspend fun flushed(): Boolean {
+        val done = CompletableDeferred<Boolean>()
+        viewModel.onIntent(ChartsIntent.OnFlushRequest(done))
+        return done.await()
+    }
+
+    private fun drawnIn(path: RelativePath): Int? = viewModel.state.value.drawn[path]
+        ?.nodes
+        ?.size
+
+    private fun TestScope.embed(path: RelativePath, isShown: Boolean) {
+        viewModel.onIntent(ChartsIntent.OnEmbedShown(path, isShown))
+        advanceUntilIdle()
     }
 
     private fun TestScope.refusalOf(name: String): NotesError? {
