@@ -1,5 +1,6 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
@@ -13,7 +14,6 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 internal object UnderHeadings {
     // CommonMark's: a heading indented four spaces or a tab is code.
     private const val MOST_INDENT = 3
-    private val LINE_END = Regex("\\r?\\n")
 
     /**
      * [added] after [before]: each top part whose heading [before] has goes at that section's end, the rest by [atEnd]
@@ -64,7 +64,7 @@ internal object UnderHeadings {
 
         if (body.isEmpty()) return null
 
-        val end = if ("\r\n" in before) "\r\n" else "\n"
+        val end = LineEnds.of(before)
         val lines = before.split(end)
         val isCode = codeOf(lines)
         val levels = levelsOf(lines)
@@ -87,9 +87,7 @@ internal object UnderHeadings {
         val sectionText = section.joinToString(end)
 
         // In the note's own line ending: a section of one line holds none for [atEnd] to take.
-        val written = atEnd(sectionText, body.joinToString("\n"))
-            .trimEnd()
-            .replace(LINE_END, end)
+        val written = LineEnds.withEnds(atEnd(sectionText, body.joinToString("\n")).trimEnd(), end)
 
         val rest = lines.subList(next, lines.size)
 

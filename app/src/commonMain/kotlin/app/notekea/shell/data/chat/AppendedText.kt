@@ -1,5 +1,6 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
@@ -11,8 +12,6 @@ import app.notekea.core.domain.markdown.TableRow
  * [UnderHeadings] says.
  */
 internal object AppendedText {
-    private val LINE_END = Regex("\\r?\\n")
-
     fun of(before: String, added: String): String = UnderHeadings.placed(
         before,
         added,
@@ -22,9 +21,9 @@ internal object AppendedText {
     // [added] after [before]'s last line.
     private fun atEnd(before: String, added: String): String {
         // A line feed alone in a CRLF note left its tasks unable to be ticked.
-        val end = if ("\r\n" in before) "\r\n" else "\n"
+        val end = LineEnds.of(before)
 
-        val text = added.trim().replace(LINE_END, end)
+        val text = LineEnds.withEnds(added.trim(), end)
 
         if (before.isBlank()) return text + end
 

@@ -24,6 +24,8 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
+import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
+import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.query.data.GhostQueryJsonReader
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryYaml
@@ -42,8 +44,8 @@ import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlin.time.Instant
 
 /**
- * The chat's runner on fakes of the vault, as [VaultActionRunnerTest] builds it, for the tests of its fixes; with
- * [hasDefaults], new notes start with the app's default properties.
+ * The chat's runner on fakes of the vault, its clock at 2026-11-10; with [hasDefaults], new notes start with the app's
+ * default properties.
  */
 class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val store = FakeNoteContentStore()
@@ -100,15 +102,14 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
                 SetPropertyUseCase(store, apply)
             ),
             NoteTextCache(store),
-            JetBrainsMarkdownLinkFinder(),
+            FakeNoteScanner(),
+            settings,
             calendar,
-            clock
+            clock,
+            JetBrainsMarkdownLinkFinder()
         ),
         appearance,
-        NewNoteDefaults(
-            localCalendar = calendar,
-            clock = clock
-        ).takeIf { hasDefaults },
+        if (hasDefaults) NewNoteDefaults(calendar, clock) else noDefaults(),
         changes
     )
 
@@ -128,5 +129,12 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
 
     companion object {
         const val VAULT = "/vault"
+
+        /** New notes with no property of their own. */
+        fun noDefaults(): NewNoteDefaults = NewNoteDefaults(
+            FakeLocalCalendar(),
+            FakeClock(Instant.fromEpochMilliseconds(0)),
+            FakePropertyPreferencesStore(PropertyPreferences(emptySet()))
+        )
     }
 }

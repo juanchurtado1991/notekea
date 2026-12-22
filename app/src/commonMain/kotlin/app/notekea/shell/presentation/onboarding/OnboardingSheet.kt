@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaLogo
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -299,11 +300,7 @@ private fun Feature(icon: ImageVector, title: String, text: String) {
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Text(
-                text,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            NotekeaMutedText(text)
         }
     }
 }

@@ -10,14 +10,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.clips.domain.UpdateStep
 import app.notekea.clips.presentation.ClipDialog
+import app.notekea.clips.presentation.ClipDialogState
 import app.notekea.clips.presentation.ClipEffect
 import app.notekea.clips.presentation.ClipIntent
-import app.notekea.clips.presentation.ClipState
 import app.notekea.clips.presentation.ClipUpdateDialog
+import app.notekea.clips.presentation.ClipUpdateState
 import app.notekea.clips.presentation.ClipViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
-import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NoteLooks
@@ -25,11 +25,9 @@ import app.notekea.core.presentation.platform.LocalChatAsker
 import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.platform.LocalWebSourceUpdater
 import app.notekea.core.presentation.platform.LocalWindowWebSources
-import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.search.presentation.index.SearchIndexViewModel
 import app.notekea.shell.presentation.tabs.FollowSuggestions
 import app.notekea.shell.presentation.tabs.openGraphAround
-import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
@@ -42,10 +40,9 @@ internal fun FollowAssistants(
     clip: ClipViewModel,
     state: VaultTreeState,
     viewModels: WorkspaceViewModels,
-    editors: PaneEditors,
     searchIndex: SearchIndexViewModel
 ) {
-    FollowChat(chat, state, viewModels, editors, searchIndex)
+    FollowChat(chat, state, viewModels, searchIndex)
 
     FollowChatVaultChanges(state.vaultPath, viewModels)
 
@@ -58,7 +55,6 @@ internal fun FollowAssistants(
     ClipsOf(
         clip,
         viewModels.workspace,
-        state.platformConventions.dialogButtonOrder,
         viewModels::noteRewritten
     )
 }
@@ -69,11 +65,12 @@ internal fun FollowAssistants(
 private fun ReportWebSources(clip: ClipViewModel) {
     val sources = LocalWindowWebSources.current
     val state by clip.state.collectAsState()
+    val update = state.update
 
-    LaunchedEffect(state.daysSinceUpdate, state.update, state.hasUpdateFailed) {
-        sources.daysSinceUpdate = state.daysSinceUpdate
-        sources.isUpdating = state.update is UpdateStep.Reading
-        sources.hasFailed = state.hasUpdateFailed
+    LaunchedEffect(update) {
+        sources.daysSinceUpdate = update.daysSinceLast
+        sources.isUpdating = update.step is UpdateStep.Reading
+        sources.hasFailed = update.hasFailed
     }
 
     DisposableEffect(clip) {
@@ -113,7 +110,6 @@ private fun ReportLoaded(vaultPath: String, isLoading: Boolean) {
 internal fun ClipsOf(
     clip: ClipViewModel,
     workspace: WorkspaceViewModel,
-    buttonOrder: DialogButtonOrder,
     onRewritten: (RelativePath, String) -> Unit = { _, _ -> }
 ) {
     val state by clip.state.collectAsState()
@@ -134,9 +130,9 @@ internal fun ClipsOf(
         }
     }
 
-    ClipDialog(state, buttonOrder, clip::onIntent)
+    ClipDialog(state.dialog, clip::onIntent)
 
-    ClipUpdateDialog(state, clip::onIntent)
+    ClipUpdateDialog(state.update, clip::onIntent)
 }
 
 /**
@@ -168,7 +164,7 @@ internal fun WithVaultLocals(
 @Composable
 private fun WithVaultLocalsPreview() {
     NotekeaPreviewThemes {
-        ClipUpdateDialog(ClipState(isUpdateShown = true), {})
+        ClipUpdateDialog(ClipUpdateState(isShown = true), {})
     }
 }
 
@@ -177,8 +173,7 @@ private fun WithVaultLocalsPreview() {
 private fun ClipsOfPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            ClipState(true),
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            ClipDialogState(true),
             {}
         )
     }
@@ -189,8 +184,7 @@ private fun ClipsOfPreview() {
 private fun FollowAssistantsPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            ClipState(true, "https://example.com/sleep"),
-            DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            ClipDialogState(true, "https://example.com/sleep"),
             {}
         )
     }

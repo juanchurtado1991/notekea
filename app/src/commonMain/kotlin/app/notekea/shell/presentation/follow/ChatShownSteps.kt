@@ -11,12 +11,17 @@ import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeIntent
+import co.touchlab.kermit.Logger
+
+private const val LOG_TAG = "ChatShownSteps"
+private const val UNKNOWN_PANEL_MESSAGE = "The chat named a panel the window does not have"
 
 /**
  * Does in the window what a chat step only shows, as the person would: open a note or today's, search, show a panel or
  * a tool, split, close the other tabs, or show the note as written.
  */
-internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors: PaneEditors) {
+internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels) {
+    val editors = viewModels.editors
     val workspace = viewModels.workspace
 
     when (step.kind) {
@@ -41,11 +46,7 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors
         }
 
         ActionKind.SHOW_PANEL -> {
-            showPanel(
-                step.panel.orEmpty().lowercase(),
-                viewModels,
-                editors
-            )
+            showPanel(editors, viewModels.tree::onIntent, { openGraph(viewModels) }, step.panel)
         }
 
         ActionKind.SPLIT_PANE -> {
@@ -75,38 +76,23 @@ internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors
     }
 }
 
-private fun showPanel(panel: String, viewModels: WorkspaceViewModels, editors: PaneEditors) {
-    val workspace = viewModels.workspace
+/** Shows the panel the chat [named]; a name of none is logged, as nothing shows for it. */
+internal fun showPanel(
+    editors: PaneEditors,
+    onTree: (VaultTreeIntent) -> Unit,
+    onGraph: () -> Unit,
+    named: String?
+) {
+    val workspace = editors.workspace
 
-    when (panel) {
-        "files", "bookmarks" -> {
-            viewModels.tree.onIntent(VaultTreeIntent.OnSidebarToggle)
-        }
-
-        "outline" -> {
-            workspace.onIntent(WorkspaceIntent.OnOutlineFocusRequest)
-        }
-
-        "chat" -> {
-            workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
-        }
-
-        "graph" -> {
-            openGraph(viewModels)
-        }
-
-        "tasks" -> {
-            workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.TASKS))
-        }
-
-        "query" -> {
-            workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.QUERY))
-        }
-
-        "related", "backlinks" -> {
-            editors.revealActiveFoot()
-        }
-
-        else -> {}
+    when (ShownPanel.named(named)) {
+        ShownPanel.FILES, ShownPanel.BOOKMARKS -> onTree(VaultTreeIntent.OnSidebarShow)
+        ShownPanel.OUTLINE -> workspace.onIntent(WorkspaceIntent.OnOutlineFocusRequest)
+        ShownPanel.CHAT -> workspace.onIntent(WorkspaceIntent.OnChatFocusRequest)
+        ShownPanel.GRAPH -> onGraph()
+        ShownPanel.TASKS -> workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.TASKS))
+        ShownPanel.QUERY -> workspace.onIntent(WorkspaceIntent.OnOpen(Workspace.QUERY))
+        ShownPanel.RELATED, ShownPanel.BACKLINKS -> editors.revealActiveFoot()
+        null -> Logger.withTag(LOG_TAG).w { UNKNOWN_PANEL_MESSAGE }
     }
 }

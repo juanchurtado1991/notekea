@@ -19,7 +19,6 @@ import app.notekea.query.presentation.model.QueryNotice
 import app.notekea.query.presentation.viewmodel.QueryViewModel
 import app.notekea.search.presentation.index.SearchIndexViewModel
 import app.notekea.shell.domain.Workspace
-import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 
