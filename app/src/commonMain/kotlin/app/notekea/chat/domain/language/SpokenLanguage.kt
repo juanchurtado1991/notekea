@@ -18,6 +18,8 @@ object SpokenLanguage {
     private val WORD = Regex("[\\p{L}']+")
 
     // A word several languages share counts for each of them: only what one says and the others do not tells it.
+    // An exception to the rule against word lists: without them the model has to name the language in every request it
+    // reads, which changes the prompt of every turn.
     private val COMMON = mapOf(
         ENGLISH to setOf(
             "the",
@@ -484,7 +486,12 @@ object SpokenLanguage {
         }
 
         val best = scores.maxBy { it.value }
-        val isClear = best.value >= MIN_SCORE && scores.count { it.value == best.value } == 1
+        val isTied = scores.count { it.value == best.value } > 1
+
+        // A text the languages tie on is the first of them when it is mostly their words ("notas de Ana"); when they
+        // are few among others, it is of a language not known here.
+        val isMostlyTold = best.value * 2 >= words.size
+        val isClear = best.value >= MIN_SCORE && (!isTied || isMostlyTold)
 
         return best.key.takeIf { isClear }
     }
