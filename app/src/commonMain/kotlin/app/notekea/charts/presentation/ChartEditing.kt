@@ -3,109 +3,96 @@ package app.notekea.charts.presentation
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartEdits
+import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The charts open in tabs or embedded in notes, for [ChartsViewModel]: each read when it shows and let go when it no
- * longer does, edited with its undo, and saved a moment after the last change ([ChartsViewModel.SAVE_DELAY_MILLIS]).
+ * The charts shown, open in tabs or embedded in notes, for [ChartsViewModel]: each read once however many show it and
+ * let go when none does, edited with its undo, and saved a moment after the last change
+ * ([ChartsViewModel.SAVE_DELAY_MILLIS]).
  */
 internal class ChartEditing(
     private val host: ChartsHost,
     private val vaultPath: String,
     private val store: NoteContentStore,
     private val files: NoteFileOperations,
-    private val codec: ChartCodec,
-    private val closing: CoroutineScope
+    private val codec: ChartCodec
 ) {
+    private var open: Set<RelativePath> = emptySet()
+
+    // Once for each place in the notes that shows it.
+    private val embeds = mutableListOf<RelativePath>()
     private val saves = mutableMapOf<RelativePath, Job>()
     private val histories = mutableMapOf<RelativePath, ChartHistory>()
+
+    // The charts whose file does not have their last change yet.
     private val dirty = mutableSetOf<RelativePath>()
 
-    // A chart no pane shows is saved and let go, read again when it opens: another app may change it meanwhile.
-    fun shown(open: Set<RelativePath>) {
-        val opened = host.state.value.open.keys
-        (open - opened).forEach { opened(it) }
-        (opened - open).forEach { closed(it) }
+    // One write at a time: of two of the same chart, the older must not be the one that stays.
+    private val saving = Mutex()
+
+    fun opened(open: Set<RelativePath>) {
+        val before = this.open
+        this.open = open
+        (open - before).forEach(::shown)
+        (before - open).forEach(::left)
     }
 
-    // A chart open with no change waiting to be saved shows its file as it is now, its undo starting over: drawn
-    // again by the chat or another app, the old drawing in the editor would be saved over it at the next edit.
-    fun reread() {
-        host
-            .state
-            .value
-            .open
-            .keys
-            .filter {
-                it !in dirty
-            }.forEach { path ->
-                host.launchLogged(OPEN_FAILED) {
-                    val chart = host.read(path) ?: return@launchLogged
-                    val isKept = path in dirty || chart == host.state.value.open[path]
-                    if (isKept) return@launchLogged
-                    histories.remove(path)
-                    host.reduce { it.copy(open = it.open + (path to chart)) }
-                }
-            }
+    fun embedded(path: RelativePath, isShown: Boolean) {
+        if (isShown) {
+            embeds += path
+            shown(path)
+        } else {
+            embeds -= path
+            left(path)
+        }
     }
 
-    private fun closed(path: RelativePath) {
-        val chart = host.state.value.open[path]
+    /** The charts shown as their files are now: the chat or another app may have drawn one again. */
+    fun reread() = (open + embeds).forEach(::read)
+
+    private fun isShown(path: RelativePath) = path in open || path in embeds
+
+    private fun shown(path: RelativePath) {
+        if (path !in host.state.value.drawn) read(path)
+    }
+
+    // Shown nowhere, it is saved and let go; with a change the disk refused it stays, to be saved later.
+    private fun left(path: RelativePath) {
+        if (isShown(path)) return
         saves.remove(path)?.cancel()
-        histories.remove(path)
 
-        host.reduce {
-            it.copy(
-                open = it.open - path,
-                embedded = embeddedAfter(it.embedded, path, chart)
-            )
-        }
-
-        if (chart != null && dirty.remove(path)) {
-            host.launchLogged(SAVE_FAILED) { write(path, chart) }
+        host.launchLogged(SAVE_FAILED) {
+            save(path)
+            if (path in dirty || isShown(path)) return@launchLogged
+            histories.remove(path)
+            host.reduce { it.copy(drawn = it.drawn - path) }
         }
     }
 
-    // A note that embeds the chart closed shows it as it was last edited, not as it was first read.
-    private fun embeddedAfter(
-        embedded: Map<RelativePath, Chart>,
-        path: RelativePath,
-        chart: Chart?
-    ): Map<RelativePath, Chart> = if (chart != null && path in embedded) {
-        embedded + (path to chart)
-    } else {
-        embedded
-    }
+    // A chart with a change waiting to be saved keeps it; one drawn otherwise in its file starts its undo over.
+    private fun read(path: RelativePath) {
+        if (path in dirty) return
 
-    fun embed(paths: List<RelativePath>) {
-        host.launchLogged(OPEN_FAILED) {
-            val read = paths.mapNotNull { path ->
-                host.read(path)?.let {
-                    path to it
-                }
-            }
-
-            host.reduce { it.copy(embedded = it.embedded + read) }
-        }
-    }
-
-    private fun opened(path: RelativePath) {
         host.launchLogged(OPEN_FAILED) {
             val chart = host.read(path)
+            if (path in dirty || !isShown(path)) return@launchLogged
+            if (chart != host.state.value.drawn[path]) histories.remove(path)
 
-            host.reduce { current ->
+            host.reduce {
                 if (chart == null) {
-                    current.copy(unreadable = current.unreadable + path)
+                    it.copy(drawn = it.drawn - path, unreadable = it.unreadable + path)
                 } else {
-                    current.copy(open = current.open + (path to chart))
+                    it.copy(drawn = it.drawn + (path to chart), unreadable = it.unreadable - path)
                 }
             }
         }
@@ -113,11 +100,11 @@ internal class ChartEditing(
 
     fun edit(intent: ChartsIntent.OnEdit) {
         val path = intent.path
-        val chart = host.state.value.open[path] ?: return
+        val chart = host.state.value.drawn[path] ?: return
         val edited = ChartEdits.of(chart, intent.edit)
         if (edited == chart) return
         histories.getOrPut(key = path) { ChartHistory() }.record(chart, intent.edit)
-        show(path, edited)
+        change(path, edited)
     }
 
     fun undo(path: RelativePath) = travel(path) { history, chart ->
@@ -133,66 +120,47 @@ internal class ChartEditing(
     }
 
     private fun travel(path: RelativePath, step: (ChartHistory, Chart) -> Chart?) {
-        val chart = host.state.value.open[path] ?: return
+        val chart = host.state.value.drawn[path] ?: return
         val history = histories[path] ?: return
-        step(history, chart)?.let { show(path, it) }
+        step(history, chart)?.let { change(path, it) }
     }
 
     // [chart] shown in its editor, and saved a moment after the last change.
-    private fun show(path: RelativePath, chart: Chart) {
-        host.reduce { it.copy(open = it.open + (path to chart)) }
+    private fun change(path: RelativePath, chart: Chart) {
+        host.reduce { it.copy(drawn = it.drawn + (path to chart)) }
         dirty += path
         saves[path]?.cancel()
-        saves[path] = host.launchLogged(SAVE_FAILED) { saveLater(path) }
+        saves[path] = host.launchLogged(SAVE_FAILED) {
+            delay(ChartsViewModel.SAVE_DELAY_MILLIS)
+            save(path)
+        }
+    }
+
+    /** Writes every change waiting to be saved; whether the disk took them all. */
+    suspend fun saveAll(): Boolean {
+        dirty.toList().forEach { save(it) }
+        return dirty.isEmpty()
     }
 
     /**
-     * Writes [path]'s change waiting to be saved now, before the tree renames its file: written later, it would go to
-     * the old path, gone by then, and be lost.
+     * Writes [path]'s change waiting to be saved, whole even when who asked ends meanwhile. One the disk refuses still
+     * waits, and is said; one whose file is gone (deleted, renamed) is not written back.
      */
-    suspend fun saveNow(path: RelativePath) {
-        val chart = host.state.value.open[path] ?: return
-        if (!dirty.remove(path)) return
-        saves.remove(path)?.cancel()
-        write(path, chart)
-    }
+    suspend fun save(path: RelativePath): Outcome<Unit, NotesError> = withContext(NonCancellable) {
+        saving.withLock {
+            val chart = host.state.value.drawn[path]
+            if (path !in dirty || chart == null) return@withLock Outcome.Success(Unit)
 
-    private suspend fun saveLater(path: RelativePath) {
-        delay(ChartsViewModel.SAVE_DELAY_MILLIS)
-        val latest = host.state.value.open[path] ?: return
-
-        // Waiting to be saved until written ([reread]), unless edited again meanwhile.
-        write(path, latest)
-        if (host.state.value.open[path] === latest) dirty.remove(path)
-    }
-
-    // Written whole, even when the window closes meanwhile; a chart whose file is gone (deleted, renamed) is not
-    // written back.
-    private suspend fun write(
-        path: RelativePath,
-        chart: Chart
-    ) = withContext(NonCancellable) {
-        if (!files.exists(vaultPath, path)) return@withContext
-
-        store.write(
-            vaultPath,
-            path,
-            codec.write(chart)
-        )
-    }
-
-    /** The window closes: the changes not saved yet are, outside the view model's scope, which ends now. */
-    fun saveOnClose() {
-        val unsaved = host.state.value.open.filterKeys {
-            it in dirty
-        }
-
-        dirty.clear()
-
-        if (unsaved.isNotEmpty()) {
-            closing.launch {
-                unsaved.forEach { (path, chart) -> write(path, chart) }
+            val saved = if (files.exists(vaultPath, path)) {
+                store.write(vaultPath, path, codec.write(chart))
+            } else {
+                Outcome.Success(Unit)
             }
+
+            val isLatest = host.state.value.drawn[path] === chart
+            if (saved is Outcome.Success && isLatest) dirty -= path
+            host.reduce { it.copy(saveError = saved.errorOrNull()) }
+            saved
         }
     }
 
