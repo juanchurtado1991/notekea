@@ -13,6 +13,7 @@ import app.notekea.core.platform.domain.SystemAccent
 import app.notekea.core.platform.domain.SystemAppearance
 import app.notekea.core.platform.domain.SystemMotion
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.theme.LocalAppearance
 import app.notekea.core.presentation.designsystem.theme.LocalSystemDarkTheme
@@ -86,14 +87,12 @@ class NotekeaAppLocalsTest {
                     content
                 )
             }.use { scene ->
-                repeat(FRAMES) { scene.render(it * FRAME_NANOS) }
+                SceneClock(3).settle(scene)
             }
         }
     }
 
     private companion object {
-        const val FRAMES = 3
-        const val FRAME_NANOS = 16_000_000L
         const val SIZE = 100
     }
 }
