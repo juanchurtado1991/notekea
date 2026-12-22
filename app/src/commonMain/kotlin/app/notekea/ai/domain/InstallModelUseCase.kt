@@ -1,14 +1,13 @@
 package app.notekea.ai.domain
 
-import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 
 /**
  * Installs [ChatModel] and the catalog's reranker as one: checks the disk has room, downloads each missing file from
- * where it stopped and checks its SHA-256, stopping at the first failure. A resumed installation passes the files it
- * [counted] when it began, so its total stays the same.
+ * where it stopped and checks its SHA-256, stopping at the first failure. [counted] are the files the installation
+ * counted when it began ([ModelFiles.missing] then), so a resumed one keeps its total.
  */
 class InstallModelUseCase(
     private val storage: ModelStorage,
@@ -17,14 +16,13 @@ class InstallModelUseCase(
     operator fun invoke(
         model: ChatModel,
         reranker: ModelFile,
-        counted: List<ModelFile>? = null
+        counted: List<ModelFile>
     ): Flow<InstallProgress> = flow {
         val missing = ModelFiles.missing(storage, model, reranker)
 
         val partial = missing.associateWith { storage.partialBytes(it) }
 
-        val countedFiles = counted ?: missing
-        val totalBytes = countedFiles.sumOf { it.sizeBytes }
+        val totalBytes = counted.sumOf { it.sizeBytes }
         val neededBytes = missing.sumOf { it.sizeBytes } - partial.values.sum()
         val freeBytes = storage.freeBytes()
 
@@ -40,7 +38,7 @@ class InstallModelUseCase(
             return@flow
         }
 
-        var doneBefore = (countedFiles - missing.toSet()).sumOf { it.sizeBytes }
+        var doneBefore = (counted - missing.toSet()).sumOf { it.sizeBytes }
 
         for (file in missing) {
             val failure = install(

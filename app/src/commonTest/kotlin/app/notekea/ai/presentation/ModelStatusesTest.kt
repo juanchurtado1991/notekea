@@ -3,8 +3,9 @@ package app.notekea.ai.presentation
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelError
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.formatBytes
+import app.notekea.core.presentation.formatSpeed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

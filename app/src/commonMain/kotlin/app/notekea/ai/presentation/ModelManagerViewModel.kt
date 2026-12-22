@@ -6,11 +6,9 @@ import app.notekea.ai.domain.HardwareProbe
 import app.notekea.ai.domain.ModelCatalog
 import app.notekea.ai.domain.ModelCatalogSource
 import app.notekea.ai.domain.ModelInstaller
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.ai.domain.ModelStorage
 import app.notekea.ai.domain.RecommendModelUseCase
-import app.notekea.core.platform.domain.PlatformConventions
-import app.notekea.core.platform.domain.stacksAlertButtons
 import app.notekea.core.presentation.BaseViewModel
 
 /**
@@ -24,13 +22,9 @@ class ModelManagerViewModel(
     private val activeModelStore: ActiveModelStore,
     private val installer: ModelInstaller,
     private val recommendModel: RecommendModelUseCase,
-    private val deleteModel: DeleteModelUseCase,
-    platformConventions: PlatformConventions
+    private val deleteModel: DeleteModelUseCase
 ) : BaseViewModel<ModelManagerState, ModelManagerIntent, Nothing>(
-        ModelManagerState(
-            buttonOrder = platformConventions.dialogButtonOrder,
-            stacksAlertButtons = platformConventions.stacksAlertButtons
-        )
+        ModelManagerState()
     ) {
 
     /** The catalog once read, to find a size's files; the state keeps only what the screen shows. */
@@ -49,7 +43,7 @@ class ModelManagerViewModel(
             installer.session.collect { session ->
                 val finished = session == null && state.value.session != null
                 reduce { it.copy(session = session) }
-                if (finished) refreshInstalled()
+                if (finished) load()
             }
         }
     }
@@ -98,6 +92,7 @@ class ModelManagerViewModel(
         }
     }
 
+    // Read again after every change on the disk: the catalog and the computer are kept by their sources.
     private suspend fun load() {
         val catalog = catalogSource.load()
         val hardware = hardwareProbe.probe()
@@ -130,23 +125,6 @@ class ModelManagerViewModel(
         }
     }
 
-    private suspend fun refreshInstalled() {
-        val catalog = loadedCatalog ?: return
-
-        val installed = catalog.models.associate {
-            it.size to storage.isInstalled(it.file)
-        }
-
-        val rerankerInstalled = storage.isInstalled(catalog.reranker)
-
-        reduce { state ->
-            state.copy(
-                models = state.models.map { it.copy(isInstalled = installed[it.size] == true) },
-                isRerankerInstalled = rerankerInstalled
-            )
-        }
-    }
-
     private fun deletePending() {
         val size = state.value.pendingDelete ?: return
 
@@ -157,11 +135,11 @@ class ModelManagerViewModel(
             // that download had skipped as installed, and it finished without one.
             val isInstalling = installer.session.value != null
             deleteModel(size, isInstalling)
-            refreshInstalled()
+            load()
         }
     }
 
-    private fun modelOf(size: ModelSize) = loadedCatalog?.models?.firstOrNull { it.size == size }
+    private fun modelOf(size: ModelSize) = loadedCatalog?.modelOf(size)
 
     private fun onLoadError(throwable: Throwable) {
         logger.e(throwable) { UNEXPECTED_ERROR_MESSAGE }

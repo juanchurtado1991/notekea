@@ -16,7 +16,8 @@ class InstallModelUseCaseTest {
     fun `the reranker and the model download in turn, counted as one total, and both are installed`() = runTest {
         val progress = install(
             ModelCatalogs.medium,
-            ModelCatalogs.reranker
+            ModelCatalogs.reranker,
+            missingOf(ModelCatalogs.medium)
         ).toList()
 
         val done = progress.filterIsInstance<InstallProgress.Downloading>().map {
@@ -47,7 +48,7 @@ class InstallModelUseCaseTest {
     fun `a second model skips the installed reranker`() = runTest {
         storage.installed += ModelCatalogs.reranker.fileName
 
-        install(ModelCatalogs.small, ModelCatalogs.reranker).toList()
+        install(ModelCatalogs.small, ModelCatalogs.reranker, missingOf(ModelCatalogs.small)).toList()
 
         assertEquals(
             listOf("compact.gguf" to 0L),
@@ -62,7 +63,8 @@ class InstallModelUseCaseTest {
 
         val progress = install(
             ModelCatalogs.small,
-            ModelCatalogs.reranker
+            ModelCatalogs.reranker,
+            missingOf(ModelCatalogs.small)
         ).toList()
 
         assertEquals(
@@ -83,7 +85,8 @@ class InstallModelUseCaseTest {
 
         val progress = install(
             ModelCatalogs.small,
-            ModelCatalogs.reranker
+            ModelCatalogs.reranker,
+            missingOf(ModelCatalogs.small)
         ).toList()
 
         assertEquals(emptyList(), downloader.calls)
@@ -100,7 +103,8 @@ class InstallModelUseCaseTest {
 
         val progress = install(
             ModelCatalogs.medium,
-            ModelCatalogs.reranker
+            ModelCatalogs.reranker,
+            missingOf(ModelCatalogs.medium)
         ).toList()
 
         val needed = 240L + 500_000_000L - 1_000L
@@ -121,7 +125,8 @@ class InstallModelUseCaseTest {
 
         val progress = install(
             ModelCatalogs.medium,
-            ModelCatalogs.reranker
+            ModelCatalogs.reranker,
+            missingOf(ModelCatalogs.medium)
         ).toList()
 
         assertEquals(
@@ -147,7 +152,8 @@ class InstallModelUseCaseTest {
 
         val progress = install(
             ModelCatalogs.small,
-            ModelCatalogs.reranker
+            ModelCatalogs.reranker,
+            missingOf(ModelCatalogs.small)
         ).toList()
 
         assertEquals(
@@ -182,4 +188,8 @@ class InstallModelUseCaseTest {
             downloader.calls
         )
     }
+
+    // What a first start counts: the files not installed yet.
+    private suspend fun missingOf(model: ChatModel): List<ModelFile> =
+        ModelFiles.missing(storage, model, ModelCatalogs.reranker)
 }

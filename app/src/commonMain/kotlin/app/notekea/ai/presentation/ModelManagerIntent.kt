@@ -1,6 +1,6 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 
 sealed interface ModelManagerIntent {
     /** Download, resume or try again. */

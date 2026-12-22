@@ -10,10 +10,12 @@ import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
 import app.notekea.ai.domain.ModelError
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -135,6 +137,26 @@ class CoroutineModelInstallerTest {
             InstallProgress.Failed(ModelError.Storage),
             installer.session.value?.progress
         )
+    }
+
+    @Test
+    fun `a disk error of an installation already replaced is not shown on the new one`() = runTest(testDispatcher) {
+        val disk = Job()
+        storage.diskWait = disk
+        storage.broken = okio.IOException("The models folder cannot be written.")
+        installer.start(ModelCatalogs.small)
+        advanceUntilIdle()
+
+        val shown = mutableListOf<InstallProgress?>()
+        backgroundScope.launch { installer.session.collect { shown += it?.progress } }
+        storage.broken = null
+        installer.start(ModelCatalogs.medium)
+        advanceUntilIdle()
+        disk.complete()
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), shown.filterIsInstance<InstallProgress.Failed>())
+        assertEquals(ModelSize.STANDARD, activeModelStore.kept.value)
     }
 
     @Test

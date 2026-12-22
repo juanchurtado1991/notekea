@@ -14,8 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.components.NotekeaConfirmDialog
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaSectionHeader
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
@@ -25,6 +26,7 @@ import app.notekea.core.presentation.designsystem.components.settings.NotekeaSet
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
+import app.notekea.core.presentation.llm.nameResource
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
@@ -94,10 +96,9 @@ private fun Checking() {
         val label = stringResource(Res.string.models_checking)
         NotekeaProgressIndicator(label)
 
-        Text(
+        NotekeaMutedText(
             label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
@@ -108,7 +109,7 @@ private fun Models(
     onIntent: (ModelManagerIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val featured = state.models.firstOrNull { it.size == state.featured }
+    val featured = state.rowOf(state.featured)
 
     // The models Notekea did not measure are offered apart, for computers that hold them.
     val (others, powerful) = state
@@ -123,17 +124,15 @@ private fun Models(
     )
 
     state
-        .models
-        .firstOrNull { it.size == state.recommended }
+        .rowOf(state.recommended)
         ?.let {
-            Text(
+            NotekeaMutedText(
                 stringResource(
                     resource = Res.string.models_fits,
-                    stringResource(nameOf(it.size)),
+                    stringResource(it.size.nameResource),
                     state.memoryGb
                 ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MaterialTheme.typography.bodyMedium
             )
         }
 
@@ -178,11 +177,7 @@ private fun Models(
     NotekeaSpotlight(
         spotlight?.serialFor(SettingsPlace.AI_MODEL_FOLDER)
     ) {
-        Text(
-            stringResource(resource = Res.string.models_folder, state.folder),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        NotekeaMutedText(stringResource(resource = Res.string.models_folder, state.folder))
     }
 }
 
@@ -223,12 +218,12 @@ private fun DeleteDialog(
     state: ModelManagerState,
     onIntent: (ModelManagerIntent) -> Unit
 ) {
-    val row = state.models.firstOrNull { it.size == size } ?: return
+    val row = state.rowOf(size) ?: return
 
     NotekeaConfirmDialog(
         stringResource(
             resource = Res.string.models_delete_title,
-            stringResource(nameOf(size))
+            stringResource(size.nameResource)
         ),
         stringResource(
             resource = Res.string.models_delete_message,
@@ -236,11 +231,9 @@ private fun DeleteDialog(
         ),
         stringResource(Res.string.models_delete),
         stringResource(Res.string.models_cancel),
-        state.buttonOrder,
         { onIntent(ModelManagerIntent.OnDeleteConfirm) },
         { onIntent(ModelManagerIntent.OnDeleteDismiss) },
-        isDestructive = true,
-        isStacked = state.stacksAlertButtons
+        isDestructive = true
     )
 }
 

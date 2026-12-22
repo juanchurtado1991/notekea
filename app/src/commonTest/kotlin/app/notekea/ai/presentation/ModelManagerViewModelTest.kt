@@ -1,19 +1,15 @@
 package app.notekea.ai.presentation
 
-import app.notekea.ai.domain.DeleteModelUseCase
 import app.notekea.ai.domain.FakeActiveModelStore
 import app.notekea.ai.domain.FakeHardwareProbe
-import app.notekea.ai.domain.FakeModelCatalogSource
 import app.notekea.ai.domain.FakeModelInstaller
 import app.notekea.ai.domain.FakeModelStorage
 import app.notekea.ai.domain.Hardware
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
-import app.notekea.ai.domain.ModelSize
-import app.notekea.ai.domain.RecommendModelUseCase
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -28,20 +24,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
     private val activeModelStore = FakeActiveModelStore()
     private val installer = FakeModelInstaller()
 
-    private fun viewModel() = ModelManagerViewModel(
-        FakeModelCatalogSource(),
-        hardware,
-        storage,
-        activeModelStore,
-        installer,
-        RecommendModelUseCase(),
-        DeleteModelUseCase(
-            storage,
-            activeModelStore,
-            FakeModelCatalogSource()
-        ),
-        PreviewPlatformConventions.linux
-    )
+    private fun viewModel() = modelManagerViewModel(storage, activeModelStore, installer, hardware)
 
     @Test
     fun `a 16 GB computer is shown Medium first, with what Large lacks`() = runTest(

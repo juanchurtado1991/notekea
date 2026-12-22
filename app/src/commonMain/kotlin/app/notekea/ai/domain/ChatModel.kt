@@ -1,5 +1,7 @@
 package app.notekea.ai.domain
 
+import app.notekea.core.llm.domain.ModelSize
+
 /**
  * A machine can chat with it with [minimumMemoryGb] of RAM, or [minimumMemoryWithGpuGb] with a GPU of
  * [minimumVideoMemoryGb] or one that holds half of it ([gpuShareOn]). Only an [isTested] model is recommended.

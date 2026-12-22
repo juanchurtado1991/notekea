@@ -1,6 +1,6 @@
 package app.notekea.ai.data
 
-import app.notekea.ai.domain.ModelSize
+import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.domain.FakeAppDispatchers
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
