@@ -5,6 +5,7 @@ import androidx.compose.runtime.snapshotFlow
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
+import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
@@ -41,6 +42,7 @@ import kotlin.time.Duration.Companion.seconds
 class EditorViewModel(
     private val vaultPath: String,
     noteContentStore: NoteContentStore,
+    noteFileOperations: NoteFileOperations,
     saveNote: SaveNoteUseCase,
     observeNoteOnDisk: ObserveNoteOnDiskUseCase,
     renameEntry: RenameEntryUseCase,
@@ -92,6 +94,7 @@ class EditorViewModel(
         host,
         vaultPath,
         noteContentStore,
+        noteFileOperations,
         observeNoteOnDisk,
         saving,
         properties::hasPendingSource

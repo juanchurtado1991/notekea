@@ -35,6 +35,7 @@ val editorModule = module {
         EditorViewModel(
             vaultPath = parameters.get(),
             noteContentStore = get(),
+            noteFileOperations = get(),
             saveNote = get(),
             observeNoteOnDisk = get(),
             renameEntry = get(),
