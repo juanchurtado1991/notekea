@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
-import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
@@ -106,12 +105,13 @@ internal object ChangeChecks {
         // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file.
         if (kind !in TEXT_CHANGES) return null
 
-        val name = named.trim().removeSuffix(ChartFile.EXTENSION).lowercase()
+        val name = ChartFile.withoutExtension(named.trim()).lowercase()
 
         val chart = (context.notes.map { it.file.path } + context.charts)
             .filter { it.isChart }
             .firstOrNull {
-                name == bareOf(it).lowercase() || name == titleOf(it).lowercase()
+                name == ChartFile.withoutExtension(it.value).lowercase() ||
+                    name == ChartFile.nameOf(it).lowercase()
             }
             ?: return null
 
@@ -122,17 +122,8 @@ internal object ChangeChecks {
             .orEmpty()
 
         return "\"$named\" is a chart, not a note: a chart is changed by calling make_chart again with its " +
-            "title \"${titleOf(chart)}\"$folder, the whole chart written with the change. No note is changed."
+            "title \"${ChartFile.nameOf(chart)}\"$folder, the whole chart written with the change. No note is changed."
     }
-
-    // The chart's path without its extension, as a name given with its folder writes it.
-    private fun bareOf(
-        chart: RelativePath
-    ): String = chart.value.dropLast(ChartFile.EXTENSION.length)
-
-    private fun titleOf(
-        chart: RelativePath
-    ): String = chart.name.dropLast(ChartFile.EXTENSION.length)
 
     // The changes of a note's text, the ones a chart takes only drawn again.
     private val TEXT_CHANGES = setOf(
@@ -222,14 +213,13 @@ internal object ChangeChecks {
     // folders are otherwise two notes, and a template is never the note its name stands for. A note written over its
     // own source is [WrittenOverItself]'s to tell.
     private fun existing(step: ActionStep, context: ToolContext, tool: String): String? {
-        val name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
-        val path = (step.newNoteFolder ?: RelativePath.ROOT).child(name)
+        val path = NoteFileName.pathIn(step.title, step.newNoteFolder)
 
         val there = context.notes.firstOrNull { note ->
             val file = note.file.path
             val isSource = file in step.notes
             val isHere = file.value.equals(path.value, true)
-            val isNamed = file.name.equals(name, true)
+            val isNamed = file.name.equals(path.name, true)
 
             val isLast = file.bare() in context.lastNotes || file.nameWithoutExtension in context.lastNotes
 
@@ -301,8 +291,8 @@ internal object ChangeChecks {
         val isWrittenOver = earlier.kind == step.kind || step.kind == ActionKind.WRITE_FROM_NOTES
 
         val isSameNewNote =
-            earlier.kind in NEW_NOTES &&
-                step.kind in NEW_NOTES &&
+            earlier.kind in ActionKind.ONE_NEW_FILE &&
+                step.kind in ActionKind.ONE_NEW_FILE &&
                 isWrittenOver &&
                 isSamePlace(earlier, step)
 
@@ -431,9 +421,6 @@ internal object ChangeChecks {
     }
 
     private fun nameOf(path: RelativePath): String = path.bare()
-
-    // A chart called again by its title is that chart written again, not a new chart each call.
-    private val NEW_NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 
     // A label of three words or more, its colon then a space: never a link's "https:", a time's "10:30", a date
     // or a "Note:", whose lines are each their own.

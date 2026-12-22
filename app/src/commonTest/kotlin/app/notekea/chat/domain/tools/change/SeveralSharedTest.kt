@@ -3,8 +3,8 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -25,27 +25,20 @@ class SeveralSharedTest {
         goals
     )
 
-    private suspend fun said(task: String, count: FrameCount): String = ChangeTools
-        .addTag
-        .run(
-            call = ToolCall(
-                ChangeTools.addTag.name,
-                mapOf(
-                    "notes" to "Personal/Goals 2027",
-                    "tag" to "2027"
-                )
-            ),
-            context = ToolContext(
-                VAULT,
-                listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
-                    entry(it)
-                },
-                task,
-                null,
-                frame = frameOf(count)
-            )
-        ).forModel
-        .substringBefore(".")
+    private suspend fun said(task: String, count: FrameCount): String = replyOf(
+        ChangeTools.addTag,
+        ToolContext(
+            VAULT,
+            listOf("Personal/Goals 2027.md", "Work/Goals 2027.md").map {
+                entry(it)
+            },
+            task,
+            null,
+            frame = frameOf(count)
+        ),
+        "notes" to "Personal/Goals 2027",
+        "tag" to "2027"
+    ).substringBefore(".")
 
     @Test
     fun `both notes of a shared name are each meant, and one of them alone is asked about`() = runTest {

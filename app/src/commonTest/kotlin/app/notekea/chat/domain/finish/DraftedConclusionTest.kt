@@ -10,9 +10,12 @@ import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -67,11 +70,11 @@ class DraftedConclusionTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"ask","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("ask")
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     calls.removeFirstOrNull() ?: "not a call"
                 }
 
@@ -115,7 +118,6 @@ class DraftedConclusionTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val DRAFT = "Write the announcement 2026-10-30 is overdue."
         const val READ = """{"tool":"read","note":"Projects/Trip"}"""
         const val ANSWER = """{"tool":"answer","text":"$DRAFT"}"""

@@ -44,9 +44,7 @@ class DigestTool(
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.list(name = NOTES).joinToString {
-        context.pathOf(it) ?: it
-    }
+    ): String = call.list(name = NOTES).joinToString { context.shownName(it) }
 
     // The same notes asked another question are read again: what they say about it is another answer.
     override suspend fun sameAs(
@@ -107,9 +105,7 @@ class DigestTool(
 
     // Its properties as written, as read gives them: "summarize all my book notes" gives each book its author and its
     // rating, which only the properties hold.
-    private fun propertiesOf(note: OpenedNote): String = NoteProperties
-        .of(note = note.note)
-        .joinToString("") { "$it\n" }
+    private fun propertiesOf(note: OpenedNote): String = NoteProperties.linesOf(note.note)
 
     // What a part says; null when the model failed on it, so one part that fails does not end the whole turn.
     private suspend fun saidOf(note: OpenedNote, question: String, part: String): String? {

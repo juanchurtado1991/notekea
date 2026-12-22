@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
-import app.notekea.chat.domain.actions.NewNotePlace
+import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.TextFolder
@@ -13,18 +13,12 @@ import app.notekea.core.notes.domain.TextFolder
 internal object PlaceNamed {
     /** Whether the task names [value], the [field] of a step titled [title]. */
     fun of(field: ActionField, value: String, context: ToolContext, title: String?): Boolean {
-        val isNew = field == ActionField.FOLDER && !isKept(value, context)
+        val isNew = field == ActionField.FOLDER &&
+            NamedFolders.holding(value, context.notes).isEmpty()
+
         val isUnsaid = isNew && !isSaidAsPlace(value, context)
         if (isUnsaid) return false
         return ChangeMisuse.isPlaceWritten(value, context.task, title)
-    }
-
-    private fun isKept(folder: String, context: ToolContext): Boolean {
-        val wanted = wantedOf(folder)
-
-        return NewNotePlace.foldersOf(notes = context.notes).any { kept ->
-            listOf(kept.value, kept.name).any { it.equals(wanted, true) }
-        }
     }
 
     // Among the words that say where, or in the person's answer to a question back; accents aside, as "en Biología"
@@ -38,8 +32,6 @@ internal object PlaceNamed {
         )
 
         val said = TextFolder.fold("$place\n$answers")
-        return TextFolder.fold(text = wantedOf(folder)) in said
+        return TextFolder.fold(folder.trim().trim('/')) in said
     }
-
-    private fun wantedOf(folder: String): String = folder.trim().trim('/')
 }

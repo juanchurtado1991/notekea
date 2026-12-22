@@ -1,23 +1,20 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
-import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmError
-import app.notekea.core.logging.domain.FakeTextClipboard
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.index.NoteChunk
+import app.notekea.core.notes.domain.putBody
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -47,7 +44,7 @@ class ChatScopeKeptTest : ViewModelTestBase() {
     fun `Retry asks the note the question was asked of, though another is open now`() = runTest(testDispatcher) {
         val viewModel = askedOfBeans()
         engine.failure = LlmError.EngineFailed
-        val failed = asked(viewModel, "flour beans")
+        val failed = ask(viewModel, "flour beans")
         engine.failure = null
         looked()
         viewModel.onIntent(ChatIntent.OnActiveNoteChange(AREPAS))
@@ -71,7 +68,7 @@ class ChatScopeKeptTest : ViewModelTestBase() {
     fun `a request that follows a turn is asked of the note that turn was asked of`() = runTest(testDispatcher) {
         val viewModel = askedOfBeans()
         looked()
-        asked(viewModel, "flour beans")
+        ask(viewModel, "flour beans")
         looked()
         val before = engine.generated.size
 
@@ -105,14 +102,6 @@ class ChatScopeKeptTest : ViewModelTestBase() {
         }
     }
 
-    private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-        return viewModel.state.value.entries
-            .last()
-    }
-
     // The loop of a question: routed as one, a search for flour, the beans' note read, then the answer.
     private fun looked() {
         val calls = ArrayDeque(
@@ -127,8 +116,8 @@ class ChatScopeKeptTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(ROUTER) -> ASK
-                asked.startsWith(CALLS) -> calls.removeFirst()
+                asked.startsWith(ROUTER_PROMPT) -> ASK
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirst()
                 else -> BEANS_ANSWER
             }
         }
@@ -139,15 +128,7 @@ class ChatScopeKeptTest : ViewModelTestBase() {
         indexed(AREPAS, AREPAS_BODY)
         indexed(BEANS, BEANS_BODY)
 
-        val viewModel = chatViewModel(
-            engine,
-            store,
-            index,
-            embedder,
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard()
-        )
+        val viewModel = chatViewModel(engine, store, index, embedder)
 
         viewModel.onIntent(ChatIntent.OnNotesChange(notes))
         viewModel.onIntent(ChatIntent.OnIndexChange(true))
@@ -161,15 +142,11 @@ class ChatScopeKeptTest : ViewModelTestBase() {
     private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path.value)
-        val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, 8)
-        val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()
-        index.put(VAULT, path, listOf(chunk), listOf(vector))
+        index.putBody(embedder, path, body)
     }
 
     private companion object {
-        const val ROUTER = "You say how a request"
-        const val CALLS = "You work on a task in the person's notes"
-        const val ASK = """{"work":"ask","skill":"none"}"""
+        val ASK = RouteReply.of("ask")
         const val BEANS_ANSWER = "The Black beans note says to soak them overnight [1]."
         val AREPAS = RelativePath("Recipes/Arepas.md")
         val BEANS = RelativePath("Recipes/Black beans.md")

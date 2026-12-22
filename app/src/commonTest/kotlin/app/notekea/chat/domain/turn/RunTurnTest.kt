@@ -1,10 +1,7 @@
 package app.notekea.chat.domain.turn
 
-import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.CheckPlanUseCase
-import app.notekea.chat.domain.finish.ProposalCheck
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
@@ -12,7 +9,6 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
-import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -21,22 +17,19 @@ import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.isLoopCall
+import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
-import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.frontmatter.NoteProperty
-import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /**
  * The one loop with a scripted model, some replies wrong on purpose (an unknown tool, a call cut short, a call made
@@ -78,21 +71,6 @@ class RunTurnTest {
         FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
-    private fun script(vararg calls: String, work: String = "ask", skill: String = "none") {
-        val left = ArrayDeque(calls.toList())
-        val route = """{"work":"$work","skill":"$skill"}"""
-
-        engine.reply = { messages ->
-            val asked = messages.first().text
-
-            when {
-                asked.startsWith("You say how a request") -> route
-                asked.startsWith(CALLS) -> left.removeFirst()
-                else -> "The rent is **11,400 euros** a year."
-            }
-        }
-    }
-
     private suspend fun run(
         task: String = "how much is the rent a year?",
         notes: List<NoteEntry> = this.notes
@@ -109,21 +87,16 @@ class RunTurnTest {
     // The loop's first call, after the router's.
     private fun firstCall(): String = engine
         .generated
-        .first { it.first().text.startsWith(CALLS) }
+        .first { it.isLoopCall() }
         .first()
         .text
-
-    private fun callPrompts(): List<String> = engine
-        .generated
-        .filter { it.first().text.startsWith(CALLS) }
-        .map { it.last().text }
 
     @Test
     fun `it calls a tool, sees what it gave back, and ends on an answer written from what it found`() = runTest {
         store.texts[lease] = "# Lease\n\n## Rent\nThe rent is 950 euros a month."
         store.texts[instructions] = "Answer in one sentence."
 
-        script(
+        engine.scriptTurn(
             """{"tool":"read","note":"Lease","section":"Rent"}""",
             """{"tool":"calculate","expression":"950 * 12"}""",
             """{"tool":"answer","text":"11,400 euros a year."}"""
@@ -142,8 +115,8 @@ class RunTurnTest {
             listOf(
                 steps.filterIsInstance<AgentStep.Moving>().map { "${it.move} ${it.target}" },
                 steps.last(),
-                "950 euros a month" in callPrompts()[1],
-                "calculate: 950 * 12 = 11400" in callPrompts()[2],
+                "950 euros a month" in engine.loopTasks()[1],
+                "calculate: 950 * 12 = 11400" in engine.loopTasks()[2],
                 "Answer in one sentence." in firstCall()
             )
         )
@@ -153,7 +126,7 @@ class RunTurnTest {
     fun `an unknown tool and a call cut short are told to the model, which goes on`() = runTest {
         store.texts[lease] = "The rent is 950 euros a month."
 
-        script(
+        engine.scriptTurn(
             """{"tool":"search_web","query":"rent"}""",
             """{"tool":"read","note":"Lea""",
             """{"tool":"read","note":"Lease"}""",
@@ -166,9 +139,9 @@ class RunTurnTest {
             listOf(true, true, true, 4),
             listOf(
                 steps.last() is AgentStep.Finished,
-                "No tool \"search_web\"" in callPrompts()[1],
-                LoopPrompt.UNREAD in callPrompts()[2],
-                callPrompts().size
+                "No tool \"search_web\"" in engine.loopTasks()[1],
+                LoopPrompt.UNREAD in engine.loopTasks()[2],
+                engine.loopTasks().size
             )
         )
     }
@@ -177,7 +150,7 @@ class RunTurnTest {
     fun `a call made again is told, and made again twice the next call can only end the turn`() = runTest {
         store.texts[lease] = "The rent is 950 euros a month."
         val read = """{"tool":"read","note":"Lease"}"""
-        script(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
+        engine.scriptTurn(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
         val steps = run()
 
         // The loop's last call: the question of whether what was found answers comes after it.
@@ -190,7 +163,7 @@ class RunTurnTest {
             listOf(true, true, false, true),
             listOf(
                 steps.last() is AgentStep.Finished,
-                "again: its result is above" in callPrompts()[2],
+                "again: its result is above" in engine.loopTasks()[2],
                 "\"read\"" in last,
                 "\"answer\"" in last && "\"ask_user\"" in last
             )
@@ -199,7 +172,7 @@ class RunTurnTest {
 
     @Test
     fun `asked back in place of a guess, the turn ends on the question and its answers`() = runTest {
-        script("""{"tool":"ask_user","question":"Which lease?","options":["The flat's","The office's"]}""")
+        engine.scriptTurn("""{"tool":"ask_user","question":"Which lease?","options":["The flat's","The office's"]}""")
 
         assertEquals(
             listOf<AgentStep>(
@@ -215,7 +188,7 @@ class RunTurnTest {
     @Test
     fun `routed to a kind of work it gets that work's tools and the skill, and its changes end on the card`() =
         runTest {
-            script(
+            engine.scriptTurn(
                 """{"tool":"add_tag","notes":["Tacos"],"tag":"home"}""",
                 """{"tool":"add_tag","notes":["Lease"],"tag":"home"}""",
                 """{"tool":"propose","summary":"$SUMMARY"}""",
@@ -241,7 +214,7 @@ class RunTurnTest {
                     "- add_tag (notes, tag):" in system,
                     "- calculate" in system,
                     "For this kind of work (meeting notes):" in system,
-                    "add_tag: not added, no note is named \"Tacos\"" in callPrompts()[1],
+                    "add_tag: not added, no note is named \"Tacos\"" in engine.loopTasks()[1],
                     proposed.steps.map { it.kind },
                     proposed.steps.single().notes,
                     proposed.summary
@@ -252,7 +225,7 @@ class RunTurnTest {
     @Test
     fun `a tag the task names is used in place of the model's, and the change added shows the proposal so far`() =
         runTest {
-            script(
+            engine.scriptTurn(
                 """{"tool":"add_tag","notes":["Lease"],"tag":"home"}""",
                 """{"tool":"propose","summary":"$SUMMARY"}""",
                 work = "organize"
@@ -271,7 +244,7 @@ class RunTurnTest {
                 listOf(true, "hogar"),
                 listOf(
                     "add_tag: added. The tag is \"hogar\", as the task writes it. The proposal now holds:\n" +
-                        "- add_tag, Lease, hogar\n" in callPrompts()[1],
+                        "- add_tag, Lease, hogar\n" in engine.loopTasks()[1],
                     (steps.last() as AgentStep.Proposed).steps.single().tag
                 )
             )
@@ -281,7 +254,7 @@ class RunTurnTest {
     fun `a change refused twice the same way is not offered next, and a field written none is left out`() = runTest {
         val tacos = """{"tool":"add_tag","notes":["Tacos"],"tag":"home"}"""
 
-        script(
+        engine.scriptTurn(
             tacos,
             tacos,
             """{"tool":"create_note","title":"Rent","template":"none"}""",
@@ -301,7 +274,7 @@ class RunTurnTest {
         assertEquals(
             listOf(true, false, listOf(ActionKind.CREATE_NOTE), null),
             listOf(
-                "was refused the same way again" in callPrompts()[2],
+                "was refused the same way again" in engine.loopTasks()[2],
                 "\"add_tag\"" in schemas[2],
                 (steps.last() as AgentStep.Proposed).steps.map { it.kind },
                 (steps.last() as AgentStep.Proposed).steps.single().template
@@ -320,7 +293,7 @@ class RunTurnTest {
             listOf(lease, office)
         )
 
-        script(
+        engine.scriptTurn(
             tag,
             tag,
             """{"tool":"propose","summary":"$SUMMARY"}""",
@@ -337,9 +310,9 @@ class RunTurnTest {
             listOf(true, true, true),
             listOf(
                 "2 notes are named \"Lease\": Home/Lease, Work/Lease. If the task does not" in
-                    callPrompts()[1],
+                    engine.loopTasks()[1],
                 "(Not done: the task means one of 2 notes and does not say which: Home/Lease; Work/Lease." in
-                    callPrompts()[3],
+                    engine.loopTasks()[3],
                 steps.last() is AgentStep.Asked
             )
         )
@@ -351,7 +324,7 @@ class RunTurnTest {
 
         val ask = """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}"""
 
-        script("""{"tool":"read","note":"Lease"}""", ask)
+        engine.scriptTurn("""{"tool":"read","note":"Lease"}""", ask)
 
         val steps = run(
             "summarize the lease",
@@ -362,7 +335,7 @@ class RunTurnTest {
         assertEquals(
             listOf(true, true),
             listOf(
-                "(2 notes are named \"Lease\": Home/Lease, Work/Lease." in callPrompts()[1],
+                "(2 notes are named \"Lease\": Home/Lease, Work/Lease." in engine.loopTasks()[1],
                 steps.last() is AgentStep.Asked
             )
         )
@@ -375,7 +348,7 @@ class RunTurnTest {
 
         val ask = """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}"""
 
-        script(read, read, read, read, ask)
+        engine.scriptTurn(read, read, read, read, ask)
 
         val steps = run(
             "summarize the lease",
@@ -392,14 +365,58 @@ class RunTurnTest {
             listOf(true, true, false),
             listOf(
                 steps.last() is AgentStep.Asked,
-                "again: its result is above. (2 notes are named" in callPrompts()[2],
+                "again: its result is above. (2 notes are named" in engine.loopTasks()[2],
                 "\"read\"" in last
             )
         )
     }
 
+    // The path of a note at the root is its bare name: offered it, the model called it and was told the choice again.
+    @Test
+    fun `a note at the root that shares its name is named by the path it was offered by`() = runTest {
+        val root = RelativePath("Lease.md")
+        store.texts[root] = "The rent is 700 euros a month."
+
+        val read = """{"tool":"read","note":"Lease"}"""
+        val answer = """{"tool":"answer","text":"The rent is 700 euros a month."}"""
+
+        engine.scriptTurn(read, read, answer)
+
+        run(
+            "how much is the lease that is in no folder?",
+            notes + entry(root.value)
+        )
+
+        val tasks = engine.loopTasks()
+
+        assertEquals(
+            listOf(true, false, true, false),
+            listOf(
+                "(2 notes are named \"Lease\"" in tasks[1],
+                "700 euros" in tasks[1],
+                "700 euros" in tasks[2],
+                "again: its result is above" in tasks[2]
+            )
+        )
+    }
+
+    @Test
+    fun `a note at the root the frame says the task means is read at once by its shared name`() = runTest {
+        val root = RelativePath("Lease.md")
+        store.texts[root] = "The rent is 700 euros a month."
+        frames += TaskFrame(listOf(FrameTarget(root)), FrameCount.ONE, listOf(root, lease))
+
+        engine.scriptTurn(
+            """{"tool":"read","note":"Lease"}""",
+            """{"tool":"answer","text":"The rent is 700 euros a month."}"""
+        )
+
+        run("how much is the lease?", notes + entry(root.value))
+
+        assertEquals(true, "700 euros" in engine.loopTasks()[1])
+    }
+
     private companion object {
         const val SUMMARY = "Tags the lease."
-        const val CALLS = "You work on a task in the person's notes"
     }
 }

@@ -1,20 +1,15 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.writing.PastedText
-import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,15 +44,15 @@ class FollowedRequestTest : ViewModelTestBase() {
                     """{"person":"no"}"""
                 }
 
-                system.startsWith(LOOP_ASKED) && work == "ask" -> {
+                system.startsWith(LOOP_PROMPT) && work == "ask" -> {
                     if ("nothing found" in messages.last().text) NOTHING_FOUND else SEARCHED
                 }
 
-                system.startsWith(ROUTE_ASKED) -> {
-                    """{"work":"$work","skill":"none"}"""
+                system.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of(work)
                 }
 
-                system.startsWith(LOOP_ASKED) -> {
+                system.startsWith(LOOP_PROMPT) -> {
                     """{"tool":"open_note","note":"Books/Deep Work"}"""
                 }
 
@@ -67,32 +62,13 @@ class FollowedRequestTest : ViewModelTestBase() {
             }
         }
 
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Books/Deep Work.md"))))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        return viewModel
-    }
-
-    private fun TestScope.asked(viewModel: ChatViewModel, question: String) {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        return ready(chatViewModel(engine), listOf(entry("Books/Deep Work.md")))
     }
 
     // The requests the router was asked to route, in order.
     private fun routed(): List<String> = engine
         .generated
-        .filter { it.first().text.startsWith(ROUTE_ASKED) }
+        .filter { it.first().text.startsWith(ROUTER_PROMPT) }
         .map { it.last().text }
 
     private fun followsAsked(): Int = engine.generated.count {
@@ -104,9 +80,9 @@ class FollowedRequestTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started("yes")
 
-            asked(viewModel, EARLIER)
-            asked(viewModel, "créala")
-            asked(viewModel, "en Recipes")
+            ask(viewModel, EARLIER)
+            ask(viewModel, "créala")
+            ask(viewModel, "en Recipes")
 
             val joined = "$EARLIER${PastedText.GOES_ON}créala"
             val chained = "$joined${PastedText.GOES_ON}en Recipes"
@@ -122,8 +98,8 @@ class FollowedRequestTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started("no")
 
-            asked(viewModel, EARLIER)
-            asked(viewModel, "what is in my reading list?")
+            ask(viewModel, EARLIER)
+            ask(viewModel, "what is in my reading list?")
 
             assertEquals(
                 listOf(listOf("Request: $EARLIER", "Request: what is in my reading list?"), 1),
@@ -136,8 +112,8 @@ class FollowedRequestTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started("yes", "app")
 
-            asked(viewModel, "abre la nota de Deep Work")
-            asked(viewModel, "conecta las notas relacionadas")
+            ask(viewModel, "abre la nota de Deep Work")
+            ask(viewModel, "conecta las notas relacionadas")
 
             assertEquals(
                 listOf(
@@ -154,8 +130,8 @@ class FollowedRequestTest : ViewModelTestBase() {
     fun `the router is told a question of its own does not go on with the one before it`() = runTest(testDispatcher) {
         val viewModel = started("no")
 
-        asked(viewModel, "cuanto llevo gastado este año?")
-        asked(viewModel, "y de viajes cuanto me queda")
+        ask(viewModel, "cuanto llevo gastado este año?")
+        ask(viewModel, "y de viajes cuanto me queda")
 
         val told = engine
             .generated
@@ -175,8 +151,8 @@ class FollowedRequestTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val requests = listOf("yes", "no").map { searches ->
                 val viewModel = started("no", "ask", searches)
-                asked(viewModel, "cual es la capital de australia")
-                asked(viewModel, "dale")
+                ask(viewModel, "cual es la capital de australia")
+                ask(viewModel, "dale")
                 routed().last()
             }
 
@@ -197,7 +173,5 @@ class FollowedRequestTest : ViewModelTestBase() {
         const val PERSON_ASKED = "You say whether a request asks to find out about a private person"
         const val SEARCHED = """{"tool":"search","query":"australia"}"""
         const val NOTHING_FOUND = """{"tool":"answer","text":"The notes do not say it."}"""
-        const val ROUTE_ASKED = "You say how a request"
-        const val LOOP_ASKED = "You work on a task in the person's notes"
     }
 }

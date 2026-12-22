@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.lookup
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -36,14 +36,11 @@ class FetchToolTest {
         null
     )
 
-    private suspend fun fetched(url: String, context: ToolContext = this.context): String = tool
-        .run(
-            ToolCall(
-                FetchTool.NAME,
-                mapOf(FetchTool.URL to url)
-            ),
-            context
-        ).forModel
+    private suspend fun fetched(url: String, context: ToolContext = this.context): String = replyOf(
+        tool,
+        context,
+        FetchTool.URL to url
+    )
 
     @Test
     fun `an address cut at its query is read whole`() = runTest {

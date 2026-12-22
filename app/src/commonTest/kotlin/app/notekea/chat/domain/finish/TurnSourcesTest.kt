@@ -90,8 +90,7 @@ class TurnSourcesTest {
 
         val week = FoundNotes(
             rows = listOf(other, own),
-            isTasks = true,
-            period = "week"
+            isTasks = true
         )
 
         val leeks = "Buy the leeks, for the Soup."
@@ -106,7 +105,7 @@ class TurnSourcesTest {
             TurnSources
                 .tablesOf(
                     answer = answer,
-                    tables = listOf(week, week.copy(period = "year")),
+                    tables = listOf(week, week.copy(query = "year")),
                     meant = meant
                 ).map { it.rows }
         }

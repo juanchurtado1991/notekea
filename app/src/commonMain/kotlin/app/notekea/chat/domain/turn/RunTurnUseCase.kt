@@ -46,10 +46,9 @@ class RunTurnUseCase(
     private val clock: Clock,
     private val modelJson: ModelJson,
     private val stepMemory: StepMemory? = null,
-    private val wholeLast: Int? = null,
     private val sourceSites: SourceSites? = null,
     private val vaultSettings: VaultSettingsReader? = null,
-    private val frames: FrameSource? = null,
+    private val frames: FrameSource = FrameSource.NONE,
     private val helpGuide: HelpGuideSource? = null
 ) {
     private val turnEnd = TurnEnd(
@@ -76,11 +75,10 @@ class RunTurnUseCase(
         llmEngine,
         toolsets,
         vaultGuide,
+        frames,
         stepMemory,
-        wholeLast,
         sourceSites,
-        vaultSettings,
-        frames
+        vaultSettings
     )
 
     private val steps = StepLoop(

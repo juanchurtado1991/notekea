@@ -20,12 +20,12 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
-import app.notekea.chat.domain.writing.PageProblem
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.web.domain.PageProblem
 import app.notekea.resources.Res
 import app.notekea.resources.chat_found_count
 import app.notekea.resources.chat_found_no_tasks

@@ -66,6 +66,9 @@ class ToolContext(
     }
         ?: notes
 
+    /** Those of [looked] written in Markdown: no document. */
+    val lookedNotes: List<NoteEntry> get() = looked.filter { it.file.path.isMarkdown }
+
     val reads = TurnReads()
     val work = TurnWork()
     val web = TurnWeb(asksFirst)
@@ -127,4 +130,7 @@ class ToolContext(
 
     /** The vault's path of the note [name] names, without its extension; null when no note has that name. */
     fun pathOf(name: String): String? = noteNamed(name)?.bare()
+
+    /** [name] as a step's line shows it: the note's path, or as written when no note has that name. */
+    fun shownName(name: String): String = pathOf(name) ?: name
 }

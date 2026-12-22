@@ -1,19 +1,18 @@
 package app.notekea.chat.domain.replies
 
-import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatExchange
-import app.notekea.chat.domain.answer.Answer
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.AnswerStep
+import app.notekea.chat.domain.answer.streamedReply
 import app.notekea.chat.domain.language.inLanguage
 import app.notekea.chat.domain.prompt.ConversePrompt
 import app.notekea.chat.domain.writing.AttachedTexts
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 
 /**
@@ -51,44 +50,21 @@ class ConverseUseCase(
             )
         }
 
-        val read = listOfNotNull(source)
-        val written = StringBuilder()
-
-        try {
-            llmEngine
-                .generate(
-                    messages = ConversePrompt
-                        .messages(
-                            message = message,
-                            history = history,
-                            note = note?.let {
-                                it.file.path.nameWithoutExtension to body
-                            },
-                            today = today,
-                            working = working
-                        ).inLanguage(language),
-                    options = GenerationOptions(MAX_TOKENS, TEMPERATURE)
-                ).collect { piece ->
-                    written.append(piece)
-
-                    emit(
-                        AnswerStep.Writing(
-                            written.toString().trim(),
-                            read
-                        )
-                    )
-                }
-        } catch (exception: LlmException) {
-            return@flow emit(AnswerStep.Failed(ChatError.Model(exception.error)))
-        }
-
-        emit(
-            AnswerStep.Done(
-                Answer(
-                    written.toString().trim(),
-                    read,
-                    read
-                )
+        emitAll(
+            streamedReply(
+                llmEngine,
+                ConversePrompt
+                    .messages(
+                        message = message,
+                        history = history,
+                        note = note?.let {
+                            it.file.path.nameWithoutExtension to body
+                        },
+                        today = today,
+                        working = working
+                    ).inLanguage(language),
+                GenerationOptions(MAX_TOKENS, TEMPERATURE),
+                listOfNotNull(source)
             )
         )
     }

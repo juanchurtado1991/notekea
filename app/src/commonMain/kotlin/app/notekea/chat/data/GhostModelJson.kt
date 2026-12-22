@@ -1,8 +1,8 @@
 package app.notekea.chat.data
 
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.core.data.jsonOrNull
 import com.ghost.serialization.Ghost
-import com.ghost.serialization.exception.GhostJsonException
 import com.ghost.serialization.types.RawJson
 import com.ghost.serialization.types.RawJsonKind
 
@@ -13,12 +13,10 @@ class GhostModelJson : ModelJson {
         val to = json.lastIndexOf('}')
         if (from < 0 || to < from) return null
 
-        return try {
+        return jsonOrNull {
             Ghost
                 .deserialize<Map<String, RawJson>>(json.substring(from, to + 1).encodeToByteArray())
                 .mapValues { textOf(it.value) }
-        } catch (_: GhostJsonException) {
-            null
         }
     }
 

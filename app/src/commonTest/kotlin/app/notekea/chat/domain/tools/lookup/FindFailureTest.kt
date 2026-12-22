@@ -4,8 +4,8 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -26,14 +26,7 @@ class FindFailureTest {
     private suspend fun found(problem: ActionProblem): String {
         runner.problem = problem
 
-        return FindTool(actionRunner = runner)
-            .run(
-                ToolCall(
-                    FindTool.NAME,
-                    mapOf(FindTool.QUERY to "notes tagged idea")
-                ),
-                context
-            ).forModel
+        return replyOf(FindTool(runner), context, FindTool.QUERY to "notes tagged idea")
     }
 
     @Test
@@ -58,14 +51,7 @@ class FindFailureTest {
             rows = (1..31).map { FoundRow(RelativePath("Notes/N$it.md")) }
         )
 
-        val said = FindTool(actionRunner = runner)
-            .run(
-                ToolCall(
-                    FindTool.NAME,
-                    mapOf(FindTool.QUERY to "notes with a status")
-                ),
-                context
-            ).forModel
+        val said = replyOf(FindTool(runner), context, FindTool.QUERY to "notes with a status")
 
         assertEquals(
             "(1 more, 31 in all: narrow the request to see them.)",

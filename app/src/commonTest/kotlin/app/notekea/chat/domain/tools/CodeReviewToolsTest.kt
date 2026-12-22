@@ -53,14 +53,7 @@ class CodeReviewToolsTest {
     private suspend fun said(
         tool: ChatTool,
         vararg arguments: Pair<String, String>
-    ): String = tool
-        .run(
-            ToolCall(
-                tool.name,
-                arguments.toMap()
-            ),
-            context
-        ).forModel
+    ): String = replyOf(tool, context, *arguments)
 
     // The code review of 2026-11-22: "today" and "tomorrow" were not read, and every task came back unfiltered.
     @Test

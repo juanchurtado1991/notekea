@@ -5,10 +5,9 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.prompt.TextNotesPrompt
-import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.GenerationOptions
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A pasted text turned into linked notes (`notes_from_text`): the model writes them part by part, and the code writes
@@ -26,13 +25,14 @@ internal class TextNotesComposer(
         val parts = TextParts.of(request)
 
         if (parts.size > MAX_PARTS) {
-            throw ComposeProblem(ActionProblem.TextTooLong(request.split(WHITESPACE).size))
+            throw ComposeProblem(ActionProblem.TextTooLong(request.split(StringPatterns.WHITESPACE).size))
         }
 
         val made = mutableListOf<Pair<String, String>>()
 
         parts.forEach { part ->
-            val json = written(
+            val json = WrittenReply.of(
+                llmEngine,
                 TextNotesPrompt.messages(
                     request,
                     part,
@@ -65,42 +65,21 @@ internal class TextNotesComposer(
 
         return listOf(
             NoteDraft(
-                folder.child(folder.name + MARKDOWN),
+                NoteFileName.indexIn(folder),
                 index
             )
         ) +
             notes.map { (title, text) ->
                 NoteDraft(
-                    folder.child(title + MARKDOWN),
+                    folder.child(title + RelativePath.MARKDOWN_EXTENSION),
                     "# $title\n\n$text\n"
                 )
             }
     }
 
-    private suspend fun written(
-        messages: List<ChatMessage>,
-        maxTokens: Int,
-        jsonSchema: String
-    ): String {
-        val text = ReplyText.of(
-            llmEngine,
-            messages,
-            GenerationOptions(
-                maxTokens,
-                TEMPERATURE,
-                jsonSchema = jsonSchema
-            )
-        )
-
-        return text.trim()
-    }
-
     private companion object {
-        const val MARKDOWN = ".md"
-        const val TEMPERATURE = 0.3f
         const val PART_TOKENS = 1_400
         const val MAX_PARTS = 5
         const val MAX_TEXT_NOTES = 15
-        val WHITESPACE = Regex("\\s+")
     }
 }

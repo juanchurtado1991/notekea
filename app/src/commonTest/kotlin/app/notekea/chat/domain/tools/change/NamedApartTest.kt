@@ -2,8 +2,8 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -36,30 +36,23 @@ class NamedApartTest {
         task: String,
         note: String,
         notes: List<NoteEntry> = budgets
-    ): String = ChangeTools
-        .setProperty
-        .run(
-            call = ToolCall(
-                ChangeTools.setProperty.name,
-                mapOf(
-                    "notes" to note,
-                    "property" to "status",
-                    "value" to "paid"
-                )
-            ),
-            context = ToolContext(
-                VAULT,
-                notes,
-                task,
-                null,
-                frame = TaskFrame(
-                    emptyList(),
-                    FrameCount.ONE,
-                    emptyList()
-                )
+    ): String = replyOf(
+        ChangeTools.setProperty,
+        ToolContext(
+            VAULT,
+            notes,
+            task,
+            null,
+            frame = TaskFrame(
+                emptyList(),
+                FrameCount.ONE,
+                emptyList()
             )
-        ).forModel
-        .substringBefore(".")
+        ),
+        "notes" to note,
+        "property" to "status",
+        "value" to "paid"
+    ).substringBefore(".")
 
     // The path of the note NamedApart tells apart in [task], if one.
     private fun toldOf(task: String, notes: List<NoteEntry>): String? = NamedApart

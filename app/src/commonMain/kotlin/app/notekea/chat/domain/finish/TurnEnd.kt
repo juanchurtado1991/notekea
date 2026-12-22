@@ -20,7 +20,6 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.understand.Writes
 import app.notekea.chat.domain.writing.AnswerCited
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.ChartFile
@@ -219,7 +218,7 @@ internal class TurnEnd(
                     ?.notes
                     .orEmpty()
                     .isNotEmpty() &&
-                state.writes in WRITTEN
+                state.writes?.isInNote == true
 
         val isOffered = isLacking && (kind in WEB_OFFERED || isFactLacked)
 
@@ -352,7 +351,6 @@ internal class TurnEnd(
     ): AgentStep {
         val grounded = GroundedSteps.of(
             AgentProposal(
-                summary,
                 // A note from a template dated once every change is known: the day read may be a task's.
                 AnswerCited.of(
                     UnaskedDue.of(
@@ -365,11 +363,11 @@ internal class TurnEnd(
                     ),
                     state.turn.lastAnswer,
                     state.turn.web.pagesRead,
-                    state.turn.task
-                )
+                    state.task
+                ),
+                summary
             ),
-            state.turn.reads.sources,
-            state.task
+            state.turn.reads.sources
         )
 
         val step = proposal.stepOf(
@@ -424,7 +422,6 @@ internal class TurnEnd(
 
     companion object {
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
-        private val WRITTEN = setOf(Writes.NEW_NOTE, Writes.IN_A_NOTE)
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
 
         // 'Mix the flour…', a line of an English note told of in Spanish; an apostrophe opens no quote.

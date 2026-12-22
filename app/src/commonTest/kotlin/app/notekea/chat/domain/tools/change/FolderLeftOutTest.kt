@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -23,17 +24,12 @@ class FolderLeftOutTest {
         reading = Asked("", setOf(AskedChange.NEW_NOTE), place = place)
     )
 
-    private fun folder() = ToolCall(
-        ChangeTools.createFolder.name,
-        mapOf("folder" to "Note Overview")
-    )
+    private suspend fun createdFolder(context: ToolContext): String =
+        replyOf(ChangeTools.createFolder, context, "folder" to "Note Overview")
 
     @Test
     fun `a folder no one named is asked for alone, and left out beside the note asked unless a folder is`() = runTest {
-        val alone = ChangeTools
-            .createFolder
-            .run(folder(), contextOf())
-            .forModel
+        val alone = createdFolder(contextOf())
 
         val context = contextOf()
 
@@ -45,7 +41,7 @@ class FolderLeftOutTest {
             context
         )
 
-        val beside = ChangeTools.createFolder.run(folder(), context).forModel
+        val beside = createdFolder(context)
 
         // A folder the person asks for without its name is still asked about, beside the note.
         val asked = contextOf(
@@ -61,10 +57,7 @@ class FolderLeftOutTest {
             asked
         )
 
-        val askedFolder = ChangeTools
-            .createFolder
-            .run(folder(), asked)
-            .forModel
+        val askedFolder = createdFolder(asked)
 
         assertEquals(
             listOf(true, false, true, 1, true),

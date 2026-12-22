@@ -4,8 +4,8 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.model.ChangeQuestions
 import app.notekea.chat.domain.model.SaidWords
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.writing.PastedText
@@ -91,15 +91,8 @@ class AskedOtherwiseTest {
                 reading = Asked("", setOf(AskedChange.TAG))
             )
 
-            val call = ToolCall(
-                ChangeTools.append.name,
-                mapOf("note" to "Trip", "text" to "Pack the bags")
-            )
-
-            "does not ask for that" in ChangeTools
-                .append
-                .run(call, context)
-                .forModel
+            "does not ask for that" in
+                replyOf(ChangeTools.append, context, "note" to "Trip", "text" to "Pack the bags")
         }
 
         assertEquals(

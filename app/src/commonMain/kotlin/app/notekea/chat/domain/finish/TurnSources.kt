@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -105,10 +106,9 @@ internal object TurnSources {
     private const val MIN_CELL = 4
 
     /** Where [answer] first names the note [name] as a whole word: "Art" is not named by "start". */
-    fun namedAt(answer: String, name: String): Int? = Regex(
-        pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])",
-        option = RegexOption.IGNORE_CASE
-    ).find(answer)
+    fun namedAt(answer: String, name: String): Int? = WholeWord
+        .of(name, true)
+        .find(answer)
         ?.range
         ?.first
 }

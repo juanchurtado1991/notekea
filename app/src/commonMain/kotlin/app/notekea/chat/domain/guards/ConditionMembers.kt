@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.writing.NoteProperties
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -186,7 +187,7 @@ internal class ConditionMembers(
         val file = path
             .bare()
             .substringAfterLast(delimiter = '/')
-            .replace(DATED, " ")
+            .replace(CalendarDate.ISO_DAY, " ")
 
         val name = plainOf(file)
         return name.isBlank() || name in plainOf(answer)
@@ -197,13 +198,7 @@ internal class ConditionMembers(
             note.file.path.isMarkdown && note.file.path.parent in folders
         }
 
-    private fun plainOf(text: String): String = TextFolder
-        .fold(text = text)
-        .lowercase()
-        .replace(regex = NOT_WORD, replacement = " ")
-        .split(' ')
-        .filter { it.isNotEmpty() }
-        .joinToString(" ")
+    private fun plainOf(text: String): String = TextFolder.words(text).joinToString(" ")
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
     private fun chosenOf(state: TurnState): Set<RelativePath>? {
@@ -281,9 +276,6 @@ internal class ConditionMembers(
         const val LOOKED = "condition members"
         const val ANSWER_LOOKED = "condition members answered"
         const val LEFT_AGAIN = "condition members left again"
-
-        val DATED = Regex("\\d{4}-\\d{2}-\\d{2}")
-        val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
         // The notes read in a folder before its others are looked at: one alone is no condition's place.
         const val MIN_READ_BESIDE = 2

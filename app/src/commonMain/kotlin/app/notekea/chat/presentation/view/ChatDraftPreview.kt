@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
@@ -17,6 +16,7 @@ import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
@@ -40,12 +40,9 @@ internal fun DraftPreview(draft: NoteDraft, shown: String) {
             color = MaterialTheme.colorScheme.primary
         )
 
-        Text(
+        NotekeaMutedText(
             shown,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = PREVIEW_LINES,
-            overflow = TextOverflow.Ellipsis
+            maxLines = PREVIEW_LINES
         )
     }
 }

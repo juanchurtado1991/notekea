@@ -1,8 +1,5 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.guards.Against.COMES_FIRST
-import app.notekea.chat.domain.guards.Against.CORRECTS
-import app.notekea.chat.domain.guards.Against.YIELDS
 import app.notekea.chat.domain.guards.Times.EVERY_TIME
 import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
@@ -10,9 +7,11 @@ import app.notekea.chat.domain.guards.TurnRule.Correction
 /**
  * Every rule that holds a call of the chat back, in the order they are looked at, those that read first leading. To
  * add one: say in its check what is wrong and what to do, and add a line here with the moves it holds and the one
- * it asks for. The build fails when it works against another ([RuleClash]).
+ * it asks for; one that holds a move another asks for yields, or puts right only how the call is written.
  */
 internal object ChatRules {
+    private const val YIELDS = true
+    private const val STANDS = false
     private const val ASKED_BACK = "a question asked back"
     private const val ASKED_OF_PAGES = "a question once the pages are read"
 
@@ -61,10 +60,10 @@ internal object ChatRules {
         Ban("an own note searched", SEARCHES) { call, state ->
             WebChecks.ownNoteSearched(call, state)
         },
-        Correction("a shop with no country", SEARCHES, COMES_FIRST, Move.ASK) { call, state ->
+        Correction("a shop with no country", SEARCHES, STANDS, Move.ASK) { call, state ->
             WebChecks.countryUnknown(call, state)
         },
-        Correction("a page written from notes", CHANGES, CORRECTS, null) { call, state ->
+        Correction("a page written from notes", CHANGES, STANDS, null) { call, state ->
             WebChecks.pageWritten(call, state)
         },
         Correction("a page unread", Move.ENDS, YIELDS, Move.READ_PAGE) { _, state ->
@@ -82,13 +81,13 @@ internal object ChatRules {
     )
 
     private val meant = listOf(
-        Correction("another note changed", CHANGES, CORRECTS, null) { call, state ->
+        Correction("another note changed", CHANGES, STANDS, null) { call, state ->
             FrameChoice.changedOf(call, state)
         },
         Correction("the meant note unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             FrameChoice.unreadOf(state)
         },
-        Correction("a namesake in the answer", ANSWERS, CORRECTS, null) { _, state ->
+        Correction("a namesake in the answer", ANSWERS, STANDS, null) { _, state ->
             FrameChoice.mixedOf(state)
         },
         Correction("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
@@ -104,10 +103,10 @@ internal object ChatRules {
 
     // AnswerFigures counts its own times: a wrong figure is told twice where a tool gave the right one.
     private val written = listOf(
-        Correction("a figure no tool gave", WRITES, CORRECTS, null, EVERY_TIME) { call, state ->
+        Correction("a figure no tool gave", WRITES, STANDS, null, EVERY_TIME) { call, state ->
             AnswerFigures.heldOf(call, state)
         },
-        Correction("a blank left to fill", CHANGES, CORRECTS, null, EVERY_TIME) { call, state ->
+        Correction("a blank left to fill", CHANGES, STANDS, null, EVERY_TIME) { call, state ->
             UnfilledText.heldOf(call, state)
         }
     )
@@ -136,7 +135,7 @@ internal object ChatRules {
         Correction("a change of several", PROPOSES, YIELDS, Move.ASK, EVERY_TIME) { call, state ->
             otherTargets.heldOf(call, state)
         },
-        Correction("notes left out", CONCLUDES, CORRECTS, null, EVERY_TIME) { call, state ->
+        Correction("notes left out", CONCLUDES, STANDS, null, EVERY_TIME) { call, state ->
             members.heldOf(call, state)
         }
     )

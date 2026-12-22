@@ -2,6 +2,7 @@ package app.notekea.chat.domain.actions
 
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -87,7 +88,6 @@ class CheckPlanUseCase {
                 step[ActionField.VALUE],
                 step[ActionField.TAG]?.let { tagOf(it) },
                 step[ActionField.DUE],
-                step[ActionField.PERIOD],
                 step[ActionField.PANEL],
                 step[ActionField.THEME],
                 step[ActionField.REQUEST],
@@ -101,8 +101,6 @@ class CheckPlanUseCase {
         /** The most notes one step may cover ("tag every note in Recipes"), all listed on the card. */
         const val MAX_NOTES = 50
 
-        private val SPACES = Regex("\\s+")
-
         /**
          * A tag as a tag list holds it: "# road trip" is `road-trip`, as a space in it breaks a scalar tag list.
          * Compared with the notes' own tags ignoring case.
@@ -112,6 +110,6 @@ class CheckPlanUseCase {
                 written = written.trim(),
                 isEveryMarkCut = true
             ).trim()
-            .replace(SPACES, "-")
+            .replace(StringPatterns.WHITESPACE, "-")
     }
 }

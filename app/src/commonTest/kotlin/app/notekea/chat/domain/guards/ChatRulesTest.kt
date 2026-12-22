@@ -23,12 +23,13 @@ import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /**
- * No rule of the chat works against another: the app's list is checked whole, then each contradiction once found in it,
- * by the turn that showed it.
+ * No rule of the chat works against another: each contradiction once found in the app's list, by the turn that showed
+ * it.
  */
 class ChatRulesTest {
     private val read = ReadTool(NoteTextCache(FakeNoteContentStore()))
@@ -49,51 +50,25 @@ class ChatRulesTest {
         return rules.heldOf(call, state, tool)
     }
 
-    private fun correction(name: String, holds: Move, against: Against, asks: Move?) = Correction(
+    private fun correction(name: String, holds: Move, yields: Boolean, asks: Move?) = Correction(
         name,
         setOf(holds),
         asks = asks,
-        against = against
+        yields = yields
     ) { _, _ -> name }
 
     @Test
-    fun `the rules of the app agree`() {
-        assertEquals(
-            emptyList(),
-            RuleClash.of(RulesOfApp.rules.rules)
-        )
-    }
-
-    @Test
-    fun `rules that would work against each other are found before any turn`() {
-        val asking = correction("ask which", Move.ANSWER, Against.YIELDS, Move.ASK)
-
-        val clashes = listOf(
-            // One asks for a question, the other never lets it through.
-            listOf(asking, correction("never ask", Move.ASK, Against.COMES_FIRST, null)),
-            // Each sends the model back to the other.
-            listOf(
-                correction("read first", Move.ASK, Against.COMES_FIRST, Move.READ_NOTE),
-                correction("ask first", Move.READ_NOTE, Against.COMES_FIRST, Move.ASK)
-            ),
-            // Two of one name: the second would never be told.
-            listOf(asking, asking),
-            // One that gives way is no clash.
-            listOf(asking, correction("rarely ask", Move.ASK, Against.YIELDS, null))
-        )
-
-        assertEquals(
-            listOf(true, true, true, false),
-            clashes.map { RuleClash.of(it).isNotEmpty() }
-        )
+    fun `two rules of one name are refused before any turn`() {
+        val asking = correction("ask which", Move.ANSWER, true, Move.ASK)
+        assertFailsWith<IllegalArgumentException> { TurnRules(listOf(asking, asking)) }
     }
 
     @Test
     fun `what a rule asks for is not held back by another`() = runTest {
         val rules = TurnRules(
             listOf(
-                correction("rarely ask", Move.ASK, Against.YIELDS, null),
-                correction("ask which", Move.ANSWER, Against.YIELDS, Move.ASK)
+                correction("rarely ask", Move.ASK, true, null),
+                correction("ask which", Move.ANSWER, true, Move.ASK)
             )
         )
 
@@ -109,7 +84,7 @@ class ChatRulesTest {
         val rules = TurnRules(
             listOf(
                 Ban("never search", setOf(Move.SEARCH_WEB)) { _, _ -> "never" },
-                correction("search", Move.ANSWER, Against.YIELDS, Move.SEARCH_WEB)
+                correction("search", Move.ANSWER, true, Move.SEARCH_WEB)
             )
         )
 

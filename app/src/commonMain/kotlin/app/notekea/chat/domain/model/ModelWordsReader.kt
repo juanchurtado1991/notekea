@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.model
 
+import app.notekea.chat.domain.prompt.ExamplesPrompt
 import app.notekea.core.llm.domain.ChatMessage
-import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 
@@ -40,17 +40,8 @@ internal class ModelWordsReader(
         }
     }
 
-    private fun messagesOf(question: WordsQuestion, text: String): List<ChatMessage> {
-        val shown = question.examples.flatMap { (request, reply) ->
-            listOf(askedOf(request), ChatMessage(ChatRole.ASSISTANT, reply))
-        }
-
-        return listOf(
-            ChatMessage(ChatRole.SYSTEM, question.system)
-        ) + shown + askedOf(text)
-    }
-
-    private fun askedOf(text: String) = ChatMessage(ChatRole.USER, "Request: $text")
+    private fun messagesOf(question: WordsQuestion, text: String): List<ChatMessage> =
+        ExamplesPrompt.of(question.system, question.examples, text)
 
     private companion object {
         const val FIELD_TOKENS = 80

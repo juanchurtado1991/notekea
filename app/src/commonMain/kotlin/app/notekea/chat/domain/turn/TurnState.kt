@@ -16,26 +16,25 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * One turn of the loop as it goes, held only inside [RunTurnUseCase]'s flow: what its calls gave back ([found]), the
- * calls [made] and [repeated], what the budget [dropped], and the task's [frame] (null when none was made).
+ * calls [made] and [repeated], and what the budget [dropped]; [turn] holds what its tools work on.
  */
 internal class TurnState(
-    val task: String,
     val context: ActionContext,
     val system: String,
     val tools: ToolRegistry,
     val turn: ToolContext,
     val budget: ContextBudget,
     val memory: List<MemoryLine> = emptyList(),
-    val frame: TaskFrame? = null,
-    val kind: WorkKind? = null,
     // The router said the request asks for the web; or for a private person's, which is neither searched nor offered.
     val isWeb: Boolean = false,
     val isPrivate: Boolean = false,
     // Whether the request is about a private person, when the router asked it.
-    aboutPerson: Boolean? = null,
-    // What the request asks for, when it could be read (`TurnRoute.asked`).
-    val reading: Asked? = null
+    aboutPerson: Boolean? = null
 ) {
+    val task: String get() = turn.task
+    val frame: TaskFrame? get() = turn.frame
+    val kind: WorkKind? get() = turn.routed
+    val reading: Asked? get() = turn.reading
     val writes: Writes? = reading?.writes
     val short: String = reading?.short.orEmpty()
 

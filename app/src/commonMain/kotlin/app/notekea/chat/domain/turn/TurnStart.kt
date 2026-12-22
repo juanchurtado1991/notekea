@@ -1,23 +1,29 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.loop.TurnBudget
 import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.sources.SourceTrust
+import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.understand.TurnRoute
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.notes.domain.templates.TemplateSettings
 import kotlinx.coroutines.flow.FlowCollector
+import kotlin.random.Random
 
 /**
  * The start of a turn, once its route is known: the frame of what the task means, the tools and the prompt the model
@@ -27,11 +33,10 @@ internal class TurnStart(
     private val llmEngine: LlmEngine,
     private val toolsets: Toolsets,
     private val vaultGuide: VaultGuide,
+    private val frames: FrameSource,
     private val stepMemory: StepMemory?,
-    private val wholeLast: Int?,
     private val sourceSites: SourceSites?,
-    private val vaultSettings: VaultSettingsReader?,
-    private val frames: FrameSource?
+    private val vaultSettings: VaultSettingsReader?
 ) {
     suspend fun FlowCollector<AgentStep>.started(
         task: String,
@@ -55,27 +60,29 @@ internal class TurnStart(
             .frameOf(task, vaultPath, looked, relevant, route.kind, context, frames, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
-        val turn = TurnSetup.contextOf(
-            task,
+        val turn = ToolContext(
             vaultPath,
             own,
-            context.today,
-            remembered,
+            task,
             openNote,
-            frame,
-            sourceSites?.sitesOf(vaultPath).orEmpty(),
-            scope,
-            context.asksBeforePages,
-            TurnSetup.chartsOf(context),
-            route.skill,
-            context.lastNotes,
-            context.lastProperties,
-            route.kind,
-            context.history.lastOrNull()?.reply,
-            waiting = context.waiting,
+            today = CalendarDate.ofIso(context.today),
+            country = TurnSetup.countryOf(task, remembered),
+            trust = SourceTrust(sourceSites?.sitesOf(vaultPath).orEmpty(), remembered),
+            frame = frame,
+            scope = scope,
+            asksFirst = context.asksBeforePages,
+            charts = TurnSetup.chartsOf(context),
+            skill = route.skill,
+            lastNotes = context.lastNotes,
+            lastProperties = context.lastProperties,
+            newNotes = TurnSetup.newNotesOf(remembered),
+            remembered = remembered.map { it.text },
+            routed = route.kind,
+            lastAnswer = context.history.lastOrNull()?.reply,
+            waiting = context.waiting.map { it.kind }.toSet(),
             reading = route.asked?.after(context.done),
             words = words,
-            templates = vaultSettings?.templates(vaultPath)?.folder
+            templates = vaultSettings?.templates(vaultPath)?.folder ?: TemplateSettings.DEFAULT_FOLDER
         )
 
         val tools = TurnSetup.toolsOf(toolsets, route, turn, stepMemory)
@@ -99,19 +106,15 @@ internal class TurnStart(
         )
 
         return TurnState(
-            task,
             named,
             system,
             tools,
             turn,
-            memory = memory,
-            frame = frame,
-            kind = route.kind,
-            isWeb = route.isWeb,
-            isPrivate = route.isPrivate,
-            aboutPerson = route.aboutPerson,
-            reading = route.asked,
-            budget = budgetOf(system, task, named)
+            budgetOf(system, task, named),
+            memory,
+            route.isWeb,
+            route.isPrivate,
+            route.aboutPerson
         )
     }
 
@@ -120,13 +123,14 @@ internal class TurnStart(
         system: String,
         task: String,
         context: ActionContext
-    ) = TurnBudget.of(
+    ) = ContextBudget(
         llmEngine,
+        ModelProfile.of(llmEngine).loopTokens,
         LoopPrompt.fixedOf(system, task, context),
         StepLoop.RETRY_TOKENS + WORK_TOKENS,
-        memory = stepMemory,
-        need = task,
-        wholeLast = wholeLast
+        stepMemory,
+        task,
+        Random.nextLong().toString()
     )
 
     private companion object {

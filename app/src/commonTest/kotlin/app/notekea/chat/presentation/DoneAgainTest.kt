@@ -29,6 +29,29 @@ class DoneAgainTest {
         )
     }
 
+    @Test
+    fun `a step that asks for another value is not the one already made`() {
+        val food = ActionStep(ActionKind.ADD_TAG, listOf(ANA), tag = "food")
+        val dinner = food.copy(tag = "dinner")
+        val toLaunch = taskOn(LAUNCH)
+
+        assertEquals(
+            listOf(dinner, toLaunch),
+            stepsOf(AgentStep.Proposed(listOf(food, dinner, toLaunch), ""), food)
+        )
+    }
+
+    @Test
+    fun `a note written again is the same step whatever its text was and is`() {
+        val rewrite = ActionStep(ActionKind.REWRITE_NOTE, listOf(ANA), text = "Tidy it", line = "before")
+        val toLaunch = taskOn(LAUNCH)
+
+        assertEquals(
+            listOf(toLaunch),
+            stepsOf(AgentStep.Proposed(listOf(rewrite.copy(line = "after"), toLaunch), ""), rewrite)
+        )
+    }
+
     private fun stepsOf(step: AgentStep, done: ActionStep): List<ActionStep> {
         val left = DoneAgain.of(step, listOf(done))
         return (left as AgentStep.Proposed).steps

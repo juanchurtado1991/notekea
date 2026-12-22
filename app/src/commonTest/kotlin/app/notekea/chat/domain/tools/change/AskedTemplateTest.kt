@@ -2,8 +2,8 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -26,15 +26,7 @@ class AskedTemplateTest {
             words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
         )
 
-        return ChangeTools
-            .createNote
-            .run(
-                ToolCall(
-                    ChangeTools.createNote.name,
-                    mapOf("title" to "Reunión con Ana", "template" to "Templates/Meeting")
-                ),
-                context
-            ).forModel
+        return replyOf(ChangeTools.createNote, context, "title" to "Reunión con Ana", "template" to "Templates/Meeting")
     }
 
     @Test

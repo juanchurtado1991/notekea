@@ -5,7 +5,7 @@ import kotlin.math.pow
 
 /**
  * What a turn's prompt may hold of what it found, in model tokens: the oldest dropped first, the newest cut to the room
- * when it alone is over it. With a [memory] and [wholeLast], [shown] shows less on purpose; one budget per turn.
+ * when it alone is over it; one budget per turn.
  */
 class ContextBudget(
     private val llmEngine: LlmEngine,
@@ -14,8 +14,7 @@ class ContextBudget(
     private val replyTokens: Int,
     private val memory: StepMemory? = null,
     private val need: String = "",
-    private val space: String = "",
-    private val wholeLast: Int? = null
+    private val space: String = ""
 ) {
     private val counted = mutableMapOf<String, Int>()
     private val stored = mutableSetOf<Int>()
@@ -89,57 +88,13 @@ class ContextBudget(
         return listOf(cut)
     }
 
-    /**
-     * What the model is shown to pick its next step: [fit], with every long result before the [wholeLast] newest
-     * folded to its first line and kept aside, so a small model reads less and asks back what it needs. The answer
-     * is written from [fit], which shows them whole.
-     */
-    suspend fun shown(entries: List<String>, droppedBefore: Int = 0): FittedContext {
-        val fitted = fit(entries, droppedBefore)
-        val whole = wholeLast ?: return fitted
-        if (memory == null) return fitted
-
-        val firstWhole = (entries.size - whole).coerceAtLeast(fitted.dropped)
-
-        val folded = (fitted.dropped until firstWhole)
-            .filter {
-                countOf(text = entries[it]) > FOLDED_TOKENS
-            }.toSet()
-
-        if (folded.isEmpty()) return fitted
-
-        val lead = fitted.entries.size - (entries.size - fitted.dropped)
-
-        // The fitted entries, not the found ones: the newest may have been cut to the room.
-        val shownEntries = fitted
-            .entries
-            .drop(n = lead)
-            .mapIndexed { index, entry ->
-                val at = fitted.dropped + index
-
-                if (at in folded) {
-                    foldedLine(
-                        at + 1,
-                        entries[at]
-                    )
-                } else {
-                    entry
-                }
-            }
-
-        return fitted.copy(
-            fitted.entries.take(n = lead) + shownEntries,
-            folded = folded
-        )
-    }
-
     /** Forgets what the turn kept aside: called once, when the turn ends. */
     suspend fun forget() {
         memory?.forget(space)
     }
 
     /**
-     * What the model asks back with recall: the parts of the [hidden] results (dropped or folded) about [about],
+     * What the model asks back with recall: the parts of the [hidden] results (dropped) about [about],
      * [RECALL_TOKENS] at most; null when nothing is hidden.
      */
     suspend fun recalled(about: String, entries: List<String>, hidden: Set<Int>): String? {
@@ -242,13 +197,6 @@ class ContextBudget(
         // Each try cuts a tenth more, as tokens are not spread evenly over a text.
         private const val CUT_STEP = 0.9
         private const val MOST_CUTS = 20
-
-        // A result this short is shown whole even when old: its first line would save nothing.
-        private const val FOLDED_TOKENS = 120
-
-        /** Said in place of a result kept aside, so the model knows what it was and asks it back by name. */
-        fun foldedLine(step: Int, entry: String): String =
-            "(Step $step, kept aside: recall it to see it whole. It began: ${StepChunks.headingOf(entry)})"
 
         /** Said in place of what was dropped, so the model knows something was there and does not look again blind. */
         fun droppedLine(count: Int, canRecall: Boolean = false): String =

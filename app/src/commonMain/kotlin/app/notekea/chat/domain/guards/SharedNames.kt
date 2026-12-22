@@ -3,10 +3,12 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A call that names a note by a bare name several notes share (Home/Budget 2026, Work/Budget 2026): what the model is
- * told, from what the task's frame says it means: the note meant, each of them, or ask.
+ * told, from what the task's frame says it means: the note meant, each of them, or ask. The bare name is the whole
+ * path of one at the root: called once it was offered, or when the frame means that note alone, it names it.
  */
 internal object SharedNames {
     /** What the model is told when [call] names a note by a bare name several notes share; else null. */
@@ -16,23 +18,30 @@ internal object SharedNames {
         return named
             .filter { it.isNotEmpty() }
             .firstNotNullOfOrNull { name ->
-                state
-                    .turn
-                    .sharing(name = name)
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { paths -> toldOf(name, paths, state.frame) }
+                val paths = state.turn.sharing(name)
+                val meant = meantOf(paths, state.frame)
+                val isHeld = paths.isNotEmpty() && !isChosen(name, meant.ifEmpty { paths }, state)
+                if (isHeld) toldOf(name, paths, meant, state.frame) else null
             }
     }
 
-    private fun toldOf(name: String, paths: List<String>, frame: TaskFrame?): String {
-        val shared = "(${paths.size} notes are named \"$name\": ${paths.joinToString()}."
+    // Those of [paths] the frame says the task means; none when it says nothing of them, or means them all.
+    private fun meantOf(paths: List<String>, frame: TaskFrame?): List<String> = frame
+        ?.takeUnless { it.isSeveral }
+        ?.notes
+        ?.map { it.bare() }
+        ?.filter { it in paths }
+        .orEmpty()
 
-        val meant = frame
-            ?.notes
-            ?.map { it.bare() }
-            ?.filter {
-                it in paths
-            }.orEmpty()
+    // Whether [name] is the path of one of the notes [offered], the only one or offered before in the turn.
+    private fun isChosen(name: String, offered: List<String>, state: TurnState): Boolean {
+        val path = name.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
+        val named = offered.firstOrNull { it.equals(path, true) } ?: return false
+        return offered.size == 1 || !state.told.add("$OFFERED$named")
+    }
+
+    private fun toldOf(name: String, paths: List<String>, meant: List<String>, frame: TaskFrame?): String {
+        val shared = "(${paths.size} notes are named \"$name\": ${paths.joinToString()}."
 
         return when {
             frame?.isSeveral == true -> {
@@ -55,6 +64,7 @@ internal object SharedNames {
         }
     }
 
+    private const val OFFERED = "offered "
     private const val NOTE = "note"
     private const val NOTES = "notes"
 }

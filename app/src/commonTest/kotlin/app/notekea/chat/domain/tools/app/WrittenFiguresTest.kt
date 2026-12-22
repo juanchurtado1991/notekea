@@ -125,4 +125,24 @@ class WrittenFiguresTest {
             written.map { FigureValues.valueOf(it) }
         )
     }
+
+    // An accent the person leaves out, or the note does, hid every line (2026-12-21).
+    @Test
+    fun `a word is found with or without its accents, in the lines and in the task`() {
+        val notes = "## Café\nPropina: 10\n\n## Avión\nPropina: 20\n\n## Avión de vuelta\nPropina: 30"
+
+        val counted = WrittenFigures.of(
+            "propína",
+            "Viaje",
+            listOf("Viaje" to notes),
+            "cuánta propina di en el avion?"
+        )
+
+        assertEquals(
+            "Of them, the 2 that write \"avion\" add up to 50, and the other 1 to 10",
+            counted
+                ?.substringAfter("60.\n")
+                ?.substringBefore(delimiter = ":")
+        )
+    }
 }

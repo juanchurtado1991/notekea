@@ -155,15 +155,15 @@ internal object PageCited {
                 ).text
         )
 
-        val said = TextFolder.fold(line).lowercase()
+        val said = TextFolder.fold(line)
         val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
-        val isOwn = said in TextFolder.fold(task).lowercase()
+        val isOwn = said in TextFolder.fold(task)
         if (!isName || isOwn) return null
 
         return pages
             .distinctBy { it.address }
             .singleOrNull {
-                said in TextFolder.fold(it.text).lowercase()
+                said in TextFolder.fold(it.text)
             }
     }
 

@@ -1,7 +1,5 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.presentation.model.AttachProblem
 import app.notekea.chat.presentation.model.ChatIntent
@@ -11,11 +9,7 @@ import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.Outcome
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,8 +41,8 @@ class ChatAttachingTest : ViewModelTestBase() {
     @Test
     fun theNextRequestCarriesTheTextOnceAndLetsItGo() = runTest {
         val viewModel = dropped("/home/ana/Clase.pdf")
-        asked(viewModel, "Crea una nota con esto")
-        asked(viewModel, "Gracias")
+        ask(viewModel, "Crea una nota con esto")
+        ask(viewModel, "Gracias")
         val tasks = listOf("Crea una nota con esto\n\n$TEXT", "Gracias")
         assertEquals(tasks, tasksOf(viewModel))
         assertNull(viewModel.state.value.attached)
@@ -96,7 +90,7 @@ class ChatAttachingTest : ViewModelTestBase() {
         val viewModel = dropped("/home/ana/Clase.pdf")
         viewModel.onIntent(ChatIntent.OnAttachedRemove)
         viewModel.onIntent(ChatIntent.OnAttachedAsk("Resume este archivo"))
-        asked(viewModel, "Hola")
+        ask(viewModel, "Hola")
         assertEquals(listOf("Hola"), tasksOf(viewModel))
     }
 
@@ -197,28 +191,7 @@ class ChatAttachingTest : ViewModelTestBase() {
         return viewModel
     }
 
-    private fun TestScope.asked(viewModel: ChatViewModel, question: String) {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(question))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-    }
-
-    private fun TestScope.started(): ChatViewModel {
-        val viewModel = chatViewModel(
-            FakeLlmEngine(),
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            FakeActionRunner(),
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            documentReader = reader
-        )
-
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        return viewModel
-    }
+    private fun TestScope.started(): ChatViewModel = ready(chatViewModel(FakeLlmEngine(), documentReader = reader))
 
     // Reads every file as TEXT but a scan, and keeps where and how each was read; [isSlow], a second to read.
     private class RecordingReader : DocumentReader {

@@ -9,10 +9,13 @@ import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
@@ -55,11 +58,11 @@ class AskedOfPagesTest {
             }
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(CALLS) && isHeld -> """{"tool":"answer","text":"It depends."}"""
-                asked.startsWith(CALLS) -> ASK
+                asked.startsWith(LOOP_PROMPT) && isHeld -> """{"tool":"answer","text":"It depends."}"""
+                asked.startsWith(LOOP_PROMPT) -> ASK
                 asked.startsWith(ANSWERS) -> """{"holds":"all"}"""
                 else -> TIMES
             }
@@ -101,7 +104,6 @@ class AskedOfPagesTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWERS = "Say how much of what the task asks below answers the task"
         const val HELD = "Not asked: the pages are read"
         const val PAGE = "https://marathon.example.org/qualify"

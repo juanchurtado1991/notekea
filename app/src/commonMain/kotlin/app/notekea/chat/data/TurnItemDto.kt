@@ -3,8 +3,8 @@ package app.notekea.chat.data
 import com.ghost.serialization.annotations.GhostSerialization
 
 /**
- * One item of a turn as the history keeps it, told apart by [type]: a call ([name], [target]), a result ([text],
- * [origin]), what was said ([text], [sources], [pages]) or a proposal ([changes], [outcome], [problem]).
+ * One item of a turn as the history keeps it, told apart by [type]: a call ([name], [target]), what was
+ * said ([text], [sources], [pages]) or a proposal ([changes], [outcome], [problem]).
  */
 @GhostSerialization
 data class TurnItemDto(
@@ -13,7 +13,6 @@ data class TurnItemDto(
     val target: String = "",
     val isChange: Boolean = false,
     val text: String = "",
-    val origin: String? = null,
     val outcome: String? = null,
     val problem: String? = null,
     val sources: List<AnswerSourceDto> = emptyList(),

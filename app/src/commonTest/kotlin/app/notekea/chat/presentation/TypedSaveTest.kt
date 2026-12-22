@@ -1,25 +1,22 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.PastedText
-import app.notekea.chat.presentation.model.ChatIntent
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,19 +51,19 @@ class TypedSaveTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"ask","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("ask")
                 }
 
                 asked.startsWith(SAVE_ASKED) -> {
                     """{"save":"$save"}"""
                 }
 
-                asked.startsWith(CALLS) && calls++ == 0 -> {
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> {
                     """{"tool":"read","note":"Arepas"}"""
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     """{"tool":"answer","text":"Arepas."}"""
                 }
 
@@ -83,11 +80,7 @@ class TypedSaveTest : ViewModelTestBase() {
         val viewModel = chatViewModel(
             engine,
             store,
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            runner,
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
+            runner = runner,
             toolsets = Toolsets(
                 mapOf(
                     WorkKind.ASK to listOf(
@@ -99,14 +92,10 @@ class TypedSaveTest : ViewModelTestBase() {
         )
 
         val notes = listOf(entry(arepas.value))
-        viewModel.onIntent(ChatIntent.OnNotesChange(notes))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
+        ready(viewModel, notes)
 
         listOf("how much water do the arepas take?", message).forEach {
-            viewModel.onIntent(ChatIntent.OnQuestionChange(it))
-            viewModel.onIntent(ChatIntent.OnSend)
-            advanceUntilIdle()
+            ask(viewModel, it)
         }
 
         return viewModel.state.value.entries
@@ -115,7 +104,6 @@ class TypedSaveTest : ViewModelTestBase() {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val SAVE_ASKED = "You say whether a message to a notes app asks to keep"
         const val ANSWER = "The Arepas note says 2½ cups of warm water."
     }

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -37,7 +38,7 @@ internal object FrameMemory {
         val isTitle = candidate.path.nameWithoutExtension.equals(note, true)
 
         val isPath = candidate.path.bare().equals(
-            note.removeSuffix(".md"),
+            note.removeSuffix(RelativePath.MARKDOWN_EXTENSION),
             true
         )
 

@@ -4,7 +4,7 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
@@ -14,19 +14,8 @@ import app.notekea.chat.presentation.model.ChatState
  * The chat as Markdown for Copy chat: every question, how it ended, the answer, the passages read, and what an action
  * planned and did, so a wrong answer can be reported with all it was given. In English, as a report.
  */
-internal object ChatTranscript {
-    private const val SNIPPET_CHARS = 200
-
-    // The line the chat shows for a turn not found, in its reply's language (chat_not_found, chat_not_found_es):
-    // without it a turn that showed it was read as silent.
-    private const val NOT_FOUND_SHOWN = "Shown: I couldn't find this in your notes."
-    private const val NOT_FOUND_SHOWN_ES = "Shown: No encontré esto en tus notas."
-
-    // The line shown when the web asked for was a private person's (chat_person_withheld, chat_person_withheld_es).
-    private const val PERSON_SHOWN = "Shown: I don't look up private people on the web."
-    private const val PERSON_SHOWN_ES = "Shown: No busco a personas particulares en internet."
-
-    fun of(state: ChatState): String = buildString {
+internal class ChatTranscript(private val replyLines: ReplyLines) {
+    suspend fun of(state: ChatState): String = buildString {
         appendLine("# Notekea chat")
         appendLine()
 
@@ -48,15 +37,14 @@ internal object ChatTranscript {
                 appendLine(entry.answer)
             }
 
+            // The line the chat showed, in its reply's language: without it the turn was read as silent.
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
-                val isSpanish = entry.language == ReplyLanguage.SPANISH
                 appendLine()
-                appendLine(if (isSpanish) NOT_FOUND_SHOWN_ES else NOT_FOUND_SHOWN)
+                appendLine(SHOWN + replyLines.notFound(entry.language))
             }
 
             if (entry.isPersonWithheld) {
-                val isSpanish = entry.language == ReplyLanguage.SPANISH
-                appendLine(if (isSpanish) PERSON_SHOWN_ES else PERSON_SHOWN)
+                appendLine(SHOWN + replyLines.personWithheld(entry.language))
             }
 
             sources(entry.sources)
@@ -134,7 +122,6 @@ internal object ChatTranscript {
         step.title?.let { "title=$it" },
         step.property?.let { "$it=${step.value}" },
         step.tag?.let { "#$it" },
-        step.period?.let { "period=$it" },
         // Whole, its lines indented under the step: the text is what the card proposes to write, and cut it would
         // hide it.
         step.text?.let { text ->
@@ -161,5 +148,10 @@ internal object ChatTranscript {
         val indented = draft.text.trimEnd().replace("\n", "\n    ")
 
         return "writes ${draft.path.value}:\n    $indented"
+    }
+
+    private companion object {
+        const val SNIPPET_CHARS = 200
+        const val SHOWN = "Shown: "
     }
 }

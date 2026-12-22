@@ -6,6 +6,9 @@ import app.notekea.chat.domain.tools.app.ShowTools
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
@@ -45,8 +48,8 @@ class ThemesNamedTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Done."}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of(work)
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Done."}"""
                 else -> "no"
             }
         }
@@ -62,11 +65,7 @@ class ThemesNamedTest {
             null
         ).toList()
 
-        val prompt = engine.generated.first { it.first().text.startsWith(CALLS) }
+        val prompt = engine.generated.first { it.isLoopCall() }
         return prompt.last().text
-    }
-
-    private companion object {
-        const val CALLS = "You work on a task in the person's notes"
     }
 }

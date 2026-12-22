@@ -6,8 +6,10 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -58,9 +60,9 @@ class LoopEndTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"2½ cups."}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"2½ cups."}"""
                 asked.startsWith("Write the answer") -> ANSWER
                 else -> ""
             }
@@ -90,9 +92,9 @@ class LoopEndTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Not there."}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Not there."}"""
                 asked.startsWith("Write the answer") -> "NOT_FOUND"
                 else -> ""
             }
@@ -121,19 +123,19 @@ class LoopEndTest {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith("You say how a request") -> {
-                        """{"work":"ask","skill":"none"}"""
+                    asked.startsWith(ROUTER_PROMPT) -> {
+                        RouteReply.of("ask")
                     }
 
                     asked.startsWith("You say whether a request asks to find out about a private") -> {
                         """{"person":"$person"}"""
                     }
 
-                    asked.startsWith(CALLS) && calls++ == 0 -> {
+                    asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> {
                         """{"tool":"read","note":"Arepas"}"""
                     }
 
-                    asked.startsWith(CALLS) -> {
+                    asked.startsWith(LOOP_PROMPT) -> {
                         """{"tool":"answer","text":"Not there."}"""
                     }
 
@@ -176,10 +178,10 @@ class LoopEndTest {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                    asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
                     asked.startsWith(PERSON_ASKED) -> """{"person":"$person"}"""
-                    asked.startsWith(CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
-                    asked.startsWith(CALLS) -> """{"tool":"answer","text":"Found."}"""
+                    asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+                    asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Found."}"""
                     asked.startsWith("Say how much") -> """{"holds":"$held"}"""
                     asked.startsWith("Write the answer") -> answer
                     else -> ""
@@ -208,8 +210,8 @@ class LoopEndTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> {
-                    """{"work":"write","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("write")
                 }
 
                 ReadingReply.ASKED in asked -> {
@@ -220,11 +222,11 @@ class LoopEndTest {
                     """{"person":"yes"}"""
                 }
 
-                asked.startsWith(CALLS) && calls++ == 0 -> {
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> {
                     """{"tool":"read","note":"Arepas"}"""
                 }
 
-                asked.startsWith(CALLS) -> {
+                asked.startsWith(LOOP_PROMPT) -> {
                     """{"tool":"answer","text":"Not there."}"""
                 }
 
@@ -280,15 +282,15 @@ class LoopEndTest {
                 val asked = messages.first().text
 
                 when {
-                    asked.startsWith("You say how a request") -> {
-                        """{"work":"ask","skill":"none"}"""
+                    asked.startsWith(ROUTER_PROMPT) -> {
+                        RouteReply.of("ask")
                     }
 
-                    asked.startsWith(CALLS) && calls++ == 0 -> {
+                    asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> {
                         """{"tool":"read","note":"Arepas"}"""
                     }
 
-                    asked.startsWith(CALLS) -> {
+                    asked.startsWith(LOOP_PROMPT) -> {
                         """{"tool":"answer","text":""}"""
                     }
 
@@ -310,7 +312,6 @@ class LoopEndTest {
 
     private companion object {
         const val PERSON_ASKED = "You say whether a request asks to find out about a private"
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWER = "The Arepas note says 2½ cups of warm water."
     }
 }

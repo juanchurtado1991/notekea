@@ -6,19 +6,17 @@ import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.sources.Countries
-import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
-import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
@@ -165,7 +163,7 @@ internal object WebChecks {
         val isHeld =
             canClip &&
                 !isWritten &&
-                state.writes in NOTE_ASKED
+                state.writes?.isInNote == true
 
         if (!isHeld) return null
 
@@ -192,18 +190,11 @@ internal object WebChecks {
     ): RelativePath? = notes.firstOrNull { isNamedIn(query, it) }
 
     private fun isNamedIn(query: String, path: RelativePath): Boolean {
-        val title = folded(titleOf(path))
+        val title = folded(path.nameWithoutExtension)
         val isSpecific = title.length >= SPECIFIC_TITLE && ' ' in title
 
-        // Not `\b`, ASCII on the JVM: a title that starts with "Á" is never found.
-        val named = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(title)}(?![\\p{L}\\p{N}])")
-        return isSpecific && named.containsMatchIn(query)
+        return isSpecific && WholeWord.of(title).containsMatchIn(query)
     }
-
-    private fun titleOf(path: RelativePath): String = path
-        .value
-        .substringAfterLast(delimiter = '/')
-        .removeSuffix(RelativePath.MARKDOWN_EXTENSION)
 
     // Lowercase and without accents: the note "Hernan Cabrera" is the person a search writes "Hernán Cabrera".
     private fun folded(text: String): String = TextFolder.fold(text).trim()
@@ -211,7 +202,6 @@ internal object WebChecks {
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.
     private const val SPECIFIC_TITLE = 8
-    private val NOTE_ASKED = setOf(Writes.NEW_NOTE, Writes.IN_A_NOTE)
     private val WRITTEN_FROM_NOTES = setOf(ChangeTools.writeNote.name, ChangeTools.createNote.name)
 
     private const val NOT_ASKED_OF_PAGES =

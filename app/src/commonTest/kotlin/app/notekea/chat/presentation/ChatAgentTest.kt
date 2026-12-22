@@ -1,26 +1,23 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatEntry
-import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.Outcome
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmModelInfo
-import app.notekea.core.logging.domain.FakeTextClipboard
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -43,9 +40,9 @@ class ChatAgentTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> route
+                asked.startsWith(ROUTER_PROMPT) -> route
 
-                asked.startsWith(CALLS) -> calls.removeFirst()
+                asked.startsWith(LOOP_PROMPT) -> calls.removeFirst()
 
                 asked.startsWith(OVERVIEW_PROMPT) -> "Books, mostly science fiction."
 
@@ -62,33 +59,11 @@ class ChatAgentTest : ViewModelTestBase() {
             LlmModelInfo()
         )
 
-        val viewModel = chatViewModel(
-            engine,
-            store,
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            runner,
-            FakeChatHistoryStore(),
-            FakeTextClipboard()
-        )
-
-        viewModel.onIntent(ChatIntent.OnNotesChange(listOf(entry("Books/Dune.md"))))
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-
-        return viewModel
+        return ready(chatViewModel(engine, store, runner = runner), listOf(entry("Books/Dune.md")))
     }
 
-    private fun TestScope.asked(
-        viewModel: ChatViewModel,
-        request: String = "tag Dune with scifi"
-    ): ChatEntry {
-        viewModel.onIntent(ChatIntent.OnQuestionChange(request))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
-        return viewModel.state.value.entries
-            .last()
-    }
+    private fun TestScope.asked(viewModel: ChatViewModel, request: String = "tag Dune with scifi"): ChatEntry =
+        ask(viewModel, request)
 
     @Test
     fun `the agent lists its moves and ends on a card, and nothing is written before it is confirmed`() =
@@ -120,7 +95,7 @@ class ChatAgentTest : ViewModelTestBase() {
     // "notes"; the loop hands the vault's overview to the chat's own reply.
     @Test
     fun `the vault's overview is the chat's own reply, with no move of the agent`() = runTest(testDispatcher) {
-        route = """{"work":"overview","skill":"none"}"""
+        route = RouteReply.of("overview")
 
         val entry = asked(
             started(),
@@ -138,7 +113,7 @@ class ChatAgentTest : ViewModelTestBase() {
 
     @Test
     fun `an agent that finds nothing ends on the not found reply, not its own words`() = runTest(testDispatcher) {
-        route = """{"work":"ask","skill":"none"}"""
+        route = RouteReply.of("ask")
         calls += """{"tool":"search","query":"dentist"}"""
         calls += """{"tool":"read","note":"Dune"}"""
         calls += """{"tool":"answer","text":"No dentist appointment was found in your notes."}"""
@@ -152,8 +127,7 @@ class ChatAgentTest : ViewModelTestBase() {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-        const val ORGANIZE = """{"work":"organize","skill":"none"}"""
+        val ORGANIZE = RouteReply.of("organize")
         const val OVERVIEW_PROMPT = "You are the assistant of Notekea, a notes app. Say"
     }
 }

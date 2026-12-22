@@ -9,15 +9,20 @@ import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.GenerationOptions
+import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
+import app.notekea.core.llm.domain.REVIEW_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
+import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -47,7 +52,7 @@ class TurnEndTest {
             messages: List<ChatMessage>,
             options: GenerationOptions
         ): Flow<String> {
-            val isCall = messages.first().text.startsWith(CALLS)
+            val isCall = messages.isLoopCall()
             if (!isCall || hasFailed) return engine.generate(messages, options)
 
             hasFailed = true
@@ -84,9 +89,9 @@ class TurnEndTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"$work","skill":"none"}"""
-                asked.startsWith(CALLS) -> left.removeFirstOrNull() ?: last
-                asked.startsWith(REVIEW) -> marks
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of(work)
+                asked.startsWith(LOOP_PROMPT) -> left.removeFirstOrNull() ?: last
+                asked.startsWith(REVIEW_PROMPT) -> marks
                 "template: the words" in asked -> """{"template":"the template","holds":""}"""
                 else -> WRITTEN
             }
@@ -109,11 +114,6 @@ class TurnEndTest {
         ),
         null
     ).toList()
-
-    private fun callPrompts(): List<String> = engine
-        .generated
-        .filter { it.first().text.startsWith(CALLS) }
-        .map { it.last().text }
 
     @Test
     fun `changes left when the next call cannot be read are reviewed before the card`() = runTest {
@@ -256,7 +256,7 @@ class TurnEndTest {
             listOf<Any>(AgentStep.Finished(NONE_READ), false),
             listOf(
                 last,
-                callPrompts().any {
+                engine.loopTasks().any {
                     LoopPrompt.UNREAD in it
                 }
             )
@@ -274,8 +274,6 @@ class TurnEndTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
-        const val REVIEW = "A person's request changes notes"
         const val WRITTEN = "Sapiens has the read tag."
         const val CONCLUDED = "Sapiens already has the read tag set."
         const val NONE_READ = "No book is marked as read."

@@ -7,16 +7,17 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.lookup.SearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.index.NoteChunk
+import app.notekea.core.notes.domain.putBody
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -135,8 +136,8 @@ class UnreadConclusionTurnTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(CALLS) -> called.getOrElse(calls++) { ANSWER }
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) -> called.getOrElse(calls++) { ANSWER }
                 else -> "The average is 129."
             }
         }
@@ -175,22 +176,9 @@ class UnreadConclusionTurnTest {
         ).toList()
     }
 
-    private suspend fun indexed(body: String) {
-        val chunk = NoteChunk(
-            readings,
-            0,
-            emptyList(),
-            body.indices,
-            body,
-            8
-        )
-
-        val vector = (embedder.embed(texts = listOf(body)) as Outcome.Success).value.single()
-        index.put(VAULT, readings, listOf(chunk), listOf(vector))
-    }
+    private suspend fun indexed(body: String) = index.putBody(embedder, readings, body)
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val ANSWER = """{"tool":"answer","text":"The average is 129."}"""
     }
 }

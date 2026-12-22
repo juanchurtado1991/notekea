@@ -53,8 +53,7 @@ class ChangeLineTool(
         }
 
         val lines = noteTextCache
-            .textsOf(vaultPath = context.vaultPath, notes = listOf(entry))[path]
-            ?.body
+            .bodyOf(context.vaultPath, entry)
             ?.lines()
             .orEmpty()
 

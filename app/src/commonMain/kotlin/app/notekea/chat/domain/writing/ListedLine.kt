@@ -4,6 +4,7 @@ import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * One short line added to a note ending in a list is written as its next item, with the page it is from linked in it.
@@ -14,7 +15,7 @@ internal object ListedLine {
     // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
     private const val QUOTES = "\"“«¿¡"
 
-    private val ENDED = Regex("(\\d{4}-\\d{2}-\\d{2}|\\^[\\w-]+)$")
+    private val ENDED = Regex("(${CalendarDate.ISO_PATTERN}|\\^[\\w-]+)$")
 
     private const val ITEMS = 2
     private const val MOST = 160
@@ -30,10 +31,7 @@ internal object ListedLine {
     private fun boxedOf(text: String, body: String): String? {
         val lines = text.trim().lines()
 
-        val last = body
-            .lines()
-            .filter { it.isNotBlank() }
-            .takeLast(ITEMS)
+        val last = endOf(body)
 
         // A sentence is a remark, never one more thing of the list: "- Ana recommended it." is no task.
         val isBullets = lines.all {
@@ -62,6 +60,12 @@ internal object ListedLine {
         }
     }
 
+    // The last lines of [body] that say something: the end of its list, when they are items.
+    private fun endOf(body: String): List<String> = body
+        .lines()
+        .filter { it.isNotBlank() }
+        .takeLast(ITEMS)
+
     // [line] as an item at its start, of the list a note ends in, with words of its own; null for any other line.
     private fun outerItemOf(line: String): LineMarks? = LineMarks.of(line = line).takeIf {
         it.isListItem &&
@@ -89,11 +93,7 @@ internal object ListedLine {
                 isWebLink(link)
         )
 
-        val last = body
-            .lines()
-            .filter { it.isNotBlank() }
-            .takeLast(ITEMS)
-
+        val last = endOf(body)
         val isList = last.size == ITEMS && last.all { outerItemOf(line = it) != null }
 
         val isItem = outerItemOf(line = line) != null

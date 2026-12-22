@@ -2,7 +2,6 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.core.domain.Outcome
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.NoteEntry
@@ -73,13 +72,8 @@ class TurnFrames(
         .flatMap { it.names }
         .filter { MemoryLines.says(task, it.said) }
         .mapNotNull { named ->
-            val link = named.note.removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
-
             notes
                 .map { it.file.path }
-                .firstOrNull {
-                    val path = it.bare().lowercase()
-                    if ('/' in link) path == link else it.nameWithoutExtension.lowercase() == link
-                }
+                .firstOrNull { MemoryLines.isLinkTo(named.note, it.value) }
         }
 }

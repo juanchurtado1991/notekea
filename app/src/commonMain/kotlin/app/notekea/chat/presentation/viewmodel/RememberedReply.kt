@@ -1,21 +1,24 @@
 package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.ReplyLines
 
 /**
- * The reply under memory lines kept at once ("remember that…"), written by code in the chat's [language], as the
+ * The reply under memory lines kept at once ("remember that…"), written by code in the chat's language, as the
  * model's summary is worded for a card to confirm.
  */
-internal object RememberedReply {
-    fun of(steps: List<ActionStep>, language: String?): String {
+internal class RememberedReply(private val replyLines: ReplyLines) {
+    suspend fun of(steps: List<ActionStep>, language: String?): String {
         val lines = steps
             .mapNotNull {
                 it.text?.trim()?.takeIf(String::isNotEmpty)
-            }.joinToString("; ")
+            }.joinToString(SEPARATOR)
 
-        val isSpanish = language == SPANISH
-        return if (isSpanish) "Lo recordaré: $lines." else "I'll remember that: $lines."
+        return replyLines.remembered(lines, ReplyLanguage.named(language))
     }
 
-    private const val SPANISH = "Spanish"
+    private companion object {
+        const val SEPARATOR = "; "
+    }
 }

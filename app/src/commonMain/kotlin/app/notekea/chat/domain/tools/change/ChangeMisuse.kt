@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.writing.PastedText
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -62,19 +63,15 @@ internal object ChangeMisuse {
      * Whether every word of [value] is one of [task]'s own, accents aside: a name the person wrote, not made up nor
      * taken from pasted text.
      */
-    fun isWritten(value: String, task: String): Boolean {
-        val written = wordsOf(PastedText.wordsOf(task)).toSet()
-        val words = wordsOf(value)
-        return words.isNotEmpty() && written.containsAll(words)
-    }
+    fun isWritten(value: String, task: String): Boolean = MemoryLines.says(PastedText.wordsOf(task), value)
 
     /**
      * Whether [task] names [value] as a place, its words written once more than the new note's [title] writes them ("a
      * new note called Focus" names no folder).
      */
     fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
-        val written = wordsOf(PastedText.wordsOf(task))
-        val named = wordsOf(title.orEmpty())
+        val written = TextFolder.words(PastedText.wordsOf(task))
+        val named = TextFolder.words(title.orEmpty())
 
         // The title's words, whole and in their order, taken out once: "Art" is not the "art" of "Start".
         val at = written
@@ -87,11 +84,9 @@ internal object ChangeMisuse {
             written.take(n = at) + written.drop(at + named.size)
         }
 
-        val words = wordsOf(value)
+        val words = TextFolder.words(value)
         return words.isNotEmpty() && said.containsAll(words)
     }
-
-    private fun wordsOf(text: String): List<String> = TextFolder.words(text)
 
     /** clip of an address the task does not write: a page is clipped only from an address the person wrote. */
     fun unwrittenClipped(task: String, step: PlannedStep): String? {

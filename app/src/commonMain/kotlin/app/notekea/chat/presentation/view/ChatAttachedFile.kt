@@ -35,10 +35,12 @@ import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.presentation.model.AttachProblem
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaCard
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -49,18 +51,12 @@ import app.notekea.resources.chat_attach_unreadable
 import app.notekea.resources.chat_attach_unsupported
 import app.notekea.resources.chat_attached_cards
 import app.notekea.resources.chat_attached_cards_request
-import app.notekea.resources.chat_attached_cards_request_en
-import app.notekea.resources.chat_attached_cards_request_es
 import app.notekea.resources.chat_attached_cut
 import app.notekea.resources.chat_attached_note
 import app.notekea.resources.chat_attached_note_request
-import app.notekea.resources.chat_attached_note_request_en
-import app.notekea.resources.chat_attached_note_request_es
 import app.notekea.resources.chat_attached_remove
 import app.notekea.resources.chat_attached_topics
 import app.notekea.resources.chat_attached_topics_request
-import app.notekea.resources.chat_attached_topics_request_en
-import app.notekea.resources.chat_attached_topics_request_es
 import app.notekea.resources.chat_attached_words
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -74,21 +70,15 @@ private const val PREVIEW_WORDS = 1240
 private val ACTIONS = listOf(
     AttachedAction(
         Res.string.chat_attached_note,
-        Res.string.chat_attached_note_request,
-        Res.string.chat_attached_note_request_en,
-        Res.string.chat_attached_note_request_es
+        Res.string.chat_attached_note_request
     ),
     AttachedAction(
         Res.string.chat_attached_topics,
-        Res.string.chat_attached_topics_request,
-        Res.string.chat_attached_topics_request_en,
-        Res.string.chat_attached_topics_request_es
+        Res.string.chat_attached_topics_request
     ),
     AttachedAction(
         Res.string.chat_attached_cards,
-        Res.string.chat_attached_cards_request,
-        Res.string.chat_attached_cards_request_en,
-        Res.string.chat_attached_cards_request_es
+        Res.string.chat_attached_cards_request
     )
 )
 
@@ -147,7 +137,7 @@ private fun AttachedCard(
                 ACTIONS.forEach { action ->
                     ActionButton(
                         action.label,
-                        action.requestIn(language),
+                        requestOf(action, language),
                         onAsk
                     )
                 }
@@ -156,14 +146,18 @@ private fun AttachedCard(
     }
 }
 
+// Asked in the chat's own language when it has one, else in the app's.
+@Composable
+private fun requestOf(action: AttachedAction, language: ReplyLanguage?): String = when (language) {
+    null -> stringResource(action.request)
+    else -> replyStringIn(language, action.request)
+}
+
 @Composable
 private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
-    val kind = attached
-        .name
-        .substringAfterLast('.', "")
-        .uppercase()
+    val kind = RelativePath.extensionOf(attached.name).uppercase()
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -192,22 +186,16 @@ private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
                 overflow = TextOverflow.Ellipsis
             )
 
-            Text(
+            NotekeaMutedText(
                 stringResource(
                     Res.string.chat_attached_words,
                     kind,
                     attached.words.toString()
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant
+                )
             )
 
             if (attached.isCut) {
-                Text(
-                    stringResource(Res.string.chat_attached_cut),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant
-                )
+                NotekeaMutedText(stringResource(Res.string.chat_attached_cut))
             }
         }
 
@@ -222,14 +210,12 @@ private fun FileLine(attached: AttachedFile, onRemove: () -> Unit) {
 @Composable
 private fun ActionButton(
     label: StringResource,
-    request: StringResource,
+    request: String,
     onAsk: (request: String) -> Unit
 ) {
-    val asked = stringResource(request)
-
     NotekeaButton(
         stringResource(label),
-        { onAsk(asked) },
+        { onAsk(request) },
         style = NotekeaButtonStyle.SECONDARY
     )
 }

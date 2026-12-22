@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -39,15 +39,7 @@ class UnwrittenWordsTest {
         val notes = listOf("Books/Sapiens", "Books/Dune")
 
         val added = notes.map { note ->
-            ChangeTools
-                .setProperty
-                .run(
-                    call = ToolCall(
-                        "set_property",
-                        mapOf("notes" to note, "property" to "rating", "value" to "5")
-                    ),
-                    context = contextOf()
-                ).forModel
+            replyOf(ChangeTools.setProperty, contextOf(), "notes" to note, "property" to "rating", "value" to "5")
                 .startsWith("set_property: added")
         }
 
@@ -61,15 +53,13 @@ class UnwrittenWordsTest {
     @Test
     fun `a property written only inside another word is held, told with the ones the note has`() = runTest {
         val said = listOf("I finished reading Sapiens, mark it", "set read on Sapiens").map { task ->
-            ChangeTools
-                .setProperty
-                .run(
-                    ToolCall(
-                        "set_property",
-                        mapOf("notes" to "Sapiens", "property" to "read", "value" to "true")
-                    ),
-                    contextOf(task)
-                ).forModel
+            replyOf(
+                ChangeTools.setProperty,
+                contextOf(task),
+                "notes" to "Sapiens",
+                "property" to "read",
+                "value" to "true"
+            )
         }
 
         assertEquals(
@@ -99,15 +89,13 @@ class UnwrittenWordsTest {
             null
         )
 
-        val said = ChangeTools
-            .setProperty
-            .run(
-                ToolCall(
-                    "set_property",
-                    mapOf("notes" to "Books/Sapiens", "property" to "rating", "value" to "5")
-                ),
-                context
-            ).forModel
+        val said = replyOf(
+            ChangeTools.setProperty,
+            context,
+            "notes" to "Books/Sapiens",
+            "property" to "rating",
+            "value" to "5"
+        )
 
         assertEquals(
             false,

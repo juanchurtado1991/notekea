@@ -69,13 +69,8 @@ internal class ChatKeeping(
     }
 
     /** The notes the last answer before entry [id] wrote, changed or cited: what its "that note" may mean. */
-    fun lastNotesBefore(id: Long): List<String> = host
-        .state
-        .value
-        .entries
-        .lastOrNull {
-            it.id < id && it.isKept
-        }?.let { TurnNotes.of(it.toTurn()) }
+    fun lastNotesBefore(id: Long): List<String> = lastKeptBefore(id)
+        ?.let { TurnNotes.of(it.toTurn()) }
         .orEmpty()
 
     /** The properties the last answer before entry [id] set: what a follow-up's "also" carries on. */

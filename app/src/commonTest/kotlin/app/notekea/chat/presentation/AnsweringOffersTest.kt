@@ -1,20 +1,18 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
-import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.Outcome
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.logging.domain.FakeTextClipboard
-import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -47,29 +45,15 @@ class AnsweringOffersTest : ViewModelTestBase() {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(ROUTER) -> """{"work":"web","skill":"none"}"""
-                asked.startsWith(CALLS) && calls++ == 0 -> """{"tool":"fetch","url":"$URL"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Big pots, as $URL says."}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
+                asked.startsWith(LOOP_PROMPT) && calls++ == 0 -> """{"tool":"fetch","url":"$URL"}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Big pots, as $URL says."}"""
                 else -> "Big pots, as $URL says."
             }
         }
 
-        val viewModel = chatViewModel(
-            engine,
-            FakeNoteContentStore(),
-            FakeVectorIndex(),
-            FakeTextEmbedder(),
-            runner,
-            FakeChatHistoryStore(),
-            FakeTextClipboard(),
-            toolsets = toolsets
-        )
-
-        viewModel.onIntent(ChatIntent.OnIndexChange(true))
-        advanceUntilIdle()
-        viewModel.onIntent(ChatIntent.OnQuestionChange("what does $URL say of pots?"))
-        viewModel.onIntent(ChatIntent.OnSend)
-        advanceUntilIdle()
+        val viewModel = ready(chatViewModel(engine, runner = runner, toolsets = toolsets))
+        ask(viewModel, "what does $URL say of pots?")
         return viewModel
     }
 
@@ -125,8 +109,6 @@ class AnsweringOffersTest : ViewModelTestBase() {
         }
 
     private companion object {
-        const val ROUTER = "You say how a request"
-        const val CALLS = "You work on a task in the person's notes"
         const val URL = "https://example.org/tomatoes"
         const val PAGE = "Tomatoes grow well in big pots."
         const val SAVE = "Write a new note with what these pages say"

@@ -12,11 +12,14 @@ import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.ReadingReply
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
-import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -74,10 +77,10 @@ class ReadAheadTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith("You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
-                asked.startsWith(CALLS) -> """{"tool":"answer","text":"Brisbane won."}"""
+                asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"Brisbane won."}"""
                 else -> "Brisbane won."
             }
         }
@@ -93,12 +96,10 @@ class ReadAheadTest {
             null
         ).toList()
 
-        val first = engine.generated.indexOfFirst(::isCall)
+        val first = engine.generated.indexOfFirst { it.isLoopCall() }
         val shown = engine.generated[first].joinToString("\n") { it.text }
         return shown to engine.options[first].jsonSchema.orEmpty()
     }
-
-    private fun isCall(messages: List<ChatMessage>): Boolean = messages.first().text.startsWith(CALLS)
 
     @Test
     fun `the note a web task means is read by the loop with the page, before the model's first call`() = runTest {
@@ -121,7 +122,6 @@ class ReadAheadTest {
     }
 
     private companion object {
-        const val CALLS = "You work on a task in the person's notes"
         const val PAGE = "https://en.wikipedia.org/wiki/2024_AFL_Grand_Final"
         const val TIP = "Grand Final tip: Sydney by 10 points."
         const val SCORE = "Brisbane Lions 18.12 (120) defeated Sydney Swans 9.6 (60)."

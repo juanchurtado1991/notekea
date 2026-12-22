@@ -24,7 +24,8 @@ import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.TextNotesReader
-import app.notekea.chat.presentation.viewmodel.ChatSources
+import app.notekea.chat.domain.language.ReplyLines
+import app.notekea.chat.presentation.ResourceReplyLines
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
@@ -32,6 +33,7 @@ import org.koin.dsl.module
 
 /** The chat: the agent's loop on the whole vault, answers from a note or a folder, and its panel. */
 val chatModule = module {
+    factory<ReplyLines> { ResourceReplyLines() }
     factoryOf(::PassageSearch)
     factoryOf(::CheckPlanUseCase)
 
@@ -107,11 +109,13 @@ val chatModule = module {
             historyStore = get(),
             clipboard = get(),
             llmEngine = get(),
-            sources = ChatSources(answerFromPages = get(), sourceSites = getOrNull()),
+            answerFromPages = get(),
             runTurn = get(),
             router = get(),
             preferencesStore = get(),
-            documentReader = getOrNull()
+            replyLines = get(),
+            sourceSites = get(),
+            documentReader = get()
         )
     }
 }

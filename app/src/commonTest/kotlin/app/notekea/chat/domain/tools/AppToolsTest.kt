@@ -69,20 +69,17 @@ class AppToolsTest {
         tool: ChatTool,
         vararg arguments: Pair<String, String>,
         task: String = context.task
-    ): String = tool
-        .run(
-            ToolCall(
-                tool.name,
-                arguments.toMap()
-            ),
-            ToolContext(
-                context.vaultPath,
-                context.notes,
-                task,
-                context.openNote,
-                context.today
-            )
-        ).forModel
+    ): String = replyOf(
+        tool,
+        ToolContext(
+            context.vaultPath,
+            context.notes,
+            task,
+            context.openNote,
+            context.today
+        ),
+        arguments.toMap()
+    )
 
     @Test
     fun `arithmetic is done with the usual precedence, percents and thousands, and what is not arithmetic is none`() {
@@ -194,17 +191,12 @@ class AppToolsTest {
             NoteTextCache(store)
         )
 
-        val said = tally
-            .run(
-                ToolCall(
-                    tally.name,
-                    mapOf(
-                        "how" to "sum",
-                        "items" to "\$45 | 2026-10-14 Single-leg strength\n\$45 | 2026-10-28 Hop tests"
-                    )
-                ),
-                context
-            ).forModel
+        val said = replyOf(
+            tally,
+            context,
+            "how" to "sum",
+            "items" to "\$45 | 2026-10-14 Single-leg strength\n\$45 | 2026-10-28 Hop tests"
+        )
 
         assertEquals(
             listOf(true, true, false),
@@ -222,17 +214,7 @@ class AppToolsTest {
             NoteTextCache(store)
         )
 
-        val said = tally
-            .run(
-                ToolCall(
-                    tally.name,
-                    mapOf(
-                        "how" to "sum",
-                        "items" to "1.240 € | Arepas\n1.860 € | Arepas"
-                    )
-                ),
-                context
-            ).forModel
+        val said = replyOf(tally, context, "how" to "sum", "items" to "1.240 € | Arepas\n1.860 € | Arepas")
 
         assertEquals(
             listOf(true, true),
@@ -253,17 +235,7 @@ class AppToolsTest {
             NoteTextCache(store)
         )
 
-        suspend fun sumOf(items: String) = tally
-            .run(
-                ToolCall(
-                    tally.name,
-                    mapOf(
-                        "how" to "sum",
-                        "items" to items
-                    )
-                ),
-                context
-            ).forModel
+        suspend fun sumOf(items: String) = replyOf(tally, context, "how" to "sum", "items" to items)
             .lines()
             .first()
 
