@@ -1,10 +1,8 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.AppDispatchers
-import co.touchlab.kermit.Logger
+import app.notekea.core.platform.data.readCommand
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /**
  * A video's frames as pictures, with the FFmpeg Notekea downloads once ([FfmpegInstaller], the one that makes videos
@@ -15,8 +13,6 @@ internal class FfmpegVideoFrames(
     private val installer: FfmpegInstaller,
     private val dispatchers: AppDispatchers
 ) {
-    private val logger = Logger.withTag(LOG_TAG)
-
     suspend fun frameAt(
         file: String,
         seconds: Int
@@ -43,35 +39,11 @@ internal class FfmpegVideoFrames(
             "-"
         )
 
-        try {
-            val process = ProcessBuilder(arguments)
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .start()
-
-            try {
-                val bytes = process.inputStream.readBytes()
-                val hasEnded = process.waitFor(WAIT_SECONDS, TimeUnit.SECONDS)
-
-                // A picture FFmpeg did not finish is half a picture, kept for good as the video's poster.
-                val isWhole =
-                    hasEnded &&
-                        process.exitValue() == 0 &&
-                        bytes.isNotEmpty()
-
-                bytes.takeIf { isWhole }
-            } finally {
-                // Stopped while it read (the note closed), FFmpeg is still running: end it here.
-                if (process.isAlive) process.destroyForcibly()
-            }
-        } catch (exception: IOException) {
-            logger.w { "A video's frame could not be read: ${exception::class.simpleName}" }
-            null
-        }
+        // Null when FFmpeg failed or hung: half a picture would be kept for good as the video's poster.
+        readCommand(arguments)?.takeIf { it.isNotEmpty() }
     }
 
     private companion object {
-        const val LOG_TAG = "FfmpegVideoFrames"
         const val WIDTH = 480
-        const val WAIT_SECONDS = 20L
     }
 }

@@ -56,25 +56,22 @@ internal fun PropertiesSource(
                     )
                 },
                 {
-                    onIntent(
-                        PropertyIntent.OnSourceCommit(path, it)
-                    )
-                },
-                onEditingChange
+                    onEditingChange(it)
+                    if (!it) onIntent(EditorIntent.OnFocusLost)
+                }
             )
         }
     }
 }
 
 /**
- * The source view's YAML field: each change goes to [onEdit], and on leaving it goes to [onCommit] when it differs from
- * [source]. While focused it keeps what was typed even if the saved [source] comes back written slightly differently.
+ * The source view's YAML field: each change goes to [onEdit]. While focused it keeps what was typed even if the saved
+ * [source] comes back written slightly differently.
  */
 @Composable
 private fun PropertiesSourceField(
     source: String,
     onEdit: (String) -> Unit,
-    onCommit: (String) -> Unit,
     onFocusChange: (Boolean) -> Unit
 ) {
     var text by remember { mutableStateOf(source) }
@@ -95,7 +92,6 @@ private fun PropertiesSourceField(
             if (focus.hasFocus == isFocused) return@onFocusChanged
             isFocused = focus.hasFocus
             onFocusChange(focus.hasFocus)
-            if (!focus.hasFocus && text != source) onCommit(text)
         }
     ) {
         NotekeaTextField(

@@ -41,8 +41,11 @@ sealed interface EditorIntent {
     /** Another pane is about to open this note: [done] completes once this editor has saved what it holds. */
     data class OnHandOver(val done: CompletableDeferred<Unit>) : Note
 
-    /** The window or the pane closes: [done] completes once everything pending is saved, or kept if it could not be. */
-    data class OnFlushRequest(val done: CompletableDeferred<Unit> = CompletableDeferred()) :
+    /**
+     * The window or the pane closes: [done] completes once everything pending is saved, or kept if it could not be;
+     * false when some of it is only in memory.
+     */
+    data class OnFlushRequest(val done: CompletableDeferred<Boolean> = CompletableDeferred()) :
         Note,
         FeedIntent
 
@@ -100,7 +103,7 @@ sealed interface EditorIntent {
 
     data class OnFindQueryChange(val query: String) : Find
 
-    /** The text lost keyboard focus: save now. */
+    /** The text or the properties' source lost keyboard focus: save now. */
     data object OnFocusLost : Note
 
     /** Overwrite the outside change with the editor's text. */
@@ -112,14 +115,8 @@ sealed interface EditorIntent {
     /** The open note was renamed or moved in Notekea and now lives at [path]; nothing is saved to the old place. */
     data class OnNoteMoved(val path: RelativePath) : Note
 
-    /**
-     * Notekea rewrote the note at [path]; [original] is its text before, when known, so unsaved edits get the same
-     * change instead of undoing it on the next save.
-     */
-    data class OnNoteRewritten(
-        val path: RelativePath,
-        val original: String? = null
-    ) : Note
+    /** Notekea rewrote the note at [path]: unsaved edits get the same change instead of undoing it on the next save. */
+    data class OnNoteRewritten(val path: RelativePath) : Note
 
     /** Open [path], saving the current note first; null closes the editor. */
     data class OnOpen(val path: RelativePath?) : Note
@@ -201,7 +198,7 @@ sealed interface EditorIntent {
     /** The daily note before ([step] -1) or after ([step] 1) is opened. */
     data class OnDayStep(val step: Int) : Navigation
 
-    /** The title was confirmed with [name]: rename the note and update the links to it. */
+    /** The title was confirmed with [name]: rename the note; the tree updates the links to it. */
     data class OnTitleCommit(val name: String) : Note
 
     /** The title is being edited again after a refused name. */

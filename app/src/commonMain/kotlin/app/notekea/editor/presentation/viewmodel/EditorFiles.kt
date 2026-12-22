@@ -202,18 +202,20 @@ internal class EditorFiles(
         for (source in sources) {
             val small = videos.smallEnough(source) ?: continue
 
-            when (
-                val attached = attachments.attach(
-                    note,
-                    small,
-                    withDefaultWidth = true
-                )
-            ) {
-                is Outcome.Success -> embeds += attached.value
-                is Outcome.Failure -> host.reduce { it.copy(actionError = attached.error) }
+            try {
+                when (
+                    val attached = attachments.attach(
+                        note,
+                        small,
+                        withDefaultWidth = true
+                    )
+                ) {
+                    is Outcome.Success -> embeds += attached.value
+                    is Outcome.Failure -> host.reduce { it.copy(actionError = attached.error) }
+                }
+            } finally {
+                videos.discardCopy(small, source)
             }
-
-            videos.discardCopy(small, source)
         }
 
         if (!host.state.value.isOpen(note)) {

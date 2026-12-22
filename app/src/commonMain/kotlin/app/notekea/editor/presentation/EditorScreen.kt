@@ -18,7 +18,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.platform.BeforeWindowClose
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.core.presentation.requestFocusWhenLaidOut
 import app.notekea.editor.presentation.model.EditorEffect
@@ -88,8 +88,8 @@ fun EditorScreen(
         EditorShortcuts(platformConventions, onIntent)
     }
 
-    BeforeWindowClose {
-        val flushed = CompletableDeferred<Unit>()
+    KeepBeforeWindowClose {
+        val flushed = CompletableDeferred<Boolean>()
         viewModel.onIntent(EditorIntent.OnFlushRequest(flushed))
         flushed.await()
     }

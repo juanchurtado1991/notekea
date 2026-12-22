@@ -25,12 +25,12 @@ import javax.swing.JPanel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The properties' source, rendered headless: typing sends each change, and clicking the note's text commits it. */
+/** The properties' source, rendered headless: typing sends each change, and clicking the note's text saves. */
 class PropertiesSourceScreenTest {
     private val clock = SceneClock()
 
     @Test
-    fun `typing in the source sends each change, and clicking the note's text commits it`() {
+    fun `typing in the source sends each change, and clicking the note's text saves it`() {
         val intents = mutableListOf<EditorIntent>()
 
         val state = EditorState(
@@ -45,22 +45,20 @@ class PropertiesSourceScreenTest {
                 click(scene, BROKEN_SOURCE_END)
                 type(scene, TYPED)
                 click(scene, BODY_TEXT)
+
+                // Read before the window closes, when the note's text loses the focus too.
+                assertEquals(
+                    listOf(
+                        PropertyIntent.OnSourceEdit(
+                            RelativePath(NOTE),
+                            BROKEN_SOURCE + TYPED
+                        ),
+                        EditorIntent.OnFocusLost
+                    ),
+                    intents.filter { it is PropertyIntent || it == EditorIntent.OnFocusLost }
+                )
             }
         }
-
-        assertEquals(
-            listOf(
-                PropertyIntent.OnSourceEdit(
-                    RelativePath(NOTE),
-                    BROKEN_SOURCE + TYPED
-                ),
-                PropertyIntent.OnSourceCommit(
-                    RelativePath(NOTE),
-                    BROKEN_SOURCE + TYPED
-                )
-            ),
-            intents.filterIsInstance<PropertyIntent>()
-        )
     }
 
     private fun scene(

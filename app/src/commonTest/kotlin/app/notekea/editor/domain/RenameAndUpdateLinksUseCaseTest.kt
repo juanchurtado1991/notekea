@@ -56,8 +56,7 @@ class RenameAndUpdateLinksUseCaseTest {
                     RelativePath("Recipes/Arepas reina.md"),
                     LinkUpdateResult(
                         listOf(RelativePath(WELCOME)),
-                        emptyList(),
-                        mapOf(RelativePath(value = WELCOME) to "Cook [[Arepas]].")
+                        emptyList()
                     )
                 )
             ),

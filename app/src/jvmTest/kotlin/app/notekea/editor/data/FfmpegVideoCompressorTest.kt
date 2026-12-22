@@ -61,6 +61,19 @@ class FfmpegVideoCompressorTest {
         assertEquals(emptyList(), copiesLeft())
     }
 
+    @Test
+    fun `copies an earlier run left behind are deleted before the first new one`() = whereShellRuns {
+        val left = Files.createDirectories(work.resolve("earlier"))
+        Files.writeString(left.resolve("clip.mp4"), "a copy never attached")
+        val compressor = compressorWith(TOO_BIG)
+
+        runBlocking {
+            compressor.compress(source.toString(), MAX_BYTES).toList()
+        }
+
+        assertEquals(emptyList(), copiesLeft())
+    }
+
     private fun whereShellRuns(test: () -> Unit) {
         if (File.separatorChar == '\\') return
         test()

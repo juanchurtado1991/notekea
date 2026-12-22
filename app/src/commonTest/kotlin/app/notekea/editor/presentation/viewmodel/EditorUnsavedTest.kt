@@ -1,14 +1,20 @@
 package app.notekea.editor.presentation.viewmodel
 
+import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.PropertyIntent
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Text that could not be saved is never dropped when the note is left or the window closes. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -89,7 +95,48 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
         }
 
     @Test
-    fun `text kept in memory asks before replacing a file changed outside meanwhile`() = runViewModelTest(::viewModel) {
+    fun `text no copy could hold comes back whole after Notekea is opened again, until it is saved`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            refuseNoteAndCopy()
+            viewModel.onIntent(PropertyIntent.OnSourceEdit(AREPAS, "tags: [dinner]"))
+            type("Typed here")
+            open(WELCOME)
+            store.refused.clear()
+
+            // Another run of the app: nothing of the first is left but the disk.
+            val reopened = fixture.create()
+
+            listOf(EditorIntent.OnOpen(AREPAS), EditorIntent.OnSaveShortcut, EditorIntent.OnOpen(null)).forEach {
+                reopened.onIntent(it)
+                runCurrent()
+            }
+
+            reopened.viewModelScope.cancel()
+
+            assertEquals("---\ntags: [dinner]\n---\nTyped here", store.texts[AREPAS])
+            assertTrue(fixture.drafts.drafts.isEmpty())
+        }
+
+    @Test
+    fun `closing hears that text is only in memory while no disk takes it, and that it is safe once one does`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            refuseNoteAndCopy()
+            fixture.drafts.isFull = true
+            type("Typed here")
+
+            val whileFull = flush()
+            fixture.drafts.isFull = false
+
+            assertEquals(
+                listOf(false, true),
+                listOf(whileFull, flush())
+            )
+        }
+
+    @Test
+    fun `text kept apart asks before replacing a file changed outside meanwhile`() = runViewModelTest(::viewModel) {
         open(AREPAS)
         store.refused += AREPAS
         operations.failure = NotesError.OperationFailed(AREPAS.value)
@@ -153,6 +200,18 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             "---\ntags: [recipe]\n---\nTyped here" to emptyList(),
             store.texts[AREPAS] to effects.filterIsInstance<EditorEffect.UnsavedKept>()
         )
+    }
+
+    private fun refuseNoteAndCopy() {
+        store.refused += AREPAS
+        operations.failure = NotesError.OperationFailed(AREPAS.value)
+    }
+
+    private suspend fun TestScope.flush(): Boolean {
+        val done = CompletableDeferred<Boolean>()
+        viewModel.onIntent(EditorIntent.OnFlushRequest(done))
+        runCurrent()
+        return done.await()
     }
 
     private companion object {

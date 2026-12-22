@@ -34,13 +34,13 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
             open(AREPAS)
 
             viewModel.onIntent(
-                PropertyIntent.OnSourceCommit(
+                PropertyIntent.OnSourceEdit(
                     AREPAS,
                     "tags: [recipe]\n---\nkept: yes"
                 )
             )
 
-            runCurrent()
+            autosave()
             Snapshot.sendApplyNotifications()
             runCurrent()
             type("${text()}More\n")

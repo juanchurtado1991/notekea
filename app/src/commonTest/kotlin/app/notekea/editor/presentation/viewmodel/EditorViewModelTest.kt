@@ -67,7 +67,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
 
     @Test
     fun `save, opening another note and closing the window all save at once`() = runViewModelTest(::viewModel) {
-        val flushed = CompletableDeferred<Unit>()
+        val flushed = CompletableDeferred<Boolean>()
         open(AREPAS)
 
         type("Saved by the shortcut")
@@ -95,7 +95,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
 
     @Test
     fun `a last save that fails unexpectedly still lets the window close`() = runViewModelTest(::viewModel) {
-        val flushed = CompletableDeferred<Unit>()
+        val flushed = CompletableDeferred<Boolean>()
         open(AREPAS)
         type("Typed")
         store.onRead = { error("a bug") }

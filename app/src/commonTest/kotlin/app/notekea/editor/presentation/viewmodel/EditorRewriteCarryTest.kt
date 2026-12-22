@@ -1,6 +1,7 @@
 package app.notekea.editor.presentation.viewmodel
 
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.PropertyIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -52,13 +53,65 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
         )
     }
 
-    private fun TestScope.rewrite() {
-        store.texts[AREPAS] = REWRITTEN
+    @Test
+    fun `an outside change not seen before the rewrite is kept too, with the edits on both`() =
+        runViewModelTest(::viewModel) {
+            store.texts[AREPAS] = ORIGINAL
+            open(AREPAS)
+            type("# Arepas, mine\n\nSee [[Menu]].\n")
 
-        viewModel.onIntent(
-            EditorIntent.OnNoteRewritten(AREPAS, ORIGINAL)
+            rewrite("${REWRITTEN}Theirs.\n")
+            autosave()
+
+            assertEquals(
+                false to "$HEADER# Arepas, mine\n\nSee [[Dinner]].\nTheirs.\n",
+                viewModel.state.value.hasConflict to store.texts[AREPAS]
+            )
+        }
+
+    @Test
+    fun `an outside change to the edited line, not seen before the rewrite, asks`() = runViewModelTest(::viewModel) {
+        val theirs = "$HEADER# Arepas, theirs\n\nSee [[Dinner]].\n"
+        store.texts[AREPAS] = ORIGINAL
+        open(AREPAS)
+        type("# Arepas, mine\n\nSee [[Menu]].\n")
+
+        rewrite(theirs)
+        autosave()
+
+        assertEquals(
+            Triple(true, "# Arepas, mine\n\nSee [[Menu]].\n", theirs),
+            Triple(
+                viewModel.state.value.hasConflict,
+                viewModel.buffer.text.toString(),
+                store.texts[AREPAS]
+            )
         )
+    }
 
+    @Test
+    fun `a rewrite of the properties asks while typed YAML waits to be written`() = runViewModelTest(::viewModel) {
+        val theirs = ORIGINAL.replace("recipe", "dinner")
+        store.texts[AREPAS] = ORIGINAL
+        open(AREPAS)
+        viewModel.onIntent(PropertyIntent.OnSourceEdit(AREPAS, "tags: [mine]"))
+
+        rewrite(theirs)
+        autosave()
+
+        assertEquals(
+            Triple(true, "tags: [mine]", theirs),
+            Triple(
+                viewModel.state.value.hasConflict,
+                viewModel.state.value.propertiesSource,
+                store.texts[AREPAS]
+            )
+        )
+    }
+
+    private fun TestScope.rewrite(text: String = REWRITTEN) {
+        store.texts[AREPAS] = text
+        viewModel.onIntent(EditorIntent.OnNoteRewritten(AREPAS))
         runCurrent()
     }
 

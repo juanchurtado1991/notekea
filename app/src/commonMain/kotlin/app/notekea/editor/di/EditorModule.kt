@@ -37,12 +37,13 @@ val editorModule = module {
             noteContentStore = get(),
             saveNote = get(),
             observeNoteOnDisk = get(),
-            renameAndUpdateLinks = get(),
+            renameEntry = get(),
             attachmentTools = get(),
             fillTemplate = get(),
             propertyTools = get(),
             noteInfoTools = get(),
             keepUnsavedText = get(),
+            draftStore = get(),
             handCards = get()
         )
     }

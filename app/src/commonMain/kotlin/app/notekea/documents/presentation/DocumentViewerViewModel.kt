@@ -13,6 +13,7 @@ import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.documents.domain.PdfPages
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.Severity
+import kotlinx.coroutines.Job
 
 /**
  * A vault document in a read-only tab: a PDF as its real pages, drawn as they come into view, any other as its text; a
@@ -32,7 +33,7 @@ class DocumentViewerViewModel(
         )
     ) {
     private var text: DocumentText? = null
-    private val drawing = mutableSetOf<Int>()
+    private val drawing = mutableMapOf<Int, Job>()
 
     init {
         launchGuarded(::showLoadFailure) { load() }
@@ -48,12 +49,7 @@ class DocumentViewerViewModel(
             }
 
             is DocumentViewerIntent.OnPageShown -> {
-                draw(intent.page)
-            }
-
-            DocumentViewerIntent.OnHidden -> {
-                reduce { it.copy(pages = emptyMap()) }
-                pdfPages.release(vaultPath, path)
+                show(intent.page)
             }
 
             DocumentViewerIntent.OnOpenInApp -> {
@@ -134,18 +130,24 @@ class DocumentViewerViewModel(
         }
     }
 
-    private fun draw(page: Int) {
-        val isDrawn = page in state.value.pages || !drawing.add(page)
+    /**
+     * Draws [page], and keeps only the pages near it, drawn or being drawn: a long PDF does not fill the memory, and
+     * the pages scrolled past do not keep the one read waiting.
+     */
+    private fun show(page: Int) {
+        val near = page - KEPT_PAGES..page + KEPT_PAGES
+
+        drawing.filterKeys { it !in near }.forEach { (far, job) ->
+            job.cancel()
+            drawing -= far
+        }
+
+        reduce { it.copy(pages = it.pages.filterKeys { drawn -> drawn in near }) }
+
+        val isDrawn = page in state.value.pages || drawing[page]?.isActive == true
         if (isDrawn) return
 
-        launchLogged(FAILED_MESSAGE, Severity.Warn) {
-            // A page whose drawing throws leaves [drawing], so it is drawn again when asked.
-            try {
-                render(page)
-            } finally {
-                drawing -= page
-            }
-        }
+        drawing[page] = launchLogged(FAILED_MESSAGE, Severity.Warn) { render(page) }
     }
 
     private suspend fun render(page: Int) {
@@ -156,20 +158,8 @@ class DocumentViewerViewModel(
             PAGE_SCALE
         )
 
-        val image = png.valueOrNull()?.let { decodedImage(it, dispatchers.io) }
-
-        reduce { current ->
-            // Only the pages near the one read stay drawn, so a long PDF does not fill the memory.
-            val kept = current.pages.filterKeys {
-                kotlin.math.abs(it - page) <= KEPT_PAGES
-            }
-
-            current.copy(
-                pages = image?.let {
-                    kept + (page to it)
-                } ?: kept
-            )
-        }
+        val image = png.valueOrNull()?.let { decodedImage(it, dispatchers.io) } ?: return
+        reduce { it.copy(pages = it.pages + (page to image)) }
     }
 
     // A document whose reading throws shows its error, not the spinner for good.
@@ -185,7 +175,7 @@ class DocumentViewerViewModel(
     }
 
     override fun onCleared() {
-        // A large PDF is not kept in memory once its tab is closed.
+        // A large PDF is not kept in memory once its tab leaves the screen.
         pdfPages.release(vaultPath, path)
         super.onCleared()
     }

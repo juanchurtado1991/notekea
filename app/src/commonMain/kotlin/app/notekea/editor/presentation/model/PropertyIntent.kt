@@ -36,16 +36,10 @@ sealed interface PropertyIntent : EditorIntent {
     ) : PropertyIntent
 
     /**
-     * The YAML of [path]'s source view was typed: it replaces the frontmatter once typing pauses. Ignored once another
-     * note is open.
+     * The YAML of [path]'s source view was typed: it replaces the frontmatter once typing pauses, or with any earlier
+     * save. Ignored once another note is open.
      */
     data class OnSourceEdit(
-        val path: RelativePath,
-        val yaml: String
-    ) : PropertyIntent
-
-    /** [path]'s source view was left: its YAML replaces the frontmatter at once. Ignored once another note is open. */
-    data class OnSourceCommit(
         val path: RelativePath,
         val yaml: String
     ) : PropertyIntent

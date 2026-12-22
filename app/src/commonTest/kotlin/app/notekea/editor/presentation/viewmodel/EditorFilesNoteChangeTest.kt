@@ -1,11 +1,15 @@
 package app.notekea.editor.presentation.viewmodel
 
+import androidx.lifecycle.viewModelScope
+import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.editor.domain.CompressStep
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -81,6 +85,21 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `a vault closed while a compressed video is copied in leaves no copy behind`() = runViewModelTest(::viewModel) {
+        fixture.videos.sizes[VIDEO] = FileLimits.MAX_SYNCED_BYTES + 1
+        fixture.videos.steps = listOf(CompressStep.Done(SMALL_VIDEO))
+        fixture.attachmentStore.copied = CompletableDeferred()
+        open(FIRST)
+        viewModel.onIntent(EditorIntent.OnFilesDrop(listOf(VIDEO)))
+        settleEditor(SETTLE_MILLIS)
+
+        viewModel.viewModelScope.cancel()
+        runCurrent()
+
+        assertEquals(listOf(SMALL_VIDEO), fixture.videos.discarded)
+    }
+
+    @Test
     fun `a file picked while another note opens is not embedded in it`() = runViewModelTest(::viewModel) {
         open(FIRST)
         val closes = CompletableDeferred<Unit>()
@@ -133,6 +152,8 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
     companion object {
         private const val OUTSIDE = "/home/ana/Downloads/recipe.pdf"
         private const val SETTLE_MILLIS = 200L
+        private const val SMALL_VIDEO = "/work/copy/clip.mp4"
+        private const val VIDEO = "/home/ana/Videos/clip.mov"
         private val BYTES = byteArrayOf(1, 2, 3)
         private val FIRST = RelativePath("First.md")
         private val SECOND = RelativePath("Second.md")

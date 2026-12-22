@@ -5,8 +5,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -24,9 +27,9 @@ fun DocumentViewerScreen(
     modifier: Modifier = Modifier,
     passage: IntRange? = null,
     count: Int = 0,
-    viewModel: DocumentViewerViewModel = koinViewModel(key = "Document:$vaultPath:${path.value}") {
-        parametersOf(vaultPath, path)
-    }
+    viewModel: DocumentViewerViewModel = koinViewModel(
+        viewModelStoreOwner = rememberShownOwner(vaultPath, path)
+    ) { parametersOf(vaultPath, path) }
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -38,11 +41,26 @@ fun DocumentViewerScreen(
         }
     }
 
-    DisposableEffect(viewModel) {
-        onDispose { viewModel.onIntent(DocumentViewerIntent.OnHidden) }
+    DocumentViewerContent(state, viewModel::onIntent, modifier)
+}
+
+/**
+ * The document's ViewModel lives only while its tab is on screen: its text and its pages, large, are let go with it,
+ * and read again when the tab comes back.
+ */
+@Composable
+private fun rememberShownOwner(vaultPath: String, path: RelativePath): ViewModelStoreOwner {
+    val owner = remember(vaultPath, path) {
+        object : ViewModelStoreOwner {
+            override val viewModelStore = ViewModelStore()
+        }
     }
 
-    DocumentViewerContent(state, viewModel::onIntent, modifier)
+    DisposableEffect(owner) {
+        onDispose { owner.viewModelStore.clear() }
+    }
+
+    return owner
 }
 
 @Preview

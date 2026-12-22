@@ -10,15 +10,18 @@ import app.notekea.editor.data.FfmpegTool
 import app.notekea.editor.data.FfmpegVideoCompressor
 import app.notekea.editor.data.FfmpegVideoFrames
 import app.notekea.editor.data.FileKitAttachmentPicker
+import app.notekea.editor.data.FileUnsavedDraftStore
 import app.notekea.editor.data.KtorYouTubeDetails
 import app.notekea.editor.data.OkioNoteTimesReader
 import app.notekea.editor.data.WaylandClipboardReader
 import app.notekea.editor.domain.AttachmentPicker
 import app.notekea.editor.domain.ClipboardReader
 import app.notekea.editor.domain.NoteTimesReader
+import app.notekea.editor.domain.UnsavedDraftStore
 import app.notekea.editor.domain.VideoCompressor
 import app.notekea.editor.domain.YouTubeDetails
 import okio.FileSystem
+import okio.Path.Companion.toPath
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.onClose
@@ -34,6 +37,9 @@ private const val YOUTUBE_FOLDER = "youtube"
 // FFmpeg, downloaded the first time a video needs making smaller, and the copies it makes until they are attached.
 private const val FFMPEG_FOLDER = "ffmpeg"
 private const val COMPRESSING_FOLDER = "compressing"
+
+// The last copies of text that could not be written in its vault.
+private const val UNSAVED_FOLDER = "unsaved"
 
 /**
  * Desktop implementations of the editor's ports: the file picker, the clipboard, the note's dates and YouTube's
@@ -106,5 +112,13 @@ val jvmEditorModule = module {
 
     single<NoteTimesReader> {
         OkioNoteTimesReader(fileSystem = FileSystem.SYSTEM, dispatchers = get())
+    }
+
+    single<UnsavedDraftStore> {
+        FileUnsavedDraftStore(
+            fileSystem = FileSystem.SYSTEM,
+            folder = get<PlatformConventions>().appDataDirectory.toPath() / UNSAVED_FOLDER,
+            dispatchers = get()
+        )
     }
 }

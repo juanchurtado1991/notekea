@@ -68,10 +68,6 @@ internal class PropertyEditing {
                 renamed(intent, header, keys)
             }
 
-            is PropertyIntent.OnSourceCommit -> {
-                sourceHeader(intent.yaml, header, lineBreak)
-            }
-
             is PropertyIntent.OnSourceEdit -> {
                 sourceHeader(intent.yaml, header, lineBreak)
             }

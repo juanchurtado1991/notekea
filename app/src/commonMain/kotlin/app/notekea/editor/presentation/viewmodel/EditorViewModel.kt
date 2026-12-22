@@ -4,16 +4,18 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
+import app.notekea.editor.domain.UnsavedDraftStore
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.find.EditorFind
 import app.notekea.editor.presentation.find.FindState
@@ -41,12 +43,13 @@ class EditorViewModel(
     noteContentStore: NoteContentStore,
     saveNote: SaveNoteUseCase,
     observeNoteOnDisk: ObserveNoteOnDiskUseCase,
-    renameAndUpdateLinks: RenameAndUpdateLinksUseCase,
+    renameEntry: RenameEntryUseCase,
     attachmentTools: AttachmentTools,
     fillTemplate: FillTemplateUseCase,
     propertyTools: PropertyTools,
     noteInfoTools: NoteInfoTools,
     keepUnsavedText: KeepUnsavedTextUseCase,
+    draftStore: UnsavedDraftStore,
     handCards: HandCards
 ) : BaseViewModel<EditorState, EditorIntent, EditorEffect>(EditorState()) {
     val buffer = TextFieldState()
@@ -80,7 +83,8 @@ class EditorViewModel(
     private val unsaved = EditorUnsaved(
         host,
         vaultPath,
-        keepUnsavedText
+        keepUnsavedText,
+        draftStore
     )
     private val properties = EditorProperties(host, saving, dates, propertyTools.preferences)
     private val disk = EditorDisk(
@@ -91,7 +95,7 @@ class EditorViewModel(
         saving,
         properties::hasPendingSource
     ) { autosaveJob?.cancel() }
-    private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, saving, disk, ::saveNow)
+    private val renaming = EditorRenaming(host, vaultPath, renameEntry, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host, textEdits)
     private val pieces = EditorPieces(host, textEdits, videos)
@@ -216,11 +220,14 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnFlushRequest -> {
+                var isKept = true
+
                 saving
                     .runSave {
                         saveNow()
                         keepWhatWasNotSaved()
-                    }.invokeOnCompletion { intent.done.complete(Unit) }
+                        isKept = unsaved.isAllKept()
+                    }.invokeOnCompletion { intent.done.complete(isKept) }
             }
 
             is EditorIntent.OnHandOver -> {
@@ -239,12 +246,15 @@ class EditorViewModel(
 
             EditorIntent.OnLoadTheirs -> {
                 saving.runSave {
-                    disk.loadTheirs().also { properties.cancelSourceEdit() }
+                    disk.loadTheirs()
+                    if (!state.value.isSaveBlocked) properties.cancelSourceEdit()
                 }
             }
 
             EditorIntent.OnRestore -> {
-                saving.runSave { disk.restore() }
+                saving.runSave {
+                    disk.restore().also { properties.writePendingSource() }
+                }
             }
 
             EditorIntent.OnCloseDeleted -> {
@@ -258,9 +268,7 @@ class EditorViewModel(
             }
 
             is EditorIntent.OnNoteRewritten -> {
-                saving.runSave {
-                    disk.followRewrite(intent.path, intent.original)
-                }
+                saving.runSave { disk.followRewrite(intent.path) }
             }
 
             is EditorIntent.OnTitleCommit -> {
@@ -396,6 +404,7 @@ class EditorViewModel(
         files.forgetFiles()
         saveNow()
         keepWhatWasNotSaved()
+        properties.cancelSourceEdit()
         disk.stop()
         saving.forget()
         focus.leave(path)
@@ -426,8 +435,10 @@ class EditorViewModel(
 
                 reduce { it.copy(isLoading = false) }
 
-                unsaved.takeDraft(path, saving.onDisk)?.let {
-                    saving.replaceBuffer(it, false)
+                unsaved.draftOf(path, saving.onDisk)?.let {
+                    val draft = NoteDocument.fromText(it)
+                    saving.replaceBuffer(draft.body, false)
+                    properties.restoreSource(path, draft.header)
                 }
 
                 focus.onShown(path)
@@ -457,7 +468,7 @@ class EditorViewModel(
         val document = saving.opened ?: return
         val header = properties.headerWithPendingSource(document)
         val isSaved = !saving.hasEdits() && header == document.header
-        if (isSaved) return
+        if (isSaved) return unsaved.forget()
 
         unsaved.keep(
             path,
