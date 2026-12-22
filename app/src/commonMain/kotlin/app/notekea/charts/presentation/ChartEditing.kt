@@ -159,7 +159,10 @@ internal class ChartEditing(
 
             val isLatest = host.state.value.drawn[path] === chart
             if (saved is Outcome.Success && isLatest) dirty -= path
-            host.reduce { it.copy(saveError = saved.errorOrNull()) }
+            // Another chart the disk refused still waits: this one saved does not take its notice away.
+            host.reduce { state ->
+                state.copy(saveError = saved.errorOrNull() ?: state.saveError.takeIf { dirty.isNotEmpty() })
+            }
             saved
         }
     }
