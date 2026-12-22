@@ -28,6 +28,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.AppLocale
 import app.notekea.core.presentation.platform.FollowWindowBounds
+import app.notekea.core.presentation.platform.FollowWindowCrash
 import app.notekea.core.presentation.platform.LocalAwtWindow
 import app.notekea.core.presentation.platform.LocalTitleBarSpace
 import app.notekea.core.presentation.platform.MacMenuBar
@@ -175,11 +176,9 @@ private fun ApplicationScope.NotekeaWindow(
         size = opening.size
     )
 
-    val onClose = {
-        val hasFailed = crashBuddy.crash.value != null
-        if (hasFailed) host.closeGuard.stopAsking()
-        quit.request(::exitApplication)
-    }
+    FollowWindowCrash(crashBuddy.crash, host.closeGuard)
+
+    val onClose = { quit.request(::exitApplication) }
 
     Window(
         onClose,
