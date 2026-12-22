@@ -8,6 +8,7 @@ import app.notekea.autotest.expectNotInTree
 import app.notekea.autotest.relaunch
 import app.notekea.autotest.renameInTree
 import app.notekea.autotest.rightClickInTree
+import app.notekea.autotest.top
 import app.notekea.autotest.treeRow
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
@@ -176,7 +177,7 @@ private fun CaseScope.refusedName(name: String, message: String) {
 internal fun CaseScope.expectOrder(texts: List<String>) {
     texts.forEach { expectText(it) }
 
-    val tops = texts.map { text -> treeRow(text).fetchSemanticsNode().boundsInRoot.top }
+    val tops = texts.map { text -> treeRow(text).top() }
 
     if (tops != tops.sorted()) {
         throw CaseFailure("expected ${texts.joinToString()} in that order")

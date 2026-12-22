@@ -4,7 +4,6 @@ import app.notekea.autotest.expectFolder
 import app.notekea.autotest.notekea
 import com.testbuddy.CaseScope
 import com.testbuddy.SuiteBuilder
-import org.eclipse.jgit.api.Git
 import java.io.File
 import kotlin.time.Duration.Companion.minutes
 
@@ -51,40 +50,6 @@ internal fun SuiteBuilder.importCases() {
 }
 
 /** A bare repository in the case's data folder that holds one note, pushed from a clone of it. */
-private fun CaseScope.seededRemote(): File {
-    val remote = file(REMOTE).toFile()
-    val seed = file(SEED).toFile()
-
-    Git
-        .init()
-        .setBare(true)
-        .setDirectory(remote)
-        .setInitialBranch("main")
-        .call()
-        .close()
-
-    Git
-        .cloneRepository()
-        .setURI(remote.toURI().toString())
-        .setDirectory(seed)
-        .call()
-        .use { git ->
-            File(seed, "$NOTE_NAME.md").writeText("# $NOTE_NAME\n\nWritten on another computer.\n")
-
-            git.add().addFilepattern(".").call()
-
-            git
-                .commit()
-                .setMessage("first note")
-                .setAuthor("Ana", "ana@example.com")
-                .call()
-
-            git
-                .push()
-                .setRemote("origin")
-                .add("HEAD:refs/heads/main")
-                .call()
-        }
-
-    return remote
+private fun CaseScope.seededRemote(): File = bareRemote(REMOTE).also {
+    pushFromClone(it, SEED, "$NOTE_NAME.md", "# $NOTE_NAME\n\nWritten on another computer.\n", "first note")
 }

@@ -53,19 +53,7 @@ val bundleSmokeData = tasks.register<Sync>("bundleSmokeData") {
         bundledSmokeData.map { it.dir("smoke-data") }
     )
 
-    doLast {
-        val root = destinationDir
-
-        val files = root
-            .walkTopDown()
-            .filter { it.isFile }
-            .map { it.relativeTo(root).invariantSeparatorsPath }
-            .sorted()
-
-        root.resolve("index.txt").writeText(
-            files.joinToString(separator = "\n", postfix = "\n")
-        )
-    }
+    writeIndex()
 }
 
 sourceSets.main { resources.srcDir(files(bundledSmokeData).builtBy(bundleSmokeData)) }
@@ -184,7 +172,6 @@ compose.desktop {
             vendor = "Notekea"
 
             windows {
-                iconFile.set(rootProject.file("app/packaging/icon.ico"))
                 menu = true
                 menuGroup = "Notekea"
                 // Never change it: a newer Notekea QA installer updates the installed one by this ID.
@@ -192,12 +179,10 @@ compose.desktop {
             }
 
             macOS {
-                iconFile.set(rootProject.file("app/packaging/icon.icns"))
                 bundleID = "app.notekea.autotest"
             }
 
             linux {
-                iconFile.set(rootProject.file("app/packaging/icon.png"))
                 shortcut = true
                 menuGroup = "Development"
             }

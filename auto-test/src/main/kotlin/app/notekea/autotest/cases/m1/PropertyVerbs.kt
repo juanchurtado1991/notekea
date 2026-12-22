@@ -13,15 +13,16 @@ import androidx.compose.ui.test.pressKey
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.isShown
+import com.testbuddy.nodes
+import com.testbuddy.shownNodes
 import kotlin.math.abs
 
-private const val WAIT_MILLIS = 10_000L
 private const val REMOVE_PROPERTY_LABEL = "Remove property"
 
 /** Opens the chip of the property [name]: its row, to edit, rename or remove it. */
 internal fun CaseScope.openProperty(name: String) {
     click(name)
-    ui.waitUntil(timeoutMillis = WAIT_MILLIS) { isPropertyOpen() }
+    ui.waitUntil(timeoutMillis = waitMillis) { isPropertyOpen() }
 }
 
 /**
@@ -33,7 +34,7 @@ internal fun CaseScope.closeProperty() {
         if (isPropertyOpen()) press(Key.Escape)
     }
 
-    ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
+    ui.waitUntil(timeoutMillis = waitMillis) {
         !isPropertyOpen()
     }
 }
@@ -73,13 +74,8 @@ internal fun CaseScope.onRowOf(
         "\"$rowText\""
     ).fetchSemanticsNode().boundsInRoot
 
-    val nodes = ui.onAllNodes(matcher)
-    val count = nodes.fetchSemanticsNodes().size
-
-    return (0 until count)
-        .map {
-            nodes[it]
-        }.filter { it.isShown() }
+    return ui
+        .shownNodes(matcher)
         .minByOrNull { node ->
             val bounds = node.fetchSemanticsNode().boundsInRoot
             val rowDistance = abs(bounds.center.y - row.center.y) * ROW_WEIGHT
@@ -102,15 +98,8 @@ private fun CaseScope.firstShownOf(
     var found: SemanticsNodeInteraction? = null
 
     runCatching {
-        ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
-            val nodes = ui.onAllNodes(matcher)
-            val count = nodes.fetchSemanticsNodes().size
-
-            found = (0 until count)
-                .map {
-                    nodes[it]
-                }.firstOrNull { it.isShown() }
-
+        ui.waitUntil(timeoutMillis = waitMillis) {
+            found = ui.nodes(matcher).firstOrNull { it.isShown() }
             found != null
         }
     }

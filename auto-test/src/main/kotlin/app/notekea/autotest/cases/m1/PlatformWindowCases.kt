@@ -4,8 +4,6 @@ import app.notekea.autotest.notekea
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val TITLE_WAIT_MILLIS = 10_000L
-
 internal fun SuiteBuilder.windowCases() {
     windowTitle()
     windowKept()
@@ -15,7 +13,7 @@ private fun SuiteBuilder.windowTitle() {
     automated("1.1-12", "The window's title names the active note and the vault") {
         openPlaygroundNote("Arepas", AREPAS_FLOUR)
 
-        ui.waitUntil(timeoutMillis = TITLE_WAIT_MILLIS) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             notekea().windowTitle == "Arepas — $PLAYGROUND — Notekea"
         }
     }

@@ -5,7 +5,6 @@ import app.notekea.autotest.ChatModels
 import com.testbuddy.SuiteBuilder
 
 private const val REMOVE = "Don’t share with the chat"
-private const val GONE_MILLIS = 10_000L
 
 /**
  * The chat knows where the person is: a chip over the question field names the open note, and its × keeps it from the
@@ -22,7 +21,7 @@ internal fun SuiteBuilder.chatWorkCases() {
         expectText("Arepas")
         clickIcon(REMOVE)
 
-        ui.waitUntil(timeoutMillis = GONE_MILLIS) {
+        ui.waitUntil(timeoutMillis = waitMillis) {
             ui
                 .onAllNodes(hasContentDescription(REMOVE))
                 .fetchSemanticsNodes()

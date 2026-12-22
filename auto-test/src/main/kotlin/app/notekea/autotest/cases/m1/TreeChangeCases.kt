@@ -1,7 +1,6 @@
 package app.notekea.autotest.cases.m1
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.ComposeTimeoutException
 import app.notekea.autotest.SmokeScenarios
 import app.notekea.autotest.clickInTree
 import app.notekea.autotest.notekea
@@ -18,7 +17,6 @@ import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
 private const val DELETE_NOTE = "Delete note"
-private const val REVEAL_WAIT_MILLIS = 10_000L
 
 /** The cases that change the tree: deleting, other apps, a large vault, the sidebar. */
 fun SuiteBuilder.treeChangeCases() {
@@ -83,14 +81,8 @@ private fun SuiteBuilder.showInFiles() {
 private fun CaseScope.awaitRevealed(times: Int) {
     step("Expect Welcome shown in the file manager $times time(s)")
 
-    try {
-        ui.waitUntil(timeoutMillis = REVEAL_WAIT_MILLIS) {
-            notekea().fileRevealer.revealed.count { it.name == "$WELCOME.md" } >= times
-        }
-    } catch (exception: ComposeTimeoutException) {
-        throw CaseFailure(message = "expected Welcome shown $times time(s)").apply {
-            initCause(exception)
-        }
+    waitFor("expected Welcome shown $times time(s)") {
+        notekea().fileRevealer.revealed.count { it.name == "$WELCOME.md" } >= times
     }
 }
 
@@ -179,7 +171,8 @@ private fun SuiteBuilder.noteIcons() {
     }
 }
 
-private fun CaseScope.pressDelete() {
+/** Deletes what the tree has selected: Cmd+Backspace on macOS, as in Finder, Delete elsewhere. */
+internal fun CaseScope.pressDelete() {
     if (system == HostSystem.MACOS) {
         press(Mod + Key.Backspace)
     } else {

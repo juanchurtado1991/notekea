@@ -1,7 +1,6 @@
 package app.notekea.autotest.cases.m4
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.hasText
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
@@ -243,9 +242,9 @@ private fun CaseScope.openSync() {
     click("Sync")
 }
 
-/** A bare repository in the case's data folder, the remote both computers share. */
-internal fun CaseScope.bareRemote(): File {
-    val remote = file(REMOTE).toFile()
+/** A bare repository [name] in the case's data folder, the remote both computers share. */
+internal fun CaseScope.bareRemote(name: String = REMOTE): File {
+    val remote = file(name).toFile()
 
     Git
         .init()
@@ -268,26 +267,41 @@ internal fun CaseScope.connect(remote: File) {
 }
 
 /** The other computer: a clone of [remote] whose Welcome note is changed to [text] and pushed. */
-private fun CaseScope.changeOnOtherComputer(remote: File, text: String) {
-    val other = file(OTHER).toFile()
+private fun CaseScope.changeOnOtherComputer(remote: File, text: String) =
+    pushFromClone(remote, OTHER, NOTE, text, "other computer")
+
+/** Clones [remote] into [folder] of the case's data, writes [text] to the note at [path] there and pushes it. */
+internal fun CaseScope.pushFromClone(
+    remote: File,
+    folder: String,
+    path: String,
+    text: String,
+    message: String
+) {
+    val clone = file(folder).toFile()
 
     Git
         .cloneRepository()
         .setURI(remote.toURI().toString())
-        .setDirectory(other)
+        .setDirectory(clone)
         .call()
         .use { git ->
-            File(other, NOTE).writeText(text)
+            File(clone, path).writeText(text)
 
             git.add().addFilepattern(".").call()
 
             git
                 .commit()
-                .setMessage("other computer")
+                .setMessage(message)
                 .setAuthor("Ana", "ana@example.com")
                 .call()
 
-            git.push().call()
+            // The branch by name: a clone of a repository with no commits yet tracks none.
+            git
+                .push()
+                .setRemote("origin")
+                .add("HEAD:refs/heads/main")
+                .call()
         }
 }
 
