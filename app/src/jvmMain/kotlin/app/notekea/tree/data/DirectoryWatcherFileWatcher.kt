@@ -38,7 +38,7 @@ class DirectoryWatcherFileWatcher(
         val root = Path(vaultPath)
 
         val watcher = if (root.isDirectory()) {
-            buildWatcher(root) { trySend(it) }
+            buildWatcher(vaultPath) { trySend(it) }
         } else {
             null
         }
@@ -69,7 +69,10 @@ class DirectoryWatcherFileWatcher(
         }
     }.buffer(capacity = Channel.UNLIMITED).flowOn(dispatchers.io)
 
-    private fun buildWatcher(root: Path, onChange: (VaultChange) -> Unit): DirectoryWatcher? = try {
+    // Watched where it really is: a vault opened through a link would be walked as a file, and no folder watched.
+    private fun buildWatcher(vaultPath: String, onChange: (VaultChange) -> Unit): DirectoryWatcher? = try {
+        val root = Path(vaultPath).toRealPath()
+
         DirectoryWatcher
             .builder()
             .path(root)
