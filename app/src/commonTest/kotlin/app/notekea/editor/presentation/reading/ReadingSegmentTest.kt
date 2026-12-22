@@ -1,6 +1,5 @@
 package app.notekea.editor.presentation.reading
 
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.Embed
@@ -16,14 +15,13 @@ class ReadingSegmentTest {
         val text = "Intro\n# One\nBody\n![[a.png]]\n## Two\nEnd\n"
         val start = text.indexOf("![[")
 
-        val view = AttachmentView(
+        val view = AttachmentView.File(
             Embed(
                 start..start + 9,
                 "a.png",
                 EmbedKind.WIKI,
                 true
             ),
-            AttachmentKind.IMAGE,
             RelativePath("a.png")
         )
 

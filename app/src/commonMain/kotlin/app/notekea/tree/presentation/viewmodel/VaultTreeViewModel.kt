@@ -412,12 +412,17 @@ class VaultTreeViewModel(
         }
     }
 
-    /** Selects the note a clicked link leads to; a created note joins the tree at once, before the watcher sees it. */
+    /**
+     * Selects the note or file a clicked link leads to; a created note joins the tree at once, before the watcher sees it.
+     */
     private fun follow(intent: VaultTreeIntent.OnFollowLink) {
         launchGuarded(::showUnexpectedError) {
+            val tree = state.value.tree
+
             val outcome = followLink(
                 vaultPath,
-                state.value.tree.notes.keys,
+                tree.notes.keys,
+                tree.attachments.keys,
                 intent.source,
                 intent.target,
                 intent.kind

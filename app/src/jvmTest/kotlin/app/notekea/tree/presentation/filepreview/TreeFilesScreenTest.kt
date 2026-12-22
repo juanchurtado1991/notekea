@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
@@ -86,7 +85,6 @@ class TreeFilesScreenTest {
         FileDetails(
             FilePreview(
                 file(PLATE),
-                AttachmentKind.IMAGE,
                 ImageBitmap(
                     IMAGE_WIDTH,
                     IMAGE_HEIGHT,

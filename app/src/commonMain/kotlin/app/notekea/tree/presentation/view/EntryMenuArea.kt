@@ -29,7 +29,6 @@ import app.notekea.resources.tree_duplicate
 import app.notekea.resources.tree_make_cards
 import app.notekea.resources.tree_rename
 import app.notekea.resources.tree_update_web
-import app.notekea.tree.domain.FolderCard
 import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.TreePreviewData
@@ -66,21 +65,6 @@ internal fun EntryMenuArea(
         onOpenByPointer = onOpenByPointer,
         content = content
     )
-}
-
-/** The row a folder's card stands for, in what its menu says and does. */
-internal fun FolderCard.asTreeRow(): TreeRow = when (kind) {
-    FolderCard.Kind.FOLDER -> {
-        TreeRow.Folder(path, 0, 0, false)
-    }
-
-    FolderCard.Kind.NOTE -> {
-        TreeRow.Note(path, 0, null)
-    }
-
-    FolderCard.Kind.IMAGE, FolderCard.Kind.FILE -> {
-        TreeRow.File(path, 0, null)
-    }
 }
 
 @Composable

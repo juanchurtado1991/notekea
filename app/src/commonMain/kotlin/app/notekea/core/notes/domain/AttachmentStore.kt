@@ -7,9 +7,6 @@ import app.notekea.core.domain.Outcome
  * ([NotesError.NameTaken]).
  */
 interface AttachmentStore {
-    /** Notes included, outside hidden folders. */
-    suspend fun files(vaultPath: String): Outcome<List<RelativePath>, NotesError>
-
     suspend fun read(vaultPath: String, path: RelativePath): Outcome<ByteArray, NotesError>
 
     /** Creates the folders of [path]. */

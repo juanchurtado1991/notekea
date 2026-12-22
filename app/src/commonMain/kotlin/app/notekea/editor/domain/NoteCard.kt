@@ -69,7 +69,7 @@ data class NoteCard(
         private fun embedOf(line: String): Embed? {
             val isCandidate = MarkdownBlocks.opensEmbed(line) && NEW_LINE_CHAR !in line
             if (!isCandidate) return null
-            return EMBEDS.embeds(text = line, includeNotes = true).singleOrNull { it.isOwnLine }
+            return EMBEDS.embeds(line).singleOrNull { it.isOwnLine }
         }
 
         /** Whether [text] is one closed code block: its first line opens a fence that only its last line closes. */

@@ -34,29 +34,18 @@ class EmbedFinderTest {
     }
 
     @Test
-    fun `embedded notes are found when asked for, marked as notes, with or without a section`() {
-        val text = "![[Arepas]]\n![[Recipes/Arepas.md#Dough]]\n![[plate.png]]"
+    fun `embedded notes are found too, with or without a section, and a Markdown embed only of a file`() {
+        val text = "![[Arepas]]\n![[Recipes/Arepas.md#Dough]]\n![[plate.png]]\n![a](Arepas.md) ![b](Release%201.2)"
 
         assertEquals(
-            listOf(
-                "Arepas" to true,
-                "Recipes/Arepas.md#Dough" to true,
-                "plate.png" to false
-            ),
-            finder.embeds(text = text, includeNotes = true).map {
-                it.target to it.isNote
-            }
-        )
-
-        assertEquals(
-            listOf("plate.png"),
+            listOf("Arepas", "Recipes/Arepas.md#Dough", "plate.png"),
             finder.embeds(text = text).map { it.target }
         )
     }
 
     @Test
-    fun `embeds of notes and anything in code are left out, and ranges point at the embed in the text`() {
-        val text = "![[Other note]] ![[Recipe.md]]\n`![[inline.png]]`\n```\n![[fenced.png]]\n```\nEnd ![[end.png]]"
+    fun `anything in code is left out, and ranges point at the embed in the text`() {
+        val text = "`![[inline.png]]`\n```\n![[fenced.png]]\n```\nEnd ![[end.png]]"
 
         val embeds = finder.embeds(text)
 

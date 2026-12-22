@@ -4,11 +4,15 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 
-/** Whether an embed names a file or a note, the one rule every view and finder uses. */
+/**
+ * What a link or embed names when the vault cannot tell: a target that resolves to a file or a note is that one, and
+ * only one that resolves to nothing, or a text read without its vault, is told by its name.
+ */
 object EmbedTarget {
-    private val EXTENSION = Regex("\\.[A-Za-z0-9]{1,8}$")
+    // With a letter in it, as every file's extension has: "Release 1.2" is a note.
+    private val EXTENSION = Regex("\\.(?=\\d*[A-Za-z])[A-Za-z0-9]{1,8}$")
 
-    /** Whether [target] names a file, not a note: its name before any `|` and `#` has an extension other than `.md`. */
+    /** Whether [target] is named as a file: its name before any `|` and `#` has an extension other than `.md`. */
     fun isFile(target: String): Boolean {
         val name = nameOf(target)
 

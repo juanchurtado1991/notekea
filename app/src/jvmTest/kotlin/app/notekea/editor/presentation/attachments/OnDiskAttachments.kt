@@ -5,6 +5,7 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioAttachmentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
+import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeYouTubeDetails
 import app.notekea.editor.domain.FilePosters
@@ -23,6 +24,7 @@ fun onDiskAttachments(
 
     return EditorAttachments(
         vault.toString(),
+        OkioNoteScanner(FileSystem.SYSTEM, dispatchers),
         store,
         settings,
         AttachFileUseCase(

@@ -12,47 +12,11 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
-/**
- * New files are written with `mustCreate`, so one that appears meanwhile is never overwritten. Listing skips hidden
- * folders and files.
- */
+/** New files are written with `mustCreate`, so one that appears meanwhile is never overwritten. */
 class OkioAttachmentStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers
 ) : AttachmentStore {
-    override suspend fun files(vaultPath: String): Outcome<List<RelativePath>, NotesError> = withContext(
-        dispatchers.io
-    ) {
-        val root = vaultPath.toPath()
-
-        try {
-            // Listing a folder that is gone gives no files and no error, which is not an empty vault.
-            if (!fileSystem.exists(root)) {
-                return@withContext Outcome.Failure(
-                    NotesError.VaultMissing(vaultPath)
-                )
-            }
-
-            val files = fileSystem
-                .listRecursively(dir = root)
-                .map {
-                    RelativePath(
-                        it
-                            .relativeTo(other = root)
-                            .segments
-                            .joinToString(RelativePath.SEPARATOR)
-                    )
-                }.filterNot { it.isHidden }
-                .filter {
-                    fileSystem.metadataOrNull(path = root / it.value)?.isRegularFile == true
-                }.toList()
-
-            Outcome.Success(files)
-        } catch (_: IOException) {
-            Outcome.Failure(NotesError.OperationFailed(vaultPath))
-        }
-    }
-
     override suspend fun read(
         vaultPath: String,
         path: RelativePath

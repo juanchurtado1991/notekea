@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -187,11 +186,13 @@ class EditorBlockCardTest {
     ): TextFieldState {
         val buffer = TextFieldState(body, TextRange(0))
 
-        val file = AttachmentView(
-            EmbedFinder().embeds(BODY).single(),
-            AttachmentKind.OTHER,
-            RelativePath(value = NAME).takeUnless { isMissing }
-        )
+        val embed = EmbedFinder().embeds(BODY).single()
+
+        val file = if (isMissing) {
+            AttachmentView.Missing(embed)
+        } else {
+            AttachmentView.File(embed, RelativePath(NAME))
+        }
 
         setContent {
             NotekeaTheme(false) {

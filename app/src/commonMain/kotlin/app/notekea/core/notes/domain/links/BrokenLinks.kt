@@ -1,8 +1,6 @@
 package app.notekea.core.notes.domain.links
 
-import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteText
 import app.notekea.core.notes.domain.RelativePath
@@ -58,7 +56,7 @@ class BrokenLinks(private val linkFinder: LinkFinder) {
     // A Markdown link is read from its note's folder and a wiki link from the vault's root: the same name for both.
     private fun targetOf(link: NoteLink, source: RelativePath): String? {
         val written = when (link.kind) {
-            LinkKind.WIKI -> link.target.trim().takeUnless(::isOtherFile)
+            LinkKind.WIKI -> link.target.trim().takeUnless(EmbedTarget::isFile)
             LinkKind.MARKDOWN_ANGLE -> fromRoot(link.target, source)
             LinkKind.MARKDOWN_ENCODED -> fromRoot(percentDecoded(link.target), source)
         }
@@ -70,8 +68,4 @@ class BrokenLinks(private val linkFinder: LinkFinder) {
         val folder = if (target.startsWith(RelativePath.SEPARATOR)) RelativePath.ROOT else source.folder
         return resolvedFrom(folder, target)?.value ?: target
     }
-
-    // By an extension the app knows: "Release 1.2" and "Dr. Ruiz" are notes.
-    private fun isOtherFile(target: String): Boolean =
-        AttachmentKind.of(target) != AttachmentKind.OTHER || DocumentFormat.of(RelativePath(target)) != null
 }

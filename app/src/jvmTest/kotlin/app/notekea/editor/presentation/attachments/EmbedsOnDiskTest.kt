@@ -46,8 +46,8 @@ class EmbedsOnDiskTest {
                 "![[Arepas#^dough]]\n![[Arepas]]\n![[Weekend menu]]\n"
             )
 
-            val pantry = views[1].nested.single()
-            val shelf = pantry.nested.single()
+            val pantry = (views[1] as AttachmentView.Note).nested.single() as AttachmentView.Note
+            val shelf = pantry.nested.single() as AttachmentView.Note
 
             assertEquals(
                 listOf(
@@ -59,7 +59,11 @@ class EmbedsOnDiskTest {
                     Triple("Pantry", null, EmbedProblem.CIRCULAR)
                 ),
                 (views + pantry + shelf + shelf.nested).map {
-                    Triple(it.embed.target, it.noteText, it.problem)
+                    Triple(
+                        it.embed.target,
+                        (it as? AttachmentView.Note)?.text,
+                        (it as? AttachmentView.Notice)?.problem
+                    )
                 }
             )
         }
@@ -76,8 +80,8 @@ class EmbedsOnDiskTest {
                 ).single()
 
             assertEquals(
-                EmbedProblem.UNREADABLE_NOTE to null,
-                view.problem to view.noteText
+                EmbedProblem.UNREADABLE_NOTE,
+                (view as AttachmentView.Notice).problem
             )
         }
 

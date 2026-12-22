@@ -41,17 +41,18 @@ import kotlin.time.Instant
 
 /**
  * The fakes behind an [EditorViewModel] and the ViewModel over them with real use cases, shared by the editor's
- * ViewModel tests. [attachmentStore] sees the files [operations] holds, as the disk would.
+ * ViewModel tests. [attachmentStore] sees the files [operations] holds and
+ * [scanner] those of both, as the disk would.
  */
 class EditorViewModels(
     dispatcher: CoroutineDispatcher,
     io: CoroutineDispatcher = dispatcher
 ) {
-    val scanner = FakeNoteScanner()
     val store = FakeNoteContentStore()
     val propertyPreferences = FakePropertyPreferencesStore()
     val operations = FakeNoteFileOperations()
     val attachmentStore = FakeAttachmentStore(operations)
+    val scanner = FakeNoteScanner { attachmentStore.contents.keys }
     val settings = FakeVaultSettingsReader()
     val picker = FakeAttachmentPicker()
     val clipboard = FakeClipboardReader()
@@ -81,6 +82,7 @@ class EditorViewModels(
             )
         ),
         AttachmentTools(
+            scanner,
             attachmentStore,
             settings,
             AttachFileUseCase(

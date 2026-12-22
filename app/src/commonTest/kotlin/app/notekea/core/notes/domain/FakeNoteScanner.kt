@@ -4,9 +4,9 @@ import app.notekea.core.domain.Outcome
 
 /**
  * A vault on paper (notes and files bring their folders along): [files], [attachments] and [folders] are what a scan
- * finds, [failure] makes every scan fail.
+ * finds, with what [stored] holds, as the disk would; [failure] makes every scan fail.
  */
-class FakeNoteScanner : NoteScanner {
+class FakeNoteScanner(private val stored: () -> Set<RelativePath> = { emptySet() }) : NoteScanner {
     val files = mutableMapOf<RelativePath, NoteFile>()
     val folders = mutableSetOf<RelativePath>()
     val attachments = mutableMapOf<RelativePath, NoteFile>()
@@ -26,16 +26,19 @@ class FakeNoteScanner : NoteScanner {
     override suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError> {
         scanCount++
 
-        val error = failure
-            ?: return Outcome.Success(
-                VaultListing(
-                    folders.toSet(),
-                    files.values.toList(),
-                    attachments.values.toList()
-                )
-            )
+        failure?.let { return Outcome.Failure(it) }
 
-        return Outcome.Failure(error)
+        val (notes, others) = (stored() - files.keys - attachments.keys)
+            .map { NoteFile(it, null, null) }
+            .partition { it.path.isMarkdown }
+
+        return Outcome.Success(
+            VaultListing(
+                folders.toSet(),
+                files.values + notes,
+                attachments.values + others
+            )
+        )
     }
 
     override suspend fun stat(vaultPath: String, path: RelativePath): NoteFile? = files[path] ?: attachments[path]

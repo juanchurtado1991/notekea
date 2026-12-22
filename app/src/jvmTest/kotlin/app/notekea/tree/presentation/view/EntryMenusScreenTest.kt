@@ -25,7 +25,6 @@ import app.notekea.core.presentation.rightClickText
 import app.notekea.core.presentation.texts
 import app.notekea.editor.presentation.outline.OutlineList
 import app.notekea.shell.presentation.tabs.FolderGrid
-import app.notekea.tree.domain.FolderCard
 import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
@@ -55,14 +54,14 @@ class EntryMenusScreenTest {
                 RelativePath(FOLDER),
                 1,
                 listOf(
-                    FolderCard(CARD, FolderCard.Kind.NOTE)
+                    TreeRow.Note(CARD, 0, null)
                 ),
                 emptyMap(),
                 {},
                 { _, _ -> },
                 { card, content ->
                     EntryMenuArea(
-                        card.asTreeRow(),
+                        card,
                         { state },
                         { intents += it },
                         content = content

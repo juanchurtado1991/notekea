@@ -5,7 +5,6 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.presentation.UiThread
@@ -83,66 +82,40 @@ class EmbedNoticeScreenTest {
         )
     }
 
-    private val nested = note(
-        "Pantry",
-        "Pantry.md",
+    private val nested = AttachmentView.Note(
+        embed("Pantry"),
+        RelativePath("Pantry.md"),
         "Corn flour\n![[plate.png]]\n![[Shelf]]",
-        nested = listOf(
-            AttachmentView(
-                Embed(
-                    11..24,
-                    "plate.png",
-                    EmbedKind.WIKI,
-                    true
-                ),
-                AttachmentKind.IMAGE,
+        listOf(
+            AttachmentView.File(
+                embed("plate.png", 11..24),
                 RelativePath("attachments/plate.png"),
                 ImageBitmap(PLATE_WIDTH, PLATE_HEIGHT)
             ),
-            note(
-                "Shelf",
-                "Shelf.md",
-                "Top shelf",
-                range = 26..35
+            AttachmentView.Note(
+                embed("Shelf", 26..35),
+                RelativePath("Shelf.md"),
+                "Top shelf"
             )
         )
     )
-    private val missing = note(
-        "Weekend menu",
-        null,
-        problem = EmbedProblem.MISSING_NOTE
+    private val missing = AttachmentView.Notice(embed("Weekend menu"), EmbedProblem.MISSING_NOTE)
+    private val noHeading = AttachmentView.Notice(
+        embed("Arepas#Dessert"),
+        EmbedProblem.MISSING_SECTION,
+        RelativePath("Recipes/Arepas.md")
     )
-    private val noHeading = note(
-        "Arepas#Dessert",
-        "Recipes/Arepas.md",
-        problem = EmbedProblem.MISSING_SECTION
-    )
-    private val circular = note(
-        "Pantry",
-        "Pantry.md",
-        problem = EmbedProblem.CIRCULAR
+    private val circular = AttachmentView.Notice(
+        embed("Pantry"),
+        EmbedProblem.CIRCULAR,
+        RelativePath("Pantry.md")
     )
 
-    private fun note(
-        target: String,
-        path: String?,
-        text: String? = null,
-        problem: EmbedProblem? = null,
-        nested: List<AttachmentView> = emptyList(),
-        range: IntRange = 0..0
-    ) = AttachmentView(
-        Embed(
-            range,
-            target,
-            EmbedKind.WIKI,
-            true,
-            isNote = true
-        ),
-        AttachmentKind.NOTE,
-        path?.let { RelativePath(it) },
-        noteText = text,
-        nested = nested,
-        problem = problem
+    private fun embed(target: String, range: IntRange = 0..0) = Embed(
+        range,
+        target,
+        EmbedKind.WIKI,
+        true
     )
 
     companion object {

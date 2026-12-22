@@ -11,7 +11,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.OutlineFinder
+import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.core.notes.domain.links.percentDecoded
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.presentation.designsystem.components.attachments.ScaledBitmapPainter
@@ -219,8 +222,9 @@ private fun inlineImage(
     }
 
     val image = attachments
+        .filterIsInstance<AttachmentView.File>()
         .firstOrNull {
-            it.embed.target == target && it.isPicture
+            it.embed.target == target && it.kind == AttachmentKind.IMAGE
         }?.image ?: return null
 
     val size = attachmentImageSize(
@@ -262,21 +266,30 @@ internal fun openLink(
     }
 }
 
-/** A file link in a paragraph opens its file, or offers to locate it when it is missing. */
+/**
+ * A file link in a paragraph opens its file, or offers to locate it when it is missing; a note named as a file
+ * (`Node.js`) opens as its link does.
+ */
 private fun openFile(
     target: String,
     attachments: List<AttachmentView>,
     onIntent: (EditorIntent) -> Unit
 ) {
-    val view = attachments.firstOrNull { it.embed.target == target } ?: return
-
-    val path = view.path
-
     onIntent(
-        if (path != null) {
-            EditorIntent.OnAttachmentOpen(path)
-        } else {
-            EditorIntent.OnAttachmentLocate(view.embed)
+        when (val view = attachments.firstOrNull { it.embed.target == target }) {
+            is AttachmentView.File -> {
+                EditorIntent.OnAttachmentOpen(view.path)
+            }
+
+            is AttachmentView.Missing -> {
+                EditorIntent.OnAttachmentLocate(view.embed)
+            }
+
+            else -> {
+                EditorIntent.OnLinkClick(
+                    ReadLink.Note(MarkdownPatterns.noteOfTarget(target), LinkKind.WIKI)
+                )
+            }
         }
     )
 }
