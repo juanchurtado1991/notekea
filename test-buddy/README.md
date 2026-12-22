@@ -9,7 +9,7 @@ Write an app's smoke cases once, in a few lines of plain verbs, and get three th
   which ships in the app's release too.
 
 Built on the official Compose UI Test, for **Compose Desktop** apps, including Kotlin Multiplatform projects with a
-desktop target. Test Buddy lives in the Notekea repository for now (`qa/AUTO_TEST.md`) but knows nothing about
+desktop target. Test Buddy lives in the Notekea repository for now but knows nothing about
 Notekea: its package is `com.testbuddy`, it depends on no Notekea module (a Konsist test checks it), and the host app
 gives it its name.
 

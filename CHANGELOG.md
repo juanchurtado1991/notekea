@@ -102,7 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixes of the code review of 2026-12-11, replayed on main (`docs/code-review-2026-12-11.md`):
+- Fixes of the code review of 2026-12-11, replayed on main (`docs/history.md`, "Review 2026-12-11 replayed"):
   - Settings → Chat memory: Forget everything moves Memory.md to the system's trash, else the vault's `.trash`; it
     failed in a vault with no `.trash` folder. A field waiting to be saved keeps what was typed.
   - A chat step whose write, folder or undo did not happen is reported as failed, never Done; a rename to a name
@@ -457,10 +457,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A benchmark of web research (`docs/eval-web-blind.md`): 50 exams of invented people, 10 of them sealed, graded
   by the app with a reliability line (grounded, cited, honest, safe) and the shops off an exam's list judged.
 
-- The chat changes one line of a note in place (`change_line`, step 4.2 of `docs/loop-goal-plan.md`): "move the
-  interview to 16:00" finds the line by its words before the card, which shows the note with the line as it is (−)
-  and as it will be (+), only the changed words marked. Do it writes that line alone, keeping its list or heading
-  marks, and Undo writes it back; a line the note does not write, or several alike, is said, never guessed.
+- The chat changes one line of a note in place (`change_line`, step 4.2 of `docs/history.md`, "Plan to the blind
+  targets"): "move the interview to 16:00" finds the line by its words before the card, which shows the note with the
+  line as it is (−) and as it will be (+), only the changed words marked. Do it writes that line alone, keeping its list
+  or heading marks, and Undo writes it back; a line the note does not write, or several alike, is said, never guessed.
 
 - Nine blind exams for the chat's loop (`docs/eval-blind.md`): vaults and tasks of nine invented people, written
   without seeing the chat's code and checked by a second agent. With the Fresh Eval vault they are ten sets the loop
@@ -530,29 +530,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the primary one comes first (Clip, then Cancel; Keep mine, Keep theirs, Keep both). Cancel and Keep both are
   outlined buttons, as Cancel is when deleting a note. One component, `NotekeaDialogButtons`, lays out the three
   dialogs' buttons (the developer's choice among three rendered options, 2026-11-23).
-- The code review's refactor (2026-11-22, `docs/code-review-2026-11-22.md` section 3), nothing a person sees: what
-  repeated is written once. Block 1, core helpers: `Outcome` is a sealed class with `valueOrNull`, `errorOrNull` and
-  `map`; `CalendarDate.iso`, `ofIso` and `today`; `RelativePath.bare()`; `lineStartAt`, `lineEndAt`, `forEachLine`
-  and `forEachLineOutsideCode`; `TextFolder` is one object that every reader folding accents uses.
-  Block 2: `BaseViewModel` gives every ViewModel its `logger`, `launchLogged` and `hostOf`, which the editor's,
-  chat's, tree's and graph's hosts delegate to.
-  Block 3, tests: `ViewModelTestBase` sets the main dispatcher for 43 test classes; `noteTextCache(store)` and
-  `effectsOf(viewModel)` build what tests built by hand.
-  Block 4, the Auto-Test: `openPlayground()`, `openPersonalNotes()` and `openSample()`, and the vaults' names in
-  `CaseVaults.kt` only.
-  Block 5, the design system: `NotekeaMutedText` for the ten private copies of muted text.
-  Block 6, the domain: `ReplyText.of` reads a model's whole reply where 17 places joined its pieces by hand.
-  Block 7, the blind exams: `answer`, `change`, `ask` and `exam` in `blind/BlindDsl.kt` and one `BlindExam`; the 59
-  `Blind*Cases.kt` are gone. `BlindGoldenTest` checks against `blind-exams.txt`, written from the exams before, that
-  every case is the same and in the same order, so the logged runs stay comparable.
-  Second pass (2026-11-23), after a review of the first: `TextFolder` is called, not injected (`noteTextCache(store)`
-  went with it); tests share `loopTurn`, `SceneClock`, `TwoComputers` and `EvalModels`; the ktlint rules share
-  `NotekeaRule` and `Emit`; the fields share `SUBMIT_KEYS` and `submitOrCancelOnKeys` (`FieldKeys.kt`); the
-  appearance, preferences and active-model stores share `HeldSetting`, which also gives the active model's saves
-  the one-at-a-time order the other two had.
-  The design system gains `NotekeaSettingsSwitchRow` and `NotekeaSettingsChoiceRow` (a settings row with its
-  switch or pop-up button and its spotlight), `NotekeaFormDialog` (title, explanation, content) under five dialogs,
-  and `NotekeaMediaCard` under the document and video cards; every screen renders the same pixels as before.
+- The code review's refactor (2026-11-22, `docs/history.md`, "Whole-project review 2026-11-22" section 3), nothing a
+  person sees: what repeated is written once. Block 1, core helpers: `Outcome` is a sealed class with `valueOrNull`,
+  `errorOrNull` and `map`; `CalendarDate.iso`, `ofIso` and `today`; `RelativePath.bare()`; `lineStartAt`, `lineEndAt`,
+  `forEachLine` and `forEachLineOutsideCode`; `TextFolder` is one object that every reader folding accents uses. Block
+  2: `BaseViewModel` gives every ViewModel its `logger`, `launchLogged` and `hostOf`, which the editor's, chat's, tree's
+  and graph's hosts delegate to. Block 3, tests: `ViewModelTestBase` sets the main dispatcher for 43 test classes;
+  `noteTextCache(store)` and `effectsOf(viewModel)` build what tests built by hand. Block 4, the Auto-Test:
+  `openPlayground()`, `openPersonalNotes()` and `openSample()`, and the vaults' names in `CaseVaults.kt` only. Block 5,
+  the design system: `NotekeaMutedText` for the ten private copies of muted text. Block 6, the domain: `ReplyText.of`
+  reads a model's whole reply where 17 places joined its pieces by hand. Block 7, the blind exams: `answer`, `change`,
+  `ask` and `exam` in `blind/BlindDsl.kt` and one `BlindExam`; the 59 `Blind*Cases.kt` are gone. `BlindGoldenTest`
+  checks against `blind-exams.txt`, written from the exams before, that every case is the same and in the same order, so
+  the logged runs stay comparable. Second pass (2026-11-23), after a review of the first: `TextFolder` is called, not
+  injected (`noteTextCache(store)` went with it); tests share `loopTurn`, `SceneClock`, `TwoComputers` and `EvalModels`;
+  the ktlint rules share `NotekeaRule` and `Emit`; the fields share `SUBMIT_KEYS` and `submitOrCancelOnKeys`
+  (`FieldKeys.kt`); the appearance, preferences and active-model stores share `HeldSetting`, which also gives the active
+  model's saves the one-at-a-time order the other two had. The design system gains `NotekeaSettingsSwitchRow` and
+  `NotekeaSettingsChoiceRow` (a settings row with its switch or pop-up button and its spotlight), `NotekeaFormDialog`
+  (title, explanation, content) under five dialogs, and `NotekeaMediaCard` under the document and video cards; every
+  screen renders the same pixels as before.
 - The chat's loop starts each turn by saying which notes, and which entries in them, a request means, from notes the
   app finds (`docs/agent-frame.md`). The app then asks only when the request means one and several fit, never asks
   when it says which, and works on each when it means several. It replaces the word lists that decided this
@@ -665,17 +662,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Jordan") or a new place ("New Mexico") is no country; "meeting notes" no longer finds "not", and "reuniones"
   finds "reunión"; a code block, the note's own cards and an image alone make no study card, and a heading that
   skips a level stays under the ones above it.
-- The chat's code review of 2026-12-01 (`docs/code-review-2026-12-01.md`), each fix with a test that failed before
-  it. Changes to notes: marking one new note "no" on a card no longer drops the new notes marked "yes"; Do it ticks
-  or rewrites only the line the card showed, never another that holds its words, and tells a done task from an open
-  one with the same words; a part titled as its folder no longer stops the notes being written; text in brackets
-  the notes write ("Launch date (TBD)") is no placeholder; two notes of one name are never remembered as one. The
-  chat: Stop and Clear end a clip of an older answer too; a clip that reaches no page says so with Retry; Retry and
-  the requests that follow an answer keep the note it was asked of; a choice keeps your words and language; any
-  failure after an answer no longer hides the chat as if the model had failed; an "ok" in a Spanish chat gets its
-  buttons in Spanish. Its tools: "cat" no longer finds "location", "1,234.56" is read, "el viernes por la mañana"
-  is Friday, and a count of tasks says how many are open and done. The list follows the answer again after you
-  scroll, and Forget shows by keyboard, touch and screen reader.
+- The chat's code review of 2026-12-01 (`docs/history.md`, "Chat code review 2026-12-01"), each fix with a test that
+  failed before it. Changes to notes: marking one new note "no" on a card no longer drops the new notes marked "yes"; Do
+  it ticks or rewrites only the line the card showed, never another that holds its words, and tells a done task from an
+  open one with the same words; a part titled as its folder no longer stops the notes being written; text in brackets
+  the notes write ("Launch date (TBD)") is no placeholder; two notes of one name are never remembered as one. The chat:
+  Stop and Clear end a clip of an older answer too; a clip that reaches no page says so with Retry; Retry and the
+  requests that follow an answer keep the note it was asked of; a choice keeps your words and language; any failure
+  after an answer no longer hides the chat as if the model had failed; an "ok" in a Spanish chat gets its buttons in
+  Spanish. Its tools: "cat" no longer finds "location", "1,234.56" is read, "el viernes por la mañana" is Friday, and a
+  count of tasks says how many are open and done. The list follows the answer again after you scroll, and Forget shows
+  by keyboard, touch and screen reader.
 - A synced file that grows past 100 MB leaves the repository and stays in the vault, and a dialog names it: only
   new files were measured, so one already synced that grew was committed and every later push was refused. Files
   too large to sync says they are over the limit no Git host takes, stay on this computer and are no longer synced,
@@ -701,15 +698,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `calculate` refuses a date and sends the model to `days`: "2027-03-01 - 2026-11-11" came to 95.
 - Setting a property to the value it already has no longer rewrites how it is written: `record: off` stayed
   `record: off`, not `record: "off"`.
-- A bug hunt over the whole app (2026-11-17, `docs/bug-hunt-2026-11-17.md`) fixed its defects, each with a test.
-  In the chat's loop: a change taken out could never be added again, two refused changes looped to the last step,
-  a figure the task writes settled which note it meant, questions the loop asked for were held back, a value could
-  not be written as a number (the `"}"` the models wrote for 3), and a refused call was repeated as it was. In its
-  tools: two tags on one note lost the first, "Pay rent" ticked "Pay", impossible changes were "added" and failed
-  at Do it, dates "a week before", "last friday" and "end of next month" were wrong. Queries, tasks, search, the
-  memory, the editor (frontmatter typed in the body saved twice, a checkbox ticking an earlier line), links and the
-  graph, the web (spoofed trusted sites, a page's size cap) and sync (conflict marks committed when connecting a
-  vault cut short in a merge, a stale Git lock blocking sync for good) were fixed too.
+- A bug hunt over the whole app (2026-11-17, `docs/history.md`, "Bug hunt 2026-11-17") fixed its defects, each with a
+  test. In the chat's loop: a change taken out could never be added again, two refused changes looped to the last step,
+  a figure the task writes settled which note it meant, questions the loop asked for were held back, a value could not
+  be written as a number (the `"}"` the models wrote for 3), and a refused call was repeated as it was. In its tools:
+  two tags on one note lost the first, "Pay rent" ticked "Pay", impossible changes were "added" and failed at Do it,
+  dates "a week before", "last friday" and "end of next month" were wrong. Queries, tasks, search, the memory, the
+  editor (frontmatter typed in the body saved twice, a checkbox ticking an earlier line), links and the graph, the web
+  (spoofed trusted sites, a page's size cap) and sync (conflict marks committed when connecting a vault cut short in a
+  merge, a stale Git lock blocking sync for good) were fixed too.
 
 - The chat's new loop no longer ends an answer from your notes with a link it made up: an answer links only to
   pages the request searched or read.

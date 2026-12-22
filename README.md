@@ -16,7 +16,7 @@ and answers with exact citations — all on your machine.
   you never linked them.
 - **Sync with Git.** Optional automatic commit, pull and push of your vault.
 
-Planned for the MVP: Windows, macOS and Linux desktop. Mobile comes later. See the [roadmap](ROADMAP.md).
+Planned for the MVP: Windows, macOS and Linux desktop. Mobile comes later. See the [roadmap](docs/ROADMAP.md).
 
 ## Install
 
@@ -56,12 +56,12 @@ Run lint, tests and coverage:
 ## Tech stack
 
 Kotlin Multiplatform, Compose Multiplatform (desktop), llama.cpp for local inference, Lucene for hybrid search,
-JGit for sync, Koin and MVI. The full list, with the reason for each library, is in [`LIBRARIES.md`](LIBRARIES.md).
+JGit for sync, Koin and MVI. The full list, with the reason for each library, is in [`LIBRARIES.md`](docs/LIBRARIES.md).
 
 ## Contributing
 
-Contributions are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md), [`GUIDELINES.md`](GUIDELINES.md) and
-[`PLATFORM_GUIDELINES.md`](PLATFORM_GUIDELINES.md). Security issues: see [`SECURITY.md`](SECURITY.md).
+Contributions are welcome. Start with [`CONTRIBUTING.md`](docs/CONTRIBUTING.md), [`GUIDELINES.md`](docs/GUIDELINES.md) and
+[`PLATFORM_GUIDELINES.md`](docs/PLATFORM_GUIDELINES.md). Security issues: see [`SECURITY.md`](docs/SECURITY.md).
 
 ## License
 

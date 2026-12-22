@@ -1,7 +1,7 @@
 #!/bin/bash
 # measure.sh <label> <frame|webneed|tuned|dev|pool|reference|sealed|cards|kinds|judge|web|webjudge> <size> [seed]
 #
-# Measures the loop with a real model and copies the reports to $NOTEKEA_RUNS/<label> (docs/loop-goal-plan.md).
+# Measures the loop with a real model and copies the reports to $NOTEKEA_RUNS/<label>.
 #   frame   the frame alone on the tuned and development tasks (FrameEvalChatModelTest), minutes
 #   webneed whether the router says a request needs the web, on ten exams of the chat's pool and ten of the web's
 #           picked by <seed> (WebNeedEvalChatModelTest), minutes
@@ -12,7 +12,7 @@
 #   judge   the cards of a cards run (NOTEKEA_CARDS=<its .tsv>) judged by the size given, the 12B, and their cover
 #   reference  the 40 unsealed exams, once, to compare every round with: about 3 hours the 4B, 4 hours the 9B
 #   sealed  the ten sealed exams: once, for the final number, and only with NOTEKEA_FINAL=yes
-#   web     ten unsealed web exams picked by <seed> (docs/eval-web-blind.md); the pages kept in $NOTEKEA_WEB_PAGES
+#   web     ten unsealed web exams picked by <seed> (docs/eval.md, "Web exams"); the pages kept in $NOTEKEA_WEB_PAGES
 #           (default <runs>/web-pages), read only from there with NOTEKEA_WEB_REPLAY=true; NOTEKEA_WEB_EXAMS=<id,id>
 #           measures those exams instead of a seed's sample
 #   webjudge  the where-to-buy answers of a web run (NOTEKEA_SHOPS=<its folder>) that named another shop, judged by

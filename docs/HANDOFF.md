@@ -7,19 +7,19 @@ holds half a model or more runs it with the rest of its layers on the CPU. The m
 `-PchatSize=compact|standard|26b|31b`, Compact the default. On 60 held-out cases: E4B 32, 12B 4-bit 39,
 12B 3-bit 41, the 3-bit variant IQ3_XXS 36.
 
-**2026-12-11, the Compact model on small cards (PR #251):** all its layers need 9 GB, not 8: an 8 GB card runs 42 of
-48 (1.19× the time of all on the GPU), a 6 GB card 30 (1.58×), both with room for the desktop. The goal's speed
-limits (2× and 3×) hold.
-**2026-12-11, the chat reliable on Compact (the developer's goal):** the 60 held-out cases, the live web cases and
-the developer's thumbs down, fixed by what fails most, each fix with its dogfood row in `docs/dogfood-2026-12.md`,
-a test that fails without it, the pool and a review. Merged: a chart drawn again in a turn replaces its first
-drawing, in the folder either drawing names (`ChangeTool.placedOf`); with it, as one batch measured
-against main (the developer's rule of 2026-12-11: one pool per batch): study cards name a section among like ones
-(`ParallelSections`), "note this" writes a note, what Notekea cannot do is said so (`ConversePrompt`), "remember"
-is kept at once (`RememberedReply`), a note's own property is never asked (`UnwrittenWords.isHeld`), "ok save that"
-keeps the answer, the help names the web, long notes are rewritten in parts with no sentence lost (`NoteParts`,
-`KeptSentences`), the chat finds charts by name (`SearchTool.named`), a summary in the answer is ask (`WorkKind`) and
-the overview names every note (`OverviewPrompt`). The offline probe went from 36 to 41 of 60.
+**2026-12-11, the Compact model on small cards (PR #251):** all its layers need 9 GB, not 8: an 8 GB card runs 42 of 48
+(1.19× the time of all on the GPU), a 6 GB card 30 (1.58×), both with room for the desktop. The goal's speed limits (2×
+and 3×) hold. **2026-12-11, the chat reliable on Compact (the developer's goal):** the 60 held-out cases, the live web
+cases and the developer's thumbs down, fixed by what fails most, each fix with its dogfood row in
+`docs/dogfood-2026-12.md` (a local log, not in git), a test that fails without it, the pool and a review. Merged: a
+chart drawn again in a turn replaces its first drawing, in the folder either drawing names (`ChangeTool.placedOf`); with
+it, as one batch measured against main (the developer's rule of 2026-12-11: one pool per batch): study cards name a
+section among like ones (`ParallelSections`), "note this" writes a note, what Notekea cannot do is said so
+(`ConversePrompt`), "remember" is kept at once (`RememberedReply`), a note's own property is never asked
+(`UnwrittenWords.isHeld`), "ok save that" keeps the answer, the help names the web, long notes are rewritten in parts
+with no sentence lost (`NoteParts`, `KeptSentences`), the chat finds charts by name (`SearchTool.named`), a summary in
+the answer is ask (`WorkKind`) and the overview names every note (`OverviewPrompt`). The offline probe went from 36 to
+41 of 60.
 
 **2026-12-13, batches 16 to 17s (one pull request):** the suite on the 12B at 3 bits (held-out 20, suite3 36 graded,
 the 12 live web cases, judged by `~/.cache/notekea-loop-runs/suites/judge.md`) went from 52 of 68 (batch 16b) to 62 of
@@ -89,11 +89,11 @@ tools say "Read them too"), a memory not answered from (practice 26), a meeting'
 conversations before, 998 s or less wanted). **A word added to a prompt every turn reads changes half the Spanish
 answers:** batch 22a lost five cases to three of them; add it only where the code knows it applies.
 
-**2026-12-16, batches 23a to 24c:** suite 62/66 (93.9 %), pool 384/435 and 392/439 (main 384 and 391), the second fresh batch
-27 of 32 (29 pass it, still unread): **goal point 2 is still open**. What was fixed, and what asking the model about its
-own answer cost, is in `docs/dogfood-2026-12.md`, the last section. The chat can take a line out now (`REMOVE_LINE`). Next:
-a look-up asked for that never reaches the web, the web not offered under some lacks, a change written in the body where
-a property holds it, answers longer than asked; then both fresh batches again and point 8.
+**2026-12-16, batches 23a to 24c:** suite 62/66 (93.9 %), pool 384/435 and 392/439 (main 384 and 391), the second fresh
+batch 27 of 32 (29 pass it, still unread): **goal point 2 is still open**. What was fixed, and what asking the model
+about its own answer cost, is in `docs/dogfood-2026-12.md`, the last section. The chat can take a line out now
+(`REMOVE_LINE`). Next: a look-up asked for that never reaches the web, the web not offered under some lacks, a change
+written in the body where a property holds it, answers longer than asked; then both fresh batches again and point 8.
 
 **2026-12-16, night, runs rules7 to rules18 (`refactor/chat-rules`): goal points 1 to 7 hold.** Suite 61/66 (92.4 %), both
 fresh batches 31 and 29 of 32 (29 pass), pool 386/435 and 392/439 (main 384 and 391), nothing unasked, nothing lost. The
@@ -103,39 +103,37 @@ asks a small question when it needs one (`WordsQuestions`); **never add a word l
 what was tried are in `docs/dogfood-2026-12.md`, the last section. Next is **point 8**: 998 s or less over the same 46
 conversations (1248 s before), with the suite, both batches and the pool no lower.
 
-**2026-12-19, `fix/chat-review-1219` (the developer's goal: fix the review of 2026-12-19 step by step, no worse
-than main):** 21 of the 23 bugs of `docs/code-review-2026-12-19.md` fixed, each with a test that fails without it,
-plus two more an independent review found (a held call that tells something new is progress, not a repeat; a clip's
-model failure shows on the model). Left for the developer: P1 (an existing test expects FAILED after EngineFailed) and
-T8 (a deliberate rule, `RewrittenAppendTest`). Architecture steps 1–4 and 6–8 done: packages by stage (`plan/` and
-`agent/` gone), no `ChatLoop`, one `ModelQuestion`, `TurnUnderstanding`, the read-first holds in `ChatRules`,
-`RunTurnUseCase` split into `TurnStart` and `StepLoop`. Step 5 (typed transcript) skipped: two prefix rules disagree,
-so byte-identical prompts could not be promised. The refactor was proven by a replay-only run (`-PchatReplayOnly`):
-the eight suites and both pools asked the model nothing and gave the same results. Measured on this PC's GPU against
-main measured there too: suite 58/66 (main 58), first batch 26/32 (26), sealed batch 30/32 (30), pool 389+391 = 780
-(main 388+391 = 779), no note changed unasked, none lost.
-Then, same branch: P1 fixed (the failed turn still shows FAILED, as the existing test expects; the panel keeps the
-turns and their Retry shown, and a turn that ends without a model failure sets the model back to READY). Step 5 done
-after all: what a turn found is typed by its origin (`Found`, `FoundOrigin`), and `isResult` and the bracket check
-are functions of the origin that answer exactly as the prefix checks did (a tool's result, a held call and a cut entry
-are still told by their text, which keeps the old quirks). Also: the copied-words check is one (`CopiedWords`, an
-explicit option for the two readers' difference), the "ending tools" and withheld-tools decisions are one each,
-`ChatAsking` takes the turn starting out of `ChatViewModel`, and the chat's history comments moved to
-`docs/chat-history-notes.md`. To prove: replay-only run of the suites (no prompt should change).
-Then step 9 (behaviour changes, to measure on the GPU against main): the private-person question asked once a turn
-(the router's answer carried to the end), a task's due day checked against the request's one reading of when, and
-three of the six word lists or one-case rules replaced by structure (`NamedInTalk` by the reading's changes,
-`AnswerLinks` by what the turn saw, `PageSources` by what the list holds). Skipped, with why, in
-`docs/code-review-2026-12-19.md`: merging the three target reviews, writing the answer once, `FrameWords.NOTE_WORDS`,
-"this note" in `VaultNames` and `TurnRouter.isAnswered`.
+**2026-12-19, `fix/chat-review-1219` (the developer's goal: fix the review of 2026-12-19 step by step, no worse than
+main):** 21 of the 23 bugs of the chat review of 2026-12-19 fixed, each with a test that fails without it, plus two more
+an independent review found (a held call that tells something new is progress, not a repeat; a clip's model failure
+shows on the model). Left for the developer: P1 (an existing test expects FAILED after EngineFailed) and T8 (a
+deliberate rule, `RewrittenAppendTest`). Architecture steps 1–4 and 6–8 done: packages by stage (`plan/` and `agent/`
+gone), no `ChatLoop`, one `ModelQuestion`, `TurnUnderstanding`, the read-first holds in `ChatRules`, `RunTurnUseCase`
+split into `TurnStart` and `StepLoop`. Step 5 (typed transcript) skipped: two prefix rules disagree, so byte-identical
+prompts could not be promised. The refactor was proven by a replay-only run (`-PchatReplayOnly`): the eight suites and
+both pools asked the model nothing and gave the same results. Measured on this PC's GPU against main measured there too:
+suite 58/66 (main 58), first batch 26/32 (26), sealed batch 30/32 (30), pool 389+391 = 780 (main 388+391 = 779), no note
+changed unasked, none lost. Then, same branch: P1 fixed (the failed turn still shows FAILED, as the existing test
+expects; the panel keeps the turns and their Retry shown, and a turn that ends without a model failure sets the model
+back to READY). Step 5 done after all: what a turn found is typed by its origin (`Found`, `FoundOrigin`), and `isResult`
+and the bracket check are functions of the origin that answer exactly as the prefix checks did (a tool's result, a held
+call and a cut entry are still told by their text, which keeps the old quirks). Also: the copied-words check is one
+(`CopiedWords`, an explicit option for the two readers' difference), the "ending tools" and withheld-tools decisions are
+one each, `ChatAsking` takes the turn starting out of `ChatViewModel`, and the chat's history comments moved to
+`docs/history.md`. To prove: replay-only run of the suites (no prompt should change). Then step 9 (behaviour changes, to
+measure on the GPU against main): the private-person question asked once a turn (the router's answer carried to the
+end), a task's due day checked against the request's one reading of when, and three of the six word lists or one-case
+rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLinks` by what the turn saw, `PageSources`
+by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
+reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
 **2026-12-21, `fix/code-review-1211-redo` (the review of 2026-12-11, replayed on main):** PR #252 never merged; its
 seven area commits were replayed on main one by one, each fix kept only when its defect still existed (its test fails
 without it), on main's rules where main has one. Kept 54, dropped 17 that the reviews of 2026-12-19 and 2026-12-20
 had already fixed, or whose code is gone; each commit's body says which and why. What changes for the person: Forget
 everything uses the system's trash (else the vault's `.trash`), two-way cards `Q:::A`, chat steps not done are
-failures, the Mac's shared GPU counts. `docs/code-review-2026-12-11.md` marks every item; its "Left" list is still
-open. `check koverVerify` passed on the last commit.
+failures, the Mac's shared GPU counts. Its "Left" list is in "Open from old reviews"
+below. `check koverVerify` passed on the last commit.
 
 **2026-12-21, `fix/main-review-1220-final` (the whole-branch audit of the review of 2026-12-20):** A6 done (the
 property write and `AddTagUseCase` in `core.notes.domain.frontmatter`), A10 done (`query/presentation` split into
@@ -144,7 +142,6 @@ property write and `AddTagUseCase` in `core.notes.domain.frontmatter`), A10 done
 setting's default reader loses its timeout, and a write the disk refuses is `ActionProblem.NotWritten`, no longer
 `NoteChanged` (B6). Found on the way and fixed: a tag added to a note whose tags are under `Tags` (any case) keeps the
 old ones. These two change what the app does: the chat's message on a failed save, and the tags kept.
-`docs/code-review-2026-12-20.md`, "Whole-branch audit (2026-12-21)".
 
 **2026-12-20, `fix/main-review-1220-grammar` (review of 2026-12-20, X1–X3, X7, X9's table cells):** one Markdown
 grammar in core: `MarkdownSyntax` (`HEADING`, `LIST_ITEM`, `TASK_LINE`, `QUOTE_PREFIX`), `ListLine`, `MarkdownPatterns`
@@ -169,8 +166,8 @@ byte-identical to the base), and where the base differs from CommonMark and GFM 
 containers, one-cell rows, a pipe's line over dashes) is a limit kept on purpose; a link's pipe read two ways by one
 parameter (`LinkPipe`); file names'
 characters from core (`NOTE_NAME_BREAKERS`); a row's cells and a line's words read through core; a code span across a line break;
-CommonMark's autolink; `LineMarks.isOnlyMarks`; `InlineMarks`, `TableRow` and the copies the test caught) are in
-`docs/code-review-2026-12-20.md`. The review of the branch
+CommonMark's autolink; `LineMarks.isOnlyMarks`; `InlineMarks`, `TableRow` and the copies the test caught) are summed up in
+`docs/history.md`, "Review of main 2026-12-20". The review of the branch
 (second round) folded the copies it found: the link and mention finders, the memory's bullets and headings, the
 outline's closing marks, the clips' Markdown blocks and llms.txt links, the chat's headings, callouts, fences and web
 links, the editor's quote marks. Its other findings, each with a test that fails without the fix: the document
@@ -178,13 +175,7 @@ viewer leaves out any table rule (`TableRow.isDelimiterRow`), connecting to sync
 keychain refuses the token, a task the model writes with no space after its box loses it again
 (`LineMarks.of(isBoxGapNeeded = false)`, also for `ChangeChecks.hasItems`), worked figures keep their columns in a row
 without its closing pipe (`TableRow` with `isClosingPipeNeeded = false`), and the draft preview shows links by
-`withLinksShown`. Open: what the model now sees
-differently (each commit's body lists it) is to measure on the GPU against main, with B2 and B5. Follow-up, a bug of
-main outside this review: `UnderHeadings` places the chat's addition inside a paragraph of several lines over `---` or
-`===`, inside indented code over dashes or equals, and above one line of indented code over them
-(`docs/code-review-2026-12-20.md`, fourteenth and fifteenth reviews). The fix
-is a block-aware `UnderHeadings` that reuses `BlockReader`, accepted by the differential fuzz; line-by-line attempts
-regressed other notes in every round.
+`withLinksShown`. What is left is in "Open from old reviews" below.
 
 **2026-12-18, `fix/ai-fields-without-model` (the developer's UI round):** Ask about Settings and Kanban's "Describe
 what you want" follow the model's readiness as the chat does (`ModelReadinessSource`, in `core/llm`): with no model,
@@ -261,36 +252,36 @@ note or folder as scope, sources, the answer as it is written): `docs/agent-loop
 after pool round 10 in the loop: E2B 242, E4B 315 of 439 on a harness tuned on Qwen; the plan to tune it is
 `docs/history.md`, "Gemma plan"; the review's own commits reviewed: the large-file notice now waits in
 `.git/notekea-left-out` and a file the remote holds stays synced (`12745fb9`), and a second pass of the refactor, with
-what was left and why in `docs/code-review-2026-11-22.md`); before that 2026-11-22 (a whole-project code review: its
-bugs fixed in `dba8eb15`, a synced file past 100 MB leaves the repository with a dialog (`7ff9e238`), the review's
-refactor done block by block with what is left in `docs/code-review-2026-11-22.md`, and the review's fixes and Q5
-measured on pool round 10 (`docs/loop-goal-plan.md` §7: 4B 324, 9B 330, 2B 163; Q5 327, 338, 160); before that, the
-weekend goal closed unmet: pool rounds 2 to 10 opened at the same code; over the ten rounds, every exam at least once,
-about 74.4 % blind on the 4B and 76.7 % on the 9B, against the weekend's 75 % and 80 %; design work stopped; the yearly
-days step, s67, held on dev and tuned and fell 6 on the pool, reverted); before that 2026-11-20 (the 9B at 337 on the
-pool); before that 2026-11-19, with the plan to the blind targets under way on #145: the pool's first round at 73.4 %
-(4B) and 75.0 % (9B), the targets 85 % and 90 %; where it stands and what to measure next is in
-`docs/loop-goal-plan.md`, sections 2 ("Now") and 7 (the log). Step 4.2, `change_line` (card design B, the developer's
-choice), is built and measured at 316 of 436 on the pool (-4, within the noise), and kept by the developer; next is step
-2 (asking).
+what was left and why in `docs/history.md`, "Whole-project review 2026-11-22"); before that 2026-11-22 (a whole-project
+code review: its bugs fixed in `dba8eb15`, a synced file past 100 MB leaves the repository with a dialog (`7ff9e238`),
+the review's refactor done block by block with what is left in `docs/history.md`, "Whole-project review 2026-11-22", and
+the review's fixes and Q5 measured on pool round 10 (`docs/history.md`, "Plan to the blind targets" §7: 4B 324, 9B 330,
+2B 163; Q5 327, 338, 160); before that, the weekend goal closed unmet: pool rounds 2 to 10 opened at the same code; over
+the ten rounds, every exam at least once, about 74.4 % blind on the 4B and 76.7 % on the 9B, against the weekend's 75 %
+and 80 %; design work stopped; the yearly days step, s67, held on dev and tuned and fell 6 on the pool, reverted);
+before that 2026-11-20 (the 9B at 337 on the pool); before that 2026-11-19, with the plan to the blind targets under way
+on #145: the pool's first round at 73.4 % (4B) and 75.0 % (9B), the targets 85 % and 90 %; where it stands and what to
+measure next is in `docs/history.md`, "Plan to the blind targets", sections 2 ("Now") and 7 (the log). Step 4.2,
+`change_line` (card design B, the developer's choice), is built and measured at 316 of 436 on the pool (-4, within the
+noise), and kept by the developer; next is step 2 (asking).
 
-**The goal for the weekend of 2026-11-21 (set by the developer):** the pool at 75 % or more on the 4B (316 of 436,
-72.5 %, now) and 80 % or more on the 9B (75.0 %), by the plan's steps 2 and 3, with its rules: no patches, every
-change measured up the ladder and reverted when the rule says so, one measurement at a time, the log kept. Two
-steps reverted in a row stop the design work (measure only); a decision the plan does not make is written down for
-the developer and another step is taken. A short report on Sunday.
-On 2026-11-20 the pool stands at 316 (72.5 %) on the 4B and 337 (77.3 %) on the 9B. Two steps on the count were
-reverted in a row, so design work has stopped; the decision this leaves for the developer (go on to step 3, lift
-the gate on 2.4, or redesign the count) is in `docs/loop-goal-plan.md`, section 2.
-Meanwhile step 3.2 (rows numbered by the code, a tally by id) was built and measured on dev: -12, reverted; the
-log has why. Then 2.4's first half (an open frame asks at once): pool 318 (+2), reverted too. Four steps reverted in
-a row: what is left goes through the count, the developer's decision.
-Then, on 2026-11-20 and 21: one call for each mark (frame alone, worse), 3.3 (pool 318, +2) and the topic hold's
-removal (dev -2), all reverted. The code is r1-line's. What is left (2.4's second half, 4.1's prose part, a new count)
-goes through the 4B's marks or count, which were poor every way measured: the developer decides.
-Before that, 2026-11-17, with the loop's foundations on #145 (the task's frame, figures worked out by the app, a
-topic read whole), the blind evaluation pool, and **the plan to reach the blind targets, `docs/loop-goal-plan.md`,
-which is the next work: follow it step by step**; before that, 2026-11-15, with step 6a of the one agent loop measured on the three models; before that, 2026-11-13, with videos and all of M5 on `feature/videos`, one pull request
+**The goal for the weekend of 2026-11-21 (set by the developer):** the pool at 75 % or more on the 4B (316 of 436, 72.5
+%, now) and 80 % or more on the 9B (75.0 %), by the plan's steps 2 and 3, with its rules: no patches, every change
+measured up the ladder and reverted when the rule says so, one measurement at a time, the log kept. Two steps reverted
+in a row stop the design work (measure only); a decision the plan does not make is written down for the developer and
+another step is taken. A short report on Sunday. On 2026-11-20 the pool stands at 316 (72.5 %) on the 4B and 337 (77.3
+%) on the 9B. Two steps on the count were reverted in a row, so design work has stopped; the decision this leaves for
+the developer (go on to step 3, lift the gate on 2.4, or redesign the count) is in `docs/history.md`, "Plan to the blind
+targets", section 2. Meanwhile step 3.2 (rows numbered by the code, a tally by id) was built and measured on dev: -12,
+reverted; the log has why. Then 2.4's first half (an open frame asks at once): pool 318 (+2), reverted too. Four steps
+reverted in a row: what is left goes through the count, the developer's decision. Then, on 2026-11-20 and 21: one call
+for each mark (frame alone, worse), 3.3 (pool 318, +2) and the topic hold's removal (dev -2), all reverted. The code is
+r1-line's. What is left (2.4's second half, 4.1's prose part, a new count) goes through the 4B's marks or count, which
+were poor every way measured: the developer decides. Before that, 2026-11-17, with the loop's foundations on #145 (the
+task's frame, figures worked out by the app, a topic read whole), the blind evaluation pool, and **the plan to reach the
+blind targets, `docs/history.md`, "Plan to the blind targets", which is the next work: follow it step by step**; before
+that, 2026-11-15, with step 6a of the one agent loop measured on the three models; before that, 2026-11-13, with videos
+and all of M5 on `feature/videos`, one pull request
 ([notekea#142](https://github.com/juanchurtado1991/notekea/pull/142), draft), the developer's macOS smoke test under
 way, its fixes and the code review's refactors in it.
 
@@ -439,7 +430,7 @@ pasted documentation page asks its question in the chat again.
   shows before the app finishes loading. The developer asked to wait until the smoke test ends.
 
 **Decisions of this pull request** (also in `ROADMAP.md` 5.1–5.4, `docs/history.md`, "macOS redesign",
-`PLATFORM_GUIDELINES.md`, `qa/AUTO_TEST.md` *Language*):
+`PLATFORM_GUIDELINES.md`):
 
 - **Spanish:** the whole interface switches live. The chat's `_es` reply strings stay in English inside `values-es`,
   because replies follow the question's language. Tests run with `user.language=en`.
@@ -454,8 +445,8 @@ pasted documentation page asks its question in the chat again.
    `main` and assumed to work; the release run checks them again with every M1 case.
 2. **Issue #103** (1.11-16, dragging a tab is unreliable with several tabs) is the only open issue, deferred to M2:
    reproduce it on macOS at 200% before fixing, as the issue says.
-3. **`qa/README.md` piece 5** is 🟡: `MVP_SMOKE_TEST.md` is still edited by hand; making it generated from the
-   Auto-Test's cases (`./gradlew :auto-test:smokeCases`, `qa/AUTO_TEST.md`) is still to do. Until then, every case
+3. **A generated `MVP_SMOKE_TEST.md`** is 🟡: `MVP_SMOKE_TEST.md` is still edited by hand; making it generated from the
+   Auto-Test's cases (`./gradlew :auto-test:smokeCases`) is still to do. Until then, every case
    change goes both in `:auto-test` and in `MVP_SMOKE_TEST.md`.
 4. **Audit fixes:** a project-wide audit (2026-11-04) was fixed in #114 (merged). Tree drag and multi-selection were
    left as a product decision, and the editor toolbar's submenus (Callout, Code block, More) are still mouse-only:
@@ -734,7 +725,7 @@ half merged comes after step 1. Before the design, an audit: 90,400 code lines i
 - **Not done yet:** a Brave key in Settings; Correct… on a memory step; Tidy your memory; corrections into a
   skill; asking the country when none is known (the computer's region is not read); the vault's web sources as
   trusted; Auto-Test cases; a memory of the turn's steps (`ROADMAP.md`, Post-MVP 15) is built
-  (`docs/agent-step-memory.md`); across turns it is not turned on.
+  (`docs/agent-loop.md`, "A memory of the turn's steps"); across turns it is not turned on.
 - **The loop measured again (2026-11-17, the seventh run), on its 259 tasks** (the 201, the memory's 34, the 24
   unseen):
   - **Folding off.** Old results folded to a line made both models worse in the fifth run (9B 203, was 212; 4B
@@ -763,25 +754,26 @@ half merged comes after step 1. Before the design, an audit: 90,400 code lines i
     that added no change ends saying so (`RunTurnUseCase.unchanged`: an empty proposal ended as its summary,
     "Lowered the rating to 3…"). On the 34 long-note and memory tasks the 4B went from 6 failures to 5 and the 9B
     from 5 to 3.
-  - **Bug hunt (2026-11-17), `docs/bug-hunt-2026-11-17.md`:** asked whether the failures were the model's or the
-    code's, ten read-only reviews found about 110 defects across the app; all are fixed with tests but for two narrow
-    cases listed there (a trash a later step needs; a rewrite from Clips or Study onto unsaved edits). Several made the model fail on their own: a change dropped could not be added again, every
-    tool value was a string in the grammar (so 3 came out as `"}"`), refused calls looped, a phone number settled a
-    note. The loop is to be measured again with all of them in.
-  - **A fresh vault written blind (2026-11-17, `docs/eval-fresh.md`):** 77 tasks never tuned on. 4B 62 %, 9B 74 %,
-    against about 88 % on the tuned sets. Confident wrong figures and facts are the biggest kind (the 4B about 16,
-    the 9B 6, one of them a medicine allergy missed), then questions the loop's word lists forced, then requests
-    about one entry of a note not asked back. The word-list checks do not generalise; the next step is a structured
-    step that says which notes a task means, and figures computed by the code.
+  - **Bug hunt (2026-11-17), `docs/history.md`, "Bug hunt 2026-11-17":** asked whether the failures were the model's or
+    the code's, ten read-only reviews found about 110 defects across the app; all are fixed with tests but for two
+    narrow cases listed there (a trash a later step needs; a rewrite from Clips or Study onto unsaved edits). Several
+    made the model fail on their own: a change dropped could not be added again, every tool value was a string in the
+    grammar (so 3 came out as `"}"`), refused calls looped, a phone number settled a note. The loop is to be measured
+    again with all of them in.
+  - **A fresh vault written blind (2026-11-17, `docs/eval.md`, "Fresh vault"):** 77 tasks never tuned on. 4B 62 %, 9B 74
+    %, against about 88 % on the tuned sets. Confident wrong figures and facts are the biggest kind (the 4B about 16,
+    the 9B 6, one of them a medicine allergy missed), then questions the loop's word lists forced, then requests about
+    one entry of a note not asked back. The word-list checks do not generalise; the next step is a structured step that
+    says which notes a task means, and figures computed by the code.
   - **The loop's foundations (2026-11-17, `ROADMAP.md` post-MVP 16):** the developer set the rule of no patches
     (`AGENTS.md`) and targets of 85 % (4B) and 90 % (9B) on sets never tuned on. Built:
     - **The task's frame** (`docs/agent-frame.md`): the model says, from candidates the code finds, which notes and
       entries a task means and how many; the code holds the turn to it. `AmbiguousTask`, `SingularTask`, `ToldApart`
       and `MemoryChoice` are gone; `RouteWords` is still a word list, open.
-    - **Figures and topics** (`docs/agent-figures.md`): `tally` and `days`, an answer's figures backed by a tool, and
-      the notes on a topic (links, tags) read before answering.
-    - **Blind exams** (`docs/eval-blind.md`): nine vaults and about 390 tasks written and checked by separate agents;
-      a pool of 50 more is being written, 10 to be sealed until the final number.
+    - **Figures and topics** (`docs/agent-loop.md`, "Figures and topics"): `tally`
+      and `days`, an answer's figures backed by a tool, and the notes on a topic (links, tags) read before answering.
+    - **Blind exams** (`docs/eval.md`, "Blind exams"): nine vaults and about 390 tasks written and checked by separate
+      agents; a pool of 50 more is being written, 10 to be sealed until the final number.
     - **Baseline on the code before the foundations** (`54991f4d` plus the bug hunt): tuned 259 tasks 4B 228 (88 %),
       9B 234 (90 %); Fresh Eval 4B 53/77 (68 %), 9B 58/77 (75 %); the nine blind exams 4B 261/393 (66 %), 9B 277/393
       (70 %).
@@ -827,10 +819,33 @@ once #143 is merged, step by step, each step measured before the next.
 ## The release run
 
 Decided on 2026-11-04: there is no M2, M3 or M4 QA run. The only run left comes after 5.4 and before 5.5, on Windows,
-macOS and Linux, with every case (`ROADMAP.md`, `qa/README.md`). The developer also installs the app on Windows and
+macOS and Linux, with every case (`ROADMAP.md`). The developer also installs the app on Windows and
 macOS at the end of M3 to see the chat answer there. Study cards, documents, web clips and agent mode joined the MVP as M4b;
 Repositories stays after it. The testers: the developer (macOS and Linux) and a tester who is not a
-developer (Windows), each with Notekea QA and their guide (`qa/GUIDE_*.md`).
+developer (Windows), each with Notekea QA.
+
+## Open from old reviews
+
+Found by the reviews summed up in `docs/history.md` and still in the code (checked on 2026-12-21). Each is small; take
+one with a test that fails without its fix.
+
+- **Bugs:** `SyncEngines.engines` is a plain map read with `getOrPut` from several coroutines;
+  `LlamaLlmEngine.withModels` checks `isClosing` outside its lock; `FileChatHistoryStore` takes its lock after the
+  dispatcher hop; `TreeRenaming.withPending` keeps a stale rename (only `from` is checked); `EmbedChunks` embeds every
+  chunk again after `TextTooLong`; the Auto-Test's `awaitReply` (`ChatVerbs`) returns at once when it missed the
+  reply's start; `UnderHeadings` places the chat's addition inside a paragraph of several lines over `---` or `===`
+  and inside indented code over dashes (the fix: a block-aware `UnderHeadings` on `BlockReader`, accepted by the
+  differential fuzz); search does not fold ß nor decomposed accents (`TextFolder`).
+- **Design:** `NoteTextCache` is a Koin factory, not one cache; `WorkspaceViewModels` is built on every recomposition
+  of `VaultWindow`; the text cache keeps a note's old text when it is rewritten at the same size within the file
+  system's time resolution; a folder and a note of one name: count takes the folder; undo of a folder a plan made
+  needs an "is empty, hidden files too" check; with no keychain the sync token lives for the run only and nothing
+  tells the person (a new `SyncError`); the theme's undo has no "before"; a PDF open in a tab stays locked on
+  Windows; a canvas loses the fields Notekea does not know when saved; a chart renamed from the tree within 600 ms of
+  an edit is not heard by the charts view; the editor on a 3,000-line list with no blank line costs about 10^8 steps
+  a key (cap the live preview's window in `NoteBlocks`).
+- **For the developer:** whether "## Ideas" to "### Ideas" is a change of its line (`change_line` refuses it on
+  purpose); `VaultActionFinder.PERIODS`; what the model sees differently after B2 and B5, to measure against main.
 
 ## Decisions to keep
 
