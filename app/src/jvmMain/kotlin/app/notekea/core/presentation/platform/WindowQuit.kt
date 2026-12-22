@@ -2,6 +2,7 @@ package app.notekea.core.presentation.platform
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -14,16 +15,22 @@ import kotlin.time.Duration.Companion.seconds
  * guard and the others wait for the same run, so the note being typed is saved once, whichever came first.
  */
 class WindowQuit(
-    closeGuard: WindowCloseGuard,
+    private val closeGuard: WindowCloseGuard,
     private val scope: CoroutineScope
 ) {
-    private val guardRun = scope.async(start = CoroutineStart.LAZY) { closeGuard.beforeClose() }
+    @Volatile
+    private var guardRun = newRun()
 
-    /** Runs the guard, unless it already ran, and then [then]. Any thread may ask. */
-    fun request(then: () -> Unit) {
+    /**
+     * Runs the guard, unless it already ran, and then [then]; [onKeptOpen] when the person rather goes back to text
+     * that could not be kept, so the next request runs the guard anew. Any thread may ask.
+     */
+    fun request(then: () -> Unit, onKeptOpen: () -> Unit = {}) {
         scope.launch {
-            guardRun.await()
-            then()
+            val run = guardRun
+            if (run.await()) return@launch then()
+            if (guardRun === run) guardRun = newRun()
+            onKeptOpen()
         }
     }
 
@@ -33,10 +40,11 @@ class WindowQuit(
      */
     fun finishBeforeShutdown() {
         runBlocking {
-            guardRun.start()
             withTimeoutOrNull(SHUTDOWN_WAIT) { guardRun.join() }
         }
     }
+
+    private fun newRun(): Deferred<Boolean> = scope.async(start = CoroutineStart.LAZY) { closeGuard.mayClose() }
 
     private companion object {
         val SHUTDOWN_WAIT = 4.seconds
