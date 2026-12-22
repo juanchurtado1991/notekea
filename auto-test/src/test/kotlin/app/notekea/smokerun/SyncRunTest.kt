@@ -2,7 +2,7 @@ package app.notekea.smokerun
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import app.notekea.core.domain.Outcome
-import app.notekea.sync.domain.SyncSettings
+import app.notekea.sync.domain.RemoteAddress
 import app.notekea.sync.domain.SyncStatus
 import org.eclipse.jgit.api.Git
 import java.io.File
@@ -28,10 +28,7 @@ class SyncRunTest {
 
         val sample = app.syncOf(SAMPLE_VAULT)
 
-        val first = sample.connect(
-            SyncSettings(remote(SAMPLE_VAULT)),
-            null
-        )
+        val first = sample.connect(RemoteAddress.of(remote(SAMPLE_VAULT)))
 
         SmokeRunReport.sample(RUN, "sample-first-sync")
 
@@ -54,10 +51,7 @@ class SyncRunTest {
 
         val ghost = app.syncOf(GHOST)
 
-        val ghostFirst = ghost.connect(
-            SyncSettings(remote(GHOST)),
-            null
-        )
+        val ghostFirst = ghost.connect(RemoteAddress.of(remote(GHOST)))
 
         SmokeRunReport.sample(RUN, "ghost-first-sync")
 

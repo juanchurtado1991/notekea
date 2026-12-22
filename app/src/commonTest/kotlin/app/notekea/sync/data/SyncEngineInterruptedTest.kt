@@ -6,8 +6,8 @@ import app.notekea.sync.domain.ConflictChoice
 import app.notekea.sync.domain.FakeGitRepository
 import app.notekea.sync.domain.FakeSyncSettingsStore
 import app.notekea.sync.domain.FakeTokenStore
+import app.notekea.sync.domain.RemoteAddress
 import app.notekea.sync.domain.SyncError
-import app.notekea.sync.domain.SyncSettings
 import app.notekea.sync.domain.SyncStatus
 import app.notekea.sync.domain.UnfinishedSync
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -38,7 +38,7 @@ class SyncEngineInterruptedTest {
         val engine = engine()
         repository.unfinished = UnfinishedSync(listOf(PLAN))
 
-        val connected = engine.connect(SyncSettings(URL), null)
+        val connected = engine.connect(RemoteAddress(URL, null))
 
         assertEquals(
             listOf<Any?>(true, INTERRUPTED, emptyList<String>(), null),
@@ -57,7 +57,7 @@ class SyncEngineInterruptedTest {
         runTest {
             repository.unfinished = UnfinishedSync(listOf(PLAN))
 
-            val connected = engine().connect(SyncSettings(URL), null)
+            val connected = engine().connect(RemoteAddress(URL, null))
 
             assertEquals(
                 Outcome.Failure(SyncError.Interrupted),
@@ -69,7 +69,7 @@ class SyncEngineInterruptedTest {
     fun `settling a conflict in a vault left in the middle of a merge waits for the repair`() = runTest {
         val engine = engine()
 
-        engine.connect(SyncSettings(URL), null)
+        engine.connect(RemoteAddress(URL, null))
 
         repository.unfinished = UnfinishedSync(listOf(PLAN))
         repository.calls.clear()
@@ -86,7 +86,7 @@ class SyncEngineInterruptedTest {
     fun `a conflict that could not be settled says why, and nothing is synced`() = runTest {
         val engine = engine()
 
-        engine.connect(SyncSettings(URL), null)
+        engine.connect(RemoteAddress(URL, null))
 
         repository.resolveError = SyncError.Failed(LOCKED)
         repository.calls.clear()

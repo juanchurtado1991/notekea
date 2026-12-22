@@ -4,7 +4,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.sync.domain.RemoteAddress
 import app.notekea.sync.domain.SyncError
-import app.notekea.sync.domain.SyncSettings
 import app.notekea.sync.domain.SyncSettingsStore
 import app.notekea.sync.domain.TokenStore
 import app.notekea.sync.domain.VaultSizes
@@ -93,30 +92,21 @@ class SyncSettingsViewModel(
     private fun connect() {
         val engine = engine ?: return
         val current = state.value
-        val url = current.url.trim()
 
-        if (!RemoteAddress.isAddress(url)) {
+        if (!RemoteAddress.isAddress(current.url)) {
             return reduce { it.copy(error = SyncError.BadAddress) }
         }
 
         reduce { it.copy(isBusy = true, error = null) }
 
         launchGuarded(::connectFailed) {
-            val settings = SyncSettings(
-                url,
-                current.isAuto,
-                current.intervalMinutes
-            )
-
-            val connected = engine.connect(
-                settings,
-                current.token.ifBlank { null }
-            )
-
-            val hasToken = tokens.read(remoteUrl = url) != null
+            val remote = RemoteAddress.of(current.url, current.token)
+            val connected = engine.connect(remote, current.isAuto, current.intervalMinutes)
+            val hasToken = tokens.read(remoteUrl = remote.url) != null
 
             reduce {
                 it.copy(
+                    url = remote.url,
                     isBusy = false,
                     token = "",
                     hasToken = hasToken,

@@ -26,4 +26,17 @@ class RemoteAddressTest {
             addresses.map { RemoteAddress.of(it) }
         )
     }
+
+    @Test
+    fun `a token typed beside the address wins over the one written in it, a blank one does not`() {
+        assertEquals(
+            listOf("ghp_typed", "ghp_typed", "ghp_secret", null),
+            listOf(
+                RemoteAddress.of("https://ghp_secret@github.com/me/notes.git", "ghp_typed"),
+                RemoteAddress.of("https://github.com/me/notes.git", "ghp_typed"),
+                RemoteAddress.of("https://ghp_secret@github.com/me/notes.git", " "),
+                RemoteAddress.of("https://github.com/me/notes.git", "")
+            ).map { it.secret }
+        )
+    }
 }
