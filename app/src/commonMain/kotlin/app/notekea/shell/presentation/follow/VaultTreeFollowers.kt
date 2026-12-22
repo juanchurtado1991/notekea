@@ -12,6 +12,7 @@ import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.EditorVaultEffect
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.resources.Res
 import app.notekea.resources.tree_untitled_note
@@ -83,6 +84,7 @@ internal fun FollowWorkspace(
     )
 
     FollowTree(state, viewModels)
+    FollowEditors(viewModels.editors.all, tree::onIntent)
 
     LaunchedEffect(workspace) {
         workspace.effects.collect { effect ->
@@ -156,6 +158,25 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     LaunchedEffect(isSplit) {
         if (!isSplit) {
             editors.drop(n = 1).forEach { it.onIntent(EditorIntent.OnOpen(null)) }
+        }
+    }
+}
+
+/** What each pane's editor did to the vault's files, told to the tree even while the pane shows no note. */
+@Composable
+internal fun FollowEditors(editors: List<EditorViewModel>, onTree: (VaultTreeIntent) -> Unit) {
+    val currentOnTree by rememberUpdatedState(onTree)
+
+    editors.forEach { editor ->
+        LaunchedEffect(editor) {
+            editor.vaultEffects.collect { effect ->
+                val intent = when (effect) {
+                    is EditorVaultEffect.Renamed -> VaultTreeIntent.OnEntryRenamed(effect.from, effect.to)
+                    is EditorVaultEffect.UnsavedKept -> VaultTreeIntent.OnUnsavedKept(effect.note, effect.copy)
+                }
+
+                currentOnTree(intent)
+            }
         }
     }
 }

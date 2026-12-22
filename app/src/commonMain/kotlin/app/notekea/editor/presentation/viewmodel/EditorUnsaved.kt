@@ -6,7 +6,7 @@ import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.UnsavedDraft
 import app.notekea.editor.domain.UnsavedDraftStore
 import app.notekea.editor.presentation.model.EditorConflict
-import app.notekea.editor.presentation.model.EditorEffect
+import app.notekea.editor.presentation.model.EditorVaultEffect
 
 /**
  * What the editor could not save on leaving a note goes to a copy beside it ([KeepUnsavedTextUseCase]); when that
@@ -44,7 +44,7 @@ internal class EditorUnsaved(
 
         lastKept = path to text
 
-        host.emit(EditorEffect.UnsavedKept(path, copy))
+        host.emitToVault(EditorVaultEffect.UnsavedKept(path, copy))
     }
 
     /** Nothing of the open note is unsaved anymore. */

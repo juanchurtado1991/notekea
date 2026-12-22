@@ -48,16 +48,4 @@ sealed interface EditorEffect {
 
     /** A `#tag` was clicked: the window searches it in all notes. */
     data class SearchTag(val tag: String) : EditorEffect
-
-    /** What could not be saved of [note] is in [copy], or comes back when the note opens if even that failed (null). */
-    data class UnsavedKept(
-        val note: RelativePath,
-        val copy: RelativePath?
-    ) : EditorEffect
-
-    /** The title renamed the note from [from] to [to]: the window updates the links to it. */
-    data class Renamed(
-        val from: RelativePath,
-        val to: RelativePath
-    ) : EditorEffect
 }
