@@ -316,6 +316,37 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         )
     }
 
+    // The second rename left no trace of the name the first one's update looked for: the links stayed broken.
+    @Test
+    fun `a note renamed twice while other links are updated keeps the links to its first name`() =
+        runTest(testDispatcher) {
+            operations.onMove = { from, to ->
+                contents
+                    .texts
+                    .remove(from)
+                    ?.let { contents.texts[to] = it }
+            }
+
+            scanner.addNote(file("Ideas.md"))
+            contents.texts[path("Ideas.md")] = ""
+            contents.texts[path(ROADMAP)] = "Begin with [[Welcome]], then [[Ideas]]."
+            val viewModel = startedViewModel()
+            val slowDisk = CompletableDeferred<Unit>()
+            contents.readGate = slowDisk
+
+            rename(viewModel, WELCOME, "Start here")
+            rename(viewModel, "Ideas.md", "Plans")
+            rename(viewModel, "Plans.md", "Goals")
+
+            slowDisk.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(
+                "Begin with [[Start here]], then [[Goals]].",
+                contents.texts[path(ROADMAP)]
+            )
+        }
+
     @Test
     fun `a rename says which notes its link update rewrote`() = runTest(testDispatcher) {
         contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
