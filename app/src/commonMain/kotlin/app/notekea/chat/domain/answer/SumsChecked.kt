@@ -24,9 +24,10 @@ internal object SumsChecked {
     private val BEFORE = Regex("(?:[×*/÷·^+\\-–]|(?<!\\p{L})[xX])\\s*$")
     private const val LOOK_BACK = 8
 
-    // A figure of two parts, a time or a length ("9:30", "2 h 15"), of which the sum reads one alone.
-    private val PART_BEFORE = Regex("\\d(?::|[ \\t]?\\p{L}+[ \\t]?)$")
-    private val PART_AFTER = Regex("^(?::|[ \\t]?\\p{L}+[ \\t]?)\\d{1,2}(?![\\d.,]*\\d)")
+    // Between the hours and the minutes of a time or a length ("9:30", "2 h 15"), of which the sum reads one alone.
+    private const val HOURS = "(?::|[ \\t]?(?:h|hr|hrs)[ \\t]?)"
+    private val PART_BEFORE = Regex("\\d$HOURS$")
+    private val PART_AFTER = Regex("^$HOURS\\d{1,2}(?![\\d.,]*\\d)")
 
     // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish; never after a 0.
     private val THOUSANDS = Regex("^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
