@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.BeforeWindowClose
 import kotlinx.coroutines.flow.drop
 
 private const val PREVIEW_TITLE = "Tomato plan"
@@ -70,6 +71,9 @@ fun NotekeaTitleField(
         val text = state.text.toString()
         if (text != value) onCommit(text)
     }
+
+    // Closing the window does not take the focus from the field.
+    BeforeWindowClose { commit() }
 
     BasicTextField(
         state,

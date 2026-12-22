@@ -4,8 +4,10 @@ import androidx.compose.runtime.snapshots.Snapshot
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.model.SaveStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -326,9 +328,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             val effects = collectEffects()
             open(AREPAS)
             type("Saved before the rename")
-
-            viewModel.onIntent(EditorIntent.OnTitleCommit("Arepas reina"))
-            runCurrent()
+            commitTitle("Arepas reina")
 
             val renamed = RelativePath("Recipes/Arepas reina.md")
 
@@ -348,6 +348,25 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         }
 
     @Test
+    fun `a title and a property of the note left before are never written into the next one`() =
+        runViewModelTest(::viewModel) {
+            putOnDisk(TASKS, TAGGED_TASKS)
+            open(AREPAS)
+            val visit = viewModel.state.value.visit
+            val edit = PropertyIntent.OnValueChange("tags", PropertyValue.Items(listOf("late")))
+            open(TASKS)
+
+            viewModel.onIntent(EditorIntent.OnTitleCommit("Late", visit))
+            viewModel.onIntent(PropertyIntent.OnFormEdit(visit, edit))
+            runCurrent()
+
+            assertEquals<Pair<List<Pair<RelativePath, RelativePath>>, String?>>(
+                emptyList<Pair<RelativePath, RelativePath>>() to TAGGED_TASKS,
+                operations.moves to store.texts[TASKS]
+            )
+        }
+
+    @Test
     fun `a new note with the name of the one deleted shows its own text when it opens`() =
         runViewModelTest(::viewModel) {
             open(AREPAS)
@@ -363,9 +382,8 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         runViewModelTest(::viewModel) {
             open(AREPAS)
 
-            viewModel.onIntent(EditorIntent.OnTitleCommit(" Arepas "))
-            viewModel.onIntent(EditorIntent.OnTitleCommit("a/b"))
-            runCurrent()
+            commitTitle(" Arepas ")
+            commitTitle("a/b")
             val refused = viewModel.state.value.titleError
             viewModel.onIntent(EditorIntent.OnTitleErrorDismiss)
 
@@ -392,5 +410,9 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             null to true,
             store.texts[AREPAS] to viewModel.state.value.isDeleted
         )
+    }
+
+    private companion object {
+        const val TAGGED_TASKS = "---\ntags: [work]\n---\nTasks\n"
     }
 }
