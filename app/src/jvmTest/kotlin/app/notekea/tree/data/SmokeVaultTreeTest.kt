@@ -1,17 +1,10 @@
 package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
-import app.notekea.tree.domain.FakeFileWatcher
-import app.notekea.tree.domain.FakeNoteMetadataCache
-import app.notekea.tree.domain.ObserveVaultTreeUseCase
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import okio.FileSystem
 import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -56,28 +49,8 @@ class SmokeVaultTreeTest {
         )
     }
 
-    private suspend fun loadTree(): VaultTree {
-        val dispatchers = FakeAppDispatchers(testDispatcher)
-
-        val observeVaultTree = ObserveVaultTreeUseCase(
-            OkioNoteScanner(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            OkioNoteMetadataReader(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            FakeFileWatcher(),
-            FakeNoteMetadataCache()
-        )
-
-        val outcome = observeVaultTree(
-            (VAULTS_DIRECTORY.toPath() / PERSONAL).toString()
-        ).first()
-
-        return (outcome as Outcome.Success).value
-    }
+    private suspend fun loadTree(): VaultTree =
+        treeOnDisk((VAULTS_DIRECTORY.toPath() / PERSONAL).toString(), FakeAppDispatchers(testDispatcher))
 
     companion object {
         private const val AREPAS = "Recipes/Arepas.md"

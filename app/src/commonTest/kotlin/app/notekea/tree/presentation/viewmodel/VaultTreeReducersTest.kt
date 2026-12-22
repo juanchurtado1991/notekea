@@ -4,12 +4,14 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.TrashLocation
+import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeSort
 import app.notekea.tree.presentation.model.RenameDraft
 import app.notekea.tree.presentation.model.TreeNotice
@@ -79,7 +81,7 @@ class VaultTreeReducersTest {
 
         assertEquals(
             listOf(setOf(path(PROJECTS)), emptySet()),
-            listOf(clickedFolder.expandedFolders, clickedNote.expandedFolders)
+            listOf(clickedFolder.preferences.expandedFolders, clickedNote.preferences.expandedFolders)
         )
 
         assertEquals(path(WELCOME), clickedNote.selectedPath)
@@ -97,7 +99,7 @@ class VaultTreeReducersTest {
 
         assertEquals(
             path(PROJECTS) to setOf(path(GARDEN)),
-            collapsed.selectedPath to collapsed.expandedFolders
+            collapsed.selectedPath to collapsed.preferences.expandedFolders
         )
     }
 
@@ -132,7 +134,7 @@ class VaultTreeReducersTest {
 
         assertEquals(
             listOf(setOf(path(PROJECTS)), path(GARDEN), path(WELCOME)),
-            listOf(expanded.expandedFolders, entered.selectedPath, onNote.selectedPath)
+            listOf(expanded.preferences.expandedFolders, entered.selectedPath, onNote.selectedPath)
         )
     }
 
@@ -151,9 +153,9 @@ class VaultTreeReducersTest {
         assertEquals(
             listOf(emptySet<RelativePath>(), setOf(path(PROJECTS)), emptySet()),
             listOf(
-                collapsed.expandedFolders,
-                parent.expandedFolders,
-                topLevel.expandedFolders
+                collapsed.preferences.expandedFolders,
+                parent.preferences.expandedFolders,
+                topLevel.preferences.expandedFolders
             )
         )
 
@@ -178,7 +180,7 @@ class VaultTreeReducersTest {
 
         assertEquals(
             setOf(path(PROJECTS), path(GARDEN)),
-            created.expandedFolders
+            created.preferences.expandedFolders
         )
 
         assertEquals(
@@ -202,82 +204,49 @@ class VaultTreeReducersTest {
     }
 
     @Test
-    fun `a refused rename keeps the draft with its error, a done one moves selection and open folders`() {
+    fun `a rename moves the selection and the open folders, and closes its field`() {
         val renaming = reduceRenameStart(
             state(setOf(PROJECTS, GARDEN)),
             path(PROJECTS)
         )
 
-        val refused = reduceRenameOutcome(
-            renaming,
-            path(PROJECTS),
-            Outcome.Failure(NotesError.InvalidName)
-        )
-
-        val done = reduceRenameOutcome(
-            renaming,
-            path(PROJECTS),
-            Outcome.Success(path("Work"))
-        )
-
-        assertEquals(
-            RenameDraft(
-                path(PROJECTS),
-                PROJECTS,
-                NotesError.InvalidName
-            ),
-            refused.renaming
-        )
+        val done = reduceRenamed(renaming, path(PROJECTS), path("Work"))
 
         assertEquals(
             listOf(null, path("Work"), setOf(path("Work"), path("Work/Garden"))),
-            listOf(done.renaming, done.selectedPath, done.expandedFolders)
+            listOf(done.renaming, done.selectedPath, done.preferences.expandedFolders)
         )
     }
 
     @Test
     fun `a deleted entry leaves the tree and the selection moves to its neighbor`() {
-        val asking = state(
-            expanded = setOf(TRAVEL),
-            selected = path(LISBON)
-        ).copy(pendingDelete = listOf(path(LISBON)))
-
         val deleted = reduceDeleted(
-            asking,
+            state(setOf(TRAVEL), path(LISBON)),
             path(LISBON),
             Outcome.Success(TrashLocation.SYSTEM_TRASH)
         )
 
-        assertEquals(
-            listOf(path(WELCOME), emptyList<RelativePath>(), null),
-            listOf(deleted.selectedPath, deleted.pendingDelete, deleted.notice)
-        )
+        assertEquals(path(WELCOME) to null, deleted.selectedPath to deleted.notice)
 
         assertNull(deleted.tree.notes[path(LISBON)])
     }
 
     @Test
     fun `a delete into the vault trash folder says so, and a failed one shows an error`() {
-        val asking = state(selected = path(WELCOME)).copy(pendingDelete = listOf(path(WELCOME)))
+        val selected = state(selected = path(WELCOME))
 
         assertEquals(
             TreeNotice.MovedToVaultTrash("Welcome"),
             reduceDeleted(
-                asking,
+                selected,
                 path(WELCOME),
                 Outcome.Success(TrashLocation.VAULT_TRASH_FOLDER)
             ).notice
         )
 
         assertEquals(
-            NotesError.EntryMissing(path = WELCOME) to emptyList<RelativePath>(),
-            reduceDeleted(
-                state = asking,
-                path = path(WELCOME),
-                outcome = Outcome.Failure(NotesError.EntryMissing(WELCOME))
-            ).let {
-                it.actionError to it.pendingDelete
-            }
+            NotesError.EntryMissing(WELCOME),
+            reduceDeleted(selected, path(WELCOME), Outcome.Failure(NotesError.EntryMissing(WELCOME))).actionError
         )
     }
 
@@ -297,12 +266,10 @@ class VaultTreeReducersTest {
                 expandedFolders,
                 TreeSort.NAME
             ),
-            expandedFolders,
+            TreePreferences(expandedFolders, TreeSort.NAME),
             selectedPath = selected
         )
     }
-
-    private fun path(value: String): RelativePath = RelativePath(value)
 
     companion object {
         private const val GARDEN = "Projects/Garden"

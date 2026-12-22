@@ -81,9 +81,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         val counts = mutableMapOf<RelativePath, Int>()
 
         val count = { path: RelativePath ->
-            generateSequence(seed = path.parent) { it.parent }
-                .takeWhile { !it.isRoot }
-                .forEach { counts[it] = (counts[it] ?: 0) + 1 }
+            path.ancestors.forEach { counts[it] = (counts[it] ?: 0) + 1 }
         }
 
         // Each key set on its own: joining them would copy every path of the vault into a new set first.
@@ -95,7 +93,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
     }
 
     private fun entryOrder(sort: TreeSort): Comparator<TreeRow> {
-        val byName = compareBy(naturalNameComparator) { row: TreeRow -> displayName(row) }
+        val byName = compareBy(naturalNameComparator) { row: TreeRow -> row.shownName }
 
         return when (sort) {
             TreeSort.NAME -> {
@@ -110,9 +108,6 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
             }
         }
     }
-
-    private fun displayName(row: TreeRow): String =
-        if (row is TreeRow.Note) row.path.nameWithoutExtension else row.path.name
 
     private fun modifiedAt(row: TreeRow): Instant? = when (row) {
         is TreeRow.Note -> row.modifiedAt

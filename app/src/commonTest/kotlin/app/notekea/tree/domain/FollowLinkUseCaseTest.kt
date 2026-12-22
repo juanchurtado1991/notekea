@@ -2,7 +2,6 @@ package app.notekea.tree.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.ValidateFileNameUseCase
-import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -181,6 +180,16 @@ class FollowLinkUseCaseTest {
         )
 
         assertEquals(emptySet(), operations.existing)
+    }
+
+    @Test
+    fun `a folder another app made meanwhile is used`() = runTest {
+        operations.takenOnCreate += RelativePath("Ideas")
+
+        assertEquals(
+            Outcome.Success(FollowedLink(RelativePath("Ideas/Café.md"), true)),
+            follow("Ideas/Café", LinkKind.WIKI)
+        )
     }
 
     private suspend fun follow(

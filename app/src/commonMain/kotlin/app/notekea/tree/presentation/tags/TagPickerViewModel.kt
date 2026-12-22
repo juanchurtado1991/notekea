@@ -1,6 +1,7 @@
 package app.notekea.tree.presentation.tags
 
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.tree.domain.TagSearch
 
 /**
@@ -39,16 +40,9 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
                 choose(intent.index)
             }
 
-            TagPickerIntent.OnSelectNext -> {
-                reduce { moved(it, 1) }
-            }
-
-            TagPickerIntent.OnSelectPrevious -> {
+            is TagPickerIntent.OnSelectionMove -> {
                 reduce {
-                    moved(
-                        it,
-                        -1
-                    )
+                    it.copy(selectedIndex = paletteSelectionMoved(it.selectedIndex, intent.step, it.rows.size))
                 }
             }
 
@@ -95,12 +89,6 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
             rows = found + listOfNotNull(new),
             selectedIndex = 0
         )
-    }
-
-    /** Moves the selection by [step], wrapping around at both ends. */
-    private fun moved(state: TagPickerState, step: Int): TagPickerState {
-        if (state.rows.isEmpty()) return state
-        return state.copy(selectedIndex = (state.selectedIndex + step).mod(state.rows.size))
     }
 
     companion object {

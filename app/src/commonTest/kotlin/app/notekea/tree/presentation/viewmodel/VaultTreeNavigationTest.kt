@@ -4,6 +4,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkKind
@@ -15,69 +16,71 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
     @Test
-    fun `a bookmark follows a rename in the tree or the editor, and goes with a deleted entry`() = runTreeTest {
-        val viewModel = startedViewModel()
+    fun `a bookmark follows a rename in the tree or the editor, and goes with a deleted entry`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
 
-        listOf(WELCOME, ROADMAP).forEach {
-            viewModel.onIntent(BookmarkIntent.OnToggle(path(it)))
+            listOf(WELCOME, ROADMAP).forEach {
+                viewModel.onIntent(BookmarkIntent.OnToggle(path(it)))
+            }
+
+            rename(viewModel, PROJECTS, "Plans")
+
+            viewModel.onIntent(
+                VaultTreeIntent.OnEntryRenamed(
+                    path(WELCOME),
+                    path("Start here.md"),
+                    null
+                )
+            )
+
+            val renamed = viewModel.state.value.bookmarks.paths
+            viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path("Plans")))
+            viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf("Start here.md", "Plans/Roadmap.md").map(::path) to
+                    listOf(path("Start here.md")),
+                renamed to bookmarkStore.saved.getValue(VAULT).paths
+            )
         }
 
-        rename(viewModel, PROJECTS, "Plans")
+    @Test
+    fun `a clicked bookmark is selected in the tree with its folders open and opens in a tab`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
+            val effects = effectsOf(viewModel)
 
-        viewModel.onIntent(
-            VaultTreeIntent.OnEntryRenamed(
-                path(WELCOME),
-                path("Start here.md"),
-                null
+            viewModel.onIntent(BookmarkIntent.OnClick(path(ROADMAP)))
+            advanceUntilIdle()
+            runCurrent()
+
+            assertEquals(
+                Triple(
+                    path(ROADMAP),
+                    true,
+                    listOf<VaultTreeEffect>(VaultTreeEffect.OpenEntry(path(ROADMAP)))
+                ),
+                Triple(
+                    viewModel.state.value.selectedPath,
+                    path(PROJECTS) in viewModel.state.value.preferences.expandedFolders,
+                    effects.toList()
+                )
             )
-        )
-
-        val renamed = viewModel.state.value.bookmarks.paths
-        viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path("Plans")))
-        viewModel.onIntent(VaultTreeIntent.OnDeleteConfirm)
-        advanceUntilIdle()
-
-        assertEquals(
-            listOf("Start here.md", "Plans/Roadmap.md").map(::path) to
-                listOf(path("Start here.md")),
-            renamed to bookmarkStore.saved.getValue(VAULT).paths
-        )
-    }
+        }
 
     @Test
-    fun `a clicked bookmark is selected in the tree with its folders open and opens in a tab`() = runTreeTest {
-        val viewModel = startedViewModel()
-        val effects = effectsOf(viewModel)
-
-        viewModel.onIntent(BookmarkIntent.OnClick(path(ROADMAP)))
-        advanceUntilIdle()
-        runCurrent()
-
-        assertEquals(
-            Triple(
-                path(ROADMAP),
-                true,
-                listOf<VaultTreeEffect>(VaultTreeEffect.OpenEntry(path(ROADMAP)))
-            ),
-            Triple(
-                viewModel.state.value.selectedPath,
-                path(PROJECTS) in viewModel.state.value.expandedFolders,
-                effects.toList()
-            )
-        )
-    }
-
-    @Test
-    fun `a clicked link selects its note and opens the folders above it`() = runTreeTest {
+    fun `a clicked link selects its note and opens the folders above it`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(
@@ -92,12 +95,12 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             path(ROADMAP) to setOf(path(PROJECTS)),
-            viewModel.state.value.selectedPath to viewModel.state.value.expandedFolders
+            viewModel.state.value.selectedPath to viewModel.state.value.preferences.expandedFolders
         )
     }
 
     @Test
-    fun `a note chosen in the quick switcher is selected with the folders above it open`() = runTreeTest {
+    fun `a note chosen in the quick switcher is selected with the folders above it open`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(VaultTreeIntent.OnRevealNote(path(ROADMAP)))
@@ -105,37 +108,38 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             path(ROADMAP) to setOf(path(PROJECTS)),
-            viewModel.state.value.selectedPath to viewModel.state.value.expandedFolders
+            viewModel.state.value.selectedPath to viewModel.state.value.preferences.expandedFolders
         )
     }
 
     @Test
-    fun `a folder clicked in the status bar shows in a hidden sidebar, without opening a tab`() = runTreeTest {
-        val viewModel = startedViewModel()
-        val effects = effectsOf(viewModel)
+    fun `a folder clicked in the status bar shows in a hidden sidebar, without opening a tab`() =
+        runTest(testDispatcher) {
+            val viewModel = startedViewModel()
+            val effects = effectsOf(viewModel)
 
-        viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
-        runCurrent()
+            viewModel.onIntent(VaultTreeIntent.OnSidebarToggle)
+            runCurrent()
 
-        viewModel.onIntent(VaultTreeIntent.OnRevealInTree(path(PROJECTS)))
-        advanceUntilIdle()
+            viewModel.onIntent(VaultTreeIntent.OnRevealInTree(path(PROJECTS)))
+            advanceUntilIdle()
 
-        assertEquals(
-            Triple<RelativePath?, Boolean, List<VaultTreeEffect>>(
-                path(PROJECTS),
-                false,
-                emptyList()
-            ),
-            Triple(
-                viewModel.state.value.selectedPath,
-                viewModel.state.value.isSidebarCollapsed,
-                effects.toList()
+            assertEquals(
+                Triple<RelativePath?, Boolean, List<VaultTreeEffect>>(
+                    path(PROJECTS),
+                    false,
+                    emptyList()
+                ),
+                Triple(
+                    viewModel.state.value.selectedPath,
+                    viewModel.state.value.preferences.isSidebarCollapsed,
+                    effects.toList()
+                )
             )
-        )
-    }
+        }
 
     @Test
-    fun `a wiki link to a missing note creates it at the root and selects it`() = runTreeTest {
+    fun `a wiki link to a missing note creates it at the root and selects it`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(
@@ -156,7 +160,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `a markdown link to a missing file shows why nothing opened`() = runTreeTest {
+    fun `a markdown link to a missing file shows why nothing opened`() = runTest(testDispatcher) {
         val viewModel = startedViewModel()
 
         viewModel.onIntent(
@@ -177,7 +181,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
     @Test
     fun `today creates today's daily note where the user is, selects it in its open folder, then opens it as it is`() =
-        runTreeTest {
+        runTest(testDispatcher) {
             val viewModel = startedViewModel()
 
             viewModel.onIntent(VaultTreeIntent.OnTodayClick)
@@ -191,7 +195,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 listOf(path(TODAY), true, path(TODAY), 1),
                 listOf(
                     first.selectedPath,
-                    path("journal") in first.expandedFolders,
+                    path("journal") in first.preferences.expandedFolders,
                     viewModel.state.value.selectedPath,
                     operations.existing.count {
                         it == path(TODAY)
@@ -202,7 +206,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
 
     @Test
     fun `a selected daily note knows the closest daily notes on each side and steps to them, others have none`() =
-        runTreeTest {
+        runTest(testDispatcher) {
             listOf("journal/2026-10-20.md", "journal/2026-10-22.md", TODAY, WELCOME).forEach {
                 scanner.addNote(file(it))
             }
@@ -242,7 +246,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
         }
 
     @Test
-    fun `daily notes follow the folder and format of the vault's Obsidian settings`() = runTreeTest {
+    fun `daily notes follow the folder and format of the vault's Obsidian settings`() = runTest(testDispatcher) {
         vaultSettings.dailyNotes = DailyNoteSettings(
             "Diary",
             "DD.MM.YYYY",
@@ -271,19 +275,20 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `templates are in the folder of the vault's Obsidian settings, or in Templates without them`() = runTreeTest {
-        val byDefault = startedViewModel().state.value.templatesFolder
+    fun `templates are in the folder of the vault's Obsidian settings, or in Templates without them`() =
+        runTest(testDispatcher) {
+            val byDefault = startedViewModel().state.value.templatesFolder
 
-        vaultSettings.templates = TemplateSettings.DEFAULT.copy("Work/Blueprints")
+            vaultSettings.templates = TemplateSettings.DEFAULT.copy("Work/Blueprints")
 
-        assertEquals(
-            "templates" to "Work/Blueprints",
-            byDefault to startedViewModel().state.value.templatesFolder
-        )
-    }
+            assertEquals(
+                "templates" to "Work/Blueprints",
+                byDefault to startedViewModel().state.value.templatesFolder
+            )
+        }
 
     @Test
-    fun `a file manager that cannot open shows a dismissible error`() = runTreeTest {
+    fun `a file manager that cannot open shows a dismissible error`() = runTest(testDispatcher) {
         revealer.outcome = Outcome.Failure(NotesError.RevealFailed(WELCOME))
         val viewModel = startedViewModel()
 

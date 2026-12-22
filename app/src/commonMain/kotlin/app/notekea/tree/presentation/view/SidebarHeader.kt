@@ -35,6 +35,7 @@ import app.notekea.resources.tree_sorted_by_date
 import app.notekea.resources.tree_sorted_by_name
 import app.notekea.tree.domain.TreeSort
 import app.notekea.tree.presentation.model.TreePreviewData
+import app.notekea.tree.presentation.model.VaultTreeIntent
 import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_WIDTH_DP = 260
@@ -49,7 +50,7 @@ internal fun SidebarHeader(
     vaultPath: String,
     sort: TreeSort,
     platformConventions: PlatformConventions,
-    actions: SidebarHeaderActions
+    onIntent: (VaultTreeIntent) -> Unit
 ) {
     Row(
         Modifier.fillMaxWidth().padding(
@@ -66,24 +67,24 @@ internal fun SidebarHeader(
             Modifier.weight(1f)
         )
 
-        SortButton(sort, actions.onSortChange)
+        SortButton(sort) { onIntent(VaultTreeIntent.OnSortChange(it)) }
 
         NotekeaIconButton(
             NotekeaIcons.ExpandAll,
             stringResource(Res.string.tree_expand_all),
-            actions.onExpandAll
+            { onIntent(VaultTreeIntent.OnExpandAll) }
         )
 
         NotekeaIconButton(
             NotekeaIcons.CollapseAll,
             stringResource(Res.string.tree_collapse_all),
-            actions.onCollapseAll
+            { onIntent(VaultTreeIntent.OnCollapseAll) }
         )
 
         NotekeaIconButton(
             NotekeaIcons.Minimize,
             stringResource(Res.string.tree_minimize),
-            actions.onMinimize,
+            { onIntent(VaultTreeIntent.OnSidebarToggle) },
             shortcutHint = platformConventions.toggleSidebarShortcut.label(
                 platformConventions.operatingSystem
             )
@@ -151,12 +152,7 @@ private fun SidebarHeaderPreview() {
                 TreePreviewData.VAULT_PATH,
                 TreeSort.NAME,
                 PreviewPlatformConventions.linux,
-                SidebarHeaderActions(
-                    {},
-                    {},
-                    {},
-                    {}
-                )
+                {}
             )
         }
     }

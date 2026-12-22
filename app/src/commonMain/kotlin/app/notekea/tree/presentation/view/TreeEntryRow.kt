@@ -164,7 +164,7 @@ private fun EntryItem(
     }
 
     NotekeaTreeItem(
-        if (row is TreeRow.Note) row.path.nameWithoutExtension else row.path.name,
+        row.shownName,
         icon = icon,
         iconTint = iconTint,
         depth = row.depth,

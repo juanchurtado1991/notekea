@@ -10,7 +10,6 @@ import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.tree.domain.FollowedLink
 import app.notekea.tree.domain.TrashLocation
-import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.presentation.model.RenameDraft
 import app.notekea.tree.presentation.model.TreeNotice
@@ -25,23 +24,6 @@ internal fun targetFolder(state: VaultTreeState): RelativePath {
     val selected = state.selectedPath ?: return RelativePath.ROOT
     return if (selected in state.tree.folders) selected else selected.folder
 }
-
-internal fun preferencesOf(state: VaultTreeState): TreePreferences = TreePreferences(
-    state.expandedFolders,
-    state.sort,
-    state.sidebarWidthDp,
-    state.isSidebarCollapsed
-)
-
-internal fun restorePreferences(
-    state: VaultTreeState,
-    preferences: TreePreferences
-): VaultTreeState = state.copy(
-    expandedFolders = preferences.expandedFolders,
-    sort = preferences.sort,
-    sidebarWidthDp = preferences.sidebarWidthDp,
-    isSidebarCollapsed = preferences.isSidebarCollapsed
-)
 
 internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTreeState {
     // An entry being renamed is kept even when missing: a tree scanned just before it was created may arrive first.
@@ -77,21 +59,13 @@ internal fun reduceLoadFailed(
 ): VaultTreeState = state.copy(isLoading = false, loadError = error)
 
 internal fun reduceToggleFolder(state: VaultTreeState, folder: RelativePath): VaultTreeState {
-    val isExpanded = folder in state.expandedFolders
-
-    val expanded = if (isExpanded) {
-        state.expandedFolders - folder
-    } else {
-        state.expandedFolders +
-            folder
-    }
+    val isExpanded = folder in state.preferences.expandedFolders
 
     // A selection hidden inside the folder being collapsed moves up to the folder, so it stays visible.
     val isSelectionHidden = isExpanded &&
         state.selectedPath?.let { it != folder && it.isWithin(folder) } == true
 
-    return state.copy(
-        expandedFolders = expanded,
+    return withExpanded(state) { if (isExpanded) it - folder else it + folder }.copy(
         selectedPath = if (isSelectionHidden) folder else state.selectedPath
     )
 }
@@ -128,7 +102,7 @@ internal fun reduceExpandSelected(state: VaultTreeState): VaultTreeState {
         it.path == state.selectedPath
     } as? TreeRow.Folder ?: return state
 
-    if (!folder.isExpanded) return state.copy(expandedFolders = state.expandedFolders + folder.path)
+    if (!folder.isExpanded) return withExpanded(state) { it + folder.path }
 
     val firstChild = state
         .rows
@@ -142,7 +116,7 @@ internal fun reduceCollapseSelected(state: VaultTreeState): VaultTreeState {
     val row = state.rows.firstOrNull { it.path == state.selectedPath } ?: return state
 
     if (row is TreeRow.Folder && row.isExpanded) {
-        return state.copy(expandedFolders = state.expandedFolders - row.path)
+        return withExpanded(state) { it - row.path }
     }
 
     val parent = row.path.parent?.takeUnless { it.isRoot } ?: return state
@@ -151,65 +125,39 @@ internal fun reduceCollapseSelected(state: VaultTreeState): VaultTreeState {
 }
 
 /** Shows [path] selected, with every folder above it expanded so it is visible. */
-internal fun reduceReveal(state: VaultTreeState, path: RelativePath): VaultTreeState {
-    val ancestors = generateSequence(seed = path.parent) {
-        it.parent
-    }.filterNot { it.isRoot }.toSet()
+internal fun reduceReveal(state: VaultTreeState, path: RelativePath): VaultTreeState =
+    withExpanded(state) { it + path.ancestors }.copy(selectedPath = path, marked = emptySet())
 
-    return state.copy(
-        selectedPath = path,
-        marked = emptySet(),
-        expandedFolders = state.expandedFolders + ancestors
-    )
-}
-
+/** The name is typed in the sidebar, so it opens there with [path] in sight, wherever the rename was asked. */
 internal fun reduceRenameStart(
     state: VaultTreeState,
     path: RelativePath
-): VaultTreeState = state.copy(
+): VaultTreeState = withSidebarShown(withExpanded(state) { it + path.ancestors }).copy(
     selectedPath = path,
     renaming = RenameDraft(path, path.nameWithoutExtension),
     actionError = null
 )
 
-internal fun reduceRenameOutcome(
+/** What was open, selected or chosen inside [from] stays so at its new path; a name being typed there is dropped. */
+internal fun reduceRenamed(
     state: VaultTreeState,
     from: RelativePath,
-    outcome: Outcome<RelativePath, NotesError>
-): VaultTreeState = when (outcome) {
-    is Outcome.Failure -> {
-        state.copy(renaming = state.renaming?.copy(error = outcome.error))
-    }
-
-    is Outcome.Success -> {
-        val to = outcome.value
-
-        state.copy(
-            tree = state.tree.renamed(from, to),
-            expandedFolders = state
-                .expandedFolders
-                .map { it.rebased(from, to) }
-                .toSet(),
-            selectedPath = to,
-            // What was chosen stays chosen, at its new paths, the renamed entry now the selected one.
-            marked = state
-                .marked
-                .takeIf { it.isNotEmpty() }
-                ?.let { _ ->
-                    state.chosen.map { it.rebased(from, to) }.toSet() - to
-                }.orEmpty(),
-            renaming = null
-        )
-    }
-}
+    to: RelativePath
+): VaultTreeState = withExpanded(state) { folders -> folders.map { it.rebased(from, to) }.toSet() }.copy(
+    tree = state.tree.renamed(from, to),
+    selectedPath = state.selectedPath?.rebased(from, to),
+    marked = state.marked.map { it.rebased(from, to) }.toSet(),
+    renaming = state.renaming?.takeUnless { it.path.isWithin(from) }
+)
 
 internal fun reduceCreated(
     state: VaultTreeState,
     outcome: Outcome<RelativePath, NotesError>,
     isFolder: Boolean
 ): VaultTreeState = when (outcome) {
+    // The sidebar's banner says why.
     is Outcome.Failure -> {
-        state.copy(actionError = outcome.error)
+        withSidebarShown(state).copy(actionError = outcome.error)
     }
 
     is Outcome.Success -> {
@@ -221,13 +169,7 @@ internal fun reduceCreated(
             state.tree.withNote(placeholderNote(path))
         }
 
-        reduceRenameStart(
-            reduceReveal(
-                state.copy(tree = tree),
-                path
-            ),
-            path
-        )
+        reduceRenameStart(state.copy(tree = tree, marked = emptySet()), path)
     }
 }
 
@@ -263,7 +205,7 @@ internal fun reduceDeleted(
     outcome: Outcome<TrashLocation, NotesError>
 ): VaultTreeState = when (outcome) {
     is Outcome.Failure -> {
-        state.copy(pendingDelete = emptyList(), actionError = outcome.error)
+        state.copy(actionError = outcome.error)
     }
 
     is Outcome.Success -> {
@@ -271,14 +213,11 @@ internal fun reduceDeleted(
             outcome.value == TrashLocation.VAULT_TRASH_FOLDER
         }
 
-        state.copy(
+        val isSelected = state.selectedPath?.isWithin(path) == true
+
+        withExpanded(state) { folders -> folders.filterNot { it.isWithin(path) }.toSet() }.copy(
             tree = state.tree.without(path),
-            expandedFolders = state
-                .expandedFolders
-                .filterNot { it.isWithin(path) }
-                .toSet(),
-            selectedPath = neighborOf(state.rows, path),
-            pendingDelete = emptyList(),
+            selectedPath = if (isSelected) neighborOf(state.rows, path) else state.selectedPath,
             notice = notice
         )
     }
@@ -298,6 +237,15 @@ internal fun unsavedNotice(intent: VaultTreeIntent.OnUnsavedKept): TreeNotice = 
     intent.note.nameWithoutExtension,
     intent.copy?.nameWithoutExtension
 )
+
+internal fun withSidebarShown(state: VaultTreeState): VaultTreeState = state.withPreferences {
+    it.copy(isSidebarCollapsed = false)
+}
+
+private fun withExpanded(
+    state: VaultTreeState,
+    change: (Set<RelativePath>) -> Set<RelativePath>
+): VaultTreeState = state.withPreferences { it.copy(change(it.expandedFolders)) }
 
 /** The row a selection moves to when [path] goes away: the next one outside it, else the one before it. */
 private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {

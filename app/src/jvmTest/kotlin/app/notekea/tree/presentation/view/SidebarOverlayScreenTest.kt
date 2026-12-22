@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.tree.domain.TreePreferences
@@ -48,7 +49,7 @@ class SidebarOverlayScreenTest {
                     }
                 }
             }.use { scene ->
-                repeat(FRAMES) { scene.render(it * FRAME_NANOS) }
+                SceneClock(3).settle(scene)
             }
         }
 
@@ -56,8 +57,6 @@ class SidebarOverlayScreenTest {
     }
 
     private companion object {
-        const val FRAMES = 3
-        const val FRAME_NANOS = 16_000_000L
         const val HEIGHT = 600
     }
 }

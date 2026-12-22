@@ -1,9 +1,11 @@
 package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,7 +13,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
     @Test
-    fun `Mod+click chooses one more or leaves it out, and a plain click chooses one again`() = runTreeTest {
+    fun `Mod+click chooses one more or leaves it out, and a plain click chooses one again`() = runTest(testDispatcher) {
         scanner.addNote(file(IDEAS))
         val viewModel = startedViewModel()
 
@@ -34,7 +36,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `Shift+click chooses every row from the selected one`() = runTreeTest {
+    fun `Shift+click chooses every row from the selected one`() = runTest(testDispatcher) {
         scanner.addNote(file(IDEAS))
         val viewModel = startedViewModel()
         val rows = viewModel.state.value.rows
@@ -51,7 +53,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `the entries chosen are deleted together, asked once`() = runTreeTest {
+    fun `the entries chosen are deleted together, asked once`() = runTest(testDispatcher) {
         scanner.addNote(file(IDEAS))
         val viewModel = startedViewModel()
 
@@ -59,7 +61,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
 
         viewModel.onIntent(
-            VaultTreeIntent.OnDeleteRequest(path(WELCOME), true)
+            VaultTreeIntent.OnDeleteRequest(path(WELCOME))
         )
 
         val asked = viewModel.state.value.pendingDelete
@@ -73,75 +75,73 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
     }
 
     @Test
-    fun `the entries chosen are dragged into a folder together, a note alone when it was not chosen`() = runTreeTest {
-        listOf(IDEAS, LOOSE).forEach { scanner.addNote(file(it)) }
-        val viewModel = startedViewModel()
+    fun `the entries chosen are dragged into a folder together, a note alone when it was not chosen`() =
+        runTest(testDispatcher) {
+            listOf(IDEAS, LOOSE).forEach { scanner.addNote(file(it)) }
+            val viewModel = startedViewModel()
 
-        viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
-        viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
+            viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
 
-        viewModel.onIntent(
-            VaultTreeIntent.OnMoveInto(path(IDEAS), path(PROJECTS))
-        )
+            viewModel.onIntent(
+                VaultTreeIntent.OnMoveInto(path(IDEAS), path(PROJECTS))
+            )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        viewModel.onIntent(
-            VaultTreeIntent.OnMoveInto(path(LOOSE), path(PROJECTS))
-        )
+            viewModel.onIntent(
+                VaultTreeIntent.OnMoveInto(path(LOOSE), path(PROJECTS))
+            )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals(
-            listOf(IDEAS, WELCOME, LOOSE).map {
-                path(it) to path("$PROJECTS/$it")
-            },
-            operations.moves.toList()
-        )
-    }
+            assertEquals(
+                listOf(IDEAS, WELCOME, LOOSE).map {
+                    path(it) to path("$PROJECTS/$it")
+                },
+                operations.moves.toList()
+            )
+        }
 
     @Test
-    fun `a right click on one of the entries chosen keeps them, on another chooses it alone`() = runTreeTest {
-        scanner.addNote(file(IDEAS))
-        val viewModel = startedViewModel()
-
-        viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
-        viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
-        viewModel.onIntent(VaultTreeIntent.OnRowSelect(path(WELCOME)))
-        val kept = viewModel.state.value.chosen
-        viewModel.onIntent(VaultTreeIntent.OnRowSelect(path(ROADMAP)))
-
-        assertEquals(
-            listOf(setOf(path(IDEAS), path(WELCOME)), setOf(path(ROADMAP))),
-            listOf(kept, viewModel.state.value.chosen)
-        )
-    }
-
-    // Code review of 2026-12-14: a chart deleted from its tab trashed every entry chosen in the tree, unasked.
-    @Test
-    fun `a deletion asked outside the tree is of that entry only, the tree's own of every entry chosen`() =
-        runTreeTest {
+    fun `a right click on one of the entries chosen keeps them, on another chooses it alone`() =
+        runTest(testDispatcher) {
             scanner.addNote(file(IDEAS))
             val viewModel = startedViewModel()
 
             viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
             viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
-            viewModel.onIntent(VaultTreeIntent.OnDeleteRequest(path(WELCOME)))
-            val outside = viewModel.state.value.pendingDelete
-
-            viewModel.onIntent(
-                VaultTreeIntent.OnDeleteRequest(path(WELCOME), true)
-            )
+            viewModel.onIntent(VaultTreeIntent.OnRowSelect(path(WELCOME)))
+            val kept = viewModel.state.value.chosen
+            viewModel.onIntent(VaultTreeIntent.OnRowSelect(path(ROADMAP)))
 
             assertEquals(
-                listOf(listOf(path(WELCOME)), listOf(path(IDEAS), path(WELCOME))),
-                listOf(outside, viewModel.state.value.pendingDelete)
+                listOf(setOf(path(IDEAS), path(WELCOME)), setOf(path(ROADMAP))),
+                listOf(kept, viewModel.state.value.chosen)
+            )
+        }
+
+    // Code review of 2026-12-14: a chart deleted from its tab trashed every entry chosen in the tree, unasked.
+    @Test
+    fun `a deletion confirmed outside the tree is of that entry only, and leaves what is chosen`() =
+        runTest(testDispatcher) {
+            scanner.addNote(file(IDEAS))
+            val viewModel = startedViewModel()
+
+            viewModel.onIntent(VaultTreeIntent.OnRowClick(path(WELCOME)))
+            viewModel.onIntent(VaultTreeIntent.OnRowToggle(path(IDEAS)))
+            viewModel.onIntent(VaultTreeIntent.OnDelete(path(ROADMAP)))
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf(path(ROADMAP)) to setOf(path(IDEAS), path(WELCOME)),
+                trash.trashed.toList() to viewModel.state.value.chosen
             )
         }
 
     // Code review of 2026-12-14: a chosen folder renamed was still chosen by its old path, and nothing was deleted.
     @Test
-    fun `an entry chosen keeps being chosen after a rename, at its new path`() = runTreeTest {
+    fun `an entry chosen keeps being chosen after a rename, at its new path`() = runTest(testDispatcher) {
         scanner.addNote(file(IDEAS))
         val viewModel = startedViewModel()
 

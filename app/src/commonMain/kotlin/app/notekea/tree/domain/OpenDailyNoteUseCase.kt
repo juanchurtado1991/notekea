@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.createMissingFolders
-import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.TemplateFiller
 import kotlin.time.Clock
@@ -73,7 +72,7 @@ class OpenDailyNoteUseCase(
             ?.let {
                 noteContentStore.read(
                     vaultPath,
-                    RelativePath(it + MARKDOWN)
+                    RelativePath(it + RelativePath.MARKDOWN_EXTENSION)
                 )
             }?.let {
                 template.fill(
@@ -92,9 +91,5 @@ class OpenDailyNoteUseCase(
         return Outcome.Success(
             FollowedLink(path, true)
         )
-    }
-
-    companion object {
-        private const val MARKDOWN = RelativePath.MARKDOWN_EXTENSION
     }
 }

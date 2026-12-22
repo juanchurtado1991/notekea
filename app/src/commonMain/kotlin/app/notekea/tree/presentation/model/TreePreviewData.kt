@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.tree.domain.FlattenTreeUseCase
+import app.notekea.tree.domain.TreePreferences
 import app.notekea.tree.domain.TreeSort
 import kotlin.time.Instant
 
@@ -67,9 +68,11 @@ internal object TreePreviewData {
             expanded,
             TreeSort.NAME
         ),
-        expanded,
+        TreePreferences(expanded, TreeSort.NAME),
         selectedPath = selected
     )
+
+    fun sidebarHiddenState(): VaultTreeState = state().withPreferences { it.copy(isSidebarCollapsed = true) }
 
     fun renamingState(): VaultTreeState = state().copy(
         renaming = RenameDraft(TOMATO_PLAN, "Tomato plan 2027")
