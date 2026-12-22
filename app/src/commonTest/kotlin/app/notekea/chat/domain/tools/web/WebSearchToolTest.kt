@@ -2,9 +2,12 @@ package app.notekea.chat.domain.tools.web
 
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.Outcome
+import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.web.domain.WebResult
 import kotlinx.coroutines.test.runTest
@@ -86,6 +89,38 @@ class WebSearchToolTest {
         assertEquals(
             listOf(false to true, true to false),
             waits
+        )
+    }
+
+    @Test
+    fun `a site the memory only mentions waits for the person, whatever Settings says`() = runTest {
+        val line = MemoryLine(MemorySection.SOURCES, "fao.org is not reliable", null)
+
+        val context = ToolContext(
+            VAULT,
+            emptyList(),
+            "busca en internet cómo regar tomates",
+            null,
+            trust = SourceTrust(emptyList(), listOf(line)),
+            asksFirst = false
+        )
+
+        val result = tool.run(
+            ToolCall(
+                WebSearchTool.NAME,
+                mapOf(WebSearchTool.QUERY to "regar tomates")
+            ),
+            context
+        )
+
+        assertEquals(
+            listOf<Any>(true, emptySet<String>(), 1, false),
+            listOf(
+                context.web.isWaiting,
+                context.web.readable,
+                context.web.found.size,
+                "fetch reads any of them" in result.forModel
+            )
         )
     }
 

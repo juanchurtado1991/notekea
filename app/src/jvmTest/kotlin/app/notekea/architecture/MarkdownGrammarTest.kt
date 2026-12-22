@@ -204,6 +204,7 @@ class MarkdownGrammarTest : ArchitectureTestBase() {
                 "EMOJI_FORM",
                 "an emoji's keycap, whose bases are a digit, # and *"
             ),
+            KeptApart("PageCited", "RUN_WORD", "the signs a name ends with, C# or C++"),
             KeptApart(
                 "CommandSystemMotion",
                 "isReduced",

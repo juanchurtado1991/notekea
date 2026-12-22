@@ -3,20 +3,30 @@ package app.notekea.chat.domain.turn
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.frame.FrameSource
+import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.sources.FakeSourceSites
+import app.notekea.chat.domain.sources.SourceTrust
+import app.notekea.chat.domain.understand.TurnRoute
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteTextCache
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * How a turn starts: the router's schema with a skill named with a quote, the country a search is made in, and a turn
- * that writes framed as a change.
+ * How a turn starts: the router's schema with a skill named with a quote, the vault's own web sources trusted, the
+ * country a search is made in, and a turn that writes framed as a change.
  */
 class TurnStartTest {
     private val engine = FakeLlmEngine()
@@ -130,6 +140,44 @@ class TurnStartTest {
                 listOf(WorkKind.WRITE, false)
             ),
             routes
+        )
+    }
+
+    @Test
+    fun `the vault's own web sources are trusted`() = runTest {
+        val start = TurnStart(
+            engine,
+            Toolsets(emptyMap()),
+            VaultGuide(NoteTextCache(FakeNoteContentStore())),
+            FrameSource.NONE,
+            null,
+            FakeSourceSites(sites = listOf("fao.org")),
+            null
+        )
+
+        val trusts = mutableListOf<SourceTrust.Trust>()
+
+        flow<AgentStep> {
+            val state = with(start) {
+                started(
+                    "how do I water tomatoes?",
+                    VAULT,
+                    emptyList(),
+                    ActionContext("2026-11-14"),
+                    TurnRoute(WorkKind.ASK, null),
+                    emptyList(),
+                    ModelWordsReader(engine, GhostModelJson()),
+                    null,
+                    null
+                )
+            }
+
+            trusts += listOf("www.fao.org", "x.com").map { state.turn.trust.of(it) }
+        }.collect()
+
+        assertEquals(
+            listOf(SourceTrust.Trust.TRUSTED, SourceTrust.Trust.NEW),
+            trusts
         )
     }
 

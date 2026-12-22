@@ -9,21 +9,38 @@ import app.notekea.core.notes.domain.TextFolder
  * adds them.
  */
 internal object WrittenFigures {
-    /** What count says of [word] in [texts] (each note's name and text), found in [place]; null when none writes it. */
+    /**
+     * What count says of [word] in [texts] (each note's name and text), found in [place]; null when none writes it.
+     * With [only], just the lines that write it too, or whose heading does.
+     */
     fun of(
         word: String,
         place: String,
         texts: List<Pair<String, String>>,
-        task: String = ""
+        only: String = ""
     ): String? {
         val words = TextFolder.words(word, MIN_WORD)
         if (words.isEmpty()) return null
 
-        val lines = texts.flatMap { (note, text) ->
+        val written = texts.flatMap { (note, text) ->
             linesOf(note, text, words)
         }
 
-        if (lines.isEmpty()) return null
+        if (written.isEmpty()) return null
+
+        val wanted = TextFolder.fold(only)
+
+        val picked = written.filter {
+            wanted in TextFolder.fold(it.text) || wanted in TextFolder.fold(it.heading.orEmpty())
+        }
+
+        val lines = picked.ifEmpty { written }
+
+        val among = when {
+            only.isEmpty() -> ""
+            picked.isEmpty() -> ", none with \"$only\""
+            else -> ", only those with \"$only\""
+        }
 
         val figures = lines.filter { it.figure != null }
 
@@ -44,35 +61,8 @@ internal object WrittenFigures {
             ?.let { "\nThese ${it.size} figures add up to ${sumOf(it)}." }
             .orEmpty()
 
-        val part = partOf(figures, task, words)
-
-        return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
-            listed + more + total + part
-    }
-
-    // The lines a word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
-    // day's spending (T5, 211.5 for 210). The first word of the task some figure lines write and some do not.
-    private fun partOf(figures: List<Line>, task: String, words: List<String>): String {
-        val asked = TextFolder
-            .words(task, MIN_TASK_WORD)
-            .filter { it !in words && it !in COMMON }
-
-        val (word, picked) = asked
-            .asSequence()
-            .map { candidate ->
-                candidate to figures.filter {
-                    val under = TextFolder.fold(it.heading.orEmpty())
-                    candidate in TextFolder.fold(it.text) || candidate in under
-                }
-            }.firstOrNull { (_, picked) ->
-                picked.isNotEmpty() && picked.size < figures.size
-            } ?: return ""
-
-        val rest = figures - picked.toSet()
-
-        return "\nOf them, the ${picked.size} that write \"$word\" add up to " +
-            "${sumOf(picked)}, and the other ${rest.size} to ${sumOf(rest)}: count only those " +
-            "the task asks for."
+        return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place$among:\n" +
+            listed + more + total
     }
 
     // What the figures of [lines] add up to, as a person writes it: 10.1 and 20.2 are 30.3.
@@ -142,51 +132,7 @@ internal object WrittenFigures {
     )
 
     private const val MIN_WORD = 3
-    private const val MIN_TASK_WORD = 4
     private const val MOST_LINES = 40
     private const val LINE_CHARS = 160
     private const val NUMBER = "\\d[\\d.,]*\\d|\\d"
-
-    // Words of a question, folded, that pick out no lines: "how much did I spend in total".
-    private val COMMON = setOf(
-        "what",
-        "much",
-        "many",
-        "does",
-        "have",
-        "total",
-        "with",
-        "from",
-        "that",
-        "this",
-        "these",
-        "those",
-        "were",
-        "there",
-        "they",
-        "their",
-        "notes",
-        "note",
-        "adds",
-        "count",
-        "spend",
-        "spent",
-        "points",
-        "cuanto",
-        "cuantos",
-        "cuantas",
-        "suma",
-        "nota",
-        "notas",
-        "todo",
-        "todos",
-        "todas",
-        "gaste",
-        "tengo",
-        "para",
-        "desde",
-        "hasta",
-        "sobre",
-        "entre"
-    )
 }

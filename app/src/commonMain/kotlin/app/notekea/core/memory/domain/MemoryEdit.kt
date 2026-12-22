@@ -117,8 +117,8 @@ object MemoryEdit {
             }
 
             MemorySection.SOURCES -> {
-                val before = DOMAIN.find(text)?.value
-                val after = DOMAIN.find(new)?.value
+                val before = SiteLine.namedIn(text).firstOrNull()
+                val after = SiteLine.namedIn(new).firstOrNull()
                 before != null && before.equals(after, true)
             }
 
@@ -149,9 +149,4 @@ object MemoryEdit {
     ): String = (lines.take(n = at) + written + lines.drop(at + 1)).joined()
 
     private fun List<String>.joined(): String = joinToString(separator = "\n") + "\n"
-
-    private val DOMAIN = Regex(
-        "[a-z0-9*][a-z0-9.-]*\\.[a-z]{2,}",
-        RegexOption.IGNORE_CASE
-    )
 }

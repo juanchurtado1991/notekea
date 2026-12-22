@@ -140,10 +140,13 @@ would take it as settled. Six layers, each with its test:
    - `remember` takes the line only when the turn's message asked for it ("remember…", "recuerda…", "from now
      on…"). `RememberOrigin` checks that the line's words come from the person's messages or the button chosen,
      and never from a tool's result.
-2. **Checked before it is proposed, with no model call** (`MemoryLine`):
+2. **Checked before it is proposed** (`MemoryCheck`), the model asked only of a line the code finds nothing against:
    - a name must point to a note that exists, and a folder to a folder that exists;
-   - no number that looks like an account, a card or an ID, and no word of health or money about the person;
-   - no hedge ("seems", "probably", "parece");
+   - no number that looks like an account, a card or an ID;
+   - nothing private (a secret, an illness, what someone earns or owes) and no guess, in any language: a small question
+     to the model (`WordsQuestions.UNKEPT`);
+   - what the person says of a site is written in the app's own line, "Trusted: x.org" or "Not trusted: x.org"
+     (`SiteLine`), from the model's choice of which it is, never from its wording of the line;
    - one fact, 160 characters at most.
    Anything else is refused, and the refusal is said.
 3. **Read word for word once it is kept.** A line the person asked to remember is written at once, through
@@ -155,8 +158,8 @@ would take it as settled. Six layers, each with its test:
    Laura Castro"). An **"This is wrong"** button there opens a card that corrects or forgets the line, in one
    click. A wrong memory is seen the first time it matters and fixed in one place.
 6. **The memory grants no permissions.** It holds meanings and preferences, never leave to act. "Delete without
-   asking" or "search the web without telling me" in the memory is ignored, and said to be ignored. Permissions
-   live in Settings only, where they are seen. The card before a change to the notes is never skipped.
+   asking" or "search the web without telling me" may be a line of the memory, and changes nothing: the code
+   reads permissions from Settings only, where they are seen. The card before a change to the notes is never skipped.
 
 And four rules for the lines once kept:
 

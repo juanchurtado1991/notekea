@@ -143,67 +143,32 @@ internal object PageCited {
             .singleOrNull { page -> figuresOf(text = page.text).containsAll(figures) }
     }
 
-    // The one page that writes the few words of [text] as they are, a book's title found for a list ("La quinta
-    // estación"), read as words: a link's shown text, no emphasis marks, nothing but a word's letters, digits and
-    // marks at its ends ([titleOf]); none when the person's [task] writes them.
+    // The one page that writes the few words of [text], a book's title found for a list ("La quinta estación"), as a
+    // run of whole words; none when the person's [task] writes them.
     private fun namedOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
-        val line = titleOf(
-            STRIPPER
-                .strip(
-                    text.trim(),
-                    emptyList()
-                ).text
-        )
+        val line = STRIPPER
+            .strip(
+                text.trim(),
+                emptyList()
+            ).text
 
-        val said = TextFolder.fold(line)
-        val isName = '\n' !in said && said.trim().count { it == ' ' } >= 1
-        val isOwn = said in TextFolder.fold(task)
+        val title = runOf(line)
+        val isName = '\n' !in line && line.split(' ').count { runOf(it).isNotBlank() } >= NAME_WORDS
+        val isOwn = title in runOf(task)
         if (!isName || isOwn) return null
 
         return pages
             .distinctBy { it.address }
             .singleOrNull {
-                said in TextFolder.fold(it.text)
+                title in runOf(it.text)
             }
     }
 
-    // [text] from its first letter or digit to its last and the combining marks right after it (Devanagari's vowel
-    // signs), as written between: quotes, brackets, bullets, stars and emoji around it left out with their selectors,
-    // joiners and skin tones, keycaps and symbols shown as emoji ([EMOJI_FORM]) too, but a sign a name ends with: `#`
-    // or `+` after a letter (`C#`, `C++`), `%` after a digit (`100%`), its selector after it too (`C#️`), never a
-    // keycap's (`C#️⃣` is `C`).
-    private fun titleOf(text: String): String {
-        val forms = EMOJI_FORM.findAll(text).toList()
-        val emoji = forms.flatMap { it.range }.toSet()
-
-        val keycaps = forms
-            .filter {
-                it.value.last() == KEYCAP_MARK
-            }.flatMap { it.range }
-            .toSet()
-
-        val words = text.indices.filter {
-            text[it].isLetterOrDigit() && it !in emoji
-        }
-
-        val first = words.firstOrNull() ?: return ""
-        val last = words.last()
-        val signs = if (text[last].isDigit()) DIGIT_SIGNS else LETTER_SIGNS
-
-        val marked = (last + 1..text.length).first {
-            it == text.length ||
-                text[it].category !in COMBINING ||
-                it in emoji
-        }
-
-        val end = (marked..text.length).first {
-            it == text.length ||
-                text[it] !in signs ||
-                it in keycaps
-        }
-
-        return text.substring(first, end)
-    }
+    // The words of [text] with a space at each side, so a run of them is found whole in another; the marks and emoji
+    // around them are no word's.
+    private fun runOf(text: String): String = RUN_WORD
+        .findAll(input = EMOJI_FORM.replace(TextFolder.fold(text), ""))
+        .joinToString(" ", " ", " ") { it.value }
 
     private fun figuresOf(text: String): Set<String> = FIGURE
         .findAll(input = text)
@@ -293,25 +258,19 @@ internal object PageCited {
         .toList()
 
     private val STRIPPER = MarkdownLineStripper()
-    private const val LETTER_SIGNS = "#+"
-    private const val DIGIT_SIGNS = "%"
+    private const val NAME_WORDS = 2
 
-    // A keycap's last mark, U+20E3: a digit, `#` or `*`, U+FE0F optional, then it (`1️⃣`, `#️⃣`); an emoji, never
-    // a sign.
-    private const val KEYCAP_MARK = '\u20E3'
-    private const val KEYCAP_FORM = "[0-9#*]\uFE0F?\u20E3"
+    // A keycap (`1️⃣`) whole, no digit, and the selectors that say how the sign before them is drawn.
+    private val EMOJI_FORM = Regex("[0-9#*]\uFE0F?\u20E3|[\uFE0E\uFE0F]")
 
-    // An emoji's own form, never a word's end: a keycap, a symbol shown as emoji by U+FE0F (`❤️`, `™️`, `‼️`, a
-    // letter-like symbol such as `ℹ️`; never a letter, digit or mark, so `कहानी️` keeps its vowel sign), and the
-    // selectors U+FE0F and U+FE0E alone.
-    private const val SYMBOL = "[\\p{So}\\p{Sm}\\p{Sc}\\p{Sk}\\p{Po}\\p{InLetterlikeSymbols}]"
-    private val EMOJI_FORM = Regex("$KEYCAP_FORM|$SYMBOL\uFE0F|\uFE0F|\uFE0E")
+    // Scripts whose words are written together, or with their particles (Korean): each character is a word.
+    private const val UNSPACED =
+        "\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsHangul}\\p{IsThai}\\p{IsLao}\\p{IsKhmer}\\p{IsMyanmar}"
 
-    // Combining marks (`\p{M}`): a word's right after its letters (Devanagari's vowel signs).
-    private val COMBINING = setOf(
-        CharCategory.NON_SPACING_MARK,
-        CharCategory.COMBINING_SPACING_MARK,
-        CharCategory.ENCLOSING_MARK
+    // A word with its combining marks (Devanagari's vowel signs) and the signs a name ends with (`C#`, `C++`, `100%`);
+    // a letter of no script (`ℹ`) is a symbol.
+    private val RUN_WORD = Regex(
+        "[$UNSPACED]\\p{M}*|[\\p{Nd}\\p{M}[\\p{L}&&[^\\p{IsCommon}$UNSPACED]]]+[#+%]*"
     )
 
     private val BLOCK_ID = Regex("\\s\\^[\\w-]+$")

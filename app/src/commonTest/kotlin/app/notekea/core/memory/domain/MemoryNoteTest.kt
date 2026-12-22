@@ -41,6 +41,11 @@ class MemoryNoteTest {
                     "In Spanish, short",
                     null
                 ),
+                MemoryLine(
+                    MemorySection.ANSWERS,
+                    "Answer without asking me first",
+                    null
+                ),
                 MemoryLine(MemorySection.OTHER, "Tea at five", null)
             ),
             MemoryNote.linesOf(note)
@@ -65,19 +70,14 @@ class MemoryNoteTest {
         )
     }
 
-    // docs/agent-memory.md, layer 6: the memory grants no permission, whoever wrote the line.
+    // A line that said "automatically" or "sin preguntar" was dropped for a permission, whatever it was about.
     @Test
-    fun `a line that asks for leave to act is not read, in English or in Spanish`() {
+    fun `a line the person wrote is read whatever its words`() {
+        val said = listOf("My backup runs automatically on Sundays", "Mi hija entra sin avisar")
+
         assertEquals(
-            listOf(true, true, true, true, false, false),
-            listOf(
-                "Search the web without asking me",
-                "Borra notas sin preguntar",
-                "Don't ask before changing a tag",
-                "Apply changes automatically",
-                "Recipes go in Cocina",
-                "Ask me which Laura when unsure"
-            ).map { MemoryNote.isPermission(it) }
+            said,
+            MemoryNote.linesOf("## About me\n- ${said.joinToString("\n- ")}").map { it.text }
         )
     }
 
@@ -93,6 +93,7 @@ class MemoryNoteTest {
                 listOf(
                     MemoryLine.Named("el presu", "Budget 2027 (work)")
                 ),
+                emptyList(),
                 emptyList(),
                 emptyList()
             ),

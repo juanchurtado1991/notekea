@@ -16,15 +16,13 @@ class TurnWeb(val asksFirst: Boolean = false) {
 
     val readable: Set<String> get() = readableUrls.toSet()
 
-    /** Every source found that is not left out as not trusted: the trusted ones and the new ones. */
+    /** Every source found that is not left out as not trusted. */
     val found: List<FoundSource> get() = waiting.filter {
         it.trust != SourceTrust.Trust.NOT_TRUSTED
     }
 
-    /** Whether a source waits for the person: one found that is neither trusted, left out nor allowed. */
-    val isWaiting: Boolean get() = waiting.any {
-        it.trust == SourceTrust.Trust.NEW && it.result.url !in readableUrls
-    }
+    /** Whether a source waits for the person: one found that is neither left out nor allowed. */
+    val isWaiting: Boolean get() = found.any { it.result.url !in readableUrls }
 
     /** How many sources were left out as not trusted, said under the list. */
     val omitted: Int get() = waiting.count { it.trust == SourceTrust.Trust.NOT_TRUSTED }

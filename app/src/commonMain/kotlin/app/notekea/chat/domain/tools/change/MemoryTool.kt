@@ -11,7 +11,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.memory.domain.MemorySection
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.memory.domain.SiteLine
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -39,47 +39,70 @@ class MemoryTool private constructor(
         val line = call.text(LINE).trim()
         val section = sectionOf(call.text(SECTION))
 
+        if (kind == ActionKind.FORGET) {
+            if (line.isEmpty()) return notAdded("a line to forget cannot be empty")
+            return added(listOf(line), section, context)
+        }
+
         // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
         // chat's memory, and so is "si guárdalo" under a train's price.
-        val isUnasked = kind == ActionKind.REMEMBER &&
-            context.wordsFor(question = WordsQuestions.REMEMBER) == ""
+        if (context.wordsFor(question = WordsQuestions.REMEMBER) == "") return ToolResult(UNASKED)
 
-        if (isUnasked) return ToolResult(UNASKED)
+        val judged = judgedOf(line, context)
+        val lines = judged.ifEmpty { listOf(line) }
 
         // Held already: "gracias!!" after "recuerda que soy alergico al mani" does not remember it again.
-        val held = context.remembered.firstOrNull { sameFact(it, line) }
-
-        if (kind == ActionKind.REMEMBER && held != null) {
-            return ToolResult("$name: not added, the memory already holds \"$held\". Nothing to do for it.")
+        val fresh = lines.filter { new ->
+            context.remembered.none { sameFact(it, new) }
         }
 
-        val problem = if (kind == ActionKind.REMEMBER) {
-            MemoryCheck.problemOf(
-                line,
-                context.task,
-                context.notes.map { it.file.path.bare() },
-                context.notes
-                    .mapNotNull {
-                        it.file.path.parent
-                            ?.value
-                    }.distinct()
+        if (fresh.isEmpty()) {
+            return ToolResult(
+                "$name: not added, the memory already holds \"${lines.joinToString()}\". Nothing to do for it."
             )
-        } else {
-            "a line to forget cannot be empty".takeIf { line.isEmpty() }
         }
 
-        if (problem != null) return ToolResult("$name: not added, $problem.")
+        if (judged.isNotEmpty()) return added(fresh, MemorySection.SOURCES, context)
 
-        context.work.change(
-            PlannedStep(
-                kind,
-                mapOf(
-                    ActionField.TEXT to line,
-                    ActionField.PROPERTY to section.heading,
-                    ActionField.VALUE to originOf(context)
+        val problem = if (SiteLine.isJudging(line)) UNJUDGED else MemoryCheck.problemOf(line, context)
+
+        return problem?.let { notAdded(it) } ?: added(fresh, section, context)
+    }
+
+    // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
+    // nothing.
+    private suspend fun judgedOf(line: String, context: ToolContext): List<String> {
+        if (SiteLine.namedIn(line).isEmpty()) return emptyList()
+
+        val (trusted, untrusted) = context
+            .fieldsFor(WordsQuestions.SITES_JUDGED)
+            ?.values
+            ?.toList()
+            ?: return emptyList()
+
+        return listOf(trusted to true, untrusted to false).flatMap { (said, isTrusted) ->
+            SiteLine
+                .namedIn(said)
+                .filter { line.contains(it, true) }
+                .map { SiteLine.of(it, isTrusted) }
+        }
+    }
+
+    private fun notAdded(problem: String) = ToolResult("$name: not added, $problem.")
+
+    private fun added(lines: List<String>, section: MemorySection, context: ToolContext): ToolResult {
+        lines.forEach { line ->
+            context.work.change(
+                PlannedStep(
+                    kind,
+                    mapOf(
+                        ActionField.TEXT to line,
+                        ActionField.PROPERTY to section.heading,
+                        ActionField.VALUE to originOf(context)
+                    )
                 )
             )
-        )
+        }
 
         return ToolResult("$name: added to the proposal. Call propose when the task asks nothing more.")
     }
@@ -112,6 +135,7 @@ class MemoryTool private constructor(
         const val LINE = "line"
         const val SECTION = "section"
         private const val HOW = "chat: you said"
+        private const val UNJUDGED = "the person does not say whether the site is to be trusted"
 
         private const val UNASKED =
             "remember: not added, the person does not ask the chat to remember it. What they ask written down or " +

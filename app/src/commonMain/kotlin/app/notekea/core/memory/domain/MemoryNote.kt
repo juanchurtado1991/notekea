@@ -4,8 +4,8 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The memory note read into lines: a bullet under a `##` heading, its trailing HTML comment the origin. A line reading
- * as a permission is left out.
+ * The memory note read into lines: a bullet under a `##` heading, its trailing HTML comment the origin. A line grants
+ * no leave to act, whatever it says: only Settings does, read by the code.
  */
 object MemoryNote {
     /** Notekea's own folder in a vault: the memory, the vault's instructions and the person's skills. */
@@ -44,16 +44,12 @@ object MemoryNote {
             MemorySection.ofHeadingLine(written) ?: current
         }.drop(1)
 
-    /** Whether [text] asks for leave to act rather than saying what something means or how it is liked. */
-    fun isPermission(text: String): Boolean = PERMISSION.containsMatchIn(text)
-
     private fun lineOf(section: MemorySection, written: String): MemoryLine? {
         val origin = ORIGIN.find(written)
 
         val text = written.replace(ORIGIN, "").trim()
 
-        val isRead = text.isNotEmpty() && !isPermission(text)
-        if (!isRead) return null
+        if (text.isEmpty()) return null
 
         return MemoryLine(
             section,
@@ -64,12 +60,4 @@ object MemoryNote {
 
     /** A line's hidden origin comment, its text in group 1. */
     internal val ORIGIN = Regex("<!--(.*?)-->")
-
-    // Leave to skip the card, a question or a search: what only Settings may grant.
-    private val PERMISSION = Regex(
-        "without (asking|telling|confirm)|don'?t (ask|confirm|tell)|never ask|no (me )?preguntes|" +
-            "sin (preguntar|avisar|confirmar)|nunca preguntes|skip the card|sin la tarjeta|automatically|" +
-            "autom[aá]ticamente",
-        RegexOption.IGNORE_CASE
-    )
 }

@@ -60,7 +60,8 @@ The chat searches (each query shown), then lists what it found, grouped:
 It reads the approved pages, clips them into the vault, and writes the notes citing each link. Nothing is kept until
 the card's Do it.
 
-**Sources, said in words:** "blogdetomates.com is not reliable" proposes a line in the memory's *Sources*.
+**Sources, said in words:** "remember that blogdetomates.com is not reliable" keeps "Not trusted: blogdetomates.com"
+in the memory's *Sources*.
 `Notekea/Notekea.md` may hold the general rule: "I prefer academic and official sources; avoid forums".
 
 **Where to buy:**
@@ -101,6 +102,8 @@ Half of this is in the app already, and is extended, not duplicated:
 - **`SourceTrust`** says, for a link, whether it is:
   - **trusted:** the vault's sources, or the memory's trusted domains;
   - **not trusted:** the memory's list;
+  - **mentioned:** named in *Sources* by a line in other words ("avoid x.com"). Always approved by the person before it
+    is read, whatever Settings says, and never trusted, though the vault's sources hold it;
   - **unknown:** to be approved.
   - Trust is by domain (`fao.org` and its pages), as people think of it; `*.edu` covers a suffix.
   - The instructions' rule ("academic and official") only orders the unknown ones and adds a word to each. It never
