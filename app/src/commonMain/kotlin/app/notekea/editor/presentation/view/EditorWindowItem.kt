@@ -213,27 +213,15 @@ private fun WindowBlock(
 ) {
     val block = page.items.window.first
 
-    val start = page.items.blocks.start(block)
-
-    EditorBlock(
+    PageBlock(
+        page,
+        block,
         page.buffer.text.substring(
-            start,
+            page.items.blocks.start(block),
             underStart - 1
         ),
-        start,
         attachments,
         onIntent,
-        { position, drawnHeight, isExtending ->
-            page.click(
-                block,
-                position,
-                drawnHeight,
-                isExtending
-            )
-        },
-        { row, column, x ->
-            page.clickCell(block, row, column, x)
-        },
         isDeck,
         marks
     )

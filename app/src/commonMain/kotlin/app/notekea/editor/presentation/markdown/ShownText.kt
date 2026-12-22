@@ -3,7 +3,6 @@ package app.notekea.editor.presentation.markdown
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.markdown.CalloutParser
-import app.notekea.core.domain.markdown.ListGlyphs
 
 /**
  * What the field shows of the note's [window]: [text] without the [hidden] marks, some shown as [glyphs] (a list's
@@ -131,9 +130,4 @@ class ShownText(
         element.start - window.min,
         element.end - window.min
     )
-
-    companion object {
-        /** Room for a callout's icon, before its title. */
-        const val ICON_ROOM = ListGlyphs.ICON_ROOM
-    }
 }

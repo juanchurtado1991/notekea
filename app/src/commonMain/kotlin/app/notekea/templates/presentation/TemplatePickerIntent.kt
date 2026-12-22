@@ -16,9 +16,8 @@ sealed interface TemplatePickerIntent {
 
     data class OnRowClick(val index: Int) : TemplatePickerIntent
 
-    data object OnSelectNext : TemplatePickerIntent
-
-    data object OnSelectPrevious : TemplatePickerIntent
+    /** Up or Down in the palette: the selection moves by [step], wrapping around. */
+    data class OnSelectionMove(val step: Int) : TemplatePickerIntent
 
     /** "Create" with no templates folder: makes it with the example template [exampleName] holding [exampleText]. */
     data class OnCreateFolderClick(

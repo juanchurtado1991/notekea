@@ -107,7 +107,7 @@ internal class EditorFiles(
                 image is Outcome.Success && image.value != null -> {
                     attachAndEmbed(
                         note,
-                        listOf(attachments.pastedImage(image.value))
+                        listOf(tools.attachFile.pastedImage(image.value))
                     )
 
                     return@launch

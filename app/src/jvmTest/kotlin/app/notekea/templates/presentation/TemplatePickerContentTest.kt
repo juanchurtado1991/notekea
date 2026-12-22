@@ -2,11 +2,12 @@ package app.notekea.templates.presentation
 
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -18,6 +19,8 @@ import kotlin.test.assertEquals
  * that template, and Create, without a templates folder, asks for it with the example template in the app's language.
  */
 class TemplatePickerContentTest {
+    private val clock = SceneClock(3)
+
     @Test
     fun `clicking a template chooses it, and create asks for the folder with its example`() {
         val rows = listOf("Meeting notes", "Weekly review").map {
@@ -27,8 +30,8 @@ class TemplatePickerContentTest {
         val listed = clicks(
             TemplatePickerState(true, rows = rows, hasTemplates = true),
             {
-                pressAt(FIRST)
-                pressAt(SECOND)
+                click(FIRST) { clock.render(this) }
+                click(SECOND) { clock.render(this) }
             }
         )
 
@@ -36,7 +39,7 @@ class TemplatePickerContentTest {
             TemplatePickerState(true, hasFolder = false),
             // Create by its word, wherever the layout puts the button.
             {
-                clickText(CREATE) { render(SETTLE_FRAMES * FRAME_NANOS) }
+                clickText(CREATE) { clock.render(this) }
             }
         )
 
@@ -75,7 +78,7 @@ class TemplatePickerContentTest {
                     )
                 }
             }.use { scene ->
-                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
+                clock.settle(scene)
                 scene.act()
             }
         }
@@ -83,16 +86,8 @@ class TemplatePickerContentTest {
         return intents
     }
 
-    private fun ImageComposeScene.pressAt(position: Offset) {
-        sendPointerEvent(PointerEventType.Press, position)
-        sendPointerEvent(PointerEventType.Release, position)
-        render(SETTLE_FRAMES * FRAME_NANOS)
-    }
-
     companion object {
         private const val DENSITY = 1.5f
-        private const val FRAME_NANOS = 16_000_000L
-        private const val SETTLE_FRAMES = 3
         private const val WINDOW_HEIGHT = 640
         private const val WINDOW_WIDTH = 1200
         private const val CREATE = "Create"

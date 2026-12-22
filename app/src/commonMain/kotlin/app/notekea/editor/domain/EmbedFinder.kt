@@ -1,8 +1,7 @@
 package app.notekea.editor.domain
 
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.forEachLineOutsideCode
-import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.links.EmbedTarget
@@ -31,10 +30,7 @@ class EmbedFinder {
     }
 
     private fun embedsOf(line: String, offset: Int): List<Embed> {
-        val code = MarkdownPatterns.INLINE_CODE
-            .findAll(input = line)
-            .map { it.range }
-            .toList()
+        val code = MarkdownCode.inlineRangesOf(line)
 
         val wiki = MarkdownPatterns.WIKI_EMBED.findAll(line)
 
@@ -46,10 +42,8 @@ class EmbedFinder {
             markdown.map { markdownEmbed(it, line, offset) }
 
         return found
-            .filter { embed ->
-                code.none {
-                    it.first <= embed.range.first - offset && embed.range.last - offset <= it.last
-                }
+            .filterNot { embed ->
+                MarkdownCode.isWithin(embed.range.first - offset..embed.range.last - offset, code)
             }.sortedBy { it.range.first }
             .toList()
     }
@@ -66,10 +60,10 @@ class EmbedFinder {
             EmbedKind.WIKI,
             line.trim() == match.value,
             option?.takeIf {
-                WIDTH.matchEntire(input = it) == null
+                MarkdownPatterns.EMBED_SIZE.matchEntire(input = it) == null
             },
             option?.let {
-                WIDTH
+                MarkdownPatterns.EMBED_SIZE
                     .matchEntire(it)
                     ?.groupValues
                     ?.get(index = 1)
@@ -81,7 +75,7 @@ class EmbedFinder {
 
     private fun markdownEmbed(match: MatchResult, line: String, offset: Int): Embed {
         val alt = match.groupValues[2]
-        val width = WIDTH_AFTER_ALT.find(alt)
+        val width = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT.find(alt)
         val written = match.groupValues[3].trim()
 
         val isInAngles = MarkdownPatterns.isBracketed(written)
@@ -112,9 +106,4 @@ class EmbedFinder {
 
     // A YouTube video, shown as its card (`![Title](https://youtu.be/…)`, as Obsidian embeds it).
     private fun isYouTube(target: String): Boolean = YouTubeLinks.idOf(url = target) != null
-
-    companion object {
-        private val WIDTH = MarkdownPatterns.EMBED_SIZE
-        private val WIDTH_AFTER_ALT = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT
-    }
 }

@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditorPasteTest : EditorViewModelTestBase() {
     @Test
-    fun `text pasted in a table's cell keeps the row whole, as typing it would`() = runEditorTest {
+    fun `text pasted in a table's cell keeps the row whole, as typing it would`() = runViewModelTest(::viewModel) {
         putOnDisk(TASKS, TABLE)
 
         open(TASKS)
@@ -29,7 +29,7 @@ class EditorPasteTest : EditorViewModelTestBase() {
     }
 
     @Test
-    fun `text pasted outside a table keeps its line breaks and pipes`() = runEditorTest {
+    fun `text pasted outside a table keeps its line breaks and pipes`() = runViewModelTest(::viewModel) {
         open(WELCOME)
         fixture.clipboard.text = "one\ntwo | three"
 
@@ -46,25 +46,26 @@ class EditorPasteTest : EditorViewModelTestBase() {
 
     // The code review of 2026-12-11: the title went into the first copy of the embed, one whose title never came.
     @Test
-    fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() = runEditorTest {
-        putOnDisk(TASKS, "$UNTITLED\n\nIntro\n")
-        fixture.youTube.titles[VIDEO] = "Arepas"
+    fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() =
+        runViewModelTest(::viewModel) {
+            putOnDisk(TASKS, "$UNTITLED\n\nIntro\n")
+            fixture.youTube.titles[VIDEO] = "Arepas"
 
-        open(TASKS)
-        fixture.clipboard.text = "https://youtu.be/$VIDEO"
-        viewModel.buffer.edit { selection = TextRange(length) }
+            open(TASKS)
+            fixture.clipboard.text = "https://youtu.be/$VIDEO"
+            viewModel.buffer.edit { selection = TextRange(length) }
 
-        viewModel.onIntent(EditorIntent.OnPaste)
-        runCurrent()
+            viewModel.onIntent(EditorIntent.OnPaste)
+            runCurrent()
 
-        val text = viewModel.buffer.text.toString()
+            val text = viewModel.buffer.text.toString()
 
-        assertEquals(
-            true to true,
-            text.startsWith(prefix = UNTITLED) to
-                text.contains("![Arepas](https://youtu.be/$VIDEO)")
-        )
-    }
+            assertEquals(
+                true to true,
+                text.startsWith(prefix = UNTITLED) to
+                    text.contains("![Arepas](https://youtu.be/$VIDEO)")
+            )
+        }
 
     private companion object {
         const val TABLE = "| A |\n| --- |\n| x |\n"

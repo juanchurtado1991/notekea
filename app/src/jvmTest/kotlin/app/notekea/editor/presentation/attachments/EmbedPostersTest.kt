@@ -1,17 +1,9 @@
 package app.notekea.editor.presentation.attachments
 
 import app.notekea.core.domain.FakeAppDispatchers
-import app.notekea.core.notes.data.ObsidianVaultSettingsReader
-import app.notekea.core.notes.data.OkioAttachmentStore
-import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.data.JvmLocalTimeFormatter
-import app.notekea.editor.domain.AttachFileUseCase
-import app.notekea.editor.domain.FakeYouTubeDetails
-import app.notekea.editor.domain.FilePosters
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import okio.FileSystem
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
@@ -21,7 +13,6 @@ import kotlin.io.path.deleteRecursively
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Clock
 
 /** The pictures of the PDFs and videos a note embeds. */
 @OptIn(ExperimentalPathApi::class)
@@ -30,16 +21,6 @@ class EmbedPostersTest {
     private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault = Files.createTempDirectory(TEMP_PREFIX)
     private val asked = mutableListOf<String>()
-
-    private val store = OkioAttachmentStore(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
-
-    private val settings = ObsidianVaultSettingsReader(
-        FileSystem.SYSTEM,
-        dispatchers
-    )
 
     @AfterTest
     fun deleteVault() {
@@ -87,27 +68,10 @@ class EmbedPostersTest {
         it.image != null
     }
 
-    private fun attachments() = EditorAttachments(
-        vault.toString(),
-        store,
-        settings,
-        AttachFileUseCase(
-            store,
-            settings,
-            OkioNoteFileOperations(
-                FileSystem.SYSTEM,
-                dispatchers
-            ),
-            JvmLocalTimeFormatter(),
-            Clock.System
-        ),
-        FakeYouTubeDetails(),
-        dispatchers,
-        FilePosters { _, path ->
-            asked += path.value
-            PICTURE
-        }
-    )
+    private fun attachments() = onDiskAttachments(vault, dispatchers) { _, path ->
+        asked += path.value
+        PICTURE
+    }
 
     companion object {
         private const val TEMP_PREFIX = "notekea-posters"

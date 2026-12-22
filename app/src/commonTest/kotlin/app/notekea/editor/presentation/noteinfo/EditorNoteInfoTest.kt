@@ -1,7 +1,5 @@
 package app.notekea.editor.presentation.noteinfo
 
-import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.NoteFixtures.file
@@ -13,12 +11,9 @@ import app.notekea.editor.domain.NoteTimes
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
+import app.notekea.editor.presentation.viewmodel.sendAndSettle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,9 +27,7 @@ class EditorNoteInfoTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        fixture.store.texts[NOTE] = TEXT
-        fixture.scanner.addNote(file(NOTE.value))
-        fixture.operations.existing += NOTE
+        fixture.putOnDisk(NOTE, TEXT)
 
         fixture.times.times[NOTE] = NoteTimes(
             Instant.parse("2026-10-12T09:30:00Z"),
@@ -44,7 +37,7 @@ class EditorNoteInfoTest : ViewModelTestBase() {
 
     @Test
     fun `a note's words, links, tags and tasks are counted, its file's dates read, and a save makes it modified now`() =
-        runInfoTest {
+        runViewModelTest(::viewModel) {
             send(EditorIntent.OnOpen(NOTE))
             val opened = viewModel.state.value.info
 
@@ -70,22 +63,23 @@ class EditorNoteInfoTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `a note tagged as a deck in the properties form shows its cards as cards once saved`() = runInfoTest {
-        send(EditorIntent.OnOpen(NOTE))
-        val opened = viewModel.state.value.isDeck
+    fun `a note tagged as a deck in the properties form shows its cards as cards once saved`() =
+        runViewModelTest(::viewModel) {
+            send(EditorIntent.OnOpen(NOTE))
+            val opened = viewModel.state.value.isDeck
 
-        send(
-            PropertyIntent.OnValueChange(
-                "tags",
-                PropertyValue.Items(listOf("recipe", "flashcards"))
+            send(
+                PropertyIntent.OnValueChange(
+                    "tags",
+                    PropertyValue.Items(listOf("recipe", "flashcards"))
+                )
             )
-        )
 
-        assertEquals(
-            false to true,
-            opened to viewModel.state.value.isDeck
-        )
-    }
+            assertEquals(
+                false to true,
+                opened to viewModel.state.value.isDeck
+            )
+        }
 
     private fun moment(day: Int, hour: Int, minute: Int, second: Int = 0) = LocalMoment(
         CalendarDate(2026, 10, day),
@@ -94,26 +88,9 @@ class EditorNoteInfoTest : ViewModelTestBase() {
         second
     )
 
-    private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    private fun runInfoTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
+    private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent)
 
     companion object {
-        private const val SETTLE_MILLIS = 400L
         private const val TEXT =
             "---\ntags: [recipe]\n---\n# Arepas\n\nSee [[Flour]] #breakfast\n\n- [x] Mix\n- [ ] Rest\n"
         private val NOTE = RelativePath("Recipes/Arepas.md")

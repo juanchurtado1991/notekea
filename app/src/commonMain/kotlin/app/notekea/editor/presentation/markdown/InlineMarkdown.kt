@@ -95,7 +95,7 @@ internal class InlineMarkdown(
         val isWidth =
             isEmbed &&
                 written != null &&
-                WIDTH.matches(written.value)
+                MarkdownPatterns.EMBED_SIZE.matches(written.value)
 
         // In a table the `|` before the width is escaped, and its `\` is no part of the name either.
         val separator = line
@@ -121,7 +121,7 @@ internal class InlineMarkdown(
         val hasNothing = written.isBlank() && match.groupValues[3].isBlank()
         if (hasNothing) return
         val isEmbed = match.groupValues[1] == MarkdownPatterns.EMBED_MARK
-        val width = WIDTH_AFTER_TEXT.find(written)?.takeIf { isEmbed }
+        val width = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT.find(written)?.takeIf { isEmbed }
         val shown = written.length - (width?.value?.length ?: 0)
 
         val content = if (shown == 0) {
@@ -194,8 +194,6 @@ internal class InlineMarkdown(
     private companion object {
         const val ADDRESS_MARK = "://"
         const val ESCAPE = "\\"
-        val WIDTH = MarkdownPatterns.EMBED_SIZE
-        val WIDTH_AFTER_TEXT = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT
 
         val FORMATS = listOf(
             HighlightKind.BOLD to InlineMarks.BOLD,

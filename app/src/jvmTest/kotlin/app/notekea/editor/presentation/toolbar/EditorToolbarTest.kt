@@ -7,8 +7,11 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.clickDescription
 import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.ctrlKeyDown
@@ -16,7 +19,9 @@ import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConvent
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.keyDown
 import app.notekea.editor.domain.FormatAction
+import app.notekea.editor.domain.LineStyle
 import app.notekea.editor.domain.ListAction
+import app.notekea.editor.domain.ListEditing
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
@@ -51,6 +56,8 @@ import kotlin.test.assertEquals
  * when the note is scrolled. The click positions are those of a 1200 × 900 px window at 1.5 density.
  */
 class EditorToolbarTest {
+    private val clock = SceneClock(frameNanos = SceneClock.MENU_FRAME_NANOS)
+
     @Test
     fun `buttons format, link to a note and insert template ask to choose one, Source and the tabs switch modes`() {
         val intents = clickAll(
@@ -66,9 +73,9 @@ class EditorToolbarTest {
 
         assertEquals(
             listOf(
-                EditorIntent.OnFormat(FormatAction.Bold("bold text")),
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text")),
                 EditorIntent.OnNoteLinkRequest,
-                EditorIntent.OnFormat(FormatAction.Checklist("To do")),
+                EditorIntent.OnFormat(FormatAction.Line(LineStyle.Checklist, "To do")),
                 EditorIntent.OnTemplateRequest,
                 EditorIntent.OnSourceModeToggle,
                 EditorIntent.OnFindOpen
@@ -107,12 +114,12 @@ class EditorToolbarTest {
         assertEquals(
             listOf(
                 EditorIntent.OnFormat(
-                    FormatAction.Strikethrough("crossed out text")
+                    FormatAction.Wrap(MarkdownSyntax.STRIKETHROUGH, "crossed out text")
                 ),
                 EditorIntent.OnFormat(
-                    FormatAction.Highlight("highlighted text")
+                    FormatAction.Wrap(MarkdownSyntax.HIGHLIGHT, "highlighted text")
                 ),
-                EditorIntent.OnFormat(FormatAction.InlineCode("code")),
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.INLINE_CODE, "code")),
                 EditorIntent.OnPieceAdd(
                     PieceContent.Query(FormatActions.QUERY_TEXT)
                 ),
@@ -141,7 +148,7 @@ class EditorToolbarTest {
         assertEquals(
             listOf<EditorIntent>(
                 EditorIntent.OnFormat(
-                    FormatAction.Heading(2, "Heading")
+                    FormatAction.Line(LineStyle.Heading(2), "Heading")
                 ),
                 EditorIntent.OnTagRequest,
                 EditorIntent.OnFormat(
@@ -164,7 +171,7 @@ class EditorToolbarTest {
         scene(
             intents
         ) { scene ->
-            click(scene, TEXT)
+            click(scene, ToolbarSpot.At(TEXT))
 
             listOf(Key.B, Key.I, Key.K).forEach { key ->
                 scene.sendKeyEvent(ctrlKeyDown(key))
@@ -177,8 +184,8 @@ class EditorToolbarTest {
 
         assertEquals(
             listOf(
-                EditorIntent.OnFormat(FormatAction.Bold("bold text")),
-                EditorIntent.OnFormat(FormatAction.Italic("italic text")),
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text")),
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.ITALIC, "italic text")),
                 EditorIntent.OnNoteLinkRequest,
                 EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK)
             ),
@@ -199,17 +206,17 @@ class EditorToolbarTest {
                 Offset(0f, SCROLL_TICKS)
             )
 
-            settle(scene)
+            clock.settle(scene)
 
             click(
                 scene,
-                BOLD_SPOT.copy(y = STUCK_BUTTON_Y)
+                ToolbarSpot.At(BOLD_SPOT.copy(y = STUCK_BUTTON_Y))
             )
         }
 
         assertEquals(
             listOf<EditorIntent>(
-                EditorIntent.OnFormat(FormatAction.Bold("bold text"))
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text"))
             ),
             intents
         )
@@ -251,7 +258,7 @@ class EditorToolbarTest {
 
         assertEquals(
             listOf<EditorIntent>(
-                EditorIntent.OnFormat(FormatAction.Checklist("To do")),
+                EditorIntent.OnFormat(FormatAction.Line(LineStyle.Checklist, "To do")),
                 EditorIntent.OnSourceModeToggle
             ),
             intents
@@ -265,13 +272,13 @@ class EditorToolbarTest {
         scene(
             intents
         ) { scene ->
-            click(scene, THIRD_STEP)
-            click(scene, BOLD_SPOT)
+            click(scene, ToolbarSpot.At(THIRD_STEP))
+            click(scene, ToolbarSpot.At(BOLD_SPOT))
         }
 
         assertEquals(
             listOf<EditorIntent>(
-                EditorIntent.OnFormat(FormatAction.Bold("bold text"))
+                EditorIntent.OnFormat(FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text"))
             ),
             intents
         )
@@ -280,15 +287,21 @@ class EditorToolbarTest {
     @Test
     fun `enter, tab and backspace in a list item edit the list`() {
         val intents = mutableListOf<EditorIntent>()
+        val buffer = TextFieldState("# Ingredients\n\n- Flour\n- Salt")
+        var expected = emptyList<EditorIntent>()
 
-        scene(
-            intents,
-            TextFieldState("# Ingredients\n\n- Flour\n- Salt")
-        ) { scene ->
+        scene(intents, buffer) { scene ->
             click(
                 scene,
-                TEXT.copy(LINE_END_X)
+                ToolbarSpot.At(TEXT.copy(LINE_END_X))
             )
+
+            // The scene only records the intents, so every key is pressed over this same text.
+            val cursor = buffer.selection.end
+
+            expected = listOf(ListAction.NEW_ITEM, ListAction.INDENT, ListAction.OUTDENT).map {
+                EditorIntent.OnListKey(ListEditing().edit(buffer.text.toString(), cursor, cursor, it)!!)
+            }
 
             listOf(Key.Enter, Key.Tab).forEach { scene.sendKeyEvent(keyDown(it)) }
 
@@ -299,24 +312,17 @@ class EditorToolbarTest {
             scene.sendKeyEvent(keyDown(Key.Backspace))
         }
 
-        assertEquals(
-            listOf(
-                ListAction.NEW_ITEM,
-                ListAction.INDENT,
-                ListAction.OUTDENT
-            ).map<ListAction, EditorIntent> { EditorIntent.OnListKey(it) },
-            intents
-        )
+        assertEquals(expected, intents)
     }
 
     private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
         scene.sendPointerEvent(PointerEventType.Move, from)
         scene.sendPointerEvent(PointerEventType.Press, from)
-        settle(scene)
+        clock.settle(scene)
         scene.sendPointerEvent(PointerEventType.Move, to)
-        settle(scene)
+        clock.settle(scene)
         scene.sendPointerEvent(PointerEventType.Release, to)
-        settle(scene)
+        clock.settle(scene)
     }
 
     private fun clickAll(positions: List<ToolbarSpot>): List<EditorIntent> {
@@ -351,7 +357,7 @@ class EditorToolbarTest {
                     )
                 }
             }.use { scene ->
-                settle(scene)
+                clock.settle(scene)
                 actions(scene)
             }
         }
@@ -363,40 +369,21 @@ class EditorToolbarTest {
     }
 
     private fun click(scene: ImageComposeScene, spot: ToolbarSpot) {
-        val next = { settle(scene) }
+        val next = { clock.settle(scene) }
 
         when (spot) {
             is ToolbarSpot.Button -> scene.clickDescription(spot.label, next)
             is ToolbarSpot.Row -> scene.clickText(spot.text, frames = next)
-            is ToolbarSpot.At -> click(scene, spot.position)
+            is ToolbarSpot.At -> scene.click(spot.position, next)
         }
     }
-
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(PointerEventType.Move, position)
-        scene.sendPointerEvent(PointerEventType.Press, position)
-        scene.sendPointerEvent(PointerEventType.Release, position)
-        settle(scene)
-    }
-
-    /** Renders frames far enough apart for menus to open and close, which animate. */
-    private fun settle(scene: ImageComposeScene) {
-        repeat(SETTLE_FRAMES) {
-            frame += MENU_FRAME_NANOS
-            scene.render(frame)
-        }
-    }
-
-    private var frame = 0L
 
     companion object {
         private const val DENSITY = 1.5f
-        private const val MENU_FRAME_NANOS = 160_000_000L
 
         // Not the first heading's name, which would hide while the cursor is elsewhere.
         private const val NOTE = "Recipes/Breakfast.md"
         private const val SCROLL_TICKS = 20f
-        private const val SETTLE_FRAMES = 4
         private const val STUCK_BUTTON_Y = 42f
         private const val WINDOW_HEIGHT = 900
         private const val WINDOW_WIDTH = 1200

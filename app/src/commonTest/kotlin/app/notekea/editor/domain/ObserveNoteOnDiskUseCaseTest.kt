@@ -1,7 +1,6 @@
 package app.notekea.editor.domain
 
 import app.cash.turbine.test
-import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
@@ -10,21 +9,15 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ObserveNoteOnDiskUseCaseTest {
     private val scanner = FakeNoteScanner()
-    private val store = FakeNoteContentStore()
-    private val observeNoteOnDisk = ObserveNoteOnDiskUseCase(
-        scanner,
-        store
-    )
+    private val observeNoteOnDisk = ObserveNoteOnDiskUseCase(scanner)
 
     @Test
-    fun `a change to the file is reported with its new text, once`() = runTest {
+    fun `a change to the file is reported once`() = runTest {
         scanner.addNote(file(NOTE))
-        store.texts[RelativePath(NOTE)] = "Before"
 
         observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
             advanceTimeBy(THREE_POLLS_MILLIS)
@@ -34,40 +27,29 @@ class ObserveNoteOnDiskUseCaseTest {
                 file(NOTE, 1L)
             )
 
-            store.texts[RelativePath(NOTE)] = "After"
             advanceTimeBy(THREE_POLLS_MILLIS)
-
-            assertEquals(
-                NoteDiskChange.Changed("After"),
-                awaitItem()
-            )
-
+            awaitItem()
             expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `a file that disappears is reported as deleted, and coming back as changed`() = runTest {
+    fun `a file that disappears is reported, and so is its coming back`() = runTest {
         scanner.addNote(file(NOTE))
-        store.texts[RelativePath(NOTE)] = "Text"
 
         observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
             scanner.files.remove(RelativePath(NOTE))
             advanceTimeBy(THREE_POLLS_MILLIS)
-            val deleted = awaitItem()
+            awaitItem()
+            expectNoEvents()
 
             scanner.addNote(
                 file(NOTE, 2L)
             )
 
             advanceTimeBy(THREE_POLLS_MILLIS)
-
-            assertEquals(
-                listOf(NoteDiskChange.Deleted, NoteDiskChange.Changed("Text")),
-                listOf(deleted, awaitItem())
-            )
-
+            awaitItem()
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
@@ -22,7 +23,7 @@ class SmokeFormattingToolbarTest {
         val headings = listOf(1, 1, 2).map { level ->
             steps.atLineOf(
                 "Weekend arepas",
-                FormatAction.Heading(level, HEADING)
+                FormatAction.Line(LineStyle.Heading(level), HEADING)
             )
 
             steps.lineWith("Weekend arepas")
@@ -36,7 +37,7 @@ class SmokeFormattingToolbarTest {
 
         steps.select(
             "fresh",
-            FormatAction.Italic("italic text")
+            FormatAction.Wrap(MarkdownSyntax.ITALIC, "italic text")
         )
 
         steps.at(
@@ -97,7 +98,7 @@ class SmokeFormattingToolbarTest {
 
         val results = listOf(
             CHECKLIST,
-            FormatAction.NumberedList(ITEM),
+            FormatAction.Line(LineStyle.Numbered, ITEM),
             BULLETS,
             CHECKLIST
         ).map { action ->
@@ -173,7 +174,7 @@ class SmokeFormattingToolbarTest {
 
         steps.atLineOf(
             "Weekend arepas",
-            FormatAction.Heading(2, HEADING)
+            FormatAction.Line(LineStyle.Heading(2), HEADING)
         )
 
         steps.select(
@@ -253,7 +254,7 @@ class SmokeFormattingToolbarTest {
 
         steps.at(
             steps.text.length,
-            FormatAction.Quote("Quote")
+            FormatAction.Line(LineStyle.Quote, "Quote")
         )
 
         assertEquals(
@@ -343,8 +344,8 @@ class SmokeFormattingToolbarTest {
         private const val PLAYGROUND_SOURCE = "../smoke-data/vaults/Personal Notes"
         private const val REMINDER = "Remember that the pan stays hot for a long time."
         private const val SMOKE_NOTE = "../smoke-data/notes/Formatting practice.md"
-        private val BOLD = FormatAction.Bold("bold text")
-        private val BULLETS = FormatAction.BulletList(ITEM)
-        private val CHECKLIST = FormatAction.Checklist("To do")
+        private val BOLD = FormatAction.Wrap(MarkdownSyntax.BOLD, "bold text")
+        private val BULLETS = FormatAction.Line(LineStyle.Bullet, ITEM)
+        private val CHECKLIST = FormatAction.Line(LineStyle.Checklist, "To do")
     }
 }

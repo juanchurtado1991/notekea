@@ -6,9 +6,8 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.domain.CarriedEdit
-import app.notekea.editor.domain.NoteDiskChange
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
-import app.notekea.editor.presentation.model.EditorState
+import app.notekea.editor.presentation.model.EditorConflict
 import app.notekea.editor.presentation.model.SaveStatus
 import kotlinx.coroutines.Job
 
@@ -28,10 +27,6 @@ internal class EditorDisk(
 ) {
     private var watchJob: Job? = null
 
-    // The file's text when the pending conflict was first seen: a rewrite by the app tells its own conflict from
-    // an outside change that came first by it.
-    private var conflictText: String? = null
-
     /** The note at [path] as its file holds it now, split into the untouched header and the edited body. */
     suspend fun read(path: RelativePath): Outcome<NoteDocument, NotesError> = noteContentStore
         .readText(vaultPath = vaultPath, path = path)
@@ -41,8 +36,8 @@ internal class EditorDisk(
         watchJob?.cancel()
 
         watchJob = host.launch {
-            observeNoteOnDisk(vaultPath = vaultPath, path = path).collect { change ->
-                saving.alone { onChange(change) }
+            observeNoteOnDisk(vaultPath = vaultPath, path = path).collect {
+                saving.alone { onTouched() }
             }
         }
     }
@@ -67,8 +62,7 @@ internal class EditorDisk(
         if (isUnreadable(current)) return
         val expected = current.valueOrNull()?.toText()
 
-        host.reduce { it.copy(hasConflict = false) }
-        conflictText = null
+        host.reduce { it.copy(conflict = null) }
 
         saving.write(
             path,
@@ -88,16 +82,14 @@ internal class EditorDisk(
 
         when (outcome) {
             is Outcome.Failure -> {
-                host.reduce { it.copy(hasConflict = false, isDeleted = true) }
+                host.reduce { it.copy(conflict = null, isDeleted = true) }
             }
 
             is Outcome.Success -> {
                 saving.show(outcome.value, false)
 
-                conflictText = null
-
                 host.reduce {
-                    it.copy(hasConflict = false, saveStatus = SaveStatus.NONE, saveError = null)
+                    it.copy(conflict = null, saveStatus = SaveStatus.NONE, saveError = null)
                 }
             }
         }
@@ -112,7 +104,8 @@ internal class EditorDisk(
 
         val document = read(path).valueOrNull() ?: return
 
-        val isOtherConflict = host.state.value.hasConflict && conflictText != document.toText()
+        val isOtherConflict = host.state.value.conflict
+            .let { it != null && it.fileText != document.toText() }
         // An outside change is still waiting for an answer: taking the rewrite would drop it unseen, and the
         // next save would undo both, so the question stays.
         if (isOtherConflict) return
@@ -137,8 +130,7 @@ internal class EditorDisk(
             }
         }
 
-        conflictText = null
-        host.reduce { it.copy(hasConflict = false) }
+        host.reduce { it.copy(conflict = null) }
     }
 
     /**
@@ -153,8 +145,7 @@ internal class EditorDisk(
         )
 
         if (edit == null) {
-            conflictText = document.toText()
-            host.reduce { it.copy(hasConflict = true, isDeleted = false) }
+            host.reduce { it.copy(conflict = EditorConflict(document.toText()), isDeleted = false) }
             return false
         }
 
@@ -199,49 +190,37 @@ internal class EditorDisk(
     }
 
     /**
-     * The editor's own saves are ignored; anything else reloads or asks. A change read before the editor's last save
-     * and reported after it is read again: a file that holds the last save is no outside change.
+     * The file changed or is gone. It is read here, alone with the saves, so one that holds the last save is the
+     * editor's own and is ignored; anything else reloads or asks.
      */
-    private suspend fun onChange(change: NoteDiskChange) {
-        when (change) {
-            NoteDiskChange.Deleted -> {
-                onDeleted()
-                host.reduce { it.copy(isDeleted = true) }
-            }
+    private suspend fun onTouched() {
+        val path = host.state.value.notePath ?: return
+        val current = read(path)
+        if (isUnreadable(current)) return
+        val document = current.valueOrNull()
 
-            is NoteDiskChange.Changed -> {
-                val isSameText = change.text == saving.onDisk && !host.state.value.isDeleted
-                if (isSameText) return
-                if (holdsLastSave()) return
-
-                // YAML typed in the properties' source and not written yet is unsaved work too: reloading under it
-                // would let its write replace the outside change to the frontmatter unasked.
-                val hasUnsavedWork =
-                    saving.hasEdits() ||
-                        hasPendingProperties() ||
-                        host.state.value.hasConflict
-
-                if (hasUnsavedWork) {
-                    // A conflict a failed save raised has no text yet: the watcher's first look gives it one.
-                    val isFirstLook = !host.state.value.hasConflict || conflictText == null
-                    if (isFirstLook) conflictText = change.text
-                    host.reduce { it.copy(hasConflict = true, isDeleted = false) }
-                } else {
-                    saving.show(
-                        NoteDocument.fromText(change.text),
-                        false
-                    )
-
-                    host.reduce { it.copy(isDeleted = false) }
-                }
-            }
+        if (document == null) {
+            onDeleted()
+            host.reduce { it.copy(isDeleted = true) }
+            return
         }
-    }
 
-    private suspend fun holdsLastSave(): Boolean {
-        val path = host.state.value.notePath ?: return false
-        if (host.state.value.isDeleted) return false
-        val current = read(path).valueOrNull()?.toText()
-        return current != null && current == saving.onDisk
+        val state = host.state.value
+        val text = document.toText()
+        val isLastSave = text == saving.onDisk && !state.isDeleted
+        if (isLastSave) return
+
+        // YAML typed in the properties' source and not written yet is unsaved work too: reloading under it would let
+        // its write replace the outside change to the frontmatter unasked.
+        val hasUnsavedWork =
+            saving.hasEdits() || hasPendingProperties() || state.hasConflict
+
+        if (hasUnsavedWork) {
+            val firstSeen = state.conflict?.fileText ?: text
+            host.reduce { it.copy(conflict = EditorConflict(firstSeen), isDeleted = false) }
+        } else {
+            saving.show(document, false)
+            host.reduce { it.copy(isDeleted = false, saveError = null) }
+        }
     }
 }

@@ -12,10 +12,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
@@ -23,8 +21,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaStatusPill
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBelow
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
@@ -65,15 +62,6 @@ internal fun StatusValue(
         return
     }
 
-    val menuState = remember { NotekeaContextMenuState() }
-
-    val belowRow = with(LocalDensity.current) {
-        Offset(
-            0f,
-            NotekeaDimensions.MenuItemHeight.toPx()
-        )
-    }
-
     val choices = statuses.map {
         NotekeaMenuItem(
             it,
@@ -95,17 +83,17 @@ internal fun StatusValue(
         NotekeaIcons.AddRow
     )
 
-    NotekeaContextMenuArea(
+    NotekeaMenuBelow(
         listOf(choices, listOf(add)),
-        state = menuState,
+        NotekeaDimensions.MenuItemHeight,
         takesFocus = false
-    ) {
+    ) { open ->
         NotekeaStatusPill(
             status.ifEmpty { stringResource(Res.string.properties_empty) },
             NotekeaColors.statusAt(statuses.indexOf(status)),
             Modifier
                 .focusProperties { canFocus = false }
-                .clickable(role = Role.DropdownList) { menuState.open(belowRow) }
+                .clickable(role = Role.DropdownList, onClick = open)
                 .pointerHoverIcon(PointerIcon.Hand)
         )
     }

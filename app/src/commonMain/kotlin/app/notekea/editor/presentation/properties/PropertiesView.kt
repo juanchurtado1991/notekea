@@ -100,7 +100,7 @@ internal fun PropertiesView(
                 PropertyChip(
                     it,
                     keys,
-                    state.statuses,
+                    state.propertyPreferences.statuses,
                     onIntent,
                     state.today
                 )

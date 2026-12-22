@@ -5,8 +5,6 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Keeps what is typed in a table cell inside it: a line break becomes a space and a pipe is escaped, and a space stays
@@ -15,22 +13,13 @@ import kotlin.math.min
 @OptIn(ExperimentalFoundationApi::class)
 internal class CellInput(private val isInCell: () -> Boolean) : InputTransformation {
     override fun TextFieldBuffer.transformInput() {
-        val isTyped = changes.changeCount > 0 && selection.collapsed
+        val changed = changedRange() ?: return
 
-        if (!isTyped || !isInCell()) return
-
-        var start = length
-        var end = 0
-
-        for (change in 0 until changes.changeCount) {
-            val range = changes.getRange(change)
-            start = min(start, range.min)
-            end = max(end, range.max)
-        }
+        if (!selection.collapsed || !isInCell()) return
 
         var cursor = selection.end
 
-        for (index in end - 1 downTo start) {
+        for (index in changed.max - 1 downTo changed.min) {
             val typed = charAt(index)
             val isBarePipe = typed == PIPE && (index == 0 || charAt(index = index - 1) != ESCAPE)
 

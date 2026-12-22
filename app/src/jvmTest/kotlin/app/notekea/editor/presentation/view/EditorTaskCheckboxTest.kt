@@ -3,7 +3,6 @@ package app.notekea.editor.presentation.view
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -18,7 +17,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.click
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
@@ -158,17 +159,11 @@ class EditorTaskCheckboxTest {
                 }
             }.use { scene ->
                 // The checkboxes follow the text's layout, which exists from the second frame.
-                repeat(SETTLE_FRAMES) { scene.render(it * FRAME_NANOS) }
+                val clock = SceneClock(3)
+                clock.settle(scene)
 
-                listOf(FLOUR_CHECKBOX, FLOUR_TEXT).forEachIndexed { index, position ->
-                    scene.sendPointerEvent(PointerEventType.Press, position)
-
-                    scene.sendPointerEvent(
-                        PointerEventType.Release,
-                        position
-                    )
-
-                    scene.render((SETTLE_FRAMES + index) * FRAME_NANOS)
+                listOf(FLOUR_CHECKBOX, FLOUR_TEXT).forEach { position ->
+                    scene.click(position) { clock.render(scene) }
                 }
             }
         }
@@ -189,8 +184,6 @@ class EditorTaskCheckboxTest {
             "> [!todo] To do\n> - [ ] Call the baker\n\n1. [x] Pay\n"
         private const val BODY = "# Groceries\n\n- [ ] Buy flour\n- [x] Soak the beans\n"
         private const val DENSITY = 1.5f
-        private const val FRAME_NANOS = 16_000_000L
-        private const val SETTLE_FRAMES = 3
 
         // Not the first heading's name, which would hide while the cursor is elsewhere.
         private const val NOTE = "Projects/Shopping.md"

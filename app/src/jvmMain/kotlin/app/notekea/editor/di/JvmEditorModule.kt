@@ -10,13 +10,11 @@ import app.notekea.editor.data.FfmpegTool
 import app.notekea.editor.data.FfmpegVideoCompressor
 import app.notekea.editor.data.FfmpegVideoFrames
 import app.notekea.editor.data.FileKitAttachmentPicker
-import app.notekea.editor.data.JvmLocalTimeFormatter
 import app.notekea.editor.data.KtorYouTubeDetails
 import app.notekea.editor.data.OkioNoteTimesReader
 import app.notekea.editor.data.WaylandClipboardReader
 import app.notekea.editor.domain.AttachmentPicker
 import app.notekea.editor.domain.ClipboardReader
-import app.notekea.editor.domain.LocalTimeFormatter
 import app.notekea.editor.domain.NoteTimesReader
 import app.notekea.editor.domain.VideoCompressor
 import app.notekea.editor.domain.YouTubeDetails
@@ -43,7 +41,6 @@ private const val COMPRESSING_FOLDER = "compressing"
  */
 val jvmEditorModule = module {
     single<AttachmentPicker> { FileKitAttachmentPicker() }
-    single<LocalTimeFormatter> { JvmLocalTimeFormatter() }
 
     // Each web client closed with Koin, as the models' is.
     single(qualifier = named<FfmpegInstaller>()) {

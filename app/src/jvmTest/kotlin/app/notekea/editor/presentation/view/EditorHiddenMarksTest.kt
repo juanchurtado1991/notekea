@@ -3,21 +3,16 @@ package app.notekea.editor.presentation.view
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
-import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
-import app.notekea.editor.domain.ListEditing
+import app.notekea.core.notes.domain.TextEdit
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 import kotlin.test.Test
@@ -183,65 +178,25 @@ class EditorHiddenMarksTest {
 
         fun onIntent(intent: EditorIntent) {
             intents += intent
-            if (intent is EditorIntent.OnListKey) buffer.apply(intent)
+            if (intent is EditorIntent.OnListKey) buffer.apply(intent.edit)
         }
 
-        setContent {
-            NotekeaTheme(false) {
-                EditorContent(
-                    EditorState(
-                        RelativePath(NOTE),
-                        isSourceMode = isSource
-                    ),
-                    buffer,
-                    PreviewPlatformConventions.linux,
-                    { onIntent(it) }
-                )
-            }
-        }
+        val state = EditorState(RelativePath("Recipes/Arepas.md"), isSourceMode = isSource)
+        showEditor(buffer, state, ::onIntent)
 
         return buffer
     }
 
     /** What the view model does with a list's key. */
-    private fun TextFieldState.apply(key: EditorIntent.OnListKey) {
-        val edit = ListEditing().edit(
-            text.toString(),
-            selection.start,
-            selection.end,
-            key.action
-        ) ?: return
-
+    private fun TextFieldState.apply(edit: TextEdit) {
         edit {
             replace(edit.start, edit.end, edit.replacement)
             selection = TextRange(edit.selectionStart, edit.selectionEnd)
         }
     }
 
-    /** The body's field: the note's title is the first text field of the editor. */
-    private fun ComposeUiTest.field() = onAllNodes(matcher = hasSetTextAction())[1]
-
-    /** The text the field lays out: its semantics' text is the note's, not what is shown of it. */
-    private fun ComposeUiTest.fieldText(): String? {
-        val layouts = mutableListOf<TextLayoutResult>()
-
-        field()
-            .fetchSemanticsNode()
-            .config
-            .getOrNull(SemanticsActions.GetTextLayoutResult)
-            ?.action
-            ?.invoke(layouts)
-
-        return layouts
-            .firstOrNull()
-            ?.layoutInput
-            ?.text
-            ?.text
-    }
-
     companion object {
         private const val BODY =
             "# Arepas\n\nMade with **corn flour**\nand *water*, see [[Recipes/Masa|the dough]]\n\n- one\n"
-        private const val NOTE = "Recipes/Arepas.md"
     }
 }

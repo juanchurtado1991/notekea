@@ -126,9 +126,7 @@ internal fun PropertyChip(
                         keys,
                         statuses,
                         onIntent,
-                        today,
-                        POPOVER_KEY_WIDTH_DP.dp,
-                        true
+                        today
                     )
                 }
             }
@@ -246,8 +244,6 @@ private fun summaryOf(property: NoteProperty): String = when (val value = proper
         }
     }
 }
-
-private const val POPOVER_KEY_WIDTH_DP = 120
 
 @Preview
 @Composable

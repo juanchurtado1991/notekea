@@ -7,9 +7,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
@@ -87,7 +85,7 @@ fun AttachmentBlock(
             )
         }
 
-        path != null && view.location != null -> {
+        path != null && view.kind == AttachmentKind.VIDEO -> {
             VideoEmbed(
                 path,
                 thumbnail = view.image,
@@ -145,7 +143,7 @@ private fun VideoEmbed(
     modifier: Modifier,
     thumbnail: ImageBitmap?
 ) {
-    val format = path.name.substringAfterLast('.').uppercase()
+    val format = path.extension.uppercase()
 
     NotekeaVideoCard(
         path.name.substringBeforeLast('.'),

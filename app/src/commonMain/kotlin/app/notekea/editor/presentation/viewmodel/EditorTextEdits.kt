@@ -8,8 +8,6 @@ import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
 import app.notekea.editor.domain.FormatAction
-import app.notekea.editor.domain.ListAction
-import app.notekea.editor.domain.ListEditing
 import app.notekea.editor.domain.MarkdownFormatter
 import app.notekea.editor.domain.NoteBlocks
 import app.notekea.editor.domain.NoteCard
@@ -25,7 +23,6 @@ import app.notekea.editor.presentation.model.PickerPurpose
 internal class EditorTextEdits(private val host: EditorHost) {
     private val taskFinder = TaskFinder()
     private val markdownFormatter = MarkdownFormatter()
-    private val listEditing = ListEditing()
     private val tableEditing = TableEditing()
 
     // The selection when a picker took the keyboard, which clears it in the text field: what is chosen formats it,
@@ -85,19 +82,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
         host.emit(EditorEffect.FocusText)
     }
 
-    /** A key in a list item: the edit replaces what the key would have typed. */
-    fun editList(action: ListAction) {
-        if (!host.state.value.isEditable) return
-        val selection = host.buffer.selection
-
-        val edit = listEditing.edit(
-            host.buffer.text.toString(),
-            selection.start,
-            selection.end,
-            action
-        ) ?: return
-
-        apply(edit)
+    fun editList(edit: TextEdit) {
+        if (host.state.value.isEditable) apply(edit)
     }
 
     /** A table changed from the cursor's cell: a row or column added or deleted, a column aligned. */

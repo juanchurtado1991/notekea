@@ -1,24 +1,21 @@
 package app.notekea.editor.presentation.properties
 
-import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.viewModelScope
-import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.preferences.domain.CustomProperty
+import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
+import app.notekea.editor.presentation.viewmodel.sendAndSettle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,133 +28,133 @@ class EditorPropertiesTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        fixture.store.texts[NOTE] = TEXT
-        fixture.scanner.addNote(file(NOTE.value))
-        fixture.operations.existing += NOTE
+        fixture.putOnDisk(NOTE, TEXT)
     }
 
     @Test
-    fun `each edit rewrites only its property's lines at once, keeping the text and the rest`() = runPropertiesTest {
-        open()
-        val opened = viewModel.state.value.properties
+    fun `each edit rewrites only its property's lines at once, keeping the text and the rest`() =
+        runViewModelTest(::viewModel) {
+            open()
+            val opened = viewModel.state.value.properties
 
-        send(
-            PropertyIntent.OnValueChange(
-                "status",
-                PropertyValue.Text("Tested")
+            send(
+                PropertyIntent.OnValueChange(
+                    "status",
+                    PropertyValue.Text("Tested")
+                )
             )
-        )
 
-        send(
-            PropertyIntent.OnAddCustom(
-                CustomProperty("property", PropertyType.NUMBER)
+            send(
+                PropertyIntent.OnAddCustom(
+                    CustomProperty("property", PropertyType.NUMBER)
+                )
             )
-        )
 
-        send(
-            PropertyIntent.OnRename("property", "favorite")
-        )
+            send(
+                PropertyIntent.OnRename("property", "favorite")
+            )
 
-        send(PropertyIntent.OnRemove("servings"))
+            send(PropertyIntent.OnRemove("servings"))
 
-        assertEquals(
-            listOf(
-                "status" to PropertyValue.Text("draft"),
-                "status" to PropertyValue.Text("Tested"),
-                "favorite" to PropertyValue.Number("0")
-            ) to "---\n# kept\nstatus: Tested\ntags: [recipe]\nfavorite: 0\n---\n# Arepas\n",
-            listOf(
-                (opened as FrontmatterContent.Properties).properties.first().let {
-                    it.key to it.value
-                },
-                properties().first().let {
-                    it.key to it.value
-                },
-                properties().last().let {
-                    it.key to it.value
-                }
-            ) to fixture.store.texts[NOTE]
-        )
-    }
+            assertEquals(
+                listOf(
+                    "status" to PropertyValue.Text("draft"),
+                    "status" to PropertyValue.Text("Tested"),
+                    "favorite" to PropertyValue.Number("0")
+                ) to "---\n# kept\nstatus: Tested\ntags: [recipe]\nfavorite: 0\n---\n# Arepas\n",
+                listOf(
+                    (opened as FrontmatterContent.Properties).properties.first().let {
+                        it.key to it.value
+                    },
+                    properties().first().let {
+                        it.key to it.value
+                    },
+                    properties().last().let {
+                        it.key to it.value
+                    }
+                ) to fixture.store.texts[NOTE]
+            )
+        }
 
     @Test
-    fun `a taken or invalid name is not written, and the source replaces the frontmatter`() = runPropertiesTest {
-        open()
+    fun `a taken or invalid name is not written, and the source replaces the frontmatter`() =
+        runViewModelTest(::viewModel) {
+            open()
 
-        send(
-            PropertyIntent.OnRename("status", "tags")
-        )
-
-        send(
-            PropertyIntent.OnRename("status", "bad: name")
-        )
-
-        val unchanged = fixture.store.texts[NOTE]
-
-        send(
-            PropertyIntent.OnSourceCommit(
-                NOTE,
-                "title: Arepas\nstatus: done"
+            send(
+                PropertyIntent.OnRename("status", "tags")
             )
-        )
 
-        assertEquals(
-            TEXT to "---\ntitle: Arepas\nstatus: done\n---\n# Arepas\n",
-            unchanged to fixture.store.texts[NOTE]
-        )
-    }
+            send(
+                PropertyIntent.OnRename("status", "bad: name")
+            )
+
+            val unchanged = fixture.store.texts[NOTE]
+
+            send(
+                PropertyIntent.OnSourceCommit(
+                    NOTE,
+                    "title: Arepas\nstatus: done"
+                )
+            )
+
+            assertEquals(
+                TEXT to "---\ntitle: Arepas\nstatus: done\n---\n# Arepas\n",
+                unchanged to fixture.store.texts[NOTE]
+            )
+        }
 
     // The fixed YAML cannot wait for the source to be left: a click on Preview's text never leaves it.
     @Test
-    fun `YAML typed in the source is saved once typing pauses, so a fix shows at once`() = runPropertiesTest {
-        fixture.store.texts[NOTE] = BROKEN
-        open()
-        val broken = viewModel.state.value.properties
+    fun `YAML typed in the source is saved once typing pauses, so a fix shows at once`() =
+        runViewModelTest(::viewModel) {
+            fixture.store.texts[NOTE] = BROKEN
+            open()
+            val broken = viewModel.state.value.properties
 
-        viewModel.onIntent(
-            PropertyIntent.OnSourceEdit(NOTE, "title: Broken")
-        )
+            viewModel.onIntent(
+                PropertyIntent.OnSourceEdit(NOTE, "title: Broken")
+            )
 
-        advanceTimeBy(TYPING_MILLIS)
-        runCurrent()
-        val whileTyping = fixture.store.texts[NOTE]
+            advanceTimeBy(TYPING_MILLIS)
+            runCurrent()
+            val whileTyping = fixture.store.texts[NOTE]
 
-        send(
-            PropertyIntent.OnSourceEdit(NOTE, FIXED)
-        )
+            send(
+                PropertyIntent.OnSourceEdit(NOTE, FIXED)
+            )
 
-        assertEquals(
-            listOf(FrontmatterContent.Invalid(2), BROKEN, listOf("title")),
-            listOf(broken, whileTyping, properties().map { it.key })
-        )
-    }
-
-    @Test
-    fun `a pending source edit is saved before another note opens, and never into it`() = runPropertiesTest {
-        fixture.store.texts[NOTE] = BROKEN
-        fixture.store.texts[OTHER] = TEXT
-        fixture.scanner.addNote(file(OTHER.value))
-        fixture.operations.existing += OTHER
-        open()
-
-        viewModel.onIntent(
-            PropertyIntent.OnSourceEdit(NOTE, FIXED)
-        )
-
-        send(EditorIntent.OnOpen(OTHER))
-
-        send(
-            PropertyIntent.OnSourceCommit(NOTE, "status: lost")
-        )
-
-        assertEquals(
-            "---\n$FIXED\n---\n# Broken\n" to TEXT,
-            fixture.store.texts[NOTE] to fixture.store.texts[OTHER]
-        )
-    }
+            assertEquals(
+                listOf(FrontmatterContent.Invalid(2), BROKEN, listOf("title")),
+                listOf(broken, whileTyping, properties().map { it.key })
+            )
+        }
 
     @Test
-    fun `YAML whose write failed is kept with the text when the note is left`() = runPropertiesTest {
+    fun `a pending source edit is saved before another note opens, and never into it`() =
+        runViewModelTest(::viewModel) {
+            fixture.store.texts[NOTE] = BROKEN
+            fixture.putOnDisk(OTHER, TEXT)
+            open()
+
+            viewModel.onIntent(
+                PropertyIntent.OnSourceEdit(NOTE, FIXED)
+            )
+
+            send(EditorIntent.OnOpen(OTHER))
+
+            send(
+                PropertyIntent.OnSourceCommit(NOTE, "status: lost")
+            )
+
+            assertEquals(
+                "---\n$FIXED\n---\n# Broken\n" to TEXT,
+                fixture.store.texts[NOTE] to fixture.store.texts[OTHER]
+            )
+        }
+
+    @Test
+    fun `YAML whose write failed is kept with the text when the note is left`() = runViewModelTest(::viewModel) {
         fixture.store.texts[NOTE] = BROKEN
         fixture.store.texts[OTHER] = TEXT
         fixture.operations.existing += OTHER
@@ -177,60 +174,80 @@ class EditorPropertiesTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `YAML that met an outside change is written by Keep mine, and dropped by Load theirs`() = runPropertiesTest {
-        val mine = "---\n$FIXED\n---\n# Broken\n"
+    fun `YAML that met an outside change is written by Keep mine, and dropped by Load theirs`() =
+        runViewModelTest(::viewModel) {
+            val mine = "---\n$FIXED\n---\n# Broken\n"
 
-        val answers = listOf(
-            EditorIntent.OnKeepMine to mine,
-            EditorIntent.OnLoadTheirs to OUTSIDE
-        )
-
-        answers.forEach { (answer, expected) ->
-            fixture.store.texts[NOTE] = BROKEN
-            send(EditorIntent.OnOpen(null))
-            open()
-
-            viewModel.onIntent(
-                PropertyIntent.OnSourceEdit(NOTE, FIXED)
+            val answers = listOf(
+                EditorIntent.OnKeepMine to mine,
+                EditorIntent.OnLoadTheirs to OUTSIDE
             )
 
-            fixture.store.texts[NOTE] = OUTSIDE
-            advanceTimeBy(SETTLE_MILLIS)
-            runCurrent()
+            answers.forEach { (answer, expected) ->
+                fixture.store.texts[NOTE] = BROKEN
+                send(EditorIntent.OnOpen(null))
+                open()
 
-            send(answer)
-            send(EditorIntent.OnSaveShortcut)
+                viewModel.onIntent(
+                    PropertyIntent.OnSourceEdit(NOTE, FIXED)
+                )
 
-            assertEquals(
-                expected,
-                fixture.store.texts[NOTE]
-            )
+                fixture.store.texts[NOTE] = OUTSIDE
+                advanceTimeBy(SETTLE_MILLIS)
+                runCurrent()
+
+                send(answer)
+                send(EditorIntent.OnSaveShortcut)
+
+                assertEquals(
+                    expected,
+                    fixture.store.texts[NOTE]
+                )
+            }
         }
-    }
 
     @Test
-    fun `the source view is toggled`() = runPropertiesTest {
+    fun `the source view is toggled`() = runViewModelTest(::viewModel) {
         open()
         send(PropertyIntent.OnSourceToggle)
         assertEquals(true, viewModel.state.value.isSourceShown)
     }
 
     @Test
-    fun `a known property is added under its name once, and a status typed joins the statuses`() = runPropertiesTest {
-        open()
-        send(PropertyIntent.OnAddKnown(KnownProperty.DUE))
-        send(PropertyIntent.OnAddKnown(KnownProperty.DUE))
-        send(PropertyIntent.OnAddKnown(KnownProperty.STATUS))
-        send(PropertyIntent.OnStatusAdd("status", " Blocked "))
+    fun `a known property is added under its name once, and a status typed joins the statuses`() =
+        runViewModelTest(::viewModel) {
+            open()
+            send(PropertyIntent.OnAddKnown(KnownProperty.DUE))
+            send(PropertyIntent.OnAddKnown(KnownProperty.DUE))
+            send(PropertyIntent.OnAddKnown(KnownProperty.STATUS))
+            send(PropertyIntent.OnStatusAdd("status", " Blocked "))
 
-        assertEquals(
-            listOf(
-                "---\n# kept\nstatus: Blocked\ntags: [recipe]\nservings: 4\ndue: 2026-10-26\n---\n# Arepas\n",
-                listOf("TODO", "IN PROGRESS", "DONE", "Blocked")
-            ),
-            listOf(fixture.store.texts[NOTE], viewModel.state.value.statuses)
-        )
-    }
+            assertEquals(
+                listOf(
+                    "---\n# kept\nstatus: Blocked\ntags: [recipe]\nservings: 4\ndue: 2026-10-26\n---\n# Arepas\n",
+                    listOf("TODO", "IN PROGRESS", "DONE", "Blocked")
+                ),
+                listOf(fixture.store.texts[NOTE], viewModel.state.value.propertyPreferences.statuses)
+            )
+        }
+
+    // The code review of 2026-12-21: opening a note started the editor's state anew, and the statuses and custom
+    // properties of Settings, read once, were lost until Settings changed them again.
+    @Test
+    fun `the statuses and custom properties of Settings stay when another note opens`() =
+        runViewModelTest(::viewModel) {
+            val chosen = PropertyPreferences(
+                statuses = listOf("Idea", "Cooked"),
+                custom = listOf(CustomProperty("rating", PropertyType.NUMBER))
+            )
+
+            fixture.propertyPreferences.kept.value = chosen
+            fixture.putOnDisk(OTHER, TEXT)
+            open()
+            send(EditorIntent.OnOpen(OTHER))
+
+            assertEquals(chosen, viewModel.state.value.propertyPreferences)
+        }
 
     private fun properties() = (viewModel.state.value.properties as FrontmatterContent.Properties).properties
 
@@ -238,23 +255,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
         send(EditorIntent.OnOpen(NOTE))
     }
 
-    private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    private fun runPropertiesTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
+    private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent, SETTLE_MILLIS)
 
     companion object {
         private const val FIXED = "title: Broken on purpose"

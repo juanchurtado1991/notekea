@@ -1,7 +1,6 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.resolvedFrom
 

@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createUnderFreeName
 
 /**
@@ -26,19 +27,7 @@ class KeepUnsavedTextUseCase(
         note.nameWithoutExtension + SUFFIX,
         RelativePath.MARKDOWN_EXTENSION
     ) { path ->
-        when (val created = noteFileOperations.createFile(vaultPath, path)) {
-            is Outcome.Failure -> {
-                created
-            }
-
-            is Outcome.Success -> {
-                noteContentStore.write(vaultPath = vaultPath, path = path, content = text).also {
-                    if (it is Outcome.Failure) {
-                        noteFileOperations.deleteEmptyFile(vaultPath, path)
-                    }
-                }
-            }
-        }
+        createFilled(noteFileOperations, noteContentStore, vaultPath, path, text)
     }
 
     private companion object {

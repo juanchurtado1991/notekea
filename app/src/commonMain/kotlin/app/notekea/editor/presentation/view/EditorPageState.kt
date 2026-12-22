@@ -13,8 +13,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
-import app.notekea.core.domain.lineEndAt
-import app.notekea.core.domain.lineStartAt
+import app.notekea.core.domain.lineAt
 import app.notekea.editor.domain.LineCompletion
 import app.notekea.editor.domain.NoteBlocks
 import app.notekea.editor.domain.NoteCard
@@ -301,14 +300,7 @@ internal class EditorPageState(
     /** The line the cursor is alone in, by its start; null while something is selected. */
     fun lineAtCursor(): IndexedValue<String>? {
         val selection = buffer.selection
-        if (!selection.collapsed) return null
-        val start = buffer.text.lineStartAt(selection.end)
-        val end = buffer.text.lineEndAt(selection.end)
-
-        return IndexedValue(
-            start,
-            buffer.text.substring(start, end)
-        )
+        return if (selection.collapsed) buffer.text.lineAt(selection.end) else null
     }
 
     /** What Enter makes of the cursor's line, outside Source; null when it only breaks it. */

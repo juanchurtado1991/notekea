@@ -1,24 +1,16 @@
 package app.notekea.editor.presentation.viewmodel
 
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.presentation.effectsOf
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.EditorIntent
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 
 /**
@@ -26,8 +18,7 @@ import kotlin.test.BeforeTest
  * [advanceTimeBy] and [runCurrent], never `advanceUntilIdle`, and every test ends by cancelling the ViewModel's scope.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-abstract class EditorViewModelTestBase {
-    protected val testDispatcher = StandardTestDispatcher()
+abstract class EditorViewModelTestBase : ViewModelTestBase() {
     protected val fixture = EditorViewModels(testDispatcher)
     protected val scanner = fixture.scanner
     protected val store = fixture.store
@@ -36,25 +27,10 @@ abstract class EditorViewModelTestBase {
 
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(testDispatcher)
         // Like the real store, which switches to the IO dispatcher: a save that cancels itself is stopped there.
         store.suspendsLikeDisk = true
         putOnDisk(AREPAS, AREPAS_TEXT)
         putOnDisk(WELCOME, "# Welcome\n")
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
-
-    /** Runs [body], then stops the ViewModel: its disk polling never ends, and `runTest` would wait for it forever. */
-    protected fun runEditorTest(body: suspend TestScope.() -> Unit) = runTest {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
     }
 
     protected fun TestScope.open(path: RelativePath) {
@@ -87,15 +63,18 @@ abstract class EditorViewModelTestBase {
         advanceTimeBy(TWO_SECONDS_MILLIS)
     }
 
+    protected fun TestScope.autosave() {
+        advanceTimeBy(SECOND_MILLIS + 1)
+        runCurrent()
+    }
+
     protected fun TestScope.collectEffects(): List<EditorEffect> {
         val effects = effectsOf(viewModel)
         return effects
     }
 
     protected fun putOnDisk(path: RelativePath, text: String) {
-        store.texts[path] = text
-        scanner.addNote(file(path.value))
-        operations.existing += path
+        fixture.putOnDisk(path, text)
     }
 
     companion object {

@@ -1,9 +1,0 @@
-package app.notekea.editor.domain
-
-import kotlin.time.Instant
-
-/** Writes a moment in the user's own time zone, which only the platform knows. */
-interface LocalTimeFormatter {
-    /** [instant] as local `yyyyMMddHHmmss`, as Obsidian names pasted images. */
-    fun compact(instant: Instant): String
-}

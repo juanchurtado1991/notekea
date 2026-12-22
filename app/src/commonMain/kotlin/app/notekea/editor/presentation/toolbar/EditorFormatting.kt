@@ -22,8 +22,6 @@ import app.notekea.editor.presentation.view.MoreMenu
 import app.notekea.resources.Res
 import app.notekea.resources.editor_toolbar_label
 import app.notekea.resources.format_bold
-import app.notekea.resources.format_bullet_list
-import app.notekea.resources.format_checklist
 import app.notekea.resources.format_heading
 import app.notekea.resources.format_heading_4
 import app.notekea.resources.format_heading_5
@@ -32,9 +30,6 @@ import app.notekea.resources.format_heading_large
 import app.notekea.resources.format_heading_medium
 import app.notekea.resources.format_heading_small
 import app.notekea.resources.format_italic
-import app.notekea.resources.format_note_link
-import app.notekea.resources.format_tag
-import app.notekea.resources.format_template
 import org.jetbrains.compose.resources.stringResource
 
 /** The formatting buttons in groups; the groups [fit] leaves out open from the top of More. */
@@ -61,15 +56,15 @@ internal fun FormattingGroups(
     }
 
     val links: @Composable RowScope.() -> Unit = {
-        LinkGroup(active, platformConventions, onIntent)
+        ToolButtons(ToolbarTool.links(platformConventions), active, onIntent)
     }
 
     val lists: @Composable RowScope.() -> Unit = {
-        ListGroup(actions, active, format)
+        ToolButtons(ToolbarTool.lists(actions), active, onIntent)
     }
 
     val template: @Composable RowScope.() -> Unit = {
-        TemplateButton(platformConventions, onIntent)
+        ToolButtons(listOf(ToolbarTool.template(platformConventions)), active, onIntent)
     }
 
     val more: @Composable RowScope.() -> Unit = {
@@ -95,63 +90,20 @@ internal fun FormattingGroups(
 }
 
 @Composable
-private fun LinkGroup(
+private fun ToolButtons(
+    tools: List<ToolbarTool>,
     active: Set<ToolbarFormat>,
-    platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
-    ToolbarButton(
-        NotekeaIcons.NoteLink,
-        Res.string.format_note_link,
-        { onIntent(EditorIntent.OnNoteLinkRequest) },
-        platformConventions.shortcutLabel(
-            platformConventions.noteLinkShortcut
-        ),
-        ToolbarFormat.NOTE_LINK in active
-    )
-
-    ToolbarButton(
-        NotekeaIcons.Tag,
-        Res.string.format_tag,
-        { onIntent(EditorIntent.OnTagRequest) },
-        isMarked = ToolbarFormat.TAG in active
-    )
-}
-
-@Composable
-private fun ListGroup(
-    actions: FormatActions,
-    active: Set<ToolbarFormat>,
-    format: (FormatAction) -> Unit
-) {
-    ToolbarButton(
-        NotekeaIcons.Checklist,
-        Res.string.format_checklist,
-        { format(actions.checklist) },
-        isMarked = ToolbarFormat.CHECKLIST in active
-    )
-
-    ToolbarButton(
-        NotekeaIcons.BulletList,
-        Res.string.format_bullet_list,
-        { format(actions.bulletList) },
-        isMarked = ToolbarFormat.BULLET_LIST in active
-    )
-}
-
-@Composable
-private fun TemplateButton(
-    platformConventions: PlatformConventions,
-    onIntent: (EditorIntent) -> Unit
-) {
-    ToolbarButton(
-        NotekeaIcons.Template,
-        Res.string.format_template,
-        { onIntent(EditorIntent.OnTemplateRequest) },
-        platformConventions.shortcutLabel(
-            platformConventions.templateShortcut
+    tools.forEach { tool ->
+        ToolbarButton(
+            tool.icon,
+            tool.label,
+            { onIntent(tool.intent) },
+            tool.shortcutHint,
+            tool.format in active
         )
-    )
+    }
 }
 
 /** [shortcut] written the way this system writes it. */

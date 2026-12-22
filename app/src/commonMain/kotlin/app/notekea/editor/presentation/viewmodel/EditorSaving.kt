@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.domain.SaveNoteUseCase
+import app.notekea.editor.presentation.model.EditorConflict
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.noteinfo.EditorNoteInfo
@@ -94,7 +95,7 @@ internal class EditorSaving(
                 info = it.info.copy(modifiedAt = dates.now()),
                 saveStatus = if (isCurrent) SaveStatus.SAVED else SaveStatus.UNSAVED,
                 saveError = null,
-                hasConflict = false,
+                conflict = null,
                 isDeleted = false
             )
         }
@@ -166,7 +167,7 @@ internal class EditorSaving(
 
         host.reduce {
             when (error) {
-                is NotesError.ChangedOnDisk -> it.copy(hasConflict = true)
+                is NotesError.ChangedOnDisk -> it.copy(conflict = EditorConflict())
                 is NotesError.EntryMissing -> it.copy(isDeleted = true)
                 else -> it.copy(saveError = error)
             }

@@ -2,7 +2,6 @@ package app.notekea.editor.presentation.attachments
 
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
-import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
@@ -17,10 +16,8 @@ import app.notekea.editor.presentation.model.VideoCompression
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -37,7 +34,7 @@ import kotlin.test.assertEquals
 class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
     @Test
     fun `text pasted with windows line breaks goes in with plain ones, so a windows note saves them once`() =
-        runAttachmentsTest {
+        runViewModelTest(::viewModel) {
             open("Intro\r\n")
 
             viewModel.buffer.edit { selection = TextRange(length) }
@@ -60,7 +57,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
     @Test
     fun `a pasted image is saved as Obsidian names it and embedded on its own line, pasted text goes in as text`() =
-        runAttachmentsTest {
+        runViewModelTest(::viewModel) {
             open("Intro")
 
             viewModel.buffer.edit { selection = TextRange(length) }
@@ -86,7 +83,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
     // The developer's request of 2026-11-11 (#141): a pasted YouTube link becomes its card, titled once.
     @Test
     fun `a pasted YouTube link becomes its embed, titled by YouTube once, and its kept picture shows on the card`() =
-        runAttachmentsTest {
+        runViewModelTest(::viewModel) {
             fixture.youTube.titles["dQw4w9WgXcQ"] = "Cómo hacer [arepas]"
             fixture.youTube.pictures["dQw4w9WgXcQ"] = png
             open("Intro")
@@ -112,19 +109,20 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
         }
 
     @Test
-    fun `a new image gets a width to see and change, at most 400, and other files none`() = runAttachmentsTest {
-        open("")
-        fixture.clipboard.image = Base64.decode(WIDE_PNG_BASE64)
-        send(EditorIntent.OnPaste)
+    fun `a new image gets a width to see and change, at most 400, and other files none`() =
+        runViewModelTest(::viewModel) {
+            open("")
+            fixture.clipboard.image = Base64.decode(WIDE_PNG_BASE64)
+            send(EditorIntent.OnPaste)
 
-        assertEquals(
-            "![[Pasted image 20261026143005.png|400]]\n\n",
-            viewModel.buffer.text.toString()
-        )
-    }
+            assertEquals(
+                "![[Pasted image 20261026143005.png|400]]\n\n",
+                viewModel.buffer.text.toString()
+            )
+        }
 
     @Test
-    fun `an image the clipboard cannot give is explained, and nothing is pasted`() = runAttachmentsTest {
+    fun `an image the clipboard cannot give is explained, and nothing is pasted`() = runViewModelTest(::viewModel) {
         open("Intro")
         fixture.clipboard.text = "stale text"
         fixture.clipboard.imageError = NotesError.ClipboardToolMissing("wl-clipboard")
@@ -138,33 +136,34 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
     }
 
     @Test
-    fun `dropped and picked files are copied in and embedded, a cancelled pick changes nothing`() = runAttachmentsTest {
-        open("")
-        fixture.attachmentStore.outside[OUTSIDE] = PDF
+    fun `dropped and picked files are copied in and embedded, a cancelled pick changes nothing`() =
+        runViewModelTest(::viewModel) {
+            open("")
+            fixture.attachmentStore.outside[OUTSIDE] = PDF
 
-        send(
-            EditorIntent.OnFilesDrop(
-                listOf(OUTSIDE, "$VAULT/attachments/plate.png")
+            send(
+                EditorIntent.OnFilesDrop(
+                    listOf(OUTSIDE, "$VAULT/attachments/plate.png")
+                )
             )
-        )
 
-        send(EditorIntent.OnAttachmentPick)
-        fixture.picker.picked = OUTSIDE
+            send(EditorIntent.OnAttachmentPick)
+            fixture.picker.picked = OUTSIDE
 
-        viewModel.buffer.edit { selection = TextRange(length) }
+            viewModel.buffer.edit { selection = TextRange(length) }
 
-        send(EditorIntent.OnAttachmentPick)
+            send(EditorIntent.OnAttachmentPick)
 
-        assertEquals(
-            "![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n",
-            viewModel.buffer.text.toString()
-        )
-    }
+            assertEquals(
+                "![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n",
+                viewModel.buffer.text.toString()
+            )
+        }
 
     // The developer's request of 2026-11-11 (#141): a video over GitHub's 100 MB is made smaller before it is attached.
     @Test
     fun `a video over 100 MB is attached as its smaller copy, a failed or cancelled one is not attached`() =
-        runAttachmentsTest {
+        runViewModelTest(::viewModel) {
             open("")
             fixture.attachmentStore.outside[BIG_VIDEO] = PDF
             fixture.attachmentStore.outside[SMALL_COPY] = PDF
@@ -212,7 +211,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
     @Test
     fun `a file Notekea does not show opens with the system's app, and a failure is shown until dismissed`() =
-        runAttachmentsTest {
+        runViewModelTest(::viewModel) {
             open("![[menu.zip]]")
             val menu = RelativePath("Recipes/menu.zip")
 
@@ -234,35 +233,36 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
     // The developer's smoke of 2026-11-13: a PDF's chip opened its app, and a video played inside the note.
     @Test
-    fun `a PDF and a video clicked in a note open in a tab of Notekea, not with their app`() = runAttachmentsTest {
-        open("![[menu.pdf]]")
-        val effects = mutableListOf<EditorEffect>()
+    fun `a PDF and a video clicked in a note open in a tab of Notekea, not with their app`() =
+        runViewModelTest(::viewModel) {
+            open("![[menu.pdf]]")
+            val effects = mutableListOf<EditorEffect>()
 
-        val collecting = launch {
-            viewModel.effects.collect { effects += it }
-        }
+            val collecting = launch {
+                viewModel.effects.collect { effects += it }
+            }
 
-        val menu = RelativePath("Recipes/menu.pdf")
-        val trip = RelativePath("attachments/trip.mp4")
-        send(EditorIntent.OnAttachmentOpen(menu))
-        send(EditorIntent.OnAttachmentOpen(trip))
-        collecting.cancel()
+            val menu = RelativePath("Recipes/menu.pdf")
+            val trip = RelativePath("attachments/trip.mp4")
+            send(EditorIntent.OnAttachmentOpen(menu))
+            send(EditorIntent.OnAttachmentOpen(trip))
+            collecting.cancel()
 
-        assertEquals(
-            listOf<Any>(
-                EditorEffect.OpenFile(menu),
-                EditorEffect.OpenFile(trip),
-                emptyList<RelativePath>()
-            ),
-            effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(
-                fixture.opener.opened.toList()
+            assertEquals(
+                listOf<Any>(
+                    EditorEffect.OpenFile(menu),
+                    EditorEffect.OpenFile(trip),
+                    emptyList<RelativePath>()
+                ),
+                effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(
+                    fixture.opener.opened.toList()
+                )
             )
-        )
-    }
+        }
 
     @Test
     fun `locate takes the missing embed's place with the chosen file, copied in and keeping its width`() =
-        runAttachmentsTest {
+        runViewModelTest(::viewModel) {
             open("Before ![[gone.png|250]] after")
             fixture.attachmentStore.outside["/home/ana/Pictures/found.png"] = png
             fixture.picker.picked = "/home/ana/Pictures/found.png"

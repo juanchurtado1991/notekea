@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NotesError
@@ -24,7 +23,6 @@ import app.notekea.editor.domain.EmbedText
 import app.notekea.editor.domain.EmbeddedNoteText
 import app.notekea.editor.domain.FilePosters
 import app.notekea.editor.domain.YouTubeDetails
-import kotlinx.coroutines.withContext
 
 /**
  * The files and notes embedded in the open note: finds them in the text, resolves them, decodes the images (kept until
@@ -161,20 +159,7 @@ class EditorAttachments(
             else -> images[path]?.also { images[path] = it.copy(reading) }?.image
         }
 
-        val location = path
-            ?.takeIf { kind == AttachmentKind.VIDEO }
-            ?.let { "$vaultPath${RelativePath.SEPARATOR}${it.value}" }
-
-        return AttachmentView(
-            embed,
-            path = path,
-            kind = kind,
-            image = image,
-            location = location,
-            isUnreadable = path != null &&
-                kind == AttachmentKind.IMAGE &&
-                image == null
-        )
+        return AttachmentView(embed, kind, path, image)
     }
 
     /**
@@ -286,9 +271,6 @@ class EditorAttachments(
         val embeds = EmbedText(vaultFiles())
         return embeds.of(path)
     }
-
-    /** A pasted image, named as Obsidian names it. */
-    fun pastedImage(bytes: ByteArray): AttachmentSource = attachFile.pastedImage(bytes)
 
     /** Lists the vault's files again and forgets the pictures, after the vault changed outside Notekea. */
     fun forgetFiles() {

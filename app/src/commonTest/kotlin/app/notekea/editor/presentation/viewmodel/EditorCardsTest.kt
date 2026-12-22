@@ -1,19 +1,12 @@
 package app.notekea.editor.presentation.viewmodel
 
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
-import androidx.lifecycle.viewModelScope
-import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.presentation.model.CardDraft
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,15 +20,13 @@ class EditorCardsTest : ViewModelTestBase() {
     @BeforeTest
     fun setUp() {
         listOf(LEASE to LEASE_TEXT, DECK to DECK_TEXT).forEach { (path, text) ->
-            fixture.store.texts[path] = text
-            fixture.scanner.addNote(file(path.value))
-            fixture.operations.existing += path
+            fixture.putOnDisk(path, text)
         }
     }
 
     // The code review of PR B: a deck tagged in the note's properties got a second heading and tag.
     @Test
-    fun `a note whose properties tag it a deck gets the card alone`() = runCardTest {
+    fun `a note whose properties tag it a deck gets the card alone`() = runViewModelTest(::viewModel) {
         send(EditorIntent.OnOpen(DECK))
         send(EditorIntent.OnCardOpen)
         send(EditorIntent.OnCardAdd("Rent?", "650 USD"))
@@ -46,18 +37,19 @@ class EditorCardsTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the selection is the card's answer, and the card goes at the note's end, saved`() = runCardTest {
-        send(EditorIntent.OnOpen(LEASE))
-        select("650 USD")
-        send(EditorIntent.OnCardOpen)
-        val draft = viewModel.state.value.cardDraft
-        send(EditorIntent.OnCardAdd("Rent?", "650 USD"))
+    fun `the selection is the card's answer, and the card goes at the note's end, saved`() =
+        runViewModelTest(::viewModel) {
+            send(EditorIntent.OnOpen(LEASE))
+            select("650 USD")
+            send(EditorIntent.OnCardOpen)
+            val draft = viewModel.state.value.cardDraft
+            send(EditorIntent.OnCardAdd("Rent?", "650 USD"))
 
-        assertEquals(
-            listOf(CardDraft("650 USD"), null, LEASE_TEXT + CARDS),
-            listOf(draft, viewModel.state.value.cardDraft, fixture.store.texts[LEASE])
-        )
-    }
+            assertEquals(
+                listOf(CardDraft("650 USD"), null, LEASE_TEXT + CARDS),
+                listOf(draft, viewModel.state.value.cardDraft, fixture.store.texts[LEASE])
+            )
+        }
 
     private fun select(text: String) {
         val start = LEASE_TEXT.indexOf(text)
@@ -67,20 +59,21 @@ class EditorCardsTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a card without its question adds nothing, and a closed dialog leaves the note as it was`() = runCardTest {
-        send(EditorIntent.OnOpen(LEASE))
-        send(EditorIntent.OnCardOpen)
-        send(EditorIntent.OnCardAdd(" ", "650 USD"))
-        send(EditorIntent.OnCardClose)
+    fun `a card without its question adds nothing, and a closed dialog leaves the note as it was`() =
+        runViewModelTest(::viewModel) {
+            send(EditorIntent.OnOpen(LEASE))
+            send(EditorIntent.OnCardOpen)
+            send(EditorIntent.OnCardAdd(" ", "650 USD"))
+            send(EditorIntent.OnCardClose)
 
-        assertEquals(
-            listOf(LEASE_TEXT, null),
-            listOf(viewModel.buffer.text.toString(), viewModel.state.value.cardDraft)
-        )
-    }
+            assertEquals(
+                listOf(LEASE_TEXT, null),
+                listOf(viewModel.buffer.text.toString(), viewModel.state.value.cardDraft)
+            )
+        }
 
     @Test
-    fun `a card of the note is edited in the dialog, in its own line`() = runCardTest {
+    fun `a card of the note is edited in the dialog, in its own line`() = runViewModelTest(::viewModel) {
         fixture.store.texts[DECK] = DECK_TEXT + SCHEDULED
         send(EditorIntent.OnOpen(DECK))
         val start = viewModel.buffer.text.indexOf("Rent?")
@@ -106,23 +99,7 @@ class EditorCardsTest : ViewModelTestBase() {
     }
 
     /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
-    private fun TestScope.send(intent: EditorIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-        Snapshot.sendApplyNotifications()
-        advanceTimeBy(SETTLE_MILLIS)
-        runCurrent()
-    }
-
-    private fun runCardTest(body: suspend TestScope.() -> Unit) = runTest(
-        testDispatcher
-    ) {
-        try {
-            body()
-        } finally {
-            viewModel.viewModelScope.cancel()
-        }
-    }
+    private fun TestScope.send(intent: EditorIntent) = sendAndSettle(viewModel, intent, SETTLE_MILLIS)
 
     companion object {
         private const val LEASE_TEXT = "# Lease\n\nThe rent is 650 USD.\n"

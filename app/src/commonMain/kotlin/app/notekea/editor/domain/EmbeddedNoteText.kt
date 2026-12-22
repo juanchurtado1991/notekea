@@ -22,15 +22,7 @@ class EmbeddedNoteText {
 
         if (anchor.isEmpty()) return body.trim()
 
-        if (anchor.startsWith(MarkdownSyntax.BLOCK_ANCHOR_CHAR)) {
-            return block(
-                body,
-                anchor
-                    .removePrefix(
-                        MarkdownSyntax.BLOCK_ANCHOR_CHAR.toString()
-                    ).trim()
-            )
-        }
+        MarkdownPatterns.blockOfAnchor(anchor)?.let { return block(body, it.trim()) }
 
         return section(
             body,

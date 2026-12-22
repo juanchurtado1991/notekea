@@ -4,6 +4,7 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
@@ -78,15 +79,10 @@ class ReadModeLinks {
     private fun linkLine(line: String): String {
         val withTags = tagLine(line)
 
-        val code = MarkdownPatterns.INLINE_CODE
-            .findAll(input = withTags)
-            .map { it.range }
-            .toList()
+        val code = MarkdownCode.inlineRangesOf(withTags)
 
         return MarkdownPatterns.WIKI_LINK.replace(withTags) { match ->
-            val inCode = code.any {
-                it.first <= match.range.first && match.range.last <= it.last
-            }
+            val inCode = MarkdownCode.isWithin(match.range, code)
 
             val (target, label) = MarkdownPatterns.wikiPartsOf(match)
 
@@ -124,9 +120,7 @@ class ReadModeLinks {
         }
 
         return MarkdownSyntax.TAG.replace(line) { match ->
-            val isProtected = protected.any {
-                it.first <= match.range.first && match.range.last <= it.last
-            }
+            val isProtected = MarkdownCode.isWithin(match.range, protected)
 
             val isDeckTag = match.groupValues[1].equals(StudyDeck.TAG, true)
 

@@ -86,14 +86,14 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         hidden += mark.start until mark.quoteEnd
 
         if (mark.callout != null) {
-            ShownText.ICON_ROOM.forEachIndexed { index, glyph ->
+            ListGlyphs.ICON_ROOM.forEachIndexed { index, glyph ->
                 glyphs += IndexedValue(
                     mark.quoteEnd + index,
                     glyph
                 )
             }
 
-            hidden += mark.quoteEnd + ShownText.ICON_ROOM.length until mark.end
+            hidden += mark.quoteEnd + ListGlyphs.ICON_ROOM.length until mark.end
             return
         }
 

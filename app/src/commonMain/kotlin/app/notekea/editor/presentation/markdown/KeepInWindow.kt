@@ -5,8 +5,6 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.ui.text.TextRange
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Keeps the text field's edits inside the note's [window]: the field reads the hidden text as part of the window's
@@ -17,7 +15,9 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
     override fun TextFieldBuffer.transformInput() {
         val shown = window()
 
-        if (changes.changeCount == 0) {
+        val changed = originalChangedRange()
+
+        if (changed == null) {
             selection = TextRange(
                 shown.clamp(selection.start),
                 shown.clamp(selection.end)
@@ -26,23 +26,14 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
             return
         }
 
-        var start = Int.MAX_VALUE
-        var end = 0
-
-        for (change in 0 until changes.changeCount) {
-            val range = changes.getOriginalRange(change)
-            start = min(start, range.min)
-            end = max(end, range.max)
-        }
-
-        if (start >= shown.min && end <= shown.max) return
+        if (changed in shown) return
         // Only a deletion reaches the text outside: what is typed or pasted replaces the selection, which is inside.
         revertAllChanges()
-        val from = shown.clamp(start)
+        val from = shown.clamp(changed.min)
 
         delete(
             from,
-            shown.clamp(end)
+            shown.clamp(changed.max)
         )
 
         selection = TextRange(from)
