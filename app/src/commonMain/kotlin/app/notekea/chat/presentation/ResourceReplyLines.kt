@@ -1,0 +1,20 @@
+package app.notekea.chat.presentation
+
+import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.ReplyLines
+import app.notekea.core.presentation.platform.stringIn
+import app.notekea.resources.Res
+import app.notekea.resources.chat_not_found
+import app.notekea.resources.chat_person_withheld
+import app.notekea.resources.chat_remembered
+
+/** [ReplyLines] from the app's string resources. */
+class ResourceReplyLines : ReplyLines {
+    override suspend fun remembered(lines: String, language: ReplyLanguage): String =
+        stringIn(language.tag, Res.string.chat_remembered, lines)
+
+    override suspend fun notFound(language: ReplyLanguage): String = stringIn(language.tag, Res.string.chat_not_found)
+
+    override suspend fun personWithheld(language: ReplyLanguage): String =
+        stringIn(language.tag, Res.string.chat_person_withheld)
+}

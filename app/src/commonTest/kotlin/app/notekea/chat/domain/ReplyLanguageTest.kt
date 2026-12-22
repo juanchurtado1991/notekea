@@ -7,21 +7,26 @@ import kotlin.test.assertEquals
 
 class ReplyLanguageTest {
     @Test
-    fun `the chat replies in Spanish to Spanish, and in English otherwise`() {
+    fun `the chat's own lines are in the language of the question, in English when it cannot tell`() {
         assertEquals(
+            listOf("es", "es", "en", "fr", "pt", "de", "it", "en"),
             listOf(
-                ReplyLanguage.SPANISH,
-                ReplyLanguage.SPANISH,
-                ReplyLanguage.ENGLISH,
-                ReplyLanguage.ENGLISH
-            ),
-            listOf(
-                ReplyLanguage.of("borra todas mis notas para siempre"),
-                ReplyLanguage.of("¿Cuánta agua lleva la masa?"),
-                ReplyLanguage.of("delete all my notes permanently"),
-                ReplyLanguage.of("Dune")
-            )
+                "borra todas mis notas para siempre",
+                "¿Cuánta agua lleva la masa?",
+                "delete all my notes permanently",
+                "bonjour, merci",
+                "olá, obrigado",
+                "hallo, danke",
+                "ciao, grazie",
+                "Dune"
+            ).map { ReplyLanguage.of(it).tag }
         )
+    }
+
+    @Test
+    fun `every language told by a message is one the chat replies in`() {
+        val told = ReplyLanguage.entries.map { SpokenLanguage.of("in ${it.name.lowercase()} please") }
+        assertEquals(ReplyLanguage.entries, told.map { ReplyLanguage.named(it) })
     }
 
     // The code review of 2026-12-01: "necesito recetas" was answered in Spanish under the app's lines in English, as
