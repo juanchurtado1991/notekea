@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.actions
 
-import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.domain.StringPatterns
+import app.notekea.core.domain.files.TitleAsFileName
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -9,13 +10,8 @@ import app.notekea.core.notes.domain.RelativePath
  */
 object NoteFileName {
     private const val UNTITLED = "Untitled"
-    private val FORBIDDEN = ValidateFileNameUseCase.NOTE_NAME_BREAKERS
 
-    fun of(title: String?): String = title
-        .orEmpty()
-        .replace(FORBIDDEN, "")
-        .trim()
-        .ifEmpty { UNTITLED }
+    fun of(title: String?): String = TitleAsFileName.of(title.orEmpty(), StringPatterns.EMPTY).ifEmpty { UNTITLED }
 
     /** Where a new note of [title] is written in [folder], the vault's root when there is none. */
     fun pathIn(title: String?, folder: RelativePath?): RelativePath =
