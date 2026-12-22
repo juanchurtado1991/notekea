@@ -29,7 +29,8 @@ object TextFolder {
         }
     }.toMap()
 
-    private val WORD = Regex("[\\p{L}\\p{N}]+")
+    /** A run of letters and digits. */
+    val WORD = Regex("[\\p{L}\\p{N}]+")
     private val LETTERS = Regex("\\p{L}+")
     private val MARKS = Regex("[¿?¡!.,:;\"'()]")
 
