@@ -16,13 +16,20 @@ runs:
         distribution: temurin
         java-version: 21
 
-    # The key is the model's SHA-256, as buildSrc's EmbeddingModel checks it: a new model is a new cache.
+    # The key follows buildSrc's EmbeddingModel, which names the model and its SHA-256: a new model is a new cache.
     - name: Cache the embedding model
       if: inputs.model == 'true'
       uses: actions/cache@v6
       with:
         path: .gradle/models
-        key: embedding-model-15691dfe830257f569a1e3521977351d16eac18e48e414908dc98ed9b8455e07
+        key: embedding-model-${{ hashFiles('buildSrc/src/main/kotlin/EmbeddingModel.kt') }}
+
+    # macOS runners have 7 GB: the Kotlin daemon (2 GB) ran out compiling androidMain beside Gradle's 4 GB, so there
+    # the builds that pass $KOTLIN_STRATEGY run the compiler inside Gradle's daemon.
+    - name: Compiler strategy
+      if: runner.os == 'macOS'
+      shell: bash
+      run: echo "KOTLIN_STRATEGY=-Pkotlin.compiler.execution.strategy=in-process" >> "$GITHUB_ENV"
 
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v6

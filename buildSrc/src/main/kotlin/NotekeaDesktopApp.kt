@@ -8,6 +8,11 @@ import org.jetbrains.compose.desktop.application.dsl.JvmApplication
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractSuggestModulesTask
 
+private const val ICONS_FOLDER = "app/packaging"
+private const val WINDOWS_ICON = "icon.ico"
+private const val MAC_ICON = "icon.icns"
+private const val LINUX_ICON = "icon.png"
+
 /**
  * What Notekea and Notekea QA share as desktop apps: the toolchain's JDK in the installers, the same runtime, the same
  * versions, the embedding model and the video player's library bundled in, and the check of the runtime's modules.
@@ -31,6 +36,12 @@ fun JvmApplication.notekeaDesktopApp(project: Project) {
         appResourcesRootDir.set(project.layout.buildDirectory.dir("app-resources"))
         targetFormats(TargetFormat.Deb, TargetFormat.Dmg, TargetFormat.Msi)
         packageVersion = NotekeaVersions.packageVersion(project)
+        // Both apps show Notekea's logo.
+        val icons = project.rootProject.layout.projectDirectory
+            .dir(ICONS_FOLDER)
+        windows { iconFile.set(icons.file(WINDOWS_ICON)) }
+        macOS { iconFile.set(icons.file(MAC_ICON)) }
+        linux { iconFile.set(icons.file(LINUX_ICON)) }
         // The JDK modules the installers keep (gradle.properties).
         modules(
             *project.providers
@@ -65,7 +76,7 @@ private fun memoryJvmArgs(): List<String> {
         "-XX:MinHeapFreeRatio=5"
     )
     val linux = listOf("-XX:+UnlockExperimentalVMOptions", "-XX:TrimNativeHeapInterval=10000")
-    return if (System.getProperty("os.name").startsWith("Linux")) everywhere + linux else everywhere
+    return if (BuildHost.isLinux) everywhere + linux else everywhere
 }
 
 /**

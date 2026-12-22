@@ -11,72 +11,19 @@ on:
   pull_request:
     paths:
       - .github/workflows/milestone-build.yml
+      - .github/workflows/package.yml
 
 permissions:
   contents: write
 
 jobs:
   package:
-    name: Package (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up JDK, the embedding model and Gradle
-        uses: ./.github/actions/setup
-
-      # m1-rc2 → package version 1.1.2: the installers need plain numbers that grow, so each candidate installs over
-      # the last one. A pull request builds as m0-rc0.
-      - name: Version
-        id: version
-        shell: bash
-        run: |
-          name="${GITHUB_REF_NAME}"
-          if [ "$GITHUB_EVENT_NAME" != "push" ]; then name="m0-rc0"; fi
-          if [[ ! "$name" =~ ^m([0-9]+)-rc([0-9]+)$ ]]; then echo "Not a milestone tag: $name"; exit 1; fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "package=1.${BASH_REMATCH[1]}.${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
-
-      # What is released passed its tests: once, on Linux, as CI runs them (the code review of 2026-11-13: a tag
-      # was packaged whatever its state).
-      - name: Test
-        if: runner.os == 'Linux'
-        shell: bash
-        run: ./gradlew :app:check --console=plain
-
-      - name: Package Notekea and Notekea QA
-        shell: bash
-        run: >
-          ./gradlew :app:packageDistributionForCurrentOS :auto-test:packageQa --console=plain
-          -PpackageVersion=${{ steps.version.outputs.package }} -PreleaseName=${{ steps.version.outputs.name }}
-
-      - name: Collect the installers
-        shell: bash
-        run: |
-          mkdir -p installers
-          for app in app auto-test; do
-            find "$app/build/compose/binaries/main" -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
-              -exec cp {} installers/ \;
-          done
-          ls -l installers
-          # No installer is a failed build, not an empty artifact.
-          [ -n "$(ls -A installers)" ] || { echo "No installer was built"; exit 1; }
-
-      - name: Upload the installers
-        uses: actions/upload-artifact@v7
-        with:
-          name: installers-${{ matrix.os }}
-          path: installers/
-          retention-days: 14
+    uses: ./.github/workflows/package.yml
+    with:
+      kind: milestone
+      tasks: ":app:packageDistributionForCurrentOS :auto-test:packageQa"
+      modules: "app auto-test"
+      artifact: installers
 
   publish:
     name: Publish the pre-release

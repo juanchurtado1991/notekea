@@ -28,6 +28,7 @@ fun KoverProjectExtension.applyNotekeaCoverageRules() {
                     // What talks to the desktop or starts processes: the clipboard, the browser, Swing dialogs, the
                     // app started again; checked in the QA run, not by unit tests.
                     "com.testbuddy.crash.CrashActions",
+                    "com.testbuddy.crash.ClipboardKt",
                     "com.testbuddy.crash.SwingCrashNotice",
                     "com.testbuddy.app.DesktopActions",
                     "com.testbuddy.app.AppProcess",

@@ -11,70 +11,19 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
+      - .github/workflows/package.yml
 
 permissions:
   contents: write
 
 jobs:
   package:
-    name: Package (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up JDK, the embedding model and Gradle
-        uses: ./.github/actions/setup
-
-      # v1.2.3 → package version 1.2.3, which the installers need as plain numbers. A pull request builds as v1.0.0:
-      # macOS's jpackage refuses a version whose first number is 0 ("cannot be zero or negative").
-      - name: Version
-        id: version
-        shell: bash
-        run: |
-          name="${GITHUB_REF_NAME}"
-          if [ "$GITHUB_EVENT_NAME" != "push" ]; then name="v1.0.0"; fi
-          if [[ ! "$name" =~ ^v([1-9][0-9]*\.[0-9]+\.[0-9]+)$ ]]; then echo "Not a release tag (v1.0.0 or later): $name"; exit 1; fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "package=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-
-      # What is released passed its tests: once, on Linux, as CI runs them (the code review of 2026-11-13: a tag
-      # was packaged whatever its state).
-      - name: Test
-        if: runner.os == 'Linux'
-        shell: bash
-        run: ./gradlew :app:check --console=plain
-
-      - name: Package Notekea
-        shell: bash
-        run: >
-          ./gradlew :app:packageDistributionForCurrentOS --console=plain
-          -PpackageVersion=${{ steps.version.outputs.package }} -PreleaseName=${{ steps.version.outputs.name }}
-
-      - name: Collect the installer
-        shell: bash
-        run: |
-          mkdir -p installers
-          find app/build/compose/binaries/main -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
-            -exec cp {} installers/ \;
-          ls -l installers
-          # No installer is a failed build, not an empty artifact.
-          [ -n "$(ls -A installers)" ] || { echo "No installer was built"; exit 1; }
-
-      - name: Upload the installer
-        uses: actions/upload-artifact@v7
-        with:
-          name: installer-${{ matrix.os }}
-          path: installers/
-          retention-days: 14
+    uses: ./.github/workflows/package.yml
+    with:
+      kind: release
+      tasks: ":app:packageDistributionForCurrentOS"
+      modules: "app"
+      artifact: installer
 
   publish:
     name: Publish the release

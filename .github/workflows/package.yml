@@ -1,0 +1,98 @@
+name: Package
+
+# The installers of a milestone's release candidate or of a release, on Windows, macOS and Linux, uploaded as the
+# artifacts `<artifact>-<os>` for the calling workflow to publish. Called by milestone-build.yml and release.yml.
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: "milestone (a tag m<N>-rc<k>, package version 1.N.k) or release (a tag v<x>.<y>.<z>)"
+        required: true
+        type: string
+      tasks:
+        description: The Gradle tasks that build the installers
+        required: true
+        type: string
+      modules:
+        description: The modules whose installers are collected, separated by spaces
+        required: true
+        type: string
+      artifact:
+        description: The start of the uploaded artifacts' names
+        required: true
+        type: string
+
+jobs:
+  package:
+    name: Package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK, the embedding model and Gradle
+        uses: ./.github/actions/setup
+
+      # The installers need plain numbers that grow. m1-rc2 → 1.1.2, so each candidate installs over the last one;
+      # v1.2.3 → 1.2.3. A pull request builds as m0-rc0 or as v1.0.0: macOS's jpackage refuses a version whose first
+      # number is 0 ("cannot be zero or negative").
+      - name: Version
+        id: version
+        shell: bash
+        env:
+          KIND: ${{ inputs.kind }}
+        run: |
+          name="${GITHUB_REF_NAME}"
+          if [ "$KIND" = "milestone" ]; then
+            if [ "$GITHUB_EVENT_NAME" != "push" ]; then name="m0-rc0"; fi
+            if [[ ! "$name" =~ ^m([0-9]+)-rc([0-9]+)$ ]]; then echo "Not a milestone tag: $name"; exit 1; fi
+            package="1.${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          else
+            if [ "$GITHUB_EVENT_NAME" != "push" ]; then name="v1.0.0"; fi
+            if [[ ! "$name" =~ ^v([1-9][0-9]*\.[0-9]+\.[0-9]+)$ ]]; then echo "Not a release tag (v1.0.0 or later): $name"; exit 1; fi
+            package="${BASH_REMATCH[1]}"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+
+      # What is released passed its tests: once, on Linux, as CI runs them (the code review of 2026-11-13: a tag
+      # was packaged whatever its state).
+      - name: Test
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ./gradlew :app:check --console=plain
+
+      - name: Package
+        shell: bash
+        run: >
+          ./gradlew ${{ inputs.tasks }} --console=plain
+          -PpackageVersion=${{ steps.version.outputs.package }} -PreleaseName=${{ steps.version.outputs.name }}
+
+      - name: Collect the installers
+        shell: bash
+        env:
+          MODULES: ${{ inputs.modules }}
+        run: |
+          mkdir -p installers
+          for module in $MODULES; do
+            find "$module/build/compose/binaries/main" -type f \( -name "*.msi" -o -name "*.dmg" -o -name "*.deb" \) \
+              -exec cp {} installers/ \;
+          done
+          ls -l installers
+          # No installer is a failed build, not an empty artifact.
+          [ -n "$(ls -A installers)" ] || { echo "No installer was built"; exit 1; }
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}-${{ matrix.os }}
+          path: installers/
+          retention-days: 14

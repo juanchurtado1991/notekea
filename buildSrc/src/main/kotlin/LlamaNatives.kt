@@ -22,11 +22,9 @@ object LlamaNatives {
 
     /** The classifiers of this machine's natives; the build stops on a system without them. */
     private fun classifiers(): List<String> {
-        val name = System.getProperty("os.name")
-        val arch = System.getProperty("os.arch")
-        val system = classifiers.keys.firstOrNull { name.startsWith(it.first) && arch == it.second }
+        val system = classifiers.keys.firstOrNull { BuildHost.os.startsWith(it.first) && BuildHost.arch == it.second }
         return checkNotNull(classifiers[system]) {
-            "net.ladenthin:llama has no natives for $name on $arch"
+            "net.ladenthin:llama has no natives for ${BuildHost.os} on ${BuildHost.arch}"
         }
     }
 }
