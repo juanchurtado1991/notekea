@@ -61,7 +61,7 @@ class QueryViewModel(
     private var refreshJob: Job? = null
     private var describeJob: Job? = null
     private val queryWrites = Mutex()
-    private val noteSaves = Mutex()
+    private val noteWrites = Mutex()
 
     init {
         launchLogged(UNEXPECTED_ERROR) {
@@ -140,6 +140,14 @@ class QueryViewModel(
 
             is QueryIntent.OnCardAdd -> {
                 addCard(intent.value, intent.name)
+            }
+
+            is QueryIntent.OnFlushRequest -> {
+                launchLogged(UNEXPECTED_ERROR) {
+                    queryWrites.withLock {}
+                    noteWrites.withLock {}
+                    intent.done.complete(Unit)
+                }
             }
 
             else -> {
@@ -322,7 +330,7 @@ class QueryViewModel(
     // A cell changes its note, whose row shows the new value at once.
     private fun write(path: RelativePath, property: NoteProperty) {
         launchGuarded(::showFailure) {
-            val rewrite = setProperty(vaultPath, path, property)
+            val rewrite = noteWrites.withLock { setProperty(vaultPath, path, property) }
 
             if (finishWrite(rewrite)) {
                 setNotes(
@@ -359,7 +367,7 @@ class QueryViewModel(
 
             // Opened all the same: the note exists, and a failed write says so (finishWrite's notice).
             finishWrite(
-                setProperty(vaultPath, path, property)
+                noteWrites.withLock { setProperty(vaultPath, path, property) }
             )
 
             emit(QueryEffect.OpenNote(path))
@@ -371,7 +379,7 @@ class QueryViewModel(
 
         launchGuarded(::showFailure) {
             // In turn: the second of two quick clicks must find the first one's block.
-            val saved = noteSaves.withLock {
+            val saved = noteWrites.withLock {
                 saveQuery(vaultPath, path, query)
             }
 

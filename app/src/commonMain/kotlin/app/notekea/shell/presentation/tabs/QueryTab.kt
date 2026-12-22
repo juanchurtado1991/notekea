@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.model.EditorIntent
@@ -20,6 +21,7 @@ import app.notekea.search.presentation.index.SearchIndexViewModel
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
+import kotlinx.coroutines.CompletableDeferred
 
 /** What the vault's tools follow: the graph, queries and tasks. */
 @Composable
@@ -69,9 +71,19 @@ private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) 
     }
 }
 
-/** What the notes' query blocks follow, for [content]: each runs against the notes [query] knows. */
+/**
+ * What the notes' query blocks follow, for [content]: each runs against the notes [query] knows. The window closing
+ * waits for what the tables, cards and rules in [content] write.
+ */
 @Composable
 internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () -> Unit) {
+    // Registered before the fields', so it runs after them: what they commit is written.
+    BeforeWindowClose {
+        val done = CompletableDeferred<Unit>()
+        query.onIntent(QueryIntent.OnFlushRequest(done))
+        done.await()
+    }
+
     val found = remember(query) { mutableMapOf<VaultQuery, QueryResult>() }
 
     val block: @Composable (String, String) -> Unit = remember(query) {
