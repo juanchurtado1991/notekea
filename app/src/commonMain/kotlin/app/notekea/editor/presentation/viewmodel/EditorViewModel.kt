@@ -233,7 +233,7 @@ class EditorViewModel(
             }
 
             EditorIntent.OnRetryOpen -> {
-                saving.runSave { open(state.value.notePath, true) }
+                saving.runSave { open(state.value.notePath) }
             }
 
             is EditorIntent.OnFlushRequest -> {
@@ -417,9 +417,10 @@ class EditorViewModel(
         }
     }
 
-    private suspend fun open(path: RelativePath?, isRetry: Boolean = false) {
+    private suspend fun open(path: RelativePath?) {
         // The note held from before may be another by now: deleted, and a new one made with its name.
-        if (path == state.value.notePath && !isRetry) return disk.onTouched()
+        val isHeld = path == state.value.notePath && state.value.loadError == null
+        if (isHeld) return disk.onTouched()
 
         files.forgetFiles()
         saveNow()
