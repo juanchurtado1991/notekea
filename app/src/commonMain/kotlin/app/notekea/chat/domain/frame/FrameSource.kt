@@ -20,9 +20,6 @@ fun interface FrameSource {
         today: String?
     ): TaskFrame?
 
-    /** The same, for a task asked of a note or a folder, whose notes are the only ones [of] is given. */
-    fun scoped(): FrameSource = this
-
     companion object {
         /** No frame: nothing is held back for one. */
         val NONE = FrameSource { _, _, _, _, _, _, _ -> null }

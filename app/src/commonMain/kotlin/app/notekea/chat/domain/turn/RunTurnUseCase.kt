@@ -53,6 +53,8 @@ class RunTurnUseCase(
     private val vaultSettings: VaultSettingsReader? = null,
     private val frames: FrameSource = FrameSource.NONE,
     private val helpGuide: HelpGuideSource? = null,
+    // The frames of a task asked of a note or a folder.
+    private val scopedFrames: FrameSource = frames,
     private val workContext: CoroutineContext = EmptyCoroutineContext
 ) {
     private val turnEnd = TurnEnd(
@@ -82,7 +84,8 @@ class RunTurnUseCase(
         frames,
         stepMemory,
         sourceSites,
-        vaultSettings
+        vaultSettings,
+        scopedFrames
     )
 
     private val steps = StepLoop(

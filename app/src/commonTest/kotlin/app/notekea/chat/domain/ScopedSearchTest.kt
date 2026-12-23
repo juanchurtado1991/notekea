@@ -4,7 +4,6 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.frame.FrameSource
-import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
 import app.notekea.chat.domain.loop.Toolsets
@@ -20,10 +19,8 @@ import app.notekea.chat.domain.understand.TurnRoute
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
-import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
-import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -68,10 +65,10 @@ class ScopedSearchTest {
     @Test
     fun `a frame is built from the scope's passages, and the whole vault's when it has none`() = runTest {
         indexed()
-        val frames = TurnFrames(TaskFramer(engine, GhostModelJson()), search, VaultGuide(cache))
-        val scoped = frames.scoped() as TurnFrames
+        val framer = TaskFramer(engine, GhostModelJson())
+        val sources = listOf(true, false).map { TurnFrames(framer, search, VaultGuide(cache), it) }
 
-        val found = listOf(scoped, frames).map { source ->
+        val found = sources.map { source ->
             source.inputsOf(QUERY, VAULT, listOf(entry(LEASE.value)), emptyList(), false, emptyList(), null).found
         }
 
@@ -80,8 +77,17 @@ class ScopedSearchTest {
 
     @Test
     fun `a turn asked of a note asks for its frame there, and one of the vault for the whole vault's`() = runTest {
-        val frames = AskedFrames()
-        val start = TurnStart(engine, Toolsets(emptyMap()), VaultGuide(cache), frames, null, null, null)
+        val asked = mutableListOf<Boolean>()
+
+        val (scoped, whole) = listOf(true, false).map { isScoped ->
+            FrameSource { _, _, _, _, _, _, _ ->
+                asked += isScoped
+                null
+            }
+        }
+
+        val guide = VaultGuide(cache)
+        val start = TurnStart(engine, Toolsets(emptyMap()), guide, whole, null, null, null, scoped)
 
         listOf(setOf(LEASE), null).forEach { scope ->
             flow<AgentStep> {
@@ -101,28 +107,7 @@ class ScopedSearchTest {
             }.collect()
         }
 
-        assertEquals(listOf(true, false), frames.asked)
-    }
-
-    // Whether each frame was asked for a scope.
-    private class AskedFrames(
-        private val isScoped: Boolean = false,
-        val asked: MutableList<Boolean> = mutableListOf()
-    ) : FrameSource {
-        override fun scoped(): FrameSource = AskedFrames(true, asked)
-
-        override suspend fun of(
-            task: String,
-            vaultPath: String,
-            notes: Collection<NoteEntry>,
-            memory: List<MemoryLine>,
-            isChange: Boolean,
-            near: List<RelativePath>,
-            today: String?
-        ): TaskFrame? {
-            asked += isScoped
-            return null
-        }
+        assertEquals(listOf(true, false), asked)
     }
 
     private companion object {
