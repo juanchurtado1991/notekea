@@ -92,6 +92,15 @@ class FrontmatterCommentLinesTest {
     }
 
     @Test
+    fun `an item with nothing in it goes when the list gets a value`() {
+        val headers = listOf("  - ", "  - \"\"", "  -").map { "---\ntags:\n$it\n---\n" }
+        val value = PropertyValue.Items(listOf("work"))
+        val expected = "---\ntags:\n  - work\n---\n"
+
+        assertEquals(headers.map { expected }, headers.map { patch.set(it, "tags", value) })
+    }
+
+    @Test
     fun `a comment line inside a list over several lines goes under it when it is written on one`() {
         val header = "---\ntags: [\n  work,\n  # later\n  idea\n]\n---\n"
 
