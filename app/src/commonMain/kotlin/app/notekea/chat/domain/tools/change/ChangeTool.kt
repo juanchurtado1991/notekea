@@ -429,7 +429,9 @@ class ChangeTool(
         const val NAMED_NOTE = " The change is of the note named alone."
         const val PASTED_NOTE = " It holds the text the task gives, under its title: add nothing more to it."
 
-        // What a model writes in a field it leaves empty: the field is left out.
+        // What a model writes in a field it leaves empty, in any language the person writes, as they are JSON's. The
+        // grammar lets it leave an optional one out but cannot forbid a word, and in a required one it says that there
+        // is none: taken for a value, "priority: none" would go on the card.
         val NONE = setOf("none", "null", "n/a")
         val BARE = setOf(ActionField.TAG, ActionField.PROPERTY, ActionField.VALUE)
     }

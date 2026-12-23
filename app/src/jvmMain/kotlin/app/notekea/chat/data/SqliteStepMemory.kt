@@ -59,13 +59,13 @@ class SqliteStepMemory : StepMemory {
             ) { bindString(0, match) }
             .value
 
-        // A lower rank is a better one, and the first is the best.
-        val leastTold = (found.firstOrNull()?.second ?: 0.0) * LEAST_SHARE
+        // A lower rank is a better one, and the first is the best of those asked: one still shown takes no other out.
+        val asked = found.filter { (chunk, _) -> chunk.entry in entries }
+        val leastTold = (asked.firstOrNull()?.second ?: 0.0) * LEAST_SHARE
 
-        found
-            .filter { (chunk, rank) ->
-                rank <= leastTold && chunk.entry in entries
-            }.map { (chunk, _) -> chunk }
+        asked
+            .filter { (_, rank) -> rank <= leastTold }
+            .map { (chunk, _) -> chunk }
             .take(most)
     }
 
