@@ -243,8 +243,6 @@ internal class EditorFiles(
     private fun locate(embed: Embed) {
         val note = host.state.value.notePath ?: return
 
-        // An embed inside an embedded note is at a place of that note's text, not of this one: past its end it
-        // stopped the editor, and within it another text would be replaced.
         val written = textEdits.textAt(embed.range) ?: return
         if (!MarkdownBlocks.opensEmbed(written)) return
 

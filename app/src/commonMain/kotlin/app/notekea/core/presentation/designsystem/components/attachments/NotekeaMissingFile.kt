@@ -29,14 +29,14 @@ private const val PREVIEW_TITLE = "This file is missing"
 
 /**
  * Placeholder for an embedded file that cannot be found, with a button to choose it, which then takes the embed's
- * place.
+ * place; none without [onLocate].
  */
 @Composable
 fun NotekeaMissingFile(
     title: String,
     path: String,
     locateLabel: String,
-    onLocate: () -> Unit,
+    onLocate: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -74,13 +74,15 @@ fun NotekeaMissingFile(
                 )
             }
 
-            NotekeaButton(
-                locateLabel,
-                onLocate,
-                // The note's menu for the file is at the card's corner, beside the button.
-                Modifier.padding(end = NotekeaDimensions.CompactControlSize),
-                NotekeaButtonStyle.SECONDARY
-            )
+            if (onLocate != null) {
+                NotekeaButton(
+                    locateLabel,
+                    onLocate,
+                    // The note's menu for the file is at the card's corner, beside the button.
+                    Modifier.padding(end = NotekeaDimensions.CompactControlSize),
+                    NotekeaButtonStyle.SECONDARY
+                )
+            }
         }
     }
 }

@@ -19,8 +19,11 @@ sealed interface AttachmentView {
         val kind: AttachmentKind get() = AttachmentKind.of(path.name)
     }
 
-    /** A file the vault does not have. */
-    data class Missing(override val embed: Embed) : AttachmentView
+    /** A file the vault does not have; another can take its place ([isLocatable]) only in the open note's own text. */
+    data class Missing(
+        override val embed: Embed,
+        val isLocatable: Boolean = true
+    ) : AttachmentView
 
     data class YouTube(
         override val embed: Embed,
