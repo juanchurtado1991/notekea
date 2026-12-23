@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.markdown.LineMarks
@@ -212,8 +213,8 @@ internal object ChangeChecks {
         val open = tasks
             .filterNot {
                 it.isDone || it.text.isBlank()
-            }.take(n = MOST_TASKS)
-            .joinToString(separator = "\n") { "- ${it.text.trim()}" }
+            }.map { "- ${it.text.trim()}" }
+            .let { CutList.inLines(it, MOST_TASKS) }
             .ifEmpty { "(none)" }
 
         return when (val match = TaskMatch.of(tasks, wanted)) {

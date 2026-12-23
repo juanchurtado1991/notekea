@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
@@ -88,15 +89,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
                 if (isRecent) entries else entries.sortedBy { it.file.path.value }
             }.map { nameOf(it) }
 
-        val more = (names.size - MAX_NAMES)
-            .takeIf { it > 0 }
-            ?.let { "\n(and $it more)" }
-            .orEmpty()
-
-        return ToolResult(
-            "list, ${names.size} notes $where:\n" +
-                names.take(n = MAX_NAMES).joinToString("\n") + more
-        )
+        return ToolResult("list, ${names.size} notes $where:\n" + CutList.inLines(names, MAX_NAMES))
     }
 
     // A note's name with its properties' names, its tags and its open tasks, so a task about the notes "with a

@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionRunner
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
@@ -78,9 +79,8 @@ class LinksTool(
         )
     }
 
-    private fun namesOf(notes: List<RelativePath>): String = notes
-        .take(n = MAX_NAMES)
-        .joinToString { it.bare() }
+    private fun namesOf(notes: List<RelativePath>): String = CutList
+        .inLine(notes.map { it.bare() }, MAX_NAMES)
         .ifEmpty { "no note" }
 
     companion object {

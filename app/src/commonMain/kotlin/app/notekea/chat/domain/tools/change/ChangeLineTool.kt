@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.writing.LineEdit
@@ -280,8 +281,8 @@ class ChangeLineTool(
 
         return sharing
             .ifEmpty { written }
-            .take(n = MOST_LINES)
-            .joinToString(separator = "\n") { it.trim() }
+            .map { it.trim() }
+            .let { CutList.inLines(it, MOST_LINES) }
             .ifEmpty { "(none)" }
     }
 

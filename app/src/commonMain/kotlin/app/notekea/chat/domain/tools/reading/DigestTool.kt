@@ -54,7 +54,8 @@ class DigestTool(
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val question = call.text(name = QUESTION).ifEmpty { context.task.text }
-        val names = call.list(name = NOTES).take(MAX_NOTES)
+        val asked = call.list(name = NOTES)
+        val names = asked.take(MAX_NOTES)
         if (names.isEmpty()) return ToolResult("digest: name the notes to read.")
 
         val opened = names.map { name ->
@@ -71,7 +72,14 @@ class DigestTool(
             }
         }
 
-        return ToolResult(digests.joinToString("\n\n"))
+        // Said, so the ones left out are not taken for read.
+        val unread = asked
+            .drop(MAX_NOTES)
+            .takeIf { it.isNotEmpty() }
+            ?.let { "\n\n(Not read, $MAX_NOTES at a time: ${it.joinToString()}. Digest them in another call.)" }
+            .orEmpty()
+
+        return ToolResult(digests.joinToString("\n\n") + unread)
     }
 
     private suspend fun digestOf(
