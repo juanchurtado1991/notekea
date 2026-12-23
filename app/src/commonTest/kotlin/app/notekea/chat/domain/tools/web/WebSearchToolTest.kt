@@ -135,7 +135,9 @@ class WebSearchToolTest {
             "boiling point of water at 1200 m" to SearchPlace("CR", "in San José"),
             "comprar bicicleta eléctrica en Colombia" to SearchPlace("CO", "Bogotá"),
             "Zement kaufen Österreich" to SearchPlace("AT", "Österreich"),
-            "Zement kaufen" to SearchPlace("AT", "in Graz")
+            "Zement kaufen" to SearchPlace("AT", "in Graz"),
+            "buy a lamp" to SearchPlace(null, "Kurdistan"),
+            "buy a lamp" to SearchPlace(null, "")
         ).map { (query, place) ->
             val call = ToolCall(
                 WebSearchTool.NAME,
@@ -168,7 +170,9 @@ class WebSearchToolTest {
                 "boiling point of water at 1200 m",
                 "comprar bicicleta eléctrica en Colombia",
                 "Zement kaufen Österreich",
-                "Zement kaufen Austria"
+                "Zement kaufen Austria",
+                "buy a lamp Kurdistan",
+                "buy a lamp"
             ),
             sent.map { it.first }
         )
