@@ -209,6 +209,33 @@ class TaskFramerTest {
         )
     }
 
+    @Test
+    fun `a choice for an earlier message is not asked again, nor taken for another thing the newest says`() = runTest {
+        val plans = listOf(candidate("Plans/Plan A.md"), candidate("Plans/Plan B.md"))
+        val planned = TurnTask("what is in my plan?").answered("Which one?", "Plans/Plan B")
+        val moved = TurnTask("move the appointment to 11:00").answered("Which one?", dentist.entries[1])
+
+        suspend fun framed(task: TurnTask, words: String, thing: String, notes: List<FrameCandidates.Candidate>) =
+            frameOf(
+                task.text,
+                notes,
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"$thing"}""",
+                    FramePrompts.PICK to """{"pick":"N1"}"""
+                )
+            )
+
+        assertEquals(
+            listOf(plans[1].path, plans.map { it.path }, dentist.entries[1], dentist.entries),
+            listOf(
+                framed(planned.goingOn("tag it as ready"), "my plan", "note", plans)?.meant,
+                framed(planned.goingOn("tag the travel plan"), "the travel plan", "note", plans)?.openNotes,
+                framed(moved.goingOn("better at noon"), "the appointment", "item", listOf(dentist))?.entry,
+                framed(moved.goingOn("cancel the haircut"), "the haircut", "item", listOf(dentist))?.openEntries
+            )
+        )
+    }
+
     // The 12B's blind pool, seed 10, 2026-11-28: "add a task to give Anna back her ladder" gave "a task" as its words
     // and Anna as which, and no set of the two Annas was made.
     @Test

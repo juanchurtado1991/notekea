@@ -23,10 +23,32 @@ internal object FrameSettlers {
         if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
 
         val rivals = FrameGroups.rivalsOf(group)
+
+        val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
+        if (chosen != null) return listOf(chosen) to FrameReason.NAMES
+
         val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
 
         return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
     }
+
+    /**
+     * Whether what the person chose for an earlier message of [task] is what its newest means too ("better on
+     * Saturday"): it says no word for the thing the earlier ones and their answers did not, and tells it from no other.
+     */
+    fun isOfEarlier(task: String, reply: FrameCountReply): Boolean {
+        val earlier = FrameWords.of(TaskPart.earlierIn(task))
+        return reply.which.isBlank() && FrameWords.of(reply.words).all { FrameWords.holds(earlier, it) }
+    }
+
+    // The one of [rivals] the person chose last, asked which.
+    private fun chosenOf(
+        task: String,
+        rivals: List<FrameCandidates.Candidate>
+    ): FrameCandidates.Candidate? = TaskPart
+        .answersIn(task)
+        .asReversed()
+        .firstNotNullOfOrNull { answer -> rivals.firstOrNull { FrameCandidates.optionOf(it) == answer } }
 
     // The one of [group] named by the words the newest message says the thing by, else by the task's. Not by an earlier
     // message's when the newest tells its thing from another: "and the other budget?" after Home/Budget is not Home's.
