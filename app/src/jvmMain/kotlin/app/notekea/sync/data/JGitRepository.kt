@@ -268,17 +268,17 @@ class JGitRepository(
             it.isNotBlank()
         }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
 
-    // What the vault's own repository may ask and a sync cannot follow is turned off in it; what the computer's
-    // settings ask never gets here ([JGitSettings]).
+    // Written in the vault's own repository, where the person's own Git reads it too. Notes stay byte for byte as
+    // written, whatever line ends the computer's settings want. And nothing here can sign: with a repository that asks
+    // for it every commit, a merge's or a rebase's too, would fail.
     private fun keepSyncable(git: Git) {
         val config = git.repository.config
+        val areLineEndsKept = config.getString(CORE, null, AUTO_CRLF) == FALSE
+        val isSigned = (config.getString(COMMIT, null, GPG_SIGN) ?: FALSE) != FALSE
+        if (areLineEndsKept && !isSigned) return
 
-        val left = TURNED_OFF.filter { (section, name) ->
-            (config.getString(section, null, name) ?: FALSE) != FALSE
-        }
-
-        if (left.isEmpty()) return
-        left.forEach { (section, name) -> config.setString(section, null, name, FALSE) }
+        config.setString(CORE, null, AUTO_CRLF, FALSE)
+        if (isSigned) config.setString(COMMIT, null, GPG_SIGN, FALSE)
         config.save()
     }
 
@@ -286,6 +286,10 @@ class JGitRepository(
         // As long as a slow connection may stay silent in the middle of a fetch or a push.
         const val NETWORK_SECONDS = 60
         const val MAIN = "main"
+        const val CORE = "core"
+        const val AUTO_CRLF = "autocrlf"
+        const val COMMIT = "commit"
+        const val GPG_SIGN = "gpgsign"
         const val FALSE = "false"
         const val ORIGIN = "origin"
         const val REMOTE = "remote"
@@ -300,10 +304,6 @@ class JGitRepository(
         const val PUSH_REFUSED = "The remote refused the push"
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
-
-        // Notes stay byte for byte as written, whatever line ends core.autocrlf wants. And nothing here can sign: with
-        // commit.gpgSign every commit, a merge's or a rebase's too, would fail.
-        val TURNED_OFF = listOf("core" to "autocrlf", "commit" to "gpgsign")
 
         // Notekea's own files: a half-written save, its trash, Obsidian's window layout, macOS's folder files.
         val EXCLUDED = listOf(

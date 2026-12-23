@@ -173,6 +173,27 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         )
     }
 
+    // Their own `git pull` there reads the computer's settings whole: only the vault's keep its line ends.
+    @Test
+    fun `the vault's own repository says its line ends are kept, and nothing of signing unless it asked for it`() {
+        system.writeText("[core]\n\tautocrlf = true\n")
+        laptop.write("Plan.md", "first\n")
+        runBlocking { git.connect(laptop.path, url, null) }
+        val connected = keptBy(laptop)
+
+        Git.open(laptop).use {
+            it.repository.config.setString("commit", null, "gpgsign", "true")
+            it.repository.config.save()
+        }
+
+        runBlocking { synced(laptop) }
+
+        assertEquals(
+            listOf(listOf("false", null), listOf("false", "false")),
+            listOf(connected, keptBy(laptop))
+        )
+    }
+
     // The vault's own repository can ask it too, and JGit throws in the middle of the rebase.
     @Test
     fun `a rebase that fails leaves the vault as it was, not half way`() = runBlocking {
@@ -218,6 +239,12 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
 
             "${commit.authorIdent.name} <${commit.authorIdent.emailAddress}>: ${files.joinToString()}"
         }
+    }
+
+    // The line ends and the signature the vault's own file asks for, whatever the computer's settings say.
+    private fun keptBy(vault: File): List<String?> {
+        val own = Config().apply { fromText(File(vault, ".git/config").readText()) }
+        return listOf(own.getString("core", null, "autocrlf"), own.getString("commit", null, "gpgsign"))
     }
 
     private fun sharedTextOf(path: String): String = Git.open(remote).use { git ->
