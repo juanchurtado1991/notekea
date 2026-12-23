@@ -26,7 +26,7 @@ class SyncAndSavesTest : TwoComputers("notekea-saves") {
     private val onTestTime = JGitRepository(FakeAppDispatchers(testDispatcher), Clock.System, locks)
 
     @Test
-    fun `what the remote has is fetched during a save, and brought into the vault after it`() = runTest(testDispatcher) {
+    fun `what the remote has is fetched during a save, and brought in after it`() = runTest(testDispatcher) {
         laptop.write(PLAN, "first")
         listOf(laptop, desktop).forEach { git.connect(it.path, url, null) }
         laptop.write(PLAN, "laptop")
