@@ -8,15 +8,19 @@ import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeFileOpener
+import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.documents.domain.CountingPdfPages
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /**
  * A PDF's tab: its pages are drawn as they come into view, those near the one read are kept, and the open PDF is let go
@@ -117,12 +121,70 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a document that changes on disk is read and drawn again where it was, and one that did not is not`() =
+        runTest(testDispatcher) {
+            val reader = TextReader()
+            val viewModel = viewModel(reader)
+            advanceUntilIdle()
+            listOf(0, 1, 2).forEach { viewModel.onIntent(DocumentViewerIntent.OnPageShown(it)) }
+            viewModel.onIntent(DocumentViewerIntent.OnReveal(0..5, 1))
+            viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 10, SAVED)))
+            viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 10, SAVED)))
+            advanceUntilIdle()
+            val before = pages.rendered.toList()
+
+            reader.text = "Buses."
+            pages.pageCount = 2
+            pages.rendered.clear()
+            val isLoading = mutableListOf<Boolean>()
+            backgroundScope.launch { viewModel.state.collect { isLoading += it.isLoading } }
+            viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 12, SAVED + 1.minutes)))
+            advanceUntilIdle()
+            val state = viewModel.state.value
+
+            assertEquals(
+                listOf<Any?>(listOf(0, 1, 2), listOf(0, 1), setOf(0, 1), DocumentBlock.of("Buses."), 2, null, false),
+                listOf(
+                    before,
+                    pages.rendered,
+                    state.pages.keys,
+                    state.blocks,
+                    state.pageCount,
+                    state.shown,
+                    true in isLoading
+                )
+            )
+        }
+
+    @Test
+    fun `a document found half written shows its text once it is whole`() = runTest(testDispatcher) {
+        val reader = TextReader()
+        val viewModel = viewModel(reader)
+        viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 10, SAVED)))
+        advanceUntilIdle()
+
+        val errors = listOf(null, "Trams and buses.").mapIndexed { saves, text ->
+            reader.text = text
+            viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 11L + saves, SAVED)))
+            advanceUntilIdle()
+            viewModel.state.value.error
+        }
+
+        assertEquals(listOf(DocumentError.Unreadable(BROKEN), null), errors)
+    }
+
+    /** A document holding [text], or one that cannot be read. */
     private class TextReader : DocumentReader {
+        var text: String? = "## Page 1\n\nTrams.\n"
+
         override suspend fun read(
             vaultPath: String,
             path: RelativePath,
             format: DocumentFormat?
-        ): Outcome<DocumentText, DocumentError> = Outcome.Success(DocumentText("## Page 1\n\nTrams.\n"))
+        ): Outcome<DocumentText, DocumentError> = text
+            ?.let { Outcome.Success(DocumentText(it)) }
+            ?: Outcome.Failure(DocumentError.Unreadable(BROKEN))
     }
 
     private class BrokenReader : DocumentReader {
@@ -137,5 +199,6 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         const val VAULT = "/home/ana/Notes"
         const val BROKEN = "The PDF broke"
         val GUIDE = RelativePath("Guide.pdf")
+        val SAVED = Instant.parse("2026-12-22T09:00:00Z")
     }
 }
