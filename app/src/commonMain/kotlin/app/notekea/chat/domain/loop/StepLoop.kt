@@ -197,7 +197,7 @@ internal class StepLoop(
                 llmEngine,
                 LoopPrompt.messages(
                     state.system,
-                    state.task.text,
+                    state.shown,
                     state.context,
                     fitted.entries,
                     left,
