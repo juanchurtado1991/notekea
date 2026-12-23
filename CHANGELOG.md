@@ -109,6 +109,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
+  you answer no.
+- A picture, video or file that takes a while to attach goes where you asked for it, never over what you wrote meanwhile.
+  Cells copied from a spreadsheet are pasted as text, not as a picture of them.
+- An embed keeps its caption when you change its width or locate its file, and Locate is offered only for the note's own
+  embeds, not for one inside an embedded note.
+- Updating a web source leaves alone a note you wrote in and names it, a page that did not change changes nothing, and a
+  note clipped before this version leaves a copy in the vault's `.trash` first. Clips say which article they keep in
+  the property `article-hash`.
+- Large web pages no longer stop the window while they are read, and a very long description, link or picture address no
+  longer fails.
+- Turned off, Automatic sync moves nothing until Sync now, not even as the vault opens. Connecting to another
+  repository sends every note there; a refused address or token leaves the ones that worked.
+- `[[../Note]]` links are followed and kept right by a rename, and a top-level note whose name is also in the folder of
+  the note that links to it is linked by its path.
+- Comments among a property's list are kept when the list changes, and clearing a value no longer turns the comment
+  beside it into the value.
+- Tables of .odt and .doc documents show every line of their cells, and an open document is shown again when its file
+  changes or moves.
+- Today opens the daily note as the vault writes its name, so it is no longer opened twice, and "today" is right after
+  the computer sleeps.
+- Tabs dragged along a scrolled strip land where they are dropped, a drag cut half way no longer leaves a card, row or
+  tab lifted, the first press on a chart does what the chart shows, a tag removed while another is being typed stays
+  removed, and the chosen row of a palette stays chosen while the vault changes.
+- A model download that failed can be given up with Cancel.
+- In the chat, "January 15" said in December is the next one or the last one as the question asks, "today in the morning"
+  is today, and a line is forgotten only when the memory has it, else its lines are shown.
+- In the chat, a card that writes a note again shows the whole note in a box that scrolls, two changes of one line are
+  one, and a change means the line written exactly so before another like it.
+- In the chat, code in a note it writes keeps its comments and brackets, links to documents of the vault work, a source
+  leads to its passage, and a list cut short says how many are left out.
+- The sidebar and the open tabs follow the folders the chat moves, renames or deletes, and each note made from a template
+  keeps its own.
 - A link that cannot be opened says so instead of closing the window. Web, mail and Obsidian links open at once, a link
   to a file of the computer never does, and one for any other app shows its whole address and asks first.
 - A file of a type Notekea does not know, such as a program a vault brought, is shown in its folder instead of opened.
