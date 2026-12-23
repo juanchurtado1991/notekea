@@ -24,8 +24,7 @@ object FoundAnswerPrompt {
             "${language ?: "the language of the task"}. Say which note a fact comes " +
             "from${if (hasPages) PAGES else NO_PAGES}; give the figures an " +
             "answer is worked out from. When the task asks for one fact, give with it what its note writes of " +
-            "it, so no second question is needed: the amount planned beside the amount spent in its row, what " +
-            "a state waits for; nothing of other facts. " +
+            "it, so no second question is needed; nothing of other facts. " +
             "A page read is a page, not a note. What was found may not answer it, or only in part: " +
             "then say plainly what the notes and pages read do not hold, and never complete it with what you " +
             "know from elsewhere (no " +
