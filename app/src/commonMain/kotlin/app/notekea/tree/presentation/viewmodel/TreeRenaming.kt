@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
+import app.notekea.tree.presentation.model.RenameDraft
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.Job
@@ -34,9 +35,28 @@ internal class TreeRenaming(
     private var job: Job? = null
     private var renames = 0
 
+    // The entry whose typed name is on its way to the disk.
+    private var confirming: RelativePath? = null
+
     fun start(path: RelativePath?) {
         val target = path ?: host.state.value.selectedPath ?: return
+        val named = host.state.value.renaming
         host.updateTree { reduceRenameStart(it, target) }
+        left(named)
+    }
+
+    /**
+     * [named] was being given a name when another entry's took its place: it keeps the one it has, unless the one typed
+     * is on its way to the disk.
+     */
+    fun left(named: RenameDraft?) {
+        val path = named?.path ?: return
+        if (path == confirming || path == host.state.value.renaming
+                ?.path
+        ) {
+            return
+        }
+        templates.fill(path)
     }
 
     fun changeText(text: String) {
@@ -80,22 +100,35 @@ internal class TreeRenaming(
         val draft = host.state.value.renaming ?: return
         if (job?.isActive == true) return
 
+        confirming = draft.path
+
         job = host.launch {
-            when (val outcome = renameEntry(vaultPath, draft.path, draft.text)) {
+            val outcome = try {
+                renameEntry(vaultPath, draft.path, draft.text)
+            } finally {
+                confirming = null
+            }
+
+            when (outcome) {
                 is Outcome.Failure -> {
-                    host.reduce { it.copy(renaming = it.renaming?.copy(error = outcome.error)) }
+                    changeDraft(draft.path) { it.copy(error = outcome.error) }
+                    left(draft)
                 }
 
                 is Outcome.Success -> {
-                    host.reduce { it.copy(renaming = null) }
+                    changeDraft(draft.path) { null }
                     val links = moved(draft.path, outcome.value)
-
-                    host.launch {
-                        links?.join()
-                        templates.apply(draft.path, outcome.value)
-                    }
+                    templates.fill(outcome.value, links)
                 }
             }
+        }
+    }
+
+    // The name being typed for [path], never the one of another entry that took its place meanwhile.
+    private fun changeDraft(path: RelativePath, change: (RenameDraft) -> RenameDraft?) {
+        host.reduce { state ->
+            val draft = state.renaming
+            if (draft?.path == path) state.copy(renaming = change(draft)) else state
         }
     }
 
@@ -166,16 +199,28 @@ internal class TreeRenaming(
         if (from == to) return null
 
         host.emit(VaultTreeEffect.EntryRenamed(from, to))
+        val unnamed = shownAt(from, to)
+        bookmarks.change { it.renamed(from, to) }
+        val update = LinkUpdate(from, to)
+        linkUpdates += update
+        val links = host.launch { updateLinks(update) }
+        unnamed?.let { templates.fill(it, links) }
+        return links
+    }
+
+    // [from] shown at [to]; the new path of the entry whose name was being typed there, which it drops.
+    private fun shownAt(from: RelativePath, to: RelativePath): RelativePath? {
+        val named = host.state.value.renaming
+            ?.path
+            ?.takeIf { it.isWithin(from) }
         host.updateTree { reduceRenamed(it, from, to) }
+        templates.moved(from, to)
         renames++
 
         // An entry named back is really there again: no tree that shows it is an old one.
         pending.removeAll { it.first == to }
         pending += from to to
-        bookmarks.change { it.renamed(from, to) }
-        val update = LinkUpdate(from, to)
-        linkUpdates += update
-        return host.launch { updateLinks(update) }
+        return named?.rebased(from, to)
     }
 
     /** Calls [then] once the links of the renames made so far are updated. */
@@ -188,9 +233,7 @@ internal class TreeRenaming(
 
         host.reduce { it.copy(renaming = null) }
 
-        if (draft != null) {
-            host.launch { templates.apply(draft.path, draft.path) }
-        }
+        left(draft)
     }
 
     /** Rewrites the links to [update]'s entry in the notes that had them; nothing when none link to it. */
