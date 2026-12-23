@@ -66,7 +66,7 @@ class DigestTool(
 
         val digests = opened.map { (name, note) ->
             when {
-                note == null -> "digest \"$name\": no note of that name."
+                note == null -> "digest \"$name\": ${context.unseenOf(name)}"
                 note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text.\n${propertiesOf(note)}"
                 else -> digestOf(note, question, parts)
             }
