@@ -13,7 +13,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTool
 import app.notekea.chat.domain.tools.work.AnswerTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.Found
