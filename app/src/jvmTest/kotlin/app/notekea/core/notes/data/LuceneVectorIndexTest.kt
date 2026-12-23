@@ -286,6 +286,56 @@ class LuceneVectorIndexTest {
         )
     }
 
+    @Test
+    fun `clearing makes a damaged index usable again, and leaves another vault's alone`() = runTest(testDispatcher) {
+        val index = index()
+        index.put(VAULT, AREPAS, listOf(chunk(AREPAS, "masa")), listOf(EAST))
+        val folder = root.listDirectoryEntries().single()
+        index.put(OTHER_VAULT, SONG, listOf(chunk(SONG, "song")), listOf(NORTH))
+
+        folder
+            .listDirectoryEntries("segments_*")
+            .forEach { Files.write(it, byteArrayOf(1, 2, 3)) }
+
+        val damaged = index.put(VAULT, AREPAS, listOf(chunk(AREPAS, "masa")), listOf(EAST))
+        val cleared = index.clear(VAULT)
+        val afterClear = notesFound(index, "", EAST)
+        index.put(VAULT, SONG, listOf(chunk(SONG, "song")), listOf(NORTH))
+
+        assertEquals(
+            listOf<Any?>(
+                Outcome.Failure(IndexError.Unavailable),
+                Outcome.Success(Unit),
+                emptyList<RelativePath>(),
+                listOf(SONG),
+                listOf(SONG)
+            ),
+            listOf(
+                damaged,
+                cleared,
+                afterClear,
+                notesFound(index, "", NORTH),
+                notesFound(index, "", NORTH, OTHER_VAULT)
+            )
+        )
+    }
+
+    @Test
+    fun `an index another Notekea is writing is not cleared under it`() = runTest(testDispatcher) {
+        val index = index()
+        index.put(VAULT, AREPAS, listOf(chunk(AREPAS, "masa")), listOf(EAST))
+        val folder = root.listDirectoryEntries().single()
+
+        val cleared = FSDirectory.open(folder).use { directory ->
+            IndexWriter(directory, IndexWriterConfig()).use { index.clear(VAULT) }
+        }
+
+        assertEquals(
+            Outcome.Failure(IndexError.Busy) to listOf(AREPAS),
+            cleared to notesFound(index, "", EAST)
+        )
+    }
+
     private suspend fun notesFound(
         index: LuceneVectorIndex,
         text: String,
