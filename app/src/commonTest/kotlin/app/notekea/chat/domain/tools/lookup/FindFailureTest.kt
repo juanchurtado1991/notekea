@@ -34,8 +34,8 @@ class FindFailureTest {
     fun `a failed find says why, and that tags, words and links are looked up with other tools`() = runTest {
         assertEquals(
             listOf(
-                "find_notes notes tagged idea: nothing found, as no property \"tagged\" in the vault.",
-                "find_notes notes tagged idea: nothing found, as it is not a choice by properties."
+                "find \"notes tagged idea\": nothing found, as no property \"tagged\" in the vault.",
+                "find \"notes tagged idea\": nothing found, as it is not a choice by properties."
             ).map { "$it ${FoundRows.ELSEWHERE}" },
             listOf(
                 found(ActionProblem.UnknownQuery("tagged")),

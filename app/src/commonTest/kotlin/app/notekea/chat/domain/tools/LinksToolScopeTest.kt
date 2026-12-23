@@ -51,6 +51,6 @@ class LinksToolScopeTest {
         val said = links.run(ToolCall(links.name, emptyMap()), context).forModel
 
         assertEquals(listOf(notes), runner.searched.toList())
-        assertEquals("list_broken_links :\n- \"Recipes/Soup\" Tacos", said)
+        assertEquals("list_broken_links:\n- \"Recipes/Soup\" Tacos", said)
     }
 }
