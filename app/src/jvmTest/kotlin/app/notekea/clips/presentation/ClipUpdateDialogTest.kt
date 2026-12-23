@@ -21,4 +21,17 @@ class ClipUpdateDialogTest {
 
         onNodeWithText("page changed: Sleep.", true).assertExists()
     }
+
+    @Test
+    fun `the notes whose earlier text went to the trash are named`() = runComposeUiTest {
+        val rice = RelativePath("web sources/Rice.md")
+
+        setContent {
+            NotekeaTheme(false) {
+                ClipUpdateDialog(ClipUpdateState(UpdateStep.Done(listOf(rice), copied = listOf(rice)), true), {})
+            }
+        }
+
+        onNodeWithText(".trash folder: Rice.", true).assertExists()
+    }
 }
