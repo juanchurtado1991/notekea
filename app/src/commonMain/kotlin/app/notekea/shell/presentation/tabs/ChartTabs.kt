@@ -256,6 +256,11 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
                     viewModels.tree.onIntent(rename)
                 }
 
+                is ChartsEffect.UnsavedKept -> {
+                    val kept = VaultTreeIntent.OnUnsavedKept(effect.path, effect.copy)
+                    viewModels.tree.onIntent(kept)
+                }
+
                 is ChartsEffect.Reveal -> {
                     val reveal = VaultTreeIntent.OnRevealInTree(effect.path)
                     viewModels.tree.onIntent(reveal)

@@ -3,6 +3,7 @@ package app.notekea.charts.presentation
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
@@ -20,6 +21,7 @@ class ChartsViewModel(
     private val vaultPath: String,
     private val store: NoteContentStore,
     files: NoteFileOperations,
+    keepUnsaved: KeepUnsavedTextUseCase,
     codec: ChartCodec,
     validateFileName: ValidateFileNameUseCase,
     findLinkers: FindLinkersUseCase
@@ -50,6 +52,7 @@ class ChartsViewModel(
         host,
         vaultPath,
         store,
+        keepUnsaved,
         codec
     )
 

@@ -1,8 +1,8 @@
 package app.notekea.editor.presentation.viewmodel
 
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.UnsavedDraft
 import app.notekea.editor.domain.UnsavedDraftStore
 import app.notekea.editor.presentation.model.EditorConflict
