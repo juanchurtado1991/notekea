@@ -137,7 +137,8 @@ class FrameSnapshotChatModelTest {
                                 emptyList(),
                                 today,
                                 false,
-                                route.asked?.days.orEmpty()
+                                route.asked?.days.orEmpty(),
+                                route.asked?.timed.orEmpty()
                             )
 
                             val frame = FrameInputs.frameOf(framer, inputs, notes) { shown ->
