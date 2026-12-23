@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.Writes
@@ -55,9 +56,7 @@ internal object PointedNote {
         val note = step.notes.singleOrNull() ?: return null
         val isEmbed = context.skill?.appends?.matches(input = step.text.orEmpty().trim()) == true
 
-        val isMade = before.any { made ->
-            made.content.any { it.path == note }
-        }
+        val isMade = PlanPaths.originOf(note, before).maker != null
 
         if (context.task.kept != null) {
             return if (isMade) null else keptElsewhere(step, context)
