@@ -94,6 +94,26 @@ class TikaDocumentReaderTest {
     }
 
     @Test
+    fun `a table keeps its rows whatever its cells hold`() {
+        DocumentFixtures.odtWithTable(File(vault, "Costs.odt"))
+        DocumentFixtures.docxWithTable(File(vault, "Costs.docx"))
+
+        File(vault, "Costs.html").writeText(
+            "<html><body><table><tr><td><h2>Item</h2></td><td>Cost</td></tr></table>" +
+                "<h1>After</h1><table><tr><td><p>One</p><p>two</p></td></tr></table></body></html>"
+        )
+
+        assertEquals(
+            listOf(
+                "Costs\n\n| Item | Cost |\n| --- | --- |\n| Tram pass | 40 euros |\n| Ferry | 3 euros |\n\nThe end.\n",
+                "| Item | Cost |\n| --- | --- |\n| Tram pass | 40 euros |\n\nThe end.\n",
+                "| Item | Cost |\n| --- | --- |\n\n# After\n\n| One two |\n| --- |\n"
+            ),
+            listOf("Costs.odt", "Costs.docx", "Costs.html").map { text(it).text }
+        )
+    }
+
+    @Test
     fun `a document changed on disk is read again`() {
         val file = File(vault, "Notes.txt")
         file.writeText("first\n")
