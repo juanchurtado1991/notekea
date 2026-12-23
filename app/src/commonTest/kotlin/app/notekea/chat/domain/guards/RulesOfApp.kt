@@ -29,7 +29,7 @@ internal object RulesOfApp {
 
     val rules: TurnRules = ChatRules.of(
         ConditionMembers(FakeLlmEngine(), GhostModelJson(), guide)
-    ) { _, _ -> false }
+    )
 
     fun stateOf(
         task: String,

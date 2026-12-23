@@ -576,7 +576,8 @@ the even-numbered ones stay unseen and say whether the tuning holds. What the od
   now shows the whole proposal so far and says to add nothing the task does not ask for; a tag or a property name
   the task does not write is held back once (`ChangeTool`).
 - It asked the person to choose among notes it had not read ("which meeting is about the sidebar?"). Such a
-  question is held back once, the model told which options it has not read (`UnreadChoice`).
+  question was held back once; since 2026-12-23 it is asked, as an answer whose frame leaves nothing open is not
+  offered `ask_user`.
 - It could not see which notes have a property ("the notes with a status"): `list` now gives each note's
   properties' names.
 
