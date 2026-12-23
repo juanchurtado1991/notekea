@@ -38,7 +38,7 @@ internal fun ChatTasks(
 ) {
     val isGoing = entry.isAnswering
 
-    // A line of the memory the task matched stays in sight, with its Forget.
+    // A line of the memory the turn went by stays in sight, with its Forget.
     val (memory, moves) = entry.moves.partition { it.move == MemoryLines.MOVE }
 
     // While the turn works, its last move is the one under way (a web search takes a while): it turns, not ticked.
