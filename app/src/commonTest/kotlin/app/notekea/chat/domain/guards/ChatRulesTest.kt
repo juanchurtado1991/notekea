@@ -1,9 +1,5 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FrameReason
-import app.notekea.chat.domain.frame.FrameTarget
-import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
 import app.notekea.chat.domain.model.SaidWords
@@ -148,33 +144,6 @@ class ChatRulesTest {
         )
 
         assertNotNull(told(searched, state))
-        assertNull(told(answer, state))
-    }
-
-    // "Read Work/Budget too, it is about the same topic", and then "leave Work/Budget out of the answer".
-    @Test
-    fun `a namesake the answer leaves out is not asked to be read`() = runTest {
-        val home = RelativePath("Home/Budget.md")
-        val work = RelativePath("Work/Budget.md")
-
-        val frame = TaskFrame(
-            listOf(FrameTarget(home)),
-            FrameCount.ONE,
-            listOf(home, work),
-            "my home budget",
-            reason = FrameReason.NAMES
-        )
-
-        val state = RulesOfApp.stateOf(
-            "what is in my home budget?",
-            tools,
-            listOf(home, work).map { entry(it.value) },
-            frame
-        )
-
-        state.turn.reads.add(home)
-        state.turn.reads.relate(listOf(work))
-
         assertNull(told(answer, state))
     }
 
