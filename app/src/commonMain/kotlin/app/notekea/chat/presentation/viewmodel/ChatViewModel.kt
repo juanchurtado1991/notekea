@@ -27,6 +27,7 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import kotlin.time.Clock
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * The chat of the vault at [vaultPath]: requests worked on one at a time by the agent's loop ([RunTurnUseCase]), kept
@@ -225,6 +226,10 @@ class ChatViewModel(
                 checkModel()
             }
 
+            is ChatIntent.OnFlushRequest -> {
+                flush(intent.done)
+            }
+
             is ChatIntent.OnNotesChange -> {
                 host.notes = intent.notes
                 reduce { it.copy(folders = NewNotePlace.foldersOf(intent.notes, intent.folders)) }
@@ -269,8 +274,19 @@ class ChatViewModel(
         val entry = state.value.entryOf(id) ?: return
 
         launchLogged(UNEXPECTED_ERROR_MESSAGE) {
-            change(entry)
-            keeping.save()
+            host.changing {
+                change(entry)
+                keeping.save()
+            }
+        }
+    }
+
+    // The changes under way and what the history says of them: the vault closes after both.
+    private fun flush(done: CompletableDeferred<Unit>) {
+        launchLogged(UNEXPECTED_ERROR_MESSAGE) {
+            host.changesEnded()
+            keeping.written()
+            done.complete(Unit)
         }
     }
 

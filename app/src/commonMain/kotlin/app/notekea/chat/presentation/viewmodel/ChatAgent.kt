@@ -111,7 +111,7 @@ internal class ChatAgent(
             if (isKept) {
                 host.state.value
                     .entryOf(id)
-                    ?.let { actions.confirm(it) }
+                    ?.let { host.changing { actions.confirm(it) } }
             }
         }
 
