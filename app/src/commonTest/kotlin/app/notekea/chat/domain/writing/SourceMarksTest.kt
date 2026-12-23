@@ -93,7 +93,7 @@ class SourceMarksTest {
             "Run `get [@1]` or `x[@9]`.\nNSArray *b = @[@1, @2, @3];"
 
         assertEquals(
-            listOf(code, "Run `get [@1]` [[Soup]]", emptyList(), listOf(1)),
+            listOf(code, "Run `get [@1]` [[Soup]]", emptyList<Int>(), listOf(1)),
             listOf(
                 linked(code),
                 linked("Run `get [@1]` [@1]"),
