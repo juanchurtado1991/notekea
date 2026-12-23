@@ -30,14 +30,24 @@ internal object PlanPaths {
         moved?.let { (from, to) -> at.rebased(from, to) } ?: at
     }
 
-    /** The one of [notes], the vault's now, that a step after [before] finds at [path]; null when it holds none. */
+    /**
+     * The one of [notes], the vault's now, that a step after [before] finds at [path]; null when it holds none, or one
+     * the plan takes away before it makes another there.
+     */
     fun noteAt(
         path: RelativePath,
         before: List<ActionStep>,
         notes: Collection<NoteEntry>
     ): NoteEntry? {
-        val there = originOf(path, before).path
-        return notes.firstOrNull { it.file.path == there }
+        val origin = originOf(path, before)
+        val isReplaced = origin.maker != null && isLeft(origin.path, before.take(before.lastIndexOf(origin.maker)))
+        return notes.firstOrNull { it.file.path == origin.path }.takeUnless { isReplaced }
+    }
+
+    // Whether [steps] move what is at [path] elsewhere, or to the trash.
+    private fun isLeft(path: RelativePath, steps: List<ActionStep>): Boolean {
+        val isTrashed = steps.any { step -> step.kind == ActionKind.TRASH && step.entries.any { path.isWithin(it) } }
+        return isTrashed || endOf(path, steps) != path
     }
 
     /** Those of [before] that act on what a step after them finds at [path], wherever it was then. */

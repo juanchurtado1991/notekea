@@ -215,10 +215,15 @@ class ComposeNotesUseCase(
         val read = entry?.let { attachedTexts.of(vaultPath, it, notes) }
 
         val attached = read?.text?.takeIf { read.attached.isNotEmpty() }
-        val studied = attached ?: draftedBy(origin.maker).takeIf { entry == null }
+        val drafted = draftedBy(origin.maker).takeIf { entry == null }
+
+        // Made with no text of its own yet (from a template): what the vault has at its path is another note.
+        val isUnwritten =
+            entry == null && origin.maker != null && drafted == null
+        if (isUnwritten) return problem(ActionProblem.UnknownNote(note.nameWithoutExtension))
 
         return maker
-            .cardsFor(vaultPath = vaultPath, note = origin.path, studied = studied)
+            .cardsFor(vaultPath = vaultPath, note = origin.path, studied = attached ?: drafted)
             .map { step.copy(text = it) }
     }
 

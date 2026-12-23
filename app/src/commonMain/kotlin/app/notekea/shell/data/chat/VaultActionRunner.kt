@@ -122,7 +122,7 @@ class VaultActionRunner(
         val links = LinkResolver(notes.map { it.file.path })
 
         try {
-            TrashLast.ordered(RewritesFirst.ordered(steps)).forEach { step ->
+            TrashLast.ordered(RewritesFirst.ordered(steps, notes)).forEach { step ->
                 currentCoroutineContext().ensureActive()
 
                 val done = withContext(NonCancellable) {
