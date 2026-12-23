@@ -77,11 +77,14 @@ internal class ChatChangeReporter(
         vaultPath: String,
         transform: (Bookmarks) -> Bookmarks
     ): Bookmarks {
-        val before = bookmarkStore.read(vaultPath)
-        val after = transform(before)
+        var before = Bookmarks()
+
+        val after = bookmarkStore.update(vaultPath) { saved ->
+            before = saved
+            transform(saved)
+        }
 
         if (after != before) {
-            bookmarkStore.write(vaultPath, after)
             changes.report(ChatVaultChange.BookmarksChanged(vaultPath))
         }
 

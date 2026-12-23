@@ -4,6 +4,10 @@ import app.notekea.core.data.PropertiesFileSettingsFactory
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.Bookmarks
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.io.path.createTempDirectory
@@ -41,13 +45,32 @@ class BookmarksOnDiskTest {
             ).map { RelativePath(it) }
         )
 
-        store().write(VAULT, bookmarks)
+        store().update(VAULT) { bookmarks }
 
         assertEquals(
             bookmarks to listOf("settings.properties"),
             store().read(vaultPath = VAULT) to
                 appData.listDirectoryEntries().map { it.fileName.toString() }
         )
+    }
+
+    // The tree and the chat change the bookmarks each on its own: one read before the other wrote dropped its change.
+    @Test
+    fun `changes made at the same time from several threads are all kept`() = runBlocking {
+        val store = SettingsBookmarkStore(
+            PropertiesFileSettingsFactory(appData.toString()).create(),
+            FakeAppDispatchers(Dispatchers.Default)
+        )
+
+        val notes = List(size = 200) { RelativePath("Note $it.md") }
+
+        coroutineScope {
+            notes.forEach { note ->
+                launch(Dispatchers.Default) { store.update(VAULT) { it.toggled(note) } }
+            }
+        }
+
+        assertEquals(notes.toSet(), store.read(VAULT).paths.toSet())
     }
 
     /** A store over the settings file as a new run of the app opens it. */

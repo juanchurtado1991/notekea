@@ -4,11 +4,9 @@ import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.Bookmarks
 import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeState
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
- * The vault's bookmarks, saved one change at a time; a change is applied to the saved list, never to the copy shown,
+ * The vault's bookmarks; a change is applied to the saved list, never to the copy shown,
  * since the chat writes bookmarks too.
  */
 internal class TreeBookmarks(
@@ -16,7 +14,6 @@ internal class TreeBookmarks(
     private val vaultPath: String,
     private val bookmarkStore: BookmarkStore
 ) {
-    private val saving = Mutex()
     private var pending = 0
 
     suspend fun load() {
@@ -53,34 +50,20 @@ internal class TreeBookmarks(
     }
 
     /**
-     * Changes the bookmarks: shown at once, then made to the saved ones and saved, one save at a
-     * time; the list shown becomes the saved one when no other change waits.
+     * Changes the bookmarks: shown at once, then made to the saved ones and saved; the list shown becomes the saved one when no other change waits.
      */
     fun change(transform: (Bookmarks) -> Bookmarks) {
         host.reduce { it.copy(bookmarks = transform(it.bookmarks)) }
         pending++
 
         host.launch {
-            val changed = saving.withLock {
-                try {
-                    saved(transform)
-                } finally {
-                    pending--
-                }
+            val changed = try {
+                bookmarkStore.update(vaultPath, transform)
+            } finally {
+                pending--
             }
 
             if (pending == 0) host.reduce { it.copy(bookmarks = changed) }
         }
-    }
-
-    private suspend fun saved(transform: (Bookmarks) -> Bookmarks): Bookmarks {
-        val stored = bookmarkStore.read(vaultPath)
-        val changed = transform(stored)
-
-        if (changed != stored) {
-            bookmarkStore.write(vaultPath, changed)
-        }
-
-        return changed
     }
 }
