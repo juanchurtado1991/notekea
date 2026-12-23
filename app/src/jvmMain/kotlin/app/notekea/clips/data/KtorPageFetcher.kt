@@ -4,6 +4,7 @@ import app.notekea.clips.domain.FetchedPage
 import app.notekea.clips.domain.PageFetcher
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.platform.domain.LinkAddress
 import app.notekea.core.web.domain.PageProblem
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -20,9 +21,10 @@ import io.ktor.http.charset
 import io.ktor.http.contentLength
 import io.ktor.http.contentType
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.net.InetAddress
 import java.net.SocketTimeoutException
-import java.net.URI
 import java.net.UnknownHostException
 
 /**
@@ -37,17 +39,20 @@ class KtorPageFetcher(
     override suspend fun fetch(url: String): Outcome<FetchedPage, PageProblem> = withContext(dispatchers.io) {
         var current = url
 
-        repeat(MAX_REDIRECTS) {
-            checked(current)?.let {
+        repeat(1 + MAX_REDIRECTS) {
+            val address = LinkAddress.encoded(current.trim()).toHttpUrlOrNull()
+                ?: return@withContext Outcome.Failure(PageProblem.BAD_ADDRESS)
+
+            refusalOf(address)?.let {
                 return@withContext Outcome.Failure(it)
             }
 
             // Streamed, not `get`: a `get` holds the whole body in memory before the cap could be checked.
             val step = try {
                 client
-                    .prepareGet(urlString = current) {
+                    .prepareGet(urlString = address.toString()) {
                         header(HttpHeaders.UserAgent, USER_AGENT)
-                    }.execute { stepOf(it, current) }
+                    }.execute { stepOf(it, current, address) }
             } catch (exception: Exception) {
                 if (exception is kotlinx.coroutines.CancellationException) throw exception
                 return@withContext Outcome.Failure(errorOf(exception))
@@ -62,7 +67,7 @@ class KtorPageFetcher(
         Outcome.Failure(PageProblem.REFUSED)
     }
 
-    private suspend fun stepOf(response: HttpResponse, url: String): Step {
+    private suspend fun stepOf(response: HttpResponse, url: String, address: HttpUrl): Step {
         val status = response.status.value
         val refused = Step.Done(Outcome.Failure(PageProblem.REFUSED))
 
@@ -71,14 +76,8 @@ class KtorPageFetcher(
         }
 
         if (location != null) {
-            // A Location no address can be made of ("/docs/my page") is a page that cannot be read.
-            val next = try {
-                URI(url).resolve(location).toString()
-            } catch (_: IllegalArgumentException) {
-                return refused
-            }
-
-            return Step.Redirect(next)
+            val next = address.resolve(LinkAddress.encoded(location)) ?: return refused
+            return Step.Redirect(next.toString())
         }
 
         if (status !in OK) return refused
@@ -113,15 +112,10 @@ class KtorPageFetcher(
         return type.match(ContentType.Text.Any) || (isApplication && format in TEXT_FORMATS)
     }
 
-    // An address Notekea may fetch: http or https to a host on the internet.
-    private fun checked(url: String): PageProblem? {
-        val uri = runCatching { URI(url) }.getOrNull() ?: return PageProblem.BAD_ADDRESS
-        val scheme = uri.scheme?.lowercase()
-        val host = uri.host ?: return PageProblem.BAD_ADDRESS
-        if (scheme != HTTP && scheme != HTTPS) return PageProblem.BAD_ADDRESS
-
+    // Why [address], http or https, may not be fetched: its host is not on the internet.
+    private fun refusalOf(address: HttpUrl): PageProblem? {
         val addresses = try {
-            InetAddress.getAllByName(host).toList()
+            InetAddress.getAllByName(address.host).toList()
         } catch (_: UnknownHostException) {
             return PageProblem.OFFLINE
         }
@@ -174,8 +168,6 @@ class KtorPageFetcher(
             }
         }
 
-        private const val HTTP = "http"
-        private const val HTTPS = "https"
         private const val NUL = '\u0000'
 
         // `application/xhtml+xml` is XML, `application/ld+json` JSON.
