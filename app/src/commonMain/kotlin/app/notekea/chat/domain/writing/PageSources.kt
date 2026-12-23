@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.language.NoteHeadings
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownCode
 
 /**
  * A note written from web pages lists, by code, the pages it does not link, as the model names them as bare sites or
@@ -39,7 +40,7 @@ internal object PageSources {
     // Whether the text ends with a list of its sources, whatever its heading says in whatever language: under its last
     // heading, a list each of whose items links a page or names a site ("- Rome2rio.com").
     private fun isSourcesLast(text: String): Boolean {
-        val all = text.lines()
+        val all = MarkdownCode.linesOutsideFences(text)
         val heading = all.indexOfLast { LineMarks.of(it).isSectionHeading }
         if (heading < 0) return false
 

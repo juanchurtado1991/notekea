@@ -12,7 +12,9 @@ import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
@@ -370,19 +372,21 @@ class ComposeNotesUseCase(
 
     /**
      * [text] as a note: its own title only (models add their own or stray `# A # B` lines), and links only to notes
-     * that exist or are written with it ([known]); others read as plain words.
+     * that exist or are written with it ([known]); others read as plain words. Its code stays as written.
      */
     private fun cleaned(text: String, known: Set<String>): String {
         val lines = text.lines()
-        val body = lines.drop(n = 1).filterNot(::isTitle)
+        val fences = FenceTracker()
+        val body = lines.drop(n = 1).filterNot { !fences.read(it) && isTitle(it) }
         val joined = (listOf(lines.first()) + body).joinToString("\n")
+        val code = MarkdownCode.rangesOf(joined)
 
         return MarkdownPatterns.WIKI_LINK.replace(joined) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
             val note = MarkdownPatterns.noteOfTarget(target)
             val isKnown = nameKeyOf(note.substringAfterLast(delimiter = '/')) in known
 
-            if (isKnown) {
+            if (isKnown || MarkdownCode.isWithin(link.range, code)) {
                 link.value
             } else {
                 link.groupValues[MarkdownPatterns.LABEL_GROUP].ifEmpty { target }
