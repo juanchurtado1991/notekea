@@ -84,6 +84,26 @@ class SumsCheckedTest {
         )
     }
 
+    // "2 horas 15 + 45 = 3 horas" was corrected into 60 horas: only h, hr and hrs were known as units.
+    @Test
+    fun `a quantity of two units keeps its sum, whatever the language`() {
+        val right = listOf(
+            "Son 2 horas 15 + 45 = 3 horas.",
+            "2 hours and 15 + 45 = 3 hours",
+            "1 Stunde 30 + 45 = 2 Stunden 15",
+            "2 часа 15 + 45 = 3 часа",
+            "2 Stunden 15 + 45 = 180 Minuten",
+            "90 + 30 = 2 Stunden",
+            "45 + 30 = 1 hora y 15",
+            "1 Stunde 15 (45 + 30)"
+        )
+
+        assertEquals(
+            right + "In 2 Räumen 12 + 5 = 17 Stühle" + "4500 + 300 = 4800 Euro",
+            (right + "In 2 Räumen 12 + 5 = 18 Stühle" + "4500 + 300 = 5000 Euro").map { SumsChecked.corrected(it) }
+        )
+    }
+
     @Test
     fun `a sum beside another figure of its sentence is done again`() {
         assertEquals(
