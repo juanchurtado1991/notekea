@@ -81,6 +81,8 @@ object Countries {
             ) { Regex.escape(it) }
     )
 
+    // Two languages only, kept until a request's reading tells its country by its ISO code: a place not read here asks
+    // the person for the country, and nothing is taken for one.
     private val SAID_IN = Regex("(?<![a-z])(?:en|in|desde|from) (?:(?:the|el|la) )?$")
 
     // An address said where one lives, ended by a comma: "in Amman, ", "near Webster City, Hamilton County, ".
