@@ -16,9 +16,7 @@ object ChartName {
 
         return when {
             !validateFileName(name) -> NotesError.InvalidName
-
             charts.any { nameKeyOf(it.name) == nameKeyOf(fileName) } -> NotesError.NameTaken(name)
-
             else -> null
         }
     }

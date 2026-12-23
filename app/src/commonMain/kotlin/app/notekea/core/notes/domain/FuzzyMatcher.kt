@@ -1,6 +1,6 @@
 package app.notekea.core.notes.domain
 
-import app.notekea.core.platform.ComposedText
+import app.notekea.core.platform.ComposedPlaces
 
 /**
  * The search's letters must appear in order, not necessarily together (`pfag` matches "Pasta e fagioli"), ignoring
@@ -10,7 +10,7 @@ class FuzzyMatcher {
     fun match(query: String, text: String): FuzzyMatch? {
         val pattern = TextFolder.fold(text = query).filterNot { it.isWhitespace() }
         if (pattern.isEmpty()) return FuzzyMatch.EVERYTHING
-        val composed = ComposedText(text)
+        val composed = ComposedPlaces(text)
         val target = TextFolder.foldInPlace(composed.text)
         if (!isSubsequence(pattern, target)) return null
         val match = bestMatch(pattern, target, composed.text)

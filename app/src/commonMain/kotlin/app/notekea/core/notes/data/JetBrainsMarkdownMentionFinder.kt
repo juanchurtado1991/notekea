@@ -4,7 +4,7 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.mentions.MentionFinder
-import app.notekea.core.platform.ComposedText
+import app.notekea.core.platform.ComposedPlaces
 import app.notekea.core.platform.composed
 
 /**
@@ -15,7 +15,7 @@ class JetBrainsMarkdownMentionFinder : MentionFinder {
     private val codeRanges = MarkdownCodeRanges()
 
     override fun find(markdown: String, names: List<String>): List<IntRange> {
-        val composed = ComposedText(markdown)
+        val composed = ComposedPlaces(markdown)
         return placesIn(composed.text, names.map { it.composed() }).map { composed.placeOf(it) }
     }
 

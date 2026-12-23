@@ -6,7 +6,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.platform.ComposedText
+import app.notekea.core.platform.ComposedPlaces
 import app.notekea.core.platform.composed
 
 /**
@@ -109,7 +109,7 @@ internal object TurnSources {
 
     /** Where [answer] first names the note [name] as a whole word: "Art" is not named by "start". */
     fun namedAt(answer: String, name: String): Int? {
-        val composed = ComposedText(answer)
+        val composed = ComposedPlaces(answer)
         val named = WholeWord.of(name.composed(), true).find(composed.text) ?: return null
         return composed.placeOf(named.range).first
     }
