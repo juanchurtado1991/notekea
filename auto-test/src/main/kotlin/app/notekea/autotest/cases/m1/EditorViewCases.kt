@@ -16,6 +16,9 @@ private const val RAW_BOLD = "Some **bold**"
 
 // A drawn task has the room of its box, but not the dash it is written with.
 private const val DRAWN_TASK = "[ ] A task to do"
+private const val APP_LINK = "zotero://select/library"
+private const val APP_LINK_WORDS = "reference library"
+private const val LINK_QUESTION = "Open this link in another app?"
 private const val OPEN_READ_MODE =
     "1. En Notekea, abre la Playground Vault (mira DATOS DE PRUEBA arriba).\n2. Abre la nota Editor › Read mode."
 
@@ -25,6 +28,7 @@ fun SuiteBuilder.editorViewCases() {
     findInNote()
     sourceAndBack()
     noteLinks()
+    linksOfOtherApps()
     readingLook()
     createdKept()
 }
@@ -131,6 +135,38 @@ private fun SuiteBuilder.noteLinks() {
             }
         ) {
             throw CaseFailure("expected no link inside code")
+        }
+    }
+}
+
+private fun SuiteBuilder.linksOfOtherApps() {
+    automated("1.5-17", "A link of another app asks first, and one to a file of the computer is refused") {
+        openPlaygroundNote(LINKS_OUT, LINKS_OUT_SHOWN)
+        cursorToNoteStart()
+
+        clickWords(APP_LINK_WORDS)
+        expectText(LINK_QUESTION)
+        expectText(APP_LINK, true)
+        click("Cancel")
+        expectNoText(LINK_QUESTION)
+
+        if (notekea().linkOpener.opened.isNotEmpty()) {
+            throw CaseFailure("expected Cancel to open nothing, it opened the link")
+        }
+
+        clickWords(APP_LINK_WORDS)
+        expectText(LINK_QUESTION)
+        click("Open")
+
+        waitFor("expected Open to open $APP_LINK, it did not") {
+            notekea().linkOpener.opened == listOf(APP_LINK)
+        }
+
+        clickWords("the computer's file")
+        expectText("Notekea does not open links to files or programs on this computer.", true)
+
+        if (notekea().linkOpener.opened.size > 1) {
+            throw CaseFailure("expected the link to a file refused, it was opened")
         }
     }
 }

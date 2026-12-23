@@ -119,6 +119,8 @@ switch ($Command) {
         # Embeds (1.15): a note embedding a chain of notes, two notes in a circle, itself, sections, blocks and a missing
         # note.
         Copy-Item -Recurse (Join-Path $SmokeRoot "notes\embeds") (Join-Path $Editor "Embeds")
+        # Links out (1.5-17, 1.8-15): a link of another app, one to a file of the computer, and a script embedded in a note.
+        Copy-Item -Recurse (Join-Path $SmokeRoot "notes\links-out") (Join-Path $Editor "Links out")
         # Daily notes (1.10): a vault with Obsidian's Daily notes settings, a template and two earlier days.
         Copy-Item -Recurse (Join-Path $SmokeRoot "daily") (Join-Path $Scratch "Daily Vault")
         # Templates (1.12): a vault whose Obsidian settings put templates in Snippets, with notes to insert them in.
