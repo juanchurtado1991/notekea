@@ -103,6 +103,29 @@ class TaskFramerTest {
         )
     }
 
+    // "Home" of the answer before settled the budget of a message that asks for another.
+    @Test
+    fun `a message that goes on names its note itself, whatever the one before it named`() = runTest {
+        val home = home.copy(isTalkedAbout = true)
+        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "Home/Budget")
+
+        suspend fun framed(message: String, words: String, which: String) = frameOf(
+            asked.goingOn(message).text,
+            listOf(home, work),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"$words","which":"$which","thing":"note"}"""),
+            false
+        )
+
+        assertEquals(
+            listOf(work.path, listOf(home.path, work.path), home.path),
+            listOf(
+                framed("and of the work budget?", "the work budget", "")?.meant,
+                framed("and of the other budget?", "budget", "the other")?.openNotes,
+                framed("and without the rent?", "the budget", "")?.meant
+            )
+        )
+    }
+
     // Dev, 2026-11-25: "when does Marco go on sabbatical?" was asked between his meeting and his note.
     @Test
     fun `notes of other kinds that share a word are no open set, and the model picks among them`() = runTest {
