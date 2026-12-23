@@ -95,6 +95,27 @@ class LateTasksTest {
         )
     }
 
+    @Test
+    fun `a range of days with no year is the one to come`() = runTest {
+        runner.found = FoundNotes(
+            isTasks = true,
+            rows = listOf(
+                row("write the announcement", LATE),
+                row("renew the passport", NEXT)
+            )
+        )
+
+        val february = saidOf("February 1", "February 28", "what is due in February?", "in February")
+        val untilFebruary = saidOf("October 1", "February 28", "what is due by February?", "by February")
+
+        assertEquals(
+            listOf(listOf(false, true), listOf(true, true)),
+            listOf(february, untilFebruary).map { said ->
+                listOf("write the announcement" in said, "renew the passport" in said)
+            }
+        )
+    }
+
     // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
         val said = saidOf(from, "2027-12-31")

@@ -350,15 +350,16 @@ internal class TurnEnd(
     ): AgentStep {
         val grounded = GroundedSteps.of(
             AgentProposal(
-                // A note from a template dated once every change is known: the day read may be a task's.
+                // A note from a template dated once every change and its due day are known: the day read may be a
+                // task's.
                 AnswerCited.of(
-                    UnaskedDue.of(
-                        TemplateNote.dated(
+                    TemplateNote.dated(
+                        UnaskedDue.of(
                             state.turn.work.changes,
-                            state.turn
+                            timeOf(state),
+                            state.turn.today
                         ),
-                        timeOf(state),
-                        state.turn.today
+                        state.turn
                     ),
                     state.turn.lastAnswer,
                     state.turn.web.pagesRead,

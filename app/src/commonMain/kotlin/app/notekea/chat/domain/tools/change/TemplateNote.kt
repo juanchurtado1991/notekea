@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.core.notes.domain.RelativePath
 
 // "A meeting note for my call with Marta, use the template" is made from the template, not written from it and
@@ -88,6 +89,8 @@ internal object TemplateNote {
      * when it is not today and no task's due date.
      */
     fun dated(changes: List<PlannedStep>, context: ToolContext): List<PlannedStep> {
+        val today = context.today ?: return changes
+
         val due = changes
             .mapNotNull { step ->
                 step[ActionField.DUE]
@@ -97,11 +100,11 @@ internal object TemplateNote {
             .work
             .days
             .filterKeys { ChangeMisuse.isWritten(it, context.task.words) }
-            .values
+            .map { (phrase, day) -> YearlessDay.ahead(day, phrase, today) }
             .distinct()
             .singleOrNull()
             ?.takeIf {
-                it != context.today && it.iso !in due
+                it != today && it.iso !in due
             }
             ?: return changes
 

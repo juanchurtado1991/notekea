@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.core.domain.time.CalendarDate
 
 /** The day a phrase of the request names, counted by the app rather than guessed by the model. */
 class DateTool : ChatTool {
@@ -37,12 +38,21 @@ class DateTool : ChatTool {
         return if (date == null) {
             ToolResult("date \"$phrase\": I cannot tell which day that is. Today is $now.")
         } else {
-            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}. Today is $now.")
+            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}.${closerOf(date, phrase, today)} Today is $now.")
         }
+    }
+
+    // "January 15" said in December may be the last one or the one to come: both are told.
+    private fun closerOf(date: CalendarDate, phrase: String, today: CalendarDate): String {
+        val closer = YearlessDay.closerOf(date, phrase, today) ?: return ""
+        val which = if (closer > today) NEXT_ONE else LAST_ONE
+        return " $which ${DatePhrases.written(closer)}."
     }
 
     companion object {
         const val NAME = "date"
         const val PHRASE = "phrase"
+        private const val NEXT_ONE = "The next one is"
+        private const val LAST_ONE = "The last one was"
     }
 }

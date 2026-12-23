@@ -39,9 +39,8 @@ class DaysTool : ChatTool {
         val from = call.text(FROM)
         val to = call.text(TO)
 
-        val start = DatePhrases.of(from, today)
-
-        val end = DatePhrases.of(to, today)
+        val end = YearlessDay.aheadOf(to, today)
+        val start = YearlessDay.startOf(from, end ?: today, today)
 
         if (start == null || end == null) {
             val unread = listOfNotNull(
@@ -58,13 +57,32 @@ class DaysTool : ChatTool {
         // The answer is written from this alone: it says which day today is, or "days until the ledger cutover" is
         // answered "the notes do not hold today's date"; and when a day of an earlier year next comes round, or a
         // birthday written with its year of birth is counted from that year.
-        val next = listOf(start, end)
-            .filter { it.year < today.year }
-            .joinToString("") { roundOf(it, today) }
+        val others = listOf(start to from, end to to).joinToString("") { (day, phrase) ->
+            otherOf(day, phrase, today)
+        }
 
-        val said = "Today is ${DatePhrases.written(today)}.$next"
+        val said = "Today is ${DatePhrases.written(today)}.$others"
 
         return ToolResult("days: $days days from $shown. $said")
+    }
+
+    // The same day of another year, when [phrase] may mean it: when a past one comes round, or the last one of a day to
+    // come read in a year not this one, or closer to today.
+    private fun otherOf(day: CalendarDate, phrase: String, today: CalendarDate): String {
+        val isYearless = YearlessDay.isYearless(day, phrase)
+        val isRound = day.year < today.year || (isYearless && day < today)
+        val isLast = isYearless && (day.year > today.year || YearlessDay.closerOf(day, phrase, today) != null)
+
+        return when {
+            isRound -> roundOf(day, today)
+            isLast -> lastOf(day, today)
+            else -> ""
+        }
+    }
+
+    private fun lastOf(date: CalendarDate, today: CalendarDate): String {
+        val last = date.plusMonths(-CalendarDate.MONTHS.toLong())
+        return " The last one, ${last.iso}, was ${today.epochDay - last.epochDay} days ago."
     }
 
     // When [date] next comes round from [today]: its month and day this year, or the next. A 29 February falls on 1
