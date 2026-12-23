@@ -61,6 +61,29 @@ class ChartNamedTest {
         )
     }
 
+    // The first of the two was named, and drawn again over whichever the person meant.
+    @Test
+    fun `a name two charts share is asked about, and its path is the chart it names`() = runTest {
+        val context = ToolContext(
+            VAULT,
+            listOf("Home/Plan.canvas", "Work/Plan.canvas").map { entry(it) },
+            TurnTask("add a step to the Plan chart"),
+            null
+        )
+
+        val told = listOf("Plan", "Work/Plan").map {
+            replyOf(ChangeTools.append, context, mapOf("note" to it, "text" to "Serve"))
+        }
+
+        assertEquals(
+            listOf(true, true),
+            listOf(
+                "2 charts are named \"Plan\": Home/Plan.canvas, Work/Plan.canvas. Ask the person" in told.first(),
+                "title \"Plan\" and folder \"Work\"" in told.last()
+            )
+        )
+    }
+
     private suspend fun runOf(tool: ChangeTool, arguments: Map<String, String>): String {
         val context = ToolContext(
             VAULT,

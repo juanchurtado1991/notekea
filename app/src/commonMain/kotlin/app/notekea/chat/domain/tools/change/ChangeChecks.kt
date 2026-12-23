@@ -104,13 +104,21 @@ internal object ChangeChecks {
 
         val name = nameKeyOf(ChartFile.withoutExtension(named.trim()))
 
-        val chart = (context.notes.map { it.file.path } + context.charts)
+        val charts = (context.notes.map { it.file.path } + context.charts)
             .filter { it.isChart }
-            .firstOrNull {
-                name == nameKeyOf(ChartFile.withoutExtension(it.value)) ||
-                    name == nameKeyOf(ChartFile.nameOf(it))
+            .distinct()
+
+        val sameName = charts.filter { nameKeyOf(ChartFile.nameOf(it)) == name }
+
+        val chart = charts.firstOrNull { nameKeyOf(ChartFile.withoutExtension(it.value)) == name }
+            ?: sameName.singleOrNull()
+
+        if (chart == null) {
+            return sameName.takeIf { it.isNotEmpty() }?.let { shared ->
+                "${shared.size} charts are named \"$named\": ${shared.joinToString { it.value }}. Ask the person " +
+                    "which one with ask_user, unless the task says it. No note is changed."
             }
-            ?: return null
+        }
 
         val folder = chart
             .parent
