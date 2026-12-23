@@ -95,7 +95,8 @@ class LoopTools(
                     changes.makeChart,
                     MemoryTool.remember,
                     ask,
-                    propose
+                    propose,
+                    answer
                 ),
                 WorkKind.ORGANIZE to linking + organizing(
                     ask,

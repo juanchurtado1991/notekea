@@ -528,7 +528,8 @@ fixed in general, not for its task:
 - The model made the same call again and again: a call made again is told, and its tool is withdrawn for the next
   call; three repeats and only changing or ending tools are left. A change asked again is told it is already in
   the proposal.
-- It proposed with nothing added, or asked what to put in a note: told once, and asked again.
+- It proposed with nothing added: one end is offered at a time, a proposal once a change is added and an answer
+  before (`OfferedTools`), so writing has `answer` too.
 - It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only
   answers is not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`), and a
   change's question between notes is held back once when the task already says which (`NeedlessEnd`).
