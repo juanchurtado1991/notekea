@@ -43,7 +43,7 @@ class MemoryTool private constructor(
         if (kind == ActionKind.FORGET) {
             if (line.isEmpty()) return notAdded("a line to forget cannot be empty")
             val held = heldOf(line, context.remembered)
-            return held.singleOrNull()?.let { added(listOf(it), null, context) } ?: unheld(line, held, context)
+            return held.singleOrNull()?.let { added(listOf(it), context, null) } ?: unheld(line, held, context)
         }
 
         // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
@@ -64,7 +64,7 @@ class MemoryTool private constructor(
             )
         }
 
-        if (judged.isNotEmpty()) return added(fresh, MemorySection.SOURCES, context)
+        if (judged.isNotEmpty()) return added(fresh, context, MemorySection.SOURCES)
 
         val problem = if (SiteLine.isJudging(line)) UNJUDGED else MemoryCheck.problemOf(line, context)
 
@@ -73,7 +73,7 @@ class MemoryTool private constructor(
         val section = SECTIONS[call.text(SECTION).trim().lowercase()]
             ?: return notAdded("its section is one of ${SECTIONS.keys.joinToString()}")
 
-        return added(fresh, section, context)
+        return added(fresh, context, section)
     }
 
     // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
@@ -97,7 +97,7 @@ class MemoryTool private constructor(
 
     private fun notAdded(problem: String) = ToolResult("$name: not added, $problem.")
 
-    private fun added(lines: List<String>, section: MemorySection?, context: ToolContext): ToolResult {
+    private fun added(lines: List<String>, context: ToolContext, section: MemorySection?): ToolResult {
         lines.forEach { line ->
             context.work.change(
                 PlannedStep(
