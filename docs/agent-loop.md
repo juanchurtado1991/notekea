@@ -971,8 +971,8 @@ was dropped stays dropped, and the kept-aside parts sit before the newer results
   only what the turn found while it runs, and is forgotten when the turn ends. Bound on the desktop
   (`jvmChatModule`); without it the loop drops what does not fit, as before.
 - **Ranked by:** BM25 against the task's words, any of them, a word of more than six letters by its start
-  ("memorizar" also matches "memorizing"). A part ranked under a fifth of the best one is left out: it shares with
-  the task only words most parts have, whatever the language.
+  ("memorizar" also matches "memorizing"). A part ranked under a fifth of the best one asked for is left out: it
+  shares with the task only words most parts have, whatever the language. What is still shown is not compared.
 - **Not changed:** what the model is told it found, word for word; the old agent's budget.
 
 ### Shown less on purpose
