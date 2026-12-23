@@ -8,7 +8,8 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterMerge
 
 /**
  * The filled template replaces the selection, or the whole body when the note is empty; the cursor ends after it. Its
- * frontmatter merges into the note's, or comes with the note's own line breaks when the note has none.
+ * body goes in with `\n` breaks, as a [NoteDocument]'s are; its frontmatter merges into the note's, or comes with the
+ * note's own line breaks when the note has none.
  */
 class TemplateInsertion {
     private val frontmatterMerge = FrontmatterMerge()
@@ -39,7 +40,8 @@ class TemplateInsertion {
             ).coerceIn(start, note.body.length)
         }
 
-        val cursor = start + template.body.length
+        val inserted = withUnixBreaks(template.body)
+        val cursor = start + inserted.length
 
         val merged = frontmatterMerge.merge(
             note.header,
@@ -60,7 +62,7 @@ class TemplateInsertion {
             TextEdit(
                 start,
                 end,
-                template.body,
+                inserted,
                 cursor,
                 cursor
             )
@@ -68,10 +70,7 @@ class TemplateInsertion {
     }
 
     private fun withLineBreaksOf(note: NoteDocument, header: String): String {
-        val unix = header.replace(
-            StringPatterns.WINDOWS_NEW_LINE,
-            StringPatterns.NEW_LINE
-        )
+        val unix = withUnixBreaks(header)
 
         return if (note.usesCrLf) {
             unix.replace(
@@ -82,6 +81,11 @@ class TemplateInsertion {
             unix
         }
     }
+
+    private fun withUnixBreaks(text: String): String = text.replace(
+        StringPatterns.WINDOWS_NEW_LINE,
+        StringPatterns.NEW_LINE
+    )
 
     data class Result(
         val header: String,
