@@ -32,8 +32,9 @@ internal object WebChecks {
             state.turn.notes.map { it.file.path }
         ) ?: return null
 
+        // With no reading of what it looks for, it is not sent.
         val contact = state.turn.wordsFor(WordsQuestions.CONTACT, query)
-        if (contact.isNullOrEmpty()) return null
+        if (contact?.isEmpty() == true) return null
 
         val note = named.bare()
 
@@ -55,11 +56,9 @@ internal object WebChecks {
             .ifEmpty {
                 return null
             }.let { named ->
-                val own = folded(
-                    state.turn.wordsFor(WordsQuestions.OWN_SEARCHED).orEmpty()
-                )
-
-                named.filter { isNamedIn(own, it) }
+                // With no reading of what is searched, the note named is it, and the search is not sent.
+                val own = state.turn.wordsFor(WordsQuestions.OWN_SEARCHED) ?: return@let named
+                named.filter { isNamedIn(folded(own), it) }
             }
 
         if (owned.isEmpty()) return null
