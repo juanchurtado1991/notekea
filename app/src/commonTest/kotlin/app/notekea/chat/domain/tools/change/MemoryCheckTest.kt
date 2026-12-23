@@ -82,6 +82,21 @@ class MemoryCheckTest {
         )
     }
 
+    // The words the person did not say passed when a list of Spanish and English had them, and in no other language.
+    @Test
+    fun `a line that adds words to the person's is refused alike in every language`() = runTest {
+        val refusal = "remember only what the person said, in their own words"
+
+        assertEquals(
+            listOf(refusal, refusal, null),
+            listOf(
+                problemOf("recipes go into the folder `Cocina/`", "remember my recipes are in Cocina"),
+                problemOf("Rezepte kommen in die Mappe `Cocina/`", "merk dir, meine Rezepte sind in Cocina"),
+                problemOf("meine Rezepte sind in `Cocina/`", "merk dir, meine Rezepte sind in Cocina")
+            )
+        )
+    }
+
     @Test
     fun `a card's number, a long line or a missing note is refused`() = runTest {
         val refused = listOf(
