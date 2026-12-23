@@ -6,6 +6,8 @@ import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Config
 import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.storage.file.FileBasedConfig
+import org.eclipse.jgit.storage.file.UserConfigFile
+import org.eclipse.jgit.treewalk.TreeWalk
 import org.eclipse.jgit.util.FS
 import org.eclipse.jgit.util.SystemReader
 import java.io.File
@@ -18,13 +20,15 @@ import kotlin.test.assertEquals
 class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
     private val computer = SystemReader.getInstance()
     private val settings = File(root, "gitconfig")
+    private val otherSettings = File(root, "config/git/config")
     private val system = File(root, "system-gitconfig")
 
     @BeforeTest
     fun setUp() {
         SystemReader.setInstance(
             object : SystemReader.Delegate(computer) {
-                override fun openUserConfig(parent: Config?, fs: FS?) = FileBasedConfig(parent, settings, fs)
+                override fun openUserConfig(parent: Config?, fs: FS) =
+                    UserConfigFile(parent, settings, otherSettings, fs)
 
                 override fun openSystemConfig(parent: Config?, fs: FS?) = FileBasedConfig(parent, system, fs)
             }
@@ -94,6 +98,44 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         )
     }
 
+    @Test
+    fun `the settings kept in the folder of settings count, alone and beside the ones at home`() {
+        val ignored = File(root, "ignored").apply { writeText("*.draft\n") }
+
+        root.write(
+            "config/git/config",
+            """
+            [core]
+                excludesFile = ${ignored.invariantSeparatorsPath}
+            [user]
+                name = Ana
+                email = ana@example.com
+            [url "$url"]
+                insteadOf = notes:
+            """.trimIndent()
+        )
+
+        laptop.write("Plan.md", "first\n")
+        laptop.write("Plan.draft", "not yet\n")
+        val alone = runBlocking { git.connect(laptop.path, "notes:", null) }
+
+        settings.writeText("[user]\n\tname = Ana at work\n")
+        desktop.write("Ideas.draft", "not yet\n")
+        val beside = runBlocking { git.connect(desktop.path, "notes:", null) }
+        laptop.write("Plan.md", "second\n")
+        runBlocking { synced(laptop) }
+
+        assertEquals(
+            listOf(Outcome.Success(Unit), Outcome.Success(Unit)),
+            listOf(alone, beside)
+        )
+
+        assertEquals(
+            listOf("Ana at work <ana@example.com>: Plan.md", "Ana <ana@example.com>: Plan.md"),
+            sharedBy()
+        )
+    }
+
     // The vault's own repository can ask it too, and JGit throws in the middle of the rebase.
     @Test
     fun `a rebase that fails leaves the vault as it was, not half way`() = runBlocking {
@@ -127,6 +169,18 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         laptop.write("Ideas.md", "laptop\n")
         desktop.write("Ideas.md", "desktop, again\n")
         return connected + rebased + listOf(laptop, desktop).flatMap { synced(it) }
+    }
+
+    // Each commit of the remote, the last one first: who made it and the files it holds.
+    private fun sharedBy(): List<String> = Git.open(remote).use { git ->
+        git.log().all().call().map { commit ->
+            val files = TreeWalk(git.repository).use { walk ->
+                walk.addTree(commit.tree)
+                generateSequence { walk.takeIf { it.next() }?.pathString }.toList()
+            }
+
+            "${commit.authorIdent.name} <${commit.authorIdent.emailAddress}>: ${files.joinToString()}"
+        }
     }
 
     private suspend fun synced(vault: File) = listOf(

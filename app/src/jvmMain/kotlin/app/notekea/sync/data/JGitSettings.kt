@@ -45,7 +45,8 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
         override fun save() = Unit
 
         private fun copy(source: Config, section: String, subsection: String?, isNeeded: (String) -> Boolean) {
-            source.getNames(section, subsection).filter(isNeeded).forEach { name ->
+            // Inherited ones too: ~/.config/git/config is what JGit's ~/.gitconfig inherits from.
+            source.getNames(section, subsection, true).filter(isNeeded).forEach { name ->
                 setStringList(section, subsection, name, source.getStringList(section, subsection, name).toList())
             }
         }
