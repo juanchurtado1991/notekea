@@ -17,6 +17,7 @@ import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.frontmatter.AddTagUseCase
 import app.notekea.core.notes.domain.frontmatter.SetPropertyUseCase
@@ -54,6 +55,7 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val appearance = FakeAppearanceStore()
     val bookmarks = FakeBookmarkStore()
     val changes = ChatVaultChanges()
+    private val scanner = FakeNoteScanner { operations.existing }
     private val settings = FakeVaultSettingsReader()
     private val calendar = FakeLocalCalendar()
     private val clock = FakeClock(Instant.parse("2026-11-10T09:00:00Z"))
@@ -62,7 +64,7 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val runner = VaultActionRunner(
         store,
         operations,
-        FakeNoteScanner(),
+        scanner,
         RenameEntryUseCase(
             operations,
             ValidateFileNameUseCase()
@@ -102,7 +104,7 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
                 SetPropertyUseCase(store, apply)
             ),
             NoteTextCache(store),
-            FakeNoteScanner(),
+            scanner,
             settings,
             calendar,
             clock,
@@ -112,6 +114,21 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
         if (hasDefaults) NewNoteDefaults(calendar, clock) else noDefaults(),
         changes
     )
+
+    /** The vault holds [notes], and a move takes a note's text along, as on the disk. */
+    fun holding(notes: Map<RelativePath, String>) {
+        store.texts += notes
+        operations.existing += notes.keys
+
+        operations.onMove = { from, to ->
+            store.texts
+                .filterKeys { it.isWithin(from) }
+                .forEach { (path, text) ->
+                    store.texts -= path
+                    store.texts[path.rebased(from, to)] = text
+                }
+        }
+    }
 
     suspend fun run(
         notes: Collection<NoteEntry>,

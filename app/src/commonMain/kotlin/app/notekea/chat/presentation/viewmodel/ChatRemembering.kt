@@ -56,8 +56,10 @@ internal class ChatRemembering(
         )
 
         host.launch {
-            val done = actionRunner.run(vaultPath, listOf(step), host.notes)
-            if (done is Outcome.Failure) host.logger.w { "$NOT_KEPT_MESSAGE: ${done.error}" }
+            host.changing {
+                val done = actionRunner.run(vaultPath, listOf(step), host.notes)
+                if (done is Outcome.Failure) host.logger.w { "$NOT_KEPT_MESSAGE: ${done.error}" }
+            }
         }
     }
 
