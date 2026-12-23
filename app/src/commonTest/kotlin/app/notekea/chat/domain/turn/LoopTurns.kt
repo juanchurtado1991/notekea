@@ -2,6 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.data.GhostTextNotesReader
+import app.notekea.chat.domain.FakeReplyLines
 import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.finish.ProposalCheck
@@ -53,5 +54,6 @@ fun loopTurn(
     stepMemory,
     frames = frames,
     helpGuide = helpGuide,
-    workContext = workContext
+    workContext = workContext,
+    replyLines = FakeReplyLines()
 )

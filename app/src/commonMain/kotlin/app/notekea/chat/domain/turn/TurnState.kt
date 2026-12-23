@@ -74,9 +74,6 @@ internal class TurnState(
 
     val dropped: Int get() = drops.lastOrNull() ?: 0
 
-    // How each note shown to choose is offered, by its path: with its title when that tells it apart.
-    val labels = mutableMapOf<RelativePath, String>()
-
     val told: ToldOnce get() = turn.work.told
 
     // The moves a rule asked for, those a ban refused, and those held back for good (`TurnRules`).

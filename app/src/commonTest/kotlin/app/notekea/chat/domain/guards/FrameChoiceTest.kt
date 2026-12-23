@@ -59,7 +59,7 @@ class FrameChoiceTest {
             FrameCount.ONE,
             listOf(vendor, review),
             "my call w marta",
-            reason = if (isGuessed) FrameReason.PICK else FrameReason.WORDS
+            reason = if (isGuessed) FrameReason.PICK else FrameReason.NAMES
         )
 
         loopTurn(
