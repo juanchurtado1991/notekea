@@ -127,6 +127,19 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-25, `refactor/chat-asks-plain` (one pull request), the third of the developer's goal of taking what is fragile
+out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the request's words
+fit. One alone, the open note or the one the memory names is used; several are shown, each with its button, and the
+model has no part in it: a note is asked about before any step, a line at the turn's end. What was chosen is kept in the
+history, so the messages that go on with it do not ask again and the change is made to it. It was written over the days
+and the language as the model said them, which are left out (below): a day a thing is told by is read by `DatePhrases`
+(`AskedDays`), and the question is said in the language of the reply, as the app's other lines. What to know to go on:
+at most 14 notes and 12 lines are offered, and nothing says there are more; notes of different names in different
+folders are still told apart by the model; a line written the same under two headings is changed at the first; a day
+`DatePhrases` does not read ("last week") is asked about. Checked by reading only: it is not compiled nor its tests run
+yet, the recorded frames are to be made again, and **its measurement against main is pending**. The smoke test by hand
+is not run.
+
 **2026-12-25, `refactor/chat-cites-by-number` (one pull request), the second of the developer's goal of taking what is
 fragile out of the chat:** the model points at a source by its number, in a mark no note holds (`[@2]`, `SourceMarks`),
 and the code writes the link. What to know to go on: pages have one number for the whole turn (`TurnWeb`), so a number
