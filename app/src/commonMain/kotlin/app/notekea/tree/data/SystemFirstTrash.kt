@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.Trash
 import app.notekea.tree.domain.TrashLocation
 import kotlinx.coroutines.withContext
+import okio.FileSystem
 import okio.Path.Companion.toPath
 
 /**
@@ -17,6 +18,7 @@ import okio.Path.Companion.toPath
  */
 class SystemFirstTrash(
     private val moveToSystemTrash: (String) -> Boolean,
+    private val fileSystem: FileSystem,
     private val vaultTrash: Trash,
     private val dispatchers: AppDispatchers,
     private val locks: NoteLocks = NoteLocks()
@@ -25,10 +27,12 @@ class SystemFirstTrash(
         vaultPath: String,
         path: RelativePath
     ): Outcome<TrashLocation, NotesError> {
-        val absolutePath = (vaultPath.toPath() / path.value).toString()
+        val entry = vaultPath.toPath() / path.value
 
-        val isInSystemTrash = locks.moving {
-            withContext(dispatchers.io) { moveToSystemTrash(absolutePath) }
+        val isFile = withContext(dispatchers.io) { fileSystem.metadataOrNull(entry)?.isRegularFile == true }
+
+        val isInSystemTrash = apart(path, isFile) {
+            withContext(dispatchers.io) { moveToSystemTrash(entry.toString()) }
         }
 
         return if (isInSystemTrash) {
@@ -37,4 +41,8 @@ class SystemFirstTrash(
             vaultTrash.moveToTrash(vaultPath, path)
         }
     }
+
+    // The system may take seconds to answer: only a folder, which takes every note in it along, stops them all.
+    private suspend fun apart(path: RelativePath, isFile: Boolean, move: suspend () -> Boolean): Boolean =
+        if (isFile) locks.writing(path, move) else locks.moving(move)
 }

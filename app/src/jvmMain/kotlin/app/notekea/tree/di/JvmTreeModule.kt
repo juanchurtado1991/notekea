@@ -36,6 +36,7 @@ val jvmTreeModule = module {
 
         SystemFirstTrash(
             moveToSystemTrash = systemTrash::moveToTrash,
+            fileSystem = FileSystem.SYSTEM,
             vaultTrash = VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()),
             dispatchers = get(),
             locks = get()
