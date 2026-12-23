@@ -47,16 +47,16 @@ sealed interface TaskMatch {
             notes: Collection<NoteEntry>,
             before: List<ActionStep>
         ): List<NoteTask> {
-            val indexed = notes
-                .firstOrNull { it.file.path == note }
+            val indexed = PlanPaths
+                .noteAt(note, before, notes)
                 ?.metadata
                 ?.tasks
                 .orEmpty()
 
-            val added = before
-                .filter {
-                    it.kind == ActionKind.ADD_TASK && note in it.notes
-                }.map {
+            val added = PlanPaths
+                .changesOf(note, before)
+                .filter { it.kind == ActionKind.ADD_TASK }
+                .map {
                     NoteTask(
                         -1,
                         -1,

@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.finish.Held
 import app.notekea.chat.domain.finish.HeldReader
@@ -38,9 +39,10 @@ internal class NotesWriter(
         step: ActionStep,
         request: TurnTask,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep> = emptyList()
     ): String {
-        val sources = sourcesOf(step, vaultPath, notes)
+        val sources = sourcesOf(step, vaultPath, notes, earlier)
         val chars = sources.sumOf { it.second.length }
 
         // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
@@ -191,14 +193,16 @@ internal class NotesWriter(
     private suspend fun sourcesOf(
         step: ActionStep,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
     ): List<Pair<String, String>> {
-        val known = step.notes.filter { path ->
-            notes.any { it.file.path == path }
+        val found = step.notes.mapNotNull { path ->
+            PlanPaths.noteAt(path, earlier, notes)?.let { path to it }
         }
 
-        val read = known.map { path ->
-            val note = notes.first { it.file.path == path }
+        val known = found.map { (path, _) -> path }
+
+        val read = found.map { (path, note) ->
             val text = attachedTexts.of(vaultPath, note, notes)
 
             // Its properties are what it says too, as the read tool shows them: a book's author may be only in its

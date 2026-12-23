@@ -2,6 +2,7 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.prompt.RewritePrompt
 import app.notekea.core.domain.figures.BackedFigures
@@ -24,15 +25,15 @@ internal class NoteRewriter(
 ) {
     private val sections = NoteSections(OutlineFinder())
 
-    suspend fun of(step: ActionStep, vaultPath: String, notes: Collection<NoteEntry>): ActionStep {
-        val note = notes.firstOrNull {
-            it.file.path == step.notes.firstOrNull()
-        }
-
-        val name = step.notes
-            .firstOrNull()
-            ?.nameWithoutExtension
-            .orEmpty()
+    suspend fun of(
+        step: ActionStep,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep> = emptyList()
+    ): ActionStep {
+        val path = step.notes.firstOrNull()
+        val name = path?.nameWithoutExtension.orEmpty()
+        val note = path?.let { PlanPaths.noteAt(it, earlier, notes) }
         if (note == null) throw ComposeProblem(ActionProblem.UnknownNote(name))
 
         val body = noteTextCache
@@ -85,7 +86,7 @@ internal class NoteRewriter(
             line = body,
             content = listOf(
                 NoteDraft(
-                    note.file.path,
+                    path,
                     written + "\n"
                 )
             )
