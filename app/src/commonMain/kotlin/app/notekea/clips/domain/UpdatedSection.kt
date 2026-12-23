@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
@@ -149,13 +150,13 @@ internal class UpdatedSection(
         // Its name is made as a new page's is, which an index written before may not have done.
         val deleted = WebSourceNote
             .pagesOf(text = index.text)
-            .filter { it.lowercase() !in section.names }
-            .map { WebClipNote.nameOf(it).lowercase() }
+            .filter { nameKeyOf(it) !in section.names }
+            .map { nameKeyOf(WebClipNote.nameOf(it)) }
             .toSet()
 
         val written = clips.mapNotNull { clip ->
             val wanted = WebClipNote.nameOf(clip.title)
-            if (wanted.lowercase() in deleted) return@mapNotNull null
+            if (nameKeyOf(wanted) in deleted) return@mapNotNull null
             val name = WebClipSection.uniqueName(wanted, taken)
             val path = section.folder.child("$name${RelativePath.MARKDOWN_EXTENSION}")
 

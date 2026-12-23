@@ -466,6 +466,20 @@ class UpdateWebSourcesTest {
         )
     }
 
+    @Test
+    fun `a new page never takes the name of a note that writes its accents apart`() = runTest {
+        note("web sources/Docs.md", "https://x.com/docs", "Intro.", "## Pages\n\n- [[docs/Axiom|Axiom]]\n\n")
+        note("web sources/docs/Axiom.md", "https://x.com/docs/axiom", "Send traces to Axiom.")
+        contents.texts[RelativePath("web sources/docs/Cafe\u0301.md")] = "Mine"
+        scanner.addNote(NoteFile(RelativePath("web sources/docs/Cafe\u0301.md"), null, null))
+        links = "<a href=/docs/axiom>Axiom</a> <a href=/docs/caf\u00E9>Caf\u00E9</a>"
+        articles["https://x.com/docs/caf\u00E9"] = "Coffee."
+
+        val done = update("/vault", RelativePath("web sources/docs"), "2026-11-13").toList().last() as UpdateStep.Done
+
+        assertEquals(listOf("web sources/docs/Caf\u00E9 2.md"), done.added.map { it.value })
+    }
+
     private companion object {
         const val ORIGINAL = "## Original text"
     }

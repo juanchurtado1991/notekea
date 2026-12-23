@@ -15,10 +15,7 @@ object WebSourcesFolder {
     fun originalStartIn(body: String): Int? = LineMarks.headingLineIn(body, ORIGINAL_HEADING)?.first
 
     /** Whether [path] is the folder itself, in any case, so an older "Web sources" counts too. */
-    fun isItself(path: RelativePath): Boolean = path.value.equals(
-        PATH.value,
-        true
-    )
+    fun isItself(path: RelativePath): Boolean = path.insideNamed(PATH)?.isEmpty() == true
 
-    fun holds(path: RelativePath): Boolean = path.isWithinIgnoringCase(PATH)
+    fun holds(path: RelativePath): Boolean = path.isWithinNamed(PATH)
 }
