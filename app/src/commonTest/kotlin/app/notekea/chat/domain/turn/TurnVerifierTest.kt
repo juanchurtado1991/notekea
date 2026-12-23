@@ -160,6 +160,35 @@ class TurnVerifierTest {
         )
     }
 
+    @Test
+    fun `a change's question between notes is held once where the task says which, any other is asked`() = runTest {
+        val between = """{"tool":"ask_user","question":"Which?","options":["Home/Lease","Notekea/Notekea"]}"""
+        val value = """{"tool":"ask_user","question":"Which tag?","options":["home","flat"]}"""
+
+        suspend fun askedOf(isGuessed: Boolean, ask: String): Pair<Boolean, Int> {
+            frames += TaskFrame(
+                listOf(FrameTarget(lease, isGuessed = isGuessed)),
+                FrameCount.ONE,
+                listOf(lease, instructions),
+                which = ""
+            )
+
+            val before = engine.loopTasks().size
+            engine.scriptTurn(ask, ask, work = "organize")
+            val end = run("tag the lease").last()
+            return (end is AgentStep.Asked) to engine.loopTasks().size - before
+        }
+
+        assertEquals(
+            listOf(true to 2, true to 1, true to 1),
+            listOf(
+                askedOf(isGuessed = false, ask = between),
+                askedOf(isGuessed = true, ask = between),
+                askedOf(isGuessed = false, ask = value)
+            )
+        )
+    }
+
     // The 12B's blind pool, seed 12, 2026-11-29: "add 'buy a school uniform' to my kid's note" asked between the two
     // children, was held to read them first, and then guessed one; reading tells nothing the task does not say.
     @Test
