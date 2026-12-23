@@ -31,6 +31,10 @@ data class MemoryLine(
             .map { it.groupValues[1] }
             .toList()
 
+    /** Whether [text] is only a name, in the file's own shape: "a" is [[Note]], "a" and "b" are the folder `Path/`. */
+    val isName: Boolean
+        get() = NAME.matches(text)
+
     /** [text] without the [names] said as one of [said] (lowercase); null when it settles no other. */
     fun without(said: Set<String>): String? {
         if (names.none { it.said.lowercase() in said }) return text
@@ -52,7 +56,9 @@ data class MemoryLine(
     )
 
     private companion object {
-        val QUOTED = Regex("[\"“«]([^\"”»]+)[\"”»]")
+        const val PHRASE = "[\"“«]([^\"”»]+)[\"”»]"
+        val QUOTED = Regex(PHRASE)
+        val NAME = Regex("$PHRASE(?:(?:,| and) $PHRASE)* (?:is|are) (?:\\[\\[[^\\]]+]]|the folder `[^`]+`)\\.?")
 
         // Where the first wiki link of [text] starts: the phrases before it are what it means.
         fun firstLinkAt(text: String): Int = MarkdownPatterns.WIKI_LINK
