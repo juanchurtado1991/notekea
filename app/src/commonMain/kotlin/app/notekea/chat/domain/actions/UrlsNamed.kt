@@ -30,8 +30,8 @@ internal object UrlsNamed {
         return if (isEnd) withoutEnd(url.dropLast(1)) else url
     }
 
-    /** [url] as one of [written] writes it, a last "/" and its case aside, else the only one; null among several. */
-    fun writtenAs(url: String?, written: List<String>): String? = written.firstOrNull {
+    /** The one of [written] that writes [url], a last "/" and its case aside, else the only one; null among several. */
+    fun writtenAs(written: List<String>, url: String?): String? = written.firstOrNull {
         it.trimEnd('/').equals(url?.trimEnd('/'), true)
     } ?: written.singleOrNull()
 
@@ -51,7 +51,7 @@ internal object UrlsNamed {
         return kept.map { step ->
             if (step.kind != ActionKind.CLIP_URL) return@map step
 
-            val url = writtenAs(step[ActionField.URL], written)
+            val url = writtenAs(written, step[ActionField.URL])
 
             step.copy(
                 fields = url?.let {
