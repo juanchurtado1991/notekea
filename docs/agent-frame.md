@@ -26,8 +26,9 @@ in one, or something new. A reply that cannot be read is no frame, and nothing i
 The set is the candidates whose names write the task's words for its thing. One note alone is it. Of several, one is
 meant only when:
 
-1. the person chose it, asked which;
-2. the task writes a word or a number of that note's own name or folder ("the work budget", "ADR-015");
+1. the person chose it, asked which, now or for an earlier message the newest goes on with, saying no other thing;
+2. the task writes a word or a number of that note's own name or folder ("the work budget", "ADR-015"), the newest
+   message's words for the thing first, or tells it by the day its name writes ("yesterday's meeting");
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
    nothing else to tell its thing apart ("the other budget" is not the one open).
@@ -44,11 +45,13 @@ to others of its kind, is a set too, and goes through the same four rules.
 
 Only for a change to an entry already written. An entry fits when it writes every word the task says its thing by,
 itself, by its heading or by its note's name; codes, dates and initials are matched whole, and a word no entry writes
-tells none apart. A month the task names by itself ("the december session") tells apart by the entries' dates.
+tells none apart. A day or a month in the words for the thing ("the december session") tells apart by the entries'
+dates, never the day it is moved to.
 
 One entry fits: it is the one. Several: they are open. None: the change is still to one of them, so those that
 write some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at most, of dated ones the nearest
-to today. An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), and is the
+to today. An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), also once
+its card changed it (`TurnTask.changedBy`), until one says another thing ("the haircut"). It is the
 line `change_line` and `complete_task` act on, whatever line the call names (`TaskFrame.entryOf`).
 
 ## 5. The question (`TurnEnd.askedOf`)
@@ -64,7 +67,9 @@ path, with its title when that says what its name does not.
 
 The choice goes on with the earlier request, and settles it whatever the names are. An answer typed instead ("the
 second") that settles nothing is not asked the same again: the loop is told what was offered, in order, and works with
-the answer (`TaskFrame.isAsked`). For notes, the task's words are
+the answer (`TaskFrame.isAsked`). Whether what is typed is an answer at all, or a request of its own to work on
+alone, the model says (`TurnRouter.answeredOf`). The question, its options and its request are kept in the chat's
+history (`TurnAsked`), so it can be answered when the chat is opened again. For notes, the task's words are
 offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
 
 ## 6. What the loop is held to
@@ -81,4 +86,5 @@ mean is not given (`TurnSetup.memoryOf`).
 
 ## Cost
 
-One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens.
+One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; and
+one short one when a question back is answered by typing.
