@@ -166,14 +166,16 @@ class ReadingToolsTest {
                 "list, 3 notes changed last:\nHome/Lease (2 open tasks)\nRecipes/Arepas (#latin)\n" +
                     "Recipes/Soup (serves)",
                 "list: no note in \"Trips\".",
-                // A tag asked as a folder, as the 9B listed "Tags/idea" three times (the loop's fifth run).
-                "list, 1 notes tagged latin:\nRecipes/Arepas (#latin)"
+                // A tag asked as a folder.
+                "list, 1 notes tagged latin:\nRecipes/Arepas (#latin)",
+                "list: no note in \"Tags/latin\"."
             ),
             listOf(
                 said(list, "folder" to "recipes"),
                 said(list, "tag" to "latin"),
                 said(list),
                 said(list, "folder" to "Trips"),
+                said(list, "folder" to "#latin"),
                 said(list, "folder" to "Tags/latin")
             )
         )
