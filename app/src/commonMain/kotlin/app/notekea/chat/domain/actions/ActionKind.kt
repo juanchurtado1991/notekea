@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.actions
 
 /**
- * What the chat can do for a request, as the model names it ([written]); [needs] are the fields a step fills. Showing
- * is done at once; writing ([isWriting]) or organizing ([isOrganizing]) is confirmed first, on one card; a step
- * [isComposed] has its text written out before the card.
+ * What the chat can do for a request, under the name of the tool that does it ([written]); [needs] are the fields a
+ * step fills. Showing is done at once; writing ([isWriting]) or organizing ([isOrganizing]) is confirmed first, on one
+ * card; a step [isComposed] has its text written out before the card.
  */
 enum class ActionKind(
     val written: String,
@@ -15,15 +15,15 @@ enum class ActionKind(
     // A change to the note as a whole (its properties, tags, name, place or cards), to none of the entries in it.
     val isOnNote: Boolean = false
 ) {
-    FIND_NOTES("find_notes", setOf(ActionField.REQUEST)),
-    SHOW_TASKS("show_tasks"),
+    FIND_NOTES("find", setOf(ActionField.REQUEST)),
+    SHOW_TASKS("tasks"),
     LIST_UNTAGGED("list_untagged"),
     LIST_BROKEN_LINKS("list_broken_links"),
 
     // Shown at once: nothing changes in the notes.
     OPEN_NOTE("open_note", setOf(ActionField.NOTE)),
     OPEN_TODAY("open_today"),
-    SEARCH("search", setOf(ActionField.TEXT)),
+    SEARCH("show_search", setOf(ActionField.TEXT)),
     SHOW_PANEL("show_panel", setOf(ActionField.PANEL)),
     SPLIT_PANE("split_pane"),
     CLOSE_OTHER_TABS("close_other_tabs"),
@@ -38,7 +38,7 @@ enum class ActionKind(
         isComposed = true
     ),
     WRITE_FROM_NOTES(
-        "write_from_notes",
+        "write_note",
         setOf(ActionField.TITLE, ActionField.TEXT),
         true,
         isComposed = true
@@ -46,7 +46,7 @@ enum class ActionKind(
 
     // A chart (a flowchart) written as its `.canvas` file from the steps and arrows the chat writes.
     CREATE_CHART(
-        "create_chart",
+        "make_chart",
         setOf(ActionField.TITLE, ActionField.TEXT),
         true,
         isComposed = true
@@ -58,7 +58,7 @@ enum class ActionKind(
 
     // A web page the request names, clipped into Web sources with notes about it (4.4).
     CLIP_URL(
-        "clip_url",
+        "clip",
         setOf(ActionField.URL),
         true,
         isComposed = true
@@ -71,7 +71,7 @@ enum class ActionKind(
         true,
         isComposed = true
     ),
-    APPEND_TEXT("append_text", setOf(ActionField.TEXT), true),
+    APPEND_TEXT("append", setOf(ActionField.TEXT), true),
     SET_PROPERTY(
         "set_property",
         setOf(ActionField.PROPERTY, ActionField.VALUE),
@@ -106,7 +106,7 @@ enum class ActionKind(
         isComposed = true
     ),
     LINK_NOTES(
-        "link_notes",
+        "link",
         setOf(ActionField.NOTE, ActionField.TARGET),
         true
     ),
