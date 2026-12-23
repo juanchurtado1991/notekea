@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
@@ -7,10 +8,20 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
  * few letters off a page's is set back to it.
  */
 internal object PageLinks {
-    /** [text] with each web address that no page holds, but is a tenth or less off one of [pages], set back to it. */
+    /**
+     * [text] with each web address that no page holds, but is a tenth or less off one of [pages], set back to it; never
+     * in a code block.
+     */
     fun kept(text: String, pages: List<ReadPage>): String {
         if (pages.isEmpty()) return text
+        val fences = FenceTracker()
 
+        return text.split('\n').joinToString("\n") { line ->
+            if (fences.read(line)) line else keptIn(line, pages)
+        }
+    }
+
+    private fun keptIn(text: String, pages: List<ReadPage>): String {
         // A page's link wrapped as a note's, "[[site](address)]", is the page's link alone.
         val unwrapped = WRAPPED.replace(text, "$1")
 

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.core.domain.markdown.CalloutParser
+import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 
@@ -11,14 +12,16 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 internal object CalloutText {
     private val parser = CalloutParser()
 
-    /** [text] with each callout written as its title, a colon and its lines; other lines as they are. */
+    /** [text] with each callout written as its title, a colon and its lines; code and other lines as they are. */
     fun plain(text: String): String {
         val lines = text.lines()
+        val fences = FenceTracker()
+        val isCode = lines.map { fences.read(it) }
         val written = mutableListOf<String>()
         var index = 0
 
         while (index < lines.size) {
-            val head = headOf(lines[index])
+            val head = if (isCode[index]) null else headOf(lines[index])
 
             if (head == null) {
                 written += lines[index]
