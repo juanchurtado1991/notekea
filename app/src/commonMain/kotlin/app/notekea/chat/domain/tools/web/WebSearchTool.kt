@@ -99,7 +99,9 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
             .take(MOST_QUERY_CHARS)
 
         val place = context.country()?.takeIf { written.isNotEmpty() } ?: return written
-        val name = countryNameOf(place.code) ?: return written
+        val name = place.code?.let { countryNameOf(it) } ?: place.words
+        if (name.isEmpty()) return written
+
         val isPlaced = WholeWord.isIn(written, place.words) || WholeWord.isIn(written, name)
         return if (!isPlaced && isBuying(written, context)) "$written $name" else written
     }

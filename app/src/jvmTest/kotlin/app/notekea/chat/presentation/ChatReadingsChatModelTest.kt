@@ -5,7 +5,9 @@ import app.notekea.ai.domain.ModelSetup
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.replies.HelpGuide
 import app.notekea.chat.domain.replies.HelpTopicReader
+import app.notekea.chat.domain.sources.CountryPrompt
 import app.notekea.chat.domain.sources.CountryReader
+import app.notekea.chat.domain.sources.CountryReading
 import app.notekea.chat.eval.EvalModels
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
@@ -60,7 +62,12 @@ class ChatReadingsChatModelTest {
         val reader = CountryReader(engine(), GhostModelJson())
 
         val missed = COUNTRIES.mapNotNull { (text, code) ->
-            val found = reader.of(text)?.code
+            val found = when (val reading = reader.of(text)) {
+                is CountryReading.In -> reading.place.code
+                CountryReading.Anywhere -> CountryPrompt.ANY
+                CountryReading.NotSaid, CountryReading.Unread -> null
+            }
+
             if (found == code) null else text to found
         }
 
@@ -144,7 +151,12 @@ class ChatReadingsChatModelTest {
             "¿En qué país busco? Chile." to "CL",
             "Which country shall I search in? by the sea" to null,
             "In welchem Land soll ich suchen? Schweiz" to "CH",
-            "wo kann ich Zement kaufen" to null
+            "wo kann ich Zement kaufen" to null,
+            "¿En qué país busco? me da igual" to CountryPrompt.ANY,
+            "¿En qué país busco? cualquiera" to CountryPrompt.ANY,
+            "Which country shall I search in? online" to CountryPrompt.ANY,
+            "Dans quel pays ? peu importe" to CountryPrompt.ANY,
+            "Which country shall I search in? Kosovo" to "XK"
         )
     }
 }
