@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /** Removes the tools' own words from an answer; a source is named by the result it was read in. */
@@ -35,14 +36,14 @@ internal object ToolTraces {
     private const val TASKS = "tasks"
 
     private val LISTED = Regex(
-        "[ \\t]*\\((?:(?:note|nota): ?)?" +
+        "[ \\t]*\\((?:\\p{L}+: ?)?" +
             "(?:${MarkdownPatterns.plainOrCode(FOUND)}\\)|${MarkdownPatterns.plainOrCode(TASKS)}\\)[ \\t]*$)",
         RegexOption.MULTILINE
     )
 
-    // A source named by the tool it came from: "… (no date) from `tasks`".
+    // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks`".
     private val FROM = Regex(
-        "[ \\t]*\\b(?:from|in|de|en) " +
+        "[ \\t]*${WholeWord.START}\\p{L}{2,4} " +
             "(?:${MarkdownPatterns.codeOpeningWith(FOUND)}|${MarkdownPatterns.codeOpeningWith(TASKS)}[ \\t]*$)",
         RegexOption.MULTILINE
     )
