@@ -76,7 +76,7 @@ class ProcessFileRevealer(
             DBUS_SEND,
             DBUS_SESSION,
             DBUS_DESTINATION,
-            DBUS_METHOD_CALL,
+            DBUS_PRINT_REPLY,
             DBUS_OBJECT_PATH,
             DBUS_SHOW_ITEMS,
             // dbus-send splits array items on commas, so a comma in a file name must stay escaped.
@@ -95,9 +95,10 @@ class ProcessFileRevealer(
     companion object {
         private const val COMMA = ","
         private const val DBUS_DESTINATION = "--dest=org.freedesktop.FileManager1"
-        private const val DBUS_METHOD_CALL = "--type=method_call"
         private const val DBUS_OBJECT_PATH = "/org/freedesktop/FileManager1"
 
+        // A method call that waits for its answer: without it, dbus-send succeeds with no file manager there.
+        private const val DBUS_PRINT_REPLY = "--print-reply"
         private const val DBUS_SEND = "dbus-send"
         private const val DBUS_SESSION = "--session"
         private const val DBUS_SHOW_ITEMS = "org.freedesktop.FileManager1.ShowItems"
