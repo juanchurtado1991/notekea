@@ -8,7 +8,7 @@ import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
-/** An end with nothing behind it: a question with nothing to ask, or an answer or a proposal with no change made. */
+/** An end with nothing behind it: a question with nothing to ask, or an answer to a change asked and not made. */
 internal object NeedlessEnd {
     /**
      * Whether nothing is left to ask the person: the turn only answers, and its frame leaves nothing open, the person was
@@ -37,9 +37,6 @@ internal object NeedlessEnd {
 
         return if (isSettled) "(Not asked: the task means ${meant.bare()}. Do it with that note.)" else null
     }
-
-    /** A proposal with no change added, in a work that changes. */
-    fun emptyOf(state: TurnState): String? = NOTHING_ADDED.takeIf { canChange(state) && hasNoChange(state) }
 
     /**
      * An answer to a request that asks for a change or a note, with none made: "I have added these ideas to your note".
@@ -80,8 +77,4 @@ internal object NeedlessEnd {
         "(Not done: the task asks for a note, and an answer writes nothing. For a new note, call " +
             "${ChangeTools.writeNote.name} with the pages' addresses among the notes; to a note the task names, " +
             "${ChangeTools.append.name} what the pages say, each with its number; then ${ProposeTool.NAME}.)"
-
-    private const val NOTHING_ADDED =
-        "(Nothing is added to the proposal yet, so there is nothing to confirm. Call the tool of each " +
-            "change first (write_note for a note to write), then propose.)"
 }

@@ -21,7 +21,6 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
-import app.notekea.core.llm.domain.loopTasks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -216,7 +215,7 @@ class WebRouteTest {
     }
 
     @Test
-    fun `a note written from the notes is not given the web, nor held for never searching it`() = runTest {
+    fun `a note written from the notes is not given the web, nor kept from ending for never searching it`() = runTest {
         store.texts[RelativePath("Learning/Online course.md")] = "# Online course\n\nWeek 1: Kotlin."
 
         run(
@@ -237,13 +236,8 @@ class WebRouteTest {
             }
 
         assertEquals(
-            listOf(false, false),
-            listOf(
-                WebSearchTool.NAME in schema,
-                engine.loopTasks().any {
-                    "nothing was searched" in it
-                }
-            )
+            listOf(false, true),
+            listOf(WebSearchTool.NAME in schema, "\"${ProposeTool.NAME}\"" in schema)
         )
     }
 
