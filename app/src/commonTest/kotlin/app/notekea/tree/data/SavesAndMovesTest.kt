@@ -12,6 +12,8 @@ import app.notekea.core.notes.domain.FakeNoteFileAttributes
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.core.notes.domain.NotesError
+import app.notekea.tree.domain.FakeTrash
+import app.notekea.tree.domain.TrashLocation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -41,6 +43,7 @@ class SavesAndMovesTest {
             disk.atomicMove(from.toPath(), SYSTEM_TRASH / "Arepas.md")
             true
         },
+        disk,
         vaultTrash,
         dispatchers,
         locks
@@ -102,6 +105,40 @@ class SavesAndMovesTest {
     }
 
     @Test
+    fun `other notes are saved while the system trash takes a note, and none while it takes a folder`() =
+        runTest(testDispatcher) {
+            disk.writeNote(NOTE, OLD)
+
+            // While the system answers, seconds on a slow desktop, another note's save comes.
+            val savedMeanwhile = listOf(path(NOTE), path("Recipes")).map { taken ->
+                disk.writeNote(OTHER, OLD)
+                var saved = false
+
+                val trash = SystemFirstTrash(
+                    {
+                        val save = launch {
+                            OkioNoteContentStore(disk, dispatchers, FakeNoteFileAttributes(), locks)
+                                .replace(VAULT, path(OTHER), OLD, NEW)
+
+                            saved = true
+                        }
+
+                        runCurrent()
+                        saved.also { save.cancel() }
+                    },
+                    disk,
+                    FakeTrash(),
+                    dispatchers,
+                    locks
+                )
+
+                trash.moveToTrash(VAULT, taken).valueOrNull() == TrashLocation.SYSTEM_TRASH
+            }
+
+            assertEquals(listOf(true, false), savedMeanwhile)
+        }
+
+    @Test
     fun `nothing is made while an entry moves, in what may be its new place`() = runTest(testDispatcher) {
         disk.createDirectories(vaultPath("Recipes"))
         val made = mutableListOf<Outcome<Unit, NotesError>>()
@@ -120,6 +157,7 @@ class SavesAndMovesTest {
 
     private companion object {
         const val NOTE = "Recipes/Arepas.md"
+        const val OTHER = "Recipes/Hogao.md"
         const val OLD = "# Arepas\n"
         const val NEW = "# Arepas\n\nServe them warm.\n"
         val SYSTEM_TRASH = vaultPath("../Trash").normalized()
