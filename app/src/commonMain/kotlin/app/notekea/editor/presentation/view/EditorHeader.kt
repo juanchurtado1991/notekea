@@ -176,7 +176,10 @@ internal fun EditorHeader(
     )
 }
 
-/** One muted line under the title: last edited, words, reading time and done tasks; hovering shows all of Note info. */
+/**
+ * One muted line under the title: last edited, words, reading time and done tasks; hovering shows all of Note info. It
+ * takes its place before they are read, so the properties under it do not move away from a click.
+ */
 @Composable
 private fun NoteMetaLine(info: NoteInfo) {
     val stats = info.stats
@@ -191,8 +194,6 @@ private fun NoteMetaLine(info: NoteInfo) {
             pluralStringResource(Res.plurals.editor_meta_tasks, it.tasks, it.doneTasks, it.tasks)
         }
     )
-
-    if (parts.isEmpty()) return
 
     NotekeaCardTooltip(
         {

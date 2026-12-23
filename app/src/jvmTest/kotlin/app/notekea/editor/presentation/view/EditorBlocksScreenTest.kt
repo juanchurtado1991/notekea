@@ -255,9 +255,9 @@ class EditorBlocksScreenTest {
         private const val NOTE = "Recipes/Breakfast.md"
         private const val WINDOW_HEIGHT = 600
         private const val WINDOW_WIDTH = 900
-        private val HEADING_LINE = Offset(140f, 148f)
-        private val MIX_LINE = Offset(140f, 210f)
-        private val REST_LINE = Offset(140f, 264f)
-        private val SERVE_LINE = Offset(140f, 318f)
+        private val HEADING_LINE = Offset(140f, 172f)
+        private val MIX_LINE = Offset(140f, 234f)
+        private val REST_LINE = Offset(140f, 288f)
+        private val SERVE_LINE = Offset(140f, 342f)
     }
 }

@@ -103,7 +103,7 @@ class PropertiesSourceScreenTest {
         private const val NOTE = "Recipes/Arepas.md"
         private const val TYPED = "!"
         private const val WIDTH = 900
-        private val BODY_TEXT = Offset(200f, 345f)
-        private val BROKEN_SOURCE_END = Offset(600f, 215f)
+        private val BODY_TEXT = Offset(200f, 369f)
+        private val BROKEN_SOURCE_END = Offset(600f, 239f)
     }
 }
