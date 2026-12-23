@@ -24,6 +24,12 @@ internal object PlanPaths {
         return originOf(there, before.dropLast(1))
     }
 
+    /** Where the entry at [path] is once [steps] are made, followed through their moves and renames. */
+    fun endOf(path: RelativePath, steps: List<ActionStep>): RelativePath = steps.fold(path) { at, step ->
+        val moved = step.moves.firstOrNull { (from, _) -> at.isWithin(from) }
+        moved?.let { (from, to) -> at.rebased(from, to) } ?: at
+    }
+
     /** The one of [notes], the vault's now, that a step after [before] finds at [path]; null when it holds none. */
     fun noteAt(
         path: RelativePath,
