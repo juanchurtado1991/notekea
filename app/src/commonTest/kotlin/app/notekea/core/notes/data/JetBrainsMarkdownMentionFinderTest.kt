@@ -43,4 +43,17 @@ class JetBrainsMarkdownMentionFinderTest {
             finder.find(markdown = markdown, names = listOf("Ana")).map { it.first }
         )
     }
+
+    @Test
+    fun `a name is found where the text writes its accents otherwise, in the text's own places`() {
+        val apart = "Voila\u0300: a cafe\u0301 and [[Cafe\u0301]], then Cafe\u0301."
+        val joined = "Voil\u00E0: a caf\u00E9 and [[Caf\u00E9]], then Caf\u00E9."
+
+        assertEquals(
+            listOf(listOf("cafe\u0301", "Cafe\u0301"), listOf("caf\u00E9", "Caf\u00E9")),
+            listOf(apart to "Caf\u00E9", joined to "Cafe\u0301").map { (text, name) ->
+                finder.find(text, listOf(name)).map { text.substring(it) }
+            }
+        )
+    }
 }

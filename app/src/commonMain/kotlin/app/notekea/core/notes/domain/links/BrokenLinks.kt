@@ -4,6 +4,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteText
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.Templates
@@ -42,7 +43,7 @@ class BrokenLinks(private val linkFinder: LinkFinder) {
                     .find(texts[source]?.body.orEmpty())
                     .mapNotNull { brokenOf(it, source, resolver) }
                     .filterNot { isDay(it.target) }
-                    .distinctBy { it.target.lowercase() }
+                    .distinctBy { nameKeyOf(it.target) }
             }
     }
 

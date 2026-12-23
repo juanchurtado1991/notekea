@@ -2,6 +2,7 @@ package app.notekea.suggestions.domain
 
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.suggestions.domain.SuggestionKind
 
@@ -57,7 +58,7 @@ sealed interface Suggestion {
         val target: String,
         override val place: IntRange
     ) : Suggestion {
-        override val id: String get() = "link|${path.value}|${target.lowercase()}"
+        override val id: String get() = "link|${path.value}|${nameKeyOf(target)}"
         override val kind: SuggestionKind get() = SuggestionKind.BROKEN_LINKS
     }
 
