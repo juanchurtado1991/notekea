@@ -42,18 +42,24 @@ class SavedAnswerTest {
     }
 
     @Test
-    fun `a document and a note of a shared name are linked by what opens them`() {
-        val entry = answered.copy(sources = listOf(source(1, "Books/Dune.pdf"), source(2, "Books/Sapiens.md")))
-        val vault = listOf("Books/Dune.pdf", "Books/Sapiens.md", "Films/Sapiens.md").map(::RelativePath)
+    fun `a source is linked by its name, or by its path when other files share it`() {
+        val cited = listOf("Books/Dune.pdf", "Books/Sapiens.md", "Books/Emma.md", "Books/Persuasion.pdf")
+        val entry = answered.copy(sources = cited.mapIndexed { index, note -> source(index + 1, note) })
+        val vault = (cited + "Films/Sapiens.md" + "Old/Dune.pdf").map(::RelativePath)
 
         assertEquals(
-            listOf("[1] [[Books/Dune.pdf]]", "[2] [[Books/Sapiens]]"),
+            listOf(
+                "[1] [[Books/Dune.pdf]]",
+                "[2] [[Books/Sapiens]]",
+                "[3] [[Emma]]",
+                "[4] [[Persuasion.pdf]]"
+            ),
             SavedAnswer
                 .requestOf(REQUEST, entry, vault)
                 .given
                 .orEmpty()
                 .lines()
-                .takeLast(2)
+                .takeLast(4)
         )
     }
 
