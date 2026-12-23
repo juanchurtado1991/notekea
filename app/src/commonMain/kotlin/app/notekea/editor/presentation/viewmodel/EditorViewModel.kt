@@ -282,7 +282,7 @@ class EditorViewModel(
             is EditorIntent.OnNoteMoved -> {
                 // After a save to the old path still running, whose failure would mark the note deleted at its new
                 // one and block every later save.
-                saving.runSave { disk.moveTo(intent.path) }
+                saving.runSave { disk.followMove(intent.from, intent.to) }
             }
 
             is EditorIntent.OnNoteRewritten -> {

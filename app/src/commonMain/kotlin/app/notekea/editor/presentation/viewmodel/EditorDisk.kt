@@ -49,9 +49,14 @@ internal class EditorDisk(
         watchJob?.cancel()
     }
 
+    /** Follows the open note when it was at [from], or in that folder, now [to]. */
+    fun followMove(from: RelativePath, to: RelativePath) {
+        val open = host.state.value.notePath ?: return
+        if (open.isWithin(from)) moveTo(open.rebased(from, to))
+    }
+
     /** Follows the note to [path]; one taken for deleted at its old path has its edits saved after all. */
     fun moveTo(path: RelativePath) {
-        if (host.state.value.notePath == null) return
         host.reduce { it.copy(path, isDeleted = false) }
         watch(path)
         saving.onBehind()
