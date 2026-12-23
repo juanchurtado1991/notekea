@@ -12,7 +12,10 @@ import java.nio.charset.Charset
  * memory, and in the charset the response declares, else the one the page's own `<meta>` names, else UTF-8.
  */
 internal object PageBody {
-    /** The text of [channel], or null when it is over [maxBytes] or [declaredLength] says it will be. */
+    /**
+     * The text of [channel], or null when it is over [maxBytes] or [declaredLength] says it will be; throws what cut a
+     * body short, never giving a part of it as the page.
+     */
     suspend fun read(
         channel: ByteReadChannel,
         maxBytes: Int,
@@ -33,6 +36,9 @@ internal object PageBody {
             // Stop as soon as the cap is passed: the rest of a large page never reaches memory.
             if (bytes.size() > maxBytes) return null
         }
+
+        // A channel cut by a failure also reads as closed.
+        channel.closedCause?.let { throw it }
 
         val content = bytes.toByteArray()
         val charset = declaredCharset ?: sniffed(content) ?: Charsets.UTF_8
