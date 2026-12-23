@@ -10,6 +10,7 @@ import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -398,7 +399,8 @@ internal class TurnEnd(
                 ),
                 summary
             ),
-            state.turn.reads.sources
+            state.turn.reads.sources,
+            pagesOf(state)
         )
 
         val step = proposal.stepOf(
@@ -427,6 +429,14 @@ internal class TurnEnd(
             isPrivate -> step.copy(isWebOffered = false)
             else -> step.copy(webTopic = webQueryOf(state.task.words))
         }
+    }
+
+    // The pages the task writes that the turn read: what is asked of them is written from them.
+    private fun pagesOf(state: TurnState): List<String> {
+        val read = state.turn.web.pagesRead
+            .map { it.address }
+
+        return WebAsked.pagesOf(state.task).filter { it in read }
     }
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
