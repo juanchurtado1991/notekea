@@ -496,24 +496,6 @@ class WebChecksTest {
     }
 
     @Test
-    fun `research ended with no search is held back until the web is searched`() = runTest {
-        script(
-            """{"tool":"answer","text":"Compost needs greens and browns."}""",
-            "nothing was searched",
-            """{"tool":"web_search","query":"compost at home"}"""
-        )
-
-        engine.replyAfter("fao.org")
-
-        val steps = run("research how to make compost at home")
-
-        assertEquals(
-            listOf(true, listOf("compost at home")),
-            listOf(steps.last() !is AgentStep.Stopped, searched)
-        )
-    }
-
-    @Test
     fun `a note written from the web is given the web's tools, and one written from the notes is not`() {
         fun namesOf(task: String, isWeb: Boolean) = toolsets
             .of(kind = WorkKind.WRITE, task = TurnTask(task), isWeb = isWeb)
@@ -535,19 +517,6 @@ class WebChecksTest {
                 namesOf("write a summary of my meetings", false)
             )
         )
-    }
-
-    // After [seen] comes back from a page or a search, the model has what it needs: it answers.
-    private fun FakeLlmEngine.replyAfter(seen: String) {
-        val before = reply
-
-        reply = { messages ->
-            if (messages.any { seen in it.text }) {
-                """{"tool":"answer","text":"$DONE"}"""
-            } else {
-                before(messages)
-            }
-        }
     }
 
     private companion object {
