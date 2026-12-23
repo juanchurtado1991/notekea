@@ -6,6 +6,7 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultTrash
 import app.notekea.tree.domain.Trash
 import app.notekea.tree.domain.TrashLocation
 import kotlinx.coroutines.withContext
@@ -41,7 +42,7 @@ class VaultFolderTrash(
         }
 
         return try {
-            val trashFolder = vaultPath.toPath() / TRASH_FOLDER
+            val trashFolder = vaultPath.toPath() / VaultTrash.NAME
             fileSystem.createDirectories(trashFolder)
 
             fileSystem.atomicMove(
@@ -74,7 +75,6 @@ class VaultFolderTrash(
     }
 
     companion object {
-        const val TRASH_FOLDER = ".trash"
         private const val FIRST_SUFFIX = 1
     }
 }

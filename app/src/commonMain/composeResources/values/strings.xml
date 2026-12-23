@@ -1122,6 +1122,7 @@
     <string name="clip_update_starting">Looking at the notes to update…</string>
     <string name="clip_update_reading">Reading page %1$d of %2$d: %3$s</string>
     <string name="clip_update_done">%1$d updated, %2$d new, %3$d unchanged.</string>
+    <string name="clip_update_edited">You wrote in these notes, so they stay as they are although their page changed: %1$s.</string>
     <string name="clip_update_none">There is nothing clipped from the web here.</string>
     <string name="clip_update_failed">%1$d pages could not be read; their notes stay as they were.</string>
     <string name="clip_update_close">Close</string>
