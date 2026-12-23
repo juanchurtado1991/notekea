@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.turn.TurnTask
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -37,6 +39,29 @@ class DictatedTextTest {
                 ),
                 // The web's offer taken is the app's own sentence.
                 givenBy(TurnTask("los vuelos").searched(), "los vuelos")
+            )
+        )
+    }
+
+    @Test
+    fun `a line under a new note's request that goes on with it is not the note's text`() = runTest {
+        val unread = object : WordsReader {
+            override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? = null
+        }
+
+        suspend fun givenOf(said: String, words: WordsReader = SaidWords()): String? =
+            DictatedText(words).requestOf(TurnTask(said)).given
+
+        val asked = "create a note Trip\nwith a table of prices"
+
+        assertEquals(
+            listOf(null, "with a table of prices", "milk", "milk", "milk\neggs"),
+            listOf(
+                givenOf(asked),
+                givenOf(asked, unread),
+                givenOf("a note Shopping\nmilk", SaidWords(WordsQuestions.DICTATED to listOf("milk"))),
+                givenOf("a note Shopping:\nmilk"),
+                givenOf("a note Shopping\nmilk\neggs")
             )
         )
     }

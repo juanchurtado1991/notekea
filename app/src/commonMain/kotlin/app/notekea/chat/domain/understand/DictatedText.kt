@@ -36,6 +36,24 @@ internal class DictatedText(private val words: WordsReader) {
         return task.copy(said.take(n = colon.range.first + 1) + "\n" + text + task.said.drop(said.length))
     }
 
+    /**
+     * [task], which asks for a new note, with the one line under its first joined to it when that line goes on with the
+     * request ("with a table of prices"): [TurnTask.given] would write it as the note's text.
+     */
+    suspend fun requestOf(task: TurnTask): TurnTask {
+        val said = task.said.trim()
+        val lines = said.lines()
+
+        // Several lines, or one after a colon, are the text itself: joined by a wrong reading, it would be lost.
+        val isUnsure = lines.size == 2 && !lines.first().trimEnd().endsWith(':')
+        if (!isUnsure || task.choice != null) return task
+
+        val dictated = words.of(WordsQuestions.DICTATED, said) ?: return task
+        val isRequest = dictated.values.all { it.isEmpty() }
+
+        return if (isRequest) task.copy(said = lines.joinToString(" ") { it.trim() }) else task
+    }
+
     private fun foldedOf(text: String): String = TextFolder.fold(text).trim()
 
     private companion object {

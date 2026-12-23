@@ -22,6 +22,7 @@ import app.notekea.chat.domain.understand.DictatedText
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.TurnUnderstanding
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.understand.Writes
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.NoteEntry
@@ -105,12 +106,13 @@ class RunTurnUseCase(
     ): Flow<AgentStep> = flow {
         // One reader a turn: what it was asked once is remembered.
         val words = ModelWordsReader(llmEngine, modelJson)
-        val said = DictatedText(words = words).of(task)
+        val dictated = DictatedText(words = words)
+        val told = dictated.of(task)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
         val route = understanding.routeOf(
-            said,
+            told,
             vaultGuide.skillsOf(vaultPath, notes),
             notes,
             context.history.isEmpty()
@@ -127,6 +129,8 @@ class RunTurnUseCase(
                 spoken.language
             )
         )
+
+        val said = if (route.asked?.writes == Writes.NEW_NOTE) dictated.requestOf(told) else told
 
         // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
         // once; work on the web that touches no note there is, is about none of them.
