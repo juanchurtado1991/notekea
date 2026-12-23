@@ -108,6 +108,47 @@ class SqliteStepMemoryTest {
         )
     }
 
+    // The hidden part ranked under a fifth of one still shown, and was never given back.
+    @Test
+    fun `a hidden part is not left out for one still shown that says more`() = runTest {
+        memory.keep(
+            "turn",
+            0,
+            listOf(
+                "Tomaten pflanzen: Tomaten brauchen Sonne, Wasser und Dünger.",
+                "Tomaten gießen: Wasser am Morgen, Dünger im Juni, volle Sonne."
+            )
+        )
+
+        memory.keep(
+            "turn",
+            1,
+            listOf(
+                "read Garten",
+                "Der Zaun am Garten ist alt, und das Tor klemmt seit dem Winter; die Leiter steht im Schuppen " +
+                    "neben dem Dünger."
+            )
+        )
+
+        memory.keep(
+            "turn",
+            2,
+            listOf(
+                "Das Museum schließt früh.",
+                "Die Fähre geht am Montag.",
+                "Das Hotel liegt am Hafen.",
+                "Der Zug hält in Graz."
+            )
+        )
+
+        val ranked = listOf(setOf(0, 1), setOf(1)).map { memory.ranked("turn", "Tomaten Sonne Wasser Dünger", it, 5) }
+
+        assertEquals(
+            listOf(listOf(StepChunk(0, 0), StepChunk(0, 1)), listOf(StepChunk(1, 1))),
+            ranked
+        )
+    }
+
     // The evaluation runs four turns at once: one turn's parts weighed the words of another's (2026-12-01).
     @Test
     fun `a turn's parts rank the same whatever another turn running beside it keeps`() = runTest {
