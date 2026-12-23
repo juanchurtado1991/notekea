@@ -62,26 +62,24 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val tasks = notes.flatMap { it.metadata.tasks }
 
-        // Matched as whole words: as a part of a word, a property named "keywords" would count as words and
-        // "footnotes" as notes.
-        val asked = TextFolder
-            .words(what)
-            .map { it.removeSuffix(PLURAL) }
+        // The whole of it is what to count: by a word of it, the property "open hours" was the open tasks.
+        val asked = TextFolder.words(what).map { it.removeSuffix(PLURAL) }
 
-        val count = when {
-            "word" in asked -> wordsIn(notes, context)
+        val count = when (asked.joinToString(" ")) {
+            WORD -> wordsIn(notes, context)
 
-            "open" in asked -> tasks.count { !it.isDone }
+            OPEN_TASK -> tasks.count { !it.isDone }
 
-            "done" in asked -> tasks.count { it.isDone }
+            DONE_TASK -> tasks.count { it.isDone }
 
-            // "completed tasks" were all of them: every count of tasks says how many are open and how many done.
-            "task" in asked -> return ToolResult(tasksOf(tasks, place))
+            NOTE -> notes.size
 
-            "note" in asked -> notes.size
+            TASK -> return ToolResult(tasksOf(tasks, place))
 
+            // "completed tasks" are told of as every task, with how many are open and how many done.
             else -> return ToolResult(
                 summed(what, notes)
+                    ?: tasksOf(tasks, place).takeIf { asked.lastOrNull() == TASK }
                     ?: writtenOf(what, place, notes, context)
                     ?: "count: I count notes, words, tasks, open tasks or done tasks, sum a property, or add up " +
                     "the figures a word is written with; nothing there writes \"$what\"."
@@ -185,5 +183,10 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         const val WHAT = "what"
         const val WHERE = "where"
         private const val PLURAL = "s"
+        private const val WORD = "word"
+        private const val NOTE = "note"
+        private const val TASK = "task"
+        private const val OPEN_TASK = "open task"
+        private const val DONE_TASK = "done task"
     }
 }
