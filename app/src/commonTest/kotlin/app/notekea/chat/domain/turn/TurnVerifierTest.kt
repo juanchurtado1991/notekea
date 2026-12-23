@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.turn
 import app.notekea.chat.domain.actions.ActionContext
-import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
@@ -76,14 +75,6 @@ class TurnVerifierTest {
         RelativePath(it)
     }
 
-    // "the phone of Laura": both Lauras fit, and the task means one.
-    private val bothLauras = TaskFrame(
-        lauras.map { FrameTarget(it) },
-        FrameCount.ONE,
-        lauras,
-        "Laura"
-    )
-
     private suspend fun run(
         task: String = "how much is the rent a year?",
         notes: List<NoteEntry> = this.notes
@@ -94,38 +85,6 @@ class TurnVerifierTest {
         ActionContext("2026-11-14", notes = listOf("Home/Lease")),
         null
     ).toList()
-
-    @Test
-    fun `an answer about one of two people the task does not tell apart is held, and only a question may follow`() =
-        runTest {
-            val people = listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
-                entry(it)
-            }
-
-            frames += bothLauras
-
-            engine.scriptTurn(
-                """{"tool":"answer","text":"Laura's phone is 8701-9032."}""",
-                """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
-            )
-
-            val steps = run(
-                "what is the phone of Laura?",
-                notes + people
-            )
-
-            val schema = engine.options.mapNotNull { it.jsonSchema }.last()
-
-            assertEquals(
-                listOf(true, false, true),
-                listOf(
-                    "the task means one of 2 notes and does not say which: People/Laura Castro; People/Laura Méndez" in
-                        engine.loopTasks()[1],
-                    "\"answer\"" in schema,
-                    steps.last() is AgentStep.Asked
-                )
-            )
-        }
 
     // The 12B's blind pool, seed 10, 2026-11-28: asked to give Begoña's note a phone property, it was held to ask
     // which of the note's entries, though a property is on the note, none of its entries.
@@ -172,14 +131,21 @@ class TurnVerifierTest {
     // the paths alone, and Personal/Mantenimiento told no one it is the van's.
     @Test
     fun `a question between notes shows each as the frame offered it`() = runTest {
-        frames += bothLauras.copy(labels = mapOf(lauras[0] to "People/Laura Castro (Book club)"))
-
-        engine.scriptTurn(
-            """{"tool":"ask_user","question":"Which Laura?","options":["People/Laura Castro","People/Laura Méndez"]}"""
+        frames += TaskFrame(
+            emptyList(),
+            FrameCount.ONE,
+            lauras,
+            which = "",
+            labels = mapOf(lauras[0] to "People/Laura Castro (Book club)")
         )
 
+        val ask =
+            """{"tool":"ask_user","question":"Which Laura?","options":["People/Laura Castro","People/Laura Méndez"]}"""
+
+        engine.scriptTurn(ask, ask, work = "organize")
+
         val asked = run(
-            task = "what is the phone of Laura?",
+            task = "tag the lawyer's note",
             notes = notes + lauras.map { entry(it.value) }
         ).last() as AgentStep.Asked
 
@@ -235,11 +201,8 @@ class TurnVerifierTest {
     // Code review, 2026-11-15: held on the last step, the turn ran out and answered anyway, never asking.
     @Test
     fun `an answer held on the last step is followed by one call more, the question`() = runTest {
-        val people = listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
-            entry(it)
-        }
-
-        frames += bothLauras
+        val phones = listOf("- Home: 8701-9032", "- Work: 8712-6650")
+        frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
 
         val sums = (1 until RunTurnUseCase.MAX_STEPS).map {
             """{"tool":"calculate","expression":"$it + 1"}"""
@@ -247,28 +210,13 @@ class TurnVerifierTest {
 
         engine.scriptTurn(
             *sums.toTypedArray(),
-            """{"tool":"answer","text":"Laura's phone is 8701-9032."}""",
-            """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
-        )
-
-        val steps = run(
-            "what is the phone of Laura?",
-            notes + people
+            """{"tool":"answer","text":"It is 8701-9032."}""",
+            """{"tool":"ask_user","question":"Which phone?","options":["Home","Work"]}"""
         )
 
         assertEquals(
-            AgentStep.Asked(
-                "Which Laura?",
-                listOf("Laura Castro", "Laura Méndez"),
-                // docs/agent-memory.md: a question about notes the task left open can be remembered once answered.
-                Remembering(
-                    "Laura",
-                    listOf("People/Laura Castro.md", "People/Laura Méndez.md").map {
-                        RelativePath(it)
-                    }
-                )
-            ),
-            steps.last()
+            AgentStep.Asked("Which phone?", listOf("Home", "Work")),
+            run("change Laura's phone", notes + entry(lauras[0].value)).last()
         )
     }
 

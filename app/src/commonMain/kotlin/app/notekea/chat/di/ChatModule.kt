@@ -11,6 +11,7 @@ import app.notekea.chat.domain.finish.RelatedLinkCheck
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.LoopTools
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.replies.AnswerHelpUseCase
@@ -24,7 +25,6 @@ import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.TextNotesReader
-import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.presentation.ResourceReplyLines
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.AppDispatchers
@@ -76,7 +76,8 @@ val chatModule = module {
             frames = get(),
             // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
             helpGuide = get(),
-            workContext = get<AppDispatchers>().default
+            workContext = get<AppDispatchers>().default,
+            replyLines = get()
         )
     }
 

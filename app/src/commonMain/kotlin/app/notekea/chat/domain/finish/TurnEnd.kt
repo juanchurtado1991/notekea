@@ -3,7 +3,10 @@ package app.notekea.chat.domain.finish
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
+import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
@@ -33,8 +36,16 @@ internal class TurnEnd(
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
-    private val webQueryOf: suspend (words: String) -> String? = { null }
+    private val webQueryOf: suspend (words: String) -> String? = { null },
+    private val replyLines: ReplyLines? = null
 ) {
+    /** What the code asks when the words of [task] fit several notes: which one, each a button ([frame]'s options). */
+    suspend fun askedOf(frame: TaskFrame, task: String, language: String?): AgentStep.Asked = AgentStep.Asked(
+        replyLines?.whichOne(ReplyLanguage.named(language)).orEmpty(),
+        frame.options,
+        frame.rememberingOf(task)
+    )
+
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
         call: ToolCall,
@@ -54,8 +65,7 @@ internal class TurnEnd(
                     call.text(AskUserTool.QUESTION),
                     AskUserTool
                         .optionsOf(call = call)
-                        .map { optionOf(it, state) },
-                    state.frame?.rememberingOf(state.task.text)
+                        .map { optionOf(it, state) }
                 )
             }
 
@@ -114,7 +124,7 @@ internal class TurnEnd(
     // Personal/Mantenimiento tells no one it is the van's.
     private fun optionOf(option: String, state: TurnState): String {
         val path = state.turn.noteNamed(option) ?: return option
-        return state.labels[path] ?: state.frame?.labels?.get(path) ?: option
+        return state.frame?.labels?.get(path) ?: option
     }
 
     /**
