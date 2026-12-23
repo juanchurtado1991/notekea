@@ -169,6 +169,27 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `with auto-sync off, settling a conflict or repairing the vault sends nothing`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repository.pending = 1
+        val engine = engine()
+
+        engine.resolve(PLAN, ConflictChoice.BOTH)
+        val resolved = engine.status.value
+        repository.unfinished = UnfinishedSync(listOf(PLAN))
+        engine.repair(RepairChoice.KEEP_MINE)
+
+        assertEquals(
+            listOf<Any?>(
+                SyncStatus.Pending(changes = 1),
+                SyncStatus.Pending(changes = 1),
+                listOf("resolve ${PLAN.value} BOTH", "repair KEEP_MINE")
+            ),
+            listOf(resolved, engine.status.value, repository.calls)
+        )
+    }
+
+    @Test
     fun `offline is shown and tried again on the next interval, a refused token is shown`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL, intervalMinutes = 1)
 

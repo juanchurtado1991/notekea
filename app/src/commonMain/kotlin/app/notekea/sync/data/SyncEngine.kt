@@ -200,7 +200,7 @@ class SyncEngine(
             return
         }
 
-        syncNow()
+        syncIfAuto()
     }
 
     override suspend fun repair(choice: RepairChoice) {
@@ -212,7 +212,7 @@ class SyncEngine(
             return
         }
 
-        syncNow()
+        syncIfAuto()
     }
 
     private suspend fun tick() {
@@ -224,15 +224,14 @@ class SyncEngine(
     }
 
     private suspend fun syncIfAuto() {
-        val settings = settingsStore.read(vaultPath) ?: return
-        if (settings.isAuto) syncNow() else readStatus()
+        if (settingsStore.read(vaultPath)?.isAuto == true) syncNow() else readStatus()
     }
 
     private suspend fun readStatus() = cycle.withLock {
         // Read once its turn comes: the vault may have been disconnected while it waited.
-        if (settingsStore.read(vaultPath) == null) return@withLock
-        mutableStatus.value = settled()
-        readLeftOut()
+        val isConfigured = settingsStore.read(vaultPath) != null
+        mutableStatus.value = if (isConfigured) settled() else NOT_SET
+        if (isConfigured) readLeftOut()
     }
 
     /**
