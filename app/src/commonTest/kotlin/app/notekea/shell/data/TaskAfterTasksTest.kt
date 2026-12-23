@@ -57,6 +57,14 @@ class TaskAfterTasksTest {
         )
     }
 
+    @Test
+    fun `a task after the note's last line, which no line break ends, takes the note's own ending`() = runTest {
+        assertEquals(
+            listOf("# A\r\n- [ ] a\r\n- [ ] Send the beta", "# A\n- [ ] a\n- [ ] Send the beta"),
+            listOf(added("# A\r\n- [ ] a"), added("# A\n- [ ] a"))
+        )
+    }
+
     private companion object {
         val LAUNCH = RelativePath("Projects/Launch.md")
     }
