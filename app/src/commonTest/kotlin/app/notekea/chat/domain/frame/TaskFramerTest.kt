@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 
 /**
  * The frame's small questions: the code finds the namesakes a task's words fit and settles them or leaves them
- * for the person to choose; the entries of an item inside a note are marked and counted.
+ * for the person to choose; the same for the entries of an item inside a note.
  */
 class TaskFramerTest {
     private val engine = FakeLlmEngine()
@@ -115,53 +115,40 @@ class TaskFramerTest {
     }
 
     @Test
-    fun `the entries of an item are marked, one settled, two open, none the whole note`() = runTest {
-        suspend fun marked(marks: String) = frameOf(
-            "move the appointment to 11:00",
+    fun `the entries of an item the thing's words name are settled or open with no question to the model`() = runTest {
+        suspend fun named(thing: String) = frameOf(
+            "move $thing to 11:00",
             listOf(dentist),
             mapOf(
-                FramePrompts.COUNT to appointment,
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.MARK_ENTRIES to marks
+                FramePrompts.COUNT to """{"count":"one","words":"$thing","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"N1"}"""
             )
         )
 
-        val two = marked("""{"E1":"yes","E2":"yes"}""")
-        val single = marked("""{"E1":"no","E2":"yes"}""")
-        val none = marked("""{"E1":"no","E2":"no"}""")
+        val two = named("the dentist appointment")
+        val single = named("the dentist filling")
+        val none = named("the appointment")
 
         assertEquals(
-            listOf(dentist.entries, dentist.entries[1], FrameReason.ENTRY, false),
-            listOf(two?.openEntries, single?.entry, single?.reason, none?.isOpen)
+            listOf(dentist.entries, dentist.entries[1], false, dentist.path),
+            listOf(two?.openEntries, single?.entry, none?.isOpen, none?.meant)
+        )
+
+        assertEquals(
+            setOf(FramePrompts.COUNT, FramePrompts.PICK),
+            engine.generated.map { it.first().text }.toSet()
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "move my meeting with Ms. Lee" was settled on the one meeting of
-    // several the model marked.
     @Test
-    fun `an entry marked is open with those that write the same task words, settled by a word of its own`() = runTest {
-        val visits = candidate(
-            "Health/Visits.md",
-            listOf("- 12/01 dentist cleaning", "- 12/09 dentist filling", "- 12/12 haircut")
+    fun `the entry the person chose is meant, whatever the thing is said to be`() = runTest {
+        val frame = frameOf(
+            TurnTask("move the dentist appointment to 11:00").answered("Which one?", dentist.entries[1]).text,
+            listOf(dentist),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"the dentist appointment","thing":"note"}""")
         )
 
-        suspend fun marked(task: String) = frameOf(
-            task,
-            listOf(visits),
-            mapOf(
-                FramePrompts.COUNT to appointment,
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no","E3":"no"}"""
-            )
-        )
-
-        val shared = marked("move the dentist appointment to 11:00")
-        val own = marked("move the dentist cleaning to 11:00")
-
-        assertEquals(
-            listOf(visits.entries.take(2), visits.entries[0]),
-            listOf(shared?.openEntries, own?.entry)
-        )
+        assertEquals(dentist.entries[1], frame?.entry)
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "add a task to give Anna back her ladder" gave "a task" as its words
@@ -192,16 +179,15 @@ class TaskFramerTest {
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "add to yesterday's journal" picked the journal of the day before
-    // yesterday, as the frame was never told the day; told it to mark, it took "the appointment" for the next.
+    // yesterday, as the frame was never told the day.
     @Test
-    fun `the day the request is made on is said to pick a note, never to count or mark`() = runTest {
+    fun `the day the request is made on is said to pick a note, never to count`() = runTest {
         frameOf(
             "move the appointment to 11:00",
             listOf(dentist),
             mapOf(
                 FramePrompts.COUNT to appointment,
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
+                FramePrompts.PICK to """{"pick":"N1"}"""
             ),
             today = "2026-11-11"
         )
@@ -213,35 +199,9 @@ class TaskFramerTest {
         assertEquals(
             listOf(
                 FramePrompts.COUNT to false,
-                FramePrompts.PICK to true,
-                FramePrompts.MARK_ENTRIES to false
+                FramePrompts.PICK to true
             ),
             dated
-        )
-    }
-
-    // The E4B's blind pool, seed 10, 2026-11-28: every entry of "Contrato maíz" writes maíz, and the one marked was
-    // left open with the others.
-    @Test
-    fun `the words of the note's own name tell none of its entries apart`() = runTest {
-        val contract = candidate(
-            "Contratos/Contrato maíz.md",
-            listOf("- Producto: maíz blanco criollo", "- Solo maíz blanco, seco")
-        )
-
-        val frame = frameOf(
-            "ponle status firmado al contrato de maíz",
-            listOf(contract),
-            mapOf(
-                FramePrompts.COUNT to appointment,
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
-            )
-        )
-
-        assertEquals(
-            contract.entries[0],
-            frame?.entry
         )
     }
 
@@ -290,18 +250,15 @@ class TaskFramerTest {
 
     // The frame alone, 2026-11-18: "total of our receipted donations" was asked which donation.
     @Test
-    fun `a question about an item marks no entry, as it may add them up`() = runTest {
-        frameOf(
-            "when is the appointment?",
+    fun `a question about an item leaves no entry open, as it may add them up`() = runTest {
+        val frame = frameOf(
+            "when is the dentist appointment?",
             listOf(dentist),
-            mapOf(FramePrompts.COUNT to appointment, FramePrompts.PICK to """{"pick":"N1"}"""),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"the dentist appointment","thing":"item"}"""),
             false
         )
 
-        assertEquals(
-            listOf(FramePrompts.COUNT, FramePrompts.PICK),
-            engine.generated.map { it.first().text }
-        )
+        assertEquals(listOf(dentist.path, false), listOf(frame?.meant, frame?.isOpen))
     }
 
     @Test
@@ -361,27 +318,26 @@ class TaskFramerTest {
     @Test
     fun `a picked note is a guess through its entries, a named one is not`() = runTest {
         val replies = mapOf(
-            FramePrompts.PICK to """{"pick":"N1"}""",
-            FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"yes"}"""
+            FramePrompts.PICK to """{"pick":"N1"}"""
         )
 
         val picked = frameOf(
-            "move the appointment to 11:00",
+            "move the filling to 11:00",
             listOf(dentist, home),
-            replies + (FramePrompts.COUNT to appointment)
+            replies + (FramePrompts.COUNT to """{"count":"one","words":"the filling","thing":"item"}""")
         )
 
         val named = frameOf(
-            "move the dentist appointment to 11:00",
+            "move the dentist filling to 11:00",
             listOf(dentist, home),
             replies + (
-                FramePrompts.COUNT to """{"count":"one","words":"the dentist appointment","thing":"item"}"""
+                FramePrompts.COUNT to """{"count":"one","words":"the dentist filling","thing":"item"}"""
             )
         )
 
         assertEquals(
-            listOf(FrameReason.ENTRY, true, FrameReason.ENTRY, false),
-            listOf(picked?.reason, picked?.isGuessed, named?.reason, named?.isGuessed)
+            listOf(FrameReason.PICK, true, FrameReason.NAMES, false, dentist.entries[1], dentist.entries[1]),
+            listOf(picked?.reason, picked?.isGuessed, named?.reason, named?.isGuessed, picked?.entry, named?.entry)
         )
     }
 }

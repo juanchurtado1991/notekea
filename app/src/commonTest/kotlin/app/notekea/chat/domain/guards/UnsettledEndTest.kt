@@ -46,12 +46,12 @@ class UnsettledEndTest {
         val chart = PlannedStep(ActionKind.CREATE_CHART)
 
         val held = listOf(cards, line, chart).map { step ->
-            UnsettledEnd.heldOf(stateOf(step))
+            UnsettledEnd.isOf(stateOf(step))
         }
 
         assertEquals(
             listOf(false, true, false),
-            held.map { it != null }
+            held
         )
     }
 
