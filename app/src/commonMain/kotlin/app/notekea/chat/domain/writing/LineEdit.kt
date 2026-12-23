@@ -96,23 +96,27 @@ object LineEdit {
     }
 
     /**
-     * [text] without the line [old], word for word; null when it is missing or there more than once. A line that only
-     * reads like it ("Milk chocolate" for "Milk") is never taken out.
+     * [text] without the line [old], as written or else with other marks ("- Milk" for "Milk"), its task box the same;
+     * null when it is missing or there more than once. A line that only holds it ("Milk chocolate") is never taken out.
      */
     fun removed(text: String, old: String): String? {
         val lines = text.split('\n')
         val start = bodyStartOf(lines)
 
-        val at = lines
-            .indices
-            .filter {
-                it >= start && lines[it].trim() == old.trim()
-            }.singleOrNull() ?: return null
+        val body = lines.indices.drop(start)
+
+        val at = body
+            .filter { lines[it].trim() == old.trim() }
+            .ifEmpty { body.filter { isSameText(lines[it], old) } }
+            .singleOrNull() ?: return null
 
         return lines
             .filterIndexed { index, _ -> index != at }
             .joinToString("\n")
     }
+
+    private fun isSameText(line: String, other: String): Boolean =
+        textOf(line).isNotEmpty() && textOf(line) == textOf(other) && boxOf(line) == boxOf(other)
 
     // Where the one line of [lines] that reads like [old] is, the frontmatter left out, and the line itself.
     private fun lineOf(lines: List<String>, old: String): Pair<Int, String>? {
