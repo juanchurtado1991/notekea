@@ -275,6 +275,15 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### What the model says in fixed forms 2026-12-23
+
+The developer asked whether code written around a model is not a patch by nature, and set a goal of four pull requests to
+take out what is fragile. This is the second. Three parts of the chat grew by a word or a case at each failure. The
+days read the words of two languages (`DatePhrases`, 341 lines). The language of a reply was told by lists of common
+words of six (`SpokenLanguage`, 393 lines). And five files mended the links the model wrote: an address a few letters
+off, a site written bare, a note linked on every line, a line whose page was found by the words they shared. In all
+three the model already knew the answer; it was only never asked for it in a form the code can read. Now it is.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed

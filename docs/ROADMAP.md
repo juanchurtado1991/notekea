@@ -243,6 +243,12 @@ Built in #142:
   first leaves (`PlannedLines`). A clipped note says which article it keeps (`article-hash`), so an update never writes
   over what the person wrote. With Automatic sync off nothing moves until Sync now, and the refs of another repository
   are never taken for this one's.
+- **The model points, the code writes (2026-12-23, `refactor/chat-says-in-codes`):** what the code guessed from the
+  words of a language, or mended in what the model wrote, is now said by the model in a fixed form and worked out by the
+  code. A day is a code (`DayCode`: `+1d`, `fri`, `03-05`), the same in every language; the reading of a request names
+  the language to reply in; a source is pointed at with a mark, `[@2]`, and the code writes its link (`SourceMarks`,
+  `TurnWeb`). Gone with it: `DatePhrases`, `SpokenLanguage`, `PageLinks`, `SiteLinks`, `CitedOnce`,
+  `PageCited` and `AnswerCited`.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
