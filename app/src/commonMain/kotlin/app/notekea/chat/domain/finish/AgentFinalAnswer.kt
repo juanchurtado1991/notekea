@@ -12,6 +12,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
+import app.notekea.core.llm.domain.ReplyText
 
 /**
  * The answer agent mode ends a question with, written from what its moves found and nothing else: shaped with
@@ -199,11 +200,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     ): String {
         val written = StringBuilder()
 
-        llmEngine
-            .generate(
-                messages = messages,
-                options = GenerationOptions(room, 0f)
-            ).collect { piece ->
+        ReplyText
+            .piecesOf(llmEngine, messages, GenerationOptions(room, 0f))
+            .collect { piece ->
                 written.append(piece)
 
                 // The not found reply is said as one, never shown as it is written.
