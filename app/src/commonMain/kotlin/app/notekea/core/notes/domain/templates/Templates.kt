@@ -32,7 +32,10 @@ class Templates {
         )
     }
 
-    /** Whether [path] is in the templates' [folder], however the vault writes it; never when that is not set or the vault's root. */
+    /**
+     * Whether [path] is in the templates' [folder], however the vault writes it; never when that is not set or the
+     * vault's root.
+     */
     fun isTemplate(path: RelativePath, folder: String?): Boolean {
         val templates = RelativePath(folder.orEmpty().trim(RelativePath.SEPARATOR.single()))
         return !templates.isRoot && path.isWithinNamed(templates)
