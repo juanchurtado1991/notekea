@@ -5,6 +5,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.withContext
 import okio.FileMetadata
 import okio.FileSystem
@@ -14,7 +15,8 @@ import okio.Path.Companion.toPath
 
 /**
  * Creation uses `mustCreate` so nothing is truncated, moves are atomic, and a path leaving the vault changes nothing.
- * On case-insensitive disks a case-only rename target is the same file, not a name in use.
+ * Where the disk tells no case or accent form apart, a rename that changes only that finds the same file, not a name
+ * in use.
  */
 class OkioNoteFileOperations(
     private val fileSystem: FileSystem,
@@ -79,7 +81,7 @@ class OkioNoteFileOperations(
 
         val target = fileSystem.renamedInVault(vaultPath, to)
 
-        val isCaseOnlyRename = from.value.equals(to.value, true)
+        val isSameName = nameKeyOf(from.value) == nameKeyOf(to.value)
 
         val isInVault = isInVault(vaultPath, target)
 
@@ -94,7 +96,7 @@ class OkioNoteFileOperations(
                 )
             }
 
-            existsOnDisk(target) && (!isCaseOnlyRename || isListed(target)) -> {
+            existsOnDisk(target) && (!isSameName || isListed(target)) -> {
                 Outcome.Failure(NotesError.NameTaken(to.name))
             }
 

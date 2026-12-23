@@ -236,7 +236,7 @@ class SearchPassagesUseCase(
             cut
         }
 
-        val folded = TextFolder.fold(snippet)
+        val folded = TextFolder.foldInPlace(snippet)
 
         val parts = words.mapNotNull { foundPart(folded, it) }
 

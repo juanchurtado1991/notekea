@@ -34,4 +34,20 @@ class TextFolderTest {
             TextFolder.words("dec2024 Reunión Q3", withDigits = false)
         )
     }
+
+    @Test
+    fun `an accent apart from its letter folds with it, but where positions must match it stays`() {
+        val apart = "Cafe\u0301s y Te\u0301"
+
+        assertEquals(
+            listOf<Any?>("cafes y te", listOf("cafes", "y", "te"), " cafes y te ", "caf\u00E9syt\u00E9", apart.length),
+            listOf(
+                TextFolder.fold(apart),
+                TextFolder.words(apart),
+                TextFolder.spaced(apart),
+                TextFolder.lettersAndDigits(apart),
+                TextFolder.foldInPlace(apart).length
+            )
+        )
+    }
 }

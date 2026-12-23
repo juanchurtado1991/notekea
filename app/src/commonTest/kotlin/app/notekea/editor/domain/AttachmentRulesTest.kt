@@ -124,4 +124,18 @@ class AttachmentRulesTest {
             )
         )
     }
+
+    @Test
+    fun `an embed finds its file whichever way its accents are written`() {
+        val file = RelativePath("Fotos/Plata\u0301.png")
+        val resolver = AttachmentResolver(listOf(file), RelativePath("attachments"))
+        val note = RelativePath("Home.md")
+
+        val found = listOf(
+            Embed(0..1, "Plat\u00E1.png", EmbedKind.WIKI, true),
+            Embed(0..1, "Fotos/Plat\u00E1.png", EmbedKind.MARKDOWN, true)
+        ).map { resolver.resolve(it, note) }
+
+        assertEquals(listOf(file, file), found)
+    }
 }

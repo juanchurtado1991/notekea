@@ -1,9 +1,10 @@
 package app.notekea.core.notes.domain.links
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
- * Resolves links as Obsidian does, ignoring case. A wiki link with a folder matches a path or its end; a bare name
+ * Resolves links as Obsidian does, by [nameKeyOf]. A wiki link with a folder matches a path or its end; a bare name
  * matches one note, the linking note's folder winning. A Markdown link is read from the linking note's folder (unless
  * it starts with `/`), then the root.
  */
@@ -14,9 +15,9 @@ class LinkResolver(
     private val notes = notePaths.toSet()
     private val attachments = attachmentPaths.toSet()
     private val files = notes + attachments
-    private val byLowerPath = files.associateBy { it.value.lowercase() }
-    private val byLowerName = notePaths.groupBy { it.nameWithoutExtension.lowercase() }
-    private val attachmentsByLowerName = attachmentPaths.groupBy { it.name.lowercase() }
+    private val byPath = files.associateBy { nameKeyOf(it.value) }
+    private val byName = notePaths.groupBy { nameKeyOf(it.nameWithoutExtension) }
+    private val attachmentsByName = attachmentPaths.groupBy { nameKeyOf(it.name) }
 
     fun resolve(link: NoteLink, source: RelativePath): ResolvedLink? = when (link.kind) {
         LinkKind.WIKI -> {
@@ -49,19 +50,19 @@ class LinkResolver(
      * by path; null for none. For reading only: an ambiguous link is never rewritten.
      */
     fun closestWiki(target: String, source: RelativePath): RelativePath? {
-        val name = wikiPath(target, source)?.value?.lowercase() ?: return null
+        val name = wikiPath(target, source)?.let { nameKeyOf(it.value) } ?: return null
 
         val candidates = if (RelativePath.SEPARATOR in name) {
             val withExtension = name + RelativePath.MARKDOWN_EXTENSION
 
             notes.filter {
-                val path = it.value.lowercase()
+                val path = nameKeyOf(it.value)
 
                 path == withExtension ||
                     path.endsWith(RelativePath.SEPARATOR + withExtension)
             }
         } else {
-            byLowerName[name].orEmpty()
+            byName[name].orEmpty()
         }
 
         return candidates.minWithOrNull(
@@ -72,7 +73,7 @@ class LinkResolver(
                         it == RelativePath.SEPARATOR.single()
                     }
                 },
-                { it.value.lowercase() }
+                { nameKeyOf(it.value) }
             )
         )
     }
@@ -88,8 +89,8 @@ class LinkResolver(
     fun isUniqueName(name: String): Boolean = named(name).size == 1
 
     private fun named(name: String): List<RelativePath> {
-        val key = name.lowercase()
-        return byLowerName[key].orEmpty() + attachmentsByLowerName[key].orEmpty()
+        val key = nameKeyOf(name)
+        return byName[key].orEmpty() + attachmentsByName[key].orEmpty()
     }
 
     private fun resolveMarkdown(target: String, source: RelativePath): ResolvedLink? {
@@ -128,12 +129,12 @@ class LinkResolver(
             .firstNotNullOfOrNull { candidate ->
                 candidate.takeIf {
                     it in files
-                } ?: byLowerPath[candidate.value.lowercase()]
+                } ?: byPath[nameKeyOf(candidate.value)]
             }
     }
 
     private fun resolveWiki(target: String, source: RelativePath): RelativePath? {
-        val name = wikiPath(target, source)?.value?.lowercase() ?: return null
+        val name = wikiPath(target, source)?.let { nameKeyOf(it.value) } ?: return null
         return resolveWikiNote(name, source) ?: resolveWikiAttachment(name)
     }
 
@@ -141,31 +142,28 @@ class LinkResolver(
         if (RelativePath.SEPARATOR in name) {
             val withExtension = name + RelativePath.MARKDOWN_EXTENSION
 
-            return byLowerPath[withExtension]
+            return byPath[withExtension]
                 ?: notes
                     .filter {
-                        it
-                            .value
-                            .lowercase()
-                            .endsWith(RelativePath.SEPARATOR + withExtension)
+                        nameKeyOf(it.value).endsWith(RelativePath.SEPARATOR + withExtension)
                     }.singleOrNull()
         }
 
-        val candidates = byLowerName[name].orEmpty()
+        val candidates = byName[name].orEmpty()
 
         return candidates.singleOrNull() ?: candidates.singleOrNull { it.parent == source.parent }
     }
 
     /** Its extension written: `![[pic.png]]`, `![[assets/pic.png]]`. */
     private fun resolveWikiAttachment(name: String): RelativePath? {
-        if (RelativePath.SEPARATOR !in name) return attachmentsByLowerName[name]?.singleOrNull()
+        if (RelativePath.SEPARATOR !in name) return attachmentsByName[name]?.singleOrNull()
 
         val suffix = RelativePath.SEPARATOR + name
 
         val exact = attachments.firstOrNull {
-            it.value.lowercase() == name
+            nameKeyOf(it.value) == name
         }
 
-        return exact ?: attachments.singleOrNull { it.value.lowercase().endsWith(suffix) }
+        return exact ?: attachments.singleOrNull { nameKeyOf(it.value).endsWith(suffix) }
     }
 }
