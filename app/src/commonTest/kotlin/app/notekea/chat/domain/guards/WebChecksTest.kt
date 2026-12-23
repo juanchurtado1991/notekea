@@ -302,7 +302,7 @@ class WebChecksTest {
 
         // "Jordan" may be a person's name in a request, never in this answer; one that names no country is not asked
         // again.
-        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan").map { answer ->
+        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan", "Chile.").map { answer ->
             end(task.answered(asked.question, answer, asked.options)) is AgentStep.Asked
         }
 
@@ -310,11 +310,12 @@ class WebChecksTest {
             listOf(
                 true,
                 emptyList<String>(),
-                listOf(false, false, false),
+                listOf(false, false, false, false),
                 listOf(
                     "buy soil moisture sensor",
                     "buy soil moisture sensor",
-                    "buy soil moisture sensor Jordan"
+                    "buy soil moisture sensor Jordan",
+                    "buy soil moisture sensor Chile"
                 )
             ),
             listOf(asked.question.startsWith("Which country?"), before, isAskedAgain, searched)
