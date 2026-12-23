@@ -26,20 +26,19 @@ class VaultScopeScreenTest {
     @Test
     fun `leaving a vault saves first, then clears its view models once it is gone`() {
         var isOpen by mutableStateOf(true)
-        var close: ((() -> Unit) -> Unit)? = null
+        val guard = WindowCloseGuard()
 
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 if (isOpen) {
-                    VaultScope(VAULT) { onClose ->
-                        close = onClose
+                    VaultScope(VAULT, guard) {
                         viewModel { RecordingViewModel(events) }
                         BeforeWindowClose { events += SAVED }
                     }
                 }
             }.use { scene ->
                 scene.render(0L)
-                close?.invoke { events += LEFT }
+                if (runBlocking { guard.mayClose() }) events += LEFT
                 scene.render(1L)
                 isOpen = false
                 scene.render(2L)
@@ -59,7 +58,7 @@ class VaultScopeScreenTest {
         UiThread.run {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 CompositionLocalProvider(LocalWindowCloseGuard provides window) {
-                    VaultScope(VAULT) {
+                    VaultScope(VAULT, WindowCloseGuard()) {
                         BeforeWindowClose { events += SAVED }
                     }
                 }

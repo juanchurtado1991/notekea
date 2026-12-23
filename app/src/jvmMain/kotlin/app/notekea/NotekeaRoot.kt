@@ -175,7 +175,7 @@ private fun WindowContent(host: WindowHost) {
 
             WelcomeScreen(
                 { host.vaultName = it },
-                { vault, onSwitchVault ->
+                { vault, vaultGuard, onSwitchVault ->
                     DisposableEffect(vault.path) {
                         openVault = vault.path
 
@@ -184,11 +184,11 @@ private fun WindowContent(host: WindowHost) {
                         }
                     }
 
-                    VaultScope(vault.path) { close ->
+                    VaultScope(vault.path, vaultGuard) {
                         VaultWindow(
                             vault.path,
                             vault.name,
-                            { close(onSwitchVault) },
+                            onSwitchVault,
                             onActiveTabChange = { host.activeTabName = it }
                         )
                     }

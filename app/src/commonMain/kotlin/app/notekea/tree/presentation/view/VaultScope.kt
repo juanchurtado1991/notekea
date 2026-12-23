@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -16,39 +15,25 @@ import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
 import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.platform.WindowCloseQuestion
-import kotlinx.coroutines.launch
 
 private const val PREVIEW_TEXT = "A vault's workspace"
 
 /**
  * The life of the vault at [vaultPath] while it is open. Its ViewModels live in a store of their own, cleared when the
  * vault closes, so nothing of it stays in memory. The screens inside save what they hold with [BeforeWindowClose]:
- * their handlers also run before the vault closes, through the function [content] gets.
+ * their handlers are kept in [vaultGuard], which is asked before the vault closes and with the window's own.
  */
 @Composable
 fun VaultScope(
     vaultPath: String,
-    content: @Composable (close: (then: () -> Unit) -> Unit) -> Unit
+    vaultGuard: WindowCloseGuard,
+    content: @Composable () -> Unit
 ) {
     val store = remember(vaultPath) { ViewModelStore() }
 
     val owner = remember(store) {
         object : ViewModelStoreOwner {
             override val viewModelStore = store
-        }
-    }
-
-    val vaultGuard = remember(vaultPath) { WindowCloseGuard() }
-
-    val scope = rememberCoroutineScope()
-
-    val close = remember(vaultGuard) {
-        { then: () -> Unit ->
-            scope.launch {
-                if (vaultGuard.mayClose()) then()
-            }
-
-            Unit
         }
     }
 
@@ -60,8 +45,9 @@ fun VaultScope(
 
     CompositionLocalProvider(
         LocalViewModelStoreOwner provides owner,
-        LocalWindowCloseGuard provides vaultGuard
-    ) { content(close) }
+        LocalWindowCloseGuard provides vaultGuard,
+        content = content
+    )
 
     WindowCloseQuestion(vaultGuard)
 }
@@ -70,6 +56,6 @@ fun VaultScope(
 @Composable
 private fun VaultScopePreview() {
     NotekeaPreviewThemes {
-        VaultScope(PREVIEW_TEXT) { Text(PREVIEW_TEXT) }
+        VaultScope(PREVIEW_TEXT, WindowCloseGuard()) { Text(PREVIEW_TEXT) }
     }
 }
