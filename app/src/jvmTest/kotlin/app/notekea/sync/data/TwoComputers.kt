@@ -1,6 +1,7 @@
 package app.notekea.sync.data
 
 import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.notes.data.NoteLocks
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
 import java.io.File
@@ -19,7 +20,8 @@ abstract class TwoComputers(name: String) {
     protected val desktop = File(root, "Desktop")
     protected val url: String = remote.toURI().toString()
 
-    protected val git = JGitRepository(JvmAppDispatchers(), Clock.System)
+    protected val locks = NoteLocks()
+    protected val git = JGitRepository(JvmAppDispatchers(), Clock.System, locks)
 
     init {
         Git
