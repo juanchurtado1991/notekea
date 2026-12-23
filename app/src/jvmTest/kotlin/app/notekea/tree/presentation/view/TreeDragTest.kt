@@ -1,5 +1,11 @@
 package app.notekea.tree.presentation.view
 
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -117,6 +123,35 @@ class TreeDragTest {
     }
 
     @Test
+    fun `a row that becomes another note while it is dragged leaves no drag behind`() = runComposeUiTest {
+        val drag = TreeDragState()
+        val rows = TreePreviewData.state().rows
+        var row by mutableStateOf(rows.first { it.path == WELCOME })
+
+        setContent {
+            Box(
+                Modifier
+                    .size(300.dp, 40.dp)
+                    .testTag(ROW)
+                    .treeDrag(row, { rows }, rememberLazyListState(), drag) { _, _ -> }
+            )
+        }
+
+        onNodeWithTag(ROW).performMouseInput {
+            moveTo(center)
+            press()
+            moveBy(Offset(0f, 15f))
+        }
+
+        waitForIdle()
+        val during = drag.dragged
+        row = rows.first { it.path != WELCOME }
+        waitForIdle()
+
+        assertEquals(WELCOME to null, during to drag.dragged)
+    }
+
+    @Test
     fun `a right click on a row still opens its menu`() = runComposeUiTest {
         setContent {
             NotekeaTheme(false) {
@@ -138,6 +173,8 @@ class TreeDragTest {
     }
 
     private companion object {
+        const val ROW = "row"
         const val STEPS = 8
+        val WELCOME = RelativePath("Welcome.md")
     }
 }

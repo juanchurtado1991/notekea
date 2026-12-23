@@ -1,6 +1,5 @@
 package app.notekea.tree.presentation.view
 
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +35,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.missingEntry
+import app.notekea.core.presentation.platform.detectDragsToEnd
 import app.notekea.resources.Res
 import app.notekea.resources.tree_bookmark_missing_remove
 import app.notekea.resources.tree_bookmark_remove
@@ -170,9 +170,10 @@ private fun Modifier.bookmarkDrag(
                 if (target != currentIndex) currentOnMove(currentIndex, target)
             }
 
-            detectDragGestures(
-                onDragEnd = { drop() },
-                onDragCancel = { dragged = 0f }
+            detectDragsToEnd(
+                {},
+                { drop() },
+                { dragged = 0f }
             ) { change, amount ->
                 change.consume()
                 dragged += amount.y

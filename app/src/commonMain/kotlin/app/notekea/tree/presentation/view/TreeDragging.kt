@@ -81,24 +81,23 @@ internal fun Modifier.treeDrag(
         if (!currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
         start(down.position)
 
-        while (true) {
-            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+        // The pointer or the row gone drops nothing; the button let go drops where it is.
+        try {
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
 
-            // The pointer gone (the window lost it) drops nothing; the button let go drops where it is.
-            if (change == null) {
-                drag.end()
-                break
+                if (!change.pressed) {
+                    drop()
+                    break
+                }
+
+                move(
+                    change,
+                    change.positionChange()
+                )
             }
-
-            if (!change.pressed) {
-                drop()
-                break
-            }
-
-            move(
-                change,
-                change.positionChange()
-            )
+        } finally {
+            drag.end()
         }
     }
 }
