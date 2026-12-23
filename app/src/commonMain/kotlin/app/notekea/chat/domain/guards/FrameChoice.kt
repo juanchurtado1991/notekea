@@ -2,6 +2,7 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
 
@@ -11,8 +12,9 @@ import app.notekea.core.notes.domain.RelativePath
  * the person settled it; never a frame that is the model's guess ([TaskFrame.isGuessed]).
  */
 internal object FrameChoice {
-    /** A change to another note. */
+    /** A change to another note. A new note changes none: the ones its call names are what it is written from. */
     fun changedOf(call: ToolCall, state: TurnState): String? {
+        if (call.name == ChangeTools.writeNote.name) return null
         val (frame, meant) = settledOf(state) ?: return null
 
         val named = (listOf(call.text(NOTE)) + call.list(NOTES))
