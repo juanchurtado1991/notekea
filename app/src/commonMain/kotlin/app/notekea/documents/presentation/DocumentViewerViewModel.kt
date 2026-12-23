@@ -7,6 +7,7 @@ import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.designsystem.images.decodedImage
@@ -17,7 +18,7 @@ import kotlinx.coroutines.Job
 
 /**
  * A vault document in a read-only tab: a PDF as its real pages, drawn as they come into view, any other as its text; a
- * cited passage is scrolled to and marked.
+ * cited passage is scrolled to and marked. A document that changes on disk is read again where it was being read.
  */
 class DocumentViewerViewModel(
     private val vaultPath: String,
@@ -33,11 +34,9 @@ class DocumentViewerViewModel(
         )
     ) {
     private var text: DocumentText? = null
+    private var file: NoteFile? = null
     private val drawing = mutableMapOf<Int, Job>()
-
-    init {
-        launchGuarded(::showLoadFailure) { load() }
-    }
+    private var loading = launchGuarded(::showLoadFailure) { load() }
 
     override fun handleIntent(intent: DocumentViewerIntent) {
         when (intent) {
@@ -52,6 +51,10 @@ class DocumentViewerViewModel(
                 show(intent.page)
             }
 
+            is DocumentViewerIntent.OnFileSeen -> {
+                follow(intent.file)
+            }
+
             DocumentViewerIntent.OnOpenInApp -> {
                 launchLogged(
                     FAILED_MESSAGE,
@@ -59,6 +62,32 @@ class DocumentViewerViewModel(
                 ) { fileOpener.open(vaultPath, path) }
             }
         }
+    }
+
+    /** Reads the document again when [seen] is not as it was; the passage marked was the older text's. */
+    private fun follow(seen: NoteFile) {
+        val before = file
+        file = seen
+        if (before == null || before == seen) return
+
+        loading.cancel()
+
+        loading = launchGuarded(::showLoadFailure) {
+            reduce { it.copy(shown = null) }
+            load()
+            redraw()
+        }
+    }
+
+    // The older pages stay until the new ones are drawn over them.
+    private fun redraw() {
+        val current = state.value
+        val kept = (current.pages.keys + drawing.keys).filter { it < current.pageCount }
+
+        drawing.values.forEach { it.cancel() }
+        drawing.clear()
+        reduce { it.copy(pages = it.pages.filterKeys { page -> page in kept }) }
+        kept.forEach { draw(it) }
     }
 
     private suspend fun load() {
@@ -77,6 +106,7 @@ class DocumentViewerViewModel(
                 reduce {
                     it.copy(
                         isLoading = false,
+                        error = null,
                         blocks = DocumentBlock.of(read.value.text),
                         pageCount = pageCount
                     )
@@ -145,8 +175,10 @@ class DocumentViewerViewModel(
         reduce { it.copy(pages = it.pages.filterKeys { drawn -> drawn in near }) }
 
         val isDrawn = page in state.value.pages || drawing[page]?.isActive == true
-        if (isDrawn) return
+        if (!isDrawn) draw(page)
+    }
 
+    private fun draw(page: Int) {
         drawing[page] = launchLogged(FAILED_MESSAGE, Severity.Warn) { render(page) }
     }
 
