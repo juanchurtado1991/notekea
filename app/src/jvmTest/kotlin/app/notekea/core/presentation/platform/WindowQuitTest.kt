@@ -22,7 +22,7 @@ class WindowQuitTest {
     )
 
     private fun saving() {
-        closeGuard.register {
+        closeGuard.register(false) {
             delay(SAVE_MILLIS)
             steps += SAVED
             true
@@ -81,7 +81,7 @@ class WindowQuitTest {
 
     @Test
     fun `text no disk took asks at every quit, and keeping the window open cancels the system's`() = runBlocking {
-        closeGuard.register { false }
+        closeGuard.register(false) { false }
         val ended = CompletableDeferred<Unit>()
 
         val response = object : QuitResponse {
