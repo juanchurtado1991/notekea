@@ -81,7 +81,7 @@ internal object NeedlessEnd {
     private val NOTE_ONLY_ANSWERED =
         "(Not done: the task asks for a note, and an answer writes nothing. For a new note, call " +
             "${ChangeTools.writeNote.name} with the pages' addresses among the notes; to a note the task names, " +
-            "${ChangeTools.append.name} what the pages say, each with its link; then ${ProposeTool.NAME}.)"
+            "${ChangeTools.append.name} what the pages say, each with its number; then ${ProposeTool.NAME}.)"
 
     private const val NOTHING_ADDED =
         "(Nothing is added to the proposal yet, so there is nothing to confirm. Call the tool of each " +

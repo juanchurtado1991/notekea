@@ -21,13 +21,14 @@ import app.notekea.core.llm.domain.ReplyText
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     private val heldReader = HeldReader(llmEngine)
 
-    // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as its
-    // links take it. Of no note: its frame found none the task is about, and no tool worked a figure out.
+    // The person's memory is true as the notes are ("my sister" is Rosa). An answer from the web has more room, as a
+    // page's recipe is long. Of no note: its frame found none the task is about, and no tool worked a figure out.
 
     /**
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
      * it looked nothing up or the model fails, and with none the model's failure. Of no note ([isOfNoNote]), one
-     * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all.
+     * saying the notes lack it stands; of each of several ([isOfEach]), a short one still tells of them all. The
+     * [pages] read are cited by the number each is listed with.
      */
     suspend fun written(
         task: TurnTask,
@@ -40,7 +41,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         isFromWeb: Boolean = false,
         isOfNoNote: Boolean = false,
         isOfEach: Boolean = false,
-        short: String = ""
+        short: String = "",
+        pages: List<String> = emptyList()
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { it.isResult }
@@ -54,7 +56,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             found,
             conclusion,
             language,
-            short
+            short,
+            pages
         )
 
         val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
@@ -268,7 +271,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         private const val ANSWER_TOKENS = 700
 
-        // A recipe with its page linked in every line is cut short at 700.
+        // A page's recipe, cited in every line, is cut short at 700.
         private const val WEB_ANSWER_TOKENS = 1_200
     }
 }

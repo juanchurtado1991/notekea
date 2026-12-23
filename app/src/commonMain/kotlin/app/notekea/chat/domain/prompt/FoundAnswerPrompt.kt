@@ -15,14 +15,18 @@ object FoundAnswerPrompt {
         ", and a page's as a Markdown link to its whole address, [site](https://…), never \"page 1\" or a " +
             "site's name alone"
 
+    // The pages read are listed by number and the code writes their links.
+    private const val NUMBERED =
+        ", and a page's by its number in the list of pages read, like [2], never \"page 2\" or a site's name alone"
+
     private const val NO_PAGES = " by its name, never as a link: no web page was read"
 
     // The person's language when the code tells it, as "viste en github?" reads as Portuguese to the model. A fact
     // asked comes with what its note writes beside it: the 450 spent, with the 2000 planned.
-    private fun answerOf(hasPages: Boolean, language: String?): String =
+    private fun answerOf(cited: String, language: String?): String =
         "Write the answer to the task for the person, using only what was found below, in " +
             "${language ?: "the language of the task"}. Say which note a fact comes " +
-            "from${if (hasPages) PAGES else NO_PAGES}; give the figures an " +
+            "from$cited; give the figures an " +
             "answer is worked out from. When the task asks for one fact, give with it what its note writes of " +
             "it, so no second question is needed: the amount planned beside the amount spent in its row, what " +
             "a state waits for; nothing of other facts. " +
@@ -83,28 +87,37 @@ object FoundAnswerPrompt {
 
     /**
      * The messages that write a task's answer from what its moves [found], in [language] when it is known, as [short]
-     * as the task's own words say.
+     * as the task's own words say; the [pages] read are cited by the number each is listed with.
      */
     fun answer(
         task: String,
         found: List<String>,
         conclusion: String = "",
         language: String? = null,
-        short: String = ""
+        short: String = "",
+        pages: List<String> = emptyList()
     ): List<ChatMessage> {
         val seen = found.joinToString("\n\n")
+
+        val cited = when {
+            pages.isNotEmpty() -> NUMBERED
+            AnswerLinks.ADDRESS.containsMatchIn("$task\n$seen") -> PAGES
+            else -> NO_PAGES
+        }
+
+        val listed = if (pages.isEmpty()) "" else "\n\nPages read:\n${pages.joinToString("\n")}"
 
         return listOf(
             ChatMessage(
                 ChatRole.SYSTEM,
                 answerOf(
-                    AnswerLinks.ADDRESS.containsMatchIn("$task\n$seen"),
+                    cited,
                     language
                 )
             ),
             ChatMessage(
                 ChatRole.USER,
-                "Task: $task\n\nFound:\n$seen" +
+                "Task: $task\n\nFound:\n$seen$listed" +
                     conclusion
                         .takeIf { it.isNotBlank() }
                         ?.let {

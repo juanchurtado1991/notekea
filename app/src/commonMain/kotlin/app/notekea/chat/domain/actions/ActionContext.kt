@@ -77,6 +77,12 @@ data class ActionContext(
         ).joinToString("\n")
     }
 
+    /** The context with the reply of the chat's last exchange as [written] gives it. */
+    fun withLastReply(written: (String) -> String): ActionContext {
+        val last = history.lastOrNull() ?: return this
+        return copy(history = history.dropLast(1) + last.copy(reply = written(last.reply)))
+    }
+
     private fun listed(label: String, names: List<String>): String? = names
         .takeIf { it.isNotEmpty() }
         ?.take(n = MAX_NAMES)

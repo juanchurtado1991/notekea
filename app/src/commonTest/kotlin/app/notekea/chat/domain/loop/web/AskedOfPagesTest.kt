@@ -65,7 +65,7 @@ class AskedOfPagesTest {
                 asked.startsWith(LOOP_PROMPT) && isHeld -> """{"tool":"answer","text":"It depends."}"""
                 asked.startsWith(LOOP_PROMPT) -> ASK
                 asked.startsWith(ANSWERS) -> """{"holds":"all"}"""
-                else -> TIMES
+                else -> "$TIMES ([1])"
             }
         }
 
