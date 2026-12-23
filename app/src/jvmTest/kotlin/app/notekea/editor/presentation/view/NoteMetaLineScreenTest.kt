@@ -1,6 +1,9 @@
 package app.notekea.editor.presentation.view
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
@@ -63,12 +66,26 @@ class NoteMetaLineScreenTest {
         )
     }
 
-    private fun ComposeUiTest.showHeader(info: NoteInfo) {
+    @Test
+    fun `what is under the line stays where it is as the line is read`() = runComposeUiTest {
+        var info by mutableStateOf(NoteInfo())
+        showHeader { info }
+        val top = { onNodeWithText("Add property").fetchSemanticsNode().boundsInRoot.top }
+        val before = top()
+        info = EditorPreviewData.info
+        waitForIdle()
+
+        assertEquals(before, top())
+    }
+
+    private fun ComposeUiTest.showHeader(info: NoteInfo) = showHeader { info }
+
+    private fun ComposeUiTest.showHeader(info: () -> NoteInfo) {
         setContent {
             NotekeaTheme(false) {
                 Column {
                     EditorHeader(
-                        EditorPreviewData.state().copy(info = info),
+                        EditorPreviewData.state().copy(info = info(), properties = EditorPreviewData.typedProperties),
                         EditorHeaderData(null),
                         EditorPreviewData.platformConventions,
                         {}
