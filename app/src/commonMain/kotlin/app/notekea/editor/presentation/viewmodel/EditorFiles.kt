@@ -267,7 +267,8 @@ internal class EditorFiles(
 
                 is Outcome.Success -> {
                     if (host.state.value.isOpen(note)) {
-                        val now = textEdits.current(place).selection
+                        // The text the missing file is written in says where it is when the note was opened again.
+                        val now = textEdits.kept(place)?.selection ?: range
                         val isInCell = isInTable(host.buffer.text.toString(), now.min)
 
                         textEdits.replaceIfStill(

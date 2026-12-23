@@ -56,8 +56,11 @@ internal class EditorTextEdits(private val host: EditorHost) {
     }
 
     /** [place] in the text as it is now; the cursor when the note was left meanwhile and opened again. */
-    fun current(place: KeptPlace): KeptPlace {
-        if (place.visit != host.state.value.visit) return placeOf(TextRange(host.buffer.selection.max))
+    fun current(place: KeptPlace): KeptPlace = kept(place) ?: placeOf(TextRange(host.buffer.selection.max))
+
+    /** [place] in the text as it is now; null when the note was left meanwhile and opened again. */
+    fun kept(place: KeptPlace): KeptPlace? {
+        if (place.visit != host.state.value.visit) return null
         place.follow(host.buffer.text.toString())
         return place
     }
