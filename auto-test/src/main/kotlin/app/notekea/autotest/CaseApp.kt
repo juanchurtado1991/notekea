@@ -24,6 +24,8 @@ import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.FileRevealer
+import app.notekea.core.notes.domain.KnownFileOpener
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
@@ -41,7 +43,6 @@ import app.notekea.editor.domain.FilePosters
 import app.notekea.sync.domain.VaultSync
 import app.notekea.sync.domain.VaultSyncs
 import app.notekea.tree.data.VaultFolderTrash
-import app.notekea.tree.domain.FileRevealer
 import app.notekea.tree.domain.Trash
 import app.notekea.vault.domain.FolderPicker
 import kotlinx.coroutines.runBlocking
@@ -190,7 +191,7 @@ class CaseApp(
 
         single<FolderPicker> { folderPicker }
         single<AttachmentPicker> { attachmentPicker }
-        single<FileOpener> { fileOpener }
+        single<FileOpener> { KnownFileOpener(fileOpener, fileRevealer) }
         single<LinkOpener> { linkOpener }
         single<FilePosters> { filePosters(withVideos = false) }
         single<FileRevealer> { fileRevealer }

@@ -13,8 +13,11 @@ import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.data.ProcessFileOpener
+import app.notekea.core.notes.data.ProcessFileRevealer
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.FileRevealer
+import app.notekea.core.notes.domain.KnownFileOpener
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
@@ -31,7 +34,7 @@ private const val INDEX_FOLDER = "index"
 
 /**
  * Desktop implementations of the ports features share: the real file system through Okio, the system file
- * opener and the search indexes on Lucene.
+ * opener and file manager, and the search indexes on Lucene.
  */
 val jvmCoreNotesModule = module {
     // The search indexes, one per vault, in the app data's `index` folder: never inside a vault.
@@ -46,12 +49,22 @@ val jvmCoreNotesModule = module {
         )
     }
 
-    single<FileOpener> {
-        ProcessFileOpener(
+    single<FileRevealer> {
+        ProcessFileRevealer(
             operatingSystem = get<PlatformConventions>().operatingSystem,
             runCommand = ::launchCommand,
             dispatchers = get()
         )
+    }
+
+    single<FileOpener> {
+        val system = ProcessFileOpener(
+            operatingSystem = get<PlatformConventions>().operatingSystem,
+            runCommand = ::launchCommand,
+            dispatchers = get()
+        )
+
+        KnownFileOpener(system, get())
     }
 
     single<DocumentReader> { TikaDocumentReader(dispatchers = get()) }

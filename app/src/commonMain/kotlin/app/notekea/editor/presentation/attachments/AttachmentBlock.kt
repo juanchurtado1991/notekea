@@ -7,6 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.AttachmentKind
+import app.notekea.core.notes.domain.KnownFiles
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.links.LinkKind
@@ -27,6 +28,7 @@ import app.notekea.editor.presentation.reading.ReadLink
 import app.notekea.editor.presentation.reading.ReadingView
 import app.notekea.editor.presentation.view.EmbedNoticeBlock
 import app.notekea.resources.Res
+import app.notekea.resources.attachment_folder_hint
 import app.notekea.resources.attachment_locate
 import app.notekea.resources.attachment_missing
 import app.notekea.resources.attachment_open_hint
@@ -129,11 +131,11 @@ private fun EmbeddedNote(
     ) { ReadingView(note.text, note.nested, onIntent) }
 }
 
-// What a click on a file's chip does: a tab of Notekea for the files it shows, the file's app for the others.
-private fun hintOf(path: RelativePath): StringResource = if (FilesShownHere.holds(path)) {
-    Res.string.attachment_tab_hint
-} else {
-    Res.string.attachment_open_hint
+// What a click on a file's chip does: a tab of Notekea for the files it shows, the file's app for the others it knows.
+private fun hintOf(path: RelativePath): StringResource = when {
+    FilesShownHere.holds(path) -> Res.string.attachment_tab_hint
+    KnownFiles.holds(path) -> Res.string.attachment_open_hint
+    else -> Res.string.attachment_folder_hint
 }
 
 /** The link that opens the note at [path], as a click on a wiki link to it does. */

@@ -149,6 +149,7 @@
     <string name="appearance_mode_group">Mode and motion</string>
     <string name="attachment_locate">Locate…</string>
     <string name="attachment_missing">This file is missing</string>
+    <string name="attachment_folder_hint">Shows in its folder</string>
     <string name="attachment_open_hint">Opens with its app</string>
     <string name="crash_close">Close Notekea</string>
     <string name="crash_copied">Copied to the clipboard</string>

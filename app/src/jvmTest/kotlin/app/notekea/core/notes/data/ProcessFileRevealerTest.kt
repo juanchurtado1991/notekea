@@ -1,4 +1,4 @@
-package app.notekea.tree.data
+package app.notekea.core.notes.data
 
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome

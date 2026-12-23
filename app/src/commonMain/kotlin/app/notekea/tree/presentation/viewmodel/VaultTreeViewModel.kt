@@ -2,6 +2,7 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.FileRevealer
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
@@ -12,7 +13,6 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.CreateFolderUseCase
-import app.notekea.tree.domain.FileRevealer
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
 import app.notekea.tree.domain.ObserveVaultTreeUseCase

@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.notes.domain.KnownFiles
 import app.notekea.core.notes.domain.NoteFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
@@ -45,7 +46,7 @@ private const val PREVIEW_WIDTH = 240
 /**
  * A file of the vault that is not a note, selected in the tree: its name and folder, then the
  * picture itself (with its size in pixels), or why an image cannot be shown; below, Open with its app (the way to see a
- * PDF or any other file) and Show in the file manager.
+ * PDF), for the types Notekea knows, and Show in the file manager.
  */
 @Composable
 internal fun FileDetails(
@@ -82,10 +83,12 @@ internal fun FileDetails(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingS)) {
-            NotekeaButton(
-                stringResource(Res.string.file_panel_open),
-                open
-            )
+            if (KnownFiles.holds(path)) {
+                NotekeaButton(
+                    stringResource(Res.string.file_panel_open),
+                    open
+                )
+            }
 
             NotekeaButton(
                 stringResource(

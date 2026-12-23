@@ -6,6 +6,7 @@ import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.CreateNotes
 import app.notekea.core.notes.domain.FakeFileOpener
+import app.notekea.core.notes.domain.FakeFileRevealer
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeNoteScanner
@@ -26,7 +27,6 @@ import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.CreateFolderUseCase
 import app.notekea.tree.domain.DuplicateNoteUseCase
 import app.notekea.tree.domain.FakeBookmarkStore
-import app.notekea.tree.domain.FakeFileRevealer
 import app.notekea.tree.domain.FakeFileWatcher
 import app.notekea.tree.domain.FakeNoteMetadataCache
 import app.notekea.tree.domain.FakeNoteMetadataReader

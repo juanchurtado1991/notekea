@@ -10,6 +10,8 @@ import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.KnownFileOpener
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -41,6 +43,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -98,6 +101,11 @@ class DesktopModulesTest {
             expected = koin.get<Trash>(),
             actual = koin.get<Trash>()
         )
+    }
+
+    @Test
+    fun `whoever opens a file has the opener that runs no program`() {
+        assertIs<KnownFileOpener>(koinApplication.koin.get<FileOpener>())
     }
 
     // The chat takes its site search with getOrNull: a binding missing there would only make the feature vanish,

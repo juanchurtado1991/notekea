@@ -2,8 +2,8 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.notes.domain.FileRevealer
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.tree.domain.FileRevealer
 
 /**
  * The sidebar's entries outside Notekea: a file that is not a note opens with its app and an entry
