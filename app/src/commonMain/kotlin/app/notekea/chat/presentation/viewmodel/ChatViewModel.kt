@@ -111,7 +111,8 @@ class ChatViewModel(
     private val attaching = ChatAttaching(
         host,
         { asking.askAttached(it) },
-        documentReader
+        documentReader,
+        llmEngine
     )
 
     private val asking: ChatAsking = ChatAsking(
