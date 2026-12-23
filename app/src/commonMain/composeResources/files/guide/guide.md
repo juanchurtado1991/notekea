@@ -360,6 +360,8 @@ what your notes lack, or when they don't hold it. The chat never searches by its
 your notes first, and the sources are listed under it apart, From your notes and From the web.
 - **The search:** each search shows as a step with what was searched. It never carries your notes' text, only your
   words and, when it helps, your country (from the request, or Settings → Chat memory).
+- **Where to buy:** when the chat knows no country for you, it asks first: Which country shall I search in? Write it,
+  or click Anywhere. It asks once for each request; set yours in Settings → Chat memory and it won't ask.
 - **Approving sources:** as you asked for the web, the pages found are read. To choose them first, turn on Settings →
   Chat memory → Ask before reading web pages: the sources found are then listed, and only the ticked ones are read.
   Sites you trust come ticked; the new ones wait for you, with Remember ▾ to always or never trust their site. Sites you marked as not trusted are
