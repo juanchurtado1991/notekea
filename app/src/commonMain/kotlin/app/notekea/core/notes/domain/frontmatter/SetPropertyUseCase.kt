@@ -36,7 +36,7 @@ class SetPropertyUseCase(
 
         val document = NoteDocument.fromText(original)
 
-        // The key as the note writes it (`Status` from Obsidian): set under another case it would be written twice.
+        // The key as the note writes it (`Status`, `tag`): set under another name it would be written twice.
         val written = FrontmatterBlocks
             .of(document.header)
             ?.blockNamed(key = property.key)

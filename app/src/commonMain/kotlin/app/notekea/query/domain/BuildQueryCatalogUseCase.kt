@@ -2,11 +2,12 @@ package app.notekea.query.domain
 
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
- * The [QueryCatalog] of the vault's notes: a property's kind is the one most of its notes give it. Names that differ
- * only in case are one property, under the spelling most notes use.
+ * The [QueryCatalog] of the vault's notes: a property's kind is the one most of its notes give it. Names read
+ * as one ([PropertyKeys.isSame]) are one property, under the spelling most notes use.
  */
 class BuildQueryCatalogUseCase {
     private val names = NaturalNameComparator()
@@ -14,7 +15,7 @@ class BuildQueryCatalogUseCase {
     operator fun invoke(notes: Collection<NoteEntry>): QueryCatalog {
         val spellings = notes
             .flatMap { it.metadata.properties }
-            .groupBy { it.key.lowercase() }
+            .groupBy { PropertyKeys.nameOf(it.key) }
 
         val keys = spellings.values.map { found ->
             QueryKey(

@@ -85,4 +85,20 @@ class FrontmatterMergeTest {
             merge.merge("\uFEFF", template)
         )
     }
+
+    @Test
+    fun `a property the note has under another of its names is that one, never a second one nobody reads`() {
+        val template = "---\ntags: [meeting]\naliases: [Weekly]\nstatus: todo\n---\n"
+
+        assertEquals(
+            listOf(
+                "---\ntag:\n  - work\n  - meeting\nalias:\n  - Plan\n  - Weekly\nStatus: draft\n---\n",
+                "---\nTags:\n  - work\n  - meeting\nAliases:\n  - Plan\n  - Weekly\nSTATUS: draft\n---\n"
+            ),
+            listOf(
+                "---\ntag: work\nalias: Plan\nStatus: draft\n---\n",
+                "---\nTags: work\nAliases: Plan\nSTATUS: draft\n---\n"
+            ).map { merge.merge(it, template) }
+        )
+    }
 }

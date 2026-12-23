@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.presentation.PropertyLabels
 import app.notekea.core.preferences.domain.CustomProperty
@@ -28,7 +29,7 @@ internal fun addPropertySections(
     custom: List<CustomProperty>,
     onIntent: (PropertyIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
-    fun isThere(key: String) = keys.any { it.equals(key, true) }
+    fun isThere(key: String) = keys.any { PropertyKeys.isSame(it, key) }
 
     val known = KnownProperty
         .entries
