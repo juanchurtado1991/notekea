@@ -7,6 +7,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.web.domain.PageProblem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,11 +20,17 @@ class FetchToolTest {
     private val read = mutableListOf<String>()
     private val engine = FakeLlmEngine()
     private var page = "Drip kit, 119,577 colones"
+    private var isDown = false
 
     private val tool = FetchTool(
         { url ->
             read += url
-            Outcome.Success(if (url == OTHER_SHOP) OTHER_PAGE else page)
+
+            when {
+                url == OTHER_SHOP -> Outcome.Success(OTHER_PAGE)
+                isDown -> Outcome.Failure(PageProblem.OFFLINE)
+                else -> Outcome.Success(page)
+            }
         },
         pagePassagesOf(engine)
     )
@@ -101,6 +108,26 @@ class FetchToolTest {
                 )
             )
         }
+
+    // The review of 2026-12-23: the page the loop reads was down, and no other of those the turn may read was.
+    @Test
+    fun `a page that cannot be read is said so, and one read beside it given in its place`() = runTest {
+        isDown = true
+
+        val both = ToolContext(
+            VAULT,
+            emptyList(),
+            TurnTask("where can I buy a drip irrigation kit?\n\n$written\n$OTHER_SHOP"),
+            null
+        )
+
+        val lines = fetched(written, both).lines()
+
+        assertEquals(
+            listOf(listOf(written, OTHER_SHOP), true, true, OTHER_PAGE),
+            listOf(read, "could not be read" in lines[0], OTHER_SHOP in lines[1], lines[2])
+        )
+    }
 
     // The E2B's web exams of 2026-12-02: given only the parts closest to the task, a shop's page lost its start, the
     // product and its price, and the model answered with another product's.
