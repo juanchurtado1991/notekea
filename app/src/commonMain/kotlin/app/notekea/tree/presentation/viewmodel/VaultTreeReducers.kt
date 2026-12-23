@@ -213,14 +213,18 @@ internal fun reduceDeleted(
             outcome.value == TrashLocation.VAULT_TRASH_FOLDER
         }
 
-        val isSelected = state.selectedPath?.isWithin(path) == true
-
-        withExpanded(state) { folders -> folders.filterNot { it.isWithin(path) }.toSet() }.copy(
-            tree = state.tree.without(path),
-            selectedPath = if (isSelected) neighborOf(state.rows, path) else state.selectedPath,
-            notice = notice
-        )
+        reduceGone(state, path).copy(notice = notice)
     }
+}
+
+/** What is inside [path] left the vault: its rows and open folders go, and a selection there moves to a row beside. */
+internal fun reduceGone(state: VaultTreeState, path: RelativePath): VaultTreeState {
+    val isSelected = state.selectedPath?.isWithin(path) == true
+
+    return withExpanded(state) { folders -> folders.filterNot { it.isWithin(path) }.toSet() }.copy(
+        tree = state.tree.without(path),
+        selectedPath = if (isSelected) neighborOf(state.rows, path) else state.selectedPath
+    )
 }
 
 internal fun reduceLinksUpdated(
