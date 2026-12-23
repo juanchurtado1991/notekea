@@ -7,14 +7,12 @@ import app.notekea.core.notes.domain.RelativePath
 internal fun candidate(
     path: String,
     entries: List<String> = emptyList(),
-    words: Set<String> = emptySet(),
     headings: Map<String, String> = emptyMap(),
     isTalkedAbout: Boolean = false
 ) = FrameCandidates.Candidate(
     RelativePath(path),
     "",
     entries,
-    words = words,
     headings = headings,
     isTalkedAbout = isTalkedAbout
 )

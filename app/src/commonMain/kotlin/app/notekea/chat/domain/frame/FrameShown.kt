@@ -29,19 +29,18 @@ internal class FrameShown(
         return "{\"type\":\"object\",\"properties\":{$properties},\"required\":[${ids.joinToString(",")}]}"
     }
 
-    /** The notes marked "yes"; null when a note shown has no mark, as a reply cut short has none. */
-    fun markedNotesOf(fields: Map<String, String>): List<FrameCandidates.Candidate>? = markedOf(
-        fields,
-        NOTE_ID,
-        notes
-    )
-
     /** The entries marked "yes"; null when an entry shown has no mark. */
-    fun markedEntriesOf(fields: Map<String, String>): List<String>? = markedOf(
-        fields,
-        ENTRY_ID,
-        entries
-    )
+    fun markedEntriesOf(fields: Map<String, String>): List<String>? {
+        val marks = entries.indices.map {
+            fields["$ENTRY_ID${it + 1}"]
+        }
+
+        if (marks.any { it != FramePrompts.YES && it != FramePrompts.NO }) return null
+
+        return entries.filterIndexed { at, _ ->
+            marks[at] == FramePrompts.YES
+        }
+    }
 
     /** Several notes, as a list: every one the task names. */
     fun listSchema(): String {
@@ -66,22 +65,6 @@ internal class FrameShown(
                 NOTE_ID
             )?.let { notes.getOrNull(it) }
         }.distinct()
-
-    private fun <T> markedOf(
-        fields: Map<String, String>,
-        prefix: String,
-        items: List<T>
-    ): List<T>? {
-        val marks = items.indices.map {
-            fields["$prefix${it + 1}"]
-        }
-
-        if (marks.any { it != FramePrompts.YES && it != FramePrompts.NO }) return null
-
-        return items.filterIndexed { at, _ ->
-            marks[at] == FramePrompts.YES
-        }
-    }
 
     private fun notesText(): String = "Notes:\n" + notes
         .mapIndexed { at, note ->

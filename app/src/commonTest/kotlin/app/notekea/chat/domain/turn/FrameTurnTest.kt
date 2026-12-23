@@ -1,10 +1,15 @@
 package app.notekea.chat.domain.turn
 
+import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameInputs
+import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.OutlineTool
@@ -14,6 +19,7 @@ import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
 import app.notekea.core.llm.domain.ROUTER_PROMPT
+import app.notekea.core.llm.domain.isLoopCall
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -25,8 +31,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The loop held to its frame, whatever the task's words: an open frame is asked, a settled one is not, and a task about
- * several is answered only once each note is read; no word list decides.
+ * The loop held to its frame, whatever the task's words: an open frame is asked at once, a settled one is not, and a
+ * task about several is answered only once each note is read; no word list decides.
  */
 class FrameTurnTest {
     private val engine = FakeLlmEngine()
@@ -61,13 +67,17 @@ class FrameTurnTest {
         }
     }
 
-    private suspend fun run(frame: TaskFrame): List<AgentStep> = runTurn(frame = frame)(
+    private suspend fun run(
+        frame: TaskFrame,
+        language: String? = null
+    ): List<AgentStep> = runTurn(frame = frame)(
         TurnTask("what is the total of the budget?"),
         VAULT,
         listOf(entry(home.value), entry(work.value)),
         ActionContext(
             "2026-11-17",
-            notes = listOf("Home/Budget", "Work/Budget")
+            notes = listOf("Home/Budget", "Work/Budget"),
+            language = language
         ),
         null
     ).toList()
@@ -79,14 +89,71 @@ class FrameTurnTest {
     )
 
     @Test
-    fun `an answer where the frame is open is held, and the person is asked with its notes as the options`() = runTest {
-        script(ANSWER, ASK)
+    fun `an open frame is asked at once, in the request's language, with its notes and no step of the model`() =
+        runTest {
+            engine.reply = { RouteReply.of("ask") }
 
-        val end = run(frameOf(FrameCount.ONE, listOf(home, work))).last()
+            val open = frameOf(FrameCount.ONE, listOf(home, work)).copy(words = "the budget")
+            val end = run(open, "Spanish").last()
+
+            assertEquals(
+                listOf(
+                    AgentStep.Asked(
+                        "Which one? (es)",
+                        listOf("Home/Budget", "Work/Budget"),
+                        Remembering("the budget", listOf(home, work))
+                    ),
+                    0
+                ),
+                listOf(end, engine.generated.count { it.isLoopCall() })
+            )
+        }
+
+    // The whole way of a choice, with the real framer: the question, the option clicked, the request going on with it.
+    @Test
+    fun `the note chosen is the one the earlier request goes on with`() = runTest {
+        val framer = TaskFramer(engine, GhostModelJson())
+
+        val frames = FrameSource { task, _, notes, memory, isChange, near, _, today ->
+            val inputs = FrameInputs(task, emptyList(), near, memory, isChange, today, near)
+            FrameInputs.frameOf(framer, inputs, notes) { emptyMap() }
+        }
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked == FramePrompts.COUNT -> """{"count":"one","words":"my plan","which":"","thing":"note"}"""
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("ask")
+                asked.startsWith(LOOP_PROMPT) -> ANSWER
+                else -> "Ready."
+            }
+        }
+
+        suspend fun end(task: TurnTask) = loopTurn(
+            engine,
+            cache,
+            Toolsets(mapOf(WorkKind.ASK to listOf(AskUserTool(), AnswerTool()))),
+            frames
+        )(
+            task,
+            VAULT,
+            listOf(entry("Plans/Plan A.md"), entry("Plans/Plan B.md")),
+            ActionContext("2026-11-17"),
+            null
+        ).toList().last()
+
+        val task = TurnTask("what is in my plan?")
+        val asked = end(task) as AgentStep.Asked
+        val answered = end(task.answered(asked.question, asked.options.last()))
+        val system = engine.generated
+            .first { it.isLoopCall() }
+            .first()
+            .text
 
         assertEquals(
-            listOf("Home/Budget", "Work/Budget"),
-            (end as? AgentStep.Asked)?.options
+            listOf(listOf("Plans/Plan A", "Plans/Plan B"), true, true),
+            listOf(asked.options, answered is AgentStep.Finished, "The task means Plans/Plan B." in system)
         )
     }
 

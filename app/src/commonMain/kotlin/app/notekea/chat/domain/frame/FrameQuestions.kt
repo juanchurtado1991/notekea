@@ -9,9 +9,9 @@ import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.memory.domain.MemoryLine
 
 /**
- * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which notes of
- * a set, or entries of a note, it could be about, each marked; which note; which several. Asked to pick one, a model
- * never says "unclear": so it marks each one, and the code counts.
+ * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
+ * it is about; which several; which entries of a note it could be about, each marked, as a model asked to pick one
+ * never says "unclear".
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,
@@ -41,25 +41,6 @@ internal class FrameQuestions(
             fields[THING] == FramePrompts.ITEM,
             fields[THING] == FramePrompts.NEW
         )
-    }
-
-    /**
-     * The notes of [group] [task] could be about, each marked yes or no by the model and counted by the code;
-     * null when the reply cannot be read.
-     */
-    suspend fun markedNotesOf(
-        task: String,
-        group: List<FrameCandidates.Candidate>,
-        memory: List<MemoryLine>
-    ): List<FrameCandidates.Candidate>? {
-        val shown = FrameShown(
-            group.take(FramePrompts.MOST_MARKED),
-            emptyList()
-        )
-
-        val fields = marked(FramePrompts.MARK_NOTES, task, memory, shown) ?: return null
-
-        return shown.markedNotesOf(fields)
     }
 
     /** The shown note [task] is about; null when none is. */

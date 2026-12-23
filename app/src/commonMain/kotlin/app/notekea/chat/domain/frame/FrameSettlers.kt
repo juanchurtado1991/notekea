@@ -1,45 +1,34 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.core.memory.domain.MemoryLine
 
-/**
- * The steps that settle a set of notes a task's words fit alike, in the order they are tried; the first that names one
- * note settles it. All are the code's: the model is asked only when none settles it.
- */
+/** What settles a set of notes a task's words fit alike, all by the code; the person chooses what nothing here does. */
 internal object FrameSettlers {
-    /** A step of [ORDER]: the [reason] it gives, and the one note of a set it settles, or null. */
-    class Settler(
-        val reason: FrameReason,
-        val settle: (
-            task: String,
-            group: List<FrameCandidates.Candidate>,
-            memory: List<MemoryLine>
-        ) -> FrameCandidates.Candidate?
-    )
-
-    val ORDER = listOf(
-        // A word of one note's name the task writes: "Laura Castro's email".
-        Settler(FrameReason.NAMES) { task, group, _ ->
-            FrameGroups.settledOf(task, group)
-        },
-        // A line of the memory that names one: "Laura" is [[Laura Castro]].
-        Settler(FrameReason.MEMORY) { task, group, memory ->
-            FrameMemory.settledOf(task, group, memory)
-        },
-        // The one note that writes a full name the task writes: "Isabella Cruz … the gradebook".
-        Settler(FrameReason.WORDS) { task, group, _ ->
-            FrameGroups.fullNamedOf(task, group)
-        }
-    )
-
-    /** The note of [group] the first step of [ORDER] settles, with its reason; null when none does. */
-    fun settledOf(
+    /**
+     * The one note of [group] the task means and what settled it; else its rivals, for the person to choose; none when
+     * it holds no two things of one kind.
+     */
+    fun meantOf(
         task: String,
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>
-    ): Pair<FrameCandidates.Candidate, FrameReason>? = ORDER.firstNotNullOfOrNull { step ->
-        step.settle(task, group, memory)?.let {
-            it to step.reason
-        }
+    ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
+        val named = group.singleOrNull() ?: chosenOf(task, group) ?: FrameGroups.settledOf(task, group)
+        if (named != null) return listOf(named) to FrameReason.NAMES
+
+        val remembered = FrameMemory.settledOf(task, group, memory)
+        if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
+
+        val rivals = FrameGroups.rivalsOf(group)
+        val talked = rivals.filter { it.isTalkedAbout }
+
+        return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
+    }
+
+    // The one the person chose when asked which, by the option they clicked.
+    private fun chosenOf(task: String, group: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? {
+        val answers = TaskPart.answersIn(task)
+        return group.firstOrNull { FrameCandidates.optionOf(it) in answers }
     }
 }
