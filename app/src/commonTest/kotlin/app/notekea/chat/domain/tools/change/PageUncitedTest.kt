@@ -11,30 +11,35 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A text added in a turn that read a page says which page it is from, or that it is from none. */
+/** A text added in a turn with a page to cite says which page it is from, or that it is from none. */
 class PageUncitedTest {
     private val page = ReadPage("https://monastery.example.pt/hours", "Open from 09:30 to 17:30.")
 
-    // What each append of [texts] is told, in one turn that read [pages].
-    private suspend fun told(pages: List<ReadPage>, vararg texts: String): List<Boolean> {
+    // Whether each append of [texts] is added, in one turn that read [pages] after [lastAnswer].
+    private suspend fun told(
+        pages: List<ReadPage>,
+        vararg texts: String,
+        lastAnswer: String? = null
+    ): List<Boolean> = repliesTo(pages, texts.toList(), lastAnswer).map { it.startsWith("append: added") }
+
+    private suspend fun repliesTo(pages: List<ReadPage>, texts: List<String>, lastAnswer: String?): List<String> {
         val context = ToolContext(
             VAULT,
             listOf(entry("Trips/Lisbon.md")),
             TurnTask("add the monastery's hours to Trips/Lisbon"),
-            null
+            null,
+            lastAnswer = lastAnswer
         )
 
         pages.forEach { context.web.keep(it) }
 
         return texts.map { text ->
-            val reply = replyOf(
+            replyOf(
                 ChangeTools.append,
                 context,
                 ActionField.NOTE.written to "Trips/Lisbon",
                 ActionField.TEXT.written to text
             )
-
-            reply.startsWith("append: added")
         }
     }
 
@@ -49,6 +54,24 @@ class PageUncitedTest {
                 told(listOf(page), "$text [@1]"),
                 told(listOf(page), "$text ${page.link}"),
                 told(emptyList(), text)
+            )
+        )
+    }
+
+    // "add that to my note" after an answer from the web: the text went in with no page, and nothing was said.
+    @Test
+    fun `the pages the last answer links are asked about as the ones read are, all by their numbers`() = runTest {
+        val text = "Open from 09:30 to 17:30."
+        val answer = "It opens at 09:30 ([visit.example.pt](https://visit.example.pt/lisbon))."
+
+        val held = repliesTo(listOf(page), listOf(text), answer).single()
+
+        assertEquals(
+            listOf(listOf(false, true), listOf(true), true),
+            listOf(
+                told(emptyList(), text, text, lastAnswer = answer),
+                told(emptyList(), "$text [@1]", lastAnswer = answer),
+                "([@1] https://visit.example.pt/lisbon, [@2] ${page.address})" in held
             )
         )
     }
