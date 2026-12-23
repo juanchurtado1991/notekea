@@ -73,6 +73,41 @@ class SqliteStepMemoryTest {
         )
     }
 
+    // A list of Spanish and English words told what a task is about: in German, every part with "die" came back.
+    @Test
+    fun `a part that shares only the words most parts have is not about the need, in any language`() = runTest {
+        memory.keep(
+            "turn",
+            0,
+            listOf(
+                "read Garten",
+                "Die Tomaten brauchen viel Sonne.",
+                "Der Zaun ist alt und die Farbe blättert ab.",
+                "Die Hecke wächst, und die Vögel kommen."
+            )
+        )
+
+        memory.keep(
+            "turn",
+            1,
+            listOf(
+                "read Reise",
+                "Die Fähre geht am Montag, und das Hotel liegt am Hafen.",
+                "Das Museum schließt früh."
+            )
+        )
+
+        assertEquals(
+            listOf(StepChunk(0, 1)),
+            memory.ranked(
+                "turn",
+                "was brauchen die Tomaten und die Sonne?",
+                setOf(0, 1),
+                5
+            )
+        )
+    }
+
     // The evaluation runs four turns at once: one turn's parts weighed the words of another's (2026-12-01).
     @Test
     fun `a turn's parts rank the same whatever another turn running beside it keeps`() = runTest {
