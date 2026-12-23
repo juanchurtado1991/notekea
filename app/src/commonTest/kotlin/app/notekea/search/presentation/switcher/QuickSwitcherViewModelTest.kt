@@ -185,6 +185,30 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `notes that change while it is open leave the chosen row chosen, in names and in content`() =
+        runViewModelTest(::viewModel) {
+            val questions = listOf(QuickSwitcherMode.NOTES to "", QuickSwitcherMode.CONTENT to "corn")
+
+            val chosen = questions.map { (mode, query) ->
+                send(QuickSwitcherIntent.OnOpen(mode, query))
+                send(QuickSwitcherIntent.OnSelectionMove(1))
+                val before = viewModel.state.value.selectedPath()
+                send(QuickSwitcherIntent.OnNotesChange(notes + note("Corn bread.md", "New corn.\n", 9)))
+                val after = viewModel.state.value.selectedPath()
+                send(QuickSwitcherIntent.OnClose)
+                send(QuickSwitcherIntent.OnNotesChange(notes))
+                before to after
+            }
+
+            assertEquals(
+                listOf(CAFE to CAFE, PASTA to PASTA),
+                chosen
+            )
+        }
+
+    private fun QuickSwitcherState.selectedPath(): String? = rows.getOrNull(selectedIndex)?.path?.value
+
+    @Test
     fun `closing without choosing says so, so the keyboard can go back to the note`() = runViewModelTest(::viewModel) {
         val effects = effectsOf(viewModel)
         send(QuickSwitcherIntent.OnOpen(QuickSwitcherMode.NOTES))

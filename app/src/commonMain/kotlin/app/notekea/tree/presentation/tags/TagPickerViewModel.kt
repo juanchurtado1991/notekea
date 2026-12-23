@@ -1,6 +1,7 @@
 package app.notekea.tree.presentation.tags
 
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionKept
 import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.tree.domain.TagSearch
 
@@ -56,7 +57,7 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
         this.tags = tags
 
         if (state.value.isOpen) {
-            reduce { rowsFor(it) }
+            reduce { rowsFor(it, it.rows.getOrNull(it.selectedIndex)) }
         }
     }
 
@@ -70,8 +71,8 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
         emit(effect)
     }
 
-    /** The rows for the state's query: matching tags, then the query as a new tag; the first one selected. */
-    private fun rowsFor(state: TagPickerState): TagPickerState {
+    /** The rows for the state's query: matching tags, then the query as a new tag; [selected] stays, else the first. */
+    private fun rowsFor(state: TagPickerState, selected: TagPickerRow? = null): TagPickerState {
         val limit = if (state.query.isBlank()) SUGGESTED_TAGS else MATCHING_TAGS
 
         val found = tagSearch
@@ -85,9 +86,11 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
             TagPickerRow(it, true)
         }
 
+        val rows = found + listOfNotNull(new)
+
         return state.copy(
-            rows = found + listOfNotNull(new),
-            selectedIndex = 0
+            rows = rows,
+            selectedIndex = paletteSelectionKept(rows, { row, kept -> row.name == kept.name }, selected)
         )
     }
 

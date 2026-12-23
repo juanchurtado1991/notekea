@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.templates.TemplateListing
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.notes.domain.templates.Templates
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionKept
 import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionMoved
 import app.notekea.templates.domain.CreateTemplatesFolderUseCase
 
@@ -85,7 +86,7 @@ class TemplatePickerViewModel(
             settings = vaultSettings.templatesOrDefault(vaultPath)
 
             reduce {
-                if (it.isOpen) rowsFor(it.copy(folder = settings.folder)) else it
+                if (it.isOpen) rowsAgain(it.copy(folder = settings.folder)) else it
             }
         }
     }
@@ -94,7 +95,7 @@ class TemplatePickerViewModel(
         this.tree = tree
 
         if (state.value.isOpen) {
-            reduce { rowsFor(it) }
+            reduce { rowsAgain(it) }
         }
     }
 
@@ -152,8 +153,15 @@ class TemplatePickerViewModel(
         emit(effect)
     }
 
-    /** The rows for the state's query, best match first (all of them, in natural order, without a query). */
-    private fun rowsFor(state: TemplatePickerState): TemplatePickerState {
+    /** The rows for the same query, once the vault or its settings changed: the row selected stays selected. */
+    private fun rowsAgain(state: TemplatePickerState): TemplatePickerState =
+        rowsFor(state, state.rows.getOrNull(state.selectedIndex))
+
+    /**
+     * The rows for the state's query, best match first (all of them, in natural order, without a query); [selected]
+     * stays, else the first.
+     */
+    private fun rowsFor(state: TemplatePickerState, selected: TemplatePickerRow? = null): TemplatePickerState {
         val listing = templates.listing(tree, settings)
 
         val found = (listing as? TemplateListing.Found)?.templates.orEmpty().map {
@@ -173,7 +181,7 @@ class TemplatePickerViewModel(
 
         return state.copy(
             rows = rows,
-            selectedIndex = 0,
+            selectedIndex = paletteSelectionKept(rows, { row, kept -> row.path == kept.path }, selected),
             hasFolder = listing != TemplateListing.NoFolder,
             hasTemplates = found.isNotEmpty()
         )

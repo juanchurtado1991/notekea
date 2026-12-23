@@ -72,6 +72,17 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `a template added while it is open leaves the chosen one chosen`() = runViewModelTest(::viewModel) {
+        send(TemplatePickerIntent.OnTreeChange(TREE))
+        send(TemplatePickerIntent.OnOpen(TemplateTarget.CurrentNote))
+        send(TemplatePickerIntent.OnSelectionMove(1))
+        val chosen = names()[1]
+        send(TemplatePickerIntent.OnTreeChange(TREE.withNote(entry("templates/Agenda.md"))))
+
+        assertEquals(chosen, names()[viewModel.state.value.selectedIndex])
+    }
+
+    @Test
     fun `the vault's settings name the folder, read again at every opening`() = runViewModelTest(::viewModel) {
         send(TemplatePickerIntent.OnTreeChange(TREE))
         settings.templates = TemplateSettings.DEFAULT.copy("Snippets")
