@@ -4,6 +4,7 @@ import app.notekea.core.data.pngBytes
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.editor.domain.ClipboardReader
+import app.notekea.editor.domain.PicturedText
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
@@ -17,7 +18,12 @@ class WaylandClipboardReader(
     private val readCommand: (List<String>) -> ByteArray?
 ) : ClipboardReader {
     override fun image(): Outcome<ByteArray?, NotesError> {
-        waylandImage()?.let {
+        val types = waylandTypes()
+        val isOffered = types.any { it.startsWith(IMAGE_TYPE_PREFIX) }
+
+        if (isOffered && PicturedText.isIt(HTML_TYPE in types, primary::text)) return Outcome.Success(null)
+
+        waylandImage(types)?.let {
             return Outcome.Success(it)
         }
 
@@ -35,13 +41,13 @@ class WaylandClipboardReader(
 
     override fun text(): String? = primary.text()
 
-    private fun waylandImage(): ByteArray? {
-        val types = readCommand(LIST_TYPES)
-            ?.decodeToString()
-            ?.lines()
-            ?.map { it.trim() }
-            .orEmpty()
+    private fun waylandTypes(): List<String> = readCommand(LIST_TYPES)
+        ?.decodeToString()
+        ?.lines()
+        ?.map { it.trim() }
+        .orEmpty()
 
+    private fun waylandImage(types: List<String>): ByteArray? {
         val type = types.firstOrNull { it == PNG_TYPE }
             ?: types.firstOrNull { it.startsWith(IMAGE_TYPE_PREFIX) }
             ?: return null
@@ -59,6 +65,7 @@ class WaylandClipboardReader(
         const val WAYLAND_DISPLAY = "WAYLAND_DISPLAY"
         private const val IMAGE_TYPE_PREFIX = "image/"
         private const val PNG_TYPE = "image/png"
+        private const val HTML_TYPE = "text/html"
         private const val TOOL = "wl-clipboard"
         private val LIST_TYPES = listOf("wl-paste", "--list-types")
         private val PASTE = listOf("wl-paste", "--no-newline", "--type")
