@@ -57,7 +57,7 @@ object WebSourceNote {
             ?.get(index = 1)
 
         return when {
-            isSame(text, article) || clipped == markOf(article) -> ArticleChange.NONE
+            originalIn(text) == null || isSame(text, article) || clipped == markOf(article) -> ArticleChange.NONE
             looksGone(text, article) -> ArticleChange.GONE
             clipped == null -> if (plain(article) in originalOf(text)) ArticleChange.NONE else ArticleChange.UNKNOWN
             clipped != markOf(originalOf(text)) -> ArticleChange.EDITED
@@ -83,9 +83,11 @@ object WebSourceNote {
 
     /**
      * [text] with [article] as its original text and [today] as the day it was clipped: what the person or the model
-     * wrote above it stays as it is, and the note keeps its own line endings.
+     * wrote above it stays as it is, and the note keeps its own line endings. A note without the heading keeps no
+     * article and stays as it is.
      */
     fun updated(text: String, article: String, today: String): String {
+        if (originalIn(text) == null) return text
         val ending = LineEnds.of(text)
 
         val head = headOf(text = text).replaceFirst(
