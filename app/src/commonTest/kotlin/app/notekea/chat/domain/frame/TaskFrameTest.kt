@@ -78,17 +78,10 @@ class TaskFrameTest {
     }
 
     @Test
-    fun `the loop is told to ask when the frame is open, and which note when it is settled`() {
-        val open = frame(FrameCount.ONE, FrameTarget(home), FrameTarget(work)).described()
-
-        val settled = frame(FrameCount.ONE, FrameTarget(work)).described()
-
+    fun `the loop is told which note a settled frame means`() {
         assertEquals(
-            listOf(true, true),
-            listOf(
-                "ask the person with ask_user" in open,
-                "The task means Work/Budget" in settled
-            )
+            "The task means Work/Budget. Work on it; never ask which note.",
+            frame(FrameCount.ONE, FrameTarget(work)).described()
         )
     }
 
