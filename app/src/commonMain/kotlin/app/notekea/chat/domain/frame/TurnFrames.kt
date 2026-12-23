@@ -8,8 +8,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The frame of a turn: the notes the task may be about, found by the code, and which of them it means, said by the
- * model ([TaskFramer]). The notes the memory names for the task's words and those [near] it (the open note, the last
+ * The frame of a turn: the notes the task may be about, found by the code, and which of them it means
+ * ([TaskFramer]). The notes the memory names for the task's words and those [near] it (the open note, the last
  * answer's) come first, then those the search finds for the task.
  */
 class TurnFrames(

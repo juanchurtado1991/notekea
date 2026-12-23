@@ -62,7 +62,13 @@ data class TurnTask(
 
     fun goingOn(message: String): TurnTask = with(TaskPart.GoesOn(message))
 
-    fun answered(question: String, answer: String): TurnTask = with(TaskPart.Answered(question, answer))
+    fun answered(question: String, answer: String, options: List<String> = emptyList()): TurnTask =
+        with(TaskPart.Answered(question, answer, options))
+
+    /** Whether the person was asked to choose between [options], in any order, and has said something to it. */
+    fun wasAsked(options: List<String>): Boolean = newest.after.any { part ->
+        part is TaskPart.Answered && part.options.toSet() == options.toSet()
+    }
 
     /** The web searched for what was asked, without the file sent or the answer kept: what is the person's stays here. */
     fun searched(): TurnTask = copy(said = "$SEARCH$said", file = null, kept = null, choice = TaskChoice.Web)

@@ -1,12 +1,11 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** The entries a change to one line of a note could be about, told by the words the task says it by. */
 class FrameEntriesTest {
-    private fun fits(said: String, note: FrameCandidates.Candidate) = FrameEntries.meantOf(said, note)
+    private fun fits(said: String, note: FrameCandidates.Candidate) = FrameEntries.meantOf(said, note, null)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves the note whole`() {
@@ -101,17 +100,14 @@ class FrameEntriesTest {
         assertEquals(listOf(12, 1), listOf(fits("the order", many).size, fits("order 27", many).size))
     }
 
+    // A year's log opens with the sessions no one moves any more: the first twelve hid the one meant.
     @Test
-    fun `the entry the person chose when asked is it`() {
-        val boxes = candidate("Visa.md", listOf("- [x] Translation, passport", "- [ ] Translation, birth record"))
-        val asked = TurnTask("untick the translation")
+    fun `of more dated entries than can be offered, the nearest to today are, in the note's order`() {
+        val sessions = candidate("Tattoo/Log.md", (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" })
 
         assertEquals(
-            listOf(boxes.entries[0], null),
-            listOf(
-                FrameEntries.chosenOf(asked.answered("Which one?", boxes.entries[0]).text, boxes),
-                FrameEntries.chosenOf(asked.text, boxes)
-            )
+            sessions.entries.subList(16, 28),
+            FrameEntries.meantOf("the session", sessions, "2026-11-28")
         )
     }
 }

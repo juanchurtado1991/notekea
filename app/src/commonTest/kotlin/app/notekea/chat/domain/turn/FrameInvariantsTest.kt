@@ -25,7 +25,7 @@ class FrameInvariantsTest {
             listOf(note),
             mapOf(note to text)
         ).single()
-        .let { FrameEntries.meantOf(task, it) }
+        .let { FrameEntries.meantOf(task, it, null) }
 
     @Test
     fun `a task written without its accents finds the same entries`() {
