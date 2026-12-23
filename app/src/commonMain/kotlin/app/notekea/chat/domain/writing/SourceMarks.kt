@@ -17,6 +17,9 @@ internal object SourceMarks {
             """([ \t]*)(\([ \t]*)?($MARK(?:[ \t]*,?[ \t]*$MARK)*)([ \t]*\))?(?:[ \t]+(?=[.,;:!?]+(?:\s|$)))?"""
     )
 
+    // A mark still being written, or cut short, at the very end: " [@", "([@1, ". A lone "[" is any text's.
+    private val UNFINISHED = Regex("""[ \t]*(?:\([ \t]*)?(?<!@)\[@[\d@,;\[ \t]*$""")
+
     private val NUMBER = Regex("""\d+""")
 
     private const val ENDING = 1
@@ -39,12 +42,19 @@ internal object SourceMarks {
             .toList()
     }
 
-    /** [text] with each mark as [linkOf] its number, after a space; a mark of no source goes with its brackets. */
+    /**
+     * [text] with each mark as [linkOf] its number, after a space; a mark of no source goes with its brackets, and so
+     * does one left unfinished at the end.
+     */
     fun linked(text: String, linkOf: (number: Int) -> String?): String {
         val code = MarkdownCode.rangesOf(text)
 
-        return RUN.replace(text) { run ->
-            if (MarkdownCode.isWithin(run.range, code)) run.value else shownOf(run, text, linkOf)
+        val whole = UNFINISHED.replace(text) { mark ->
+            if (MarkdownCode.isWithin(mark.range, code)) mark.value else ""
+        }
+
+        return RUN.replace(whole) { run ->
+            if (MarkdownCode.isWithin(run.range, code)) run.value else shownOf(run, whole, linkOf)
         }
     }
 
