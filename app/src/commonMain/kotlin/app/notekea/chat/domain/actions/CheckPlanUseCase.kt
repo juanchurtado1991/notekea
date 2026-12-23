@@ -25,7 +25,7 @@ class CheckPlanUseCase {
         val checked = mutableListOf<ActionStep>()
 
         steps.forEach { step ->
-            when (val one = check(MovedInto.of(step), vault)) {
+            when (val one = check(step, vault)) {
                 is Outcome.Success -> {
                     checked += withOwnTask(one.value, checked, notes)
                 }
