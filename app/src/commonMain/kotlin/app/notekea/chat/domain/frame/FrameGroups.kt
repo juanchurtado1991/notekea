@@ -35,9 +35,7 @@ internal object FrameGroups {
         // recommendation letters, not Ruth Abernathy.
         val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty())
 
-        return listOf(full).filter {
-            isSet && it.size in 1..MOST
-        }
+        return listOf(full).filter { isSet && it.isNotEmpty() }
     }
 
     /**
@@ -127,6 +125,4 @@ internal object FrameGroups {
             FrameWords.shortOf(candidate.path.folder.value) +
             FrameWords.of(candidate.title)
     }
-
-    private const val MOST = 6
 }
