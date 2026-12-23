@@ -1,8 +1,6 @@
-package app.notekea.tree.domain
+package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
 
 /** Records what was revealed and answers with [outcome]. */
 class FakeFileRevealer(

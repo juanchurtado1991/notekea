@@ -1,11 +1,11 @@
-package app.notekea.tree.data
+package app.notekea.core.notes.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.FileRevealer
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.OperatingSystem
-import app.notekea.tree.domain.FileRevealer
 import kotlinx.coroutines.withContext
 import java.nio.file.Path
 import kotlin.io.path.Path
@@ -97,6 +97,7 @@ class ProcessFileRevealer(
         private const val DBUS_DESTINATION = "--dest=org.freedesktop.FileManager1"
         private const val DBUS_METHOD_CALL = "--type=method_call"
         private const val DBUS_OBJECT_PATH = "/org/freedesktop/FileManager1"
+
         private const val DBUS_SEND = "dbus-send"
         private const val DBUS_SESSION = "--session"
         private const val DBUS_SHOW_ITEMS = "org.freedesktop.FileManager1.ShowItems"
