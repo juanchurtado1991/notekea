@@ -521,7 +521,7 @@ class WebChecksTest {
 
         assertEquals(
             listOf(
-                listOf("read", "write_note", "web_search", "fetch", "clip", "answer"),
+                listOf("read", "write_note", "web_search", "fetch", "answer"),
                 listOf("read", "write_note", "web_search", "fetch", "clip", "answer"),
                 listOf("read", "write_note", "answer")
             ),
