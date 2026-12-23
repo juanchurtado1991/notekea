@@ -8,6 +8,7 @@ import app.notekea.tree.domain.FakeTrash
 import app.notekea.tree.domain.TrashLocation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -52,6 +53,7 @@ class SystemFirstTrashTest {
             systemTrashRequests += path
             systemTrashAccepts
         },
+        FakeFileSystem(),
         vaultTrash,
         FakeAppDispatchers(testDispatcher)
     )
