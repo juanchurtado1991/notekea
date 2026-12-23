@@ -60,6 +60,16 @@ class TagPickerViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `tags that change while it is open leave the chosen one chosen`() = runTest(testDispatcher) {
+        viewModel.onIntent(TagPickerIntent.OnOpen())
+        viewModel.onIntent(TagPickerIntent.OnSelectionMove(1))
+        val chosen = names()[1]
+        viewModel.onIntent(TagPickerIntent.OnTagsChange(listOf("newest") + TAGS))
+
+        assertEquals(chosen, names()[viewModel.state.value.selectedIndex])
+    }
+
+    @Test
     fun `tags that change while it is open update the rows`() = runTest(testDispatcher) {
         viewModel.onIntent(TagPickerIntent.OnOpen("lunch"))
         val before = names()

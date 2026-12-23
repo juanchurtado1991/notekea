@@ -1,5 +1,6 @@
 package app.notekea.search.presentation.switcher
 
+import app.notekea.core.presentation.designsystem.components.menus.paletteSelectionKept
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.IndexRunError
@@ -96,13 +97,21 @@ internal fun reduceHybridAnswer(
         it.path !in found
     }
 
-    val selected = state.rows.getOrNull(state.selectedIndex)?.path
+    // Its exact words are shown by now: the row selected among them stays selected.
+    return reduceRows(state.copy(isAnswered = true), rows).copy(
+        isSearching = false,
+        isMeaningOff = outcome is Outcome.Failure
+    )
+}
+
+/** The [rows] that answer the question; asked again (the notes changed), the row selected stays selected. */
+internal fun reduceRows(state: QuickSwitcherState, rows: List<QuickSwitcherRow>): QuickSwitcherState {
+    val selected = state.rows.getOrNull(state.selectedIndex).takeIf { state.isAnswered }
 
     return state.copy(
         rows = rows,
-        selectedIndex = rows.indexOfFirst { it.path == selected }.coerceAtLeast(0),
-        isSearching = false,
-        isMeaningOff = outcome is Outcome.Failure
+        isAnswered = true,
+        selectedIndex = paletteSelectionKept(rows, { row, kept -> row.path == kept.path }, selected)
     )
 }
 
