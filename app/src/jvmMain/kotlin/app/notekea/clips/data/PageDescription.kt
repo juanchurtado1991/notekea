@@ -16,7 +16,8 @@ internal object PageDescription {
     private const val UNICODE = 5
     private const val HEX = 16
 
-    private val LD_DESCRIPTION = Regex("\"description\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+    // Possessive: a group repeated for every character of a long text would overflow the stack.
+    private val LD_DESCRIPTION = Regex("\"description\"\\s*:\\s*\"((?:[^\"\\\\]++|\\\\.)*+)\"")
     private val ESCAPE = Regex("\\\\(u[0-9a-fA-F]{4}|.)")
 
     /** The descriptions of [document], longest first, none another says; none when its body shows text. */

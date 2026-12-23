@@ -10,13 +10,16 @@ object MarkdownPatterns {
     // app writes a name a wiki link cannot hold), and a bracket inside comes with its pair (`[a [b] c]`), so a lone
     // `[` never opens a text that runs on into the next link. A closed wiki link opens no text: `[[Dune]](1965)` is a
     // wiki link and words after it, as Obsidian reads it, while `[[PDF] Annual report](…)` is a link.
-    private const val TEXT_CHAR = "\\\\.|[^\\[\\]\\\\\\n]"
-    private const val LINK_TEXT = "(?:$TEXT_CHAR|\\[(?:$TEXT_CHAR)*])*"
+    //
+    // Possessive (`++`, `*+`), as what a link holds never holds its end: a group repeated for every character of a long
+    // one, such as a picture written whole in its address, would overflow the stack.
+    private const val TEXT_PART = "\\\\.|[^\\[\\]\\\\\\n]++"
+    private const val LINK_TEXT = "(?:$TEXT_PART|\\[(?:$TEXT_PART)*+])*+"
     private const val TEXT_BODY = "\\[(?!\\[[^\\]\\n]*]])($LINK_TEXT)]"
 
     // A Markdown link's target, with a title after it if any: in `<…>` any character but `>` and a line break
     // (`<Plan (v2.md>`), else no `<` first and one level of parentheses (`wiki/Dune_(novel)`), as CommonMark reads it.
-    private const val TARGET_PARTS = "(?:[^()\\n]|\\([^()\\n]*\\))*"
+    private const val TARGET_PARTS = "(?:[^()\\n]++|\\([^()\\n]*+\\))*+"
     private const val LINK_TARGET = "<[^>\\n]*>$TARGET_PARTS|(?!<)$TARGET_PARTS"
     private const val MARKDOWN_BODY = "$TEXT_BODY\\(($LINK_TARGET)\\)"
 
@@ -53,7 +56,7 @@ object MarkdownPatterns {
     val MARKDOWN_LINK = Regex("(!?)$MARKDOWN_BODY")
 
     /** `[text](https://…)`: group 1 the text, 2 the address, with no space and one level of parentheses at most. */
-    val WEB_LINK = Regex("$TEXT_BODY\\((https?://(?:[^()\\s]|\\([^()\\s]*\\))+)\\)")
+    val WEB_LINK = Regex("$TEXT_BODY\\((https?://(?:[^()\\s]++|\\([^()\\s]*+\\))++)\\)")
 
     /** With the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex("(!)$MARKDOWN_BODY")

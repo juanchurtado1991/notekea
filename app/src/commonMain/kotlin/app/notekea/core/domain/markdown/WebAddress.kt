@@ -2,10 +2,15 @@ package app.notekea.core.domain.markdown
 
 /** Web addresses in a note: those written alone, which are links too, and those typed for a new link. */
 object WebAddress {
-    /** An address alone, without the punctuation after it; a `(` in it has its `)`. */
+    // What an address may hold but not end with.
+    private const val PUNCTUATION = "?!.,:;*_~'\"\\]\\[`"
+
+    /**
+     * An address alone, without the punctuation after it; a `(` in it has its `)`. Possessive, or a long one would
+     * overflow the stack.
+     */
     val BARE = Regex(
-        "(?<![\\w/])https?://(?:[^\\s<>()|]|\\([^\\s<>()|]*\\))*" +
-            "(?:[^\\s<>()|?!.,:;*_~'\"\\]\\[`]|\\([^\\s<>()|]*\\))",
+        "(?<![\\w/])https?://(?:[$PUNCTUATION]*+(?:[^\\s<>()|$PUNCTUATION]++|\\([^\\s<>()|]*+\\)))++",
         RegexOption.IGNORE_CASE
     )
 

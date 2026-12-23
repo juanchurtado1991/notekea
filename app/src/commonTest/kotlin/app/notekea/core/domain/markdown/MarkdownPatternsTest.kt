@@ -226,6 +226,31 @@ class MarkdownPatternsTest {
     }
 
     @Test
+    fun `a picture written whole in its address, a long text and a long address are read`() {
+        val long = "a.b".repeat(100_000)
+
+        assertEquals(
+            listOf<Any?>("data:image/png;base64,$long", long, "https://x.com/$long", "https://x.com/$long"),
+            listOf(
+                MarkdownPatterns.MARKDOWN_EMBED
+                    .find(
+                        "![Map](data:image/png;base64,$long)"
+                    )?.groupValues
+                    ?.get(index = 3),
+                MarkdownPatterns.MARKDOWN_LINK
+                    .find("[$long](b)")
+                    ?.groupValues
+                    ?.get(index = 2),
+                MarkdownPatterns.WEB_LINK
+                    .find("[a](https://x.com/$long)")
+                    ?.groupValues
+                    ?.get(index = 2),
+                WebAddress.BARE.find("See https://x.com/$long.")?.value
+            )
+        )
+    }
+
+    @Test
     fun `an embed's size is its width alone or after the text's pipe, and an Obsidian comment spans lines`() {
         assertEquals(
             listOf("300", "Map", "a  b"),

@@ -102,6 +102,17 @@ class ClipAdaptersTest {
 
     // The review of 2026-12-07: a login wall, with a form, is still no article, its site's tagline not kept.
     @Test
+    fun `a page's own description is read however long it is`() {
+        val text = "A live speed test. ".repeat(20_000)
+        val page = "<html><head><script type='application/ld+json'>{\"description\": \"$text\"}</script></head>" +
+            "<body></body></html>"
+
+        val read = extractor.extract(FetchedPage(URL, page)) as Outcome.Success
+
+        assertEquals(listOf(text.trim()), read.value.paragraphs)
+    }
+
+    @Test
     fun `a login page is no article, whatever it says of itself`() {
         val page = "<html><head><meta name='description' content='Where developers build software.'/></head>" +
             "<body><form><input name='login'/><button>Sign in</button></form></body></html>"
