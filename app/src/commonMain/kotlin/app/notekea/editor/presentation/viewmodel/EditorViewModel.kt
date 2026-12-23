@@ -376,6 +376,8 @@ class EditorViewModel(
     }
 
     private fun onBufferChanged(body: String) {
+        textEdits.follow(body)
+
         state.value.find?.let {
             find.updateMatches(it.query, body, true)
         }

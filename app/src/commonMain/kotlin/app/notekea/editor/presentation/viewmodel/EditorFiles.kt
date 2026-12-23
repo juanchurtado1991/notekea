@@ -6,11 +6,11 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FilesShownHere
-import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.attachments.AttachmentTools
@@ -88,36 +88,37 @@ internal class EditorFiles(
         }
     }
 
-    /** Mod+V: a copied image is attached and embedded; copied text replaces the selection. */
+    /** Mod+V: a copied image is attached and embedded; copied text replaces the selection it was pasted on. */
     private fun paste() {
         val note = host.state.value.notePath ?: return
         if (!host.state.value.isEditable) return
 
-        host.launch {
+        textEdits.launchAt(host.buffer.selection) { place ->
             val image = withContext(tools.dispatchers.io) { tools.clipboardReader.image() }
 
-            if (!host.state.value.isOpen(note)) return@launch
+            if (!host.state.value.isOpen(note)) return@launchAt
 
             when {
                 // An image the clipboard cannot give is explained, instead of pasting nothing or other text.
                 image is Outcome.Failure -> {
                     host.reduce { it.copy(actionError = image.error) }
-                    return@launch
+                    return@launchAt
                 }
 
                 image is Outcome.Success && image.value != null -> {
                     attachAndEmbed(
                         note,
-                        listOf(tools.attachFile.pastedImage(image.value))
+                        listOf(tools.attachFile.pastedImage(image.value)),
+                        place
                     )
 
-                    return@launch
+                    return@launchAt
                 }
             }
 
             val text = withContext(tools.dispatchers.io) { tools.clipboardReader.text() }
 
-            if (!host.state.value.isOpen(note)) return@launch
+            if (!host.state.value.isOpen(note)) return@launchAt
 
             // A YouTube video's address pasted alone becomes its card, then gets its title.
             val address = text?.trim()?.takeIf {
@@ -125,8 +126,8 @@ internal class EditorFiles(
             }
 
             if (address != null) {
-                videos.add(PieceContent.Title("", address))
-                return@launch
+                videos.add(PieceContent.Title("", address), place)
+                return@launchAt
             }
 
             // The text being edited only has `\n` breaks, as [app.notekea.core.notes.domain.NoteDocument] says.
@@ -134,29 +135,27 @@ internal class EditorFiles(
                 ?.replace(
                     WINDOWS_NEW_LINE,
                     NEW_LINE
-                )?.let { insertPasted(it) }
+                )?.let { insertPasted(it, place) }
         }
     }
 
-    /** Puts [pasted] in place of the selection; in a table's cell, by the cell's rules as typing would. */
-    private fun insertPasted(pasted: String) {
-        val target = textEdits.outsideCard(host.buffer.selection)
+    /** Puts [pasted] at [place]; in a table's cell, by the cell's rules as typing would. */
+    private fun insertPasted(pasted: String, place: KeptPlace) {
+        val now = textEdits.current(place)
+        val isUntouched = now.isTextAsAsked
+        val target = textEdits.outsideCard(now.selection)
+        val start = target.min
 
-        host.buffer.edit {
-            val start = target.min
+        // An edit made here skips the field's own rules, so a cell's are applied here, where the field has cells.
+        val table = TableText
+            .at(host.buffer.text.toString(), start)
+            .takeUnless { host.state.value.isSourceMode }
 
-            // An edit made here skips the field's own rules, so a cell's are applied here, where the field has cells.
-            val table = TableText
-                .at(asCharSequence().toString(), start)
-                .takeUnless { host.state.value.isSourceMode }
-
-            val isInCell = table != null && start <= table.end
-            val kept = if (isInCell) CellInput.cellText(pasted) else pasted
-
-            replace(start, target.max, kept)
-
-            selection = TextRange(start + kept.length)
-        }
+        val isInCell = table != null && start <= table.end
+        val kept = if (isInCell) CellInput.cellText(pasted) else pasted
+        val end = start + kept.length
+        val edit = TextEdit(start, target.max, kept, end, end)
+        if (isUntouched) textEdits.apply(edit) else textEdits.applyAside(edit)
     }
 
     private fun drop(paths: List<String>) {
@@ -164,39 +163,43 @@ internal class EditorFiles(
         val hasNothingToDrop = !host.state.value.isEditable || paths.isEmpty()
         if (hasNothingToDrop) return
 
-        host.launch {
+        textEdits.launchAt(host.buffer.selection) { place ->
             attachAndEmbed(
                 note,
-                paths.map { AttachmentSource.File(it) }
+                paths.map { AttachmentSource.File(it) },
+                place
             )
         }
     }
 
-    /** The system's picker takes the keyboard, so the selection is kept for the embed. */
+    /** The system's picker takes the keyboard, so the selection is kept for a cancel to put back. */
     private fun pick() {
         val note = host.state.value.notePath ?: return
         if (!host.state.value.isEditable) return
         textEdits.keepSelectionForPicker()
 
-        host.launch {
+        textEdits.launchAt(host.buffer.selection) { place ->
             val picked = tools.attachmentPicker.pickFile()
 
             if (picked == null) {
                 onPickCancelled()
             } else {
+                textEdits.releasePickerSelection(false)
+
                 attachAndEmbed(
                     note,
-                    listOf(AttachmentSource.File(picked))
+                    listOf(AttachmentSource.File(picked)),
+                    place
                 )
             }
         }
     }
 
     /**
-     * Attaches every source to [note] and writes their embeds, one per line, in place of the selection; images get a
-     * width. If another note opened meanwhile, the files stay attached but no embed is written.
+     * Attaches every source to [note] and writes their embeds, one per line, at [place]; images get a width. If
+     * another note opened meanwhile, the files stay attached but no embed is written.
      */
-    private suspend fun attachAndEmbed(note: RelativePath, sources: List<AttachmentSource>) {
+    private suspend fun attachAndEmbed(note: RelativePath, sources: List<AttachmentSource>, place: KeptPlace) {
         val embeds = mutableListOf<String>()
 
         for (source in sources) {
@@ -218,11 +221,8 @@ internal class EditorFiles(
             }
         }
 
-        if (!host.state.value.isOpen(note)) {
-            textEdits.releasePickerSelection(false)
-        } else if (embeds.isNotEmpty()) {
-            textEdits.format(FormatAction.Embed(embeds.joinToString(NEW_LINE)))
-        }
+        val isEmbedded = embeds.isNotEmpty() && host.state.value.isOpen(note)
+        if (isEmbedded) textEdits.embed(embeds.joinToString(NEW_LINE), place)
     }
 
     // A document Notekea reads and a video open in a tab of their own; any other file with its app.
@@ -248,8 +248,10 @@ internal class EditorFiles(
         val written = textEdits.textAt(embed.range) ?: return
         if (!MarkdownBlocks.opensEmbed(written)) return
 
-        host.launch {
-            val picked = tools.attachmentPicker.pickFile() ?: return@launch
+        val range = TextRange(embed.range.first, embed.range.last + 1)
+
+        textEdits.launchAt(range) { place ->
+            val picked = tools.attachmentPicker.pickFile() ?: return@launchAt
             val source = AttachmentSource.File(picked)
 
             when (
@@ -265,8 +267,10 @@ internal class EditorFiles(
 
                 is Outcome.Success -> {
                     if (host.state.value.isOpen(note)) {
+                        val now = textEdits.current(place).selection
+
                         textEdits.replaceIfStill(
-                            embed.range,
+                            now.min until now.max,
                             written,
                             attached.value
                         )
