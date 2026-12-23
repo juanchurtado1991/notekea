@@ -190,4 +190,12 @@ class LinkResolver(
 
         return exact ?: attachments.singleOrNull { nameKeyOf(it.value).endsWith(suffix) }
     }
+
+    companion object {
+        /** Over [files], the vault's notes and its other files together: only a note is linked by a bare name. */
+        fun of(files: Collection<RelativePath>): LinkResolver {
+            val (notes, attachments) = files.partition { it.isMarkdown }
+            return LinkResolver(notes, attachments)
+        }
+    }
 }

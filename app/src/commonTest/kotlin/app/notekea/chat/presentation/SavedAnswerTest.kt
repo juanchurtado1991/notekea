@@ -30,7 +30,7 @@ class SavedAnswerTest {
 
     @Test
     fun `the answer under the request is the new note's text, its citations named as links`() {
-        val request = SavedAnswer.requestOf(REQUEST, answered)
+        val request = SavedAnswer.requestOf(REQUEST, answered, emptyList())
 
         assertEquals(
             listOf(
@@ -41,13 +41,29 @@ class SavedAnswerTest {
         )
     }
 
+    @Test
+    fun `a document and a note of a shared name are linked by what opens them`() {
+        val entry = answered.copy(sources = listOf(source(1, "Books/Dune.pdf"), source(2, "Books/Sapiens.md")))
+        val vault = listOf("Books/Dune.pdf", "Books/Sapiens.md", "Films/Sapiens.md").map(::RelativePath)
+
+        assertEquals(
+            listOf("[1] [[Books/Dune.pdf]]", "[2] [[Books/Sapiens]]"),
+            SavedAnswer
+                .requestOf(REQUEST, entry, vault)
+                .given
+                .orEmpty()
+                .lines()
+                .takeLast(2)
+        )
+    }
+
     // The review of #249: an answer holding the task's own leads was cut at them.
     @Test
     fun `an answer with no sources, or one holding the words of a longer task, is kept as written`() {
         val marked = "Uno.\n\nGoing on with it: dos.\n\nAsked back: tres."
         val entry = answered.copy(answer = marked, sources = emptyList())
 
-        assertEquals(marked, SavedAnswer.requestOf(REQUEST, entry).given)
+        assertEquals(marked, SavedAnswer.requestOf(REQUEST, entry, emptyList()).given)
     }
 
     // The review of #249: a question back is no answer to keep, nor a web page's answer or a reply of no note.

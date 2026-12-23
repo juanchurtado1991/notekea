@@ -119,7 +119,7 @@ class VaultActionRunner(
         // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is
         // taken back. A step begun is always ended, so the journal holds all it did: a plan is cancelled between two.
         // The trash cannot give back what it took, so it goes last, after every other step succeeded (A11).
-        val links = LinkResolver(notes.map { it.file.path })
+        val links = LinkResolver.of(notes.map { it.file.path })
 
         try {
             TrashLast.ordered(RewritesFirst.ordered(steps)).forEach { step ->
