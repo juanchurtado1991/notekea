@@ -34,7 +34,7 @@ class SettingsHelpFromGuideTest {
             .answer("¿qué es eso?", SettingsTopic.SYNC, emptyList())
             .toList()
 
-        val prompt = engine.generated.single().joinToString { it.text }
+        val prompt = engine.generated.last().joinToString { it.text }
 
         assertEquals(
             listOf<Any?>(SettingsHelpStep.Reply("Una llave."), true, false, true),
@@ -70,11 +70,9 @@ class SettingsHelpFromGuideTest {
         val GUIDE =
             """
             # Make text bold
-            words: bold, negrita
             $OTHER_TOPIC with {bold}.
 
             # Set up GitHub sync, step by step
-            words: github, token, set up sync
             1. $SETUP_STEP
             """.trimIndent()
     }

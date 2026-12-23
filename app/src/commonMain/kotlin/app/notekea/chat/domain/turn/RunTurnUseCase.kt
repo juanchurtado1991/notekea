@@ -16,6 +16,7 @@ import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.replies.HelpGuideSource
+import app.notekea.chat.domain.replies.HelpTopicReader
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.understand.DictatedText
@@ -75,7 +76,7 @@ class RunTurnUseCase(
 
     private val router = TurnRouter(llmEngine, modelJson)
 
-    private val understanding = TurnUnderstanding(router, helpGuide)
+    private val understanding = TurnUnderstanding(router, helpGuide, HelpTopicReader(llmEngine))
 
     private val start = TurnStart(
         llmEngine,
