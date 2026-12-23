@@ -1,7 +1,9 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterMerge
 import app.notekea.core.notes.domain.frontmatter.FrontmatterPatch
+import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,6 +64,30 @@ class FrontmatterCommentLinesTest {
             "---\ntags:\n  - work\n  - meeting\n# kept\n\nstatus: draft\ntype: sync\n" +
                 "# from the template\n---\n",
             merge.merge(note, template)
+        )
+    }
+
+    @Test
+    fun `a comment beside an item is no part of it, and stays on its line when the list changes`() {
+        val header = "---\ntags:\n  - recipe # favourite\n  - \"to try\" # soon\n---\n"
+        val reader = FrontmatterReader()
+        val items = PropertyValue.Items(listOf("recipe", "to try"))
+
+        val read = (reader.read(header) as FrontmatterContent.Properties).properties.single().value
+
+        assertEquals(
+            listOf(
+                items,
+                listOf("recipe", "to try"),
+                "---\ntags:\n  - recipe # favourite\n  - \"to try\" # soon\n  - corn\n---\n",
+                "---\ntags:\n  - recipe # favourite\n  - \"to try\" # soon\n  - corn\n---\n"
+            ),
+            listOf(
+                read,
+                reader.metadataOf(header).tags,
+                patch.set(header, "tags", PropertyValue.Items(items.items + "corn")),
+                merge.merge(header, "---\ntags:\n  - corn\n---\n")
+            )
         )
     }
 }
