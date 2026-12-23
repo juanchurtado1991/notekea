@@ -25,11 +25,14 @@ object WebAddress {
 
     // CommonMark's e-mail autolink, the address between `<` and `>`.
     private const val EMAIL_LABEL = "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
-    private const val EMAIL = "[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@$EMAIL_LABEL(?:\\.$EMAIL_LABEL)*"
+    private const val EMAIL = "[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@$EMAIL_LABEL(?:\\.$EMAIL_LABEL)*+"
 
     private const val DEFAULT_SCHEME = "https://"
     private const val MAIL_SCHEME = "mailto:"
-    private val HOST = "(?:localhost|[^\\s/?#:.@]+(?:\\.[^\\s/?#:.@]+)+|\\[[0-9a-fA-F:]+])"
+
+    /** The parts of a host between its first and its last; it has 127 at most, and with no bound a long text overflows. */
+    const val INNER_HOST_PARTS = "(?:\\.[\\p{L}\\p{N}-]+){0,125}"
+    private val HOST = "(?:localhost|[^\\s/?#:.@]+(?:\\.[^\\s/?#:.@]+)++|\\[[0-9a-fA-F:]+])"
 
     private fun bracketedOf(scheme: String): Regex = Regex("<($scheme[^\\s<>]+)>")
 

@@ -78,14 +78,14 @@ object MarkdownSyntax {
     const val TABLE_DIVIDER_CELL = "---"
 
     /** The indentation and quote marks that open a line, before its list marker or its text. */
-    const val QUOTE_PREFIX_PATTERN = "[ \\t]*(?:>[ \\t]*)*"
+    const val QUOTE_PREFIX_PATTERN = "[ \\t]*(?:>[ \\t]*)*+"
     val QUOTE_PREFIX = Regex("^$QUOTE_PREFIX_PATTERN")
 
     /**
      * A quote's marks as CommonMark reads them: up to three spaces, then each `>` with at most one space between and
      * after.
      */
-    val QUOTE_MARKS = Regex("^\\s{0,3}>(?:\\s?>)*\\s?")
+    val QUOTE_MARKS = Regex("^\\s{0,3}>(?:\\s?>)*+\\s?")
 
     /** A callout's header where a quote's text starts, and the blanks after it: group 1 holds its tag (`[!tip]`). */
     val CALLOUT_OPENING = Regex("^($CALLOUT_TAG_PATTERN)[+-]?(?:[ \\t]+|$)")
@@ -113,7 +113,7 @@ object MarkdownSyntax {
     )
 
     /** Three or more `-`, `*` or `_` alone, spaces between them allowed. */
-    val RULE_LINE = Regex("^[ \\t]{0,3}(?:(?:-[ \\t]*){3,}|(?:\\*[ \\t]*){3,}|(?:_[ \\t]*){3,})$")
+    val RULE_LINE = Regex("^[ \\t]{0,3}(?:(?:-[ \\t]*){3,}+|(?:\\*[ \\t]*){3,}+|(?:_[ \\t]*){3,}+)$")
 
     /** Up to three spaces, then three or more ` or ~. */
     val FENCE_LINE = Regex("^\\s{0,3}(`{3,}(?![^`]*`)|~{3,})")

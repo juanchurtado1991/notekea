@@ -42,5 +42,5 @@ internal object CardWords {
     private const val NAMING = 4
     private const val STEM = 5
     private const val ENDING = 2
-    private val DECIMAL = Regex("${CardPatterns.WORD.pattern}(?:[.,][\\p{N}]+)*")
+    private val DECIMAL = Regex("${CardPatterns.WORD.pattern}(?:[.,][\\p{N}]+)*+")
 }

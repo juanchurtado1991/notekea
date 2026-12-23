@@ -151,8 +151,8 @@ internal object FrameWords {
     }
 
     private val WORD = Regex("[\\p{L}\\p{N}]+")
-    private val FULL_NAME = Regex("\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})+")
-    private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*")
+    private val FULL_NAME = Regex("\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})++")
+    private val CODE = Regex("[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*+")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
 
     private val NOTE_WORDS = setOf("note", "nota")

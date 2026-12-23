@@ -36,7 +36,7 @@ object InlineMarks {
     fun isWords(line: String, openers: String): Boolean {
         val opener = openers.map { Regex.escape(it.toString()) }
         val opening = (listOf(BOLD_STARS, "\\[") + opener).joinToString("|")
-        return Regex(pattern = "^(?:$opening)*[\\p{L}\\p{N}].*").matches(line)
+        return Regex(pattern = "^(?:$opening)*+[\\p{L}\\p{N}].*").matches(line)
     }
 
     /**

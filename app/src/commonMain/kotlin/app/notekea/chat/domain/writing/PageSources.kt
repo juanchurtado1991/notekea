@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.chat.domain.language.NoteHeadings
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownCode
+import app.notekea.core.domain.markdown.WebAddress
 
 /**
  * A note written from web pages lists, by code, the pages it does not link, as the model names them as bare sites or
@@ -78,7 +79,7 @@ internal object PageSources {
 
     // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
     private val SITE = Regex(
-        "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)*\\.\\p{L}{2,}\\b"
+        "(?<![\\p{L}\\p{N}@])[\\p{L}\\p{N}-]+${WebAddress.INNER_HOST_PARTS}\\.\\p{L}{2,}\\b"
     )
 
     private const val MOST_TITLE = 100
