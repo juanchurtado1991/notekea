@@ -64,6 +64,7 @@ class WaylandClipboardReaderTest {
     fun `cells copied from a spreadsheet are their text, an image copied from a browser is the image`() {
         val copied = listOf(
             "Eggs\t12",
+            "Total:",
             null,
             "https://x.com/a.png",
             "data:image/png;base64,iVBORw0KGgo=",
@@ -80,7 +81,7 @@ class WaylandClipboardReaderTest {
             bytesOf(reader.image()) != null
         }
 
-        assertEquals(listOf(false) + List(6) { true }, pasted)
+        assertEquals(listOf(false, false) + List(6) { true }, pasted)
     }
 
     @Test
