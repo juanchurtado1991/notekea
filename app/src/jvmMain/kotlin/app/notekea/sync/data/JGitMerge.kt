@@ -93,39 +93,44 @@ internal class JGitMerge(
     }
 
     private fun keepBothSides(clashing: Set<String>, before: ObjectId, theirs: ObjectId) {
-        clashing.forEach { path ->
-            keepBoth(
-                path,
-                blobOf(before, path),
-                blobOf(theirs, path)
-            )
-        }
+        val clashes = clashing.map { Clash(it, blobOf(before, it), blobOf(theirs, it)) }
+
+        // Every note first and the copies after: a copy's own name may be a clashing note too ("Plan (conflict).md"),
+        // whose version is then set aside as any file there, and never written over a copy just made.
+        clashes.forEach(::writeNote)
+        clashes.forEach(::writeCopy)
 
         // Staged by the commit: staged here, notes left as they were would show nothing to commit and end no merge.
         commit("$MERGE_MESSAGE, both versions kept of ${clashing.size}")
     }
 
-    /** The remote's [theirs] in the note and our [ours] beside it; the only one there is when the other deleted it. */
-    private fun keepBoth(path: String, ours: ByteArray?, theirs: ByteArray?) {
-        val file = File(repository.workTree, path)
-        val note = RelativePath(path)
+    /** The remote's version in the note; ours when the remote deleted it. */
+    private fun writeNote(clash: Clash) {
+        val file = File(repository.workTree, clash.path)
+        (clash.theirs ?: clash.ours)?.let { file.writeBytes(it) } ?: file.delete()
+    }
 
-        if (theirs == null || ours == null) {
-            (theirs ?: ours)?.let { file.writeBytes(it) } ?: file.delete()
-            return
-        }
-
-        file.writeBytes(theirs)
+    /** Our version beside the note, when the note has the remote's. */
+    private fun writeCopy(clash: Clash) {
+        if (clash.theirs == null || clash.ours == null) return
+        val note = RelativePath(clash.path)
         val copy = File(repository.workTree, ConflictCopies.copyOf(note).value)
 
-        // An older conflict of this note not settled yet: its copy is the person's too, set aside and not lost.
+        // An older conflict of this note not settled yet, or a note of that name: the person's too, set aside.
         if (copy.exists()) {
             val mine = File(repository.workTree, ConflictCopies.mineOf(note).value)
             FreeFile.moveBeside(copy, mine)
         }
 
-        copy.writeBytes(ours)
+        copy.writeBytes(clash.ours)
     }
+
+    /** A note changed on both sides, with each one's version; null where it was deleted. */
+    private class Clash(
+        val path: String,
+        val ours: ByteArray?,
+        val theirs: ByteArray?
+    )
 
     // A note on one side where the other has a folder of that name (or a link) is left unmerged with no content
     // conflict, and a commit would keep one side only: the vault goes back to its last commit and the person renames
