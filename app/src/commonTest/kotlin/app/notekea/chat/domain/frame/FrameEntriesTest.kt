@@ -12,14 +12,14 @@ class FrameEntriesTest {
     ) = FrameEntries.meantOf(said, note, AskedDays(null, days))
 
     @Test
-    fun `an entry that writes every word of the thing is it, several stay open, and none leaves the note whole`() {
+    fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
         val garden = candidate(
             "Garden/Jobs.md",
             listOf("- [ ] Prune the roses, front bed", "- [ ] Prune the olive tree", "- [ ] Water the front bed")
         )
 
         assertEquals(
-            listOf(garden.entries.take(1), garden.entries.take(2), emptyList(), emptyList()),
+            listOf(garden.entries.take(1), garden.entries.take(2), garden.entries.drop(1), garden.entries),
             listOf(
                 fits("prune the roses", garden),
                 fits("the ones to prune", garden),
@@ -70,9 +70,9 @@ class FrameEntriesTest {
     }
 
     @Test
-    fun `dated records none of whose words the thing writes stay open`() {
-        val visits = candidate("Clinic/Log.md", listOf("- 2026-11-12 Berta", "- 2026-11-19 Samuel"))
-        val one = candidate("Clinic/Log.md", listOf("- 2026-11-12 Berta", "- Bring the card"))
+    fun `entries none of whose words the thing writes stay open, and one alone is never settled on`() {
+        val visits = candidate("Clinic/Log.md", listOf("- 12/01 Berta", "- 12/09 Samuel"))
+        val one = candidate("Clinic/Log.md", listOf("- 12/01 Berta"))
 
         assertEquals(
             listOf(visits.entries, emptyList()),
