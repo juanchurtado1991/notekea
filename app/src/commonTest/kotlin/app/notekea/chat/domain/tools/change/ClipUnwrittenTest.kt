@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tools.change
 
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -9,11 +9,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A clip of a page read, at an address the task does not write, is sent to write_note. */
+/** A clip of an address that is none of those the task writes is refused with them, never made of the first. */
 class ClipUnwrittenTest {
     @Test
-    fun `a clip of an address the task does not write goes to write_note`() = runTest {
-        val said = listOf("si, guárdalo", "clip $PAGE please", "clip $PAGE/ please").map { task ->
+    fun `a clip of none of the addresses the task writes is told which they are, each time`() = runTest {
+        val said = listOf("clip $PAGE and $OTHER", "clip $OTHER please").map { task ->
             val context = ToolContext(
                 VAULT,
                 listOf(entry("Projects/Trip to Lisbon.md")),
@@ -21,21 +21,27 @@ class ClipUnwrittenTest {
                 null
             )
 
-            val call = ToolCall(
-                ChangeTools.clip.name,
-                mapOf("url" to PAGE)
-            )
+            suspend fun clipped(url: String): String = replyOf(ChangeTools.clip, context, "url" to url)
 
-            "write_note" in ChangeTools.clip.run(call, context).forModel
+            listOf(
+                clipped(READ).substringBefore("."),
+                clipped(READ).substringBefore("."),
+                clipped("$OTHER/").substringBefore(".")
+            )
         }
 
         assertEquals(
-            listOf(true, false, false),
+            listOf(
+                listOf("clip: not added", "clip: not added", "clip: added"),
+                listOf("clip: added", "clip: added", "clip: added")
+            ),
             said
         )
     }
 
     private companion object {
-        const val PAGE = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
+        const val PAGE = "https://www.skyscanner.es/rutas-aereas/mad/lis"
+        const val OTHER = "https://www.seat61.com/Portugal"
+        const val READ = "https://www.booking.com/lisbon"
     }
 }

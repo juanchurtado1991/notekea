@@ -29,8 +29,9 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
 
     /**
      * The tools for [kind], and the web's own when the turn asks for the web ([WEB_TOOLS]): a question that needs it
-     * searches and reads pages beside the notes, a note written from it clips them too. A page's address in
-     * [task] asks for the web as [isWeb] does. A question [isAsked] beside the changes is answered with them.
+     * searches and reads pages beside the notes. A page's address in [task] asks for the web as [isWeb] does, and only
+     * one it writes is clipped, so with none there is no clip. A question [isAsked] beside the changes is answered with
+     * them.
      */
     fun of(
         kind: WorkKind,
@@ -48,23 +49,24 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
                 writes == Writes.NOTHING &&
                 !isChange
 
+        val isPaged = WebAsked.pagesOf(task).isNotEmpty()
+
         val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty())
             .filterNot {
-                isAnswerOnly && it.effect == ToolEffect.PROPOSES
+                (isAnswerOnly && it.effect == ToolEffect.PROPOSES) || (!isPaged && it.name == ChangeTools.clip.name)
             }.map {
                 if (isAsked && it is ProposeTool) ProposeTool(true) else it
             }
-
-        val isPaged = WebAsked.pagesOf(task).isNotEmpty()
 
         // A change that writes an address asks for no search. Its page can always be read, and clipped when what it
         // says is to be written: "delete the note that links to https://…" keeps its trash.
         val isOnlyPaged = kind == WorkKind.ORGANIZE && !isWeb
         val isRead = isOnlyPaged && writes == Writes.NOTHING
         val isWebAsked = isWeb || isPaged
+        val isClipped = isPaged && !isRead
 
         val webNames = WEB_TOOLS[kind].orEmpty().filterNot {
-            (isOnlyPaged && it == WebSearchTool.NAME) || (isRead && it == ChangeTools.clip.name)
+            (isOnlyPaged && it == WebSearchTool.NAME) || (!isClipped && it == ChangeTools.clip.name)
         }
 
         if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools)
