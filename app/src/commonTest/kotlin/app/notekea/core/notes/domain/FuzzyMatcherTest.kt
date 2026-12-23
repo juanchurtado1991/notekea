@@ -33,6 +33,17 @@ class FuzzyMatcherTest {
     }
 
     @Test
+    fun `a name with its accents apart matches as one with them joined, its letters lit with their accents`() {
+        val apart = matcher.match("cafes", "Mis cafe\u0301s")
+        val joined = matcher.match("cafes", "Mis caf\u00E9s")
+
+        assertEquals(
+            listOf(joined?.score, listOf(4..9), listOf(4..8)),
+            listOf(apart?.score, apart?.ranges, joined?.ranges)
+        )
+    }
+
+    @Test
     fun `the best placement is highlighted, at the start of a word rather than the first letters found`() {
         assertEquals(
             listOf(17..18),
