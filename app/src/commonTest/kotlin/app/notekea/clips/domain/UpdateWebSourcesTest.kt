@@ -206,6 +206,21 @@ class UpdateWebSourcesTest {
         )
     }
 
+    @Test
+    fun `a note without the original text's heading is the person's own, and never gets the article`() = runTest {
+        val path = RelativePath("web sources/Sleep.md")
+        val own = "---\nsource: \"https://y.com/sleep\"\n---\n\n# Sleep\n\nMy summary.\n"
+        contents.texts[path] = own
+        scanner.addNote(NoteFile(path, null, null))
+
+        val done = update("/vault", path, "2026-11-13").toList().last()
+
+        assertEquals(
+            listOf<Any?>(UpdateStep.Done(unchanged = 1), own),
+            listOf(done, contents.texts[path])
+        )
+    }
+
     private fun clippedSleep(original: String): RelativePath {
         val path = RelativePath("web sources/Sleep.md")
         note(path.value, "https://y.com/sleep", original)
