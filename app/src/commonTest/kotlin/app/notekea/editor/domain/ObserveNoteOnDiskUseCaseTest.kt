@@ -20,6 +20,7 @@ class ObserveNoteOnDiskUseCaseTest {
         scanner.addNote(file(NOTE))
 
         observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
+            awaitItem()
             advanceTimeBy(THREE_POLLS_MILLIS)
             expectNoEvents()
 
@@ -34,11 +35,21 @@ class ObserveNoteOnDiskUseCaseTest {
         }
     }
 
+    // Deleted right as it opened, a note stayed open as if it were there until its next save.
+    @Test
+    fun `a file already gone when it starts being followed is reported`() = runTest {
+        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
+            awaitItem()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
     @Test
     fun `a file that disappears is reported, and so is its coming back`() = runTest {
         scanner.addNote(file(NOTE))
 
         observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(NOTE)).test {
+            awaitItem()
             scanner.files.remove(RelativePath(NOTE))
             advanceTimeBy(THREE_POLLS_MILLIS)
             awaitItem()
