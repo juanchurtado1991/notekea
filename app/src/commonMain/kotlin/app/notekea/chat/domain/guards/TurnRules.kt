@@ -54,7 +54,6 @@ internal class TurnRules(val rules: List<TurnRule>) {
                 ?.hold(call, state)
                 ?.also {
                     state.told.add(Told.RULE, rule.name)
-                    if (it.isForGood) state.closed += move
                     if (it.worked != null) state.found += Found(it.worked, FoundOrigin.WORKED)
                     rule.asks?.let { asked -> state.asked += asked }
                 }
