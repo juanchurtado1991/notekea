@@ -282,12 +282,13 @@ chat asks, and never assumes. The model used to look twice at which notes and en
 held back until it asked. Now the code finds what the words fit, settles it by the names, the memory or the open note,
 and asks the rest itself, before any step for a note and at the turn's end for a line.
 
-The review of the result found nine defects, most in what follows a question. A choice was lost when its line was
+The review of the result found ten defects, most in what follows a question. A choice was lost when its line was
 longer than 140 characters, once its card was done, and when the chat was opened again. A message that went on was
 settled by the names of the one before ("the other budget" was the first one), or took the earlier line for another
 thing. Another request typed in place of choosing was worked on as the answer. More than six notes were left to the
-model to pick. A turn that ran out of steps answered with no question. And "yesterday's meeting" was asked, though a
-name wrote its date.
+model to pick. So were two people at the root of a vault with no folders, where a rule of 2026-12-01 had kept a person
+and a meeting with them from being a choice; now only that pair is none. A turn that ran out of steps answered with no
+question. And "yesterday's meeting" was asked, though a name wrote its date.
 
 ### What the model says in fixed forms 2026-12-23
 
