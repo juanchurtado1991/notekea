@@ -3,6 +3,7 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.answer.AnswerStep
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
@@ -105,7 +106,7 @@ internal class ChatAgent(
                 isRemembering,
                 host.state.value
                     .entryOf(id)
-                    ?.spoken
+                    ?.language
             )
 
             host.update(id) { entry -> entry.after(shown) }
@@ -134,7 +135,7 @@ internal class ChatAgent(
     private suspend fun shownOf(
         step: AgentStep,
         isRemembering: Boolean,
-        language: String?
+        language: ReplyLanguage?
     ): AgentStep = when {
         step is AgentStep.Asked && !isRemembering -> {
             step.copy(remembering = null)

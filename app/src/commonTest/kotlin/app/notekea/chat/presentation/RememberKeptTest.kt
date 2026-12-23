@@ -8,7 +8,9 @@ import co.touchlab.kermit.Severity
 import co.touchlab.kermit.platformLogWriter
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.FakeActionRunner
+import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -40,6 +42,16 @@ class RememberKeptTest : ViewModelTestBase() {
 
                 asked.startsWith(LOOP_PROMPT) -> {
                     if (calls++ == 0) change else PROPOSE
+                }
+
+                asked == WordsQuestions.REMEMBER.system -> {
+                    """{"remember":"remember that"}"""
+                }
+
+                // Starts as the questions of the words do, which are told by their whole text.
+                ReadingReply.ASKED in asked -> {
+                    // Something kept is read as a note made.
+                    ReadingReply.of(AskedChange.NEW_NOTE, language = "English")
                 }
 
                 asked == WordsQuestions.UNKEPT.system -> {

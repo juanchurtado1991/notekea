@@ -1,13 +1,13 @@
 package app.notekea.chat.domain.language
 
-/** The lines the code writes in a reply, as the chat shows them in the reply's language. */
+/** The lines the code writes in a reply, as the chat shows them: in the reply's language, or the app's when null. */
 interface ReplyLines {
     /** Under memory lines kept at once: what will be remembered. */
-    suspend fun remembered(lines: String, language: ReplyLanguage): String
+    suspend fun remembered(lines: String, language: ReplyLanguage?): String
 
     /** For a turn that found nothing in the notes. */
-    suspend fun notFound(language: ReplyLanguage): String
+    suspend fun notFound(language: ReplyLanguage?): String
 
     /** For a private person the web is not searched for. */
-    suspend fun personWithheld(language: ReplyLanguage): String
+    suspend fun personWithheld(language: ReplyLanguage?): String
 }

@@ -4,7 +4,6 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.chat.presentation.model.ChatAction
@@ -41,11 +40,11 @@ internal class ChatTranscript(private val replyLines: ReplyLines) {
             // The line the chat showed, in its reply's language: without it the turn was read as silent.
             if (entry.outcome == TurnOutcome.NOT_FOUND) {
                 appendLine()
-                appendLine(SHOWN + replyLines.notFound(ReplyLanguage.named(entry.spoken)))
+                appendLine(SHOWN + replyLines.notFound(entry.language))
             }
 
             if (entry.isPersonWithheld) {
-                appendLine(SHOWN + replyLines.personWithheld(ReplyLanguage.named(entry.spoken)))
+                appendLine(SHOWN + replyLines.personWithheld(entry.language))
             }
 
             sources(entry.sources)
