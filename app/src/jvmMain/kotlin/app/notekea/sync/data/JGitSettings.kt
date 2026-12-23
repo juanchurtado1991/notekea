@@ -7,8 +7,9 @@ import org.eclipse.jgit.util.SystemReader
 
 /**
  * What a sync needs of the computer's Git settings, the person's and the system's: who they are, how a remote is
- * reached and which files are never shared. The rest is meant for their own Git, and JGit fails on what it does not
- * know (a conflict style, a signature) or lets it stop a sync (`merge.ff`, hooks), so JGit never sees it.
+ * reached, which files are never shared and how a file is shared (Git LFS or an encrypting filter, whose hook uploads
+ * what the filter took out). The rest is meant for their own Git, and JGit fails on what it does not know (a conflict
+ * style, a signature) or lets it stop a sync (`merge.ff`), so JGit never sees it.
  */
 internal class JGitSettings private constructor(computer: SystemReader) : SystemReader.Delegate(computer) {
     override fun openUserConfig(parent: Config?, fs: FS): FileBasedConfig =
@@ -34,10 +35,8 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
                     (source.getSubsections(section) + null).forEach { copy(source, section, it, isNeeded = { true }) }
                 }
 
-                copy(source, CORE, null) { it.equals(EXCLUDES_FILE, true) }
+                copy(source, CORE, null) { it.lowercase() in NEEDED_OF_CORE }
             }
-
-            setString(CORE, null, HOOKS_PATH, NO_HOOKS)
         }
 
         override fun isOutdated(): Boolean = sources.any { it.isOutdated }
@@ -54,14 +53,10 @@ internal class JGitSettings private constructor(computer: SystemReader) : System
 
     companion object {
         private const val CORE = "core"
-        private const val EXCLUDES_FILE = "excludesFile"
-        private const val HOOKS_PATH = "hooksPath"
-
-        // A folder that is on no computer, as Git's own manual turns hooks off.
-        private const val NO_HOOKS = "/dev/null"
+        private val NEEDED_OF_CORE = setOf("excludesfile", "attributesfile", "hookspath")
 
         // "filesystem" is JGit's own: how fine the disk's times are.
-        private val NEEDED_SECTIONS = listOf("user", "http", "url", "filesystem")
+        private val NEEDED_SECTIONS = listOf("user", "http", "url", "filter", "filesystem")
 
         /** Has JGit, whose settings are one for the whole process, read the computer's this way from now on. */
         fun use() {
