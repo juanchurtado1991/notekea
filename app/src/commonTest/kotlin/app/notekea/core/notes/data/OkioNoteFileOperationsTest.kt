@@ -243,7 +243,8 @@ class OkioNoteFileOperationsTest {
 
     private fun operations(fileSystem: FileSystem = fakeFileSystem): OkioNoteFileOperations = OkioNoteFileOperations(
         fileSystem,
-        FakeAppDispatchers(testDispatcher)
+        FakeAppDispatchers(testDispatcher),
+        NoteLocks()
     )
 
     private fun refusing(): FileSystem = object : ForwardingFileSystem(fakeFileSystem) {

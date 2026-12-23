@@ -5,11 +5,12 @@ import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.viewModelScope
 import app.notekea.cards.domain.CardFormat
 import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.data.JvmLocalCalendar
+import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.NioNoteFileAttributes
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioAttachmentStore
 import app.notekea.core.notes.data.OkioNoteContentStore
@@ -66,6 +67,7 @@ import kotlin.time.Clock
  */
 @OptIn(ExperimentalCoroutinesApi::class, kotlin.io.path.ExperimentalPathApi::class)
 class EditorOnDiskTest {
+    private val locks = NoteLocks()
     private val picker = FakeAttachmentPicker()
     private val clipboard = FakeClipboardReader()
     private val main = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
@@ -270,7 +272,8 @@ class EditorOnDiskTest {
                 settings,
                 OkioNoteFileOperations(
                     FileSystem.SYSTEM,
-                    dispatchers
+                    dispatchers,
+                    locks
                 ),
                 JvmLocalCalendar(),
                 Clock.System
@@ -291,7 +294,8 @@ class EditorOnDiskTest {
         val store = OkioNoteContentStore(
             FileSystem.SYSTEM,
             dispatchers,
-            NioNoteFileAttributes()
+            NioNoteFileAttributes(),
+            locks
         )
 
         val scanner = OkioNoteScanner(FileSystem.SYSTEM, dispatchers)
@@ -299,13 +303,14 @@ class EditorOnDiskTest {
         return EditorViewModel(
             vault.toString(),
             store,
-            OkioNoteFileOperations(FileSystem.SYSTEM, dispatchers),
+            OkioNoteFileOperations(FileSystem.SYSTEM, dispatchers, locks),
             SaveNoteUseCase(store),
             ObserveNoteOnDiskUseCase(scanner),
             RenameEntryUseCase(
                 OkioNoteFileOperations(
                     FileSystem.SYSTEM,
-                    dispatchers
+                    dispatchers,
+                    locks
                 ),
                 ValidateFileNameUseCase()
             ),
@@ -315,7 +320,8 @@ class EditorOnDiskTest {
             keepUnsavedText = KeepUnsavedTextUseCase(
                 OkioNoteFileOperations(
                     FileSystem.SYSTEM,
-                    dispatchers
+                    dispatchers,
+                    locks
                 ),
                 store
             ),
