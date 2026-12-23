@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -15,4 +16,15 @@ class TaskMatchTest {
             }
         )
     }
+
+    @Test
+    fun `the task exactly as written is the one meant among those alike but for their dates`() {
+        val tasks = listOf("Pay rent 📅 2026-12-01", "Pay rent 📅 2027-01-01").map { NoteTask(0, 0, it, false) }
+
+        assertEquals(
+            TaskMatch.One(tasks.last()),
+            TaskMatch.of(tasks, "Pay rent 📅 2027-01-01")
+        )
+    }
+
 }
