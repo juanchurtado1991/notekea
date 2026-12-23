@@ -275,6 +275,16 @@ written from it too, and the first filter of Git's settings hid Git LFS and the 
 list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
 typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
 
+### Third review of main 2026-12-22
+
+`fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed
+the window or opened a hole, five that could damage text or keep it from being saved, and 14 that gave a wrong result
+in normal use. The worst was the oldest: opening another vault with Ctrl+O skipped the question about unsaved text,
+because it had its own way out of a vault. The rest shared a few causes. Something looked up before a wait was used
+after it (where to paste a picture, the chart under a press, which row is chosen). A thing written in one place was
+read otherwise in another (an embed's caption, a relative wiki link, a day with no year, a list cut short without
+saying so). And the chat spoke of notes by the name they had before its own card moved or changed them.
+
 ### Review of main 2026-12-22
 
 `fix/main-review-1222`. Six reviews of main by area, after the redundancy round, found 35 defects. Most came from two
