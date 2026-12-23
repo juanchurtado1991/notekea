@@ -48,6 +48,7 @@ import kotlin.time.Instant
 abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
     protected val scanner = FakeNoteScanner()
     protected val watcher = FakeFileWatcher()
+    protected val metadataCache = FakeNoteMetadataCache()
     protected val operations = FakeNoteFileOperations()
     protected val trash = FakeTrash()
     protected val revealer = FakeFileRevealer()
@@ -116,7 +117,7 @@ abstract class VaultTreeViewModelTestBase : ViewModelTestBase() {
                 scanner,
                 FakeNoteMetadataReader(),
                 watcher,
-                FakeNoteMetadataCache()
+                metadataCache
             ),
             FlattenTreeUseCase(NaturalNameComparator()),
             newNoteTools(),
