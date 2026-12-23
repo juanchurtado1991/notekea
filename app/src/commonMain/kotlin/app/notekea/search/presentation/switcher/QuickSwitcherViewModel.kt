@@ -177,14 +177,7 @@ class QuickSwitcherViewModel(
                         searchNotes(notes = notes, query = query).map(::noteRowOf)
                     }
 
-                    reduce {
-                        it.copy(
-                            rows = rows,
-                            isAnswered = true,
-                            selectedIndex = 0,
-                            isSearching = false
-                        )
-                    }
+                    reduce { reduceRows(it, rows).copy(isSearching = false) }
                 }
 
                 QuickSwitcherMode.CONTENT -> {
@@ -194,7 +187,10 @@ class QuickSwitcherViewModel(
         }
     }
 
-    /** The exact words at once, then the same results by meaning and keywords, keeping the row selected. */
+    /**
+     * The exact words at once, then the same results by meaning and keywords, keeping the row selected. A question
+     * answered already keeps its rows until the whole new answer is there.
+     */
     private suspend fun searchContent(
         notes: Collection<NoteEntry>,
         query: String,
@@ -207,7 +203,7 @@ class QuickSwitcherViewModel(
         val exact = searchNoteContent(vaultPath = vaultPath, notes = notes, query = query)
             .map(::contentRowOf)
 
-        reduce { it.copy(rows = exact, isAnswered = true, selectedIndex = 0) }
+        reduce { if (it.isAnswered) it else reduceRows(it, exact) }
 
         val passages = searchPassages(vaultPath, notes, query)
 
