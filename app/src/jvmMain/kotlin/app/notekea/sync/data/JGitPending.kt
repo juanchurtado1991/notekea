@@ -13,10 +13,13 @@ internal object JGitPending {
     fun of(git: Git): Int = namesOf(git).size
 
     /** Their paths in the vault; [branch] is the one whose commits count, which a rebase cut short leaves. */
-    fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> {
+    fun namesOf(git: Git, branch: String = git.repository.branch): Set<String> =
+        uncommitted(git) + unpushed(git, branch)
+
+    fun uncommitted(git: Git): Set<String> {
         val status = git.status().call()
 
-        val uncommitted = listOf(
+        return listOf(
             status.added,
             status.changed,
             status.modified,
@@ -24,8 +27,6 @@ internal object JGitPending {
             status.removed,
             status.untracked
         ).flatten().toSet()
-
-        return uncommitted + unpushed(git, branch)
     }
 
     private fun unpushed(git: Git, branch: String): Set<String> {
