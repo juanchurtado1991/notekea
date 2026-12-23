@@ -40,15 +40,7 @@ class ConverseUseCase(
             ?.let { attachedTexts.of(vaultPath, it, notes).text }
             .orEmpty()
 
-        val source = note?.let {
-            AnswerSource(
-                1,
-                it.file.path,
-                emptyList(),
-                0 until body.length.coerceAtMost(SNIPPET_CHARS),
-                body.take(SNIPPET_CHARS)
-            )
-        }
+        val source = note?.let { sourceOf(it, vaultPath, body.take(SNIPPET_CHARS)) }
 
         emitAll(
             streamedReply(
@@ -66,6 +58,19 @@ class ConverseUseCase(
                 GenerationOptions(MAX_TOKENS, TEMPERATURE),
                 listOfNotNull(source)
             )
+        )
+    }
+
+    // Where [note] itself writes [snippet]; read from a document it attaches, it is nowhere in it, and the note opens.
+    private suspend fun sourceOf(note: NoteEntry, vaultPath: String, snippet: String): AnswerSource {
+        val at = noteTextCache.bodyOf(vaultPath, note).orEmpty().indexOf(snippet)
+
+        return AnswerSource(
+            1,
+            note.file.path,
+            emptyList(),
+            if (at < 0) IntRange.EMPTY else at until at + snippet.length,
+            snippet
         )
     }
 
