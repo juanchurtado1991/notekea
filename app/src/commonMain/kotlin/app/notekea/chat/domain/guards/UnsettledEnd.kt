@@ -4,28 +4,23 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
-/**
- * An end made where the task means one entry of a note, and its words fit several. Held back once, and the next call may
- * only ask the person which; an end that covers them all is a guess too, as the task means one.
- */
+/** An end made where the task means one entry of a note and its words fit several: the person is asked which. */
 internal object UnsettledEnd {
-    /** The hold of a turn that ends without asking what the frame left open, else null. */
-    fun heldOf(state: TurnState): Hold? {
-        val frame = state.frame?.takeIf { it.isOpen } ?: return null
+    /**
+     * Whether the turn of [state] may not end before the person says which entry. Changes to the note as a whole need
+     * no choice (a phone property on Begoña's note), nor does a new note or chart where the work is writing one, which
+     * changes none of them (a pie of the budget's four rows).
+     */
+    fun isOf(state: TurnState): Boolean {
+        val hasOpen = state.frame
+            ?.openEntries
+            .orEmpty()
+            .isNotEmpty()
 
-        // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
-        // a phone property asks about none of her entries; nor does a new note or chart where the work is writing one,
-        // which changes none of them (a pie of the budget's four rows).
-        if (isOnNote(state)) return null
-
-        return Hold(
-            "(Not done: the task means one of ${frame.options.size} entries and does not say which: " +
-                "${frame.options.joinToString("; ")}. Ask the person with ask_user, these as the options.)",
-            mustAsk = true
-        )
+        return hasOpen && !isOnNote(state)
     }
 
-    // Whether the proposal holds changes, every one of them to a note as a whole or a new file.
+    // Whether the turn holds changes, every one of them to a note as a whole or a new file.
     private fun isOnNote(state: TurnState): Boolean {
         val changes = state.turn.work.changes
         val newFiles = if (state.kind == WorkKind.WRITE) ActionKind.ONE_NEW_FILE else emptySet()

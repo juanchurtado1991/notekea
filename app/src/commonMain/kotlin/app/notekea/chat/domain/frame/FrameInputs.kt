@@ -39,12 +39,8 @@ data class FrameInputs(
                 byPath[it]
             }
 
-            val keys = shown.associate { note ->
-                note.file.path to note.metadata.properties.map { it.key }
-            }
-
             val candidates = FrameCandidates
-                .of(task = inputs.task, paths = paths, texts = textsOf(shown), keys = keys)
+                .of(task = inputs.task, paths = paths, texts = textsOf(shown))
                 .map { it.copy(isTalkedAbout = it.path in inputs.near) }
 
             return framer.frameOf(
