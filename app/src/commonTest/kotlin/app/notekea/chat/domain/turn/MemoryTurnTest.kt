@@ -2,6 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameReason
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
@@ -26,8 +27,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The loop with the chat's memory: the lines a task matches are shown as steps and given to the model, and a name the
- * memory settles is not asked back.
+ * The loop with the chat's memory: its lines are given to the model, the one that settled the note is shown as a step,
+ * and a name the memory settles is not asked back.
  */
 class MemoryTurnTest {
     private val engine = FakeLlmEngine()
@@ -69,13 +70,15 @@ class MemoryTurnTest {
     private val settled = TaskFrame(
         listOf(FrameTarget(lauras.first())),
         FrameCount.ONE,
-        lauras
+        lauras,
+        reason = FrameReason.MEMORY
     )
 
     private val memory =
         """
         ## People and names
         - "Laura" is [[Laura Castro]] <!-- 2026-11-15, chat: asked back -->
+        - "the garden budget" is [[Garden 2026]]
 
         ## How I like answers
         - Short, in Spanish
@@ -116,7 +119,7 @@ class MemoryTurnTest {
     }
 
     @Test
-    fun `a name the memory settles is answered, its line shown as a step and given to the model`() = runTest {
+    fun `a name the memory settles is answered, its line alone a step, every line given to the model`() = runTest {
         store.texts[VaultGuide.MEMORY] = memory
         script()
 
@@ -135,14 +138,17 @@ class MemoryTurnTest {
                     MemoryLines.MOVE,
                     "\"Laura\" is [[Laura Castro]]"
                 ),
+                1,
                 true,
-                listOf(true, true, false)
+                listOf(true, true, true, false)
             ),
             listOf(
                 steps.first(),
+                steps.count { it is AgentStep.Moving && it.move == MemoryLines.MOVE },
                 steps.last() is AgentStep.Finished,
                 listOf(
                     "\"Laura\" is [[Laura Castro]]" in system,
+                    "\"the garden budget\" is [[Garden 2026]]" in system,
                     "Short, in Spanish" in system,
                     "2026-11-15" in system
                 )

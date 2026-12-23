@@ -2,6 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.context.StepMemory
+import app.notekea.chat.domain.frame.FrameReason
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.QuestionBeside
@@ -118,26 +119,43 @@ internal object TurnSetup {
         return (listOfNotNull(openNote) + last.take(MOST_LAST)).distinct()
     }
 
-    /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */
-    fun relevantOf(
-        task: String,
-        remembered: List<MemoryLine>,
-        isWeb: Boolean
-    ): List<MemoryLine> = MemoryLines.relevantTo(remembered, task, isWeb)
-
     /**
-     * The lines the loop's model is given: the [relevant] ones, without a line naming a note the frame says the task
-     * does not mean; the request wins over the memory.
+     * The lines the loop's model is given: the [remembered] ones that fit, without a line naming a note the frame says
+     * the task does not mean; the request wins over the memory.
      */
-    fun memoryOf(relevant: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
+    fun memoryOf(remembered: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
         val others = frame?.others.orEmpty()
 
-        if (others.isEmpty()) return relevant
-
-        return relevant.filterNot { line ->
+        val meant = remembered.filterNot { line ->
             line.names.any { named ->
                 others.any { MemoryLines.isLinkTo(named.note, it.value) }
             }
+        }
+
+        return MemoryLines.given(meant)
+    }
+
+    /**
+     * The lines of [remembered] the [frame] of [task] went by, those a turn says it used: with a name that means the
+     * frame's one note, and that is what settled it or is written in the task. A line only given is none.
+     */
+    fun usedOf(
+        task: String,
+        remembered: List<MemoryLine>,
+        frame: TaskFrame?
+    ): List<MemoryLine> {
+        val meant = frame?.meant ?: return emptyList()
+
+        val naming = remembered.filter { line ->
+            line.names.any { MemoryLines.isLinkTo(it.note, meant.value) }
+        }
+
+        val written = naming.filter { line -> line.names.any { MemoryLines.says(task, it.said) } }
+
+        return when (frame.reason) {
+            FrameReason.MEMORY -> written.ifEmpty { naming }
+            FrameReason.PICK -> written
+            FrameReason.NAMES, FrameReason.TALKED, FrameReason.NONE -> emptyList()
         }
     }
 

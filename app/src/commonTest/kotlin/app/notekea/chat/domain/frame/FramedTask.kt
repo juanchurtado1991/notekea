@@ -2,6 +2,7 @@ package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.RelativePath
 
 /** [lines] as entries of a note under no heading. */
@@ -28,8 +29,9 @@ internal suspend fun TaskFramer.framed(
     candidates: List<FrameCandidates.Candidate>,
     replies: Map<String, String>,
     isChange: Boolean = true,
-    today: String? = null
+    today: String? = null,
+    memory: List<MemoryLine> = emptyList()
 ): TaskFrame? {
     engine.reply = { messages -> replies[messages.first().text].orEmpty() }
-    return frameOf(task, candidates, emptyList(), isChange, today)
+    return frameOf(task, candidates, memory, isChange, today)
 }
