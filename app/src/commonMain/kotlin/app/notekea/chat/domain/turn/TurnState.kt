@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.frame.TaskFrame
-import app.notekea.chat.domain.guards.Hold
 import app.notekea.chat.domain.guards.Move
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
@@ -80,10 +79,6 @@ internal class TurnState(
     internal val asked = mutableSetOf<Move>()
     internal val banned = mutableSetOf<Move>()
     internal val closed = mutableSetOf<Move>()
-    internal val holds = mutableListOf<Hold>()
-
-    /** Whether the next call may only be the question the turn was held back for. */
-    val mustAsk: Boolean get() = holds.any { it.mustAsk }
 
     // The notes marked as meeting the condition an answer is about, so one still left out is named again.
     val members = mutableSetOf<RelativePath>()

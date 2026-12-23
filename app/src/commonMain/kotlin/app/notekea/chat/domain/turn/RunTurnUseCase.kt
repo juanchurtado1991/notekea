@@ -10,7 +10,6 @@ import app.notekea.chat.domain.finish.WebQuery
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
-import app.notekea.chat.domain.guards.OtherTargets
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
@@ -70,7 +69,6 @@ class RunTurnUseCase(
     private val webQuery = WebQuery(llmEngine, modelJson)
 
     private val rules = ChatRules.of(
-        OtherTargets(llmEngine, modelJson, vaultGuide),
         ConditionMembers(llmEngine, modelJson, vaultGuide),
         turnEnd::isAnswered
     )
