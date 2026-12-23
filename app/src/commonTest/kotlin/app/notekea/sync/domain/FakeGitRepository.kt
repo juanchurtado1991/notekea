@@ -2,16 +2,19 @@ package app.notekea.sync.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * A [GitRepository] that records what it was asked and answers as set: [pullError] and [pushErrors] fail those
  * steps (each push error once), [conflictsAfterPull] are left by the next pull, [pending] files wait to be pushed,
- * [waiting] were left out for their size and not told yet.
+ * [waiting] were left out for their size and not told yet. [tried] is the remote of a connection cut short.
  */
 class FakeGitRepository : GitRepository {
     val calls = mutableListOf<String>()
     var connectError: SyncError? = null
+    var tried: String? = null
     var pullError: SyncError? = null
     val pushErrors = ArrayDeque<SyncError>()
     var conflictsAfterPull: List<RelativePath> = emptyList()
@@ -22,7 +25,8 @@ class FakeGitRepository : GitRepository {
     override suspend fun connect(
         vaultPath: String,
         remoteUrl: String,
-        token: String?
+        token: String?,
+        keep: suspend () -> Unit
     ): Outcome<Unit, SyncError> {
         delay(1)
         calls += "connect $remoteUrl $token"
@@ -31,7 +35,18 @@ class FakeGitRepository : GitRepository {
             return Outcome.Failure(it)
         }
 
-        return Outcome.Success(Unit)
+        return try {
+            withContext(NonCancellable) { keep() }
+            Outcome.Success(Unit)
+        } catch (exception: IllegalStateException) {
+            Outcome.Failure(SyncError.Failed(exception.message.orEmpty()))
+        }
+    }
+
+    override suspend fun takeBack(vaultPath: String, remoteUrl: String?) {
+        val tried = tried ?: return
+        calls += if (tried == remoteUrl) "keep $tried" else "take back $tried"
+        this.tried = null
     }
 
     override suspend fun commitAll(

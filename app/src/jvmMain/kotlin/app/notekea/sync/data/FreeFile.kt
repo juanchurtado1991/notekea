@@ -5,8 +5,10 @@ import java.nio.file.Files
 
 /** A name no file has yet: [file] itself, or "Note (mine) 2.md", "Note (mine) 3.md"… beside it. */
 internal object FreeFile {
-    fun beside(file: File): File {
-        if (!file.exists()) return file
+    fun beside(file: File): File = names(file).first { !it.exists() }
+
+    /** [file], then the numbered names beside it, in order. */
+    fun names(file: File): Sequence<File> {
         val stem = file.nameWithoutExtension
 
         val extension = file
@@ -15,12 +17,8 @@ internal object FreeFile {
             ?.let { ".$it" }
             .orEmpty()
 
-        return generateSequence(seed = 2) {
-            it + 1
-        }.map { File(file.parentFile, "$stem $it$extension") }
-            .first {
-                !it.exists()
-            }
+        val numbered = generateSequence(seed = 2) { it + 1 }.map { File(file.parentFile, "$stem $it$extension") }
+        return sequenceOf(file) + numbered
     }
 
     /**
