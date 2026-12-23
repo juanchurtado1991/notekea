@@ -8,7 +8,7 @@ import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.TextEdit
-import app.notekea.core.notes.domain.isTableRow
+import app.notekea.core.notes.domain.isInTable
 import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
@@ -43,7 +43,7 @@ class MarkdownFormatter {
         end: Int,
         action: FormatAction.Block
     ): TextEdit {
-        if (action is FormatAction.Embed && isTableRow(text, start)) {
+        if (action is FormatAction.Embed && isInTable(text, start)) {
             // In a table the file goes into the cell, its `|` escaped so the row keeps its columns.
             val markdown = action.markdown.replace(
                 MarkdownSyntax.LINK_LABEL_SEPARATOR,

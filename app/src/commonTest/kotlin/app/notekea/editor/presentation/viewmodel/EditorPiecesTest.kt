@@ -182,6 +182,20 @@ class EditorPiecesTest : ViewModelTestBase() {
         )
     }
 
+    // Any line that began with a pipe was taken for a table's row.
+    @Test
+    fun `a new link to YouTube is its video under a line of code that begins with a pipe, and a link in a table`() =
+        runPieceTest {
+            val added = listOf("| grep foo", "| A |\n| --- |\n| x").map { note ->
+                write(note, note)
+                send(EditorIntent.OnPieceAdd(FormatActions.NEW_WEB_LINK))
+                send(EditorIntent.OnPieceSave(PieceContent.Link("Its title", VIDEO, false)))
+                text.contains("![Its title]")
+            }
+
+            assertEquals(listOf(true, false), added)
+        }
+
     @Test
     fun `a video's new address takes the old one's place`() = runPieceTest {
         viewModel.buffer.edit { append("\n\n![Old](https://youtu.be/lmnopqrstuv)") }
