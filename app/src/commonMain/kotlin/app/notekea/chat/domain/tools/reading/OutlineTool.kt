@@ -30,7 +30,7 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
             name,
             context,
             false
-        ) ?: return ToolResult("outline \"$name\": no note of that name.")
+        ) ?: return ToolResult("outline \"$name\": ${context.unseenOf(name)}")
 
         val text = note.read.text
         if (text.isBlank()) return ToolResult("outline \"${note.shown}\": it holds no text.")

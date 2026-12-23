@@ -77,6 +77,16 @@ data class TaskFrame(
     }
 
     /**
+     * The notes that share the name of the one [meant] and are not it: the looking tools do not show them, so an answer
+     * mixes none in. None of a guess, as the note meant may be one of them.
+     */
+    val namesakes: Set<RelativePath> = meant
+        ?.takeUnless { isGuessed }
+        ?.let { one ->
+            others.filterTo(mutableSetOf()) { FrameWords.isNamesake(it, one) }
+        }.orEmpty()
+
+    /**
      * What the question about [openNotes] can be remembered as, once the person picks one: the task's own [words] that
      * meant them, when the task writes them. Never for entries, which are no names.
      */
