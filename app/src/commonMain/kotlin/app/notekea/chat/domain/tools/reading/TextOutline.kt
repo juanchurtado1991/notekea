@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.OutlineFinder
  */
 internal object TextOutline {
     private val finder = OutlineFinder()
-    private val WORDS = Regex("[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*")
+    private val WORDS = Regex("[\\p{L}\\p{N}]+(['’-][\\p{L}\\p{N}]+)*+")
 
     fun of(text: String): List<OutlinePart> {
         val headings = finder.headings(text)

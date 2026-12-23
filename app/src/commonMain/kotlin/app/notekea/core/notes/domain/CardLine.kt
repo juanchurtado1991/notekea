@@ -25,7 +25,7 @@ data class CardLine(
         val SCHEDULE_PART = Regex(PART)
 
         /** One part per side, so a two-way card's may have two. */
-        val SCHEDULE = Regex("$SCHEDULE_OPEN(?:$PART)+$SCHEDULE_CLOSE")
+        val SCHEDULE = Regex("$SCHEDULE_OPEN(?:$PART)++$SCHEDULE_CLOSE")
         val SOURCE = Regex("<!--source:(.*?)-->")
         private val BREAK = Regex("\\s*\\n\\s*")
 

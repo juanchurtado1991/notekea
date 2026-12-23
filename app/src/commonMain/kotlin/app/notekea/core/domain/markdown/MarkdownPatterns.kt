@@ -86,7 +86,7 @@ object MarkdownPatterns {
     )
 
     /** A line of links and embeds alone, with what [joiner] matches between and after them. */
-    fun linksAlone(joiner: String): Regex = Regex("^(?:$LINK_PATTERN(?:$joiner)*)+\\s*$")
+    fun linksAlone(joiner: String): Regex = Regex("^(?:$LINK_PATTERN(?:$joiner)*+)++\\s*$")
 
     /** [text] with each link as it reads: a wiki link's label, or its target without one; a Markdown link's text. */
     fun withLinksShown(text: String): String = text
@@ -242,21 +242,20 @@ object MarkdownPatterns {
     const val WEB_ADDRESS_GROUP = 2
 
     /** A run of backticks, its text, the same run again. Group 1 holds the run, 2 the text. */
-    val INLINE_CODE = codeSpanOf(false)
+    val INLINE_CODE = Regex("(`+)(.+?)\\1")
 
-    // A code span as the Markdown parser reads one: its text may cross one line break, never a blank line.
-    private val CODE_SPAN = codeSpanOf(true)
-
-    private fun codeSpanOf(isLineBreakCrossed: Boolean): Regex {
-        val text = if (isLineBreakCrossed) "(?:[^\\n]|\\n(?![ \\t]*(?:\\n|$)))+?" else ".+?"
-        return Regex("(`+)($text)\\1")
-    }
+    // What a code span never holds; a single line break it may.
+    private val BLANK_LINE = Regex("\\n[ \\t]*\\n")
 
     /** A code span's text without its backticks, across a line break too; [span] as it is when it is no code span. */
-    fun codeOf(span: String): String = CODE_SPAN
-        .matchEntire(span)
-        ?.groupValues
-        ?.get(index = 2) ?: span
+    fun codeOf(span: String): String {
+        val isCode = span.any { it !in MarkdownSyntax.INLINE_CODE } && !BLANK_LINE.containsMatchIn(span)
+        if (!isCode) return span
+        val opening = span.indexOfFirst { it !in MarkdownSyntax.INLINE_CODE }
+        val closing = span.lastIndex - span.indexOfLast { it !in MarkdownSyntax.INLINE_CODE }
+        val marks = minOf(opening, closing)
+        return span.substring(marks, span.length - marks)
+    }
 
     fun opensCode(text: String): Boolean = text.startsWith(MarkdownSyntax.INLINE_CODE)
 }

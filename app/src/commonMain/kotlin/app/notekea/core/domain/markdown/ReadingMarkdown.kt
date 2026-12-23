@@ -66,7 +66,7 @@ class ReadingMarkdown {
 
         /** Up to a number of quote marks at the start of a line: `^(?:[ \t]*>[ ]?){1,` + depth + `}`. */
         private const val QUOTE_MARKS_UP_TO = "^(?:[ \\t]*>[ ]?){1,"
-        private const val QUOTE_MARKS_END = "}"
-        private val QUOTED_CALLOUT_HEADER = Regex("(\\s*(?:>\\s?)+)${MarkdownSyntax.CALLOUT_HEADER_PATTERN}.*")
+        private const val QUOTE_MARKS_END = "}+"
+        private val QUOTED_CALLOUT_HEADER = Regex("(\\s*(?:>\\s?)++)${MarkdownSyntax.CALLOUT_HEADER_PATTERN}.*")
     }
 }

@@ -74,6 +74,6 @@ class SourceTrust(
         const val WWW = "www."
 
         // Letters of any script, for a site written in its own ("café.com").
-        val HOST = Regex("[\\p{L}\\p{N}-]+(\\.[\\p{L}\\p{N}-]+)*")
+        val HOST = Regex("[\\p{L}\\p{N}-]+(\\.[\\p{L}\\p{N}-]+)*+")
     }
 }

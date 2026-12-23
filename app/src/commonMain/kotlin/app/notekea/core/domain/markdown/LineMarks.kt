@@ -106,7 +106,7 @@ class LineMarks private constructor(
         private val CLOSING_MARKS = Regex("(?:^|[ \\t]+)#+[ \\t]*$")
 
         private fun marksOf(boxGap: String): Regex = Regex(
-            "^([ \\t]*)((?:>[ \\t]*)+(${MarkdownSyntax.CALLOUT_HEADER_PATTERN}[ \\t]*)?)?" +
+            "^([ \\t]*)((?:>[ \\t]*)++(${MarkdownSyntax.CALLOUT_HEADER_PATTERN}[ \\t]*)?)?" +
                 "(?:(#{1,6})$GAP|(${MarkdownSyntax.LIST_MARKER_PATTERN})$GAP" +
                 "(\\[([^\\]\\n])]$boxGap)?|(\\|)[ \\t]*)?"
         )

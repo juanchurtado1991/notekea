@@ -351,7 +351,7 @@ internal object ChangeChecks {
 
     // A label of three words or more, its colon then a space: never a link's "https:", a time's "10:30", a date
     // or a "Note:", whose lines are each their own.
-    private val LABEL = Regex("^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
+    private val LABEL = Regex("^(\\p{L}+(?:\\s+\\p{L}+){2,}+):\\s")
 
     private const val REPEATED_WORDS = 6
     private const val REPEATED_LETTERS = 4

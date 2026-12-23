@@ -185,7 +185,7 @@ internal object AnswerFacts {
 
     private fun digitsOf(facts: List<String>): Set<String> = facts.mapTo(HashSet()) { digitsOf(it) }
 
-    private val FACT = Regex("(?<![\\w.,:])(${CalendarDate.ISO_PATTERN}|\\d+(?:[.,:]\\d+)*)(?![\\d-]|[.,:]\\d)")
+    private val FACT = Regex("(?<![\\w.,:])(${CalendarDate.ISO_PATTERN}|\\d+(?:[.,:]\\d+)*+)(?![\\d-]|[.,:]\\d)")
 
     private val DATE = Regex("\\d{4}-\\d{2}-(\\d{2})")
 
