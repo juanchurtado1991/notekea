@@ -50,4 +50,21 @@ class SourceMarksTest {
 
         assertEquals(own, linked(own))
     }
+
+    // Main kept addresses in a block of code as they are; so are the marks, which some languages write.
+    @Test
+    fun `code is left to the letter, in a block, in a line or plain, and what is beside it is linked`() {
+        val code = "```\nNSArray *a = @[@1, @2];\nrow [@1]\n```\n\n" +
+            "Run `get [@1]` or `x[@9]`.\nNSArray *b = @[@1, @2, @3];"
+
+        assertEquals(
+            listOf(code, "Run `get [@1]` [[Soup]]", emptyList(), listOf(1)),
+            listOf(
+                linked(code),
+                linked("Run `get [@1]` [@1]"),
+                SourceMarks.numbersIn(code),
+                SourceMarks.numbersIn("Run `get [@2]` [@1]")
+            )
+        )
+    }
 }
