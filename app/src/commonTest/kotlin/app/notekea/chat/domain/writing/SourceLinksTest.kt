@@ -15,7 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The links a written note is given open the file they are of: a document's, a name several notes share. */
+/** The links a written note is given open the file they are of, also when its name is another's too. */
 class SourceLinksTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
@@ -23,10 +23,10 @@ class SourceLinksTest {
 
     private val contract = RelativePath("Docs/Contract.pdf")
     private val plan = RelativePath("Garden/Plan.md")
-    private val vault = listOf(contract, plan, RelativePath("Work/Plan.md")).map { entry(it.value) }
+    private val vault = listOf(contract.value, "Old/Contract.pdf", plan.value, "Work/Plan.md").map { entry(it) }
 
     @Test
-    fun `a document and a note of a shared name are cited by a link that opens them`() = runTest {
+    fun `a document and a note whose names others share are cited by their paths`() = runTest {
         store.texts[contract] = "Sixty days of notice."
         store.texts[plan] = "Tomatoes by the wall."
         engine.reply = { "- Sixty days [[Docs/Contract.pdf]]\n- Tomatoes [[Garden/Plan]]\n- Nothing [[Plans/Lost]]" }

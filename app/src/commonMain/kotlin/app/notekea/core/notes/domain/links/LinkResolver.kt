@@ -16,8 +16,8 @@ class LinkResolver(
     private val attachments = attachmentPaths.toSet()
     private val files = notes + attachments
     private val byPath = files.associateBy { nameKeyOf(it.value) }
-    private val byName = notePaths.groupBy { nameKeyOf(it.nameWithoutExtension) }
-    private val attachmentsByName = attachmentPaths.groupBy { nameKeyOf(it.name) }
+    private val byName = notes.groupBy { nameKeyOf(it.nameWithoutExtension) }
+    private val attachmentsByName = attachments.groupBy { nameKeyOf(it.name) }
 
     fun resolve(link: NoteLink, source: RelativePath): ResolvedLink? = when (link.kind) {
         LinkKind.WIKI -> {
@@ -192,7 +192,7 @@ class LinkResolver(
     }
 
     companion object {
-        /** Over [files], the vault's notes and its other files together: only a note is linked by a bare name. */
+        /** Over [files], the vault's notes and its other files together: only a note is linked without its extension. */
         fun of(files: Collection<RelativePath>): LinkResolver {
             val (notes, attachments) = files.partition { it.isMarkdown }
             return LinkResolver(notes, attachments)
