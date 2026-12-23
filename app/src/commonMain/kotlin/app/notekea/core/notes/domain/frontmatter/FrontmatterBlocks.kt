@@ -57,13 +57,14 @@ data class FrontmatterBlocks(
             var last: String? = null
 
             continuation.takeUnless { inlineValue in YamlValues.BLOCK_SCALARS }.orEmpty().forEach { line ->
-                val isItem = line.trimStart().startsWith(YamlValues.ITEM_MARK)
-                val value = if (isItem) YamlValues.unquoted(YamlValues.itemOf(line)) else StringPatterns.EMPTY
-                val isNote =
-                    line.isBlank() || YamlValues.isComment(line) || (isItem && value.isEmpty())
+                // An item with only a comment (`- # later`) is a comment; one with nothing is no item, and goes.
+                val isNote = line.isBlank() || YamlValues.isComment(line.trimStart().removePrefix(YamlValues.ITEM_MARK))
+                val value = YamlValues.unquoted(YamlValues.itemOf(line))
 
-                if (isNote) notes[last] = notes[last].orEmpty() + line
-                if (value in values) last = value
+                when {
+                    isNote -> notes[last] = notes[last].orEmpty() + line
+                    value in values -> last = value
+                }
             }
 
             return notes[null].orEmpty() +
