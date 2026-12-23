@@ -105,6 +105,22 @@ class CaseScopeTest {
     }
 
     @Test
+    fun `scrolling waits for a row that loads late`() {
+        assertIs<CaseResult.Passed>(
+            runCase {
+                click("Fail later")
+                scrollTo("Something failed")
+            }
+        )
+    }
+
+    @Test
+    fun `scrolling to a row no list has says so`() {
+        val result = assertIs<CaseResult.Failed>(runCase { scrollTo("Row 100") })
+        assertEquals("expected a list holding \"Row 100\", none had it", result.message)
+    }
+
+    @Test
     fun `a text that never shows fails with a message a tester can read`() {
         val result = assertIs<CaseResult.Failed>(runCase { expectText("Goodbye") })
         assertEquals("expected to see \"Goodbye\", it did not appear", result.message)
