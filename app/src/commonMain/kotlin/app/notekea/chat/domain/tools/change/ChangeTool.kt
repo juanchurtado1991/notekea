@@ -351,7 +351,10 @@ class ChangeTool(
     private fun settledTaskOf(call: ToolCall, context: ToolContext): String? {
         val note = context.noteNamed(call.text(ActionField.NOTE.written))
         val entry = context.frame?.entryOf(note)?.let { LineEdit.textOf(it) } ?: return null
-        val ticked = context.work.changes.filter { it.kind == ActionKind.COMPLETE_TASK }.map { it[ActionField.TEXT] }
+
+        val ticked = context.work.changes
+            .filter { it.kind == ActionKind.COMPLETE_TASK }
+            .map { it[ActionField.TEXT] }
 
         return context.notes
             .firstOrNull { it.file.path == note }

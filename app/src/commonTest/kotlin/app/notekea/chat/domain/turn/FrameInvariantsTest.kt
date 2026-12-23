@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.turn
 
+import app.notekea.chat.domain.frame.AskedDays
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameEntries
 import app.notekea.core.notes.domain.RelativePath
@@ -25,7 +26,7 @@ class FrameInvariantsTest {
             listOf(note),
             mapOf(note to text)
         ).single()
-        .let { FrameEntries.meantOf(task, it, emptyList()) }
+        .let { FrameEntries.meantOf(task, it, AskedDays(null)) }
 
     @Test
     fun `a task written without its accents finds the same entries`() {
