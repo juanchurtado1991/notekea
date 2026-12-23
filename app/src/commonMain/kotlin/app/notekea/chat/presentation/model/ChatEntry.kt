@@ -7,6 +7,7 @@ import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
@@ -166,15 +167,20 @@ data class ChatEntry(
             }
 
             return TurnItem.Proposal(
-                action.steps.map { changeOf(it) },
+                action.steps.mapIndexed { index, step ->
+                    // Done, a note is where the plan left it: "that note" is looked for there.
+                    val made = if (outcome == ProposalOutcome.DONE) action.steps.drop(index) else emptyList()
+                    changeOf(step, made)
+                },
                 outcome,
                 action.problem?.toString()
             )
         }
 
         // A chart is kept by its file, so it is drawn again in its place later, and by its text as the chat wrote it,
-        // a line each joined as its chains are ("A -> B; C"), since its file is JSON.
-        private fun changeOf(step: ActionStep): ProposedChange {
+        // a line each joined as its chains are ("A -> B; C"), since its file is JSON. [made]: the step and those after it,
+        // once done.
+        private fun changeOf(step: ActionStep, made: List<ActionStep>): ProposedChange {
             val isChart = step.kind == ActionKind.CREATE_CHART
             val written = if (isChart) step.text else step.content.firstOrNull()?.text
             val notes = if (isChart) step.content.map { it.path } else step.notes
@@ -182,7 +188,7 @@ data class ChatEntry(
 
             return ProposedChange(
                 step.kind,
-                notes,
+                notes.map { PlanPaths.endOf(it, made) },
                 written
                     .orEmpty()
                     .take(n = ProposedChange.START_CHARS)

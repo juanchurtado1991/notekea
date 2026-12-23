@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * One change of a proposal as the conversation keeps it: its [kind], the note's [title] or the [notes] it acts on,
- * the [start] of the text it writes, and the [property] it sets.
+ * where the plan left them once done, the [start] of the text it writes, and the [property] it sets.
  */
 data class ProposedChange(
     val kind: ActionKind,
