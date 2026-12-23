@@ -4,7 +4,11 @@ import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.loop.web.KeptPage
+import app.notekea.chat.domain.model.SaidWords
+import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
+import app.notekea.chat.domain.model.WordsReader
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
@@ -153,8 +157,11 @@ class WebChecksTest {
         val scripted = engine.reply
 
         engine.reply = { messages ->
-            val isOwnAsked = messages.first().text == WordsQuestions.OWN_SEARCHED.system
-            if (isOwnAsked) """{"mine":"my weekly review"}""" else scripted(messages)
+            when (messages.first().text) {
+                WordsQuestions.CONTACT.system -> """{"contact":""}"""
+                WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
+                else -> scripted(messages)
+            }
         }
 
         val steps = run(
@@ -180,6 +187,16 @@ class WebChecksTest {
             """{"tool":"answer","text":"$DONE"}"""
         )
 
+        val scripted = engine.reply
+
+        engine.reply = { messages ->
+            when (messages.first().text) {
+                WordsQuestions.CONTACT.system -> """{"contact":""}"""
+                WordsQuestions.OWN_SEARCHED.system -> """{"mine":""}"""
+                else -> scripted(messages)
+            }
+        }
+
         run(
             "look up online what the 4 rules in Deep Work are",
             listOf("Books/Deep Work.md")
@@ -198,6 +215,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("web")
+                asked == WordsQuestions.CONTACT.system -> """{"contact":""}"""
                 asked == WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
@@ -216,6 +234,34 @@ class WebChecksTest {
         assertEquals(
             listOf(true, emptyList<String>()),
             listOf(steps.last() is AgentStep.Finished, searched)
+        )
+    }
+
+    // The review of 2026-12-23: a small question left unread let the search go out.
+    @Test
+    fun `a search naming a note is not sent when what it looks for, or whose it is, could not be read`() = runTest {
+        val search = ToolCall(
+            WebSearchTool.NAME,
+            mapOf(WebSearchTool.QUERY to "Laura Castro")
+        )
+
+        val told = listOf(WordsQuestions.CONTACT, WordsQuestions.OWN_SEARCHED).map { unread ->
+            val state = RulesOfApp.stateOf(
+                "search the web for Laura Castro",
+                listOf(webSearch),
+                listOf(entry("People/Laura Castro.md")),
+                words = object : WordsReader {
+                    override suspend fun of(question: WordsQuestion, text: String): Map<String, String>? =
+                        if (question == unread) null else SaidWords().of(question, text)
+                }
+            )
+
+            RulesOfApp.rules.heldOf(search, state, webSearch)?.told.orEmpty()
+        }
+
+        assertEquals(
+            listOf(true, true),
+            listOf("is never looked up" in told.first(), "the person's own note" in told.last())
         )
     }
 
