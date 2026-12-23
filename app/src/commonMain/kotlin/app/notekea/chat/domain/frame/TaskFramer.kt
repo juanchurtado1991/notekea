@@ -76,20 +76,20 @@ class TaskFramer(
         talked: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
         days: AskedDays
-    ): Pair<List<FrameTarget>, FrameReason>? {
+    ): Pair<List<FrameTarget>, FrameReason> {
         val group = groupMeant(task, reply, candidates, talked)
 
         val (fits, reason) = group
             ?.let { FrameSettlers.meantOf(task, it, memory) }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
-        if (fits.isNotEmpty()) return meantOf(task, reply, fits, reason, memory, days)
+        if (fits.isNotEmpty()) return meantOf(task, reply, fits, days) to reason
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
         val isTalkedAsked = group == null && talked.isNotEmpty()
         val near = if (isTalkedAsked) asking.pickOf(task, talked, memory, days.today) else null
-        if (near != null) return meantOf(task, reply, listOf(near), FrameReason.PICK, memory, days)
+        if (near != null) return listOf(targetOf(task, reply, near, days)) to FrameReason.PICK
 
         // The same question is not asked twice when every note was talked about.
         val isAskedOfAll = isTalkedAsked && talked.size == candidates.size
@@ -100,13 +100,11 @@ class TaskFramer(
 
         if (namesakes.size > 1) {
             val (settled, by) = FrameSettlers.meantOf(task, namesakes, memory)
-            return meantOf(task, reply, settled, by, memory, days)
+            return meantOf(task, reply, settled, days) to by
         }
 
         // The model's own pick: a guess, whatever settles its entries.
-        return meantOf(task, reply, listOf(picked), FrameReason.PICK, memory, days)?.let { (targets, by) ->
-            targets.map { it.copy(isGuessed = true) } to by
-        }
+        return listOf(targetOf(task, reply, picked, days).copy(isGuessed = true)) to FrameReason.PICK
     }
 
     // The set the task's own words for its thing make, not every word it writes: in "a property budget on the garden
@@ -128,17 +126,15 @@ class TaskFramer(
     }
 
     // The one note of [fits] with its entries, or all of them open.
-    private suspend fun meantOf(
+    private fun meantOf(
         task: String,
         reply: FrameCountReply,
         fits: List<FrameCandidates.Candidate>,
-        reason: FrameReason,
-        memory: List<MemoryLine>,
         days: AskedDays
-    ): Pair<List<FrameTarget>, FrameReason>? {
-        val one = fits.singleOrNull() ?: return targetsOf(fits) to reason
-        return entriesOf(task, reply, one, memory, reason, days)
-    }
+    ): List<FrameTarget> = fits
+        .singleOrNull()
+        ?.let { listOf(targetOf(task, reply, it, days)) }
+        ?: targetsOf(fits)
 
     // The picked note's namesakes the task's words did not find, in another language ("el presupuesto" for two
     // Budget 2026). So has a note picked that a name the task writes names, in the notes of its kind that name names
@@ -157,68 +153,23 @@ class TaskFramer(
         return named ?: candidates.filter { FrameWords.isNamesake(it.path, picked.path) }
     }
 
-    // The entries of the note meant a change could be about, when its thing is an item and the note has several
-    // (a question about "the budget" sums its rows, and marking them only makes it ask):
-    // one fits, that entry; several, open between them; none, the whole note.
-    private suspend fun entriesOf(
+    // The note meant, with the entries a change could be about when its thing is an item inside it. The one the person
+    // chose is it, however the task reads with the answer.
+    private fun targetOf(
         task: String,
         reply: FrameCountReply,
-        meant: FrameCandidates.Candidate,
-        memory: List<MemoryLine>,
-        reason: FrameReason,
+        note: FrameCandidates.Candidate,
         days: AskedDays
-    ): Pair<List<FrameTarget>, FrameReason>? {
-        // None marked is the whole note: left open, they make a model ask where no question is needed, as it marks
-        // every entry "no" for a question about the note. A change to an item of a note of dated records, though,
-        // names none of them: they stay open ("move the pickup to Friday"); an item is only ever a change's.
-        val isProperty = isPropertyOf(task, meant)
+    ): FrameTarget {
+        val chosen = FrameEntries.chosenOf(task, note)
 
-        val isEntries =
-            reply.isItem &&
-                !isProperty &&
-                meant.entries.size > 1
-
-        val entries = if (isEntries) {
-            val marked = asking.markedEntriesOf(task, meant, memory) ?: return null
-            val name = meant.path.nameWithoutExtension
-
-            // None marked: the code tells the records apart itself, by the task's words and dates, with no rivals.
-            val all = meant.entries
-
-            val open = when {
-                marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, all)
-                marked.size == 1 -> EntryRivals.of(task, name, marked.single(), all, meant.headings)
-                else -> marked
-            }
-
-            ToldEntries.of(task, open, days, marked)
-        } else {
-            emptyList()
+        val entries = when {
+            chosen != null -> listOf(chosen)
+            reply.isItem -> FrameEntries.meantOf("${reply.words} ${reply.which}", note, days.named)
+            else -> emptyList()
         }
 
-        val target = FrameTarget(meant.path, entries)
-
-        return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
-    }
-
-    // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
-    // of T-1052" opens none of its tasks. Unless another of its words is written by some entries and not all:
-    // "change the date of the dentist appointment" in a note with a date key is its dentist line's; "supplier" of
-    // every entry of T-1052 tells none apart.
-    private fun isPropertyOf(task: String, meant: FrameCandidates.Candidate): Boolean {
-        val said = FrameWords.of(task)
-
-        val keys = said.filter { FrameWords.holds(meant.properties, it) }
-
-        val isNamed = (said - keys.toSet()).any { word ->
-            val writing = meant.entries.count { entry ->
-                FrameWords.holds(FrameWords.of(entry), word)
-            }
-
-            writing in 1 until meant.entries.size
-        }
-
-        return keys.isNotEmpty() && !isNamed
+        return FrameTarget(note.path, entries)
     }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does:
