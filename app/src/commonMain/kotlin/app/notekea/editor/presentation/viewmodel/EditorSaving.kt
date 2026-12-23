@@ -6,6 +6,7 @@ import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
 import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.domain.SaveNoteUseCase
@@ -91,7 +92,7 @@ internal class EditorSaving(
         onDisk = written
 
         if (isSplitMoved && isCurrent) {
-            replaceFromFile(reread.body, false)
+            ontoFile { replaceBuffer(reread.body, false) }
         }
 
         host.reduce {
@@ -109,8 +110,19 @@ internal class EditorSaving(
         if (!isCurrent) onBehind()
     }
 
-    /** Takes [document] as what the file holds now, leaving the editor's text as it is. */
-    fun rebase(document: NoteDocument) {
+    /** Takes [document] as what the file holds now under the unsaved text, which [edit] redoes on it. */
+    fun carry(document: NoteDocument, edit: TextEdit) {
+        val isSameText = document.body == opened?.body
+        rebase(document)
+        if (isSameText) return
+
+        ontoFile {
+            host.buffer.edit { replace(edit.start, edit.end, edit.replacement) }
+        }
+    }
+
+    // [document] as what the file holds now, leaving the editor's text as it is.
+    private fun rebase(document: NoteDocument) {
         opened = document
         onDisk = document.toText()
         host.reduce { describeFile(it, document) }
@@ -120,16 +132,16 @@ internal class EditorSaving(
     fun show(document: NoteDocument, isNewNote: Boolean) {
         rebase(document)
         noteInfo.readTimes()
-        replaceFromFile(document.body, isNewNote)
+        ontoFile { replaceBuffer(document.body, isNewNote) }
     }
 
     /**
-     * The buffer made [body], the file's own split, with no undo across it: one would bring back the text of another
-     * split or from before the file changed, and the next save would write it with no conflict.
+     * [change] puts the buffer onto the file's own text, with no undo across it: one would bring back the text of
+     * another split or from before the file changed, and the next save would write it with no conflict.
      */
     @OptIn(ExperimentalFoundationApi::class)
-    private fun replaceFromFile(body: String, isNewNote: Boolean) {
-        replaceBuffer(body, isNewNote)
+    private fun ontoFile(change: () -> Unit) {
+        change()
         host.buffer.undoState.clearHistory()
     }
 
