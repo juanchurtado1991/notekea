@@ -39,6 +39,11 @@ class ShownTextBuilderTest {
     }
 
     @Test
+    fun `an embedded file with a caption and a width reads as its caption alone`() {
+        assertEquals("The dough and The dough", shown("![[a.png|The dough|300]] and ![[a.png\\|The dough\\|80]]").text)
+    }
+
+    @Test
     fun `an embedded file among text reads as its caption, or its name when it only asks for a width`() {
         val note = "See [[Arepas|the recipe]]\n![[plate.png|400]]\n![a plate](plate.png)\n![|80](b.png)"
 

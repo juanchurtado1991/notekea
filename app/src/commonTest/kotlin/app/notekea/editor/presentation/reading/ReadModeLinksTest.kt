@@ -115,6 +115,14 @@ class ReadModeLinksTest {
     }
 
     @Test
+    fun `an embedded picture with a caption and a width is drawn at it, its caption without it`() {
+        assertEquals(
+            "| ![The dough](notekea-file:a.png?width=80) | ![The dough](notekea-file:a.png?width=80) |",
+            links.prepare("| ![[a.png\\|The dough\\|80]] | ![[a.png|The dough|80x60]] |")
+        )
+    }
+
+    @Test
     fun `a shorter fence inside a longer one does not end the code`() {
         val body = "````\n```\n[[Inside]]\n````"
 

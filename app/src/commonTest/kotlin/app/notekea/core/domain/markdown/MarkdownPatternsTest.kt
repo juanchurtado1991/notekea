@@ -230,11 +230,8 @@ class MarkdownPatternsTest {
         assertEquals(
             listOf("300", "Map", "a  b"),
             listOf(
-                MarkdownPatterns.EMBED_SIZE
-                    .matchEntire(" 300x200 ")
-                    ?.groupValues
-                    ?.get(index = 1),
-                "Map|300".replace(MarkdownPatterns.EMBED_SIZE_AFTER_TEXT, ""),
+                EmbedOption.ofWiki(" 300x200 ").width.toString(),
+                EmbedOption.of("Map|300").caption,
                 "a %%one\ntwo%% b".replace(MarkdownPatterns.COMMENT, "")
             )
         )
