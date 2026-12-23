@@ -54,6 +54,19 @@ class LinkUpdateMovesTest {
         )
     }
 
+    @Test
+    fun `a link that a renamed or moved note would take over is written to lead where it did`() = runTest {
+        store.texts[path(DAY)] = "[[Home]] [[Home#Steps|steps]] [x](Home.md) [[Arepas]]"
+        val others = setOf(path(DAY), path("Home.md"), path(AREPAS))
+
+        val rewrites = listOf("Journal/Plan.md", "Recipes/Home.md").map { from ->
+            planLinkUpdates(VAULT, others + path(from), emptySet(), path(from), path("Journal/Home.md"))
+        }
+
+        val expected = "[[../Home]] [[../Home#Steps|steps]] [x](../Home.md) [[Arepas]]"
+        assertEquals(List(2) { expected }, rewrites.map { it.single().updated })
+    }
+
     // A5: links and embeds to a renamed picture were left pointing at the old name.
     @Test
     fun `links and embeds to a renamed attachment follow it`() = runTest {

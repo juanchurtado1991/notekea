@@ -5,8 +5,9 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
- * moved note's own links included. A rewritten link keeps its style where it still resolves. Each note is read and
- * rewritten at its `placeNow`, when it was moved again since; those `settled`, by their path before the move, are left.
+ * moved note's own links included, and those that would lead to it now and led elsewhere. A rewritten link keeps its
+ * style where it still resolves. Each note is read and rewritten at its `placeNow`, when it was moved again since;
+ * those `settled`, by their path before the move, are left.
  */
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,
@@ -44,7 +45,7 @@ class PlanLinkUpdatesUseCase(
             val isMoved = source.parent != oldSource.parent
 
             val mayLink = text != null &&
-                (isMoved || mayName(text, listOf(from.nameWithoutExtension)))
+                (isMoved || mayName(text, listOf(from, to).map { it.nameWithoutExtension }))
 
             if (mayLink) {
                 rewrite(text, oldSource, source, rename)?.let { NoteRewrite(place, text, it) }
@@ -93,8 +94,8 @@ class PlanLinkUpdatesUseCase(
     }
 
     /**
-     * Null when [link] stays: a link to what was renamed follows it; another only when its note moved and the link no
-     * longer leads where it did.
+     * Null when [link] stays: a link to what was renamed follows it, unless other notes share its name; any other is
+     * rewritten only when it would open another note than it did.
      */
     private fun editOf(
         text: String,
@@ -103,18 +104,17 @@ class PlanLinkUpdatesUseCase(
         source: RelativePath,
         rename: Rename
     ): Edit? {
-        val resolved = rename.before.resolve(link, oldSource) ?: return null
+        val certain = rename.before.resolve(link, oldSource)
+        val opened = certain?.target ?: rename.before.closest(link, oldSource) ?: return null
 
-        if (!resolved.target.isWithin(rename.from)) {
-            if (source.parent == oldSource.parent) return null
-
-            val stillLeads = rename
-                .after
-                .resolve(link = link, source = source)
-                ?.target == resolved.target
-
-            if (stillLeads) return null
+        val stays = if (opened.isWithin(rename.from)) {
+            certain == null
+        } else {
+            rename.after.closest(link, source) == opened
         }
+
+        if (stays) return null
+        val resolved = certain ?: ResolvedLink(opened, false)
 
         val target = resolved.target.rebased(rename.from, rename.to)
 
