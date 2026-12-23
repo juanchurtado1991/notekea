@@ -12,22 +12,13 @@ import app.notekea.core.notes.domain.TextEdit
 class TableEditing {
     fun edit(text: String, cursor: Int, action: TableAction): TextEdit? {
         val blocks = NoteBlocks.of(text)
-        val block = blocks.at(cursor.coerceIn(0..text.length))
-        val start = blocks.start(block)
-
-        val table = TableText.of(
-            text.substring(
-                start,
-                blocks.textEnd(block..block)
-            ),
-            start
-        ) ?: return null
+        val table = TableText.at(text, cursor, blocks) ?: return null
 
         if (action == TableAction.AFTER) {
             return after(
                 text,
                 table,
-                blocks.end(block)
+                blocks.end(blocks.at(cursor))
             )
         }
 

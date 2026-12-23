@@ -7,12 +7,12 @@ import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
 import app.notekea.core.domain.markdown.MarkdownBlocks
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
-import app.notekea.core.notes.domain.isTableRow
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FilesShownHere
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.domain.PieceContent
+import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.attachments.EditorAttachments
 import app.notekea.editor.presentation.markdown.CellInput
@@ -145,13 +145,13 @@ internal class EditorFiles(
         host.buffer.edit {
             val start = target.min
 
-            // An edit made here skips the field's own rules, so a cell's are applied here.
-            val isInRow = isTableRow(
-                asCharSequence().toString(),
-                start
-            )
+            // An edit made here skips the field's own rules, so a cell's are applied here, where the field has cells.
+            val table = TableText
+                .at(asCharSequence().toString(), start)
+                .takeUnless { host.state.value.isSourceMode }
 
-            val kept = if (isInRow) CellInput.cellText(pasted) else pasted
+            val isInCell = table != null && start <= table.end
+            val kept = if (isInCell) CellInput.cellText(pasted) else pasted
 
             replace(start, target.max, kept)
 
