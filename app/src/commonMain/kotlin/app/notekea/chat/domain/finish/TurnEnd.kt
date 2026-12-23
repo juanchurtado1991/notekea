@@ -8,6 +8,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
+import app.notekea.chat.domain.guards.NeedlessEnd
 import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
@@ -91,9 +92,6 @@ internal class TurnEnd(
         val isEmpty = state.turn.work.changes
             .isEmpty()
 
-        // A refused change and no change added: the answer is written knowing it, from what the model concluded.
-        val isRefused = isEmpty && state.refused.isNotEmpty()
-
         return when (tool.name) {
             AskUserTool.NAME -> {
                 AgentStep.Asked(
@@ -122,11 +120,7 @@ internal class TurnEnd(
 
                 // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered goes on the
                 // card, not answered. The changes go on the card.
-                when {
-                    !isEmpty -> reviewed(summary, state, report)
-                    isRefused -> unchanged(state, summary, report)
-                    else -> answered(state, summary, report)
-                }
+                if (isEmpty) concluded(state, summary, report) else reviewed(summary, state, report)
             }
         }
     }
@@ -201,8 +195,26 @@ internal class TurnEnd(
             }
 
             else -> {
-                answered(state, "", report)
+                concluded(state, "", report)
             }
+        }
+    }
+
+    // The answer of a turn with no change added, written knowing it when one was refused, or asked and never made. One
+    // whose searches all came back empty says the notes lack it, which tells of no change either.
+    private suspend fun concluded(
+        state: TurnState,
+        summary: String,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep {
+        val looked = state.found.filter { it.isResult }
+        val isEmptyHanded = looked.isNotEmpty() && looked.all { it.result.isEmpty }
+        val isUnmade = NeedlessEnd.isUnmade(state) && !isEmptyHanded
+
+        return if (state.refused.isNotEmpty() || isUnmade) {
+            unchanged(state, summary, report)
+        } else {
+            answered(state, summary, report)
         }
     }
 

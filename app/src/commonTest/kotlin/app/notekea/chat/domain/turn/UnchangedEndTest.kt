@@ -5,6 +5,8 @@ import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
+import app.notekea.chat.domain.tools.work.AnswerTool
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -33,20 +35,23 @@ class UnchangedEndTest {
             mapOf(
                 WorkKind.ORGANIZE to listOf(
                     ChangeTools.setProperty,
-                    ProposeTool()
-                )
+                    ProposeTool(),
+                    AnswerTool()
+                ),
+                WorkKind.ASK to listOf(AnswerTool())
             )
         )
     )
 
-    @Test
-    fun `an empty proposal ends on an answer written knowing nothing was changed, not on its summary`() = runTest {
+    // What the last prompt, the answer's, tells the model, and the turn's end, of a request that asks for [changes].
+    private suspend fun endOf(call: String, vararg changes: AskedChange): Pair<AgentStep, Boolean> {
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
-                asked.startsWith(LOOP_PROMPT) -> PROPOSE
+                ReadingReply.ASKED in asked -> ReadingReply.of(*changes)
+                asked.startsWith(LOOP_PROMPT) -> call
                 else -> SAID
             }
         }
@@ -61,15 +66,30 @@ class UnchangedEndTest {
             .last()
 
         val written = engine.generated.last().joinToString("\n") { it.text }
+        return last to (TurnEnd.NOTHING_CHANGED in written)
+    }
 
+    @Test
+    fun `an empty proposal ends on an answer written knowing nothing was changed, not on its summary`() = runTest {
         assertEquals(
-            listOf(AgentStep.Finished(SAID), true),
-            listOf(last, TurnEnd.NOTHING_CHANGED in written)
+            AgentStep.Finished(SAID) to true,
+            endOf(PROPOSE, AskedChange.PROPERTY)
+        )
+    }
+
+    // "I have lowered the rating", with no change tried: only a change refused was told to the answer.
+    @Test
+    fun `an answer to a change asked and never made is written knowing nothing was changed`() = runTest {
+        assertEquals(
+            listOf(AgentStep.Finished(SAID) to true, AgentStep.Finished(LOWERED) to false),
+            listOf(endOf(ANSWER, AskedChange.PROPERTY), endOf(ANSWER))
         )
     }
 
     private companion object {
         const val SAID = "I could not change the rating."
-        const val PROPOSE = """{"tool":"propose","summary":"Lowered the rating of Sapiens to 3."}"""
+        const val LOWERED = "Lowered the rating of Sapiens to 3."
+        const val PROPOSE = """{"tool":"propose","summary":"$LOWERED"}"""
+        const val ANSWER = """{"tool":"answer","text":"$LOWERED"}"""
     }
 }
