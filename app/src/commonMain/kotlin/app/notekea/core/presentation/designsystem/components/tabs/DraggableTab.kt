@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -49,6 +48,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
+import app.notekea.core.presentation.platform.detectDragsToEnd
 import app.notekea.core.presentation.platform.onMiddleClick
 import kotlin.math.roundToInt
 
@@ -284,7 +284,7 @@ private fun Modifier.tabDrag(
             currentOnStart(currentStart(pressed))
         }
 
-        detectDragGestures(
+        detectDragsToEnd(
             { startDrag(it) },
             { currentOnRelease() },
             { currentOnCancel() }
