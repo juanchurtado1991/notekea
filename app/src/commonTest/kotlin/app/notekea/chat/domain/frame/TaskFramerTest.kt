@@ -141,6 +141,24 @@ class TaskFramerTest {
         assertEquals(listOf(meetings[1].path, false), listOf(frame?.meant, frame?.isGuessed))
     }
 
+    // Of more than six, no set was made, and the model picked one of them.
+    @Test
+    fun `however many notes the words fit, they are the person's to choose from`() = runTest {
+        val classes = (1..9).map { candidate("Classes/Piano class $it.md") }
+
+        val frame = frameOf(
+            "what did I practise in the piano class?",
+            classes,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"the piano class","thing":"note"}""",
+                FramePrompts.PICK to """{"pick":"N1"}"""
+            ),
+            false
+        )
+
+        assertEquals(classes.map { it.path }, frame?.openNotes)
+    }
+
     // Dev, 2026-11-25: "when does Marco go on sabbatical?" was asked between his meeting and his note.
     @Test
     fun `notes of other kinds that share a word are no open set, and the model picks among them`() = runTest {
