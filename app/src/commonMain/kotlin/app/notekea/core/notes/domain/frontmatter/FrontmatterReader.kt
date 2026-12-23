@@ -47,6 +47,9 @@ class FrontmatterReader {
         )
     }
 
+    /** The property the note's tags are read from: the first of [TAG_KEYS]. */
+    fun tagsBlockOf(frontmatter: FrontmatterBlocks): FrontmatterBlocks.Block? = blockOf(frontmatter.blocks, TAG_KEYS)
+
     private fun valuesOf(
         blocks: List<FrontmatterBlocks.Block>,
         keys: Set<String>,

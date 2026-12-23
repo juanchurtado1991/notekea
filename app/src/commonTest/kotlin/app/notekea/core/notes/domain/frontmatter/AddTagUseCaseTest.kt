@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain.frontmatter
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.RewriteProblem
@@ -86,6 +87,20 @@ class AddTagUseCaseTest {
         assertEquals(
             notes.map { Outcome.Failure(RewriteProblem.Unreadable) to it },
             left
+        )
+    }
+
+    @Test
+    fun `tags under the key tag are the note's too, and the new one joins them there`() = runTest {
+        store.texts[NOTE] = "---\ntag: work\n---\nDune\n"
+
+        addTag(VAULT, NOTE, "scifi")
+        val again = addTag(VAULT, NOTE, "work")
+        val header = NoteDocument.fromText(store.texts.getValue(NOTE)).header
+
+        assertEquals(
+            listOf<Any?>("---\ntag: work, scifi\n---\nDune\n", Outcome.Success(null), listOf("work", "scifi")),
+            listOf(store.texts[NOTE], again, FrontmatterReader().metadataOf(header).tags)
         )
     }
 
