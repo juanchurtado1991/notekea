@@ -1,5 +1,9 @@
 package app.notekea.chat.domain.turn
 
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.writing.LineEdit
+
 /**
  * What a turn works on: the message [said] with the [file] sent, the answer [kept] or the [pages] ticked under it, what
  * was said [after] it, and the [choice] a button took. Only [text] writes it for the model.
@@ -70,11 +74,23 @@ data class TurnTask(
         part is TaskPart.Answered && part.options.toSet() == options.toSet()
     }
 
+    /** The task with each line that answered it as the changes [done] since left it, which goes on being the choice. */
+    fun changedBy(done: List<ActionStep>): TurnTask = copy(
+        after = after.map { part ->
+            if (part is TaskPart.Answered) part.copy(answer = done.fold(part.answer, ::lineAfter)) else part
+        }
+    )
+
     /** The web searched for what was asked, without the file sent or the answer kept: what is the person's stays here. */
     fun searched(): TurnTask = copy(said = "$SEARCH$said", file = null, kept = null, choice = TaskChoice.Web)
 
     private val answeredAt: Int
         get() = after.indexOfFirst { it is TaskPart.Answered }.takeIf { it >= 0 } ?: after.size
+
+    private fun lineAfter(line: String, step: ActionStep): String {
+        val isChanged = step.kind == ActionKind.CHANGE_LINE && step.line?.trim() == line
+        return if (isChanged) LineEdit.written(line, step.text.orEmpty()).trim() else line
+    }
 
     private fun with(part: TaskPart): TurnTask = copy(after = after + part)
 
