@@ -57,6 +57,12 @@ sealed interface ChartsIntent {
 
     data class OnOpen(val path: RelativePath) : ChartsIntent
 
+    /** An entry of the vault moved or was renamed: the charts shown at [from], or in that folder, are at [to]. */
+    data class OnMoved(
+        val from: RelativePath,
+        val to: RelativePath
+    ) : ChartsIntent
+
     /** A place in a note shows the chart at [path], or no longer does. */
     data class OnEmbedShown(
         val path: RelativePath,

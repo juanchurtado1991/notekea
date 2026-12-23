@@ -120,6 +120,10 @@ class ChartsViewModel(
                 reduce { it.copy(deleting = null) }
             }
 
+            is ChartsIntent.OnMoved -> {
+                editing.moved(intent.from, intent.to)
+            }
+
             is ChartsIntent.OnEmbedShown -> {
                 editing.embedded(intent.path, intent.isShown)
             }

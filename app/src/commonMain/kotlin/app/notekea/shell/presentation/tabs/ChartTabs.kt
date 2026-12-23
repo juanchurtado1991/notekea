@@ -217,7 +217,7 @@ internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modi
  */
 @Composable
 internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState) {
-    val charts = chartsOf(state.vaultPath)
+    val charts = viewModels.charts
     val tabs by viewModels.workspace.state.collectAsState()
     val shown = tabs.workspace.panes.mapNotNull { it.activePath }
     val isListShown = Workspace.CHARTS in shown

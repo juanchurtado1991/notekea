@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.notekea.cards.presentation.StudyViewModel
+import app.notekea.charts.presentation.ChartsIntent
+import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.graph.presentation.model.GraphIntent
@@ -23,6 +25,7 @@ internal class WorkspaceViewModels(
     val tasks: TasksViewModel,
     val study: StudyViewModel,
     val suggestions: SuggestionsViewModel,
+    val charts: ChartsViewModel,
     val tree: VaultTreeViewModel,
     val editors: PaneEditors,
     val onSwitcher: (QuickSwitcherIntent) -> Unit,
@@ -38,8 +41,10 @@ internal class WorkspaceViewModels(
         editors.of(path).onIntent(intent)
     }
 
-    /** The tabs and the graph follow the entry at [from] to its new name or place, [to]. */
+    /** The charts, the tabs and the graph follow the entry at [from] to its new name or place, [to]. */
     fun entryRenamed(from: RelativePath, to: RelativePath) {
+        // Before the tabs, which open the chart at its new place: what is being edited in it is there already.
+        charts.onIntent(ChartsIntent.OnMoved(from, to))
         workspace.onIntent(WorkspaceIntent.OnRenamed(from, to))
         // The graph follows its note to its new name rather than losing its center (the bug hunt, G6).
         graph.onIntent(GraphIntent.OnRenamed(from, to))

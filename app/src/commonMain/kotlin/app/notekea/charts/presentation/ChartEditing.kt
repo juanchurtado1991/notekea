@@ -41,6 +41,9 @@ internal class ChartEditing(
     // What the file of each chart drawn held when last read or written.
     private val onDisk = mutableMapOf<RelativePath, String>()
 
+    // Where the charts moved while shown are now: their editors and embeds may still name the old place.
+    private val moves = mutableMapOf<RelativePath, RelativePath>()
+
     // One read or write at a time: of two of the same chart, the older must not be the one that stays.
     private val saving = Mutex()
 
@@ -61,18 +64,54 @@ internal class ChartEditing(
         }
     }
 
+    /** The charts at [from], or in that folder, are now at [to]: what is being edited goes with them. */
+    fun moved(from: RelativePath, to: RelativePath) {
+        host.launchLogged(MOVE_FAILED) {
+            saving.withLock {
+                val drawn = host.state.value.drawn.keys
+                    .filter { it.isWithin(from) }
+                drawn.forEach { follow(it, it.rebased(from, to)) }
+            }
+        }
+    }
+
+    // An edit whose save came between the move and its notice found no file: it is told by what the file held.
+    private fun follow(from: RelativePath, to: RelativePath) {
+        val chart = host.state.value.drawn
+            .getValue(from)
+        val text = onDisk.remove(from) ?: return
+        val isUnsaved = codec.read(text) != chart
+
+        moves -= to
+        moves[from] = to
+        onDisk[to] = text
+        histories.remove(from)?.let { histories[to] = it }
+        saves.remove(from)?.cancel()
+        dirty -= from
+        host.reduce { it.copy(drawn = it.drawn - from + (to to chart)) }
+
+        if (isUnsaved) {
+            dirty += to
+            saveSoon(to)
+        }
+    }
+
+    private fun placeOf(path: RelativePath): RelativePath = generateSequence(path) { moves[it] }.last()
+
     /** The charts shown as their files are now: the chat or another app may have drawn one again. */
     fun reread() = (open + embeds).forEach(::read)
 
     private fun isShown(path: RelativePath) = path in open || path in embeds
 
     private fun shown(path: RelativePath) {
+        moves -= path
         if (path !in host.state.value.drawn) read(path)
     }
 
     // Shown nowhere, it is saved and let go; with a change the disk refused it stays, to be saved later.
-    private fun left(path: RelativePath) {
-        if (isShown(path)) return
+    private fun left(shownAt: RelativePath) {
+        val path = placeOf(shownAt)
+        if (isShown(shownAt) || isShown(path)) return
         saves.remove(path)?.cancel()
 
         host.launchLogged(SAVE_FAILED) {
@@ -110,7 +149,7 @@ internal class ChartEditing(
     }
 
     fun edit(intent: ChartsIntent.OnEdit) {
-        val path = intent.path
+        val path = placeOf(intent.path)
         val chart = host.state.value.drawn[path] ?: return
         val edited = ChartEdits.of(chart, intent.edit)
         if (edited == chart) return
@@ -127,10 +166,11 @@ internal class ChartEditing(
     }
 
     fun dragEnded(path: RelativePath) {
-        histories[path]?.end()
+        histories[placeOf(path)]?.end()
     }
 
-    private fun travel(path: RelativePath, step: (ChartHistory, Chart) -> Chart?) {
+    private fun travel(shownAt: RelativePath, step: (ChartHistory, Chart) -> Chart?) {
+        val path = placeOf(shownAt)
         val chart = host.state.value.drawn[path] ?: return
         val history = histories[path] ?: return
         step(history, chart)?.let { change(path, it) }
@@ -140,6 +180,10 @@ internal class ChartEditing(
     private fun change(path: RelativePath, chart: Chart) {
         host.reduce { it.copy(drawn = it.drawn + (path to chart)) }
         dirty += path
+        saveSoon(path)
+    }
+
+    private fun saveSoon(path: RelativePath) {
         saves[path]?.cancel()
         saves[path] = host.launchLogged(SAVE_FAILED) {
             delay(ChartsViewModel.SAVE_DELAY_MILLIS)
@@ -199,6 +243,7 @@ internal class ChartEditing(
 
     private companion object {
         const val OPEN_FAILED = "A chart could not be opened"
+        const val MOVE_FAILED = "A chart that moved could not be followed"
         const val SAVE_FAILED = "A chart could not be saved"
     }
 }
