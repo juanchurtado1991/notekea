@@ -12,8 +12,8 @@ class FakeBookmarkStore : BookmarkStore {
         return saved[vaultPath] ?: Bookmarks()
     }
 
-    override suspend fun write(vaultPath: String, bookmarks: Bookmarks) {
+    override suspend fun update(vaultPath: String, transform: (Bookmarks) -> Bookmarks): Bookmarks {
         gate.pass()
-        saved[vaultPath] = bookmarks
+        return transform(saved[vaultPath] ?: Bookmarks()).also { saved[vaultPath] = it }
     }
 }
