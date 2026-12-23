@@ -149,7 +149,7 @@ class EditorAttachments(
         val isLink = !embed.isOwnLine || name.isBlank()
 
         return when {
-            path == null && EmbedTarget.isFile(embed.target) -> AttachmentView.Missing(embed)
+            path == null && EmbedTarget.isFile(embed.target) -> AttachmentView.Missing(embed, chain.size == 1)
             isLink -> null
             path == null -> AttachmentView.Notice(embed, EmbedProblem.MISSING_NOTE)
             path in chain -> AttachmentView.Notice(embed, EmbedProblem.CIRCULAR, path)
