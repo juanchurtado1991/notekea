@@ -248,6 +248,17 @@ class SyncEngineTest {
         )
     }
 
+    @Test
+    fun `a token the remote refuses leaves the good one saved before it`() = runTest {
+        val engine = engine()
+        engine.connect(RemoteAddress(URL, TOKEN))
+        repository.connectError = SyncError.AuthFailed
+
+        engine.connect(RemoteAddress(URL, "mistyped"))
+
+        assertEquals(TOKEN, tokens.tokens[URL])
+    }
+
     // Left open on 2026-11-13, done on 2026-11-14: a vault left in the middle of a merge by a crash.
     @Test
     fun `a vault left in the middle of a merge syncs nothing until it is repaired, then syncs`() = runTest {
