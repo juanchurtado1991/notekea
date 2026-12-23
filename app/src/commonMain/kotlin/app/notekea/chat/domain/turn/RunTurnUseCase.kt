@@ -132,7 +132,7 @@ class RunTurnUseCase(
         // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
         // once; work on the web that touches no note there is, is about none of them.
         val frame = start
-            .frameOf(said.text, vaultPath, notes, spoken, route, remembered, openNote, scope)
+            .frameOf(said.changedBy(context.done).text, vaultPath, notes, spoken, route, remembered, openNote, scope)
             ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
 
         val isOfWeb = route.kind == WorkKind.WEB && route.asked?.touchesNotes == false
