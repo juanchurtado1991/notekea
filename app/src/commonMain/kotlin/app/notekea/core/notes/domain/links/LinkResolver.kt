@@ -192,7 +192,7 @@ class LinkResolver(
     }
 
     companion object {
-        /** Over [files], the vault's notes and its other files together: only a note is linked without its extension. */
+        /** Over [files], the vault's notes and its other files: only a note is linked without its extension. */
         fun of(files: Collection<RelativePath>): LinkResolver {
             val (notes, attachments) = files.partition { it.isMarkdown }
             return LinkResolver(notes, attachments)
