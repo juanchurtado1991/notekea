@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.YearlessDay
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 
 // "A meeting note for my call with Marta, use the template" is made from the template, not written from it and
@@ -85,8 +86,8 @@ internal object TemplateNote {
     }
 
     /**
-     * [changes] with each note from a template dated the one day the date tool read this turn from the person's words,
-     * when it is not today and no task's due date.
+     * [changes] with each note from a template dated the one day the date tool read this turn and the request names, when
+     * it is not today and no task's due date.
      */
     fun dated(changes: List<PlannedStep>, context: ToolContext): List<PlannedStep> {
         val today = context.today ?: return changes
@@ -99,9 +100,7 @@ internal object TemplateNote {
         val day = context
             .work
             .days
-            .filterKeys { ChangeMisuse.isWritten(it, context.task.words) }
-            .map { (phrase, day) -> YearlessDay.ahead(day, phrase, today) }
-            .distinct()
+            .filter { isDayAsked(it, today, context) }
             .singleOrNull()
             ?.takeIf {
                 it != today && it.iso !in due
@@ -116,6 +115,12 @@ internal object TemplateNote {
 
             if (isUndated) step.copy(fields = step.fields + (ActionField.DUE to day.iso)) else step
         }
+    }
+
+    // A request that could not be read names whatever day the tool read.
+    private fun isDayAsked(day: CalendarDate, today: CalendarDate, context: ToolContext): Boolean {
+        val reading = context.reading ?: return true
+        return reading.days.any { YearlessDay.aheadOf(it, today)?.first == day }
     }
 
     private val KEPT = setOf(ActionField.TITLE, ActionField.FOLDER)

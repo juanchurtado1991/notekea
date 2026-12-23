@@ -4,6 +4,7 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.app.CountTool
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.tools.lookup.TasksTool
 import app.notekea.chat.domain.tools.reading.DigestTool
 import app.notekea.chat.domain.turn.TurnTask
@@ -58,7 +59,7 @@ class CodeReviewToolsTest {
 
     // The code review of 2026-11-22: "today" and "tomorrow" were not read, and every task came back unfiltered.
     @Test
-    fun `the tasks tool reads a day said in words, and says which day it cannot read`() = runTest {
+    fun `the tasks tool reads a day's code, and says which day it cannot read`() = runTest {
         runner.found = FoundNotes(
             isTasks = true,
             rows = listOf(
@@ -74,12 +75,12 @@ class CodeReviewToolsTest {
         )
 
         val tasks = TasksTool(runner)
-        val soon = said(tasks, "from" to "today", "to" to "tomorrow")
+        val soon = said(tasks, "from" to "today", "to" to "+1d")
 
         assertEquals(
             listOf(
                 listOf("water the plants"),
-                "tasks: I cannot tell which day soon is. Write it as 2026-12-06."
+                "tasks: I cannot tell which day soon is. Write it as ${DayCode.HOW}."
             ),
             listOf(
                 listOf("water the plants", "renew the passport").filter {

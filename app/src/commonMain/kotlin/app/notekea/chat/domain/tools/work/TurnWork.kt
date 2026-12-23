@@ -10,13 +10,13 @@ class TurnWork {
     val told = ToldOnce()
 
     private val proposed = mutableListOf<PlannedStep>()
-    private val dated = mutableMapOf<String, CalendarDate>()
+    private val dated = mutableSetOf<CalendarDate>()
 
-    /** The days the date tool read this turn, by the phrase it was given. */
-    val days: Map<String, CalendarDate> get() = dated.toMap()
+    /** The days the date tool read this turn. */
+    val days: Set<CalendarDate> get() = dated.toSet()
 
-    fun date(phrase: String, day: CalendarDate) {
-        dated[phrase] = day
+    fun date(day: CalendarDate) {
+        dated += day
     }
 
     /** The changes the turn has added to its proposal, in order: what the card shows when it ends on `propose`. */

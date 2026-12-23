@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools
 
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -146,6 +147,30 @@ class ToolRegistryTest {
                 "\"why\":$reason,\"how\":{\"type\":\"string\"}},\"required\":[\"tool\",\"why\",\"how\"]," +
                 "\"additionalProperties\":false}]}",
             ToolRegistry(listOf(figures)).schema()
+        )
+    }
+
+    @Test
+    fun `how a day is written is told once, and the grammar holds a day to it`() {
+        val dated = listOf("first", "second").map { name ->
+            FakeTool(
+                name,
+                "days.",
+                listOf(ToolArgument("from", false, isDay = true), ToolArgument("to", isDay = true))
+            )
+        }
+
+        val registry = ToolRegistry(dated)
+
+        assertEquals(
+            listOf(
+                "- first (from, to): days.\n- second (from, to): days.\n\nA day (from, to) is ${DayCode.HOW}.",
+                true
+            ),
+            listOf(
+                registry.described(),
+                "\"from\":${DayCode.OPTIONAL_SCHEMA},\"to\":${DayCode.SCHEMA}}" in registry.schema()
+            )
         )
     }
 }

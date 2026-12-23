@@ -8,50 +8,47 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.time.CalendarDate
 
-/** The day a phrase of the request names, counted by the app rather than guessed by the model. */
+/** The date of a day the request names, counted by the app rather than guessed by the model. */
 class DateTool : ChatTool {
     override val name = NAME
 
     override val description =
-        "a phrase that names a day, as tomorrow, next Friday, in 3 weeks or end of month; you get its date. " +
-            "Never work a date out yourself."
+        "the date of a day the task names (tomorrow, next Friday, in 3 weeks, end of month). Never work a date out " +
+            "yourself."
 
-    override val arguments = listOf(ToolArgument(PHRASE))
+    override val arguments = listOf(ToolArgument(DAY, isDay = true))
     override val effect = ToolEffect.READS
 
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(PHRASE)
+    ): String = call.text(DAY).let { DayCode.of(it, context.today)?.iso ?: it }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val phrase = call.text(PHRASE)
+        val code = call.text(DAY)
 
         val today = context.today ?: return ToolResult("date: today's date is not known here.")
 
-        val date = DatePhrases.of(phrase, today)
+        val span = DayCode.of(code, today)
+        val now = "Today is ${DayCode.written(today)}."
 
-        val now = DatePhrases.written(today)
+        if (span == null) return ToolResult("date \"$code\": ${DayCode.unread(code)} $now")
 
-        date?.let { context.work.date(phrase, it) }
+        YearlessDay.aheadOf(code, today)?.let { context.work.date(it.first) }
 
-        return if (date == null) {
-            ToolResult("date \"$phrase\": I cannot tell which day that is. Today is $now.")
-        } else {
-            ToolResult("date \"$phrase\": ${DatePhrases.written(date)}.${closerOf(date, phrase, today)} Today is $now.")
-        }
+        return ToolResult("date \"$code\": ${span.written()}.${closerOf(code, today)} $now")
     }
 
-    // "January 15" said in December may be the last one or the one to come: both are told.
-    private fun closerOf(date: CalendarDate, phrase: String, today: CalendarDate): String {
-        val closer = YearlessDay.closerOf(date, phrase, today) ?: return ""
-        val which = if (closer > today) NEXT_ONE else LAST_ONE
-        return " $which ${DatePhrases.written(closer)}."
+    // "01-15" said in December may be the last one or the one to come: both are told.
+    private fun closerOf(code: String, today: CalendarDate): String {
+        val closer = YearlessDay.closerOf(code, today) ?: return ""
+        val which = if (closer.first > today) NEXT_ONE else LAST_ONE
+        return " $which ${closer.written()}."
     }
 
     companion object {
         const val NAME = "date"
-        const val PHRASE = "phrase"
+        const val DAY = "day"
         private const val NEXT_ONE = "The next one is"
         private const val LAST_ONE = "The last one was"
     }

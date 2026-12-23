@@ -3,8 +3,6 @@ package app.notekea.chat.domain.tools
 import app.notekea.chat.domain.tools.app.Arithmetic
 import app.notekea.chat.domain.tools.app.CalculateTool
 import app.notekea.chat.domain.tools.app.CountTool
-import app.notekea.chat.domain.tools.app.DatePhrases
-import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.tools.app.DaysTool
 import app.notekea.chat.domain.tools.app.TallyTool
 import app.notekea.chat.domain.turn.TurnTask
@@ -248,73 +246,6 @@ class AppToolsTest {
                         "| \$12 |"
                 ),
                 sumOf("- [x] Cuota 1 (anteproyecto): \$3.500.000 — pagada 2025-12-03")
-            )
-        )
-    }
-
-    // 14 November 2026 is a Saturday.
-    @Test
-    fun `a phrase names its day from today, in English and in Spanish`() {
-        val phrases = listOf(
-            "tomorrow",
-            "pasado mañana",
-            "next Friday",
-            "el lunes",
-            "in 3 weeks",
-            "hace 2 meses",
-            "end of month",
-            "fin de año",
-            "next month",
-            "2027-02-03",
-            "someday",
-            // A day and a month's name: the date tool could not say "el 15 de noviembre" (the loop's fifth run).
-            "el 15 de noviembre",
-            "November 3rd, 2027",
-            "31 de febrero"
-        )
-
-        assertEquals(
-            listOf(
-                "2026-11-15 (Sunday)",
-                "2026-11-16 (Monday)",
-                "2026-11-20 (Friday)",
-                "2026-11-16 (Monday)",
-                "2026-12-05 (Saturday)",
-                "2026-09-14 (Monday)",
-                "2026-11-30 (Monday)",
-                "2026-12-31 (Thursday)",
-                "2026-12-14 (Monday)",
-                "2027-02-03 (Wednesday)",
-                null,
-                "2026-11-15 (Sunday)",
-                "2027-11-03 (Wednesday)",
-                null
-            ),
-            phrases.map { phrase ->
-                DatePhrases
-                    .of(phrase, today)
-                    ?.let { DatePhrases.written(it) }
-            }
-        )
-    }
-
-    @Test
-    fun `a month on from the 31st is the month's last day, and the tool says today with the date`() = runTest {
-        val january = DatePhrases.of(
-            "in 1 month",
-            CalendarDate(2026, 1, 31)
-        )
-
-        assertEquals(
-            listOf(
-                "2026-02-28 (Saturday)",
-                "date \"next Friday\": 2026-11-20 (Friday). Today is 2026-11-14 (Saturday).",
-                true
-            ),
-            listOf(
-                january?.let { DatePhrases.written(it) },
-                said(DateTool(), "phrase" to "next Friday"),
-                "I cannot tell" in said(DateTool(), "phrase" to "someday")
             )
         )
     }

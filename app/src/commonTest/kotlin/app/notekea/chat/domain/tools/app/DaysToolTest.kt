@@ -59,7 +59,7 @@ class DaysToolTest {
         assertEquals(
             "days: 24 days from 2026-12-22 (Tuesday) to 2027-01-15 (Friday). Today is 2026-12-22 (Tuesday). " +
                 "The last one, 2026-01-15, was 341 days ago.",
-            said("today", "January 15", WINTER)
+            said("today", "01-15", WINTER)
         )
     }
 
@@ -72,9 +72,9 @@ class DaysToolTest {
                 "days: 5 days from 2027-01-15 (Friday) to 2027-01-20 (Wednesday)"
             ),
             listOf(
-                said("March 3", "today", WINTER),
-                said("28 de diciembre", "hoy", CalendarDate(2027, 1, 5)),
-                said("January 15", "January 20", WINTER)
+                said("03-03", "today", WINTER),
+                said("12-28", "today", CalendarDate(2027, 1, 5)),
+                said("01-15", "01-20", WINTER)
             ).map { it.substringBefore(". Today") }
         )
     }
@@ -87,7 +87,7 @@ class DaysToolTest {
                 "days: 193 days from 2026-07-01 (Wednesday) to 2027-01-10 (Sunday)",
                 "days: 313 days from 2026-03-03 (Tuesday) to 2027-01-10 (Sunday)"
             ),
-            listOf("July 1", "March 3").map {
+            listOf("07-01", "03-03").map {
                 said(it, "today", CalendarDate(2027, 1, 10)).substringBefore(". Today")
             }
         )
@@ -97,7 +97,15 @@ class DaysToolTest {
     fun `days until a day with no year not long past say when it comes round again`() = runTest {
         assertEquals(
             " 2026-06-25 comes round again on 2027-06-25 (Friday), in 185 days.",
-            said("today", "June 25", WINTER).substringAfter("Today is 2026-12-22 (Tuesday).")
+            said("today", "06-25", WINTER).substringAfter("Today is 2026-12-22 (Tuesday).")
+        )
+    }
+
+    @Test
+    fun `a month is no day to count to, and its first and last are told`() = runTest {
+        assertEquals(
+            "days: jan is 2027-01-01 (Friday) to 2027-01-31 (Sunday): give the one day the task means.",
+            said("today", "jan", WINTER)
         )
     }
 

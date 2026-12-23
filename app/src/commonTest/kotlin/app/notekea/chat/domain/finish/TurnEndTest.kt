@@ -144,7 +144,7 @@ class TurnEndTest {
             "write",
             listOf(
                 """{"tool":"create_note","title":"Call with Marta","template":"Templates/Meeting"}""",
-                """{"tool":"date","phrase":"tomorrow"}"""
+                """{"tool":"date","day":"+1d"}"""
             ),
             """{"tool":"propose","summary":""}"""
         )

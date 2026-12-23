@@ -8,7 +8,7 @@ import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.actions.FoundRow
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.core.domain.Outcome
 
 /**
@@ -119,7 +119,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
     private fun whenOf(row: FoundRow): String {
         val parts = listOfNotNull(
             row.due,
-            row.date?.let { "due ${DatePhrases.written(it)}" }
+            row.date?.let { "due ${DayCode.written(it)}" }
         )
 
         return if (parts.isEmpty()) "" else " (${parts.joinToString()})"

@@ -2,12 +2,13 @@ package app.notekea.chat.domain.tools
 
 /**
  * A tool argument; an [isValue] one may also be a number or true/false, an [isReason] one a short sentence written
- * before the rest.
+ * before the rest, an [isDay] one a day's code.
  */
 data class ToolArgument(
     val name: String,
     val isRequired: Boolean = true,
     val isList: Boolean = false,
     val isValue: Boolean = false,
-    val isReason: Boolean = false
+    val isReason: Boolean = false,
+    val isDay: Boolean = false
 )

@@ -90,8 +90,8 @@ object ChangeTools {
 
     val addTask = ChangeTool(
         "add_task",
-        "one task added to a note: the note, the task's text, and due as a date from the date " +
-            "tool when the task has a day. Call it once for each task. Never a task marked done (complete_task).",
+        "one task added to a note: the note, the task's text, and due, its " +
+            "day, when it has one. Call it once for each task. Never a task marked done (complete_task).",
         ActionKind.ADD_TASK,
         listOf(ActionField.NOTE, ActionField.TEXT, ActionField.DUE),
         setOf(ActionField.DUE)

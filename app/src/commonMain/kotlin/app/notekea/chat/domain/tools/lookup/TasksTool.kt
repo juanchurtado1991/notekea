@@ -10,7 +10,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
-import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.core.domain.time.CalendarDate
 
@@ -22,11 +22,11 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
     override val description =
         "the open tasks of the vault, each with when it is due and its date: look here for what is late, " +
-            "overdue, due or next. from and to (2027-01-01), both optional, keep only the tasks dated between them."
+            "overdue, due or next. from and to, both optional, keep only the tasks dated between them."
 
     override val arguments = listOf(
-        ToolArgument(FROM, false),
-        ToolArgument(TO, false)
+        ToolArgument(FROM, false, isDay = true),
+        ToolArgument(TO, false, isDay = true)
     )
 
     override val effect = ToolEffect.READS
@@ -50,15 +50,13 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val days = daysOf(written.first(), written.last(), context.today)
 
-        // A day that is not read ("next Friday") is said, not left out without a word with every task coming back.
+        // A day that is not read ("someday") is said, not left out without a word with every task coming back.
         val unread = written.filterIndexed { at, day ->
             day.isNotEmpty() && days[at] == null
         }
 
         if (unread.isNotEmpty()) {
-            return ToolResult(
-                "tasks: I cannot tell which day ${unread.joinToString()} is. Write it as 2026-12-06."
-            )
+            return ToolResult("tasks: ${DayCode.unread(unread.joinToString())}")
         }
 
         val (asked, to) = days
@@ -97,16 +95,18 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "with no from or to lists every one.)"
     }
 
-    // The days as the date tool reads them: written whole, or a phrase counted from today ("tomorrow").
+    // The first day [from] names and the last [to] does: "next week" is both, from its Monday to its Sunday.
     private fun daysOf(from: String, to: String, today: CalendarDate?): List<CalendarDate?> {
-        if (today == null) return listOf(from, to).map { DatePhrases.of(it, null) }
+        if (today == null) {
+            return listOf(DayCode.of(from, null)?.first, DayCode.of(to, null)?.last)
+        }
 
-        val end = YearlessDay.aheadOf(to, today)
+        val end = YearlessDay.aheadOf(to, today)?.last
 
         val start = if (end == null) {
-            YearlessDay.aheadOf(from, today)
+            YearlessDay.aheadOf(from, today)?.first
         } else {
-            YearlessDay.startOf(from, end, today)
+            YearlessDay.startOf(from, end, today)?.first
         }
 
         return listOf(start, end)

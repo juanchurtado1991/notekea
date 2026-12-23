@@ -24,9 +24,9 @@ class UnaskedDueTest {
     fun `a due day the request never names is left out, one it names is kept`() {
         assertEquals(
             listOf(null, "2026-12-13"),
-            listOf("", "today").map { time ->
+            listOf(emptyList(), listOf("today")).map { days ->
                 UnaskedDue
-                    .of(steps = listOf(task), time = time, today = TODAY)
+                    .of(steps = listOf(task), isTimed = days.isNotEmpty(), days = days, today = TODAY)
                     .single()[ActionField.DUE]
             }
         )
@@ -40,7 +40,7 @@ class UnaskedDueTest {
         assertEquals(
             "2026-12-20",
             UnaskedDue
-                .of(steps = listOf(copied), time = "", today = TODAY)
+                .of(steps = listOf(copied), isTimed = false, days = emptyList(), today = TODAY)
                 .single()[ActionField.DUE]
         )
     }
@@ -48,21 +48,22 @@ class UnaskedDueTest {
     // Practice 10 (2026-12-15): in December, "before march 1" was due nine months ago.
     @Test
     fun `a day long past named without its year is the next one, a late or a written one stands`() {
-        // The words of "add a task to call Marta before march 1", and so on, that name its day.
+        // The day of "add a task to call Marta before march 1", and so on.
         val requests = listOf(
-            "before march 1" to "2026-03-01",
-            "before march 1, 2026" to "2026-03-01",
-            "it was due november 30" to "2026-11-30",
-            "before december 20" to "2026-12-20"
+            "03-01" to "2026-03-01",
+            "2026-03-01" to "2026-03-01",
+            "11-30" to "2026-11-30",
+            "12-20" to "2026-12-20"
         )
 
         assertEquals(
             listOf("2027-03-01", "2026-03-01", "2026-11-30", "2026-12-20"),
-            requests.map { (request, due) ->
+            requests.map { (code, due) ->
                 UnaskedDue
                     .of(
                         steps = listOf(task.copy(fields = task.fields + (ActionField.DUE to due))),
-                        time = request,
+                        isTimed = true,
+                        days = listOf(code),
                         today = TODAY
                     ).single()[ActionField.DUE]
             }
@@ -78,9 +79,9 @@ class UnaskedDueTest {
 
         assertEquals(
             listOf("2026-03-01", "2027-03-01"),
-            listOf("for friday", "for march 1").map { time ->
+            listOf("fri", "03-01").map { code ->
                 UnaskedDue
-                    .of(steps = listOf(march), time = time, today = TODAY)
+                    .of(steps = listOf(march), isTimed = true, days = listOf(code), today = TODAY)
                     .single()[ActionField.DUE]
             }
         )

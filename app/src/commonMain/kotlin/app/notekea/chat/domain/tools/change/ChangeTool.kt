@@ -10,10 +10,13 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.chat.domain.tools.app.DayCode
+import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * A change to the vault as a tool: it only adds a step of [kind] to the proposal on the card. A step the vault cannot
@@ -35,7 +38,8 @@ class ChangeTool(
             it.written,
             it !in optional,
             it == ActionField.NOTES,
-            it == ActionField.VALUE
+            it == ActionField.VALUE,
+            isDay = it == ActionField.DUE
         )
     }
 
@@ -45,7 +49,7 @@ class ChangeTool(
         .map {
             val isList = it == ActionField.NOTES
             val items = call.list(it.written).joinToString()
-            if (isList) items else call.text(it.written)
+            if (isList) items else shownIn(call, it, context)
         }.filter { it.isNotEmpty() }
         .joinToString(", ")
 
@@ -54,7 +58,7 @@ class ChangeTool(
     /** As [run], in the place of [corrects], the proposal's change the caller knows this one puts right. */
     suspend fun run(call: ToolCall, context: ToolContext, corrects: PlannedStep?): ToolResult {
         val titled = NewNoteTitle.placed(
-            calledOf(call, context.task),
+            calledOf(call, context),
             context.notes
         )
 
@@ -68,6 +72,10 @@ class ChangeTool(
 
         val empty = emptyOf(call)
         if (empty != null) return ToolResult("$name: not added. $empty")
+
+        val due = titled[ActionField.DUE]
+        val isUnread = due != null && CalendarDate.ofExactIso(due) == null
+        if (isUnread) return ToolResult("$name: not added. ${DayCode.unread(due)}")
 
         val written = AsWritten.of(
             called,
@@ -127,12 +135,12 @@ class ChangeTool(
         return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
-    private fun calledOf(call: ToolCall, task: TurnTask): PlannedStep = PlannedStep(
+    private fun calledOf(call: ToolCall, context: ToolContext): PlannedStep = PlannedStep(
         kind,
         fields
             .filter { it != ActionField.NOTES }
-            .associateWith { writtenOf(call, it) }
-            .filterValues { isFilled(it, task) },
+            .associateWith { writtenOf(call, it, context) }
+            .filterValues { isFilled(it, context.task) },
         call.list(ActionField.NOTES.written)
     )
 
@@ -322,10 +330,25 @@ class ChangeTool(
         return " Left out, as the task does not name it: $named.$after"
     }
 
-    // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}".
-    private fun writtenOf(call: ToolCall, field: ActionField): String {
+    // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}". A due
+    // day as its date, the last of a week or a month.
+    private fun writtenOf(call: ToolCall, field: ActionField, context: ToolContext): String {
         val text = call.text(field.written)
-        return if (field in BARE) ChangeChecks.writtenOf(text) else text
+
+        return when (field) {
+            in BARE -> ChangeChecks.writtenOf(text)
+            ActionField.DUE -> dueOf(text, context.today)
+            else -> text
+        }
+    }
+
+    // What the person is shown of a field: the words written, a due day as its date.
+    private fun shownIn(call: ToolCall, field: ActionField, context: ToolContext): String =
+        if (field == ActionField.DUE) writtenOf(call, field, context) else call.text(field.written)
+
+    private fun dueOf(code: String, today: CalendarDate?): String {
+        val span = today?.let { YearlessDay.aheadOf(code, it) } ?: DayCode.of(code, null)
+        return span?.last?.iso ?: code
     }
 
     // A field written as braces and quotes alone ("}"), said with what was written: left out, it was only "missing".

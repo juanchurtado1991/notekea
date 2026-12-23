@@ -9,6 +9,7 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.app.DateTool
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.understand.Asked
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -134,7 +135,7 @@ class TemplateNoteTest {
         }
 
     // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today. The day is the
-    // one the date tool read from the person's words, whichever was called first; a phrase they did not write, a day
+    // one the date tool read, whichever was called first; a day the request does not name, a day
     // a task is due, or today leave it now.
     @Test
     fun `a note from a template is dated the day the date tool read from the person's words`() = runTest {
@@ -143,14 +144,12 @@ class TemplateNoteTest {
         val slides = "make a meeting note from the template and add a task: send the slides tomorrow"
 
         val dated = listOf(
-            Triple(marta, "tomorrow", true),
-            Triple(marta, "tomorrow", false),
-            Triple(marta, "next week", true),
-            Triple(slides, "tomorrow", true),
-            Triple("make today's meeting note from the template", "today", true)
-        ).map { (task, phrase, isDateFirst) ->
-            datedFor(task, phrase, isDateFirst)
-        }
+            datedFor(marta, "+1d", true, "+1d"),
+            datedFor(marta, "+1d", false, "+1d"),
+            datedFor(marta, "+1w", true, "+1d"),
+            datedFor(slides, "+1d", true, "+1d"),
+            datedFor("make today's meeting note from the template", "today", true, "today")
+        )
 
         assertEquals(
             listOf("2026-12-12", "2026-12-12", null, null, null),
@@ -162,24 +161,26 @@ class TemplateNoteTest {
     fun `a note from a template for a day with no year long past is dated the next one`() = runTest {
         assertEquals(
             "2027-01-15",
-            datedFor("make a meeting note for January 15 from the template", "January 15", true)
+            datedFor("make a meeting note for January 15 from the template", "01-15", true, "01-15")
         )
     }
 
-    // The DUE of the turn's note from the template, the date tool called with [phrase] before or after it.
-    private suspend fun datedFor(task: String, phrase: String, isDateFirst: Boolean): String? {
+    // The DUE of the turn's note from the template, the date tool called with [code] before or after it, when the
+    // request is read to name [asked].
+    private suspend fun datedFor(task: String, code: String, isDateFirst: Boolean, asked: String): String? {
         val context = ToolContext(
             VAULT,
             NOTES.map { entry(it) },
             TurnTask(task),
             null,
             CalendarDate(2026, 12, 11),
+            reading = Asked("", emptySet(), days = listOf(asked)),
             words = SaidWords(WordsQuestions.NEW_NOTE to listOf("the template"))
         )
 
         val date = ToolCall(
             DateTool.NAME,
-            mapOf(DateTool.PHRASE to phrase)
+            mapOf(DateTool.DAY to code)
         )
 
         val note = ToolCall(

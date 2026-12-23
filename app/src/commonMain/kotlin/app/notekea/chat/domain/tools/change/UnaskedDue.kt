@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
-import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.core.domain.time.CalendarDate
 
@@ -13,29 +13,34 @@ import app.notekea.core.domain.time.CalendarDate
  */
 internal object UnaskedDue {
     /**
-     * [steps] with no due [today] on a task when the request's [time] words name no day, and a past day those words
-     * name without its year moved to the next one.
+     * [steps] with no due [today] on a task when the request names no time ([isTimed]), and a past day one of its
+     * [days], as codes, names without its year moved to the next one.
      */
-    fun of(steps: List<PlannedStep>, time: String, today: CalendarDate?): List<PlannedStep> {
+    fun of(
+        steps: List<PlannedStep>,
+        isTimed: Boolean,
+        days: List<String>,
+        today: CalendarDate?
+    ): List<PlannedStep> {
         if (today == null) return steps
 
-        if (time.isNotEmpty()) {
-            return steps.map { comingOf(it, time, today) }
-        }
-
         return steps.map { step ->
-            val isUnasked = step.kind == ActionKind.ADD_TASK && step[ActionField.DUE] == today.iso
-            if (isUnasked) step.copy(fields = step.fields - ActionField.DUE) else step
+            val due = step[ActionField.DUE]?.let { CalendarDate.ofExactIso(it) }
+
+            when {
+                step.kind != ActionKind.ADD_TASK || due == null -> step
+                isTimed -> step.copy(fields = step.fields + (ActionField.DUE to comingOf(due, days, today).iso))
+                due == today -> step.copy(fields = step.fields - ActionField.DUE)
+                else -> step
+            }
         }
     }
 
-    // The month and the year are looked for in the words that name the day, not in the rest of the request.
-    private fun comingOf(step: PlannedStep, time: String, today: CalendarDate): PlannedStep {
-        if (step.kind != ActionKind.ADD_TASK) return step
+    private fun comingOf(due: CalendarDate, days: List<String>, today: CalendarDate): CalendarDate {
+        val isYearless = days.any { code ->
+            DayCode.isYearless(code) && DayCode.of(code, today)?.contains(due) == true
+        }
 
-        val due = step[ActionField.DUE]?.let { DatePhrases.of(it, today) } ?: return step
-        val coming = YearlessDay.ahead(due, time, today)
-
-        return if (coming == due) step else step.copy(fields = step.fields + (ActionField.DUE to coming.iso))
+        return if (isYearless) YearlessDay.ahead(due, today) else due
     }
 }
