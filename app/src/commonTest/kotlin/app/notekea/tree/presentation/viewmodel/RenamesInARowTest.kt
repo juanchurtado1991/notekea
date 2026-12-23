@@ -90,6 +90,33 @@ class RenamesInARowTest : VaultTreeViewModelTestBase() {
         )
     }
 
+    // Read again as if it had not been rewritten, its new link led one folder too far up.
+    @Test
+    fun `a note already updated is left as it is when another is renamed meanwhile`() = runTest(testDispatcher) {
+        listOf("A/One.md", "A/Two.md", "A/index.md", "index.md").forEach {
+            scanner.addNote(file(it))
+            contents.texts[path(it)] = ""
+        }
+
+        contents.texts[path("A/One.md")] = "[i](index.md)"
+        val viewModel = startedViewModel()
+
+        fun moved(from: String, to: String) {
+            contents.texts[path(to)] = contents.texts.remove(path(from)).orEmpty()
+            viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path(from), path(to)))
+        }
+
+        contents.onRead = {
+            contents.onRead = {}
+            moved("A/Two.md", "A/B/Two.md")
+        }
+
+        moved("A/One.md", "A/B/One.md")
+        advanceUntilIdle()
+
+        assertEquals("[i](../index.md)", contents.texts[path("A/B/One.md")])
+    }
+
     private companion object {
         const val INDEX = "Index.md"
         const val MARK = "\n\nThe index."

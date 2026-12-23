@@ -216,13 +216,13 @@ internal class TreeRenaming(
     /**
      * [update] made in the vault as it was then, whatever was renamed after it: the notes are read where they are now,
      * and the later renames update the links in their turn. A rename meanwhile may have moved a note from under it, so
-     * the vault is gone through again.
+     * the vault is gone through again, but for the notes already rewritten: their links lead from their new place.
      */
     private suspend fun linksUpdated(update: LinkUpdate): LinkUpdateResult? {
-        val updated = mutableListOf<RelativePath>()
-        var skipped = emptyList<RelativePath>()
+        // The notes rewritten, by their paths before [update]: where they are now may change between passes.
+        val settled = mutableSetOf<RelativePath>()
 
-        do {
+        while (true) {
             val seen = renames
             val later = linkUpdates.dropWhile { it !== update }.drop(1)
             val undone = (listOf(update) + later).asReversed()
@@ -230,29 +230,29 @@ internal class TreeRenaming(
 
             // The attachments too: a renamed folder of pictures takes the links into it along (A5).
             val pass = updateLinksAfterRename(
+            fun placeNow(path: RelativePath): RelativePath =
+                later.fold(path) { current, rename -> current.rebased(rename.from, rename.to) }
+
                 vaultPath,
                 before(tree.notes.keys, undone),
                 before(tree.attachments.keys, undone),
                 update.from,
-                update.to
-            ) { path ->
-                later.fold(path) { current, rename -> current.rebased(rename.from, rename.to) }
-            }
+                update.to,
+                settled,
+                ::placeNow
+            )
 
-            updated += pass?.updated.orEmpty()
+            settled += before(pass?.updated.orEmpty(), undone)
+            if (seen != renames) continue
 
-            skipped = pass?.skipped.orEmpty()
-        } while (seen != renames)
-
-        val result = LinkUpdateResult(updated, skipped)
-
-        return result.takeIf {
-            updated.isNotEmpty() || skipped.isNotEmpty()
+            val updated = settled.map { placeNow(it.rebased(update.from, update.to)) }
+            val skipped = pass?.skipped.orEmpty()
+            return LinkUpdateResult(updated, skipped).takeIf { updated.isNotEmpty() || skipped.isNotEmpty() }
         }
     }
 
     /** [paths] as they were before the renames [undone], the last one first, whether the tree shows them yet or not. */
-    private fun before(paths: Set<RelativePath>, undone: List<LinkUpdate>): Set<RelativePath> =
+    private fun before(paths: Collection<RelativePath>, undone: List<LinkUpdate>): Set<RelativePath> =
         paths.mapTo(mutableSetOf()) { path ->
             undone.fold(path) { current, rename -> current.rebased(rename.to, rename.from) }
         }
