@@ -49,7 +49,7 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
 
         listOf("pre-commit", "commit-msg").forEach {
             val hook = File(hooks, it)
-            hook.writeText("#!/bin/sh\necho ran >> ${root.path}/hooked\nexit 1\n")
+            hook.writeText("#!/bin/sh\necho ran >> \"${root.invariantSeparatorsPath}/hooked\"\nexit 1\n")
             hook.setExecutable(true)
         }
 
@@ -147,7 +147,7 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         val attributes = File(root, "attributes").apply { writeText("*.png filter=swapped\n") }
         val hooks = File(root, "hooks").apply { mkdirs() }
         val hook = File(hooks, "pre-push")
-        hook.writeText("#!/bin/sh\necho ran >> ${root.path}/uploaded\n")
+        hook.writeText("#!/bin/sh\necho ran >> \"${root.invariantSeparatorsPath}/uploaded\"\n")
         hook.setExecutable(true)
 
         settings.writeText(
