@@ -1,6 +1,7 @@
 package app.notekea.chat.domain
 
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.writing.ReadPage
 
@@ -15,7 +16,9 @@ data class ChatTurn(
     val outcome: TurnOutcome,
     val items: List<TurnItem>,
     val scopeName: String?,
-    val feedback: AnswerFeedback? = null
+    val feedback: AnswerFeedback? = null,
+    // The options it ended asking to choose from, and the request they are for; null when it asked nothing.
+    val asked: TurnAsked? = null
 ) {
     /** A question that was only answered: its [answer] text and the [sources] it cites as `[n]`. */
     constructor(
