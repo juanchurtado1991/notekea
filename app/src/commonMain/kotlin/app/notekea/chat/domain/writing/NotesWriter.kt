@@ -18,6 +18,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.links.LinkResolver
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -207,6 +208,11 @@ internal class NotesWriter(
 
         val known = found.map { (path, _) -> path }
 
+        // As the vault is once the steps before this one are made, the new note in it.
+        val links = LinkResolver.of(
+            notes.map { PlanPaths.endOf(it.file.path, earlier) } + known + step.made
+        )
+
         val read = found.map { (path, note) ->
             val text = attachedTexts.of(vaultPath, note, notes)
 
@@ -228,8 +234,8 @@ internal class NotesWriter(
             .zip(other = read)
             .filter { (path, _) ->
                 path.name !in withNotes
-            }.map { (_, named) ->
-                "[[${named.first}]]" to named.second.text
+            }.map { (path, named) ->
+                "[[${links.wikiTarget(path)}]]" to named.second.text
             }
 
         val pageSources = step.pages.map {

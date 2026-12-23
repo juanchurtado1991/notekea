@@ -8,6 +8,7 @@ import app.notekea.chat.domain.prompt.TextNotesPrompt
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -18,8 +19,11 @@ internal class TextNotesComposer(
     private val llmEngine: LlmEngine,
     private val notesReader: TextNotesReader
 ) {
-    /** The notes [step] makes of the text [request] pastes, under the index named after its folder. */
-    suspend fun of(step: ActionStep, request: String): List<NoteDraft> {
+    /**
+     * The notes [step] makes of the text [request] pastes, under the index named after its folder, linked as the
+     * [vault]'s files are.
+     */
+    suspend fun of(step: ActionStep, request: String, vault: Collection<RelativePath>): List<NoteDraft> {
         val noFolder = ActionProblem.Missing(step.kind, ActionField.FOLDER)
         val folder = step.folder ?: throw ComposeProblem(noFolder)
         val noText = ActionProblem.Missing(step.kind, ActionField.TEXT)
@@ -57,7 +61,9 @@ internal class TextNotesComposer(
         }
 
         val ownText = own.firstOrNull()?.let { "${it.second}\n" }
-        val links = notes.joinToString(separator = "") { "- [[${it.first}]]\n" }.ifEmpty { null }
+        val paths = notes.map { (title, _) -> folder.child(title + RelativePath.MARKDOWN_EXTENSION) }
+        val resolver = LinkResolver.of(vault + paths)
+        val links = paths.joinToString(separator = "") { "- [[${resolver.wikiTarget(it)}]]\n" }.ifEmpty { null }
         val heading = "# ${folder.name}\n"
         val index = listOfNotNull(heading, ownText, links).joinToString("\n")
 
@@ -67,9 +73,9 @@ internal class TextNotesComposer(
                 index
             )
         ) +
-            notes.map { (title, text) ->
+            notes.zip(paths) { (title, text), path ->
                 NoteDraft(
-                    folder.child(title + RelativePath.MARKDOWN_EXTENSION),
+                    path,
                     "# $title\n\n$text\n"
                 )
             }

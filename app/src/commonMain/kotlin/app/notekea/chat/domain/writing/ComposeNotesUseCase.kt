@@ -22,6 +22,9 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.LinkKind
+import app.notekea.core.notes.domain.links.LinkResolver
+import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.web.domain.PageProblem
 
@@ -107,7 +110,7 @@ class ComposeNotesUseCase(
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
-                Drafted(textNotes.of(step, request.text))
+                Drafted(textNotes.of(step, request.text, notes.map { it.file.path }))
             }
 
             else -> {
@@ -117,14 +120,14 @@ class ComposeNotesUseCase(
 
         val content = drafted.drafts
 
-        val known = (notes.map { it.file.path } + step.notes + content.map { it.path })
-            .mapTo(HashSet()) { nameKeyOf(it.nameWithoutExtension) }
+        val placed = notes.map { PlanPaths.endOf(it.file.path, earlier) }
+        val known = LinkResolver.of(placed + step.notes + content.map { it.path })
 
         // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.
         val written = if (drafted.isKept) {
             content
         } else {
-            content.map { it.copy(text = cleaned(it.text, known)) }
+            content.map { it.copy(text = cleaned(it, known)) }
         }
 
         return step.copy(
@@ -371,11 +374,11 @@ class ComposeNotesUseCase(
     }
 
     /**
-     * [text] as a note: its own title only (models add their own or stray `# A # B` lines), and links only to notes
-     * that exist or are written with it ([known]); others read as plain words. Its code stays as written.
+     * [draft]'s text as a note: its own title only (models add their own or stray `# A # B` lines), and links only to
+     * notes that exist or are written with it ([known]); others read as plain words. Its code stays as written.
      */
-    private fun cleaned(text: String, known: Set<String>): String {
-        val lines = text.lines()
+    private fun cleaned(draft: NoteDraft, known: LinkResolver): String {
+        val lines = draft.text.lines()
         val fences = FenceTracker()
         val body = lines.drop(n = 1).filterNot { !fences.read(it) && isTitle(it) }
         val joined = (listOf(lines.first()) + body).joinToString("\n")
@@ -383,16 +386,19 @@ class ComposeNotesUseCase(
 
         return MarkdownPatterns.WIKI_LINK.replace(joined) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
-            val note = MarkdownPatterns.noteOfTarget(target)
-            val isKnown = nameKeyOf(note.substringAfterLast(delimiter = '/')) in known
+            val note = MarkdownPatterns.noteOfTarget(MarkdownPatterns.withoutTableEscape(target))
+            val isKept = MarkdownCode.isWithin(link.range, code) || known.isLinked(note, draft.path)
 
-            if (isKnown || MarkdownCode.isWithin(link.range, code)) {
+            if (isKept) {
                 link.value
             } else {
                 link.groupValues[MarkdownPatterns.LABEL_GROUP].ifEmpty { target }
             }
         }
     }
+
+    private fun LinkResolver.isLinked(target: String, from: RelativePath): Boolean =
+        closest(NoteLink(0, target.length, target, LinkKind.WIKI), from) != null
 
     // A title of the model's own: a heading of the first level, at a line's start.
     private fun isTitle(line: String): Boolean {

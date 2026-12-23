@@ -71,7 +71,8 @@ internal class ChatAsking(
             }
 
             is ChatIntent.OnAnswerSave -> {
-                askAfter(from, SavedAnswer.requestOf(intent.request, from), intent.request)
+                val vault = host.notes.map { it.file.path }
+                askAfter(from, SavedAnswer.requestOf(intent.request, from, vault), intent.request)
             }
 
             is ChatIntent.OnSectionChoose -> {
