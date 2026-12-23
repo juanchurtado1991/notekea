@@ -3,7 +3,6 @@ package app.notekea.shell.data.chat
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.chat.presentation.viewmodel.HelpShortcuts
 import app.notekea.core.llm.domain.LlmError
@@ -35,8 +34,7 @@ class SettingsHelpFromGuide(
             question = question,
             request = wordsOf(topic),
             history = earlier,
-            shortcuts = HelpShortcuts.of(conventions),
-            language = SpokenLanguage.inChat(question, earlier)
+            shortcuts = HelpShortcuts.of(conventions)
         ).mapNotNull { step -> stepOf(step) }
     }
 

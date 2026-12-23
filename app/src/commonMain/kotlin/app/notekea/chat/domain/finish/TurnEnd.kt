@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.guards.AnswerFigures
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -302,33 +301,7 @@ internal class TurnEnd(
             if (isCut) "" else ToolTraces.ofChange(summary)
         }
 
-        return proposed(
-            state,
-            said.takeUnless { isOtherLanguage(it, state) }.orEmpty(),
-            report
-        )
-    }
-
-    // A line told in another language than the person's, the names of the notes it changes aside ("Moved
-    // Recetas de la abuela to Cocina" is English) and what it quotes of them too: left out, the card says the
-    // changes in the app's words. A line too short to tell is kept.
-    private fun isOtherLanguage(summary: String, state: TurnState): Boolean {
-        val language = state.context.language ?: return false
-
-        val names = state.turn.work.changes.flatMap { step ->
-            step.notes.map { it.substringAfterLast("/") } +
-                listOfNotNull(step[ActionField.TITLE], step[ActionField.FOLDER])
-        }
-
-        val words = names.fold(summary) { text, name ->
-            text.replace(name, " ")
-        }
-
-        val said = SpokenLanguage.of(
-            QUOTED.replace(words, " ")
-        ) ?: return false
-
-        return said != language
+        return proposed(state, said, report)
     }
 
     /** What the answer is written from: what was found, as far as the context goes. */
@@ -364,7 +337,8 @@ internal class TurnEnd(
                     state.turn.web.pagesRead,
                     state.task.text
                 ),
-                summary
+                summary,
+                state.context.language
             ),
             state.turn.reads.sources
         )
@@ -422,11 +396,6 @@ internal class TurnEnd(
     companion object {
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
-
-        // 'Mix the flour…', a line of an English note told of in Spanish; an apostrophe opens no quote.
-        private val QUOTED = Regex(
-            "(?<!\\w)'[^\\n]+?'(?!\\w)|\"[^\"\\n]+\"|“[^”\\n]+”|«[^»\\n]+»"
-        )
 
         const val NOTHING_CHANGED =
             "No change was added in this turn, so the notes are as they were. When the task asked for one, " +

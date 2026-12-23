@@ -42,7 +42,8 @@ internal class NotesWriter(
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep> = emptyList()
+        earlier: List<ActionStep> = emptyList(),
+        language: String? = null
     ): String {
         val sources = sourcesOf(step, vaultPath, notes, earlier)
         val chars = sources.sumOf { it.second.length }
@@ -122,8 +123,8 @@ internal class NotesWriter(
             text,
             sources,
             step.pages,
-            request.text,
-            isGeneral
+            request.text.takeIf { isGeneral },
+            language
         )
     }
 
@@ -300,17 +301,18 @@ internal class NotesWriter(
         text: String,
         sources: List<Pair<String, String>>,
         pages: List<ReadPage>,
-        request: String,
-        isGeneral: Boolean
+        request: String?,
+        language: String?
     ): String = PageSources.listed(
         checked(
             text,
             sources,
             pages,
-            request.takeIf { isGeneral }
+            request,
+            language
         ),
         pages,
-        request
+        language
     )
 
     // The body as it is kept: whole, its one note cited once, each line a page backs citing it, and what is not
@@ -319,7 +321,8 @@ internal class NotesWriter(
         text: String,
         sources: List<Pair<String, String>>,
         pages: List<ReadPage>,
-        request: String?
+        request: String?,
+        language: String?
     ): String {
         val (backed, general) = GeneralPart.split(text)
 
@@ -348,7 +351,7 @@ internal class NotesWriter(
         )
 
         if (!isAsked) return cited
-        return cited + GeneralPart.headed(whole(general), request)
+        return cited + GeneralPart.headed(whole(general), language)
     }
 
     // A table's last row cut where the model ran out of room is left out: half a row breaks the table.

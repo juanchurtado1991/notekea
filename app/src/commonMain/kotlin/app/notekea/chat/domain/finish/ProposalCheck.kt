@@ -72,7 +72,7 @@ class ProposalCheck(
             checked,
             task,
             vault,
-            proposal.summary,
+            proposal,
             report
         )
     }
@@ -83,7 +83,7 @@ class ProposalCheck(
         checked: List<ActionStep>,
         task: TurnTask,
         vault: ProposalVault,
-        summary: String,
+        proposal: AgentProposal,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         if (checked.any { it.kind.isComposed }) report(AgentStep.Writing())
@@ -119,7 +119,8 @@ class ProposalCheck(
                 vault.notes,
                 composed,
                 vault.drawn,
-                { report(AgentStep.Writing(it)) }
+                { report(AgentStep.Writing(it)) },
+                proposal.language
             )
 
             val failure = written.errorOrNull()
@@ -154,7 +155,7 @@ class ProposalCheck(
 
         return AgentStep.Proposed(
             composed,
-            summary,
+            proposal.summary,
             failures.firstOrNull()
         )
     }

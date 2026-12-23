@@ -4,7 +4,6 @@ import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.ReplyLines
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnSetup
@@ -34,7 +33,7 @@ internal class ChatAgent(
 
     /**
      * Works on [request] with the loop; returns the chat's own reply the loop hands back (talk, help, the overview),
-     * or null. The turn speaks the language of the person's message, whatever the task is worded in.
+     * or null. The turn speaks the language the request is read in, or the chat's when a button words it.
      */
     suspend fun takeOver(request: AgentRequest): ChatReply? {
         val id = request.entry.id
@@ -59,7 +58,8 @@ internal class ChatAgent(
                 lastNotes = request.lastNotes,
                 lastProperties = request.lastProperties,
                 charts = host.charts.map { it.value }.sorted(),
-                language = SpokenLanguage.inChat(request.entry.question, request.history),
+                language = request.entry.spoken,
+                isLanguageKept = task.lastSaid != request.entry.question,
                 asksBeforePages = preferences.asksBeforePages,
                 waiting = request.waiting,
                 done = request.done
@@ -103,7 +103,9 @@ internal class ChatAgent(
             val shown = shownOf(
                 DoneAgain.of(step, request.done),
                 isRemembering,
-                turnContext.language
+                host.state.value
+                    .entryOf(id)
+                    ?.spoken
             )
 
             host.update(id) { entry -> entry.after(shown) }

@@ -6,7 +6,6 @@ import app.notekea.chat.domain.actions.CheckPlanUseCase
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.answer.PropertyPassages
 import app.notekea.chat.domain.answer.SumsChecked
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.language.inLanguage
 import app.notekea.chat.domain.prompt.ConversePrompt
 import app.notekea.core.llm.domain.ChatMessage
@@ -23,21 +22,6 @@ import kotlin.test.assertEquals
  * that fixes it.
  */
 class ChatProbeRulesTest {
-    @Test
-    fun `the language is the message's, or the one it asks for by name`() {
-        assertEquals(
-            listOf("Spanish", "French", "English", "Spanish", "English", null),
-            listOf(
-                SpokenLanguage.of("quien es Ana y en que proyectos esta?"),
-                SpokenLanguage.of("je voudrais savoir ce que j'ai écrit sur Lisbonne"),
-                SpokenLanguage.of("How much water do the arepas need?"),
-                SpokenLanguage.of("in spanish please"),
-                SpokenLanguage.of("contestame en inglés"),
-                SpokenLanguage.of("asdkjh qwe zzz")
-            )
-        )
-    }
-
     @Test
     fun `the person's language is said at the end of the last message, and nothing when unknown`() {
         val messages = listOf(

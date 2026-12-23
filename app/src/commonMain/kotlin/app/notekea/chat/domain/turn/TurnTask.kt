@@ -38,6 +38,14 @@ data class TurnTask(
             }
         }
 
+    /** The words said last: the message, or the answer to what was asked back of it. */
+    val lastSaid: String
+        get() = when (val last = after.lastOrNull()) {
+            is TaskPart.GoesOn -> last.message
+            is TaskPart.Answered -> last.answer
+            null -> said
+        }
+
     /** Each message apart, with the answers to what was asked back of it: the oldest first. */
     val messages: List<TurnTask>
         get() = after.fold(listOf(copy(after = emptyList()))) { all, part ->

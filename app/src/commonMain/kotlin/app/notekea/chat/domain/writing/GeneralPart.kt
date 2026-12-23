@@ -57,6 +57,6 @@ internal object GeneralPart {
     private const val MIN_LETTERS = 4
     private const val PLURAL_LETTERS = 2
 
-    /** [general] under its heading, in the language of [request], to follow the part from the notes. */
-    fun headed(general: String, request: String): String = "\n\n## ${NoteHeadings.notFromNotes(request)}\n\n$general"
+    /** [general] under its heading, in [language] (its English name), to follow the part from the notes. */
+    fun headed(general: String, language: String?): String = "\n\n## ${NoteHeadings.notFromNotes(language)}\n\n$general"
 }

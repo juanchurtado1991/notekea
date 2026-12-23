@@ -155,18 +155,23 @@ internal class ChatAsking(
             from.scopeName.takeIf { isPlaceKnown },
             from.place,
             task,
-            follows
+            follows,
+            from.spoken
         )
     }
 
-    // [message] is what the person said, [task] what the loop works on: the same, unless a button words it.
+    // [message] is what the person said, [task] what the loop works on: the same, unless a button words it. It is
+    // taken to be in the chat's language ([spoken]) until it is read.
     private fun ask(
         message: String,
         scope: ChatScope,
         scopeName: String?,
         place: RelativePath?,
         task: TurnTask = TurnTask(message),
-        follows: Long? = null
+        follows: Long? = null,
+        spoken: String? = host.state.value.entries
+            .lastOrNull()
+            ?.spoken
     ) {
         val id = newId()
 
@@ -181,7 +186,7 @@ internal class ChatAsking(
             null,
             null,
             place = place,
-            language = keeping.languageOf(message, id),
+            spoken = spoken,
             task = task,
             follows = follows
         )

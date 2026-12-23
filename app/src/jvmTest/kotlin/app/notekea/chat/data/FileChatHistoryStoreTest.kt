@@ -109,7 +109,8 @@ class FileChatHistoryStoreTest {
                     null
                 )
             ) + turn.items,
-            null
+            null,
+            language = "Spanish"
         )
 
         val conversation = Conversation(

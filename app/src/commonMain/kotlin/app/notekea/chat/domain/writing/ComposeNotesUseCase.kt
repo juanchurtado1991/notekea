@@ -8,7 +8,6 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.NoteFileName
 import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.actions.UrlsNamed
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.Outcome
@@ -54,10 +53,12 @@ class ComposeNotesUseCase(
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep> = emptyList(),
         drawn: Set<RelativePath> = emptySet(),
-        onProgress: suspend (PageProgress) -> Unit = {}
+        onProgress: suspend (PageProgress) -> Unit = {},
+        // The English name of the reply's language, for the headings and the question the app writes.
+        language: String? = null
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
         ActionKind.CLIP_URL -> {
-            clipped(step, request, onProgress)
+            clipped(step, request, language, onProgress)
         }
 
         ActionKind.CREATE_CHART -> {
@@ -80,7 +81,7 @@ class ComposeNotesUseCase(
         }
 
         else -> {
-            written { composed(step, request, vaultPath, notes, earlier) }
+            written { composed(step, request, vaultPath, notes, earlier, language) }
         }
     }
 
@@ -98,7 +99,8 @@ class ComposeNotesUseCase(
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep>
+        earlier: List<ActionStep>,
+        language: String?
     ): ActionStep {
         val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
@@ -106,7 +108,7 @@ class ComposeNotesUseCase(
             }
 
             ActionKind.WRITE_FROM_NOTES -> {
-                fromNotes(step, request, vaultPath, notes, earlier)
+                fromNotes(step, request, vaultPath, notes, earlier, language)
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
@@ -246,6 +248,7 @@ class ComposeNotesUseCase(
     private suspend fun clipped(
         step: ActionStep,
         request: TurnTask,
+        language: String?,
         onProgress: suspend (PageProgress) -> Unit
     ): Outcome<ActionStep, ActionProblem> {
         val clipping = clipper ?: return problem(ActionProblem.PageFailed(PageProblem.REFUSED))
@@ -278,10 +281,7 @@ class ComposeNotesUseCase(
         }
 
         if (!asked.isOnly) {
-            val section = clipping.sectionOf(
-                url,
-                SpokenLanguage.of(request.text)
-            )
+            val section = clipping.sectionOf(url, language)
 
             val linked = section.valueOrNull()?.takeIf { found ->
                 found.count > 0 && !found.isOtherSubjects
@@ -344,7 +344,8 @@ class ComposeNotesUseCase(
         request: TurnTask,
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        earlier: List<ActionStep>
+        earlier: List<ActionStep>,
+        language: String?
     ): Drafted {
         // With nothing to write it from, the note is what the person dictated, as they said it.
         val dictated = DictatedNote.textOf(step, request.text)
@@ -358,7 +359,8 @@ class ComposeNotesUseCase(
                     request,
                     vaultPath,
                     notes,
-                    earlier
+                    earlier,
+                    language
                 )
             }
         }

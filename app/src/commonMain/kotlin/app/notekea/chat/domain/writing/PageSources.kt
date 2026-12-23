@@ -11,10 +11,10 @@ import app.notekea.core.domain.markdown.WebAddress
  */
 internal object PageSources {
     /**
-     * [text] with every page of [pages] it does not link listed under it, in the language of [request]: under the
+     * [text] with every page of [pages] it does not link listed under it, in [language] (its English name): under the
      * sources heading the text ends with, if it has one, else under a new one.
      */
-    fun listed(text: String, pages: List<ReadPage>, request: String): String {
+    fun listed(text: String, pages: List<ReadPage>, language: String?): String {
         val linked = PageLinks.ADDRESS
             .findAll(input = text)
             .map { it.value }
@@ -35,7 +35,7 @@ internal object PageSources {
         val body = text.trimEnd()
         if (isSourcesLast(body)) return "$body\n$lines"
 
-        return "$body\n\n## ${NoteHeadings.sources(request)}\n$lines"
+        return "$body\n\n## ${NoteHeadings.sources(language)}\n$lines"
     }
 
     // Whether the text ends with a list of its sources, whatever its heading says in whatever language: under its last

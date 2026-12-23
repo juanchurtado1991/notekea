@@ -5,8 +5,6 @@ import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.conversation.TurnNotes
-import app.notekea.chat.domain.language.ReplyLanguage
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.presentation.model.ChatEntry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -82,11 +80,6 @@ internal class ChatKeeping(
     fun lastKeptBefore(id: Long): ChatEntry? = host.state.value.entries.lastOrNull {
         it.id < id && it.isKept
     }
-
-    /** The language the chat replies to [message] in: its own, or the chat's before it when too short to tell. */
-    fun languageOf(message: String, id: Long): ReplyLanguage = ReplyLanguage.named(
-        SpokenLanguage.inChat(message, historyBefore(id))
-    )
 
     /** The memory's use after the last answer; compacted when full or [isAsked]. */
     fun remember(isAsked: Boolean = false) {

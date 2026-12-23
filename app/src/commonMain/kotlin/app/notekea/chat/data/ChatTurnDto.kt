@@ -17,5 +17,7 @@ data class ChatTurnDto(
     val items: List<TurnItemDto> = emptyList(),
     // The person's thumbs, "good" or "bad", and what they expected instead (FeedbackExpected's name).
     val feedback: String? = null,
-    val expected: String? = null
+    val expected: String? = null,
+    // The English name of the language it was answered in.
+    val language: String? = null
 )

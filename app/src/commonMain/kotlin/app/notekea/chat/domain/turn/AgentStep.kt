@@ -24,7 +24,8 @@ sealed interface AgentStep {
     /** The work the turn was routed to ([kind]) and the tools its skill owns ([tools]): what it sets out to do. */
     data class Routed(
         val kind: WorkKind,
-        val tools: Set<String> = emptySet()
+        val tools: Set<String> = emptySet(),
+        val language: String? = null
     ) : AgentStep
 
     /**
@@ -83,7 +84,7 @@ sealed interface AgentStep {
     data class Shown(val steps: List<ActionStep>) : AgentStep
 
     /** Not work for tools: the chat's own reply of this [kind] (talk, help, the vault's overview) answers it. */
-    data class Replied(val kind: WorkKind) : AgentStep
+    data class Replied(val kind: WorkKind, val language: String? = null) : AgentStep
 
     /** The model could not be run ([error]) before anything was found: the chat says so, and Retry asks again. */
     data class Failed(val error: LlmError) : AgentStep

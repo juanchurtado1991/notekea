@@ -25,7 +25,10 @@ data class ActionContext(
     val lastProperties: List<String> = emptyList(),
     // The vault's charts by path: files apart from its notes, never among them.
     val charts: List<String> = emptyList(),
+    // The English name of the language the reply is in, kept as it is ([isLanguageKept]) when a button words the
+    // request.
     val language: String? = null,
+    val isLanguageKept: Boolean = false,
     val working: String? = null,
     val asksBeforePages: Boolean = false,
     // The changes of the card this turn's one replaces, given to its checks only.
@@ -47,6 +50,7 @@ data class ActionContext(
 
         return listOfNotNull(
             "Today: $today",
+            language?.let { "Reply in: $it" },
             working,
             // Where the person is says the open note already, as what "this note" means: said twice, it reads as the
             // task's subject.

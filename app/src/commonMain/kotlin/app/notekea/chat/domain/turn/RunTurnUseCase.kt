@@ -115,18 +115,21 @@ class RunTurnUseCase(
             context.history.isEmpty()
         )
 
-        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind))
+        val spoken = TurnSetup.spokenIn(context, route)
+
+        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind, spoken.language))
 
         emit(
             AgentStep.Routed(
                 route.kind,
-                route.skill?.tools.orEmpty()
+                route.skill?.tools.orEmpty(),
+                spoken.language
             )
         )
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
         val state = with(start) {
-            started(said, vaultPath, notes, context, route, remembered, words, openNote, scope)
+            started(said, vaultPath, notes, spoken, route, remembered, words, openNote, scope)
         }
 
         // The steps, each call checked before it is made, until one ends the turn.

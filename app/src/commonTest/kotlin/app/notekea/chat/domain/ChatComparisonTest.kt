@@ -1,7 +1,6 @@
 package app.notekea.chat.domain
 
 import app.notekea.chat.domain.answer.PropertyPassages
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.OverviewPrompt
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -9,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Rules from comparing the chat's answers with Claude's on the same vault: the books' properties, notes marked with a
- * priority and the answer's language.
+ * Rules from comparing the chat's answers with Claude's on the same vault: the books' properties and notes
+ * marked with a priority.
  */
 class ChatComparisonTest {
     @Test
@@ -89,14 +88,6 @@ class ChatComparisonTest {
         assertEquals(
             listOf("2 notes.", false),
             listOf(map.lines().first(), "Weekly menu" in map)
-        )
-    }
-
-    @Test
-    fun `how many books asked in Spanish is answered in Spanish`() {
-        assertEquals(
-            "Spanish",
-            SpokenLanguage.of("cuántos libros terminé?")
         )
     }
 

@@ -74,9 +74,9 @@ data class ChatEntry(
     // The note a question of the open note or its folder was asked around, which stays its own when another note
     // opens; null for the whole vault, and for a turn of an earlier session.
     val place: RelativePath? = null,
-    // The language the chat replies to it in: the question's, or the chat's before it when the question is too short
-    // to tell ("ok"), as the reply the model writes.
-    val language: ReplyLanguage = ReplyLanguage.of(question),
+    // The English name of the language the chat replies to it in: as the model read the question, or the chat's before
+    // it until it is read or when it does not tell ("ok"); null when nothing told it yet.
+    val spoken: String? = null,
     // The request the loop worked on: the question, unless a button or an earlier question back worded it.
     val task: TurnTask = TurnTask(question),
     // The turn this one goes on with, whose card its own replaces; a Retry goes on with it too.
@@ -122,9 +122,13 @@ data class ChatEntry(
             outcome ?: TurnOutcome.STOPPED,
             calls + listOfNotNull(proposal) + said,
             scopeName,
-            feedback
+            feedback,
+            spoken
         )
     }
+
+    /** The language of the app's own lines of its reply; null, the app's, until one is told. */
+    val language: ReplyLanguage? get() = spoken?.let { ReplyLanguage.named(it) }
 
     val isAnswering: Boolean get() = outcome == null
 
@@ -150,7 +154,8 @@ data class ChatEntry(
                 AgentMoveLine(call.name, call.target, call.isChange)
             },
             proposal = turn.proposal,
-            feedback = turn.feedback
+            feedback = turn.feedback,
+            spoken = turn.language
         )
 
         // Nothing proposed and nothing refused is no proposal: what it found or showed is all.

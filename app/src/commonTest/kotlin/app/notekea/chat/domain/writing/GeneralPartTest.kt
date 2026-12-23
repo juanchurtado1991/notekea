@@ -2,6 +2,13 @@ package app.notekea.chat.domain.writing
 
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.finish.ProposalVault
+import app.notekea.chat.domain.finish.ProposalCheck
+import app.notekea.chat.domain.finish.AgentProposal
+import app.notekea.chat.domain.actions.PlannedStep
+import app.notekea.chat.domain.actions.CheckPlanUseCase
+import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
@@ -45,7 +52,8 @@ class GeneralPartTest {
             ),
             TurnTask("crea una nota con la receta de arepas de queso"),
             VAULT,
-            listOf(entry(recipe.value))
+            listOf(entry(recipe.value)),
+            language = "Spanish"
         )
 
         val text = (written as Outcome.Success)
@@ -66,6 +74,41 @@ class GeneralPartTest {
                 asked
             )
         )
+    }
+
+    @Test
+    fun `the note of a card has its heading in the language the turn is told`() = runTest {
+        store.texts[recipe] = "# Arepas\n\n- 2 cups of corn flour"
+        engine.reply = { "- 2 cups of corn flour\n${WritePrompt.GENERAL_MARK}\n- 100 g de queso rallado" }
+
+        val note = PlannedStep(
+            ActionKind.WRITE_FROM_NOTES,
+            mapOf(
+                ActionField.TITLE to "Arepas de queso",
+                ActionField.TEXT to "la receta de arepas de queso"
+            ),
+            listOf(recipe.value)
+        )
+
+        val card = ProposalCheck(CheckPlanUseCase(), compose).stepOf(
+            AgentProposal(listOf(note), language = "Spanish"),
+            emptyList(),
+            TurnTask("arepas de queso"),
+            ProposalVault(
+                VAULT,
+                listOf(entry(recipe.value)),
+                null
+            ),
+            {}
+        ) as AgentStep.Proposed
+
+        val text = card.steps
+            .single()
+            .content
+            .single()
+            .text
+
+        assertEquals(true, "## No viene de tus notas" in text)
     }
 
     // Practice 11 (2026-12-15): "@general@@" was left in the note, its part shown as the notes'.

@@ -25,7 +25,10 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     }
 
     is AgentStep.Routed -> {
-        copy(goal = ChatGoal.of(step.kind, step.tools))
+        copy(
+            goal = ChatGoal.of(step.kind, step.tools),
+            spoken = step.language
+        )
     }
 
     // Its notes being written, a clip's pages counted as they come; or its answer so far.
@@ -83,8 +86,13 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
         stopped(step)
     }
 
-    // The chat's own reply is written next; a failing model is shown as a failing answer's, before the entry changes.
-    is AgentStep.Replied, is AgentStep.Failed -> {
+    // The chat's own reply is written next.
+    is AgentStep.Replied -> {
+        copy(spoken = step.language)
+    }
+
+    // Shown as a failing answer's, before the entry changes.
+    is AgentStep.Failed -> {
         this
     }
 }

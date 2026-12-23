@@ -50,7 +50,10 @@ internal class ChatAnswering(
                     reply,
                     entry.question,
                     history,
-                    host.notes
+                    host.notes,
+                    host.state.value
+                        .entryOf(id)
+                        ?.spoken
                 )
 
                 steps.collect { step -> host.follow(id, step) }

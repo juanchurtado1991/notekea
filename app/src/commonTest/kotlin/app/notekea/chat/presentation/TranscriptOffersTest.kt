@@ -47,9 +47,12 @@ class TranscriptOffersTest {
     // the reply's language.
     @Test
     fun `the transcript writes the line the chat shows for a turn not found, in its language`() = runTest {
-        val questions = listOf("a q hora abre el castillo de sintra?", "when does the castle in Sintra open?")
+        val questions = listOf(
+            "a q hora abre el castillo de sintra?" to "Spanish",
+            "when does the castle in Sintra open?" to "English"
+        )
 
-        val shown = questions.map { question ->
+        val shown = questions.map { (question, language) ->
             val entry = ChatEntry(
                 1,
                 question,
@@ -60,6 +63,7 @@ class TranscriptOffersTest {
                 null,
                 TurnOutcome.NOT_FOUND,
                 null,
+                spoken = language,
                 canSearchWeb = true
             )
 

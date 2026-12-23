@@ -2,7 +2,6 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.answer.AnswerStep
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.chat.domain.replies.ConverseUseCase
 import app.notekea.chat.domain.replies.DescribeVaultUseCase
@@ -22,46 +21,44 @@ internal class ChatReplies(
     private val context: ChatContext,
     private val host: ChatHost
 ) {
+    /** [reply]'s steps, written in [language], its English name, or in the message's own when null. */
     fun stepsFor(
         reply: ChatReply,
         message: String,
         history: List<ChatExchange>,
-        notes: Collection<NoteEntry>
-    ): Flow<AnswerStep> {
-        val language = SpokenLanguage.inChat(message, history)
+        notes: Collection<NoteEntry>,
+        language: String?
+    ): Flow<AnswerStep> = when (reply) {
+        is ChatReply.Talk -> {
+            converse(
+                message,
+                history,
+                vaultPath,
+                notes.firstOrNull { it.file.path == reply.note },
+                language,
+                context.todayIn(notes),
+                host.working?.described(),
+                notes
+            )
+        }
 
-        return when (reply) {
-            is ChatReply.Talk -> {
-                converse(
-                    message,
-                    history,
-                    vaultPath,
-                    notes.firstOrNull { it.file.path == reply.note },
-                    language,
-                    context.todayIn(notes),
-                    host.working?.described(),
-                    notes
-                )
-            }
+        is ChatReply.Help -> {
+            answerHelp(
+                message,
+                reply.request,
+                history,
+                shortcuts,
+                language
+            )
+        }
 
-            is ChatReply.Help -> {
-                answerHelp(
-                    message,
-                    reply.request,
-                    history,
-                    shortcuts,
-                    language
-                )
-            }
-
-            ChatReply.Overview -> {
-                describeVault(
-                    message,
-                    vaultPath,
-                    notes,
-                    language
-                )
-            }
+        ChatReply.Overview -> {
+            describeVault(
+                message,
+                vaultPath,
+                notes,
+                language
+            )
         }
     }
 }

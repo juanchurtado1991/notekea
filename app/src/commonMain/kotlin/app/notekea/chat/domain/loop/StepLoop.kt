@@ -77,7 +77,7 @@ internal class StepLoop(
                 tool == null -> {}
 
                 tool is HandTool -> {
-                    return cardOr(AgentStep.Replied(tool.kind), state)
+                    return cardOr(AgentStep.Replied(tool.kind, state.context.language), state)
                 }
 
                 tool is ShowTool -> {

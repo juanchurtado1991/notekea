@@ -160,35 +160,29 @@ class TurnEndTest {
         )
     }
 
-    // The chart probe: a Spanish request's card said "The flowchart … has been created" in English.
+    // The chart probe: a Spanish request's card said "The flowchart … has been created" in English. The model writes the
+    // line in the language it is told, as it does in the app.
     @Test
-    fun `a card's line in another language than the person's is left out, one in theirs kept`() = runTest {
-        val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+    fun `a card's line is in the person's language, which the model is told at each step`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
+            val isSpanish = "Reply in: Spanish" in messages.last().text
 
-        val summaries = listOf(
-            "Added the tag later to Dune.",
-            "Añadí la etiqueta later a Dune, como pediste."
-        )
-
-        val said = summaries.map { summary ->
-            script(
-                "organize",
-                listOf(tagged),
-                """{"tool":"propose","summary":"$summary"}"""
-            )
-
-            (
-                run(
-                    task = "etiqueta Dune con later",
-                    language = "Spanish"
-                ).last() as AgentStep.Proposed
-            ).summary
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                !asked.startsWith(LOOP_PROMPT) -> ""
+                "add_tag: added" !in messages.last().text -> """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+                isSpanish -> """{"tool":"propose","summary":"$TAGGED_SPANISH"}"""
+                else -> """{"tool":"propose","summary":"Added the tag later to Dune."}"""
+            }
         }
 
-        assertEquals(
-            listOf("", summaries.last()),
-            said
-        )
+        val card = run(
+            task = "etiqueta Dune con later",
+            language = "Spanish"
+        ).last() as AgentStep.Proposed
+
+        assertEquals(TAGGED_SPANISH, card.summary)
     }
 
     // Practice 20 and 22 (2026-12-15): "cuánta agua llevan? y cambia el reposo" showed the change alone. A task of
@@ -275,6 +269,7 @@ class TurnEndTest {
     }
 
     private companion object {
+        const val TAGGED_SPANISH = "Añadí la etiqueta later a Dune, como pediste."
         const val WRITTEN = "Sapiens has the read tag."
         const val CONCLUDED = "Sapiens already has the read tag set."
         const val NONE_READ = "No book is marked as read."

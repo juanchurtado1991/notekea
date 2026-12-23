@@ -36,9 +36,9 @@ class PageSourcesTest {
                 "No pages."
             ),
             listOf(
-                listed(written, pages, "haz una nota de cómo ir a Sintra"),
-                listed("Hello.", pages, "write a note on Sintra"),
-                listed("No pages.", emptyList(), "write a note")
+                listed(written, pages, "Spanish"),
+                listed("Hello.", pages, "English"),
+                listed("No pages.", emptyList(), "English")
             )
         )
     }
@@ -55,8 +55,8 @@ class PageSourcesTest {
                 "Hi.\n\n## Fontes\n- [rome2rio.com]($train)"
             ),
             listOf(
-                listed(written, pages, "haz una nota de Sintra"),
-                listed("Hi.", untitled, "você pode escrever uma nota sobre o trem para Sintra? não sei qual")
+                listed(written, pages, "Spanish"),
+                listed("Hi.", untitled, "Portuguese")
             )
         )
     }
@@ -110,18 +110,18 @@ class PageSourcesTest {
                 "$prose\n\n## Sources\n- [rome2rio.com]($train)"
             ),
             listOf(
-                listed(listing, untitled, "write a note on Sintra"),
-                listed(prose, untitled, "write a note on Sintra")
+                listed(listing, untitled, "English"),
+                listed(prose, untitled, "English")
             )
         )
     }
 
-    private fun listed(text: String, pages: List<ReadPage>, request: String): String =
-        PageSources.listed(text, pages, request)
+    private fun listed(text: String, pages: List<ReadPage>, language: String): String =
+        PageSources.listed(text, pages, language)
 
     @Test
     fun `a page without a title is listed by its site`() {
-        val listed = PageSources.listed("Abre a las 9:30.", listOf(ReadPage(sintra, "")), "¿A qué hora abre?")
+        val listed = PageSources.listed("Abre a las 9:30.", listOf(ReadPage(sintra, "")), "Spanish")
 
         assertEquals(true, listed.endsWith("- [sintra-portugal.com]($sintra)"))
     }

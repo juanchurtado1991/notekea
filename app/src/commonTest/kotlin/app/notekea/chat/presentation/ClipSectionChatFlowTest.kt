@@ -41,7 +41,9 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                 }
 
                 ReadingReply.ASKED in asked -> {
-                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                    val isSpanish = "recorta" in messages.last().text
+                    val language = if (isSpanish) "Spanish" else "English"
+                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE, language = language)
                 }
 
                 // Each turn clips the page, then proposes the clip.

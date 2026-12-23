@@ -6,8 +6,8 @@ import app.notekea.chat.domain.writing.ReadPage
 
 /**
  * A question of the chat and all that followed: asked of [scope] (the note or folder [scopeName] names, when not the
- * vault), the [items] it looked up, said and proposed, in order, how it ended, and the person's [feedback]. Kept in
- * the vault's chat history.
+ * vault), the [items] it looked up, said and proposed, in order, how it ended, the person's [feedback] and
+ * the [language] it was answered in, by its English name (null in an older history). Kept in the vault's chat history.
  */
 data class ChatTurn(
     val question: String,
@@ -15,7 +15,8 @@ data class ChatTurn(
     val outcome: TurnOutcome,
     val items: List<TurnItem>,
     val scopeName: String?,
-    val feedback: AnswerFeedback? = null
+    val feedback: AnswerFeedback? = null,
+    val language: String? = null
 ) {
     /** A question that was only answered: its [answer] text and the [sources] it cites as `[n]`. */
     constructor(
