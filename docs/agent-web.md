@@ -120,8 +120,9 @@ Half of this is in the app already, and is extended, not duplicated:
   1. the request ("in Mexico");
   2. the memory's *About me*, approved by the person;
   3. the computer's language and region (es-CO, read on the computer, not sent until asked).
-  - When none is known and a search needs one, it asks once: "Which country shall I search? [Colombia] [Another]
-    [It does not matter] ☐ Remember". Colombia is offered because it is what the computer says.
+  - When none is known and a search is for where to buy, the code asks once, before it: "Which country shall I
+    search in? [Anywhere]", in the reply's language (`TurnEnd.countryAskedOf`). The person types the country, or
+    searches with none; it is not asked again in that conversation's task.
   - Only the country is sent (DuckDuckGo's `kl`, Brave's `country`), never the city, and it shows in the query.
   - A country is read by its name in English or Spanish, any of the world's (`Countries`, `CountryNames`): where a
     place is said ("in Australia", "en Chile") or as an address ends ("Austin, Texas, USA"; of "Armenia, Quindío,

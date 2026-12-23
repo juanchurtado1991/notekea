@@ -14,11 +14,13 @@ import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
+import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.change.TemplateNote
 import app.notekea.chat.domain.tools.change.UnaskedDue
+import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.AgentStep
@@ -48,6 +50,32 @@ internal class TurnEnd(
         frame.options,
         frame.rememberingOf(task)
     )
+
+    /**
+     * What the code asks in place of [call], a search for where to buy with no country known: its shops would be of
+     * any country. Null for any other call, or once it was asked, whatever the answer.
+     */
+    suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
+        val lines = replyLines ?: return null
+        val query = call.text(WebSearchTool.QUERY)
+
+        val isUnplaced =
+            call.name == WebSearchTool.NAME &&
+                state.turn.country == null &&
+                Countries.codeIn(query) == null
+
+        val isLeft = isUnplaced && !wasCountryAsked(lines, state) && WebSearchTool.isBuying(query, state.turn)
+        if (!isLeft) return null
+
+        val language = state.context.language?.let { ReplyLanguage.named(it) }
+        return AgentStep.Asked(lines.whichCountry(language), listOf(lines.anywhere(language)))
+    }
+
+    // Known by its button, in whichever language it was asked.
+    private suspend fun wasCountryAsked(lines: ReplyLines, state: TurnState): Boolean {
+        val buttons = (listOf<ReplyLanguage?>(null) + ReplyLanguage.entries).map { listOf(lines.anywhere(it)) }
+        return state.task.messages.any { message -> buttons.any { message.wasAsked(it) } }
+    }
 
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
