@@ -184,7 +184,7 @@ class JGitRepository(
 
             git.use {
                 JGitExclude.ensure(it, EXCLUDED)
-                keepLineEnds(it)
+                keepSyncable(it)
                 Outcome.Success(block(it))
             }
         } catch (exception: Exception) {
@@ -258,12 +258,16 @@ class JGitRepository(
             it.isNotBlank()
         }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
 
-    // Notes stay byte for byte as written: Git for Windows sets core.autocrlf, which would rewrite their line ends.
-    private fun keepLineEnds(git: Git) {
+    // What the computer's own Git settings may ask and a sync cannot follow is turned off for the vault.
+    private fun keepSyncable(git: Git) {
         val config = git.repository.config
-        val isKept = config.getString(CORE, null, AUTO_CRLF) == FALSE
-        if (isKept) return
-        config.setString(CORE, null, AUTO_CRLF, FALSE)
+
+        val left = TURNED_OFF.filter { (section, name) ->
+            config.getString(section, null, name) != FALSE
+        }
+
+        if (left.isEmpty()) return
+        left.forEach { (section, name) -> config.setString(section, null, name, FALSE) }
         config.save()
     }
 
@@ -271,8 +275,6 @@ class JGitRepository(
         // As long as a slow connection may stay silent in the middle of a fetch or a push.
         const val NETWORK_SECONDS = 60
         const val MAIN = "main"
-        const val CORE = "core"
-        const val AUTO_CRLF = "autocrlf"
         const val FALSE = "false"
         const val ORIGIN = "origin"
         const val REMOTE = "remote"
@@ -287,6 +289,10 @@ class JGitRepository(
         const val PUSH_REFUSED = "The remote refused the push"
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
+
+        // Notes stay byte for byte as written: Git for Windows sets core.autocrlf, which would rewrite their line
+        // ends. And nothing here can sign: with commit.gpgSign every commit, a merge's or a rebase's too, would fail.
+        val TURNED_OFF = listOf("core" to "autocrlf", "commit" to "gpgsign")
 
         // Notekea's own files: a half-written save, its trash, Obsidian's window layout, macOS's folder files.
         val EXCLUDED = listOf(
