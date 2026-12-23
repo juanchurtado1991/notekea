@@ -36,6 +36,22 @@ class OrphanStepsTest {
     }
 
     @Test
+    fun `a change of a note moved or renamed before it, the vault's or one written, is no orphan`() {
+        val archive = RelativePath("Archive")
+        val written = ActionStep(ActionKind.WRITE_FROM_NOTES, content = listOf(NoteDraft(summary, "# Summary")))
+        val moved = listOf(home, summary).map { ActionStep(ActionKind.MOVE, listOf(it), target = archive) }
+        val renamed = ActionStep(ActionKind.RENAME, listOf(archive.child(home.name)), title = "Start")
+        val composed = listOf(written) + moved + renamed
+
+        val orphans = listOf("Archive/Start.md", "Archive/Summary.md", "Archive/Other.md").map {
+            val tagged = ActionStep(ActionKind.ADD_TAG, listOf(RelativePath(it)))
+            OrphanSteps.isOrphan(tagged, listOf(entry(home.value)), composed)
+        }
+
+        assertEquals(listOf(false, false, true), orphans)
+    }
+
+    @Test
     fun `a link to a note no one has nor writes is an orphan, one to a chart is not known to be`() {
         val vault = listOf(entry(home.value))
         val made = ActionStep(ActionKind.CREATE_NOTE, title = "Summary")

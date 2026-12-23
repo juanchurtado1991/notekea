@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
@@ -13,11 +14,10 @@ internal object OrphanSteps {
         notes: Collection<NoteEntry>,
         composed: List<ActionStep>
     ): Boolean {
-        val made = composed.flatMap { it.made }
-
         // A chart is among no notes: whether the vault holds it is not known here.
         return step.needed.filterNot { it.isChart }.any { path ->
-            notes.none { it.file.path == path } && path !in made
+            val isMade = PlanPaths.originOf(path, composed).maker != null
+            !isMade && PlanPaths.noteAt(path, composed, notes) == null
         }
     }
 }
