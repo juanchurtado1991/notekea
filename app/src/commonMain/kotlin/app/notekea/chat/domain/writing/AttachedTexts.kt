@@ -6,7 +6,9 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
-import app.notekea.core.notes.domain.links.percentDecoded
+import app.notekea.core.notes.domain.links.LinkKind
+import app.notekea.core.notes.domain.links.LinkResolver
+import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -25,27 +27,24 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
 
         // What it attaches is looked for in all of it: a document pasted above a clipped page's text is attached too.
         val targets = targetsIn(whole)
+        val found = targets.associateWith(documentsOf(notes, note.file.path))
 
-        val documents = targets
-            .mapNotNull { target ->
-                notes.firstOrNull {
-                    it.file.path != note.file.path && isNamed(it, target)
-                }
-            }.distinct()
+        val documents = found
+            .values
+            .filterNotNull()
+            .filter { it.file.path != note.file.path }
+            .distinct()
 
         val read = documents.map {
             it.file.path.name to noteTextCache.bodyOf(vaultPath, it).orEmpty()
         }
 
-        val known = documents.mapTo(HashSet()) { nameKeyOf(it.file.path.name) }
-
         // A document attached that is not in the vault, or one with no text in it. A link to a note whose name has
         // a dot ("Dr. Who") and a picture are no documents, and are not said to be unread ones.
         val unread = targets
-            .map { it.substringAfterLast('/') }
-            .filter {
-                DocumentFormat.of(RelativePath(it)) != null && nameKeyOf(it) !in known
-            } +
+            .filter { found[it] == null }
+            .map { it.target.substringAfterLast('/') }
+            .filter { DocumentFormat.of(RelativePath(it)) != null } +
             read.filter { it.second.isBlank() }.map { it.first }
 
         val attached = read.filter { it.second.isNotBlank() }
@@ -68,30 +67,42 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     }
 
     // The files a note embeds or links, as written: `![[a.pdf]]`, `[[Folder/a.pdf|the contract]]`, `[x](a%20b.pdf)`.
-    private fun targetsIn(body: String): List<String> {
-        val wiki = MarkdownPatterns.notesLinkedIn(body)
-
-        val inline = MarkdownPatterns.destinationsIn(text = body).map(::percentDecoded)
+    private fun targetsIn(body: String): List<NoteLink> {
+        val wiki = MarkdownPatterns.notesLinkedIn(body).map { linkOf(it, LinkKind.WIKI) }
+        val inline = MarkdownPatterns.destinationsIn(text = body).map { linkOf(it, LinkKind.MARKDOWN_ENCODED) }
 
         return (wiki + inline)
-            .map { it.trim() }
-            .filter { target ->
-                val extension = RelativePath.extensionOf(target)
+            .filter { link ->
+                val extension = RelativePath.extensionOf(link.target)
 
                 extension.isNotEmpty() &&
                     extension.length <= MAX_EXTENSION &&
                     !extension.equals(MARKDOWN, true) &&
-                    !target.contains("://")
+                    !link.target.contains("://")
             }.distinct()
             .toList()
     }
 
-    private fun isNamed(note: NoteEntry, target: String): Boolean {
-        val path = note.file.path
-        if (DocumentFormat.of(path = path) == null) return false
+    private fun linkOf(written: String, kind: LinkKind): NoteLink {
+        val target = written.trim()
+        return NoteLink(0, target.length, target, kind)
+    }
 
-        return nameKeyOf(path.value) == nameKeyOf(target) ||
-            nameKeyOf(path.name) == nameKeyOf(target.substringAfterLast('/'))
+    /**
+     * The document a link of [source] leads to, as the app resolves it. A bare name several share is the one beside
+     * [source], or none: which of them is not guessed.
+     */
+    private fun documentsOf(notes: Collection<NoteEntry>, source: RelativePath): (NoteLink) -> NoteEntry? {
+        val byPath = notes.filter { DocumentFormat.of(it.file.path) != null }.associateBy { it.file.path }
+        val resolver = LinkResolver.of(byPath.keys)
+
+        return { link ->
+            val path = resolver.resolve(link, source)?.target ?: byPath.keys.singleOrNull {
+                it.parent == source.parent && nameKeyOf(it.name) == nameKeyOf(link.target)
+            }
+
+            path?.let { byPath[it] }
+        }
     }
 
     private companion object {
