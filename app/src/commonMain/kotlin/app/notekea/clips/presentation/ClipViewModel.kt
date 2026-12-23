@@ -212,7 +212,7 @@ class ClipViewModel(
     // tried again the next time it is looked at.
     private suspend fun finished(done: UpdateStep.Done, target: RelativePath) {
         val read = done.updated.size + done.added.size + done.unchanged
-        val isEverySource = target == WebSourcesFolder.PATH
+        val isEverySource = WebSourcesFolder.isItself(target)
         if (isEverySource && (read > 0 || done.failed == 0)) automatic.done(vaultPath)
         reduceUpdate { it.copy(hasFailed = read == 0 && done.failed > 0) }
         showLastUpdate()
