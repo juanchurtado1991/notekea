@@ -237,7 +237,13 @@ class TurnVerifierTest {
         )
 
         val task = TurnTask("change Laura's phone to 600 123 987").answered("Which one?", "the one at home", phones)
-        val end = runTurn(task, VAULT, notes + entry(lauras[0].value), ActionContext("2026-11-14"), null).toList().last()
+        val end = runTurn(
+            task,
+            VAULT,
+            notes + entry(lauras[0].value),
+            ActionContext("2026-11-14"),
+            null
+        ).toList().last()
 
         assertEquals(true, end is AgentStep.Proposed)
     }
