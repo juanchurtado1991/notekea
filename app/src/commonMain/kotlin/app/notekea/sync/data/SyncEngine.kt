@@ -134,11 +134,10 @@ class SyncEngine(
                 // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
                 if (isInterrupted()) return@withLock Outcome.Failure(SyncError.Interrupted)
 
+                val earlier = tokens.read(remote.url)
                 remote.secret?.let { tokens.save(remote.url, it) }
 
-                val saved = tokens.read(remote.url)
-
-                val connected = repository.connect(vaultPath, remote.url, saved)
+                val connected = repository.connect(vaultPath, remote.url, remote.secret ?: earlier)
                 readLeftOut()
 
                 when (connected) {
@@ -150,9 +149,9 @@ class SyncEngine(
 
                     is Outcome.Failure -> {
                         // A token just typed that the remote refused is not kept: left there it would be sent again
-                        // when the field was later left empty, for a repository that needs none.
+                        // when the field was later left empty. The one saved before, which may be good, comes back.
                         val isRefused = remote.secret != null && connected.error == SyncError.AuthFailed
-                        if (isRefused) tokens.delete(remote.url)
+                        if (isRefused) putBack(remote.url, earlier.takeIf { it != remote.secret })
                         mutableStatus.value = statusOf(connected.error)
                         Outcome.Failure(connected.error)
                     }
@@ -163,6 +162,10 @@ class SyncEngine(
         }.also {
             if (it is Outcome.Success) restartIfOpen()
         }
+
+    private suspend fun putBack(url: String, token: String?) {
+        if (token == null) tokens.delete(url) else tokens.save(url, token)
+    }
 
     override suspend fun disconnect() {
         // Not [stop]: the vault is still open, and connecting it again starts its sync.
