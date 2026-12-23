@@ -142,8 +142,8 @@ Half of this is in the app already, and is extended, not duplicated:
     cites a note with `[[…]]`; any other source is a note of the vault. An address the turn did not read is refused,
     and the model is told to fetch it first: nothing is written from an address alone. A clip only proposes a note,
     so it is no source. The rule lives where the sources are resolved (`VaultNames`). A page may also be named by
-    its title, a part of its address or its result's heading. A note that names no page is written from the pages the
-    request writes and the turn read too (`GroundedSteps`).
+    its title, a part of its address or its result's heading. When no step of the proposal names a page, its notes are
+    written from the pages the newest message writes and the turn read too (`GroundedSteps`).
 - **Pages read, in smaller pieces (2026-12-03):** the pages a turn reads go into a temporary index, kept only
   while the request runs. A fetch gives the page's start and, past it, the index's closest passages of every page
   the turn may read. The loop reads the first page the turn may read itself, before the model's next call; up to three more
