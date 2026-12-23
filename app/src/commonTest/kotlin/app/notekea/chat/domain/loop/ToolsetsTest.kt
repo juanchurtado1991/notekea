@@ -123,8 +123,8 @@ class ToolsetsTest {
         )
     }
 
-    // Held-out 12, batch 20f: "ok save that" under the overview was written again from Home, and cut off halfway. A file
-    // attached is written from, its text no note to keep as it is.
+    // Held-out 12, batch 20f: "ok save that" under the overview was written again from Home, and cut off halfway. A
+    // file attached is written from, its text no note to keep as it is.
     @Test
     fun `an answer to keep is offered create_note and never write_note, a file attached both`() {
         val tasks = listOf(
