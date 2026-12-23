@@ -21,6 +21,7 @@ import org.apache.lucene.document.StoredField
 import org.apache.lucene.document.StringField
 import org.apache.lucene.document.TextField
 import org.apache.lucene.index.DirectoryReader
+import org.apache.lucene.index.IndexFileNames
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
 import org.apache.lucene.index.Term
@@ -32,6 +33,7 @@ import org.apache.lucene.search.KnnFloatVectorQuery
 import org.apache.lucene.search.Query
 import org.apache.lucene.search.TermInSetQuery
 import org.apache.lucene.search.TermQuery
+import org.apache.lucene.store.Directory
 import org.apache.lucene.store.FSDirectory
 import org.apache.lucene.store.LockObtainFailedException
 import org.apache.lucene.util.BytesRef
@@ -72,9 +74,17 @@ class LuceneVectorIndex(
         it.deleteDocuments(Term(NOTE, note.value))
     }
 
-    override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = write(
-        vaultPath
-    ) { it.deleteAll() }
+    // The files go without being read, so an index that cannot be opened (damaged, or of an old version) is made
+    // again. The one that lists the others goes first: with it gone there is no index, whatever is left.
+    override suspend fun clear(vaultPath: String): Outcome<Unit, IndexError> = onDisk(vaultPath) { directory ->
+        directory.obtainLock(IndexWriter.WRITE_LOCK_NAME).use {
+            directory
+                .listAll()
+                .filter { it != IndexWriter.WRITE_LOCK_NAME }
+                .sortedByDescending { it.startsWith(IndexFileNames.SEGMENTS) }
+                .forEach { directory.deleteFile(it) }
+        }
+    }
 
     override suspend fun nearest(
         vaultPath: String,
@@ -232,17 +242,23 @@ class LuceneVectorIndex(
     private suspend fun write(
         vaultPath: String,
         change: (IndexWriter) -> Unit
+    ): Outcome<Unit, IndexError> = onDisk(vaultPath) { directory ->
+        IndexWriter(directory, IndexWriterConfig(analyzer)).use { writer ->
+            change(writer)
+            writer.commit()
+        }
+    }
+
+    /** Runs [change] on the vault's index folder, made when missing, one change at a time. */
+    private suspend fun onDisk(
+        vaultPath: String,
+        change: (Directory) -> Unit
     ): Outcome<Unit, IndexError> = withContext(dispatchers.io) {
         mutex.withLock {
             guarded<Unit> {
                 val folder = Files.createDirectories(folderOf(vaultPath))
 
-                FSDirectory.open(folder).use { directory ->
-                    IndexWriter(directory, IndexWriterConfig(analyzer)).use { writer ->
-                        change(writer)
-                        writer.commit()
-                    }
-                }
+                FSDirectory.open(folder).use(change)
             }
         }
     }
