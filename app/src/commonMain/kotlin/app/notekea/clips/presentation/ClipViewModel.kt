@@ -12,19 +12,22 @@ import app.notekea.clips.domain.UpdateStep
 import app.notekea.clips.domain.UpdateWebSourcesUseCase
 import app.notekea.clips.domain.WebClip
 import app.notekea.clips.domain.WebClipWriter
+import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.presentation.BaseViewModel
-import kotlinx.coroutines.Job
 import kotlin.time.Clock
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 
 /**
  * "Clip web page…" for the vault at [vaultPath]: the page is downloaded first; when it links pages under its own path
  * the dialog asks whether to clip them too ([ClipSectionUseCase]). Notes go to `Web sources/` under unused names, then
- * open; a failure writes nothing.
+ * open; a failure writes nothing. Pages can weigh megabytes: they are read on [AppDispatchers.default].
  */
 class ClipViewModel(
     private val vaultPath: String,
@@ -36,7 +39,8 @@ class ClipViewModel(
     private val webClipWriter: WebClipWriter,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
-    private val automatic: AutomaticWebUpdate
+    private val automatic: AutomaticWebUpdate,
+    private val dispatchers: AppDispatchers
 ) : BaseViewModel<ClipState, ClipIntent, ClipEffect>(ClipState()) {
     private var clipping: Job? = null
 
@@ -130,7 +134,7 @@ class ClipViewModel(
         clipping = launchGuarded(::logError) {
             reduceDialog { it.copy(step = ClipStep.Fetching, error = null, hasWriteFailed = false) }
 
-            when (val found = findSection(url)) {
+            when (val found = withContext(dispatchers.default) { findSection(url) }) {
                 is Outcome.Failure -> {
                     reduceDialog { it.copy(step = null, error = found.error) }
                 }
@@ -153,7 +157,7 @@ class ClipViewModel(
         reduceDialog { it.copy(section = null) }
 
         clipping = launchGuarded(::logError) {
-            clipWebPage(url = url).collect { step ->
+            clipWebPage(url = url).flowOn(dispatchers.default).collect { step ->
                 reduceDialog {
                     it.copy(
                         step = step,
@@ -171,7 +175,7 @@ class ClipViewModel(
         clipping = launchGuarded(::logError) {
             reduceDialog { it.copy(step = ClipStep.Fetching, section = null) }
 
-            val found = findSection(url, levels)
+            val found = withContext(dispatchers.default) { findSection(url, levels) }
 
             reduceDialog { it.copy(step = null) }
 
@@ -198,7 +202,7 @@ class ClipViewModel(
                 target = path,
                 today = CalendarDate.today(localCalendar, clock).iso,
                 onRewritten = { emit(ClipEffect.Rewritten(it)) }
-            ).collect { step ->
+            ).flowOn(dispatchers.default).collect { step ->
                 reduceUpdate { it.copy(step = step) }
                 if (step is UpdateStep.Done) finished(step, path)
             }
@@ -228,7 +232,7 @@ class ClipViewModel(
     // dismissed left its depth to the next ordinary one.
     private fun clipWhole(links: SectionLinks, levels: Int = 1) {
         clipping = launchGuarded(::logError) {
-            clipSection(url = url, links = links).collect { step ->
+            clipSection(url = url, links = links).flowOn(dispatchers.default).collect { step ->
                 when (step) {
                     is SectionStep.Clipping -> {
                         reduceDialog { it.copy(progress = step, section = null) }
