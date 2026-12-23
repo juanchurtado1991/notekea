@@ -141,8 +141,8 @@ class TaskFramerTest {
         val none = named("the appointment")
 
         assertEquals(
-            listOf(dentist.entries, dentist.entries[1], false, dentist.path),
-            listOf(two?.openEntries, single?.entry, none?.isOpen, none?.meant)
+            listOf(dentist.entries, dentist.entries[1], dentist.entries, dentist.path),
+            listOf(two?.openEntries, single?.entry, none?.openEntries, none?.meant)
         )
 
         assertEquals(
