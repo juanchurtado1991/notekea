@@ -66,6 +66,9 @@ internal class StepLoop(
             val next = if (number + 1 >= RunTurnUseCase.MAX_STEPS) state.tools.ending() else state.tools
             val held = rules.heldOf(call, state, tool, next)
 
+            val unplaced = if (held == null) turnEnd.countryAskedOf(call, state) else null
+            if (unplaced != null) return cardOr(unplaced, state)
+
             when {
                 held != null -> {
                     read(number, held.reads, state)

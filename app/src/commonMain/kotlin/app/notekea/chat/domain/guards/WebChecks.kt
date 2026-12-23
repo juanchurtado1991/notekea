@@ -3,11 +3,9 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
@@ -64,18 +62,6 @@ internal object WebChecks {
 
         return "(Not searched: the task means the person's own note, $notes, not a page of the web. Read it and " +
             "answer from it; when two notes share its name, ask which.)"
-    }
-
-    // Held once: with no country in the request or the memory, "buy soil moisture sensor" brings shops in the
-    // United States to a person living in Costa Rica; where they live is asked first.
-    suspend fun countryUnknown(call: ToolCall, state: TurnState): String? {
-        val query = call.text(WebSearchTool.QUERY)
-        val isKnown = state.turn.country != null || Countries.codeIn(text = query) != null
-        val isHeld = !isKnown && WebSearchTool.isBuying(query, state.turn)
-        if (!isHeld) return null
-
-        return "(Not searched yet: where the person lives is not known, and shops depend on it. Ask them " +
-            "which country with ${AskUserTool.NAME}, or search once more to look anywhere.)"
     }
 
     /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */

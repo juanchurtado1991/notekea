@@ -13,4 +13,8 @@ class FakeReplyLines : ReplyLines {
     override suspend fun personWithheld(language: ReplyLanguage): String = "Withheld (${language.tag})"
 
     override suspend fun whichOne(language: ReplyLanguage): String = "Which one? (${language.tag})"
+
+    override suspend fun whichCountry(language: ReplyLanguage): String = "Which country? (${language.tag})"
+
+    override suspend fun anywhere(language: ReplyLanguage): String = "Anywhere (${language.tag})"
 }
