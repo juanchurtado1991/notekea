@@ -1,6 +1,7 @@
 package app.notekea.editor.data
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.notes.data.writeWhole
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.editor.domain.YouTubeDetails
 import co.touchlab.kermit.Logger
@@ -16,9 +17,10 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.Path
+import okio.Buffer
+import okio.FileSystem
+import okio.IOException
+import okio.Path
 
 /**
  * [YouTubeDetails] from YouTube's oEmbed (its title and picture address) and the picture itself, at YouTube's own
@@ -26,6 +28,7 @@ import java.nio.file.Path
  */
 class KtorYouTubeDetails(
     private val client: HttpClient,
+    private val fileSystem: FileSystem,
     private val folder: Path,
     private val dispatchers: AppDispatchers
 ) : YouTubeDetails {
@@ -59,7 +62,7 @@ class KtorYouTubeDetails(
         val file = fileOf(id) ?: return@withContext null
 
         try {
-            if (Files.isRegularFile(file)) Files.readAllBytes(file) else null
+            if (fileSystem.exists(file)) fileSystem.read(file) { readByteArray() } else null
         } catch (_: IOException) {
             null
         }
@@ -71,14 +74,14 @@ class KtorYouTubeDetails(
         if (!response.status.isSuccess()) return
         val bytes = response.bodyAsBytes()
         if (bytes.size > MAX_PICTURE_BYTES) return
-        Files.createDirectories(folder)
-        Files.write(file, bytes)
+        fileSystem.createDirectories(folder)
+        fileSystem.writeWhole(file, Buffer().write(bytes))
     }
 
     // The id is YouTube's eleven letters, digits, "-" and "_", so it never names a file outside the folder.
     private fun fileOf(id: String): Path? = id
         .takeIf { ID.matches(it) }
-        ?.let { folder.resolve("$it$PICTURE_EXTENSION") }
+        ?.let { folder / "$it$PICTURE_EXTENSION" }
 
     private fun isYouTubePicture(url: String): Boolean = PICTURE_HOST.containsMatchIn(url)
 

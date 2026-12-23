@@ -89,7 +89,8 @@ val jvmEditorModule = module {
     single<YouTubeDetails> {
         KtorYouTubeDetails(
             client = get(qualifier = named<KtorYouTubeDetails>()),
-            folder = Path.of(get<PlatformConventions>().appDataDirectory, YOUTUBE_FOLDER),
+            fileSystem = FileSystem.SYSTEM,
+            folder = get<PlatformConventions>().appDataDirectory.toPath() / YOUTUBE_FOLDER,
             dispatchers = get()
         )
     }
