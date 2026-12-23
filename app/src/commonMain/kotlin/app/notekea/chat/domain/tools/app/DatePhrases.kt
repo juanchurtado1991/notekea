@@ -50,7 +50,7 @@ internal object DatePhrases {
     // today, and "esta mañana" too.
     private val FIXED = listOf(
         "day after tomorrow|pasado manana" to 2L,
-        "tomorrow|(?<!\\b(?:la|una|cada|media|esta|misma) )manana" to 1L,
+        "tomorrow|(?<!\\b(?:la|una|media|esta|misma) )manana" to 1L,
         "yesterday|ayer" to -1L,
         "today|hoy|tonight|this (?:morning|afternoon|evening)|esta (?:misma )?(?:manana|tarde|noche)" to 0L,
         "next week|proxima semana|semana que viene" to WEEK
