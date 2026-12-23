@@ -14,9 +14,8 @@ import app.notekea.core.notes.domain.nameKeyOf
 internal object UnreadChoice {
     /** What the model is told when [call] asks the person to choose among notes [state] has not read, else null. */
     fun of(call: ToolCall, state: TurnState): String? {
-        // Notes the frame says the task cannot tell apart are not told apart by reading them; nor are any when the
-        // task says nothing that tells its thing apart: read, "my kid's note" is still a guess between two
-        // children.
+        // Entries left open are for the person to choose; nor are notes told apart by reading them when the task says
+        // nothing that tells its thing apart: read, "my kid's note" is still a guess between two children.
         val frame = state.frame
         val isChoice = call.name == AskUserTool.NAME && frame?.isOpen != true
         if (!isChoice) return null

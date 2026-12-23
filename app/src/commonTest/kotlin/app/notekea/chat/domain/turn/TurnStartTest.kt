@@ -168,6 +168,7 @@ class TurnStartTest {
                     emptyList(),
                     ModelWordsReader(engine, GhostModelJson()),
                     null,
+                    null,
                     null
                 )
             }

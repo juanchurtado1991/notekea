@@ -3,7 +3,7 @@ package app.notekea.chat.domain.frame
 /**
  * The set of shown notes a task's words fit alike: those whose names, not folders, write every word of the task any
  * shown name writes (two Budget 2026, two Lauras). Found by the vault's own names, never a list of words; a set the
- * names tell apart is settled by them ([settledOf]), the model is asked of the rest.
+ * names tell apart is settled by them ([settledOf]), and the person chooses among the rest.
  */
 internal object FrameGroups {
     /**
@@ -43,7 +43,7 @@ internal object FrameGroups {
     /**
      * The one note of [group] whose name has a word the others' names do not and the task writes ("Laura Castro's
      * email", "the work budget" for Work/Budget 2026), else the one whose whole name the task writes ("Declan Moran"
-     * beside "Transcript - Declan Moran"); null when the names leave it to what the notes say.
+     * beside "Transcript - Declan Moran"); null when the names tell none apart.
      */
     fun settledOf(
         task: String,
@@ -81,87 +81,6 @@ internal object FrameGroups {
     }
 
     /**
-     * The one note of [group] that writes every word of a full name [task] writes ("Isabella Cruz … the gradebook"),
-     * when no other does. Two words with capitals, not one: "the March trip" is no full name.
-     */
-    fun fullNamedOf(
-        task: String,
-        group: List<FrameCandidates.Candidate>
-    ): FrameCandidates.Candidate? = FrameWords
-        .fullNamesOf(text = task)
-        .firstNotNullOfOrNull { name ->
-            group
-                .filter { candidate ->
-                    name.all { writes(candidate, it) }
-                }.singleOrNull()
-        }
-
-    /**
-     * Whether a word of [task] none of [group] writes is written by another of [candidates]: the set its name makes is
-     * not what the task is about: "diésel en octubre" makes no set of Entregas/Octubre and Pagos/Octubre, as the
-     * fuel log writes diésel.
-     */
-    fun isElsewhere(
-        task: String,
-        group: List<FrameCandidates.Candidate>,
-        candidates: List<FrameCandidates.Candidate>
-    ): Boolean {
-        val others = candidates.filter {
-            it !in group
-        }
-
-        // A word a note's name writes is no such word: "note" in "Chris's note" is one of Meeting Notes, and
-        // would drop the set of the two Chris.
-        val named = candidates.flatMap { titleOf(it) }
-
-        return FrameWords.of(text = task).any { word ->
-            val isInGroup = group.any { writes(it, word) }
-
-            val isName = FrameWords.holds(named, word)
-
-            !isInGroup &&
-                !isName &&
-                others.any {
-                    writes(it, word)
-                }
-        }
-    }
-
-    // Whether [candidate] writes [word], in its text or its path.
-    private fun writes(
-        candidate: FrameCandidates.Candidate,
-        word: String
-    ): Boolean = FrameWords.holds(wordsOf(candidate), word)
-
-    /**
-     * The notes of [group] that write a word of [task] no other note of the group writes:
-     * "Tomás from the chess club" for the Tomás whose note says chess. One is the note meant, none says
-     * nothing tells them apart, several leave it to the model.
-     */
-    fun toldOf(
-        task: String,
-        which: String,
-        group: List<FrameCandidates.Candidate>
-    ): List<FrameCandidates.Candidate> {
-        // What the task quotes is what it writes, not what it is about: "add 'get a first-aid certificate' to my
-        // 2027 goals" is not told apart by the Goals 2027 that writes certificate.
-        val unquoted = task.replace(QUOTED, " ")
-
-        // A word of three letters [which] writes, what the task says tells it apart, does too: "the jonas with the
-        // koi". Not every word of the task: "del" tells no Presupuesto from another in "sube el arriendo del
-        // presupuesto".
-        val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(which)
-
-        return group.filter { candidate ->
-            val others = group
-                .filter { it != candidate }
-                .flatMap { wordsOf(it) }
-
-            words.any { writes(candidate, it) && !FrameWords.holds(others, it) }
-        }
-    }
-
-    /**
      * The notes of [group] another of it is a rival of: two things of one kind, which a vault keeps in one folder or
      * gives one name; its root is no folder. A meeting with Marco and the person Marco are no rivals.
      */
@@ -191,9 +110,6 @@ internal object FrameGroups {
         word: String
     ): Boolean = FrameWords.holds(nameOf(candidate), word)
 
-    // Every word a note writes, with those of its path.
-    private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> = candidate.words + titleOf(candidate)
-
     // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of
     // every note in Books.
     private fun nameOf(candidate: FrameCandidates.Candidate): Set<String> {
@@ -213,7 +129,4 @@ internal object FrameGroups {
     }
 
     private const val MOST = 6
-
-    // A quote opens where no letter is before it, so "Laura's" opens none.
-    private val QUOTED = Regex("(?<!\\p{L})'[^']*'(?!\\p{L})|\"[^\"]*\"|‘[^’]*’|“[^”]*”|«[^»]*»")
 }
