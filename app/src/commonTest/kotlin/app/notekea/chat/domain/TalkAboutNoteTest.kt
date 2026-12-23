@@ -1,13 +1,16 @@
 package app.notekea.chat.domain
 
+import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.replies.ConverseUseCase
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.WebSourcesFolder
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -37,6 +40,43 @@ class TalkAboutNoteTest {
             listOf(AREPAS),
             talk.answer.sources.map { it.note }
         )
+    }
+
+    @Test
+    fun `the source is where the note itself writes the text read, also in a clipped page`() = runTest {
+        val clipped = "---\nurl: https://example.org\n---\n\n# Arepas\n\nMy notes on it.\n\n" +
+            "${WebSourcesFolder.ORIGINAL_HEADING}\n\nMix corn flour with warm water."
+
+        val source = sourceOf(clipped)
+        val body = cache.bodyOf(VAULT, entry(AREPAS.value)).orEmpty()
+
+        assertEquals(
+            listOf(source.text, "${WebSourcesFolder.ORIGINAL_HEADING}\n\nMix corn flour with warm water."),
+            listOf(body.substring(source.range), source.text)
+        )
+    }
+
+    @Test
+    fun `text read from a document the note attaches is at no place of the note`() = runTest {
+        val menu = RelativePath("Recipes/Menu.pdf")
+        store.texts[menu] = "Arepas on Monday."
+
+        assertEquals(IntRange.EMPTY, sourceOf("![[Menu.pdf]]", listOf(entry(menu.value))).range)
+    }
+
+    private suspend fun sourceOf(text: String, others: List<NoteEntry> = emptyList()): AnswerSource {
+        store.texts[AREPAS] = text
+        val note = entry(AREPAS.value)
+
+        val talk = ConverseUseCase(llmEngine = engine, noteTextCache = cache)(
+            message = "what do you think of it?",
+            history = emptyList(),
+            vaultPath = VAULT,
+            note = note,
+            notes = others + note
+        ).toList().last() as AnswerStep.Done
+
+        return talk.answer.sources.single()
     }
 
     private companion object {
