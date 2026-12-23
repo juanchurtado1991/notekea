@@ -8,8 +8,9 @@ import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
- * A clip as the note it becomes: `Web sources/<title>.md`, with the properties `source` and `clipped`, the notes, the
- * page's YouTube videos under `## Videos`, and the article under `## Original text`, kept if the page goes away.
+ * A clip as the note it becomes: `Web sources/<title>.md`, with the properties `source`, `article-hash` and `clipped`,
+ * the notes, the page's YouTube videos under `## Videos`, and the article under `## Original text`, kept if the page
+ * goes away.
  */
 object WebClipNote {
     val FOLDER = WebSourcesFolder.PATH
@@ -38,6 +39,13 @@ object WebClipNote {
         today: String,
         before: String = "",
         levels: Int = 1
+    ): String = WebSourceNote.marked(written(clip, today, before, levels))
+
+    private fun written(
+        clip: WebClip,
+        today: String,
+        before: String,
+        levels: Int
     ): String = buildString {
         append(FrontmatterBlocks.DELIMITER).append('\n')
         append("source: \"").append(clip.url.replace("\"", "%22")).append("\"\n")
