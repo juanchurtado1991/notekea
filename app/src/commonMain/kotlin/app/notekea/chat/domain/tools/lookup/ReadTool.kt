@@ -49,7 +49,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         // The open tab is no note when it is a folder or a view: it reads as a name nothing matches.
         val (note, shown, read) = opener.open(name, context)
-            ?: return missingOf(name, context)
+            ?: return ToolResult("read \"$name\": ${context.unseenOf(name)}")
 
         val unread = unreadOf(read)
 
@@ -155,16 +155,8 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         )
     }
 
-    // Asked of a note or a folder, a note elsewhere is not read, and the model is told why.
-    private fun missingOf(name: String, context: ToolContext): ToolResult {
-        val isElsewhere = context.noteNamed(name = name) != null
-        val why = if (isElsewhere) OUTSIDE else "no note of that name."
-        return ToolResult("read \"$name\": $why")
-    }
-
     companion object {
         const val NAME = "read"
-        private const val OUTSIDE = "not in the note or the folder this question is asked of; answer from those only."
         const val NOTE = "note"
         const val SECTION = "section"
         private const val SECTION_CHARS = 6_000

@@ -54,6 +54,19 @@ class TaskFrameTest {
     }
 
     @Test
+    fun `the namesakes are those of a note settled, none of a guess, of several or of an open one`() {
+        val settled = frame(FrameCount.ONE, FrameTarget(home))
+        val guessed = frame(FrameCount.ONE, FrameTarget(home, isGuessed = true))
+        val several = frame(FrameCount.SEVERAL, FrameTarget(home), FrameTarget(dentist))
+        val open = frame(FrameCount.ONE, FrameTarget(home), FrameTarget(dentist))
+
+        assertEquals(
+            listOf(setOf(work), emptySet(), emptySet(), emptySet()),
+            listOf(settled, guessed, several, open).map { it.namesakes }
+        )
+    }
+
+    @Test
     fun `several meant is never open, and the other notes shown are the ones not meant`() {
         val both = frame(FrameCount.SEVERAL, FrameTarget(home), FrameTarget(work))
         val one = frame(FrameCount.ONE, FrameTarget(work))
