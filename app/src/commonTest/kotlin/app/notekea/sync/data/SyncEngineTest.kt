@@ -150,6 +150,25 @@ class SyncEngineTest {
     }
 
     @Test
+    fun `with auto-sync off, opening the vault or changing its settings only reads where it stands`() = runTest {
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repository.pending = 2
+        val engine = engine()
+
+        engine.start()
+        settle()
+        val opened = engine.status.value
+        engine.change(SyncSettings(URL, false, intervalMinutes = 1))
+        advanceTimeBy(3.minutes)
+        settle()
+
+        assertEquals(
+            listOf<Any?>(SyncStatus.Pending(changes = 2), SyncStatus.Pending(changes = 2), emptyList<String>()),
+            listOf(opened, engine.status.value, repository.calls)
+        )
+    }
+
+    @Test
     fun `offline is shown and tried again on the next interval, a refused token is shown`() = runTest {
         settings.settings[VAULT] = SyncSettings(URL, intervalMinutes = 1)
 
