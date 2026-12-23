@@ -6,7 +6,8 @@ import kotlin.math.round
 /**
  * The sums an answer writes out, done again: a small model adds badly even when it shows the numbers. "a + b = r" and
  * "r (a + b)" get the right r, a right one left as written ("4,500 + 300 = 4,800"); a sum that ends a longer
- * expression ("2 × 3 + 4 = 10") is left as it is, and so is a range ("3-5"), a minus written without spaces.
+ * expression ("2 × 3 + 4 = 10") is left as it is, and so is a range ("3-5"), a minus written without spaces, and a sum
+ * that may be of a quantity of two parts ("2 h 15 + 45 = 3 h"): in doubt it stays as written.
  */
 internal object SumsChecked {
     // "4500", "4,500", "1.250.000", "0.25": digits with marks between them, read by [valueOf].
@@ -22,12 +23,18 @@ internal object SumsChecked {
 
     // What a sum written at the end of a longer expression comes after: an operator ("2 × 3 + 4", "3-5 + 2").
     private val BEFORE = Regex("(?:[×*/÷·^+\\-–]|(?<!\\p{L})[xX])\\s*$")
-    private const val LOOK_BACK = 8
+    private const val LOOK_BACK = 40
 
-    // Between the hours and the minutes of a time or a length ("9:30", "2 h 15"), of which the sum reads one alone.
-    private const val HOURS = "(?::|[ \\t]?(?:h|hr|hrs)[ \\t]?)"
-    private val PART_BEFORE = Regex("\\d$HOURS$")
-    private val PART_AFTER = Regex("^$HOURS\\d{1,2}(?![\\d.,]*\\d)")
+    // A time ("9:30"), of which the sum reads one part alone.
+    private val TIME_BEFORE = Regex("\\d:$")
+    private val TIME_AFTER = Regex("^:\\d{1,2}(?![\\d.,]*\\d)")
+
+    // A number and its unit just before a sum ("2 horas 15 + 45", "2 hours and 15 + 45"), and the unit of its result
+    // with the number that goes on after it ("= 3 horas", "= 1 h 15").
+    private const val GAP = "[^\\S\\n]"
+    private val COUNT_BEFORE = Regex("(?<![\\d.,])($NUMBER)$GAP?(\\p{L}+)\\.?$GAP?(?:\\p{L}+$GAP)?$")
+    private val UNIT_AFTER = Regex("^$GAP?(\\p{L}+)\\.?(?:$GAP?(?:\\p{L}+$GAP)?($NUMBER))?")
+    private const val FEWEST_IN_UNIT = 2.0
 
     // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish; never after a 0.
     private val THOUSANDS = Regex("^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
@@ -40,14 +47,15 @@ internal object SumsChecked {
         val after = RESULT_AFTER.replace(text) { match ->
             val (terms, equals, result) = match.destructured
             val right = rightResult(terms, result)
-            val isPart = isPartOf(text, match.range)
+            val isPart = isPartOf(text, match.range) || isOfTwoParts(text, match.range, terms, result)
             if (isPart) match.value else "$terms$equals$right"
         }
 
         return RESULT_BEFORE.replace(after) { match ->
             val (result, open, terms, close) = match.destructured
             val right = rightResult(terms, result)
-            val isPart = isPartOf(after, match.range)
+            // "1 h 15 (45 + 30)": the result ends a quantity of two parts.
+            val isPart = isPartOf(after, match.range) || COUNT_BEFORE.containsMatchIn(beforeOf(after, match.range))
             if (isPart) match.value else "$right$open$terms$close"
         }
     }
@@ -55,30 +63,78 @@ internal object SumsChecked {
     // Whether the numbers at [at] of [text] end an expression written before them, or its first or last is part of a
     // figure that goes on: only a whole sum is done again.
     private fun isPartOf(text: String, at: IntRange): Boolean {
-        val start = (at.first - LOOK_BACK).coerceAtLeast(0)
-        val before = text.substring(start, at.first)
+        val before = beforeOf(text, at)
 
         return BEFORE.containsMatchIn(before) ||
-            PART_BEFORE.containsMatchIn(before) ||
-            PART_AFTER.containsMatchIn(text.substring(at.last + 1))
+            TIME_BEFORE.containsMatchIn(before) ||
+            TIME_AFTER.containsMatchIn(afterOf(text, at))
     }
+
+    private fun beforeOf(text: String, at: IntRange): String =
+        text.substring((at.first - LOOK_BACK).coerceAtLeast(0), at.first)
+
+    private fun afterOf(text: String, at: IntRange): String =
+        text.substring(at.last + 1, (at.last + 1 + LOOK_BACK).coerceAtMost(text.length))
+
+    // Whether the sum may be of quantities of two units, in any language: the number before it and its result carry
+    // the same one ("2 horas 15 + 45 = 3 horas"), or it is right with some whole number of the small in the large
+    // ("45 + 30 = 1 h 15", "90 + 30 = 2 Stunden"). A figure of something else beside the sum fits neither.
+    private fun isOfTwoParts(
+        text: String,
+        at: IntRange,
+        terms: String,
+        written: String
+    ): Boolean {
+        val count = COUNT_BEFORE.find(beforeOf(text, at))?.groupValues
+        val unit = UNIT_AFTER.find(afterOf(text, at))?.groupValues
+        val isSameUnit = count != null && unit != null && isSameWord(count[2], unit[1])
+        val isBeside = count != null || unit != null
+
+        return isSameUnit || (isBeside && isRightInUnits(count?.get(1), terms, written, unit?.get(2)))
+    }
+
+    // One the start of the other, as a unit is of its plural: "hora" and "horas", "Stunde" and "Stunden".
+    private fun isSameWord(one: String, other: String): Boolean =
+        one.startsWith(other, true) || other.startsWith(one, true)
+
+    private fun isRightInUnits(
+        count: String?,
+        terms: String,
+        written: String,
+        rest: String?
+    ): Boolean {
+        val numbers = numbersOf(terms)
+        val decimalMarks = decimalMarksOf(numbers + written)
+        val total = totalOf(terms, decimalMarks) ?: return false
+        val result = valueOf(written, decimalMarks) ?: return false
+        val first = valueOf(numbers.first(), decimalMarks) ?: return false
+        val large = count?.let { valueOf(it, decimalMarks) } ?: 0.0
+        val small = rest?.let { valueOf(it, decimalMarks) } ?: 0.0
+
+        // How many of the small unit the large one holds, the result written in the large or in the small one.
+        val inLarge = (total - small) / (result - large)
+        val inSmall = (result - total) / large
+        val isLarge = isUnit(inLarge) && small < inLarge && (count == null || first < inLarge)
+        return isLarge || (isUnit(inSmall) && first < inSmall)
+    }
+
+    private fun isUnit(size: Double): Boolean = size >= FEWEST_IN_UNIT && isSame(size, round(x = size))
 
     // The result as it was written when it is right, or when a number cannot be read; else the sum done again.
     // Review 2026-12-11: "1.250 + 0.750 = 2" was read in thousands and became 2000. A mark a number of the sum can
     // only use as a decimal ("0.750") is one in the whole sum, and a sum right with its marks as decimals is right.
     private fun rightResult(terms: String, written: String): String {
-        val numbers = TERM
-            .findAll(input = terms)
-            .map {
-                it.groupValues[2]
-            }.toList() + written
-
-        val decimalMarks = decimalMarksOf(numbers)
+        val decimalMarks = decimalMarksOf(numbersOf(terms) + written)
         val total = totalOf(terms, decimalMarks) ?: return written
         val given = valueOf(written, decimalMarks) ?: return written
         val isRight = isSame(total, given) || isRightIn(terms, written, EVERY_MARK)
         return if (isRight) written else writtenOf(total)
     }
+
+    private fun numbersOf(terms: String): List<String> = TERM
+        .findAll(input = terms)
+        .map { it.groupValues[2] }
+        .toList()
 
     private fun isRightIn(terms: String, written: String, decimalMarks: Set<Char>): Boolean {
         val total = totalOf(terms, decimalMarks) ?: return false
