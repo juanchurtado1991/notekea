@@ -50,7 +50,8 @@ internal class TreeBookmarks(
     }
 
     /**
-     * Changes the bookmarks: shown at once, then made to the saved ones and saved; the list shown becomes the saved one when no other change waits.
+     * Changes the bookmarks: shown at once, then made to the saved ones and saved; the list shown becomes
+     * the saved one when no other change waits.
      */
     fun change(transform: (Bookmarks) -> Bookmarks) {
         host.reduce { it.copy(bookmarks = transform(it.bookmarks)) }

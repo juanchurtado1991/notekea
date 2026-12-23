@@ -38,8 +38,8 @@ internal object CitedOnce {
         return lines.joinToString(separator = "\n").trimEnd() + "\n\n[[$name]]"
     }
 
-    // [line] without a link to [name] at its end, or before its last mark, by [nameKeyOf], either with or without its folder;
-    // an embed (![[…]]) stays.
+    // [line] without a link to [name] at its end, or before its last mark, by [nameKeyOf], either with or without its
+    // folder; an embed (![[…]]) stays.
     private fun withoutTrailing(line: String, name: String): String {
         val link = MarkdownPatterns.WIKI_LINK.findAll(line).lastOrNull() ?: return line
         val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
