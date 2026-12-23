@@ -3,7 +3,7 @@ package app.notekea.chat.domain.prompt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** An answer links only where the turn has been, never to a made-up address. */
+/** An answer links only the addresses the turn has seen, never a made-up one. */
 class AnswerLinksTest {
     @Test
     fun `a link to a site the turn never saw is taken out, and a page read keeps its link`() {
@@ -41,18 +41,23 @@ class AnswerLinksTest {
         )
     }
 
-    // The code review of 2026-11-22: the site was cut only at `/`, so a page read at an address
-    // with a query and no path was a site of its own, and the links to it were taken out.
+    // An address a few letters off, on a site the turn read, was kept and led nowhere.
     @Test
-    fun `a link to a site the turn read stays, however that address ended or was written`() {
-        val answer = "It grows 2.3 million tonnes [FAO](https://www.fao.org/data)."
+    fun `a link to another page of a site the turn read goes, and a page read stays however its address ends`() {
+        val answer = "It grows 2.3 million tonnes [Quelle](https://www.fao.org/data)."
+
+        val known = listOf(
+            "fetch https://www.fao.org/data: 2.3 million tonnes",
+            "It grows 2.3 million tonnes, says https://www.fao.org/data/.",
+            "fetch https://www.fao.org/date: 2.3 million tonnes",
+            "fetch https://www.fao.org/data/2024: 2.3 million tonnes"
+        )
+
+        val without = "It grows 2.3 million tonnes."
 
         assertEquals(
-            answer,
-            AnswerLinks.kept(
-                answer,
-                "fetch https://FAO.org?lang=en: 2.3 million tonnes"
-            )
+            listOf(answer, answer, without, without),
+            known.map { AnswerLinks.kept(answer, it) }
         )
     }
 

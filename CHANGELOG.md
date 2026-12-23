@@ -148,8 +148,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   leads to its passage, and a list cut short says how many are left out.
 - In the chat, days are understood in any language, not only in English and Spanish, and the reply is in the language you
   write in, or the one you ask for, whichever it is.
-- In the chat, every link to a note or a web page is written by Notekea, never by the model, so none leads nowhere. A
-  note written from one source links it once, under its text.
+- In the chat, the model says which note or web page a line is from and Notekea writes its link, and an answer keeps no
+  link to an address the chat has not seen. A note written from one source links it once, under its text.
+- In the chat, a note is translated into any language, also one close to its own, such as Spanish into Portuguese.
+- In the chat, the link to a page goes before a task's date and a block's id, so both still work, and code in a note is
+  left as it is.
 - The sidebar and the open tabs follow the folders the chat moves, renames or deletes, and each note made from a template
   keeps its own.
 - A link that cannot be opened says so instead of closing the window. Web, mail and Obsidian links open at once, a link

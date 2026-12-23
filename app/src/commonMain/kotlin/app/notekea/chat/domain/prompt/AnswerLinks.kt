@@ -13,15 +13,12 @@ internal object AnswerLinks {
     val ADDRESS = Regex("https?://[^\\s)\\]>\"']+")
 
     /**
-     * [answer] without the links to a site [known] (the task and what the turn found) never names: its words stay
+     * [answer] without the links to an address [known] (the task and what the turn found) never writes: its words stay
      * when they write something the turn has seen ("Budget 2026", a note read), and go with it when they do not
      * ("site", "aquí") or are a tool's call written out ("read \"Rosa Quesada\"").
      */
     fun kept(answer: String, known: String): String {
-        val sites = ADDRESS
-            .findAll(input = known)
-            .map { WebHost.of(it.value) }
-            .toSet()
+        val addresses = addressesIn(known)
 
         // "[https://…]", an address in a link's brackets alone, is made the link it stands for, so it can be opened.
         val linked = BARE.replace(answer) { bare ->
@@ -34,7 +31,7 @@ internal object AnswerLinks {
         return LINK
             .replace(input = linked) { link ->
                 val words = link.groupValues[WORDS].trim()
-                val isKnown = WebHost.of(address = link.groupValues[WHERE]) in sites
+                val isKnown = addressesIn(link.groupValues[WHERE]).all { it in addresses }
 
                 val isUnseen = FrameWords.of(text = words).none {
                     it in seen
@@ -52,6 +49,12 @@ internal object AnswerLinks {
             .replace(DROPPED, "")
             .trim()
     }
+
+    // Without the stop of the sentence an address ends, or the slash at its own end.
+    private fun addressesIn(text: String): Set<String> = ADDRESS
+        .findAll(input = text)
+        .map { it.value.trimEnd('.', ',', ';', ':', '/') }
+        .toSet()
 
     private const val BEFORE = 1
     private const val WORDS = 2
