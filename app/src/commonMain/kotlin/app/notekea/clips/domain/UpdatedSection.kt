@@ -76,7 +76,9 @@ internal class UpdatedSection(
         val failed = UpdateStep.Done(failed = 1)
         val latest = article?.let { notes.read(vaultPath, note.path) } ?: return failed
 
-        val isSafe = when (WebSourceNote.changeOf(latest, article)) {
+        val change = WebSourceNote.changeOf(latest, article)
+
+        val isSafe = when (change) {
             ArticleChange.NONE -> return UpdateStep.Done(unchanged = 1)
             ArticleChange.EDITED -> return UpdateStep.Done(edited = listOf(note.path))
             ArticleChange.GONE -> false
@@ -85,7 +87,9 @@ internal class UpdatedSection(
         }
 
         val isWritten = isSafe && rewrite(note.path, latest, WebSourceNote.updated(latest, article, today))
-        return if (isWritten) UpdateStep.Done(listOf(note.path)) else failed
+        if (!isWritten) return failed
+        val copied = listOf(note.path).takeIf { change == ArticleChange.UNKNOWN }
+        return UpdateStep.Done(listOf(note.path), copied = copied.orEmpty())
     }
 
     // Written and told as one, even when the update is stopped meanwhile: an editor that has the note open with unsaved
@@ -158,7 +162,7 @@ internal class UpdatedSection(
             val isWritten = notes.create(
                 vaultPath,
                 path,
-                WebSourceNote.marked(WebClipNote.textOf(clip, today))
+                WebClipNote.textOf(clip, today)
             )
 
             (path to name).takeIf { isWritten }

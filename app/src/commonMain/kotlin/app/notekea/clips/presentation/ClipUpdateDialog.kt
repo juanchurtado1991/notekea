@@ -23,6 +23,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.clip_cancel
 import app.notekea.resources.clip_update_close
+import app.notekea.resources.clip_update_copied
 import app.notekea.resources.clip_update_done
 import app.notekea.resources.clip_update_edited
 import app.notekea.resources.clip_update_failed
@@ -131,6 +132,10 @@ private fun Summary(done: UpdateStep.Done) {
         NotekeaMutedText(stringResource(Res.string.clip_update_edited, namesOf(done.edited)))
     }
 
+    if (done.copied.isNotEmpty()) {
+        NotekeaMutedText(stringResource(Res.string.clip_update_copied, namesOf(done.copied)))
+    }
+
     if (done.failed > 0) {
         NotekeaMutedText(stringResource(Res.string.clip_update_failed, done.failed))
     }
@@ -163,7 +168,8 @@ private fun ClipUpdateDialogPreview() {
                         listOf(RelativePath("Web sources/Docs.md")),
                         unchanged = 27,
                         failed = 1,
-                        edited = listOf(RelativePath("Web sources/Sleep.md"))
+                        edited = listOf(RelativePath("Web sources/Sleep.md")),
+                        copied = listOf(RelativePath("Web sources/Docs.md"))
                     ),
                     true
                 ),

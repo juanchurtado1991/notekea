@@ -72,11 +72,17 @@ class UpdateWebSourcesTest {
 
     private val update = UpdateWebSourcesUseCase(notes)
 
-    private fun note(path: String, source: String, original: String, above: String = "") {
+    private fun note(
+        path: String,
+        source: String,
+        original: String,
+        above: String = "",
+        isMarked: Boolean = true
+    ) {
         val text = "---\nsource: \"$source\"\nclipped: 2026-10-01\n---\n\n# Title\n\n$above" +
             "## Original text\n\n$original\n"
 
-        contents.texts[RelativePath(path)] = text
+        contents.texts[RelativePath(path)] = if (isMarked) WebSourceNote.marked(text) else text
         scanner.addNote(NoteFile(RelativePath(path), null, null))
     }
 
@@ -194,17 +200,23 @@ class UpdateWebSourcesTest {
     }
 
     @Test
-    fun `a note that does not say what was clipped keeps a copy in the vault's trash before it changes`() = runTest {
-        note("web sources/Sleep.md", "https://y.com/sleep", "Old text.\n\nMine, perhaps.")
-        val before = textOf("web sources/Sleep.md")
+    fun `a note that does not say what was clipped keeps a copy in the vault's trash before it changes, and is named`() =
+        runTest {
+            val path = RelativePath("web sources/Sleep.md")
+            note(path.value, "https://y.com/sleep", "Old text.\n\nMine, perhaps.", isMarked = false)
+            val before = textOf("web sources/Sleep.md")
 
-        update("/vault", RelativePath("web sources/Sleep.md"), "2026-11-13").toList()
+            val done = update("/vault", path, "2026-11-13").toList().last()
 
-        assertEquals(
-            listOf(before, "Sleep sorts what was learned."),
-            listOf(textOf(".trash/Sleep.md"), WebSourceNote.originalOf(textOf("web sources/Sleep.md")))
-        )
-    }
+            assertEquals(
+                listOf<Any?>(
+                    UpdateStep.Done(listOf(path), copied = listOf(path)),
+                    before,
+                    "Sleep sorts what was learned."
+                ),
+                listOf(done, textOf(".trash/Sleep.md"), WebSourceNote.originalOf(textOf("web sources/Sleep.md")))
+            )
+        }
 
     @Test
     fun `a note without the original text's heading is the person's own, and never gets the article`() = runTest {
@@ -224,7 +236,6 @@ class UpdateWebSourcesTest {
     private fun clippedSleep(original: String): RelativePath {
         val path = RelativePath("web sources/Sleep.md")
         note(path.value, "https://y.com/sleep", original)
-        contents.texts[path] = WebSourceNote.marked(textOf(path.value))
         return path
     }
 
