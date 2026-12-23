@@ -9,14 +9,12 @@ import app.notekea.autotest.cases.m1.openPlaygroundNote
 import app.notekea.autotest.left
 import app.notekea.autotest.notekea
 import app.notekea.autotest.pressInWindow
-import app.notekea.chat.domain.language.SpokenLanguage
 import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.nodes
 import kotlin.time.Duration.Companion.minutes
 
-private val HEADER = Regex("^(Scope|Outcome): ")
 internal const val QUESTION_FIELD = "Ask about your notes…"
 internal const val NOT_FOUND = "I couldn't find this in your notes."
 internal const val WATER = "How much water does the arepa dough take?"
@@ -126,30 +124,6 @@ internal fun expectInChat(chat: String, vararg texts: String) {
                 " or "
             ) { "\"$it\"" }}, it said:\n$chat"
         )
-    }
-}
-
-/**
- * The language of [reply] (a [replyTo]): of its own words, between the transcript's header lines and its sources, which
- * are the notes' words.
- */
-internal fun languageOf(reply: String): String? {
-    val said = reply
-        .substringBefore(delimiter = "\nSources:")
-        .lines()
-        .filterNot { line ->
-            line.startsWith("##") || HEADER.containsMatchIn(line)
-        }.joinToString(" ")
-
-    return SpokenLanguage.of(said)
-}
-
-/** Fails unless [reply] is written in [language] ("Spanish"). */
-internal fun expectLanguage(reply: String, language: String) {
-    val written = languageOf(reply)
-
-    if (written != language) {
-        throw CaseFailure("expected the chat to answer in $language, it answered in $written:\n$reply")
     }
 }
 

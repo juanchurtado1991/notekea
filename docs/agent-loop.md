@@ -480,8 +480,8 @@ writes is written from.
 
 **Done by the app, not asked of the model** (`tool/app`). `CalculateTool` (`Arithmetic`: precedence,
 parentheses, percents, thousands; what is not arithmetic is said, never guessed), `CountTool` (notes, words,
-tasks in the vault, a folder, a tag or a note) and `DateTool` (`DatePhrases`: "tomorrow", "next Friday", "in 3
-weeks", "end of month", in English and Spanish, from `ToolContext.today`).
+tasks in the vault, a folder, a tag or a note) and `DateTool` (`DayCode`: the model writes a day as a
+code, `+1d`, `fri`, `03-05`, whatever the language, and the app works the date out from `ToolContext.today`).
 
 **Working** (`tool/work`). `TurnWork` holds the changes a turn adds to its proposal. The plan and the noted facts
 (`PlanTool`, `NoteTool`) were written and never put in a toolset, and were taken out on 2026-11-26. `AskUserTool` ends the turn with a question and two to four
@@ -903,8 +903,8 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   what it excluded and why, where that can be seen and checked.
 - **`FigureValues`** reads figures as notes write them in English or Spanish style: 1,234.50, 1.234,50, 38,5 and
   2.500 €.
-- **`days`** (`DaysTool`) counts the days between two days. Each day can be a date as the notes write it or a phrase
-  `DatePhrases` reads, such as "today" or "el 15 de noviembre".
+- **`days`** (`DaysTool`) counts the days between two days. Each day is a `DayCode`, such as
+  `today` or `11-15`.
 - **`AnswerFigures`** checks the answer. An answer whose figure (two digits or more) is in no tool result and not in
   the task is held back once. The model is told to work it out with a tool from the lines it read, or to leave it
   out.

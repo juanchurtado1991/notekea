@@ -75,7 +75,8 @@ private fun SuiteBuilder.talkAndFollowUps() {
 
         expectInChat(opinion, "] Travel/Lisbon trip")
 
-        expectLanguage(opinion, "Spanish")
+        // In the language of the question, the notes being in English.
+        expectInChat(opinion.substringAfter(OPINION), "viaje", "Lisboa")
 
         expectInChat(
             replyTo(chat, TRIPS),
