@@ -68,6 +68,46 @@ class FrontmatterCommentLinesTest {
     }
 
     @Test
+    fun `a property cleared with a comment on its line has no value, and takes another one before it`() {
+        val header = "---\nstatus: draft # for now\n---\n"
+        val cleared = patch.set(header, "status", PropertyValue.Text(""))
+
+        assertEquals(
+            listOf(
+                "---\nstatus: # for now\n---\n",
+                PropertyValue.Text(""),
+                "---\nstatus: done # for now\n---\n"
+            ),
+            listOf(cleared, valueOf(cleared), patch.set(cleared, "status", PropertyValue.Text("done")))
+        )
+    }
+
+    @Test
+    fun `a comment on a list's own line, or in place of an item, is no part of it and stays there`() {
+        val header = "---\ntags: # mine\n  - work\n---\n"
+        val items = PropertyValue.Items(listOf("work", "idea"))
+        val template = "---\ntags:\n  - idea\n---\n"
+
+        assertEquals(
+            listOf(
+                PropertyValue.Items(listOf("work")),
+                "---\ntags: # mine\n  - work\n  - idea\n---\n",
+                "---\ntags: # mine\n  - work\n  - idea\n---\n",
+                PropertyValue.Items(listOf("work"))
+            ),
+            listOf(
+                valueOf(header),
+                patch.set(header, "tags", items),
+                merge.merge("---\ntags: [work] # mine\n---\n", template),
+                valueOf("---\ntags:\n  - # later\n  - work\n---\n")
+            )
+        )
+    }
+
+    private fun valueOf(header: String): PropertyValue =
+        (FrontmatterReader().read(header) as FrontmatterContent.Properties).properties.single().value
+
+    @Test
     fun `a comment beside an item is no part of it, and stays on its line when the list changes`() {
         val header = "---\ntags:\n  - recipe # favourite\n  - \"to try\" # soon\n---\n"
         val reader = FrontmatterReader()

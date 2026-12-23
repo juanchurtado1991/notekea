@@ -118,6 +118,26 @@ class SqliteDatabaseFactoryTest {
     }
 
     @Test
+    fun `notes cached when a comment was read as a value are read again`() {
+        createVersion1()
+        val url = URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+
+        JdbcSqliteDriver(url).use { driver ->
+            NotekeaDatabase.Schema.migrate(driver, 1, BEFORE_COMMENTS)
+            NotekeaDatabase(driver).noteCacheQueries.upsertNote(VAULT, NOTE, 1, 1, null)
+            driver.execute(null, "PRAGMA user_version = $BEFORE_COMMENTS", 0)
+        }
+
+        val cached = SqliteDatabaseFactory(appData.toString())
+            .create()
+            .noteCacheQueries
+            .selectNotes(vault = VAULT)
+            .executeAsList()
+
+        assertEquals(emptyList(), cached)
+    }
+
+    @Test
     fun `a file that is not a database is replaced by an empty one`() {
         Files.createDirectories(appData)
         appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME).writeText(GARBAGE)
@@ -145,6 +165,7 @@ class SqliteDatabaseFactoryTest {
     }
 
     companion object {
+        private const val BEFORE_COMMENTS = 9L
         private const val BEFORE_TABLES = 8L
         private const val URL_PREFIX = "jdbc:sqlite:"
         private val VERSION_1_SCHEMA = listOf(
