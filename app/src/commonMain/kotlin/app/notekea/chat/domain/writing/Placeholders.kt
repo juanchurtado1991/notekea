@@ -53,7 +53,8 @@ internal object Placeholders {
             }
     }
 
-    // Each line outside code without its marks, and each cell of a table row, trimmed: an escaped pipe and a link's stay in it.
+    // Each line outside code without its marks, and each cell of a table row, trimmed: an escaped pipe and a
+    // link's stay in it.
     private fun partsOf(text: String): List<String> = MarkdownCode
         .linesOutsideFences(text)
         .flatMap { line ->

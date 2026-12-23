@@ -51,7 +51,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What is moved outside its tab, by the tree or the chat, is followed, over the app's own view models and real files. */
+/** What the tree or the chat moves is followed, over the app's own view models and real files. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalPathApi::class)
 class ChartMoveFollowedTest {
     private val dispatcher = StandardTestDispatcher()
