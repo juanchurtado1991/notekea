@@ -1,5 +1,7 @@
 package app.notekea.core.notes.domain
 
+import app.notekea.core.platform.ComposedText
+
 /**
  * The search's letters must appear in order, not necessarily together (`pfag` matches "Pasta e fagioli"), ignoring
  * case, accents and spaces. Word starts and adjacent letters score higher, skipped characters lower.
@@ -8,9 +10,11 @@ class FuzzyMatcher {
     fun match(query: String, text: String): FuzzyMatch? {
         val pattern = TextFolder.fold(text = query).filterNot { it.isWhitespace() }
         if (pattern.isEmpty()) return FuzzyMatch.EVERYTHING
-        val target = TextFolder.foldInPlace(text)
+        val composed = ComposedText(text)
+        val target = TextFolder.foldInPlace(composed.text)
         if (!isSubsequence(pattern, target)) return null
-        return bestMatch(pattern, target, text)
+        val match = bestMatch(pattern, target, composed.text)
+        return match.copy(ranges = match.ranges.map { composed.placeOf(it) })
     }
 
     /** Dynamic programming: `scores[i][j]` is the best score with letter `i` matched at character `j`. */
