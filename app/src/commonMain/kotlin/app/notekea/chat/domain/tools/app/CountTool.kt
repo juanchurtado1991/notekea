@@ -25,9 +25,9 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override val name = NAME
 
     override val description =
-        "what to count (notes, words, tasks, open tasks or done tasks), or a property to sum (servings), or a " +
-            "word a note writes with a figure many times (Spent, points), and where (a folder, a #tag or a " +
-            "note's name; the whole vault when left out); you get the number, or every such line and their sum."
+        "what to count (notes, words, tasks, open tasks or done tasks), or a property to sum, or a word a note " +
+            "writes with a figure on many lines, and where (a folder, a #tag or a note's name; the whole vault when " +
+            "left out); you get the number, or every such line and their sum."
 
     override val arguments = listOf(
         ToolArgument(WHAT),
