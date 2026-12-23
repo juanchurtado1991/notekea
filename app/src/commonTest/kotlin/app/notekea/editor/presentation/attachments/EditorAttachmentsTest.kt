@@ -238,6 +238,21 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
         }
 
     @Test
+    fun `a missing file can be located in the open note, never inside an embedded one`() =
+        runViewModelTest(::viewModel) {
+            fixture.attachmentStore.contents[RelativePath("One.md")] = "![[gone.png]]".encodeToByteArray()
+            open("![[gone.png]]\n![[One]]\n")
+
+            val (own, note) = viewModel.state.value.attachments
+            val nested = (note as AttachmentView.Note).nested.single()
+
+            assertEquals(
+                listOf(true, false),
+                listOf(own, nested).map { (it as AttachmentView.Missing).isLocatable }
+            )
+        }
+
+    @Test
     fun `an embedded note added outside Notekea is found once the text changes`() = runViewModelTest(::viewModel) {
         open("![[Later]]\n")
 

@@ -73,7 +73,7 @@ fun AttachmentBlock(
                 stringResource(Res.string.attachment_missing),
                 view.embed.target,
                 stringResource(Res.string.attachment_locate),
-                { onIntent(EditorIntent.OnAttachmentLocate(view.embed)) },
+                { onIntent(EditorIntent.OnAttachmentLocate(view.embed)) }.takeIf { view.isLocatable },
                 modifier
             )
         }

@@ -267,8 +267,8 @@ internal fun openLink(
 }
 
 /**
- * A file link in a paragraph opens its file, or offers to locate it when it is missing; a note named as a file
- * (`Node.js`) opens as its link does.
+ * A file link in a paragraph opens its file, or offers to locate it when it is missing from the open note itself; a
+ * note named as a file (`Node.js`) opens as its link does.
  */
 private fun openFile(
     target: String,
@@ -282,6 +282,7 @@ private fun openFile(
             }
 
             is AttachmentView.Missing -> {
+                if (!view.isLocatable) return
                 EditorIntent.OnAttachmentLocate(view.embed)
             }
 
