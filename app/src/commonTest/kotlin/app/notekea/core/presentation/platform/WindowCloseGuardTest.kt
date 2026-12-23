@@ -39,6 +39,19 @@ class WindowCloseGuardTest {
         assertEquals(listOf("after"), ran)
     }
 
+    // The vault's handlers shared one time: a stuck one took the others', and the answer of a note not kept.
+    @Test
+    fun `a part of the window keeps what each of its handlers answered, and their times`() = runTest {
+        val ran = mutableListOf<String>()
+        val vault = WindowCloseGuard()
+        guard.register(vault)
+        vault.register { ran.add("tree") }
+        vault.register { awaitCancellation() }
+        vault.register { false }
+
+        assertEquals(false to listOf("tree"), guard.beforeClose() to ran)
+    }
+
     @Test
     fun `a window that failed is never asked, and a question it was showing no longer holds the close`() = runTest {
         guard.register { false }

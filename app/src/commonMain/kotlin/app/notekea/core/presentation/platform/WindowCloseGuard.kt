@@ -27,7 +27,7 @@ class WindowCloseGuard {
     suspend fun beforeClose(): Boolean = handlers
         .asReversed()
         .toList()
-        .map { handler -> withTimeoutOrNull(HANDLER_TIMEOUT) { handler() } ?: true }
+        .map { handler -> handler() }
         .all { it }
 
     /** [beforeClose], asking when text would be lost: whether to close. */
@@ -50,7 +50,14 @@ class WindowCloseGuard {
     }
 
     /** [handler] says whether it kept everything it holds. */
-    fun register(handler: suspend () -> Boolean): () -> Unit {
+    fun register(handler: suspend () -> Boolean): () -> Unit = add {
+        withTimeoutOrNull(HANDLER_TIMEOUT) { handler() } ?: true
+    }
+
+    /** [part], the guard of a part of the window: each of its handlers keeps a time and an answer of its own. */
+    fun register(part: WindowCloseGuard): () -> Unit = add { part.beforeClose() }
+
+    private fun add(handler: suspend () -> Boolean): () -> Unit {
         handlers += handler
         return { handlers -= handler }
     }
