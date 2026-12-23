@@ -60,6 +60,17 @@ class HelpGuideFileTest {
         )
     }
 
+    // The model picks a topic by the titles alone: "Settings: General" did not say the language is there.
+    @Test
+    fun `a title of Settings says what is set there`() {
+        val titles = guide.topics.map { it.title }.filter { it.startsWith("Settings") }
+
+        val untold = listOf("language", "text size", "attachments", "templates", "shortcuts", "country", "statuses")
+            .filter { set -> titles.none { set in it } }
+
+        assertEquals(emptyList<String>(), untold)
+    }
+
     @Test
     fun `the topic each section of Settings reads is one of the guide's`() {
         val titles = guide.topics.map { it.title }
