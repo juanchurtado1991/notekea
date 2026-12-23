@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import androidx.compose.ui.text.TextRange
 import app.notekea.editor.presentation.model.EditorIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,6 +45,37 @@ class EditorPasteTest : EditorViewModelTestBase() {
         )
     }
 
+    @Test
+    fun `lines pasted after a pipe that is no table's stay as they were copied`() = runViewModelTest(::viewModel) {
+        val typed = "| grep foo"
+
+        assertEquals(typed + LINES, pastedAfter("foo", typed))
+    }
+
+    @Test
+    fun `in Source a table and a code block are text, and lines pasted in them stay lines`() =
+        runViewModelTest(::viewModel) {
+            val command = "```\ncat log\n| grep foo\n```\n"
+            val toSource = { viewModel.onIntent(EditorIntent.OnSourceModeToggle) }
+
+            assertEquals(
+                listOf(TABLE.replace("| x", "| x$LINES"), command.replace("foo", "foo$LINES")),
+                listOf(pastedAfter("| x", TABLE, toSource), pastedAfter("foo", command, toSource))
+            )
+        }
+
+    private fun TestScope.pastedAfter(place: String, text: String, onOpen: () -> Unit = {}): String {
+        putOnDisk(TASKS, text)
+        open(WELCOME)
+        open(TASKS)
+        onOpen()
+        fixture.clipboard.text = LINES
+        viewModel.buffer.edit { selection = TextRange(text.indexOf(place) + place.length) }
+        viewModel.onIntent(EditorIntent.OnPaste)
+        runCurrent()
+        return viewModel.buffer.text.toString()
+    }
+
     // The code review of 2026-12-11: the title went into the first copy of the embed, one whose title never came.
     @Test
     fun `a pasted YouTube link's title goes into its own embed, not an earlier untitled one`() =
@@ -68,6 +100,7 @@ class EditorPasteTest : EditorViewModelTestBase() {
         }
 
     private companion object {
+        const val LINES = "one\ntwo | three"
         const val TABLE = "| A |\n| --- |\n| x |\n"
         const val VIDEO = "dQw4w9WgXcQ"
         const val UNTITLED = "![](https://youtu.be/$VIDEO)"

@@ -29,6 +29,17 @@ class TableText private constructor(
     companion object {
         private const val PADDING = ' '
 
+        /** The table [cursor]'s block of [text] is; null when it is anything else, code with a pipe included. */
+        fun at(
+            text: String,
+            cursor: Int,
+            blocks: NoteBlocks = NoteBlocks.of(text)
+        ): TableText? {
+            val block = blocks.at(cursor)
+            val start = blocks.start(block)
+            return of(text.substring(start, blocks.textEnd(block..block)), start)
+        }
+
         /**
          * The table that [text], a block [offset] into the note, is; null unless every line is a row between pipes with
          * the header's cell count. An alias pipe in a link (`[[a|b]]`) does not split a cell.
