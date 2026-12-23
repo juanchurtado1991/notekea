@@ -7,8 +7,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A turn that goes against the one note its frame says the task means: a change to another note it was shown, or an
- * answer from another one with the note meant unread. Held back once each, as the task's words, the memory or the
- * model's marks settled it; never a frame that is the model's guess ([TaskFrame.isGuessed]).
+ * answer from another one with the note meant unread. Held back once each, as the task's words, the memory or
+ * the person settled it; never a frame that is the model's guess ([TaskFrame.isGuessed]).
  */
 internal object FrameChoice {
     /** A change to another note. */

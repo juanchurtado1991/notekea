@@ -5,7 +5,6 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCandidates
 import app.notekea.chat.domain.frame.FrameCount
-import app.notekea.chat.domain.frame.FrameGroups
 import app.notekea.chat.domain.frame.FramePrompts
 import app.notekea.chat.domain.frame.FrameQuestions
 import app.notekea.chat.domain.frame.FrameReason
@@ -25,7 +24,7 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * The last look before a change to one thing is proposed: whether the request could be about another one as well. The
  * frame judges before anything is read; here the note and the line to change are known, so the code finds those beside
- * it (the other entries of its section, the notes its name is shared with) and the model marks each, as in the frame.
+ * it, the other entries of its section, and the model marks each, as in the frame.
  */
 internal class OtherTargets(
     llmEngine: LlmEngine,
@@ -51,18 +50,8 @@ internal class OtherTargets(
 
         // A note whose whole name the task writes is the one: only its own entries can still be open.
         val alike = alikeOf(target, state).takeUnless { isWhollyNamed(target, it, state.task.text) }
-        val notes = alike?.let { notesOf(it, frame, state) }.orEmpty()
 
-        notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(it) }
-
-        val options = notes.map { FrameCandidates.optionOf(it) }
-
-        val look = when {
-            notes.isNotEmpty() -> Look.of(options)
-            else -> entriesOf(target, frame, state, alike)
-        }
-
-        return when (look) {
+        return when (val look = entriesOf(target, frame, state, alike)) {
             is Look.Settled -> null
             is Look.Open -> openOf(look.options, state)
             is Look.Unnamed -> unnamedOf(look.line, state)
@@ -79,13 +68,6 @@ internal class OtherTargets(
         class Open(val options: List<String>) : Look
 
         class Unnamed(val line: String) : Look
-
-        companion object {
-            fun of(options: List<String>): Look = when {
-                options.size < 2 -> Settled
-                else -> Open(options)
-            }
-        }
     }
 
     private fun openOf(options: List<String>, state: TurnState): Hold {
@@ -154,34 +136,6 @@ internal class OtherTargets(
 
                 shared.all { FrameWords.holds(own, it) }
             }
-    }
-
-    // Those of [alike] the request could be about, marked by the model; none when its words name the target alone.
-    private suspend fun notesOf(
-        alike: List<NoteEntry>,
-        frame: TaskFrame,
-        state: TurnState
-    ): List<FrameCandidates.Candidate> {
-        if (alike.size !in 2..MOST_NOTES) return emptyList()
-
-        val texts = vaultGuide.textsOf(state.turn.vaultPath, alike)
-
-        val group = FrameCandidates
-            .of(
-                task = state.task.text,
-                paths = alike.map { it.file.path },
-                texts = texts
-            ).map { it.copy(lines = it.entries.take(SHOWN)) }
-
-        // The words for the thing name the target alone: "my lab budget" for Lab/Budget.
-        val isNamed = FrameGroups.settledOf(
-            task = frame.words.orEmpty(),
-            group = group
-        ) != null
-
-        if (isNamed) return emptyList()
-
-        return asking.markedNotesOf(state.task.text, group, state.memory).orEmpty()
     }
 
     // The entries the request could be about, marked by the model: those of the changed line's section, or, when
@@ -291,8 +245,6 @@ internal class OtherTargets(
     private fun wordsOf(path: RelativePath): Set<String> = FrameWords.of(path.nameWithoutExtension)
 
     private companion object {
-        const val MOST_NOTES = 6
-        const val SHOWN = 8
         const val MOST_SHOWN = 4
 
         val ADDING = setOf(

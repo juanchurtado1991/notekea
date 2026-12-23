@@ -429,7 +429,8 @@ class ChatProbeChatModelTest {
                 TaskFramer(calling, GhostModelJson()),
                 answer,
                 vaultGuide
-            )
+            ),
+            replyLines = ResourceReplyLines()
         )
     }
 

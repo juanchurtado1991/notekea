@@ -1,14 +1,15 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.test.runTest
 
 /**
- * The frame's small questions: the code finds the namesakes a task's words fit, the model marks each yes or no and the
- * code counts; the same for the entries of an item inside a note.
+ * The frame's small questions: the code finds the namesakes a task's words fit and settles them or leaves them
+ * for the person to choose; the entries of an item inside a note are marked and counted.
  */
 class TaskFramerTest {
     private val engine = FakeLlmEngine()
@@ -23,12 +24,6 @@ class TaskFramerTest {
         listOf("- 12/01 10:00 cleaning", "- 12/09 16:30 filling")
     )
 
-    // Two budgets whose notes each write a word of the task the other does not: only the model can tell.
-    private val kitchen = candidate("Home/Budget.md", words = setOf("kitchen"))
-    private val servers = candidate("Work/Budget.md", words = setOf("servers"))
-    private val worded = "the budget for the kitchen servers"
-    private val wordedOne = """{"count":"one","words":"$worded","thing":"note"}"""
-
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
         task: String,
@@ -41,31 +36,59 @@ class TaskFramerTest {
     private val one = """{"count":"one","words":"the budget","thing":"note"}"""
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""
 
-    // The frame alone, 2026-11-18: the 4B marked one of two Lauras "yes" with nothing in the task to tell them apart.
     @Test
-    fun `namesakes nothing tells apart stay open, and a word only one writes settles it, with no model`() = runTest {
+    fun `namesakes nothing tells apart stay open for the person, with no question to the model about them`() = runTest {
         val open = frameOf(
             "what is the total of the budget?",
             listOf(home, work),
             mapOf(FramePrompts.COUNT to one)
         )
 
-        val told = frameOf(
-            "what is the total of the kitchen budget?",
-            listOf(kitchen, work),
-            mapOf(
-                FramePrompts.COUNT to """{"count":"one","words":"the kitchen budget","thing":"note"}"""
+        assertEquals(
+            listOf(listOf(home.path, work.path), FrameReason.NONE, listOf(FramePrompts.COUNT)),
+            listOf(open?.openNotes, open?.reason, engine.generated.map { it.first().text })
+        )
+    }
+
+    @Test
+    fun `of several notes a name fits, the one the chat is on is meant, and with two of them it stays open`() =
+        runTest {
+            val near = home.copy(isTalkedAbout = true)
+
+            suspend fun framed(candidates: List<FrameCandidates.Candidate>) = frameOf(
+                "what is the total of the budget?",
+                candidates,
+                mapOf(FramePrompts.COUNT to one),
+                false
             )
+
+            val settled = framed(listOf(near, work))
+            val both = framed(listOf(near, work.copy(isTalkedAbout = true)))
+
+            assertEquals(
+                listOf(home.path, FrameReason.TALKED, false, listOf(home.path, work.path)),
+                listOf(settled?.meant, settled?.reason, settled?.isGuessed, both?.openNotes)
+            )
+        }
+
+    // "Plan A" and "Plan B" differ by no word the names are told apart by: only the option chosen settles them.
+    @Test
+    fun `the option the person chose is the note meant, whatever its name, and an older message's is not`() = runTest {
+        val plans = listOf(candidate("Plans/Plan A.md"), candidate("Plans/Plan B.md"))
+        val asked = TurnTask("tag my plan as ready").answered("Which one?", "Plans/Plan B")
+
+        suspend fun framed(task: TurnTask) = frameOf(
+            task.text,
+            plans,
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"my plan","thing":"note"}""")
         )
 
         assertEquals(
+            listOf(plans[1].path, null),
             listOf(
-                listOf(home.path, work.path),
-                FrameReason.WORDS,
-                kitchen.path,
-                FrameReason.WORDS
-            ),
-            listOf(open?.openNotes, open?.reason, told?.meant, told?.reason)
+                framed(asked)?.meant,
+                framed(asked.goingOn("tag the other plan too"))?.meant
+            )
         )
     }
 
@@ -89,60 +112,6 @@ class TaskFramerTest {
             listOf(false, "Meetings/2026-10-28 Marco Brandt.md", FrameReason.PICK),
             listOf(frame?.isOpen, frame?.meant?.value, frame?.reason)
         )
-    }
-
-    // The frame alone, 2026-11-18: "add a task in Tom's note: call him about the March trip" was told apart by the
-    // one Tom whose note writes March, a word of what to add, not of which note.
-    @Test
-    fun `only the task's words for its thing tell namesakes apart`() = runTest {
-        val frame = frameOf(
-            "add a task to the budget: ask about the kitchen",
-            listOf(kitchen, work),
-            mapOf(FramePrompts.COUNT to one)
-        )
-
-        assertEquals(
-            listOf(home.path, work.path),
-            frame?.openNotes
-        )
-    }
-
-    // Asked to pick one or say "not said", the model always picked one.
-    @Test
-    fun `namesakes with words of their own are marked and the code counts, one settled, both or none open`() = runTest {
-        suspend fun marked(marks: String) = frameOf(
-            worded,
-            listOf(kitchen, servers),
-            mapOf(FramePrompts.COUNT to wordedOne, FramePrompts.MARK_NOTES to marks)
-        )
-
-        val both = marked("""{"N1":"yes","N2":"yes"}""")
-        val single = marked("""{"N1":"no","N2":"yes"}""")
-        val none = marked("""{"N1":"no","N2":"no"}""")
-
-        assertEquals(
-            listOf(
-                listOf(kitchen.path, servers.path),
-                servers.path,
-                FrameReason.MARKS,
-                listOf(kitchen.path, servers.path)
-            ),
-            listOf(both?.openNotes, single?.meant, single?.reason, none?.openNotes)
-        )
-    }
-
-    @Test
-    fun `a reply that does not mark every note is no frame`() = runTest {
-        val frame = frameOf(
-            worded,
-            listOf(kitchen, servers),
-            mapOf(
-                FramePrompts.COUNT to wordedOne,
-                FramePrompts.MARK_NOTES to """{"N1":"yes"}"""
-            )
-        )
-
-        assertEquals(null, frame)
     }
 
     @Test
@@ -202,8 +171,7 @@ class TaskFramerTest {
         val berger = candidate("Residents/Anna Berger.md")
         val novak = candidate("Residents/Anna Novak.md")
 
-        // A note that writes "task", the words for the thing: they made no set, so they drop none.
-        val journal = candidate("Journal/2026-11-10.md", words = setOf("task"))
+        val journal = candidate("Journal/2026-11-10.md")
 
         // A note whose name writes "tasks": a thing to add names no note, so it is no set of one either.
         val secretary = candidate("Log/Secretary tasks.md")
@@ -274,35 +242,6 @@ class TaskFramerTest {
         assertEquals(
             contract.entries[0],
             frame?.entry
-        )
-    }
-
-    // The 12B's blind pool, seed 11, 2026-11-29: "add a task to chase Lars about his unpaid invoice" picked the Lars
-    // whose note writes invoice, though the invoice is what is added, not what tells the two apart.
-    @Test
-    fun `a thing to add is told apart by names, never by what is added`() = runTest {
-        val wit = candidate(
-            "Customers/Lars de Wit.md",
-            words = setOf("lars", "unpaid", "invoice")
-        )
-
-        val bakker = candidate(
-            "Customers/Lars Bakker.md",
-            words = setOf("lars", "deck")
-        )
-
-        suspend fun framed(thing: String) = frameOf(
-            "add a task to chase Lars about his unpaid invoice",
-            listOf(wit, bakker),
-            mapOf(
-                FramePrompts.COUNT to
-                    """{"count":"one","words":"a task","which":"to chase Lars about his unpaid invoice","thing":"$thing"}"""
-            )
-        )
-
-        assertEquals(
-            listOf(listOf(wit.path, bakker.path), listOf(wit.path)),
-            listOf(framed("new")?.openNotes, framed("item")?.notes)
         )
     }
 
@@ -415,19 +354,6 @@ class TaskFramerTest {
             listOf(true, 1, null, null, before),
             listOf(every?.isSeveral, calls, cut, nothing, engine.generated.size)
         )
-    }
-
-    @Test
-    fun `what the task says to tell its thing from another of its name settles it`() = runTest {
-        val words = """{"count":"one","words":"the budget","which":"the kitchen one","thing":"note"}"""
-
-        val frame = frameOf(
-            "what is the total of the budget, the kitchen one?",
-            listOf(kitchen, work),
-            mapOf(FramePrompts.COUNT to words)
-        )
-
-        assertEquals(kitchen.path, frame?.meant)
     }
 
     // Held-out 20, batch 12 (2026-12-12): a note the model picked stays its guess when its entries are then settled,
