@@ -42,7 +42,7 @@ class FrameGroupsTest {
     // The code review of 2026-12-01: in a vault with no folders, every two notes were rivals, a person and a
     // meeting with her too.
     @Test
-    fun `notes at the vault's root are no rivals by their folder, only by their name`() {
+    fun `at the vault's root a meeting with a person is no rival of them, only a note of their name is`() {
         val marco = candidate("Marco Brandt.md")
         val meeting = candidate("2026-10-28 Marco Brandt.md")
         val namesake = candidate("Clients/Marco Brandt.md")
@@ -52,6 +52,22 @@ class FrameGroupsTest {
             listOf(
                 FrameGroups.rivalsOf(listOf(marco, meeting)),
                 FrameGroups.rivalsOf(listOf(marco, meeting, namesake))
+            )
+        )
+    }
+
+    // The review of 2026-12-23: in a vault with no folders the model picked between two Lauras, and nobody was asked.
+    @Test
+    fun `two people at the vault's root are rivals, and a meeting with one of them is not`() {
+        val gomez = candidate("Laura Gómez.md")
+        val perez = candidate("Laura Pérez.md")
+        val meeting = candidate("2026-10-28 Laura Gómez.md")
+
+        assertEquals(
+            listOf(listOf(gomez, perez), listOf(gomez, perez)),
+            listOf(
+                FrameGroups.rivalsOf(listOf(gomez, perez)),
+                FrameGroups.rivalsOf(listOf(gomez, perez, meeting))
             )
         )
     }
