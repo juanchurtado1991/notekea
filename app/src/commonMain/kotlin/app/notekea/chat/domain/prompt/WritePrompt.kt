@@ -17,23 +17,14 @@ object WritePrompt {
     const val GENERAL_MARK = "@@general@@"
 
     // Only for notes of the vault, never pages: notes about something else are no note of it ("el origen de las
-    // especies" is not written from notes about Qwen), and what they lack may be the model's, marked
-    // ([GENERAL_MARK]). A page was fetched for the request: told it may refuse, the writer would refuse a page asked
-    // to be kept.
+    // especies" is not written from notes about Qwen), what the request lists itself is its first source, and what
+    // neither holds may be the model's, marked ([GENERAL_MARK]). A page was fetched for the request: told it may
+    // refuse, the writer would refuse a page asked to be kept.
     private const val GENERAL =
-        " When the notes say nothing of what the request is about, reply exactly ${AnswerPrompt.NOT_FOUND} and " +
-            "nothing else. Only what the request itself asks for and the notes lack (an ingredient, a step) may " +
-            "be added from what you know, at the very end, after a line with $GENERAL_MARK alone, once."
-
-    // A request that lists what its note holds is its first source: "creame una receta de guacamole: 3 aguacates…" is
-    // written whatever the other recipes say.
-    private const val GIVEN =
-        " The request itself lists what the note holds: write all of it, whatever the notes say. Only what it asks " +
-            "for and neither it nor the notes say (a step) may be added from what you know, at the very end, after " +
-            "a line with $GENERAL_MARK alone, once."
-
-    // Two things or more listed after a colon, on its line.
-    private val LISTS = Regex("\\p{L}: *[^:\\n]+[,;][^:\\n]+")
+        " What the request itself gives for the note (its items, its facts) is written whole, whatever the notes " +
+            "say. When neither it nor the notes say anything of what the note is about, reply exactly " +
+            "${AnswerPrompt.NOT_FOUND} and nothing else. Only what the request asks for and neither holds (a step) " +
+            "may be added from what you know, at the very end, after a line with $GENERAL_MARK alone, once."
 
     private const val FROM_NOTES =
         "You write the body of a Markdown note for a notes app, in the language of the request. Use only what the " +
@@ -100,7 +91,7 @@ object WritePrompt {
             ChatRole.SYSTEM,
             FROM_NOTES
                 .replace("%d", words.toString())
-                .replace("%g", generalOf(request, isGeneral))
+                .replace("%g", if (isGeneral) GENERAL else "")
         ),
         ChatMessage(
             ChatRole.USER,
@@ -108,13 +99,6 @@ object WritePrompt {
                 sources.joinToString("\n\n") { (cited, text) -> "### $cited\n$text" }
         )
     )
-
-    // What the writer is told of what the notes lack: nothing when it writes from pages.
-    private fun generalOf(request: TurnTask, isGeneral: Boolean): String = when {
-        !isGeneral -> ""
-        LISTS.containsMatchIn(request.words) -> GIVEN
-        else -> GENERAL
-    }
 
     /** A body written from the request alone (a note "with a simple recipe"). */
     fun fromRequest(request: String, what: String): List<ChatMessage> = listOf(
