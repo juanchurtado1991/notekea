@@ -7,7 +7,6 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.QuestionBeside
 import app.notekea.chat.domain.loop.StepRecall
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTools
@@ -155,17 +154,13 @@ internal object TurnSetup {
     }
 
     /**
-     * The country a search is made in: the one the task names, else the one the memory says the person lives in. The
-     * line Settings writes for it ("I live in …") says so before one that names a country in passing ("a teacher from
-     * Bristol, England").
+     * What [remembered] says of where the person lives: the line Settings writes for it alone, else every line about
+     * them; empty with none.
      */
-    fun countryOf(
-        task: String,
-        remembered: List<MemoryLine>
-    ): String? = Countries.codeIn(task) ?: remembered
-        .filter { it.section == MemorySection.ABOUT }
-        .sortedByDescending { it.text.startsWith(MemoryField.COUNTRY.prefix) }
-        .firstNotNullOfOrNull { Countries.codeIn(it.text) }
+    fun homeOf(remembered: List<MemoryLine>): String {
+        val about = remembered.filter { it.section == MemorySection.ABOUT }.map { it.text }
+        return about.firstOrNull { it.startsWith(MemoryField.COUNTRY.prefix) } ?: about.joinToString("\n")
+    }
 
     /** The vault's charts, and the ones the last answer drew. */
     fun chartsOf(context: ActionContext): Set<RelativePath> = (context.lastNotes + context.charts)

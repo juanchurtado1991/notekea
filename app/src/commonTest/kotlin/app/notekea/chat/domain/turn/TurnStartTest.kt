@@ -147,6 +147,7 @@ class TurnStartTest {
     fun `the vault's own web sources are trusted`() = runTest {
         val start = TurnStart(
             engine,
+            GhostModelJson(),
             Toolsets(emptyMap()),
             VaultGuide(NoteTextCache(FakeNoteContentStore())),
             FrameSource.NONE,
@@ -184,19 +185,15 @@ class TurnStartTest {
 
     // The web's exams of 2026-12-02: a retired teacher "from Bristol, England" who lives in Lisbon.
     @Test
-    fun `the country is the task's, else where the memory says the person lives, before one it names in passing`() {
-        val remembered = listOf(
-            "I am a retired teacher from Bristol, England, aged 68.",
-            "I live in Campo de Ourique, Lisbon, Portugal, since March 2025."
-        ).map { MemoryLine(MemorySection.ABOUT, it, null) }
+    fun `where the person lives is what Settings wrote alone, else every line about them`() {
+        val about = listOf("Soy de Lima.", "I live in Campo de Ourique, Lisbon, Portugal, since March 2025.")
+            .map { MemoryLine(MemorySection.ABOUT, it, null) }
 
-        val tasks = listOf("where can I buy a kettle?", "where can I buy a kettle in Spain?")
-
-        val countries = tasks.map { TurnSetup.countryOf(it, remembered) }
+        val other = MemoryLine(MemorySection.SOURCES, "fao.org is reliable", null)
 
         assertEquals(
-            listOf("PT", "ES"),
-            countries
+            listOf(about.last().text, "Soy de Lima.", ""),
+            listOf(about + other, about.take(1) + other, listOf(other)).map { TurnSetup.homeOf(it) }
         )
     }
 
