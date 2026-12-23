@@ -3,7 +3,6 @@ package app.notekea.chat.domain.guards
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsQuestions
@@ -24,6 +23,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -41,8 +41,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The web's checks: a vault note searched for online, pages the request writes left unread, research written with no
- * search, and the web's tools given to a note written from the web.
+ * The web's checks: a vault note searched for online, pages the request writes read and written from, and the web's
+ * tools given to a note written from the web.
  */
 class WebChecksTest {
     private val engine = FakeLlmEngine()
@@ -360,8 +360,11 @@ class WebChecksTest {
         )
     }
 
+    // "Make detailed notes of <address>" was written from the vault's statistics notes alone.
     @Test
-    fun `a page made into notes by write_note is held back, and clipped`() = runTest {
+    fun `a note of a page the task writes is written from the page, though the model names only a note`() = runTest {
+        store.texts[RelativePath("People/Laura Castro.md")] = "# Laura Castro"
+
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -370,18 +373,16 @@ class WebChecksTest {
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(LOOP_PROMPT) -> DONE
-                messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
-                messages.any { "is a web page, not a note" in it.text } -> """{"tool":"clip","url":"$PAGE"}"""
+                messages.any { "write_note: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
                 else -> """{"tool":"write_note","title":"HTTP","notes":["People/Laura Castro"],"text":"Notes."}"""
             }
         }
 
-        val steps = run("make detailed notes of $PAGE")
+        val steps = run("make detailed notes of $PAGE", listOf("People/Laura Castro.md"))
 
-        // A page asked as notes is not read ahead by the loop (`KeptPage`) until its first call is refused.
         assertEquals(
-            listOf("fetch", "clip"),
-            steps.filterIsInstance<AgentStep.Moving>().map { it.move }
+            listOf(ReadPage(PAGE, "")),
+            steps.filterIsInstance<AgentStep.Proposed>().flatMap { it.steps }.flatMap { it.pages }
         )
     }
 
