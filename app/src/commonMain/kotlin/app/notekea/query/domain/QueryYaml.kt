@@ -173,24 +173,15 @@ class QueryYaml {
     private fun filterOf(parts: Map<String, String>): QueryFilter? {
         val condition = parts[CONDITION]?.let { QueryCondition.of(it) } ?: return null
 
-        val property = parts[PROPERTY].orEmpty()
-        val value = parts[VALUE].orEmpty()
-
-        // "is" with an empty value keeps the notes that have the property: written so, it is read back so.
-        val isHeld = condition == QueryCondition.IS && VALUE in parts
-
-        val isValued =
-            !condition.needsValue ||
-                value.isNotBlank() ||
-                isHeld
-
-        val isWhole = (!condition.needsProperty || property.isNotBlank()) && isValued
+        // An empty value is one the person wrote; a rule with no value at all is not finished.
+        val isMissingValue = condition.needsValue && VALUE !in parts
+        if (isMissingValue) return null
 
         return QueryFilter(
             condition = condition,
-            property = property,
-            value = value
-        ).takeIf { isWhole }
+            property = parts[PROPERTY].orEmpty(),
+            value = parts[VALUE].orEmpty()
+        ).takeIf { it.isWhole }
     }
 
     private fun failure(parts: Map<String, String>, line: Int): Read.Failed {

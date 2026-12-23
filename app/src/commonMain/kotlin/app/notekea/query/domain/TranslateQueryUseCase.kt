@@ -82,6 +82,10 @@ class TranslateQueryUseCase(
             }
         }
 
+        // A test with nothing to look for ("has tag" and no tag) is no request understood: run without it, the query
+        // would show more notes than were asked for.
+        if (filters.any { !it.isWhole }) return QueryTranslation.Failed
+
         // An order by a property the vault lacks asks which was meant too, rather than leaving the order out.
         val sort = query.sort?.let { sort ->
             val known = names[sort.property.lowercase()]
