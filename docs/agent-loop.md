@@ -529,8 +529,9 @@ fixed in general, not for its task:
   call; three repeats and only changing or ending tools are left. A change asked again is told it is already in
   the proposal.
 - It proposed with nothing added, or asked what to put in a note: told once, and asked again.
-- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): a question is held back
-  once unless the task points at one thing it does not name ("the project", "tag it"; `SingularTask`).
+- It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only
+  answers is not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`), and a
+  change's question between notes is held back once when the task already says which (`NeedlessEnd`).
 - It changed several notes when the task said "the" one: the change is held back once with the question to ask.
 - A bare name several notes share is told with their paths; found notes are listed by their quoted paths.
 - The router sent "find my recipes and tag them" to ask, which cannot tag: a request that changes anything is

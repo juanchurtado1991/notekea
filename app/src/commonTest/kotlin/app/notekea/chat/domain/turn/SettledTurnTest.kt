@@ -135,36 +135,6 @@ class SettledTurnTest {
         )
     }
 
-    // The run after the bug hunt: asked "the chess one or the other?", options that name no note.
-    @Test
-    fun `a question the note meant already answers is not asked, whatever its options say`() = runTest {
-        val people = listOf(
-            entry("People/Tomás Herrera.md"),
-            entry(
-                "People/Tomás Vargas.md",
-                metadata = tags("people", "club")
-            )
-        )
-
-        store.texts[people[1].file.path] = "# Tomás Vargas\n\nphone: 8712-6650"
-
-        val prompts = promptsOf(
-            "what is the phone number of Tomás from the chess club?",
-            people,
-            frame = chessClub,
-            calls = listOf(
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
-                """{"tool":"ask_user","question":"Which?","options":["The chess one","The other"]}""",
-                """{"tool":"answer","text":"8712-6650"}"""
-            )
-        )
-
-        assertEquals(
-            true,
-            "Not asked: the task is a question" in prompts[2].last().text
-        )
-    }
-
     // The run after the bug hunt: "which of my two budgets is larger?" answered from one, "there is no second".
     @Test
     fun `an answer about several notes of one name waits for the unread one`() = runTest {
