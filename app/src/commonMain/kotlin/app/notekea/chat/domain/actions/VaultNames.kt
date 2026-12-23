@@ -258,17 +258,16 @@ internal class VaultNames(
         return note.getOrNull() ?: chartOf(name) ?: note.getOrThrow()
     }
 
-    // The vault's chart [name] names, by its path or name; unless [isWhole], also by a part of its name in whole
-    // words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for "Ecosistema Qwen y Study
-    // Cards", or splits it at its "y" into two links.
+    // The vault's chart [name] names, by its path or name; one that several have is asked about. Unless [isWhole], also
+    // by a part of its name in whole words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for
+    // "Ecosistema Qwen y Study Cards", or splits it at its "y" into two links.
     private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
         val wanted = nameKeyOf(ChartFile.withoutExtension(MarkdownPatterns.targetOf(name).trim()))
 
         if (wanted.isEmpty()) return null
 
-        val named = charts.firstOrNull {
-            nameKeyOf(ChartFile.withoutExtension(it.value)) == wanted || nameKeyOf(ChartFile.nameOf(it)) == wanted
-        }
+        val named = charts.firstOrNull { nameKeyOf(ChartFile.withoutExtension(it.value)) == wanted }
+            ?: oneOf(name, charts.filter { nameKeyOf(ChartFile.nameOf(it)) == wanted })
 
         if (named != null || isWhole) return named
 
