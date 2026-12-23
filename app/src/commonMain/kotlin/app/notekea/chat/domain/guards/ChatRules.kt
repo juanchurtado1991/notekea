@@ -59,9 +59,6 @@ internal object ChatRules {
         told("another note changed", CHANGES, STANDS, null) { call, state ->
             FrameChoice.changedOf(call, state)
         },
-        told("the meant note unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
-            MustRead.meantOf(state)
-        },
         told("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.severalOf(state)
         },
