@@ -392,7 +392,7 @@ class ComposeNotesUseCase(
             if (isKept) {
                 link.value
             } else {
-                link.groupValues[MarkdownPatterns.LABEL_GROUP].ifEmpty { target }
+                MarkdownPatterns.wikiTextOf(link)
             }
         }
     }
