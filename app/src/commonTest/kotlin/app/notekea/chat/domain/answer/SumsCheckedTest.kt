@@ -104,6 +104,16 @@ class SumsCheckedTest {
         )
     }
 
+    // Any figure with a word before the result let its sum off: "Los 2 libros suman 45 (20 + 15)" stayed 45.
+    @Test
+    fun `a result before its sum is done again beside another figure, and kept as the end of two units`() {
+        assertEquals(
+            listOf("Los 2 libros suman 35 (20 + 15)", "Die 3 Bücher kosten 42 (30 + 12)", "2 h 05 (95 + 30)"),
+            listOf("Los 2 libros suman 45 (20 + 15)", "Die 3 Bücher kosten 40 (30 + 12)", "2 h 05 (95 + 30)")
+                .map { SumsChecked.corrected(it) }
+        )
+    }
+
     @Test
     fun `a sum beside another figure of its sentence is done again`() {
         assertEquals(
