@@ -15,6 +15,7 @@ import app.notekea.core.notes.domain.TextFolder
  */
 object MemoryCheck {
     const val MOST_CHARS = 160
+    private const val MIN_WORD = 3
 
     suspend fun problemOf(line: String, context: ToolContext): String? {
         val text = line.trim()
@@ -41,15 +42,16 @@ object MemoryCheck {
         }
     }
 
-    // Whether the words of [line], but what it links or names in backticks, are all in what the person [said]; a line
-    // made of a page's or note's text is not.
+    // Whether the words of [line], but what it links or names in backticks and the shortest, are all in what the person
+    // [said]; a line made of a page's or note's text is not.
     private fun isFromPerson(line: String, said: String): Boolean {
         val spoken = TextFolder.words(said).toSet()
 
-        val own = MemoryLines.tellingWordsOf(
+        val own = TextFolder.words(
             line
                 .replace(regex = MarkdownPatterns.INLINE_CODE, replacement = " ")
-                .replace(MarkdownPatterns.WIKI_LINK, " ")
+                .replace(MarkdownPatterns.WIKI_LINK, " "),
+            MIN_WORD
         )
 
         return own.all { it in spoken }

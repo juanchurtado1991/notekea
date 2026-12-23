@@ -203,8 +203,9 @@ measured after step 2.
   `ModelProfile`). `MemoryLines.relevantTo(task)` picks what the turn gets, with no model call:
   - *How I like answers* and *About me* are always read;
   - *Sources* is read when the toolset is *web*;
-  - the other sections' lines are read when a word of the task matches them (the quoted name, the folder, the
-    linked note's title).
+  - the other sections' lines are read when the task names them: the phrase the line quotes, whole, or its folder; a
+    line that quotes nothing, by any word that most of the memory's lines do not share. No list of words, so it is the
+    same in every language.
   - At most 1,500 characters reach the prompt, after the instructions, under their own heading: "What the person
     approved for you to remember. Their request wins over it."
 - **The verifier reads it too.** `AmbiguousTask` takes the *People and names* lines as settling a name. The loop is
