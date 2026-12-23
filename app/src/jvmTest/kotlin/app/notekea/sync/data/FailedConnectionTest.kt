@@ -143,7 +143,8 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
             laptop.write("Plan.md", "# Plan, longer")
 
             stop = Repository.getGlobalListenerList().addRefsChangedListener {
-                val isBack = it.repository.directory == File(laptop, ".git") && headOf(laptop) == before
+                val isLaptop = it.repository.directory.canonicalFile == File(laptop, ".git").canonicalFile
+                val isBack = isLaptop && headOf(laptop) == before
                 check(!isBack) { "Stopped" }
             }
         }
