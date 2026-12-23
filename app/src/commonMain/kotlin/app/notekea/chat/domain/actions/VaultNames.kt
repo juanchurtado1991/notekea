@@ -464,6 +464,8 @@ internal class VaultNames(
 
     private companion object {
         const val MOST_CARDED = 10
+
+        // A note is required in a call, so a model with none to name writes the open one its own way: only words tell.
         val THIS_NOTE = setOf("this note", "esta nota", "la nota abierta", "the open note", "current note")
 
         // A result's heading as the loop writes it: the tool, then in quotes what it was called with.
