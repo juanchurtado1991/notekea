@@ -70,8 +70,10 @@ class KtorPageFetcherTest {
         val undeclared = listOf(
             "\r\n$PAGE",
             "Content-Type: application/octet-stream\r\n\r\n$PAGE",
+            "Content-Type: binary/octet-stream\r\n\r\n$PAGE",
             "\r\n$bytes",
-            "Content-Type: application/octet-stream\r\n\r\n$bytes"
+            "Content-Type: application/octet-stream\r\n\r\n$bytes",
+            "Content-Type: text/html\r\n\r\n$bytes"
         ).map { outcomeOf(it) }
 
         assertEquals(
@@ -80,7 +82,7 @@ class KtorPageFetcherTest {
         )
 
         assertEquals(
-            listOf<Any?>(PAGE, PAGE, PageProblem.NOT_ARTICLE, PageProblem.NOT_ARTICLE),
+            List(3) { PAGE } + List(3) { PageProblem.NOT_ARTICLE },
             undeclared
         )
     }
