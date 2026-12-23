@@ -114,7 +114,7 @@ internal object WebChecks {
         if (isSearched) return null
 
         return "(Not done: the task asks to look it up on the web and nothing was searched. Call " +
-            "${WebSearchTool.NAME} first; write only what the pages say, each with its link.)"
+            "${WebSearchTool.NAME} first; write only what the pages say, each with its number.)"
     }
 
     // "Make detailed notes of <address>" was written by write_note from the vault's statistics notes, or became an

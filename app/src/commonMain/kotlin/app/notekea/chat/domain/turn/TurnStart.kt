@@ -88,7 +88,7 @@ internal class TurnStart(
 
         val tools = TurnSetup.toolsOf(toolsets, route, turn, stepMemory)
 
-        val named = TurnSetup.namedOf(context, tools)
+        val named = TurnSetup.namedOf(context, tools).withLastReply { turn.web.withNumbers(it) }
 
         val memory = TurnSetup.memoryOf(relevant, frame)
 

@@ -92,7 +92,7 @@ class ChangeTool(
 
         if (refused != null) return toldOf(refused, context)
 
-        // Held once for a question: notes the task may not mean, a word it does not write.
+        // Held once for a question: notes the task may not mean, a word it does not write, a page not cited.
         val held = AppendedAgain
             .heldOf(
                 step,
@@ -102,6 +102,7 @@ class ChangeTool(
             )?.let { Refusal(it) }
             ?: MeantNotes.heldOf(step, context, name)
             ?: UnwrittenWords.of(name, step, context)?.let { Refusal(it) }
+            ?: PageUncited.heldOf(step, context, name)?.let { Refusal(it) }
 
         if (held != null) return toldOf(held, context)
 

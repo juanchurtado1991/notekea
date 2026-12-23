@@ -2,6 +2,8 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.guards.AnswerFigures
 import app.notekea.chat.domain.language.SpokenLanguage
@@ -20,7 +22,6 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.AnswerCited
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -161,14 +162,15 @@ internal class TurnEnd(
             found ?: fittedOf(state),
             summary,
             state.memory.map { it.text },
-            { report(AgentStep.Writing(answer = it)) },
+            { report(AgentStep.Writing(answer = state.turn.web.linked(it))) },
             state.context.language,
             AnswerFigures.workedFor(drafted, state) ?: drafted,
             state.turn.web.pagesRead
                 .isNotEmpty(),
             isOfNoNote(state),
             state.frame?.count == FrameCount.EVERY,
-            state.short
+            state.short,
+            state.turn.web.numbered
         )
     }
 
@@ -185,7 +187,7 @@ internal class TurnEnd(
     ): AgentStep {
         val written = writtenOf(state, summary, report, found)
         if (written.failure != null) return AgentStep.Failed(written.failure)
-        val text = AnswerCited.inAnswer(written.text, state.turn.web.pagesRead)
+        val text = state.turn.web.linked(written.text)
 
         val isLacked = isLacked(
             written.copy(text),
@@ -352,20 +354,16 @@ internal class TurnEnd(
             AgentProposal(
                 // A note from a template dated once every change and its due day are known: the day read may be a
                 // task's.
-                AnswerCited.of(
-                    TemplateNote.dated(
+                TemplateNote
+                    .dated(
                         UnaskedDue.of(
                             state.turn.work.changes,
                             timeOf(state),
                             state.turn.today
                         ),
                         state.turn
-                    ),
-                    state.turn.lastAnswer,
-                    state.turn.web.pagesRead,
-                    state.task.text
-                ),
-                summary
+                    ).map { linkedOf(it, state) },
+                state.turn.web.linked(summary)
             ),
             state.turn.reads.sources
         )
@@ -398,6 +396,12 @@ internal class TurnEnd(
         }
     }
 
+    // A text the model wrote for a note, with the numbers of its pages made their links.
+    private fun linkedOf(step: PlannedStep, state: TurnState): PlannedStep {
+        val text = step[ActionField.TEXT]?.takeIf { step.kind in CITING } ?: return step
+        return step.copy(fields = step.fields + (ActionField.TEXT to state.turn.web.linked(text)))
+    }
+
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
     private fun drawnOf(context: ActionContext): Set<RelativePath> = context
         .lastNotes
@@ -421,6 +425,8 @@ internal class TurnEnd(
     )
 
     companion object {
+        private val CITING = setOf(ActionKind.APPEND_TEXT, ActionKind.ADD_TASK, ActionKind.CHANGE_LINE)
+
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
 

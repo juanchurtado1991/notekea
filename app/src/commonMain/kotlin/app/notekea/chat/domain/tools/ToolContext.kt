@@ -48,7 +48,7 @@ class ToolContext(
     val remembered: List<String> = emptyList(),
     // The work the router sent the turn to: organizing changes notes that are there.
     val routed: WorkKind? = null,
-    // The chat's last answer as the model was given it: text appended from it cites its pages ([AnswerCited]).
+    // The chat's last answer as the model was given it: text added from it cites its pages ([TurnWeb]).
     val lastAnswer: String? = null,
     // The kinds of change the card still waiting holds, which the turn's own replaces.
     val waiting: Set<ActionKind> = emptySet(),
@@ -72,7 +72,7 @@ class ToolContext(
 
     val reads = TurnReads()
     val work = TurnWork()
-    val web = TurnWeb(asksFirst)
+    val web = TurnWeb(asksFirst, lastAnswer)
 
     /** The tables the turn's finding calls made, in order: shown under its answer, each row opening its note. */
     val tables = mutableListOf<FoundNotes>()

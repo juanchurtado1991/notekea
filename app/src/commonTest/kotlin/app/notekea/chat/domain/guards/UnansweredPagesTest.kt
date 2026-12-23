@@ -67,7 +67,7 @@ class UnansweredPagesTest {
                 asked.startsWith("You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(LOOP_PROMPT) -> """{"tool":"answer","text":"A marathon is long."}"""
                 asked.startsWith(ANSWERS) -> """{"holds":"${if (isRead) "all" else "nothing"}"}"""
-                else -> DISTANCE
+                else -> "$DISTANCE ([2])"
             }
         }
 

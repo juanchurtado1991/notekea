@@ -29,5 +29,6 @@ enum class Told {
     NAMESAKE,
     NEW_FOR_TARGET,
     LINES_LEFT_OUT,
+    PAGE_UNCITED,
     UNWRITTEN_WORDS
 }
