@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.tools.change.ChangeTools
@@ -44,23 +46,33 @@ class UnchangedEndTest {
     )
 
     // What the last prompt, the answer's, tells the model, and the turn's end, of a request that asks for [changes].
-    private suspend fun endOf(call: String, vararg changes: AskedChange): Pair<AgentStep, Boolean> {
+    private suspend fun endOf(call: String, vararg changes: AskedChange): Pair<AgentStep, Boolean> =
+        endOf(call, TurnTask(TASK), emptyList(), *changes)
+
+    // The same of [task], whose changes [done] are made: only its first message asks for [changes].
+    private suspend fun endOf(
+        call: String,
+        task: TurnTask,
+        done: List<ActionStep>,
+        vararg changes: AskedChange
+    ): Pair<AgentStep, Boolean> {
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
                 asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
-                ReadingReply.ASKED in asked -> ReadingReply.of(*changes)
+                ReadingReply.ASKED in asked && TASK in messages.last().text -> ReadingReply.of(*changes)
+                ReadingReply.ASKED in asked -> ReadingReply.of()
                 asked.startsWith(LOOP_PROMPT) -> call
                 else -> SAID
             }
         }
 
         val last = runTurn(
-            TurnTask("lower the rating of Sapiens to 3"),
+            task,
             VAULT,
             listOf(entry("Books/Sapiens.md")),
-            ActionContext("2026-11-17", notes = listOf("Books/Sapiens")),
+            ActionContext("2026-11-17", notes = listOf("Books/Sapiens"), done = done),
             null
         ).toList()
             .last()
@@ -86,7 +98,20 @@ class UnchangedEndTest {
         )
     }
 
+    // "Créala" was answered "created" with nothing made; and a message after the change was made was told none was.
+    @Test
+    fun `a message that goes on with a change is written knowing nothing was changed while it is not made`() = runTest {
+        val task = TurnTask(TASK).goingOn("go on, please")
+        val made = ActionStep(ActionKind.SET_PROPERTY)
+
+        assertEquals(
+            listOf(true, false),
+            listOf(emptyList<ActionStep>(), listOf(made)).map { endOf(ANSWER, task, it, AskedChange.PROPERTY).second }
+        )
+    }
+
     private companion object {
+        const val TASK = "lower the rating of Sapiens to 3"
         const val SAID = "I could not change the rating."
         const val LOWERED = "Lowered the rating of Sapiens to 3."
         const val PROPOSE = """{"tool":"propose","summary":"$LOWERED"}"""
