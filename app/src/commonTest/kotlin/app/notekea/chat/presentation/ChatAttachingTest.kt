@@ -86,6 +86,12 @@ class ChatAttachingTest : ViewModelTestBase() {
     }
 
     @Test
+    fun aFileTooLongForTheModelInUseIsCutAndSaysSo() = runTest {
+        val attached = dropped("/home/ana/Libro.pdf").state.value.attached
+        assertEquals(true to true, attached?.isCut to (attached?.text.orEmpty().length in 1 until LONG.length))
+    }
+
+    @Test
     fun removedTheRequestGoesAlone() = runTest {
         val viewModel = dropped("/home/ana/Clase.pdf")
         viewModel.onIntent(ChatIntent.OnAttachedRemove)
@@ -210,13 +216,14 @@ class ChatAttachingTest : ViewModelTestBase() {
             return if (path.name == "Escaneo.pdf") {
                 Outcome.Failure(DocumentError.NoText)
             } else {
-                Outcome.Success(DocumentText(TEXT))
+                Outcome.Success(DocumentText(if (path.name == "Libro.pdf") LONG else TEXT))
             }
         }
     }
 
     private companion object {
         const val BROKEN = "no parser for this file"
+        val LONG = "palabra ".repeat(1_000)
         const val TEXT = "La fotosíntesis convierte luz en energía."
     }
 }
