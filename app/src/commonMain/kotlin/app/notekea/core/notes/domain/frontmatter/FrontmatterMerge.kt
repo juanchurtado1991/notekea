@@ -63,7 +63,7 @@ class FrontmatterMerge {
 
         val key = block.lines.first().substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
 
-        val lines = listOf(key + FrontmatterBlocks.KEY_SEPARATOR) +
+        val lines = listOf(key + FrontmatterBlocks.KEY_SEPARATOR + block.keyComment) +
             (
                 kept + missing.map { YamlValues.written(it) }
             ).map {

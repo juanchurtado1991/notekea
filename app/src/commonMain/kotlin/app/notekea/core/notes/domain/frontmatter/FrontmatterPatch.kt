@@ -28,7 +28,7 @@ class FrontmatterPatch {
         val written = if (value is PropertyValue.Other) {
             lines
         } else {
-            withComment(lines, old)
+            listOf(lines.first() + old.keyComment) + lines.drop(1)
         }
 
         val block = FrontmatterBlocks.Block(written, key)
@@ -48,25 +48,6 @@ class FrontmatterPatch {
         ?.properties
         ?.firstOrNull { it.key == key }
         ?.value
-
-    /**
-     * [lines] with the comment that ended [old]'s key line (`status: draft # for now`), while the value fits on one
-     * line.
-     */
-    private fun withComment(lines: List<String>, old: FrontmatterBlocks.Block): List<String> {
-        val written = old
-            .lines
-            .first()
-            .substringAfter(
-                FrontmatterBlocks.KEY_SEPARATOR,
-                StringPatterns.EMPTY
-            ).trim()
-
-        val comment = written.removePrefix(YamlValues.withoutComment(written))
-        val keepsComment = comment.isNotEmpty() && lines.size == 1
-
-        return if (keepsComment) listOf(lines.single() + comment) else lines
-    }
 
     /** A new frontmatter is made with [lineBreak] when the note has none. */
     fun add(

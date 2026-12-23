@@ -121,13 +121,12 @@ class FrontmatterReader {
     }
 
     /**
-     * Quoted text without its quotes, plain text as written; null for a YAML null, a map, a comment (`tags: #recipe`)
-     * or plain text YAML refuses (`a: b`).
+     * Quoted text without its quotes, plain text as written; null for a YAML null, a map or plain text YAML refuses
+     * (`a: b`).
      */
     private fun scalarOf(text: String): String? = when {
         YamlValues.isQuoted(text) -> YamlValues.unquoted(text)
         text.lowercase() in YAML_NULLS -> null
-        text.startsWith(YamlValues.COMMENT_MARK) -> null
         text.startsWith(MAP_OPEN) || KEY_PART in text -> null
         else -> text
     }

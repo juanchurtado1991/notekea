@@ -33,10 +33,9 @@ internal object YamlValues {
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
 
     /**
-     * [text] without its trailing comment ("draft # for now" is "draft"): a `#` after a space and outside quotes starts
-     * one, as YAML reads it. A value that begins with `#` is kept whole.
+     * [text], a value with the space before it, trimmed and without its comment (" draft # for now" is "draft", " # for
+     * now" nothing): a `#` after a space and outside quotes starts one, as YAML reads it.
      */
-
     fun withoutComment(text: String): String {
         var quote: Char? = null
         var index = 0
@@ -77,7 +76,7 @@ internal object YamlValues {
             index++
         }
 
-        return text
+        return text.trim()
     }
 
     /**
@@ -108,9 +107,7 @@ internal object YamlValues {
     )
 
     /** A block list's [line] as its item, still quoted, without the comment after it. */
-    fun itemOf(line: String): String = withoutComment(writtenItemOf(line))
-
-    private fun writtenItemOf(line: String): String = line.trimStart().removePrefix(ITEM_MARK).trim()
+    fun itemOf(line: String): String = withoutComment(line.trimStart().removePrefix(ITEM_MARK))
 
     /** Each item of a list [block] as written, by its value: its quotes and the comment on its line included. */
     fun writtenItems(block: FrontmatterBlocks.Block): Map<String, String> {
@@ -125,7 +122,7 @@ internal object YamlValues {
         return block
             .continuation
             .filter { it.trimStart().startsWith(ITEM_MARK) }
-            .associate { unquoted(itemOf(it)) to writtenItemOf(it) }
+            .associate { unquoted(itemOf(it)) to it.trimStart().removePrefix(ITEM_MARK).trim() }
             .filterKeys { it.isNotEmpty() }
     }
 

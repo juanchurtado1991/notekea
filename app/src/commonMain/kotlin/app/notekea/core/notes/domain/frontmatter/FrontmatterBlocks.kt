@@ -33,13 +33,16 @@ data class FrontmatterBlocks(
         /** Whether [key] is read from this property. */
         fun isNamed(key: String): Boolean = this.key?.let { PropertyKeys.isSame(it, key) } == true
 
-        /** After the key's colon on its first line, trimmed, without a trailing comment. */
+        private val afterKey: String
+            get() = lines.first().substringAfter(KEY_SEPARATOR, StringPatterns.EMPTY)
+
+        /** After the key's colon on its first line, trimmed, without the comment there. */
         val inlineValue: String
-            get() = lines
-                .first()
-                .substringAfter(delimiter = KEY_SEPARATOR, missingDelimiterValue = "")
-                .trim()
-                .let { YamlValues.withoutComment(it) }
+            get() = YamlValues.withoutComment(afterKey)
+
+        /** What ends the key's line after [inlineValue], with the space before it (` # for now`); empty for none. */
+        val keyComment: String
+            get() = afterKey.substringAfter(inlineValue).trimEnd()
 
         val continuation: List<String>
             get() = lines.drop(1)
