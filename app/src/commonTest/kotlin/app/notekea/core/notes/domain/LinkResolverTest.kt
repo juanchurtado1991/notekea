@@ -19,7 +19,7 @@ class LinkResolverTest {
         assertEquals(
             listOf("Arepas", "Ideas/Soup", "Recipes/Soup"),
             listOf("Recipes/Arepas.md", "Ideas/Soup.md", "Recipes/Soup.md").map {
-                resolver.wikiTarget(RelativePath(it))
+                resolver.wikiTarget(RelativePath(it), A_NOTE)
             }
         )
     }
@@ -173,13 +173,40 @@ class LinkResolverTest {
     )
 
     @Test
+    fun `a top-level note that shares its name is linked so that it opens from any folder`() {
+        val index = RelativePath("Index.md")
+        val picture = RelativePath("Index.png")
+
+        val resolver = LinkResolver(
+            listOf(index, RelativePath("A/Index.md"), A_NOTE),
+            listOf(picture, RelativePath("A/Index.png"))
+        )
+
+        val sources = listOf(A_NOTE, RelativePath("B/c.md"), RelativePath("d.md"))
+        val written = sources.map { resolver.wikiTarget(index, it) }
+
+        assertEquals(
+            listOf("../Index", "../Index", "Index") to List(3) { index },
+            written to written.zip(sources) { target, source -> resolver.resolve(wikiLink(target), source)?.target }
+        )
+
+        assertEquals(
+            listOf(index, picture),
+            listOf(
+                resolver.closestWiki("../Index", A_NOTE),
+                resolver.resolve(wikiLink(resolver.wikiTarget(picture, A_NOTE)), A_NOTE)?.target
+            )
+        )
+    }
+
+    @Test
     fun `a note not in the vault yet is named by its path when another has its name`() {
         val resolver = LinkResolver(listOf(RelativePath("A/Plan.md")))
 
         assertEquals(
             listOf("B/Plan", "Plan"),
             listOf("B/Plan.md", "A/Plan.md").map {
-                resolver.wikiTarget(RelativePath(it))
+                resolver.wikiTarget(RelativePath(it), A_NOTE)
             }
         )
     }

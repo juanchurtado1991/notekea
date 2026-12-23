@@ -2,13 +2,14 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.isRelativeWiki
 import app.notekea.core.notes.domain.links.resolvedFrom
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Finds the file an [Embed] shows among [files] as Obsidian does, by [nameKeyOf]: a target with a folder is a path from
- * the vault root (a Markdown link tries the note's folder first); a bare name is looked for in the note's folder, the
- * attachments folder, then anywhere, shortest path first.
+ * the vault root (a Markdown link tries the note's folder first, a relative one is read from it); a bare name is looked
+ * for in the note's folder, the attachments folder, then anywhere, shortest path first.
  */
 class AttachmentResolver(
     files: Collection<RelativePath>,
@@ -30,7 +31,7 @@ class AttachmentResolver(
 
         if (RelativePath.SEPARATOR in target) {
             return resolvedFrom(
-                RelativePath.ROOT,
+                if (isRelativeWiki(target)) noteFolder else RelativePath.ROOT,
                 target
             )?.let { find(it) }
         }

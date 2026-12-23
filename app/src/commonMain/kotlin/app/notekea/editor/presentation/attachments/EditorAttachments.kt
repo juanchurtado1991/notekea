@@ -217,6 +217,7 @@ class EditorAttachments(
             Outcome.Success(
                 EmbedText(vaultFiles(true).files).of(
                     attached.value,
+                    note,
                     shownWidth
                 )
             )
@@ -236,10 +237,10 @@ class EditorAttachments(
     /** The vault's files other than notes, listed again, as one may have been added outside Notekea. */
     suspend fun files(): List<RelativePath> = vaultFiles(true).files
 
-    /** The embed of the vault's file [path]: `![[name]]`, or with its path when another file has its name. */
-    suspend fun embedOf(path: RelativePath): String {
+    /** The embed in [note] of the vault's file [path]: `![[name]]`, or with its path when another file has its name. */
+    suspend fun embedOf(path: RelativePath, note: RelativePath): String {
         val embeds = EmbedText(vaultFiles().files)
-        return embeds.of(path)
+        return embeds.of(path, note)
     }
 
     /** Lists the vault's files again and forgets the pictures, after the vault changed outside Notekea. */

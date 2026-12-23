@@ -178,7 +178,7 @@ class PlanLinkUpdatesUseCase(
         }
 
         LinkKind.MARKDOWN_ANGLE, LinkKind.MARKDOWN_ENCODED -> {
-            newMarkdownTarget(link, resolved, target, source)
+            newMarkdownTarget(link, resolved, target, source, after)
         }
     }
 
@@ -186,14 +186,18 @@ class PlanLinkUpdatesUseCase(
         link: NoteLink,
         resolved: ResolvedLink,
         target: RelativePath,
-        source: RelativePath
+        source: RelativePath,
+        after: LinkResolver
     ): String {
         val folder = source.folder
         val isFromRoot = link.target.startsWith(RelativePath.SEPARATOR)
 
+        // Read from the note's folder first, a path from the root may name another file there.
+        val isRelative = resolved.isRelativeToSource || after.hasFile(folder, target.value)
+
         val path = when {
-            resolved.isRelativeToSource -> relativeTo(folder, target)
             isFromRoot -> RelativePath.SEPARATOR + target.value
+            isRelative -> relativeTo(folder, target)
             else -> target.value
         }
 
@@ -216,8 +220,6 @@ class PlanLinkUpdatesUseCase(
     ): String {
         val trimmed = written.trim()
         val hasExtension = RelativePath.withoutMarkdownExtension(trimmed) != trimmed
-        val first = trimmed.substringBefore(RelativePath.SEPARATOR)
-        val isRelative = first == CURRENT || first == PARENT
 
         val isBare = RelativePath.SEPARATOR !in trimmed &&
             after.isUniqueName(target.nameWithoutExtension)
@@ -227,27 +229,16 @@ class PlanLinkUpdatesUseCase(
                 target.nameWithoutExtension
             }
 
-            isRelative -> {
-                relativeWikiTarget(source.folder, target)
+            isRelativeWiki(trimmed) -> {
+                relativeWiki(source.folder, target)
             }
 
             else -> {
-                RelativePath.withoutMarkdownExtension(target.value)
+                after.wikiPathTo(target, source)
             }
         }
 
         return if (hasExtension) text + RelativePath.MARKDOWN_EXTENSION else text
-    }
-
-    /** `./C` or `../B/C`: a relative wiki link stays relative, from the note's new folder. */
-    private fun relativeWikiTarget(folder: RelativePath, target: RelativePath): String {
-        val path = RelativePath.withoutMarkdownExtension(
-            relativeTo(folder, target)
-        )
-
-        val isClimbing = path.startsWith(PARENT)
-
-        return if (isClimbing) path else CURRENT + RelativePath.SEPARATOR + path
     }
 
     private class Rename(
@@ -262,9 +253,4 @@ class PlanLinkUpdatesUseCase(
         val range: IntRange,
         val replacement: String
     )
-
-    private companion object {
-        const val CURRENT = "."
-        const val PARENT = ".."
-    }
 }

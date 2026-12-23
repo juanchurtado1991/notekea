@@ -101,11 +101,11 @@ internal fun noteLinkTo(
     path: RelativePath,
     notes: Collection<RelativePath>,
     editors: PaneEditors
-): FormatAction.NoteLink = FormatAction.NoteLink(
-    LinkResolver(notePaths = notes).wikiTarget(path),
-    path,
-    editors.active.state.value.notePath
-)
+): FormatAction.NoteLink {
+    val source = editors.active.state.value.notePath
+    val target = LinkResolver(notePaths = notes).wikiTarget(path, source ?: path)
+    return FormatAction.NoteLink(target, path, source)
+}
 
 /**
  * Connections follow the vault: Related the active [editor]'s note, its edits and the index's runs; Linked and Unlinked

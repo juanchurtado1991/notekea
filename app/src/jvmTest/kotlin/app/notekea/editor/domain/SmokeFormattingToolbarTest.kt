@@ -149,7 +149,7 @@ class SmokeFormattingToolbarTest {
 
         val target = LinkResolver(
             notePaths = notePaths
-        ).wikiTarget(path)
+        ).wikiTarget(path, notePaths.last())
 
         val steps = FormattingSteps(practice)
 
