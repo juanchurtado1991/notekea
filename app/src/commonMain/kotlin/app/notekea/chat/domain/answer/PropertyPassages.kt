@@ -16,6 +16,8 @@ internal object PropertyPassages {
 
     // Words are compared without accents, so "cafe" names "Café" and "dueño" is the "duen" above.
 
+    // A list, as only names and properties are at hand: how many notes hold a word cannot tell a common one there, for
+    // "what" is as rare in them as the name asked for.
     private val COMMON = foldedSetOf(
         "the",
         "and",
