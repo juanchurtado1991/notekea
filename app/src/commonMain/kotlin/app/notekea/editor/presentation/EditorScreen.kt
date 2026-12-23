@@ -32,15 +32,15 @@ import app.notekea.editor.presentation.view.EditorContent
 import app.notekea.editor.presentation.view.EditorPaneTools
 import app.notekea.editor.presentation.view.NoteFooter
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
-import kotlinx.coroutines.CompletableDeferred
 
 private const val FOCUS_FRAMES = 5
 private const val PREVIEW_HEIGHT_DP = 420
 private const val PREVIEW_WIDTH_DP = 720
 
 /**
- * Editor entry point for [notePath] in one pane: saves the previous note first and saves before the window closes. Only
- * the active pane takes shortcuts; [onHeadingReveal] runs before an outline heading is scrolled to, so the window can
+ * Editor entry point for [notePath] in one pane: saves the previous note first, and commits what is half typed in the
+ * header before the window closes; saving then is the window's, which also has the editors no pane shows. Only the
+ * active pane takes shortcuts; [onHeadingReveal] runs before an outline heading is scrolled to, so the window can
  * uncover the note.
  */
 @Composable
@@ -95,12 +95,7 @@ fun EditorScreen(
         EditorShortcuts(platformConventions, onIntent)
     }
 
-    KeepBeforeWindowClose {
-        val isDraftKept = drafts.beforeClose()
-        val flushed = CompletableDeferred<Boolean>()
-        viewModel.onIntent(EditorIntent.OnFlushRequest(flushed))
-        flushed.await() && isDraftKept
-    }
+    KeepBeforeWindowClose { drafts.beforeClose() }
 
     CompositionLocalProvider(LocalWindowCloseGuard provides drafts) {
         EditorContent(
