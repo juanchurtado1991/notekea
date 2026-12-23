@@ -25,9 +25,6 @@ internal enum class Move(val tool: String? = null) {
     LOOK;
 
     companion object {
-        /** The moves that end the turn. */
-        val ENDS = setOf(ASK, ANSWER, PROPOSE, OTHER_END)
-
         fun of(call: ToolCall, tool: ChatTool): Move =
             entries.firstOrNull { it.tool == call.name } ?: when (tool.effect) {
                 ToolEffect.PROPOSES -> CHANGE
