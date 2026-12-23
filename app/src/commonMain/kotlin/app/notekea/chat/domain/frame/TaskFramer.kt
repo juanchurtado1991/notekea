@@ -174,7 +174,7 @@ class TaskFramer(
 
     // The note meant, with the entries a change could be about when its thing is an item inside it. The one the person
     // chose is it, however the task reads with the answer; one chosen for an earlier message goes on being it
-    // ("better on Saturday") while the task's words still fit it and tell no other.
+    // while the newest says no other thing ([FrameSettlers.isOfEarlier]): "the haircut", in no entry, is not it.
     private fun targetOf(
         task: String,
         reply: FrameCountReply,
@@ -186,7 +186,8 @@ class TaskFramer(
         if (!reply.isItem) return FrameTarget(note.path)
 
         val entries = FrameEntries.meantOf("${reply.words} ${reply.which}", note, days)
-        val before = TaskPart.answersIn(task).lastOrNull { reply.which.isBlank() && it in entries }
+        val isOfEarlier = FrameSettlers.isOfEarlier(task, reply)
+        val before = TaskPart.answersIn(task).lastOrNull { isOfEarlier && it in entries }
         return FrameTarget(note.path, before?.let { listOf(it) } ?: entries)
     }
 
