@@ -218,7 +218,7 @@ class TurnVerifierTest {
             }
 
             assertEquals(
-                List(2) { AgentStep.Asked("Which one? (en)", phones) },
+                List(2) { AgentStep.Asked("Which one? (app)", phones) },
                 listOf(
                     ended("""{"tool":"propose","summary":"$SUMMARY"}"""),
                     ended("no call", "no call")

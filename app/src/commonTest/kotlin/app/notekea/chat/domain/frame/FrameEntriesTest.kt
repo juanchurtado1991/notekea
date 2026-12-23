@@ -90,8 +90,8 @@ class FrameEntriesTest {
         assertEquals(
             listOf(sessions.entries.take(1), sessions.entries, sessions.entries),
             listOf(
-                fits("the december session", sessions, listOf("dec", "2026-12-12")),
-                fits("the session", sessions, listOf("jan")),
+                fits("the december session", sessions, listOf("--12", "2026-12-12")),
+                fits("the session", sessions, listOf("--01")),
                 fits("the friday session", sessions, listOf("fri"))
             )
         )
@@ -110,8 +110,8 @@ class FrameEntriesTest {
         val sessions = candidate("Tattoo/Log.md", (1..28).map { "- 2026-11-${it.toString().padStart(2, '0')} session" })
 
         assertEquals(
-            sessions.entries.subList(14, 26),
-            FrameEntries.meantOf("the session", sessions, AskedDays("2026-11-20"))
+            sessions.entries.subList(16, 28),
+            FrameEntries.meantOf("the session", sessions, AskedDays("2026-11-28"))
         )
     }
 }
