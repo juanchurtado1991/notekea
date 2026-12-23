@@ -1,12 +1,15 @@
 package app.notekea.sync.data
 
 import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.domain.Outcome
 import app.notekea.sync.domain.RepairChoice
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
 import java.io.File
+import java.nio.file.FileSystems
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -194,6 +197,51 @@ class JGitRepairTest : TwoComputers("notekea-repair") {
             "# Plan\n\nNot committed yet.\n" to false,
             laptop.read(path = "Plan.md") to File(laptop, ".trash").exists()
         )
+    }
+
+    @Test
+    fun `a repair the disk stops half way leaves what was written since in the vault or its trash`() = runBlocking {
+        if ("posix" !in FileSystems.getDefault().supportedFileAttributeViews()) return@runBlocking
+
+        laptop.write("Locked/Note.md", "# Note\n")
+        leftHalfWay(false)
+        desktop.write("Locked/Note.md", "# Note\n\nWritten after the crash.\n")
+        val locked = File(desktop, "Locked").toPath()
+        Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("r-xr-xr-x"))
+
+        val repaired = git.repair(desktop.path, RepairChoice.KEEP_MINE)
+        Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwxr-xr-x"))
+
+        val texts = desktop
+            .walkTopDown()
+            .onEnter { it.name != ".git" }
+            .filter { it.isFile }
+            .map { it.readText() }
+            .toSet()
+
+        assertEquals(
+            listOf(true, true, true),
+            listOf(
+                repaired is Outcome.Failure,
+                "# Ideas\n\nWritten after the crash.\n" in texts,
+                "# Note\n\nWritten after the crash.\n" in texts
+            )
+        )
+    }
+
+    @Test
+    fun `a repair that ends leaves in the trash only the notes that clashed`() = runBlocking {
+        leftHalfWay(false)
+
+        git.repair(desktop.path, RepairChoice.KEEP_MINE)
+
+        val trashed = File(desktop, ".trash")
+            .walkTopDown()
+            .filter { it.isFile }
+            .map { it.name }
+            .toList()
+
+        assertEquals(listOf("Plan.md"), trashed)
     }
 
     private companion object {
