@@ -21,7 +21,7 @@ class GroundedStepsTest {
     private fun written(vararg notes: String) = PlannedStep(ActionKind.WRITE_FROM_NOTES, notes = notes.toList())
 
     @Test
-    fun `a note is written from the task's pages too, unless it names one or a page is kept whole`() {
+    fun `a note is written from the task's pages too, unless a step names one or keeps it whole`() {
         val clip = PlannedStep(ActionKind.CLIP_URL, mapOf(ActionField.URL to page))
 
         assertEquals(
@@ -29,13 +29,15 @@ class GroundedStepsTest {
                 listOf("Garden/Figs", page),
                 listOf("Trees", page),
                 listOf(other),
+                listOf("Trees"),
                 listOf("Trees")
             ),
             listOf(
                 sourcesOf(written()),
                 sourcesOf(written("Trees")),
                 sourcesOf(written(other)),
-                sourcesOf(written("Trees"), clip)
+                sourcesOf(written("Trees"), clip),
+                sourcesOf(written("Trees"), written(page))
             )
         )
     }

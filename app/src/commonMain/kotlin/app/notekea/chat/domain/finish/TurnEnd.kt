@@ -475,12 +475,12 @@ internal class TurnEnd(
         }
     }
 
-    // The pages the task writes that the turn read: what is asked of them is written from them.
+    // The pages the newest message writes that the turn read: what it asks of them is written from them.
     private fun pagesOf(state: TurnState): List<String> {
         val read = state.turn.web.pagesRead
             .map { it.address }
 
-        return WebAsked.pagesOf(state.task).filter { it in read }
+        return WebAsked.pagesOf(state.task.newest).filter { it in read }
     }
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
