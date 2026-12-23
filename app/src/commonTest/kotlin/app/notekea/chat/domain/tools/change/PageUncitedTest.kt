@@ -46,7 +46,7 @@ class PageUncitedTest {
             listOf(listOf(false, true), listOf(true), listOf(true), listOf(true)),
             listOf(
                 told(listOf(page), text, text),
-                told(listOf(page), "$text [1]"),
+                told(listOf(page), "$text [@1]"),
                 told(listOf(page), "$text ${page.link}"),
                 told(emptyList(), text)
             )

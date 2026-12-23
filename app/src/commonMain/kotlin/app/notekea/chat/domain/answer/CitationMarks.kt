@@ -24,12 +24,6 @@ object CitationMarks {
     private val NAME_BEFORE = Regex("""([\p{L}\p{N}_$.]*)(?:\[\d+])*$""")
     private val CODE_NAME = Regex("""[_$]""")
 
-    // The space between a citation and the punctuation that ends its sentence, not a word's own dot ("[7] .env").
-    private val SPACE_BEFORE_END = Regex("""^[ \t]+(?=[.,;:!?]+(?:\s|$))""")
-    private const val OPEN = "("
-    private const val CLOSE = ")"
-    private const val NO_SPACE_AFTER = "(\n"
-
     // Enough of the text before a mark to read the name it is glued to.
     private const val NAME_REACH = 120
 
@@ -47,50 +41,6 @@ object CitationMarks {
                     it.range
                 )
             }.toList()
-    }
-
-    /**
-     * [text] with each citation as [written] says by its number, a space before it; one it gives null for is dropped,
-     * with the space or the brackets around it.
-     */
-    fun replaced(text: String, written: (number: Int) -> String?): String {
-        val marks = of(text)
-        if (marks.isEmpty()) return text
-        val cited = StringBuilder(text.substring(0, marks.first().range.first))
-
-        marks.forEachIndexed { index, mark ->
-            val link = written(mark.number)
-            val next = marks.getOrNull(index + 1)?.range?.first ?: text.length
-            val after = text.substring(mark.range.last + 1, next)
-            cited.trimEndSpaces()
-
-            val isAlone =
-                link == null &&
-                    cited.endsWith(OPEN) &&
-                    after.startsWith(CLOSE)
-
-            if (isAlone) {
-                cited.deleteAt(cited.lastIndex)
-                cited.trimEndSpaces()
-            }
-
-            if (link != null) {
-                val isSpaced = cited.isNotEmpty() && cited.last() !in NO_SPACE_AFTER
-                if (isSpaced) cited.append(' ')
-                cited.append(link)
-            }
-
-            cited.append(SPACE_BEFORE_END.replace(if (isAlone) after.drop(1) else after, ""))
-        }
-
-        return cited.toString()
-    }
-
-    /** [text] without its citations: what a source numbers for itself is no number of the text written from it. */
-    fun without(text: String): String = replaced(text) { null }
-
-    private fun StringBuilder.trimEndSpaces() {
-        while (lastOrNull() == ' ' || lastOrNull() == '\t') deleteAt(lastIndex)
     }
 
     private fun isQuoted(code: List<IntRange>, match: MatchResult): Boolean = code.any {

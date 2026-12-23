@@ -1,9 +1,9 @@
 package app.notekea.chat.domain.tools
 
-import app.notekea.chat.domain.answer.CitationMarks
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.writing.ReadPage
+import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.random.Random
@@ -43,34 +43,34 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
         .map { ReadPage(it.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP], "") }
         .toList()
 
-    // The nth is cited as `[n]`: a page keeps its number however many are read after it.
+    // The nth is cited as `[@n]`: a page keeps its number however many are read after it.
     private val cited: List<ReadPage> get() = (answered + texts).distinctBy { it.address }
 
-    /** The pages read, each with the number it is cited by, as the model is told them: `[2] https://…`. */
+    /** The pages read, each with the number it is cited by, as the model is told them: `[@2] https://…`. */
     val numbered: List<String> get() {
         val read = texts.map { it.address }.toSet()
         return numbersOf { it.address in read }
     }
 
-    /** [text] of the model's with each page's number made its link; as it is in a turn with no page to cite. */
+    /** [text] of the model's with each page's mark ([SourceMarks]) made its link, a mark of no page dropped. */
     fun linked(text: String): String {
-        val pages = cited.ifEmpty { return text }
-        return CitationMarks.replaced(text) { pages.getOrNull(it - 1)?.link }
+        val pages = cited
+        return SourceMarks.linked(text) { pages.getOrNull(it - 1)?.link }
     }
 
-    /** Whether [text] says which page it is from: by a number, or by a link of its own. */
+    /** Whether [text] says which page it is from: by its mark, or by a link of its own. */
     fun isCited(text: String): Boolean =
-        MarkdownPatterns.WEB_ADDRESS.containsMatchIn(text) || CitationMarks.of(text).any { it.number <= cited.size }
+        MarkdownPatterns.WEB_ADDRESS.containsMatchIn(text) || SourceMarks.numbersIn(text).any { it in 1..cited.size }
 
-    /** The chat's last [answer] as the model reads it: each link by its page's number, the pages listed under it. */
+    /** The chat's last [answer] as the model reads it: each link by its page's mark, the pages listed under it. */
     fun withNumbers(answer: String): String {
         if (answered.isEmpty()) return answer
 
-        val text = MarkdownPatterns.WEB_LINK.replace(CitationMarks.without(answer)) { link ->
+        val text = MarkdownPatterns.WEB_LINK.replace(answer) { link ->
             val page = ReadPage(link.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP], "")
-            val number = "[${cited.indexOf(page) + 1}]"
+            val mark = SourceMarks.of(cited.indexOf(page) + 1)
             val words = link.groupValues[WORDS_GROUP]
-            if (words == page.host) number else "$words $number"
+            if (words == page.host) mark else "$words $mark"
         }
 
         val pages = numbersOf { it in answered }
@@ -78,7 +78,7 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
     }
 
     private fun numbersOf(isListed: (ReadPage) -> Boolean): List<String> = cited
-        .mapIndexed { index, page -> page to "[${index + 1}] ${page.address}" }
+        .mapIndexed { index, page -> page to "${SourceMarks.of(index + 1)} ${page.address}" }
         .filter { (page, _) -> isListed(page) }
         .map { (_, line) -> line }
 

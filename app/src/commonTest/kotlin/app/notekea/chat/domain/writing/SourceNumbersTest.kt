@@ -47,12 +47,12 @@ class SourceNumbersTest {
     }
 
     @Test
-    fun `each number becomes its source's link, one of no source goes, and code keeps its own`() = runTest {
+    fun `each number becomes its source's link, one of no source goes, and code is left`() = runTest {
         store.texts[soup] = "Leeks and potatoes."
         store.texts[bread] = "Rye flour."
 
         engine.reply = {
-            "- Leeks and potatoes [1].\n- Rye flour [2][3]\n- Salt ([7]).\n- Run `list[1]`.\n\n```\nrow[2]\n```"
+            "- Leeks and potatoes [@1].\n- Rye flour [@2][@3]\n- Salt ([@7]).\n- Run `list[1]`.\n\n```\nrow[2]\n```"
         }
 
         assertEquals(
@@ -66,7 +66,7 @@ class SourceNumbersTest {
     fun `a page not cited is listed under the note, a cited one is not`() = runTest {
         store.texts[soup] = "Leeks and potatoes."
         val other = ReadPage("https://other.example.org/leeks", "Leeks\nWash them well.")
-        engine.reply = { "- Leeks and potatoes [1].\n- Simmer the bones for 90 minutes [2]." }
+        engine.reply = { "- Leeks and potatoes [@1].\n- Simmer the bones for 90 minutes [@2]." }
 
         assertEquals(
             "- Leeks and potatoes [[Soup]].\n- Simmer the bones for 90 minutes [example.org](${page.address}).\n\n" +
@@ -76,9 +76,9 @@ class SourceNumbersTest {
     }
 
     @Test
-    fun `a note of one source has its link once, whatever numbers the model writes`() = runTest {
+    fun `a note of one source has its link once, whatever marks the model writes`() = runTest {
         store.texts[soup] = "Leeks and potatoes."
-        engine.reply = { "- Leeks [1].\n- Potatoes [1]" }
+        engine.reply = { "- Leeks [@1].\n- Potatoes [@1]" }
 
         assertEquals(
             listOf(
@@ -89,20 +89,24 @@ class SourceNumbersTest {
         )
     }
 
-    // A page's "[2]" is its own reference: copied, it would be taken for the second source.
+    // The numbers a source writes are its own: read as they are, and copied into the note they are no source's.
     @Test
-    fun `the numbers a source writes for its own references are not read`() = runTest {
-        store.texts[soup] = "Leeks came from Egypt [2], as `row[2]` says."
+    fun `the numbers and links a source writes reach the model and the note to the letter`() = runTest {
+        val own = "Leeks came from Egypt [2], as [[12]] and arr[1] say [^1]."
+        store.texts[soup] = own
         store.texts[bread] = "Rye flour."
-        engine.reply = { "- Leeks [1]\n- Rye [2]" }
-        bodyOf(listOf(soup, bread))
+        engine.reply = { "Leeks came from Egypt [2], as arr[1] says [^1] [@1].\n\nRye [@2]" }
+        val body = bodyOf(listOf(soup, bread))
 
         assertEquals(
-            true,
-            "### [1] Soup\nLeeks came from Egypt, as `row[2]` says.\n" in engine.generated
-                .first()
-                .last()
-                .text
+            listOf("Leeks came from Egypt [2], as arr[1] says [^1] [[Soup]].\n\nRye [[Bread]]", true),
+            listOf(
+                body,
+                "### [@1] Soup\n$own\n" in engine.generated
+                    .first()
+                    .last()
+                    .text
+            )
         )
     }
 
@@ -116,7 +120,7 @@ class SourceNumbersTest {
             val isWriter = messages.first().text.startsWith("You write the body")
 
             when {
-                isWriter -> "- Leeks [1]\n- Rye [2]"
+                isWriter -> "- Leeks [@1]\n- Rye [@2]"
                 "Rye" in messages.last().text -> "- rye"
                 else -> "- leeks"
             }
@@ -130,7 +134,7 @@ class SourceNumbersTest {
 
         assertEquals(
             listOf("- Leeks [[Soup]]\n- Rye [[Bread]]", true, true),
-            listOf(body, "### [1] Soup\n- leeks" in asked, "### [2] Bread\n- rye" in asked)
+            listOf(body, "### [@1] Soup\n- leeks" in asked, "### [@2] Bread\n- rye" in asked)
         )
     }
 
@@ -141,7 +145,7 @@ class SourceNumbersTest {
 
             val messages = WritePrompt.fromNotes(TurnTask("a note"), "All.", sources)
             val isAsked = "write the number" in messages.first().text
-            isAsked to ("### [1] Note 0" in messages.last().text)
+            isAsked to ("### [@1] Note 0" in messages.last().text)
         }
 
         assertEquals(listOf(false to false, true to true), asked)

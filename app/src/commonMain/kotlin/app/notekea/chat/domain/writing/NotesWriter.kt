@@ -10,7 +10,6 @@ import app.notekea.chat.domain.finish.Held
 import app.notekea.chat.domain.finish.HeldReader
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
-import app.notekea.chat.domain.answer.CitationMarks
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.TableRow
@@ -184,7 +183,7 @@ internal class NotesWriter(
     }
 
     // [reply] with the number of each source the model cites made its link; of one source, linked under the text, none.
-    private fun linked(reply: String, sources: List<NoteSource>): String = CitationMarks.replaced(reply) { number ->
+    private fun linked(reply: String, sources: List<NoteSource>): String = SourceMarks.linked(reply) { number ->
         sources
             .takeIf { it.size > 1 }
             ?.getOrNull(number - 1)
@@ -241,9 +240,7 @@ internal class NotesWriter(
             NoteSource(it.host, it.link, it.text, true)
         }
 
-        val sources = (noteSources + pageSources)
-            .filter { it.text.isNotBlank() }
-            .map { it.copy(text = CitationMarks.without(it.text)) }
+        val sources = (noteSources + pageSources).filter { it.text.isNotBlank() }
 
         if (sources.isEmpty()) {
             // Documents with no text it can read are said by name; notes with nothing written hold nothing of it.

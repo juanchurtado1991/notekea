@@ -33,7 +33,7 @@ class PageNoteLinksTest {
 
     @Test
     fun `a page is read by its site and cited by its number, which the note has as its link`() = runTest {
-        engine.reply = { "- La albahaca repele pulgones [1]." }
+        engine.reply = { "- La albahaca repele pulgones [@1]." }
 
         val written = compose(
             ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page, other), title = "Plantas"),
@@ -51,10 +51,10 @@ class PageNoteLinksTest {
         assertEquals(
             listOf(true, false, true, false),
             listOf(
-                "### [1] ecojardin.org\n" in asked,
+                "### [@1] ecojardin.org\n" in asked,
                 page.address in asked,
                 "- La albahaca repele pulgones [ecojardin.org](${page.address})." in text,
-                "[1]" in text
+                "[@" in text
             )
         )
     }

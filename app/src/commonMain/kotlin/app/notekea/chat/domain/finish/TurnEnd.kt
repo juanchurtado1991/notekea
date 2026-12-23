@@ -22,6 +22,7 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
+import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -52,10 +53,10 @@ internal class TurnEnd(
         return when (tool.name) {
             AskUserTool.NAME -> {
                 AgentStep.Asked(
-                    call.text(AskUserTool.QUESTION),
+                    state.turn.web.linked(call.text(AskUserTool.QUESTION)),
                     AskUserTool
                         .optionsOf(call = call)
-                        .map { optionOf(it, state) },
+                        .map { optionOf(SourceMarks.without(it), state) },
                     state.frame?.rememberingOf(state.task.text)
                 )
             }
@@ -396,11 +397,13 @@ internal class TurnEnd(
         }
     }
 
-    // A text the model wrote for a note, with the numbers of its pages made their links.
-    private fun linkedOf(step: PlannedStep, state: TurnState): PlannedStep {
-        val text = step[ActionField.TEXT]?.takeIf { step.kind in CITING } ?: return step
-        return step.copy(fields = step.fields + (ActionField.TEXT to state.turn.web.linked(text)))
-    }
+    // What the model wrote in [step]: a text for a note has its pages' links, and any other field no mark of them.
+    private fun linkedOf(step: PlannedStep, state: TurnState): PlannedStep = step.copy(
+        fields = step.fields.mapValues { (field, written) ->
+            val isCiting = field == ActionField.TEXT && step.kind in CITING
+            if (isCiting) state.turn.web.linked(written) else SourceMarks.without(written)
+        }
+    )
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
     private fun drawnOf(context: ActionContext): Set<RelativePath> = context

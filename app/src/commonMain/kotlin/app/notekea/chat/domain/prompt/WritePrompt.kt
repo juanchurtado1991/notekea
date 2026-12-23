@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
@@ -47,7 +48,7 @@ object WritePrompt {
 
     // Of one source the code writes where it is from, so nothing is asked.
     private const val CITED =
-        " After each point, write the number of the note or page it comes from, like [2] or [1][3]."
+        " After each point, write the number of the note or page it comes from, like [@2] or [@1][@3]."
 
     private const val FROM_REQUEST =
         "You write the body of a Markdown note for a notes app, in the language of the request: useful, concrete " +
@@ -102,7 +103,7 @@ object WritePrompt {
         val isNumbered = sources.size > 1
 
         val given = sources.mapIndexed { index, (name, text) ->
-            val heading = if (isNumbered) "[${index + 1}] $name" else name
+            val heading = if (isNumbered) "${SourceMarks.of(index + 1)} $name" else name
             "### $heading\n$text"
         }
 
