@@ -53,9 +53,9 @@ internal object Placeholders {
             }
     }
 
-    // Each line without its marks, and each cell of a table row, trimmed: an escaped pipe and a link's stay in it.
-    private fun partsOf(text: String): List<String> = text
-        .lines()
+    // Each line outside code without its marks, and each cell of a table row, trimmed: an escaped pipe and a link's stay in it.
+    private fun partsOf(text: String): List<String> = MarkdownCode
+        .linesOutsideFences(text)
         .flatMap { line ->
             // A row behind a quote's, a callout's or an item's marks is a row too: `> | (Insert here) | 2 |`.
             val cells = TableRow.rowOf(line)?.let { row ->

@@ -68,8 +68,8 @@ internal object RewriteKept {
      * only `complete_task` ticks.
      */
     fun boxed(written: String, body: String): String {
-        val boxes = body
-            .lines()
+        val boxes = MarkdownCode
+            .linesOutsideFences(body)
             .filter { LineEdit.boxOf(it).isNotEmpty() }
             .groupBy(
                 { LineEdit.textOf(it) },

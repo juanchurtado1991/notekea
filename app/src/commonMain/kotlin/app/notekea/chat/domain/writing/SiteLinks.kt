@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
+import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /**
@@ -15,19 +17,24 @@ internal object SiteLinks {
             .groupBy { it.host }
             .mapValues { (_, read) -> read.singleOrNull() }
 
+        val fences = FenceTracker()
+
         return text.lines().joinToString("\n") { line ->
-            linkedIn(line, sites)
+            if (fences.read(line)) line else linkedIn(line, sites)
         }
     }
 
     // [line] with a site written as a note ("[[site.org]]") made a link, or a site alone on it, in a list or not.
     private fun linkedIn(line: String, sites: Map<String, ReadPage?>): String {
+        val code = MarkdownCode.inlineRangesOf(line)
+
         val noted = MarkdownPatterns.WIKI_LINK.replace(line) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
 
             val isSite =
                 link.groups[MarkdownPatterns.LABEL_GROUP] == null &&
                     link.groupValues[MarkdownPatterns.EMBED_GROUP].isEmpty() &&
+                    !MarkdownCode.isWithin(link.range, code) &&
                     SITE.matches(target)
 
             pageOf(target, sites)?.takeIf { isSite }?.let(::linkOf) ?: link.value
