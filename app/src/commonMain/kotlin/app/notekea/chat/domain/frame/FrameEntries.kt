@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.chat.domain.tools.app.DatePhrases
 import app.notekea.core.domain.time.CalendarDate
 import kotlin.math.abs
 
@@ -31,16 +30,14 @@ internal object FrameEntries {
             }.keys
             .toList()
 
-        if (fits.isEmpty()) {
-            val near = written.filterValues { own -> told.any { FrameWords.holds(own, it) } }.keys.toList()
-            return offered(choiceOf(near).ifEmpty { choiceOf(note.entries) }, today)
-        }
+        val near = written.filterValues { own -> told.any { FrameWords.holds(own, it) } }.keys.toList()
+        val open = fits.ifEmpty { choiceOf(near) }.ifEmpty { choiceOf(note.entries) }
 
-        // "The december session": the month is in the words for the thing, never the one of the day it moves to.
-        val months = DatePhrases.monthsOf(text = said)
-        val dated = fits.filter { isIn(months, it) }
+        // "The december session", "yesterday's visit": told by a day, which the entries write as a date.
+        val days = AskedDays(said, today)
+        val dated = open.filter { days.isWrittenIn(it) }
 
-        return offered(dated.ifEmpty { fits }, today)
+        return offered(dated.ifEmpty { open }, today)
     }
 
     // At most [MOST] of [entries], in the note's order: of dated ones the nearest to the day it is asked on, as a log
@@ -63,10 +60,6 @@ internal object FrameEntries {
     // [entries] when they are several: one that does not fit the words is no choice, and is never settled on.
     private fun choiceOf(entries: List<String>): List<String> = entries.takeIf { it.size > 1 }.orEmpty()
 
-    private fun isIn(months: Set<Int>, entry: String): Boolean = ISO_DAY
-        .findAll(input = entry)
-        .any { it.groupValues[1].toInt() in months }
-
     // The words of [text], its initials, its words joined by hyphens and its numbers and codes.
     private fun wordsOf(text: String): Set<String> = FrameWords.of(text = text) +
         FrameWords.initialsOf(text) +
@@ -75,5 +68,4 @@ internal object FrameEntries {
 
     // More are no choice to click.
     private const val MOST = 12
-    private val ISO_DAY = Regex("\\b\\d{4}-(\\d{2})-\\d{2}\\b")
 }

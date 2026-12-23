@@ -126,6 +126,21 @@ class TaskFramerTest {
         )
     }
 
+    @Test
+    fun `yesterday's meeting is the one its name dates, with no question`() = runTest {
+        val meetings = listOf("Meetings/2026-12-21 Meeting.md", "Meetings/2026-12-22 Meeting.md").map { candidate(it) }
+
+        val frame = frameOf(
+            "what did we decide in yesterday's meeting?",
+            meetings,
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"yesterday's meeting","thing":"note"}"""),
+            false,
+            "2026-12-23"
+        )
+
+        assertEquals(listOf(meetings[1].path, false), listOf(frame?.meant, frame?.isGuessed))
+    }
+
     // Dev, 2026-11-25: "when does Marco go on sabbatical?" was asked between his meeting and his note.
     @Test
     fun `notes of other kinds that share a word are no open set, and the model picks among them`() = runTest {
