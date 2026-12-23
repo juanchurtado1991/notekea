@@ -24,13 +24,15 @@ class LinkAddressTest {
     }
 
     @Test
-    fun `files and code are of this computer, and the web, the mail and other apps are not`() {
-        val local = listOf("file:///usr/bin/sh", "FILE:/a", "smb://host/a.exe", "C:/a.exe", "javascript:alert(1)")
-        val outside = listOf("https://a.com/file:", "mailto:a@b.com", "obsidian://open", "zotero://select", "a/b.md")
+    fun `files are of this computer, a page, a message and a note are shown, and any other scheme needs a yes`() {
+        val local = listOf("file:///usr/bin/sh", "FILE:/a", "C:/a.exe")
+        val shown = listOf("https://a.com/file:", "HTTP://a.com", "mailto:a@b.com", "obsidian://open", "a/b.md")
+        val asked =
+            listOf("search:query=x", "ssh://host", "dav+sd://host", "smb://host/a", "javascript:x", "zotero://x")
 
         assertEquals(
-            local.map { true } + outside.map { false },
-            (local + outside).map { LinkAddress.isLocal(it) }
+            local.map { true to false } + shown.map { false to false } + asked.map { false to true },
+            (local + shown + asked).map { LinkAddress.isLocal(it) to LinkAddress.needsYes(it) }
         )
     }
 }
