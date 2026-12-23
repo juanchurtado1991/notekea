@@ -1,5 +1,6 @@
 package app.notekea.editor.presentation.viewmodel
 
+import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.files.FileLimits
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.YouTubeLinks
@@ -50,22 +51,27 @@ internal class EditorVideos(
         describe(video)
     }
 
+    /** Puts YouTube [video], pasted, at [place]. */
+    fun add(video: PieceContent.Title, place: KeptPlace) {
+        val end = textEdits.embed(PieceText.write(video), place)
+        describe(video, end)
+    }
+
     /**
      * Asks YouTube once for the title and picture of a [video] just written, and puts the title in its embed if it has
-     * none, while the same note is open and the embed is unchanged.
+     * none, while the same note is open and the embed is unchanged. Its embed ends near [writtenAt].
      */
-    fun describe(video: PieceContent.Title) {
+    fun describe(video: PieceContent.Title, writtenAt: Int = host.buffer.selection.min) {
         val note = host.state.value.notePath ?: return
         val id = YouTubeLinks.idOf(video.address) ?: return
-        val writtenAt = host.buffer.selection.min
 
-        host.launch {
+        textEdits.launchAt(TextRange(writtenAt)) { place ->
             val title = tools.youTubeDetails.fetch(id)
             val isDropped = title == null || !host.state.value.isOpen(note)
-            if (isDropped) return@launch
+            if (isDropped) return@launchAt
 
             if (video.title.isBlank()) {
-                giveTitle(video, title, writtenAt)
+                giveTitle(video, title, textEdits.current(place).selection.min)
             }
 
             // The picture is there now, and the text may have stayed the same.

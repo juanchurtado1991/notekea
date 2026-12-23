@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.tasks.TaskFinder
 import app.notekea.core.notes.domain.tasks.TaskMarker
 import app.notekea.editor.domain.FormatAction
+import app.notekea.editor.domain.MarkdownBlocks
 import app.notekea.editor.domain.MarkdownFormatter
 import app.notekea.editor.domain.NoteBlocks
 import app.notekea.editor.domain.NoteCard
@@ -18,16 +19,106 @@ import app.notekea.editor.presentation.model.PickerPurpose
 
 /**
  * Edits the editor makes to the text itself, each one undoable edit saved like typing: tasks, toolbar formats, list
- * keys, table changes, and the selection kept while a picker has the keyboard.
+ * keys, table changes, and the places kept while a picker has the keyboard or a file is on its way.
  */
 internal class EditorTextEdits(private val host: EditorHost) {
     private val taskFinder = TaskFinder()
     private val markdownFormatter = MarkdownFormatter()
     private val tableEditing = TableEditing()
 
+    private val blocks = MarkdownBlocks()
+
     // The selection when a picker took the keyboard, which clears it in the text field: what is chosen formats it,
     // and closing the picker puts it back.
-    private var pickerSelection: TextRange? = null
+    private var pickerPlace: KeptPlace? = null
+
+    // The places slow work was asked for, moved along with the text while it runs.
+    private val workPlaces = mutableListOf<KeptPlace>()
+
+    /** The text is now [text]: every kept place moves with it. */
+    fun follow(text: String) {
+        pickerPlace?.follow(text)
+        workPlaces.forEach { it.follow(text) }
+    }
+
+    /** Runs [work], which may take a while, with the place of [selection], kept up with the text until it ends. */
+    fun launchAt(selection: TextRange, work: suspend (KeptPlace) -> Unit) {
+        val place = placeOf(selection)
+        workPlaces += place
+
+        host.launch {
+            try {
+                work(place)
+            } finally {
+                workPlaces -= place
+            }
+        }
+    }
+
+    /** [place] in the text as it is now; the cursor when the note was left meanwhile and opened again. */
+    fun current(place: KeptPlace): KeptPlace {
+        if (place.visit != host.state.value.visit) return placeOf(TextRange(host.buffer.selection.max))
+        place.follow(host.buffer.text.toString())
+        return place
+    }
+
+    private fun placeOf(selection: TextRange): KeptPlace =
+        KeptPlace(host.buffer.text.toString(), selection, host.state.value.visit)
+
+    /**
+     * Writes the file embed [markdown] at [place], and gives where its text ends. Where the person wrote since, it goes
+     * under that block instead of inside a word, and an edit anywhere since keeps the cursor and the keyboard where
+     * they are.
+     */
+    fun embed(markdown: String, place: KeptPlace): Int {
+        val now = current(place)
+        val isUntouched = now.isTextAsAsked
+        val action = FormatAction.Embed(markdown)
+
+        val edit = if (now.areLinesAsAsked) {
+            val selection = outsideCard(now.selection)
+            markdownFormatter.format(host.buffer.text.toString(), selection.start, selection.end, action)
+        } else {
+            underBlock(now.selection.end, action)
+        }
+
+        if (isUntouched) {
+            apply(edit)
+            host.emit(EditorEffect.FocusText)
+        } else {
+            applyAside(edit)
+        }
+
+        return edit.selectionEnd
+    }
+
+    private fun underBlock(offset: Int, action: FormatAction.Embed): TextEdit {
+        val text = host.buffer.text.toString()
+        val blocksOfText = NoteBlocks.of(text, host.state.value.isDeck)
+        val block = blocksOfText.at(offset)
+        val start = blocksOfText.start(block)
+        val end = start + text.substring(start, blocksOfText.end(block)).trimEnd().length
+        return blocks.edit(text, end, end, true, blocks.of(action))
+    }
+
+    /** Makes [edit] as one undoable edit that leaves the cursor in the text it was in. */
+    fun applyAside(edit: TextEdit) {
+        val cursor = host.buffer.selection
+        val grown = edit.replacement.length - (edit.end - edit.start)
+
+        val moved = { offset: Int ->
+            when {
+                offset <= edit.start -> offset
+                offset >= edit.end -> offset + grown
+                else -> edit.start + edit.replacement.length
+            }
+        }
+
+        host.buffer.edit {
+            replace(edit.start, edit.end, edit.replacement)
+            selection = TextRange(moved(cursor.start), moved(cursor.end))
+        }
+    }
 
     /**
      * Checks or unchecks the task whose state is at [stateIndex] like a keystroke would, so it saves and undoes as any
@@ -161,18 +252,12 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
     /** Keeps the selection for a picker that takes the keyboard (the system's file picker). */
     fun keepSelectionForPicker() {
-        pickerSelection = host.buffer.selection
+        pickerPlace = placeOf(host.buffer.selection)
     }
 
-    /** The selection a picker found, clamped to the current text, or the current one; the picker's is used once. */
+    /** The selection a picker found, where it is in the text now, or the current one; the picker's is used once. */
     fun takePickerSelection(): TextRange {
-        val length = host.buffer.text.length
-
-        val selection = pickerSelection?.let {
-            TextRange(it.start.coerceAtMost(length), it.end.coerceAtMost(length))
-        }
-            ?: host.buffer.selection
-
+        val selection = pickerPlace?.let { current(it).selection } ?: host.buffer.selection
         forgetPicker()
 
         return outsideCard(selection)
@@ -209,18 +294,16 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
     /** A picker closed: without a choice ([isCancelled]) the text gets its selection back; else it is dropped. */
     fun releasePickerSelection(isCancelled: Boolean) {
-        pickerSelection
-            ?.takeIf {
-                isCancelled && it.max <= host.buffer.text.length
-            }?.let { kept ->
-                host.buffer.edit { selection = kept }
-            }
+        pickerPlace?.takeIf { isCancelled }?.let {
+            val kept = current(it).selection
+            host.buffer.edit { selection = kept }
+        }
 
         forgetPicker()
     }
 
     private fun forgetPicker() {
-        pickerSelection = null
+        pickerPlace = null
         host.reduce { it.copy(pickerPurpose = null) }
     }
 
