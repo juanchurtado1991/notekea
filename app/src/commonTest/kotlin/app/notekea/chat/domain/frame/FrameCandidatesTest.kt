@@ -74,6 +74,22 @@ class FrameCandidatesTest {
         )
     }
 
+    // Cut at 140 characters, two such lines were one entry, and the line chosen was found in the note by no change.
+    @Test
+    fun `a long line is an entry whole, and apart from one that starts alike`() {
+        val note = RelativePath("Home/Repairs.md")
+        val start = "- Ask the plumber about ${"the pipe under the kitchen sink, ".repeat(5)}"
+        val lines = listOf("${start}on Monday", "${start}on Friday")
+
+        assertEquals(
+            lines,
+            FrameCandidates
+                .of("the plumber", listOf(note), mapOf(note to lines.joinToString("\n")))
+                .single()
+                .entries
+        )
+    }
+
     @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(
