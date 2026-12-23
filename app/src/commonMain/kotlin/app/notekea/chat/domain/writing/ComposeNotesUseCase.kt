@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.NoteFileName
+import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.actions.UrlsNamed
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
@@ -63,7 +64,7 @@ class ComposeNotesUseCase(
 
         // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
         ActionKind.REWRITE_NOTE -> {
-            written { rewriter.of(step, vaultPath, notes) }
+            written { rewriter.of(step, vaultPath, notes, earlier) }
         }
 
         ActionKind.APPEND_TEXT -> {
@@ -73,7 +74,7 @@ class ComposeNotesUseCase(
         }
 
         else -> {
-            written { composed(step, request, vaultPath, notes) }
+            written { composed(step, request, vaultPath, notes, earlier) }
         }
     }
 
@@ -90,7 +91,8 @@ class ComposeNotesUseCase(
         step: ActionStep,
         request: TurnTask,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
     ): ActionStep {
         val drafted = when (step.kind) {
             ActionKind.CREATE_NOTE -> {
@@ -98,7 +100,7 @@ class ComposeNotesUseCase(
             }
 
             ActionKind.WRITE_FROM_NOTES -> {
-                fromNotes(step, request, vaultPath, notes)
+                fromNotes(step, request, vaultPath, notes, earlier)
             }
 
             ActionKind.NOTES_FROM_TEXT -> {
@@ -112,7 +114,7 @@ class ComposeNotesUseCase(
 
         val content = drafted.drafts
 
-        val known = (notes.map { it.file.path } + content.map { it.path })
+        val known = (notes.map { it.file.path } + step.notes + content.map { it.path })
             .mapTo(HashSet()) { it.nameWithoutExtension.lowercase() }
 
         // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.
@@ -137,19 +139,18 @@ class ComposeNotesUseCase(
     ): ActionStep {
         val text = step.text ?: return step
 
-        val note = notes.firstOrNull {
-            it.file.path == step.notes.singleOrNull()
-        } ?: return step
+        val path = step.notes.singleOrNull() ?: return step
+        val note = PlanPaths.noteAt(path, earlier, notes) ?: return step
 
         val body = noteTextCache
             .bodyOf(vaultPath, note)
             .orEmpty()
 
         // The lines the turn adds before it count: two steps added to a numbered list are its 3 and its 4.
-        val added = earlier
-            .filter {
-                it.kind == ActionKind.APPEND_TEXT && it.notes == step.notes
-            }.mapNotNull { it.text }
+        val added = PlanPaths
+            .changesOf(path, earlier)
+            .filter { it.kind == ActionKind.APPEND_TEXT }
+            .mapNotNull { it.text }
 
         val whole = (listOf(body) + added).joinToString("\n")
         return step.copy(text = ListedLine.of(text, whole))
@@ -208,25 +209,24 @@ class ComposeNotesUseCase(
         val note = step.notes.firstOrNull() ?: return problem(ActionProblem.UnknownNote(""))
 
         val maker = cardMaker ?: return Outcome.Failure(ActionProblem.NoCards)
-        val entry = notes.firstOrNull { it.file.path == note }
+        val origin = PlanPaths.originOf(note, earlier)
+        val entry = PlanPaths.noteAt(note, earlier, notes)
 
         val read = entry?.let { attachedTexts.of(vaultPath, it, notes) }
 
         val attached = read?.text?.takeIf { read.attached.isNotEmpty() }
-        val drafted = draftedFor(note = note, earlier = earlier).takeIf { entry == null }
-        val studied = attached ?: drafted
+        val studied = attached ?: draftedBy(origin.maker).takeIf { entry == null }
 
         return maker
-            .cardsFor(vaultPath = vaultPath, note = note, studied = studied)
+            .cardsFor(vaultPath = vaultPath, note = origin.path, studied = studied)
             .map { step.copy(text = it) }
     }
 
-    // The text a new note of the turn is written with: a note's own, or for the index of notes from a text all of
+    // The text the step that makes a new note writes: a note's own, or for the index of notes from a text all of
     // them, the text they were made from; null for a note the vault has.
-    private fun draftedFor(note: RelativePath, earlier: List<ActionStep>): String? = earlier
-        .firstOrNull { step ->
-            step.content.any { it.path == note }
-        }?.content
+    private fun draftedBy(maker: ActionStep?): String? = maker
+        ?.content
+        ?.takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "\n\n") { it.text }
 
     /** A web page clipped as written: its note is the page's, never cleaned like the model's notes. */
@@ -332,7 +332,8 @@ class ComposeNotesUseCase(
         step: ActionStep,
         request: TurnTask,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
     ): Drafted {
         // With nothing to write it from, the note is what the person dictated, as they said it.
         val dictated = DictatedNote.textOf(step, request.text)
@@ -345,7 +346,8 @@ class ComposeNotesUseCase(
                     step,
                     request,
                     vaultPath,
-                    notes
+                    notes,
+                    earlier
                 )
             }
         }

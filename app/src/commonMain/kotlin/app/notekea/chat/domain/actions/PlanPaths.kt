@@ -1,12 +1,48 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The paths of a plan's steps, each written as the steps before it leave the vault: what a later step is written as
- * when one before it is not made, or makes its note elsewhere.
+ * The paths of a plan's steps, each written as the steps before it leave the vault: where a step's note is before the
+ * plan, and what a later step is written as when one before it is not made, or makes its note elsewhere.
  */
 internal object PlanPaths {
+    /** What a step finds before its plan: the entry at [path], or the note its [maker], a step before it, makes there. */
+    data class Origin(
+        val path: RelativePath,
+        val maker: ActionStep?
+    )
+
+    /** Where what a step after [before] finds at [path] comes from, followed back through their moves and renames. */
+    tailrec fun originOf(path: RelativePath, before: List<ActionStep>): Origin {
+        val last = before.lastOrNull() ?: return Origin(path, null)
+        if (path in last.made) return Origin(path, last)
+
+        val moved = last.moves.firstOrNull { (_, to) -> path.isWithin(to) }
+        val there = moved?.let { (from, to) -> path.rebased(to, from) } ?: path
+        return originOf(there, before.dropLast(1))
+    }
+
+    /** The one of [notes], the vault's now, that a step after [before] finds at [path]; null when it holds none. */
+    fun noteAt(
+        path: RelativePath,
+        before: List<ActionStep>,
+        notes: Collection<NoteEntry>
+    ): NoteEntry? {
+        val there = originOf(path, before).path
+        return notes.firstOrNull { it.file.path == there }
+    }
+
+    /** Those of [before] that act on what a step after them finds at [path], wherever it was then. */
+    fun changesOf(path: RelativePath, before: List<ActionStep>): List<ActionStep> {
+        val origin = originOf(path, before)
+
+        return before.filterIndexed { index, step ->
+            step.notes.any { originOf(it, before.take(index)) == origin }
+        }
+    }
+
     /**
      * [steps] when those [left] are not made and the [placed] ones, by their index, are made so instead: a step on an
      * entry one of them would have moved finds it where it stays, and on a note made elsewhere, there.
