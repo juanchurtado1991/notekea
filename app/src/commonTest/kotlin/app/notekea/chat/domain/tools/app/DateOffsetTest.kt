@@ -66,4 +66,28 @@ class DateOffsetTest {
             ).map { dayOf(it) }
         )
     }
+
+    @Test
+    fun `a time of day beside a day is no day of its own`() {
+        assertEquals(
+            listOf(
+                "2026-11-17 (Tuesday)",
+                "2026-11-17 (Tuesday)",
+                "2026-11-17 (Tuesday)",
+                "2026-11-16 (Monday)",
+                "2026-11-19 (Thursday)",
+                "2026-11-18 (Wednesday)",
+                null
+            ),
+            listOf(
+                "hoy por la mañana",
+                "esta mañana",
+                "esta misma mañana",
+                "ayer por la mañana",
+                "pasado mañana por la mañana",
+                "la reunión de mañana",
+                "a las 8 de la mañana"
+            ).map { dayOf(it) }
+        )
+    }
 }
