@@ -13,14 +13,13 @@ import app.notekea.core.notes.domain.RelativePath
 internal object FrameCandidates {
     /**
      * A note shown to the frame's model: its path, its first line, the entries the task's words touch, the [lines]
-     * that write one of them, and what tells it from a note of the same name: the [words] it writes and its [title].
+     * that write one of them, and its [title], which can tell it from a note of the same name.
      */
     data class Candidate(
         val path: RelativePath,
         val gist: String,
         val entries: List<String>,
         val lines: List<String> = emptyList(),
-        val words: Set<String> = emptySet(),
         val title: String = "",
         // The keys of its frontmatter, folded: a change the task names by one ("set the status") is the note's.
         val properties: Set<String> = emptySet(),
@@ -48,7 +47,6 @@ internal object FrameCandidates {
             gistOf(text),
             entriesOf(task, entries),
             linesOf(task, text),
-            FrameWords.of(text = text) + FrameWords.shortOf(text),
             text.lineSequence().firstOrNull(::isTitle).orEmpty(),
             keys[path].orEmpty().flatMapTo(mutableSetOf()) {
                 FrameWords.of(text = it) + FrameWords.shortOf(it)

@@ -117,7 +117,7 @@ class EvalTraceReportTest {
             .recorded
             .generate(
                 listOf(
-                    ChatMessage(ChatRole.SYSTEM, FramePrompts.MARK_NOTES),
+                    ChatMessage(ChatRole.SYSTEM, FramePrompts.PICK),
                     ChatMessage(
                         ChatRole.USER,
                         "Notes:\nN1 Home/Budget\n\nRequest: the budget's total"
@@ -146,13 +146,13 @@ class EvalTraceReportTest {
 
         val open = settled.copy(
             listOf(FrameTarget(home), FrameTarget(work)),
-            reason = FrameReason.MARKS
+            reason = FrameReason.NONE
         )
 
         assertEquals(
             listOf(
                 "one, settled by memory: Work/Budget",
-                "one, open between: Home/Budget; Work/Budget (by marks)"
+                "one, open between: Home/Budget; Work/Budget (by none)"
             ),
             listOf(settled, open).map { EvalTraceReport.frameOf(it) }
         )

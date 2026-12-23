@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a task is about: every note, and entry inside one, of those shown ([candidates]) the task's words fit, how many
- * it means ([count]) and what settled it ([reason]). One meant and several fitting is open.
+ * it means ([count]) and what settled it ([reason]). One meant and several fitting is open: the person chooses.
  */
 data class TaskFrame(
     val targets: List<FrameTarget>,
@@ -51,7 +51,7 @@ data class TaskFrame(
     /** The one note the task means, when its words fit that one alone. */
     val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne }
 
-    /** Whether [meant] is the model's own pick, which no words, memory or marks settled ([FrameTarget.isGuessed]). */
+    /** Whether [meant] is the model's own pick, which neither the words nor the memory settled ([FrameTarget.isGuessed]). */
     val isGuessed: Boolean = meant != null && targets.all { it.isGuessed }
 
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
@@ -85,13 +85,8 @@ data class TaskFrame(
             ?.let { Remembering(it, openNotes) }
     }
 
-    /** The frame as the loop's prompt tells it, so the model works on what was settled. */
+    /** The frame as the loop's prompt tells it; open notes never reach the loop, as the person is asked first. */
     fun described(): String = when {
-        openNotes.isNotEmpty() -> {
-            "The task means one note and its words fit ${openNotes.size}: ${options.joinToString()}. Nothing " +
-                "says which: ask the person with ask_user, these as the options, before changing or answering."
-        }
-
         openEntries.isNotEmpty() -> {
             "The task means ${notes.single().bare()}. When it changes one entry already written there, its " +
                 "words fit ${openEntries.size}: ${openEntries.joinToString("; ")}. Ask the person " +

@@ -11,6 +11,7 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
 import app.notekea.chat.domain.guards.OtherTargets
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.ModelJson
@@ -54,14 +55,16 @@ class RunTurnUseCase(
     private val vaultSettings: VaultSettingsReader? = null,
     private val frames: FrameSource = FrameSource.NONE,
     private val helpGuide: HelpGuideSource? = null,
-    private val workContext: CoroutineContext = EmptyCoroutineContext
+    private val workContext: CoroutineContext = EmptyCoroutineContext,
+    private val replyLines: ReplyLines? = null
 ) {
     private val turnEnd = TurnEnd(
         AgentFinalAnswer(llmEngine),
         proposal,
         ProposalReview(llmEngine, modelJson),
         { understanding.isAboutPerson(it) },
-        { webQuery.of(it) }
+        { webQuery.of(it) },
+        replyLines
     )
 
     private val webQuery = WebQuery(llmEngine, modelJson)
@@ -124,9 +127,16 @@ class RunTurnUseCase(
             )
         )
 
-        // The frame, the tools and the prompt: what the task is about, and what the model is given.
+        // The frame: what the task is about. When its words fit several notes, the person chooses before any step.
+        val frame = start.frameOf(said.text, vaultPath, notes, context, route, remembered, openNote, scope)
+
+        if (frame != null && frame.openNotes.isNotEmpty()) {
+            return@flow emit(turnEnd.askedOf(frame, said.text, context.language))
+        }
+
+        // The tools and the prompt: what the model is given.
         val state = with(start) {
-            started(said, vaultPath, notes, context, route, remembered, words, openNote, scope)
+            started(said, vaultPath, notes, context, route, remembered, words, openNote, scope, frame)
         }
 
         // The steps, each call checked before it is made, until one ends the turn.
