@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.viewModelScope
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -143,6 +144,19 @@ class EditorDraftsScreenTest {
         )
     }
 
+    @Test
+    fun `the window closing asks for text no disk took, with its note in the pane or out of it`() = editorTest {
+        fixture.store.refused += AREPAS
+        fixture.operations.failure = NotesError.OperationFailed(AREPAS.value)
+        fixture.drafts.isFull = true
+        viewModel.buffer.edit { append("Typed") }
+        val isKeptShown = closeWindow()
+        path = null
+        waitForIdle()
+
+        assertEquals(false to false, isKeptShown to closeWindow())
+    }
+
     private fun ComposeUiTest.typeTitle() {
         onNodeWithContentDescription("Note title").run {
             performClick()
@@ -159,9 +173,11 @@ class EditorDraftsScreenTest {
         }
     }
 
-    private fun ComposeUiTest.closeWindow() {
+    /** Whether everything was kept. */
+    private fun ComposeUiTest.closeWindow(): Boolean {
         val closing = CoroutineScope(Dispatchers.Main).async { guard.beforeClose() }
         waitUntil(timeoutMillis = TIMEOUT) { closing.isCompleted }
+        return closing.getCompleted()
     }
 
     private fun ComposeUiTest.waitUntilShown(note: RelativePath) {

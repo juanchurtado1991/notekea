@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.platform.BeforeWindowClose
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
@@ -162,12 +163,22 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     }
 }
 
-/** What each pane's editor did to the vault's files, told to the tree even while the pane shows no note. */
+/**
+ * Each pane's editor, followed even while the pane shows no note: what it did to the vault's files is told to the tree,
+ * and the window closing waits for what it holds unsaved.
+ */
 @Composable
 internal fun FollowEditors(editors: List<EditorViewModel>, onTree: (VaultTreeIntent) -> Unit) {
     val currentOnTree by rememberUpdatedState(onTree)
 
     editors.forEach { editor ->
+        // Registered before the panes', so it runs after them: what their headers commit is saved too.
+        KeepBeforeWindowClose {
+            val flushed = CompletableDeferred<Boolean>()
+            editor.onIntent(EditorIntent.OnFlushRequest(flushed))
+            flushed.await()
+        }
+
         LaunchedEffect(editor) {
             editor.vaultEffects.collect { effect ->
                 val intent = when (effect) {
