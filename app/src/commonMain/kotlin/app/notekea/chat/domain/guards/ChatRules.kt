@@ -24,13 +24,14 @@ internal object ChatRules {
     private val SEARCHES = setOf(Move.SEARCH_WEB)
     private val CONCLUSIONS = ANSWERS + Move.LOOK
 
+    // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
+    private val unread: List<TurnRule> = listOf(
+        Correction("a conclusion from text unread", CONCLUSIONS, STANDS, null, EVERY_TIME) { call, state ->
+            MustRead.concludedOf(call, state)
+        }
+    )
+
     private val questions = listOf(
-        told("a choice of notes unread", ASKS, YIELDS, Move.READ_NOTE) { call, state ->
-            UnreadChoice.of(call, state)
-        },
-        told("a place asked", ASKS, YIELDS, null) { call, state ->
-            PlaceAsked.of(call, state)
-        },
         told("a needless question", ASKS, YIELDS, null) { call, state ->
             NeedlessEnd.askedOf(call, state)
         }
@@ -57,9 +58,6 @@ internal object ChatRules {
         },
         told("a page written from notes", CHANGES, STANDS, null) { call, state ->
             WebChecks.pageWritten(call, state)
-        },
-        told("a page unread", Move.ENDS, YIELDS, Move.READ_PAGE) { _, state ->
-            WebChecks.pagesUnread(state)
         },
         told("a web never searched", Move.ENDS, YIELDS, Move.SEARCH_WEB) { _, state ->
             WebChecks.neverSearched(state)
@@ -95,23 +93,8 @@ internal object ChatRules {
         }
     )
 
-    fun of(
-        members: ConditionMembers,
-        isAnswered: suspend (state: TurnState, summary: String) -> Boolean
-    ): TurnRules = TurnRules(
-        unread(isAnswered) + questions + proposals + web + meant + written + looked(members)
-    )
-
-    // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
-    private fun unread(
-        isAnswered: suspend (state: TurnState, summary: String) -> Boolean
-    ): List<TurnRule> = listOf(
-        Correction("a conclusion from text unread", CONCLUSIONS, STANDS, null, EVERY_TIME) { call, state ->
-            MustRead.concludedOf(call, state)
-        },
-        Correction("a page unread and nothing answered", ANSWERS, STANDS, null, EVERY_TIME) { call, state ->
-            MustRead.pageOf(call, state, isAnswered)
-        }
+    fun of(members: ConditionMembers): TurnRules = TurnRules(
+        unread + questions + proposals + web + meant + written + looked(members)
     )
 
     // Looked at last, as it asks the model about the notes; it remembers what it looked at.

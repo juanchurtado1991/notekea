@@ -189,49 +189,6 @@ class TurnVerifierTest {
         )
     }
 
-    // The 12B's blind pool, seed 12, 2026-11-29: "add 'buy a school uniform' to my kid's note" asked between the two
-    // children, was held to read them first, and then guessed one; reading tells nothing the task does not say.
-    @Test
-    fun `a question between unread notes is held to read them only when the task says what tells its thing apart`() =
-        runTest {
-            val kids = listOf("School/Martina.md", "School/Pau.md").map { RelativePath(it) }
-
-            suspend fun held(which: String): Boolean {
-                frames += TaskFrame(
-                    emptyList(),
-                    FrameCount.ONE,
-                    kids,
-                    which = which
-                )
-
-                val ask = """{"tool":"ask_user","question":"Which one?","options":["School/Martina","School/Pau"]}"""
-
-                engine.scriptTurn(
-                    ask,
-                    ask,
-                    ask,
-                    ask,
-                    work = "organize"
-                )
-
-                val before = engine.loopTasks().size
-
-                run(
-                    "add a task to my kid's note",
-                    notes + kids.map { entry(it.value) }
-                )
-
-                return engine.loopTasks().drop(n = before).any {
-                    "Not asked yet" in it
-                }
-            }
-
-            assertEquals(
-                listOf(false, true),
-                listOf(held(""), held("the one who plays the violin"))
-            )
-        }
-
     // An entry left open is asked about by the code, whichever way the turn ends: by a call or by one unread.
     @Test
     fun `a line changed where an entry is open ends in the question between its entries, however the turn ends`() =

@@ -216,28 +216,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return written.toString()
     }
 
-    /**
-     * Whether what a turn [found] answers [task] at all, as [written] decides it before writing; a turn that looked
-     * nothing up is not asked, and its [summary] stands.
-     */
-    suspend fun answers(
-        task: String,
-        found: List<Found>,
-        summary: String,
-        memory: List<String>
-    ): Boolean {
-        val looked = found.filter { it.isResult }
-        if (looked.isEmpty()) return true
-        val backing = saidOf(memory = memory) + Found.textsOf(looked)
-
-        return heldOf(
-            task = task,
-            looked = looked,
-            found = backing,
-            summary = summary
-        ) != Held.NOTHING
-    }
-
     // How much of the task what was [looked] up holds: nothing when every search came back empty, else asked.
     private suspend fun heldOf(
         task: String,
