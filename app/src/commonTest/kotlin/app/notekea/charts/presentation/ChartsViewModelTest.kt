@@ -149,6 +149,21 @@ class ChartsViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `a chart that moves away as it is saved is not made again in its old place`() = runTest(testDispatcher) {
+        onDisk(FLOW)
+        show(setOf(FLOW), false)
+        edited(FLOW)
+        // The files were asked before the move, the text after it.
+        store.texts -= FLOW
+        val isFlushed = flushed()
+
+        assertEquals(
+            listOf<Any?>(true, null, null),
+            listOf(isFlushed, chartIn(FLOW), viewModel.state.value.saveError)
+        )
+    }
+
+    @Test
     fun `the window closing waits for the edits not saved yet`() = runTest(testDispatcher) {
         store.suspendsLikeDisk = true
         onDisk(FLOW)
