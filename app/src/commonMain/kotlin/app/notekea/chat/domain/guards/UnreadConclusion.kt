@@ -8,6 +8,7 @@ import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /** The unread note a conclusion names: "Suppliers" orders summed from a note never read. */
 internal object UnreadConclusion {
@@ -69,7 +70,7 @@ internal object UnreadConclusion {
 
     // Whether [line] names [name] as a whole word, its words looked for before the regex is made.
     private fun isNamedIn(line: String, name: String): Boolean {
-        val isWritten = line.contains(name, true)
+        val isWritten = nameKeyOf(name) in nameKeyOf(line)
         return isWritten && TurnSources.namedAt(line, name) != null
     }
 

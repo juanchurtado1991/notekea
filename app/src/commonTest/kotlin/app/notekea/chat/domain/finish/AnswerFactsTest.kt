@@ -197,6 +197,17 @@ class AnswerFactsTest {
         )
     }
 
+    @Test
+    fun `a note's name with its accents apart is said by the answer that writes them joined`() {
+        val lost = AnswerFacts.notesLost(
+            "Ver Garant\u00EDa.",
+            listOf(foundRead("Garanti\u0301a", "Dos a\u00F1os.")),
+            "La garant\u00EDa cubre dos a\u00F1os."
+        )
+
+        assertEquals(emptyList(), lost)
+    }
+
     // The review of 2026-12-16: a note Ana found by a search was lost from every answer with no "semana" in it.
     @Test
     fun `a note's name inside another word names no note`() {

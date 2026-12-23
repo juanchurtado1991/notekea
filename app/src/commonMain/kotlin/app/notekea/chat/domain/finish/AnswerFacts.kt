@@ -6,6 +6,7 @@ import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The dates, figures and names an answer lost: written in the loop's conclusion and in what was found, missing from
@@ -119,7 +120,7 @@ internal object AnswerFacts {
             .filter { (task, note) ->
                 val words = wordsOf(task)
                 val isTold = words.isNotEmpty() && words.all { it in told }
-                val isNoteSaid = note.lowercase() in told(said)
+                val isNoteSaid = nameKeyOf(note) in nameKeyOf(told(said))
 
                 isTold &&
                     isNoteSaid &&

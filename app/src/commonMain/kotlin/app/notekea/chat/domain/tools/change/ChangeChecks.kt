@@ -13,6 +13,7 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * What a change tool checks beyond the plan's own check: a value as written, a refusal in words, a change the vault
@@ -103,13 +104,13 @@ internal object ChangeChecks {
         // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file.
         if (kind !in TEXT_CHANGES) return null
 
-        val name = ChartFile.withoutExtension(named.trim()).lowercase()
+        val name = nameKeyOf(ChartFile.withoutExtension(named.trim()))
 
         val chart = (context.notes.map { it.file.path } + context.charts)
             .filter { it.isChart }
             .firstOrNull {
-                name == ChartFile.withoutExtension(it.value).lowercase() ||
-                    name == ChartFile.nameOf(it).lowercase()
+                name == nameKeyOf(ChartFile.withoutExtension(it.value)) ||
+                    name == nameKeyOf(ChartFile.nameOf(it))
             }
             ?: return null
 

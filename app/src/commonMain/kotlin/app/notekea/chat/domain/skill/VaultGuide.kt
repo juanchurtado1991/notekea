@@ -6,6 +6,7 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * What a vault tells the chat about itself: an instructions note always read, and the person's own skills, a note each
@@ -18,10 +19,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         notes: Collection<NoteEntry>,
         note: RelativePath = INSTRUCTIONS
     ): String? {
-        val entry = notes.firstOrNull {
-            it.file.path.value
-                .equals(note.value, true)
-        } ?: return null
+        val entry = entryAt(note, notes) ?: return null
 
         return noteTextCache
             .bodyOf(vaultPath, entry)
@@ -32,12 +30,13 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
 
     /** The lines of the chat's memory; empty when the vault has none. */
     suspend fun memoryOf(vaultPath: String, notes: Collection<NoteEntry>): List<MemoryLine> {
-        val entry = notes.firstOrNull {
-            it.file.path.value
-                .equals(MEMORY.value, true)
-        } ?: return emptyList()
-
+        val entry = entryAt(MEMORY, notes) ?: return emptyList()
         return MemoryNote.linesOf(noteTextCache.bodyOf(vaultPath, entry).orEmpty())
+    }
+
+    private fun entryAt(path: RelativePath, notes: Collection<NoteEntry>): NoteEntry? {
+        val key = nameKeyOf(path.value)
+        return notes.firstOrNull { nameKeyOf(it.file.path.value) == key }
     }
 
     /**
@@ -48,7 +47,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         val own = notes
             .filter { note ->
                 val path = note.file.path
-                path.isMarkdown && path.value.lowercase().startsWith("$SKILLS_FOLDER/")
+                path.isMarkdown && path.isWithinNamed(SKILLS_FOLDER)
             }.take(MAX_SKILLS)
 
         val written = textsOf(vaultPath = vaultPath, notes = own).mapNotNull { (path, text) ->
@@ -81,7 +80,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         } ?: return null
 
         return Skill(
-            name.lowercase(),
+            nameKeyOf(name),
             description.take(DESCRIPTION_CHARS),
             lines
                 .drop(n = 1)
@@ -104,7 +103,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         val INSTRUCTIONS = RelativePath("notekea/Notekea.md")
         val MEMORY = MemoryNote.PATH
 
-        private const val SKILLS_FOLDER = "notekea/skills"
+        private val SKILLS_FOLDER = RelativePath("notekea/skills")
 
         // Always in the prompt, so short: about 500 tokens of instructions, 300 of a skill.
         private const val INSTRUCTIONS_CHARS = 2_000

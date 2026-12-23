@@ -3,6 +3,7 @@ package app.notekea.chat.domain.writing
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A note written from one other note cites it once, under its text; written from several, each point keeps its own
@@ -37,7 +38,7 @@ internal object CitedOnce {
         return lines.joinToString(separator = "\n").trimEnd() + "\n\n[[$name]]"
     }
 
-    // [line] without a link to [name] at its end, or before its last mark, in any case, with or without its folder;
+    // [line] without a link to [name] at its end, or before its last mark, by [nameKeyOf], with or without its folder;
     // an embed (![[…]]) stays.
     private fun withoutTrailing(line: String, name: String): String {
         val link = MarkdownPatterns.WIKI_LINK.findAll(line).lastOrNull() ?: return line
@@ -45,8 +46,7 @@ internal object CitedOnce {
         val before = line.substring(0, link.range.first)
         val after = line.substring(link.range.last + 1)
 
-        val isName = target.equals(name, true) ||
-            target.endsWith("/$name", true)
+        val isName = nameKeyOf("/$target").endsWith(nameKeyOf("/$name"))
 
         val isTrailing =
             link.groupValues[MarkdownPatterns.EMBED_GROUP].isEmpty() &&

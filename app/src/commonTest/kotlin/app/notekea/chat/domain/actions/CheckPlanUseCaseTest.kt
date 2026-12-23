@@ -60,6 +60,31 @@ class CheckPlanUseCaseTest {
         )
     }
 
+    @Test
+    fun `a note, a chart and a folder are found whichever way their accents are written`() {
+        val cafe = RelativePath("Trips/Me\u0301xico/Cafe\u0301.md")
+        val chart = RelativePath("Trips/Me\u0301xico/Rutas a\u0301reas.canvas")
+
+        val result = check(
+            listOf(
+                PlannedStep(ActionKind.BOOKMARK, mapOf(ActionField.NOTE to "caf\u00E9")),
+                PlannedStep(
+                    ActionKind.LINK_NOTES,
+                    mapOf(ActionField.NOTE to "Trips/M\u00E9xico/Caf\u00E9", ActionField.TARGET to "rutas \u00E1reas")
+                ),
+                PlannedStep(ActionKind.ADD_TAG, mapOf(ActionField.FOLDER to "m\u00E9xico", ActionField.TAG to "trip"))
+            ),
+            listOf(entry(cafe.value)),
+            null,
+            charts = listOf(chart)
+        )
+
+        assertEquals(
+            listOf(cafe to null, cafe to chart, cafe to null),
+            result.valueOrNull()?.map { it.notes.single() to it.target }
+        )
+    }
+
     // The review of 2026-12-19 (T3): a name two notes or folders share went to the first of them, unasked.
     @Test
     fun `a name notes or folders share is refused with their paths, never the first of them taken`() {

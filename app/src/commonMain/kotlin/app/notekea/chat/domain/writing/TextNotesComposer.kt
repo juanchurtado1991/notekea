@@ -8,6 +8,7 @@ import app.notekea.chat.domain.prompt.TextNotesPrompt
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A pasted text turned into linked notes (`notes_from_text`): the model writes them part by part, and the code writes
@@ -44,7 +45,7 @@ internal class TextNotesComposer(
         // Two parts on one topic may give their notes one title: one note then holds both texts.
         val titled = made
             .map { (title, text) -> NoteFileName.of(title = title) to text }
-            .groupBy { it.first.lowercase() }
+            .groupBy { nameKeyOf(it.first) }
             .values
             .map { same ->
                 same.first().first to same.joinToString(StringPatterns.BLANK_LINE) { it.second }
@@ -52,7 +53,7 @@ internal class TextNotesComposer(
 
         // The index is the folder's note: a part titled as the folder is its own text, not a second note in its place.
         val (own, notes) = titled.partition {
-            it.first.equals(folder.name, true)
+            nameKeyOf(it.first) == nameKeyOf(folder.name)
         }
 
         val ownText = own.firstOrNull()?.let { "${it.second}\n" }

@@ -42,6 +42,14 @@ class CitedOnceTest {
         )
     }
 
+    @Test
+    fun `a note cited with its accents written two ways is cited once`() {
+        assertEquals(
+            "Two spoons.\nOne cup.\n\n[[Cafe\u0301]]",
+            CitedOnce.of("Two spoons. [[Caf\u00E9]]\nOne cup. [[Food/Cafe\u0301]]", listOf("[[Cafe\u0301]]"))
+        )
+    }
+
     // The review of the fix: a line of the link alone, a label, an embed and code keep what they write.
     @Test
     fun `a link a line needs, an embed and code are left, and a link in another case is cut`() {

@@ -35,4 +35,10 @@ class TemplatesFolderTest {
             listOf("Modelos", "Work/Templates/", "").map { templatesOf(it) }
         )
     }
+
+    @Test
+    fun `a template is one too in a folder that writes its accents apart`() {
+        val context = ToolContext(VAULT, emptyList(), TurnTask(""), null, templates = "dise\u00F1os")
+        assertEquals(true, context.isTemplate(RelativePath("Disen\u0303os/Plan.md")))
+    }
 }

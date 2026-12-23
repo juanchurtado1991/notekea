@@ -5,6 +5,7 @@ import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A question whose answers are notes the turn has not read: which meeting is about the sidebar is in the meetings,
@@ -53,5 +54,5 @@ internal object UnreadChoice {
     }
 
     private fun titleOf(option: String): String =
-        RelativePath(MarkdownPatterns.targetOf(option).trim()).nameWithoutExtension.lowercase()
+        nameKeyOf(RelativePath(MarkdownPatterns.targetOf(option).trim()).nameWithoutExtension)
 }

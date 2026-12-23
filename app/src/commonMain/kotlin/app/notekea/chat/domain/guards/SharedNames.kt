@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A call that names a note by a bare name several notes share (Home/Budget 2026, Work/Budget 2026): what the model is
@@ -39,7 +40,7 @@ internal object SharedNames {
     // Whether [name] is the path of one of the notes [offered], the only one or offered before in the turn.
     private fun isChosen(name: String, offered: List<String>, state: TurnState): Boolean {
         val path = name.removeSuffix(RelativePath.MARKDOWN_EXTENSION)
-        val named = offered.firstOrNull { it.equals(path, true) } ?: return false
+        val named = offered.firstOrNull { nameKeyOf(it) == nameKeyOf(path) } ?: return false
         return offered.size == 1 || !state.told.add(Told.PATH_OFFERED, named)
     }
 

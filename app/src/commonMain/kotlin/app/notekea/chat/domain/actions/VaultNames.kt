@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.links.percentDecoded
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The vault's notes and folders by the names a person gives them: a note by its name without `.md` (or its path),
@@ -195,7 +196,7 @@ internal class VaultNames(
 
         val named = RelativePath(name.trim()).nameWithoutExtension
 
-        val isTitled = title.isNotEmpty() && named.equals(title, true)
+        val isTitled = title.isNotEmpty() && nameKeyOf(named) == nameKeyOf(title)
 
         return isTitled && !isNote(name)
     }
@@ -262,20 +263,19 @@ internal class VaultNames(
     // words when one chart's alone holds it: a small model writes "Ecosistema Qwen" for "Ecosistema Qwen y Study
     // Cards", or splits it at its "y" into two links.
     private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
-        val wanted = ChartFile.withoutExtension(MarkdownPatterns.targetOf(name).trim()).lowercase()
+        val wanted = nameKeyOf(ChartFile.withoutExtension(MarkdownPatterns.targetOf(name).trim()))
 
         if (wanted.isEmpty()) return null
 
         val named = charts.firstOrNull {
-            val path = ChartFile.withoutExtension(it.value).lowercase()
-            path == wanted || ChartFile.nameOf(it).lowercase() == wanted
+            nameKeyOf(ChartFile.withoutExtension(it.value)) == wanted || nameKeyOf(ChartFile.nameOf(it)) == wanted
         }
 
         if (named != null || isWhole) return named
 
         return charts
             .filter {
-                " $wanted " in " ${ChartFile.nameOf(it).lowercase()} "
+                " $wanted " in " ${nameKeyOf(ChartFile.nameOf(it))} "
             }.singleOrNull()
     }
 
@@ -288,9 +288,10 @@ internal class VaultNames(
         val isOpen = wanted.lowercase() in THIS_NOTE
         if (isOpen) return openNote ?: throw ProblemFound(ActionProblem.UnknownNote(name))
 
-        val named = paths.filter { it.nameWithoutExtension.equals(wanted, true) }
+        val key = nameKeyOf(wanted)
+        val named = paths.filter { nameKeyOf(it.nameWithoutExtension) == key }
 
-        return paths.firstOrNull { it.bare().equals(wanted, true) }
+        return paths.firstOrNull { nameKeyOf(it.bare()) == key }
             ?: oneOf(wanted, named)
             ?: alikeOf(wanted)
             ?: throw ProblemFound(ActionProblem.UnknownNote(name))
@@ -366,7 +367,7 @@ internal class VaultNames(
 
         if (isRefused) throw ProblemFound(ActionProblem.UnknownFolder(name))
 
-        val existing = folders.firstOrNull { it.value.equals(wanted, true) }
+        val existing = folders.firstOrNull { nameKeyOf(it.value) == nameKeyOf(wanted) }
         if (existing != null) return existing
 
         // "Recipes/Desserts" lands in the vault's Recipes, as the person sees it, whatever its case; the folder made is
@@ -377,7 +378,7 @@ internal class VaultNames(
         val created = base.child(wanted.substringAfterLast('/').lowercase())
 
         // Its parent may be named by its last names: "Projects/Web" is in the vault as Work/Projects/Web.
-        val there = folders.firstOrNull { it.value.equals(created.value, true) }
+        val there = folders.firstOrNull { nameKeyOf(it.value) == nameKeyOf(created.value) }
         if (there != null) return there
 
         folders += created.ancestors + created

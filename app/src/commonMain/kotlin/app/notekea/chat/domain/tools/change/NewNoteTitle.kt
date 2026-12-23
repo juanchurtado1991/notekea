@@ -6,6 +6,7 @@ import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Splits a new note's title written with its folder ("Diary/2026-11-11") into title and folder: a "/" is dropped from a
@@ -27,7 +28,7 @@ internal object NewNoteTitle {
 
         // A folder that says another place is the one asked for, and "AC/DC tabs" is in no folder of the vault.
         val isFolder = if (said != null) {
-            said.endsWith(folder, true)
+            nameKeyOf(said).endsWith(nameKeyOf(folder))
         } else {
             NamedFolders.holding(folder, notes).isNotEmpty()
         }
@@ -54,9 +55,9 @@ internal object NewNoteTitle {
         val isItsOwn = folder.isNotEmpty() &&
             notes.any {
                 val path = it.file.path.bare()
-                val isNamed = "/$path".endsWith("/$named", true)
+                val isNamed = nameKeyOf("/$path").endsWith(nameKeyOf("/$named"))
                 val own = "/${path.substringBeforeLast(SEPARATOR, "")}"
-                isNamed && own.endsWith("/$folder", true)
+                isNamed && nameKeyOf(own).endsWith(nameKeyOf("/$folder"))
             }
 
         if (named.isEmpty() || !isItsOwn) return step

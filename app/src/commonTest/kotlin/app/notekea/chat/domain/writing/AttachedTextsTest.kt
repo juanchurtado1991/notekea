@@ -28,4 +28,20 @@ class AttachedTextsTest {
             listOf(read.attached, read.unread)
         )
     }
+
+    @Test
+    fun `a document whose name writes its accents apart is read, and is not said to be missing`() = runTest {
+        val store = FakeNoteContentStore()
+        val note = entry("Contratos.md")
+        val document = entry("Trabajo/Garanti\u0301a.pdf")
+        store.texts[note.file.path] = "Ver ![[Garant\u00EDa.pdf]]."
+        store.texts[document.file.path] = "Cubre dos a\u00F1os."
+
+        val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, document))
+
+        assertEquals(
+            listOf(listOf("Garanti\u0301a.pdf"), emptyList()),
+            listOf(read.attached, read.unread)
+        )
+    }
 }
