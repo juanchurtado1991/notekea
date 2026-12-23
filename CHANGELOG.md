@@ -116,12 +116,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An embed keeps its caption when you change its width or locate its file, and Locate is offered only for the note's own
   embeds, not for one inside an embedded note.
 - Updating a web source leaves alone a note you wrote in and names it, a page that did not change changes nothing, and a
-  note clipped before this version leaves a copy in the vault's `.trash` first. Clips say which article they keep in
-  the property `article-hash`.
+  note clipped before this version leaves a copy in the vault's `.trash` first, named when the update ends.
+  Clips say which article they keep in the property `article-hash`, those the chat makes too.
 - Large web pages no longer stop the window while they are read, and a very long description, link or picture address no
   longer fails.
 - Turned off, Automatic sync moves nothing until Sync now, not even as the vault opens. Connecting to another
-  repository sends every note there; a refused address or token leaves the ones that worked.
+  repository sends every note there, and one that refuses them or does not answer leaves the vault, its address and its
+  token as they were, with what you wrote meanwhile.
+- A link keeps the note it opened when a rename or a move gives its name to another note.
 - `[[../Note]]` links are followed and kept right by a rename, and a top-level note whose name is also in the folder of
   the note that links to it is linked by its path.
 - Comments among a property's list are kept when the list changes, and clearing a value no longer turns the comment
@@ -133,6 +135,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tabs dragged along a scrolled strip land where they are dropped, a drag cut half way no longer leaves a card, row or
   tab lifted, the first press on a chart does what the chart shows, a tag removed while another is being typed stays
   removed, and the chosen row of a palette stays chosen while the vault changes.
+- A document that only uses a table to lay out its page, as many CVs do, is read as text; one shown stays in place while
+  its file is being written; and a line of thousands of characters no longer fails.
 - A model download that failed can be given up with Cancel.
 - In the chat, "January 15" said in December is the next one or the last one as the question asks, "today in the morning"
   is today, and a line is forgotten only when the memory has it, else its lines are shown.
