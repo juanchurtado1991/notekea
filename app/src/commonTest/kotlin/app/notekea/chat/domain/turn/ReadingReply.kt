@@ -18,15 +18,17 @@ object ReadingReply {
         )
     }
 
-    /** One that asks for [changes], and copies [web], [short] and [time] as its words for them. */
+    /** One that asks for [changes], and copies [web], [short] and [time] as its words for them, [days] their codes. */
     fun of(
         vararg changes: AskedChange,
         web: String = "",
         short: String = "",
-        time: String = ""
+        time: String = "",
+        days: List<String> = emptyList()
     ): String {
         val words = web.replace("\"", "\\\"").replace("\n", "\\n")
         val names = changes.joinToString(",") { "\"${it.written}\"" }
-        return """{"web":"$words","changes":[$names],"short":"$short","place":"","when":"$time"}"""
+        val codes = days.joinToString(",") { "\"$it\"" }
+        return """{"web":"$words","changes":[$names],"short":"$short","place":"","when":"$time","days":[$codes]}"""
     }
 }

@@ -16,7 +16,9 @@ data class Asked(
     // The words that name the note, list or folder to change, or where something is to be put.
     val place: String = "",
     // What the messages before the newest that asks for changes asked done, and it does not.
-    val earlier: Set<AskedChange> = emptySet()
+    val earlier: Set<AskedChange> = emptySet(),
+    // The days, months and periods every message names, as codes the calendar reads (`DayCode`).
+    val days: List<String> = emptyList()
 ) {
     val isWeb: Boolean = web.isNotEmpty()
     val isTimed: Boolean = timed.isNotEmpty()

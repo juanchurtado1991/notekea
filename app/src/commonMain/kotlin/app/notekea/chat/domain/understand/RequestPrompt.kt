@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.understand
 
 import app.notekea.chat.domain.prompt.ExamplesPrompt
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.core.llm.domain.ChatMessage
 
 /** The one question [RequestReader] asks of a message, its examples and the shape of its reply. */
@@ -10,12 +11,14 @@ internal object RequestPrompt {
     const val SHORT = "short"
     const val PLACE = "place"
     const val WHEN = "when"
+    const val DAYS = "days"
     private const val MOST_WORDS = 60
     private const val MOST_CHANGES = 4
+    private const val MOST_DAYS = 3
 
     private const val SYSTEM =
         "You read what a person's message to their notes app asks for, in whatever language it is " +
-            "written. Reply with JSON. Every field but changes is the message's own words, copied exactly" +
+            "written. Reply with JSON. Every field but changes and $DAYS is the message's own words, copied exactly" +
             " as written and never translated, or \"\" when no words of it say that.\n\n" +
             "web: the words that ask to search, research or look something up on the internet. \"\" when it" +
             " only asks or wants to know something, even a price, opening hours or a fact of the world; " +
@@ -30,19 +33,29 @@ internal object RequestPrompt {
             "short: the words that say how short or how bare the answer or text must be.\n" +
             "$PLACE: only when changes holds something: the words that name the note, list or folder to " +
             "change, or where something is to be put. \"\" for a question, whatever note it is about.\n" +
-            "when: the words that name a day, a date or a period of time."
+            "when: the words that name a day, a date or a period of time.\n" +
+            "$DAYS: each day, month or period of when as ${DayCode.HOW}; empty when it names none."
 
     private val EXAMPLES = listOf(
-        "busca en internet cuánto dura el cemento y ponlo en la nota Obra" to
-            """{"web":"busca en internet","changes":["add_text"],"short":"","place":"en la nota Obra","when":""}""",
-        "how late is the pharmacy open?" to
-            """{"web":"","changes":[],"short":"","place":"","when":""}""",
-        "ajoute la tâche chercher un hôtel en ligne pour samedi" to
-            """{"web":"","changes":["add_task"],"short":"","place":"","when":"pour samedi"}""",
-        "encuentra las notas de clientes y muévelas a Archivo" to
-            """{"web":"","changes":["move"],"short":"","place":"a Archivo","when":""}""",
-        "the Berlin trip in ten words" to
-            """{"web":"","changes":[],"short":"in ten words","place":"","when":""}"""
+        "busca en internet cuánto dura el cemento y ponlo en la nota Obra" to replyOf(
+            web = "busca en internet",
+            change = AskedChange.ADD_TEXT,
+            place = "en la nota Obra"
+        ),
+        "how late is the pharmacy open?" to replyOf(),
+        "ajoute la tâche chercher un hôtel en ligne pour samedi" to replyOf(
+            change = AskedChange.ADD_TASK,
+            day = "pour samedi" to "sat"
+        ),
+        "verschieb das Treffen mit Jonas auf übermorgen" to replyOf(
+            change = AskedChange.EDIT_TEXT,
+            day = "auf übermorgen" to "+2d"
+        ),
+        "encuentra las notas de clientes y muévelas a Archivo" to replyOf(
+            change = AskedChange.MOVE,
+            place = "a Archivo"
+        ),
+        "the Berlin trip in ten words" to replyOf(short = "in ten words")
     )
 
     private val NAMES = AskedChange.entries.joinToString(",") { "\"${it.written}\"" }
@@ -51,7 +64,23 @@ internal object RequestPrompt {
 
     val SCHEMA = "{\"type\":\"object\",\"properties\":{\"$WEB\":$TEXT,\"$CHANGES\":{\"type\":\"array\"," +
         "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"$SHORT\":$TEXT,\"$PLACE\":$TEXT," +
-        "\"$WHEN\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"$PLACE\",\"$WHEN\"]}"
+        "\"$WHEN\":$TEXT,\"$DAYS\":{\"type\":\"array\",\"items\":${DayCode.SCHEMA}," +
+        "\"maxItems\":$MOST_DAYS}},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"$PLACE\",\"$WHEN\",\"$DAYS\"]}"
+
+    // An example's reply: its [change], and its [day] by the message's words and its code.
+    private fun replyOf(
+        web: String = "",
+        change: AskedChange? = null,
+        short: String = "",
+        place: String = "",
+        day: Pair<String, String>? = null
+    ): String {
+        val changes = change?.let { "\"${it.written}\"" }.orEmpty()
+        val days = day?.let { "\"${it.second}\"" }.orEmpty()
+
+        return "{\"$WEB\":\"$web\",\"$CHANGES\":[$changes],\"$SHORT\":\"$short\",\"$PLACE\":\"$place\"," +
+            "\"$WHEN\":\"${day?.first.orEmpty()}\",\"$DAYS\":[$days]}"
+    }
 
     fun of(said: String): List<ChatMessage> = ExamplesPrompt.of(SYSTEM, EXAMPLES, said)
 
@@ -62,7 +91,10 @@ internal object RequestPrompt {
 
         val changes = List(size = MOST_CHANGES) { "    \"$change\"" }.joinToString(",\n")
 
+        val days = List(size = MOST_DAYS) { "    \"${DayCode.LONGEST}\"" }.joinToString(",\n")
+
         return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
-            "  \"$PLACE\": \"$words\",\n  \"$WHEN\": \"$words\"\n}\n"
+            "  \"$PLACE\": \"$words\",\n  \"$WHEN\": \"$words\",\n" +
+            "  \"$DAYS\": [\n$days\n  ]\n}\n"
     }
 }

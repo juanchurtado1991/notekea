@@ -3,6 +3,7 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -29,11 +30,13 @@ class RequestReaderTest {
         val reply = listOf("web", "short", "place", "when")
             .joinToString(",\n") { "  \"$it\": \"$words\"" }
 
+        val days = List(3) { "    \"${DayCode.LONGEST}\"" }.joinToString(",\n")
+
         engine.cutsReplies = true
         engine.tokensOf = { it.length }
 
         engine.reply = {
-            "{\n  \"changes\": [\n    \"finish_task\",\n    \"new_note\",\n    \"move\",\n    \"tag\"\n  ],\n$reply\n}"
+            "{\n  \"changes\": [\n    \"finish_task\",\n    \"new_note\",\n    \"move\",\n    \"tag\"\n  ],\n$reply,\n  \"days\": [\n$days\n  ]\n}"
         }
 
         assertEquals(
@@ -47,7 +50,8 @@ class RequestReaderTest {
                 ),
                 words,
                 words,
-                place = words
+                place = words,
+                days = listOf(DayCode.LONGEST)
             ),
             reader.of(TurnTask(words))
         )
@@ -157,6 +161,29 @@ class RequestReaderTest {
         assertEquals(
             listOf("next week" to true, "" to true, "" to false),
             said
+        )
+    }
+
+    @Test
+    fun `the days of every message are kept as codes, and only for words the person wrote`() = runTest {
+        engine.reply = { messages ->
+            val said = messages.last().text
+
+            when {
+                "übermorgen" in said -> ReadingReply.of(time = "auf übermorgen", days = listOf("+2d", "übermorgen"))
+                "maio" in said -> ReadingReply.of(time = "em maio", days = listOf("may"))
+                else -> ReadingReply.of(time = "tomorrow", days = listOf("+1d"))
+            }
+        }
+
+        val read = listOf(
+            TurnTask("o que tenho em maio?").goingOn("verschieb es auf übermorgen"),
+            TurnTask("add milk to my list")
+        ).map { reader.of(it)?.days }
+
+        assertEquals(
+            listOf(listOf("+2d", "may"), emptyList()),
+            read
         )
     }
 

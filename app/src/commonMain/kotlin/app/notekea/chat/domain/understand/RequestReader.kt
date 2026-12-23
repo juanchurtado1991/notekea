@@ -3,6 +3,7 @@ package app.notekea.chat.domain.understand
 import app.notekea.chat.domain.model.CopiedWords
 import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.fieldsOf
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
@@ -37,7 +38,8 @@ internal class RequestReader(
                 .map { it.time }
                 .filter { it.isNotEmpty() }
                 .joinToString(" "),
-            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty()
+            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
+            days = read.flatMap { it.days }.distinct()
         )
     }
 
@@ -51,6 +53,13 @@ internal class RequestReader(
         ) ?: return null
 
         val changes = fields[RequestPrompt.CHANGES].orEmpty().lines()
+        val time = copiedOf(said, fields[RequestPrompt.WHEN])
+
+        // Days only for words of the person's that name one.
+        val days = fields[RequestPrompt.DAYS]
+            .orEmpty()
+            .lines()
+            .filter { time.isNotEmpty() && DayCode.isCode(it) }
 
         return Asked(
             copiedOf(
@@ -66,14 +75,12 @@ internal class RequestReader(
                 said,
                 fields[RequestPrompt.SHORT]
             ),
-            copiedOf(
-                said,
-                fields[RequestPrompt.WHEN]
-            ),
+            time,
             place = copiedOf(
                 said,
                 fields[RequestPrompt.PLACE]
-            )
+            ),
+            days = days
         )
     }
 
