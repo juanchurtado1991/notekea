@@ -127,6 +127,24 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
+**2026-12-22, `fix/main-review-2` (one pull request), round 1 of a cycle the developer set:** review the whole of
+main, fix, measure, merge, and again, until a whole review of the merged main finds no crash, no security fault,
+nothing that can lose or damage notes, and nothing that fails in normal use; very rare cases are listed here and do
+not count. This round: 35 defects, 15 of them serious, then about 35 more found reviewing the result
+(`docs/history.md`, "Second review of main 2026-12-22"). What to know to go on: whatever writes, moves or trashes
+notes is given the app's one `NoteLocks`, a sync's merge too, and never calls another of them inside its lock; names
+and paths are compared with `nameKeyOf` and properties with `PropertyKeys.isSame`, never with `lowercase()`;
+`TextFolder.foldInPlace` is for positions, `fold` for comparing; every link goes through `LocalLinkOpening` and every
+file through `KnownFileOpener`; JGit reads the computer's settings through `JGitSettings` alone; a handler of the
+window's closing says what running out of its three seconds means (`KeepBeforeWindowClose` for text,
+`BeforeWindowClose` for work); a chat plan's paths go through `PlanPaths`, its rewrites are done first
+(`RewritesFirst`), and a file sent with a request is cut to each prompt's room by `LongText`. Left open, all rare:
+with Git LFS or an encrypting filter, a file changed on both sides at once is written as Git stores it, as before; LFS
+was not tried with its real program; the text of notes with accents written apart is not matched by the full-text
+search; attachments are created with no lock; and a second click that lands exactly on Open accepts the question about
+a link. Measured against main on the same day with the 12B: the exams give the same 778 of 874 with no answer changed,
+and one of the 138 conversations differs, right in both. The smoke test by hand is not run.
+
 **2026-12-22, `fix/main-review-1222` (one pull request):** a review of the whole of main found 35 defects, nine of which
 could lose text or break links; all are fixed at their cause, each with a test that fails without it except the
 workflows' permissions (what each was: `docs/history.md`, "Review of main 2026-12-22"). What to know to go on: a note is
