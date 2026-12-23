@@ -7,9 +7,10 @@ import app.notekea.documents.domain.PdfPages
 import app.notekea.editor.data.DesktopFilePosters
 import app.notekea.editor.data.FfmpegVideoFrames
 import app.notekea.editor.domain.FilePosters
+import okio.FileSystem
+import okio.Path.Companion.toPath
 import org.koin.core.scope.Scope
 import org.koin.dsl.module
-import java.nio.file.Path
 
 // The pictures of the PDFs and videos in notes (a first page, a frame), made once each.
 private const val POSTERS_FOLDER = "posters"
@@ -34,7 +35,8 @@ fun Scope.filePosters(withVideos: Boolean = true): FilePosters {
     val frames = get<FfmpegVideoFrames>()
 
     return DesktopFilePosters(
-        folder = Path.of(get<PlatformConventions>().appDataDirectory, POSTERS_FOLDER),
+        fileSystem = FileSystem.SYSTEM,
+        folder = get<PlatformConventions>().appDataDirectory.toPath() / POSTERS_FOLDER,
         pdfPage = { vaultPath, path ->
             firstPage(pdfPages = pdfPages, vaultPath = vaultPath, path = path)
         },
