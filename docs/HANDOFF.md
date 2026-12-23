@@ -139,6 +139,18 @@ reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `Vault
 - Cases 1.4-03 and 1.9-06 close Notekea right after a change, and the app did not wait for the sort, the side panel nor
   the tabs to be saved. They are flushed before the window or the vault closes: the preferences beside a rename's
   links, and the tabs last, after what the close itself renames.
+**2026-12-25, `refactor/chat-asks-on-main` (one pull request), the third of the developer's goal of taking what is
+fragile out of the chat:** in doubt the chat asks, and never assumes. The code finds the notes and the lines the
+request's words fit. One alone, the open note or the one the memory names is used; several are shown, each with its
+button, and the model has no part in it: a note is asked about before any step, a line at the turn's end. What was
+chosen is kept in the history, so the messages that go on with it do not ask again and the change is made to it. It was
+first written over days, language and citations said in fixed forms, which are left out (below): here a day a thing is
+told by is read by `DatePhrases` (`AskedDays`), the question is said in the language of the reply, as the app's other
+lines, and links and citations are main's. What to know to go on: at most 14 notes and 12 lines are offered, and
+nothing says there are more; notes of different names in different folders are still told apart by the model; a line
+written the same under two headings is changed at the first; a day `DatePhrases` does not read ("last week") is asked
+about. The recorded frames (`FrameSnapshotTest`) are to be made again, and **its measurement against main is pending**.
+The smoke test by hand is not run.
 
 **2026-12-25, `fix/races-and-refusals` (one pull request), the second of the developer's goal of taking what is fragile
 out of the chat:** what it set out to do was measured, lost to main and is left out, so the chat does not change here.
