@@ -143,14 +143,6 @@ internal object FrameCandidates {
         }.orEmpty()
         .take(GIST)
 
-    /** The entries of [text] that write one of [words]. */
-    fun touchedOf(words: Set<String>, text: String): List<String> = NoteEntries
-        .of(text = text)
-        .filter { touches(it.line, words) }
-        .map { it.shown }
-        .distinct()
-        .take(MOST_ENTRIES)
-
     private fun touches(
         line: String,
         words: Set<String>
@@ -158,7 +150,6 @@ internal object FrameCandidates {
 
     private const val MOST = 10
     private const val NAMESAKES = 4
-    private const val MOST_ENTRIES = 12
     private const val MOST_LINES = 3
     private const val GIST = 120
     private const val ENTRY = 140

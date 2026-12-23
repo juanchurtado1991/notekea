@@ -2,9 +2,6 @@ package app.notekea.chat.domain.frame
 
 /** What the frame's model is told for each question of [FrameQuestions]. */
 internal object FramePrompts {
-    // The entries shown to be marked at most: a mark is about eight tokens of JSON.
-    const val MOST_MARKED = 12
-
     const val NOT_SAID = "not said"
     const val YES = "yes"
     const val NO = "no"
@@ -39,14 +36,6 @@ are not shown the notes: judge by the request's words. Reply with JSON:
     const val PICK =
         """A request made to a notes app is about one thing in the person's notes. Reply with JSON, pick: the note
 below (N1, N2…) it is about, or "$NOT_SAID" when none of them is."""
-
-    const val MARK_ENTRIES =
-        """A request made to a notes app is about one entry of the note below: an appointment, an order, a row, a
-task. For each entry (E1, E2…), say "yes" when the request could be about it: everything the request says about its
-thing matches the entry, and what the request asks is still possible for it (an order already delivered cannot be
-marked delivered, a task done cannot be marked done). Say "no" when something the request says does not match it. A
-new value the request gives, such as a new time, date or amount to set, says nothing about which entry it is. Reply
-with JSON: every entry's id with "yes" or "no"."""
 
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the
