@@ -101,6 +101,9 @@ tools), *web* (fetch, sources, clip), *app* (how to use Notekea, settings). `ask
 all. This routing replaces the planner's regexes; a request recorded as failing without one keeps it as a rule of
 the router.
 
+A set leaves out what the task cannot use: `clip` is offered only when the person writes a page's address, and an
+answer they ask to keep is offered `create_note` in place of `write_note`, which would write it again.
+
 ### Skills and the vault's instructions
 
 - **Skills** — short instructions for a kind of work, loaded only when the router names it: a comparison table, a
