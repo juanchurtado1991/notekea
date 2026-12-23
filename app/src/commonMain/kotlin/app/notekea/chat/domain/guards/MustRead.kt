@@ -68,17 +68,6 @@ internal object MustRead {
         }
     }
 
-    /** An answer with notes unread on the topic of those read, that write the task's words. */
-    fun topicOf(state: TurnState): String? {
-        val related = state.turn.reads.related
-        if (related.isEmpty()) return null
-        val isOne = related.size == 1
-
-        return "(Not done: ${namesOf(related)} ${if (isOne) "is" else "are"} about the same topic as what you read " +
-            "and write the task's words, and you have not read ${if (isOne) "it" else "them"}. Read before you " +
-            "answer, above all before saying the notes do not hold something.)"
-    }
-
     // The first page the turn may read, while it has read none, once. One kept as a note is read by its clip, unless
     // that one was refused.
     private fun pageAhead(state: TurnState): String? {

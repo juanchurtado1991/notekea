@@ -917,16 +917,17 @@ with confidence: the 9B made 6 such mistakes and the 4B about 16. Some examples:
   many times.
 - **The question toolset** now holds `tally` and `days` too.
 
-### A topic read whole before answering
+### The notes on the topic of one read
 
-- **`TopicNotes`.** When `read` reads a note, it also looks at the note's neighbours: the notes it links, and the
-  notes that share one of its tags. The ones that write a word of the task are added to the turn (`TurnReads.related`),
-  and `read` tells the model they are about the same topic. A tag on more than 25 notes says nothing about the topic,
-  so such a tag is ignored.
-- **`MustRead.topicOf`.** An answer given while any of those notes is unread is held back once, told to read
-  them, above all before the model says the notes do not hold something.
+When `read` reads a note, `TopicNotes` also looks at the note's neighbours: the notes it links, and the notes that
+share one of its tags. Of those that write a word of the task, `read` gives up to three, each with its few lines that
+write the task's words (`TopicLines`: three lines of 200 characters at most, each after its heading, chosen by the
+rarest of those words), once a turn (`TurnReads.related`). A note's name alone is no reason to read it; what it says is
+there without another step. When more than 25 notes are near, their tag says nothing about the topic, and none is
+given.
 
-Both are found by the note's own links and tags and by the task's words. No list says what a topic is.
+They are found by the note's own links and tags and by the task's words. No list says what a topic is. An answer is
+not held back for them; one that names such a note, unread, waits until the loop reads it (`MustRead.concludedOf`).
 
 ## A memory of the turn's steps
 
