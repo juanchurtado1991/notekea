@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.tools.ToolEffect
-import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
