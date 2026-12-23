@@ -3,7 +3,6 @@ package app.notekea.query.presentation.kanban
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,8 +31,8 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +46,7 @@ import app.notekea.core.notes.presentation.PropertyValueEditor
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.detectDragsToEnd
 import app.notekea.query.domain.BoardCard
 
 private const val LEFT_ALPHA = 0.35f
@@ -102,7 +102,7 @@ private suspend fun PointerInputScope.cardDrags(
     onDrop: (Int) -> Unit
 ) {
     fun started(grab: Offset) {
-        val topLeft = place()?.boundsInRoot()?.topLeft ?: Offset.Zero
+        val topLeft = place()?.positionInRoot() ?: Offset.Zero
 
         drag.start(
             card,
@@ -123,11 +123,11 @@ private suspend fun PointerInputScope.cardDrags(
         if (target != null) onDrop(target)
     }
 
-    detectDragGestures(
+    detectDragsToEnd(
         { started(it) },
-        onDrag = { change, amount -> moved(change, amount) },
-        onDragEnd = { ended() },
-        onDragCancel = { drag.end() }
+        { ended() },
+        { drag.end() },
+        { change, amount -> moved(change, amount) }
     )
 }
 
