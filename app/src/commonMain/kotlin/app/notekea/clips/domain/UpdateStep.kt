@@ -13,12 +13,25 @@ sealed interface UpdateStep {
 
     /**
      * It ended: the notes whose page changed ([updated]), the notes of pages that are new ([added]), how many were the
-     * same and how many pages could not be read.
+     * same, how many pages could not be read, and the notes left alone because the person wrote in the article of a
+     * page that changed ([edited]).
      */
     data class Done(
         val updated: List<RelativePath> = emptyList(),
         val added: List<RelativePath> = emptyList(),
         val unchanged: Int = 0,
-        val failed: Int = 0
-    ) : UpdateStep
+        val failed: Int = 0,
+        val edited: List<RelativePath> = emptyList()
+    ) : UpdateStep {
+        /** The pages read, whatever came of them. */
+        val read: Int get() = updated.size + added.size + unchanged + edited.size
+
+        operator fun plus(other: Done): Done = Done(
+            updated + other.updated,
+            added + other.added,
+            unchanged + other.unchanged,
+            failed + other.failed,
+            edited + other.edited
+        )
+    }
 }

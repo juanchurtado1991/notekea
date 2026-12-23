@@ -6,8 +6,9 @@ import kotlinx.coroutines.flow.flow
 
 /**
  * Updates the web sources under a folder or note: each clipped page is read again and, when its article changed, the
- * note's original text is replaced, keeping what was written above it; new section pages become notes in its folder and
- * index. Unreadable pages are left. Each note rewritten is told, also when the update is stopped.
+ * note's original text is replaced, keeping what was written above it; one the person wrote in is left as it is. New
+ * section pages become notes in its folder and index. Unreadable pages are left. Each note rewritten is told, also when
+ * the update is stopped.
  */
 class UpdateWebSourcesUseCase(private val notes: WebSourceNotes) {
     operator fun invoke(
@@ -35,12 +36,7 @@ class UpdateWebSourcesUseCase(private val notes: WebSourceNotes) {
                 done++
             }
 
-            report = report.copy(
-                report.updated + result.updated,
-                report.added + result.added,
-                report.unchanged + result.unchanged,
-                report.failed + result.failed
-            )
+            report += result
         }
 
         emit(report)

@@ -17,6 +17,9 @@ object WebClipNote {
     private const val UNTITLED = "Web page"
     const val ORIGINAL = WebSourcesFolder.ORIGINAL_HEADING
     const val CLIPPED = "clipped: "
+
+    /** The mark of the article as it was clipped ([WebSourceNote.marked]). */
+    const val ARTICLE = "article-hash: "
     const val LEVELS = "levels: "
     private const val VIDEOS = "## Videos"
 

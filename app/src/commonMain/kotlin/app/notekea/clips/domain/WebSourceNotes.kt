@@ -5,8 +5,10 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultTrash
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.createFilled
+import app.notekea.core.notes.domain.createUnderFreeName
 import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.flow.last
 
@@ -40,6 +42,21 @@ class WebSourceNotes(
         latest: String,
         text: String
     ): Boolean = noteContentStore.replace(vaultPath, path, latest, text) is Outcome.Success
+
+    /** A copy of the note at [path], its [text], in the vault's trash; false when it cannot be written. */
+    internal suspend fun keepCopy(vaultPath: String, path: RelativePath, text: String): Boolean {
+        noteFileOperations.createFolder(vaultPath, VaultTrash.PATH)
+
+        return createUnderFreeName(
+            noteFileOperations,
+            vaultPath,
+            VaultTrash.PATH,
+            path.nameWithoutExtension,
+            RelativePath.MARKDOWN_EXTENSION
+        ) { copy ->
+            createFilled(noteFileOperations, noteContentStore, vaultPath, copy, text)
+        } is Outcome.Success
+    }
 
     /** A new note at [path]; false, and nothing written, when something is there already. */
     internal suspend fun create(vaultPath: String, path: RelativePath, text: String): Boolean {

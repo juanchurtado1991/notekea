@@ -24,6 +24,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.clip_cancel
 import app.notekea.resources.clip_update_close
 import app.notekea.resources.clip_update_done
+import app.notekea.resources.clip_update_edited
 import app.notekea.resources.clip_update_failed
 import app.notekea.resources.clip_update_none
 import app.notekea.resources.clip_update_reading
@@ -33,6 +34,7 @@ import app.notekea.resources.settings_web_failed
 import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_WIDTH_DP = 520
+private const val MOST_NAMED = 5
 
 /**
  * "Update web sources": how far the update is, page by page with a bar, then
@@ -110,7 +112,7 @@ private fun Failure() {
 
 @Composable
 private fun Summary(done: UpdateStep.Done) {
-    val total = done.updated.size + done.added.size + done.unchanged + done.failed
+    val total = done.read + done.failed
 
     val text = if (total == 0) {
         stringResource(Res.string.clip_update_none)
@@ -125,9 +127,17 @@ private fun Summary(done: UpdateStep.Done) {
 
     Text(text, style = MaterialTheme.typography.bodyMedium)
 
+    if (done.edited.isNotEmpty()) {
+        NotekeaMutedText(stringResource(Res.string.clip_update_edited, namesOf(done.edited)))
+    }
+
     if (done.failed > 0) {
         NotekeaMutedText(stringResource(Res.string.clip_update_failed, done.failed))
     }
+}
+
+private fun namesOf(notes: List<RelativePath>): String = notes.joinToString(limit = MOST_NAMED) {
+    it.nameWithoutExtension
 }
 
 @Preview
@@ -152,7 +162,8 @@ private fun ClipUpdateDialogPreview() {
                     UpdateStep.Done(
                         listOf(RelativePath("Web sources/Docs.md")),
                         unchanged = 27,
-                        failed = 1
+                        failed = 1,
+                        edited = listOf(RelativePath("Web sources/Sleep.md"))
                     ),
                     true
                 ),

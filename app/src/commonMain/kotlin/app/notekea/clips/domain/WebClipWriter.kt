@@ -26,7 +26,7 @@ class WebClipWriter(
             WebClipNote.nameOf(clip.title)
         ) ?: return null
 
-        val text = WebClipNote.textOf(clip, today)
+        val text = WebSourceNote.marked(WebClipNote.textOf(clip, today))
         val written = fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
         return path.takeIf { written is Outcome.Success }
     }
@@ -57,7 +57,9 @@ class WebClipWriter(
         val folder = index.folder.child(index.nameWithoutExtension.lowercase())
         noteFileOperations.createFolder(vaultPath, folder)
 
-        val isWritten = notes.all { (path, text) ->
+        val isWritten = notes.all { (path, clipped) ->
+            val text = WebSourceNote.marked(clipped)
+
             val written = if (path == index) {
                 fillCreated(noteFileOperations, noteContentStore, vaultPath, path, text)
             } else {

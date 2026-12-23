@@ -45,11 +45,7 @@ internal class UpdatedSection(
                 }?.article
                 ?.text
 
-            result = when (rewritten(note, article)) {
-                true -> result.copy(result.updated + note.path)
-                false -> result.copy(unchanged = result.unchanged + 1)
-                null -> result.copy(failed = result.failed + 1)
-            }
+            result += rewritten(note, article)
         }
 
         return result.copy(
@@ -74,23 +70,22 @@ internal class UpdatedSection(
         return added(clips)
     }
 
-    // Whether the note was rewritten with [article]; null when its page could not be read, or reads as gone. The
-    // note is read again here, minutes after the update began: what the person wrote meanwhile is what is kept.
-    private suspend fun rewritten(note: SourceNote, article: String?): Boolean? {
-        article ?: return null
+    // What came of the note with [article], null when its page could not be read. The note is read again here, minutes
+    // after the update began: what the person wrote meanwhile is what is kept.
+    private suspend fun rewritten(note: SourceNote, article: String?): UpdateStep.Done {
+        val failed = UpdateStep.Done(failed = 1)
+        val latest = article?.let { notes.read(vaultPath, note.path) } ?: return failed
 
-        val latest = notes.read(vaultPath, note.path) ?: return null
+        val isSafe = when (WebSourceNote.changeOf(latest, article)) {
+            ArticleChange.NONE -> return UpdateStep.Done(unchanged = 1)
+            ArticleChange.EDITED -> return UpdateStep.Done(edited = listOf(note.path))
+            ArticleChange.GONE -> false
+            ArticleChange.UNKNOWN -> notes.keepCopy(vaultPath, note.path, latest)
+            ArticleChange.NEW -> true
+        }
 
-        val isGone = WebSourceNote.looksGone(latest, article)
-
-        if (isGone) return null
-
-        val isSame = WebSourceNote.isSame(latest, article)
-
-        if (isSame) return false
-
-        val updated = WebSourceNote.updated(latest, article, today)
-        return rewrite(note.path, latest, updated).takeIf { it }
+        val isWritten = isSafe && rewrite(note.path, latest, WebSourceNote.updated(latest, article, today))
+        return if (isWritten) UpdateStep.Done(listOf(note.path)) else failed
     }
 
     // Written and told as one, even when the update is stopped meanwhile: an editor that has the note open with unsaved
@@ -163,7 +158,7 @@ internal class UpdatedSection(
             val isWritten = notes.create(
                 vaultPath,
                 path,
-                WebClipNote.textOf(clip, today)
+                WebSourceNote.marked(WebClipNote.textOf(clip, today))
             )
 
             (path to name).takeIf { isWritten }
