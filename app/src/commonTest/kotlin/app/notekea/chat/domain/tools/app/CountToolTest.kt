@@ -118,4 +118,29 @@ class CountToolTest {
             said("cost")
         )
     }
+
+    // "open hours" counted the open tasks, and "meeting notes" every note of the vault, each called what was asked.
+    @Test
+    fun `a property or a thing that holds a word count knows is not taken for it`() = runTest {
+        val opened = NoteMetadata.NONE.copy(
+            properties = listOf(
+                NoteProperty("open hours", PropertyValue.Text("40"))
+            )
+        )
+
+        val shops = ToolContext(
+            VAULT,
+            context.notes + entry("Bakery.md", metadata = opened),
+            TurnTask("how many open hours do my shops add up to?"),
+            null
+        )
+
+        assertEquals(
+            listOf("count: open hours sums 40 over 1 notes (Bakery 40).", true),
+            listOf(
+                replyOf(count, shops, CountTool.WHAT to "open hours"),
+                "nothing there writes \"meeting notes\"" in replyOf(count, shops, CountTool.WHAT to "meeting notes")
+            )
+        )
+    }
 }
