@@ -126,7 +126,8 @@ internal class VaultNames(
             .map { shownOf(it) }
             .partition { ReadPage.isAddress(it) }
 
-        val read = addresses.map { pageAt(it) }
+        // One page may be named twice, by its title and its address.
+        val read = addresses.map { pageAt(it) }.distinct()
 
         // A new note is not written from itself: a small model names the note it creates as its only source, and
         // then the open note is no source by default either.
