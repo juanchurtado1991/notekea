@@ -11,6 +11,9 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelHost
 import co.touchlab.kermit.Logger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 
 /**
  * What the chat's parts (answering, actions, agent mode) share with [ChatViewModel], which routes the intents to them:
@@ -24,8 +27,25 @@ internal class ChatHost(
     var charts: Collection<RelativePath> = emptyList()
     var activeNote: RelativePath? = null
 
+    private val changesUnderWay = MutableStateFlow(0)
+
     /** Where the person is, as the model may be told ([ChatState.shared]). */
     val working: WorkContext? get() = state.value.shared
+
+    /** [change] writes in the vault: closing it waits for the end ([changesEnded]). */
+    suspend fun changing(change: suspend () -> Unit) {
+        changesUnderWay.update { it + 1 }
+
+        try {
+            change()
+        } finally {
+            changesUnderWay.update { it - 1 }
+        }
+    }
+
+    suspend fun changesEnded() {
+        changesUnderWay.first { it == 0 }
+    }
 
     fun update(id: Long, change: (ChatEntry) -> ChatEntry) = reduce { it.withEntry(id, change) }
 

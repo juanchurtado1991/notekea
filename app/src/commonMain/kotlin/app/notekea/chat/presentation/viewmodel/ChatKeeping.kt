@@ -137,6 +137,9 @@ internal class ChatKeeping(
         }
     }
 
+    /** Returns once every write of the history asked for so far has ended. */
+    suspend fun written() = writing.withLock { }
+
     /** Nothing kept: the memory and the vault's history emptied. */
     fun clear() {
         // A compaction still running would bring the cleared chat back as its summary.

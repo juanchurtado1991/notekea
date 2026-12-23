@@ -7,6 +7,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.CompletableDeferred
 
 sealed interface ChatIntent {
     data class OnQuestionChange(val text: String) : ChatIntent
@@ -83,6 +84,9 @@ sealed interface ChatIntent {
 
     /** Another model was put in use, or an installation ended: the model in use is looked at again. */
     data object OnModelChange : ChatIntent
+
+    /** The vault is about to close: [done] completes once the changes under way and their history are written. */
+    data class OnFlushRequest(val done: CompletableDeferred<Unit>) : ChatIntent
 
     data class OnNotesChange(
         val notes: Collection<NoteEntry>,

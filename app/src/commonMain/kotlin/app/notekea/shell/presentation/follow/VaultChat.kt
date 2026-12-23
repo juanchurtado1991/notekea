@@ -25,6 +25,7 @@ import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.platform.BeforeWindowClose
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.search.presentation.index.SearchIndexState
@@ -34,6 +35,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
+import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.koinInject
 
 private const val PREVIEW_DONE_BYTES = 420L
@@ -79,6 +81,8 @@ internal fun FollowChat(
     val dialogs = LocalWindowDialogs.current
     val currentNotes by rememberUpdatedState(tree.tree.notes.keys)
     val isIndexReady = indexState.isReady
+
+    FollowChatChanges(chat)
 
     LaunchedEffect(chat, tree.tree.notes, tree.tree.attachments, tree.tree.folders) {
         chat.onIntent(
@@ -146,6 +150,14 @@ internal fun FollowChat(
             }
         }
     }
+}
+
+/** What the [chat] is changing in the vault ends before the window or the vault closes, as the tree's links do. */
+@Composable
+internal fun FollowChatChanges(chat: ChatViewModel) = BeforeWindowClose {
+    val ended = CompletableDeferred<Unit>()
+    chat.onIntent(ChatIntent.OnFlushRequest(ended))
+    ended.await()
 }
 
 /**

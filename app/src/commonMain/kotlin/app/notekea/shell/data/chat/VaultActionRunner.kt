@@ -35,6 +35,8 @@ import app.notekea.tree.domain.Trash
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -115,18 +117,22 @@ class VaultActionRunner(
         )
 
         // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is
-        // taken back. The trash cannot give back what it took, so it goes last, after every other step succeeded
-        // (A11).
+        // taken back. A step begun is always ended, so the journal holds all it did: a plan is cancelled between two.
+        // The trash cannot give back what it took, so it goes last, after every other step succeeded (A11).
         val links = LinkResolver(notes.map { it.file.path })
 
         try {
             TrashLast.ordered(steps = steps).forEach { step ->
-                val done = runStep(
-                    vaultPath,
-                    step,
-                    writer,
-                    links
-                )
+                currentCoroutineContext().ensureActive()
+
+                val done = withContext(NonCancellable) {
+                    runStep(
+                        vaultPath,
+                        step,
+                        writer,
+                        links
+                    )
+                }
 
                 if (done is Outcome.Failure) {
                     takenBack(journal, vaultPath)
@@ -134,7 +140,7 @@ class VaultActionRunner(
                 }
             }
         } catch (thrown: Throwable) {
-            withContext(NonCancellable) { takenBack(journal, vaultPath) }
+            takenBack(journal, vaultPath)
             throw thrown
         }
 
@@ -177,8 +183,11 @@ class VaultActionRunner(
     }
 
     // Each step of the journal undone, newest first, one that fails never stopping the rest; whether all of the plan
-    // was, which what went to the trash never is.
-    private suspend fun takenBack(journal: ActionJournal, vaultPath: String): Boolean {
+    // was, which what went to the trash never is. Once begun it ends: half taken back, nothing could undo the rest.
+    private suspend fun takenBack(
+        journal: ActionJournal,
+        vaultPath: String
+    ): Boolean = withContext(NonCancellable) {
         val undone = journal.undoSteps.asReversed().map { step ->
             try {
                 step(vaultPath)
@@ -190,7 +199,7 @@ class VaultActionRunner(
             }
         }
 
-        return undone.all { it } && journal.trashed.isEmpty()
+        undone.all { it } && journal.trashed.isEmpty()
     }
 
     private suspend fun runStep(
