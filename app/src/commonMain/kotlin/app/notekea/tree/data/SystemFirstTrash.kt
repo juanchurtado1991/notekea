@@ -2,6 +2,7 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.Trash
@@ -17,7 +18,8 @@ import okio.Path.Companion.toPath
 class SystemFirstTrash(
     private val moveToSystemTrash: (String) -> Boolean,
     private val vaultTrash: Trash,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val locks: NoteLocks = NoteLocks()
 ) : Trash {
     override suspend fun moveToTrash(
         vaultPath: String,
@@ -25,7 +27,9 @@ class SystemFirstTrash(
     ): Outcome<TrashLocation, NotesError> {
         val absolutePath = (vaultPath.toPath() / path.value).toString()
 
-        val isInSystemTrash = withContext(dispatchers.io) { moveToSystemTrash(absolutePath) }
+        val isInSystemTrash = locks.moving {
+            withContext(dispatchers.io) { moveToSystemTrash(absolutePath) }
+        }
 
         return if (isInSystemTrash) {
             Outcome.Success(TrashLocation.SYSTEM_TRASH)

@@ -50,7 +50,6 @@ class ChartsViewModel(
         host,
         vaultPath,
         store,
-        files,
         codec
     )
 

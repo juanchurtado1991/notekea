@@ -4,11 +4,16 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.db.NotekeaDatabase
@@ -23,7 +28,9 @@ import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -147,8 +154,31 @@ class DesktopModulesTest {
         assertEquals(notes.map { it.file.path }, contents.reads)
     }
 
+    // Locks of their own would let a save make a note again in the place it had just moved from.
+    @Test
+    fun `saves, moves and the trash wait for each other`() = runTest {
+        val dispatchers = FakeAppDispatchers(StandardTestDispatcher(testScheduler))
+        koinApplication.modules(module { single<AppDispatchers> { dispatchers } })
+        val koin = koinApplication.koin
+
+        val changes = listOf<suspend () -> Unit>(
+            { koin.get<NoteContentStore>().replace(VAULT_PATH, GONE, "", "") },
+            { koin.get<NoteFileOperations>().move(VAULT_PATH, GONE, GONE) },
+            { koin.get<Trash>().moveToTrash(VAULT_PATH, GONE) }
+        )
+
+        val waiting = koin.get<NoteLocks>().moving {
+            val jobs = changes.map { change -> launch { change() } }
+            advanceUntilIdle()
+            jobs.map { it.isActive }.also { jobs.forEach { it.cancel() } }
+        }
+
+        assertEquals(changes.map { true }, waiting)
+    }
+
     companion object {
         // Never read: the main dispatcher is not advanced, so the ViewModel never starts scanning.
         private const val VAULT_PATH = "notekea-unused-vault"
+        private val GONE = RelativePath("Gone.md")
     }
 }

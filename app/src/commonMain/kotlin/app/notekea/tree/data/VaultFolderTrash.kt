@@ -3,6 +3,7 @@ package app.notekea.tree.data
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.Trash
@@ -19,19 +20,27 @@ import okio.Path.Companion.toPath
  */
 class VaultFolderTrash(
     private val fileSystem: FileSystem,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val locks: NoteLocks = NoteLocks()
 ) : Trash {
     override suspend fun moveToTrash(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<TrashLocation, NotesError> = withContext(dispatchers.io) {
+    ): Outcome<TrashLocation, NotesError> = locks.moving {
+        withContext(dispatchers.io) { moveNow(vaultPath, path) }
+    }
+
+    private fun moveNow(
+        vaultPath: String,
+        path: RelativePath
+    ): Outcome<TrashLocation, NotesError> {
         val source = vaultPath.toPath() / path.value
 
         if (fileSystem.metadataOrNull(path = source) == null) {
-            return@withContext Outcome.Failure(NotesError.EntryMissing(path.value))
+            return Outcome.Failure(NotesError.EntryMissing(path.value))
         }
 
-        try {
+        return try {
             val trashFolder = vaultPath.toPath() / TRASH_FOLDER
             fileSystem.createDirectories(trashFolder)
 

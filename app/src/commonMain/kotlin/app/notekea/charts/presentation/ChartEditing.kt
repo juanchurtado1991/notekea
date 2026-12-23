@@ -5,7 +5,6 @@ import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartEdits
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.Job
@@ -24,7 +23,6 @@ internal class ChartEditing(
     private val host: ChartsHost,
     private val vaultPath: String,
     private val store: NoteContentStore,
-    private val files: NoteFileOperations,
     private val codec: ChartCodec
 ) {
     private var open: Set<RelativePath> = emptySet()
@@ -151,11 +149,9 @@ internal class ChartEditing(
             val chart = host.state.value.drawn[path]
             if (path !in dirty || chart == null) return@withLock Outcome.Success(Unit)
 
-            val saved = if (files.exists(vaultPath, path)) {
-                store.write(vaultPath, path, codec.write(chart))
-            } else {
-                Outcome.Success(Unit)
-            }
+            val written = replaced(path, chart)
+            val isGone = written.errorOrNull() is NotesError.EntryMissing
+            val saved = if (isGone) Outcome.Success(Unit) else written
 
             val isLatest = host.state.value.drawn[path] === chart
             if (saved is Outcome.Success && isLatest) dirty -= path
@@ -166,6 +162,13 @@ internal class ChartEditing(
             saved
         }
     }
+
+    // Replaced and never made: a chart that moves away meanwhile is not left behind in its old place.
+    private suspend fun replaced(path: RelativePath, chart: Chart): Outcome<Unit, NotesError> =
+        when (val held = store.readText(vaultPath, path)) {
+            is Outcome.Failure -> held
+            is Outcome.Success -> store.replace(vaultPath, path, held.value, codec.write(chart))
+        }
 
     private companion object {
         const val OPEN_FAILED = "A chart could not be opened"

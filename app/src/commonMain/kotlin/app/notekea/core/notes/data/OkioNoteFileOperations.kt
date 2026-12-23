@@ -20,7 +20,8 @@ import okio.Path.Companion.toPath
  */
 class OkioNoteFileOperations(
     private val fileSystem: FileSystem,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val locks: NoteLocks = NoteLocks()
 ) : NoteFileOperations {
     override suspend fun createFile(
         vaultPath: String,
@@ -34,13 +35,15 @@ class OkioNoteFileOperations(
     override suspend fun deleteEmptyFile(
         vaultPath: String,
         path: RelativePath
-    ) = withContext(dispatchers.io) {
-        val file = resolve(vaultPath, path)
+    ) = locks.writing(path) {
+        withContext(dispatchers.io) {
+            val file = resolve(vaultPath, path)
 
-        try {
-            if (fileSystem.metadataOrNull(path = file)?.size == 0L) fileSystem.delete(file)
-        } catch (_: IOException) {
-            // An empty file left behind holds nothing to lose.
+            try {
+                if (fileSystem.metadataOrNull(path = file)?.size == 0L) fileSystem.delete(file)
+            } catch (_: IOException) {
+                // An empty file left behind holds nothing to lose.
+            }
         }
     }
 
@@ -76,7 +79,15 @@ class OkioNoteFileOperations(
         vaultPath: String,
         from: RelativePath,
         to: RelativePath
-    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
+    ): Outcome<Unit, NotesError> = locks.moving {
+        withContext(dispatchers.io) { moveNow(vaultPath, from, to) }
+    }
+
+    private fun moveNow(
+        vaultPath: String,
+        from: RelativePath,
+        to: RelativePath
+    ): Outcome<Unit, NotesError> {
         val source = resolve(vaultPath, from)
 
         val target = fileSystem.renamedInVault(vaultPath, to)
@@ -85,7 +96,7 @@ class OkioNoteFileOperations(
 
         val isInVault = isInVault(vaultPath, target)
 
-        when {
+        return when {
             !isInVault -> {
                 Outcome.Failure(NotesError.InvalidName)
             }

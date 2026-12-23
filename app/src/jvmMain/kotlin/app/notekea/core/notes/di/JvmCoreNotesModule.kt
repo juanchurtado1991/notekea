@@ -5,6 +5,7 @@ import app.notekea.core.documents.data.TikaDocumentReader
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.notes.data.LuceneVectorIndex
 import app.notekea.core.notes.data.NioNoteFileAttributes
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.ObsidianVaultSettingsWriter
 import app.notekea.core.notes.data.OkioAttachmentStore
@@ -55,20 +56,23 @@ val jvmCoreNotesModule = module {
 
     single<DocumentReader> { TikaDocumentReader(dispatchers = get()) }
 
+    single { NoteLocks() }
+
     // Notes as stored, documents (4.5) as the text read out of them: whoever reads the vault reads both.
     single<NoteContentStore> {
         DocumentAwareContentStore(
             notes = OkioNoteContentStore(
                 fileSystem = FileSystem.SYSTEM,
                 dispatchers = get(),
-                attributes = NioNoteFileAttributes()
+                attributes = NioNoteFileAttributes(),
+                locks = get()
             ),
             documents = get()
         )
     }
 
     single<NoteFileOperations> {
-        OkioNoteFileOperations(fileSystem = FileSystem.SYSTEM, dispatchers = get())
+        OkioNoteFileOperations(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get())
     }
 
     single<AttachmentStore> {

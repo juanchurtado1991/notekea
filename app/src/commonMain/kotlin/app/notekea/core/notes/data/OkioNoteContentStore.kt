@@ -6,8 +6,6 @@ import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileAttributes
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException
@@ -19,11 +17,9 @@ import okio.Path
 class OkioNoteContentStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,
-    private val attributes: NoteFileAttributes
+    private val attributes: NoteFileAttributes,
+    private val locks: NoteLocks = NoteLocks()
 ) : NoteContentStore {
-    // One file's writes go one at a time; a few locks shared by every path, whatever case it is written in.
-    private val locks = List(LOCKS) { Mutex() }
-
     override suspend fun readText(
         vaultPath: String,
         path: RelativePath
@@ -52,7 +48,7 @@ class OkioNoteContentStore(
         path: RelativePath,
         expected: String,
         content: String
-    ): Outcome<Unit, NotesError> = lockOf(path).withLock {
+    ): Outcome<Unit, NotesError> = locks.writing(path) {
         when (val held = readText(vaultPath, path)) {
             is Outcome.Failure -> {
                 held
@@ -70,7 +66,7 @@ class OkioNoteContentStore(
         vaultPath: String,
         path: RelativePath,
         content: String
-    ): Outcome<Unit, NotesError> = lockOf(path).withLock { writeNow(vaultPath, path, content) }
+    ): Outcome<Unit, NotesError> = locks.writing(path) { writeNow(vaultPath, path, content) }
 
     private suspend fun writeNow(
         vaultPath: String,
@@ -97,19 +93,8 @@ class OkioNoteContentStore(
         }
     }
 
-    private fun lockOf(path: RelativePath): Mutex = locks[
-        path.value
-            .lowercase()
-            .hashCode()
-            .mod(LOCKS)
-    ]
-
     private fun fileOf(
         vaultPath: String,
         path: RelativePath
     ): Path = fileSystem.inVault(vaultPath, path)
-
-    private companion object {
-        const val LOCKS = 64
-    }
 }
