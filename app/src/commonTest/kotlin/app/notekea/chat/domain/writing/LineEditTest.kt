@@ -155,6 +155,16 @@ class LineEditTest {
         )
     }
 
+    @Test
+    fun `a line written since with other marks is taken out, never one of two nor one ticked since`() {
+        val texts = listOf("# A\n- Milk\n- Milk chocolate", "- Milk\n\n* Milk", "- [x] Milk")
+
+        assertEquals(
+            listOf("# A\n- Milk chocolate", null, null),
+            texts.map { LineEdit.removed(it, "Milk") }
+        )
+    }
+
     // The code review of 2026-12-11: "[x] Restock gloves" for "- [ ] Restock gloves" was "- [ ] [x] Restock gloves".
     @Test
     fun `a task box written alone takes the old line's box, its list mark kept`() {
