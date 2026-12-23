@@ -141,18 +141,17 @@ class SearchTool(
         ).toSet()
 
     // The index reads a note's text, not its frontmatter: notes whose properties hold a word of the query. One
-    // already among the passages is listed too, as its passage may not say them.
+    // already among the passages is listed too, as its passage may not say them. They are a few, as the passages are:
+    // one word is enough to match, so how many more do is not said, or the model goes and reads notes of other matters.
     private fun propertiesMatching(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query)
 
-        val matching = context
+        return context
             .looked
             .map { it.file.path.nameWithoutExtension to NoteProperties.of(it) }
             .filter { (_, properties) -> wordsOf(properties.joinToString("\n")).any { it in words } }
+            .take(n = PROPERTY_NOTES)
             .map { (name, properties) -> "- $name (properties: ${properties.joinToString("; ")})" }
-
-        if (matching.isEmpty()) return emptyList()
-        return listOf(CutList.inLines(matching, PROPERTY_NOTES))
     }
 
     companion object {
