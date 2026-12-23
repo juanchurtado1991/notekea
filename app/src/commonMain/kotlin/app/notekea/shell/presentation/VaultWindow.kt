@@ -115,6 +115,7 @@ fun VaultWindow(
         workspaceState,
         viewModels,
         sidePanel,
+        chat,
         searchIndex,
         onActiveTabChange
     )
@@ -300,10 +301,11 @@ private fun FollowVault(
     workspaceState: WorkspaceState,
     viewModels: WorkspaceViewModels,
     sidePanel: SidePanelHost,
+    chat: ChatViewModel,
     searchIndex: SearchIndexViewModel,
     onActiveTabChange: (String?) -> Unit
 ) {
-    FollowWorkspace(state, viewModels, sidePanel)
+    FollowWorkspace(state, viewModels, sidePanel, chat)
     FollowActiveTab(workspaceState.activeTabName, onActiveTabChange)
     FollowTools(viewModels, state, searchIndex)
 }

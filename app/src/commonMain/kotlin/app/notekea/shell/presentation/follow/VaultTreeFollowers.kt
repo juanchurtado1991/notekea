@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.PlatformConventions
@@ -49,7 +50,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FollowWorkspace(
     state: VaultTreeState,
     viewModels: WorkspaceViewModels,
-    sidePanel: SidePanelHost
+    sidePanel: SidePanelHost,
+    chat: ChatViewModel
 ) {
     val untitledNote = stringResource(Res.string.tree_untitled_note)
     val conventions = state.platformConventions
@@ -85,7 +87,7 @@ internal fun FollowWorkspace(
     )
 
     FollowTree(state, viewModels)
-    FollowEditors(viewModels.editors.all, tree::onIntent)
+    FollowChanges(chat, viewModels.editors.all, tree::onIntent)
 
     LaunchedEffect(workspace) {
         workspace.effects.collect { effect ->
@@ -161,6 +163,20 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
             editors.drop(n = 1).forEach { it.onIntent(EditorIntent.OnOpen(null)) }
         }
     }
+}
+
+/**
+ * What the [chat] and the [editors] change in the vault. The chat's registers first, so it runs after what keeps the
+ * person's text: a long plan never takes the time of a save.
+ */
+@Composable
+internal fun FollowChanges(
+    chat: ChatViewModel,
+    editors: List<EditorViewModel>,
+    onTree: (VaultTreeIntent) -> Unit
+) {
+    FollowChatChanges(chat)
+    FollowEditors(editors, onTree)
 }
 
 /**
