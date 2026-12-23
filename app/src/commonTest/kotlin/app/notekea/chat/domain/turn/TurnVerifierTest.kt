@@ -162,20 +162,22 @@ class TurnVerifierTest {
 
     @Test
     fun `a change's question between notes is held once where the task says which, any other is asked`() = runTest {
-        val between = """{"tool":"ask_user","question":"Which?","options":["Home/Lease","Notekea/Notekea"]}"""
+        val between = """{"tool":"ask_user","question":"Which?","options":["Home/Lease","Home/Taxes"]}"""
         val value = """{"tool":"ask_user","question":"Which tag?","options":["home","flat"]}"""
+
+        val taxes = RelativePath("Home/Taxes.md")
 
         suspend fun askedOf(isGuessed: Boolean, ask: String): Pair<Boolean, Int> {
             frames += TaskFrame(
                 listOf(FrameTarget(lease, isGuessed = isGuessed)),
                 FrameCount.ONE,
-                listOf(lease, instructions),
+                listOf(lease, taxes),
                 which = ""
             )
 
             val before = engine.loopTasks().size
             engine.scriptTurn(ask, ask, work = "organize")
-            val end = run("tag the lease").last()
+            val end = run("tag the lease", notes + entry(taxes.value)).last()
             return (end is AgentStep.Asked) to engine.loopTasks().size - before
         }
 
