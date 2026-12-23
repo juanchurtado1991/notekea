@@ -54,8 +54,7 @@ internal object SumsChecked {
         return RESULT_BEFORE.replace(after) { match ->
             val (result, open, terms, close) = match.destructured
             val right = rightResult(terms, result)
-            // "1 h 15 (45 + 30)": the result ends a quantity of two parts.
-            val isPart = isPartOf(after, match.range) || COUNT_BEFORE.containsMatchIn(beforeOf(after, match.range))
+            val isPart = isPartOf(after, match.range) || isEndOfTwoParts(after, match.range, terms, result)
             if (isPart) match.value else "$right$open$terms$close"
         }
     }
@@ -91,6 +90,23 @@ internal object SumsChecked {
         val isBeside = count != null || unit != null
 
         return isSameUnit || (isBeside && isRightInUnits(count?.get(1), terms, written, unit?.get(2)))
+    }
+
+    // Whether the result before a sum in brackets may end a quantity of two units, "1 h 15 (45 + 30)": the sum is right
+    // with some whole number of the small in the large, more than the result. "2 libros suman 45 (20 + 15)" is not.
+    private fun isEndOfTwoParts(
+        text: String,
+        at: IntRange,
+        terms: String,
+        written: String
+    ): Boolean {
+        val count = COUNT_BEFORE.find(beforeOf(text, at))?.groupValues?.get(1) ?: return false
+        val decimalMarks = decimalMarksOf(numbersOf(terms) + written)
+        val total = totalOf(terms, decimalMarks) ?: return false
+        val result = valueOf(written, decimalMarks) ?: return false
+        val large = valueOf(count, decimalMarks) ?: return false
+        val inLarge = (total - result) / large
+        return isUnit(inLarge) && result < inLarge
     }
 
     // One the start of the other, as a unit is of its plural: "hora" and "horas", "Stunde" and "Stunden".
