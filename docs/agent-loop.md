@@ -612,13 +612,13 @@ code (the old paths: `ChatAnswering` → `ChatActions.act` → `ActOnRequestUseC
 question agent `AgentAnswerUseCase` retried on NOT_FOUND, `ChatReplies` for questions, talk, help and the overview,
 and the modes through `AgentUse`):
 
-- **App actions shown at once** (open_note, open_today, search, show_panel, split_pane, close_other_tabs,
+- **App actions shown at once** (open_note, open_today, show_search, show_panel, split_pane, close_other_tabs,
   toggle_source, set_theme): `ActionTurnStep.Shown` → `ChatEffect.Show`. The loop needs an *app* toolset whose
   tools end the turn with the step shown.
 - **Replies that are not looked up**: talk (`ConverseUseCase`), help with its shortcuts and offered requests
   (`AnswerHelpUseCase`, `HelpShortcuts`), the vault's overview (`DescribeVaultUseCase`). The router gets kinds for
   them (or tools of the ask set), reusing the use cases.
-- **Found tables** (find_notes, show_tasks, list_untagged, list_broken_links): the loop reads them as text only;
+- **Found tables** (find, tasks, list_untagged, list_broken_links): the loop reads them as text only;
   the person should get the clickable table as today.
 - **Answers with sources**: today's answers carry `[n]` citations and stream as they are written; the loop's
   answer comes whole and without sources. `AgentStep.Finished` gains the sources it was written from, and the
