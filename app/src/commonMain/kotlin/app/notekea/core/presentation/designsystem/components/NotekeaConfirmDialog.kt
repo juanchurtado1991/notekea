@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,8 +38,8 @@ private const val PREVIEW_MESSAGE = "“Tomato plan” will be moved to the tras
 private const val PREVIEW_TITLE = "Delete this note?"
 
 /**
- * Buttons follow the platform's order, stacked on macOS. A destructive confirm uses the error color and focuses Cancel,
- * so a quick Enter never destroys anything. Esc and clicking outside cancel.
+ * Buttons follow the platform's order, stacked on macOS. A destructive confirm uses the error color; it and one with
+ * [isCancelDefault] focus Cancel, so a quick Enter never says yes. Esc and clicking outside cancel.
  */
 @Composable
 fun NotekeaConfirmDialog(
@@ -48,7 +50,8 @@ fun NotekeaConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    isDestructive: Boolean = false
+    isDestructive: Boolean = false,
+    isCancelDefault: Boolean = isDestructive
 ) {
     val colors = MaterialTheme.colorScheme
     val isStacked = LocalPlatformConventions.current.stacksAlertButtons
@@ -70,6 +73,7 @@ fun NotekeaConfirmDialog(
                 onConfirm,
                 onDismiss,
                 isDestructive,
+                isCancelDefault,
                 isStacked
             )
         },
@@ -82,7 +86,12 @@ fun NotekeaConfirmDialog(
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = align)
         },
         text = {
-            Text(message, style = MaterialTheme.typography.bodyMedium, textAlign = align)
+            Text(
+                message,
+                Modifier.verticalScroll(rememberScrollState()),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = align
+            )
         },
         shape = MaterialTheme.shapes.medium,
         containerColor = colors.surface,
@@ -98,6 +107,7 @@ private fun DialogButtons(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     isDestructive: Boolean,
+    isCancelDefault: Boolean,
     isStacked: Boolean
 ) {
     val initialFocus = remember { FocusRequester() }
@@ -106,7 +116,7 @@ private fun DialogButtons(
     LaunchedEffect(initialFocus) { initialFocus.requestFocus() }
 
     val confirm: @Composable () -> Unit = {
-        val confirmModifier = if (isDestructive) {
+        val confirmModifier = if (isCancelDefault) {
             Modifier
         } else {
             Modifier.focusRequester(
@@ -125,7 +135,7 @@ private fun DialogButtons(
     }
 
     val cancel: @Composable () -> Unit = {
-        val cancelModifier = if (isDestructive) {
+        val cancelModifier = if (isCancelDefault) {
             Modifier.focusRequester(
                 initialFocus
             )

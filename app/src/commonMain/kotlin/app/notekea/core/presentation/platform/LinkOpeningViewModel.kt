@@ -1,5 +1,6 @@
 package app.notekea.core.presentation.platform
 
+import app.notekea.core.platform.domain.LinkAddress
 import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.LinkProblem
 import app.notekea.core.presentation.BaseViewModel
@@ -10,9 +11,23 @@ class LinkOpeningViewModel(
 ) : BaseViewModel<LinkOpeningState, LinkOpeningIntent, Nothing>(LinkOpeningState()) {
     override fun handleIntent(intent: LinkOpeningIntent) {
         when (intent) {
-            is LinkOpeningIntent.OnOpen -> open(intent.address)
+            is LinkOpeningIntent.OnOpen -> openOrAsk(intent.address)
+            LinkOpeningIntent.OnConfirm -> confirm()
+            LinkOpeningIntent.OnCancel -> reduce { it.copy(asked = null) }
             LinkOpeningIntent.OnProblemDismiss -> reduce { it.copy(problem = null) }
         }
+    }
+
+    private fun openOrAsk(address: String) {
+        val written = LinkAddress.encoded(address.trim())
+        if (!LinkAddress.needsYes(written)) return open(address)
+        reduce { it.copy(problem = null, asked = written) }
+    }
+
+    private fun confirm() {
+        val address = state.value.asked ?: return
+        reduce { it.copy(asked = null) }
+        open(address)
     }
 
     private fun open(address: String) {
