@@ -56,8 +56,10 @@ internal class TurnStart(
         // Asked of a note or a folder, the task means only notes there.
         val looked = TurnSetup.lookedOf(own, scope)
 
+        val source = if (scope == null) frames else frames.scoped()
+
         val frame = TurnSetup
-            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, frames, openNote)
+            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, source, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(

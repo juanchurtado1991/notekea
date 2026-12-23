@@ -35,7 +35,7 @@ class SearchTool(
         val query = call.text(QUERY)
 
         val passages = passageSearch
-            .excerpts(context.vaultPath, context.looked, query)
+            .excerpts(context.vaultPath, context.looked, query, context.scope != null)
             .valueOrNull()
             .orEmpty()
 
