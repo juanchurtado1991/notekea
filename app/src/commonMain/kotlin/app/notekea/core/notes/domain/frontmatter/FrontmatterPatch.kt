@@ -22,16 +22,10 @@ class FrontmatterPatch {
 
         val keyText = old.lines.first().substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
 
-        val lines = linesOf(keyText, value, old)
-
-        // Another value is its source as written, its comments included.
-        val written = if (value is PropertyValue.Other) {
-            lines
-        } else {
-            listOf(lines.first() + old.keyComment) + lines.drop(1)
-        }
-
-        val block = FrontmatterBlocks.Block(written, key)
+        val block = FrontmatterBlocks.Block(
+            linesOf(keyText, value, old),
+            key
+        )
 
         return frontmatter
             .copy(
@@ -106,6 +100,7 @@ class FrontmatterPatch {
             ).toHeader()
     }
 
+    /** Another value is its source as written, its comments included; any other keeps those of [old]. */
     private fun linesOf(
         keyText: String,
         value: PropertyValue,
@@ -115,19 +110,22 @@ class FrontmatterPatch {
 
         val quote = inline.firstOrNull()?.takeIf { YamlValues.isQuoted(inline) }
 
-        if (value is PropertyValue.Items) {
-            return itemLines(keyText, value.items, quote, old)
+        val written = when (value) {
+            is PropertyValue.Other -> return value.source.split(StringPatterns.NEW_LINE)
+            is PropertyValue.Items -> writtenItems(keyText, value.items, quote, old)
+            else -> Written(keyLine(keyText, scalarText(value, quote)))
         }
 
-        if (value is PropertyValue.Other) return value.source.split(StringPatterns.NEW_LINE)
+        if (old == null) return listOf(written.keyLine) + written.items.map { it.second }
 
-        return listOf(
-            keyLine(
-                keyText,
-                scalarText(value, quote)
-            )
-        )
+        return listOf(written.keyLine + old.keyComment) + old.withNotes(written.items)
     }
+
+    /** A property's key line, and the lines of its [items] by their value when it is a block list. */
+    private class Written(
+        val keyLine: String,
+        val items: List<Pair<String, String>> = emptyList()
+    )
 
     private fun scalarText(value: PropertyValue, quote: Char?): String = when (value) {
         is PropertyValue.Text -> {
@@ -152,15 +150,15 @@ class FrontmatterPatch {
     }
 
     /** In the style the property had: inline (`[a, b]`), comma-separated (`a, b`) or block items. */
-    private fun itemLines(
+    private fun writtenItems(
         keyText: String,
         items: List<String>,
         quote: Char?,
         old: FrontmatterBlocks.Block?
-    ): List<String> {
+    ): Written {
         // A new list with nothing in it is written `[]`, as Obsidian writes one: a bare key reads as no value.
         val isNewEmpty = old == null && items.isEmpty()
-        if (isNewEmpty) return listOf(keyText + KEY_VALUE_SEPARATOR + EMPTY_LIST)
+        if (isNewEmpty) return Written(keyText + KEY_VALUE_SEPARATOR + EMPTY_LIST)
 
         // Items left as they were keep their quotes; only new ones are written, quoted when YAML needs it.
         val kept = old?.let { YamlValues.writtenItems(it) }.orEmpty()
@@ -187,13 +185,11 @@ class FrontmatterPatch {
 
         return when {
             items.isEmpty() -> {
-                listOf(
-                    keyLine(keyText, StringPatterns.EMPTY)
-                )
+                Written(keyLine(keyText, StringPatterns.EMPTY))
             }
 
             isInlineList -> {
-                listOf(
+                Written(
                     keyLine(
                         keyText,
                         YamlValues.INLINE_OPEN + joined + YamlValues.INLINE_CLOSE
@@ -202,18 +198,16 @@ class FrontmatterPatch {
             }
 
             inline.isNotEmpty() -> {
-                listOf(
-                    keyLine(keyText, joined)
-                )
+                Written(keyLine(keyText, joined))
             }
 
             else -> {
-                listOf(
-                    keyLine(keyText, StringPatterns.EMPTY)
-                ) +
-                    written.map {
-                        indentOf(old = old) + YamlValues.ITEM_MARK + StringPatterns.SPACE + it
-                    }
+                val start = indentOf(old = old) + YamlValues.ITEM_MARK + StringPatterns.SPACE
+
+                Written(
+                    keyLine(keyText, StringPatterns.EMPTY),
+                    items.zip(written.map { start + it })
+                )
             }
         }
     }

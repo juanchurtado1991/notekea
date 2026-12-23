@@ -57,20 +57,15 @@ class FrontmatterMerge {
         if (missing.isEmpty()) return block
         val written = YamlValues.writtenItems(block)
 
-        val kept = items.map {
-            written[it] ?: YamlValues.written(it)
+        val lines = (items + missing).map {
+            it to ITEM_PREFIX + (written[it] ?: YamlValues.written(it))
         }
 
         val key = block.lines.first().substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
 
-        val lines = listOf(key + FrontmatterBlocks.KEY_SEPARATOR + block.keyComment) +
-            (
-                kept + missing.map { YamlValues.written(it) }
-            ).map {
-                ITEM_PREFIX + it
-            }
-
-        return block.copy(lines)
+        return block.copy(
+            listOf(key + FrontmatterBlocks.KEY_SEPARATOR + block.keyComment) + block.withNotes(lines)
+        )
     }
 
     /** The comment and blank lines after the property at [position] of [template], or null. */

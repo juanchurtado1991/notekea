@@ -47,6 +47,29 @@ data class FrontmatterBlocks(
         val continuation: List<String>
             get() = lines.drop(1)
 
+        /**
+         * The lines of [items], each with its value, in place of its own, with its comment and blank lines: each stays
+         * after the item it was after, or after the one before that when it is gone.
+         */
+        fun withNotes(items: List<Pair<String, String>>): List<String> {
+            val values = items.map { it.first }.toSet()
+            val notes = mutableMapOf<String?, List<String>>()
+            var last: String? = null
+
+            continuation.takeUnless { inlineValue in YamlValues.BLOCK_SCALARS }.orEmpty().forEach { line ->
+                val isItem = line.trimStart().startsWith(YamlValues.ITEM_MARK)
+                val value = if (isItem) YamlValues.unquoted(YamlValues.itemOf(line)) else StringPatterns.EMPTY
+                val isNote =
+                    line.isBlank() || YamlValues.isComment(line) || (isItem && value.isEmpty())
+
+                if (isNote) notes[last] = notes[last].orEmpty() + line
+                if (value in values) last = value
+            }
+
+            return notes[null].orEmpty() +
+                items.flatMap { (value, line) -> listOf(line) + notes.remove(value).orEmpty() }
+        }
+
         /** Its inline list (`[a, b]`) on one line, whether written on one or over several; null for another value. */
         val inlineList: String?
             get() = (listOf(inlineValue) + continuation.filterNot { YamlValues.isComment(it) })
