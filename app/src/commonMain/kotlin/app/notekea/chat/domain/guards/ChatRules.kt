@@ -31,8 +31,8 @@ internal object ChatRules {
         told("a place asked", ASKS, YIELDS, null) { call, state ->
             PlaceAsked.of(call, state)
         },
-        Correction("a needless question", ASKS, YIELDS, null, EVERY_TIME) { _, state ->
-            NeedlessEnd.askedOf(state)
+        told("a needless question", ASKS, YIELDS, null) { call, state ->
+            NeedlessEnd.askedOf(call, state)
         }
     )
 
