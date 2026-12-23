@@ -105,7 +105,7 @@ class LateTasksTest {
             )
         )
 
-        val february = saidOf("feb", "feb", "what is due in February?", "in February")
+        val february = saidOf("--02", "--02", "what is due in February?", "in February")
         val untilFebruary = saidOf("10-01", "02-28", "what is due by February?", "by February")
 
         assertEquals(

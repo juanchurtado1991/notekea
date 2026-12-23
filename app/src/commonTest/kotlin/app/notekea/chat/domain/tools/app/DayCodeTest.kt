@@ -44,15 +44,15 @@ class DayCodeTest {
                 "2026-10-01 – 2026-10-31",
                 "2026-01-01 – 2026-12-31"
             ),
-            readOf("dec", "2027-02", "week", "+1week", "-1month", "year")
+            readOf("--12", "2027-02", "week", "+1week", "-1month", "year")
         )
     }
 
     @Test
     fun `words, and days the calendar has not, are no code's`() {
         assertEquals(
-            List(8) { null },
-            readOf("tomorrow", "mañana", "", "someday", "02-31", "2026-13", "2026-02-30", "+99999d")
+            List(9) { null },
+            readOf("tomorrow", "mañana", "", "someday", "02-31", "2026-13", "--13", "2026-02-30", "+99999d")
         )
     }
 
@@ -64,13 +64,24 @@ class DayCodeTest {
         )
     }
 
+    // "mar" is March, and Tuesday in Spanish, French and Italian: "el martes" was due on 31 March.
+    @Test
+    fun `no month is said by a name, which another language may give a weekday`() {
+        val names = listOf("mar", "may", "dec")
+
+        assertEquals(
+            listOf<Any?>(emptyList<String>(), "2026-11-24"),
+            listOf(names.filter { DayCode.isCode(it) }, DayCode.of("tue", today)?.iso)
+        )
+    }
+
     // llama.cpp turns a pattern into a grammar only when it is anchored and without escapes.
     @Test
     fun `the schema's pattern admits every code and an empty one only where a day is optional`() {
         val patterns = listOf(DayCode.SCHEMA, DayCode.OPTIONAL_SCHEMA)
             .map { it.substringAfter("\"pattern\":\"").removeSuffix("\"}") }
 
-        val codes = listOf("2026-03-05", "03-05", "mar", "+1fri", "-1month", "today+2w", DayCode.LONGEST)
+        val codes = listOf("2026-03-05", "03-05", "--03", "+1fri", "-1month", "today+2w", DayCode.LONGEST)
 
         assertTrue(patterns.all { it.startsWith("^(") && it.endsWith("$") && '\\' !in it && "(?" !in it })
 

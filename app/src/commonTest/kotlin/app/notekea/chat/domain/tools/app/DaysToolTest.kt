@@ -104,8 +104,8 @@ class DaysToolTest {
     @Test
     fun `a month is no day to count to, and its first and last are told`() = runTest {
         assertEquals(
-            "days: jan is 2027-01-01 (Friday) to 2027-01-31 (Sunday): give the one day the task means.",
-            said("today", "jan", WINTER)
+            "days: --01 is 2027-01-01 (Friday) to 2027-01-31 (Sunday): give the one day the task means.",
+            said("today", "--01", WINTER)
         )
     }
 

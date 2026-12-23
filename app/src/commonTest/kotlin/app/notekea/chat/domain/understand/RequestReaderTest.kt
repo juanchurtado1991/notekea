@@ -171,7 +171,7 @@ class RequestReaderTest {
 
             when {
                 "übermorgen" in said -> ReadingReply.of(time = "auf übermorgen", days = listOf("+2d", "übermorgen"))
-                "maio" in said -> ReadingReply.of(time = "em maio", days = listOf("may"))
+                "maio" in said -> ReadingReply.of(time = "em maio", days = listOf("--05"))
                 else -> ReadingReply.of(time = "tomorrow", days = listOf("+1d"))
             }
         }
@@ -182,7 +182,7 @@ class RequestReaderTest {
         ).map { reader.of(it)?.days }
 
         assertEquals(
-            listOf(listOf("+2d", "may"), emptyList()),
+            listOf(listOf("+2d", "--05"), emptyList()),
             read
         )
     }

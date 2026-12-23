@@ -23,9 +23,9 @@ class ToldEntriesTest {
                 ToldEntries.of(
                     "push jonas becker's december session to 2026-12-12",
                     sessions,
-                    AskedDays(null, listOf("dec", "2026-12-12"))
+                    AskedDays(null, listOf("--12", "2026-12-12"))
                 ),
-                ToldEntries.of("pasa la sesión de enero", sessions, AskedDays(null, listOf("jan"))),
+                ToldEntries.of("pasa la sesión de enero", sessions, AskedDays(null, listOf("--01"))),
                 ToldEntries.of("move the session to friday", sessions, AskedDays(null, listOf("fri")))
             )
         )
