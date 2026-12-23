@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A clipped section as the notes it becomes: the page itself at `Web sources/<title>.md` with a "## Pages" list linking
@@ -153,7 +154,7 @@ object WebClipSection {
         var name = wanted
         var number = 1
 
-        while (!taken.add(name.lowercase())) {
+        while (!taken.add(nameKeyOf(name))) {
             number++
             name = "$wanted $number"
         }

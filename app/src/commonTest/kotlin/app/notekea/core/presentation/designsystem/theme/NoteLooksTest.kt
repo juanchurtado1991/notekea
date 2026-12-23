@@ -39,4 +39,12 @@ class NoteLooksTest {
             ).map { looks.iconOf(it) }
         )
     }
+
+    @Test
+    fun `a folder with its accents apart looks as the one of the settings`() {
+        assertEquals(
+            NotekeaIcons.Calendar,
+            NoteLooks("di\u00E1rio").iconOf("Dia\u0301rio/2026-11-09.md")
+        )
+    }
 }
