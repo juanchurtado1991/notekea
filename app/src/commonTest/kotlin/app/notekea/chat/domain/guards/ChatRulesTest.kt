@@ -2,6 +2,7 @@ package app.notekea.chat.domain.guards
 
 import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
+import app.notekea.chat.domain.loop.OfferedTools
 import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ChatTool
@@ -129,7 +130,7 @@ class ChatRulesTest {
 
     // "Not searched: a person's phone is never looked up on the web", and then "nothing was searched, search first".
     @Test
-    fun `a search refused is not asked for again`() = runTest {
+    fun `a turn asked for the web is offered its end once a search was made or refused`() = runTest {
         val state = RulesOfApp.stateOf(
             "search the web for Laura Castro's phone number",
             tools,
@@ -143,8 +144,12 @@ class ChatRulesTest {
             mapOf(WebSearchTool.QUERY to "Laura Castro phone number")
         )
 
+        fun isEndOffered(): Boolean = OfferedTools.of(state, false)[AnswerTool.NAME] != null
+        val before = isEndOffered()
+
         assertNotNull(told(searched, state))
         assertNull(told(answer, state))
+        assertEquals(listOf(false, true), listOf(before, isEndOffered()))
     }
 
     // Two rules told it, each once: an answer that says why the note cannot be written was held twice.
