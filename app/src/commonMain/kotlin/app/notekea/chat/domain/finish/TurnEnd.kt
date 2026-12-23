@@ -2,6 +2,7 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
@@ -55,7 +56,7 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val which = whichOf(state)
-        if (which != null && tool.name != AskUserTool.NAME) return which
+        if (which != null && !asksOther(call, tool, state)) return which
 
         val isEmpty = state.turn.work.changes
             .isEmpty()
@@ -116,6 +117,16 @@ internal class TurnEnd(
         whichOf(state) ?: reviewed("", state, report)
     }
 
+    // Whether [call] asks the person something else than which entry: "at what time?".
+    private fun asksOther(call: ToolCall, tool: ChatTool, state: TurnState): Boolean {
+        val entries = state.frame
+            ?.openEntries
+            .orEmpty()
+
+        val options = if (tool.name == AskUserTool.NAME) AskUserTool.optionsOf(call) else return false
+        return options.all { LineMatch.of(entries, it) == LineMatch.None }
+    }
+
     // The question between the entries the end of the turn cannot settle; null when it needs none.
     private suspend fun whichOf(state: TurnState): AgentStep? = state
         .frame
@@ -138,24 +149,32 @@ internal class TurnEnd(
     }
 
     /**
-     * The end of a turn whose next call could not be read, or whose steps ran out: the changes it added on the card,
-     * an answer from what it found, the model's failure when it found nothing because the model failed, or stopped.
+     * The end of a turn whose next call could not be read, or whose steps ran out: the model's failure when it did
+     * nothing because the model failed, which entry when they are open, the changes it added on the card, an answer
+     * from what it found, or stopped.
      */
     suspend fun unread(state: TurnState, report: suspend (AgentStep) -> Unit): AgentStep {
         val hasLooked = state.found.any { it.isResult }
         val failure = state.failures.lastOrNull()
 
+        val isChanged = state.turn.work.changes
+            .isNotEmpty()
+
+        val isIdle = !hasLooked && !isChanged
+        if (isIdle && failure != null) return AgentStep.Failed(failure)
+
+        val which = whichOf(state)
+
         return when {
-            state.turn.work.changes
-                .isNotEmpty() -> {
-                whichOf(state) ?: reviewed("", state, report)
+            which != null -> {
+                which
             }
 
-            !hasLooked && failure != null -> {
-                AgentStep.Failed(failure)
+            isChanged -> {
+                reviewed("", state, report)
             }
 
-            !hasLooked -> {
+            isIdle -> {
                 AgentStep.Stopped(null)
             }
 

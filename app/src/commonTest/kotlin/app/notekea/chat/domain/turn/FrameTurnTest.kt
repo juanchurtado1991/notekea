@@ -179,6 +179,19 @@ class FrameTurnTest {
     }
 
     @Test
+    fun `a choice answered in words is not asked again by the model either`() = runTest {
+        script(ASK, ANSWER)
+
+        val options = listOf("Home/Budget", "Work/Budget")
+        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "the second", options)
+
+        assertEquals(
+            true,
+            run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Finished
+        )
+    }
+
+    @Test
     fun `a question where the frame says which note is held once, and the turn answers`() = runTest {
         script(ASK, ANSWER)
 
