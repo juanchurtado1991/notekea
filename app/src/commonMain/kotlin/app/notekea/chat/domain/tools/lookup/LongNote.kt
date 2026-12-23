@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.lookup
 
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.TextFolder
@@ -19,9 +20,8 @@ internal object LongNote {
 
         val parts = listOfNotNull(cut) + named.filter { it.start >= shown }
 
-        val headings = parts
-            .take(n = HEADINGS)
-            .joinToString { it.heading }
+        val headings = CutList
+            .inLine(parts.map { it.heading }, HEADINGS)
             .takeIf { it.isNotEmpty() }
             ?.let { "\nThe rest is under these headings: $it. Read one whole with section." }
             .orEmpty()
