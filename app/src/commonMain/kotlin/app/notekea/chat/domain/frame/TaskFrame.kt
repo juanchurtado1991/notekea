@@ -51,7 +51,7 @@ data class TaskFrame(
     /** The one note the task means, when its words fit that one alone. */
     val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne }
 
-    /** Whether [meant] is the model's own pick, which neither the words nor the memory settled ([FrameTarget.isGuessed]). */
+    /** Whether [meant] is the model's own pick, which nothing the person said settled ([FrameTarget.isGuessed]). */
     val isGuessed: Boolean = meant != null && targets.all { it.isGuessed }
 
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
@@ -85,15 +85,8 @@ data class TaskFrame(
             ?.let { Remembering(it, openNotes) }
     }
 
-    /** The frame as the loop's prompt tells it; open notes never reach the loop, as the person is asked first. */
+    /** The frame as the loop's prompt tells it; what is left open is asked by the code, never by it. */
     fun described(): String = when {
-        openEntries.isNotEmpty() -> {
-            "The task means ${notes.single().bare()}. When it changes one entry already written there, its " +
-                "words fit ${openEntries.size}: ${openEntries.joinToString("; ")}. Ask the person " +
-                "which with ask_user, these as the options, before changing it. A change to the note as a " +
-                "whole (a tag, a property, a link, a rename) needs no question: make it."
-        }
-
         meant != null -> {
             "The task means ${meant.bare()}" + entry?.let { ", its entry \"$it\"" }.orEmpty() +
                 ". Work on it; never ask which note."
