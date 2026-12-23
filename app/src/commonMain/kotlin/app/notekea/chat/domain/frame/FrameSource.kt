@@ -8,7 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
  * Where a turn's frame comes from: [TurnFrames] in the app, which asks the model; a fixed frame in a test, which needs
  * no second reply from its fake model; [NONE] is no frame. [isChange]: the task changes notes, so which entry is
  * marked too. [near]: the open note, the last answer's notes. [isScoped]: the task was asked of a note or a folder,
- * whose notes alone are given.
+ * whose notes alone are given. [days]: the day it is asked on and those it names.
  */
 fun interface FrameSource {
     suspend fun of(
@@ -19,7 +19,7 @@ fun interface FrameSource {
         isChange: Boolean,
         near: List<RelativePath>,
         isScoped: Boolean,
-        today: String?
+        days: AskedDays
     ): TaskFrame?
 
     companion object {

@@ -26,8 +26,8 @@ internal suspend fun TaskFramer.framed(
     candidates: List<FrameCandidates.Candidate>,
     replies: Map<String, String>,
     isChange: Boolean = true,
-    today: String? = null
+    days: AskedDays = AskedDays(null)
 ): TaskFrame? {
     engine.reply = { messages -> replies[messages.first().text].orEmpty() }
-    return frameOf(task, candidates, emptyList(), isChange, today)
+    return frameOf(task, candidates, emptyList(), isChange, days)
 }

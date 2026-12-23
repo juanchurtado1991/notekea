@@ -2,6 +2,7 @@ package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.context.StepMemory
+import app.notekea.chat.domain.frame.AskedDays
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.QuestionBeside
@@ -85,7 +86,8 @@ internal object TurnSetup {
         context: ActionContext,
         frames: FrameSource,
         isScoped: Boolean,
-        openNote: RelativePath?
+        openNote: RelativePath?,
+        days: List<String> = emptyList()
     ): TaskFrame? = frames.of(
         task,
         vaultPath,
@@ -93,7 +95,7 @@ internal object TurnSetup {
         memory,
         near = nearOf(context, notes, openNote),
         isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
-        today = context.today,
+        days = AskedDays(context.today, days),
         isScoped = isScoped
     )
 

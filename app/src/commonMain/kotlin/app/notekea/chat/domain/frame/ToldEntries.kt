@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.frame
 
-import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.chat.domain.tools.app.DayCode
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.time.CalendarDate
@@ -12,34 +12,28 @@ import app.notekea.core.domain.time.CalendarDate
  */
 internal object ToldEntries {
     /**
-     * [entries] narrowed by the months, then the codes, [task] writes, then to the one still to come on [today],
-     * unless those the model [marked] are done; [entries] when none tells them apart.
+     * [entries] narrowed by the months [task] names, among its [days], then the codes it writes, then to the one
+     * still to come, unless those the model [marked] are done; [entries] when none tells them apart.
      */
     fun of(
         task: String,
         entries: List<String>,
-        today: String? = null,
+        days: AskedDays = AskedDays(null),
         marked: List<String> = emptyList()
     ): List<String> {
         if (entries.size < 2) return entries
 
         // In order, each keeps the entries it tells apart, or all of them: the month, then the code, the task writes.
-        val told = listOf(monthOf(task), codeOf(task))
+        val told = listOf(monthOf(days.named), codeOf(task))
             .fold(entries) { left, keeps -> narrowed(left, keeps) }
 
-        return comingOf(task, told, marked, today)
+        return comingOf(task, told, marked, days)
     }
 
-    // Whether an entry is dated in a month the task names. The month of a day the task writes by its word is the new
-    // value's: "push the training back to Dec 3". Not of one written in digits:
-    // "december session to 2026-12-12".
-    private fun monthOf(task: String): (String) -> Boolean {
-        val new = DatePhrases
-            .of(task, null)
-            ?.takeUnless { ISO.containsMatchIn(task) }
-            ?.month
-
-        val months = DatePhrases.monthsOf(text = task) - setOfNotNull(new)
+    // Whether an entry is dated in a month the task names by itself ("december session to 2026-12-12"). The month of
+    // a day is the new value's: "push the training back to Dec 3".
+    private fun monthOf(named: List<String>): (String) -> Boolean {
+        val months = named.mapNotNull { DayCode.monthIn(it) }
 
         return { entry ->
             ISO.findAll(input = entry).any {
@@ -74,7 +68,7 @@ internal object ToldEntries {
         task: String,
         entries: List<String>,
         marked: List<String>,
-        today: String?
+        days: AskedDays
     ): List<String> {
         if (entries.size < 2) return entries
 
@@ -83,13 +77,9 @@ internal object ToldEntries {
         val open = entries.filterNot(::isTicked)
         if (open.size == 1 && !isDoneMarked) return open
 
-        val day = today?.let { CalendarDate.ISO_DAY.find(it) }?.value ?: return entries
+        val day = days.today?.let { CalendarDate.ISO_DAY.find(it) }?.value ?: return entries
 
-        val isNew = TIME.containsMatchIn(task) ||
-            DatePhrases.of(
-                phrase = task,
-                today = CalendarDate.ofIso(day)
-            ) != null
+        val isNew = TIME.containsMatchIn(task) || days.named.any { DayCode.monthIn(it) == null }
 
         val coming = entries.filter { entry ->
             val dates = ISO

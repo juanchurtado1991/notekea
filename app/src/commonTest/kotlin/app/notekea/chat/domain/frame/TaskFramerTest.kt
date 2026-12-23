@@ -36,7 +36,7 @@ class TaskFramerTest {
         replies: Map<String, String>,
         isChange: Boolean = true,
         today: String? = null
-    ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, today)
+    ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, AskedDays(today))
 
     private val one = """{"count":"one","words":"the budget","thing":"note"}"""
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""

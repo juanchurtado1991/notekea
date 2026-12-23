@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.turn
 
 import app.notekea.chat.domain.actions.ActionContext
+import app.notekea.chat.domain.frame.AskedDays
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
@@ -10,6 +11,7 @@ import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.reading.OutlineTool
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LOOP_PROMPT
@@ -87,6 +89,48 @@ class FrameTurnTest {
         assertEquals(
             listOf("Home/Budget", "Work/Budget"),
             (end as? AgentStep.Asked)?.options
+        )
+    }
+
+    // A German request: the days the model read in it reach the frame, as codes and with the day it is made on.
+    @Test
+    fun `the days the request names reach the frame, in whatever language`() = runTest {
+        val given = mutableListOf<AskedDays>()
+
+        val frames = FrameSource { _, _, _, _, _, _, _, days ->
+            given += days
+            null
+        }
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ReadingReply.ASKED) -> {
+                    ReadingReply.of(AskedChange.EDIT_TEXT, time = "auf Freitag", days = listOf("fri"))
+                }
+
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("ask")
+                }
+
+                else -> {
+                    ANSWER
+                }
+            }
+        }
+
+        loopTurn(engine, cache, Toolsets(mapOf(WorkKind.ASK to listOf(AnswerTool()))), frames)(
+            TurnTask("verschieb die Sitzung auf Freitag"),
+            VAULT,
+            listOf(entry(home.value)),
+            ActionContext("2026-11-17"),
+            null
+        ).toList()
+
+        assertEquals(
+            listOf(AskedDays("2026-11-17", listOf("fri"))),
+            given
         )
     }
 

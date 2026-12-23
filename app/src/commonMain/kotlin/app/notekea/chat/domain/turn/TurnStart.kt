@@ -58,7 +58,18 @@ internal class TurnStart(
         val looked = TurnSetup.lookedOf(own, scope)
 
         val frame = TurnSetup
-            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, frames, scope != null, openNote)
+            .frameOf(
+                task.text,
+                vaultPath,
+                looked,
+                relevant,
+                route.kind,
+                context,
+                frames,
+                scope != null,
+                openNote,
+                route.asked?.days.orEmpty()
+            )
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(

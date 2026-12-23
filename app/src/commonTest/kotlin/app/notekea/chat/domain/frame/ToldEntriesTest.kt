@@ -22,10 +22,11 @@ class ToldEntriesTest {
             listOf(
                 ToldEntries.of(
                     "push jonas becker's december session to 2026-12-12",
-                    sessions
+                    sessions,
+                    AskedDays(null, listOf("dec", "2026-12-12"))
                 ),
-                ToldEntries.of("pasa la sesión de enero", sessions),
-                ToldEntries.of("move the session to friday", sessions)
+                ToldEntries.of("pasa la sesión de enero", sessions, AskedDays(null, listOf("jan"))),
+                ToldEntries.of("move the session to friday", sessions, AskedDays(null, listOf("fri")))
             )
         )
     }
@@ -60,22 +61,22 @@ class ToldEntriesTest {
                 ToldEntries.of(
                     "change Priya's pickup time to 12:00",
                     priya,
-                    "2026-11-20"
+                    AskedDays("2026-11-20")
                 ),
                 ToldEntries.of(
                     "move the session to friday",
                     sessions,
-                    "2026-11-20"
+                    AskedDays("2026-11-20", listOf("fri"))
                 ),
                 ToldEntries.of(
                     "Priya paid, update it",
                     priya,
-                    "2026-11-20"
+                    AskedDays("2026-11-20")
                 ),
                 ToldEntries.of(
                     "move the session to friday",
                     sessions,
-                    "2026-11-10"
+                    AskedDays("2026-11-10", listOf("fri"))
                 )
             )
         )
@@ -109,7 +110,7 @@ class ToldEntriesTest {
 
         assertEquals(
             trainings,
-            ToldEntries.of("push the training back to Dec 3", trainings)
+            ToldEntries.of("push the training back to Dec 3", trainings, AskedDays(null, listOf("12-03")))
         )
     }
 
@@ -125,7 +126,7 @@ class ToldEntriesTest {
                 ToldEntries.of(
                     "push the session to 5 p.m.",
                     sessions,
-                    "2026-11-20"
+                    AskedDays("2026-11-20")
                 )
             )
         )

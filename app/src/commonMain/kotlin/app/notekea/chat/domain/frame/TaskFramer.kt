@@ -20,7 +20,7 @@ class TaskFramer(
         candidates: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
         isChange: Boolean = false,
-        today: String? = null
+        days: AskedDays = AskedDays(null)
     ): TaskFrame? {
         if (candidates.isEmpty()) return null
 
@@ -35,7 +35,7 @@ class TaskFramer(
                     it.isTalkedAbout && isChange
                 }
 
-                oneOf(task, asked, candidates, talked, memory, today)
+                oneOf(task, asked, candidates, talked, memory, days)
             }
 
             FrameCount.SEVERAL -> {
@@ -75,7 +75,7 @@ class TaskFramer(
         candidates: List<FrameCandidates.Candidate>,
         talked: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
-        today: String?
+        days: AskedDays
     ): Pair<List<FrameTarget>, FrameReason>? {
         val said = saidOf(task, reply)
 
@@ -103,7 +103,7 @@ class TaskFramer(
                 fits.size != 1 &&
                 talked.isNotEmpty()
 
-        val near = if (isTalkedAsked) asking.pickOf(task, talked, memory, today) else null
+        val near = if (isTalkedAsked) asking.pickOf(task, talked, memory, days.today) else null
         val isAskedOfAll = isTalkedAsked && talked.size == candidates.size
 
         // Notes of other kinds that share a word are told apart by what the task is about: the model picks one;
@@ -114,7 +114,7 @@ class TaskFramer(
                 if (isAskedOfAll) {
                     null
                 } else {
-                    asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
+                    asking.pickOf(task, open.ifEmpty { candidates }, memory, days.today)
                 }
             )
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
@@ -141,7 +141,7 @@ class TaskFramer(
                 picked != near &&
                 !isNamesakesSettled
 
-        return entriesOf(task, reply, one, memory, by, today)?.let { (targets, reason) ->
+        return entriesOf(task, reply, one, memory, by, days)?.let { (targets, reason) ->
             targets.map { it.copy(isGuessed = isGuessed) } to reason
         }
     }
@@ -204,7 +204,7 @@ class TaskFramer(
         meant: FrameCandidates.Candidate,
         memory: List<MemoryLine>,
         reason: FrameReason,
-        today: String?
+        days: AskedDays
     ): Pair<List<FrameTarget>, FrameReason>? {
         // None marked is the whole note: left open, they make a model ask where no question is needed, as it marks
         // every entry "no" for a question about the note. A change to an item of a note of dated records, though,
@@ -229,7 +229,7 @@ class TaskFramer(
                 else -> marked
             }
 
-            ToldEntries.of(task, open, today, marked)
+            ToldEntries.of(task, open, days, marked)
         } else {
             emptyList()
         }

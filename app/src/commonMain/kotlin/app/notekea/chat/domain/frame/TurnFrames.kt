@@ -25,9 +25,9 @@ class TurnFrames(
         isChange: Boolean,
         near: List<RelativePath>,
         isScoped: Boolean,
-        today: String?
+        days: AskedDays
     ): TaskFrame? {
-        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, near, today, isScoped)
+        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, near, days.today, isScoped, days.named)
 
         return FrameInputs.frameOf(framer, inputs, notes) { shown ->
             vaultGuide.textsOf(vaultPath, shown)
@@ -43,7 +43,8 @@ class TurnFrames(
         isChange: Boolean,
         near: List<RelativePath>,
         today: String?,
-        isScoped: Boolean = false
+        isScoped: Boolean = false,
+        days: List<String> = emptyList()
     ): FrameInputs {
         val found = passageSearch
             .excerpts(vaultPath, notes, task, isScoped)
@@ -61,7 +62,8 @@ class TurnFrames(
             memory,
             isChange,
             today,
-            near
+            near,
+            days
         )
     }
 
