@@ -5,9 +5,10 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.TableRow
 
 /**
- * The line of a note a change's words mean, found as [TaskMatch] finds a task, each line without its marks ([LineEdit])
- * and Markdown; a task box written says which of lines told apart by theirs. Lines alike that differ are [Several],
- * never the first of them; identical lines are the first, as changing either reads the same.
+ * The line of a note a change's words mean: the one written so, else found as [TaskMatch] finds a task, each line
+ * without its marks ([LineEdit]) and Markdown; a task box written says which of lines told apart by theirs. Lines alike
+ * that differ, in their marks too, are [Several], never the first of them; identical lines are the first, as changing
+ * either reads the same.
  */
 sealed interface LineMatch {
     /** The line at index [at] of the lines looked in, as the note writes it. */
@@ -33,6 +34,9 @@ sealed interface LineMatch {
                 line.isNotBlank() && !isFrame(line)
             }
 
+            val written = changeable.firstOrNull { (_, line) -> line.trim() == wanted.trim() }
+            if (written != null) return One(written.index, written.value)
+
             val tier = TaskMatch.closest(
                 changeable,
                 LineEdit.textOf(wanted),
@@ -49,7 +53,7 @@ sealed interface LineMatch {
             val texts = boxed
                 .map { it.value.trim() }
                 .distinctBy {
-                    LineEdit.boxOf(line = it) to TaskMatch.plain(LineEdit.textOf(it))
+                    LineEdit.marksOf(line = it).lowercase() to TaskMatch.plain(LineEdit.textOf(it))
                 }
 
             val first = boxed.firstOrNull()

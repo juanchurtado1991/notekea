@@ -298,4 +298,23 @@ class ChangeLineToolTest {
             listOf(said.substringBefore(". To add"), context.work.changes.size)
         )
     }
+
+    @Test
+    fun `the line exactly as written is the one changed, and one written without its marks is asked about`() = runTest {
+        store.texts[day] = "## Milk\n- Milk\n- [ ] Call mom\n- Call mom\n"
+
+        assertEquals(
+            listOf(
+                listOf("change_line: added.", "- Milk", "- Oat milk"),
+                listOf("change_line: added.", "- Call mom", "- Call dad"),
+                listOf("change_line: not added. 2 lines of Journal/2026-11-20 read like \"Milk\":\n## Milk\n- Milk")
+            ),
+            listOf(
+                proposed(contextOf(), "- Milk", "- Oat milk"),
+                proposed(contextOf(), "- Call mom", "- Call dad"),
+                listOf(said(contextOf(), "Milk", "Oat milk").substringBefore("\nCall"))
+            )
+        )
+    }
+
 }

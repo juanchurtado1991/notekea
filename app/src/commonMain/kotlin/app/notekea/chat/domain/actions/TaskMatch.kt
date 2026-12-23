@@ -9,9 +9,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
- * The open task of a note a step's words mean: the task of those words, else the ones that hold them, else the
- * longest they hold (never for a card's words), Markdown and task dates left out. Tasks alike that differ ("call":
- * "Call mom", "Call dentist") are [Several], never the first of them; identical lines are one.
+ * The open task of a note a step's words mean: the one written so, else the task of those words, else the ones that
+ * hold them, else the longest they hold (never for a card's words), Markdown and task dates left out. Tasks alike that
+ * differ ("call": "Call mom", "Call dentist") are [Several], never the first of them; identical lines are one.
  */
 sealed interface TaskMatch {
     data class One(val task: NoteTask) : TaskMatch
@@ -28,7 +28,9 @@ sealed interface TaskMatch {
         fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
             val open = tasks.filterNot { it.isDone }
 
-            val tier = closest(open, wanted, isShown) { it.text }
+            val tier = open
+                .filter { it.text.trim() == wanted.trim() }
+                .ifEmpty { closest(open, wanted, isShown) { it.text } }
 
             val texts = tier
                 .map { it.text.trim() }
