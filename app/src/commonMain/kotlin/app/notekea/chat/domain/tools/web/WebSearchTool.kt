@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.tools.web
 
 import app.notekea.chat.domain.model.WordsQuestions
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ChatTool
@@ -11,6 +10,8 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.WholeWord
+import app.notekea.core.platform.countryNameOf
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.core.web.domain.WebSearchProvider
 
@@ -44,7 +45,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
 
         context.web.searched(query)
 
-        val searched = provider.search(query, context.country)
+        val searched = provider.search(query, context.country()?.code)
 
         if (searched is Outcome.Failure) {
             return ToolResult(
@@ -97,15 +98,10 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
             .text(name = QUERY)
             .take(MOST_QUERY_CHARS)
 
-        val country = context
-            .country
-            ?.let { Countries.nameOf(it) }
-            ?.takeIf {
-                val isPlaced = Countries.codeIn(text = written) != null
-                !isPlaced && isBuying(written, context)
-            }
-
-        return if (written.isEmpty() || country == null) written else "$written $country"
+        val place = context.country()?.takeIf { written.isNotEmpty() } ?: return written
+        val name = countryNameOf(place.code) ?: return written
+        val isPlaced = WholeWord.isIn(written, place.words) || WholeWord.isIn(written, name)
+        return if (!isPlaced && isBuying(written, context)) "$written $name" else written
     }
 
     private fun saidOf(problem: WebSearchProblem): String = when (problem) {

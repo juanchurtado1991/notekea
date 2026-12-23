@@ -3,7 +3,6 @@ package app.notekea.chat.domain
 import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.finish.AnswerFacts
 import app.notekea.chat.domain.frame.FrameWords
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.reading.TextOutline
 import app.notekea.chat.domain.writing.PageSources
@@ -45,15 +44,12 @@ class LongTextTest {
     }
 
     @Test
-    fun `an address and a site are read however many parts they have`() {
-        val parts = ", x".repeat(LONG)
+    fun `a site is read however many parts it has`() {
         val page = ReadPage("https://fao.org/a", "Rice")
 
         assertEquals(
-            listOf<Any?>("CO", "CL", SourceTrust.Trust.TRUSTED, "# T\n\n## Sources\n- $SITE"),
+            listOf<Any?>(SourceTrust.Trust.TRUSTED, "# T\n\n## Sources\n- $SITE"),
             listOf(
-                Countries.codeIn("Armenia$parts, Colombia"),
-                Countries.codeIn("in Valpo$parts, Chile"),
                 SourceTrust(listOf("*.edu"), emptyList()).of("a" + ".b".repeat(LONG) + ".edu"),
                 PageSources.listed("# T\n\n## Sources\n- $SITE", listOf(page), "rice").removeSuffix(LISTED)
             )
