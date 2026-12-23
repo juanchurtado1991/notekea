@@ -64,22 +64,21 @@ class ChangeLineTool(
         val changer = said.firstNotNullOfOrNull { planned.changerOf(it) }
         if (changer != null) return changedAlready(changer)
 
+        // The entry the frame settled is the line, as the code showed it; else the one a written line means.
+        val settled = context
+            .frame
+            ?.entryOf(path)
+            ?.takeIf { planned.changerOf(it) == null }
+
         if (isRemoved) {
             return removed(
                 call,
                 path,
                 planned,
-                said.single(),
+                settled?.takeIf { entry -> lines.any { it.trim() == entry } } ?: said.single(),
                 context
             )
         }
-
-        // The entry the frame settled is the line, as the code showed it; else the one a written line means.
-        val settled = context
-            .frame
-            ?.takeIf { it.meant == path }
-            ?.entry
-            ?.takeIf { planned.changerOf(it) == null }
 
         val text = call.text(ActionField.TEXT.written)
 
