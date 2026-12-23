@@ -11,20 +11,21 @@ class OverviewKindTest {
     // would u organize them" kept every folder, Home among them, and changed none (held-out 14). A layout told
     // the app's findings, unasked (suite3 32, batch 18z).
     @Test
-    fun `an overview tells each note in its own words, and a layout makes a change`() {
+    fun `an overview tells each note in its own words, and a layout makes the changes worth making`() {
         val summary = askedOf(OverviewKind.SUMMARY)
         val short = askedOf(OverviewKind.SHORT)
         val better = askedOf(OverviewKind.BETTER)
         val folders = askedOf(OverviewKind.FOLDERS)
 
         assertEquals(
-            List(7) { true },
+            List(8) { true },
             listOf(
                 "never the map's words copied out" in summary,
                 "A property goes by its own name as the map gives it" in summary,
                 "each of its notes that has a due date, a status or a goal" in short,
                 "nor a fault or a disagreement the app did not find" in better,
-                "at least one change the map shows is worth making" in folders,
+                "each change the map shows is worth making" in folders,
+                "say the folders are fine as they are" in folders,
                 "only the notes that would change folder" in folders,
                 "A note is never a folder, nor are the notes at the root" in folders
             )
