@@ -61,4 +61,28 @@ class PropertyPassagesTest {
             }
         )
     }
+
+    // A list of Spanish and English words told what a question names: in German, eight notes with "über" in their name
+    // left out the one asked for.
+    @Test
+    fun `a word many notes have never leaves out the note the question names, in any language`() {
+        val titles = (1..9).map { "Notizen über Buch $it" } + "Bienen"
+
+        val notes = titles.map { title ->
+            entry(
+                "$title.md",
+                metadata = NoteMetadata.NONE.copy(
+                    properties = listOf(NoteProperty("stern", PropertyValue.Number("4")))
+                )
+            )
+        }
+
+        assertEquals(
+            "Bienen — stern: 4",
+            PropertyPassages
+                .of(question = "was weiß ich über Bienen?", notes = notes, found = emptySet())
+                .first()
+                .text
+        )
+    }
 }
