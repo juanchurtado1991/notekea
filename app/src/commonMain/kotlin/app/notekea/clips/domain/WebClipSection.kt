@@ -83,15 +83,16 @@ object WebClipSection {
 
     /**
      * Each note's path and text; [today] is the date they were clipped (YYYY-MM-DD). The index and the folder of its
-     * pages are named [name].
+     * pages are named [name], in [sources].
      */
     fun notesOf(
         done: SectionStep.Done,
         today: String,
         levels: Int = 1,
-        name: String = WebClipNote.nameOf(done.main.title)
+        name: String = WebClipNote.nameOf(done.main.title),
+        sources: RelativePath = WebClipNote.FOLDER
     ): List<Pair<RelativePath, String>> {
-        val folder = WebClipNote.FOLDER.child(name.lowercase())
+        val folder = sources.child(name.lowercase())
         val taken = mutableSetOf<String>()
 
         val pages = done.pages.map { clip ->
@@ -142,7 +143,7 @@ object WebClipSection {
             levels
         )
 
-        val main = WebClipNote.FOLDER.child(name = name + RelativePath.MARKDOWN_EXTENSION) to index
+        val main = sources.child(name = name + RelativePath.MARKDOWN_EXTENSION) to index
 
         return listOf(main) + pages.map { (path, _, text) ->
             path to text

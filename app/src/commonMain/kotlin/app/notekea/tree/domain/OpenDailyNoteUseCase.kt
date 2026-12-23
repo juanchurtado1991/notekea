@@ -37,7 +37,7 @@ class OpenDailyNoteUseCase(
         val now = localCalendar.momentOf(clock.now())
         val day = date ?: now.date
 
-        val path = dailyNotes.pathOf(day, settings)
+        val path = noteFileOperations.placeOf(vaultPath, dailyNotes.pathOf(day, settings))
 
         if (noteFileOperations.exists(vaultPath, path)) {
             return Outcome.Success(

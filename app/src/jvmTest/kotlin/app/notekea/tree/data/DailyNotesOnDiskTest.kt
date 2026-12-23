@@ -118,6 +118,18 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
             )
         }
 
+    @Test
+    fun `today's note is opened by the path the vault has, whatever case the settings write it in`() =
+        runTest(testDispatcher) {
+            vault.resolve("Journal").createDirectories()
+            val openToday = openDailyNote("UTC")
+
+            val opened = listOf(openToday(vaultPath, null), openToday(vaultPath, null))
+
+            val note = RelativePath("Journal/2026-10-26.md")
+            assertEquals(listOf(true, false).map { Outcome.Success(FollowedLink(note, it)) }, opened)
+        }
+
     private fun openDailyNote(zone: String): OpenDailyNoteUseCase = OpenDailyNoteUseCase(
         settings,
         OkioNoteFileOperations(

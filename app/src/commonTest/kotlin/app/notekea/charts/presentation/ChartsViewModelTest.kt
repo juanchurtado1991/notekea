@@ -79,6 +79,18 @@ class ChartsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a new chart opens by the path of the charts folder the vault has`() = runTest(testDispatcher) {
+        files.existing += RelativePath("Charts")
+        val effect = async { viewModel.effects.first() }
+
+        viewModel.onIntent(ChartsIntent.OnCreate)
+        viewModel.onIntent(ChartsIntent.OnCreateNamed("Orders"))
+        advanceUntilIdle()
+
+        assertEquals(ChartsEffect.OpenChart(RelativePath("Charts/Orders.canvas")), effect.await())
+    }
+
     // The code review of 2026-12-20 (S6): the Charts tab refused only the same file in its folder, while a note's
     // More › Chart refused a chart of that name anywhere, in any case; an embed of either name would point at two.
     @Test

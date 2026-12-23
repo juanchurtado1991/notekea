@@ -50,10 +50,11 @@ class WebClipWriter(
             done,
             today,
             levels,
-            index.nameWithoutExtension
+            index.nameWithoutExtension,
+            index.folder
         )
 
-        val folder = WebClipNote.FOLDER.child(index.nameWithoutExtension.lowercase())
+        val folder = index.folder.child(index.nameWithoutExtension.lowercase())
         noteFileOperations.createFolder(vaultPath, folder)
 
         val isWritten = notes.all { (path, text) ->
@@ -82,7 +83,7 @@ class WebClipWriter(
             name,
             RelativePath.MARKDOWN_EXTENSION
         ) { path ->
-            val folder = WebClipNote.FOLDER.child(path.nameWithoutExtension.lowercase())
+            val folder = path.folder.child(path.nameWithoutExtension.lowercase())
 
             val isFolderTaken = isFolderFree && noteFileOperations.exists(vaultPath, folder)
 
