@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
+import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
@@ -79,7 +80,7 @@ class EditorReloadTest : EditorViewModelTestBase() {
             .remove(AREPAS)
             ?.let { store.texts[MOVED] = it }
 
-        viewModel.onIntent(EditorIntent.OnNoteMoved(MOVED))
+        viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, MOVED))
         runCurrent()
         slowDisk.complete(Unit)
         store.readGate = null
@@ -91,6 +92,59 @@ class EditorReloadTest : EditorViewModelTestBase() {
             false to "---\ntags: [recipe]\n---\n# Arepas\nMine, again\n",
             viewModel.state.value.isDeleted to store.texts[MOVED]
         )
+    }
+
+    @Test
+    fun `a move is of the note open when its turn comes, not of the one opened before it`() =
+        runViewModelTest(::viewModel) {
+            open(AREPAS)
+            type("# Arepas\nMine\n")
+            val slowDisk = CompletableDeferred<Unit>()
+            store.readGate = slowDisk
+            viewModel.onIntent(EditorIntent.OnSaveShortcut)
+            viewModel.onIntent(EditorIntent.OnOpen(WELCOME))
+            moveOnDisk(AREPAS, MOVED)
+            viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, MOVED))
+            runCurrent()
+            slowDisk.complete(Unit)
+            store.readGate = null
+            runCurrent()
+
+            assertEquals(
+                WELCOME to "# Welcome\n",
+                viewModel.state.value.notePath to viewModel.buffer.text.toString()
+            )
+        }
+
+    @Test
+    fun `two moves waiting for the same save are both followed, a folder's too`() = runViewModelTest(::viewModel) {
+        open(AREPAS)
+        type("# Arepas\nMine\n")
+        val slowDisk = CompletableDeferred<Unit>()
+        store.readGate = slowDisk
+        viewModel.onIntent(EditorIntent.OnSaveShortcut)
+        runCurrent()
+        val last = RelativePath("Food/Moved.md")
+        moveOnDisk(AREPAS, last)
+
+        viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, MOVED))
+        viewModel.onIntent(EditorIntent.OnNoteMoved(RelativePath("Recipes"), RelativePath("Food")))
+        runCurrent()
+        slowDisk.complete(Unit)
+        store.readGate = null
+        runCurrent()
+        autosave()
+
+        assertEquals(
+            last to "---\ntags: [recipe]\n---\n# Arepas\nMine\n",
+            viewModel.state.value.notePath to store.texts[last]
+        )
+    }
+
+    private fun moveOnDisk(from: RelativePath, to: RelativePath) {
+        store.texts[to] = store.texts.remove(from).orEmpty()
+        scanner.files.remove(from)
+        scanner.addNote(file(to.value))
     }
 
     companion object {

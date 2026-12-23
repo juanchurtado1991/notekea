@@ -112,8 +112,14 @@ sealed interface EditorIntent {
     /** Drop the unsaved edits and show the text on disk. */
     data object OnLoadTheirs : Note
 
-    /** The open note was renamed or moved in Notekea and now lives at [path]; nothing is saved to the old place. */
-    data class OnNoteMoved(val path: RelativePath) : Note
+    /**
+     * Notekea renamed or moved [from], a note or a folder, to [to]: the note open by then follows if it was there, and
+     * nothing is saved to the old place.
+     */
+    data class OnNoteMoved(
+        val from: RelativePath,
+        val to: RelativePath
+    ) : Note
 
     /** Notekea rewrote the note at [path]: unsaved edits get the same change instead of undoing it on the next save. */
     data class OnNoteRewritten(val path: RelativePath) : Note
