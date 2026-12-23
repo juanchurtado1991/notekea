@@ -28,14 +28,18 @@ import app.notekea.core.notes.domain.VaultSettingsReader
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 /**
  * The agent loop: the model is given the task and a few tools, calls one, sees its result, and goes on until it
  * answers, proposes or asks, at most [MAX_STEPS] calls in [TIME_LIMIT]. An unreadable call is a result it can correct,
- * twice at most.
+ * twice at most. It goes through the vault's notes and their text, so it all runs in [workContext], off the UI's thread
+ * in the app, and its steps are collected where they are shown.
  */
 class RunTurnUseCase(
     private val llmEngine: LlmEngine,
@@ -48,7 +52,8 @@ class RunTurnUseCase(
     private val sourceSites: SourceSites? = null,
     private val vaultSettings: VaultSettingsReader? = null,
     private val frames: FrameSource = FrameSource.NONE,
-    private val helpGuide: HelpGuideSource? = null
+    private val helpGuide: HelpGuideSource? = null,
+    private val workContext: CoroutineContext = EmptyCoroutineContext
 ) {
     private val turnEnd = TurnEnd(
         AgentFinalAnswer(llmEngine),
@@ -132,7 +137,7 @@ class RunTurnUseCase(
                 state.turn.web.end()
             }
         }
-    }
+    }.flowOn(workContext)
 
     companion object {
         const val MAX_STEPS = 30
