@@ -25,14 +25,31 @@ internal fun FileSystem.inVault(vaultPath: String, path: RelativePath): Path {
         }
 }
 
+/**
+ * [path] with the names the vault lists: a disk that tells no case apart says a folder exists under any, so each is
+ * looked for by listing.
+ */
+internal fun FileSystem.placeInVault(vaultPath: String, path: RelativePath): RelativePath = path
+    .value
+    .split(RelativePath.SEPARATOR)
+    .filter { it.isNotEmpty() }
+    .fold(RelativePath.ROOT) { place, name ->
+        val listed = namesIn(vaultPath.toPath() / place.value)
+        place.child(if (name in listed) name else listed.firstOrNull { nameKeyOf(it) == nameKeyOf(name) } ?: name)
+    }
+
 /** [path] as [inVault] finds it, but its own name kept as given: a case-only rename names it anew. */
 internal fun FileSystem.renamedInVault(vaultPath: String, path: RelativePath): Path {
     val parent = path.folder
     return inVault(vaultPath = vaultPath, path = parent) / path.name
 }
 
-private fun FileSystem.sameNameIn(folder: Path, name: String): Path? = try {
-    listOrNull(folder)?.firstOrNull { nameKeyOf(it.name) == nameKeyOf(name) }
+private fun FileSystem.sameNameIn(folder: Path, name: String): Path? = namesIn(folder)
+    .firstOrNull { nameKeyOf(it) == nameKeyOf(name) }
+    ?.let { folder / it }
+
+private fun FileSystem.namesIn(folder: Path): List<String> = try {
+    listOrNull(folder).orEmpty().map { it.name }
 } catch (_: IOException) {
-    null
+    emptyList()
 }

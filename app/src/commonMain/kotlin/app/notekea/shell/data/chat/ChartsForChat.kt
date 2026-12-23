@@ -32,7 +32,7 @@ class ChartsForChat(
         baseName: String,
         drawn: Set<RelativePath>
     ): ChartPlace {
-        val path = folder.child(baseName + ChartFile.EXTENSION)
+        val path = files.placeOf(vaultPath, folder).child(baseName + ChartFile.EXTENSION)
         val read = contentStore.readText(vaultPath, path)
         val isDrawn = read is Outcome.Success && path in drawn
         if (isDrawn) return ChartPlace(path, read.value)

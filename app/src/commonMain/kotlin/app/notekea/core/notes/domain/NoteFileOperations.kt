@@ -19,6 +19,9 @@ interface NoteFileOperations {
     /** File or folder, hidden or not. */
     suspend fun exists(vaultPath: String, path: RelativePath): Boolean
 
+    /** [path] with each part named as the vault has it (`journal/x.md` in `Journal`); one it lacks is as given. */
+    suspend fun placeOf(vaultPath: String, path: RelativePath): RelativePath
+
     /** Renames or moves a file or folder with its content. A case-only change is allowed. */
     suspend fun move(
         vaultPath: String,

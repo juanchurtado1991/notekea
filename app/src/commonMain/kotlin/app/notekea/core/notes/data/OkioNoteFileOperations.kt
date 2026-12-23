@@ -71,6 +71,10 @@ class OkioNoteFileOperations(
         )
     }
 
+    override suspend fun placeOf(vaultPath: String, path: RelativePath): RelativePath = withContext(dispatchers.io) {
+        fileSystem.placeInVault(vaultPath, path)
+    }
+
     override suspend fun move(
         vaultPath: String,
         from: RelativePath,

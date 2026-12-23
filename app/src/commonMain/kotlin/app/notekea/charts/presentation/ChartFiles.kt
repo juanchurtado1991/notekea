@@ -108,7 +108,7 @@ internal class ChartFiles(
     fun create(name: String) {
         host.launchLogged(CREATE_FAILED) {
             val trimmed = name.trim()
-            val path = ChartFile.FOLDER.child(trimmed + ChartFile.EXTENSION)
+            val path = files.placeOf(vaultPath, ChartFile.FOLDER).child(trimmed + ChartFile.EXTENSION)
 
             val refused = refusalOf(trimmed, path, null)
                 ?: createMissingFolders(files, vaultPath, ChartFile.FOLDER)?.error

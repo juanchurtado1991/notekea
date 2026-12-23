@@ -39,7 +39,27 @@ class FakeNoteFileOperations : NoteFileOperations {
 
     override suspend fun exists(vaultPath: String, path: RelativePath): Boolean {
         gate.pass()
-        return path in existing
+        return existing.any { nameKeyOf(it.value) == nameKeyOf(path.value) }
+    }
+
+    override suspend fun placeOf(vaultPath: String, path: RelativePath): RelativePath {
+        gate.pass()
+        val places = existing.flatMap { listOf(it) + it.ancestors }.toSet()
+
+        return path.value
+            .split(
+                RelativePath.SEPARATOR
+            ).filter { it.isNotEmpty() }
+            .fold(RelativePath.ROOT) { place, name ->
+                val given = place.child(name)
+                if (given in
+                    places
+                ) {
+                    given
+                } else {
+                    places.firstOrNull { nameKeyOf(it.value) == nameKeyOf(given.value) } ?: given
+                }
+            }
     }
 
     override suspend fun move(
