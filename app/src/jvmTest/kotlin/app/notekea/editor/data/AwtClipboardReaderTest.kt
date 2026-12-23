@@ -39,11 +39,13 @@ class AwtClipboardReaderTest {
         val image = "<img src=\"https://x.com/a.png\">"
 
         assertEquals(
-            listOf(false, true, true, true),
+            listOf(false, true, true, true, true, true),
             listOf(
                 mapOf(IMAGE to picture, TEXT to "Eggs\t12", HTML to html),
                 mapOf(IMAGE to picture, HTML to image),
                 mapOf(IMAGE to picture, TEXT to "https://x.com/a.png", HTML to image),
+                mapOf(IMAGE to picture, TEXT to "data:image/png;base64,iVBORw0KGgo=", HTML to image),
+                mapOf(IMAGE to picture, TEXT to "https://x.com/a.png?", HTML to image),
                 mapOf(IMAGE to picture, TEXT to "/home/ana/a.png")
             ).map(::isImagePasted)
         )
