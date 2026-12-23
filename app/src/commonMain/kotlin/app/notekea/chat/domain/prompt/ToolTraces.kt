@@ -43,7 +43,7 @@ internal object ToolTraces {
     // A source named by the tool it came from: "… (no date) from `tasks`".
     private val FROM = Regex(
         "[ \\t]*\\b(?:from|in|de|en) " +
-            "(?:${MarkdownPatterns.codeOpeningWith(FOUND)}|`$TASKS`[ \\t]*$)",
+            "(?:${MarkdownPatterns.codeOpeningWith(FOUND)}|${MarkdownPatterns.codeOpeningWith(TASKS)}[ \\t]*$)",
         RegexOption.MULTILINE
     )
 }
