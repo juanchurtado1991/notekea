@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.tools.work.AskUserTool
+import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -87,7 +88,8 @@ class WebRouteTest {
         work: String,
         calls: List<String>,
         paths: List<String> = emptyList(),
-        runTurn: RunTurnUseCase = this.runTurn
+        runTurn: RunTurnUseCase = this.runTurn,
+        changes: List<AskedChange> = emptyList()
     ): List<AgentStep> {
         val left = ArrayDeque(calls)
 
@@ -107,7 +109,7 @@ class WebRouteTest {
                 // The web's work is asked for in words here ("online", "search the web").
                 ReadingReply.ASKED in asked -> {
                     if (work == "web") {
-                        ReadingReply.webOf(messages)
+                        ReadingReply.webOf(messages, *changes.toTypedArray())
                     } else {
                         ReadingReply.of()
                     }
@@ -152,6 +154,28 @@ class WebRouteTest {
 
         assertEquals(
             listOf(false, listOf("restaurants Lisbon")),
+            listOf(steps.last() is AgentStep.Asked, searched)
+        )
+    }
+
+    // "Look up the opening hours and add them to my Lisbon note", with two notes of Lisbon: the chat chose one.
+    @Test
+    fun `a search of the web that ends in a note there is asks which note before it searches`() = runTest {
+        val paths = listOf("Trips/Lisbon.md", "Food/Lisbon.md")
+        val notes = paths.map { RelativePath(it) }
+        val open = TaskFrame(notes.map { FrameTarget(it) }, FrameCount.ONE, notes)
+
+        val steps = run(
+            "search the web for the castle's opening hours and add them to my Lisbon note",
+            "web",
+            listOf("""{"tool":"web_search","query":"castle opening hours"}"""),
+            paths,
+            loopTurn(engine, cache, toolsets, FrameSource { _, _, _, _, _, _, _, _ -> open }),
+            listOf(AskedChange.ADD_TEXT)
+        )
+
+        assertEquals(
+            listOf(true, emptyList<String>()),
             listOf(steps.last() is AgentStep.Asked, searched)
         )
     }
