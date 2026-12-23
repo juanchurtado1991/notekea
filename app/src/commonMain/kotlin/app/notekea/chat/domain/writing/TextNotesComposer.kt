@@ -62,14 +62,15 @@ internal class TextNotesComposer(
 
         val ownText = own.firstOrNull()?.let { "${it.second}\n" }
         val paths = notes.map { (title, _) -> folder.child(title + RelativePath.MARKDOWN_EXTENSION) }
+        val indexPath = NoteFileName.indexIn(folder)
         val resolver = LinkResolver.of(vault + paths)
-        val links = paths.joinToString(separator = "") { "- [[${resolver.wikiTarget(it)}]]\n" }.ifEmpty { null }
+        val links = paths.joinToString("") { "- [[${resolver.wikiTarget(it, indexPath)}]]\n" }.ifEmpty { null }
         val heading = "# ${folder.name}\n"
         val index = listOfNotNull(heading, ownText, links).joinToString("\n")
 
         return listOf(
             NoteDraft(
-                NoteFileName.indexIn(folder),
+                indexPath,
                 index
             )
         ) +
