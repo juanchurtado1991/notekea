@@ -1,5 +1,6 @@
 package app.notekea.core.memory.domain
 
+import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
@@ -21,6 +22,8 @@ object MemoryLines {
             .flatMap { formsOf(it) }
             .toSet()
 
+        val shared = sharedWordsOf(lines)
+
         val picked = lines.filter { line ->
             when (line.section) {
                 MemorySection.ANSWERS, MemorySection.ABOUT -> {
@@ -32,9 +35,7 @@ object MemoryLines {
                 }
 
                 else -> {
-                    keysOf(line = line).any {
-                        it in said
-                    }
+                    isNamed(line, said, shared)
                 }
             }
         }
@@ -67,68 +68,43 @@ object MemoryLines {
         return if ('/' in wanted) bare == wanted else bare.substringAfterLast('/') == wanted
     }
 
-    /** The words of [text] that tell what it is about: folded, of [MIN_WORD] letters or more, no glue words. */
-    fun tellingWordsOf(text: String): List<String> = TextFolder.words(text = text).filter {
-        it.length >= MIN_WORD && it !in COMMON
-    }
+    /**
+     * Whether the task's words [said] name [line]: a phrase it quotes, whole, or a folder it writes as code; a line
+     * that quotes none, by any of its words but the [shared] ones.
+     */
+    private fun isNamed(line: MemoryLine, said: Set<String>, shared: Set<String>): Boolean {
+        val quoted = line.quoted
 
-    // What a line names, word by word: "Laura", "recipe", "cocina"; a plural is matched as its singular.
-    private fun keysOf(line: MemoryLine): List<String> {
-        val names = line.names
-
-        val keys = if (names.isEmpty()) {
-            tellingWordsOf(line.text)
-        } else {
-            names.flatMap { nameKeysOf(it.said) }
+        val isQuoted = quoted.any { phrase ->
+            val words = TextFolder.words(phrase)
+            words.isNotEmpty() && words.all { isSaid(it, said) }
         }
 
-        return keys.flatMap { formsOf(it) }
+        val told = if (quoted.isEmpty()) {
+            line.text
+        } else {
+            MarkdownPatterns.INLINE_CODE
+                .findAll(line.text)
+                .joinToString(" ") { it.groupValues[2] }
+        }
+
+        return isQuoted || TextFolder.words(told, MIN_WORD).any { it !in shared && isSaid(it, said) }
     }
 
-    /**
-     * A one-word name whatever its length, the telling words of a longer one; the linked note's words are not the name.
-     */
-    private fun nameKeysOf(said: String): List<String> {
-        val words = TextFolder.words(said)
-        return if (words.size == 1) words else tellingWordsOf(said)
-    }
+    // The words more than half of the memory's lines have ("go", "in"), which tell no line from another.
+    private fun sharedWordsOf(lines: List<MemoryLine>): Set<String> = lines
+        .flatMap { TextFolder.words(it.text).distinct() }
+        .groupingBy { it }
+        .eachCount()
+        .filterValues { it >= FEWEST_SHARING && it * 2 > lines.size }
+        .keys
+
+    private fun isSaid(word: String, said: Set<String>): Boolean = formsOf(word).any { it in said }
 
     private fun formsOf(word: String): List<String> = PluralForms.of(word, MIN_WORD)
 
     private const val MIN_WORD = 3
+    private const val FEWEST_SHARING = 3
 
     private val ALWAYS = setOf(MemorySection.ANSWERS, MemorySection.ABOUT, MemorySection.SOURCES)
-
-    // Words a line's text may hold that say nothing of what it names, in the memory's headings' language and the
-    // person's.
-    private val COMMON = setOf(
-        "the",
-        "and",
-        "are",
-        "for",
-        "goes",
-        "into",
-        "with",
-        "means",
-        "tagged",
-        "trusted",
-        "not",
-        "folder",
-        "note",
-        "notes",
-        "los",
-        "las",
-        "van",
-        "son",
-        "una",
-        "uno",
-        "para",
-        "con",
-        "del",
-        "que",
-        "nota",
-        "notas",
-        "carpeta",
-        "confio"
-    )
 }
