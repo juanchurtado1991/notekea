@@ -95,7 +95,7 @@ fun EditorScreen(
         EditorShortcuts(platformConventions, onIntent)
     }
 
-    KeepBeforeWindowClose { drafts.beforeClose() }
+    KeepBeforeWindowClose(drafts)
 
     CompositionLocalProvider(LocalWindowCloseGuard provides drafts) {
         EditorContent(
