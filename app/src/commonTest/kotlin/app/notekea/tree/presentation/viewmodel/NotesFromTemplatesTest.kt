@@ -2,10 +2,10 @@ package app.notekea.tree.presentation.viewmodel
 
 import app.notekea.core.notes.domain.NoteFixtures.path
 import app.notekea.tree.presentation.model.VaultTreeIntent
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,11 +54,12 @@ class NotesFromTemplatesTest : VaultTreeViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = withFirst()
             viewModel.onIntent(VaultTreeIntent.OnRenameTextChange("Kickoff"))
-            operations.gate.close()
+            val slowMove = CompletableDeferred<Unit>()
+            operations.beforeMove = { slowMove.await() }
             viewModel.onIntent(VaultTreeIntent.OnRenameConfirm)
             viewModel.onIntent(fromTemplate())
-            runCurrent()
-            operations.gate.open()
+            advanceUntilIdle()
+            slowMove.complete(Unit)
             advanceUntilIdle()
             val named = viewModel.state.value.renaming
                 ?.path
