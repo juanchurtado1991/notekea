@@ -22,8 +22,8 @@ class CountryQuestionTest {
         val anywhere = task.answered(asked.question, asked.options.single(), asked.options)
 
         assertEquals(
-            listOf(null to false, "${asked.question} Chile." to false, null to true),
-            listOf(task, answered, anywhere).map { question.answeredIn(it) to question.isAnywhere(it) }
+            listOf(null to false, "Chile." to false, null to true),
+            listOf(task, answered, anywhere).map { question.answeredIn(it)?.answer to question.isAnywhere(it) }
         )
     }
 }
