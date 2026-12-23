@@ -4,6 +4,7 @@ import io.ktor.utils.io.ByteChannel
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.test.runTest
+import java.io.IOException
 import java.nio.charset.Charset
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,6 +53,19 @@ class PageBodyTest {
         )
     }
 
+    @Test
+    fun `a body cut by a failure is that failure, not a shorter page`() = runTest {
+        val cut = ByteChannel(true)
+        cut.writeFully("<p>Half".toByteArray())
+        cut.cancel(IOException(CUT))
+
+        val failure = runCatching {
+            PageBody.read(cut, declaredLength = null, declaredCharset = null, maxBytes = PAGE)
+        }.exceptionOrNull()
+
+        assertEquals(true, failure is IOException)
+    }
+
     // E11: with no charset in the HTTP header, an older site's Latin-1 page lost its accents to UTF-8.
     @Test
     fun `with no charset in the header the page's meta names it, the header wins, UTF-8 is the default`() = runTest {
@@ -86,6 +100,7 @@ class PageBodyTest {
     }
 
     private companion object {
+        const val CUT = "Connection reset"
         const val MAX = 16
         const val PAGE = 1_024
     }
