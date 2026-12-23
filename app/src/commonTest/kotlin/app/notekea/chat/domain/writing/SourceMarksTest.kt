@@ -51,6 +51,29 @@ class SourceMarksTest {
         assertEquals(own, linked(own))
     }
 
+    // The review of 2026-12-13: a task's date and a block id end their line; a link after them cuts them off.
+    @Test
+    fun `the link of a line goes before its task's date and its block id, wherever the mark is`() {
+        assertEquals(
+            listOf(
+                "- [ ] Pick the leaves [[Soup]] 📅 2026-12-30",
+                "Pick the leaves [[Soup]] ^tip",
+                "Pick the leaves [[Soup]] ^tip",
+                "- [ ] Pick them ([[Soup]] [[Rye]]) 📅 2026-12-30 ^tip\n- Dry them [[Rye]]",
+                "Pick the leaves ^tip",
+                "Sown on 2026-12-30 [[Soup]]"
+            ),
+            listOf(
+                "- [ ] Pick the leaves 📅 2026-12-30 [@1]",
+                "Pick the leaves ^tip [@1]",
+                "Pick the leaves [@1] ^tip",
+                "- [ ] Pick them 📅 2026-12-30 ^tip ([@1], [@3])\n- Dry them [@3]",
+                "Pick the leaves ^tip [@9]",
+                "Sown on 2026-12-30 [@1]"
+            ).map { linked(it) }
+        )
+    }
+
     // Main kept addresses in a block of code as they are; so are the marks, which some languages write.
     @Test
     fun `code is left to the letter, in a block, in a line or plain, and what is beside it is linked`() {
