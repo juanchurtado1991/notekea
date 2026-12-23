@@ -45,7 +45,8 @@ val clipsModule = module {
                 log = get(),
                 clock = get(),
                 localCalendar = get()
-            )
+            ),
+            dispatchers = get()
         )
     }
 }

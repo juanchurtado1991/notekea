@@ -6,18 +6,24 @@ import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.writing.PageProgress
 import app.notekea.clips.domain.FoundSourcePage
 import app.notekea.clips.domain.WebSourceSearch
+import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.time.Clock
+import kotlinx.coroutines.withContext
 
-/** The chat's [SourceSites]: the sites of the vault's web sources, searched and clipped. */
+/**
+ * The chat's [SourceSites]: the sites of the vault's web sources, searched and clipped. The window asks, and pages can
+ * weigh megabytes: they are read on [AppDispatchers.default].
+ */
 class SourceSitesForChat(
     private val search: WebSourceSearch,
     private val noteContentStore: NoteContentStore,
     private val localCalendar: LocalCalendar,
-    private val clock: Clock
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers
 ) : SourceSites {
     override suspend fun sitesOf(vaultPath: String): List<String> = search.sites(vaultPath)
 
@@ -25,12 +31,14 @@ class SourceSitesForChat(
         vaultPath: String,
         question: String,
         onProgress: suspend (PageProgress) -> Unit
-    ): List<SourcePage> = search
-        .pages(
-            vaultPath = vaultPath,
-            question = question,
-            onFound = { onProgress(PageProgress(found = it)) }
-        ).map { SourcePage(it.url, it.about, it.section.value) }
+    ): List<SourcePage> = withContext(dispatchers.default) {
+        search
+            .pages(
+                vaultPath = vaultPath,
+                question = question,
+                onFound = { onProgress(PageProgress(found = it)) }
+            ).map { SourcePage(it.url, it.about, it.section.value) }
+    }
 
     override suspend fun clip(
         vaultPath: String,
@@ -47,18 +55,20 @@ class SourceSitesForChat(
             done++
         }
 
-        val written = search.add(
-            vaultPath,
-            pages.map {
-                FoundSourcePage(
-                    it.url,
-                    it.about,
-                    RelativePath(it.section)
-                )
-            },
-            CalendarDate.today(localCalendar, clock).iso,
-            { told(it) }
-        )
+        val written = withContext(dispatchers.default) {
+            search.add(
+                vaultPath,
+                pages.map {
+                    FoundSourcePage(
+                        it.url,
+                        it.about,
+                        RelativePath(it.section)
+                    )
+                },
+                CalendarDate.today(localCalendar, clock).iso,
+                { told(it) }
+            )
+        }
 
         return written.mapNotNull { path ->
             noteContentStore
