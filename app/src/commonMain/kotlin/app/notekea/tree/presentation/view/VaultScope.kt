@@ -52,7 +52,7 @@ fun VaultScope(
         }
     }
 
-    KeepBeforeWindowClose { vaultGuard.beforeClose() }
+    KeepBeforeWindowClose(vaultGuard)
 
     DisposableEffect(store) {
         onDispose { store.clear() }

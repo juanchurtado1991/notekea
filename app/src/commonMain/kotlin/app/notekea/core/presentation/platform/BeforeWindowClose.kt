@@ -34,6 +34,17 @@ fun KeepBeforeWindowClose(action: suspend () -> Boolean) {
     }
 }
 
+/** The handlers registered with [part] run with the window's while in the composition. */
+@Composable
+fun KeepBeforeWindowClose(part: WindowCloseGuard) {
+    val guard = LocalWindowCloseGuard.current
+
+    DisposableEffect(guard, part) {
+        val unregister = guard.register(part)
+        onDispose { unregister() }
+    }
+}
+
 @Preview
 @Composable
 private fun BeforeWindowClosePreview() {
