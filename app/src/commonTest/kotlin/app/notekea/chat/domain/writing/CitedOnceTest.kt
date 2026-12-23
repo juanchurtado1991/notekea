@@ -50,6 +50,14 @@ class CitedOnceTest {
         )
     }
 
+    @Test
+    fun `a note cited by its path is cited once where the text writes its name alone`() {
+        assertEquals(
+            "Two spoons.\n\n[[Food/Arepas]]",
+            CitedOnce.of("Two spoons. [[Arepas]]", listOf("[[Food/Arepas]]"))
+        )
+    }
+
     // The review of the fix: a line of the link alone, a label, an embed and code keep what they write.
     @Test
     fun `a link a line needs, an embed and code are left, and a link in another case is cut`() {
