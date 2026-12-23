@@ -529,8 +529,9 @@ fixed in general, not for its task:
   call; three repeats and only changing or ending tools are left. A change asked again is told it is already in
   the proposal.
 - It proposed with nothing added: one end is offered at a time, a proposal once a change is added and an answer
-  before (`OfferedTools`), so writing has `answer` too. An answer to a change asked and never made is written knowing
-  that none was (`TurnEnd`), as one refused is.
+  before (`OfferedTools`), so writing has `answer` too. An answer to a change still owed is written knowing that
+  none was made (`TurnEnd`), as one refused is. It is owed when the newest message asks for it, or one before did and
+  it is neither made nor on the card that waits (`Asked.owed`).
 - It asked when the task left nothing open ("my two budgets", "las recetas venezolanas"): work that only
   answers is not offered `ask_user` once its frame leaves nothing open or its pages are read (`OfferedTools`), and a
   change's question between notes is held back once when the task already says which (`NeedlessEnd`).
