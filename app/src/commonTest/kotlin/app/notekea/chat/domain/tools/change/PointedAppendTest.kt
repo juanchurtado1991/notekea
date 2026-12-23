@@ -113,6 +113,11 @@ class PointedAppendTest {
         )
     }
 
+    @Test
+    fun `text goes to a note the turn makes, though the task does not say its name`() = runTest {
+        assertEquals(1, addedTo("Errands", "make a note for my shopping and write milk in it", made = "Errands"))
+    }
+
     // The review of 2026-12-19 (T2): a word of a note's name counted when the task held it anywhere, so "To Do",
     // "My Ideas" and "Home" were named in almost any task.
     @Test
