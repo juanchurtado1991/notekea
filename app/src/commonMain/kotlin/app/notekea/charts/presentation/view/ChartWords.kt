@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,11 +37,13 @@ import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.platform.BeforeWindowClose
 import kotlin.math.roundToInt
 
 /**
  * The words being written, centred in their box as they are drawn, or on a label at their arrow's middle: Enter or
- * leaving the field says them, Shift+Enter starts a line, Escape keeps the words they had.
+ * leaving the field says them, also when its chart stops showing or the window closes; Shift+Enter starts a line,
+ * Escape keeps the words they had.
  */
 @Composable
 internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit) -> Unit) {
@@ -61,6 +64,11 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
             if (text != target.text) onEdit(target.edit(text))
         }
     }
+
+    val currentSaid by rememberUpdatedState(said)
+
+    // A field in a window closing loses no focus.
+    BeforeWindowClose { currentSaid() }
 
     val width = with(density) { target.frame.width.toDp() }
     val height = with(density) { target.frame.height.toDp() }
