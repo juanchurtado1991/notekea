@@ -145,7 +145,7 @@ class MemoryToolTest {
 
     @Test
     fun `a line to forget is added as it is written, with no check of whose words it is`() = runTest {
-        val context = contextOf("forget that")
+        val context = contextOf("forget that", listOf("\"Laura\" is [[Laura Castro]]"))
 
         MemoryTool.forget.run(
             call(MemoryTool.forget, "\"Laura\" is [[Laura Castro]]"),
@@ -155,6 +155,46 @@ class MemoryToolTest {
         assertEquals(
             listOf(ActionKind.FORGET),
             context.work.changes.map { it.kind }
+        )
+    }
+
+    @Test
+    fun `a line to forget is the memory's own, whatever its case, accents or missing words`() = runTest {
+        val held = listOf("Soy alérgico al maní", "Prefiero notas cortas", "Prefiero notas en español")
+
+        val forgotten = listOf("soy alergico al mani", "alérgico al maní", "Prefiero notas").map { line ->
+            val context = contextOf("olvida que $line", held)
+            val said = MemoryTool.forget.run(call(MemoryTool.forget, line), context).forModel
+            context.work.changes.map { it[ActionField.TEXT] } to said.substringBefore("\nCall")
+        }
+
+        assertEquals(
+            listOf(
+                listOf("Soy alérgico al maní") to "forget: added to the proposal. Call propose when the task asks " +
+                    "nothing more.",
+                listOf("Soy alérgico al maní") to "forget: added to the proposal. Call propose when the task asks " +
+                    "nothing more.",
+                emptyList<String?>() to "forget: not added, 2 lines of the memory read \"Prefiero notas\":\n" +
+                    "- Prefiero notas cortas\n- Prefiero notas en español"
+            ),
+            forgotten
+        )
+    }
+
+    @Test
+    fun `a line the memory does not hold is refused with the lines it does`() = runTest {
+        val said = listOf(listOf("I like tea"), emptyList()).map { held ->
+            val context = contextOf("forget my allergy", held)
+            val result = MemoryTool.forget.run(call(MemoryTool.forget, "allergic to nuts"), context)
+            context.work.changes.size to result.forModel.substringBefore("\nCall")
+        }
+
+        assertEquals(
+            listOf(
+                0 to "forget: not added, no line of the memory reads \"allergic to nuts\":\n- I like tea",
+                0 to "forget: not added, the memory holds no line."
+            ),
+            said
         )
     }
 

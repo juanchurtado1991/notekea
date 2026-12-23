@@ -5,18 +5,20 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.memory.domain.SiteLine
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Proposes a memory line (`remember`, kept at once) or removes one (`forget`, on the card); a line to remember is
- * checked first by [MemoryCheck].
+ * Proposes a memory line (`remember`, kept at once), checked first by [MemoryCheck], or removes one the memory holds
+ * (`forget`, on the card).
  */
 class MemoryTool private constructor(
     override val name: String,
@@ -41,7 +43,8 @@ class MemoryTool private constructor(
 
         if (kind == ActionKind.FORGET) {
             if (line.isEmpty()) return notAdded("a line to forget cannot be empty")
-            return added(listOf(line), section, context)
+            val held = heldOf(line, context.remembered)
+            return held.singleOrNull()?.let { added(listOf(it), section, context) } ?: unheld(line, held, context)
         }
 
         // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
@@ -107,6 +110,30 @@ class MemoryTool private constructor(
         return ToolResult("$name: added to the proposal. Call propose when the task asks nothing more.")
     }
 
+    // The memory's own lines [line] means: the one of its words, else those that hold them all.
+    private fun heldOf(line: String, remembered: List<String>): List<String> {
+        val held = remembered.distinct()
+
+        return held
+            .filter { it.equals(line, ignoreCase = true) }
+            .ifEmpty { held.filter { sameFact(it, line) } }
+            .ifEmpty { held.filter { MemoryLines.says(it, line) } }
+    }
+
+    // A line that is not there, or is several: told with the memory's own, never proposed.
+    private fun unheld(line: String, held: List<String>, context: ToolContext): ToolResult {
+        val lines = held.ifEmpty { context.remembered.distinct() }
+        if (lines.isEmpty()) return notAdded("the memory holds no line")
+
+        val shown = CutList.inLines(lines.map { "- $it" }, MOST_SHOWN)
+        val found = if (held.isEmpty()) "no line of the memory reads" else "${held.size} lines of the memory read"
+
+        return ToolResult(
+            "$name: not added, $found \"$line\":\n$shown\n" +
+                "Call $name with the line the person means as it is written here, or say it is not there."
+        )
+    }
+
     // One fact however it is written: the same words, case and accents aside.
     private fun sameFact(one: String, other: String): Boolean {
         val words = TextFolder.words(other).toSet()
@@ -134,6 +161,7 @@ class MemoryTool private constructor(
     companion object {
         const val LINE = "line"
         const val SECTION = "section"
+        private const val MOST_SHOWN = 30
         private const val HOW = "chat: you said"
         private const val UNJUDGED = "the person does not say whether the site is to be trusted"
 

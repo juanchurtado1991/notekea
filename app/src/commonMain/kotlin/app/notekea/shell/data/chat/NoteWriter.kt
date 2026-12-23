@@ -187,7 +187,10 @@ internal class NoteWriter(
 
         val before = noteContentStore.read(vaultPath, path)
 
-        val after = if (step.kind == ActionKind.FORGET) {
+        val isForgotten = step.kind == ActionKind.FORGET
+        if (isForgotten && before == null) return Outcome.Success(Unit)
+
+        val after = if (isForgotten) {
             MemoryEdit.forgotten(
                 before.orEmpty(),
                 line
