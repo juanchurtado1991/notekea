@@ -256,7 +256,10 @@ class WebChecksTest {
                 }
             )
 
-            RulesOfApp.rules.heldOf(search, state, webSearch)?.told.orEmpty()
+            RulesOfApp.rules
+                .heldOf(search, state, webSearch)
+                ?.told
+                .orEmpty()
         }
 
         assertEquals(
@@ -301,7 +304,7 @@ class WebChecksTest {
         assertEquals(
             listOf(
                 true,
-                emptyList(),
+                emptyList<String>(),
                 listOf(false, false, false),
                 listOf(
                     "buy soil moisture sensor",
