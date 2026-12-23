@@ -200,7 +200,7 @@ class AnswerFactsTest {
     @Test
     fun `a note's name with its accents apart is said by the answer that writes them joined`() {
         val lost = AnswerFacts.notesLost(
-            "Ver Garant\u00EDa.",
+            "Ver Garanti\u0301a.",
             listOf(foundRead("Garanti\u0301a", "Dos a\u00F1os.")),
             "La garant\u00EDa cubre dos a\u00F1os."
         )
