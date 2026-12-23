@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.createFilled
+import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.flow.last
 
 /** The vault's web source notes, by section, and the pages they came from: what an update and a search work on. */
@@ -58,7 +59,7 @@ class WebSourceNotes(
             .orEmpty()
         val notes = files.map { it.path }.filter { WebSourcesFolder.holds(it) }
 
-        val isAll = target.value.equals(WebSourcesFolder.PATH.value, true)
+        val isAll = WebSourcesFolder.isItself(target)
 
         return notes
             .groupBy { keyOf(it) }
@@ -77,7 +78,7 @@ class WebSourceNotes(
                     read.firstOrNull {
                         it.path.parent?.let(WebSourcesFolder::isItself) == true
                     },
-                    paths.map { it.nameWithoutExtension.lowercase() }.toSet()
+                    paths.map { nameKeyOf(it.nameWithoutExtension) }.toSet()
                 )
             }.filter { it.notes.isNotEmpty() }
     }
@@ -90,10 +91,7 @@ class WebSourceNotes(
 
     // "web sources/Docs.md" and "web sources/docs/Page.md" are both of the section "docs": the folder is lowercase.
     private fun keyOf(path: RelativePath): String {
-        val inside = path.value
-            .drop(WebSourcesFolder.PATH.value.length + RelativePath.SEPARATOR.length)
-            .lowercase()
-
+        val inside = nameKeyOf(path.insideNamed(WebSourcesFolder.PATH).orEmpty())
         val first = inside.substringBefore(RelativePath.SEPARATOR)
 
         val isInFolder = RelativePath.SEPARATOR in inside

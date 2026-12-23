@@ -66,4 +66,15 @@ class TemplatesTest {
             )
         )
     }
+
+    @Test
+    fun `a template's name is whole in a folder that writes its accents apart`() {
+        assertEquals(
+            "Work/Weekly",
+            templates.nameOf(
+                RelativePath("Diseños/Work/Weekly.md".replace("\u00F1", "n\u0303")),
+                TemplateSettings.DEFAULT.copy("dise\u00F1os")
+            )
+        )
+    }
 }

@@ -117,4 +117,24 @@ class RelativePathTest {
             paths.map { RelativePath(it).isHidden }
         )
     }
+
+    // "Méxic" with its accent apart is a letter longer than the folder's name as it is typed.
+    @Test
+    fun `a path is inside a folder of the same name, however either is written, and is read from it on`() {
+        val folder = RelativePath("trips/m\u00E9xico")
+
+        val paths = listOf(
+            "Trips/Me\u0301xico/Oaxaca/Plan.md",
+            "trips/M\u00C9XICO",
+            "Trips/Mexico/Plan.md",
+            "Trips/a.md"
+        )
+
+        assertEquals(
+            listOf("Oaxaca/Plan.md", "", null, null),
+            paths.map { RelativePath(it).insideNamed(folder) }
+        )
+
+        assertEquals(paths, paths.map { RelativePath(it).insideNamed(RelativePath.ROOT) })
+    }
 }

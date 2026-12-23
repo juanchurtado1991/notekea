@@ -106,13 +106,32 @@ value class RelativePath(val value: String) {
             )
 
     /**
-     * [isWithin] ignoring the case of [folder]'s names, as Notekea's lowercase folders may be named otherwise in a
-     * vault.
+     * [isWithin] with names compared by [nameKeyOf], as a vault may hold a folder of Notekea's or of the settings
+     * written otherwise.
      */
-    fun isWithinIgnoringCase(folder: RelativePath): Boolean =
-        folder.isRoot ||
-            value.equals(folder.value, true) ||
-            value.startsWith(folder.value + SEPARATOR, true)
+    fun isWithinNamed(folder: RelativePath): Boolean =
+        isWithin(folder) || RelativePath(nameKeyOf(value)).isWithin(RelativePath(nameKeyOf(folder.value)))
+
+    /**
+     * This path from [folder] on (`Work/Plan.md`), empty for [folder] itself; null when it is not [isWithinNamed]. By
+     * its folders and never by [folder]'s length, which the vault's own spelling may not have.
+     */
+    fun insideNamed(folder: RelativePath): String? = when {
+        !isWithinNamed(folder) -> {
+            null
+        }
+
+        folder.isRoot -> {
+            value
+        }
+
+        else -> {
+            value
+                .split(SEPARATOR)
+                .drop(folder.value.split(SEPARATOR).size)
+                .joinToString(SEPARATOR)
+        }
+    }
 
     /** Paths outside [from] stay as they are. */
     fun rebased(from: RelativePath, to: RelativePath): RelativePath = if (isWithin(from)) {

@@ -25,22 +25,8 @@ class DailyNotes {
     /** Null when [path] is not a daily note. */
     fun dateOf(path: RelativePath, settings: DailyNoteSettings): CalendarDate? {
         if (!path.isMarkdown) return null
-
-        val prefix = settings
-            .folder
-            .takeIf { it.isNotEmpty() }
-            ?.let {
-                it + RelativePath.SEPARATOR
-            }.orEmpty()
-
-        if (!path.value.startsWith(prefix, true)) return null
-
-        val name = path
-            .value
-            .drop(n = prefix.length)
-            .dropLast(RelativePath.MARKDOWN_EXTENSION.length)
-
-        return momentFormat.parseDate(name, settings.format)
+        val inside = path.insideNamed(RelativePath(settings.folder)) ?: return null
+        return momentFormat.parseDate(RelativePath.withoutMarkdownExtension(inside), settings.format)
     }
 
     /** Null when [path] is not a daily note. */

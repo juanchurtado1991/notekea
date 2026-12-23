@@ -80,4 +80,15 @@ class DailyNotesTest {
             }
         )
     }
+
+    @Test
+    fun `a daily note is one too in a folder that writes its accents apart`() {
+        assertEquals(
+            date,
+            dailyNotes.dateOf(
+                RelativePath("Di\u0061\u0301rio/2026-10-26.md"),
+                DailyNoteSettings.DEFAULT.copy(folder = "di\u00E1rio")
+            )
+        )
+    }
 }

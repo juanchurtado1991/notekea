@@ -32,16 +32,15 @@ class Templates {
         )
     }
 
-    /** Whether [path] is in the templates' [folder], in any case; never when that is not set or the vault's root. */
+    /** Whether [path] is in the templates' [folder], however the vault writes it; never when that is not set or the vault's root. */
     fun isTemplate(path: RelativePath, folder: String?): Boolean {
         val templates = RelativePath(folder.orEmpty().trim(RelativePath.SEPARATOR.single()))
-        return !templates.isRoot && path.isWithinIgnoringCase(templates)
+        return !templates.isRoot && path.isWithinNamed(templates)
     }
 
     /** `Meeting notes`, or `Work/Weekly review` in a subfolder. */
     fun nameOf(template: RelativePath, settings: TemplateSettings): String {
-        // By its length: the vault's folder may be written in another case than the settings'.
-        val inside = template.value.drop(settings.folder.length).removePrefix(RelativePath.SEPARATOR)
-        return RelativePath.withoutMarkdownExtension(inside)
+        val inside = template.insideNamed(RelativePath(settings.folder))
+        return RelativePath.withoutMarkdownExtension(inside ?: template.value)
     }
 }
