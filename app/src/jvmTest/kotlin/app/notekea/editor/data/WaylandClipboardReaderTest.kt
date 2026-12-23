@@ -61,6 +61,19 @@ class WaylandClipboardReaderTest {
     }
 
     @Test
+    fun `cells copied from a spreadsheet are their text, an image copied from a browser is the image`() {
+        val pasted = listOf("Eggs\t12", null, "https://x.com/a.png").map { text ->
+            val reader = WaylandClipboardReader(FakeClipboardReader(text = text)) { command ->
+                if (command.last() == "--list-types") "text/html\nimage/png\n".encodeToByteArray() else png
+            }
+
+            bytesOf(reader.image()) != null
+        }
+
+        assertEquals(listOf(false, true, true), pasted)
+    }
+
+    @Test
     fun `another image type becomes PNG, and with no image or no wl-paste Java is asked`() {
         val jpegOnly = WaylandClipboardReader(FakeClipboardReader()) { command ->
             if (command.last() == "--list-types") "image/jpeg".encodeToByteArray() else jpeg
