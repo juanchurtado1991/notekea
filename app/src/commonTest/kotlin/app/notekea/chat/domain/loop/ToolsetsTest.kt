@@ -108,7 +108,7 @@ class ToolsetsTest {
             listOf(ChangeTools.trash, ChangeTools.bookmark, MemoryTool.forget, ProposeTool())
 
         val offered = Toolsets(byKind = mapOf(WorkKind.ORGANIZE to own, WorkKind.WEB to web))
-            .of(kind = WorkKind.ORGANIZE, task = TurnTask("look it up online and add it"), isWeb = true)
+            .of(kind = WorkKind.ORGANIZE, task = TurnTask("look up https://foo.com/a online and add it"), isWeb = true)
             .tools
             .map { it.name }
 
@@ -120,6 +120,26 @@ class ToolsetsTest {
                 offered.last(),
                 ChangeTools.trash.name in offered
             )
+        )
+    }
+
+    // "Si, guárdalo" under a page's answer clipped the page read, an address the person never wrote.
+    @Test
+    fun `a page is clipped only in a turn whose task writes its address`() {
+        val asked = listOf("research compost and write me a note", "research https://foo.com/a and write me a note")
+
+        val clipping = listOf(WorkKind.WEB, WorkKind.WRITE, WorkKind.ORGANIZE).map { kind ->
+            asked.map { task ->
+                loopToolsets()
+                    .of(kind = kind, task = TurnTask(task), isWeb = true, writes = Writes.NEW_NOTE)
+                    .tools
+                    .any { it.name == ChangeTools.clip.name }
+            }
+        }
+
+        assertEquals(
+            List(3) { listOf(false, true) },
+            clipping
         )
     }
 
