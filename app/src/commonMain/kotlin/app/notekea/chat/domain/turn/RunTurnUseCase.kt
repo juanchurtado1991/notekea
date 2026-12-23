@@ -72,8 +72,7 @@ class RunTurnUseCase(
     private val webQuery = WebQuery(llmEngine, modelJson)
 
     private val rules = ChatRules.of(
-        ConditionMembers(llmEngine, modelJson, vaultGuide),
-        turnEnd::isAnswered
+        ConditionMembers(llmEngine, modelJson, vaultGuide)
     )
 
     private val router = TurnRouter(llmEngine, modelJson)
