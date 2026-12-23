@@ -144,9 +144,9 @@ Half of this is in the app already, and is extended, not duplicated:
     its title, a part of its address or its result's heading.
 - **Pages read, in smaller pieces (2026-12-03):** the pages a turn reads go into a temporary index, kept only
   while the request runs. A fetch gives the page's start and, past it, the index's closest passages of every page
-  the turn may read. The loop reads a page itself before a conclusion that no page backs, and the next page it may
-  read before a turn ends with nothing found; never a page past the turn's reads. A page the request asks to keep
-  as a note is clipped first, whole unless the request names a note. Measured in `docs/history.md`, "Loop-frame plan".
+  the turn may read. The loop reads the first page the turn may read itself, before the model's next call; up to three more
+  are read beside it (`FetchTool`), so no answer is held back for a page unread. A page the request asks to keep as a
+  note is clipped first, whole unless the request names a note, and read by the loop when that clip is refused. Measured in `docs/history.md`, "Loop-frame plan".
 
 ## Privacy (`GUIDELINES.md` §13)
 

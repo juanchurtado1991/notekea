@@ -225,28 +225,6 @@ internal object WordsQuestions {
         )
     )
 
-    /** Whether the chat's question asks where something goes. */
-    val WHERE = WordsQuestion(
-        listOf(
-            "where" to
-                "the words that ask where, or in which folder, something is to be put. " +
-                "\"\" when the question asks which note, or anything else."
-        ),
-        listOf(
-            "Dans quel dossier dois-je mettre la note ?" to
-                """{"where":"Dans quel dossier"}""",
-            "Which Emma do you mean, the book or the person?" to
-                """{"where":""}""",
-            "¿Dónde compraste la harina?" to
-                """{"where":""}""",
-            "Should I save it in Work or in Personal?" to
-                """{"where":"in Work or in Personal"}""",
-            "In which note do I write it, Films or Series?" to
-                """{"where":""}"""
-        ),
-        "a question to a person"
-    )
-
     /** The words of a text given that name a day or a time. */
     val WHEN = WordsQuestion(
         listOf(
