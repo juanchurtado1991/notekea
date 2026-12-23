@@ -493,6 +493,20 @@ class ChartsViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `a chart whose accents alone are joined is renamed, though the disk finds it under the name`() =
+        runTest(testDispatcher) {
+            val chart = RelativePath("Shop/Cafe\u0301.canvas")
+            files.existing += listOf(chart, RelativePath("Shop/Caf\u00E9.canvas"))
+            val effect = async { viewModel.effects.first() }
+            viewModel.onIntent(ChartsIntent.OnRenameRequest(chart))
+            viewModel.onIntent(ChartsIntent.OnRenameNamed("Caf\u00E9"))
+            advanceUntilIdle()
+
+            assertEquals(null, viewModel.state.value.nameError)
+            assertEquals<Any>(ChartsEffect.Rename(chart, "Caf\u00E9.canvas"), effect.await())
+        }
+
+    @Test
     fun `duplicate writes the chart again beside it, named as a copy`() = runTest(testDispatcher) {
         val orders = RelativePath("Shop/Orders.canvas")
         val chart = Chart.EMPTY.copy(listOf(ChartSamples.ORDERS.nodes.first()))
