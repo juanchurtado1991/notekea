@@ -47,8 +47,8 @@ internal class EvalTrace(private val engine: LlmEngine) {
 
     /** [source], each frame it builds kept under its task, for the report's frame line. */
     fun framed(source: FrameSource): FrameSource =
-        FrameSource { task, vaultPath, notes, memory, isChange, openNote, today ->
-            source.of(task, vaultPath, notes, memory, isChange, openNote, today)?.also {
+        FrameSource { task, vaultPath, notes, memory, isChange, openNote, isScoped, today ->
+            source.of(task, vaultPath, notes, memory, isChange, openNote, isScoped, today)?.also {
                 frames[task] = it
             }
         }

@@ -60,7 +60,7 @@ class SecondNewNoteTest {
             toolsets = Toolsets(
                 mapOf(WorkKind.ORGANIZE to listOf(ChangeTools.createNote, ProposeTool()))
             ),
-            frames = FrameSource { _, _, _, _, _, _, _ -> frame }
+            frames = FrameSource { _, _, _, _, _, _, _, _ -> frame }
         )(
             TurnTask("new meeting note for a call with Marta, use my meeting template"),
             VAULT,
