@@ -80,8 +80,8 @@ class HelpOffGuideTest {
             assertEquals(
                 listOf(
                     AgentStep.Routed(WorkKind.ASK),
-                    AgentStep.Replied(WorkKind.HELP),
-                    AgentStep.Replied(WorkKind.HELP)
+                    AgentStep.Replied(WorkKind.HELP, topics = guide.topics),
+                    AgentStep.Replied(WorkKind.HELP, topics = guide.topics)
                 ),
                 listOf(
                     firstOf("como creo un click listener en android"),

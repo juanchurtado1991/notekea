@@ -87,7 +87,7 @@ internal class ChatAgent(
             }
 
             if (step is AgentStep.Replied) {
-                replies += replyOf(step.kind, task.text, scope)
+                replies += replyOf(step, task.text, scope)
             }
 
             // A failing model ends the turn as a failing answer does: on the question and on the chat.
@@ -149,11 +149,11 @@ internal class ChatAgent(
 
     // Talk asked of one note is about it ("what do you think of it?").
     private fun replyOf(
-        kind: WorkKind,
+        step: AgentStep.Replied,
         task: String,
         scope: Set<RelativePath>?
-    ): ChatReply = when (kind) {
-        WorkKind.HELP -> ChatReply.Help(task)
+    ): ChatReply = when (step.kind) {
+        WorkKind.HELP -> ChatReply.Help(task, step.topics)
         WorkKind.OVERVIEW -> ChatReply.Overview
         else -> ChatReply.Talk(scope?.singleOrNull())
     }
