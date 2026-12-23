@@ -91,7 +91,7 @@ internal class EditorSaving(
         onDisk = written
 
         if (isSplitMoved && isCurrent) {
-            replaceBuffer(reread.body, false)
+            replaceFromFile(reread.body, false)
         }
 
         host.reduce {
@@ -117,13 +117,19 @@ internal class EditorSaving(
     }
 
     /** Shows [document] as the note's saved state with a fresh undo history; a new note starts at the top. */
-    @OptIn(ExperimentalFoundationApi::class)
     fun show(document: NoteDocument, isNewNote: Boolean) {
         rebase(document)
         noteInfo.readTimes()
-        replaceBuffer(document.body, isNewNote)
-        // An undo across a reload would bring back the text from before the file changed, and the next autosave
-        // would write it over that change with no conflict, as the file holds what the save expects.
+        replaceFromFile(document.body, isNewNote)
+    }
+
+    /**
+     * The buffer made [body], the file's own split, with no undo across it: one would bring back the text of another
+     * split or from before the file changed, and the next save would write it with no conflict.
+     */
+    @OptIn(ExperimentalFoundationApi::class)
+    private fun replaceFromFile(body: String, isNewNote: Boolean) {
+        replaceBuffer(body, isNewNote)
         host.buffer.undoState.clearHistory()
     }
 

@@ -1,5 +1,6 @@
 package app.notekea.editor.presentation.viewmodel
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.runtime.snapshots.Snapshot
 import app.notekea.editor.presentation.model.PropertyIntent
 import kotlinx.coroutines.CompletableDeferred
@@ -9,7 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** What a save leaves behind: the file split again as it is read, and text that changed during the write. */
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorSaveSplitTest : EditorViewModelTestBase() {
     @Test
     fun `frontmatter typed at the top of the text becomes the note's properties, written once`() =
@@ -24,6 +25,27 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
 
             assertEquals(
                 "---\ntitle: x\n---\nPlain, typed\n",
+                store.texts[TASKS]
+            )
+        }
+
+    @Test
+    fun `an undo after typed frontmatter becomes the properties does not write it twice`() =
+        runViewModelTest(::viewModel) {
+            putOnDisk(TASKS, "Plain\n")
+
+            open(TASKS)
+            type("---\ntitle: x\n---\nPlain\n")
+            autosave()
+            Snapshot.sendApplyNotifications()
+            runCurrent()
+            viewModel.buffer.undoState.undo()
+            Snapshot.sendApplyNotifications()
+            runCurrent()
+            autosave()
+
+            assertEquals(
+                "---\ntitle: x\n---\nPlain\n",
                 store.texts[TASKS]
             )
         }
