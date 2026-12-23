@@ -16,9 +16,9 @@ class WindowCloseGuardTest {
     fun `closing runs every registered handler, the most recent first, and none once removed`() = runTest {
         val ran = mutableListOf<String>()
 
-        guard.register { ran.add("tree") }
+        guard.register(true) { ran.add("tree") }
 
-        val removeEditor = guard.register { ran.add("editor") }
+        val removeEditor = guard.register(true) { ran.add("editor") }
 
         guard.beforeClose()
         removeEditor()
@@ -33,11 +33,23 @@ class WindowCloseGuardTest {
     @Test
     fun `a stuck handler is given up after its timeout, so the window still closes`() = runTest {
         val ran = mutableListOf<String>()
-        guard.register { ran.add("after") }
-        guard.register { awaitCancellation() }
+        guard.register(true) { ran.add("after") }
+        guard.register(true) { awaitCancellation() }
         guard.beforeClose()
         assertEquals(listOf("after"), ran)
     }
+
+    // A save waiting for a sync's merge was given up as kept, and its text went without a word.
+    @Test
+    fun `one that keeps text and takes too long has not kept it, and one that only waits for work holds nothing`() =
+        runTest {
+            val removeWork = guard.register(true) { awaitCancellation() }
+            val onlyWork = guard.beforeClose()
+            removeWork()
+            guard.register(false) { awaitCancellation() }
+
+            assertEquals(true to false, onlyWork to guard.beforeClose())
+        }
 
     // The vault's handlers shared one time: a stuck one took the others', and the answer of a note not kept.
     @Test
@@ -45,16 +57,16 @@ class WindowCloseGuardTest {
         val ran = mutableListOf<String>()
         val vault = WindowCloseGuard()
         guard.register(vault)
-        vault.register { ran.add("tree") }
-        vault.register { awaitCancellation() }
-        vault.register { false }
+        vault.register(true) { ran.add("tree") }
+        vault.register(true) { awaitCancellation() }
+        vault.register(true) { false }
 
         assertEquals(false to listOf("tree"), guard.beforeClose() to ran)
     }
 
     @Test
     fun `a window that failed is never asked, and a question it was showing no longer holds the close`() = runTest {
-        guard.register { false }
+        guard.register(true) { false }
         val asking = async { guard.mayClose() }
         runCurrent()
 
@@ -66,7 +78,7 @@ class WindowCloseGuardTest {
     @Test
     fun `closing asks only when a handler could not keep its text, and does as answered`() = runTest {
         var isKept = true
-        guard.register { isKept }
+        guard.register(true) { isKept }
         val withoutAsking = guard.mayClose()
         isKept = false
 

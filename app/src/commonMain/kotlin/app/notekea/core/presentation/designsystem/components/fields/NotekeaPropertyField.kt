@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.platform.BeforeWindowClose
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 
 private const val FIELD_VERTICAL_PADDING_DP = 2
 private const val PREVIEW_PLACEHOLDER = "Empty"
@@ -68,7 +68,10 @@ fun NotekeaPropertyField(
     }
 
     // Closing the window does not take the focus from the field.
-    BeforeWindowClose { commit() }
+    KeepBeforeWindowClose {
+        commit()
+        true
+    }
 
     val cancel = {
         text = value

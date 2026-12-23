@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.platform.BeforeWindowClose
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import kotlin.math.roundToInt
 
 /**
@@ -68,7 +68,10 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     val currentSaid by rememberUpdatedState(said)
 
     // A field in a window closing loses no focus.
-    BeforeWindowClose { currentSaid() }
+    KeepBeforeWindowClose {
+        currentSaid()
+        true
+    }
 
     val width = with(density) { target.frame.width.toDp() }
     val height = with(density) { target.frame.height.toDp() }

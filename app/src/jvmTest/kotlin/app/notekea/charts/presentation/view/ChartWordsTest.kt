@@ -44,7 +44,7 @@ class ChartWordsTest {
         val saved = mutableListOf<ChartEdit>()
 
         // Registered before the field's, as the charts' own save is.
-        setWords { guard.register { saved.addAll(edits) } }
+        setWords { guard.register(false) { saved.addAll(edits) } }
         type()
         runOnIdle { runBlocking { guard.beforeClose() } }
 

@@ -31,7 +31,7 @@ class FollowWindowCrashTest {
     @Test
     fun `the system's quit after a crash never waits for an answer`() = runComposeUiTest {
         setContent { FollowWindowCrash(crash, closeGuard) }
-        closeGuard.register { false }
+        closeGuard.register(false) { false }
         waitForIdle()
         crash.value = CrashReport("boom", null)
         waitForIdle()
