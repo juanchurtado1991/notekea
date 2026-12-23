@@ -99,11 +99,10 @@ internal object ChatRules {
     )
 
     fun of(
-        otherTargets: OtherTargets,
         members: ConditionMembers,
         isAnswered: suspend (state: TurnState, summary: String) -> Boolean
     ): TurnRules = TurnRules(
-        unread(isAnswered) + questions + proposals + web + meant + written + looked(otherTargets, members)
+        unread(isAnswered) + questions + proposals + web + meant + written + looked(members)
     )
 
     // Before any other rule: what a conclusion says is worth looking at only once what it needs is read.
@@ -118,14 +117,8 @@ internal object ChatRules {
         }
     )
 
-    // Looked at last, as each asks the model about the notes; both remember what they looked at.
-    private fun looked(
-        otherTargets: OtherTargets,
-        members: ConditionMembers
-    ): List<TurnRule> = listOf(
-        Correction("a change of several", PROPOSES, YIELDS, Move.ASK, EVERY_TIME) { call, state ->
-            otherTargets.heldOf(call, state)
-        },
+    // Looked at last, as it asks the model about the notes; it remembers what it looked at.
+    private fun looked(members: ConditionMembers): List<TurnRule> = listOf(
         Correction("notes left out", CONCLUDES, STANDS, null, EVERY_TIME) { call, state ->
             members.heldOf(call, state)
         }
