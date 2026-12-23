@@ -3,6 +3,7 @@ package app.notekea.chat.domain.turn
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.context.ModelProfile
+import app.notekea.chat.domain.context.ShownFile
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.loop.LoopPrompt
@@ -105,35 +106,49 @@ internal class TurnStart(
             frame
         )
 
+        val shown = shownOf(task, system, named)
+
         return TurnState(
             named,
             system,
             tools,
             turn,
-            budgetOf(system, task.text, named),
+            budgetOf(system, shown, task.text, named),
             memory,
             route.isWeb,
             route.isPrivate,
-            route.aboutPerson
+            route.aboutPerson,
+            shown
         )
     }
 
-    // The retry's room is kept as well as the work's: less overflows a small context.
+    // The task as each step's prompt holds it, its file cut to the room it leaves ([ShownFile]).
+    private suspend fun shownOf(task: TurnTask, system: String, context: ActionContext): String {
+        val file = task.file ?: return task.text
+        val fixed = LoopPrompt.fixedOf(system, task.copy(file = null).text, context)
+        val tokens = ModelProfile.of(llmEngine).loopTokens
+        return task.copy(file = ShownFile.of(file, fixed, REPLY_TOKENS, tokens, llmEngine)).text
+    }
+
     private suspend fun budgetOf(
         system: String,
-        task: String,
+        shown: String,
+        need: String,
         context: ActionContext
     ) = ContextBudget(
         llmEngine,
         ModelProfile.of(llmEngine).loopTokens,
-        LoopPrompt.fixedOf(system, task, context),
-        StepLoop.RETRY_TOKENS + WORK_TOKENS,
+        LoopPrompt.fixedOf(system, shown, context),
+        REPLY_TOKENS,
         stepMemory,
-        task,
+        need,
         Random.nextLong().toString()
     )
 
     private companion object {
         const val WORK_TOKENS = 300
+
+        // The retry's room is kept as well as the work's: less overflows a small context.
+        const val REPLY_TOKENS = StepLoop.RETRY_TOKENS + WORK_TOKENS
     }
 }

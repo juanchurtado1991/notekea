@@ -31,7 +31,9 @@ internal class TurnState(
     val isWeb: Boolean = false,
     val isPrivate: Boolean = false,
     // Whether the request is about a private person, when the router asked it.
-    aboutPerson: Boolean? = null
+    aboutPerson: Boolean? = null,
+    // The task as the loop's prompt holds it, a long file cut in it; the checks and what is written read [task].
+    val shown: String = turn.task.text
 ) {
     val task: TurnTask get() = turn.task
     val frame: TaskFrame? get() = turn.frame

@@ -1,6 +1,8 @@
 package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.context.AttachedFile
+import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.presentation.model.AttachProblem
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
@@ -10,6 +12,8 @@ import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LOOP_PROMPT
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -85,10 +89,63 @@ class ChatAttachingTest : ViewModelTestBase() {
         assertNull(viewModel.state.value.attached)
     }
 
+    // The note is written by the code from all of the file; only what each step's prompt holds of it is cut.
     @Test
-    fun aFileTooLongForTheModelInUseIsCutAndSaysSo() = runTest {
-        val attached = dropped("/home/ana/Libro.pdf").state.value.attached
-        assertEquals(true to true, attached?.isCut to (attached?.text.orEmpty().length in 1 until LONG.length))
+    fun aLongFileIsKeptWholeForItsNoteAndCutInThePromptWhenItsTurnStarts() = runTest {
+        val counted = mutableListOf<String>()
+        val prompts = mutableListOf<String>()
+        val engine = FakeLlmEngine()
+
+        engine.tokensOf = {
+            counted += it
+            it.length / 4
+        }
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(ROUTER_PROMPT) -> {
+                    RouteReply.of("write")
+                }
+
+                asked.startsWith(LOOP_PROMPT) -> {
+                    prompts += messages.last().text
+                    if (prompts.size == 1) CREATE else PROPOSE
+                }
+
+                else -> {
+                    ""
+                }
+            }
+        }
+
+        val viewModel = ready(chatViewModel(engine, documentReader = reader), emptyList())
+        send(viewModel, ChatIntent.OnFilesDrop(listOf("/home/ana/Libro.pdf")))
+        val attached = viewModel.state.value.attached
+        val isUncounted = counted.isEmpty()
+        send(viewModel, ChatIntent.OnAttachedAsk("Create a note from the attached file"))
+
+        val note = viewModel.state.value.entries
+            .single()
+            .action
+            ?.steps
+            ?.single()
+            ?.content
+            ?.single()
+            ?.text
+            .orEmpty()
+
+        assertEquals(
+            listOf(true, false, true, true, false),
+            listOf(
+                isUncounted,
+                attached?.isCut,
+                LONG in note,
+                ContextBudget.CUT in prompts.first(),
+                LONG in prompts.first()
+            )
+        )
     }
 
     @Test
@@ -223,7 +280,9 @@ class ChatAttachingTest : ViewModelTestBase() {
 
     private companion object {
         const val BROKEN = "no parser for this file"
-        val LONG = "palabra ".repeat(1_000)
+        val LONG = "palabra ".repeat(1_900).trim()
+        const val CREATE = """{"tool":"create_note","title":"Libro"}"""
+        const val PROPOSE = """{"tool":"propose","summary":"A note Libro."}"""
         const val TEXT = "La fotosíntesis convierte luz en energía."
     }
 }
