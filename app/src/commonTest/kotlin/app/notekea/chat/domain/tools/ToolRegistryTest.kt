@@ -46,7 +46,8 @@ class ToolRegistryTest {
         assertEquals(
             "- read (note): a note's name; you get its text.\n" +
                 "- write_note (title, folder, notes): a new note written from others.\n" +
-                "- tasks: the open tasks.",
+                "- tasks: the open tasks.\n\n" +
+                "The open note is named \"this note\" in a call.",
             registry.described()
         )
     }
