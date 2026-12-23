@@ -7,18 +7,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.vault.domain.Vault
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Collects [WelcomeViewModel] and renders [WelcomeContent]; the open-folder shortcut works whatever has focus.
- * [onVaultNameChange] reports the open vault's name for the window title.
+ * [onVaultNameChange] reports the open vault's name for the window title; the screens of [openedVaultContent] register
+ * with the guard it gets.
  */
 @Composable
 fun WelcomeScreen(
     onVaultNameChange: (String?) -> Unit,
-    openedVaultContent: @Composable (Vault, onSwitchVault: () -> Unit) -> Unit,
+    openedVaultContent: @Composable (Vault, WindowCloseGuard, onSwitchVault: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WelcomeViewModel = koinViewModel()
 ) {
@@ -35,7 +37,7 @@ fun WelcomeScreen(
     WelcomeContent(
         state,
         viewModel::onIntent,
-        openedVaultContent,
+        { vault, onSwitchVault -> openedVaultContent(vault, viewModel.openVaultGuard, onSwitchVault) },
         modifier
     )
 }

@@ -325,6 +325,77 @@ class WelcomeViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `another folder takes the open vault's place only once its text is kept or given up`() =
+        runTest(testDispatcher) {
+            val viewModel = viewModelWithNotesOpen()
+            val guard = viewModel.openVaultGuard
+            guard.register(false) { false }
+
+            send(viewModel, WelcomeIntent.OnOpenFolderClick)
+            val asked = viewModel.state.value.openedVault
+                ?.path
+
+            guard.question?.complete(false)
+            advanceUntilIdle()
+            val kept = viewModel.state.value
+
+            send(viewModel, WelcomeIntent.OnOpenFolderClick)
+            guard.question?.complete(true)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf<Any?>(VaultFixture.NOTES, VaultFixture.NOTES, false, VaultFixture.WORK),
+                listOf(
+                    asked,
+                    kept.openedVault?.path,
+                    kept.isBusy,
+                    viewModel.state.value.openedVault
+                        ?.path
+                )
+            )
+        }
+
+    @Test
+    fun `a folder that was not picked leaves the open vault unasked`() = runTest(testDispatcher) {
+        val viewModel = viewModelWithNotesOpen()
+        fixture.folderPicker.nextPick = null
+        var asked = 0
+        viewModel.openVaultGuard.register(false) { asked++ < 0 }
+
+        send(viewModel, WelcomeIntent.OnOpenFolderClick)
+
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun `two folders picked at once leave the open vault once`() = runTest(testDispatcher) {
+        val viewModel = viewModelWithNotesOpen()
+        var asked = 0
+        viewModel.openVaultGuard.register(false) { asked++ < 0 }
+
+        viewModel.onIntent(WelcomeIntent.OnOpenFolderClick)
+        send(viewModel, WelcomeIntent.OnOpenFolderClick)
+
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun `closing the vault waits for its text as opening another does`() = runTest(testDispatcher) {
+        val viewModel = viewModelWithNotesOpen()
+        viewModel.openVaultGuard.register(false) { false }
+
+        send(viewModel, WelcomeIntent.OnSwitchVaultClick)
+        viewModel.openVaultGuard.question?.complete(false)
+        advanceUntilIdle()
+
+        assertEquals(
+            VaultFixture.NOTES,
+            viewModel.state.value.openedVault
+                ?.path
+        )
+    }
+
+    @Test
     fun `an unexpected failure shows the generic error and can be dismissed`() = runTest(testDispatcher) {
         fixture.folderPicker.failure = IllegalStateException(FAILURE)
         val viewModel = startedViewModel()
@@ -338,6 +409,16 @@ class WelcomeViewModelTest : ViewModelTestBase() {
     private fun TestScope.send(viewModel: WelcomeViewModel, intent: WelcomeIntent) {
         viewModel.onIntent(intent)
         advanceUntilIdle()
+    }
+
+    /** Notes is open, and the next folder picked is Work. */
+    private fun TestScope.viewModelWithNotesOpen(): WelcomeViewModel {
+        fixture.addFolder(VaultFixture.NOTES)
+        fixture.addFolder(VaultFixture.WORK)
+        fixture.store.recentVaults = listOf(fixture.recent(VaultFixture.NOTES))
+        fixture.folderPicker.nextPick = VaultFixture.WORK
+
+        return startedViewModel()
     }
 
     private fun TestScope.startedViewModel(preferences: AppPreferences = AppPreferences()): WelcomeViewModel =
