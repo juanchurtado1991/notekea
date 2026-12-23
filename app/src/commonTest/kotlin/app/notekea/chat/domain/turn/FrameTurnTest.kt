@@ -264,7 +264,7 @@ class FrameTurnTest {
         ).toList()
 
         assertEquals(
-            listOf(AskedDays("2026-11-17", listOf("fri"))),
+            listOf(AskedDays("2026-11-17", listOf("fri"), "auf Freitag")),
             given
         )
     }

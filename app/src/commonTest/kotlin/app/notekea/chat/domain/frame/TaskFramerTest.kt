@@ -30,8 +30,8 @@ class TaskFramerTest {
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>,
         isChange: Boolean = true,
-        today: String? = null
-    ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, AskedDays(today))
+        days: AskedDays = AskedDays(null)
+    ): TaskFrame? = framer.framed(engine, task, candidates, replies, isChange, days)
 
     private val one = """{"count":"one","words":"the budget","thing":"note"}"""
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""
@@ -124,6 +124,21 @@ class TaskFramerTest {
                 framed("and without the rent?", "the budget", "")?.meant
             )
         )
+    }
+
+    @Test
+    fun `yesterday's meeting is the one its name dates, with no question`() = runTest {
+        val meetings = listOf("Meetings/2026-12-21 Meeting.md", "Meetings/2026-12-22 Meeting.md").map { candidate(it) }
+
+        val frame = frameOf(
+            "what did we decide in yesterday's meeting?",
+            meetings,
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"yesterday's meeting","thing":"note"}"""),
+            false,
+            AskedDays("2026-12-23", listOf("-1d"), "yesterday's")
+        )
+
+        assertEquals(listOf(meetings[1].path, false), listOf(frame?.meant, frame?.isGuessed))
     }
 
     // Dev, 2026-11-25: "when does Marco go on sabbatical?" was asked between his meeting and his note.
@@ -274,7 +289,7 @@ class TaskFramerTest {
                 FramePrompts.COUNT to appointment,
                 FramePrompts.PICK to """{"pick":"N1"}"""
             ),
-            today = "2026-11-11"
+            days = AskedDays("2026-11-11")
         )
 
         val dated = engine.generated.map { asked ->

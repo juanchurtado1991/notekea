@@ -8,8 +8,9 @@ class FrameEntriesTest {
     private fun fits(
         said: String,
         note: FrameCandidates.Candidate,
-        days: List<String> = emptyList()
-    ) = FrameEntries.meantOf(said, note, AskedDays(null, days))
+        days: List<String> = emptyList(),
+        daysSaid: String = ""
+    ) = FrameEntries.meantOf(said, note, AskedDays(TODAY, days, daysSaid))
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -90,9 +91,23 @@ class FrameEntriesTest {
         assertEquals(
             listOf(sessions.entries.take(1), sessions.entries, sessions.entries),
             listOf(
-                fits("the december session", sessions, listOf("--12", "2026-12-12")),
-                fits("the session", sessions, listOf("--01")),
-                fits("the friday session", sessions, listOf("fri"))
+                fits("the december session", sessions, listOf("--12", "2026-12-12"), "december to the 12th"),
+                fits("the session", sessions, listOf("--01"), "to January"),
+                fits("the friday session", sessions, listOf("fri"), "friday")
+            )
+        )
+    }
+
+    // The log writes no word of the visit but its date, and the day it is moved to is another entry's.
+    @Test
+    fun `a day in the words for the thing tells apart too, never the one it is moved to`() {
+        val log = candidate("Clinic/Log.md", listOf("- 2026-11-27 Berta", "- 2026-12-01 Samuel", "- 2026-12-04 Ana"))
+
+        assertEquals(
+            listOf(log.entries.take(1), log.entries),
+            listOf(
+                fits("yesterday's visit", log, listOf("-1d", "2026-12-10"), "yesterday's to the 10th"),
+                fits("the visit", log, listOf("fri"), "to friday")
             )
         )
     }
@@ -113,5 +128,9 @@ class FrameEntriesTest {
             sessions.entries.subList(16, 28),
             FrameEntries.meantOf("the session", sessions, AskedDays("2026-11-28"))
         )
+    }
+
+    private companion object {
+        const val TODAY = "2026-11-28"
     }
 }

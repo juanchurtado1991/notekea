@@ -14,9 +14,10 @@ internal object FrameSettlers {
         task: String,
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
-        reply: FrameCountReply
+        reply: FrameCountReply,
+        days: AskedDays
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        val named = group.singleOrNull() ?: namedOf(task, group, reply)
+        val named = group.singleOrNull() ?: namedOf(task, group, reply) ?: datedOf(group, reply, days)
         if (named != null) return listOf(named) to FrameReason.NAMES
 
         val remembered = FrameMemory.settledOf(task, group, memory)
@@ -64,6 +65,15 @@ internal object FrameSettlers {
         return FrameGroups.settledOf(told.joinToString(" "), group)
             ?: FrameGroups.settledOf(withoutLines(said, group), group)
     }
+
+    // The one of [group] whose name writes the day the thing is told by: "yesterday's meeting".
+    private fun datedOf(
+        group: List<FrameCandidates.Candidate>,
+        reply: FrameCountReply,
+        days: AskedDays
+    ): FrameCandidates.Candidate? = group
+        .filter { days.isIn("${reply.words} ${reply.which}") && days.isWrittenIn(it.path.nameWithoutExtension) }
+        .singleOrNull()
 
     // [task] without the lines of a note the person chose: "Laptop for work" is no word for Work/Budget.
     private fun withoutLines(task: String, group: List<FrameCandidates.Candidate>): String = TaskPart

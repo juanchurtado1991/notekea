@@ -17,8 +17,9 @@ data class FrameInputs(
     val isChange: Boolean,
     val today: String?,
     val near: List<RelativePath> = emptyList(),
-    // The days the task names, as codes.
-    val days: List<String> = emptyList()
+    // The days the task names, as codes, and its words for them.
+    val days: List<String> = emptyList(),
+    val daysSaid: String = ""
 ) {
     companion object {
         /** The notes shown to the frame, in order. */
@@ -48,7 +49,7 @@ data class FrameInputs(
                 candidates,
                 inputs.memory,
                 inputs.isChange,
-                AskedDays(inputs.today, inputs.days)
+                AskedDays(inputs.today, inputs.days, inputs.daysSaid)
             )
         }
     }

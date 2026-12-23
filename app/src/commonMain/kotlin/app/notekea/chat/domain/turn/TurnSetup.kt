@@ -97,7 +97,8 @@ internal object TurnSetup {
         frames: FrameSource,
         isScoped: Boolean,
         openNote: RelativePath?,
-        days: List<String> = emptyList()
+        days: List<String> = emptyList(),
+        daysSaid: String = ""
     ): TaskFrame? = frames.of(
         task,
         vaultPath,
@@ -105,7 +106,7 @@ internal object TurnSetup {
         memory,
         near = nearOf(context, notes, openNote),
         isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
-        days = AskedDays(context.today, days),
+        days = AskedDays(context.today, days, daysSaid),
         isScoped = isScoped
     )
 
