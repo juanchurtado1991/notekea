@@ -45,6 +45,16 @@ class AnswerCitationsTest {
         )
     }
 
+    @Test
+    fun `a name that starts with a dot keeps the space before it, beside a citation or not`() {
+        val answer = AnswerCitations.of("Edit the .gitignore [2] .\nThen [7] .env , as ... said [1] !", read)
+
+        assertEquals(
+            "Edit the .gitignore [1].\nThen .env , as ... said [2]!",
+            answer.text
+        )
+    }
+
     // Review 2026-12-11: in a stopped answer, "args[1]" became "args [1]" with a source, and "list[0]" lost its "[0]".
     @Test
     fun `an index of a name only code writes, a zero or one in code is no citation`() {
