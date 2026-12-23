@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -25,6 +24,7 @@ import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.notes.domain.FileOpener
+import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
 import app.notekea.core.preferences.domain.AppLanguage
@@ -55,7 +55,7 @@ import java.nio.file.Path
 
 /**
  * The real Notekea for one case: the desktop app's Koin modules, its data in [appData], its vaults in [vaults], a home
- * of its own ([home]), the system's dialogs and apps replaced ([fileOpener], [uriHandler], [clipboard]…) and the web by
+ * of its own ([home]), the system's dialogs and apps replaced ([fileOpener], [linkOpener], [clipboard]…) and the web by
  * a documentation site ([StandInDocsSite]). [closeGuard] runs before the window closes.
  */
 class CaseApp(
@@ -63,7 +63,7 @@ class CaseApp(
     val vaults: Path
 ) : AutoCloseable {
     val home: Path = appData.resolveSibling(HOME)
-    val uriHandler = RecordingUriHandler()
+    val linkOpener = RecordingLinkOpener()
     val clipboard = RecordingTextClipboard()
     private var isClosed = false
 
@@ -153,8 +153,7 @@ class CaseApp(
             initialPreferences = AppPreferences()
         ) {
             CompositionLocalProvider(
-                LocalViewModelStoreOwner provides viewModels,
-                LocalUriHandler provides uriHandler
+                LocalViewModelStoreOwner provides viewModels
             ) {
                 Box(
                     modifier = Modifier
@@ -192,6 +191,7 @@ class CaseApp(
         single<FolderPicker> { folderPicker }
         single<AttachmentPicker> { attachmentPicker }
         single<FileOpener> { fileOpener }
+        single<LinkOpener> { linkOpener }
         single<FilePosters> { filePosters(withVideos = false) }
         single<FileRevealer> { fileRevealer }
         single<TextClipboard> { clipboard }

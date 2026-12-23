@@ -33,6 +33,7 @@ import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.AppLocale
 import app.notekea.core.presentation.platform.AppVersionDefaults
 import app.notekea.core.presentation.platform.DesktopVideoPlayer
+import app.notekea.core.presentation.platform.LinkOpening
 import app.notekea.core.presentation.platform.LocalAppPreferences
 import app.notekea.core.presentation.platform.LocalAppVersion
 import app.notekea.core.presentation.platform.LocalFileDrop
@@ -155,7 +156,9 @@ fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
         WindowCloseShortcuts(host.conventions, onClose)
 
         Box(Modifier.fillMaxSize().followsFocusInput(focusVisibility)) {
-            UiZoom(host.conventions) { WindowContent(host) }
+            UiZoom(host.conventions) {
+                LinkOpening { WindowContent(host) }
+            }
         }
     }
 }

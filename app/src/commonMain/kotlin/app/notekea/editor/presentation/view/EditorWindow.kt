@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.editableText
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +42,7 @@ import app.notekea.core.presentation.designsystem.components.markdown.calloutCol
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.markdown.CardInput
@@ -116,7 +116,7 @@ internal fun EditorWindow(
     }
 
     val currentAttachments by rememberUpdatedState(attachments)
-    val currentUriHandler by rememberUpdatedState(LocalUriHandler.current)
+    val currentOpenOutside by rememberUpdatedState(LocalLinkOpening.current)
     val currentOnIntent by rememberUpdatedState(onIntent)
     // Changes only as the pointer crosses a link's edge: the hand is shown over it.
     var isOverLink by remember(page) { mutableStateOf(false) }
@@ -138,7 +138,7 @@ internal fun EditorWindow(
                 page = page,
                 onLink = {
                     if (it is ReadLink.External) {
-                        currentUriHandler.openUri(it.uri)
+                        currentOpenOutside(it.uri)
                     } else {
                         openLink(
                             it,

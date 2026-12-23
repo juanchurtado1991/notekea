@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,6 +23,7 @@ import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.components.NotekeaCitationChip
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.resources.Res
 import app.notekea.resources.chat_from_notes
 import app.notekea.resources.chat_from_web
@@ -57,14 +57,14 @@ internal fun ChatSources(
         }
 
         if (pages.isNotEmpty()) {
-            val uriHandler = LocalUriHandler.current
+            val openLink = LocalLinkOpening.current
 
             GroupLabel(replyString(Res.string.chat_from_web))
 
             pages.forEach { page ->
                 PageLine(
                     page,
-                    { uriHandler.openUri(page.address) }
+                    { openLink(page.address) }
                 )
             }
         }
