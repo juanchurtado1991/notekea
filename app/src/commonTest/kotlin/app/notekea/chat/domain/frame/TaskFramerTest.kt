@@ -71,6 +71,17 @@ class TaskFramerTest {
             )
         }
 
+    @Test
+    fun `the note the chat is on is not the one a task tells apart by something else`() = runTest {
+        val open = frameOf(
+            "tag the other budget too",
+            listOf(home.copy(isTalkedAbout = true), work),
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"budget","which":"the other","thing":"note"}""")
+        )
+
+        assertEquals(listOf(home.path, work.path), open?.openNotes)
+    }
+
     // "Plan A" and "Plan B" differ by no word the names are told apart by: only the option chosen settles them.
     @Test
     fun `the option the person chose is the note meant, whatever its name, and an older message's is not`() = runTest {
@@ -149,6 +160,30 @@ class TaskFramerTest {
         )
 
         assertEquals(dentist.entries[1], frame?.entry)
+    }
+
+    // The entry's own words name another note ("work"), and the message after it still means the same entry.
+    @Test
+    fun `the entry chosen keeps its note, and is the one a message going on with it means`() = runTest {
+        val entries = listOf("- Laptop for work 1200", "- Laptop bag 40")
+        val budget = candidate("Home/Budget.md", entries)
+        val asked = TurnTask("change the laptop in the home budget").answered("Which one?", entries[0])
+
+        suspend fun framed(task: TurnTask, which: String = "") = frameOf(
+            task.text,
+            listOf(budget, work),
+            mapOf(
+                FramePrompts.COUNT to
+                    """{"count":"one","words":"the laptop in the home budget","which":"$which","thing":"item"}"""
+            )
+        )
+
+        val later = asked.goingOn("better 1100")
+
+        assertEquals(
+            listOf(entries[0], entries[0], entries),
+            listOf(framed(asked)?.entry, framed(later)?.entry, framed(later, "budget")?.openEntries)
+        )
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "add a task to give Anna back her ladder" gave "a task" as its words

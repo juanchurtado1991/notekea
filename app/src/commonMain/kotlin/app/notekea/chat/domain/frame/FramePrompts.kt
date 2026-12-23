@@ -24,8 +24,8 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   with Pau to 11:00" -> "the appointment with Pau". For "every", the words that pick the notes out, with each condition
   they give, a date, a month, a tag or a folder: "what did I spend on trips in 2025" -> "trips in 2025".
 - which: what else the request says to tell it from another of the same name, copied as written, or "": "what did
-  Tomás, the one from the chess club, say about the hall" -> "the one from the chess club". Never what is asked about
-  it: "what's Laura's phone" -> "".
+  Tomás, the one from the chess club, say about the hall" -> "the one from the chess club"; "tag the other plan
+  too" -> "the other". Never what is asked about it: "what's Laura's phone" -> "".
 - thing: "new" when the request adds to a note something not yet written in it: a task, a reminder, a line, a row,
   an entry ("add a task to my recipe", "add Ana to Contactos", "log today's run", "add 45 for bags to the budget").
   "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
