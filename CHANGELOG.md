@@ -109,6 +109,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A link that cannot be opened says so instead of closing the window. Web, mail and Obsidian links open at once, a link
+  to a file of the computer never does, and one for any other app shows its whole address and asks first.
+- A file of a type Notekea does not know, such as a program a vault brought, is shown in its folder instead of opened.
+- Closing the window asks about unsaved text of a note no pane shows, keeps the words being typed in a canvas box, and
+  waits for what the chat is changing in the vault.
+- A canvas changed by another app or a sync is no longer written over: what you changed here goes to a copy,
+  `Name (unsaved).canvas`, and the sidebar says where. An edit goes with a canvas moved before it was saved.
+- Undo no longer takes a note back past a frontmatter that a save moved to its properties, and a move asked for in one
+  note never moves another opened meanwhile.
+- A note moved, renamed or deleted while it is being saved is not made again in its old place.
+- Links to a note or folder renamed right after opening the vault are updated, and those already updated stay right when
+  another rename comes meanwhile.
+- A sync conflict in a note whose conflict copy clashes too keeps every version, and a sync repair that stops half way
+  leaves what you wrote in the vault's `.trash`.
+- A vault syncs whatever the computer's own Git settings are (signed commits, conflict styles, hooks), and a file over
+  50 MB changed on both sides no longer stops it.
+- Names whose accents are written apart from their letters, as macOS or a sync may leave them, are found by links, tags,
+  search and the chat. Each vault is read again the first time it opens after the update, which may take longer.
+- Clear index in Settings mends a search index that cannot be opened.
+- PDF highlights fall on the words of rotated and cropped pages and of text written from right to left.
+- A comment after a list item in the properties is no longer part of its value. `tag` and `tags`, `alias` and `aliases`,
+  in any case, are one property everywhere: a template, Add property, a query or a board no longer writes or shows a
+  second one beside it.
+- A template with Windows line endings makes its note whole, and a described query with nothing to look for is said not
+  to be understood instead of showing every note.
+- A web page cut on its way, or the address of a PDF or picture, is not clipped as an article; a video compression that
+  stops half way is not attached; a picture of a PDF, a video or YouTube is never kept half written.
+- A page whose redirect has a space or only a query is read; Show in the file manager works on Linux desktops whose file
+  manager does not answer.
+- Lines pasted beside a `|` that is no table keep their line breaks, and the properties no longer jump under the pointer
+  as a note opens.
+- In the chat, a card that writes a note again and changes it too keeps both changes; a change of a note the same card
+  moves or renames is made where the note is; "that note" after a move is the note in its new place; cancelling a card
+  leaves nothing half done without Undo. A change that cannot go with the rewrite of the same note is left out and said.
+- In the chat, a question about one note or folder is answered from it alone, a memory may name any folder of the vault,
+  an answer keeps the space before names such as `.env`, a long file dropped leaves room for the answer, and the window
+  no longer stops while the chat works in a large vault.
 - A title or a property typed without pressing Enter is kept when the window closes or another note opens, always in the
   note it was typed in; so is a value typed in a query's table, card or rule, in Settings > Properties, or as a new
   status.
