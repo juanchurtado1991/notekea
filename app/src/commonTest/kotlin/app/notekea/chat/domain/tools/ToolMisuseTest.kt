@@ -163,7 +163,7 @@ class ToolMisuseTest {
         val all = said(tasks, "my open tasks")
 
         assertEquals(
-            "tasks:\n- \"Projects/Move\" book the moving truck (later, due 2027-01-15 (Friday))" +
+            "tasks \"open\":\n- \"Projects/Move\" book the moving truck (later, due 2027-01-15 (Friday))" +
                 "\n(Left out: 1 open task with no date, 1 dated outside it. Tasks with no from or to " +
                 "lists every one.)",
             january

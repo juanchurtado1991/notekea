@@ -31,20 +31,14 @@ internal object ToolTraces {
         MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
     )
 
-    // A listing's heading: "tasks" is a word of the person's too, so it is one only at the end of a line.
-    private const val FOUND = "find \"[^\"\\n]*\""
-    private const val TASKS = "tasks"
+    // A listing's heading as FoundRows writes it, its tool and in quotes what it was asked: no person writes that.
+    private val FOUND = listOf(ActionKind.FIND_NOTES, ActionKind.SHOW_TASKS)
+        .joinToString(separator = "|", prefix = "(?:", postfix = ") \"[^\"\\n]*\"") { it.written }
 
-    private val LISTED = Regex(
-        "[ \\t]*\\((?:\\p{L}+: ?)?" +
-            "(?:${MarkdownPatterns.plainOrCode(FOUND)}\\)|${MarkdownPatterns.plainOrCode(TASKS)}\\)[ \\t]*$)",
-        RegexOption.MULTILINE
-    )
+    private val LISTED = Regex("[ \\t]*\\((?:\\p{L}+: ?)?${MarkdownPatterns.plainOrCode(FOUND)}\\)")
 
-    // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks`".
+    // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks "open"`".
     private val FROM = Regex(
-        "[ \\t]*${WholeWord.START}\\p{L}{2,4} " +
-            "(?:${MarkdownPatterns.codeOpeningWith(FOUND)}|${MarkdownPatterns.codeOpeningWith(TASKS)}[ \\t]*$)",
-        RegexOption.MULTILINE
+        "[ \\t]*${WholeWord.START}\\p{L}{2,4} ${MarkdownPatterns.codeOpeningWith(FOUND)}"
     )
 }
