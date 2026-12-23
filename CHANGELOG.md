@@ -109,6 +109,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note changed or deleted by another app at the very moment it opens is noticed, not taken for unchanged.
 - Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
   you answer no.
 - A picture, video or file that takes a while to attach goes where you asked for it, never over what you wrote meanwhile.
