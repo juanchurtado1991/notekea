@@ -16,7 +16,9 @@ data class TaskFrame(
     val which: String? = null,
     val reason: FrameReason = FrameReason.NONE,
     // How each note is offered to choose, by its path: with its title when that tells it apart.
-    val labels: Map<RelativePath, String> = emptyMap()
+    val labels: Map<RelativePath, String> = emptyMap(),
+    // The person was asked to choose between the [options] and answered in words the code settles nothing by.
+    val isAsked: Boolean = false
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -57,6 +59,9 @@ data class TaskFrame(
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
     val entry: String? = entries.singleOrNull()?.takeIf { meant != null }
 
+    /** The one entry of [note] the task means, null when it means another note or no entry. */
+    fun entryOf(note: RelativePath?): String? = entry?.takeIf { meant == note }
+
     /** Whether the task means more than one thing: those it names, or every one a condition picks out. */
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
 
@@ -85,8 +90,13 @@ data class TaskFrame(
             ?.let { Remembering(it, openNotes) }
     }
 
-    /** The frame as the loop's prompt tells it; what is left open is asked by the code, never by it. */
+    /** The frame as the loop's prompt tells it; what is left open is asked by the code, once, never by it. */
     fun described(): String = when {
+        isOpen && isAsked -> {
+            "The person was asked which of these the task means, in this order: ${options.joinToString("; ")}. Their " +
+                "answer says which: work on that, and never ask it again."
+        }
+
         meant != null -> {
             "The task means ${meant.bare()}" + entry?.let { ", its entry \"$it\"" }.orEmpty() +
                 ". Work on it; never ask which note."
