@@ -3,6 +3,8 @@ package app.notekea.chat.domain.frame
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemorySection
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,6 +51,49 @@ class TaskFramerTest {
             listOf(open?.openNotes, open?.reason, engine.generated.map { it.first().text })
         )
     }
+
+    // "the garden budget" asked with "my" was asked again, though the person had said which it is.
+    @Test
+    fun `a name of the memory said with other small words settles its note, in any language, and no other name does`() =
+        runTest {
+            val memory = listOf(
+                MemoryLine(MemorySection.PEOPLE, "\"the budget\" is [[Home/Budget]]", null),
+                MemoryLine(MemorySection.PEOPLE, "\"das Budget\" ist [[Work/Budget]]", null),
+                MemoryLine(MemorySection.PEOPLE, "\"the garden\" is [[Plants]]", null)
+            )
+
+            suspend fun framed(task: String, words: String, name: String) = framer.framed(
+                engine,
+                task,
+                listOf(home, work),
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                    FramePrompts.NAMED to name
+                ),
+                memory = memory
+            )
+
+            val mine = framed("add 40 to my budget", "my budget", """{"name":"1"}""")
+            val ours = framed("setz 40 in unser Budget", "unser Budget", """{"name":"2"}""")
+            val trip = framed("add 40 to the trip budget", "the trip budget", """{"name":"none"}""")
+            val unread = framed("add 40 to my budget", "my budget", "")
+            val shown = engine.generated.last().last().text
+
+            assertEquals(
+                listOf(
+                    home.path to FrameReason.MEMORY,
+                    work.path to FrameReason.MEMORY,
+                    null to FrameReason.NONE,
+                    null to FrameReason.NONE
+                ),
+                listOf(mine, ours, trip, unread).map { it?.meant to it?.reason }
+            )
+
+            assertEquals(
+                "Names:\n1: \"the budget\"\n2: \"das Budget\"\n\nRequest: add 40 to my budget",
+                shown
+            )
+        }
 
     @Test
     fun `of several notes a name fits, the one the chat is on is meant, and with two of them it stays open`() =
