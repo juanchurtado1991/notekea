@@ -29,29 +29,20 @@ internal object MustRead {
         noteAhead(state)?.let(::readOf)
     )
 
-    /** A conclusion from text not read whole: the unread note [call] names, else the first the search showed. */
+    /**
+     * A conclusion from text not read whole: the first of the unread note [call] names, the one the task means when
+     * another was read in its place, and the first the search showed.
+     */
     fun concludedOf(call: ToolCall, state: TurnState): Hold? {
         val canRead = state.tools[ReadTool.NAME] != null
         if (!canRead || call.name !in CONCLUDING) return null
 
-        val named = UnreadConclusion.noteOf(call, state)
-        val note = named ?: searchedOf(state) ?: return null
-
-        val why = if (named != null) {
-            "names ${note.bare()}, which you had not read"
-        } else {
-            "came from search results, which show only part of a note"
-        }
+        val (note, why) = namedOf(call, state) ?: meantOf(state) ?: searchedOf(state) ?: return null
 
         return Hold(
             "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
             listOf(readOf(note))
         )
-    }
-
-    /** An answer with the one note the task means unread and another read. */
-    fun meantOf(state: TurnState): String? = FrameChoice.unreadOf(state)?.let {
-        "(Not done: the task means ${it.bare()}, and you have not read it. Read it and answer from it.)"
     }
 
     /** An answer about several notes with some unread, or about every one with some only outlined. */
@@ -114,8 +105,18 @@ internal object MustRead {
         return note.takeIf { !isLeft && state.told.add(Told.NOTE_AHEAD) }
     }
 
+    private fun namedOf(call: ToolCall, state: TurnState): Pair<RelativePath, String>? = UnreadConclusion
+        .noteOf(call, state)
+        ?.let { it to "names ${it.bare()}, which you had not read" }
+
+    // Once, as the note named is.
+    private fun meantOf(state: TurnState): Pair<RelativePath, String>? = FrameChoice
+        .unreadOf(state)
+        ?.takeIf { state.told.add(Told.UNREAD_NAMED, it.value) }
+        ?.let { it to "is not from ${it.bare()}, the note the task means, which you had not read" }
+
     // With nothing read, the first note the search showed, once.
-    private fun searchedOf(state: TurnState): RelativePath? {
+    private fun searchedOf(state: TurnState): Pair<RelativePath, String>? {
         val shown = state.turn.passages
             .firstOrNull()
             ?.note
@@ -126,7 +127,9 @@ internal object MustRead {
                     .isEmpty() &&
                 state.told.add(Told.UNREAD_SEARCHED)
 
-        return shown?.takeIf { isFirst }
+        return shown
+            ?.takeIf { isFirst }
+            ?.let { it to "came from search results, which show only part of a note" }
     }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to page))

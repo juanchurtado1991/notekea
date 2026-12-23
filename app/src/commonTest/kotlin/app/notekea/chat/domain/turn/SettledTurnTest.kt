@@ -61,7 +61,7 @@ class SettledTurnTest {
     )
 
     @Test
-    fun `the note the frame says is told first, and an answer from the other one is held back`() = runTest {
+    fun `the note the frame says is told first, and read by the loop when the answer is from the other`() = runTest {
         val people = listOf(
             entry("People/Tomás Herrera.md"),
             entry(
@@ -80,20 +80,20 @@ class SettledTurnTest {
             calls = listOf(
                 """{"tool":"read","note":"People/Tomás Herrera"}""",
                 """{"tool":"answer","text":"8890-3317"}""",
-                """{"tool":"read","note":"People/Tomás Vargas"}""",
                 """{"tool":"answer","text":"8712-6650"}""",
                 """{"tool":"answer","text":"8712-6650"}"""
             )
         )
 
         assertEquals(
-            listOf(true, true),
+            listOf(true, true, true),
             listOf(
                 "The task means People/Tomás Vargas. Work on it" in prompts
                     .first()
                     .first()
                     .text,
-                "you have not read it. Read it and answer from it." in prompts[2].last().text
+                "People/Tomás Vargas, the note the task means, which you had not read" in prompts[2].last().text,
+                "phone: 8712-6650" in prompts[2].last().text
             )
         )
     }
