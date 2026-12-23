@@ -37,20 +37,18 @@ class SqliteStepMemory : StepMemory {
         val match = matchOf(need) ?: return@withLock emptyList()
         val driver = tables[space] ?: return@withLock emptyList()
 
-        val found = driver
+        driver
             .executeQuery(
                 null,
                 RANKED,
                 { cursor ->
-                    val rows = mutableListOf<Pair<StepChunk, Double>>()
+                    val rows = mutableListOf<StepChunk>()
 
                     while (cursor.next().value) {
-                        val chunk = StepChunk(
+                        rows += StepChunk(
                             cursor.getLong(0)?.toInt() ?: 0,
                             cursor.getLong(1)?.toInt() ?: 0
                         )
-
-                        rows += chunk to (cursor.getDouble(2) ?: 0.0)
                     }
 
                     QueryResult.Value(rows)
@@ -58,14 +56,7 @@ class SqliteStepMemory : StepMemory {
                 1
             ) { bindString(0, match) }
             .value
-
-        // A lower rank is a better one, and the first is the best of those asked: one still shown takes no other out.
-        val asked = found.filter { (chunk, _) -> chunk.entry in entries }
-        val leastTold = (asked.firstOrNull()?.second ?: 0.0) * LEAST_SHARE
-
-        asked
-            .filter { (_, rank) -> rank <= leastTold }
-            .map { (chunk, _) -> chunk }
+            .filter { it.entry in entries }
             .take(most)
     }
 
@@ -94,16 +85,13 @@ class SqliteStepMemory : StepMemory {
 
         val WORD = Regex("[\\p{L}\\p{N}]+")
 
-        // A part under this share of the best one's rank has only words that most parts have, in any language.
-        const val LEAST_SHARE = 0.2
-
         const val CREATE = "CREATE VIRTUAL TABLE step_chunk USING fts5(entry UNINDEXED, chunk UNINDEXED, text, " +
             "tokenize = 'unicode61 remove_diacritics 2')"
 
         const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 
-        // Parts that rank alike come in the order they were kept.
-        const val RANKED = "SELECT entry, chunk, bm25(step_chunk) AS weight FROM step_chunk " +
-            "WHERE step_chunk MATCH ? ORDER BY weight, entry, chunk"
+        // A lower rank is a better one; parts that rank alike come in the order they were kept.
+        const val RANKED = "SELECT entry, chunk FROM step_chunk " +
+            "WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
     }
 }
