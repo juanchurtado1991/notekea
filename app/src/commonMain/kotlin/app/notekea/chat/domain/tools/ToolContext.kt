@@ -21,7 +21,7 @@ import app.notekea.core.notes.domain.templates.TemplateSettings
 
 /**
  * What one turn's tools work on. With a [scope] (the open note or its folder), the looking tools see only those notes,
- * the changing ones the whole vault.
+ * the changing ones the whole vault. Nor do they see a namesake of the one note the task means ([TaskFrame.namesakes]).
  */
 class ToolContext(
     val vaultPath: String,
@@ -59,13 +59,14 @@ class ToolContext(
     // The vault's own folder of templates, as its settings say; blank when it has none.
     private val templates: String = TemplateSettings.DEFAULT_FOLDER
 ) {
-    /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
-    val looked: Collection<NoteEntry> = scope?.let { only ->
-        notes.filter {
-            it.file.path in only
-        }
+    private val namesakes: Set<RelativePath> = frame?.namesakes.orEmpty()
+
+    /** The notes the looking tools see: the [scope]'s, or the whole vault's, without the meant note's namesakes. */
+    val looked: Collection<NoteEntry> = if (scope == null && namesakes.isEmpty()) {
+        notes
+    } else {
+        notes.filter { isLooked(it.file.path) }
     }
-        ?: notes
 
     /** Those of [looked] written in Markdown: no document. */
     val lookedNotes: List<NoteEntry> get() = looked.filter { it.file.path.isMarkdown }
@@ -109,8 +110,18 @@ class ToolContext(
     }
 
     /** The note [name] names when it is one the looking tools see ([looked]); null otherwise. */
-    fun lookedNamed(name: String): RelativePath? = noteNamed(name)?.takeIf {
-        scope == null || it in scope
+    fun lookedNamed(name: String): RelativePath? = noteNamed(name)?.takeIf { isLooked(it) }
+
+    /** What a looking tool says of [name] when [lookedNamed] gives no note. */
+    fun unseenOf(name: String): String {
+        val path = noteNamed(name)
+        val meant = frame?.meant
+
+        return when {
+            path == null || isLooked(path) -> NO_NOTE
+            path in namesakes && meant != null -> "not the note the task means, ${meant.bare()}; work from that one."
+            else -> OUTSIDE
+        }
     }
 
     /** The notes that share the bare name [name], by their paths: more than one is a name the person must settle. */
@@ -133,4 +144,11 @@ class ToolContext(
 
     /** [name] as a step's line shows it: the note's path, or as written when no note has that name. */
     fun shownName(name: String): String = pathOf(name) ?: name
+
+    private fun isLooked(path: RelativePath): Boolean = (scope == null || path in scope) && path !in namesakes
+
+    private companion object {
+        const val NO_NOTE = "no note of that name."
+        const val OUTSIDE = "not in the note or the folder this question is asked of; answer from those only."
+    }
 }
