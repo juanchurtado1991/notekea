@@ -12,18 +12,18 @@ import org.eclipse.jgit.util.SystemReader
  */
 internal class JGitSettings private constructor(computer: SystemReader) : SystemReader.Delegate(computer) {
     override fun openUserConfig(parent: Config?, fs: FS): FileBasedConfig =
-        NeededConfig(parent, listOf(super.openUserConfig(null, fs)), fs)
+        NeededConfig(listOf(super.openUserConfig(null, fs)), fs, parent)
 
     // JGit's own file, where it keeps what it measured of the disk, is read with the system's: JGit also writes it, so
     // it is opened as it is.
     override fun openSystemConfig(parent: Config?, fs: FS): FileBasedConfig =
-        NeededConfig(null, listOfNotNull(parent as? FileBasedConfig, super.openSystemConfig(null, fs)), fs)
+        NeededConfig(listOfNotNull(parent as? FileBasedConfig, super.openSystemConfig(null, fs)), fs)
 
     /** What is needed of [sources], the last one winning, over [base]. Only read. */
     private class NeededConfig(
-        base: Config?,
         private val sources: List<FileBasedConfig>,
-        fs: FS
+        fs: FS,
+        base: Config? = null
     ) : FileBasedConfig(base, sources.last().file, fs) {
         override fun load() {
             sources.forEach { it.load() }

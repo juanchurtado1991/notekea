@@ -39,7 +39,9 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         val hooks = File(root, "hooks").apply { mkdirs() }
 
         listOf("pre-commit", "commit-msg", "post-commit", "pre-push").forEach {
-            File(hooks, it).apply { writeText("#!/bin/sh\necho ran >> ${root.path}/hooked\nexit 1\n") }.setExecutable(true)
+            val hook = File(hooks, it)
+            hook.writeText("#!/bin/sh\necho ran >> ${root.path}/hooked\nexit 1\n")
+            hook.setExecutable(true)
         }
 
         settings.writeText(
