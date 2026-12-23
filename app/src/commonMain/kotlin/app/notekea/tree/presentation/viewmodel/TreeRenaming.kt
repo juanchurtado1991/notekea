@@ -208,6 +208,11 @@ internal class TreeRenaming(
         return links
     }
 
+    /** [from] was moved to [to] with its links, its bookmarks and its tabs: only the tree is left to follow. */
+    fun followed(from: RelativePath, to: RelativePath) {
+        shownAt(from, to)?.let { templates.fill(it) }
+    }
+
     // [from] shown at [to]; the new path of the entry whose name was being typed there, which it drops.
     private fun shownAt(from: RelativePath, to: RelativePath): RelativePath? {
         val named = host.state.value.renaming

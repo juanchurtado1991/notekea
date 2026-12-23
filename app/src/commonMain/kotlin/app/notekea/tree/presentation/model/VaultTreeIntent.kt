@@ -50,6 +50,15 @@ sealed interface VaultTreeIntent {
         val to: RelativePath
     ) : VaultTreeIntent
 
+    /** The chat moved [from] to [to], its links and bookmarks already with it: the tree follows. */
+    data class OnMovedByChat(
+        val from: RelativePath,
+        val to: RelativePath
+    ) : VaultTreeIntent
+
+    /** The chat trashed [path], its bookmarks already gone: the tree lets it go. */
+    data class OnTrashedByChat(val path: RelativePath) : VaultTreeIntent
+
     /** The vault or the window closes: [done] completes once the links of every rename made are updated. */
     data class OnFlushRequest(val done: CompletableDeferred<Unit>) : VaultTreeIntent
 

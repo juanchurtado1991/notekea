@@ -7,6 +7,7 @@ import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeEffect
+import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.flow.filter
 import org.koin.compose.koinInject
 
@@ -23,10 +24,12 @@ internal fun FollowChatVaultChanges(vaultPath: String, viewModels: WorkspaceView
     }
 }
 
-/** One chat change, told to the tabs, the editors and the graph as the tree's effect would be. */
+/** One chat change, told to the tabs, the editors and the graph as the tree's effect would be, and to the tree. */
 internal fun followChatVaultChange(change: ChatVaultChange, viewModels: WorkspaceViewModels) {
     when (change) {
         is ChatVaultChange.Moved -> {
+            viewModels.tree.onIntent(VaultTreeIntent.OnMovedByChat(change.from, change.to))
+
             followTreeEffect(
                 VaultTreeEffect.EntryRenamed(change.from, change.to),
                 viewModels
@@ -43,6 +46,8 @@ internal fun followChatVaultChange(change: ChatVaultChange, viewModels: Workspac
         }
 
         is ChatVaultChange.Trashed -> {
+            viewModels.tree.onIntent(VaultTreeIntent.OnTrashedByChat(change.path))
+
             followTreeEffect(
                 VaultTreeEffect.EntryDeleted(change.path),
                 viewModels
