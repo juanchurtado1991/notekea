@@ -180,6 +180,6 @@ object ChangeTools {
         "a web page saved into the vault's web sources: its address, only one the task itself wrote.",
         ActionKind.CLIP_URL,
         listOf(ActionField.URL),
-        misuse = ChangeMisuse::unwrittenClipped
+        unasked = ChangeMisuse::unwrittenClipped
     )
 }
