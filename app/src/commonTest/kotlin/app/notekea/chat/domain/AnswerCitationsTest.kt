@@ -93,4 +93,14 @@ class AnswerCitationsTest {
             answer.text to answer.sources.map { it.text }
         )
     }
+
+    @Test
+    fun `brackets and lines around a citation stay whole, and brackets of one dropped go with it`() {
+        val answer = AnswerCitations.of("Mix flour ([3]).\n[2] Rest it ([7]).\nServe ([8][9]) hot.", read)
+
+        assertEquals(
+            "Mix flour ([1]).\n[2] Rest it.\nServe hot.",
+            answer.text
+        )
+    }
 }

@@ -128,7 +128,7 @@ class LongFilePromptsTest {
     private companion object {
         const val CPU_CONTEXT = 8_192
         const val NOTE_CHARS = 12_000
-        const val BODY = "The file says more than the note about what is paid every month, and to whom."
+        const val BODY = "The file says more than [[Lease]] about what is paid every month, and to whom."
         val TASK = TurnTask("Compare it with my lease", "palabra ".repeat(AttachedFile.MOST_CHARS / 8))
     }
 }

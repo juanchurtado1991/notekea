@@ -10,6 +10,7 @@ import app.notekea.chat.domain.finish.Held
 import app.notekea.chat.domain.finish.HeldReader
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
+import app.notekea.chat.domain.answer.CitationMarks
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.TableRow
@@ -46,7 +47,7 @@ internal class NotesWriter(
         language: String? = null
     ): String {
         val sources = sourcesOf(step, vaultPath, notes, earlier)
-        val chars = sources.sumOf { it.second.length }
+        val chars = sources.sumOf { it.text.length }
 
         // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
         // step 2): a document that fits is read whole, not digested.
@@ -75,7 +76,7 @@ internal class NotesWriter(
         val messages = WritePrompt.fromNotes(
             request,
             step.text.orEmpty(),
-            given,
+            given.map { it.name to it.text },
             WritePrompt.askedFor(
                 words,
                 chars + request.text.length
@@ -89,15 +90,9 @@ internal class NotesWriter(
         val room = (tokens - PROMPT_TOKENS - givenTokens)
             .coerceAtLeast(MIN_OUTPUT_TOKENS)
 
-        // A page's links are long and its every point cites it, so a note from pages has more room before it is cut.
-        val linksTokens = step.pages.size * LINKS_TOKENS
-        val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(room)
+        val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(room)
 
-        // Its pages linked by their own address before it is checked: a retyped one is no figure to write again.
-        val first = PageLinks.kept(
-            WrittenReply.of(llmEngine, messages, maxTokens),
-            step.pages
-        )
+        val first = linked(WrittenReply.of(llmEngine, messages, maxTokens), sources)
 
         // A body the notes hold nothing for is no note: the turn says so instead and offers the web.
         if (isNotInNotes(first, request.text, given)) {
@@ -114,7 +109,6 @@ internal class NotesWriter(
             writtenAgain(
                 messages + WritePrompt.again(wrong),
                 maxTokens,
-                step.pages,
                 sources
             )
         }
@@ -132,13 +126,9 @@ internal class NotesWriter(
     private suspend fun writtenAgain(
         messages: List<ChatMessage>,
         maxTokens: Int,
-        pages: List<ReadPage>,
-        sources: List<Pair<String, String>>
+        sources: List<NoteSource>
     ): String {
-        val again = PageLinks.kept(
-            WrittenReply.of(llmEngine, messages, maxTokens),
-            pages
-        )
+        val again = linked(WrittenReply.of(llmEngine, messages, maxTokens), sources)
 
         // Told to leave out what the notes do not say, it may find that they say nothing.
         if (isRefused(again)) throw ComposeProblem(ActionProblem.NotInNotes)
@@ -153,7 +143,7 @@ internal class NotesWriter(
     private suspend fun isNotInNotes(
         text: String,
         request: String,
-        sources: List<Pair<String, String>>
+        sources: List<NoteSource>
     ): Boolean {
         val body = text.lines().filterNot {
             it.isBlank() || LineMarks.of(it).isHeading
@@ -164,7 +154,7 @@ internal class NotesWriter(
 
         val held = heldReader.of(
             request,
-            sources.map { (name, written) -> "read \"$name\":\n$written" }
+            sources.map { "read \"${it.name}\":\n${it.text}" }
         )
 
         return held == Held.NOTHING
@@ -185,24 +175,31 @@ internal class NotesWriter(
     }
 
     // Whether [text] still holds placeholders, in the part from the notes or in the general one.
-    private fun hasPlaceholders(text: String, sources: List<Pair<String, String>>): Boolean {
+    private fun hasPlaceholders(text: String, sources: List<NoteSource>): Boolean {
         val (backed, general) = GeneralPart.split(text)
 
         return Placeholders.isIn(
             "$backed\n${general.orEmpty()}",
-            sources.map { it.second }
+            sources.map { it.text }
         )
     }
 
-    // The texts of the notes and of the pages the turn read, each as the note cites it ([[a note]], [site](address)
-    // for a page), and the documents the notes attach; a document named beside the note that attaches it is read
-    // once, with that note. None to read stops the step and says which.
+    // [reply] with the number of each source the model cites made its link; of one source, linked under the text, none.
+    private fun linked(reply: String, sources: List<NoteSource>): String = CitationMarks.replaced(reply) { number ->
+        sources
+            .takeIf { it.size > 1 }
+            ?.getOrNull(number - 1)
+            ?.link
+    }
+
+    // The texts of the notes and of the pages the turn read, and the documents the notes attach; a document named
+    // beside the note that attaches it is read once, with that note. None to read stops the step and says which.
     private suspend fun sourcesOf(
         step: ActionStep,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep>
-    ): List<Pair<String, String>> {
+    ): List<NoteSource> {
         val found = step.notes.mapNotNull { path ->
             PlanPaths.noteAt(path, earlier, notes)?.let { path to it }
         }
@@ -236,14 +233,18 @@ internal class NotesWriter(
             .filter { (path, _) ->
                 path.name !in withNotes
             }.map { (path, named) ->
-                links.linkTo(path, step.made.firstOrNull() ?: path) to named.second.text
+                val source = step.made.firstOrNull() ?: path
+                val link = links.linkTo(path, source)
+                NoteSource(links.wikiTarget(path, source), link, named.second.text)
             }
 
         val pageSources = step.pages.map {
-            "[${it.host}](${it.address})" to it.text
+            NoteSource(it.host, it.link, it.text, true)
         }
 
-        val sources = (noteSources + pageSources).filter { it.second.isNotBlank() }
+        val sources = (noteSources + pageSources)
+            .filter { it.text.isNotBlank() }
+            .map { it.copy(text = CitationMarks.without(it.text)) }
 
         if (sources.isEmpty()) {
             // Documents with no text it can read are said by name; notes with nothing written hold nothing of it.
@@ -268,23 +269,22 @@ internal class NotesWriter(
         return sources
     }
 
-    private suspend fun tokensOf(sources: List<Pair<String, String>>): Int =
-        sources.sumOf { llmEngine.countTokens(it.second) }
+    private suspend fun tokensOf(sources: List<NoteSource>): Int = sources.sumOf { llmEngine.countTokens(it.text) }
 
     // What is wrong with a body, as the model is told before it writes it again; null when nothing is. A source's
     // citation backs the figures it writes: a page cited as https://example.org/2019/arepas holds 2019.
     // The figures are checked in the part said to be from the notes ([GeneralPart]); placeholders everywhere.
     private fun problemsOf(
         text: String,
-        sources: List<Pair<String, String>>,
+        sources: List<NoteSource>,
         request: String
     ): String? {
-        val texts = sources.map { it.second }
+        val texts = sources.map { it.text }
         val (backed, general) = GeneralPart.split(text)
 
         val figures = BackedFigures.missingIn(
             backed,
-            sources.map { (cited, read) -> "$cited\n$read" } + request
+            sources.map { "${it.link}\n${it.text}" } + request
         )
 
         val isFilled = Placeholders.isIn("$backed\n${general.orEmpty()}", texts)
@@ -299,7 +299,7 @@ internal class NotesWriter(
     // The body kept, then the pages it was written from that it does not link listed under it by the code.
     private fun finished(
         text: String,
-        sources: List<Pair<String, String>>,
+        sources: List<NoteSource>,
         pages: List<ReadPage>,
         request: String?,
         language: String?
@@ -307,7 +307,6 @@ internal class NotesWriter(
         checked(
             text,
             sources,
-            pages,
             request,
             language
         ),
@@ -315,33 +314,20 @@ internal class NotesWriter(
         language
     )
 
-    // The body as it is kept: whole, its one note cited once, each line a page backs citing it, and what is not
-    // from the notes set apart after it, with no citation.
+    // The body as it is kept: whole, its one note linked under it, and what is not from the notes set apart after it.
     private fun checked(
         text: String,
-        sources: List<Pair<String, String>>,
-        pages: List<ReadPage>,
+        sources: List<NoteSource>,
         request: String?,
         language: String?
     ): String {
         val (backed, general) = GeneralPart.split(text)
 
-        val once = CitedOnce.of(
-            whole(backed),
-            sources.map { it.first }
-        )
-
-        val cited = PageCited.tablesOf(
-            PageCited.of(
-                SiteLinks.of(once, pages),
-                pages
-            ),
-            pages
-        )
+        val cited = under(whole(backed), sources)
 
         // Not about anything the request asks and the notes lack: left out, never added as if asked.
         if (general == null || request == null) return cited
-        val read = sources.map { it.second }
+        val read = sources.map { it.text }
 
         val isAsked = GeneralPart.isAsked(
             general,
@@ -352,6 +338,12 @@ internal class NotesWriter(
 
         if (!isAsked) return cited
         return cited + GeneralPart.headed(whole(general), language)
+    }
+
+    // [text] with the one note it is written from linked under it, unless it links it; a page is listed as any other.
+    private fun under(text: String, sources: List<NoteSource>): String {
+        val link = sources.singleOrNull()?.takeUnless { it.isPage }?.link
+        return if (link == null || link in text) text else "$text\n\n$link"
     }
 
     // A table's last row cut where the model ran out of room is left out: half a row breaks the table.
@@ -367,17 +359,17 @@ internal class NotesWriter(
      */
     private suspend fun digested(
         request: String,
-        sources: List<Pair<String, String>>,
+        sources: List<NoteSource>,
         pieceChars: Int
-    ): List<Pair<String, String>> = coroutineScope {
+    ): List<NoteSource> = coroutineScope {
         val share = (MAX_PARTS / sources.size).coerceAtLeast(1)
 
-        val pieces = sources.map { (name, text) ->
-            val size = ((text.length + share - 1) / share)
+        val pieces = sources.map { source ->
+            val size = ((source.text.length + share - 1) / share)
                 .coerceAtMost(maximumValue = pieceChars)
                 .coerceAtLeast(DIGEST_CHARS)
 
-            name to text.chunked(size)
+            source to source.text.chunked(size)
         }
 
         // The digests are read together afterwards: each gets its share of that room, so 30 notes still fit.
@@ -385,24 +377,31 @@ internal class NotesWriter(
             .coerceIn(MIN_DIGEST_TOKENS, DIGEST_TOKENS)
 
         pieces
-            .map { (name, parts) ->
+            .map { (source, parts) ->
                 async {
                     val digests = parts.map { part ->
                         WrittenReply.of(
                             llmEngine,
-                            WritePrompt.digest(request, name, part),
+                            WritePrompt.digest(request, source.name, part),
                             digestTokens
                         )
                     }
 
-                    name to digests.joinToString("\n")
+                    source.copy(text = digests.joinToString("\n"))
                 }
             }.awaitAll()
     }
 
+    // A source by the [name] the model reads, the [link] the note cites it by, and its [text] or digest.
+    private data class NoteSource(
+        val name: String,
+        val link: String,
+        val text: String,
+        val isPage: Boolean = false
+    )
+
     private companion object {
         const val TOKENS_PER_WORD = 3
-        const val LINKS_TOKENS = 200
         const val DIGEST_TOKENS = 220
         const val MIN_DIGEST_TOKENS = 60
 

@@ -29,7 +29,7 @@ class SourceLinksTest {
     fun `a document and a note whose names others share are cited by their paths`() = runTest {
         store.texts[contract] = "Sixty days of notice."
         store.texts[plan] = "Tomatoes by the wall."
-        engine.reply = { "- Sixty days [[Docs/Contract.pdf]]\n- Tomatoes [[Garden/Plan]]\n- Nothing [[Plans/Lost]]" }
+        engine.reply = { "- Sixty days [1]\n- Tomatoes [2]\n- Nothing [[Plans/Lost]]" }
 
         val written = compose(
             ActionStep(ActionKind.WRITE_FROM_NOTES, listOf(contract, plan), title = "Both"),
@@ -45,10 +45,11 @@ class SourceLinksTest {
 
         val asked = engine.generated.first().joinToString { it.text }
         val links = listOf("[[Docs/Contract.pdf]]", "[[Garden/Plan]]")
+        val headings = listOf("### [1] Docs/Contract.pdf\n", "### [2] Garden/Plan\n")
 
         assertEquals(
             listOf(listOf(true, true), listOf(true, true), false),
-            listOf(links.map { it in asked }, links.map { it in text }, "[[Plans/Lost]]" in text)
+            listOf(headings.map { it in asked }, links.map { it in text }, "[[Plans/Lost]]" in text)
         )
     }
 

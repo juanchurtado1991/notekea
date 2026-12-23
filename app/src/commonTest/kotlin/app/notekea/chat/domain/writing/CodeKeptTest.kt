@@ -72,17 +72,6 @@ class CodeKeptTest {
     }
 
     @Test
-    fun `a site and an address in a block of code are left as they are`() {
-        val pages = listOf(ReadPage("https://www.example.org/api/v1/users", "Users"))
-        val code = "```\nexample.org\nhttps://www.example.org/api/v1/user\n```"
-
-        assertEquals(
-            listOf(code, code),
-            listOf(SiteLinks.of(code, pages), PageLinks.kept(code, pages))
-        )
-    }
-
-    @Test
     fun `words in brackets in a block of code are no slot`() {
         assertEquals(
             false,

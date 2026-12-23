@@ -14,10 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * A page is cited by its site, its links have room of their own, and a link wrapped as a note's is the page's link
- * alone.
- */
+/** A note written from pages: each cited by its number, and no more words asked than they hold. */
 class PageNoteLinksTest {
     private val engine = FakeLlmEngine()
 
@@ -32,12 +29,14 @@ class PageNoteLinksTest {
         "Plantas para pimientos: la albahaca repele pulgones."
     )
 
+    private val other = ReadPage("https://huerto.example.org/riego", "Riego: dos veces por semana.")
+
     @Test
-    fun `a page is cited by its site, and a link wrapped as a note's is unwrapped`() = runTest {
-        engine.reply = { "- La albahaca repele pulgones [[ecojardin.org](${page.address})]." }
+    fun `a page is read by its site and cited by its number, which the note has as its link`() = runTest {
+        engine.reply = { "- La albahaca repele pulgones [1]." }
 
         val written = compose(
-            ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Plantas"),
+            ActionStep(ActionKind.WRITE_FROM_NOTES, pages = listOf(page, other), title = "Plantas"),
             TurnTask("hazme una nota con fuentes"),
             VAULT,
             emptyList()
@@ -50,32 +49,14 @@ class PageNoteLinksTest {
         val asked = engine.generated.first().joinToString { it.text }
 
         assertEquals(
-            listOf(true, true, false),
+            listOf(true, false, true, false),
             listOf(
-                "[ecojardin.org](${page.address})" in asked,
+                "### [1] ecojardin.org\n" in asked,
+                page.address in asked,
                 "- La albahaca repele pulgones [ecojardin.org](${page.address})." in text,
-                "[[" in text
+                "[1]" in text
             )
         )
-    }
-
-    @Test
-    fun `a note written from pages has room for their links`() = runTest {
-        engine.reply = { "- La albahaca repele pulgones [ecojardin.org](${page.address})." }
-
-        val step = ActionStep(
-            ActionKind.WRITE_FROM_NOTES,
-            pages = listOf(page),
-            title = "Plantas"
-        )
-
-        compose(step, TurnTask("hazme una nota con fuentes"), VAULT, emptyList())
-
-        // Three tokens a word, and a page's links two hundred.
-        val words = WritePrompt.wordsFor(1, page.text.length)
-        val most = engine.options.first().maxTokens
-        val expected = words * 3 + 200
-        assertEquals(expected, most)
     }
 
     // The first batch's 2 (2026-12-16): five notes of a line each asked for 240 words were filled with what none says.
