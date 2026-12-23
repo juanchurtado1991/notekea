@@ -16,8 +16,7 @@ object ChangeTools {
             "afterwards from those notes and pages, citing each.",
         ActionKind.WRITE_FROM_NOTES,
         listOf(ActionField.TITLE, ActionField.NOTES, ActionField.TEXT, ActionField.FOLDER),
-        setOf(ActionField.FOLDER),
-        ChangeMisuse::givenRewritten
+        setOf(ActionField.FOLDER)
     )
 
     // The text pasted in the request split into notes by topic (3.9): the app writes them from that text alone.
