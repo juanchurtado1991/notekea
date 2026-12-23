@@ -114,7 +114,10 @@ class FfmpegVideoCompressor internal constructor(
                 seconds
             )
 
-            if (isMade && Files.size(target) <= maxBytes) {
+            // What stopped it (a full disk, a broken video) would stop a smaller one too.
+            if (!isMade) return failed(FAILED_MESSAGE)
+
+            if (Files.size(target) <= maxBytes) {
                 send(CompressStep.Done(target.toString()))
                 return true
             }
@@ -122,9 +125,12 @@ class FfmpegVideoCompressor internal constructor(
             bitrate = bitrate.copy(bitrate.videoKbps * LOWER_PERCENT / PERCENT)
         }
 
-        logger.w { "A video could not be made small enough" }
-        send(CompressStep.Failed(CompressError.Failed))
+        return failed(TOO_BIG_MESSAGE)
+    }
 
+    private suspend fun ProducerScope<CompressStep>.failed(message: String): Boolean {
+        logger.w { message }
+        send(CompressStep.Failed(CompressError.Failed))
         return false
     }
 
@@ -196,6 +202,7 @@ class FfmpegVideoCompressor internal constructor(
     private companion object {
         const val LOG_TAG = "FfmpegVideoCompressor"
         const val FAILED_MESSAGE = "A video could not be compressed"
+        const val TOO_BIG_MESSAGE = "A video could not be made small enough"
         const val MP4 = ".mp4"
         const val SUCCESS = 0
         const val THREADS = "4"
