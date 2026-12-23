@@ -5,6 +5,7 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
+import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.vault.domain.CreateVaultUseCase
 import app.notekea.vault.domain.FolderPicker
 import app.notekea.vault.domain.GetRecentVaultsUseCase
@@ -39,6 +40,9 @@ class WelcomeViewModel(
 ) : BaseViewModel<WelcomeState, WelcomeIntent, Nothing>(
         WelcomeState(platformConventions)
     ) {
+
+    /** What the open vault's screens still hold: nothing takes its place or closes it before [leaving] asked here. */
+    val openVaultGuard = WindowCloseGuard()
 
     private val host = object :
         WelcomeHost,
@@ -157,14 +161,25 @@ class WelcomeViewModel(
     }
 
     private suspend fun openNow(open: suspend () -> Outcome<Vault, VaultError>) {
+        leaving {
+            val outcome = open()
+            val recentVaults = getRecentVaults()
+
+            reduce {
+                reduceOpenOutcome(state = it, outcome = outcome).copy(recentVaults = recentVaults)
+            }
+        }
+    }
+
+    /**
+     * The one way out of the open vault, if there is one: [then] runs once its text is kept, or the person said to lose
+     * it. One at a time, as a folder can be picked while another vault opens.
+     */
+    private suspend fun leaving(then: suspend () -> Unit) {
+        if (state.value.isBusy) return
         reduce { it.copy(isBusy = true, error = null, hasUnexpectedError = false) }
 
-        val outcome = open()
-        val recentVaults = getRecentVaults()
-
-        reduce {
-            reduceOpenOutcome(state = it, outcome = outcome).copy(recentVaults = recentVaults)
-        }
+        if (openVaultGuard.mayClose()) then() else reduce { it.copy(isBusy = false) }
     }
 
     private fun openWith(open: suspend () -> Outcome<Vault, VaultError>) {
@@ -225,8 +240,10 @@ class WelcomeViewModel(
 
     private fun switchVault() {
         launchGuarded(::showUnexpectedError) {
-            val recentVaults = getRecentVaults()
-            reduce { it.copy(openedVault = null, recentVaults = recentVaults) }
+            leaving {
+                val recentVaults = getRecentVaults()
+                reduce { it.copy(isBusy = false, openedVault = null, recentVaults = recentVaults) }
+            }
         }
     }
 

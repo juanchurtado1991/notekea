@@ -15,6 +15,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.FakeFileOpener
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.platform.WindowCloseGuard
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.documents.domain.CountingPdfPages
 import app.notekea.tree.presentation.view.VaultScope
@@ -59,7 +60,7 @@ class DocumentViewerScreenTest {
             ImageComposeScene(width = SIZE, height = SIZE) {
                 KoinIsolatedContext(koin) {
                     NotekeaTheme {
-                        VaultScope(VAULT) {
+                        VaultScope(VAULT, WindowCloseGuard()) {
                             shown?.let { DocumentViewerScreen(VAULT, it) }
                         }
                     }
