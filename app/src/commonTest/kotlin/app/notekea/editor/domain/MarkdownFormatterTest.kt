@@ -301,6 +301,26 @@ class MarkdownFormatterTest {
         )
     }
 
+    @Test
+    fun `a file goes on a line of its own after a pipe that opens no table, in a paragraph or in code`() {
+        val texts = listOf("| grep foo", "| one | two |", "```\n| a |\n| --- |\n| b |\n```")
+
+        assertEquals(
+            texts.map { false },
+            texts.map { text -> embed(text, text.lastIndexOf("|"), "![[a.png|80]]").first.contains("\\|") }
+        )
+    }
+
+    @Test
+    fun `a second file in a table goes in its cell too`() {
+        val row = "| A | B |\n| --- | --- |\n| ![[a.png]] |  |"
+
+        assertEquals(
+            row.replace("|  |", "| ![[b.png\\|80]] |"),
+            embed(row, row.length - 2, "![[b.png|80]]").first
+        )
+    }
+
     /** The text after embedding [markdown] at [cursor], and where the cursor ends up. */
     private fun embed(text: String, cursor: Int, markdown: String): Pair<String, Int> {
         val edit = formatter.format(

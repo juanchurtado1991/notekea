@@ -1,11 +1,12 @@
 package app.notekea.core.notes.domain.mentions
 
+import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.MarkdownSyntax
+import app.notekea.core.domain.markdown.TableRow
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.isTableRow
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
@@ -35,7 +36,7 @@ class LinkMentionUseCase(
         // From the last to the first, so the places found still hold.
         val body = named.entries.sortedByDescending { it.value.first }.fold(document.body) { body, (target, range) ->
             val words = notes[target]?.let { wordsNaming(it, body, range) } ?: return@fold body
-            val link = linkTo(target, words, resolver.wikiTarget(target), source, isTableRow(body, range.first))
+            val link = linkTo(target, words, resolver.wikiTarget(target), source, isRow(body, range.first))
             body.replaceRange(range, link)
         }
 
@@ -49,6 +50,11 @@ class LinkMentionUseCase(
         val words = body.substring(range)
         val names = listOf(note.file.path.nameWithoutExtension) + note.metadata.aliases
         return words.takeIf { names.any { it.trim().equals(words, true) } }
+    }
+
+    private fun isRow(body: String, offset: Int): Boolean {
+        val line = body.substring(body.lineStartAt(offset), offset)
+        return TableRow.opensRow(line.trimStart())
     }
 
     /** For a name that would end a wiki link early (`C# notes`), `[words](C%23%20notes.md)`. */

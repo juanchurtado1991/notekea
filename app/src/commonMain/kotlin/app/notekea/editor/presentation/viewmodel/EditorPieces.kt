@@ -8,7 +8,7 @@ import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.YouTubeLinks
-import app.notekea.core.notes.domain.isTableRow
+import app.notekea.core.notes.domain.isInTable
 import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
 import app.notekea.editor.domain.CardLines
@@ -187,7 +187,7 @@ internal class EditorPieces(
         val isOpenFence = isCode && NoteCard.of(text = draft.written, start = 0) == null
         if (isAsItWas && !isOpenFence) return close(false)
 
-        val isInTable = isTableRow(
+        val isInTable = isInTable(
             host.buffer.text.toString(),
             range.first
         )
@@ -206,7 +206,7 @@ internal class EditorPieces(
     private fun videoOf(content: PieceContent): PieceContent.Title? {
         val link = content as? PieceContent.Link ?: return null
 
-        val isInTable = isTableRow(
+        val isInTable = isInTable(
             host.buffer.text.toString(),
             host.buffer.selection.min
         )
