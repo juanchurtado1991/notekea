@@ -31,7 +31,7 @@ internal class TurnUnderstanding(
     suspend fun isAboutPerson(task: String): Boolean = router.isAboutPerson(task)
 
     // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
-    // the app, which would only say Notekea cannot do it, and the notes answer it or the web is offered.
+    // the app, whose guide says nothing of it, and the notes answer it or the web is offered.
     private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
         val guide = helpGuide ?: return false
         return route.kind == WorkKind.HELP && guide.load().about(task).isEmpty()
