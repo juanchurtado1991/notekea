@@ -106,7 +106,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             vault[note.file.path]?.let { note.file.path.nameWithoutExtension to it.body }
         }
 
-        return WrittenFigures.of(what, place, texts, context.task.text, vault.values.map { it.folded })
+        return WrittenFigures.of(what, place, texts, context.task.text, vault.values.map { TextFolder.fold(it.body) })
     }
 
     private fun tasksOf(tasks: List<NoteTask>, place: String): String {

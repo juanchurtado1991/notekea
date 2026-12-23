@@ -62,7 +62,7 @@ class SearchTool(
 
         val bodies = noteTextCache
             .textsOf(context.vaultPath, context.lookedNotes)
-            .mapValues { (_, text) -> text.folded }
+            .mapValues { (_, text) -> TextFolder.fold(text.body) }
 
         val written = words.map { writtenAs(it, bodies.values) }
 
