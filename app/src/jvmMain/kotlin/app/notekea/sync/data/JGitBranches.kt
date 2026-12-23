@@ -14,6 +14,17 @@ internal object JGitBranches {
 
     private val PREFERRED = listOf("main", "master")
 
+    /** Drops what was last fetched, each name itself and never the branch it may stand for (`origin/HEAD`). */
+    fun forgetRemote(git: Git) {
+        val repository = git.repository
+
+        repository.refDatabase.getRefsByPrefix(REMOTE_REFS).forEach {
+            val update = repository.updateRef(it.name, true)
+            update.isForceUpdate = true
+            update.delete()
+        }
+    }
+
     fun followRemote(git: Git) {
         val repository = git.repository
         val local = repository.branch

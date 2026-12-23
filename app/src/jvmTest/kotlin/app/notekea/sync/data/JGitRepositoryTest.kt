@@ -13,6 +13,7 @@ import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.UnknownHostException
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -58,6 +59,71 @@ class JGitRepositoryTest : TwoComputers("notekea-sync") {
         assertEquals(
             listOf<Any?>(true, "# Home"),
             listOf<Any?>(connected is Outcome.Success, imported.read("Home.md"))
+        )
+    }
+
+    private fun emptyRemote(name: String): File = File(root, name).also {
+        Git
+            .init()
+            .setBare(true)
+            .setDirectory(it)
+            .setInitialBranch("main")
+            .call()
+            .close()
+    }
+
+    private fun imported(from: String): Map<String, String?> = runBlocking {
+        val folder = Files.createTempDirectory(root.toPath(), "imported").toFile()
+        git.connect(folder.path, from, null)
+        listOf("Home.md", "Plan.md").associateWith { folder.read(it) }
+    }
+
+    @Test
+    fun `a vault synced before sends everything to the new, empty repository it is connected to`() = runBlocking {
+        laptop.write("Home.md", "# Home")
+        git.connect(laptop.path, url, null)
+        val other = emptyRemote("other.git").toURI().toString()
+
+        val connected = git.connect(laptop.path, other, null)
+
+        assertEquals(
+            listOf<Any?>(Outcome.Success(Unit), 0, mapOf("Home.md" to "# Home", "Plan.md" to null)),
+            listOf<Any?>(connected, git.pendingChanges(laptop.path), imported(from = other))
+        )
+    }
+
+    @Test
+    fun `a repository emptied at its host gets everything again, also from a vault cloned with Git`() = runBlocking {
+        laptop.write("Home.md", "# Home")
+        git.connect(laptop.path, url, null)
+
+        // As `git clone` leaves it.
+        Git.open(laptop).use {
+            it.repository.updateRef("refs/remotes/origin/HEAD").link("refs/remotes/origin/main")
+        }
+
+        laptop.write("Plan.md", "# Plan")
+        val before = sync(laptop) to imported(from = url)
+        remote.deleteRecursively()
+        emptyRemote(remote.name)
+        val after = sync(laptop) to imported(from = url)
+
+        val everything = Outcome.Success(Unit) to mapOf("Home.md" to "# Home", "Plan.md" to "# Plan")
+        assertEquals(listOf<Any?>(everything, everything), listOf<Any?>(before, after))
+    }
+
+    @Test
+    fun `a new address that cannot be reached leaves the vault syncing with its own`() = runBlocking {
+        laptop.write("Home.md", "# Home")
+        git.connect(laptop.path, url, null)
+
+        val connected = git.connect(laptop.path, File(root, "missing.git").toURI().toString(), null)
+        laptop.write("Plan.md", "# Plan")
+        sync(laptop)
+
+        assertEquals(
+            listOf<Any?>(true, mapOf("Home.md" to "# Home", "Plan.md" to "# Plan")),
+            listOf<Any?>(connected is Outcome.Failure, imported(from = url))
         )
     }
 

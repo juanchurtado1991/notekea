@@ -40,17 +40,29 @@ class JGitRepository(
     ): Outcome<Unit, SyncError> = git(vaultPath, true) { git ->
         refuseUnfinished(git)
 
-        git.repository.config.apply {
-            setString(REMOTE, ORIGIN, URL, remoteUrl)
-            setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:${JGitBranches.REMOTE_REFS}*")
-            save()
+        val earlier = git.repository.config.getString(REMOTE, ORIGIN, URL)
+        pointTo(git, remoteUrl)
+        var isConnected = false
+
+        // One that could not be reached leaves the vault with the remote it syncs with.
+        try {
+            JGitCommit.all(git, FIRST_MESSAGE)
+            pullIn(git, token = token, isFirst = true)
+            pushIn(git, token)
+            isConnected = true
+        } finally {
+            if (!isConnected && earlier != null) pointTo(git, earlier)
         }
+    }
 
-        JGitCommit.all(git, FIRST_MESSAGE)
+    // What was fetched is known of the remote it came from: another one starts with nothing known.
+    private fun pointTo(git: Git, url: String) {
+        val config = git.repository.config
+        if (config.getString(REMOTE, ORIGIN, URL) != url) JGitBranches.forgetRemote(git)
 
-        pullIn(git, token = token, isFirst = true)
-
-        pushIn(git, token)
+        config.setString(REMOTE, ORIGIN, URL, url)
+        config.setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:${JGitBranches.REMOTE_REFS}*")
+        config.save()
     }
 
     override suspend fun commitAll(
@@ -212,6 +224,8 @@ class JGitRepository(
         git
             .fetch()
             .setRemote(ORIGIN)
+            // A branch the remote no longer has is not taken for one that holds our commits.
+            .setRemoveDeletedRefs(true)
             // A network that stopped answering ends the sync with an error, never a ring that turns for good.
             .setTimeout(NETWORK_SECONDS)
             .setCredentialsProvider(credentialsOf(token))
