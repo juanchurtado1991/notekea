@@ -39,23 +39,24 @@ class ProposalLinkTest {
     )
 
     private suspend fun endOf(
-        linkCheck: LinkCheck
-    ): AgentStep = checkWith(linkCheck = linkCheck).stepOf(
-        AgentProposal(
-            steps = listOf(
-                link("GPUs", "RAM"),
-                link("iPhone", "RAM"),
-                link("Especies", "Especies")
-            )
+        linkCheck: LinkCheck,
+        task: String = "linkea notas relacionadas",
+        links: List<PlannedStep> = listOf(
+            link("GPUs", "RAM"),
+            link("iPhone", "RAM"),
+            link("Especies", "Especies")
         ),
+        openNote: RelativePath? = null
+    ): AgentStep = checkWith(linkCheck = linkCheck).stepOf(
+        AgentProposal(steps = links),
         emptyList(),
-        TurnTask("linkea notas relacionadas"),
+        TurnTask(task),
         ProposalVault(
             VAULT,
             listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map {
                 entry(it)
             },
-            null
+            openNote
         ),
         {}
     )
@@ -78,6 +79,30 @@ class ProposalLinkTest {
                     it.notes.single().value to it.target?.value
                 },
                 end.leftOut
+            )
+        )
+    }
+
+    // "Link iPhone with RAM" was left out as unrelated in meaning, though the person names both notes.
+    @Test
+    fun `a link the person asks for by both names is made, one the model chose is still checked`() = runTest {
+        val iPhone = RelativePath("iPhone.md")
+
+        suspend fun isMade(task: String, link: PlannedStep, openNote: RelativePath? = null): Boolean = endOf(
+            linkCheck = { _, _, _ -> false },
+            task = task,
+            links = listOf(link),
+            openNote = openNote
+        ) is AgentStep.Proposed
+
+        assertEquals(
+            listOf(true, true, false, false, false),
+            listOf(
+                isMade("link iphone with \"RAM\"", link("iPhone", "RAM")),
+                isMade("link this note to RAM", link("iPhone", "RAM"), iPhone),
+                isMade("link iPhone to what is related", link("iPhone", "RAM")),
+                isMade("link iPhone to my program notes", link("iPhone", "RAM")),
+                isMade("link RAM to RAM", link("RAM", "RAM"))
             )
         )
     }
