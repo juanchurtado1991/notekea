@@ -4,11 +4,20 @@ import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.documents.data.DocumentFixtures
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.documents.domain.PageMark
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import org.apache.pdfbox.pdmodel.PDDocument
+import org.apache.pdfbox.pdmodel.PDPage
+import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.common.PDRectangle
+import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts
+import org.apache.pdfbox.util.Matrix
 import java.io.File
 import java.nio.file.Files
 import javax.imageio.ImageIO
+import kotlin.math.abs
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -92,6 +101,72 @@ class PdfBoxPagesTest {
         assertEquals(1, pages.openCount)
     }
 
+    @Test
+    fun `a sentence is marked where it is drawn, on a cropped page and on a turned one, whichever way it reads`() =
+        runBlocking {
+            val turns = listOf(0, 90, 180, 270)
+            val places = turns.flatMap { page -> turns.map { page to it } }
+            val file = File(vault, path.value)
+
+            PDDocument().use { document ->
+                places.forEach { (turn, direction) -> document.addPage(croppedPage(document, turn, direction)) }
+                document.save(file)
+            }
+
+            val far = places.indices.filter { page ->
+                val mark = pages.marks(vault.path, path, page, DocumentFixtures.SENTENCE).single()
+                val drawn = drawnOn(page)
+
+                val differences = listOf(
+                    mark.left - drawn.left,
+                    mark.top - drawn.top,
+                    mark.left + mark.width - drawn.left - drawn.width,
+                    mark.top + mark.height - drawn.top - drawn.height
+                )
+
+                differences.any { abs(it) > NEAR }
+            }
+
+            assertEquals(emptyList(), far.map { places[it] })
+        }
+
+    // A page whose crop box is a part of it, away from its corner, turned [turn], its sentence written at [direction].
+    private fun croppedPage(document: PDDocument, turn: Int, direction: Int): PDPage {
+        val page = PDPage(PDRectangle(700f, 900f))
+        page.cropBox = PDRectangle(100f, 200f, 400f, 600f)
+        page.rotation = turn
+
+        PDPageContentStream(document, page).use { content ->
+            content.beginText()
+            content.setFont(PDType1Font(Standard14Fonts.FontName.HELVETICA), 8f)
+            content.setTextMatrix(Matrix.getRotateInstance(Math.toRadians(direction.toDouble()), 310f, 470f))
+            content.showText(DocumentFixtures.SENTENCE)
+            content.endText()
+        }
+
+        return page
+    }
+
+    // Where the page's ink is, as a mark says it.
+    private suspend fun drawnOn(page: Int): PageMark {
+        val png = (pages.render(vault.path, path, page, 1f) as Outcome.Success).value
+        val image = ImageIO.read(png.inputStream())
+
+        val ink = (0 until image.width).flatMap { x ->
+            (0 until image.height).filter { y -> image.getRGB(x, y) and 0xFF < DARK }.map { x to it }
+        }
+
+        val left = ink.minOf { it.first }
+        val top = ink.minOf { it.second }
+
+        return PageMark(
+            left / image.width.toFloat(),
+            top / image.height.toFloat(),
+            (ink.maxOf { it.first } + 1 - left) / image.width.toFloat(),
+            (ink.maxOf { it.second } + 1 - top) / image.height.toFloat()
+        )
+    }
+
     // Whether the PDF is open once the release, done in the background, has run.
     private suspend fun settledOpen(): Boolean {
         delay(SETTLE_MILLIS)
@@ -101,5 +176,9 @@ class PdfBoxPagesTest {
     private companion object {
         const val SETTLE_MILLIS = 300L
         const val CHANGED_MILLIS = 2_000L
+        const val DARK = 128
+
+        // A letter's height is measured without its tail and with some air: a few points of a page of hundreds.
+        const val NEAR = 0.02f
     }
 }
