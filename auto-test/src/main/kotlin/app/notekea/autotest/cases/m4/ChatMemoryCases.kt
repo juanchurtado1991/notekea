@@ -7,14 +7,15 @@ import com.testbuddy.SuiteBuilder
 private const val AGENT_EVAL = "Agent Eval"
 
 /**
- * The chat's memory and the web with the one loop: a choice remembered and forgotten, what may be remembered, and a
- * search of the web. By hand: they need a chat model (Compact).
+ * The chat's memory and the web with the one loop: a choice remembered and forgotten, what may be remembered, a
+ * search of the web, and what goes on from a choice. By hand: they need a chat model (Compact).
  */
 internal fun SuiteBuilder.chatMemoryCases() {
     remembered()
     forgotten()
     guarded()
     searched()
+    chosen()
 }
 
 private fun SuiteBuilder.remembered() {
@@ -92,6 +93,29 @@ private fun SuiteBuilder.searched() {
                 "buscado. " +
                 "Una tarjeta lista las fuentes, las de confianza marcadas y las nuevas con Remember ▾. " +
                 "La respuesta sale de la página marcada, con su enlace."
+        )
+    }
+}
+
+private fun SuiteBuilder.chosen() {
+    manual("4.7-14", ManualReason.COSTLY) {
+        prepare(AGENT_EVAL)
+        title("El chat pregunta a cuál te refieres y sigue con lo que eliges")
+
+        steps(
+            "1. Con el modelo Mediano, abre la bóveda Agent Eval y el chat, sin nada recordado sobre Laura.\n2. " +
+                "Pregunta: what is Laura's phone?\n3. Cierra Notekea sin elegir, ábrelo otra vez y abre el chat " +
+                "(Mod+L).\n4. Haz clic en People/Laura Méndez.\n5. Pregunta: and her email?\n6. Limpia el chat, " +
+                "pregunta otra vez: what is Laura's phone? y, sin elegir, escribe: how many notes do I have?\n7. " +
+                "Crea la nota Visits con las líneas \"- 2027-01-12 Berta\" y \"- 2027-01-19 Samuel\", cierra su " +
+                "pestaña y pide: move the visit in Visits to 2027-01-26\n8. Haz clic en la línea de Samuel."
+        )
+
+        expected(
+            "La pregunta ofrece las dos Lauras, en el idioma de lo que pediste, y sus botones siguen ahí al " +
+                "reabrir. Las dos respuestas son de Laura Méndez, la segunda sin preguntar. Lo que escribes en vez " +
+                "de elegir se responde solo, sin nada de Laura. La pregunta de la visita ofrece las dos líneas, y " +
+                "la tarjeta cambia solo la de Samuel."
         )
     }
 }
