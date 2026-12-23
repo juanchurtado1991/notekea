@@ -84,23 +84,18 @@ internal object WebChecks {
     /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */
     fun pagesOf(state: TurnState): List<String> = (WebAsked.pagesOf(state.task) + state.turn.web.readable).distinct()
 
-    // The router said the request asks for the web, and it writes no page to read instead.
-    fun neverSearched(state: TurnState): String? {
-        val canSearch = state.tools.tools.any { it.name == WebSearchTool.NAME }
-        val isPageless = WebAsked.pagesOf(state.task).isEmpty()
-
-        val isAsked =
-            state.isWeb &&
-                canSearch &&
-                isPageless
-
-        if (!isAsked) return null
-
+    /**
+     * Whether the web is asked for and still to search: the request writes no page to read instead, nothing was
+     * searched or read, and no search was refused.
+     */
+    fun isSearchDue(state: TurnState): Boolean {
+        val canSearch = state.tools[WebSearchTool.NAME] != null && Move.SEARCH_WEB !in state.banned
         val isSearched = state.hasMade(WebSearchTool.NAME) || state.hasMade(FetchTool.NAME)
-        if (isSearched) return null
 
-        return "(Not done: the task asks to look it up on the web and nothing was searched. Call " +
-            "${WebSearchTool.NAME} first; write only what the pages say, each with its number.)"
+        return state.isWeb &&
+            canSearch &&
+            !isSearched &&
+            WebAsked.pagesOf(state.task).isEmpty()
     }
 
     // "Make detailed notes of <address>" was written by write_note from the vault's statistics notes, or became an

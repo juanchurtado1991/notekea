@@ -38,9 +38,6 @@ internal object ChatRules {
     )
 
     private val proposals = listOf(
-        told("an empty proposal", PROPOSES, YIELDS, Move.CHANGE) { _, state ->
-            NeedlessEnd.emptyOf(state)
-        },
         told("a waiting change lost", PROPOSES, YIELDS, Move.CHANGE) { _, state ->
             WaitingChanges.heldOf(state)
         }
@@ -59,10 +56,6 @@ internal object ChatRules {
         told("a page written from notes", CHANGES, STANDS, null) { call, state ->
             WebChecks.pageWritten(call, state)
         },
-        told("a web never searched", Move.ENDS, YIELDS, Move.SEARCH_WEB) { _, state ->
-            WebChecks.neverSearched(state)
-        },
-        // After the web's: what a note is written from is looked up first.
         told("a change only answered", ANSWERS, YIELDS, Move.CHANGE) { _, state ->
             NeedlessEnd.answeredOf(state)
         }
