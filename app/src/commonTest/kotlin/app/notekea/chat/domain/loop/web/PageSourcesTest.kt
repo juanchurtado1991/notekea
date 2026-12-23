@@ -117,7 +117,7 @@ class PageSourcesTest {
         // Once the note is written, the card keeps the page by its address, not its text.
         assertEquals(
             listOf(
-                listOf("# Dulce de leche\n\n$TEXT [example.org]($PAGE)\n"),
+                listOf("# Dulce de leche\n\n$TEXT\n\n## Fuentes\n- [$TEXT]($PAGE)\n"),
                 1,
                 listOf(ReadPage(PAGE, ""))
             ),
@@ -246,11 +246,10 @@ class PageSourcesTest {
             )
         }
 
-    // The writer as a model writes from its sources: the first source's text, then how its heading cites it.
+    // The writer as a model writes from its one source: its text.
     private fun writtenFrom(prompt: String): String = prompt
         .substringAfter(delimiter = "### ")
-        .lines()
-        .let { "${it[1]} ${it[0]}" }
+        .lines()[1]
 
     private companion object {
         const val WRITER = "You write the body of a Markdown note"

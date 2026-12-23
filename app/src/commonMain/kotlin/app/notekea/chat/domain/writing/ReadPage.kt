@@ -14,6 +14,9 @@ data class ReadPage(
     /** The site it is on, as a note names it: "ecojardinmagico.com" of https://www.ecojardinmagico.com/17-plantas. */
     val host: String get() = WebHost.of(address)
 
+    /** The page as a text cites it. */
+    val link: String get() = "[$host]($address)"
+
     /** The page by its address alone: once a note is written from it, its text is not kept with the card. */
     fun named(): ReadPage = copy(text = "")
 

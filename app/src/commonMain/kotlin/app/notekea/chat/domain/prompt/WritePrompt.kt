@@ -42,9 +42,12 @@ object WritePrompt {
             "the notes do not say, leave out.%g Write what the request asks for and little else: a " +
             "table asked for is the note, with at most two sentences before it. Write about %d words, with short " +
             "headings and lists where they help, " +
-            "in your own words (do not paste whole paragraphs). After each point, name the note or page it comes " +
-            "from as its heading links it, like [[Note name]] or [site](https://…). Do not write a title. " +
+            "in your own words (do not paste whole paragraphs).%c Do not write a title. " +
             "$FORMATTING"
+
+    // Of one source the code writes where it is from, so nothing is asked.
+    private const val CITED =
+        " After each point, write the number of the note or page it comes from, like [2] or [1][3]."
 
     private const val FROM_REQUEST =
         "You write the body of a Markdown note for a notes app, in the language of the request: useful, concrete " +
@@ -88,26 +91,35 @@ object WritePrompt {
         .coerceAtLeast(minimumValue = LEAST_WORDS)
         .coerceAtMost(words)
 
-    /** A body written from [sources], each as the note cites it, with its text or digest. */
+    /** A body written from [sources], each by its name with its text or digest, numbered when they are several. */
     fun fromNotes(
         request: TurnTask,
         what: String,
         sources: List<Pair<String, String>>,
         words: Int = wordsFor(sources.size),
         isGeneral: Boolean = false
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            ChatRole.SYSTEM,
-            FROM_NOTES
-                .replace("%d", words.toString())
-                .replace("%g", generalOf(request, isGeneral))
-        ),
-        ChatMessage(
-            ChatRole.USER,
-            "Request: ${request.text}\nWhat to write: $what\n\nNotes:\n" +
-                sources.joinToString("\n\n") { (cited, text) -> "### $cited\n$text" }
+    ): List<ChatMessage> {
+        val isNumbered = sources.size > 1
+
+        val given = sources.mapIndexed { index, (name, text) ->
+            val heading = if (isNumbered) "[${index + 1}] $name" else name
+            "### $heading\n$text"
+        }
+
+        return listOf(
+            ChatMessage(
+                ChatRole.SYSTEM,
+                FROM_NOTES
+                    .replace("%d", words.toString())
+                    .replace("%g", generalOf(request, isGeneral))
+                    .replace("%c", if (isNumbered) CITED else "")
+            ),
+            ChatMessage(
+                ChatRole.USER,
+                "Request: ${request.text}\nWhat to write: $what\n\nNotes:\n${given.joinToString("\n\n")}"
+            )
         )
-    )
+    }
 
     // What the writer is told of what the notes lack: nothing when it writes from pages.
     private fun generalOf(request: TurnTask, isGeneral: Boolean): String = when {

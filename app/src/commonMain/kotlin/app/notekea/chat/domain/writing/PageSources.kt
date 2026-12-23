@@ -6,8 +6,7 @@ import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.WebAddress
 
 /**
- * A note written from web pages lists, by code, the pages it does not link, as the model names them as bare sites or
- * leaves one out.
+ * A note written from web pages lists, by code, the pages it does not link.
  */
 internal object PageSources {
     /**
@@ -15,7 +14,7 @@ internal object PageSources {
      * sources heading the text ends with, if it has one, else under a new one.
      */
     fun listed(text: String, pages: List<ReadPage>, request: String): String {
-        val linked = PageLinks.ADDRESS
+        val linked = ADDRESS
             .findAll(input = text)
             .map { it.value }
             .toSet()
@@ -58,7 +57,7 @@ internal object PageSources {
                 ?.ifEmpty { null }
 
             val isSite = item != null && SITE.containsMatchIn(item)
-            item != null && (PageLinks.ADDRESS.containsMatchIn(item) || isSite)
+            item != null && (ADDRESS.containsMatchIn(item) || isSite)
         }
     }
 
@@ -76,6 +75,9 @@ internal object PageSources {
 
         return title.ifBlank { page.host }
     }
+
+    // A web address, without the brackets, quotes or marks around it (`code`, **bold**, a table's |) or the stop.
+    private val ADDRESS = Regex("https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
 
     // A site's name as an address writes it: "rome2rio.com", "www.cp.pt".
     private val SITE = Regex(
