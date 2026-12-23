@@ -13,4 +13,10 @@ interface ReplyLines {
 
     /** Over the notes or entries a request's words fit alike, for the person to choose one. */
     suspend fun whichOne(language: ReplyLanguage?): String
+
+    /** Before a search for where to buy, when nothing says where the person lives. */
+    suspend fun whichCountry(language: ReplyLanguage?): String
+
+    /** The answer to [whichCountry] that searches with none. */
+    suspend fun anywhere(language: ReplyLanguage?): String
 }
