@@ -31,19 +31,6 @@ internal object ChangeMisuse {
         }
     }
 
-    /**
-     * write_note for an answer the person asks to keep ([TurnTask.kept]), which is not written again from the notes;
-     * a file or page given may be written from.
-     */
-    fun givenRewritten(task: TurnTask, step: PlannedStep): Refusal? {
-        if (task.kept == null) return null
-
-        return Refusal(
-            "The task gives the note's text, the answer to keep: call create_note with the note's title, and " +
-                "the app keeps that text as written. write_note writes from notes, never the text the task gives."
-        )
-    }
-
     /** create_folder with a name the task does not write: the person names it, not the model. */
     fun folderUnnamed(task: TurnTask, step: PlannedStep): Refusal? {
         val name = step[ActionField.FOLDER] ?: return null
