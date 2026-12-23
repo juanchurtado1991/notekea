@@ -53,6 +53,25 @@ class CodeKeptTest {
     }
 
     @Test
+    fun `an embed of a file that is not in the vault goes, and its caption stays without its size`() = runTest {
+        engine.reply = { "# Bread\n\nLike ![[dough.png|this dough|300]] here." }
+
+        val written = compose(
+            ActionStep(ActionKind.CREATE_NOTE, title = "Bread", text = "how to knead bread"),
+            TurnTask("write a note on how to knead bread"),
+            VAULT,
+            emptyList()
+        )
+
+        val text = (written as Outcome.Success)
+            .value.content
+            .single()
+            .text
+
+        assertEquals(true, "Like this dough here." in text, text)
+    }
+
+    @Test
     fun `a site and an address in a block of code are left as they are`() {
         val pages = listOf(ReadPage("https://www.example.org/api/v1/users", "Users"))
         val code = "```\nexample.org\nhttps://www.example.org/api/v1/user\n```"

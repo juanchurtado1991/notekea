@@ -226,6 +226,22 @@ class MarkdownPatternsTest {
     }
 
     @Test
+    fun `an embed reads as its caption, or its file without one, never as its size`() {
+        val lines = listOf(
+            "![[a.png|The dough|300]]",
+            "![[a.png|300]]",
+            "| ![[a.png\\|300]] |",
+            "![The dough|300x200](a.png)",
+            "[[a|The dough|300]]"
+        )
+
+        assertEquals(
+            listOf("The dough", "a.png", "| a.png |", "The dough", "The dough|300"),
+            lines.map { MarkdownPatterns.withLinksShown(it) }
+        )
+    }
+
+    @Test
     fun `a picture written whole in its address, a long text and a long address are read`() {
         val long = "a.b".repeat(100_000)
 

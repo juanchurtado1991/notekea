@@ -69,25 +69,14 @@ class MarkdownLineStripper {
         )
     }
 
-    /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; embeds the same. */
+    /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; an embed its caption. */
     private fun removeLinkSyntax(line: String, removed: BooleanArray, code: BooleanArray) {
         MarkdownPatterns.WIKI_LINK
             .findAll(input = line)
             .filter {
                 !code[it.range.first]
             }.forEach { match ->
-                val alias = match.groups[ALIAS_GROUP]
-                val textStart = alias?.range?.first ?: match.groups[TARGET_GROUP]!!.range.first
-
-                remove(
-                    removed,
-                    match.range.first until textStart
-                )
-
-                remove(
-                    removed,
-                    match.range.last - 1..match.range.last
-                )
+                keepOnly(MarkdownPatterns.wikiTextIn(match), match, removed)
             }
 
         MarkdownPatterns.MARKDOWN_LINK
@@ -95,18 +84,13 @@ class MarkdownLineStripper {
             .filter {
                 !code[it.range.first]
             }.forEach { match ->
-                val text = match.groups[TEXT_GROUP]!!.range
-
-                remove(
-                    removed,
-                    match.range.first until text.first
-                )
-
-                remove(
-                    removed,
-                    text.last + 1..match.range.last
-                )
+                keepOnly(MarkdownPatterns.markdownTextIn(match), match, removed)
             }
+    }
+
+    private fun keepOnly(text: IntRange, link: MatchResult, removed: BooleanArray) {
+        remove(removed, link.range.first until text.first)
+        remove(removed, text.last + 1..link.range.last)
     }
 
     private fun remove(removed: BooleanArray, range: IntRange) {
@@ -141,10 +125,6 @@ class MarkdownLineStripper {
     }
 
     companion object {
-        private const val ALIAS_GROUP = MarkdownPatterns.LABEL_GROUP
-        private const val TARGET_GROUP = MarkdownPatterns.TARGET_GROUP
-        private const val TEXT_GROUP = MarkdownPatterns.TEXT_GROUP
-
         // To its end, or the line's: a passage can be cut inside one.
         private val COMMENT = Regex("\\s*<!--.*?(?:-->|$)")
     }
