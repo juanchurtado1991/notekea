@@ -36,7 +36,8 @@ internal class TurnStart(
     private val frames: FrameSource,
     private val stepMemory: StepMemory?,
     private val sourceSites: SourceSites?,
-    private val vaultSettings: VaultSettingsReader?
+    private val vaultSettings: VaultSettingsReader?,
+    private val scopedFrames: FrameSource = frames
 ) {
     suspend fun FlowCollector<AgentStep>.started(
         task: TurnTask,
@@ -56,7 +57,7 @@ internal class TurnStart(
         // Asked of a note or a folder, the task means only notes there.
         val looked = TurnSetup.lookedOf(own, scope)
 
-        val source = if (scope == null) frames else frames.scoped()
+        val source = if (scope == null) frames else scopedFrames
 
         val frame = TurnSetup
             .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, source, openNote)
