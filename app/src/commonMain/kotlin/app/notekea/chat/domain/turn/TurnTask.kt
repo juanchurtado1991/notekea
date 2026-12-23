@@ -74,7 +74,7 @@ data class TurnTask(
         part is TaskPart.Answered && part.options.toSet() == options.toSet()
     }
 
-    /** The task with each line that answered it as the changes [done] since left it, which goes on being the choice. */
+    /** The task with each line that answered it as the changes [done] since left it: it goes on being the choice. */
     fun changedBy(done: List<ActionStep>): TurnTask = copy(
         after = after.map { part ->
             if (part is TaskPart.Answered) part.copy(answer = done.fold(part.answer, ::lineAfter)) else part

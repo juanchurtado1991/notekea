@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 /** The entries a change to one line of a note could be about, told by the words the task says it by. */
 class FrameEntriesTest {
-    private fun fits(said: String, note: FrameCandidates.Candidate) = FrameEntries.meantOf(said, note, null)
+    private fun fits(said: String, note: FrameCandidates.Candidate) = FrameEntries.meantOf(said, note, TODAY)
 
     @Test
     fun `an entry that writes every word of the thing is it, several stay open, and none leaves them all open`() {
@@ -88,8 +88,38 @@ class FrameEntriesTest {
             listOf(
                 fits("the december session", sessions),
                 fits("la session de enero", sessions),
-                fits("the session", sessions)
+                fits("the friday session", sessions)
             )
+        )
+    }
+
+    // The log writes no word of the visit but its date.
+    @Test
+    fun `a day in the words for the thing tells apart too, and none leaves them open`() {
+        val log = candidate("Clinic/Log.md", listOf("- 2026-11-27 Berta", "- 2026-12-01 Samuel", "- 2026-12-04 Ana"))
+
+        assertEquals(
+            listOf(log.entries.take(1), log.entries.drop(2), log.entries - log.entries[1], log.entries),
+            listOf(
+                fits("yesterday's visit", log),
+                fits("next friday's visit", log),
+                fits("la visita del viernes", log),
+                fits("the visit", log)
+            )
+        )
+    }
+
+    // Read as the day a week on, "next week" was the visit of that day alone.
+    @Test
+    fun `a week or a month named by itself is any of its days`() {
+        val log = candidate(
+            "Clinic/Log.md",
+            listOf("- 2026-11-30 Berta", "- 2026-12-05 Samuel", "- 2026-12-28 Ana", "- 2027-01-04 Leo")
+        )
+
+        assertEquals(
+            listOf(log.entries.take(2), log.entries.subList(1, 3)),
+            listOf(fits("next week's visit", log), fits("la visita del mes que viene", log))
         )
     }
 
@@ -107,7 +137,11 @@ class FrameEntriesTest {
 
         assertEquals(
             sessions.entries.subList(16, 28),
-            FrameEntries.meantOf("the session", sessions, "2026-11-28")
+            FrameEntries.meantOf("the session", sessions, TODAY)
         )
+    }
+
+    private companion object {
+        const val TODAY = "2026-11-28"
     }
 }

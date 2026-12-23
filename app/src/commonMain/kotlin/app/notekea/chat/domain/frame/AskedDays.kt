@@ -1,0 +1,21 @@
+package app.notekea.chat.domain.frame
+
+import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.core.domain.time.CalendarDate
+
+/**
+ * The days the words [said] for a thing tell it by, asked on [today] (`2026-12-22`): "yesterday's meeting", "the
+ * december session". Never those the rest of the request names: "the meeting", moved to Friday, is told by none.
+ */
+internal class AskedDays(said: String, today: String?) {
+    private val spans = DatePhrases.spansOf(said, today?.let { CalendarDate.ofIso(it) })
+
+    // A month alone is any year's: "the december session" of a log that spans two.
+    private val months = if (spans.isEmpty()) DatePhrases.monthsOf(said) else emptySet()
+
+    /** Whether [text] writes a date of the day, the month or the period the thing is told by. */
+    fun isWrittenIn(text: String): Boolean = CalendarDate.ISO_DAY_ALONE
+        .findAll(input = text)
+        .mapNotNull { CalendarDate.ofIso(it.value) }
+        .any { day -> day.month in months || spans.any { day in it } }
+}
