@@ -118,6 +118,17 @@ class ProposalLeftOutTest {
     }
 
     @Test
+    fun `a line to remember is still proposed when a change before it is left out`() = runTest {
+        val line = PlannedStep(ActionKind.REMEMBER, mapOf(ActionField.TEXT to "I like tea"))
+        val proposed = endOf(AgentProposal(clipsOf(REPOSITORY).steps + line)) as AgentStep.Proposed
+
+        assertEquals(
+            listOf<Any?>(listOf(ActionKind.REMEMBER), notArticle),
+            listOf(proposed.steps.map { it.kind }, proposed.leftOut)
+        )
+    }
+
+    @Test
     fun `nothing that can be kept stops the turn with why`() = runTest {
         assertEquals(
             AgentStep.Stopped(notArticle),

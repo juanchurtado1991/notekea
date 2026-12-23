@@ -14,6 +14,9 @@ internal object OrphanSteps {
         notes: Collection<NoteEntry>,
         composed: List<ActionStep>
     ): Boolean {
+        // The memory is no note of the turn's, and is made when missing.
+        if (step.kind.isMemory) return false
+
         // A chart is among no notes: whether the vault holds it is not known here.
         return step.needed.filterNot { it.isChart }.any { path ->
             val isMade = PlanPaths.originOf(path, composed).maker != null
