@@ -42,24 +42,25 @@ internal object NeedlessEnd {
      * An answer to a request that asks for a change or a note, with none made: "I have added these ideas to your note".
      * Told once, as it may say why it cannot be done.
      */
-    fun answeredOf(state: TurnState): String? {
-        if (!hasNoChange(state)) return null
-
-        // Of a message that goes on with one before ("gracias!!"), the change may be that one's.
-        val isChange =
-            state.kind in CHANGING &&
-                canChange(state) &&
-                !state.reading?.changes.isNullOrEmpty() &&
-                state.task.earlier == null
-
-        val isNote = state.tools[ChangeTools.clip.name] != null && state.writes?.isInNote == true
-
-        return when {
-            isChange -> ONLY_ANSWERED
-            isNote -> NOTE_ONLY_ANSWERED
-            else -> null
-        }
+    fun answeredOf(state: TurnState): String? = when {
+        !hasNoChange(state) -> null
+        isChangeAsked(state) -> ONLY_ANSWERED
+        isNoteAsked(state) -> NOTE_ONLY_ANSWERED
+        else -> null
     }
+
+    /** Whether the request asks for a change or a note and the turn has added none. */
+    fun isUnmade(state: TurnState): Boolean = hasNoChange(state) && (isChangeAsked(state) || isNoteAsked(state))
+
+    // Of a message that goes on with one before ("gracias!!"), the change may be that one's.
+    private fun isChangeAsked(state: TurnState): Boolean =
+        state.kind in CHANGING &&
+            canChange(state) &&
+            !state.reading?.changes.isNullOrEmpty() &&
+            state.task.earlier == null
+
+    private fun isNoteAsked(state: TurnState): Boolean =
+        state.tools[ChangeTools.clip.name] != null && state.writes?.isInNote == true
 
     private fun canChange(state: TurnState): Boolean = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
 
