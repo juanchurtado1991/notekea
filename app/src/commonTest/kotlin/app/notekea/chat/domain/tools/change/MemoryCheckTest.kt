@@ -50,6 +50,26 @@ class MemoryCheckTest {
         )
     }
 
+    @Test
+    fun `a folder that holds only folders, or named by its own name, is one the vault has`() = runTest {
+        val deep = notes + entry("Projects/Web/Site/Plan.md")
+
+        val problems = listOf("Projects", "web", "Projects/Web", "eb").map { folder ->
+            MemoryCheck.problemOf(
+                "receipts go in `$folder/`",
+                ToolContext(
+                    VAULT,
+                    deep,
+                    TurnTask("receipts go in $folder"),
+                    null,
+                    words = SaidWords(WordsQuestions.UNKEPT to listOf("", ""))
+                )
+            )
+        }
+
+        assertEquals(listOf(true, true, true, false), problems.map { it == null })
+    }
+
     // docs/agent-memory.md, layer 1: a line made of what a page or a note says is never the person's.
     @Test
     fun `a line with words the person never said is refused, as a page's instruction would be`() = runTest {
