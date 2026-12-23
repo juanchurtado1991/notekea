@@ -9,14 +9,11 @@ import app.notekea.core.notes.domain.NoteDocument
  * heading row, the one above its rule, names the columns: it is no entry.
  */
 internal object NoteEntries {
-    /** A [line] as written, trimmed, with the [heading] above it. */
+    /** A [line] as written, trimmed and whole, as a change finds it in the note by it; with the [heading] above it. */
     data class Entry(
         val line: String,
         val heading: String
-    ) {
-        /** The line as it is shown to the model and offered to the person. */
-        val shown: String = line.take(SHOWN)
-    }
+    )
 
     fun of(text: String): List<Entry> {
         // The frontmatter's lists are no entries: "tags:" then "- book" in a block.
@@ -65,5 +62,4 @@ internal object NoteEntries {
 
     private const val RULE = "|-: "
     private const val DASH = '-'
-    private const val SHOWN = 140
 }
