@@ -230,8 +230,8 @@ public class CaseScope internal constructor(
 
         fun isMade() = ui.onAllNodes(target).fetchSemanticsNodes().isNotEmpty()
 
-        // The list may still be loading what it holds. Looked for once more after the lists, as going through a long one
-        // can take a slow machine all the time there is, and what loaded meanwhile was missed.
+        // The list may still be loading what it holds. Looked for again after the lists: going through a long one can
+        // take a slow machine all the time there is, and what loaded meanwhile was missed.
         waitFor("expected a list holding \"$text\", none had it") {
             isMade() || scrollLists(target) || isMade()
         }
