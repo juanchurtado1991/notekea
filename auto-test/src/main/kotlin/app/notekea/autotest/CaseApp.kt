@@ -197,7 +197,7 @@ class CaseApp(
         single<TextClipboard> { clipboard }
         single<PageFetcher> { StandInDocsSite(real = get<KtorPageFetcher>()) }
 
-        single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }
+        single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get(), locks = get()) }
 
         // The index's embedder (2.3): the bundled model in Notekea QA, a stand-in where it is not there (CI).
         if (!hasBundledModel()) {
