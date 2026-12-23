@@ -4,7 +4,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Rewrites every note's links to `from` after it was renamed to [to], resolving against `notesBefore` and
- * `attachmentsBefore`. Null when no note links to it. `placeNow` is where a note is when it was renamed again since.
+ * `attachmentsBefore`. Null when no note links to it. `placeNow` is where a note is when it was renamed again since;
+ * the notes `settled`, by their path before the rename, are left as they are.
  */
 class UpdateLinksAfterRenameUseCase(
     private val planLinkUpdates: PlanLinkUpdatesUseCase,
@@ -16,6 +17,7 @@ class UpdateLinksAfterRenameUseCase(
         attachmentsBefore: Set<RelativePath>,
         from: RelativePath,
         to: RelativePath,
+        settled: Set<RelativePath> = emptySet(),
         placeNow: (RelativePath) -> RelativePath = { it }
     ): LinkUpdateResult? {
         val rewrites = planLinkUpdates(
@@ -24,6 +26,7 @@ class UpdateLinksAfterRenameUseCase(
             attachmentsBefore,
             from,
             to,
+            settled,
             placeNow
         )
 

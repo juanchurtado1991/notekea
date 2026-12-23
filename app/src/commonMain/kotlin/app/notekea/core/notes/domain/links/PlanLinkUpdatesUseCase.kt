@@ -7,7 +7,7 @@ import app.notekea.core.notes.domain.nameKeyOf
 /**
  * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
  * moved note's own links included. A rewritten link keeps its style where it still resolves. Each note is read and
- * rewritten at its `placeNow`, when it was moved again since.
+ * rewritten at its `placeNow`, when it was moved again since; those `settled`, by their path before the move, are left.
  */
 class PlanLinkUpdatesUseCase(
     private val noteContentStore: NoteContentStore,
@@ -19,6 +19,7 @@ class PlanLinkUpdatesUseCase(
         attachmentsBefore: Set<RelativePath>,
         from: RelativePath,
         to: RelativePath,
+        settled: Set<RelativePath> = emptySet(),
         placeNow: (RelativePath) -> RelativePath = { it }
     ): List<NoteRewrite> {
         // Every attachment of the vault is known, not only the renamed one: a folder of pictures follows its rename,
@@ -34,7 +35,7 @@ class PlanLinkUpdatesUseCase(
             attachmentsBefore.isNotEmpty()
         )
 
-        return notesBefore.mapNotNull { oldSource ->
+        return (notesBefore - settled).mapNotNull { oldSource ->
             val source = oldSource.rebased(from, to)
 
             val place = placeNow(source)
