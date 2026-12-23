@@ -2,6 +2,7 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.tree.domain.FakeTrash
@@ -55,7 +56,8 @@ class SystemFirstTrashTest {
         },
         FakeFileSystem(),
         vaultTrash,
-        FakeAppDispatchers(testDispatcher)
+        FakeAppDispatchers(testDispatcher),
+        NoteLocks()
     )
 
     companion object {

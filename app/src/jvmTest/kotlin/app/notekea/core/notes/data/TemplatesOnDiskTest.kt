@@ -23,18 +23,21 @@ import kotlin.time.Instant
  * folder made with its example, and a note filled from a template by the real adapters, in a real time zone.
  */
 class TemplatesOnDiskTest : VaultOnDiskTestBase() {
+    private val locks = NoteLocks()
     private val settings = ObsidianVaultSettingsReader(
         FileSystem.SYSTEM,
         dispatchers
     )
     private val operations = OkioNoteFileOperations(
         FileSystem.SYSTEM,
-        dispatchers
+        dispatchers,
+        locks
     )
     private val store = OkioNoteContentStore(
         FileSystem.SYSTEM,
         dispatchers,
-        NioNoteFileAttributes()
+        NioNoteFileAttributes(),
+        locks
     )
 
     @Test

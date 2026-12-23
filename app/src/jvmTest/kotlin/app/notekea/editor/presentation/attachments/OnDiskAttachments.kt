@@ -2,6 +2,7 @@ package app.notekea.editor.presentation.attachments
 
 import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioAttachmentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
@@ -30,7 +31,7 @@ fun onDiskAttachments(
         AttachFileUseCase(
             store,
             settings,
-            OkioNoteFileOperations(FileSystem.SYSTEM, dispatchers),
+            OkioNoteFileOperations(FileSystem.SYSTEM, dispatchers, NoteLocks()),
             JvmLocalCalendar(),
             Clock.System
         ),
