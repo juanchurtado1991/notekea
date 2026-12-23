@@ -5,9 +5,11 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
 import app.notekea.core.domain.markdown.MarkdownBlocks
+import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextEdit
 import app.notekea.core.notes.domain.YouTubeLinks
+import app.notekea.core.notes.domain.isInTable
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.FilesShownHere
@@ -256,7 +258,7 @@ internal class EditorFiles(
                 val attached = attachments.attach(
                     note,
                     source,
-                    embed.width
+                    embed
                 )
             ) {
                 is Outcome.Failure -> {
@@ -266,11 +268,12 @@ internal class EditorFiles(
                 is Outcome.Success -> {
                     if (host.state.value.isOpen(note)) {
                         val now = textEdits.current(place).selection
+                        val isInCell = isInTable(host.buffer.text.toString(), now.min)
 
                         textEdits.replaceIfStill(
                             now.min until now.max,
                             written,
-                            attached.value
+                            if (isInCell) MarkdownSyntax.inCell(attached.value) else attached.value
                         )
                     }
                 }

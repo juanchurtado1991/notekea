@@ -1,5 +1,6 @@
 package app.notekea.editor.domain
 
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.RelativePath
@@ -7,7 +8,7 @@ import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
  * How Notekea writes a file embed, as Obsidian does by default: `![[name.png]]` when exactly one non-note file in
- * [files] has that name, else its path; a width is kept as `|300`.
+ * [files] has that name, else `![[folder/name.png]]`; a caption and a width follow it, `|The dough|300`.
  */
 class EmbedText(files: Collection<RelativePath>) {
     private val resolver = LinkResolver(emptyList(), files)
@@ -16,13 +17,21 @@ class EmbedText(files: Collection<RelativePath>) {
     fun of(
         path: RelativePath,
         source: RelativePath,
-        width: Int? = null
-    ): String = wikiEmbed(resolver.wikiTarget(path, source), width)
+        width: Int? = null,
+        caption: String? = null
+    ): String = MarkdownPatterns.WIKI_EMBED_OPEN + resolver.wikiTarget(path, source) + captionOption(caption) +
+        widthOption(width) + MarkdownSyntax.WIKI_LINK_CLOSE
+
+    // What would end the embed or its caption early is left out of it.
+    private fun captionOption(caption: String?): String = caption
+        ?.replace(BRACKETS, StringPatterns.SPACE)
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?.let { MarkdownSyntax.LINK_LABEL_SEPARATOR + it }
+        .orEmpty()
 
     companion object {
-        /** `![[target]]`, or `![[target|width]]` with a [width]. */
-        fun wikiEmbed(target: String, width: Int?): String =
-            MarkdownPatterns.WIKI_EMBED_OPEN + target + widthOption(width) + MarkdownSyntax.WIKI_LINK_CLOSE
+        private val BRACKETS = Regex("[\\[\\]|]")
 
         /** `|300`; empty for the image's own width. */
         fun widthOption(width: Int?): String = width?.let { MarkdownSyntax.LINK_LABEL_SEPARATOR + it }.orEmpty()

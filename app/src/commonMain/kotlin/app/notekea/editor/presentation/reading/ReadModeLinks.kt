@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.reading
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+import app.notekea.core.domain.markdown.EmbedOption
 import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -164,18 +165,12 @@ class ReadModeLinks {
     }
 
     /**
-     * A file embedded in a paragraph or table cell: an image becomes a Markdown image (`photo.png|80` →
-     * `![photo.png](notekea-file:photo.png?width=80)`), any other file a link that opens it.
+     * A file embedded in a paragraph or table cell, read as its caption or else its name: an image becomes a Markdown
+     * image (`photo.png|80` → `![photo.png](notekea-file:photo.png?width=80)`), any other file a link that opens it.
      */
     private fun fileEmbed(target: String, afterPipe: String?): String {
-        val option = afterPipe?.trim() ?: target
-
-        val width = option
-            .takeIf {
-                WIDTH.matches(it)
-            }?.substringBefore(delimiter = WIDTH_HEIGHT_SEPARATOR)
-
-        val label = if (width != null || option == target) target else option
+        val option = EmbedOption.ofWiki(afterPipe)
+        val label = option.caption?.trim() ?: target
         val address = FILE_SCHEME + encoded(target)
 
         if (AttachmentKind.of(name = target) != AttachmentKind.IMAGE) {
@@ -185,7 +180,8 @@ class ReadModeLinks {
         return MarkdownPatterns.EMBED_MARK + link(
             label,
             address + (
-                width
+                option
+                    .width
                     ?.let {
                         WIDTH_QUERY + it
                     }.orEmpty()
@@ -243,9 +239,7 @@ class ReadModeLinks {
         /** The address scheme of a link that searches a tag. */
         const val TAG_SCHEME = "notekea-tag:"
         private const val BYTE_MASK = 0xFF
-        private const val WIDTH_HEIGHT_SEPARATOR = "x"
         private const val WIDTH_QUERY = "?width="
-        private val WIDTH = Regex("\\d{1,5}(?:x\\d{1,5})?")
         private const val ESCAPED_LINK_TEXT_CLOSE = "\\]"
         private const val HEX_DIGITS = 2
         private const val PERCENT = "%"

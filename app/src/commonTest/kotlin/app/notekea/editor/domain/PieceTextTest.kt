@@ -118,6 +118,21 @@ class PieceTextTest {
     }
 
     @Test
+    fun `an embed's caption stays when its picture takes a width, in a table too`() {
+        assertEquals(
+            listOf("![[a.png|The dough|400]]", "![[a.png|The dough|200]]", "![[a.png|The dough]]") +
+                listOf("![[a.png\\|The dough\\|200]]", "![The dough\\|200](a.png)"),
+            listOf(
+                PieceText.withWidth("![[a.png|The dough]]", 400),
+                PieceText.withWidth("![[a.png|The dough|400]]", 200),
+                PieceText.withWidth("![[a.png|The dough|400x300]]", null),
+                PieceText.withWidth("![[a.png\\|The dough\\|400]]", 200),
+                PieceText.withWidth("![The dough\\|400](a.png)", 200)
+            )
+        )
+    }
+
+    @Test
     fun `a backtick run indented past a fence's reach does not lengthen the fence`() {
         assertEquals(
             "```\n    ````\nx\n```",

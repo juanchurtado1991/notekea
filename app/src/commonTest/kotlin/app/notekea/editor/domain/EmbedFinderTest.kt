@@ -68,6 +68,16 @@ class EmbedFinderTest {
     }
 
     @Test
+    fun `an embed with a caption and a width keeps both, a size with its height too`() {
+        val text = "![[a.png|The dough|300]] ![[a.png\\|The dough\\|300x200]] ![The dough|300](a.png) ![[a.png|2 eggs]]"
+
+        assertEquals(
+            List(3) { "The dough" to 300 as Int? } + ("2 eggs" to null),
+            finder.embeds(text = text).map { it.label to it.width }
+        )
+    }
+
+    @Test
     fun `a shorter fence inside a longer one does not end the code`() {
         val text = "````\n```\n![[inside.png]]\n````\n![[outside.png]]"
 

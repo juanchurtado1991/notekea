@@ -98,6 +98,31 @@ class EditorSlowAttachTest : EditorViewModelTestBase() {
             assertEquals("One more\n\n![[recipe.pdf]]\n", viewModel.buffer.text.toString())
         }
 
+    @Test
+    fun `the file put in a missing one's place keeps its caption and its width`() = runViewModelTest(::viewModel) {
+        locateIn("One\n\n![[gone.png|The dough|300]]\n")
+        assertEquals("One\n\n![[recipe.pdf|The dough|300]]\n", viewModel.buffer.text.toString())
+    }
+
+    @Test
+    fun `the file put in a missing one's place keeps the columns of its row`() = runViewModelTest(::viewModel) {
+        val table = "One\n\n| Photo |\n| --- |\n| ![[gone.png\\|The dough\\|300]] |\n"
+        locateIn(table)
+        assertEquals(table.replace("gone.png", "recipe.pdf"), viewModel.buffer.text.toString())
+    }
+
+    private fun TestScope.locateIn(text: String) {
+        openWith(text, "One")
+        fixture.picker.picked = OUTSIDE
+
+        val embed = viewModel.state.value.attachments
+            .single()
+            .embed
+
+        viewModel.onIntent(EditorIntent.OnAttachmentLocate(embed))
+        settleEditor()
+    }
+
     private fun TestScope.openWith(text: String, cursorAfter: String) {
         fixture.attachmentStore.outside[OUTSIDE] = byteArrayOf(1)
         putOnDisk(NOTE, text)

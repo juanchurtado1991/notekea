@@ -47,6 +47,9 @@ object MarkdownSyntax {
     const val LINK_LABEL_SEPARATOR_ESCAPED = "\\|"
     const val LINK_LABEL_SEPARATOR_CHAR = '|'
 
+    /** [link] for a table's cell: its `|` escaped, so the row keeps its columns. */
+    fun inCell(link: String): String = link.replace(LINK_LABEL_SEPARATOR, LINK_LABEL_SEPARATOR_ESCAPED)
+
     /** After a link's note, a heading (`#`) or a block (`^`) inside it. */
     const val HEADING_ANCHOR_CHAR = '#'
     const val BLOCK_ANCHOR_CHAR = '^'

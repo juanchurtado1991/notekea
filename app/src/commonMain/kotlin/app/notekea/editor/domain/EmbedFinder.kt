@@ -1,6 +1,7 @@
 package app.notekea.editor.domain
 
 import app.notekea.core.domain.forEachLineOutsideCode
+import app.notekea.core.domain.markdown.EmbedOption
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.YouTubeLinks
@@ -48,32 +49,22 @@ class EmbedFinder {
     }
 
     private fun wikiEmbed(match: MatchResult, line: String, offset: Int): Embed {
-        val option = match.groups[3]?.value
-
-        val target = MarkdownPatterns.withoutTableEscape(match.groupValues[2]).trim()
+        // In a table the `|` before a width is escaped (`![[photo.png\|80]]`).
+        val (target, written) = MarkdownPatterns.wikiPartsOf(match)
+        val option = EmbedOption.ofWiki(written)
 
         return Embed(
             match.range.first + offset..match.range.last + offset,
-            // In a table the `|` before a width is escaped (`![[photo.png\|80]]`), so the target ends with the `\`.
-            target,
+            target.trim(),
             EmbedKind.WIKI,
             line.trim() == match.value,
-            option?.takeIf {
-                MarkdownPatterns.EMBED_SIZE.matchEntire(input = it) == null
-            },
-            option?.let {
-                MarkdownPatterns.EMBED_SIZE
-                    .matchEntire(it)
-                    ?.groupValues
-                    ?.get(index = 1)
-                    ?.toInt()
-            }
+            option.caption,
+            option.width
         )
     }
 
     private fun markdownEmbed(match: MatchResult, line: String, offset: Int): Embed {
-        val alt = match.groupValues[2]
-        val width = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT.find(alt)
+        val option = EmbedOption.of(match.groupValues[2])
         val written = match.groupValues[3].trim()
 
         val isInAngles = MarkdownPatterns.isBracketed(written)
@@ -84,21 +75,13 @@ class EmbedFinder {
             percentDecoded(written)
         }
 
-        val label = (
-            if (width != null) {
-                alt.removeRange(width.range)
-            } else {
-                alt
-            }
-        ).ifBlank { null }
-
         return Embed(
             match.range.first + offset..match.range.last + offset,
             target,
             EmbedKind.MARKDOWN,
             line.trim() == match.value,
-            label,
-            width?.groupValues?.get(1)?.toInt()
+            option.caption,
+            option.width
         )
     }
 

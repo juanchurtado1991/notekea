@@ -58,13 +58,10 @@ object MarkdownPatterns {
     /** With the groups of [MARKDOWN_LINK]. */
     val MARKDOWN_EMBED = Regex("(!)$MARKDOWN_BODY")
 
-    private const val EMBED_SIZE_PATTERN = "\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*"
-
-    /** An embed's size past the `|` (`300`, `300x200`): group 1 holds the width. */
-    val EMBED_SIZE = Regex(EMBED_SIZE_PATTERN)
-
-    /** An embed's size at the end of a Markdown embed's text (`![Map|300](map.png)`), its `|` with it. */
-    val EMBED_SIZE_AFTER_TEXT = Regex("\\|$EMBED_SIZE_PATTERN$")
+    /**
+     * An embed's size, its last `|` with it, escaped in a table: `|300`, `|300x200`, `\|300`. Group 1 holds the width.
+     */
+    val EMBED_SIZE_AT_END = Regex("\\\\?\\|\\s*(\\d{1,5})(?:x\\d{1,5})?\\s*$")
 
     /** An Obsidian comment, `%%` to `%%`, across lines too. */
     val COMMENT = Regex("(?s)%%.*?%%")

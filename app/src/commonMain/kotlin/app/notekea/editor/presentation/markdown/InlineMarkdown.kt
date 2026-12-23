@@ -92,19 +92,15 @@ internal class InlineMarkdown(
         val isEmbed = match.groupValues[1] == MarkdownPatterns.EMBED_MARK
         val targetStart = match.groups[2]!!.range.first
 
-        val isWidth =
-            isEmbed &&
-                written != null &&
-                MarkdownPatterns.EMBED_SIZE.matches(written.value)
+        val end = label.last + 1
 
-        // In a table the `|` before the width is escaped, and its `\` is no part of the name either.
-        val separator = line
-            .substring(
-                startIndex = 0,
-                endIndex = label.first - 1
-            ).removeSuffix(ESCAPE)
+        // The size at the end, its `|` with it, is no part of what is read.
+        val size = MarkdownPatterns.EMBED_SIZE_AT_END
+            .find(line.substring(targetStart, end))
+            ?.takeIf { isEmbed }
 
-        val content = if (isWidth) targetStart until separator.length else label
+        val shownEnd = end - (size?.value?.length ?: 0)
+        val content = (if (label.first < shownEnd) label.first else targetStart) until shownEnd
         val target = line.substring(startIndex = targetStart).substringBefore(']')
         val isFile = isEmbed && isOtherFile(target)
         add(match, content, HighlightKind.WIKI_LINK, isEmbed, isFile)
@@ -121,7 +117,7 @@ internal class InlineMarkdown(
         val hasNothing = written.isBlank() && match.groupValues[3].isBlank()
         if (hasNothing) return
         val isEmbed = match.groupValues[1] == MarkdownPatterns.EMBED_MARK
-        val width = MarkdownPatterns.EMBED_SIZE_AFTER_TEXT.find(written)?.takeIf { isEmbed }
+        val width = MarkdownPatterns.EMBED_SIZE_AT_END.find(written)?.takeIf { isEmbed }
         val shown = written.length - (width?.value?.length ?: 0)
 
         val content = if (shown == 0) {
@@ -193,7 +189,6 @@ internal class InlineMarkdown(
 
     private companion object {
         const val ADDRESS_MARK = "://"
-        const val ESCAPE = "\\"
 
         val FORMATS = listOf(
             HighlightKind.BOLD to InlineMarks.BOLD,

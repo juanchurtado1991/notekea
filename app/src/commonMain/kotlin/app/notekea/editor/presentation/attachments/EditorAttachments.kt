@@ -192,13 +192,14 @@ class EditorAttachments(
     }
 
     /**
-     * Attaches [source] to [note] and gives the embed to write. A new image ([withDefaultWidth]) gets a visible width:
-     * its own, at most [DEFAULT_IMAGE_WIDTH], so a small picture is never stretched.
+     * Attaches [source] to [note] and gives the embed to write, with the caption and width of the one it [replaced]. A
+     * new image ([withDefaultWidth]) gets a visible width: its own, at most [DEFAULT_IMAGE_WIDTH], so a small picture
+     * is never stretched.
      */
     suspend fun attach(
         note: RelativePath,
         source: AttachmentSource,
-        width: Int? = null,
+        replaced: Embed? = null,
         withDefaultWidth: Boolean = false
     ): Outcome<String, NotesError> = when (
         val attached = attachFile(
@@ -212,13 +213,14 @@ class EditorAttachments(
         }
 
         is Outcome.Success -> {
-            val shownWidth = width ?: if (withDefaultWidth) defaultWidth(attached.value) else null
+            val width = replaced?.width ?: if (withDefaultWidth) defaultWidth(attached.value) else null
 
             Outcome.Success(
                 EmbedText(vaultFiles(true).files).of(
                     attached.value,
                     note,
-                    shownWidth
+                    width,
+                    replaced?.label
                 )
             )
         }
