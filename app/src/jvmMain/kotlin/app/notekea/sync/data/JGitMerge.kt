@@ -9,6 +9,7 @@ import org.eclipse.jgit.api.RebaseResult
 import org.eclipse.jgit.api.ResetCommand
 import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.lib.Repository
+import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.treewalk.TreeWalk
 import java.io.File
@@ -31,15 +32,21 @@ internal class JGitMerge(
         val before = repository.resolve(HEAD)
         if (before == null) return fastForward(theirs)
 
-        val rebase = git.rebase().setUpstream(theirs).call()
+        if (!isRebased(theirs)) merge(before, theirs)
+    }
 
-        if (rebase.status.isSuccessful) return
-
+    // Whether ours went on [theirs]; if not, stopped by a clash or by a failure, the vault is as it was.
+    private fun isRebased(theirs: ObjectId): Boolean = try {
+        git
+            .rebase()
+            .setUpstream(theirs)
+            .call()
+            .status
+            .isSuccessful
+    } finally {
         if (repository.repositoryState.isRebasing) {
             git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
         }
-
-        merge(before, theirs)
     }
 
     // A vault with nothing committed yet (an empty folder): its branch starts at the remote's commit.
@@ -56,7 +63,26 @@ internal class JGitMerge(
             .call()
     }
 
+    // A step that fails here would leave the vault half merged, its notes full of conflict marks, and the next sync
+    // would commit them: everything goes back to what was committed before the merge instead.
     private fun merge(before: ObjectId, theirs: ObjectId) {
+        try {
+            mergeNow(before, theirs)
+        } catch (exception: Exception) {
+            // A merge that never started changed nothing, and a note may have been written meanwhile.
+            if (repository.repositoryState != RepositoryState.SAFE) {
+                git
+                    .reset()
+                    .setMode(ResetCommand.ResetType.HARD)
+                    .setRef(before.name)
+                    .call()
+            }
+
+            throw exception
+        }
+    }
+
+    private fun mergeNow(before: ObjectId, theirs: ObjectId) {
         val result = git
             .merge()
             .include(theirs)
@@ -75,21 +101,9 @@ internal class JGitMerge(
             return
         }
 
-        refuseFileAgainstFolder(clashing, before)
+        refuseFileAgainstFolder(clashing)
 
-        // A step that fails here would leave the vault half merged, its notes full of conflict marks, and the
-        // next sync would commit them: everything goes back to what was committed before the merge instead.
-        try {
-            keepBothSides(clashing, before, theirs)
-        } catch (exception: Exception) {
-            git
-                .reset()
-                .setMode(ResetCommand.ResetType.HARD)
-                .setRef(before.name)
-                .call()
-
-            throw exception
-        }
+        keepBothSides(clashing, before, theirs)
     }
 
     private fun keepBothSides(clashing: Set<String>, before: ObjectId, theirs: ObjectId) {
@@ -135,18 +149,9 @@ internal class JGitMerge(
     // A note on one side where the other has a folder of that name (or a link) is left unmerged with no content
     // conflict, and a commit would keep one side only: the vault goes back to its last commit and the person renames
     // one of them.
-    private fun refuseFileAgainstFolder(clashing: Set<String>, before: ObjectId) {
+    private fun refuseFileAgainstFolder(clashing: Set<String>) {
         val unmerged = git.status().call().conflicting - clashing
-
-        if (unmerged.isEmpty()) return
-
-        git
-            .reset()
-            .setMode(ResetCommand.ResetType.HARD)
-            .setRef(before.name)
-            .call()
-
-        error("$FILE_AND_FOLDER ${unmerged.sorted().joinToString()}")
+        check(unmerged.isEmpty()) { "$FILE_AND_FOLDER ${unmerged.sorted().joinToString()}" }
     }
 
     private fun notMerged(result: MergeResult): String {
