@@ -285,6 +285,11 @@ after it (where to paste a picture, the chart under a press, which row is chosen
 read otherwise in another (an embed's caption, a relative wiki link, a day with no year, a list cut short without
 saying so). And the chat spoke of notes by the name they had before its own card moved or changed them.
 
+The result was reviewed again and gave twelve corrections. The largest: a remote that takes the notes brought in and
+then no push left the vault with another repository's notes, so an attempt is now remembered in the vault's own Git
+settings and taken back whole, even after the app closes half way (`JGitStart`). Patterns that repeat a group ran out
+of stack on lines of a few thousand characters; they are possessive now, checked against the old ones.
+
 ### Review of main 2026-12-22
 
 `fix/main-review-1222`. Six reviews of main by area, after the redundancy round, found 35 defects. Most came from two

@@ -238,7 +238,7 @@ Built in #142:
   vault closes.
 - **Leaving a vault, days, links and clips have one way (2026-12-22, `fix/main-review-3`):** a vault is left only
   through its close guard, opening another one too (`WelcomeViewModel.leaving`); a wiki link is written for the note
-  that holds it (`LinkResolver.wikiTarget(path, source)`), which may be relative; a day with no year is settled by
+  that holds it (`LinkResolver.linkTo(path, source)`), which may be relative; a day with no year is settled by
   `YearlessDay`; what a tool cuts short says so (`CutList`); a second change of a line in one card starts from what the
   first leaves (`PlannedLines`). A clipped note says which article it keeps (`article-hash`), so an update never writes
   over what the person wrote. With Automatic sync off nothing moves until Sync now, and the refs of another repository
