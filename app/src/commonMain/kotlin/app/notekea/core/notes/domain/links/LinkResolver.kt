@@ -79,6 +79,14 @@ class LinkResolver(
         )
     }
 
+    /**
+     * The link of [source] to [path]: `[[name]]`, or a Markdown one when a wiki link cannot hold the name (`C# notes`).
+     */
+    fun linkTo(path: RelativePath, source: RelativePath): String {
+        val target = wikiTarget(path, source)
+        return if (isWikiLinkable(target)) "[[$target]]" else markdownLink(path.nameWithoutExtension, path, source)
+    }
+
     /** How a wiki link of [source] names [path]: its name when nothing else in the vault has it, else [wikiPathTo]. */
     fun wikiTarget(
         path: RelativePath,

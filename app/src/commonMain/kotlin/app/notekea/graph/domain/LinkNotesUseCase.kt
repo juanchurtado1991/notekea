@@ -6,8 +6,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
-import app.notekea.core.notes.domain.links.isWikiLinkable
-import app.notekea.core.notes.domain.links.markdownLink
 
 /**
  * Links two notes: `[[target]]` at the end of [source]'s body, as short as stays clear, or a Markdown link when it
@@ -27,14 +25,7 @@ class LinkNotesUseCase(
         val original = noteContentStore.read(vaultPath, source) ?: return null
 
         val document = NoteDocument.fromText(original)
-        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target, source)
-
-        // A name with `#`, `^`, `|` or brackets would end a wiki link early: such a note gets a Markdown link.
-        val link = if (isWikiLinkable(wikiTarget)) {
-            "[[$wikiTarget]]"
-        } else {
-            markdownLink(target.nameWithoutExtension, target, source)
-        }
+        val link = LinkResolver(notes).linkTo(target, source)
 
         val rewrite = NoteRewrite(
             source,

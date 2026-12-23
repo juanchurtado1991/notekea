@@ -3,6 +3,7 @@ package app.notekea.shell.data
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NotesError
@@ -304,6 +305,31 @@ class VaultActionRunnerFixesTest {
         )
     }
 
+    // The review of 2026-12-22: linked as the vault was before the plan, a new note got "[[./Plan]]".
+    @Test
+    fun `a note the plan makes or renames is linked by its name, and one a wiki link cannot hold by its path`() =
+        runTest {
+            store.texts[HOME] = "# Home\n"
+            store.texts[BLANK] = "\n"
+            store.texts[SHARP] = "\n"
+
+            fixture.run(
+                notes + entry(BLANK.value) + entry(SHARP.value),
+                ActionStep(ActionKind.CREATE_NOTE, title = "Plan", content = listOf(NoteDraft(PLAN, "Mine"))),
+                linked(PLAN),
+                ActionStep(ActionKind.RENAME, listOf(BLANK), title = "Ideas"),
+                linked(RelativePath("Ideas.md")),
+                linked(SHARP)
+            )
+
+            assertEquals(
+                "# Home\n\n[[Plan]]\n\n[[Ideas]]\n\n[C# notes](C%23%20notes.md)\n",
+                store.texts[HOME]
+            )
+        }
+
+    private fun linked(target: RelativePath) = ActionStep(ActionKind.LINK_NOTES, listOf(HOME), target = target)
+
     private fun task(
         text: String,
         due: String? = null
@@ -348,6 +374,8 @@ class VaultActionRunnerFixesTest {
         val HOME = RelativePath("Home.md")
         val BLANK = RelativePath("Blank.md")
         val CODE = RelativePath("Code.md")
+        val PLAN = RelativePath("Plan.md")
+        val SHARP = RelativePath("C# notes.md")
         val DAILY = RelativePath("journal/2026-11-10.md")
         val TEMPLATE = RelativePath("templates/Meeting.md")
     }
