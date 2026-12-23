@@ -3,7 +3,10 @@ package app.notekea.sync.data
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.attributes.FilterCommand
+import org.eclipse.jgit.attributes.FilterCommandRegistry
 import org.eclipse.jgit.lib.Config
+import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.RepositoryState
 import org.eclipse.jgit.storage.file.FileBasedConfig
 import org.eclipse.jgit.storage.file.UserConfigFile
@@ -11,6 +14,8 @@ import org.eclipse.jgit.treewalk.TreeWalk
 import org.eclipse.jgit.util.FS
 import org.eclipse.jgit.util.SystemReader
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -39,10 +44,10 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
     fun giveBack() = SystemReader.setInstance(computer)
 
     @Test
-    fun `a first sync, a rebase and a merge end well, whatever the settings ask of merges, commits and hooks`() {
+    fun `a first sync, a rebase and a merge end well, whatever the settings ask of merges and commits`() {
         val hooks = File(root, "hooks").apply { mkdirs() }
 
-        listOf("pre-commit", "commit-msg", "post-commit", "pre-push").forEach {
+        listOf("pre-commit", "commit-msg").forEach {
             val hook = File(hooks, it)
             hook.writeText("#!/bin/sh\necho ran >> ${root.path}/hooked\nexit 1\n")
             hook.setExecutable(true)
@@ -136,6 +141,38 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         )
     }
 
+    // As Git LFS works: a filter of the person's settings, and a hook that uploads what it took out.
+    @Test
+    fun `a file is shared through the filter the settings give it, and what waits for the push runs`() {
+        val attributes = File(root, "attributes").apply { writeText("*.png filter=swapped\n") }
+        val hooks = File(root, "hooks").apply { mkdirs() }
+        val hook = File(hooks, "pre-push")
+        hook.writeText("#!/bin/sh\necho ran >> ${root.path}/uploaded\n")
+        hook.setExecutable(true)
+
+        settings.writeText(
+            """
+            [core]
+                attributesFile = ${attributes.invariantSeparatorsPath}
+                hooksPath = ${hooks.invariantSeparatorsPath}
+            [filter "swapped"]
+                useJGitBuiltin = true
+                required = true
+            """.trimIndent()
+        )
+
+        laptop.write("Map.png", "Picture")
+
+        SWAPS.forEach { FilterCommandRegistry.register(it) { _, input, output -> SwappedCase(input, output) } }
+        runBlocking { listOf(laptop, desktop).forEach { git.connect(it.path, url, null) } }
+        SWAPS.forEach { FilterCommandRegistry.unregister(it) }
+
+        assertEquals(
+            listOf("pICTURE", "Picture", "ran\n"),
+            listOf(sharedTextOf("Map.png"), desktop.read("Map.png"), root.read("uploaded"))
+        )
+    }
+
     // The vault's own repository can ask it too, and JGit throws in the middle of the rebase.
     @Test
     fun `a rebase that fails leaves the vault as it was, not half way`() = runBlocking {
@@ -183,9 +220,46 @@ class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
         }
     }
 
+    private fun sharedTextOf(path: String): String = Git.open(remote).use { git ->
+        val last = git
+            .log()
+            .all()
+            .call()
+            .first()
+
+        TreeWalk.forPath(git.repository, path, last.tree).use {
+            git.repository
+                .open(it.getObjectId(0))
+                .bytes
+                .decodeToString()
+        }
+    }
+
+    // Undoes itself: what cleans a file for the remote gives it back on the other computer.
+    private class SwappedCase(input: InputStream, output: OutputStream) : FilterCommand(input, output) {
+        override fun run(): Int {
+            val text = `in`.use { it.readBytes() }.decodeToString()
+
+            out.use {
+                it.write(
+                    text
+                        .map { char -> if (char.isUpperCase()) char.lowercaseChar() else char.uppercaseChar() }
+                        .joinToString("")
+                        .encodeToByteArray()
+                )
+            }
+
+            return -1
+        }
+    }
+
     private suspend fun synced(vault: File) = listOf(
         git.commitAll(vault.path, "work"),
         git.pull(vault.path, null),
         git.push(vault.path, null)
     )
+
+    private companion object {
+        val SWAPS = listOf("clean", "smudge").map { "${Constants.BUILTIN_FILTER_PREFIX}swapped/$it" }
+    }
 }
