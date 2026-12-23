@@ -4,6 +4,7 @@ import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.FuzzyMatcher
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.MarkdownLineStripper
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NewNoteDefaults
@@ -49,4 +50,5 @@ val coreNotesModule = module {
     factoryOf(::RenameEntryUseCase)
     factory { NewNoteDefaults(localCalendar = get(), clock = get(), preferences = get()) }
     factoryOf(::CreateNoteUseCase)
+    factoryOf(::KeepUnsavedTextUseCase)
 }

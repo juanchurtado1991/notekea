@@ -536,7 +536,7 @@
     <string name="tree_new_note_from_template">Nueva nota desde plantilla</string>
     <string name="tree_notice_dismiss">OK</string>
     <string name="tree_unsaved_draft">No se pudo guardar “%1$s”. Su texto queda guardado aparte y vuelve cuando abras la nota de nuevo.</string>
-    <string name="tree_unsaved_kept">No se pudo guardar “%1$s”, así que tu texto está en “%2$s”, a su lado.</string>
+    <string name="tree_unsaved_kept">No se pudo guardar “%1$s”, así que tu versión está en “%2$s”, a su lado.</string>
     <string name="tree_open_folder">Abrir o cerrar la carpeta</string>
     <string name="tree_rename">Renombrar</string>
     <string name="tree_duplicate">Duplicar</string>

@@ -4,6 +4,7 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartEdits
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
@@ -17,12 +18,14 @@ import kotlinx.coroutines.withContext
 /**
  * The charts shown, open in tabs or embedded in notes, for [ChartsViewModel]: each read once however many show it and
  * let go when none does, edited with its undo, and saved a moment after the last change
- * ([ChartsViewModel.SAVE_DELAY_MILLIS]).
+ * ([ChartsViewModel.SAVE_DELAY_MILLIS]). A file changed outside is never written over: the change made here goes to a
+ * copy beside it ([keepUnsaved]).
  */
 internal class ChartEditing(
     private val host: ChartsHost,
     private val vaultPath: String,
     private val store: NoteContentStore,
+    private val keepUnsaved: KeepUnsavedTextUseCase,
     private val codec: ChartCodec
 ) {
     private var open: Set<RelativePath> = emptySet()
@@ -35,7 +38,10 @@ internal class ChartEditing(
     // The charts whose file does not have their last change yet.
     private val dirty = mutableSetOf<RelativePath>()
 
-    // One write at a time: of two of the same chart, the older must not be the one that stays.
+    // What the file of each chart drawn held when last read or written.
+    private val onDisk = mutableMapOf<RelativePath, String>()
+
+    // One read or write at a time: of two of the same chart, the older must not be the one that stays.
     private val saving = Mutex()
 
     fun opened(open: Set<RelativePath>) {
@@ -73,6 +79,7 @@ internal class ChartEditing(
             save(path)
             if (path in dirty || isShown(path)) return@launchLogged
             histories.remove(path)
+            onDisk.remove(path)
             host.reduce { it.copy(drawn = it.drawn - path) }
         }
     }
@@ -82,17 +89,23 @@ internal class ChartEditing(
         if (path in dirty) return
 
         host.launchLogged(OPEN_FAILED) {
-            val chart = host.read(path)
-            if (path in dirty || !isShown(path)) return@launchLogged
-            if (chart != host.state.value.drawn[path]) histories.remove(path)
+            saving.withLock { load(path) }
+        }
+    }
 
-            host.reduce {
-                if (chart == null) {
-                    it.copy(drawn = it.drawn - path, unreadable = it.unreadable + path)
-                } else {
-                    it.copy(drawn = it.drawn + (path to chart), unreadable = it.unreadable - path)
-                }
-            }
+    // Edited while its file was read, the chart keeps the edit and the text it was made over.
+    private suspend fun load(path: RelativePath) {
+        val text = store.read(vaultPath, path)
+        val chart = text?.let { codec.read(it) }
+        if (path in dirty || !isShown(path)) return
+        if (chart != host.state.value.drawn[path]) histories.remove(path)
+
+        if (chart == null) {
+            onDisk.remove(path)
+            host.reduce { it.copy(drawn = it.drawn - path, unreadable = it.unreadable + path) }
+        } else {
+            onDisk[path] = text
+            host.reduce { it.copy(drawn = it.drawn + (path to chart), unreadable = it.unreadable - path) }
         }
     }
 
@@ -149,12 +162,21 @@ internal class ChartEditing(
             val chart = host.state.value.drawn[path]
             if (path !in dirty || chart == null) return@withLock Outcome.Success(Unit)
 
-            val written = replaced(path, chart)
-            val isGone = written.errorOrNull() is NotesError.EntryMissing
-            val saved = if (isGone) Outcome.Success(Unit) else written
+            val written = write(path, chart)
+            val isClash = written.errorOrNull() is NotesError.ChangedOnDisk
+
+            val saved = when {
+                isClash -> setAside(path, chart)
+
+                // Deleted or moved away meanwhile, it is not made again in its old place.
+                written.errorOrNull() is NotesError.EntryMissing -> Outcome.Success(Unit)
+
+                else -> written
+            }
 
             val isLatest = host.state.value.drawn[path] === chart
             if (saved is Outcome.Success && isLatest) dirty -= path
+            if (isClash) load(path)
             // Another chart the disk refused still waits: this one saved does not take its notice away.
             host.reduce { state ->
                 state.copy(saveError = saved.errorOrNull() ?: state.saveError.takeIf { dirty.isNotEmpty() })
@@ -163,11 +185,16 @@ internal class ChartEditing(
         }
     }
 
-    // Replaced and never made: a chart that moves away meanwhile is not left behind in its old place.
-    private suspend fun replaced(path: RelativePath, chart: Chart): Outcome<Unit, NotesError> =
-        when (val held = store.readText(vaultPath, path)) {
-            is Outcome.Failure -> held
-            is Outcome.Success -> store.replace(vaultPath, path, held.value, codec.write(chart))
+    private suspend fun write(path: RelativePath, chart: Chart): Outcome<Unit, NotesError> {
+        val text = codec.write(chart)
+        val written = store.replace(vaultPath, path, onDisk.getValue(path), text)
+        if (written is Outcome.Success) onDisk[path] = text
+        return written
+    }
+
+    private suspend fun setAside(path: RelativePath, chart: Chart): Outcome<Unit, NotesError> =
+        keepUnsaved(vaultPath, path, codec.write(chart)).map { copy ->
+            host.emit(ChartsEffect.UnsavedKept(path, copy))
         }
 
     private companion object {

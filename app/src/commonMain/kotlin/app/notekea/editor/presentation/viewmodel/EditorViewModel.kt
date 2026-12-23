@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteFileOperations
@@ -13,7 +14,6 @@ import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import app.notekea.editor.domain.HandCards
-import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.domain.UnsavedDraftStore

@@ -12,6 +12,7 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
@@ -27,7 +28,6 @@ import app.notekea.editor.domain.FakeVideoCompressor
 import app.notekea.editor.domain.FakeYouTubeDetails
 import app.notekea.editor.domain.GetNoteStatsUseCase
 import app.notekea.editor.domain.HandCards
-import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools

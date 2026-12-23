@@ -4,7 +4,6 @@ import app.notekea.editor.data.SettingsEditorPreferencesStore
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.EditorPreferencesStore
 import app.notekea.editor.domain.GetNoteStatsUseCase
-import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.RenameAndUpdateLinksUseCase
 import app.notekea.editor.domain.SaveNoteUseCase
@@ -21,7 +20,6 @@ val editorModule = module {
         SettingsEditorPreferencesStore(settings = get(), dispatchers = get())
     }
 
-    factoryOf(::KeepUnsavedTextUseCase)
     factoryOf(::PropertyTools)
     factoryOf(::NoteInfoTools)
     factoryOf(::GetNoteStatsUseCase)

@@ -9,6 +9,7 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.KeepUnsavedTextUseCase
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -39,6 +40,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
             VAULT,
             store,
             files,
+            KeepUnsavedTextUseCase(files, store),
             codec,
             ValidateFileNameUseCase(),
             FindLinkersUseCase(
@@ -321,6 +323,63 @@ class ChartsViewModelTest : ViewModelTestBase() {
                 listOf(drawnIn(FLOW), drawnIn(GONE))
             )
         }
+
+    @Test
+    fun `an edit over a chart drawn again outside goes to a copy beside it, and the chart shows as its file is`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            edited(FLOW)
+            val redrawn = codec.write(Chart(ChartSamples.ORDERS.nodes.take(2), emptyList()))
+            store.texts[FLOW] = redrawn
+            viewModel.onIntent(ChartsIntent.OnFilesChange(listOf(FLOW)))
+            val effect = async { viewModel.effects.first() }
+            val isFlushed = flushed()
+            val copy = RelativePath("Flows/Orders (unsaved).canvas")
+
+            assertEquals(
+                listOf<Any?>(true, redrawn, 1, 2, ChartsEffect.UnsavedKept(FLOW, copy)),
+                listOf(isFlushed, store.texts[FLOW], chartIn(copy)?.nodes?.size, drawnIn(FLOW), effect.await())
+            )
+        }
+
+    @Test
+    fun `an edit over a chart drawn again outside waits, and is said, while no copy can be made`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            edited(FLOW)
+            store.texts[FLOW] = codec.write(ChartSamples.ORDERS)
+            files.failure = NotesError.OperationFailed(FLOW.value)
+            val isFlushed = flushed()
+
+            assertEquals(
+                listOf<Any?>(false, 1, NotesError.OperationFailed(FLOW.value)),
+                listOf(isFlushed, drawnIn(FLOW), viewModel.state.value.saveError)
+            )
+        }
+
+    @Test
+    fun `a file read as an edit of it is saved does not bring back the chart from before`() = runTest(testDispatcher) {
+        onDisk(FLOW)
+        show(setOf(FLOW), false)
+        val disk = CompletableDeferred<Unit>()
+        store.readGate = disk
+        store.staleReads += codec.write(Chart.EMPTY)
+        viewModel.onIntent(ChartsIntent.OnFilesChange(listOf(FLOW)))
+        testDispatcher.scheduler.runCurrent()
+        store.readGate = null
+        edited(FLOW)
+        val flushed = async { flushed() }
+        testDispatcher.scheduler.runCurrent()
+        disk.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf<Any?>(true, 1, 1),
+            listOf(flushed.await(), drawnIn(FLOW), chartIn(FLOW)?.nodes?.size)
+        )
+    }
 
     private fun onDisk(path: RelativePath) {
         store.texts[path] = codec.write(Chart.EMPTY)
