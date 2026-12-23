@@ -160,10 +160,10 @@ class TurnEndTest {
         )
     }
 
-    // The chart probe: a Spanish request's card said "The flowchart … has been created" in English. The model writes the
-    // line in the language it is told, as it does in the app.
+    // The chart probe: a Spanish request's card said "The flowchart … has been created" in English. The model is told
+    // the language at each step; the code does not check the line it writes: one in another language is shown too.
     @Test
-    fun `a card's line is in the person's language, which the model is told at each step`() = runTest {
+    fun `the model is told the person's language when it writes a card's line, shown as it wrote it`() = runTest {
         engine.reply = { messages ->
             val asked = messages.first().text
             val isSpanish = "Reply in: Spanish" in messages.last().text
