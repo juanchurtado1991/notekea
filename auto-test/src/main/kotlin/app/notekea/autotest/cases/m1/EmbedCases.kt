@@ -203,12 +203,21 @@ private fun CaseScope.expectOrderInNote(texts: List<String>) {
 private fun CaseScope.placeInNote(text: String): Float {
     scrollNoteTo(text)
 
-    val scrolled = noteColumn()
-        .fetchSemanticsNode()
-        .config[SemanticsProperties.VerticalScrollAxisRange]
-        .value()
+    var place = 0f
 
-    return firstShownTop(text = text)!! + scrolled
+    // An embed read again just now takes its text off the page for a moment.
+    waitFor("expected \"$text\" to stay in the note") {
+        val scrolled = noteColumn()
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.VerticalScrollAxisRange]
+            .value()
+
+        val top = firstShownTop(text)
+        if (top != null) place = top + scrolled
+        top != null
+    }
+
+    return place
 }
 
 private fun CaseScope.noteColumn() = ui.onAllNodes(
@@ -272,11 +281,11 @@ private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
     return false
 }
 
-private fun CaseScope.firstShownTop(text: String): Float? {
-    return ui
-        .shownNodes(hasText(text = text) and inNote)
-        .minOfOrNull { it.top() }
-}
+// A node can leave between finding it and measuring it: gone counts as not shown.
+private fun CaseScope.firstShownTop(text: String): Float? = ui
+    .shownNodes(hasText(text = text) and inNote)
+    .mapNotNull { node -> runCatching { node.top() }.getOrNull() }
+    .minOrNull()
 
 private val hasVerticalScroll = SemanticsMatcher.keyIsDefined(
     SemanticsProperties.VerticalScrollAxisRange
