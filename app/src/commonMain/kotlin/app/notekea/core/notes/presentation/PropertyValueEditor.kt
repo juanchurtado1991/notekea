@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -123,6 +125,9 @@ private fun ItemsEditor(
     val isTags = PropertyKeys.isTags(property.key)
     val removeLabel = stringResource(Res.string.properties_remove_item)
 
+    // A field half written adds its item as it goes, after the change that took it away.
+    val current by rememberUpdatedState(items)
+
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
         verticalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs),
@@ -131,7 +136,7 @@ private fun ItemsEditor(
         items.forEach { item ->
             NotekeaChip(
                 if (isTags) TAG_MARK + item else item,
-                onRemove = { change(PropertyValue.Items(items - item)) },
+                onRemove = { change(PropertyValue.Items(current - item)) },
                 removeLabel = removeLabel,
                 containerColor = MaterialTheme.colorScheme.surface
             )
@@ -140,8 +145,8 @@ private fun ItemsEditor(
         fun addItem(text: String) {
             val item = (if (isTags) MarkdownSyntax.tagNameOf(text) else text).trim()
 
-            if (item.isNotEmpty() && item !in items) {
-                change(PropertyValue.Items(items + item))
+            if (item.isNotEmpty() && item !in current) {
+                change(PropertyValue.Items(current + item))
             }
         }
 
