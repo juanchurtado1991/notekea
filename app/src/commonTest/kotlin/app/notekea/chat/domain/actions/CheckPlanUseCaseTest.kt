@@ -27,6 +27,25 @@ class CheckPlanUseCaseTest {
     )
 
     @Test
+    fun `a note written again is a translation only when the call says so`() {
+        val steps = listOf("true", "false", null).map { said ->
+            val fields = mapOf(ActionField.NOTE to "dune", ActionField.TEXT to "rewrite it")
+
+            PlannedStep(
+                ActionKind.REWRITE_NOTE,
+                fields + listOfNotNull(said?.let { ActionField.TRANSLATED to it })
+            )
+        }
+
+        val result = checked(*steps.toTypedArray()) as Outcome.Success
+
+        assertEquals(
+            listOf(true, false, false),
+            result.value.map { it.isTranslated }
+        )
+    }
+
+    @Test
     fun `notes are found by their names, a folder or a tag stands for its notes, this note is the open one`() {
         val result = checked(
             PlannedStep(

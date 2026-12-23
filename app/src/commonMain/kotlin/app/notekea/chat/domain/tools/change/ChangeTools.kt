@@ -126,10 +126,11 @@ object ChangeTools {
     val rewriteNote = ChangeTool(
         "rewrite_note",
         "a note's own text written again as the task asks (formatted with headings, lists, tables " +
-            "or callouts, tidied, made clearer), every fact of it kept: the note, and in text what to change. The " +
-            "app writes it from the note. Never new facts (write_note) or one line (change_line).",
+            "or callouts, tidied, made clearer), every fact of it kept: the note, in text what to change, and " +
+            "translated, true only when the task asks for it in another language. The app writes it from the " +
+            "note. Never new facts (write_note) or one line (change_line).",
         ActionKind.REWRITE_NOTE,
-        listOf(ActionField.NOTE, ActionField.TEXT)
+        listOf(ActionField.NOTE, ActionField.TEXT, ActionField.TRANSLATED)
     )
 
     val link = ChangeTool(

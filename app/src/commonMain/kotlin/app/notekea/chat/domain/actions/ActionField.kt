@@ -17,5 +17,8 @@ enum class ActionField(val written: String) {
     PANEL("panel"),
     THEME("theme"),
     REQUEST("request"),
-    URL("url")
+    URL("url"),
+
+    // Whether a note written again is translated: true or false.
+    TRANSLATED("translated")
 }

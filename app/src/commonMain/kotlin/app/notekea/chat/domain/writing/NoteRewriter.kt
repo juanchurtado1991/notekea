@@ -49,7 +49,7 @@ internal class NoteRewriter(
 
                 val rewritten = keptOf(
                     part,
-                    step.text.orEmpty(),
+                    step,
                     place
                 )
 
@@ -77,7 +77,7 @@ internal class NoteRewriter(
                 !isUndone &&
                 BackedFigures.missingIn(written, listOf(body)).isEmpty() &&
                 RewriteKept.isKept(written, body) &&
-                KeptSentences.lostIn(written, body).isEmpty()
+                lostIn(written, body, step).isEmpty()
 
         if (!isKept) throw ComposeProblem(ActionProblem.NotKept)
 
@@ -110,21 +110,25 @@ internal class NoteRewriter(
     }
 
     // A part's text written again, and once more when it left sentences out, named this time, rather than refused.
-    private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
-        val first = rewrittenOf(text, what, place)
+    private suspend fun keptOf(text: String, step: ActionStep, place: Pair<Int, Int>?): String {
+        val first = rewrittenOf(text, step.text.orEmpty(), place)
 
-        val lost = KeptSentences.lostIn(first, text)
+        val lost = lostIn(first, text, step)
         if (lost.isEmpty()) return first
 
-        val second = rewrittenOf(text, what, place, lost)
+        val second = rewrittenOf(text, step.text.orEmpty(), place, lost)
 
         // Left out again, the rest of the note is not written: the rewrite is refused.
-        if (KeptSentences.lostIn(second, text).isNotEmpty()) {
+        if (lostIn(second, text, step).isNotEmpty()) {
             throw ComposeProblem(ActionProblem.NotKept)
         }
 
         return second
     }
+
+    // None of a translation, whose sentences are in other words.
+    private fun lostIn(written: String, body: String, step: ActionStep): List<String> =
+        if (step.isTranslated) emptyList() else KeptSentences.lostIn(written, body)
 
     // A part's text written again; [place] is its number and the parts' count when the note has several. A part that
     // is a code block keeps its fence.

@@ -39,13 +39,15 @@ class ChangeTool(
             it !in optional,
             it == ActionField.NOTES,
             it == ActionField.VALUE,
-            isDay = it == ActionField.DUE
+            isDay = it == ActionField.DUE,
+            isFlag = it == ActionField.TRANSLATED
         )
     }
 
     override val effect = ToolEffect.PROPOSES
 
     override suspend fun targetOf(call: ToolCall, context: ToolContext): String = fields
+        .filter { it != ActionField.TRANSLATED }
         .map {
             val isList = it == ActionField.NOTES
             val items = call.list(it.written).joinToString()
@@ -380,6 +382,7 @@ class ChangeTool(
 
     // A chart's steps and arrows, shown whole: cut to a line, they read as lost, and a model writes them again.
     private fun shownOf(field: ActionField, value: String): String {
+        if (field == ActionField.TRANSLATED) return if (value.toBoolean()) field.written else ""
         val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
         if (!isScript) return value
         return ChartShown.of(value)

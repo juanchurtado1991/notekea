@@ -32,19 +32,19 @@ class KeptSentencesTest {
         )
     }
 
-    // Neither is a language told by its words: a Japanese or a Dutch text was refused as one that lost sentences.
     @Test
-    fun `a translation into a language not told loses no sentence, and a rewrite in the note's own does`() {
-        val japanese = "濃いコーヒーを半分、温かい牛乳を半分。リスボンの朝もこんな味がします。"
+    fun `a sentence left out is lost in any language, also when few words of the note are left`() {
         val dutch = "Wekelijks boodschappen doen. Morgen bakken tachtig pannenkoeken."
         val shorter = "Wekelijks boodschappen doen."
 
         assertEquals(
-            listOf(emptyList(), emptyList(), listOf("Morgen bakken tachtig pannenkoeken.")),
             listOf(
-                KeptSentences.lostIn(japanese, body),
-                KeptSentences.lostIn(dutch, body),
-                KeptSentences.lostIn(shorter, dutch)
+                listOf("Morgen bakken tachtig pannenkoeken."),
+                listOf("Half strong coffee, half hot milk.", "Mornings in Lisbon taste like this too.")
+            ),
+            listOf(
+                KeptSentences.lostIn(shorter, dutch),
+                KeptSentences.lostIn("Breakfast ideas", body)
             )
         )
     }

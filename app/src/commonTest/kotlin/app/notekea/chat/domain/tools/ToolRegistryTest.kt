@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tools
 
 import app.notekea.chat.domain.tools.app.DayCode
+import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -147,6 +148,16 @@ class ToolRegistryTest {
                 "\"why\":$reason,\"how\":{\"type\":\"string\"}},\"required\":[\"tool\",\"why\",\"how\"]," +
                 "\"additionalProperties\":false}]}",
             ToolRegistry(listOf(figures)).schema()
+        )
+    }
+
+    @Test
+    fun `a rewrite's call says whether it is a translation, true or false and nothing else`() {
+        val schema = ToolRegistry(listOf(ChangeTools.rewriteNote)).schema()
+
+        assertEquals(
+            true,
+            "\"translated\":{\"type\":\"boolean\"}},\"required\":[\"tool\",\"note\",\"text\",\"translated\"]" in schema
         )
     }
 

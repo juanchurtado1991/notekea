@@ -30,11 +30,11 @@ class NoteRewriterTest {
         text = "formatéala con secciones"
     )
 
-    private suspend fun rewritten(reply: String): Any = try {
+    private suspend fun rewritten(reply: String, asked: ActionStep = step): Any = try {
         engine.reply = { reply }
 
         rewriter
-            .of(step, VAULT, listOf(entry(cv.value)))
+            .of(asked, VAULT, listOf(entry(cv.value)))
             .content
             .single()
             .text
@@ -176,6 +176,23 @@ class NoteRewriterTest {
         assertEquals(
             listOf<Any>("$kept\n", ActionProblem.NotKept, 2),
             listOf(named, written(), engine.generated.size)
+        )
+    }
+
+    // Spanish and Portuguese share half their words: told by them, a translation was a rewrite that lost sentences.
+    @Test
+    fun `a translation is told by its step, whatever words the two languages share`() = runTest {
+        store.texts[cv] = "Cocina las arepas sobre una plancha caliente. Sirve las arepas con queso fresco."
+        val portuguese = "Cozinhe as arepas numa chapa bem quente. Sirva as arepas com queijo fresco."
+        val japanese = "熱い鉄板でアレパを焼きます。フレッシュチーズを添えます。"
+
+        val written = listOf(portuguese, japanese).flatMap { text ->
+            listOf(true, false).map { rewritten(text, step.copy(isTranslated = it)) }
+        }
+
+        assertEquals(
+            listOf<Any>("$portuguese\n", ActionProblem.NotKept, "$japanese\n", ActionProblem.NotKept),
+            written
         )
     }
 
