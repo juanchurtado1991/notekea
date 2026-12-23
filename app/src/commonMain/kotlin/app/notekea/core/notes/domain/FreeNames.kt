@@ -4,7 +4,8 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns
 
 /*
- * New entries take the first free name, numbered as Obsidian does: `Untitled`, `Untitled 1`, `Untitled 2`… A name
+ * New entries take the first free name, numbered as Obsidian does: `Untitled`, `Untitled 1`, `Untitled 2`…, in their
+ * folder as the vault names it, so the path answered is the one its tree and its notes go by. A name
  * taken between the check and the creation (another app, a sync) moves on to the next one instead of failing. The
  * candidates are bounded, so a folder that reports every name as taken cannot loop forever.
  */
@@ -19,8 +20,10 @@ suspend fun createUnderFreeName(
     extension: String,
     createAt: suspend (RelativePath) -> Outcome<Unit, NotesError>
 ): Outcome<RelativePath, NotesError> {
+    val place = noteFileOperations.placeOf(vaultPath, folder)
+
     for (number in 0 until MAX_CANDIDATES) {
-        val path = folder.child(
+        val path = place.child(
             candidateOf(baseName, extension, number)
         )
 
@@ -43,14 +46,16 @@ suspend fun freePathOf(
     baseName: String,
     extension: String
 ): RelativePath {
+    val place = noteFileOperations.placeOf(vaultPath, folder)
+
     val candidates = (0 until MAX_CANDIDATES).asSequence().map {
-        folder.child(candidateOf(baseName, extension, it))
+        place.child(candidateOf(baseName, extension, it))
     }
 
     return candidates.firstOrNull {
         !noteFileOperations.exists(vaultPath, it)
     }
-        ?: folder.child(baseName + extension)
+        ?: place.child(baseName + extension)
 }
 
 private fun candidateOf(baseName: String, extension: String, number: Int): String =

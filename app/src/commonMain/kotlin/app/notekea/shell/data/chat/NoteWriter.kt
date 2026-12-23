@@ -39,8 +39,6 @@ internal class NoteWriter(
     suspend fun createNote(step: ActionStep): Outcome<Unit, ActionProblem> {
         val draft = step.content.firstOrNull()
 
-        val path = draft?.path ?: NoteFileName.pathIn(step.title, step.folder)
-
         val titled = "# ${step.title}\n"
 
         // Made empty for a template, which brings its own title: "# Meeting with Ana" came twice (the user suite).
@@ -48,11 +46,12 @@ internal class NoteWriter(
 
         val made = defaults.on(text)
 
-        val created = create(path, made)
+        val path = when (val created = create(draft?.path ?: NoteFileName.pathIn(step.title, step.folder), made)) {
+            is Outcome.Success -> created.value
+            is Outcome.Failure -> return created
+        }
 
-        if (created is Outcome.Failure) return created
-
-        val template = step.template ?: return created
+        val template = step.template ?: return Outcome.Success(Unit)
 
         val applied = applyTemplate(
             vaultPath,
@@ -76,7 +75,7 @@ internal class NoteWriter(
                 ?.let { journal.madeTexts[path] = it }
         }
 
-        return created
+        return Outcome.Success(Unit)
     }
 
     suspend fun createDrafts(step: ActionStep): Outcome<Unit, ActionProblem> {
@@ -107,8 +106,10 @@ internal class NoteWriter(
         return if (isMade) Outcome.Success(Unit) else Outcome.Failure(unmade)
     }
 
-    private suspend fun create(path: RelativePath, text: String): Outcome<Unit, ActionProblem> {
-        if (!path.isInside) return Outcome.Failure(ActionProblem.UnknownFolder(path.value))
+    /** Where the note is, its folders named as the vault has them. */
+    private suspend fun create(asked: RelativePath, text: String): Outcome<RelativePath, ActionProblem> {
+        if (!asked.isInside) return Outcome.Failure(ActionProblem.UnknownFolder(asked.value))
+        val path = noteFileOperations.placeOf(vaultPath, asked)
 
         path
             .parent
@@ -126,7 +127,7 @@ internal class NoteWriter(
 
         recordMade(path, text)
 
-        return Outcome.Success(Unit)
+        return Outcome.Success(path)
     }
 
     /**
@@ -201,7 +202,7 @@ internal class NoteWriter(
         }
 
         if (before == null) {
-            return create(path, after)
+            return create(path, after).map { }
         }
 
         if (after == before) return Outcome.Success(Unit)

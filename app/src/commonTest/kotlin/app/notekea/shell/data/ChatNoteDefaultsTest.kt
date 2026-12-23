@@ -43,6 +43,16 @@ class ChatNoteDefaultsTest {
         )
     }
 
+    @Test
+    fun `a note asked for in a folder written in another case is made, and told, where the vault has it`() = runTest {
+        fixture.operations.existing += RelativePath("Journal")
+        val step = ActionStep(ActionKind.CREATE_NOTE, title = "Lima", folder = RelativePath("journal"))
+
+        val done = fixture.run(notes = emptyList(), step)
+
+        assertEquals(listOf(RelativePath("Journal/Lima.md")), done.valueOrNull()?.created)
+    }
+
     private companion object {
         val FROGS = RelativePath("Frogs.md")
         val CLIPPED = RelativePath("Page.md")
