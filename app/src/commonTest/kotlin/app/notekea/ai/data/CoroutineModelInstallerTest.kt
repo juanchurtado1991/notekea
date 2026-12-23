@@ -108,6 +108,20 @@ class CoroutineModelInstallerTest {
         assertNull(activeModelStore.kept.value)
     }
 
+    @Test
+    fun `giving up a download that failed deletes what it left`() = runTest(testDispatcher) {
+        storage.installed += ModelCatalogs.reranker.fileName
+        downloader.failing += ModelCatalogs.small.file.fileName
+        installer.start(ModelCatalogs.small)
+        advanceUntilIdle()
+
+        installer.cancel()
+        advanceUntilIdle()
+
+        assertNull(installer.session.value)
+        assertEquals(listOf("compact.gguf"), storage.deleted)
+    }
+
     // Windows keeps a file in use: the failure went past the port, uncaught, and closed the app.
     @Test
     fun `cancelling a download whose file cannot be deleted ends it, and another can start`() = runTest(
