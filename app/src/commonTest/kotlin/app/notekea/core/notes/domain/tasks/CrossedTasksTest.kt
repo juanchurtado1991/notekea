@@ -50,4 +50,15 @@ class CrossedTasksTest {
             }
         )
     }
+
+    @Test
+    fun `a task names its note however either writes its accents`() {
+        val tasks = NoteTaskCollector().apply { read("- [ ] [[Caf\u00E9]]") }.tasks
+        val notes = listOf(
+            entry("List.md", metadata = NoteMetadata.NONE.copy(tasks = tasks)),
+            noteOf("Cafe\u0301.md", "drunk")
+        )
+
+        assertEquals(listOf("drunk"), CrossedTasks.of(notes).map { it.property })
+    }
 }

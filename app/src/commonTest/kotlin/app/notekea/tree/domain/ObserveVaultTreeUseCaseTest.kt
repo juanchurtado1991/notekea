@@ -85,14 +85,20 @@ class ObserveVaultTreeUseCaseTest {
     // The code review of 2026-11-13: where the disk tells no case apart, the old name still answers after a rename
     // that only changes case, and stayed in the tree beside the new one.
     @Test
-    fun `a rename that only changes case leaves the new name alone, even when the old one still answers`() = runTest {
-        scanner.addNote(file(AREPAS))
+    fun `a rename that only changes case leaves the new name alone, even when the old one still answers`() =
+        runTest { assertRenamed(AREPAS, AREPAS.lowercase()) }
+
+    @Test
+    fun `a rename that only joins an accent leaves the new name alone, even when the old one still answers`() =
+        runTest { assertRenamed("Cafe\u0301.md", "Caf\u00E9.md") }
+
+    private suspend fun assertRenamed(name: String, renamed: String) {
+        scanner.addNote(file(name))
 
         observeVaultTree(vaultPath = VAULT).test {
             awaitItem()
-            val renamed = AREPAS.lowercase()
             scanner.addNote(file(renamed))
-            watcher.emit(VaultChange.Deleted(RelativePath(AREPAS)))
+            watcher.emit(VaultChange.Deleted(RelativePath(name)))
 
             watcher.emit(
                 VaultChange.Created(

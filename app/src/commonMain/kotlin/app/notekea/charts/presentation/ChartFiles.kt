@@ -15,6 +15,7 @@ import app.notekea.core.notes.domain.createFilled
 import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.createUnderFreeName
 import app.notekea.core.notes.domain.links.FindLinkersUseCase
+import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.Job
 
 /**
@@ -37,7 +38,7 @@ internal class ChartFiles(
 
     fun filesChanged(attachments: Collection<RelativePath>) {
         this.attachments = attachments
-        val sorted = attachments.filter { it.isChart }.sortedBy { it.value.lowercase() }
+        val sorted = attachments.filter { it.isChart }.sortedBy { nameKeyOf(it.value) }
         host.reduce { it.copy(sorted) }
         if (isListShown) list()
     }
@@ -155,8 +156,9 @@ internal class ChartFiles(
             val target = path.folder.child(fileName)
             val isSame = target == path
 
-            // Only its letters' case changed: the disk of macOS and Windows finds the chart itself under the name.
-            val isOwnName = target.value.equals(path.value, true)
+            // Only its letters' case or how its accents are written changed: the disk of macOS and Windows finds the
+            // chart itself under the name.
+            val isOwnName = nameKeyOf(target.value) == nameKeyOf(path.value)
 
             val taken = if (isOwnName) null else refusalOf(trimmed, target, path)
             val refused = taken ?: saveFirst(path).errorOrNull()

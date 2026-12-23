@@ -1,6 +1,7 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Cards studied by folder: a card is in the deck of its note's top-level
@@ -14,7 +15,7 @@ object StudyDecks {
         return cards
             .map { it.note.topFolder }
             .distinct()
-            .sortedWith(compareBy({ it.isRoot }, { it.value.lowercase() }))
+            .sortedWith(compareBy({ it.isRoot }, { nameKeyOf(it.value) }))
             .map {
                 FolderDeck(
                     it,

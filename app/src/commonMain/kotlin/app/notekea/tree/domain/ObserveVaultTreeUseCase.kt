@@ -8,6 +8,7 @@ import app.notekea.core.notes.domain.NoteScanner
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
+import app.notekea.core.notes.domain.nameKeyOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -78,9 +79,9 @@ class ObserveVaultTreeUseCase(
         .mapNotNull { pathOf(it) }
         .distinct()
         .fold(
-            withoutRenamedCase(tree, batch)
+            withoutOldNames(tree, batch)
         ) { current, path ->
-            val isOldCase = isOldCase(path, batch)
+            val isOldCase = isOldName(path, batch)
 
             if (isOldCase) return@fold current
 
@@ -112,9 +113,9 @@ class ObserveVaultTreeUseCase(
         it == VaultChange.Overflow || (it is VaultChange.Created && it.isFolder)
     }
 
-    // "Note.md" renamed "note.md" comes as a delete and a create; where the disk tells no case apart the old name
-    // still answers, and would stay in the tree beside the new one.
-    private fun isOldCase(path: RelativePath, batch: List<VaultChange>): Boolean {
+    // "Note.md" renamed "note.md" comes as a delete and a create; where the disk tells no case apart, nor how an accent
+    // is written, the old name still answers, and would stay in the tree beside the new one.
+    private fun isOldName(path: RelativePath, batch: List<VaultChange>): Boolean {
         val isDeleted = batch.any {
             it is VaultChange.Deleted && it.path == path
         }
@@ -124,14 +125,14 @@ class ObserveVaultTreeUseCase(
 
             created != null &&
                 created != path &&
-                created.value.equals(path.value, true)
+                nameKeyOf(created.value) == nameKeyOf(path.value)
         }
     }
 
-    private fun withoutRenamedCase(tree: VaultTree, batch: List<VaultChange>): VaultTree = batch
+    private fun withoutOldNames(tree: VaultTree, batch: List<VaultChange>): VaultTree = batch
         .filterIsInstance<VaultChange.Deleted>()
         .map { it.path }
-        .filter { isOldCase(it, batch) }
+        .filter { isOldName(it, batch) }
         .fold(tree) { current, path -> current.without(path) }
 
     private fun pathOf(change: VaultChange): RelativePath? = when (change) {
