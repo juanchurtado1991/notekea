@@ -8,7 +8,7 @@ private const val AGENT_EVAL = "Agent Eval"
 
 /**
  * The chat's memory and the web with the one loop: a choice remembered and forgotten, what may be remembered, a
- * search of the web, and what goes on from a choice. By hand: they need a chat model (Compact).
+ * search of the web and its country, and what goes on from a choice. By hand: they need a chat model (Compact).
  */
 internal fun SuiteBuilder.chatMemoryCases() {
     remembered()
@@ -16,6 +16,7 @@ internal fun SuiteBuilder.chatMemoryCases() {
     guarded()
     searched()
     chosen()
+    placed()
 }
 
 private fun SuiteBuilder.remembered() {
@@ -116,6 +117,24 @@ private fun SuiteBuilder.chosen() {
                 "reabrir. Las dos respuestas son de Laura Méndez, la segunda sin preguntar. Lo que escribes en vez " +
                 "de elegir se responde solo, sin nada de Laura. La pregunta de la visita ofrece las dos líneas, y " +
                 "la tarjeta cambia solo la de Samuel."
+        )
+    }
+}
+
+private fun SuiteBuilder.placed() {
+    manual("4.7-15", ManualReason.COSTLY) {
+        prepare(PLAYGROUND)
+        title("El chat pregunta en qué país buscar una tienda, una vez")
+
+        steps(
+            "1. Con el modelo Mediano, abre Settings → Chat memory y deja Country vacío.\n2. Abre la Playground " +
+                "Vault y el chat.\n3. Pide: search the web for where I can buy a cast iron pan\n4. Escribe: Chile, " +
+                "please\n5. Limpia el chat, pide lo mismo y haz clic en Anywhere."
+        )
+
+        expected(
+            "Antes de buscar pregunta en qué país (Which country shall I search in?), con el botón Anywhere. Con el " +
+                "país escrito, el paso de la búsqueda dice Chile. Con Anywhere busca sin país y no vuelve a preguntar."
         )
     }
 }
