@@ -23,6 +23,7 @@ object MemoryLines {
             .toSet()
 
         val shared = sharedWordsOf(lines)
+        val isComparable = lines.count { it.section !in ALWAYS } >= FEWEST_SHARING
 
         val picked = lines.filter { line ->
             when (line.section) {
@@ -35,7 +36,7 @@ object MemoryLines {
                 }
 
                 else -> {
-                    isNamed(line, said, shared)
+                    isNamed(line, said, shared, isComparable)
                 }
             }
         }
@@ -70,9 +71,15 @@ object MemoryLines {
 
     /**
      * Whether the task's words [said] name [line]: a phrase it quotes, whole, or a folder it writes as code; a line
-     * that quotes none, by any of its words but the [shared] ones.
+     * that quotes none, by any of its words but the [shared] ones. With too few lines to say which are shared, only by
+     * its telling ones.
      */
-    private fun isNamed(line: MemoryLine, said: Set<String>, shared: Set<String>): Boolean {
+    private fun isNamed(
+        line: MemoryLine,
+        said: Set<String>,
+        shared: Set<String>,
+        isComparable: Boolean
+    ): Boolean {
         val quoted = line.quoted
 
         val isQuoted = quoted.any { phrase ->
@@ -88,7 +95,17 @@ object MemoryLines {
                 .joinToString(" ") { it.groupValues[2] }
         }
 
-        return isQuoted || TextFolder.words(told, MIN_WORD).any { it !in shared && isSaid(it, said) }
+        val words = if (isComparable) TextFolder.words(told, MIN_WORD) - shared else tellingOf(told)
+        return isQuoted || words.any { isSaid(it, said) }
+    }
+
+    // The words of [text] a line says something with, told by their shape: as long as its words are on average, or
+    // with a capital after its first. The words that only join others ("the", "con", "die") are shorter.
+    private fun tellingOf(text: String): List<String> {
+        val words = TextFolder.words(text, MIN_WORD)
+        val average = words.map { it.length }.average()
+        val names = LATER_NAME.findAll(text).flatMap { TextFolder.words(it.value, MIN_WORD) }
+        return words.filter { it.length >= average } + names
     }
 
     // The words more than half of the memory's lines have ("go", "in"), which tell no line from another.
@@ -105,6 +122,7 @@ object MemoryLines {
 
     private const val MIN_WORD = 3
     private const val FEWEST_SHARING = 3
+    private val LATER_NAME = Regex("(?<=[\\p{L}\\p{N}][^\\p{L}\\p{N}]{1,4})\\p{Lu}[\\p{L}\\p{N}]*")
 
     private val ALWAYS = setOf(MemorySection.ANSWERS, MemorySection.ABOUT, MemorySection.SOURCES)
 }
