@@ -1,5 +1,6 @@
 package app.notekea.clips.domain
 
+import app.notekea.core.domain.Fnv1a
 import app.notekea.core.domain.LineEnds
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.LineMarks
@@ -20,6 +21,7 @@ object WebSourceNote {
     private val LEVELS = Regex("^levels:\\s*(\\d)\\s*$", RegexOption.MULTILINE)
 
     private val CLIPPED = Regex("^clipped:.*$", RegexOption.MULTILINE)
+    private val ARTICLE = Regex("^article-hash:\\s*[\"']?([0-9a-f]+)[\"']?\\s*$", RegexOption.MULTILINE)
 
     // A page that lost two thirds of a real article is more likely a wall or a "not found" than a new version.
     private const val GONE_SHARE = 3
@@ -44,11 +46,27 @@ object WebSourceNote {
     fun originalOf(text: String): String {
         val heading = originalIn(text) ?: return ""
 
-        return LineEnds.withEnds(text.substring(heading.last + 1), StringPatterns.NEW_LINE).trim()
+        return plain(text.substring(heading.last + 1))
+    }
+
+    /** What [article], its page read again, means for the note at [text]. */
+    fun changeOf(text: String, article: String): ArticleChange {
+        val clipped = ARTICLE
+            .find(frontmatterOf(text))
+            ?.groupValues
+            ?.get(index = 1)
+
+        return when {
+            isSame(text, article) || clipped == markOf(article) -> ArticleChange.NONE
+            looksGone(text, article) -> ArticleChange.GONE
+            clipped == null -> if (plain(article) in originalOf(text)) ArticleChange.NONE else ArticleChange.UNKNOWN
+            clipped != markOf(originalOf(text)) -> ArticleChange.EDITED
+            else -> ArticleChange.NEW
+        }
     }
 
     /** Whether [article], read again, says what the note at [text] already keeps. */
-    fun isSame(text: String, article: String): Boolean = originalOf(text = text) == article.trim()
+    fun isSame(text: String, article: String): Boolean = originalOf(text = text) == plain(article)
 
     /**
      * Whether [article] looks like the page went away (a cookie wall, a "not found" that answers as a page): far
@@ -77,7 +95,25 @@ object WebSourceNote {
 
         val body = LineEnds.withEnds(article.trim(), ending)
 
-        return head + WebClipNote.ORIGINAL + ending + ending + body + ending
+        return marked(head + WebClipNote.ORIGINAL + ending + ending + body + ending)
+    }
+
+    /** The clipped note [text] saying under its source which article it keeps, so one written in later is told apart. */
+    fun marked(text: String): String {
+        val header = frontmatterOf(text)
+        val ending = LineEnds.of(text)
+        // Quoted: a mark of digits alone would be read as a number, and rounded.
+        val mark = "${WebClipNote.ARTICLE}\"${markOf(originalOf(text))}\""
+
+        val lines = header.split(ending).flatMap { line ->
+            when {
+                ARTICLE.matches(line) -> emptyList()
+                SOURCE.matches(line) -> listOf(line, mark)
+                else -> listOf(line)
+            }
+        }
+
+        return lines.joinToString(ending) + text.removePrefix(header)
     }
 
     /**
@@ -140,6 +176,12 @@ object WebSourceNote {
 
     // The heading alone on its line: "### Original text" or "## Original text of the law" are the person's own.
     private fun originalIn(text: String): IntRange? = LineMarks.headingLineIn(text, WebClipNote.ORIGINAL)
+
+    private fun plain(article: String): String = LineEnds.withEnds(article, StringPatterns.NEW_LINE).trim()
+
+    private fun markOf(article: String): String = Fnv1a.hexOf(
+        plain(article).fold(Fnv1a.START) { hash, char -> Fnv1a.next(hash, char.code.toLong()) }
+    )
 
     private fun frontmatterOf(text: String): String = NoteDocument.fromText(text).header
 }

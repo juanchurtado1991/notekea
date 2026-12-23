@@ -1,5 +1,6 @@
 package app.notekea.clips.presentation
 
+import app.notekea.clips.domain.ArticleChange
 import app.notekea.clips.domain.AutomaticWebUpdate
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
@@ -9,6 +10,7 @@ import app.notekea.clips.domain.SupportCheck
 import app.notekea.clips.domain.UpdateStep
 import app.notekea.clips.domain.UpdateWebSourcesUseCase
 import app.notekea.clips.domain.WebClipWriter
+import app.notekea.clips.domain.WebSourceNote
 import app.notekea.clips.domain.WebSourceNotes
 import app.notekea.clips.domain.articleOf
 import app.notekea.clips.domain.findSectionWith
@@ -187,6 +189,20 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
     // The code review of 2026-12-20 (S7): a clip numbered its name from 2 ("Introduction 2"), every other new note
     // from 1, and a section checked its title's name before the site's name was cut from it.
+    @Test
+    fun `every note written says which article it keeps, so an update tells the person's words from it`() =
+        runTest(testDispatcher) {
+            asked().onIntent(ClipIntent.OnClipPage)
+            advanceUntilIdle()
+            asked().onIntent(ClipIntent.OnClipSection)
+            advanceUntilIdle()
+
+            assertEquals(
+                List(4) { ArticleChange.NEW },
+                store.texts.values.map { WebSourceNote.changeOf(it, "About a page that changed.") }
+            )
+        }
+
     @Test
     fun `a page clipped again, and its section, take the next name free as a new note does`() =
         runTest(testDispatcher) {

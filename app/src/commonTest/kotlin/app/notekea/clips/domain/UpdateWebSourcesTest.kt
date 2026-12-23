@@ -150,6 +150,70 @@ class UpdateWebSourcesTest {
     }
 
     @Test
+    fun `what the person writes under an article stays while its page says the same`() = runTest {
+        val clipped = clippedSleep("Sleep sorts what was learned.")
+        val written = textOf(clipped.value) + "\nMy own thoughts.\n"
+        contents.texts[clipped] = written
+
+        val done = update("/vault", clipped, "2026-11-13").toList().last()
+
+        assertEquals(
+            listOf<Any?>(UpdateStep.Done(unchanged = 1), written),
+            listOf(done, contents.texts[clipped])
+        )
+    }
+
+    @Test
+    fun `a note whose article the person wrote in is left as it is when its page changes, and said`() = runTest {
+        val clipped = clippedSleep("Sleep matters.")
+        val written = textOf(clipped.value).replace("matters", "matters a lot")
+        contents.texts[clipped] = written
+
+        val done = update("/vault", clipped, "2026-11-13").toList().last()
+
+        assertEquals(
+            listOf<Any?>(UpdateStep.Done(edited = listOf(clipped)), written),
+            listOf(done, contents.texts[clipped])
+        )
+    }
+
+    @Test
+    fun `an article nobody wrote in takes each change of its page, with no copy kept`() = runTest {
+        val clipped = clippedSleep("Sleep matters.")
+
+        val originals = listOf("Sleep sorts what was learned.", "Sleep heals.").map { article ->
+            articles["https://y.com/sleep"] = article
+            update("/vault", clipped, "2026-11-13").toList()
+            WebSourceNote.originalOf(textOf(clipped.value))
+        }
+
+        assertEquals(
+            listOf("Sleep sorts what was learned.", "Sleep heals.") to setOf(clipped),
+            originals to contents.texts.keys.toSet()
+        )
+    }
+
+    @Test
+    fun `a note that does not say what was clipped keeps a copy in the vault's trash before it changes`() = runTest {
+        note("web sources/Sleep.md", "https://y.com/sleep", "Old text.\n\nMine, perhaps.")
+        val before = textOf("web sources/Sleep.md")
+
+        update("/vault", RelativePath("web sources/Sleep.md"), "2026-11-13").toList()
+
+        assertEquals(
+            listOf(before, "Sleep sorts what was learned."),
+            listOf(textOf(".trash/Sleep.md"), WebSourceNote.originalOf(textOf("web sources/Sleep.md")))
+        )
+    }
+
+    private fun clippedSleep(original: String): RelativePath {
+        val path = RelativePath("web sources/Sleep.md")
+        note(path.value, "https://y.com/sleep", original)
+        contents.texts[path] = WebSourceNote.marked(textOf(path.value))
+        return path
+    }
+
+    @Test
     fun `only the note asked is read again, alone as it was clipped, and a page that fails is left`() = runTest {
         note(
             "web sources/Sleep.md",
