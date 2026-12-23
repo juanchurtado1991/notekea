@@ -9,7 +9,7 @@ class HelpPromptTest {
     // "Can I export to Word?" whose topic was not among those found was told that Notekea cannot do it.
     @Test
     fun `what the topics given do not cover is said to be unknown, never that Notekea cannot do it`() {
-        val topic = HelpTopic("Create a note", listOf("create a note"), "Press Ctrl+N.", null)
+        val topic = HelpTopic("Create a note", "Press Ctrl+N.", null)
 
         val told = HelpPrompt
             .messages("can I export a note to Word?", listOf(topic), emptyList())
