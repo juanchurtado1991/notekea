@@ -32,6 +32,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * One vault's sync while it is open: a pull on open and every interval, a commit [commitAfter] the last edit then a
  * pull and a push, one cycle at a time; offline it waits silently, a refused token or a conflict shows in [status].
+ * With automatic sync off only [status] follows the vault, and nothing moves until [syncNow].
  */
 @OptIn(FlowPreview::class)
 class SyncEngine(
@@ -75,10 +76,10 @@ class SyncEngine(
                 edits
                     .of(vaultPath = vaultPath)
                     .debounce(timeout = commitAfter)
-                    .collect { afterEdits() }
+                    .collect { syncIfAuto() }
             }
 
-            syncNow()
+            syncIfAuto()
             tick()
         }
     }
@@ -219,14 +220,16 @@ class SyncEngine(
         }
     }
 
-    private suspend fun afterEdits() {
+    private suspend fun syncIfAuto() {
         val settings = settingsStore.read(vaultPath) ?: return
+        if (settings.isAuto) syncNow() else readStatus()
+    }
 
-        if (settings.isAuto) {
-            syncNow()
-        } else {
-            mutableStatus.value = settled()
-        }
+    private suspend fun readStatus() = cycle.withLock {
+        // Read once its turn comes: the vault may have been disconnected while it waited.
+        if (settingsStore.read(vaultPath) == null) return@withLock
+        mutableStatus.value = settled()
+        readLeftOut()
     }
 
     /**
