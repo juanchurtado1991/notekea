@@ -15,7 +15,8 @@ class ListedLineTest {
             "Rest it" to "1. Mix\n2. Fold",
             "- Hyperion\n\n$link" to "- Dune\n- Sapiens",
             "The hotel is Hotel Baixa" to "- [ ] Book the flights\n- [ ] Find a flat",
-            "Sow them ^sow\n\n$link" to "- Dune\n- Sapiens"
+            "Sow them ^sow\n\n$link" to "- Dune\n- Sapiens",
+            "- [ ] Prune 📅 2026-12-30\n\n$link" to "- [ ] Sow\n- [ ] Water"
         ).map { (text, body) -> ListedLine.of(text, body) }
 
         assertEquals(
@@ -25,7 +26,8 @@ class ListedLineTest {
                 "3. Rest it",
                 "- Hyperion ($link)",
                 "- The hotel is Hotel Baixa",
-                "Sow them ^sow\n\n$link"
+                "- Sow them ($link) ^sow",
+                "- [ ] Prune ($link) 📅 2026-12-30"
             ),
             written
         )

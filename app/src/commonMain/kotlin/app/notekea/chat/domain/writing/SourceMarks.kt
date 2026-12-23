@@ -10,17 +10,20 @@ internal object SourceMarks {
     // One mark, of one source or several: "[@1]", "[@1, @3]". After an "@" it is a list of code's: "@[@1, @2]".
     private const val MARK = """(?<!@)\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*]"""
 
-    // Marks in a row with the spaces before them, the brackets around them alone, and the space before a full stop.
+    // Marks in a row with the spaces before them, the brackets around them alone, and the space before a full stop;
+    // what must end the line goes with them when they are written after it.
     private val RUN = Regex(
-        """([ \t]*)(\([ \t]*)?($MARK(?:[ \t]*,?[ \t]*$MARK)*)([ \t]*\))?(?:[ \t]+(?=[.,;:!?]+(?:\s|$)))?"""
+        "(${LineEnding.PATTERN})" +
+            """([ \t]*)(\([ \t]*)?($MARK(?:[ \t]*,?[ \t]*$MARK)*)([ \t]*\))?(?:[ \t]+(?=[.,;:!?]+(?:\s|$)))?"""
     )
 
     private val NUMBER = Regex("""\d+""")
 
-    private const val BEFORE = 1
-    private const val OPEN = 2
-    private const val MARKS = 3
-    private const val CLOSE = 4
+    private const val ENDING = 1
+    private const val BEFORE = 2
+    private const val OPEN = 3
+    private const val MARKS = 4
+    private const val CLOSE = 5
 
     /** The mark of source [number], as the model is shown it. */
     fun of(number: Int): String = "[@$number]"
@@ -66,7 +69,7 @@ internal object SourceMarks {
             else -> " "
         }
 
-        return space + shown
+        return space + shown + run.groupValues[ENDING]
     }
 
     /** [text] with no mark, where a link has no place. */

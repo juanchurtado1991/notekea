@@ -4,7 +4,6 @@ import app.notekea.core.domain.markdown.InlineMarks
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
-import app.notekea.core.domain.time.CalendarDate
 
 /**
  * One short line added to a note ending in a list is written as its next item, with the page it is from linked in it.
@@ -14,8 +13,6 @@ internal object ListedLine {
 
     // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
     private const val QUOTES = "\"“«¿¡"
-
-    private val ENDED = Regex("(${CalendarDate.ISO_PATTERN}|\\^[\\w-]+)$")
 
     private const val ITEMS = 2
     private const val MOST = 160
@@ -111,12 +108,8 @@ internal object ListedLine {
         val isSentence = line.endsWith('.') && !last.last().trimEnd().endsWith('.')
         if (isSentence && !isItem) return text
 
-        // After a task's date or a block's id the link would cut it off.
-        if (link != null && ENDED.containsMatchIn(line)) return text
-
         val marks = if (isItem) "" else marksAfter(last.last())
-        val cited = if (link == null) "" else " ($link)"
-        return marks + line + cited
+        return marks + if (link == null) line else LineEnding.linked(line, " ($link)")
     }
 
     // The marks of the item after [item]: the next number, and an open box only in a list of links ("- [x] [[Dune]]"):
