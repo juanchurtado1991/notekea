@@ -4,7 +4,9 @@ import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelReadiness
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
+import app.notekea.query.domain.QueryParse
 import app.notekea.query.domain.QueryTranslation
+import app.notekea.query.domain.QueryYaml
 import app.notekea.query.presentation.model.QueryEffect
 import app.notekea.query.presentation.model.QueryIntent
 import app.notekea.query.presentation.model.QueryNotice
@@ -55,6 +57,30 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
             advanceUntilIdle()
             val failure = failureOf(viewModel.state.value.notice) as? QueryTranslation.UnknownProperty
             assertEquals("price", failure?.property)
+        }
+
+    @Test
+    fun `a test with nothing to look for is not taken for a query, and what is taken reads back the same`() =
+        runTest(testDispatcher) {
+            show()
+
+            val outcomes = listOf(
+                repliedWith("has tag", "", "#"),
+                repliedWith("contains", "rating", ""),
+                repliedWith("is", "rating", "")
+            ).map { reply ->
+                engine.reply = { reply }
+                viewModel.onIntent(QueryIntent.OnDescribe("books"))
+                advanceUntilIdle()
+                val query = viewModel.state.value.query
+                val isReadBack = QueryYaml().read(QueryYaml().write(query)) == QueryParse.Valid(query)
+                failureOf(viewModel.state.value.notice) to isReadBack
+            }
+
+            assertEquals(
+                listOf(QueryTranslation.Failed to true, QueryTranslation.Failed to true, null to true),
+                outcomes
+            )
         }
 
     // A review found: Fill stayed on "Filling the rules…" after any failure but the model's, Stop did
@@ -129,6 +155,9 @@ internal class QueryDescribeTest : QueryViewModelTestBase() {
             stopped to failure?.folder
         )
     }
+
+    private fun repliedWith(condition: String, property: String, value: String) =
+        "{\"filters\":[{\"property\":\"$property\",\"condition\":\"$condition\",\"value\":\"$value\"}]}"
 
     private fun failureOf(notice: QueryNotice?) = (notice as? QueryNotice.NotTranslated)?.failure
 
