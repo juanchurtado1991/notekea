@@ -5,6 +5,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
+import app.notekea.core.llm.domain.ReplyText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -22,7 +23,7 @@ internal fun streamedReply(
     val written = StringBuilder()
 
     try {
-        llmEngine.generate(messages = messages, options = options).collect { piece ->
+        ReplyText.piecesOf(llmEngine, messages, options).collect { piece ->
             written.append(piece)
 
             emit(

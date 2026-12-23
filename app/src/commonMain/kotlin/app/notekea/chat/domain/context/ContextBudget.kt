@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.context
 
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LongText
 import kotlin.math.pow
 
 /**
@@ -192,7 +193,7 @@ class ContextBudget(
         private const val KEPT_SHARE = 0.75
 
         /** Said where the newest entry was cut to fit what can be read. */
-        const val CUT = "\n(Cut here, to keep within what can be read.)"
+        const val CUT = LongText.CUT
 
         // Each try cuts a tenth more, as tokens are not spread evenly over a text.
         private const val CUT_STEP = 0.9

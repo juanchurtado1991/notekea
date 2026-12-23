@@ -103,7 +103,7 @@ internal class ChatAnswering(
     // that asks for the web, yet taken as the offer's answer: else the notes are searched again.
     private suspend fun searchedOf(message: String, earlier: ChatEntry?): TurnTask? {
         val offering = earlier?.takeIf { it.canSearchWeb } ?: return null
-        val isTaken = router.isSearchTaken(message, offering.task.text)
+        val isTaken = router.isSearchTaken(message, offering.task)
         return offering.task.searched().takeIf { isTaken }
     }
 

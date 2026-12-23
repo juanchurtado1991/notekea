@@ -15,7 +15,9 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LongText
 import app.notekea.core.llm.domain.ModelQuestion
+import kotlinx.coroutines.withContext
 
 /**
  * A turn's first, cheap call: the request's kind of work, so the loop gets only its tools, its skill, and whether it
@@ -34,10 +36,12 @@ class TurnRouter(
     suspend fun requestOf(task: TurnTask, earlier: TurnTask?): TurnTask {
         if (earlier == null || earlier.text.isBlank()) return task
 
-        val isFollowing = saysYes(
-            RouterQuestions.followsOf(task.text, earlier.text),
-            FOLLOWS
-        )
+        val isFollowing = withContext(LongText.of(earlier.file)) {
+            saysYes(
+                RouterQuestions.followsOf(task.text, earlier.text),
+                FOLLOWS
+            )
+        }
 
         return if (isFollowing) earlier.goingOn(task.text) else task
     }
@@ -98,10 +102,12 @@ class TurnRouter(
     )
 
     /** Whether [task] takes the chat's offer to search the web for [question], in any words: "dale", "yes please". */
-    suspend fun isSearchTaken(task: String, question: String): Boolean = saysYes(
-        RouterQuestions.searchesOf(task, question),
-        SEARCHES
-    )
+    suspend fun isSearchTaken(task: String, question: TurnTask): Boolean = withContext(LongText.of(question.file)) {
+        saysYes(
+            RouterQuestions.searchesOf(task, question.text),
+            SEARCHES
+        )
+    }
 
     private suspend fun workOf(task: TurnTask, skills: List<Skill>, asked: Asked?): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.

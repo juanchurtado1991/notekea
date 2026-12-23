@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.flow
 /**
  * The chat model in memory: [reply] gives each reply, written in [pieces] of the text; [scoreOf] scores a text for
  * the reranker. Every call is kept, and [failure] makes the next ones fail. With [cutsReplies], a reply longer than
- * its options' maxTokens, counted by [tokensOf], is cut there, as the engine cuts it.
+ * its options' maxTokens, counted by [tokensOf], is cut there, as the engine cuts it; with [isBounded], a call longer
+ * than the model's context fails, as in the engine.
  */
 class FakeLlmEngine : LlmEngine {
     val generated = mutableListOf<List<ChatMessage>>()
@@ -16,6 +17,7 @@ class FakeLlmEngine : LlmEngine {
     var scoreOf: (query: String, text: String) -> Float = { _, _ -> 0f }
     var pieces = 4
     var cutsReplies = false
+    var isBounded = false
 
     // Four characters a token, as English is on average: enough to test a budget.
     var tokensOf: (String) -> Int = {
@@ -34,6 +36,10 @@ class FakeLlmEngine : LlmEngine {
         failure?.let {
             throw LlmException(it)
         }
+
+        val most = readiness.valueOrNull()?.contextTokens ?: LlmModelInfo.DEFAULT_CONTEXT_TOKENS
+        val taken = messages.sumOf { tokensOf(it.text) + MESSAGE_TOKENS } + options.maxTokens
+        if (isBounded && taken > most) throw LlmException(LlmError.EngineFailed)
 
         val written = reply(messages)
         val text = if (cutsReplies) cut(written, options.maxTokens) else written
@@ -62,5 +68,9 @@ class FakeLlmEngine : LlmEngine {
         }
 
         return Outcome.Success(texts.map { scoreOf(query, it) })
+    }
+
+    private companion object {
+        const val MESSAGE_TOKENS = 8
     }
 }
