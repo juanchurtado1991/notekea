@@ -82,6 +82,34 @@ class MovedNoteChangesTest {
         assertEquals(listOf(GROCERIES to null, draft.path to draft.text), carded)
     }
 
+    // "Move Ideas to Archive, make a new Ideas": a step after both finds the new one, whatever the vault has there now.
+    @Test
+    fun `where the plan makes a note in the place of one it took away, the old one is not read`() = runTest {
+        store.texts[GROCERIES] = "1. Milk"
+        val fresh = ActionStep(ActionKind.CREATE_NOTE, content = listOf(NoteDraft(GROCERIES, "New.")))
+        val templated = ActionStep(ActionKind.CREATE_NOTE, title = "Groceries", template = RelativePath("T.md"))
+        val trash = ActionStep(ActionKind.TRASH, listOf(GROCERIES))
+        val cards = ActionStep(ActionKind.MAKE_CARDS, listOf(GROCERIES))
+        val rewrite = ActionStep(ActionKind.REWRITE_NOTE, listOf(GROCERIES), text = "as a list")
+        val line = ActionStep(ActionKind.APPEND_TEXT, listOf(GROCERIES), text = "Rice")
+
+        composed(cards, move, fresh)
+        composed(cards, trash, fresh)
+        val unwritten = composed(cards, move, templated)
+        val rewritten = composed(rewrite, move, fresh)
+
+        assertEquals(
+            listOf(listOf(GROCERIES to "New.", GROCERIES to "New."), null, null, "Rice", emptyList<NoteTask>()),
+            listOf(
+                carded,
+                unwritten,
+                rewritten,
+                composed(line, move, fresh)?.text,
+                TaskMatch.tasksOf(GROCERIES, notes, listOf(move, fresh))
+            )
+        )
+    }
+
     @Test
     fun `a note written from it reads it, and cites it by its new name`() = runTest {
         store.texts[GROCERIES] = "Buy milk at the corner shop."
