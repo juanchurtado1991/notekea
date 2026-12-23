@@ -114,13 +114,23 @@ fun resolvedFrom(folder: RelativePath, target: String): RelativePath? {
 /** From [source]'s folder for `./` or `../`, else from the root; without `.md`; null when it climbs above the vault. */
 fun wikiPath(target: String, source: RelativePath): RelativePath? {
     val written = RelativePath.withoutMarkdownExtension(target.trim())
-    val first = written.substringBefore(RelativePath.SEPARATOR)
-    val isRelative = first == CURRENT || first == PARENT
 
     return resolvedFrom(
-        if (isRelative) source.folder else RelativePath.ROOT,
+        if (isRelativeWiki(written)) source.folder else RelativePath.ROOT,
         written
     )
+}
+
+/** Whether a wiki [target] is read from the linking note's folder (`./` or `../`), so it names one place only. */
+fun isRelativeWiki(target: String): Boolean {
+    val first = target.trim().substringBefore(RelativePath.SEPARATOR)
+    return first == CURRENT || first == PARENT
+}
+
+/** [target] as a relative wiki link of a note in [folder] names it: `./C` or `../B/C`. */
+fun relativeWiki(folder: RelativePath, target: RelativePath): String {
+    val path = RelativePath.withoutMarkdownExtension(relativeTo(folder, target))
+    return if (path.startsWith(PARENT)) path else CURRENT + RelativePath.SEPARATOR + path
 }
 
 /** With `../` for every folder to climb. */

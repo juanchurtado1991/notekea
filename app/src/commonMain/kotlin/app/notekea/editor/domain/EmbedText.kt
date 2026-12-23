@@ -7,12 +7,17 @@ import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
  * How Notekea writes a file embed, as Obsidian does by default: `![[name.png]]` when exactly one non-note file in
- * [files] has that name, else `![[folder/name.png]]`; a width is kept as `|300`.
+ * [files] has that name, else its path; a width is kept as `|300`.
  */
 class EmbedText(files: Collection<RelativePath>) {
     private val resolver = LinkResolver(emptyList(), files)
 
-    fun of(path: RelativePath, width: Int? = null): String = wikiEmbed(resolver.wikiTarget(path), width)
+    /** The embed of [path] in the note [source]. */
+    fun of(
+        path: RelativePath,
+        source: RelativePath,
+        width: Int? = null
+    ): String = wikiEmbed(resolver.wikiTarget(path, source), width)
 
     companion object {
         /** `![[target]]`, or `![[target|width]]` with a [width]. */

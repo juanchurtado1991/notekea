@@ -376,15 +376,20 @@ class VaultActionRunner(
         links: LinkResolver
     ): Outcome<Unit, ActionProblem> {
         val target = step.target ?: return Outcome.Success(Unit)
+        if (step.notes.isEmpty()) return Outcome.Failure(ActionProblem.UnknownNote(""))
 
         // A chart is put in the note as it is drawn, by its file's name: "[[name]]" would lead to a note of that name.
-        val text = if (target.isChart) {
-            "![[${target.name}]]"
-        } else {
-            "[[${links.wikiTarget(target)}]]"
+        if (target.isChart) return writer.append(step.notes, "![[${target.name}]]")
+
+        // Apart for each note, as the same name may lead to another one from its folder.
+        val texts = step.notes.groupBy { "[[${links.wikiTarget(target, it)}]]" }
+
+        texts.forEach { (text, notes) ->
+            val written = writer.append(notes, text)
+            if (written is Outcome.Failure) return written
         }
 
-        return writer.append(step.notes, text)
+        return Outcome.Success(Unit)
     }
 
     private companion object {

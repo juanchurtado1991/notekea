@@ -102,7 +102,7 @@ class AttachmentRulesTest {
 
         assertEquals(
             "![[attachments/plate.png]]",
-            text.of(RelativePath("attachments/plate.png"))
+            text.of(RelativePath("attachments/plate.png"), RelativePath("Home.md"))
         )
     }
 
@@ -119,10 +119,22 @@ class AttachmentRulesTest {
         assertEquals(
             listOf("![[lisbon.jpg]]", "![[attachments/plate.png|300]]"),
             listOf(
-                text.of(RelativePath("attachments/lisbon.jpg")),
-                text.of(RelativePath("attachments/plate.png"), 300)
+                text.of(RelativePath("attachments/lisbon.jpg"), RelativePath("Home.md")),
+                text.of(RelativePath("attachments/plate.png"), RelativePath("Home.md"), 300)
             )
         )
+    }
+
+    @Test
+    fun `a top-level file that shares its name is embedded so that it shows in a note of any folder`() {
+        val files = listOf("plate.png", "Recipes/plate.png").map { RelativePath(it) }
+        val note = RelativePath("Recipes/Soup.md")
+        val embed = EmbedText(files).of(files.first(), note)
+
+        val found = AttachmentResolver(files, RelativePath("attachments"))
+            .resolve(Embed(0..1, embed.removeSurrounding("![[", "]]"), EmbedKind.WIKI, true), note)
+
+        assertEquals("![[../plate.png]]" to files.first(), embed to found)
     }
 
     @Test

@@ -27,7 +27,7 @@ class LinkNotesUseCase(
         val original = noteContentStore.read(vaultPath, source) ?: return null
 
         val document = NoteDocument.fromText(original)
-        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target)
+        val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(target, source)
 
         // A name with `#`, `^`, `|` or brackets would end a wiki link early: such a note gets a Markdown link.
         val link = if (isWikiLinkable(wikiTarget)) {
