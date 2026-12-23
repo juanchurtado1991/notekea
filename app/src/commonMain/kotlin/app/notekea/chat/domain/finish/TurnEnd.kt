@@ -478,9 +478,9 @@ internal class TurnEnd(
         }
     }
 
-    // The pages the task writes that the turn read: what is asked of them is written from them.
+    // The pages the newest message writes that the turn read: what it asks of them is written from them.
     private fun pagesOf(state: TurnState): List<String> {
-        val asked = WebAsked.pagesOf(state.task).map { ReadPage.pageOf(it) }
+        val asked = WebAsked.pagesOf(state.task.newest).map { ReadPage.pageOf(it) }
 
         return state.turn.web.pagesRead
             .map { it.address }
