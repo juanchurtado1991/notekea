@@ -27,7 +27,7 @@ class MemoryTool private constructor(
 ) : ChatTool {
     override val arguments = listOfNotNull(
         ToolArgument(LINE),
-        ToolArgument(name = SECTION).takeIf { kind == ActionKind.REMEMBER }
+        ToolArgument(name = SECTION, options = SECTIONS.keys.toList()).takeIf { kind == ActionKind.REMEMBER }
     )
 
     override val effect = ToolEffect.PROPOSES
@@ -39,12 +39,11 @@ class MemoryTool private constructor(
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val line = call.text(LINE).trim()
-        val section = sectionOf(call.text(SECTION))
 
         if (kind == ActionKind.FORGET) {
             if (line.isEmpty()) return notAdded("a line to forget cannot be empty")
             val held = heldOf(line, context.remembered)
-            return held.singleOrNull()?.let { added(listOf(it), section, context) } ?: unheld(line, held, context)
+            return held.singleOrNull()?.let { added(listOf(it), null, context) } ?: unheld(line, held, context)
         }
 
         // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
@@ -69,7 +68,12 @@ class MemoryTool private constructor(
 
         val problem = if (SiteLine.isJudging(line)) UNJUDGED else MemoryCheck.problemOf(line, context)
 
-        return problem?.let { notAdded(it) } ?: added(fresh, section, context)
+        if (problem != null) return notAdded(problem)
+
+        val section = SECTIONS[call.text(SECTION).trim().lowercase()]
+            ?: return notAdded("its section is one of ${SECTIONS.keys.joinToString()}")
+
+        return added(fresh, section, context)
     }
 
     // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
@@ -93,16 +97,16 @@ class MemoryTool private constructor(
 
     private fun notAdded(problem: String) = ToolResult("$name: not added, $problem.")
 
-    private fun added(lines: List<String>, section: MemorySection, context: ToolContext): ToolResult {
+    private fun added(lines: List<String>, section: MemorySection?, context: ToolContext): ToolResult {
         lines.forEach { line ->
             context.work.change(
                 PlannedStep(
                     kind,
-                    mapOf(
+                    listOfNotNull(
                         ActionField.TEXT to line,
-                        ActionField.PROPERTY to section.heading,
+                        section?.let { ActionField.PROPERTY to it.heading },
                         ActionField.VALUE to originOf(context)
-                    )
+                    ).toMap()
                 )
             )
         }
@@ -146,22 +150,14 @@ class MemoryTool private constructor(
         return "${day.iso}, $HOW"
     }
 
-    // The section the model names, by a word of its heading; People and names when it names none.
-    private fun sectionOf(written: String): MemorySection {
-        val word = written.trim().lowercase()
-
-        return MemorySection
-            .entries
-            .filter { it != MemorySection.OTHER }
-            .firstOrNull {
-                word.isNotEmpty() && (it.name.lowercase() == word || word in it.heading.lowercase())
-            } ?: MemorySection.PEOPLE
-    }
-
     companion object {
         const val LINE = "line"
         const val SECTION = "section"
         private const val MOST_SHOWN = 30
+
+        // The sections a line may go in, by the name the model calls them.
+        private val SECTIONS = (MemorySection.entries - MemorySection.OTHER).associateBy { it.name.lowercase() }
+
         private const val HOW = "chat: you said"
         private const val UNJUDGED = "the person does not say whether the site is to be trusted"
 
