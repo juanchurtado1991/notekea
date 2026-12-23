@@ -78,7 +78,7 @@ internal object ChangeMisuse {
     fun unwrittenClipped(task: TurnTask, step: PlannedStep): Refusal? {
         val url = step[ActionField.URL] ?: return null
         val written = WebAsked.pagesOf(task)
-        if (UrlsNamed.writtenAs(url, written) != null) return null
+        if (UrlsNamed.writtenAs(written, url) != null) return null
 
         return Refusal(
             "The task does not write that address. Call clip with one of those it writes, as written: " +
