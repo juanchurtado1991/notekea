@@ -44,12 +44,7 @@ class MarkdownFormatter {
         action: FormatAction.Block
     ): TextEdit {
         if (action is FormatAction.Embed && isInTable(text, start)) {
-            // In a table the file goes into the cell, its `|` escaped so the row keeps its columns.
-            val markdown = action.markdown.replace(
-                MarkdownSyntax.LINK_LABEL_SEPARATOR,
-                MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED
-            )
-
+            val markdown = MarkdownSyntax.inCell(action.markdown)
             return TextEdit(start, end, markdown, start + markdown.length, start + markdown.length)
         }
 

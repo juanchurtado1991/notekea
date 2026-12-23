@@ -91,10 +91,10 @@ object PieceText {
 
     /** The embed [written] asking for a [width] in dp, or for the image's own when null. */
     fun withWidth(written: String, width: Int?): String {
-        val option = EmbedText.widthOption(width)
-
         MarkdownPatterns.WIKI_EMBED.matchEntire(written)?.let { match ->
-            return EmbedText.wikiEmbed(match.groupValues[2], width)
+            val target = match.groups[2]!!.range
+            val inside = target.first..(match.groups[3]?.range ?: target).last
+            return written.replaceRange(inside, resized(written.substring(inside), width))
         }
 
         val match = MarkdownPatterns.MARKDOWN_EMBED
@@ -102,12 +102,16 @@ object PieceText {
             ?.takeIf { it.groupValues[3].isNotEmpty() }
             ?: return written
 
-        val alt = match.groupValues[2].replace(
-            MarkdownPatterns.EMBED_SIZE_AFTER_TEXT,
-            ""
-        )
+        return "${MarkdownPatterns.EMBED_MARK}[${resized(match.groupValues[2], width)}](${match.groupValues[3]})"
+    }
 
-        return "${MarkdownPatterns.EMBED_MARK}[$alt$option](${match.groupValues[3]})"
+    // [text] ending in [width] instead of the size it had; a table's cell keeps its pipes escaped.
+    private fun resized(text: String, width: Int?): String {
+        val option = EmbedText.widthOption(width)
+        val isEscaped = MarkdownSyntax.LINK_LABEL_SEPARATOR_ESCAPED in text
+
+        return text.replace(MarkdownPatterns.EMBED_SIZE_AT_END, "") +
+            if (isEscaped) MarkdownSyntax.inCell(option) else option
     }
 
     private fun codeOf(written: String): PieceContent {
