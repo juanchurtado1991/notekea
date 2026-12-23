@@ -49,9 +49,12 @@ class WindowCloseGuard {
         question?.complete(true)
     }
 
-    /** [handler] says whether it kept everything it holds. */
-    fun register(handler: suspend () -> Boolean): () -> Unit = add {
-        withTimeoutOrNull(HANDLER_TIMEOUT) { handler() } ?: true
+    /**
+     * [handler] says whether it kept everything it holds; [isKeptWhenLate] is its answer when its time runs out: false
+     * for one that keeps the person's text, true for one that only waits for work.
+     */
+    fun register(isKeptWhenLate: Boolean, handler: suspend () -> Boolean): () -> Unit = add {
+        withTimeoutOrNull(HANDLER_TIMEOUT) { handler() } ?: isKeptWhenLate
     }
 
     /** [part], the guard of a part of the window: each of its handlers keeps a time and an answer of its own. */

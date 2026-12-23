@@ -19,7 +19,7 @@ import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpo
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.platform.BeforeWindowClose
+import app.notekea.core.presentation.platform.KeepBeforeWindowClose
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
@@ -42,10 +42,11 @@ fun PropertySettings(
     modifier: Modifier = Modifier
 ) {
     // Registered before the fields', so it runs after them: what they commit is saved.
-    BeforeWindowClose {
+    KeepBeforeWindowClose {
         val done = CompletableDeferred<Unit>()
         onIntent(PropertySettingsIntent.OnFlushRequest(done))
         done.await()
+        true
     }
 
     NotekeaSettingsPage(
