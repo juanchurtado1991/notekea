@@ -83,7 +83,7 @@ internal class TurnStart(
             task,
             openNote,
             today = CalendarDate.ofIso(context.today),
-            country = TurnSetup.countryOf(task.text, remembered),
+            country = TurnSetup.countryAnswered(task) ?: TurnSetup.countryOf(task.text, remembered),
             trust = SourceTrust(sourceSites?.sitesOf(vaultPath).orEmpty(), remembered),
             frame = frame,
             scope = scope,
