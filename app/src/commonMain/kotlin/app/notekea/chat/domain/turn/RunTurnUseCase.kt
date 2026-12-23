@@ -85,7 +85,8 @@ class RunTurnUseCase(
         frames,
         stepMemory,
         sourceSites,
-        vaultSettings
+        vaultSettings,
+        replyLines
     )
 
     private val steps = StepLoop(
