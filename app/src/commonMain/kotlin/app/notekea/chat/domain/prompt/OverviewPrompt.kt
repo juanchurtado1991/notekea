@@ -13,6 +13,7 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
 
 /**
  * What the model is given to say what the vault holds ("what is in my notes?") or how its folders could be laid out:
@@ -34,7 +35,11 @@ object OverviewPrompt {
     private const val MOST_LINES = 12
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
-    private val MARKS = setOf("priority", "status", "due")
+
+    // Properties by their keys, as the app and Obsidian write them whatever the person's language: no words of a text.
+    private const val PRIORITY = "priority"
+    private val MARKS = setOf(PRIORITY, KnownProperty.STATUS.key, KnownProperty.DUE.key)
+
     private val DROPPED = Regex(
         "${MarkdownPatterns.COMMENT.pattern}|<%.*?%>|<[^>\\n]+>|" +
             "${MarkdownPatterns.WIKI_EMBED.pattern}|" +
@@ -156,7 +161,7 @@ object OverviewPrompt {
         .of(note = note)
         .filterNot { line ->
             line.startsWith("tags:") || line.startsWith("aliases:")
-        }.sortedByDescending { it.startsWith("due:", true) }
+        }.sortedByDescending { it.startsWith("${KnownProperty.DUE.key}:", true) }
         .takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "; ", prefix = " (", postfix = ")")
         .orEmpty()
