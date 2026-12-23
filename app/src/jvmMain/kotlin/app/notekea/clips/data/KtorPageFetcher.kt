@@ -14,9 +14,11 @@ import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.charset
 import io.ktor.http.contentLength
+import io.ktor.http.contentType
 import kotlinx.coroutines.withContext
 import java.net.InetAddress
 import java.net.SocketTimeoutException
@@ -25,7 +27,7 @@ import java.net.UnknownHostException
 
 /**
  * [PageFetcher] with Ktor: http and https only; every address, the first and each redirect's, is refused when it is on
- * this computer or its local network; at most [MAX_BYTES] in [TIMEOUT_MILLIS].
+ * this computer or its local network; at most [MAX_BYTES] in [TIMEOUT_MILLIS]; text only, never a file's bytes.
  */
 class KtorPageFetcher(
     private val client: HttpClient,
@@ -81,12 +83,19 @@ class KtorPageFetcher(
 
         if (status !in OK) return refused
 
+        // A file with no type of its own is sent as bytes, or with no type at all.
+        val type = response.contentType()?.withoutParameters()?.takeUnless { it == ContentType.Application.OctetStream }
+        val notArticle = Step.Done(Outcome.Failure(PageProblem.NOT_ARTICLE))
+        if (type != null && !isText(type)) return notArticle
+
         val html = PageBody.read(
             response.bodyAsChannel(),
             declaredLength = response.contentLength(),
             declaredCharset = response.charset(),
             maxBytes = MAX_BYTES
         )
+
+        if (type == null && html?.contains(NUL) == true) return notArticle
 
         val outcome = html?.let {
             Outcome.Success(
@@ -95,6 +104,12 @@ class KtorPageFetcher(
         } ?: Outcome.Failure(PageProblem.TOO_LARGE)
 
         return Step.Done(outcome)
+    }
+
+    private fun isText(type: ContentType): Boolean {
+        val format = type.contentSubtype.substringAfterLast(FORMAT_MARK).lowercase()
+        val isApplication = type.contentType.equals(ContentType.Application.TYPE, true)
+        return type.match(ContentType.Text.Any) || (isApplication && format in TEXT_FORMATS)
     }
 
     // An address Notekea may fetch: http or https to a host on the internet.
@@ -160,6 +175,11 @@ class KtorPageFetcher(
 
         private const val HTTP = "http"
         private const val HTTPS = "https"
+        private const val NUL = '\u0000'
+
+        // `application/xhtml+xml` is XML, `application/ld+json` JSON.
+        private const val FORMAT_MARK = '+'
+        private val TEXT_FORMATS = setOf("xml", "json")
         private const val USER_AGENT = "Notekea (web clip)"
         private const val MAX_REDIRECTS = 5
 
