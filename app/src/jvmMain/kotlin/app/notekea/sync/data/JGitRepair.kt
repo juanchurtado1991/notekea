@@ -125,7 +125,7 @@ internal class JGitRepair(private val git: Git) {
     private fun keep(path: String, trash: File) {
         val file = File(vault, path)
         val wanted = File(trash, path)
-        val isKept = wanted.isFile && wanted.readBytes().contentEquals(file.readBytes())
+        val isKept = wanted.isFile && Files.mismatch(wanted.toPath(), file.toPath()) < 0
         if (isKept) return
 
         copy(
