@@ -28,17 +28,18 @@ class FrontmatterReader {
      * others. Text is split, tags at commas and spaces, aliases at commas; tags lose their `#`.
      */
     fun metadataOf(header: String): NoteMetadata {
-        val blocks = FrontmatterBlocks.of(header)?.blocks.orEmpty()
+        val frontmatter = FrontmatterBlocks.of(header) ?: return NoteMetadata.NONE
 
-        val tags = valuesOf(blocks = blocks, keys = TAG_KEYS, separators = TAG_SEPARATORS)
+        val tags = valuesOf(frontmatter, KnownProperty.TAGS.key, TAG_SEPARATORS)
             .map { it.removePrefix(YamlValues.COMMENT_MARK).trim() }
             .filter { it.isNotEmpty() }
             .distinct()
 
         return NoteMetadata(
             tags,
-            valuesOf(blocks, ALIAS_KEYS, ALIAS_SEPARATORS),
-            blockOf(blocks, TITLE_KEYS)
+            valuesOf(frontmatter, ALIASES, ALIAS_SEPARATORS),
+            frontmatter
+                .blockNamed(TITLE)
                 ?.let {
                     yamlOf(block = it) as? YamlNode.Text
                 }?.text
@@ -47,15 +48,12 @@ class FrontmatterReader {
         )
     }
 
-    /** The property the note's tags are read from: the first of [TAG_KEYS]. */
-    fun tagsBlockOf(frontmatter: FrontmatterBlocks): FrontmatterBlocks.Block? = blockOf(frontmatter.blocks, TAG_KEYS)
-
     private fun valuesOf(
-        blocks: List<FrontmatterBlocks.Block>,
-        keys: Set<String>,
+        frontmatter: FrontmatterBlocks,
+        key: String,
         separators: Regex
     ): List<String> {
-        val node = blockOf(blocks, keys)?.let { yamlOf(it) }
+        val node = frontmatter.blockNamed(key)?.let { yamlOf(it) }
 
         val values = when (node) {
             is YamlNode.Items -> node.items
@@ -67,13 +65,6 @@ class FrontmatterReader {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
-    }
-
-    private fun blockOf(
-        blocks: List<FrontmatterBlocks.Block>,
-        keys: Set<String>
-    ): FrontmatterBlocks.Block? = blocks.firstOrNull {
-        it.key?.lowercase() in keys
     }
 
     /** A list, a text, or null for anything else. */
@@ -262,11 +253,10 @@ class FrontmatterReader {
         const val MAP_OPEN = "{"
         const val NL = "\n"
         const val SPACE = " "
-        val ALIAS_KEYS = setOf("aliases", "alias")
+        val ALIASES = "aliases"
         val ALIAS_SEPARATORS = Regex(",")
-        val TAG_KEYS = setOf("tags", "tag")
         val TAG_SEPARATORS = Regex("[,\\s]+")
-        val TITLE_KEYS = setOf("title")
+        val TITLE = "title"
         val YAML_NULLS = setOf("", "null", "~")
     }
 }

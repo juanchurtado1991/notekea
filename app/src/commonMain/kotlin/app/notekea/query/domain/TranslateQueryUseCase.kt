@@ -6,6 +6,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -49,7 +50,7 @@ class TranslateQueryUseCase(
 
     /** [query] with the catalog's spelling of every name, or the first property it does not know. */
     private fun checked(query: VaultQuery, catalog: QueryCatalog): QueryTranslation {
-        val names = catalog.keys.associateBy { it.name.lowercase() }
+        val names = catalog.keys.associateBy { PropertyKeys.nameOf(it.name) }
 
         val filters = query.filters.map { filter ->
             when (filter.condition) {
@@ -72,7 +73,7 @@ class TranslateQueryUseCase(
 
                 // A property no note has is empty in every note: "no priority" with no priority written yet.
                 else -> filter.copy(
-                    property = names[filter.property.lowercase()]?.name
+                    property = names[PropertyKeys.nameOf(filter.property)]?.name
                         ?: filter.property.takeIf { filter.condition == QueryCondition.IS_EMPTY }
                         ?: return unknown(
                             filter.property,
@@ -88,7 +89,7 @@ class TranslateQueryUseCase(
 
         // An order by a property the vault lacks asks which was meant too, rather than leaving the order out.
         val sort = query.sort?.let { sort ->
-            val known = names[sort.property.lowercase()]
+            val known = names[PropertyKeys.nameOf(sort.property)]
                 ?: return unknown(
                     sort.property,
                     catalog.keys.map { it.name }

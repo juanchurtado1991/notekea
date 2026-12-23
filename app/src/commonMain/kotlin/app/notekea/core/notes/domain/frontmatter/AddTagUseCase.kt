@@ -28,7 +28,7 @@ class AddTagUseCase(
 
         val block = FrontmatterBlocks
             .of(NoteDocument.fromText(original).header)
-            ?.let { reader.tagsBlockOf(it) }
+            ?.blockNamed(KnownProperty.TAGS.key)
 
         val value = block?.let { reader.valueOf(it) }
         if (value is PropertyValue.Other) return Outcome.Failure(RewriteProblem.Unreadable)
@@ -40,7 +40,7 @@ class AddTagUseCase(
             vaultPath,
             path,
             NoteProperty(
-                block?.key ?: KnownProperty.TAGS.key,
+                KnownProperty.TAGS.key,
                 PropertyValue.Items(held + tag)
             )
         )

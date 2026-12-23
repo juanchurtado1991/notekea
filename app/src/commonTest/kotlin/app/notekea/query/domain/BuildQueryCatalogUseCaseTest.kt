@@ -27,6 +27,32 @@ class BuildQueryCatalogUseCaseTest {
         )
     }
 
+    @Test
+    fun `tags written under tag are the property tags, for the catalog, a query and a board`() {
+        val tags = PropertyValue.Items(listOf("recipe"))
+
+        val notes = listOf("tags", "tags", "tag").mapIndexed { index, key ->
+            note("Note$index.md", NoteProperty(key, tags))
+        }
+
+        val result = RunQueryUseCase()(
+            VaultQuery(listOf(QueryFilter(QueryCondition.CONTAINS, "tags", "recipe")), columns = listOf("tags")),
+            notes
+        )
+
+        assertEquals(
+            listOf(listOf("tags"), List(notes.size) { tags }, emptyList(), emptyList()),
+            listOf(
+                BuildQueryCatalogUseCase()(notes).keys.map { it.name },
+                result.rows.map { it.cells.single()?.value },
+                result.unknown,
+                BuildBoardUseCase()(result.rows, notes, "tags", emptyList())
+                    .flatMap { it.cards }
+                    .flatMap { it.properties }
+            )
+        )
+    }
+
     private fun note(path: String, property: NoteProperty) = NoteEntry(
         NoteFile(RelativePath(path), null, null),
         NoteMetadata(

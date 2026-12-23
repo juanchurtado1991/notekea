@@ -2,6 +2,7 @@ package app.notekea.query.domain
 
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
@@ -61,8 +62,7 @@ class BuildBoardUseCase {
 
     private fun cardOf(entry: NoteEntry, groupBy: String): BoardCard {
         val shown = entry.metadata.properties.filterNot { property ->
-            property.key.equals(groupBy, true) ||
-                property.key.equals(KnownProperty.TAGS.key, true)
+            PropertyKeys.isSame(property.key, groupBy) || PropertyKeys.isTags(property.key)
         }
 
         return BoardCard(entry.file.path, shown, entry.metadata.tags)

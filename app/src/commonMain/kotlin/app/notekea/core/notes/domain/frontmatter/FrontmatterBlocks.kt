@@ -19,18 +19,20 @@ data class FrontmatterBlocks(
         return prefix + lines.joinToString(lineBreak) + end
     }
 
+    /** The one written exactly as [key]. */
     fun blockOf(key: String): Block? = blocks.firstOrNull { it.key == key }
 
-    /** Matches [key] in any case (`Status` for `status`). */
-    fun blockNamed(key: String): Block? = blocks.firstOrNull {
-        it.key.equals(key, true)
-    }
+    /** The one [key] is read from, however the note names it ([PropertyKeys.isSame]). */
+    fun blockNamed(key: String): Block? = blocks.firstOrNull { it.isNamed(key) }
 
     /** One top-level property ([key] as written), or the lines before the first one (null key). */
     data class Block(
         val lines: List<String>,
         val key: String?
     ) {
+        /** Whether [key] is read from this property. */
+        fun isNamed(key: String): Boolean = this.key?.let { PropertyKeys.isSame(it, key) } == true
+
         /** After the key's colon on its first line, trimmed, without a trailing comment. */
         val inlineValue: String
             get() = lines

@@ -38,12 +38,12 @@ import kotlin.test.assertEquals
 class PropertiesScreenTest {
     private val intents = mutableListOf<EditorIntent>()
 
-    private fun ComposeUiTest.showProperties() = setContent {
+    private fun ComposeUiTest.showProperties(header: String = HEADER_TEXT) = setContent {
         NotekeaTheme(false) {
             PropertiesView(
                 EditorState(
                     RelativePath(NOTE),
-                    properties = FrontmatterReader().read(HEADER_TEXT),
+                    properties = FrontmatterReader().read(header),
                     today = COOKED_TODAY
                 ),
                 { intents += it }
@@ -184,6 +184,14 @@ class PropertiesScreenTest {
         onNodeWithText("Notekea").assertIsDisplayed()
         onNodeWithText("Due date").assertIsDisplayed()
         onNodeWithText("New property in Settings…").assertIsDisplayed()
+        onAllNodesWithText(text = "Tags").assertCountEquals(0)
+    }
+
+    @Test
+    fun `Add property's menu leaves out tags the note writes under tag`() = runComposeUiTest {
+        showProperties("---\ntag: recipe\n---\n")
+        onNodeWithText("Add property").performClick()
+        onNodeWithText("Due date").assertIsDisplayed()
         onAllNodesWithText(text = "Tags").assertCountEquals(0)
     }
 

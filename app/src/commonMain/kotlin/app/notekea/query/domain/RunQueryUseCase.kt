@@ -2,6 +2,7 @@ package app.notekea.query.domain
 
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.nameKeyOf
 
@@ -27,14 +28,14 @@ class RunQueryUseCase {
         }
 
         val known = notes.flatMapTo(HashSet()) { note ->
-            note.metadata.properties.map { it.key.lowercase() }
+            note.metadata.properties.map { PropertyKeys.nameOf(it.key) }
         }
 
         return QueryResult(
             rows,
             columns,
             query.properties.filter {
-                it.lowercase() !in known
+                PropertyKeys.nameOf(it) !in known
             },
             notes.size
         )

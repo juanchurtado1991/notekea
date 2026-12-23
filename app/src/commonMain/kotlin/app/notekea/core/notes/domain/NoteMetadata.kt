@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain
 
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
@@ -15,8 +16,8 @@ data class NoteMetadata(
     val properties: List<NoteProperty> = emptyList(),
     val tasks: List<NoteTask> = emptyList()
 ) {
-    /** The property named [key], whatever its case. */
-    fun propertyNamed(key: String): NoteProperty? = properties.firstOrNull { it.key.equals(key, true) }
+    /** The property [key] is read from, however the note names it ([PropertyKeys.isSame]). */
+    fun propertyNamed(key: String): NoteProperty? = properties.firstOrNull { PropertyKeys.isSame(it.key, key) }
 
     companion object {
         val NONE = NoteMetadata(emptyList(), emptyList(), null)
