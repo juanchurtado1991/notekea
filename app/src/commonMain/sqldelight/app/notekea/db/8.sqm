@@ -1,0 +1,5 @@
+-- Tables of documents whose cells hold paragraphs were read without their rows: those documents are read again, and
+-- indexed again only when their text changed.
+UPDATE note_index_state SET size = NULL, modified_at = NULL
+WHERE path LIKE '%.doc' OR path LIKE '%.docx' OR path LIKE '%.odt' OR path LIKE '%.epub' OR path LIKE '%.ppt'
+    OR path LIKE '%.pptx' OR path LIKE '%.html' OR path LIKE '%.htm';

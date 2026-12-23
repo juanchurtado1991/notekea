@@ -1,5 +1,7 @@
 package app.notekea.core.data
 
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import app.notekea.db.NotekeaDatabase
 import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.DriverManager
@@ -92,6 +94,30 @@ class SqliteDatabaseFactoryTest {
     }
 
     @Test
+    fun `documents indexed without their tables' rows are read again, and the others are not`() {
+        createVersion1()
+        val url = URL_PREFIX + appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME)
+
+        JdbcSqliteDriver(url).use { driver ->
+            NotekeaDatabase.Schema.migrate(driver, 1, BEFORE_TABLES)
+            val queries = NotekeaDatabase(driver).noteIndexStateQueries
+            listOf(NOTE, "Costs.ODT", "Guide.pdf").forEach { queries.upsertState(VAULT, it, "hash", 1, 1, "v1", null) }
+            driver.execute(null, "PRAGMA user_version = $BEFORE_TABLES", 0)
+        }
+
+        val states = SqliteDatabaseFactory(appData.toString())
+            .create()
+            .noteIndexStateQueries
+            .selectStates(vault = VAULT)
+            .executeAsList()
+
+        assertEquals(
+            mapOf(NOTE to 1L, "Costs.ODT" to null, "Guide.pdf" to 1L),
+            states.associate { it.path to it.modified_at }
+        )
+    }
+
+    @Test
     fun `a file that is not a database is replaced by an empty one`() {
         Files.createDirectories(appData)
         appData.resolve(SqliteDatabaseFactory.DATABASE_FILE_NAME).writeText(GARBAGE)
@@ -119,6 +145,7 @@ class SqliteDatabaseFactoryTest {
     }
 
     companion object {
+        private const val BEFORE_TABLES = 8L
         private const val URL_PREFIX = "jdbc:sqlite:"
         private val VERSION_1_SCHEMA = listOf(
             "CREATE TABLE note_cache (vault TEXT NOT NULL, path TEXT NOT NULL, size INTEGER, modified_at INTEGER, " +

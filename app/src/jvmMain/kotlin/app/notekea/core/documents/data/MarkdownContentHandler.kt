@@ -12,7 +12,8 @@ import org.xml.sax.helpers.DefaultHandler
 /**
  * Tika's XHTML of a document as Markdown: headings, paragraphs, list items and tables as a person would write them,
  * a `## Page n` before each page of a PDF and `## Slide n` before each slide, `## Sheet` and its name before each
- * sheet of a workbook, and the [DocumentPart] of each, so a citation knows the page it is on.
+ * sheet of a workbook, and the [DocumentPart] of each, so a citation knows the page it is on. A cell is one line of its
+ * row: whatever it holds (paragraphs, a list, another table) is parted by spaces.
  */
 internal class MarkdownContentHandler(
     private val format: DocumentFormat,
@@ -25,6 +26,7 @@ internal class MarkdownContentHandler(
     private var heading = 0
     private var isListItem = false
     private var rowsInTable = 0
+    private var openCells = 0
     private var pages = 0
     private var slides = 0
     private var sheets = 0
@@ -60,6 +62,10 @@ internal class MarkdownContentHandler(
         val css = attributes?.getValue(CLASS).orEmpty()
 
         when {
+            name in CELLS -> startCell()
+
+            openCells > 0 -> if (isBlock(name)) space()
+
             name == DIV &&
                 css == PAGE &&
                 format == DocumentFormat.PDF -> part(DocumentPartKind.PAGE)
@@ -72,19 +78,13 @@ internal class MarkdownContentHandler(
 
             name == HEAD -> isInHead = true
 
-            name.length == 2 &&
-                name[0] == 'h' &&
-                name[1].isDigit() -> start(name[1].digitToInt())
+            isHeading(name) -> start(name[1].digitToInt())
 
             name == LIST_ITEM -> startItem()
 
-            name == TABLE -> rowsInTable = 0
-
             name == ROW -> row.clear()
 
-            name == CELL || name == HEAD_CELL -> line.clear()
-
-            name in BLOCKS -> flush()
+            isBlock(name) -> flush()
         }
     }
 
@@ -92,22 +92,24 @@ internal class MarkdownContentHandler(
         val name = (localName ?: qName).orEmpty().lowercase()
 
         when {
+            name in CELLS -> {
+                endCell()
+            }
+
+            openCells > 0 -> {
+                if (isBlock(name)) space()
+            }
+
             name == HEAD -> {
                 isInHead = false
             }
 
-            name.length == 2 &&
-                name[0] == 'h' &&
-                name[1].isDigit() -> {
+            isHeading(name) -> {
                 endHeading()
             }
 
-            name == CELL || name == HEAD_CELL -> {
-                row += line
-                    .toString()
-                    .trim()
-                    .replace(oldValue = "|", newValue = "\\|")
-                    .also { line.clear() }
+            name == TABLE -> {
+                endTable()
             }
 
             name == ROW -> {
@@ -119,11 +121,16 @@ internal class MarkdownContentHandler(
                 isListItem = false
             }
 
-            name in BLOCKS -> {
+            isBlock(name) -> {
                 flush()
             }
         }
     }
+
+    private fun isHeading(name: String): Boolean =
+        name.length == 2 && name[0] == 'h' && name[1].isDigit()
+
+    private fun isBlock(name: String): Boolean = name in BLOCKS || isHeading(name)
 
     override fun characters(ch: CharArray, start: Int, length: Int) {
         if (isInHead) return
@@ -163,6 +170,33 @@ internal class MarkdownContentHandler(
     private fun startItem() {
         flush()
         isListItem = true
+    }
+
+    private fun startCell() {
+        if (openCells == 0) line.clear() else space()
+        openCells++
+    }
+
+    private fun endCell() {
+        openCells--
+        if (openCells > 0) return space()
+
+        row += line
+            .toString()
+            .trim()
+            .replace(oldValue = "|", newValue = "\\|")
+            .also { line.clear() }
+    }
+
+    private fun space() {
+        val isApart = line.isEmpty() || line.endsWith(' ')
+        if (!isApart) line.append(' ')
+    }
+
+    private fun endTable() {
+        flush()
+        if (rowsInTable > 0) text.append('\n')
+        rowsInTable = 0
     }
 
     private fun endRow() {
@@ -226,9 +260,6 @@ internal class MarkdownContentHandler(
         val value = line.toString().trim()
         line.clear()
         if (value.isEmpty()) return
-        val isAfterTable = rowsInTable > 0 && !text.endsWith("\n\n")
-        if (isAfterTable) text.append('\n')
-        rowsInTable = 0
         paragraph(if (isListItem) "- $value" else value)
     }
 
@@ -247,10 +278,23 @@ internal class MarkdownContentHandler(
         const val LIST_ITEM = "li"
         const val TABLE = "table"
         const val ROW = "tr"
-        const val CELL = "td"
-        const val HEAD_CELL = "th"
         const val MAX_HEADING = 6
-        val BLOCKS = setOf("p", "div", "blockquote", "pre", "br", "ul", "ol", "table", "section", "article")
+        val CELLS = setOf("td", "th")
+
+        val BLOCKS = setOf(
+            "p",
+            "div",
+            "blockquote",
+            "pre",
+            "br",
+            "ul",
+            "ol",
+            LIST_ITEM,
+            TABLE,
+            ROW,
+            "section",
+            "article"
+        )
         val LABELS = mapOf(
             DocumentPartKind.PAGE to "Page",
             DocumentPartKind.SLIDE to "Slide",
