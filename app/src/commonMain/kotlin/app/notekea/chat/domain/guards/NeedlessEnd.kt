@@ -18,7 +18,11 @@ internal object NeedlessEnd {
     fun hasNothingToAsk(state: TurnState): Boolean {
         val isAnswering = state.kind in ANSWERING && !canChange(state)
         val frame = state.frame
-        val isSettled = frame != null && !frame.isGuessed && (!frame.isOpen || frame.isAsked)
+
+        val isSettled =
+            frame != null &&
+                !frame.isGuessed &&
+                (!frame.isOpen || frame.isAsked)
 
         val hasPages = state.turn.web.pagesRead
             .isNotEmpty()
