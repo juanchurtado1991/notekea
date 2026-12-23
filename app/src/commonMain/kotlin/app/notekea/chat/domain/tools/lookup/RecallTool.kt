@@ -15,8 +15,8 @@ class RecallTool : ChatTool {
     override val name = NAME
 
     override val description =
-        "what you need from earlier results that are no longer shown (\"memorizing tips\", \"the price of the " +
-            "sensor\"); you get back their parts about it, without reading or searching again."
+        "what you need from earlier results that are no longer shown, in a few words; you get back their parts " +
+            "about it, without reading or searching again."
 
     override val arguments = listOf(ToolArgument(ABOUT))
 
