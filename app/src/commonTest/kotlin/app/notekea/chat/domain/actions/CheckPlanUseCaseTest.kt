@@ -60,6 +60,25 @@ class CheckPlanUseCaseTest {
         )
     }
 
+    // "Esta nota" was one of five names of the open note: a note called so could not be changed.
+    @Test
+    fun `the open note has one name, and a note called by it or by its words in another language is itself`() {
+        val home = RelativePath("Home.md")
+        val titles = listOf("This note", "Esta nota", "Diese Notiz").map { RelativePath("$it.md") }
+
+        fun bookmarked(name: String, notes: List<RelativePath>): List<RelativePath>? {
+            val step = PlannedStep(ActionKind.BOOKMARK, mapOf(ActionField.NOTE to name))
+            val result = check(listOf(step), notes.map { entry(it.value) }, home)
+            return (result as? Outcome.Success)?.value?.single()?.notes
+        }
+
+        assertEquals(
+            titles.map { listOf(it) } + listOf(listOf(home), null),
+            titles.map { bookmarked(it.nameWithoutExtension, titles + home) } +
+                listOf(bookmarked("This note", listOf(home)), bookmarked("diese Notiz", listOf(home)))
+        )
+    }
+
     @Test
     fun `a note, a chart and a folder are found whichever way their accents are written`() {
         val cafe = RelativePath("Trips/Me\u0301xico/Cafe\u0301.md")
