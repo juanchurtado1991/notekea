@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.guards.TurnRule.Ban
 import app.notekea.chat.domain.guards.TurnRule.Correction
 import app.notekea.chat.domain.loop.OfferedTools
@@ -168,6 +170,26 @@ class ChatRulesTest {
             listOf(true, false),
             List(2) { told(answer, state) != null }
         )
+    }
+
+    // A question after the note was made was told that no change was made.
+    @Test
+    fun `a note asked before is owed until it is made or on the card that waits`() = runTest {
+        val reading = Asked("", setOf(AskedChange.NEW_NOTE), newest = emptySet())
+        val made = listOf(ActionStep(ActionKind.CREATE_NOTE))
+
+        val held = listOf(reading, reading.after(made), reading.after(emptyList(), made)).map {
+            val state = RulesOfApp.stateOf(
+                "write a note about figs",
+                listOf(AnswerTool(), ChangeTools.clip),
+                kind = WorkKind.WEB,
+                reading = it
+            )
+
+            told(answer, state) != null
+        }
+
+        assertEquals(listOf(true, false, false), held)
     }
 
     @Test

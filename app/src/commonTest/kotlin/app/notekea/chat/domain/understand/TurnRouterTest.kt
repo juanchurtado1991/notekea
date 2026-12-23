@@ -5,6 +5,7 @@ import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.ROUTER_PROMPT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -314,6 +315,27 @@ class TurnRouterTest {
         assertEquals(
             listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE, WorkKind.WRITE),
             kinds
+        )
+    }
+
+    // The rules before the kinds of work said again what the kinds say of help and of organize.
+    @Test
+    fun `what each kind of work is, is said once, by the kind`() = runTest {
+        engine.reply = { ASK }
+
+        TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+            TurnTask("what do my notes say of Rome?"),
+            emptyList()
+        )
+
+        val rules = engine.generated
+            .map { it.first().text }
+            .first { it.startsWith(ROUTER_PROMPT) }
+            .substringBefore("work, one of:")
+
+        assertEquals(
+            listOf(false, false),
+            listOf("is help" in rules, "is organize" in rules)
         )
     }
 

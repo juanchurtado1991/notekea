@@ -41,7 +41,8 @@ internal class RequestReader(
             place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
             days = read.flatMap { it.days }.distinct(),
             // The newest that tells it: "ok" is said in the language of the message before.
-            language = read.firstOrNull { it.language.isNotEmpty() }?.language.orEmpty()
+            language = read.firstOrNull { it.language.isNotEmpty() }?.language.orEmpty(),
+            newest = read.first().changes
         )
     }
 

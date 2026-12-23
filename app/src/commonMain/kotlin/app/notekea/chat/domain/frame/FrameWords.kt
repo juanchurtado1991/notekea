@@ -151,5 +151,7 @@ internal object FrameWords {
     private const val NAME = 3
     private const val INITIALS = 2
     private const val INFLECTION = 2
+
+    // Endings, no words: they only let "recipes" name Recipe, and a language without them matches the word whole.
     private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er")
 }

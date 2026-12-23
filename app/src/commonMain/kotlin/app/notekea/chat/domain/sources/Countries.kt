@@ -5,12 +5,20 @@ import app.notekea.core.notes.domain.TextFolder
 /** The country a web search is made in, found by its English or Spanish name, as an ISO code. */
 object Countries {
     /** The ISO code of the country of the first place [text] names; null when it names none. */
-    fun codeIn(text: String): String? {
+    fun codeIn(text: String): String? = codeOf(text) { named, words -> isPlace(named, words, text) }
+
+    /**
+     * The same of what the person answers when asked for a country, where any name of one is it: "Jordan please", which
+     * in a request may be a person.
+     */
+    fun codeAnswered(answer: String): String? = codeOf(answer) { _, _ -> true }
+
+    private fun codeOf(text: String, isPlace: (named: MatchResult, words: String) -> Boolean): String? {
         val words = TextFolder.foldInPlace(text)
 
         val places = NAMED
             .findAll(input = words)
-            .filter { isPlace(it, words, text) }
+            .filter { isPlace(it, words) }
             .toList()
 
         // "Armenia, Quindío, Colombia": a place is written from the small to the large, its parts joined by commas,
@@ -30,9 +38,6 @@ object Countries {
         val named = country ?: places.firstOrNull() ?: return null
         return CODES[named.value]
     }
-
-    /** The ISO code of the country [name] is, whole; null when it is none or says more. */
-    fun codeOf(name: String): String? = CODES[TextFolder.fold(name).trim()]
 
     // A name that is also a word or a person's ("chile relleno", "usa la web", "ask Jordan") is a country only where
     // a place is said: after "in" or "en" ("in the USA", "en Chile"), or as the part of an address said so, after a
@@ -76,6 +81,8 @@ object Countries {
             ) { Regex.escape(it) }
     )
 
+    // Two languages only, kept until a request's reading tells its country by its ISO code: a place not read here asks
+    // the person for the country, and nothing is taken for one.
     private val SAID_IN = Regex("(?<![a-z])(?:en|in|desde|from) (?:(?:the|el|la) )?$")
 
     // An address said where one lives, ended by a comma: "in Amman, ", "near Webster City, Hamilton County, ".

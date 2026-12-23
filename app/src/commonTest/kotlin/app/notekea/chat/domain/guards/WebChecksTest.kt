@@ -133,8 +133,13 @@ class WebChecksTest {
     private suspend fun run(
         task: String,
         paths: List<String> = emptyList()
+    ): List<AgentStep> = run(TurnTask(task), paths)
+
+    private suspend fun run(
+        task: TurnTask,
+        paths: List<String>
     ): List<AgentStep> = runTurn(
-        TurnTask(task),
+        task,
         VAULT,
         paths.map { entry(it) },
         ActionContext(
@@ -297,7 +302,7 @@ class WebChecksTest {
 
         // "Jordan" may be a person's name in a request, never in this answer; one that names no country is not asked
         // again.
-        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan").map { answer ->
+        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan", "Chile.").map { answer ->
             end(task.answered(asked.question, answer, asked.options)) is AgentStep.Asked
         }
 
@@ -305,11 +310,12 @@ class WebChecksTest {
             listOf(
                 true,
                 emptyList<String>(),
-                listOf(false, false, false),
+                listOf(false, false, false, false),
                 listOf(
                     "buy soil moisture sensor",
                     "buy soil moisture sensor",
-                    "buy soil moisture sensor Jordan"
+                    "buy soil moisture sensor Jordan",
+                    "buy soil moisture sensor Chile"
                 )
             ),
             listOf(asked.question.startsWith("Which country?"), before, isAskedAgain, searched)
@@ -394,11 +400,19 @@ class WebChecksTest {
             }
         }
 
-        val steps = run("make detailed notes of $PAGE", listOf("People/Laura Castro.md"))
+        val task = TurnTask("make detailed notes of $PAGE")
+
+        // A message after it that writes no page asks for a note of its own.
+        val pages = listOf(task, task.goingOn("now a note about Laura Castro")).map {
+            run(it, listOf("People/Laura Castro.md"))
+                .filterIsInstance<AgentStep.Proposed>()
+                .flatMap { proposed -> proposed.steps }
+                .map { step -> step.pages }
+        }
 
         assertEquals(
-            listOf(ReadPage(PAGE, "")),
-            steps.filterIsInstance<AgentStep.Proposed>().flatMap { it.steps }.flatMap { it.pages }
+            listOf(listOf(listOf(ReadPage(PAGE, ""))), listOf(emptyList<ReadPage>())),
+            pages
         )
     }
 

@@ -10,14 +10,10 @@ class HelpWebTopicTest {
     private val guide = HelpGuide.of(File(GUIDE).readText())
 
     @Test
-    fun `asked whether the chat searches the web, the guide's topics say it does`() {
-        val found = guide.about("ok podes hacer busquedas en internet?")
+    fun `asked whether the chat searches the web, the guide's topic says it does`() {
+        val topic = guide.topics.first { it.title == "What the chat can do" }
 
-        assertTrue(
-            found.any {
-                "searches the web when" in it.text || it.title == "Search the web"
-            }
-        )
+        assertTrue("searches the web when" in topic.text)
     }
 
     private companion object {

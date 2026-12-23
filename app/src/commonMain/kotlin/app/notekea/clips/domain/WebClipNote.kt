@@ -22,7 +22,6 @@ object WebClipNote {
     /** The mark of the article as it was clipped ([WebSourceNote.marked]). */
     const val ARTICLE = "article-hash: "
     const val LEVELS = "levels: "
-    private const val VIDEOS = "## Videos"
 
     // A title's brackets would end its embed's alt text early.
     private val BRACKETS = Regex("[\\[\\]]")
@@ -65,7 +64,7 @@ object WebClipNote {
 
         // Each video the page plays, as its card (`![Title](https://www.youtube.com/watch?v=…)`).
         if (clip.videos.isNotEmpty()) {
-            append(VIDEOS).append("\n\n")
+            append(WebSourcesFolder.VIDEOS_HEADING).append("\n\n")
 
             clip.videos.forEach { video ->
                 val title = video.title

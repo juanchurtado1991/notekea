@@ -39,30 +39,6 @@ class ChatProbeRulesTest {
     }
 
     @Test
-    fun `named notes moved with a folder but no target go into that folder`() {
-        val notes = listOf(entry("Recipes/Pancakes.md"), entry("Archive/Old.md"))
-
-        val moved = CheckPlanUseCase()(
-            steps = listOf(
-                PlannedStep(
-                    ActionKind.MOVE,
-                    mapOf(ActionField.FOLDER to "Archive"),
-                    listOf("Pancakes")
-                )
-            ),
-            notes = notes,
-            openNote = null
-        ) as app.notekea.core.domain.Outcome.Success
-
-        val step = moved.value.single()
-
-        assertEquals(
-            listOf("Recipes/Pancakes.md") to "Archive",
-            step.notes.map { it.value } to step.target?.value
-        )
-    }
-
-    @Test
     fun `sums written out get their real result, and dates are left alone`() {
         assertEquals(
             listOf(

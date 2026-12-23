@@ -21,15 +21,15 @@ data class MemoryLine(
 
             val note = MarkdownPatterns.notesLinkedIn(text).firstOrNull() ?: return emptyList()
 
-            return QUOTED
-                .findAll(input = text.take(firstLinkAt(text)))
-                .map {
-                    Named(
-                        it.groupValues[1],
-                        note
-                    )
-                }.toList()
+            return quoted.map { Named(it, note) }
         }
+
+    /** Each phrase [text] quotes before its first link: what the line is about, in the person's words. */
+    val quoted: List<String>
+        get() = QUOTED
+            .findAll(input = text.take(firstLinkAt(text)))
+            .map { it.groupValues[1] }
+            .toList()
 
     /** [text] without the [names] said as one of [said] (lowercase); null when it settles no other. */
     fun without(said: Set<String>): String? {

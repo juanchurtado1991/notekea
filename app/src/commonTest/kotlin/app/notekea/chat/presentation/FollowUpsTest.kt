@@ -10,9 +10,13 @@ import kotlin.test.assertEquals
 
 /** What the chat suggests asking next: the headings of the notes it read. */
 class FollowUpsTest {
-    private fun source(number: Int, heading: String) = AnswerSource(
+    private fun source(
+        number: Int,
+        heading: String,
+        note: String = "Web sources/Themes.md"
+    ) = AnswerSource(
         number,
-        RelativePath("Web sources/Themes.md"),
+        RelativePath(note),
         listOf("Themes", heading),
         0..1,
         "Text."
@@ -42,5 +46,22 @@ class FollowUpsTest {
                 FollowUps.of(answered.copy(outcome = TurnOutcome.NOT_FOUND))
             )
         )
+    }
+
+    // "Videos", "Summary" and "Notas" were left out by name, whoever wrote them.
+    @Test
+    fun `a heading is left out for being the app's own in a clip, never for its word`() {
+        val answered = ChatPreviewData.answered.copy(
+            answer = "Two talks.",
+            sources = listOf(
+                source(1, "Videos"),
+                source(2, "Pages"),
+                source(3, "Zusammenfassung"),
+                source(4, "Resumen"),
+                source(5, "Videos", "Work/Talks.md")
+            )
+        )
+
+        assertEquals(listOf("Zusammenfassung", "Resumen", "Videos"), FollowUps.of(answered))
     }
 }
