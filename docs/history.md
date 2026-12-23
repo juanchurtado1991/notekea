@@ -284,6 +284,11 @@ words of six (`SpokenLanguage`, 393 lines). And five files mended the links the 
 off, a site written bare, a note linked on every line, a line whose page was found by the words they shared. In all
 three the model already knew the answer; it was only never asked for it in a form the code can read. Now it is.
 
+A review of the result found ten things, all fixed on the same branch. The largest: a rewrite was taken for a translation
+when few words of the note were left in it, so a note put from Spanish into Portuguese was refused as one that lost its
+sentences; the call says it now. The marks were read inside code and in the note's own line, and a link written after a
+task's date or a block's id cut it off. A text added after an answer from the web was not asked which page it was from.
+
 ### Third review of main 2026-12-22
 
 `fix/main-review-3`, the second round of the cycle: eight reviews of the merged main found 36 defects, none that closed
