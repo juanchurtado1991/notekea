@@ -1,6 +1,7 @@
 package app.notekea.clips.domain
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -8,7 +9,7 @@ import app.notekea.core.notes.domain.nameKeyOf
  * each linked page, and those in `Web sources/<title>/`, one note each, under names no two share.
  */
 object WebClipSection {
-    const val PAGES = "## Pages"
+    const val PAGES = WebSourcesFolder.PAGES_HEADING
     private const val SKIPPED = "Not clipped (no article found):"
 
     // Three pages at least, a paragraph on three in five of them is the site's, not the page's.
