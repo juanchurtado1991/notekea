@@ -55,8 +55,15 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
             .filterNot {
                 (isAnswerOnly && it.effect == ToolEffect.PROPOSES) || (!isPaged && it.name == ChangeTools.clip.name)
             }.map {
-                if (isAsked && it is ProposeTool) ProposeTool(true) else it
-            }
+                when {
+                    isAsked && it is ProposeTool -> ProposeTool(true)
+
+                    // An answer to keep is kept as written, by create_note, never written again from the notes.
+                    task.kept != null && it.name == ChangeTools.writeNote.name -> ChangeTools.createNote
+
+                    else -> it
+                }
+            }.distinctBy { it.name }
 
         // A change that writes an address asks for no search. Its page can always be read, and clipped when what it
         // says is to be written: "delete the note that links to https://…" keeps its trash.
