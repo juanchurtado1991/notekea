@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
+import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 
 /** An end with nothing behind it: a question with nothing to ask, or an answer to a change asked and not made. */
@@ -50,28 +51,26 @@ internal object NeedlessEnd {
     }
 
     /**
-     * An answer to a request that asks for a change or a note, with none made: "I have added these ideas to your note".
+     * An answer while a change or a note asked is still owed ([Asked.owed]): "I have added these ideas to your note".
      * Told once, as it may say why it cannot be done.
      */
     fun answeredOf(state: TurnState): String? = when {
         !hasNoChange(state) -> null
-        isChangeAsked(state) -> ONLY_ANSWERED
-        isNoteAsked(state) -> NOTE_ONLY_ANSWERED
+        isChangeOwed(state) -> ONLY_ANSWERED
+        isNoteOwed(state) -> NOTE_ONLY_ANSWERED
         else -> null
     }
 
-    /** Whether the request asks for a change or a note and the turn has added none. */
-    fun isUnmade(state: TurnState): Boolean = hasNoChange(state) && (isChangeAsked(state) || isNoteAsked(state))
+    /** Whether a change or a note asked is still owed and the turn has added none. */
+    fun isUnmade(state: TurnState): Boolean = hasNoChange(state) && (isChangeOwed(state) || isNoteOwed(state))
 
-    // Of a message that goes on with one before ("gracias!!"), the change may be that one's.
-    private fun isChangeAsked(state: TurnState): Boolean =
+    private fun isChangeOwed(state: TurnState): Boolean =
         state.kind in CHANGING &&
             canChange(state) &&
-            !state.reading?.changes.isNullOrEmpty() &&
-            state.task.earlier == null
+            !state.reading?.owed.isNullOrEmpty()
 
-    private fun isNoteAsked(state: TurnState): Boolean =
-        state.tools[ChangeTools.clip.name] != null && state.writes?.isInNote == true
+    private fun isNoteOwed(state: TurnState): Boolean =
+        state.tools[ChangeTools.clip.name] != null && state.reading?.owes?.isInNote == true
 
     private fun canChange(state: TurnState): Boolean = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
 

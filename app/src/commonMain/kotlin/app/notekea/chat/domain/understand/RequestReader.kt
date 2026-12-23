@@ -37,7 +37,8 @@ internal class RequestReader(
                 .map { it.time }
                 .filter { it.isNotEmpty() }
                 .joinToString(" "),
-            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty()
+            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
+            newest = read.first().changes
         )
     }
 
