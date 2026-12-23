@@ -26,10 +26,8 @@ class OkioNoteFileOperations(
     override suspend fun createFile(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
-        createIfFree(vaultPath, path) {
-            fileSystem.write(it, true) {}
-        }
+    ): Outcome<Unit, NotesError> = createIfFree(vaultPath, path) {
+        fileSystem.write(it, true) {}
     }
 
     override suspend fun deleteEmptyFile(
@@ -60,10 +58,8 @@ class OkioNoteFileOperations(
     override suspend fun createFolder(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = withContext(dispatchers.io) {
-        createIfFree(vaultPath, path) {
-            fileSystem.createDirectory(it, true)
-        }
+    ): Outcome<Unit, NotesError> = createIfFree(vaultPath, path) {
+        fileSystem.createDirectory(it, true)
     }
 
     override suspend fun exists(
@@ -124,7 +120,16 @@ class OkioNoteFileOperations(
         Outcome.Failure(NotesError.OperationFailed(path.value))
     }
 
-    private fun createIfFree(
+    // Never while an entry moves: its free place, taken after it was looked at, would be written over.
+    private suspend fun createIfFree(
+        vaultPath: String,
+        path: RelativePath,
+        create: (Path) -> Unit
+    ): Outcome<Unit, NotesError> = locks.writing(path) {
+        withContext(dispatchers.io) { createNow(vaultPath, path, create) }
+    }
+
+    private fun createNow(
         vaultPath: String,
         path: RelativePath,
         create: (Path) -> Unit
