@@ -32,6 +32,9 @@ sealed interface TaskPart {
         /** Those of [answersIn] to what was asked back of the newest message. */
         fun newestAnswersIn(task: String): List<String> = answersIn(newestIn(task))
 
+        /** What [task], a task's whole text, holds before its newest message; empty when it goes on with none. */
+        fun earlierIn(task: String): String = task.substringBeforeLast(GOING_ON, "")
+
         /** The newest message of [task], a task's whole text, with the answers to what was asked back of it. */
         fun newestIn(task: String): String = task.substringAfterLast(GOING_ON)
     }
