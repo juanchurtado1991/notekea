@@ -141,6 +141,8 @@ would take it as settled. Six layers, each with its test:
      on…"). `RememberOrigin` checks that the line's words come from the person's messages or the button chosen,
      and never from a tool's result.
 2. **Checked before it is proposed** (`MemoryCheck`), the model asked only of a line the code finds nothing against:
+   - its words are the person's, but those of the file's own shape for a name (`MemoryLine.isName`); the refusal
+     names the ones that are not;
    - a name must point to a note that exists, and a folder to a folder that exists;
    - no number that looks like an account, a card or an ID;
    - nothing private (a secret, an illness, what someone earns or owes) and no guess, in any language: a small question
