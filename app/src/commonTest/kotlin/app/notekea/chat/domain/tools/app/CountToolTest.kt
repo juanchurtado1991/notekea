@@ -96,6 +96,22 @@ class CountToolTest {
     }
 
     @Test
+    fun `a word written all over the vault with its accent apart picks out nothing`() = runTest {
+        val vault = listOf("Trip.md") + (1..5).map { "Day $it.md" }
+        store.texts[RelativePath("Trip.md")] = "## Málaga\nSpent: 10\n\n## Ronda\nSpent: 20"
+        (1..5).forEach { store.texts[RelativePath("Day $it.md")] = "A day in Ma\u0301laga." }
+
+        val said = replyOf(
+            count,
+            ToolContext(VAULT, vault.map { entry(it) }, TurnTask("what did I spend in Málaga?"), null),
+            CountTool.WHAT to "spent",
+            CountTool.WHERE to "Trip"
+        )
+
+        assertEquals("These 2 figures add up to 30.", said.lines().last())
+    }
+
+    @Test
     fun `a property's figures are summed as a person writes the sum`() = runTest {
         assertEquals(
             "count: cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).",

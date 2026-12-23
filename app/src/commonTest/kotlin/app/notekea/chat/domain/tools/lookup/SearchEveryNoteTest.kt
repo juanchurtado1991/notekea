@@ -63,6 +63,19 @@ class SearchEveryNoteTest {
         )
     }
 
+    @Test
+    fun `a word with its accent written apart is found`() = runTest {
+        store.texts[days[0]] = "A day in Ma\u0301laga."
+
+        val said = replyOf(
+            search,
+            ToolContext(VAULT, days.map { entry(it.value) }, TurnTask("tag the notes of Málaga"), null),
+            SearchTool.QUERY to "Málaga"
+        )
+
+        assertTrue("Every note that writes \"malaga\" (1): Journal/2026-10-20" in said, said)
+    }
+
     // The developer's thumbs (2026-12-10): "Study Cards" found a contract's passage, which the 12B linked, and not the
     // chart whose name writes it.
     @Test
