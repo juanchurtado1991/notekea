@@ -69,8 +69,7 @@ internal object FrameGroups {
         // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
         // is Pisos/Jaén 9, not Visitas/Visitas Jaén 9.
         val whole = group.filter { candidate ->
-            val name = candidate.path.nameWithoutExtension
-            val own = FrameWords.of(text = name) + FrameWords.numbersOf(name)
+            val own = wholeNameOf(candidate)
 
             own.isNotEmpty() && own.all { FrameWords.holds(words, it) }
         }
@@ -80,19 +79,32 @@ internal object FrameGroups {
 
     /**
      * The notes of [group] another of it is a rival of: two things of one kind, which a vault keeps in one folder or
-     * gives one name; its root is no folder. A meeting with Marco and the person Marco are no rivals.
+     * gives one name. A meeting with Marco and the person Marco are no rivals, also side by side at the vault's root,
+     * where no folder tells the kinds apart: there a note whose name writes another's whole and more is about it.
      */
-    fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> = group.filter { one ->
-        group.any {
-            it != one && isRival(one, it)
+    fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> {
+        val about = group.filter { one -> one.path.folder.isRoot && group.any { isAbout(one, it) } }.toSet()
+
+        return group.filter { one ->
+            group.any { other ->
+                val isBeside = one.path.folder == other.path.folder && one !in about && other !in about
+                other != one && (isBeside || FrameWords.isNamesake(one.path, other.path))
+            }
         }
     }
 
-    private fun isRival(one: FrameCandidates.Candidate, other: FrameCandidates.Candidate): Boolean {
-        val folder = one.path.parent?.takeUnless { it.isRoot }
-        val isBeside = folder != null && folder == other.path.parent
+    // Whether the name of [one] writes the whole name of [other] and more: "2026-10-28 Marco Brandt" is about
+    // "Marco Brandt".
+    private fun isAbout(one: FrameCandidates.Candidate, other: FrameCandidates.Candidate): Boolean {
+        val named = wholeNameOf(other)
+        val own = wholeNameOf(one)
+        return named.isNotEmpty() && own.size > named.size && own.containsAll(named)
+    }
 
-        return isBeside || FrameWords.isNamesake(one.path, other.path)
+    // The words and numbers of a note's name.
+    private fun wholeNameOf(candidate: FrameCandidates.Candidate): Set<String> {
+        val name = candidate.path.nameWithoutExtension
+        return FrameWords.of(text = name) + FrameWords.numbersOf(name)
     }
 
     // The [words] a name of [candidates] writes.
