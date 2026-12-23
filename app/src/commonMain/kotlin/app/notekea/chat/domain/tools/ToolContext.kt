@@ -10,12 +10,13 @@ import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.work.TurnWork
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.templates.TemplateSettings
 
 /**
@@ -103,9 +104,8 @@ class ToolContext(
 
     /** Whether [path], a note or a folder, is in the vault's folder of templates, or is that folder. */
     fun isTemplate(path: RelativePath): Boolean {
-        val folder = templates.trim('/')
-        val isSet = folder.isNotEmpty()
-        return isSet && "${path.value}/".startsWith("$folder/", true)
+        val folder = RelativePath(templates.trim('/'))
+        return !folder.isRoot && path.isWithinNamed(folder)
     }
 
     /** The note [name] names when it is one the looking tools see ([looked]); null otherwise. */
@@ -115,14 +115,14 @@ class ToolContext(
 
     /** The notes that share the bare name [name], by their paths: more than one is a name the person must settle. */
     fun sharing(name: String): List<String> {
-        val bare = name.trim().removeSuffix(RelativePath.MARKDOWN_EXTENSION).lowercase()
+        val bare = nameKeyOf(name.trim().removeSuffix(RelativePath.MARKDOWN_EXTENSION))
 
         if ('/' in bare) return emptyList()
 
         return notes
             .map { it.file.path }
             .filter {
-                it.isMarkdown && it.nameWithoutExtension.lowercase() == bare
+                it.isMarkdown && nameKeyOf(it.nameWithoutExtension) == bare
             }.map { it.bare() }
             .takeIf { it.size > 1 }
             .orEmpty()

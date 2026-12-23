@@ -56,6 +56,16 @@ class TurnSourcesTest {
     }
 
     @Test
+    fun `a note named with its accents apart is a source of the answer that writes them joined`() {
+        val cafe = RelativePath("Food/Cafe\u0301.md")
+
+        assertEquals(
+            listOf(cafe),
+            TurnSources.of("The caf\u00E9 note says two spoons.", emptyList(), listOf(cafe)).map { it.note }
+        )
+    }
+
+    @Test
     fun `only the tables with a row the answer names show under it`() {
         val named = FoundNotes(rows = listOf(FoundRow(soup)))
 

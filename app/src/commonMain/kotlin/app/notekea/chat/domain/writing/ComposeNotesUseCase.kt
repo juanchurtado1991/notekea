@@ -20,6 +20,7 @@ import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.web.domain.PageProblem
 
 /**
@@ -115,7 +116,7 @@ class ComposeNotesUseCase(
         val content = drafted.drafts
 
         val known = (notes.map { it.file.path } + step.notes + content.map { it.path })
-            .mapTo(HashSet()) { it.nameWithoutExtension.lowercase() }
+            .mapTo(HashSet()) { nameKeyOf(it.nameWithoutExtension) }
 
         // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.
         val written = if (drafted.isKept) {
@@ -176,7 +177,7 @@ class ComposeNotesUseCase(
 
         // A folder asked for, else where the chat drew this chart before, else the charts' folder.
         val folder = step.folder
-            ?: drawn.firstOrNull { it.name.equals(fileName, true) }?.parent
+            ?: drawn.firstOrNull { nameKeyOf(it.name) == nameKeyOf(fileName) }?.parent
             ?: ChartFile.FOLDER
 
         val place = maker.placeOf(
@@ -379,7 +380,7 @@ class ComposeNotesUseCase(
         return MarkdownPatterns.WIKI_LINK.replace(joined) { link ->
             val target = link.groupValues[MarkdownPatterns.TARGET_GROUP]
             val note = MarkdownPatterns.noteOfTarget(target)
-            val isKnown = note.substringAfterLast(delimiter = '/').lowercase() in known
+            val isKnown = nameKeyOf(note.substringAfterLast(delimiter = '/')) in known
 
             if (isKnown) {
                 link.value

@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.links.percentDecoded
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * A note read with the documents it attaches (`![[contract.pdf]]`), so the chat works from what a pasted PDF says
@@ -36,17 +37,14 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
             it.file.path.name to noteTextCache.bodyOf(vaultPath, it).orEmpty()
         }
 
-        val known = documents.mapTo(HashSet()) {
-            it.file.path.name
-                .lowercase()
-        }
+        val known = documents.mapTo(HashSet()) { nameKeyOf(it.file.path.name) }
 
         // A document attached that is not in the vault, or one with no text in it. A link to a note whose name has
         // a dot ("Dr. Who") and a picture are no documents, and are not said to be unread ones.
         val unread = targets
             .map { it.substringAfterLast('/') }
             .filter {
-                DocumentFormat.of(RelativePath(it)) != null && it.lowercase() !in known
+                DocumentFormat.of(RelativePath(it)) != null && nameKeyOf(it) !in known
             } +
             read.filter { it.second.isBlank() }.map { it.first }
 
@@ -92,8 +90,8 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val path = note.file.path
         if (DocumentFormat.of(path = path) == null) return false
 
-        return path.value.equals(target, true) ||
-            path.name.equals(target.substringAfterLast('/'), true)
+        return nameKeyOf(path.value) == nameKeyOf(target) ||
+            nameKeyOf(path.name) == nameKeyOf(target.substringAfterLast('/'))
     }
 
     private companion object {
