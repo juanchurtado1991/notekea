@@ -23,8 +23,7 @@ internal class TurnUnderstanding(
         isFirst: Boolean
     ): TurnRoute {
         val routed = router.route(task, skills)
-        val isAsk = isOffGuide(routed, task.text)
-        val guided = if (isAsk) routed.copy(WorkKind.ASK) else routed
+        val guided = guidedOf(routed, task.text)
         return NamedInTalk.routed(guided, task.text, notes, isFirst)
     }
 
@@ -34,8 +33,10 @@ internal class TurnUnderstanding(
 
     // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
     // the app, whose guide says nothing of it, and the notes answer it or the web is offered. Not read, it stays help.
-    private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
-        val guide = helpGuide ?: return false
-        return route.kind == WorkKind.HELP && topicReader.topicsOf(task, guide.load())?.isEmpty() == true
+    // The topics found go on with the route, for the answer to be written from.
+    private suspend fun guidedOf(route: TurnRoute, task: String): TurnRoute {
+        if (route.kind != WorkKind.HELP || helpGuide == null) return route
+        val topics = topicReader.topicsOf(task, helpGuide.load())
+        return if (topics?.isEmpty() == true) route.copy(WorkKind.ASK) else route.copy(topics = topics)
     }
 }
