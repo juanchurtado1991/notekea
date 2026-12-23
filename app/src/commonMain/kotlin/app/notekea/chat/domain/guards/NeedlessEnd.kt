@@ -1,32 +1,41 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.work.Told
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
 /** An end with nothing behind it: a question with nothing to ask, or an answer or a proposal with no change made. */
 internal object NeedlessEnd {
     /**
-     * A question with nothing to ask: the frame leaves nothing open, the person was asked, or the pages are read. For
-     * good of a question the task itself is, or once the pages are read ("which source shall I use?" is rarely right);
-     * any other is asked when asked again, as it may lack something no tool finds.
+     * Whether nothing is left to ask the person: the turn only answers, and its frame leaves nothing open, the person was
+     * asked, or its pages are read. A note the model only guessed settles nothing.
      */
-    fun askedOf(state: TurnState): Hold? {
-        // With no frame, nothing says a question is needless.
-        val isSettled = state.frame?.let { !it.isOpen || it.isAsked } == true
+    fun hasNothingToAsk(state: TurnState): Boolean {
+        val isAnswering = state.kind in ANSWERING && !canChange(state)
+        val frame = state.frame
+        val isSettled = frame != null && !frame.isGuessed && (!frame.isOpen || frame.isAsked)
 
         val hasPages = state.turn.web.pagesRead
             .isNotEmpty()
 
-        return when {
-            isSettled && state.kind == WorkKind.ASK -> Hold(NOT_ASKED_BACK, isForGood = true)
-            isSettled && state.told.add(Told.SETTLED_QUESTION) -> Hold(NOT_ASKED)
-            hasPages -> Hold(NOT_ASKED_OF_PAGES, isForGood = true)
-            else -> null
-        }
+        return isAnswering && (isSettled || (hasPages && frame?.isOpen != true))
+    }
+
+    /** A question between notes the one the task means is among, once it is settled. */
+    fun askedOf(call: ToolCall, state: TurnState): String? {
+        val meant = state.frame
+            ?.takeIf { !it.isOpen && !it.isGuessed }
+            ?.meant
+            ?: return null
+
+        val offered = AskUserTool.optionsOf(call).map { state.turn.noteNamed(it) }
+        val isSettled = meant in offered && null !in offered
+
+        return if (isSettled) "(Not asked: the task means ${meant.bare()}. Do it with that note.)" else null
     }
 
     /** A proposal with no change added, in a work that changes. */
@@ -60,19 +69,8 @@ internal object NeedlessEnd {
     private fun hasNoChange(state: TurnState): Boolean = state.turn.work.changes
         .isEmpty()
 
+    private val ANSWERING = setOf(WorkKind.ASK, WorkKind.WEB)
     private val CHANGING = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
-
-    private const val NOT_ASKED =
-        "(Not asked: the task names what it means, all of them, so there is nothing to choose. Do it with " +
-            "what the tools found. Ask only if something it needs cannot be found.)"
-
-    private const val NOT_ASKED_BACK =
-        "(Not asked: the task is a question, and nothing in it is left open. Answer it with what the tools found, " +
-            "and say plainly what the notes do not hold.)"
-
-    private const val NOT_ASKED_OF_PAGES =
-        "(Not asked: the pages are read, and the person waits for what they say. Do the task with what the " +
-            "tools found, and say plainly what the pages do not hold.)"
 
     private const val ONLY_ANSWERED =
         "(Not done: the task asks for a change, and an answer changes nothing. Call the tool of each change, then " +
