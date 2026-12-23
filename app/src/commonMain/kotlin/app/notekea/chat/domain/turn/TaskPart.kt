@@ -30,6 +30,9 @@ sealed interface TaskPart {
             .map { it.substringBefore(ASKED).substringBefore(GOING_ON) }
 
         /** Those of [answersIn] to what was asked back of the newest message. */
-        fun newestAnswersIn(task: String): List<String> = answersIn(task.substringAfterLast(GOING_ON))
+        fun newestAnswersIn(task: String): List<String> = answersIn(newestIn(task))
+
+        /** The newest message of [task], a task's whole text, with the answers to what was asked back of it. */
+        fun newestIn(task: String): String = task.substringAfterLast(GOING_ON)
     }
 }
