@@ -6,7 +6,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Text added to a note again, starting as before, takes the earlier one's place; other text is its own. */
+/** Text added to a note again takes the earlier one's place when it holds all of it; other text is its own. */
 class RewrittenAppendTest {
     private fun appended(text: String) = PlannedStep(
         ActionKind.APPEND_TEXT,
@@ -14,9 +14,9 @@ class RewrittenAppendTest {
     )
 
     @Test
-    fun `text added again as it started takes the earlier one's place, other text does not`() {
+    fun `text added again with more takes the earlier one's place, other text does not`() {
         val first = appended("Beneficios de la técnica Pomodoro:\n- menos distracciones")
-        val again = appended("Beneficios de la técnica Pomodoro:\n- más foco\n- pausas")
+        val again = appended("Beneficios de la técnica Pomodoro:\n- menos distracciones\n- pausas")
         val other = appended("Fuentes:\n- https://es.wikipedia.org/wiki/Técnica_Pomodoro")
 
         assertEquals(
@@ -28,30 +28,36 @@ class RewrittenAppendTest {
         )
     }
 
-    // The third held-out batch, 2026-12-10: one line each time, the label the same and the rest a little different.
+    // Two tips under one label, or two lists under one heading: the second took the first's place, and it was lost.
     @Test
-    fun `a line added again under the same label takes the earlier one's place`() {
-        val first = appended("Basil care tips: Provide adequate light")
-        val again = appended("Basil care tips: Maintain optimal temperature")
+    fun `text that starts as the earlier did and leaves a line of it out stays beside it`() {
+        val pairs = listOf(
+            "Basil care tips: Provide adequate light" to "Basil care tips: Maintain optimal temperature",
+            "Beneficios de la técnica Pomodoro:\n- menos distracciones" to
+                "Beneficios de la técnica Pomodoro:\n- más foco\n- pausas",
+            "$TIP\n\nThe pots go on the south window from May." to TIP.replace("compact", "sturdy"),
+            "Call Ana about the garden budget meeting on Tuesday morning" to
+                "Call Luis about the garden budget meeting on Tuesday morning"
+        )
+
+        val replaced = pairs.map { (one, other) ->
+            ChangeChecks.corrected(
+                appended(other),
+                listOf(appended(one))
+            )
+        }
 
         assertEquals(
-            first,
-            ChangeChecks.corrected(again, listOf(first))
+            listOf(null, null, null, null),
+            replaced
         )
     }
 
     // Suite3 web 5 (batch 17b, 2026-12-12): one tip added twice, worded twice; a tip of its own stays apart.
     @Test
     fun `text that says again what the earlier said takes its place, text of its own does not`() {
-        val first = appended(
-            "Add a note about preventing basil from flowering: pinch off the top cluster of leaves to " +
-                "encourage a bushier, more compact plant."
-        )
-
-        val again = appended(
-            "Pinch off the top cluster of leaves to prevent basil from flowering."
-        )
-
+        val first = appended("Pinch off the top cluster of leaves to prevent basil from flowering.")
+        val again = appended(TIP)
         val other = appended("Water basil early in the morning and keep the soil moist.")
 
         assertEquals(
@@ -135,5 +141,10 @@ class RewrittenAppendTest {
             listOf(null, null, null, null),
             replaced
         )
+    }
+
+    private companion object {
+        const val TIP = "Add a note about preventing basil from flowering: pinch off the top cluster of leaves to " +
+            "encourage a bushier, more compact plant."
     }
 }
