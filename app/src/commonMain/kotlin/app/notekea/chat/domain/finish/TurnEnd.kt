@@ -65,7 +65,11 @@ internal class TurnEnd(
                 state.turn.country == null &&
                 Countries.codeIn(query) == null
 
-        val isLeft = isUnplaced && !wasCountryAsked(lines, state) && WebSearchTool.isBuying(query, state.turn)
+        val isLeft =
+            isUnplaced &&
+                !wasCountryAsked(lines, state) &&
+                WebSearchTool.isBuying(query, state.turn)
+
         if (!isLeft) return null
 
         val language = state.context.language?.let { ReplyLanguage.named(it) }
