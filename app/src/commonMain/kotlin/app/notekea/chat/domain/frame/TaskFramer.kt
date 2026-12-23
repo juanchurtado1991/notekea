@@ -99,7 +99,7 @@ class TaskFramer(
         val group = groupMeant(task, reply, candidates, talked)
 
         val (fits, reason) = group
-            ?.let { FrameSettlers.meantOf(task, it, memory, reply.which) }
+            ?.let { FrameSettlers.meantOf(task, it, memory, reply) }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
         if (fits.isNotEmpty()) return meantOf(task, reply, fits, today) to reason
@@ -118,7 +118,7 @@ class TaskFramer(
         val namesakes = if (group == null) namesakesOf(task, picked, candidates) else emptyList()
 
         if (namesakes.size > 1) {
-            val (settled, by) = FrameSettlers.meantOf(task, namesakes, memory, reply.which)
+            val (settled, by) = FrameSettlers.meantOf(task, namesakes, memory, reply)
             return meantOf(task, reply, settled, today) to by
         }
 
