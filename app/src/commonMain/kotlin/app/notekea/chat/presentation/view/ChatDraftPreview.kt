@@ -3,12 +3,16 @@ package app.notekea.chat.presentation.view
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.writing.NoteDraft
@@ -17,15 +21,18 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
+import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 
 private const val PREVIEW_LINES = 4
+private const val WHOLE_MAX_HEIGHT_DP = 320
 private val EMPHASIS = InlineMarks.BOLD_MARK
 
-// The start of the text a step of the action card ([ChatActionCard]) will write: the note's name over its first lines.
+// The text a step of the action card ([ChatActionCard]) will write under the note's name: its first lines, or, with
+// [isWhole], all of it, scrolled in a box so the card's buttons stay near.
 @Composable
-internal fun DraftPreview(draft: NoteDraft, shown: String) {
+internal fun DraftPreview(draft: NoteDraft, shown: String, isWhole: Boolean = false) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -40,12 +47,26 @@ internal fun DraftPreview(draft: NoteDraft, shown: String) {
             color = MaterialTheme.colorScheme.primary
         )
 
-        NotekeaMutedText(
-            shown,
-            maxLines = PREVIEW_LINES
-        )
+        if (isWhole) {
+            val scroll = rememberScrollState()
+
+            NotekeaScrollArea(scroll, Modifier.heightIn(max = WHOLE_MAX_HEIGHT_DP.dp)) {
+                NotekeaMutedText(
+                    shown,
+                    Modifier.fillMaxWidth().verticalScroll(scroll)
+                )
+            }
+        } else {
+            NotekeaMutedText(
+                shown,
+                maxLines = PREVIEW_LINES
+            )
+        }
     }
 }
+
+// A note written again replaces all of it: the person sees all of it, its first line too, before Do it.
+internal fun isShownWhole(step: ActionStep): Boolean = step.kind == ActionKind.REWRITE_NOTE
 
 // What a draft shows of what it writes: a note's first lines as they read, a chart's steps and arrows as the chat
 // wrote them (its file is JSON).
@@ -59,8 +80,7 @@ internal fun shownOf(step: ActionStep, draft: NoteDraft): String {
             .joinToString("\n")
     }
 
-    // A note written again replaces all of it: the person sees all of it, its first line too, before Do it.
-    val isWhole = step.kind == ActionKind.REWRITE_NOTE
+    val isWhole = isShownWhole(step)
 
     return draft
         .text
