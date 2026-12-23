@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
@@ -317,4 +318,73 @@ class ChangeLineToolTest {
         )
     }
 
+    @Test
+    fun `a line changed twice is one change, from the note's line to the last text`() = runTest {
+        store.texts[day] = "# Friday\n- 10:00 Interview with Ana\n"
+        val context = contextOf()
+
+        said(context, "- 10:00 Interview with Ana", "- 16:00 Interview with Ana")
+        val again = said(context, "- 10:00 Interview with Ana", "- 10:00 Interview with Leo")
+        said(context, "- 16:00 Interview with Ana", "- 16:00 Interview with Leo")
+
+        assertEquals(
+            listOf(
+                "change_line: not added. The proposal already changes \"- 10:00 Interview with Ana\" to " +
+                    "\"- 16:00 Interview with Ana\"",
+                listOf("- 10:00 Interview with Ana" to "- 16:00 Interview with Leo")
+            ),
+            listOf(
+                again.substringBefore(". If"),
+                context.work.changes.map { it[ActionField.LINE] to it[ActionField.TEXT] }
+            )
+        )
+    }
+
+    @Test
+    fun `a change called again as it was, its lines either way round, is kept`() = runTest {
+        store.texts[day] = "# Friday\n- Tea\n- Milk\n"
+
+        val kept = listOf("- Tea" to "- Coffee", "- Coffee" to "- Tea").map { (line, text) ->
+            val context = contextOf()
+            repeat(2) { said(context, line, text) }
+            context.work.changes.map { it[ActionField.LINE] to it[ActionField.TEXT] }
+        }
+
+        assertEquals(List(2) { listOf("- Tea" to "- Coffee") }, kept)
+    }
+
+    @Test
+    fun `a line changed and then taken out is only taken out`() = runTest {
+        store.texts[day] = "# Friday\n- Tea\n- Milk\n- Milk chocolate\n"
+        val context = contextOf()
+
+        said(context, "- Tea", "- Coffee")
+        said(context, "- Coffee", "")
+        said(context, "- Milk", "")
+        val gone = said(context, "Milk", "Oat milk")
+
+        assertEquals(
+            listOf<Any>(
+                listOf(ActionKind.REMOVE_LINE to "- Tea", ActionKind.REMOVE_LINE to "- Milk"),
+                "change_line: not added. The proposal already takes out the line \"- Milk\"."
+            ),
+            listOf(context.work.changes.map { it.kind to it[ActionField.LINE] }, gone)
+        )
+    }
+
+    @Test
+    fun `a task the proposal ticks stays ticked when its line is changed after`() = runTest {
+        store.texts[day] = "# Friday\n- [ ] Call mom\n"
+        val context = contextOf()
+        context.work.change(
+            PlannedStep(
+                ActionKind.COMPLETE_TASK,
+                mapOf(ActionField.NOTE to "2026-11-20", ActionField.TEXT to "Call mom")
+            )
+        )
+
+        said(context, "- [ ] Call mom", "- [ ] Call mom tonight")
+
+        assertEquals("- [x] Call mom tonight", context.work.changes.last()[ActionField.TEXT])
+    }
 }

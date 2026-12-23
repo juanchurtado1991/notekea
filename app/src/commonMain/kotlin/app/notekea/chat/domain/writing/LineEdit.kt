@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.chat.domain.actions.LineMatch
+import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
@@ -23,6 +24,12 @@ object LineEdit {
 
     /** [line]'s text without the marks it is written after. */
     fun textOf(line: String): String = line.removePrefix(marksOf(line)).trim()
+
+    /** Whether [written] says what [old] does: the same text, and its task box, if any, ticked alike. */
+    fun isAsWritten(written: String, old: String): Boolean {
+        val isSameText = TaskMatch.plain(textOf(written)) == TaskMatch.plain(textOf(old))
+        return isSameText && boxOf(written) == boxOf(old)
+    }
 
     /** [new] as written in place of [old]: after [old]'s marks when it has none of its own, else at [old]'s indent. */
     fun written(old: String, new: String): String {
