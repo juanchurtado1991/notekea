@@ -152,14 +152,6 @@ internal class TurnEnd(
         return open?.let { askedOf(it, state.task, state.context.language) }
     }
 
-    /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
-    suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
-        state.task.text,
-        fittedOf(state),
-        summary,
-        state.memory.map { it.text }
-    )
-
     // Those of [options] that are lines the model was told to ask about, with what each stands for.
     private fun linesOf(options: List<String>, state: TurnState): Map<String, Chosen> {
         val offered = state.turn.work.offered

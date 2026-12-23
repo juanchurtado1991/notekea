@@ -15,9 +15,9 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The notes and pages a turn must read before it answers and has not. The loop itself reads what a conclusion was drawn
- * from unread, and the next page; what the task means beside what was read, the model is told to read: it picks the
- * part it needs, where whole notes read for it crowd out the rest (pool of 2026-12-22, 383 against 386). `ChatRules`
- * says how each stands with the other rules.
+ * from unread; what the task means beside what was read, the model is told to read: it picks the part it needs, where
+ * whole notes read for it crowd out the rest (pool of 2026-12-22, 383 against 386). `ChatRules` says how each stands
+ * with the other rules.
  */
 internal object MustRead {
     /**
@@ -46,26 +46,6 @@ internal object MustRead {
         return Hold(
             "(Not done: ${call.name} $why. ${note.bare()} is read above, whole: work it out again from it.)",
             listOf(readOf(note))
-        )
-    }
-
-    /**
-     * An answer with nothing found that answers its task, while a page the turn may read is unread. The person approved
-     * those pages, and a small model gives up after one.
-     */
-    suspend fun pageOf(
-        call: ToolCall,
-        state: TurnState,
-        isAnswered: suspend (state: TurnState, summary: String) -> Boolean
-    ): Hold? {
-        if (state.tools[FetchTool.NAME] == null) return null
-        val next = nextPageOf(state) ?: return null
-        if (isAnswered(state, call.text(AnswerTool.TEXT))) return null
-
-        return Hold(
-            "(Not done: nothing read so far answers the task. Another page, ${next.text(FetchTool.URL)}, is read " +
-                "above: answer from it, or say what the pages read do not hold.)",
-            listOf(next)
         )
     }
 
@@ -108,10 +88,11 @@ internal object MustRead {
             "answer, above all before saying the notes do not hold something.)"
     }
 
-    // The first page the turn may read, while it has read none, once. One kept as a note is read by its clip.
+    // The first page the turn may read, while it has read none, once. One kept as a note is read by its clip, unless
+    // that one was refused.
     private fun pageAhead(state: TurnState): String? {
         val page = WebChecks.pagesOf(state).firstOrNull() ?: return null
-        val isKept = WebChecks.isClipped(state) || KeptPage.isAsked(state)
+        val isKept = WebChecks.isClipped(state) || KeptPage.isNext(state)
 
         val isLeft =
             isKept ||
@@ -146,18 +127,6 @@ internal object MustRead {
                 state.told.add(Told.UNREAD_SEARCHED)
 
         return shown?.takeIf { isFirst }
-    }
-
-    // The fetch of the first page the turn may read and has not fetched: one read beside another already, or one
-    // still in the turn's reads, so the model is never told of a page read above that the fetch refused.
-    private suspend fun nextPageOf(state: TurnState): ToolCall? {
-        val web = state.turn.web
-
-        return WebChecks
-            .pagesOf(state)
-            .filter { web.hasRead(it) || web.canRead }
-            .map(::fetchOf)
-            .firstOrNull { state.tools.keyOf(it, state.turn) !in state.made }
     }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to page))
