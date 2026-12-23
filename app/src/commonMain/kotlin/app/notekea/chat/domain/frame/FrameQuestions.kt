@@ -10,8 +10,7 @@ import app.notekea.core.memory.domain.MemoryLine
 
 /**
  * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
- * it is about; which several; which entries of a note it could be about, each marked, as a model asked to pick one
- * never says "unclear".
+ * it is about; which several; whether a note meets what it says.
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,
@@ -56,23 +55,6 @@ internal class FrameQuestions(
         today = today,
         shown = FrameShown(candidates, listOf(FramePrompts.NOT_SAID))
     )?.let { (shown, fields) -> shown.noteOf(fields) }
-
-    /** The entries of [note] [task] could be about, each marked yes or no; null when the reply cannot be read. */
-    suspend fun markedEntriesOf(
-        task: String,
-        note: FrameCandidates.Candidate,
-        memory: List<MemoryLine>
-    ): List<String>? {
-        val shown = FrameShown(
-            listOf(note),
-            emptyList(),
-            note.entries.take(FramePrompts.MOST_MARKED)
-        )
-
-        val fields = marked(FramePrompts.MARK_ENTRIES, task, memory, shown) ?: return null
-
-        return shown.markedEntriesOf(fields)
-    }
 
     /** Whether the note [name], of [text], meets what [task] says; null when the reply cannot be read. */
     suspend fun meetsOf(
@@ -126,24 +108,10 @@ internal class FrameQuestions(
         shown to it
     }
 
-    // A mark is about eight tokens of JSON: room for every one shown, so the reply is never cut short.
-    private suspend fun marked(
-        system: String,
-        task: String,
-        memory: List<MemoryLine>,
-        shown: FrameShown
-    ): Map<String, String>? = asked(
-        system,
-        "${remembered(memory)}${shown.text}\n\nRequest: $task",
-        shown.marksSchema(),
-        TOKENS + MARK_TOKENS * FramePrompts.MOST_MARKED
-    )
-
     private suspend fun asked(
         system: String,
         user: String,
-        schema: String,
-        tokens: Int = TOKENS
+        schema: String
     ): Map<String, String>? {
         return ModelQuestion.fieldsOf(
             llmEngine,
@@ -152,13 +120,12 @@ internal class FrameQuestions(
                 ChatMessage(ChatRole.SYSTEM, system),
                 ChatMessage(ChatRole.USER, user)
             ),
-            tokens,
+            TOKENS,
             schema
         )
     }
 
-    // The day the request is made on, so "yesterday's journal" names a note: only to pick one. Told it to mark
-    // entries, a model takes the next appointment for "the appointment".
+    // The day the request is made on, so "yesterday's journal" names a note.
     private fun dated(today: String?): String = today?.let { "Today: $it\n" }.orEmpty()
 
     private fun remembered(memory: List<MemoryLine>): String = memory
@@ -180,6 +147,5 @@ internal class FrameQuestions(
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000
         const val TOKENS = 100
-        const val MARK_TOKENS = 10
     }
 }

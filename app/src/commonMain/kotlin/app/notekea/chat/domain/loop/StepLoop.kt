@@ -13,7 +13,6 @@ import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.ShowTool
 import app.notekea.chat.domain.tools.work.AnswerTool
-import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.tools.work.HandTool
 import app.notekea.chat.domain.turn.AgentStep
 import app.notekea.chat.domain.turn.Found
@@ -108,19 +107,6 @@ internal class StepLoop(
                     state
                 )
             }
-        }
-
-        // Held on the last step for the question it must ask: one call more, which may only ask it.
-        val asked = if (state.mustAsk) callOf(state, 1, true) else null
-
-        val asking = asked?.let {
-            state.tools[it.name]
-        }
-
-        val isAsked = asked?.name == AskUserTool.NAME && asking != null
-
-        if (isAsked) {
-            return ended(asked, asking, state)
         }
 
         emit(turnEnd.unread(state) { emit(it) })
