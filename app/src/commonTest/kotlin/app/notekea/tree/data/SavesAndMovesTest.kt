@@ -101,6 +101,23 @@ class SavesAndMovesTest {
         )
     }
 
+    @Test
+    fun `nothing is made while an entry moves, in what may be its new place`() = runTest(testDispatcher) {
+        disk.createDirectories(vaultPath("Recipes"))
+        val made = mutableListOf<Outcome<Unit, NotesError>>()
+
+        val madeMeanwhile = locks.moving {
+            launch { made += operations.createFile(VAULT, path(NOTE)) }
+            launch { made += operations.createFolder(VAULT, path("Kitchen")) }
+            advanceUntilIdle()
+            made.size
+        }
+
+        advanceUntilIdle()
+        assertEquals(0, madeMeanwhile)
+        assertEquals(List(2) { Outcome.Success(Unit) }, made.toList())
+    }
+
     private companion object {
         const val NOTE = "Recipes/Arepas.md"
         const val OLD = "# Arepas\n"
