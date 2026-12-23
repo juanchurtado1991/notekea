@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -65,13 +66,6 @@ object MemoryCheck {
                 paths.none { MemoryLines.isLinkTo(link, it.bare()) }
             }
 
-        val known = paths.mapNotNull {
-            it
-                .parent
-                ?.value
-                ?.lowercase()
-        }
-
         val folder = MarkdownPatterns.INLINE_CODE
             .findAll(input = text)
             .map {
@@ -79,7 +73,7 @@ object MemoryCheck {
             }.filter { it.endsWith("/") }
             .map { it.trim().trim('/') }
             .firstOrNull {
-                it.lowercase() !in known
+                it.isNotEmpty() && NamedFolders.holding(it, context.notes).isEmpty()
             }
 
         return note ?: folder
