@@ -12,6 +12,7 @@ import app.notekea.sync.domain.SyncSettings
 import app.notekea.sync.domain.SyncStatus
 import app.notekea.sync.domain.UnfinishedSync
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -270,14 +271,22 @@ class SyncEngineTest {
     }
 
     @Test
-    fun `a token the remote refuses leaves the good one saved before it`() = runTest {
+    fun `a token typed that did not connect, whatever stopped it, leaves the good one saved before it`() = runTest {
         val engine = engine()
         engine.connect(RemoteAddress(URL, TOKEN))
-        repository.connectError = SyncError.AuthFailed
 
-        engine.connect(RemoteAddress(URL, "mistyped"))
+        val kept = listOf(SyncError.AuthFailed, SyncError.Offline, SyncError.Failed("rejected")).map {
+            repository.connectError = it
+            engine.connect(RemoteAddress(URL, "mistyped"))
+            tokens.tokens[URL]
+        }
 
-        assertEquals(TOKEN, tokens.tokens[URL])
+        repository.connectError = null
+        val stopped = launch { engine.connect(RemoteAddress(URL, "mistyped")) }
+        runCurrent()
+        stopped.cancelAndJoin()
+
+        assertEquals(List(4) { TOKEN }, kept + tokens.tokens[URL])
     }
 
     // Left open on 2026-11-13, done on 2026-11-14: a vault left in the middle of a merge by a crash.

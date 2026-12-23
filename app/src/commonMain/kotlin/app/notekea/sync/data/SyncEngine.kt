@@ -14,6 +14,7 @@ import app.notekea.sync.domain.TokenStore
 import app.notekea.sync.domain.VaultEdits
 import app.notekea.sync.domain.VaultSync
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -25,6 +26,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -127,6 +129,8 @@ class SyncEngine(
         .withLock {
             val before = mutableStatus.value
             mutableStatus.value = SyncStatus.Syncing
+            val earlier = tokens.read(remote.url)
+            var isConnected = false
 
             // Whatever ends connecting (a token that could not be saved, or something else thrown), the ring stops
             // turning and the status is what it was, as a cycle's is.
@@ -134,7 +138,6 @@ class SyncEngine(
                 // Connecting commits the vault as it is: never Git's conflict marks, sent from there to every device.
                 if (isInterrupted()) return@withLock Outcome.Failure(SyncError.Interrupted)
 
-                val earlier = tokens.read(remote.url)
                 remote.secret?.let { tokens.save(remote.url, it) }
 
                 val connected = repository.connect(vaultPath, remote.url, remote.secret ?: earlier)
@@ -142,6 +145,7 @@ class SyncEngine(
 
                 when (connected) {
                     is Outcome.Success -> {
+                        isConnected = true
                         settingsStore.write(vaultPath, SyncSettings(remote.url, isAuto, intervalMinutes))
                         mutableStatus.value = settled()
                         Outcome.Success(Unit)
@@ -149,23 +153,26 @@ class SyncEngine(
 
                     is Outcome.Failure -> {
                         // A token just typed that the remote refused is not kept: left there it would be sent again
-                        // when the field was later left empty. The one saved before, which may be good, comes back.
+                        // when the field was later left empty.
                         val isRefused = remote.secret != null && connected.error == SyncError.AuthFailed
-                        if (isRefused) putBack(remote.url, earlier.takeIf { it != remote.secret })
+                        if (isRefused) tokens.delete(remote.url)
                         mutableStatus.value = statusOf(connected.error)
                         Outcome.Failure(connected.error)
                     }
                 }
             } finally {
                 if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
+
+                // A token typed is known to be good only once it connected: until then the one saved before stays.
+                val isUnproven = remote.secret != null && !isConnected
+                if (isUnproven && earlier != null) putBack(remote.url, earlier)
             }
         }.also {
             if (it is Outcome.Success) restartIfOpen()
         }
 
-    private suspend fun putBack(url: String, token: String?) {
-        if (token == null) tokens.delete(url) else tokens.save(url, token)
-    }
+    // Also when connecting was cancelled half way.
+    private suspend fun putBack(url: String, token: String) = withContext(NonCancellable) { tokens.save(url, token) }
 
     override suspend fun disconnect() {
         // Not [stop]: the vault is still open, and connecting it again starts its sync.
