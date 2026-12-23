@@ -165,6 +165,47 @@ class ChartsViewModelTest : ViewModelTestBase() {
         )
     }
 
+    // Told of no move, the charts saved to the old place: its file was gone, and the edit with it.
+    @Test
+    fun `an edit goes with its chart when its folder moves, before and after it is saved, and one arriving late`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            edited(FLOW)
+            moveOnDisk()
+            advanceTimeBy(ChartsViewModel.SAVE_DELAY_MILLIS + 1)
+            told(FLOW.folder, MOVED.folder)
+            edited(FLOW)
+            show(setOf(MOVED), false)
+            edited(MOVED)
+            val isFlushed = flushed()
+            viewModel.onIntent(ChartsIntent.OnUndo(MOVED))
+
+            assertEquals(
+                listOf<Any?>(true, 3, null, 2),
+                listOf(isFlushed, chartIn(MOVED)?.nodes?.size, chartIn(FLOW), drawnIn(MOVED))
+            )
+        }
+
+    @Test
+    fun `a chart moved with nothing to save is let go with its tab, and followed back again`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            moveOnDisk()
+            told(FLOW, MOVED)
+            moveOnDisk(MOVED, FLOW)
+            told(MOVED, FLOW)
+            edited(MOVED)
+            val drawn = listOf(drawnIn(FLOW), drawnIn(MOVED))
+            show(emptySet(), false)
+
+            assertEquals(
+                listOf(1, null, 1, emptySet<RelativePath>()),
+                drawn + listOf(chartIn(FLOW)?.nodes?.size, viewModel.state.value.drawn.keys)
+            )
+        }
+
     @Test
     fun `the window closing waits for the edits not saved yet`() = runTest(testDispatcher) {
         store.suspendsLikeDisk = true
@@ -386,6 +427,17 @@ class ChartsViewModelTest : ViewModelTestBase() {
         files.existing += path
     }
 
+    private fun moveOnDisk(from: RelativePath = FLOW, to: RelativePath = MOVED) {
+        store.texts[to] = store.texts.remove(from).orEmpty()
+        files.existing -= from
+        files.existing += to
+    }
+
+    private fun told(from: RelativePath, to: RelativePath) {
+        viewModel.onIntent(ChartsIntent.OnMoved(from, to))
+        testDispatcher.scheduler.runCurrent()
+    }
+
     private fun edited(path: RelativePath) {
         val add = ChartEdit.Add(ChartShape.DIAMOND, 0, 0)
         viewModel.onIntent(ChartsIntent.OnEdit(path, add))
@@ -506,6 +558,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
 
     private companion object {
         val FLOW = RelativePath("Flows/Orders.canvas")
+        val MOVED = RelativePath("Shop/Flows/Orders.canvas")
         val BROKEN = RelativePath("Broken.canvas")
         val GONE = RelativePath("Gone.canvas")
     }
