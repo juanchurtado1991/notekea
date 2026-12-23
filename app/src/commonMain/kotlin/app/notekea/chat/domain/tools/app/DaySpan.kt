@@ -6,6 +6,9 @@ import app.notekea.core.domain.time.CalendarDate
 internal data class DaySpan(val first: CalendarDate, val last: CalendarDate) {
     val isDay: Boolean get() = first == last
 
+    /** The day it is; null for a week, a month or a year, which is no one day. */
+    val day: CalendarDate? get() = first.takeIf { isDay }
+
     operator fun contains(day: CalendarDate): Boolean = day in first..last
 
     /** The span as the person is shown it, in no language: `2026-11-20`, or both of its ends. */

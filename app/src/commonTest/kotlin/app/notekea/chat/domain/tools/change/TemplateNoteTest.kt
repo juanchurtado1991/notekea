@@ -165,6 +165,20 @@ class TemplateNoteTest {
         )
     }
 
+    @Test
+    fun `a note from a template for a month or a week is given no day of it`() = runTest {
+        val task = "make the budget note for January from the template"
+
+        assertEquals(
+            listOf(null, null, null),
+            listOf(
+                datedFor(task, "--01", true, "--01"),
+                datedFor(task, "+1week", true, "+1week"),
+                datedFor(task, "2027-01-01", true, "--01")
+            )
+        )
+    }
+
     // The DUE of the turn's note from the template, the date tool called with [code] before or after it, when the
     // request is read to name [asked].
     private suspend fun datedFor(task: String, code: String, isDateFirst: Boolean, asked: String): String? {

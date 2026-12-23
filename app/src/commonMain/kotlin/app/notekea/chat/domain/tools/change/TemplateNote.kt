@@ -120,7 +120,7 @@ internal object TemplateNote {
     // A request that could not be read names whatever day the tool read.
     private fun isDayAsked(day: CalendarDate, today: CalendarDate, context: ToolContext): Boolean {
         val reading = context.reading ?: return true
-        return reading.days.any { YearlessDay.aheadOf(it, today)?.first == day }
+        return reading.days.any { YearlessDay.aheadOf(it, today)?.day == day }
     }
 
     private val KEPT = setOf(ActionField.TITLE, ActionField.FOLDER)
