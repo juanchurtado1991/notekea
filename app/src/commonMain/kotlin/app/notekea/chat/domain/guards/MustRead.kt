@@ -99,8 +99,7 @@ internal object MustRead {
 
     /** An answer with notes unread on the topic of those read, that write the task's words. */
     fun topicOf(state: TurnState): String? {
-        // A namesake the answer must leave out is not read for it.
-        val related = state.turn.reads.related - FrameChoice.namesakesOf(state).toSet()
+        val related = state.turn.reads.related
         if (related.isEmpty()) return null
         val isOne = related.size == 1
 

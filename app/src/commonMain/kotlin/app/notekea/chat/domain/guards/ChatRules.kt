@@ -77,9 +77,6 @@ internal object ChatRules {
         told("the meant note unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.meantOf(state)
         },
-        told("a namesake in the answer", ANSWERS, STANDS, null) { _, state ->
-            FrameChoice.mixedOf(state)
-        },
         told("several notes, some unread", ANSWERS, YIELDS, Move.READ_NOTE) { _, state ->
             MustRead.severalOf(state)
         },
