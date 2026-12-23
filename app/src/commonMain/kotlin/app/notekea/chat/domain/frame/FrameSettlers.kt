@@ -3,14 +3,18 @@ package app.notekea.chat.domain.frame
 import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.core.memory.domain.MemoryLine
 
-/** What settles a set of notes a task's words fit alike, all by the code; the person chooses what nothing here does. */
+/**
+ * What settles a set of notes a task's words fit alike, by the code but for a name of the memory said in other words;
+ * the person chooses what nothing here does.
+ */
 internal object FrameSettlers {
     /**
      * The one note of [group] the task means and what settled it; else its rivals, for the person to choose; none when
      * it holds no two things of one kind. The note the chat is on is no answer to a task that tells its thing from
      * another by something else ([FrameCountReply.which]: "the other budget", "the one from the chess club").
      */
-    fun meantOf(
+    suspend fun meantOf(
+        asking: FrameQuestions,
         task: String,
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
@@ -27,6 +31,9 @@ internal object FrameSettlers {
 
         val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
         if (chosen != null) return listOf(chosen) to FrameReason.NAMES
+
+        val meant = asking.namedOf(task, FrameMemory.namedOf(rivals, memory))
+        if (meant != null) return listOf(meant) to FrameReason.MEMORY
 
         val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
 

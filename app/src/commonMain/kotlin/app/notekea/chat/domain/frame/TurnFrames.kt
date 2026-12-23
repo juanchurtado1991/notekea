@@ -50,13 +50,19 @@ class TurnFrames(
             .valueOrNull()
             .orEmpty()
             .map { it.note }
-            .distinct()
 
-        val first = rememberedOf(task = task, notes = notes, memory = memory) + near
+        val first = rememberedOf(notes, memory) { MemoryLines.says(task, it) } + near
+
+        // A name said with other small words ("my garden budget"): its note is shown, after those the task names.
+        val words = FrameWords.of(task)
+
+        val alike = rememberedOf(notes, memory) { said ->
+            FrameWords.of(said).any { FrameWords.holds(words, it) }
+        }
 
         return FrameInputs(
             task,
-            found,
+            (alike + found).distinct(),
             first,
             memory,
             isChange,
@@ -65,14 +71,14 @@ class TurnFrames(
         )
     }
 
-    // The notes the memory's lines link, for the lines whose words the task says: "my goals" is [[Work/Goals 2027]].
+    // The notes the memory's lines link, for the names that are said: "my goals" is [[Work/Goals 2027]].
     private fun rememberedOf(
-        task: String,
         notes: Collection<NoteEntry>,
-        memory: List<MemoryLine>
+        memory: List<MemoryLine>,
+        isSaid: (name: String) -> Boolean
     ): List<RelativePath> = memory
         .flatMap { it.names }
-        .filter { MemoryLines.says(task, it.said) }
+        .filter { isSaid(it.said) }
         .mapNotNull { named ->
             notes
                 .map { it.file.path }

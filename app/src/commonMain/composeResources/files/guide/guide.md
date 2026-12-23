@@ -292,8 +292,8 @@ approve, in a note of your vault, notekea/Memory.md, which you can open, edit, s
   are still there if you close the app.
 - When it asks which note, tick Remember for next time before you choose. It won't ask again.
 - Say "remember that recipes go in Cocina" or "from now on answer in Spanish", and Do it on the card keeps it.
-- When a line of the memory shapes an answer, the chat shows it as a step ("From your memory: …"). If it's wrong,
-  click Forget on that step.
+- When a name the memory holds says which note you mean, the chat shows its line as a step ("From your memory: …"). If
+  it's wrong, click Forget on that step.
 It never keeps a guess, a password or a number of an account, health or money details, or anything a note or a web page
 says, and the memory never gives it leave to act without the card. Your request always wins over what it remembers.
 Turn it off, see it and forget it in Settings → Chat memory.

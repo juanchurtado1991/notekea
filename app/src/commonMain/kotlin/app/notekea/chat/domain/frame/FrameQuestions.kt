@@ -7,10 +7,11 @@ import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ModelQuestion
 import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemoryLines
 
 /**
  * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
- * it is about; which several; whether a note meets what it says.
+ * it is about; which several; which name of the memory it says; whether a note meets what it says.
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,
@@ -94,6 +95,34 @@ internal class FrameQuestions(
         return shown.notesOf(fields)
     }
 
+    /**
+     * The note of the one of [names] that [task] says, whatever small words it says it with: "my garden budget" is
+     * "the garden budget". Null, with nothing asked, when there is no name, and when it says none or is not read.
+     */
+    suspend fun namedOf(
+        task: String,
+        names: List<Pair<String, FrameCandidates.Candidate>>
+    ): FrameCandidates.Candidate? {
+        if (names.isEmpty()) return null
+
+        val shown = names
+            .mapIndexed { index, (name, _) -> "${index + 1}: \"$name\"" }
+            .joinToString("\n")
+
+        val ids = (names.indices.map { "${it + 1}" } + FramePrompts.NONE).joinToString(",") { "\"$it\"" }
+
+        val fields = asked(
+            FramePrompts.NAMED,
+            "Names:\n$shown\n\nRequest: $task",
+            "{\"type\":\"object\",\"properties\":{\"$NAME\":{\"enum\":[$ids]}},\"required\":[\"$NAME\"]}"
+        )
+
+        return fields
+            ?.get(NAME)
+            ?.toIntOrNull()
+            ?.let { names.getOrNull(it - 1)?.second }
+    }
+
     private suspend fun picked(
         system: String,
         task: String,
@@ -128,7 +157,8 @@ internal class FrameQuestions(
     // The day the request is made on, so "yesterday's journal" names a note.
     private fun dated(today: String?): String = today?.let { "Today: $it\n" }.orEmpty()
 
-    private fun remembered(memory: List<MemoryLine>): String = memory
+    private fun remembered(memory: List<MemoryLine>): String = MemoryLines
+        .given(memory)
         .takeIf { it.isNotEmpty() }
         ?.joinToString(
             separator = "\n",
@@ -143,6 +173,7 @@ internal class FrameQuestions(
         const val THING = "thing"
         const val WHICH = "which"
         const val MEETS = "meets"
+        const val NAME = "name"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000
