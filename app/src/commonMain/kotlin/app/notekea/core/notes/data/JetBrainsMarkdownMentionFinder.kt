@@ -8,8 +8,8 @@ import app.notekea.core.platform.ComposedPlaces
 import app.notekea.core.platform.composed
 
 /**
- * Each name as a whole word in any case and however its accents are written, outside code, links, embeds and web addresses. When names overlap, the longer
- * wins.
+ * Each name as a whole word in any case and however its accents are written, outside code, links, embeds and web
+ * addresses. When names overlap, the longer wins.
  */
 class JetBrainsMarkdownMentionFinder : MentionFinder {
     private val codeRanges = MarkdownCodeRanges()
