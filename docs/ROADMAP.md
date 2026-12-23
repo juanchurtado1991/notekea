@@ -236,6 +236,13 @@ Built in #142:
   a type Notekea does not know; a sync sees of the computer's Git settings only what it needs (`JGitSettings`). In the
   chat, the steps of a card follow a note through its moves (`PlanPaths`), and what it is changing ends before the
   vault closes.
+- **Leaving a vault, days, links and clips have one way (2026-12-22, `fix/main-review-3`):** a vault is left only
+  through its close guard, opening another one too (`WelcomeViewModel.leaving`); a wiki link is written for the note
+  that holds it (`LinkResolver.wikiTarget(path, source)`), which may be relative; a day with no year is settled by
+  `YearlessDay`; what a tool cuts short says so (`CutList`); a second change of a line in one card starts from what the
+  first leaves (`PlannedLines`). A clipped note says which article it keeps (`article-hash`), so an update never writes
+  over what the person wrote. With Automatic sync off nothing moves until Sync now, and the refs of another repository
+  are never taken for this one's.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
