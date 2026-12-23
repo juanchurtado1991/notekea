@@ -323,6 +323,19 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         assertEquals(listOf(emptyList(), listOf(VAULT)), marked)
     }
 
+    @Test
+    fun `an update of every source counts in a vault that writes its folder in capitals`() = runTest(testDispatcher) {
+        val note = RelativePath("Web sources/Axiom.md")
+        val viewModel = viewModel()
+        store.texts[note] = CLIPPED
+        scanner.addNote(NoteFile(note, null, null))
+
+        viewModel.onIntent(ClipIntent.OnUpdate(note.folder))
+        advanceUntilIdle()
+
+        assertEquals(listOf(VAULT), updateLog.days.keys.toList())
+    }
+
     // Only an update that ended told them: one stopped midway left its rewritten notes to be undone by unsaved edits.
     @Test
     fun `an update stopped midway tells the editors the notes it had rewritten`() = runTest(testDispatcher) {
