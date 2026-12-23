@@ -15,6 +15,9 @@ internal object KeptPage {
             !isNoteNamed(state) &&
             WebAsked.isOnePageGiven(state.task)
 
+    /** Whether the turn's next call is its clip: the first one. */
+    fun isNext(state: TurnState): Boolean = state.isFirst && isAsked(state)
+
     // Whether the note the frame says is meant is one the request's words name ("add it to my Lisbon trip note").
     // One the model only picked for the page's subject is no note of the request, and the page is not appended to it.
     private fun isNoteNamed(state: TurnState): Boolean {

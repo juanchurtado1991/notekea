@@ -6,7 +6,11 @@ import app.notekea.chat.domain.frame.FrameReason
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.FrameTarget
 import app.notekea.chat.domain.frame.TaskFrame
+import app.notekea.chat.domain.guards.MustRead
+import app.notekea.chat.domain.guards.RulesOfApp
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.FetchTool
@@ -15,10 +19,13 @@ import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.web.pagePassagesOf
 import app.notekea.chat.domain.tools.work.AnswerTool
 import app.notekea.chat.domain.turn.AgentStep
+import app.notekea.chat.domain.turn.Found
+import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.ReadingReply
 import app.notekea.chat.domain.turn.RouteReply
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.turn.loopTurn
+import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.AskedChange
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.Outcome
@@ -182,6 +189,28 @@ class KeptPageTest {
         assertEquals(
             listOf(false, listOf("clip"), true, listOf("fetch", "read", "clip")),
             listOf("append" in kept, keptMoves, "append" in added, addedMoves)
+        )
+    }
+
+    // Its page read by nothing, the turn could end with neither the clip nor what the page says.
+    @Test
+    fun `a page whose clip is not made is read by the loop`() {
+        val task = "Save $PAGE as a note in my Grain folder."
+        val tools = toolsets.of(WorkKind.WEB, TurnTask(task), true).tools
+
+        val state = RulesOfApp.stateOf(
+            task,
+            tools,
+            kind = WorkKind.WEB,
+            reading = Asked("", setOf(AskedChange.NEW_NOTE))
+        )
+
+        val first = MustRead.ahead(state)
+        state.found += Found(ToolResult("clip: not added."), FoundOrigin.RESULT)
+
+        assertEquals(
+            listOf(emptyList(), listOf(ToolCall(FetchTool.NAME, mapOf(FetchTool.URL to PAGE)))),
+            listOf(first, MustRead.ahead(state))
         )
     }
 
