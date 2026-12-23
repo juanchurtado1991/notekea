@@ -174,7 +174,7 @@ class AppToolsTest {
                 said(count, "what" to "done tasks"),
                 // A place the person names that the vault lacks is said; one the model made up counts the vault.
                 said(count, "what" to "notes", "where" to "Trips", task = TurnTask("how many notes are in Trips?")),
-                said(count, "what" to "servings", "where" to "Recipes")
+                said(count, "what" to "figures", "of" to "servings", "where" to "Recipes")
             )
         )
     }
