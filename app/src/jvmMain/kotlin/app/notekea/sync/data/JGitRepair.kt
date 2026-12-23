@@ -57,39 +57,33 @@ internal class JGitRepair(private val git: Git) {
         }
     }
 
-    // What was written here after the merge stopped (changed in the folder, not by the merge) is set aside, the
-    // merge undone to the last commit made here, and those files put back. The notes Git marked as clashing go
-    // back to that commit too: the next sync meets the remote's side again and keeps both, as any conflict. What
-    // they held, the person's own hand on them included, is copied to the vault's trash first.
+    // What was written here after the merge stopped (changed in the folder, not by the merge) is set aside in the
+    // vault's trash, where it stays if anything fails before all of it is back, the merge undone to the last commit
+    // made here, and those files put back. The notes Git marked as clashing go back to that commit too: the next sync
+    // meets the remote's side again and keeps both, as any conflict. What they held, the person's own hand on them
+    // included, is copied to the vault's trash first.
     private fun keepMine() {
         val status = git.status().call()
         val written = (status.modified - status.conflicting).filter { File(vault, it).isFile }
         val clashing = status.conflicting
-        val aside = Files.createTempDirectory(ASIDE)
 
         if (clashing.isNotEmpty()) {
             trashed(clashing, freeTrashFolder())
         }
 
-        try {
-            written.forEach {
-                copy(
-                    File(vault, it),
-                    aside.resolve(it).toFile()
-                )
-            }
+        val aside = freeTrashFolder()
+        trashed(written, aside)
 
-            undo()
+        undo()
 
-            written.forEach {
-                copy(
-                    aside.resolve(it).toFile(),
-                    File(vault, it)
-                )
-            }
-        } finally {
-            aside.toFile().deleteRecursively()
+        written.forEach {
+            copy(
+                File(aside, it),
+                File(vault, it)
+            )
         }
+
+        aside.deleteRecursively()
     }
 
     // Everything changed here is copied to the vault's trash, then the vault is the remote's last commit. What is
@@ -171,8 +165,6 @@ internal class JGitRepair(private val git: Git) {
     }
 
     private companion object {
-        const val ASIDE = "notekea-repair"
-
         // The vault's trash as the tree keeps it, which the sync leaves out (`.git/info/exclude`).
         const val TRASH = ".trash"
         const val REPAIR_FOLDER = "Sync repair"
