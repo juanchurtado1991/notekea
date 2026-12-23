@@ -105,7 +105,7 @@ class DraftedConclusionTest {
                     WorkKind.ASK to listOf(ReadTool(cache), AnswerTool())
                 )
             ),
-            frames = FrameSource { _, _, _, _, _, _, _ -> frame }
+            frames = FrameSource { _, _, _, _, _, _, _, _ -> frame }
         )(
             TurnTask("what is pending for the launch?"),
             VAULT,

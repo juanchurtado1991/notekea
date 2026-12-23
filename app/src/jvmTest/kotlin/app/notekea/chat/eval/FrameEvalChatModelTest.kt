@@ -148,7 +148,8 @@ class FrameEvalChatModelTest {
                                     route.kind,
                                     frames = frames,
                                     context = AgentEvalSetup.contextOf(notes),
-                                    openNote = null
+                                    openNote = null,
+                                    isScoped = false
                                 )
                             }
 

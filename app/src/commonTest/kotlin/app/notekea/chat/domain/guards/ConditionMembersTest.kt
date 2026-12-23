@@ -77,7 +77,7 @@ class ConditionMembersTest {
                 WorkKind.ORGANIZE to listOf(ChangeTools.addTag, AskUserTool(), ProposeTool())
             )
         ),
-        frames = FrameSource { _, _, _, _, _, _, _ -> every }
+        frames = FrameSource { _, _, _, _, _, _, _, _ -> every }
     )(
         TurnTask("tag the clients who owe me money with #owes"),
         VAULT,
@@ -176,7 +176,7 @@ class ConditionMembersTest {
                     )
                 )
             ),
-            frames = FrameSource { _, _, _, _, _, _, _ -> frame }
+            frames = FrameSource { _, _, _, _, _, _, _, _ -> frame }
         )(
             TurnTask("what was decided in the October meetings?"),
             VAULT,

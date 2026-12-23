@@ -39,7 +39,7 @@ class WebOfferQueryTest {
             }
         ),
         // The note the request means when it names it.
-        FrameSource { task, _, _, _, _, _, _ ->
+        FrameSource { task, _, _, _, _, _, _, _ ->
             TaskFrame(
                 listOf(FrameTarget(arepas)).filter {
                     "Arepas" in task

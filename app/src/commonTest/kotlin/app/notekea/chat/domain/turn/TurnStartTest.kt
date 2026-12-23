@@ -203,7 +203,7 @@ class TurnStartTest {
     fun `a turn that writes is framed as a change, as one that organizes, and a question is not`() = runTest {
         val asked = mutableListOf<Boolean>()
 
-        val frames = FrameSource { _, _, _, _, isChange, _, _ ->
+        val frames = FrameSource { _, _, _, _, isChange, _, _, _ ->
             asked += isChange
             null
         }
@@ -217,7 +217,8 @@ class TurnStartTest {
                 kind,
                 frames = frames,
                 context = ActionContext("2026-11-14"),
-                openNote = null
+                openNote = null,
+                isScoped = false
             )
         }
 

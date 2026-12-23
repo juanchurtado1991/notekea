@@ -69,7 +69,7 @@ class BugHuntTurnTest {
                 )
             )
         ),
-        FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
+        FrameSource { _, _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
     private fun frameOf(count: FrameCount, meant: List<String>, shown: List<String>) = TaskFrame(

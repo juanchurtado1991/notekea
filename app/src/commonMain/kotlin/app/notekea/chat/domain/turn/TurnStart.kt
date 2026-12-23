@@ -36,8 +36,7 @@ internal class TurnStart(
     private val frames: FrameSource,
     private val stepMemory: StepMemory?,
     private val sourceSites: SourceSites?,
-    private val vaultSettings: VaultSettingsReader?,
-    private val scopedFrames: FrameSource = frames
+    private val vaultSettings: VaultSettingsReader?
 ) {
     suspend fun FlowCollector<AgentStep>.started(
         task: TurnTask,
@@ -57,10 +56,8 @@ internal class TurnStart(
         // Asked of a note or a folder, the task means only notes there.
         val looked = TurnSetup.lookedOf(own, scope)
 
-        val source = if (scope == null) frames else scopedFrames
-
         val frame = TurnSetup
-            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, source, openNote)
+            .frameOf(task.text, vaultPath, looked, relevant, route.kind, context, frames, scope != null, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(

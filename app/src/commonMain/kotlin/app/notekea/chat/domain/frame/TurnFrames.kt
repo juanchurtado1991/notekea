@@ -10,14 +10,12 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * The frame of a turn: the notes the task may be about, found by the code, and which of them it means, said by the
  * model ([TaskFramer]). The notes the memory names for the task's words and those [near] it (the open note, the last
- * answer's) come first, then those the search finds for the task. [isScoped] when it is given only the notes of the
- * note or folder the task was asked of.
+ * answer's) come first, then those the search finds for the task.
  */
 class TurnFrames(
     private val framer: TaskFramer,
     private val passageSearch: PassageSearch,
-    private val vaultGuide: VaultGuide,
-    private val isScoped: Boolean = false
+    private val vaultGuide: VaultGuide
 ) : FrameSource {
     override suspend fun of(
         task: String,
@@ -26,9 +24,10 @@ class TurnFrames(
         memory: List<MemoryLine>,
         isChange: Boolean,
         near: List<RelativePath>,
+        isScoped: Boolean,
         today: String?
     ): TaskFrame? {
-        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, near, today)
+        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, near, today, isScoped)
 
         return FrameInputs.frameOf(framer, inputs, notes) { shown ->
             vaultGuide.textsOf(vaultPath, shown)
@@ -43,7 +42,8 @@ class TurnFrames(
         memory: List<MemoryLine>,
         isChange: Boolean,
         near: List<RelativePath>,
-        today: String?
+        today: String?,
+        isScoped: Boolean = false
     ): FrameInputs {
         val found = passageSearch
             .excerpts(vaultPath, notes, task, isScoped)

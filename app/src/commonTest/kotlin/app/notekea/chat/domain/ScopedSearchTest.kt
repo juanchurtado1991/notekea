@@ -65,11 +65,11 @@ class ScopedSearchTest {
     @Test
     fun `a frame is built from the scope's passages, and the whole vault's when it has none`() = runTest {
         indexed()
-        val framer = TaskFramer(engine, GhostModelJson())
-        val sources = listOf(true, false).map { TurnFrames(framer, search, VaultGuide(cache), it) }
+        val source = TurnFrames(TaskFramer(engine, GhostModelJson()), search, VaultGuide(cache))
+        val lease = listOf(entry(LEASE.value))
 
-        val found = sources.map { source ->
-            source.inputsOf(QUERY, VAULT, listOf(entry(LEASE.value)), emptyList(), false, emptyList(), null).found
+        val found = listOf(true, false).map { isScoped ->
+            source.inputsOf(QUERY, VAULT, lease, emptyList(), false, emptyList(), null, isScoped).found
         }
 
         assertEquals(listOf(listOf(LEASE), emptyList()), found)
@@ -79,15 +79,13 @@ class ScopedSearchTest {
     fun `a turn asked of a note asks for its frame there, and one of the vault for the whole vault's`() = runTest {
         val asked = mutableListOf<Boolean>()
 
-        val (scoped, whole) = listOf(true, false).map { isScoped ->
-            FrameSource { _, _, _, _, _, _, _ ->
-                asked += isScoped
-                null
-            }
+        val frames = FrameSource { _, _, _, _, _, _, isScoped, _ ->
+            asked += isScoped
+            null
         }
 
         val guide = VaultGuide(cache)
-        val start = TurnStart(engine, Toolsets(emptyMap()), guide, whole, null, null, null, scoped)
+        val start = TurnStart(engine, Toolsets(emptyMap()), guide, frames, null, null, null)
 
         listOf(setOf(LEASE), null).forEach { scope ->
             flow<AgentStep> {

@@ -75,7 +75,7 @@ class FrameChoiceTest {
                     )
                 )
             ),
-            frames = FrameSource { _, _, _, _, _, _, _ -> frame }
+            frames = FrameSource { _, _, _, _, _, _, _, _ -> frame }
         )(
             TurnTask("tag my call w marta as a meeting"),
             VAULT,
