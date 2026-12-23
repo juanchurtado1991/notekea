@@ -1,19 +1,16 @@
 package app.notekea.chat.domain.guards
 
-import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ToolCall
-import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.understand.Writes
-import app.notekea.chat.domain.writing.ReadPage
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
@@ -98,27 +95,6 @@ internal object WebChecks {
             WebAsked.pagesOf(state.task).isEmpty()
     }
 
-    // "Make detailed notes of <address>" was written by write_note from the vault's statistics notes, or became an
-    // empty note: a note of a page the task gives is written from the page, by its address, or the page is clipped.
-    fun pageWritten(call: ToolCall, state: TurnState): String? {
-        if (call.name !in WRITTEN_FROM_NOTES) return null
-        val pages = WebAsked.pagesOf(state.task)
-        val sources = call.list(ActionField.NOTES.written)
-        val isFromPage = sources.any { ReadPage.isAddress(it) }
-
-        val isKept =
-            pages.isEmpty() ||
-                isFromPage ||
-                isClipped(state)
-
-        if (isKept) return null
-
-        return "(Not added: ${pages.joinToString()} is a web page, not a note of the vault, and " +
-            "${ChangeTools.createNote.name} makes an empty note. Read the page with ${FetchTool.NAME} and " +
-            "call ${ChangeTools.writeNote.name} with its address among the notes, or keep it whole with " +
-            "${ChangeTools.clip.name}.)"
-    }
-
     /** Whether a change only names its page ("delete the note that links to https://…"), read if the model wants it. */
     fun isOnlyNamed(state: TurnState): Boolean =
         state.kind == WorkKind.ORGANIZE &&
@@ -149,5 +125,4 @@ internal object WebChecks {
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.
     private const val SPECIFIC_TITLE = 8
-    private val WRITTEN_FROM_NOTES = setOf(ChangeTools.writeNote.name, ChangeTools.createNote.name)
 }

@@ -141,7 +141,8 @@ Half of this is in the app already, and is extended, not duplicated:
     cites a note with `[[…]]`; any other source is a note of the vault. An address the turn did not read is refused,
     and the model is told to fetch it first: nothing is written from an address alone. A clip only proposes a note,
     so it is no source. The rule lives where the sources are resolved (`VaultNames`). A page may also be named by
-    its title, a part of its address or its result's heading.
+    its title, a part of its address or its result's heading. A note that names no page is written from the pages the
+    request writes and the turn read too (`GroundedSteps`).
 - **Pages read, in smaller pieces (2026-12-03):** the pages a turn reads go into a temporary index, kept only
   while the request runs. A fetch gives the page's start and, past it, the index's closest passages of every page
   the turn may read. The loop reads the first page the turn may read itself, before the model's next call; up to three more
@@ -223,7 +224,7 @@ one part of two):
     the E2B took a yes for the web's work), and neither an answer nor a proposal is offered until research has searched
     (`OfferedTools`);
   - *approved pages left unread:* the 4B wrote its tomato note citing Greenhouse while the three pages the person
-    ticked were never read; an end with the request's or the approved pages unread is held once;
+    ticked were never read; the loop reads the first itself, with up to three beside it (`MustRead.ahead`);
   - *a note searched on the web:* "the phone number of Laura Castro" was searched on people-finder sites by all
     three, and "my weekly review" online; a search naming a note of the vault was held once, the note read
     first, until 2026-12-12: the web is searched only when asked, and the hold kept "look up online" from it; a
