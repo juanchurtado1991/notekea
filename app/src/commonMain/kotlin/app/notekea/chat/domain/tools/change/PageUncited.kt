@@ -6,11 +6,11 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
 
-/** A text added to a note in a turn that read pages, with none cited: only the model knows whether it is from one. */
+/** A text added to a note in a turn with pages to cite, none cited: only the model knows whether it is from one. */
 internal object PageUncited {
     /** What [tool] says, once, instead of adding [step]; null for any other step. */
     fun heldOf(step: PlannedStep, context: ToolContext, tool: String): String? {
-        val pages = context.web.numbered
+        val pages = context.web.citable
         val text = step[ActionField.TEXT].orEmpty()
 
         val isUncited =

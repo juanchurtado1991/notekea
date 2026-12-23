@@ -52,6 +52,9 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
         return numbersOf { it.address in read }
     }
 
+    /** Every page a text may cite, the last answer's too, each with its number. */
+    val citable: List<String> get() = numbersOf { true }
+
     /** [text] of the model's with each page's mark ([SourceMarks]) made its link, a mark of no page dropped. */
     fun linked(text: String): String {
         val pages = cited
