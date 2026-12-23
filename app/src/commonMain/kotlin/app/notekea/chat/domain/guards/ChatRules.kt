@@ -53,9 +53,6 @@ internal object ChatRules {
         told("a shop with no country", SEARCHES, STANDS, Move.ASK) { call, state ->
             WebChecks.countryUnknown(call, state)
         },
-        told("a page written from notes", CHANGES, STANDS, null) { call, state ->
-            WebChecks.pageWritten(call, state)
-        },
         told("a change only answered", ANSWERS, YIELDS, Move.CHANGE) { _, state ->
             NeedlessEnd.answeredOf(state)
         }
