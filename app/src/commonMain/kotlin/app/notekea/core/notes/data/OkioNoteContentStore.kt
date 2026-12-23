@@ -18,7 +18,7 @@ class OkioNoteContentStore(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,
     private val attributes: NoteFileAttributes,
-    private val locks: NoteLocks = NoteLocks()
+    private val locks: NoteLocks
 ) : NoteContentStore {
     override suspend fun readText(
         vaultPath: String,

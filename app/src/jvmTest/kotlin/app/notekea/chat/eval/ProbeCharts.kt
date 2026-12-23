@@ -3,6 +3,7 @@ package app.notekea.chat.eval
 import app.notekea.charts.data.GhostChartCodec
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.notes.data.NioNoteFileAttributes
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.shell.data.chat.ChartsForChat
@@ -14,6 +15,6 @@ internal fun probeCharts(
     dispatchers: JvmAppDispatchers
 ): ChartsForChat = ChartsForChat(
     GhostChartCodec(),
-    OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes()),
-    OkioNoteFileOperations(fileSystem, dispatchers)
+    OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes(), NoteLocks()),
+    OkioNoteFileOperations(fileSystem, dispatchers, NoteLocks())
 )

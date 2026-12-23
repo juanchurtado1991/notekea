@@ -45,6 +45,7 @@ import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.LuceneVectorIndex
 import app.notekea.core.notes.data.NioNoteFileAttributes
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.domain.NoteEntry
@@ -277,7 +278,7 @@ class ChatProbeChatModelTest {
         vault: File,
         earlier: Int
     ): Triple<File, ChatViewModel, FakeTextClipboard> {
-        val store = OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes())
+        val store = OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes(), NoteLocks())
         val scanner = OkioNoteScanner(fileSystem, dispatchers)
         val texts = DocumentAwareContentStore(store, TikaDocumentReader(dispatchers))
         val cache = NoteTextCache(texts)

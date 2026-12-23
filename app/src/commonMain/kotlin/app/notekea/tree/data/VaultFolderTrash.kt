@@ -21,7 +21,7 @@ import okio.Path.Companion.toPath
 class VaultFolderTrash(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,
-    private val locks: NoteLocks = NoteLocks()
+    private val locks: NoteLocks
 ) : Trash {
     override suspend fun moveToTrash(
         vaultPath: String,

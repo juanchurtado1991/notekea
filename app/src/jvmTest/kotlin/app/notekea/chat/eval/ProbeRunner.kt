@@ -6,6 +6,7 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
@@ -47,7 +48,7 @@ internal object ProbeRunner {
         fileSystem: FileSystem,
         dispatchers: AppDispatchers
     ): VaultActionRunner {
-        val operations = OkioNoteFileOperations(fileSystem, dispatchers)
+        val operations = OkioNoteFileOperations(fileSystem, dispatchers, NoteLocks())
         val settings = ObsidianVaultSettingsReader(fileSystem, dispatchers)
         val apply = ApplyLinkUpdatesUseCase(store)
         val calendar = JvmLocalCalendar()
@@ -68,7 +69,7 @@ internal object ProbeRunner {
             template,
             OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
             FakeBookmarkStore(),
-            VaultFolderTrash(fileSystem, dispatchers),
+            VaultFolderTrash(fileSystem, dispatchers, NoteLocks()),
             VaultActionFinder(
                 TranslateQueryUseCase(engine, GhostQueryJsonReader()),
                 BuildQueryCatalogUseCase(),
