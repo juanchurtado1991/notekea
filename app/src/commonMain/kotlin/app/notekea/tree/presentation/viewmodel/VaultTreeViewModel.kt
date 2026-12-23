@@ -139,6 +139,15 @@ class VaultTreeViewModel(
                 renaming.moved(intent.from, intent.to)
             }
 
+            is VaultTreeIntent.OnMovedByChat -> {
+                renaming.followed(intent.from, intent.to)
+            }
+
+            is VaultTreeIntent.OnTrashedByChat -> {
+                templates.forget(intent.path)
+                updateTree { reduceGone(it, intent.path) }
+            }
+
             is VaultTreeIntent.OnFlushRequest -> {
                 renaming.afterLinks { intent.done.complete(Unit) }
             }
@@ -387,7 +396,9 @@ class VaultTreeViewModel(
     ) {
         launchGuarded(::showUnexpectedError) {
             val outcome = make()
+            val named = state.value.renaming
             updateTree { reduceCreated(it, outcome, isFolder) }
+            renaming.left(named)
             outcome.valueOrNull()?.let(onCreated)
         }
     }
@@ -396,11 +407,10 @@ class VaultTreeViewModel(
     private fun delete(paths: List<RelativePath>) {
         launchGuarded(::showUnexpectedError) {
             for (path in paths) {
-            val named = state.value.renaming
                 val outcome = trash.moveToTrash(vaultPath, path)
-            renaming.left(named)
                 updateTree { reduceDeleted(it, path, outcome) }
                 if (outcome !is Outcome.Success) break
+                templates.forget(path)
                 bookmarks.change { it.deleted(path) }
                 emit(VaultTreeEffect.EntryDeleted(path))
             }
@@ -410,7 +420,6 @@ class VaultTreeViewModel(
     private suspend fun observe() {
         val start = TimeSource.Monotonic.markNow()
         var isFirstTree = true
-                templates.forget(path)
 
         observeVaultTree(vaultPath = vaultPath).collect { outcome ->
             when (outcome) {

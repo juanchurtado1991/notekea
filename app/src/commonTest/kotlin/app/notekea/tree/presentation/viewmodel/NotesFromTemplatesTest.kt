@@ -71,4 +71,16 @@ class NotesFromTemplatesTest : VaultTreeViewModelTestBase() {
                 listOf(contents.texts[path("$PROJECTS/Kickoff.md")], named?.let { contents.texts[it] })
             )
         }
+
+    @Test
+    fun `a note moved before it is named is filled where it went`() = runTest(testDispatcher) {
+        val viewModel = withFirst()
+        contents.texts.remove(first)
+        contents.texts[path("Work/Untitled.md")] = ""
+
+        viewModel.onIntent(VaultTreeIntent.OnMovedByChat(path(PROJECTS), path("Work")))
+        advanceUntilIdle()
+
+        assertEquals("# Untitled\n", contents.texts[path("Work/Untitled.md")])
+    }
 }

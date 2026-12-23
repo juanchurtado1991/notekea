@@ -16,11 +16,13 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
 import app.notekea.db.NotekeaDatabase
 import app.notekea.di.desktopModules
+import app.notekea.shell.domain.ChatVaultChange
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.domain.FakeFileWatcher
 import app.notekea.tree.domain.FileWatcher
 import app.notekea.tree.presentation.model.VaultTreeEffect
+import app.notekea.tree.presentation.model.VaultTreeIntent
 import com.russhwolf.settings.MapSettings
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.CompletableDeferred
@@ -49,7 +51,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A chart moved outside its tab with a change not saved yet, over the app's own view models and real files. */
+/** What is moved outside its tab, by the tree or the chat, is followed, over the app's own view models and real files. */
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalPathApi::class)
 class ChartMoveFollowedTest {
     private val dispatcher = StandardTestDispatcher()
@@ -119,6 +121,31 @@ class ChartMoveFollowedTest {
                 codec.read(vault.resolve(MOVED.value).readText())?.nodes?.size,
                 Files.exists(old)
             )
+        )
+    }
+
+    @Test
+    fun `a folder the chat moved stays open in the tree at its new place`() = runTest(dispatcher) {
+        vault.resolve(FLOW.value).parent.createDirectories()
+        vault.resolve(FLOW.value).writeText(codec.write(Chart.EMPTY))
+        val all = viewModelsWith(viewModel())
+        runCurrent()
+        all.tree.onIntent(VaultTreeIntent.OnChevronClick(FLOW.folder))
+
+        followChatVaultChange(
+            ChatVaultChange.Moved(vault.toString(), FLOW.folder, MOVED.folder, emptyList()),
+            all
+        )
+
+        runCurrent()
+        val moved = all.tree.state.value.preferences.expandedFolders
+        followChatVaultChange(ChatVaultChange.Trashed(vault.toString(), MOVED.folder), all)
+        runCurrent()
+        viewModels.forEach { it.viewModelScope.cancel() }
+
+        assertEquals(
+            setOf(MOVED.folder) to emptySet(),
+            moved to all.tree.state.value.preferences.expandedFolders
         )
     }
 
