@@ -111,6 +111,27 @@ class EditorSlowAttachTest : EditorViewModelTestBase() {
         assertEquals(table.replace("gone.png", "recipe.pdf"), viewModel.buffer.text.toString())
     }
 
+    @Test
+    fun `a missing file is replaced though its note was left and opened again while another was copied`() =
+        runViewModelTest(::viewModel) {
+            putOnDisk(OTHER, "Other\n")
+            openWith("One\n\n![[gone.png]]\n", "One")
+            fixture.attachmentStore.copied = copied
+            fixture.picker.picked = OUTSIDE
+
+            val embed = viewModel.state.value.attachments
+                .single()
+                .embed
+
+            viewModel.onIntent(EditorIntent.OnAttachmentLocate(embed))
+            runCurrent()
+            open(OTHER)
+            open(NOTE)
+            end()
+
+            assertEquals("One\n\n![[recipe.pdf]]\n", viewModel.buffer.text.toString())
+        }
+
     private fun TestScope.locateIn(text: String) {
         openWith(text, "One")
         fixture.picker.picked = OUTSIDE
@@ -174,5 +195,6 @@ class EditorSlowAttachTest : EditorViewModelTestBase() {
     private companion object {
         const val OUTSIDE = "/home/ana/Downloads/recipe.pdf"
         val NOTE = RelativePath("Slow.md")
+        val OTHER = RelativePath("Other.md")
     }
 }
