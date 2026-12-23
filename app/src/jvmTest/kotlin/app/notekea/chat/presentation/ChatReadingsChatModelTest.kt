@@ -97,6 +97,8 @@ class ChatReadingsChatModelTest {
 
     private companion object {
         const val SEARCH_THE_WEB = "Search the web"
+        const val LANGUAGE = "Settings, General: the app's language and what shows at startup"
+        const val ATTACHMENTS = "Settings, Files: the folders of attachments, daily notes and templates"
 
         val TOPICS = listOf(
             "¿cómo creo una nota nueva?" to listOf("Create a note"),
@@ -106,15 +108,15 @@ class ChatReadingsChatModelTest {
             "qu'est-ce que tu sais faire ?" to listOf("What the chat can do"),
             "how do I see my tasks?" to listOf("Tasks"),
             "wo sehe ich meine Aufgaben?" to listOf("Tasks"),
-            "¿cómo cambio el tema a modo oscuro?" to listOf("Color theme and appearance"),
-            "comment passer en mode sombre ?" to listOf("Color theme and appearance"),
+            "¿cómo cambio el tema a modo oscuro?" to listOf("Color theme and appearance: light, dark, less motion"),
+            "comment passer en mode sombre ?" to listOf("Color theme and appearance: light, dark, less motion"),
             "how do I open today's note" to listOf("Today's note"),
             "¿cómo sincronizo mis notas con github?" to listOf("Set up GitHub sync, step by step"),
             "wie synchronisiere ich meine Notizen mit GitHub?" to listOf("Set up GitHub sync, step by step"),
-            "¿cómo cambio el idioma a español?" to listOf("Settings: General"),
-            "comment mettre l'application en français ?" to listOf("Settings: General"),
-            "how do I make the text size bigger?" to listOf("Settings: Editor"),
-            "¿dónde cambio la carpeta de adjuntos?" to listOf("Settings: Files"),
+            "¿cómo cambio el idioma a español?" to listOf(LANGUAGE),
+            "comment mettre l'application en français ?" to listOf(LANGUAGE),
+            "how do I make the text size bigger?" to listOf("Settings, Editor: text size and line width"),
+            "¿dónde cambio la carpeta de adjuntos?" to listOf(ATTACHMENTS),
             "what do I do with a conflict copy?" to listOf("Settle a sync conflict"),
             "¿puedo buscar en mis pdf?" to listOf("Documents: PDF, Word, Excel and more"),
             "how do I clip a web page?" to listOf("Clip a web page"),
