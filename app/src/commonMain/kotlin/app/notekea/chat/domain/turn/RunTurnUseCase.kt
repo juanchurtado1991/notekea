@@ -81,6 +81,7 @@ class RunTurnUseCase(
 
     private val start = TurnStart(
         llmEngine,
+        modelJson,
         toolsets,
         vaultGuide,
         frames,
