@@ -117,6 +117,36 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
         )
     }
 
+    @Test
+    fun `a clashing note whose conflict copy clashes too keeps the four versions`() = runBlocking {
+        // Several notes, as which of the two clashes is settled first hangs on their names.
+        val notes = listOf("Plan", "Ideas", "Garden", "Trip", "Budget", "Reading").flatMap {
+            listOf("$it.md", "$it (conflict).md")
+        }
+
+        notes.forEach { laptop.write(it, "$it, first\n") }
+        listOf(laptop, desktop).forEach { git.connect(it.path, url, null) }
+
+        notes.forEach { laptop.write(it, "$it, laptop\n") }
+        git.commitAll(laptop.path, "work")
+        git.push(laptop.path, null)
+
+        notes.forEach { desktop.write(it, "$it, desktop\n") }
+        git.commitAll(desktop.path, "work")
+        val pulled = git.pull(desktop.path, null)
+
+        val kept = desktop
+            .listFiles()
+            .orEmpty()
+            .filter { it.isFile }
+            .map { it.readText() }
+
+        assertEquals(
+            Outcome.Success(Unit) to notes.flatMap { listOf("$it, laptop\n", "$it, desktop\n") }.sorted(),
+            pulled to kept.sorted()
+        )
+    }
+
     private companion object {
         const val DRAFT = "# Plan\n\nThe laptop's draft.\n"
         const val EDITED = "# Plan\n\nEdited where it was not deleted.\n"
