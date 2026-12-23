@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.writing
 
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -42,6 +43,53 @@ class AttachedTextsTest {
         assertEquals(
             listOf(listOf("Garanti\u0301a.pdf"), emptyList()),
             listOf(read.attached, read.unread)
+        )
+    }
+
+    @Test
+    fun `a document named by its folder is that one, never another of its name`() = runTest {
+        val store = FakeNoteContentStore()
+        val note = entry("Contracts.md")
+        val other = entry("Other/lease.pdf")
+        val named = entry("Home/lease.pdf")
+        store.texts[other.file.path] = "The office."
+        store.texts[named.file.path] = "The flat."
+
+        suspend fun readWith(text: String, vararg documents: NoteEntry): List<Any> {
+            store.texts[note.file.path] = text
+            val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, *documents))
+            return listOf("The flat." in read.text, "The office." in read.text, read.unread)
+        }
+
+        assertEquals(
+            listOf(
+                listOf(true, false, emptyList<String>()),
+                listOf(false, false, listOf("lease.pdf")),
+                listOf(false, false, listOf("lease.pdf"))
+            ),
+            listOf(
+                readWith("The flat: ![[Home/lease.pdf]]", other, named),
+                readWith("The flat: ![[Home/lease.pdf]]", other),
+                readWith("The lease: ![[lease.pdf]]", other, named)
+            )
+        )
+    }
+
+    @Test
+    fun `of two documents of a name, a bare one is the one beside the note`() = runTest {
+        val store = FakeNoteContentStore()
+        val note = entry("Home/Contracts.md")
+        val other = entry("A/lease.pdf")
+        val beside = entry("Home/lease.pdf")
+        store.texts[note.file.path] = "The lease: ![[lease.pdf]]"
+        store.texts[other.file.path] = "The office."
+        store.texts[beside.file.path] = "The flat."
+
+        val read = AttachedTexts(NoteTextCache(store)).of(VAULT, note, listOf(note, other, beside))
+
+        assertEquals(
+            listOf(true, false),
+            listOf("The flat." in read.text, "The office." in read.text)
         )
     }
 }
