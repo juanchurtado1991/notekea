@@ -109,6 +109,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Auto-Test: a case that scrolls to a row waits for a list still loading, and the embeds' order is read again when an
+  embed loads in the middle of it. Both failed at random on macOS.
 - Opening another vault with Ctrl+O asks about unsaved text first, as closing the window does, and the vault stays open if
   you answer no.
 - A picture, video or file that takes a while to attach goes where you asked for it, never over what you wrote meanwhile.
