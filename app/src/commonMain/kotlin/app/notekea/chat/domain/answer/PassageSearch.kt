@@ -6,6 +6,7 @@ import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.index.SearchHit
 import app.notekea.core.notes.domain.index.VectorIndex
@@ -20,13 +21,19 @@ class PassageSearch(
     private val noteTextCache: NoteTextCache,
     private val llmEngine: LlmEngine
 ) {
-    /** The passages the reranker scores best for [query] (none under [GATE]), numbered from 1. */
+    /**
+     * The passages the reranker scores best for [query] (none under [GATE]), numbered from 1. [isScoped] when [notes]
+     * are a note's or a folder's: the index looks among them alone, as the whole vault's closest may be all elsewhere.
+     */
     suspend fun excerpts(
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        query: String
+        query: String,
+        isScoped: Boolean = false
     ): Outcome<List<AnswerSource>, ChatError> {
-        val found = when (val passages = passagesFor(vaultPath, notes, query)) {
+        val only = if (isScoped) notes.mapTo(HashSet()) { it.file.path } else null
+
+        val found = when (val passages = passagesFor(vaultPath, notes, query, only)) {
             is Outcome.Success -> passages.value
             is Outcome.Failure -> return passages
         }
@@ -42,7 +49,8 @@ class PassageSearch(
     private suspend fun passagesFor(
         vaultPath: String,
         notes: Collection<NoteEntry>,
-        question: String
+        question: String,
+        only: Set<RelativePath>?
     ): Outcome<List<AnswerSource>, ChatError> {
         val vector = textEmbedder.embed(listOf(question)).valueOrNull()?.single()
             ?: return Outcome.Failure(ChatError.Search)
@@ -53,7 +61,7 @@ class PassageSearch(
                 question,
                 vector,
                 CANDIDATES,
-                null
+                only
             ).valueOrNull()
             ?: return Outcome.Failure(ChatError.Search)
 

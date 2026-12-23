@@ -15,8 +15,11 @@ import app.notekea.core.notes.domain.RelativePath
 class TurnFrames(
     private val framer: TaskFramer,
     private val passageSearch: PassageSearch,
-    private val vaultGuide: VaultGuide
+    private val vaultGuide: VaultGuide,
+    private val isScoped: Boolean = false
 ) : FrameSource {
+    override fun scoped(): FrameSource = TurnFrames(framer, passageSearch, vaultGuide, true)
+
     override suspend fun of(
         task: String,
         vaultPath: String,
@@ -44,7 +47,7 @@ class TurnFrames(
         today: String?
     ): FrameInputs {
         val found = passageSearch
-            .excerpts(vaultPath, notes, task)
+            .excerpts(vaultPath, notes, task, isScoped)
             .valueOrNull()
             .orEmpty()
             .map { it.note }
