@@ -1,5 +1,7 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.core.domain.LineEnds
+import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.domain.lineStartAt
 import app.notekea.core.domain.markdown.LineMarks
@@ -29,10 +31,16 @@ internal object TaskInserted {
             lead
         )
 
-        // Before the item's last line break, in that line's own ending: no other line of the note changes.
+        // Before the item's last line break, in that line's own ending, or the note's where the note ends with it: no
+        // other line of the note changes.
         val isCrlf = at > 0 && before[at - 1] == '\r'
         val cut = if (isCrlf) at - 1 else at
-        val end = if (isCrlf) "\r\n" else "\n"
+
+        val end = when {
+            at == before.length -> LineEnds.of(before)
+            isCrlf -> StringPatterns.WINDOWS_NEW_LINE
+            else -> StringPatterns.NEW_LINE
+        }
 
         return before.substring(startIndex = 0, endIndex = cut) + end + lead + added.trim() +
             before.substring(cut)
