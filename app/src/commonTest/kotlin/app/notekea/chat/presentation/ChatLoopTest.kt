@@ -37,6 +37,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
     private var route = ROUTE
     private var call = ASK
+    private var follows = ""
 
     private val notes = listOf(entry("Home/Budget 2026.md"), entry("Work/Budget 2026.md"))
 
@@ -52,6 +53,7 @@ class ChatLoopTest : ViewModelTestBase() {
             when {
                 asked.startsWith(ROUTER_PROMPT) -> route
                 asked.startsWith(LOOP_PROMPT) -> call
+                asked.startsWith(FOLLOW_ASKED) -> follows
                 else -> "Hello."
             }
         }
@@ -168,6 +170,22 @@ class ChatLoopTest : ViewModelTestBase() {
             )
         }
 
+    // Another request typed where the chat asked which was worked on as the answer to the one before.
+    @Test
+    fun `another request typed in place of an option is worked on alone`() = runTest(testDispatcher) {
+        val viewModel = asked()
+        follows = """{"follows":"no"}"""
+        ask(viewModel, "which books did I finish this year?")
+
+        assertEquals(
+            "which books did I finish this year?",
+            viewModel.state.value.entries
+                .last()
+                .task
+                .text
+        )
+    }
+
     // The review of 2026-12-19 (P3): an answer chosen under an older turn was asked as answering the newest one.
     @Test
     fun `an answer chosen under an older question back answers that question`() = runTest(testDispatcher) {
@@ -245,6 +263,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
     private companion object {
         val ROUTE = RouteReply.of("ask")
+        const val FOLLOW_ASKED = "You say whether a person's message"
         const val ASK =
             """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget 2026","Work/Budget 2026"]}"""
     }
