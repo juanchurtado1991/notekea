@@ -1,9 +1,11 @@
 package app.notekea.core.memory.domain
 
+import app.notekea.core.domain.markdown.WebAddress
+
 /** How a line of the memory's *Sources* says what the person thinks of a site: "Trusted: fao.org, *.edu". */
 object SiteLine {
     // Letters of any script, for a site written in its own ("café.com").
-    private val SITE = Regex("(?:\\*|[\\p{L}\\p{N}-]+)(?:\\.[\\p{L}\\p{N}-]+)*\\.\\p{L}[\\p{L}\\p{N}-]+")
+    private val SITE = Regex("(?:\\*|[\\p{L}\\p{N}-]+)${WebAddress.INNER_HOST_PARTS}\\.\\p{L}[\\p{L}\\p{N}-]+")
     private const val SEPARATOR = ","
     private const val TRUSTED = "Trusted:"
     private const val NOT_TRUSTED = "Not trusted:"

@@ -77,9 +77,9 @@ object Countries {
 
     // An address said where one lives, ended by a comma: "in Amman, ", "near Webster City, Hamilton County, ".
     private val ADDRESSED = Regex(
-        "(?<![a-z])(?:en|in|near|cerca de) [^,.;:!?()]{1,40}(?:\\([^)]*\\))?(?:, [^,.;:!?()]{1,30})*, $"
+        "(?<![a-z])(?:en|in|near|cerca de) [^,.;:!?()]{1,40}(?:\\([^)]*\\))?(?:, [^,.;:!?()]{1,30})*+, $"
     )
 
     // What lies between two names of one place: nothing but a comma, or the parts between them ("…, Quindío, …").
-    private val SAME_PLACE = Regex("(?:, [^,.;:!?()]{1,30})*, ")
+    private val SAME_PLACE = Regex("(?:, [^,.;:!?()]{1,30})*+, ")
 }

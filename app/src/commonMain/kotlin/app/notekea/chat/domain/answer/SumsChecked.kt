@@ -10,11 +10,11 @@ import kotlin.math.round
  */
 internal object SumsChecked {
     // "4500", "4,500", "1.250.000", "0.25": digits with marks between them, read by [valueOf].
-    private const val NUMBER = "\\d+(?:[.,]\\d+)*"
-    private const val TERMS = "$NUMBER(?:\\s*\\+\\s*$NUMBER|\\s+-\\s+$NUMBER)+"
+    private const val NUMBER = "\\d+(?:[.,]\\d+)*+"
+    private const val TERMS = "$NUMBER(?:\\s*\\+\\s*$NUMBER|\\s+-\\s+$NUMBER)++"
 
     // Only additions before a result in brackets: "3 (2026-10-21)" is a date, not a sum.
-    private const val ADDED = "$NUMBER(?:\\s*\\+\\s*$NUMBER)+"
+    private const val ADDED = "$NUMBER(?:\\s*\\+\\s*$NUMBER)++"
 
     private val RESULT_AFTER = Regex("($TERMS)(\\s*=\\s*)($NUMBER)")
     private val RESULT_BEFORE = Regex("($NUMBER)(\\s*\\(\\s*)($ADDED)(\\s*\\))")
