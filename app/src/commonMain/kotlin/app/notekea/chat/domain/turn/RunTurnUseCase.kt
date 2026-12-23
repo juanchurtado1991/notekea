@@ -22,6 +22,7 @@ import app.notekea.chat.domain.understand.DictatedText
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.TurnUnderstanding
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
@@ -137,7 +138,7 @@ class RunTurnUseCase(
                 state.turn.web.end()
             }
         }
-    }.flowOn(workContext)
+    }.flowOn(workContext + LongText.of(task.file))
 
     companion object {
         const val MAX_STEPS = 30

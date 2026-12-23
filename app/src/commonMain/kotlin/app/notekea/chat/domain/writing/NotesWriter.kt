@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionProblem
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.context.ModelProfile
+import app.notekea.chat.domain.context.ShownFile
 import app.notekea.chat.domain.finish.Held
 import app.notekea.chat.domain.finish.HeldReader
 import app.notekea.chat.domain.prompt.AnswerPrompt
@@ -47,8 +48,12 @@ internal class NotesWriter(
 
         // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
         // step 2): a document that fits is read whole, not digested.
-        val tokens = ModelProfile.of(llmEngine).loopTokens
+        val most = ModelProfile.of(llmEngine).loopTokens
         val read = tokensOf(sources)
+
+        // A file sent with the request is read beside them, in room the sources leave it.
+        val beside = (read + PROMPT_TOKENS + ANSWER_TOKENS).coerceAtMost(most)
+        val tokens = most - ShownFile.keptFor(beside, llmEngine, request.file)
         val isTooLong = read > tokens - PROMPT_TOKENS - ANSWER_TOKENS
 
         val given = if (isTooLong) {
