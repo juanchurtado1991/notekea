@@ -66,7 +66,7 @@ internal class StepLoop(
             val held = rules.heldOf(call, state, tool, next)
 
             val unplaced = if (held == null) turnEnd.countryAskedOf(call, state) else null
-            if (unplaced != null) return cardOr(unplaced, state)
+            if (unplaced != null) return emit(unplaced)
 
             when {
                 held != null -> {
