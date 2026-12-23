@@ -267,7 +267,7 @@ class WebChecksTest {
 
     // The web's third run: "buy soil moisture sensor" with no country known brought shops in the United States.
     @Test
-    fun `a search for where to buy with no country known is held once, to ask where the person lives`() = runTest {
+    fun `a search for where to buy with no country known asks which, once, whatever is answered`() = runTest {
         val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
 
         engine.reply = { messages ->
@@ -283,20 +283,33 @@ class WebChecksTest {
             }
         }
 
+        suspend fun end(task: TurnTask): AgentStep =
+            runTurn(task, VAULT, emptyList(), ActionContext("2026-11-16"), null).toList().last()
+
         // Asked of the web in words: a bare "where can I buy" is answered from the notes, the web offered
         // (the developer, 2026-12-07; held since 2026-12-12 by the words that ask, which must name the web).
-        run("search online where I can buy a soil moisture sensor")
+        val task = TurnTask("search online where I can buy a soil moisture sensor")
+        val asked = end(task) as AgentStep.Asked
+        val before = searched.toList()
 
-        val told = engine.generated.any { prompt ->
-            prompt.any {
-                "where the person lives is not known" in it.text
-            }
+        // "Jordan" may be a person's name in a request, never in this answer; one that names no country is not asked
+        // again.
+        val isAskedAgain = listOf(asked.options.single(), "by the sea", "Jordan").map { answer ->
+            end(task.answered(asked.question, answer, asked.options)) is AgentStep.Asked
         }
 
-        // The pages found are read at once: the person asked for the web (2026-12-07).
         assertEquals(
-            listOf(true, listOf("buy soil moisture sensor")),
-            listOf(told, searched)
+            listOf(
+                true,
+                emptyList(),
+                listOf(false, false, false),
+                listOf(
+                    "buy soil moisture sensor",
+                    "buy soil moisture sensor",
+                    "buy soil moisture sensor Jordan"
+                )
+            ),
+            listOf(asked.question.startsWith("Which country?"), before, isAskedAgain, searched)
         )
     }
 
