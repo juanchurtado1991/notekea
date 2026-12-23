@@ -128,6 +128,16 @@ class NaturalNameComparatorTest {
         } ?: a.compareTo(b)
     }
 
+    @Test
+    fun `a name is in one place whether its accents are joined or apart`() {
+        val names = listOf("Caf\u00E9 2", "Cafz", "Cafe\u0301 1", "Caf\u00E9 3")
+
+        assertEquals(
+            listOf("Cafz", "Cafe\u0301 1", "Caf\u00E9 2", "Caf\u00E9 3"),
+            names.sortedWith(NaturalNameComparator())
+        )
+    }
+
     companion object {
         private const val ALPHABET = "aAzZ0019 -_.éÉİıß٣"
         private val ASCII_DIGITS = '0'..'9'

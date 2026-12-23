@@ -22,6 +22,7 @@ import app.notekea.core.notes.domain.links.BrokenLinks
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.RewriteProblem
+import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryTranslation
@@ -192,10 +193,8 @@ class VaultActionFinder(
     private fun untagged(notes: Collection<NoteEntry>): FoundNotes = FoundNotes(
         rows = notes
             .filter { it.allTags.isEmpty() }
-            .sortedBy {
-                it.file.path.value
-                    .lowercase()
-            }.map { FoundRow(it.file.path) }
+            .sortedBy { nameKeyOf(it.file.path.value) }
+            .map { FoundRow(it.file.path) }
     )
 
     // The links the suggestions offer to make a note for.

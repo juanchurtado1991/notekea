@@ -5,6 +5,7 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.ChartName
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import app.notekea.editor.domain.AttachmentSource
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.attachments.EditorAttachments
@@ -41,7 +42,7 @@ internal class EditorCharts(
             val charts = attachments
                 .files()
                 .filter { it.isChart }
-                .sortedBy { it.value.lowercase() }
+                .sortedBy { nameKeyOf(it.value) }
 
             host.reduce { it.copy(chartPick = ChartPick(charts)) }
         }

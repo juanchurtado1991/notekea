@@ -85,7 +85,7 @@ class NaturalNameComparator : Comparator<String> {
         return compareValuesBy(digitsA, digitsB, { it.length }, { it })
     }
 
-    /** Ignoring case: character by character when both are ASCII. */
+    /** By [nameKeyOf]: character by character when both are ASCII. */
     private fun compareText(
         a: String,
         startA: Int,
@@ -98,11 +98,7 @@ class NaturalNameComparator : Comparator<String> {
             (startB until endB).all { b[it].code < ASCII_END }
 
         if (!isAscii) {
-            val textA = a.substring(startA, endA).lowercase()
-
-            return textA.compareTo(
-                b.substring(startB, endB).lowercase()
-            )
+            return nameKeyOf(a.substring(startA, endA)).compareTo(nameKeyOf(b.substring(startB, endB)))
         }
 
         val length = minOf(endA - startA, endB - startB)
