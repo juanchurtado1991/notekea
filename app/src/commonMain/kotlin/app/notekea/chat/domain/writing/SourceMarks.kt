@@ -1,12 +1,14 @@
 package app.notekea.chat.domain.writing
 
+import app.notekea.core.domain.markdown.MarkdownCode
+
 /**
  * The mark the model points at a numbered page or source with, `[@2]`: a sign no note writes, so a person's own `[2]`,
- * `[[12]]` or footnote is never taken for one. The code writes each mark's link; none is ever shown.
+ * `[[12]]` or footnote is never taken for one, and in code it is code. The code writes each mark's link; none is shown.
  */
 internal object SourceMarks {
-    // One mark, of one source or several: "[@1]", "[@1, @3]".
-    private const val MARK = """\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*]"""
+    // One mark, of one source or several: "[@1]", "[@1, @3]". After an "@" it is a list of code's: "@[@1, @2]".
+    private const val MARK = """(?<!@)\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*]"""
 
     // Marks in a row with the spaces before them, the brackets around them alone, and the space before a full stop.
     private val RUN = Regex(
@@ -24,13 +26,27 @@ internal object SourceMarks {
     fun of(number: Int): String = "[@$number]"
 
     /** The numbers [text] points at, in order. */
-    fun numbersIn(text: String): List<Int> = RUN
-        .findAll(text)
-        .flatMap { numbersOf(it) }
-        .toList()
+    fun numbersIn(text: String): List<Int> {
+        val code = MarkdownCode.rangesOf(text)
+
+        return RUN
+            .findAll(text)
+            .filterNot { MarkdownCode.isWithin(it.range, code) }
+            .flatMap { numbersOf(it) }
+            .toList()
+    }
 
     /** [text] with each mark as [linkOf] its number, after a space; a mark of no source goes with its brackets. */
-    fun linked(text: String, linkOf: (number: Int) -> String?): String = RUN.replace(text) { run ->
+    fun linked(text: String, linkOf: (number: Int) -> String?): String {
+        val code = MarkdownCode.rangesOf(text)
+
+        return RUN.replace(text) { run ->
+            if (MarkdownCode.isWithin(run.range, code)) run.value else shownOf(run, text, linkOf)
+        }
+    }
+
+    // What the marks of [run], in [text], are shown as.
+    private fun shownOf(run: MatchResult, text: String, linkOf: (number: Int) -> String?): String {
         val links = numbersOf(run)
             .distinct()
             .mapNotNull(linkOf)
@@ -50,7 +66,7 @@ internal object SourceMarks {
             else -> " "
         }
 
-        space + shown
+        return space + shown
     }
 
     /** [text] with no mark, where a link has no place. */

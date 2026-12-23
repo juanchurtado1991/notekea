@@ -59,9 +59,10 @@ class PageNumbersTest {
         answer: String = "",
         change: AskedChange? = null,
         task: String = "what does $PAGE say of basil? add it to Garden",
-        route: String = RouteReply.of("web")
+        route: String = RouteReply.of("web"),
+        line: String = LINE
     ): List<AgentStep> {
-        store.texts[RelativePath("Garden.md")] = "# Garden\n\n$LINE"
+        store.texts[RelativePath("Garden.md")] = "# Garden\n\n$line"
         val left = ArrayDeque(calls)
 
         engine.reply = { messages ->
@@ -126,10 +127,16 @@ class PageNumbersTest {
         }
 
     // The steps of a turn that read a page and proposes the one change [call] makes.
-    private suspend fun proposed(call: String, change: AskedChange, task: String): List<AgentStep> = run(
+    private suspend fun proposed(
+        call: String,
+        change: AskedChange,
+        task: String,
+        line: String = LINE
+    ): List<AgentStep> = run(
         listOf("""{"tool":"fetch","url":"$PAGE"}""", call, call, """{"tool":"propose","summary":"Done."}"""),
         change = change,
-        task = task
+        task = task,
+        line = line
     )
 
     // The text of the one change they end with.
@@ -158,6 +165,28 @@ class PageNumbersTest {
                     "read $PAGE and add to Garden: $text"
                 )
             ).map { textOf(it) }
+        )
+    }
+
+    // The line is how the change is found in the note: without its brackets it was in no note.
+    @Test
+    fun `the note's own line is told as the note has it, whatever it writes in brackets`() = runTest {
+        val line = LINE.replace("[2]", "[@1]")
+        val text = line.replace("3 min", "5 min")
+
+        val steps = proposed(
+            """{"tool":"change_line","note":"Garden","line":"$line","text":"$text"}""",
+            AskedChange.EDIT_TEXT,
+            "read $PAGE and in Garden change to 5 min: $line",
+            line
+        )
+
+        assertEquals(
+            line,
+            (steps.last() as AgentStep.Proposed)
+                .steps
+                .single()
+                .line
         )
     }
 

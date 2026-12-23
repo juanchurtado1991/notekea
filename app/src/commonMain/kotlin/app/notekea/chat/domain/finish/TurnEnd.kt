@@ -397,11 +397,15 @@ internal class TurnEnd(
         }
     }
 
-    // What the model wrote in [step]: a text for a note has its pages' links, and any other field no mark of them.
+    // What the model wrote in [step]: a text for a note has its pages' links, the note's own line is as the note has
+    // it, and any other field has no mark of them.
     private fun linkedOf(step: PlannedStep, state: TurnState): PlannedStep = step.copy(
         fields = step.fields.mapValues { (field, written) ->
-            val isCiting = field == ActionField.TEXT && step.kind in CITING
-            if (isCiting) state.turn.web.linked(written) else SourceMarks.without(written)
+            when {
+                field == ActionField.LINE -> written
+                field == ActionField.TEXT && step.kind in CITING -> state.turn.web.linked(written)
+                else -> SourceMarks.without(written)
+            }
         }
     )
 
