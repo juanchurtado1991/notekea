@@ -42,13 +42,15 @@ class SqliteStepMemory : StepMemory {
                 null,
                 RANKED,
                 { cursor ->
-                    val rows = mutableListOf<StepChunk>()
+                    val rows = mutableListOf<Pair<StepChunk, Double>>()
 
                     while (cursor.next().value) {
-                        rows += StepChunk(
+                        val chunk = StepChunk(
                             cursor.getLong(0)?.toInt() ?: 0,
                             cursor.getLong(1)?.toInt() ?: 0
                         )
+
+                        rows += chunk to (cursor.getDouble(2) ?: 0.0)
                     }
 
                     QueryResult.Value(rows)
@@ -57,10 +59,14 @@ class SqliteStepMemory : StepMemory {
             ) { bindString(0, match) }
             .value
 
+        // A lower rank is a better one, and the first is the best.
+        val leastTold = (found.firstOrNull()?.second ?: 0.0) * LEAST_SHARE
+
         found
-            .filter {
-                it.entry in entries
-            }.take(most)
+            .filter { (chunk, rank) ->
+                rank <= leastTold && chunk.entry in entries
+            }.map { (chunk, _) -> chunk }
+            .take(most)
     }
 
     override suspend fun forget(space: String) = lock.withLock {
@@ -76,9 +82,8 @@ class SqliteStepMemory : StepMemory {
     private fun matchOf(need: String): String? = WORD
         .findAll(input = need.lowercase())
         .map { it.value }
-        .filter {
-            it.length >= SHORTEST_WORD && it !in COMMON
-        }.distinct()
+        .filter { it.length >= SHORTEST_WORD }
+        .distinct()
         .joinToString(separator = " OR ") { word ->
             if (word.length > LONG_WORD) "\"${word.dropLast(2)}\"*" else "\"$word\""
         }.ifEmpty { null }
@@ -89,47 +94,8 @@ class SqliteStepMemory : StepMemory {
 
         val WORD = Regex("[\\p{L}\\p{N}]+")
 
-        // Words that say what to do with what is found, not what it is about.
-        val COMMON = setOf(
-            "the",
-            "and",
-            "for",
-            "with",
-            "what",
-            "how",
-            "make",
-            "write",
-            "note",
-            "notes",
-            "find",
-            "look",
-            "about",
-            "into",
-            "from",
-            "that",
-            "this",
-            "these",
-            "them",
-            "add",
-            "my",
-            "una",
-            "las",
-            "los",
-            "del",
-            "con",
-            "que",
-            "para",
-            "como",
-            "cómo",
-            "hazme",
-            "haz",
-            "nota",
-            "notas",
-            "busca",
-            "sobre",
-            "mis",
-            "tus"
-        )
+        // A part under this share of the best one's rank has only words that most parts have, in any language.
+        const val LEAST_SHARE = 0.2
 
         const val CREATE = "CREATE VIRTUAL TABLE step_chunk USING fts5(entry UNINDEXED, chunk UNINDEXED, text, " +
             "tokenize = 'unicode61 remove_diacritics 2')"
@@ -137,7 +103,7 @@ class SqliteStepMemory : StepMemory {
         const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 
         // Parts that rank alike come in the order they were kept.
-        const val RANKED =
-            "SELECT entry, chunk FROM step_chunk WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
+        const val RANKED = "SELECT entry, chunk, bm25(step_chunk) AS weight FROM step_chunk " +
+            "WHERE step_chunk MATCH ? ORDER BY weight, entry, chunk"
     }
 }
