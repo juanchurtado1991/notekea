@@ -268,3 +268,19 @@ Android intent opens a screen (decided with the developer, 2026-11-11). So **eve
 - `SettingsPlacesShownTest` fails while a place is spotlit on no screen; `SettingsPlacesTest` holds the questions
   that name each setting: add the new setting's question there. Removing a setting removes its place.
 
+## 16. Checks on the chat's model
+
+A check on the chat's model is code that holds back, corrects or refuses what the model wrote: a rule of `ChatRules`,
+a tool's refusal, a correction of a reply. Each one costs steps and hides a design that lets the error happen, so it
+is the last resort (decided with the developer, 2026-12-23).
+
+- **First, prevent the error:** the code does it, the wrong option is not offered, what the model lacked is given to
+  it, or the person is asked. In doubt the chat asks, never assumes.
+- **A new check says why the error cannot be prevented before,** in its comment and in its pull request, with the error
+  it stops, seen in a real turn.
+- **It brings its measurement:** how often it acts, and the exams with and without it against `main`, the same day.
+  One that does not measure better is not added.
+- **Never a word list or a case of one task** (`AGENTS.md`, No patches).
+- **Two kinds stay whatever they measure:** those that protect the person's notes or data, and those of privacy.
+- `docs/HANDOFF.md` keeps the decision on each check, with its reason and its measurement. A check is removed the same
+  way: with what covers its error, or with the measurement that shows it is not needed.
