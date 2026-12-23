@@ -44,8 +44,8 @@ internal object UnreadChoice {
         }
     }
 
-    // The paths of one bare name several notes share: the question `SharedNames` itself tells the model to ask
-    // ("2 notes are named Goals 2027 … ask_user with them as the options"), never held back as unread.
+    // The paths of one bare name several notes share: the question `MeantNotes` itself tells the model to ask,
+    // with them as the options, never held back as unread.
     private fun isOneName(options: List<String>, state: TurnState): Boolean {
         val names = options.map { titleOf(it) }.distinct()
         val name = names.singleOrNull() ?: return false
