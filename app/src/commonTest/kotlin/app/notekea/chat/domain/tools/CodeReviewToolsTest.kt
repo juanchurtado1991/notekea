@@ -156,7 +156,7 @@ class CodeReviewToolsTest {
 
         assertEquals(
             "count: keywords sums 3 over 1 notes (Lease 3).",
-            said(CountTool(cache), "what" to "keywords")
+            said(CountTool(cache), "what" to "figures", "of" to "keywords")
         )
     }
 

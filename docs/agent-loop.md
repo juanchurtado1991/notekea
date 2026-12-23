@@ -83,7 +83,7 @@ Reading, never more than is needed:
 | `fetch(url)` | a web page's article, only an address the person wrote |
 | `sources(question)` | pages of the vault's web sources not clipped yet that may hold it |
 
-Done by the app, not asked of the model: `calculate(expression)`, `count(what, where)`, `date(phrase)`.
+Done by the app, not asked of the model: `calculate(expression)`, `count(what, of, where)`, `date(phrase)`.
 
 Working: `plan(steps)`, `note(fact, passage)`.
 
