@@ -9,6 +9,7 @@ import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.replies.HelpGuideSource
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.writing.ChartMaker
 import app.notekea.chat.domain.writing.ComposeNotesUseCase
 import app.notekea.chat.domain.writing.WebPageClipper
 import app.notekea.core.llm.domain.LlmEngine
@@ -20,8 +21,8 @@ import kotlin.time.Clock
 /**
  * The loop as its tests run it: [engine] answers, [cache] holds the notes and [toolsets] are the test's own; the
  * guide, the proposal's checks and the clock are the app's. What a test varies besides is named: [frames],
- * [stepMemory], the [clipper] a proposal's clips are read with, the app's [helpGuide] and
- * where it works ([workContext]).
+ * [stepMemory], the [clipper] a proposal's clips are read with, the app's [helpGuide],
+ * what draws its charts ([chartMaker]) and where it works ([workContext]).
  */
 fun loopTurn(
     engine: LlmEngine,
@@ -31,6 +32,7 @@ fun loopTurn(
     stepMemory: StepMemory? = null,
     clipper: WebPageClipper? = null,
     helpGuide: HelpGuideSource? = null,
+    chartMaker: ChartMaker? = null,
     workContext: CoroutineContext = EmptyCoroutineContext
 ): RunTurnUseCase = RunTurnUseCase(
     engine,
@@ -42,7 +44,8 @@ fun loopTurn(
             engine,
             cache,
             GhostTextNotesReader(),
-            clipper
+            clipper,
+            chartMaker = chartMaker
         )
     ),
     Clock.System,

@@ -131,13 +131,13 @@ class FetchToolTest {
     }
 
     @Test
-    fun `a page is told with its number, and without the numbers of its own references`() = runTest {
+    fun `a page is told with its mark, and keeps the numbers of its own references`() = runTest {
         page = "Drip kit [2], 119,577 colones [14]."
         val lines = fetched(written).lines()
 
         assertEquals(
-            listOf("Drip kit, 119,577 colones.", true),
-            listOf(lines[1], "[1] $written" in lines[lines.lastIndex - 1])
+            listOf(page, true),
+            listOf(lines[1], "[@1] $written" in lines[lines.lastIndex - 1])
         )
     }
 

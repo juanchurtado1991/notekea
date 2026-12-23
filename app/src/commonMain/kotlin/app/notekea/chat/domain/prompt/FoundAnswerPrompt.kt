@@ -17,7 +17,7 @@ object FoundAnswerPrompt {
 
     // The pages read are listed by number and the code writes their links.
     private const val NUMBERED =
-        ", and a page's by its number in the list of pages read, like [2], never \"page 2\" or a site's name alone"
+        ", and a page's by its number in the list of pages read, like [@2], never \"page 2\" or a site's name alone"
 
     private const val NO_PAGES = " by its name, never as a link: no web page was read"
 

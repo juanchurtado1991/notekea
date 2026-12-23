@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tools.lookup
 
-import app.notekea.chat.domain.answer.CitationMarks
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolArgument
@@ -76,7 +75,7 @@ class FetchTool(
 
         return when (val page = pageReader.read(url)) {
             is Outcome.Success -> {
-                val read = ReadPage(url, CitationMarks.without(page.value))
+                val read = ReadPage(url, page.value)
                 web.keep(read)
                 pagePassages.keep(read, web)
                 Outcome.Success(read)
