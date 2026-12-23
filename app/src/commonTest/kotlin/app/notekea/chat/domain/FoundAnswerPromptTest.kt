@@ -78,8 +78,11 @@ class FoundAnswerPromptTest {
             ).joinToString("\n") { it.text }
 
         assertEquals(
-            true,
-            "asks for one fact, give with it what its note writes of it" in asked
+            listOf(true, false),
+            listOf(
+                "asks for one fact, give with it what its note writes of it" in asked,
+                "the amount planned" in asked
+            )
         )
     }
 }
