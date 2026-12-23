@@ -59,6 +59,32 @@ class KtorPageFetcherTest {
         assertEquals(PageProblem.TOO_SLOW, outcomeOf("Content-Type: text/html\r\nContent-Length: 500\r\n\r\n$PAGE"))
     }
 
+    @Test
+    fun `a file's address is no article, by the type it declares or by its bytes`() {
+        val text = listOf("text/html; charset=utf-8", "text/markdown", "application/xhtml+xml", "application/json")
+        val files = listOf("application/pdf", "image/png", "image/svg+xml", "application/zip")
+        val bytes = "\u0000$PAGE"
+
+        val declared = (text + files).map { outcomeOf("Content-Type: $it\r\n\r\n$PAGE") }
+
+        val undeclared = listOf(
+            "\r\n$PAGE",
+            "Content-Type: application/octet-stream\r\n\r\n$PAGE",
+            "\r\n$bytes",
+            "Content-Type: application/octet-stream\r\n\r\n$bytes"
+        ).map { outcomeOf(it) }
+
+        assertEquals(
+            text.map { PAGE } + files.map { PageProblem.NOT_ARTICLE },
+            declared
+        )
+
+        assertEquals(
+            listOf<Any?>(PAGE, PAGE, PageProblem.NOT_ARTICLE, PageProblem.NOT_ARTICLE),
+            undeclared
+        )
+    }
+
     // The page's text, or why there is none.
     private fun outcomeOf(headersAndBody: String): Any? {
         answer = "HTTP/1.1 200 OK\r\nConnection: close\r\n$headersAndBody"
