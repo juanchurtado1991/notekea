@@ -10,8 +10,6 @@ import org.eclipse.jgit.lib.Constants
 import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.lib.RepositoryState
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 
 /**
  * A vault left in the middle of a merge or a rebase, when the app was killed: its notes may carry Git's conflict
@@ -21,6 +19,7 @@ import java.nio.file.StandardCopyOption
 internal class JGitRepair(private val git: Git) {
     private val repository = git.repository
     private val vault: File = repository.workTree
+    private val aside = VaultAside(vault)
 
     val isUnfinished: Boolean
         get() = repository.repositoryState != RepositoryState.SAFE &&
@@ -68,39 +67,39 @@ internal class JGitRepair(private val git: Git) {
         val clashing = status.conflicting
 
         if (clashing.isNotEmpty()) {
-            trashed(clashing, freeTrashFolder())
+            aside.keep(clashing, aside.freeFolder(REPAIR_FOLDER))
         }
 
-        val aside = freeTrashFolder()
-        trashed(written, aside)
+        val folder = aside.freeFolder(REPAIR_FOLDER)
+        aside.keep(written, folder)
 
         undo()
 
         written.forEach {
-            copy(
-                File(aside, it),
+            aside.copy(
+                File(folder, it),
                 File(vault, it)
             )
         }
 
-        aside.deleteRecursively()
+        folder.deleteRecursively()
     }
 
     // Everything changed here is copied to the vault's trash, then the vault is the remote's last commit. What is
     // written in the folder now goes first, as the person left it; the commits not pushed are read once the rebase
     // or the merge is undone, as a rebase cut short has not replayed them all yet.
     private fun takeRemote() {
-        val trash = freeTrashFolder()
+        val trash = aside.freeFolder(REPAIR_FOLDER)
         val status = git.status().call()
 
-        trashed(
+        aside.keep(
             status.modified + status.untracked + status.conflicting,
             trash
         )
 
         undo()
 
-        trashed(
+        aside.keep(
             JGitPending.namesOf(git),
             trash
         )
@@ -112,36 +111,6 @@ internal class JGitRepair(private val git: Git) {
             .setMode(ResetCommand.ResetType.HARD)
             .setRef(remote.name)
             .call()
-    }
-
-    // The files at [paths] copied, as they are now, to [trash]. A path already there with other content is kept
-    // too, beside it: the hand-merged note and the version committed here are both the person's.
-    private fun trashed(paths: Collection<String>, trash: File) {
-        paths
-            .filter { File(vault, it).isFile }
-            .forEach { keep(it, trash) }
-    }
-
-    private fun keep(path: String, trash: File) {
-        val file = File(vault, path)
-        val wanted = File(trash, path)
-        val isKept = wanted.isFile && Files.mismatch(wanted.toPath(), file.toPath()) < 0
-        if (isKept) return
-
-        copy(
-            file,
-            FreeFile.beside(wanted)
-        )
-    }
-
-    // "Sync repair" in the vault's trash, numbered when an earlier repair left one: never one written over.
-    private fun freeTrashFolder(): File = generateSequence(seed = 1) {
-        it + 1
-    }.map { number ->
-        val suffix = if (number == 1) "" else " $number"
-        File(vault, "$TRASH/$REPAIR_FOLDER$suffix")
-    }.first {
-        !it.exists()
     }
 
     // Back to the last commit made here, out of the merge or the rebase.
@@ -159,14 +128,7 @@ internal class JGitRepair(private val git: Git) {
             .call()
     }
 
-    private fun copy(from: File, to: File) {
-        to.parentFile.mkdirs()
-        Files.copy(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING)
-    }
-
     private companion object {
-        // The vault's trash as the tree keeps it, which the sync leaves out (`.git/info/exclude`).
-        const val TRASH = ".trash"
         const val REPAIR_FOLDER = "Sync repair"
 
         // Where a rebase keeps the name of the branch it took HEAD from (JGit's merge rebase, Git's apply).

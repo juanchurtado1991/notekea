@@ -2,6 +2,7 @@ package app.notekea.sync.data
 
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.lib.Ref
 
 /**
  * The branch a vault syncs on when it is first connected: the remote's when it already has one, so a vault made in
@@ -18,10 +19,26 @@ internal object JGitBranches {
     fun forgetRemote(git: Git) {
         val repository = git.repository
 
-        repository.refDatabase.getRefsByPrefix(REMOTE_REFS).forEach {
+        remoteRefs(git).forEach {
             val update = repository.updateRef(it.name, true)
             update.isForceUpdate = true
             update.delete()
+        }
+    }
+
+    fun remoteRefs(git: Git): List<Ref> = git.repository.refDatabase.getRefsByPrefix(REMOTE_REFS)
+
+    /** Puts back [refs], as [remoteRefs] gave them before [forgetRemote]. */
+    fun rememberRemote(git: Git, refs: List<Ref>) {
+        refs.forEach {
+            val update = git.repository.updateRef(it.name, true)
+
+            if (it.isSymbolic) {
+                update.link(it.target.name)
+            } else {
+                update.setNewObjectId(it.objectId)
+                update.forceUpdate()
+            }
         }
     }
 
