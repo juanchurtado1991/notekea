@@ -275,7 +275,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             autosave()
             putOnDisk(moved, AREPAS_TEXT)
 
-            viewModel.onIntent(EditorIntent.OnNoteMoved(moved))
+            viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, moved))
             autosave()
 
             assertEquals(
@@ -312,7 +312,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         scanner.files.remove(AREPAS)
         scanner.addNote(file(moved.value))
 
-        viewModel.onIntent(EditorIntent.OnNoteMoved(moved))
+        viewModel.onIntent(EditorIntent.OnNoteMoved(AREPAS, moved))
         type("Edited after the move")
         viewModel.onIntent(EditorIntent.OnSaveShortcut)
         runCurrent()

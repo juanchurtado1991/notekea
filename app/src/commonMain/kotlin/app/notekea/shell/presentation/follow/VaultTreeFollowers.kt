@@ -204,16 +204,9 @@ internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceView
         is VaultTreeEffect.EntryRenamed -> {
             viewModels.entryRenamed(effect.from, effect.to)
 
-            viewModels.editors.all.forEach { editor ->
-                val open = editor.state.value.notePath ?: return@forEach
-
-                if (open.isWithin(effect.from)) {
-                    editor.onIntent(
-                        EditorIntent.OnNoteMoved(
-                            open.rebased(effect.from, effect.to)
-                        )
-                    )
-                }
+            // To every editor: only each one's own queue knows the note it has open when its turn comes.
+            viewModels.editors.all.forEach {
+                it.onIntent(EditorIntent.OnNoteMoved(effect.from, effect.to))
             }
         }
 
