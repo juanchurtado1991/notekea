@@ -56,10 +56,9 @@ internal object NeedlessEnd {
      * Told once, as it may say why it cannot be done.
      */
     fun answeredOf(state: TurnState): String? = when {
-        !hasNoChange(state) -> null
-        isChangeOwed(state) -> ONLY_ANSWERED
-        isNoteOwed(state) -> NOTE_ONLY_ANSWERED
-        else -> null
+        !isUnmade(state) -> null
+        isChangeOwed(state) || state.tools[ChangeTools.writeNote.name] == null -> ONLY_ANSWERED
+        else -> NOTE_ONLY_ANSWERED
     }
 
     /** Whether a change or a note asked is still owed and the turn has added none. */
