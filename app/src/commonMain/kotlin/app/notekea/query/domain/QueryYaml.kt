@@ -271,7 +271,7 @@ class QueryYaml {
 
         if (FrontmatterBlocks.KEY_SEPARATOR !in line) return null
         val key = line.substringBefore(FrontmatterBlocks.KEY_SEPARATOR)
-        val value = line.substringAfter(FrontmatterBlocks.KEY_SEPARATOR).trim()
+        val value = line.substringAfter(FrontmatterBlocks.KEY_SEPARATOR)
 
         return QueryCondition.wordsOf(text = key) to YamlValues.unquoted(
             YamlValues.withoutComment(value)

@@ -1,0 +1,8 @@
+-- A property whose value is only a comment was cached with it for its text: the notes already cached are read again
+-- from disk.
+DELETE FROM note_cache;
+DELETE FROM note_cache_tag;
+DELETE FROM note_cache_text_tag;
+DELETE FROM note_cache_alias;
+DELETE FROM note_cache_property;
+DELETE FROM note_cache_task;
