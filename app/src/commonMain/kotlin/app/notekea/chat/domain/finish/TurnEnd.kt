@@ -120,7 +120,7 @@ internal class TurnEnd(
     // The question between the entries the end of the turn cannot settle; null when it needs none.
     private suspend fun whichOf(state: TurnState): AgentStep? = state
         .frame
-        ?.takeIf { UnsettledEnd.isOf(state) }
+        ?.takeIf { !it.isAsked && UnsettledEnd.isOf(state) }
         ?.let { askedOf(it, state.task.text, state.context.language) }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */

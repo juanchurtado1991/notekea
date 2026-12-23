@@ -189,6 +189,17 @@ class ChangeLineToolTest {
             )
         }
 
+    // The person clicked Ana's: the model may still write Leo's.
+    @Test
+    fun `the entry the person chose is the line taken out, whatever the call names`() = runTest {
+        val ana = "- 10:00 Call with Ana"
+        store.texts[day] = "# Friday\n$ana\n- 15:00 Call with Leo\n"
+        val context = contextOf(ana)
+        said(context, "15:00 Call with Leo", "")
+
+        assertEquals(listOf(ana), context.work.changes.map { it[ActionField.LINE] })
+    }
+
     @Test
     fun `no line, several alike, or a line already as asked is said and not proposed`() = runTest {
         store.texts[day] = "# Friday\n- 10:00 Call with Ana\n- 15:00 Call with Leo\n"

@@ -29,7 +29,8 @@ meant only when:
 1. the person chose it, asked which;
 2. the task writes a word or a number of that note's own name or folder ("the work budget", "ADR-015");
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
-4. it is the one note of the set that is open or that the chat's last answer worked on.
+4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
+   nothing else to tell its thing apart ("the other budget" is not the one open).
 
 Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice.
@@ -46,19 +47,24 @@ itself, by its heading or by its note's name; codes, dates and initials are matc
 tells none apart. A month the task names by itself ("the december session") tells apart by the entries' dates.
 
 One entry fits: it is the one. Several: they are open. None: the note's dated records are open when it has several,
-as the change is to one of them, else the note is meant whole.
+as the change is to one of them, else the note is meant whole. Twelve are offered at most, of dated ones the nearest
+to today. An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), and is the
+line `change_line` and `complete_task` act on, whatever line the call names (`TaskFrame.entryOf`).
 
 ## 5. The question (`TurnEnd.askedOf`)
 
 The code asks it, in the language of the reply, with the notes or the entries as buttons. A note is offered by its
 path, with its title when that says what its name does not.
 
-- **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`).
+- **Notes open:** the turn ends with the question before any step of the loop (`RunTurnUseCase`); not when the work
+  is on the web alone.
 - **Entries open:** the turn works until it ends, as only then is it known whether the change is to an entry. A change
   to the note as a whole (a tag, a property, a rename) or a new file asks nothing; any other end is the question
   (`UnsettledEnd`).
 
-The choice goes on with the earlier request, and settles it whatever the names are. For notes, the task's words are
+The choice goes on with the earlier request, and settles it whatever the names are. An answer typed instead ("the
+second") that settles nothing is not asked the same again: the loop is told what was offered, in order, and works with
+the answer (`TaskFrame.isAsked`). For notes, the task's words are
 offered to the memory with the note chosen (`TaskFrame.rememberingOf`).
 
 ## 6. What the loop is held to

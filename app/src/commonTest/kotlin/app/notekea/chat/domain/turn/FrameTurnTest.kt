@@ -69,8 +69,11 @@ class FrameTurnTest {
         }
     }
 
-    private suspend fun run(frame: TaskFrame): List<AgentStep> = runTurn(frame = frame)(
-        TurnTask("what is the total of the budget?"),
+    private suspend fun run(
+        frame: TaskFrame,
+        task: TurnTask = TurnTask("what is the total of the budget?")
+    ): List<AgentStep> = runTurn(frame = frame)(
+        task,
         VAULT,
         listOf(entry(home.value), entry(work.value)),
         ActionContext(
@@ -158,6 +161,26 @@ class FrameTurnTest {
         assertEquals(
             listOf(listOf("Plans/Plan A", "Plans/Plan B"), true, true),
             listOf(asked.options, answered is AgentStep.Finished, "The task means Plans/Plan B." in system)
+        )
+    }
+
+    // "The second" names neither: asked again in the same words, the person could only click.
+    @Test
+    fun `a choice answered in words is not asked again, and the model reads what was offered`() = runTest {
+        script(ANSWER, ANSWER)
+
+        val options = listOf("Home/Budget", "Work/Budget")
+        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "the second", options)
+        val end = run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last()
+
+        val system = engine.generated
+            .first { it.isLoopCall() }
+            .first()
+            .text
+
+        assertEquals(
+            listOf(true, true),
+            listOf(end is AgentStep.Finished, "in this order: Home/Budget; Work/Budget" in system)
         )
     }
 

@@ -21,6 +21,7 @@ import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.understand.DictatedText
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.TurnUnderstanding
+import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.NoteEntry
@@ -128,10 +129,15 @@ class RunTurnUseCase(
             )
         )
 
-        // The frame: what the task is about. When its words fit several notes, the person chooses before any step.
-        val frame = start.frameOf(said.text, vaultPath, notes, spoken, route, remembered, openNote, scope)
+        // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
+        // once; work on the web alone is about none of them.
+        val frame = start
+            .frameOf(said.text, vaultPath, notes, spoken, route, remembered, openNote, scope)
+            ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
 
-        if (frame != null && frame.openNotes.isNotEmpty()) {
+        val isChoice = frame?.openNotes.orEmpty().isNotEmpty() && route.kind != WorkKind.WEB
+
+        if (frame != null && isChoice && !frame.isAsked) {
             return@flow emit(turnEnd.askedOf(frame, said.text, spoken.language))
         }
 

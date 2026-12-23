@@ -93,7 +93,7 @@ data class ChatEntry(
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): TurnTask = askedBack
-        ?.let { task.answered(it, reply) }
+        ?.let { task.answered(it, reply, options) }
         ?: TurnTask(reply)
 
     /**

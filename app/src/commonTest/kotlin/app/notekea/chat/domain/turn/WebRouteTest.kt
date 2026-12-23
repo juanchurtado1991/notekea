@@ -25,6 +25,10 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.WebResult
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
+import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.FrameSource
+import app.notekea.chat.domain.frame.FrameTarget
+import app.notekea.chat.domain.frame.TaskFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -82,7 +86,8 @@ class WebRouteTest {
         task: String,
         work: String,
         calls: List<String>,
-        paths: List<String> = emptyList()
+        paths: List<String> = emptyList(),
+        runTurn: RunTurnUseCase = this.runTurn
     ): List<AgentStep> {
         val left = ArrayDeque(calls)
 
@@ -128,6 +133,27 @@ class WebRouteTest {
             ),
             null
         ).toList()
+    }
+
+    // "restaurants in Lisbon" with two notes of Lisbon: the web is asked, about neither.
+    @Test
+    fun `a search of the web is never stopped to ask which note, though its words fit several`() = runTest {
+        val paths = listOf("Trips/Lisbon.md", "Food/Lisbon.md")
+        val notes = paths.map { RelativePath(it) }
+        val open = TaskFrame(notes.map { FrameTarget(it) }, FrameCount.ONE, notes)
+
+        val steps = run(
+            "search the web for restaurants in Lisbon",
+            "web",
+            listOf("""{"tool":"web_search","query":"restaurants Lisbon"}"""),
+            paths,
+            loopTurn(engine, cache, toolsets, FrameSource { _, _, _, _, _, _, _, _ -> open })
+        )
+
+        assertEquals(
+            listOf(false, listOf("restaurants Lisbon")),
+            listOf(steps.last() is AgentStep.Asked, searched)
+        )
     }
 
     // The Costa Rica bug: told to ask where the person lives, the question was held as "never searched".

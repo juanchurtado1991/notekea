@@ -1,7 +1,8 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.tools.app.DayCode
-import app.notekea.chat.domain.turn.TaskPart
+import app.notekea.core.domain.time.CalendarDate
+import kotlin.math.abs
 
 /**
  * The entries of a note a change to one of them could be about, all by the code: those that write every word the task
@@ -10,8 +11,8 @@ import app.notekea.chat.domain.turn.TaskPart
  * the note is meant whole. A word no entry writes tells none apart.
  */
 internal object FrameEntries {
-    /** Those of [note] the words [said] for the thing fit, [days] the codes of those the task names. */
-    fun meantOf(said: String, note: FrameCandidates.Candidate, days: List<String>): List<String> {
+    /** Those of [note] the words [said] for the thing fit, [days] the one it is asked on and those it names. */
+    fun meantOf(said: String, note: FrameCandidates.Candidate, days: AskedDays): List<String> {
         val words = wordsOf(said)
 
         val written = note.entries.associateWith { entry ->
@@ -30,20 +31,31 @@ internal object FrameEntries {
             }.keys
             .toList()
 
-        if (fits.isEmpty()) return recordsOf(note.entries).take(MOST)
+        if (fits.isEmpty()) return offered(recordsOf(note.entries), days)
 
         // "The december session": a word of the thing no entry writes, and a month the task names by itself.
-        val months = if (told.size < words.size) days.mapNotNull { DayCode.monthIn(it) } else emptyList()
+        val months = if (told.size < words.size) days.named.mapNotNull { DayCode.monthIn(it) } else emptyList()
         val dated = fits.filter { isIn(months, it) }
 
-        return dated.ifEmpty { fits }.take(MOST)
+        return offered(dated.ifEmpty { fits }, days)
     }
 
-    /** The entry of [note] the person chose when asked which, by the option they clicked. */
-    fun chosenOf(task: String, note: FrameCandidates.Candidate): String? {
-        val answers = TaskPart.answersIn(task)
-        return note.entries.firstOrNull { it in answers }
+    // At most [MOST] of [entries], in the note's order: of dated ones the nearest to the day it is asked on, as a log
+    // of a year opens with those no one moves any more.
+    private fun offered(entries: List<String>, days: AskedDays): List<String> {
+        val today = days.today?.let { CalendarDate.ofIso(it) }
+        if (entries.size <= MOST || today == null) return entries.take(MOST)
+
+        val kept = entries
+            .sortedBy { entry -> dayIn(entry)?.let { abs(it.epochDay - today.epochDay) } ?: Long.MAX_VALUE }
+            .take(MOST)
+            .toSet()
+
+        return entries.filter { it in kept }
     }
+
+    private fun dayIn(entry: String): CalendarDate? =
+        CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
 
     // The dated ones of [entries], when they are several: "move the pickup to Friday" in a log of visits.
     private fun recordsOf(entries: List<String>): List<String> = entries

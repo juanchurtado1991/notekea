@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.chat.domain.model.ModelJson
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.memory.domain.MemoryLine
 
@@ -25,11 +26,15 @@ class TaskFramer(
         if (candidates.isEmpty()) return null
 
         val reply = asking.countOf(task, memory) ?: return null
+        val asked = reply.copy(isItem = reply.isItem && isChange)
+        val chosen = chosenOf(task, candidates)
 
-        val (targets, reason) = when (reply.count) {
-            FrameCount.ONE -> {
-                val asked = reply.copy(isItem = reply.isItem && isChange)
+        val (targets, reason) = when {
+            chosen != null -> {
+                listOf(targetOf(task, asked, chosen, days)) to FrameReason.NAMES
+            }
 
+            reply.count == FrameCount.ONE -> {
                 // Only a change: a question about one note's content, another note open, is no "that note".
                 val talked = candidates.filter {
                     it.isTalkedAbout && isChange
@@ -38,7 +43,7 @@ class TaskFramer(
                 oneOf(task, asked, candidates, talked, memory, days)
             }
 
-            FrameCount.SEVERAL -> {
+            reply.count == FrameCount.SEVERAL -> {
                 asking
                     .severalOf(task, candidates, memory)
                     ?.let { several ->
@@ -53,7 +58,7 @@ class TaskFramer(
 
         return TaskFrame(
             targets,
-            reply.count,
+            if (chosen != null) FrameCount.ONE else reply.count,
             candidates.map { it.path },
             reply.words,
             reply.which,
@@ -62,6 +67,20 @@ class TaskFramer(
                 it.path to FrameCandidates.optionOf(it)
             }
         )
+    }
+
+    // The note of the option the person clicked when asked which, whatever else the task's words name now: a note, or
+    // an entry one note alone holds. The newest choice wins.
+    private fun chosenOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>
+    ): FrameCandidates.Candidate? {
+        val answers = TaskPart.newestAnswersIn(task).asReversed()
+
+        return answers.firstNotNullOfOrNull { answer ->
+            candidates.firstOrNull { FrameCandidates.optionOf(it) == answer }
+                ?: candidates.filter { answer in it.entries }.singleOrNull()
+        }
     }
 
     // The one note the task means, or the notes it could mean when several fit; then, for an item inside the note,
@@ -80,7 +99,7 @@ class TaskFramer(
         val group = groupMeant(task, reply, candidates, talked)
 
         val (fits, reason) = group
-            ?.let { FrameSettlers.meantOf(task, it, memory) }
+            ?.let { FrameSettlers.meantOf(task, it, memory, reply.which) }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
         if (fits.isNotEmpty()) return meantOf(task, reply, fits, days) to reason
@@ -99,7 +118,7 @@ class TaskFramer(
         val namesakes = if (group == null) namesakesOf(task, picked, candidates) else emptyList()
 
         if (namesakes.size > 1) {
-            val (settled, by) = FrameSettlers.meantOf(task, namesakes, memory)
+            val (settled, by) = FrameSettlers.meantOf(task, namesakes, memory, reply.which)
             return meantOf(task, reply, settled, days) to by
         }
 
@@ -154,22 +173,21 @@ class TaskFramer(
     }
 
     // The note meant, with the entries a change could be about when its thing is an item inside it. The one the person
-    // chose is it, however the task reads with the answer.
+    // chose is it, however the task reads with the answer; one chosen for an earlier message goes on being it
+    // ("better on Saturday") while the task's words still fit it and tell no other.
     private fun targetOf(
         task: String,
         reply: FrameCountReply,
         note: FrameCandidates.Candidate,
         days: AskedDays
     ): FrameTarget {
-        val chosen = FrameEntries.chosenOf(task, note)
+        val chosen = TaskPart.newestAnswersIn(task).lastOrNull { it in note.entries }
+        if (chosen != null) return FrameTarget(note.path, listOf(chosen))
+        if (!reply.isItem) return FrameTarget(note.path)
 
-        val entries = when {
-            chosen != null -> listOf(chosen)
-            reply.isItem -> FrameEntries.meantOf("${reply.words} ${reply.which}", note, days.named)
-            else -> emptyList()
-        }
-
-        return FrameTarget(note.path, entries)
+        val entries = FrameEntries.meantOf("${reply.words} ${reply.which}", note, days)
+        val before = TaskPart.answersIn(task).lastOrNull { reply.which.isBlank() && it in entries }
+        return FrameTarget(note.path, before?.let { listOf(it) } ?: entries)
     }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does:
