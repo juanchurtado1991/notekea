@@ -5,7 +5,7 @@ import app.notekea.chat.presentation.model.AttachProblem
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
-import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -17,8 +17,7 @@ import kotlinx.coroutines.Job
 internal class ChatAttaching(
     private val host: ChatHost,
     private val onAsk: (request: String) -> Unit,
-    private val documentReader: DocumentReader,
-    private val llmEngine: LlmEngine
+    private val documentReader: DocumentReader
 ) {
     private var reading: Job? = null
 
@@ -69,11 +68,9 @@ internal class ChatAttaching(
         val name = RelativePath(file.name)
         val format = formatOf(file)
 
-        val attached = readOrNull {
-            documentReader
-                .read(folder, name, format)
-                .valueOrNull()
-                ?.let { AttachedFile.fitting(file.name, it.text, llmEngine) }
+        val attached = when (val read = readOrNull { documentReader.read(folder, name, format) }) {
+            is Outcome.Success -> AttachedFile.of(file.name, read.value.text)
+            is Outcome.Failure, null -> null
         }
 
         val problem = when {
