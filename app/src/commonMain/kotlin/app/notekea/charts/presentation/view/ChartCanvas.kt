@@ -79,8 +79,10 @@ internal fun ChartCanvas(
         }.semantics { contentDescription = description }
         .pointerInput(Unit) {
             awaitEachGesture {
+                val down = awaitFirstDown()
+
                 try {
-                    pressed(current, editing, edits)
+                    pressed(down, current, editing) { edits(it) }
                 } finally {
                     editing.endDrag()
                     ended()
@@ -211,13 +213,13 @@ private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
         ).takeIf { isRoomy }
 }
 
-// What a press does, by where it starts: the corner, a side's dot, a box, an arrow, or nothing.
+// What the press [down] does, by where it starts: the corner, a side's dot, a box, an arrow, or nothing.
 private suspend fun AwaitPointerEventScope.pressed(
+    down: PointerInputChange,
     chart: Chart,
     editing: ChartEditing,
     onEdit: (ChartEdit) -> Unit
 ) {
-    val down = awaitFirstDown()
     val view = editing.view ?: return
     val isAdding = currentEvent.keyboardModifiers.isShiftPressed
     val single = singleChosen(chart, editing)
