@@ -87,7 +87,11 @@ internal object FrameGroups {
 
         return group.filter { one ->
             group.any { other ->
-                val isBeside = one.path.folder == other.path.folder && one !in about && other !in about
+                val isBeside =
+                    one.path.folder == other.path.folder &&
+                        one !in about &&
+                        other !in about
+
                 other != one && (isBeside || FrameWords.isNamesake(one.path, other.path))
             }
         }
