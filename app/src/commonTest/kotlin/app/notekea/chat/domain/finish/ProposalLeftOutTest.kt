@@ -125,6 +125,39 @@ class ProposalLeftOutTest {
         )
     }
 
+    // A rewrite is done first: a change of a line it no longer writes would fail the whole plan at Do it.
+    @Test
+    fun `of a rewrite that rewords a line and a change of that line, the one written second is left out`() = runTest {
+        store.texts[ghost] = "The train leaves at nine."
+        engine.reply = { "Leaves the train at nine." }
+
+        val change = PlannedStep(
+            ActionKind.CHANGE_LINE,
+            mapOf(
+                ActionField.NOTE to "Ghost",
+                ActionField.LINE to "The train leaves at nine.",
+                ActionField.TEXT to "The train leaves at ten."
+            )
+        )
+
+        val rewrite = PlannedStep(
+            ActionKind.REWRITE_NOTE,
+            mapOf(ActionField.NOTE to "Ghost", ActionField.TEXT to "reorder it")
+        )
+
+        val proposed = listOf(listOf(change, rewrite), listOf(rewrite, change)).map {
+            endOf(AgentProposal(steps = it)) as AgentStep.Proposed
+        }
+
+        assertEquals(
+            listOf(
+                listOf(ActionKind.CHANGE_LINE) to ActionProblem.NotKept,
+                listOf(ActionKind.REWRITE_NOTE) to ActionProblem.UnknownLine("The train leaves at nine.")
+            ),
+            proposed.map { made -> made.steps.map { it.kind } to made.leftOut }
+        )
+    }
+
     // The review of 2026-12-07: the model failing is no change left out; it ends the turn, whatever was written.
     @Test
     fun `the model failing ends the turn`() = runTest {
