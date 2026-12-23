@@ -22,14 +22,16 @@ class DateTool : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = call.text(DAY).let { DayCode.of(it, context.today)?.iso ?: it }
+    ): String = call.text(DAY).let { code ->
+        context.today?.let { YearlessDay.of(code, it) }?.iso ?: code
+    }
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val code = call.text(DAY)
 
         val today = context.today ?: return ToolResult("date: today's date is not known here.")
 
-        val span = DayCode.of(code, today)
+        val span = YearlessDay.of(code, today)
         val now = "Today is ${DayCode.written(today)}."
 
         if (span == null) return ToolResult("date \"$code\": ${DayCode.unread(code)} $now")

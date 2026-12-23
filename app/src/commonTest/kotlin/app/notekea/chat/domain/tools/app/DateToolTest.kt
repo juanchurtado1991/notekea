@@ -37,6 +37,14 @@ class DateToolTest {
     }
 
     @Test
+    fun `a 29 February in a year with none is the next one there is`() = runTest {
+        assertEquals(
+            "date \"02-29\": 2028-02-29 (Tuesday). Today is 2026-12-22 (Tuesday).",
+            saidOf("02-29")
+        )
+    }
+
+    @Test
     fun `a month is told by its first and last day`() = runTest {
         assertEquals(
             "date \"+1month\": 2027-01-01 (Friday) to 2027-01-31 (Sunday). Today is 2026-12-22 (Tuesday).",

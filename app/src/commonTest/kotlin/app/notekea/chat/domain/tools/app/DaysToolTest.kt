@@ -102,6 +102,18 @@ class DaysToolTest {
     }
 
     @Test
+    fun `a 29 February in a year with none is counted to the next one and from the last one`() = runTest {
+        assertEquals(
+            listOf(
+                "days: 434 days from 2026-12-22 (Tuesday) to 2028-02-29 (Tuesday). Today is 2026-12-22 (Tuesday). " +
+                    "The last one, 2024-02-29, was 1027 days ago.",
+                "days: 1027 days from 2024-02-29 (Thursday) to 2026-12-22 (Tuesday)"
+            ),
+            listOf(said("today", "02-29", WINTER), said("02-29", "today", WINTER).substringBefore(". Today"))
+        )
+    }
+
+    @Test
     fun `a month is no day to count to, and its first and last are told`() = runTest {
         assertEquals(
             "days: --01 is 2027-01-01 (Friday) to 2027-01-31 (Sunday): give the one day the task means.",

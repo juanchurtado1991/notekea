@@ -85,13 +85,13 @@ class DaysTool : ChatTool {
 
         return when {
             isRound -> roundOf(day, today)
-            isLast -> lastOf(day, today)
+            isLast -> lastOf(day, code, today)
             else -> ""
         }
     }
 
-    private fun lastOf(date: CalendarDate, today: CalendarDate): String {
-        val last = date.plusMonths(-CalendarDate.MONTHS.toLong())
+    private fun lastOf(date: CalendarDate, code: String, today: CalendarDate): String {
+        val last = YearlessDay.startOf(code, date.plusDays(-1), today)?.first ?: return ""
         return " The last one, ${last.iso}, was ${today.epochDay - last.epochDay} days ago."
     }
 
