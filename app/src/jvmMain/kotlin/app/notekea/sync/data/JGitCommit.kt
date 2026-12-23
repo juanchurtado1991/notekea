@@ -56,6 +56,7 @@ internal object JGitCommit {
                 .setAuthor(name, email)
                 .setCommitter(name, email)
                 .setAllowEmpty(isMerging)
+                .setNoVerify(true)
                 .call()
         } catch (_: EmptyCommitException) {
             // Only what was just left out had changed, or a nested repository: nothing to commit.
