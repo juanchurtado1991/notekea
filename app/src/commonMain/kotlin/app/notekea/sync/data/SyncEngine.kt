@@ -72,7 +72,12 @@ class SyncEngine(
         stop()
 
         running = scope.launch {
-            if (settingsStore.read(vaultPath) == null) return@launch
+            // Also for a vault that does not sync: its first connection may have been cut short.
+            val settings = cycle.withLock {
+                settingsStore.read(vaultPath).also { repository.takeBack(vaultPath, it?.remoteUrl) }
+            }
+
+            if (settings == null) return@launch
 
             launch {
                 edits
@@ -140,13 +145,15 @@ class SyncEngine(
 
                 remote.secret?.let { tokens.save(remote.url, it) }
 
-                val connected = repository.connect(vaultPath, remote.url, remote.secret ?: earlier)
+                val connected = repository.connect(vaultPath, remote.url, remote.secret ?: earlier) {
+                    settingsStore.write(vaultPath, SyncSettings(remote.url, isAuto, intervalMinutes))
+                    isConnected = true
+                }
+
                 readLeftOut()
 
                 when (connected) {
                     is Outcome.Success -> {
-                        isConnected = true
-                        settingsStore.write(vaultPath, SyncSettings(remote.url, isAuto, intervalMinutes))
                         mutableStatus.value = settled()
                         Outcome.Success(Unit)
                     }
@@ -166,9 +173,10 @@ class SyncEngine(
                 // A token typed is known to be good only once it connected: until then the one saved before stays.
                 val isUnproven = remote.secret != null && !isConnected
                 if (isUnproven && earlier != null) putBack(remote.url, earlier)
+
+                // Also when cancelled once the settings were written. It waits for this one's turn to end.
+                if (isConnected) restartIfOpen()
             }
-        }.also {
-            if (it is Outcome.Success) restartIfOpen()
         }
 
     // Also when connecting was cancelled half way.

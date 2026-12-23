@@ -1,5 +1,6 @@
 package app.notekea.sync.data
 
+import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictChoice
 import app.notekea.sync.domain.FakeGitRepository
@@ -287,6 +288,35 @@ class SyncEngineTest {
         stopped.cancelAndJoin()
 
         assertEquals(List(4) { TOKEN }, kept + tokens.tokens[URL])
+    }
+
+    @Test
+    fun `settings that cannot be written leave the vault not connected, with the token it had`() = runTest {
+        val engine = engine()
+        engine.connect(RemoteAddress(URL, TOKEN))
+        settings.isFull = true
+
+        val connected = engine.connect(RemoteAddress(URL, "other"), intervalMinutes = 1)
+
+        assertEquals(
+            listOf<Any?>(true, SyncSettings(URL), TOKEN),
+            listOf(connected is Outcome.Failure, settings.settings[VAULT], tokens.tokens[URL])
+        )
+    }
+
+    @Test
+    fun `a connection cut short is taken back when the vault opens, unless its settings were written`() = runTest {
+        repository.tried = URL
+        val engine = engine()
+        engine.start()
+        settle()
+
+        settings.settings[VAULT] = SyncSettings(URL, false)
+        repository.tried = URL
+        engine.start()
+        settle()
+
+        assertEquals(listOf("take back $URL", "keep $URL"), repository.calls)
     }
 
     // Left open on 2026-11-13, done on 2026-11-14: a vault left in the middle of a merge by a crash.

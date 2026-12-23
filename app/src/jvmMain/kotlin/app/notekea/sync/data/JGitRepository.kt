@@ -12,6 +12,8 @@ import app.notekea.sync.domain.SyncError
 import app.notekea.sync.domain.UnfinishedSync
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
@@ -38,8 +40,9 @@ class JGitRepository(
     override suspend fun connect(
         vaultPath: String,
         remoteUrl: String,
-        token: String?
-    ): Outcome<Unit, SyncError> = git(vaultPath, true) { git ->
+        token: String?,
+        keep: suspend () -> Unit
+    ): Outcome<Unit, SyncError> = git(vaultPath, isCreated = true) { git ->
         refuseUnfinished(git)
 
         val known = JGitBranches.remoteRefs(git)
@@ -59,30 +62,55 @@ class JGitRepository(
                 start.bringing()
                 JGitBranches.followRemote(git)
                 bringIn(git)
+                start.brought()
             }
 
             pushIn(git, token)
-            start.end()
+
+            // Git's calls do not stop when cancelled: it is taken back here, or kept to the end.
+            currentCoroutineContext().ensureActive()
+
+            withContext(NonCancellable) {
+                keep()
+                start.end()
+            }
+
             isConnected = true
         } finally {
             if (!isConnected) withContext(NonCancellable) { goBack(git, known) }
         }
     }
 
+    override suspend fun takeBack(vaultPath: String, remoteUrl: String?) {
+        // Any other repository is the person's own, perhaps never synced here: nothing is written in it.
+        val isTried = opened(vaultPath) { JGitStart(it).isOpen }.valueOrNull() ?: false
+        if (isTried) git(vaultPath, remoteUrl) {}
+    }
+
+    // One that fails stays open, so nothing syncs until all of it is back.
     private suspend fun goBack(git: Git, known: List<Ref>) {
         val start = JGitStart(git)
         val address = start.address
 
-        try {
-            locks.moving { start.goBack() }
-        } finally {
-            if (address != null && address != addressOf(git)) {
-                pointTo(git, address)
-                JGitBranches.rememberRemote(git, known)
-            }
+        locks.moving { start.goBack() }
+
+        if (address != null && address != addressOf(git)) {
+            pointTo(git, address)
+            JGitBranches.rememberRemote(git, known)
         }
 
         start.end()
+    }
+
+    // The app closed, or going back failed, while another remote was tried: taken back, or ended when it is the one
+    // [kept]. A merge cut short is the person's to repair first.
+    private suspend fun settleAttempt(git: Git, kept: String?) {
+        val start = JGitStart(git)
+        val isLeft = start.isOpen && (start.isGoingBack || !JGitRepair(git).isUnfinished)
+        if (!isLeft) return
+
+        val isKept = kept != null && kept == addressOf(git)
+        if (isKept && !start.isGoingBack) start.end() else goBack(git, emptyList())
     }
 
     private fun addressOf(git: Git): String? = git.repository.config.getString(REMOTE, ORIGIN, URL)
@@ -203,17 +231,29 @@ class JGitRepository(
 
     private suspend fun <T> git(
         vaultPath: String,
+        kept: String? = null,
+        isCreated: Boolean = false,
+        block: suspend (Git) -> T
+    ): Outcome<T, SyncError> = opened(vaultPath, isCreated) {
+        StaleIndexLock.clear(
+            File(vaultPath),
+            clock.now()
+        )
+
+        JGitExclude.ensure(it, EXCLUDED)
+        keepSyncable(it)
+        settleAttempt(it, kept)
+        block(it)
+    }
+
+    private suspend fun <T> opened(
+        vaultPath: String,
         isCreated: Boolean = false,
         block: suspend (Git) -> T
     ): Outcome<T, SyncError> = withContext(dispatchers.io) {
         try {
             val folder = File(vaultPath)
             JGitSettings.use()
-
-            StaleIndexLock.clear(
-                folder,
-                clock.now()
-            )
 
             val isRepository = File(folder, Constants.DOT_GIT).isDirectory
 
@@ -235,16 +275,7 @@ class JGitRepository(
                 }
             }
 
-            git.use {
-                JGitExclude.ensure(it, EXCLUDED)
-                keepSyncable(it)
-
-                // The app closed while another remote was tried. A merge cut short is the person's to repair first.
-                val isLeft = JGitStart(it).isOpen && !JGitRepair(it).isUnfinished
-                if (isLeft) goBack(it, emptyList())
-
-                Outcome.Success(block(it))
-            }
+            git.use { Outcome.Success(block(it)) }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (exception: Exception) {

@@ -2,8 +2,12 @@ package app.notekea.sync.data
 
 import app.notekea.core.domain.Outcome
 import app.notekea.sync.domain.SyncError
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.events.ListenerHandle
+import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder
 import org.eclipse.jgit.transport.Daemon
 import org.eclipse.jgit.transport.PreReceiveHook
@@ -99,6 +103,164 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
     }
 
     @Test
+    fun `while another Git holds the index nothing is taken back nor synced, and then all of it is`() {
+        laptop.write("Home.md", "# Home")
+        connect(laptop, url)
+        fillOther("Home.md" to "# Their home", "Trips/Lima.md" to "# Lima")
+        val lock = File(laptop, ".git/index.lock")
+
+        val connected = tryOther { lock.createNewFile() }
+        val synced = sync()
+        laptop.write("New.md", "# New")
+        lock.delete()
+        val later = sync()
+
+        assertEquals(
+            listOf<Any?>(
+                true,
+                true,
+                Outcome.Success(Unit),
+                listOf("main"),
+                mapOf("Home.md" to "# Home", "New.md" to "# New")
+            ),
+            listOf(connected is Outcome.Failure, synced is Outcome.Failure, later, branchesOf(remote), notesOf(url))
+        )
+    }
+
+    // Stopped where the branch is back and no file is, with more written before it is done again.
+    @Test
+    fun `going back that fails half way is done again, with everything written before and after`() {
+        laptop.write("Home.md", "# Home")
+        laptop.write("Plan.md", "# Plan")
+        connect(laptop, url)
+        fillOther("Home.md" to "# Their home", "Trips/Lima.md" to "# Lima")
+        val before = headOf(laptop)
+
+        lateinit var stop: ListenerHandle
+
+        val connected = tryOther {
+            laptop.write("Home.md", "# Their home, and mine")
+            laptop.write("Plan.md", "# Plan, longer")
+
+            stop = Repository.getGlobalListenerList().addRefsChangedListener {
+                val isBack = it.repository.directory == File(laptop, ".git") && headOf(laptop) == before
+                check(!isBack) { "Stopped" }
+            }
+        }
+
+        stop.remove()
+        laptop.write("Plan.md", "# Plan, longer still")
+        val synced = sync()
+
+        assertEquals(
+            listOf<Any?>(
+                true,
+                Outcome.Success(Unit),
+                listOf("main"),
+                mapOf(
+                    "Home (conflict).md" to "# Their home, and mine",
+                    "Home.md" to "# Home",
+                    "Plan (conflict).md" to "# Plan, longer",
+                    "Plan.md" to "# Plan, longer still"
+                )
+            ),
+            listOf(connected is Outcome.Failure, synced, branchesOf(remote), notesOf(url))
+        )
+    }
+
+    @Test
+    fun `what the person committed with their own Git meanwhile is kept`() {
+        laptop.write("Home.md", "# Home")
+        laptop.write("Old.md", "# Old")
+        connect(laptop, url)
+        fillOther("Trips/Lima.md" to "# Lima")
+
+        tryOther {
+            laptop.write("Home.md", "# Home, longer")
+            laptop.write("New.md", "# New")
+            File(laptop, "Old.md").delete()
+            Git.open(laptop).use { JGitCommit.all(it, "mine") }
+        }
+
+        assertEquals(mapOf("Home.md" to "# Home, longer", "New.md" to "# New"), laptop.notes())
+    }
+
+    @Test
+    fun `cancelled while the push runs, or with settings that cannot be written, the vault is as it was`() {
+        laptop.write("Home.md", "# Home")
+        connect(laptop, url)
+        fillOther("Trips/Lima.md" to "# Lima")
+        val address = other.toURI().toString()
+        var isKept = false
+
+        val failed = runBlocking { git.connect(laptop.path, address, null) { error("The disk is full") } }
+        val afterFailure = laptop.notes() to addressOf(laptop)
+
+        laptop.write("New.md", "# New")
+
+        runBlocking {
+            val connecting = launch(start = CoroutineStart.LAZY) {
+                git.connect(laptop.path, address, null) { isKept = true }
+            }
+
+            val push = Repository.getGlobalListenerList().addRefsChangedListener {
+                if (it.repository.directory.canonicalFile == other.canonicalFile) connecting.cancel()
+            }
+
+            connecting.start()
+            connecting.join()
+            push.remove()
+        }
+
+        assertEquals(
+            listOf<Any?>(
+                true,
+                mapOf("Home.md" to "# Home") to url,
+                false,
+                mapOf("Home.md" to "# Home", "New.md" to "# New") to url
+            ),
+            listOf(failed is Outcome.Failure, afterFailure, isKept, laptop.notes() to addressOf(laptop))
+        )
+    }
+
+    @Test
+    fun `opening the vault takes back a first connection cut short, and ends one that was kept`() {
+        laptop.write("Home.md", "# Home")
+        fillOther("Trips/Lima.md" to "# Lima")
+        val address = other.toURI().toString()
+        val cut = File(root, "Cut")
+
+        runBlocking {
+            git.connect(laptop.path, address, null) { laptop.copyRecursively(cut) }
+            val kept = File(root, "Kept").also { cut.copyRecursively(it) }
+            git.takeBack(cut.path, null)
+            git.takeBack(kept.path, address)
+            git.commitAll(kept.path, "change")
+
+            assertEquals(
+                listOf(mapOf("Home.md" to "# Home"), mapOf("Home.md" to "# Home", "Trips/Lima.md" to "# Lima")),
+                listOf(cut.notes(), kept.notes())
+            )
+        }
+    }
+
+    @Test
+    fun `opening a vault with a repository of its own writes nothing in it`() {
+        Git
+            .init()
+            .setDirectory(laptop)
+            .call()
+            .close()
+
+        val files = listOf("config", "info/exclude").map { File(laptop, ".git/$it") }
+        val before = files.map { if (it.exists()) it.readText() else null }
+
+        runBlocking { git.takeBack(laptop.path, null) }
+
+        assertEquals(before, files.map { if (it.exists()) it.readText() else null })
+    }
+
+    @Test
     fun `an address that cannot be read leaves what is known of the vault's own remote`() {
         laptop.write("Home.md", "# Home")
         connect(laptop, url)
@@ -158,6 +320,12 @@ class FailedConnectionTest : TwoComputers("notekea-not-connected") {
         } finally {
             daemon.stop()
         }
+    }
+
+    private fun headOf(vault: File): String? = Git.open(vault).use { it.repository.resolve("HEAD")?.name }
+
+    private fun addressOf(vault: File): String? = Git.open(vault).use {
+        it.repository.config.getString("remote", "origin", "url")
     }
 
     private fun branchesOf(repository: File): List<String> = Git.open(repository).use { git ->

@@ -27,16 +27,20 @@ internal class VaultAside(private val vault: File) {
     }
 
     private fun keep(path: String, folder: File) {
-        val file = File(vault, path)
-        val wanted = File(folder, path)
-        val isKept = wanted.isFile && Files.mismatch(wanted.toPath(), file.toPath()) < 0
-        if (isKept) return
-
-        copy(
-            file,
-            FreeFile.beside(wanted)
+        keepBeside(
+            File(vault, path),
+            File(folder, path)
         )
     }
+
+    /** [file] copied to [wanted], or beside it when another is there; nothing when one of them holds the same. */
+    fun keepBeside(file: File, wanted: File) {
+        val place = FreeFile.names(wanted).first { !it.exists() || isSame(it, file) }
+        if (!place.exists()) copy(file, place)
+    }
+
+    fun isSame(one: File, other: File): Boolean =
+        one.isFile && other.isFile && Files.mismatch(one.toPath(), other.toPath()) < 0
 
     fun copy(from: File, to: File) {
         to.parentFile.mkdirs()

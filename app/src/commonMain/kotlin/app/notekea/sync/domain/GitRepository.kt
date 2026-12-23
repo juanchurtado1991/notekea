@@ -9,12 +9,20 @@ import app.notekea.core.notes.domain.RelativePath
  * remote that needs none (a local one).
  */
 interface GitRepository {
-    /** Makes the vault a repository of [remoteUrl] (a new one, or an existing one with that remote) and syncs it. */
+    /**
+     * Makes the vault a repository of [remoteUrl] (a new one, or an existing one with that remote) and syncs it. [keep]
+     * writes down, once all went through, that the vault syncs with it: stopped or failed before that, or there, the
+     * vault goes back to how it was.
+     */
     suspend fun connect(
         vaultPath: String,
         remoteUrl: String,
-        token: String?
+        token: String?,
+        keep: suspend () -> Unit = {}
     ): Outcome<Unit, SyncError>
+
+    /** Takes back a [connect] the app closed in the middle of, unless [remoteUrl], the one kept, is what it tried. */
+    suspend fun takeBack(vaultPath: String, remoteUrl: String?)
 
     /** Commits every change of the vault but the files too large to sync. */
     suspend fun commitAll(vaultPath: String, message: String): Outcome<Unit, SyncError>
