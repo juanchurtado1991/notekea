@@ -51,7 +51,7 @@ class LinksTool(
         }
 
         val path = context.lookedNamed(name)
-            ?: return ToolResult("links \"$name\": no note of that name.")
+            ?: return ToolResult("links \"$name\": ${context.unseenOf(name)}")
 
         val notes = context.notes.filter { it.file.path.isMarkdown }
         val resolver = LinkResolver(notes.map { it.file.path })
