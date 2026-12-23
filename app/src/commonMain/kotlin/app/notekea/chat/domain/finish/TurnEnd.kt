@@ -7,6 +7,7 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
+import app.notekea.chat.domain.guards.UnsettledEnd
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.language.SpokenLanguage
@@ -42,7 +43,7 @@ internal class TurnEnd(
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null
 ) {
-    /** What the code asks when the words of [task] fit several notes: which one, each a button ([frame]'s options). */
+    /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: String, language: String?): AgentStep.Asked = AgentStep.Asked(
         replyLines?.whichOne(ReplyLanguage.named(language)).orEmpty(),
         frame.options,
@@ -56,6 +57,9 @@ internal class TurnEnd(
         state: TurnState,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
+        val which = whichOf(state)
+        if (which != null && tool.name != AskUserTool.NAME) return which
+
         val isEmpty = state.turn.work.changes
             .isEmpty()
 
@@ -112,8 +116,14 @@ internal class TurnEnd(
     ) {
         step
     } else {
-        reviewed("", state, report)
+        whichOf(state) ?: reviewed("", state, report)
     }
+
+    // The question between the entries the end of the turn cannot settle; null when it needs none.
+    private suspend fun whichOf(state: TurnState): AgentStep? = state
+        .frame
+        ?.takeIf { UnsettledEnd.isOf(state) }
+        ?.let { askedOf(it, state.task.text, state.context.language) }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
@@ -141,7 +151,7 @@ internal class TurnEnd(
         return when {
             state.turn.work.changes
                 .isNotEmpty() -> {
-                reviewed("", state, report)
+                whichOf(state) ?: reviewed("", state, report)
             }
 
             !hasLooked && failure != null -> {
