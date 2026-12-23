@@ -47,6 +47,9 @@ internal class TurnState(
     val found = mutableListOf<Found>()
     val made = mutableSetOf<String>()
 
+    /** Whether the next call is the turn's first: nothing made or found yet. */
+    val isFirst: Boolean get() = made.isEmpty() && found.isEmpty()
+
     /** Whether a call of [tool] was made this turn. */
     fun hasMade(tool: String): Boolean = found.any { it.isOf(tool) }
 

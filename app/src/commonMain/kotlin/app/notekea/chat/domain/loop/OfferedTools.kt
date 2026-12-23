@@ -14,15 +14,12 @@ import app.notekea.chat.domain.understand.WorkKind
 
 /** The tools the model may call next: what the turn has come to leaves some out, or only one. */
 internal object OfferedTools {
-    // The turn's first call: nothing made or found yet.
-    private fun isFirst(state: TurnState): Boolean = state.made.isEmpty() && state.found.isEmpty()
-
     // The first call of a turn routed to the web's work, with no page it may read.
     private fun isSearchFirst(state: TurnState): Boolean {
         val isPageless = WebChecks.pagesOf(state).isEmpty()
 
         return state.kind == WorkKind.WEB &&
-            isFirst(state) &&
+            state.isFirst &&
             isPageless
     }
 
@@ -44,9 +41,7 @@ internal object OfferedTools {
         val clipping = state
             .tools
             .only(name = ChangeTools.clip.name)
-            .takeIf {
-                isFirst(state) && KeptPage.isAsked(state)
-            }
+            .takeIf { KeptPage.isNext(state) }
 
         if (clipping != null) return clipping
 

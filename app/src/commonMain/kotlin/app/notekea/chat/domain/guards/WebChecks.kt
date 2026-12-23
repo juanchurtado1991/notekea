@@ -84,19 +84,6 @@ internal object WebChecks {
     /** The pages the turn may read: those the task writes, then the trusted ones its searches found. */
     fun pagesOf(state: TurnState): List<String> = (WebAsked.pagesOf(state.task) + state.turn.web.readable).distinct()
 
-    fun pagesUnread(state: TurnState): String? {
-        val pages = pagesOf(state)
-
-        val isLeft = pages.isEmpty() || isOnlyNamed(state)
-        if (isLeft) return null
-
-        val isRead = state.hasMade(FetchTool.NAME) || isClipped(state)
-        if (isRead) return null
-
-        return "(Not done: none of these pages was read: ${pages.joinToString()}. Read them with ${FetchTool.NAME} " +
-            "and answer from what they say, or ${ChangeTools.clip.name} one the task asks to keep as a note.)"
-    }
-
     // The router said the request asks for the web, and it writes no page to read instead.
     fun neverSearched(state: TurnState): String? {
         val canSearch = state.tools.tools.any { it.name == WebSearchTool.NAME }
