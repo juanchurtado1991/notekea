@@ -60,6 +60,11 @@ data class TurnTask(
             .takeIf { it >= 0 }
             ?.let { copy(after = after.take(it)) }
 
+    /** What the person typed in place of clicking one of the options last asked back; null when they did not. */
+    val typedReply: TaskPart.Answered?
+        get() = (after.lastOrNull() as? TaskPart.Answered)
+            ?.takeIf { it.options.isNotEmpty() && it.answer !in it.options }
+
     /** The task until the chat first asked back, and what followed: its questions and the person's answers. */
     val unanswered: TurnTask get() = copy(after = after.take(answeredAt))
     val answers: String get() = after.drop(answeredAt).joinToString("") { it.text }
