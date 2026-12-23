@@ -1,5 +1,7 @@
 package app.notekea.editor.presentation.viewmodel
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.runtime.snapshots.Snapshot
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -9,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Notekea rewrites the open note while it holds unsaved edits. */
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalFoundationApi::class)
 class EditorRewriteCarryTest : EditorViewModelTestBase() {
     // The edits were rebased onto the rewritten file as they were, so their save wrote the old link back.
     @Test
@@ -33,6 +35,40 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
                 viewModel.state.value.hasConflict to store.texts[AREPAS]
             )
         }
+
+    // An undo brought back the text typed over the old file, and its save put the old link in the file again.
+    @Test
+    fun `an undo after a rewrite carried under the edits never brings the old link back`() =
+        runViewModelTest(::viewModel) {
+            store.texts[AREPAS] = ORIGINAL
+            open(AREPAS)
+            type("# Arepas, mine\n\nSee [[Menu]].\n")
+            rewrite()
+            Snapshot.sendApplyNotifications()
+            autosave()
+
+            viewModel.buffer.undoState.undo()
+            Snapshot.sendApplyNotifications()
+            runCurrent()
+            autosave()
+
+            assertEquals(
+                "$HEADER# Arepas, mine\n\nSee [[Dinner]].\n",
+                store.texts[AREPAS]
+            )
+        }
+
+    @Test
+    fun `the edits can still be undone after a rewrite of the properties alone`() = runViewModelTest(::viewModel) {
+        store.texts[AREPAS] = ORIGINAL
+        open(AREPAS)
+        type("# Arepas, mine\n\nSee [[Menu]].\n")
+
+        rewrite(ORIGINAL.replace("recipe", "dinner"))
+        viewModel.buffer.undoState.undo()
+
+        assertEquals("# Arepas\n\nSee [[Menu]].\n", viewModel.buffer.text.toString())
+    }
 
     @Test
     fun `an edit to the rewritten link asks, keeping both the edit and the rewrite`() = runViewModelTest(::viewModel) {

@@ -151,9 +151,7 @@ internal class EditorDisk(
             host.buffer.text.toString()
         ) ?: return false
 
-        saving.rebase(document)
-        host.buffer.edit { replace(edit.start, edit.end, edit.replacement) }
-
+        saving.carry(document, edit)
         return true
     }
 
