@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.actions
 
+import app.notekea.chat.domain.writing.LineEdit
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.markdown.InlineMarks
+import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
@@ -43,7 +45,7 @@ sealed interface TaskMatch {
             }
         }
 
-        /** The tasks of [note]: the vault's, and those the plan's steps [before] add, which may be ticked after. */
+        /** The tasks of [note] as the plan's steps [before] leave them: added, written otherwise or taken out. */
         fun tasksOf(
             note: RelativePath,
             notes: Collection<NoteEntry>,
@@ -55,20 +57,28 @@ sealed interface TaskMatch {
                 ?.tasks
                 .orEmpty()
 
-            val added = PlanPaths
-                .changesOf(note, before)
-                .filter { it.kind == ActionKind.ADD_TASK }
-                .map {
-                    NoteTask(
-                        -1,
-                        -1,
-                        it.text.orEmpty(),
-                        false
-                    )
-                }
-
-            return indexed + added
+            return PlanPaths.changesOf(note, before).fold(indexed) { tasks, step -> after(step, tasks) }
         }
+
+        private fun after(step: ActionStep, tasks: List<NoteTask>): List<NoteTask> {
+            val line = step.line.orEmpty()
+            val old = tasks.firstOrNull { it.text.trim() == LineEdit.textOf(line) }
+
+            return when (step.kind) {
+                ActionKind.ADD_TASK -> tasks + openTask(step.text.orEmpty())
+                ActionKind.REMOVE_LINE -> tasks - listOfNotNull(old).toSet()
+                ActionKind.CHANGE_LINE -> old?.let { changed(tasks, it, step) } ?: tasks
+                else -> tasks
+            }
+        }
+
+        private fun changed(tasks: List<NoteTask>, old: NoteTask, step: ActionStep): List<NoteTask> {
+            val new = LineEdit.written(step.line.orEmpty(), step.text.orEmpty())
+            val task = old.copy(text = LineEdit.textOf(new), isDone = LineMarks.of(new).isDone)
+            return tasks.map { if (it == old) task else it }
+        }
+
+        private fun openTask(text: String) = NoteTask(-1, -1, text, false)
 
         /**
          * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else, unless

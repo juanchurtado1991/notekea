@@ -1,12 +1,14 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.LineMatch
+import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.chat.domain.writing.LineEdit
@@ -16,7 +18,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * `change_line`: the line is found in the note as it is now ([LineMatch]), so the card shows the note's own line and
- * its replacement. A missing, ambiguous or unchanged line is told to the model, never proposed.
+ * its replacement; a line the proposal changes already, as that change leaves it ([PlannedLines]). A missing, ambiguous
+ * or unchanged line is told to the model, never proposed.
  */
 class ChangeLineTool(
     private val noteTextCache: NoteTextCache,
@@ -54,23 +57,29 @@ class ChangeLineTool(
             )
         }
 
-        val lines = noteTextCache
-            .bodyOf(context.vaultPath, entry)
-            ?.lines()
-            .orEmpty()
+        val body = noteTextCache.bodyOf(context.vaultPath, entry).orEmpty()
+        val planned = PlannedLines.of(body, path, context)
+        val lines = planned.lines
+
+        val changer = said.firstNotNullOfOrNull { planned.changerOf(it) }
+        if (changer != null) return changedAlready(changer)
 
         if (isRemoved) {
             return removed(
                 call,
                 path,
-                lines,
+                planned,
                 said.single(),
                 context
             )
         }
 
         // The entry the frame settled is the line, as the code showed it; else the one a written line means.
-        val settled = context.frame?.takeIf { it.meant == path }?.entry
+        val settled = context
+            .frame
+            ?.takeIf { it.meant == path }
+            ?.entry
+            ?.takeIf { planned.changerOf(it) == null }
 
         val text = call.text(ActionField.TEXT.written)
 
@@ -93,6 +102,7 @@ class ChangeLineTool(
             ?: changed(
                 call,
                 found.line,
+                planned,
                 new = new?.let {
                     LineEdit.inPlaceOf(
                         said.last(),
@@ -102,6 +112,21 @@ class ChangeLineTool(
                 },
                 context = context
             )
+    }
+
+    // The line a change of the proposal has already: told as that change leaves it, so the two are made one.
+    private fun changedAlready(change: PlannedStep): ToolResult {
+        val line = change[ActionField.LINE].orEmpty().trim()
+
+        val now = change[ActionField.TEXT]
+            ?.takeIf { change.kind == ActionKind.CHANGE_LINE }
+            ?.trim()
+            ?: return ToolResult("$name: not added. The proposal already takes out the line \"$line\".")
+
+        return ToolResult(
+            "$name: not added. The proposal already changes \"$line\" to \"$now\". If it must read otherwise, call " +
+                "$name with line as \"$now\", and text as the whole line must read."
+        )
     }
 
     // The line of [lines] [wanted] means. The new [text] holds words of the line it changes, so as the line it means
@@ -131,7 +156,7 @@ class ChangeLineTool(
         }
 
         return (said - meaning.toSet()).firstOrNull() ?: said.firstOrNull {
-            !isAsWritten(it, found.line)
+            !LineEdit.isAsWritten(it, found.line)
         }
     }
 
@@ -156,10 +181,11 @@ class ChangeLineTool(
     private suspend fun removed(
         call: ToolCall,
         path: RelativePath,
-        lines: List<String>,
+        planned: PlannedLines,
         wanted: String,
         context: ToolContext
     ): ToolResult {
+        val lines = planned.lines
         val alike = removableOf(lines, wanted)
         val texts = alike.map { it.trim() }.distinct()
 
@@ -179,9 +205,13 @@ class ChangeLineTool(
             )
         }
 
+        val writer = planned.writerOf(found)
+        val line = writer?.get(ActionField.LINE) ?: found
+
         return removal.run(
-            call.copy(arguments = call.arguments + (ActionField.LINE.written to found)),
-            context
+            call.copy(arguments = call.arguments + (ActionField.LINE.written to line)),
+            context,
+            writer
         )
     }
 
@@ -238,13 +268,17 @@ class ChangeLineTool(
     private suspend fun changed(
         call: ToolCall,
         old: String,
+        planned: PlannedLines,
         context: ToolContext,
         new: String?
     ): ToolResult {
-        val written = new?.let { LineEdit.written(old, it) }
+        val text = new?.let { LineEdit.written(old, it) }
+
+        // The proposal ticks it: the note's open box, copied into the new line, is not asked back.
+        val written = if (planned.isTicked(old)) text?.let(PlannedLines::ticked) else text
 
         // Its marks are no change, its box is: "- [ ] Restock gloves" ticked does not read so already.
-        val isSame = written == null || isAsWritten(written, old)
+        val isSame = written == null || LineEdit.isAsWritten(written, old)
 
         if (written == null || isSame) {
             return ToolResult(
@@ -253,13 +287,16 @@ class ChangeLineTool(
             )
         }
 
+        // One change of the line, from what the note writes to what it must read now.
+        val writer = planned.writerOf(old)
+
         val resolved = call.copy(
             arguments = call.arguments +
-                (ActionField.LINE.written to old) +
+                (ActionField.LINE.written to (writer?.get(ActionField.LINE) ?: old)) +
                 (ActionField.TEXT.written to written)
         )
 
-        return change.run(resolved, context)
+        return change.run(resolved, context, writer)
     }
 
     // The note's lines that share a word with [wanted], else its first ones: what the model can write as text.
@@ -285,14 +322,6 @@ class ChangeLineTool(
             .let { CutList.inLines(it, MOST_LINES) }
             .ifEmpty { "(none)" }
     }
-
-    // Whether [written] says what [old] does: the same text, and its task box, if any, ticked alike.
-    private fun isAsWritten(written: String, old: String): Boolean {
-        val isSameText = plainOf(line = written) == plainOf(old)
-        return isSameText && LineEdit.boxOf(line = written) == LineEdit.boxOf(old)
-    }
-
-    private fun plainOf(line: String): String = TaskMatch.plain(LineEdit.textOf(line))
 
     private companion object {
         const val MOST_LINES = 15
