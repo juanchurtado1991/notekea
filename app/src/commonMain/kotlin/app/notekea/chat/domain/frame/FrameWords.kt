@@ -158,6 +158,7 @@ internal object FrameWords {
     private val SENTENCE_START = Regex("(?:^|[.!?:;\\n])[\\s\\p{P}]*\\p{Lu}\\p{Ll}*(?![\\p{L}\\p{N}-])")
     private val NUMBER = Regex("${WholeWord.START}\\p{N}+${WholeWord.END}")
 
+    // Words, as a note may be called "Notes": only what the word means tells "that note" from a name.
     private val NOTE_WORDS = setOf("note", "nota")
 
     private const val LONG = 4
