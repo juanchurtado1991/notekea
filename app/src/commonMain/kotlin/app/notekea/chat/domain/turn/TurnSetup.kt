@@ -84,6 +84,7 @@ internal object TurnSetup {
         kind: WorkKind,
         context: ActionContext,
         frames: FrameSource,
+        isScoped: Boolean,
         openNote: RelativePath?
     ): TaskFrame? = frames.of(
         task,
@@ -92,7 +93,8 @@ internal object TurnSetup {
         memory,
         near = nearOf(context, notes, openNote),
         isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
-        today = context.today
+        today = context.today,
+        isScoped = isScoped
     )
 
     /**

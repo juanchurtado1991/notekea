@@ -60,7 +60,7 @@ class NearNotesTest {
             engine,
             cache,
             Toolsets(mapOf(WorkKind.ASK to listOf(AnswerTool()))),
-            FrameSource { _, _, _, _, _, near, _ ->
+            FrameSource { _, _, _, _, _, near, _, _ ->
                 shown += near
                 null
             }

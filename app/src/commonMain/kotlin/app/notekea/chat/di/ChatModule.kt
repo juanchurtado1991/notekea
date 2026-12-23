@@ -76,7 +76,6 @@ val chatModule = module {
             frames = get(),
             // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
             helpGuide = get(),
-            scopedFrames = TurnFrames(get(), get(), get(), true),
             workContext = get<AppDispatchers>().default
         )
     }

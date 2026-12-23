@@ -44,7 +44,7 @@ class FrameTurnTest {
                 WorkKind.ASK to listOf(ReadTool(cache), AskUserTool(), AnswerTool())
             )
         ),
-        FrameSource { _, _, _, _, _, _, _ -> frame }
+        FrameSource { _, _, _, _, _, _, _, _ -> frame }
     )
 
     // The model's first call is [first]; once the loop has told it anything, its next one is [then].
@@ -181,7 +181,7 @@ class FrameTurnTest {
                     )
                 )
             ),
-            frames = FrameSource { _, _, _, _, _, _, _ ->
+            frames = FrameSource { _, _, _, _, _, _, _, _ ->
                 frameOf(FrameCount.EVERY, emptyList())
             }
         )(

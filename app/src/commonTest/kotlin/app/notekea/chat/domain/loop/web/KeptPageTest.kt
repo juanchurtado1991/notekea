@@ -83,7 +83,7 @@ class KeptPageTest {
             cache,
             toolsets,
             frame?.let { framed ->
-                FrameSource { _, _, _, _, _, _, _ -> framed }
+                FrameSource { _, _, _, _, _, _, _, _ -> framed }
             } ?: FrameSource.NONE
         )
 

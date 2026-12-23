@@ -68,7 +68,7 @@ class RunTurnTest {
                 )
             )
         ),
-        FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
+        FrameSource { _, _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
     private suspend fun run(
