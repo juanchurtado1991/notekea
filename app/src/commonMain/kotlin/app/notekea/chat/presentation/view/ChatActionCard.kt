@@ -282,7 +282,8 @@ private fun StepLine(
         step.content.forEach {
             DraftPreview(
                 it,
-                shownOf(step, it)
+                shownOf(step, it),
+                isShownWhole(step)
             )
         }
 
