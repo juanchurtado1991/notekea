@@ -64,19 +64,17 @@ class DocumentViewerViewModel(
         }
     }
 
-    /** Reads the document again when [seen] is not as it was; the passage marked was the older text's. */
+    private val isShown: Boolean
+        get() = state.value.isPaged || text != null
+
+    /** Reads the document again when [seen] is not as it was. */
     private fun follow(seen: NoteFile) {
         val before = file
         file = seen
         if (before == null || before == seen) return
 
         loading.cancel()
-
-        loading = launchGuarded(::showLoadFailure) {
-            reduce { it.copy(shown = null) }
-            load()
-            redraw()
-        }
+        loading = launchGuarded(::showLoadFailure) { load() }
     }
 
     // The older pages stay until the new ones are drawn over them.
@@ -91,6 +89,7 @@ class DocumentViewerViewModel(
     }
 
     private suspend fun load() {
+        val wasShown = isShown
         val read = reader.read(vaultPath, path)
 
         val pageCount = if (state.value.format?.isPaged == true) {
@@ -98,6 +97,13 @@ class DocumentViewerViewModel(
         } else {
             0
         }
+
+        // Another program may be half way through writing it: what is shown stays until it can be read again.
+        val isUnreadable = if (state.value.isPaged) pageCount == 0 else read is Outcome.Failure
+        if (wasShown && isUnreadable) return
+
+        // The passage marked was the older text's.
+        if (wasShown) reduce { it.copy(shown = null) }
 
         when (read) {
             is Outcome.Success -> {
@@ -115,10 +121,12 @@ class DocumentViewerViewModel(
 
             // A scanned PDF has no text, yet its pages can still be looked at.
             is Outcome.Failure -> {
+                text = null
                 reduce { it.copy(isLoading = false, error = read.error, pageCount = pageCount) }
             }
         }
 
+        redraw()
         state.value.shown?.let { reveal(it.range, it.count) }
     }
 
@@ -194,9 +202,10 @@ class DocumentViewerViewModel(
         reduce { it.copy(pages = it.pages + (page to image)) }
     }
 
-    // A document whose reading throws shows its error, not the spinner for good.
+    // A document whose reading throws shows its error, not the spinner for good; one already shown stays.
     private fun showLoadFailure(throwable: Throwable) {
         logger.w(throwable) { FAILED_MESSAGE }
+        if (isShown) return
 
         reduce {
             it.copy(

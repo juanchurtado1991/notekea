@@ -30,9 +30,12 @@ import kotlin.time.Instant
 class DocumentViewerViewModelTest : ViewModelTestBase() {
     private val pages = CountingPdfPages()
 
-    private fun viewModel(reader: DocumentReader = TextReader()) = DocumentViewerViewModel(
+    private fun viewModel(
+        reader: DocumentReader = TextReader(),
+        document: RelativePath = GUIDE
+    ) = DocumentViewerViewModel(
         VAULT,
-        GUIDE,
+        document,
         reader,
         pages,
         FakeFileOpener(),
@@ -158,20 +161,53 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `a document found half written shows its text once it is whole`() = runTest(testDispatcher) {
-        val reader = TextReader()
-        val viewModel = viewModel(reader)
-        viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 10, SAVED)))
-        advanceUntilIdle()
+    fun `a document shown stays while it cannot be read again, and a new reading takes its place`() =
+        runTest(testDispatcher) {
+            val states = listOf(GUIDE, NOTES).map { document ->
+                val reader = TextReader()
+                val viewModel = viewModel(reader, document)
+                viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(document, 10, SAVED)))
+                advanceUntilIdle()
+                viewModel.onIntent(DocumentViewerIntent.OnPageShown(0))
+                viewModel.onIntent(DocumentViewerIntent.OnReveal(0..5, 1))
+                advanceUntilIdle()
+                val before = viewModel.state.value
 
-        val errors = listOf(null, "Trams and buses.").mapIndexed { saves, text ->
-            reader.text = text
-            viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(GUIDE, 11L + saves, SAVED)))
-            advanceUntilIdle()
-            viewModel.state.value.error
+                reader.text = null
+                pages.pageCount = 0
+                viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(document, 11, SAVED)))
+                advanceUntilIdle()
+                val during = viewModel.state.value
+
+                reader.text = "Buses."
+                pages.pageCount = 2
+                viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(document, 12, SAVED)))
+                advanceUntilIdle()
+                pages.pageCount = 3
+                (before == during) to viewModel.state.value.blocks
+            }
+
+            assertEquals(List(2) { true to DocumentBlock.of("Buses.") }, states)
         }
 
-        assertEquals(listOf(DocumentError.Unreadable(BROKEN), null), errors)
+    @Test
+    fun `a document that could not be read shows once it is whole`() = runTest(testDispatcher) {
+        val reader = TextReader().apply { text = null }
+        val viewModel = viewModel(reader, NOTES)
+        viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(NOTES, 10, SAVED)))
+        advanceUntilIdle()
+        val broken = viewModel.state.value.error
+
+        reader.text = "Buses."
+        viewModel.onIntent(DocumentViewerIntent.OnFileSeen(NoteFile(NOTES, 11, SAVED)))
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+
+        assertEquals(
+            listOf<Any?>(DocumentError.Unreadable(BROKEN), null, DocumentBlock.of("Buses.")),
+            listOf(broken, state.error, state.blocks)
+        )
     }
 
     /** A document holding [text], or one that cannot be read. */
@@ -199,6 +235,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
         const val VAULT = "/home/ana/Notes"
         const val BROKEN = "The PDF broke"
         val GUIDE = RelativePath("Guide.pdf")
+        val NOTES = RelativePath("Notes.docx")
         val SAVED = Instant.parse("2026-12-22T09:00:00Z")
     }
 }
