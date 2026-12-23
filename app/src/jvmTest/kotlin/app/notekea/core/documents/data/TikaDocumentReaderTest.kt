@@ -100,16 +100,33 @@ class TikaDocumentReaderTest {
 
         File(vault, "Costs.html").writeText(
             "<html><body><table><tr><td><h2>Item</h2></td><td>Cost</td></tr></table>" +
-                "<h1>After</h1><table><tr><td><p>One</p><p>two</p></td></tr></table></body></html>"
+                "<h1>After</h1><table><tr><td><p>One</p><p>two</p></td><td>3</td></tr></table></body></html>"
         )
 
         assertEquals(
             listOf(
                 "Costs\n\n| Item | Cost |\n| --- | --- |\n| Tram pass | 40 euros |\n| Ferry | 3 euros |\n\nThe end.\n",
                 "| Item | Cost |\n| --- | --- |\n| Tram pass | 40 euros |\n\nThe end.\n",
-                "| Item | Cost |\n| --- | --- |\n\n# After\n\n| One two |\n| --- |\n"
+                "| Item | Cost |\n| --- | --- |\n\n# After\n\n| One two | 3 |\n| --- | --- |\n"
             ),
             listOf("Costs.odt", "Costs.docx", "Costs.html").map { text(it).text }
+        )
+    }
+
+    @Test
+    fun `a table of one cell a row lays the page out, and what it holds is written as it is`() {
+        val costs = "<table><tr><td>Item</td><td>Cost</td></tr><tr><td colspan='2'>None</td></tr></table>"
+        val section = "<table><tr><td><h2>Skills</h2><ul><li>Kotlin</li><li>Maps</li></ul>$costs</td></tr></table>"
+
+        File(vault, "Resume.html").writeText(
+            "<html><body><table><tbody><tr><td><h1>Ana</h1><p>Lisbon</p><p>Porto</p></td></tr>" +
+                "<tr><td>$section</td></tr></tbody></table><p>The end.</p></body></html>"
+        )
+
+        assertEquals(
+            "# Ana\n\nLisbon\n\nPorto\n\n## Skills\n\n- Kotlin\n- Maps\n" +
+                "| Item | Cost |\n| --- | --- |\n| None |\n\nThe end.\n",
+            text("Resume.html").text
         )
     }
 

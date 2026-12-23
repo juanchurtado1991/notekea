@@ -13,7 +13,8 @@ import org.xml.sax.helpers.DefaultHandler
  * Tika's XHTML of a document as Markdown: headings, paragraphs, list items and tables as a person would write them,
  * a `## Page n` before each page of a PDF and `## Slide n` before each slide, `## Sheet` and its name before each
  * sheet of a workbook, and the [DocumentPart] of each, so a citation knows the page it is on. A cell is one line of its
- * row: whatever it holds (paragraphs, a list, another table) is parted by spaces.
+ * row: whatever it holds (paragraphs, a list, another table) is parted by spaces. A table whose rows have one cell
+ * each only lays the page out, and what it holds is written as if it were not there; a workbook's never does.
  */
 internal class MarkdownContentHandler(
     private val format: DocumentFormat,
@@ -33,11 +34,16 @@ internal class MarkdownContentHandler(
     private var isSheetTitle = false
     private var isInHead = false
 
+    // The element being read inside a table, which is held until it ends: only then is it known to be one.
+    private var held: Element? = null
+    private var heldChars = 0
+
     /** Whether the text reached [maxChars]: the parse was stopped there, and the parts end within it. */
     var isFull = false
         private set
 
     fun result(): DocumentText {
+        held?.let { writeHeld(it.outermost) }
         flush()
         closeLastPart()
 
@@ -60,7 +66,39 @@ internal class MarkdownContentHandler(
     ) {
         val name = (localName ?: qName).orEmpty().lowercase()
         val css = attributes?.getValue(CLASS).orEmpty()
+        val parent = held
+        val isHeld = parent != null || (name == TABLE && format != DocumentFormat.EXCEL)
 
+        if (isHeld) held = Element(name, css, parent) else open(name, css)
+    }
+
+    override fun endElement(uri: String?, localName: String?, qName: String?) {
+        val ended = held ?: return close((localName ?: qName).orEmpty().lowercase())
+        if (ended.parent == null) writeHeld(ended) else held = ended.parent
+    }
+
+    private fun writeHeld(table: Element) {
+        held = null
+        heldChars = 0
+        write(table)
+    }
+
+    // In a table that only lays the page out ([isLaidOut]), the table, its rows and its cells are plain blocks.
+    private fun write(element: Element, isLaidOut: Boolean = false) {
+        val isLayout = if (element.name == TABLE) element.isLayout else isLaidOut
+        val isPlain = isLayout && element.name in TABLE_PARTS
+        val name = if (isPlain) DIV else element.name
+
+        open(name, element.css.takeUnless { isPlain }.orEmpty())
+
+        element.children.forEach {
+            if (it is Element) write(it, isLayout) else write(it.toString())
+        }
+
+        close(name)
+    }
+
+    private fun open(name: String, css: String) {
         when {
             name in CELLS -> startCell()
 
@@ -88,9 +126,7 @@ internal class MarkdownContentHandler(
         }
     }
 
-    override fun endElement(uri: String?, localName: String?, qName: String?) {
-        val name = (localName ?: qName).orEmpty().lowercase()
-
+    private fun close(name: String) {
         when {
             name in CELLS -> {
                 endCell()
@@ -135,15 +171,24 @@ internal class MarkdownContentHandler(
     override fun characters(ch: CharArray, start: Int, length: Int) {
         if (isInHead) return
         val piece = String(ch, start, length).replace(StringPatterns.WHITESPACE, " ")
+        val parent = held ?: return write(piece)
+        parent.children += piece
+        if (piece.isNotBlank()) heldChars += length
+        stopIfFull(heldChars)
+    }
+
+    private fun write(piece: String) {
         val isSpaceAgain = piece.isBlank() && (line.isEmpty() || line.endsWith(' '))
         if (isSpaceAgain) return
         line.append(piece)
+        stopIfFull(line.length)
+    }
 
-        // A long document stops being read at the limit, so it is never held whole.
-        if (text.length + line.length > maxChars) {
-            isFull = true
-            throw SAXException(FULL)
-        }
+    // A long document stops being read at the limit, so it is never held whole; what was read is then written.
+    private fun stopIfFull(waiting: Int) {
+        if (isFull || text.length + waiting <= maxChars) return
+        isFull = true
+        throw SAXException(FULL)
     }
 
     private fun start(level: Int) {
@@ -267,6 +312,34 @@ internal class MarkdownContentHandler(
         text.append(value).append(if (isListItem) "\n" else "\n\n")
     }
 
+    /** An element inside a table, with its texts and elements in order. */
+    private class Element(
+        val name: String,
+        val css: String,
+        val parent: Element?
+    ) {
+        val children = mutableListOf<Any>()
+
+        init {
+            parent?.children?.add(this)
+        }
+
+        val outermost: Element
+            get() = parent?.outermost ?: this
+
+        val isLayout: Boolean
+            get() = all(ROWS).all { it.all(CELLS).size <= 1 }
+
+        /** Its elements named one of [names], a table's inside it left to that table. */
+        private fun all(names: Set<String>): List<Element> = children.filterIsInstance<Element>().flatMap {
+            when (it.name) {
+                in names -> listOf(it)
+                TABLE -> emptyList()
+                else -> it.all(names)
+            }
+        }
+    }
+
     private companion object {
         const val FULL = "The document is longer than Notekea reads"
         const val CLASS = "class"
@@ -280,6 +353,8 @@ internal class MarkdownContentHandler(
         const val ROW = "tr"
         const val MAX_HEADING = 6
         val CELLS = setOf("td", "th")
+        val ROWS = setOf(ROW)
+        val TABLE_PARTS = CELLS + ROWS + TABLE
 
         val BLOCKS = setOf(
             "p",
