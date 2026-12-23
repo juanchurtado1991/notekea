@@ -22,7 +22,7 @@ internal object YearlessDay {
         return if (isNext) day.plusMonths(YEAR_MONTHS) else day
     }
 
-    /** The day [phrase] names as the start of a span up to [end]: the last one before it, or a little after it. */
+    /** The day [phrase] names as the start of a span up to [end]: the last one that is not after it. */
     fun startOf(phrase: String, end: CalendarDate, today: CalendarDate): CalendarDate? {
         val day = DatePhrases.of(phrase, today) ?: return null
         if (!isYearless(day, phrase)) return day
@@ -31,7 +31,7 @@ internal object YearlessDay {
 
         return when {
             next <= end -> next
-            day.epochDay - end.epochDay > HALF_YEAR -> day.plusMonths(-YEAR_MONTHS)
+            day > end -> day.plusMonths(-YEAR_MONTHS)
             else -> day
         }
     }

@@ -77,6 +77,7 @@ class DateOffsetTest {
                 "2026-11-16 (Monday)",
                 "2026-11-19 (Thursday)",
                 "2026-11-18 (Wednesday)",
+                null,
                 null
             ),
             listOf(
@@ -86,7 +87,8 @@ class DateOffsetTest {
                 "ayer por la mañana",
                 "pasado mañana por la mañana",
                 "la reunión de mañana",
-                "a las 8 de la mañana"
+                "a las 8 de la mañana",
+                "cada mañana"
             ).map { dayOf(it) }
         )
     }

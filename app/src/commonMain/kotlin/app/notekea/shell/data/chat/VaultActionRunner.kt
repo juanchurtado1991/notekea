@@ -119,7 +119,7 @@ class VaultActionRunner(
         // A plan is done whole or not at all: what it did before the step that failed, threw or was cancelled is
         // taken back. A step begun is always ended, so the journal holds all it did: a plan is cancelled between two.
         // The trash cannot give back what it took, so it goes last, after every other step succeeded (A11).
-        val links = LinkResolver.of(notes.map { it.file.path })
+        var files = notes.map { it.file.path }
 
         try {
             TrashLast.ordered(RewritesFirst.ordered(steps)).forEach { step ->
@@ -130,7 +130,7 @@ class VaultActionRunner(
                         vaultPath,
                         step,
                         writer,
-                        links
+                        files
                     )
                 }
 
@@ -138,6 +138,8 @@ class VaultActionRunner(
                     takenBack(journal, vaultPath)
                     return@withLock done
                 }
+
+                files = PlanPaths.filesAfter(listOf(step), files)
             }
         } catch (thrown: Throwable) {
             takenBack(journal, vaultPath)
@@ -206,7 +208,7 @@ class VaultActionRunner(
         vaultPath: String,
         step: ActionStep,
         writer: NoteWriter,
-        links: LinkResolver
+        files: List<RelativePath>
     ): Outcome<Unit, ActionProblem> = when (step.kind) {
         ActionKind.CREATE_NOTE -> {
             writer.createNote(step)
@@ -373,7 +375,7 @@ class VaultActionRunner(
     private suspend fun linkNotes(
         step: ActionStep,
         writer: NoteWriter,
-        links: LinkResolver
+        files: List<RelativePath>
     ): Outcome<Unit, ActionProblem> {
         val target = step.target ?: return Outcome.Success(Unit)
         if (step.notes.isEmpty()) return Outcome.Failure(ActionProblem.UnknownNote(""))
@@ -382,7 +384,8 @@ class VaultActionRunner(
         if (target.isChart) return writer.append(step.notes, "![[${target.name}]]")
 
         // Apart for each note, as the same name may lead to another one from its folder.
-        val texts = step.notes.groupBy { "[[${links.wikiTarget(target, it)}]]" }
+        val links = LinkResolver.of(files + target)
+        val texts = step.notes.groupBy { links.linkTo(target, it) }
 
         texts.forEach { (text, notes) ->
             val written = writer.append(notes, text)

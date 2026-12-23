@@ -35,12 +35,12 @@ internal object SavedAnswer {
     fun requestOf(request: String, entry: ChatEntry, vault: Collection<RelativePath>): TurnTask {
         val links = LinkResolver.of(vault + entry.sources.map { it.note })
 
-        // The new note's folder is not chosen yet, so each is named as from its own.
+        // The new note's folder is not chosen yet, so each is linked as from the vault's root, where any note finds it.
 
         val sources = entry
             .sources
             .distinctBy { it.number }
-            .joinToString("\n") { "[${it.number}] [[${links.wikiTarget(it.note, it.note)}]]" }
+            .joinToString("\n") { "[${it.number}] ${links.linkTo(it.note, RelativePath.ROOT)}" }
 
         val cited = if (sources.isEmpty()) "" else "\n\n$sources"
         return TurnTask(request, kept = "${entry.answer.trim()}$cited")
