@@ -55,7 +55,7 @@ internal class EntryMoves(
         val renamed = result.path
         if (renamed == from) return Outcome.Success(Unit)
         reporter.moved(vaultPath, from, renamed, result.links)
-        journal.moved += from to renamed
+        journal.recordMove(from, renamed)
 
         journal.undoSteps += { path -> movedBack(path, renamed, from) }
 
@@ -107,7 +107,7 @@ internal class EntryMoves(
         if (to == from) return Outcome.Success(Unit)
         val links = updateLinks(vaultPath, before, from, to)
         reporter.moved(vaultPath, from, to, links)
-        journal.moved += from to to
+        journal.recordMove(from, to)
         journal.undoSteps += { path -> movedBack(path, to, from) }
         return Outcome.Success(Unit)
     }
