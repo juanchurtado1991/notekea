@@ -73,4 +73,18 @@ class TemplateInsertionTest {
 
         assertEquals("\uFEFF---\r\ntags: meeting\r\n---\r\n", result.header)
     }
+
+    @Test
+    fun `a template with mixed line breaks goes in with the note's own`() {
+        val note = NoteDocument.fromText("Hello\r\nWorld\r\n")
+        val mixed = NoteDocument.fromText("# Sync\r\n- [ ] \n")
+
+        val edit = insertion.insert(note, 7, 7, mixed).edit
+        val saved = note.copy(body = note.body.replaceRange(edit.start, edit.end, edit.replacement)).toText()
+
+        assertEquals(
+            "Hello\r\nW# Sync\r\n- [ ] \r\norld\r\n" to 7 + "# Sync\n- [ ] \n".length,
+            saved to edit.selectionStart
+        )
+    }
 }
