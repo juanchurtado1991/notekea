@@ -14,9 +14,6 @@ enum class FrameReason {
     /** The model, asked which shown note the task is about, when no set fits its words. */
     PICK,
 
-    /** The model, which marked each entry of the note yes or no, and the code, which counted the marks. */
-    ENTRY,
-
     /** Nothing was settled: the person chooses, or the task means several things, every one, or none. */
     NONE
 }
