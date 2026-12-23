@@ -14,4 +14,8 @@ class FakeReplyLines : ReplyLines {
 
     override suspend fun whichOne(language: ReplyLanguage, isCut: Boolean): String =
         "Which one? (${language.tag})" + if (isCut) " There are more." else ""
+
+    override suspend fun whichCountry(language: ReplyLanguage): String = "Which country? (${language.tag})"
+
+    override suspend fun anywhere(language: ReplyLanguage): String = "Anywhere (${language.tag})"
 }
