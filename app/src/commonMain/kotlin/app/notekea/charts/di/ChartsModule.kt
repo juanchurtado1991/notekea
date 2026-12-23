@@ -15,6 +15,7 @@ val chartsModule = module {
             vaultPath = parameters.get(),
             store = get(),
             files = get(),
+            keepUnsaved = get(),
             codec = get(),
             validateFileName = get(),
             findLinkers = get()
