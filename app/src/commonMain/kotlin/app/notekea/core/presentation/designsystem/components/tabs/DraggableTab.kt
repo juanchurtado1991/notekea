@@ -82,7 +82,7 @@ internal fun DraggableTab(
         sections,
         Modifier
             .zIndex(zIndex = if (drag?.index == index) 1f else 0f)
-            .onGloballyPositioned { targets.places[index] = it.boundsInWindow() },
+            .onGloballyPositioned { targets.places[index] = it.boundsInWindow(false) },
         takesFocus = false
     ) {
         StripTab(
