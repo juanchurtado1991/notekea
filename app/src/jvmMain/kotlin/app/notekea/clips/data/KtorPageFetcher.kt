@@ -84,7 +84,7 @@ class KtorPageFetcher(
         if (status !in OK) return refused
 
         // A file with no type of its own is sent as bytes, or with no type at all.
-        val type = response.contentType()?.withoutParameters()?.takeUnless { it == ContentType.Application.OctetStream }
+        val type = response.contentType()?.withoutParameters()?.takeUnless { it in UNTYPED }
         val notArticle = Step.Done(Outcome.Failure(PageProblem.NOT_ARTICLE))
         if (type != null && !isText(type)) return notArticle
 
@@ -95,7 +95,8 @@ class KtorPageFetcher(
             maxBytes = MAX_BYTES
         )
 
-        if (type == null && html?.contains(NUL) == true) return notArticle
+        // Its bytes tell a file sent as text, whatever type it was given.
+        if (html?.contains(NUL) == true) return notArticle
 
         val outcome = html?.let {
             Outcome.Success(
@@ -180,6 +181,7 @@ class KtorPageFetcher(
         // `application/xhtml+xml` is XML, `application/ld+json` JSON.
         private const val FORMAT_MARK = '+'
         private val TEXT_FORMATS = setOf("xml", "json")
+        private val UNTYPED = setOf(ContentType.Application.OctetStream, ContentType("binary", "octet-stream"))
         private const val USER_AGENT = "Notekea (web clip)"
         private const val MAX_REDIRECTS = 5
 
