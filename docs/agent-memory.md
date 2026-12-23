@@ -187,7 +187,8 @@ Three ways, each shown on a card:
    offers **☐ Remember: "Laura" is Laura Castro**. The app builds that line from the question and the button, not
    the model. It is the most common case and the clearest signal.
 2. **When the person asks**: "remember that recipes go in Cocina", "recuerda que…", "from now on answer shortly".
-   `remember(line, section)` is in every toolset; the line is checked (above) and kept at once, its card done.
+   `remember(line, section)` is in every toolset, the section one of the memory's own (the grammar admits no other,
+   and one not read is refused, never taken for People); the line is checked (above) and kept at once, its card done.
 3. **After a correction or an undo said in words**: "no, I meant the work budget", "the list note is not tagged".
    The same Remember box, the line built from what was corrected.
 
