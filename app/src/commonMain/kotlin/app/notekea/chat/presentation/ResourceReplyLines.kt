@@ -4,9 +4,11 @@ import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.core.presentation.platform.stringIn
 import app.notekea.resources.Res
+import app.notekea.resources.chat_country_anywhere
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_remembered
+import app.notekea.resources.chat_which_country
 import app.notekea.resources.chat_which_one
 
 /** [ReplyLines] from the app's string resources. */
@@ -20,4 +22,10 @@ class ResourceReplyLines : ReplyLines {
         stringIn(language.tag, Res.string.chat_person_withheld)
 
     override suspend fun whichOne(language: ReplyLanguage): String = stringIn(language.tag, Res.string.chat_which_one)
+
+    override suspend fun whichCountry(language: ReplyLanguage): String =
+        stringIn(language.tag, Res.string.chat_which_country)
+
+    override suspend fun anywhere(language: ReplyLanguage): String =
+        stringIn(language.tag, Res.string.chat_country_anywhere)
 }

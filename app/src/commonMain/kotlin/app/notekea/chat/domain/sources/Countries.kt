@@ -31,6 +31,9 @@ object Countries {
         return CODES[named.value]
     }
 
+    /** The ISO code of the country [name] is, whole; null when it is none or says more. */
+    fun codeOf(name: String): String? = CODES[TextFolder.fold(name).trim()]
+
     // A name that is also a word or a person's ("chile relleno", "usa la web", "ask Jordan") is a country only where
     // a place is said: after "in" or "en" ("in the USA", "en Chile"), or as the part of an address said so, after a
     // comma and with its capital ("in Valparaíso, Chile"). Not after "a" or "to": "a turkey", "write to Jordan"; not

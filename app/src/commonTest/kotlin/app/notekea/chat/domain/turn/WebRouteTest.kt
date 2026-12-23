@@ -179,19 +179,13 @@ class WebRouteTest {
         )
     }
 
-    // The Costa Rica bug: told to ask where the person lives, the question was held as "never searched".
+    // The Costa Rica bug: the question of where the person lives was held as "never searched".
     @Test
-    fun `the question of where the person lives, asked for by the loop, is asked before the search`() = runTest {
-        val buy = """{"tool":"web_search","query":"buy soil moisture sensor"}"""
-
+    fun `the question of where the person lives is asked before the search`() = runTest {
         val steps = run(
             "find where to buy a soil moisture sensor online",
             "web",
-            listOf(
-                buy,
-                """{"tool":"ask_user","question":"Which country?","options":["Costa Rica","Another"]}""",
-                buy
-            )
+            listOf("""{"tool":"web_search","query":"buy soil moisture sensor"}""")
         )
 
         assertEquals(
