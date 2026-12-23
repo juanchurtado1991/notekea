@@ -120,7 +120,7 @@ class ComposeNotesUseCase(
 
         val content = drafted.drafts
 
-        val placed = notes.map { PlanPaths.endOf(it.file.path, earlier) }
+        val placed = PlanPaths.filesAfter(earlier, notes.map { it.file.path })
         val known = LinkResolver.of(placed + step.notes + content.map { it.path })
 
         // The person's own text is kept as written: its headings, code and links are theirs, not a model's slips.

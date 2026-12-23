@@ -30,6 +30,10 @@ internal object PlanPaths {
         moved?.let { (from, to) -> at.rebased(from, to) } ?: at
     }
 
+    /** The vault's [files] once [steps] are made: those they move where they go, and those they make. */
+    fun filesAfter(steps: List<ActionStep>, files: List<RelativePath>): List<RelativePath> =
+        steps.fold(files) { now, step -> now.map { endOf(it, listOf(step)) } + step.made }
+
     /**
      * The one of [notes], the vault's now, that a step after [before] finds at [path]; null when it holds none, or one
      * the plan takes away before it makes another there.

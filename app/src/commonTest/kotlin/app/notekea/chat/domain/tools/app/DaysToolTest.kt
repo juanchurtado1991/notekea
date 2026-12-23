@@ -79,6 +79,20 @@ class DaysToolTest {
         )
     }
 
+    // The review of 2026-12-22: in January, "since July 1" counted to the July to come, -172 days.
+    @Test
+    fun `days since a day with no year still to come this year count from last year's`() = runTest {
+        assertEquals(
+            listOf(
+                "days: 193 days from 2026-07-01 (Wednesday) to 2027-01-10 (Sunday)",
+                "days: 313 days from 2026-03-03 (Tuesday) to 2027-01-10 (Sunday)"
+            ),
+            listOf("July 1", "March 3").map {
+                said(it, "today", CalendarDate(2027, 1, 10)).substringBefore(". Today")
+            }
+        )
+    }
+
     @Test
     fun `days until a day with no year not long past say when it comes round again`() = runTest {
         assertEquals(

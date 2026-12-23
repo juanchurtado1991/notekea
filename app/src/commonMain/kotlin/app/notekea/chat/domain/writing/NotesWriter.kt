@@ -210,7 +210,7 @@ internal class NotesWriter(
 
         // As the vault is once the steps before this one are made, the new note in it.
         val links = LinkResolver.of(
-            notes.map { PlanPaths.endOf(it.file.path, earlier) } + known + step.made
+            PlanPaths.filesAfter(earlier + step, notes.map { it.file.path }) + known
         )
 
         val read = found.map { (path, note) ->
@@ -235,7 +235,7 @@ internal class NotesWriter(
             .filter { (path, _) ->
                 path.name !in withNotes
             }.map { (path, named) ->
-                "[[${links.wikiTarget(path, step.made.firstOrNull() ?: path)}]]" to named.second.text
+                links.linkTo(path, step.made.firstOrNull() ?: path) to named.second.text
             }
 
         val pageSources = step.pages.map {

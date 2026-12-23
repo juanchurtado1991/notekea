@@ -382,6 +382,8 @@ one. With them, each becomes a note in a folder named after the page, and the pa
 what each is for. A page the site also serves as Markdown (page.md) is read from it. Say "with its linked pages",
 "all its pages" or "only" in the chat to answer before it asks. A page's YouTube videos are kept under Videos, as
 cards that play. Pages that need a login or JavaScript cannot be clipped.
+Right-click a clipped note or its folder and choose Update from the web to read its pages again: a note whose
+original text you changed is named and left as it is.
 
 # Charts and flowcharts
 words: chart, charts, flowchart, flowcharts, diagram, diagrama, diagrama de flujo, gráfico, grafico, gráficos, canvas, swot, foda, boxes and arrows, cajas y flechas
