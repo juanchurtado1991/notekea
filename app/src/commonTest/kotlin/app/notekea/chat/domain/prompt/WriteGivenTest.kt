@@ -4,7 +4,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** What the writer is told when the request itself lists what the note holds. */
+/** What the request itself gives for the note is written whole, however it is given. */
 class WriteGivenTest {
     private fun isGiven(request: String, isGeneral: Boolean = true): Boolean = WritePrompt
         .fromNotes(
@@ -14,18 +14,19 @@ class WriteGivenTest {
             isGeneral = isGeneral
         ).first()
         .text
-        .contains("The request itself lists")
+        .contains("What the request itself gives for the note")
 
+    // A colon and a comma told a list: one said in a sentence was not told to be written.
     @Test
-    fun `only a request that lists its things is told to write them all, never from pages`() {
+    fun `a request's own items are to be written whether or not a colon comes before them, never from pages`() {
         val listing = "creame una receta de guacamole: 3 aguacates, 1 limon, cilantro"
+        val sentence = "schreib ein Rezept für Guacamole mit 3 Avocados und einer Limette"
 
         assertEquals(
-            listOf(true, false, false, false),
+            listOf(true, true, false),
             listOf(
                 isGiven(listing),
-                isGiven("make a note about focus and meetings"),
-                isGiven("recuérdamelo a las 10:30, por favor"),
+                isGiven(sentence),
                 isGiven(listing, false)
             )
         )
