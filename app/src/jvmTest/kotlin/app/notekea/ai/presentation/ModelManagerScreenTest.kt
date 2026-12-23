@@ -10,6 +10,7 @@ import app.notekea.ai.domain.FakeModelStorage
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogs
+import app.notekea.ai.domain.ModelError
 import app.notekea.core.appearance.domain.FakeAppearanceStore
 import app.notekea.core.llm.domain.ModelSize
 import app.notekea.core.presentation.SceneClock
@@ -111,6 +112,18 @@ class ModelManagerScreenTest {
     }
 
     @Test
+    fun `a download that failed can be tried again or given up`() {
+        installer.current.value = InstallSession(ModelSize.STANDARD, InstallProgress.Failed(ModelError.Network))
+
+        render { scene ->
+            scene.clickText(RETRY) { clock.settle(scene) }
+            scene.clickText(CANCEL) { clock.settle(scene) }
+        }
+
+        assertEquals(listOf(ModelSize.STANDARD) to 1, installer.started to installer.cancels)
+    }
+
+    @Test
     fun `the other sizes unfold with what this computer lacks for them`() {
         var texts = emptyList<String>()
 
@@ -146,12 +159,14 @@ class ModelManagerScreenTest {
     }
 
     companion object {
+        private const val CANCEL = "Cancel"
         private const val DELETE = "Delete"
         private const val DOWNLOAD = "Download"
         private const val HEIGHT = 700
         private const val OTHER_SIZES = "Other sizes"
         private const val PAUSE = "Pause"
         private const val RESUME = "Resume"
+        private const val RETRY = "Try again"
         private const val SECTION = "AI model"
         private const val WIDTH = 1000
     }

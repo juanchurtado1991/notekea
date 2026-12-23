@@ -19,6 +19,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
 import app.notekea.resources.Res
+import app.notekea.resources.models_cancel
 import app.notekea.resources.models_delete
 import app.notekea.resources.models_download
 import app.notekea.resources.models_download_size
@@ -64,6 +65,13 @@ internal fun ModelActions(
                         stringResource(Res.string.models_retry),
                         { onIntent(ModelManagerIntent.OnInstall(row.size)) },
                         style = NotekeaButtonStyle.SECONDARY
+                    )
+
+                    // What was downloaded is kept for another try until it is given up.
+                    NotekeaButton(
+                        stringResource(Res.string.models_cancel),
+                        { onIntent(ModelManagerIntent.OnCancel) },
+                        style = NotekeaButtonStyle.TEXT
                     )
                 }
             )
