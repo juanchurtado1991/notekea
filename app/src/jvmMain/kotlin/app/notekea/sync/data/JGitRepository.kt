@@ -11,9 +11,11 @@ import app.notekea.sync.domain.RepairChoice
 import app.notekea.sync.domain.SyncError
 import app.notekea.sync.domain.UnfinishedSync
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.lib.Ref
 import org.eclipse.jgit.transport.CredentialsProvider
 import org.eclipse.jgit.transport.RefSpec
 import org.eclipse.jgit.transport.RemoteRefUpdate
@@ -40,25 +42,55 @@ class JGitRepository(
     ): Outcome<Unit, SyncError> = git(vaultPath, true) { git ->
         refuseUnfinished(git)
 
-        val earlier = git.repository.config.getString(REMOTE, ORIGIN, URL)
+        val known = JGitBranches.remoteRefs(git)
+        val start = JGitStart(git)
+        start.begin(addressOf(git))
         pointTo(git, remoteUrl)
         var isConnected = false
 
-        // One that could not be reached leaves the vault with the remote it syncs with.
+        // One that could not be reached, or takes no push, leaves the vault as it was, with the remote it syncs with:
+        // its notes brought in would be sent to that one.
         try {
             JGitCommit.all(git, FIRST_MESSAGE)
-            pullIn(git, token = token, isFirst = true)
+            fetch(git, token)
+
+            locks.moving {
+                JGitCommit.all(git, JGitMerge.SAVED_MESSAGE)
+                start.bringing()
+                JGitBranches.followRemote(git)
+                bringIn(git)
+            }
+
             pushIn(git, token)
+            start.end()
             isConnected = true
         } finally {
-            if (!isConnected && earlier != null) pointTo(git, earlier)
+            if (!isConnected) withContext(NonCancellable) { goBack(git, known) }
         }
     }
 
+    private suspend fun goBack(git: Git, known: List<Ref>) {
+        val start = JGitStart(git)
+        val address = start.address
+
+        try {
+            locks.moving { start.goBack() }
+        } finally {
+            if (address != null && address != addressOf(git)) {
+                pointTo(git, address)
+                JGitBranches.rememberRemote(git, known)
+            }
+        }
+
+        start.end()
+    }
+
+    private fun addressOf(git: Git): String? = git.repository.config.getString(REMOTE, ORIGIN, URL)
+
     // What was fetched is known of the remote it came from: another one starts with nothing known.
     private fun pointTo(git: Git, url: String) {
+        if (addressOf(git) != url) JGitBranches.forgetRemote(git)
         val config = git.repository.config
-        if (config.getString(REMOTE, ORIGIN, URL) != url) JGitBranches.forgetRemote(git)
 
         config.setString(REMOTE, ORIGIN, URL, url)
         config.setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:${JGitBranches.REMOTE_REFS}*")
@@ -76,7 +108,8 @@ class JGitRepository(
         vaultPath: String,
         token: String?
     ): Outcome<Unit, SyncError> = git(vaultPath) {
-        pullIn(it, token = token, isFirst = false)
+        fetch(it, token)
+        locks.moving { bringIn(it) }
     }
 
     override suspend fun push(
@@ -205,6 +238,11 @@ class JGitRepository(
             git.use {
                 JGitExclude.ensure(it, EXCLUDED)
                 keepSyncable(it)
+
+                // The app closed while another remote was tried. A merge cut short is the person's to repair first.
+                val isLeft = JGitStart(it).isOpen && !JGitRepair(it).isUnfinished
+                if (isLeft) goBack(it, emptyList())
+
                 Outcome.Success(block(it))
             }
         } catch (cancellation: CancellationException) {
@@ -220,7 +258,7 @@ class JGitRepository(
         check(!JGitRepair(git).isUnfinished) { INTERRUPTED }
     }
 
-    private suspend fun pullIn(git: Git, isFirst: Boolean, token: String?) {
+    private fun fetch(git: Git, token: String?) {
         git
             .fetch()
             .setRemote(ORIGIN)
@@ -230,12 +268,12 @@ class JGitRepository(
             .setTimeout(NETWORK_SECONDS)
             .setCredentialsProvider(credentialsOf(token))
             .call()
+    }
 
-        if (isFirst) JGitBranches.followRemote(git)
-
+    private fun bringIn(git: Git) {
         val theirs = git.repository.resolve(JGitBranches.REMOTE_REFS + git.repository.branch) ?: return
 
-        locks.moving { JGitMerge(git) { JGitCommit.all(git, it) }.bring(theirs) }
+        JGitMerge(git) { JGitCommit.all(git, it) }.bring(theirs)
     }
 
     private fun pushIn(git: Git, token: String?) {
