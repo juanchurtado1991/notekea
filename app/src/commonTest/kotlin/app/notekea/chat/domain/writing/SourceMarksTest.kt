@@ -42,6 +42,18 @@ class SourceMarksTest {
         )
     }
 
+    // Shown while it was written, and left in the note when the model ran out of room.
+    @Test
+    fun `a mark cut short at the end is not shown, and what a text of its own ends in is`() {
+        val cut = listOf("Leeks [@", "Leeks [@1", "Leeks ([@1, ", "Leeks [@1, @2", "Leeks [@1][@")
+        val own = listOf("Leeks [", "Ask [@ana", "- [", "Leeks [1", "a = @[@1, @2", "```\nrow [@1", "Leeks [@ and rye")
+
+        assertEquals(
+            listOf("Leeks", "Leeks", "Leeks", "Leeks", "Leeks [[Soup]]") + own,
+            (cut + own).map { linked(it) }
+        )
+    }
+
     @Test
     fun `what a person writes in brackets is left to the letter`() {
         val own =
