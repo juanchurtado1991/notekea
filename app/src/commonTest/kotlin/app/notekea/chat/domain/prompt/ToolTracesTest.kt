@@ -9,10 +9,11 @@ class ToolTracesTest {
     fun `a result cited is its note's name, and a listing's is left out`() {
         val answers = listOf(
             "James Clear wrote it, according to the note `read \"Atomic Habits\" (13 words)`.",
-            "1. **Dune** (nota: `find_notes books rated 5`)",
-            "**Book the flights** (due 2026-11-20) (show_tasks)",
-            "1. **Find a flat** (no date) from `show_tasks`",
-            "I read \"Dune\" (the note) twice."
+            "1. **Dune** (nota: `find \"books rated 5\"`)",
+            "**Book the flights** (due 2026-11-20) (tasks)",
+            "1. **Find a flat** (no date) from `tasks`",
+            "I read \"Dune\" (the note) twice.",
+            "Your chores (tasks) are in `tasks`, and `find . -name` lists files."
         )
 
         assertEquals(
@@ -21,7 +22,8 @@ class ToolTracesTest {
                 "1. **Dune**",
                 "**Book the flights** (due 2026-11-20)",
                 "1. **Find a flat** (no date)",
-                answers.last()
+                answers[4],
+                answers[5]
             ),
             answers.map { ToolTraces.without(it) }
         )
@@ -33,11 +35,13 @@ class ToolTracesTest {
         val said = listOf(
             "create_note(title=\"Trains\", folder=\"Projects\")",
             "set_property: Books/Dune, year, 2021",
+            "append(note=\"Dune\", text=\"Read it\")",
+            "link: Dune and Arrakis, each to the other.",
             "The note is created in Projects."
         ).map { ToolTraces.ofChange(it) }
 
         assertEquals(
-            listOf("", "", "The note is created in Projects."),
+            listOf("", "", "", "link: Dune and Arrakis, each to the other.", "The note is created in Projects."),
             said
         )
     }
