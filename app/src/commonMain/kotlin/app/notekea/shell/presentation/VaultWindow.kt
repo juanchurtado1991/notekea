@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import app.notekea.ai.presentation.ModelDownloadViewModel
 import app.notekea.cards.presentation.StudyViewModel
+import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.clips.presentation.ClipIntent
 import app.notekea.clips.presentation.ClipViewModel
@@ -173,6 +174,7 @@ private fun workspaceViewModels(
     val tasks: TasksViewModel = vaultViewModel(vaultPath)
     val study: StudyViewModel = vaultViewModel(vaultPath)
     val suggestions: SuggestionsViewModel = vaultViewModel(vaultPath)
+    val charts: ChartsViewModel = vaultViewModel(vaultPath)
     val workspace: WorkspaceViewModel = vaultViewModel(vaultPath)
     val editors: List<EditorViewModel> = List(Workspace.MAX_PANES) { vaultViewModel(vaultPath, it) }
 
@@ -184,6 +186,7 @@ private fun workspaceViewModels(
             tasks,
             study,
             suggestions,
+            charts,
             tree,
             PaneEditors(workspace, editors),
             switcher::onIntent,
