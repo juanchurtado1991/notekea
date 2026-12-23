@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -22,6 +21,7 @@ import app.notekea.core.presentation.designsystem.components.settings.NotekeaSet
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalAppVersion
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
@@ -111,7 +111,7 @@ private fun Diagnostics(state: AboutState, onIntent: (AboutIntent) -> Unit) {
 
 @Composable
 private fun PrivacyAndLicenses() {
-    val uriHandler = LocalUriHandler.current
+    val openLink = LocalLinkOpening.current
 
     NotekeaSettingsGroup(
         header = stringResource(Res.string.settings_about_privacy_group),
@@ -129,7 +129,7 @@ private fun PrivacyAndLicenses() {
                 ) {
                     NotekeaButton(
                         stringResource(Res.string.about_github),
-                        { uriHandler.openUri(REPOSITORY_URL) },
+                        { openLink(REPOSITORY_URL) },
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 }

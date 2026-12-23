@@ -8,8 +8,10 @@ import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.platform.data.CommandSystemAccent
 import app.notekea.core.platform.data.CommandSystemMotion
+import app.notekea.core.platform.data.DesktopLinkOpener
 import app.notekea.core.platform.data.JvmSystemEnvironment
 import app.notekea.core.platform.data.PortalSystemAppearance
+import app.notekea.core.platform.domain.LinkOpener
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.platform.domain.SystemAccent
 import app.notekea.core.platform.domain.SystemAppearance
@@ -43,6 +45,8 @@ val jvmPlatformModule = module {
     }
 
     single<SystemEnvironment> { JvmSystemEnvironment() }
+
+    single<LinkOpener> { DesktopLinkOpener(dispatchers = get()) }
 
     factoryOf(::AppEnvironment)
 

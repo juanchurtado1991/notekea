@@ -1,8 +1,6 @@
 package app.notekea.editor.presentation.attachments
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
@@ -12,6 +10,7 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuBu
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.editor.domain.CardKind
 import app.notekea.editor.domain.NoteCard
 import app.notekea.editor.presentation.model.EditorIntent
@@ -40,8 +39,8 @@ internal fun AttachmentMenu(
     view: AttachmentView?,
     onIntent: (EditorIntent) -> Unit
 ) {
-    val browser = LocalUriHandler.current
-    val onOpen = view?.let { openOf(it, browser, onIntent) }
+    val openLink = LocalLinkOpening.current
+    val onOpen = view?.let { openOf(it, openLink, onIntent) }
     val file = view?.takeIf { it is AttachmentView.File || it is AttachmentView.Missing }?.embed
     val isPicture = file != null && AttachmentKind.of(EmbedTarget.nameOf(file.target)) == AttachmentKind.IMAGE
 
@@ -87,7 +86,7 @@ internal fun AttachmentMenu(
 /** What opens the file, the note or the video of [view]; null when it is missing. */
 private fun openOf(
     view: AttachmentView,
-    browser: UriHandler,
+    openLink: (String) -> Unit,
     onIntent: (EditorIntent) -> Unit
 ): (() -> Unit)? {
     val openNote = { path: RelativePath ->
@@ -96,7 +95,7 @@ private fun openOf(
 
     return when (view) {
         is AttachmentView.YouTube -> {
-            { browser.openUri(YouTubeLinks.pageOf(view.id)) }
+            { openLink(YouTubeLinks.pageOf(view.id)) }
         }
 
         is AttachmentView.File -> {

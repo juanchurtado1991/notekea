@@ -3,7 +3,6 @@ package app.notekea.editor.presentation.attachments
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -19,6 +18,7 @@ import app.notekea.core.presentation.designsystem.components.attachments.Notekea
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaVideoCard
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.platform.LocalChartPicture
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedKind
 import app.notekea.editor.domain.FilesShownHere
@@ -81,14 +81,14 @@ fun AttachmentBlock(
 /** A YouTube video card that opens the video in the browser; showing it never uses the network, only a click does. */
 @Composable
 private fun YouTubeEmbed(view: AttachmentView.YouTube, modifier: Modifier) {
-    val browser = LocalUriHandler.current
+    val openLink = LocalLinkOpening.current
     val shown = view.embed.label ?: stringResource(Res.string.video_youtube_untitled)
 
     NotekeaVideoCard(
         shown,
         stringResource(Res.string.video_youtube),
         stringResource(Res.string.video_play),
-        { browser.openUri(YouTubeLinks.pageOf(view.id)) },
+        { openLink(YouTubeLinks.pageOf(view.id)) },
         modifier,
         view.thumbnail
     )

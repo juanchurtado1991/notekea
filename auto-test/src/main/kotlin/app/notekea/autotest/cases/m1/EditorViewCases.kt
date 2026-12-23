@@ -121,12 +121,12 @@ private fun SuiteBuilder.noteLinks() {
         clickWords("the web")
 
         ui.waitUntil(timeoutMillis = waitMillis) {
-            "https://example.com" in notekea().uriHandler.opened
+            "https://example.com" in notekea().linkOpener.opened
         }
 
         val codeLink = "not a link inside code"
 
-        if (notekea().uriHandler.opened.any {
+        if (notekea().linkOpener.opened.any {
                 codeLink in it
             }
         ) {

@@ -27,6 +27,7 @@ import app.notekea.core.domain.markdown.ReadingMarkdown
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNotekeaCodeTextStyle
 import app.notekea.core.presentation.designsystem.theme.isDark
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
 import com.mikepenz.markdown.m3.markdownTypography
@@ -67,15 +68,13 @@ fun NotekeaMarkdown(
 ) {
     val colors = MaterialTheme.colorScheme
     val isDark = colors.isDark
-    val systemUriHandler = LocalUriHandler.current
+    // Every clicked link goes to onLinkClick, which decides what opens (a note, or the browser).
+    val open = onLinkClick ?: LocalLinkOpening.current
 
-    val uriHandler = remember(onLinkClick, systemUriHandler) {
-        onLinkClick?.let { onClick ->
-            // Every clicked link goes to onLinkClick, which decides what opens (a note, or the browser).
-            object : UriHandler {
-                override fun openUri(uri: String) = onClick(uri)
-            }
-        } ?: systemUriHandler
+    val uriHandler = remember(open) {
+        object : UriHandler {
+            override fun openUri(uri: String) = open(uri)
+        }
     }
 
     val readingMarkdown = remember { ReadingMarkdown() }
