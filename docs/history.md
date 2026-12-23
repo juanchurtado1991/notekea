@@ -258,6 +258,23 @@ A1 to A13 and simplicity S1 to S10. Twenty-two review rounds; the editor's block
 base `a76cab840` did, checked by a fuzz of 66,000 notes, and where the base differs from CommonMark and GFM is a
 limit kept on purpose.
 
+### Second review of main 2026-12-22
+
+`fix/main-review-2`, the first round of the cycle the developer set: review main, fix, measure and merge until a whole
+review finds nothing serious. Six reviews of the merged main found 35 more defects, 15 of them serious: one closed the
+window (a link the system cannot open), 11 could lose or damage a note, a canvas or a sync, and three gave a wrong
+result in normal use of the chat. The causes were few. A write trusted that nothing had changed or moved under it
+(canvases, notes being moved, a plan's later steps). A name or a property was compared in its own way in each place, so
+accents written apart or `tag` beside `tags` were missed in some. Something shared by the whole computer was taken as
+given: the browser, Git's settings, FFmpeg's exit.
+
+Two reviews of the result found about 35 things more, most the same mistake in another place: which is why names, links,
+files to open, properties and Git's settings have one rule each now, instead of a check at each use. Some the fixes had
+brought: the chat's wait on closing ran before the saves and could use up their time, a long file was cut in the note
+written from it too, and the first filter of Git's settings hid Git LFS and the ignore file of a `~/.config/git`. A
+list of link schemes to refuse always has holes, so it became a list of those that open. The flaky test of a property
+typed on closing was a real defect: the line under the title arrived late and moved the properties under the pointer.
+
 ### Review of main 2026-12-22
 
 `fix/main-review-1222`. Six reviews of main by area, after the redundancy round, found 35 defects. Most came from two

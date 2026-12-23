@@ -227,6 +227,15 @@ Built in #142:
   know. In the chat, a new note's changes follow it to another folder or leave the card with it, a document renamed
   keeps its extension, and a pasted text split into notes keeps every part. A file or folder named after a title never
   starts with a dot nor ends in one.
+- **Writes, names and links have one rule each (2026-12-22, `fix/main-review-2`):** saving, moving, trashing and a
+  sync share the locks of a note (`NoteLocks`), so none makes a note again where it was; a canvas is saved only over
+  the text it was read from, else beside it as `Name (unsaved).canvas`; names are compared by `nameKeyOf`, whatever
+  their case and however their accents are written; a property is read and written under one name
+  (`PropertyKeys.isSame`); every link outside goes through `LinkOpener`, which opens the web, mail and Obsidian,
+  refuses files and asks about any other app, and every file through `KnownFileOpener`, which only shows in its folder
+  a type Notekea does not know; a sync sees of the computer's Git settings only what it needs (`JGitSettings`). In the
+  chat, the steps of a card follow a note through its moves (`PlanPaths`), and what it is changing ends before the
+  vault closes.
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
