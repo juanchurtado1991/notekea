@@ -79,8 +79,8 @@ internal class ChartEditing(
     private fun follow(from: RelativePath, to: RelativePath) {
         val chart = host.state.value.drawn
             .getValue(from)
+        val isUnsaved = isUnsaved(from)
         val text = onDisk.remove(from) ?: return
-        val isUnsaved = codec.read(text) != chart
 
         moves -= to
         moves[from] = to
@@ -94,6 +94,12 @@ internal class ChartEditing(
             dirty += to
             saveSoon(to)
         }
+    }
+
+    // Whether the chart drawn at [path] is not what its file held.
+    private fun isUnsaved(path: RelativePath): Boolean {
+        val text = onDisk[path] ?: return false
+        return codec.read(text) != host.state.value.drawn[path]
     }
 
     private fun placeOf(path: RelativePath): RelativePath = generateSequence(path) { moves[it] }.last()
@@ -132,11 +138,13 @@ internal class ChartEditing(
         }
     }
 
-    // Edited while its file was read, the chart keeps the edit and the text it was made over.
+    // Edited while its file was read, the chart keeps the edit and the text it was made over; so does one whose file is
+    // gone, which may have moved with the notice still to come ([moved]).
     private suspend fun load(path: RelativePath) {
         val text = store.read(vaultPath, path)
         val chart = text?.let { codec.read(it) }
         if (path in dirty || !isShown(path)) return
+        if (text == null && isUnsaved(path)) return
         if (chart != host.state.value.drawn[path]) histories.remove(path)
 
         if (chart == null) {
