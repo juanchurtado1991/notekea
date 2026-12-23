@@ -156,6 +156,7 @@ class JGitRepository(
     ): Outcome<T, SyncError> = withContext(dispatchers.io) {
         try {
             val folder = File(vaultPath)
+            JGitSettings.use()
 
             StaleIndexLock.clear(
                 folder,
@@ -258,12 +259,13 @@ class JGitRepository(
             it.isNotBlank()
         }?.let { UsernamePasswordCredentialsProvider(TOKEN_USER, it) }
 
-    // What the computer's own Git settings may ask and a sync cannot follow is turned off for the vault.
+    // What the vault's own repository may ask and a sync cannot follow is turned off in it; what the computer's
+    // settings ask never gets here ([JGitSettings]).
     private fun keepSyncable(git: Git) {
         val config = git.repository.config
 
         val left = TURNED_OFF.filter { (section, name) ->
-            config.getString(section, null, name) != FALSE
+            (config.getString(section, null, name) ?: FALSE) != FALSE
         }
 
         if (left.isEmpty()) return
@@ -290,8 +292,8 @@ class JGitRepository(
         const val INTERRUPTED = "This vault was left in the middle of a sync: repair it before syncing again"
         val NOT_A_REPOSITORY = SyncError.Failed("This vault is not a Git repository yet")
 
-        // Notes stay byte for byte as written: Git for Windows sets core.autocrlf, which would rewrite their line
-        // ends. And nothing here can sign: with commit.gpgSign every commit, a merge's or a rebase's too, would fail.
+        // Notes stay byte for byte as written, whatever line ends core.autocrlf wants. And nothing here can sign: with
+        // commit.gpgSign every commit, a merge's or a rebase's too, would fail.
         val TURNED_OFF = listOf("core" to "autocrlf", "commit" to "gpgsign")
 
         // Notekea's own files: a half-written save, its trash, Obsidian's window layout, macOS's folder files.

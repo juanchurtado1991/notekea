@@ -1,0 +1,135 @@
+package app.notekea.sync.data
+
+import app.notekea.core.domain.Outcome
+import kotlinx.coroutines.runBlocking
+import org.eclipse.jgit.api.Git
+import org.eclipse.jgit.lib.Config
+import org.eclipse.jgit.lib.RepositoryState
+import org.eclipse.jgit.storage.file.FileBasedConfig
+import org.eclipse.jgit.util.FS
+import org.eclipse.jgit.util.SystemReader
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The Git settings of a person who uses Git for more than their notes: none of them keeps a vault from syncing. */
+class PersonalGitSettingsTest : TwoComputers("notekea-settings") {
+    private val computer = SystemReader.getInstance()
+    private val settings = File(root, "gitconfig")
+    private val system = File(root, "system-gitconfig")
+
+    @BeforeTest
+    fun setUp() {
+        SystemReader.setInstance(
+            object : SystemReader.Delegate(computer) {
+                override fun openUserConfig(parent: Config?, fs: FS?) = FileBasedConfig(parent, settings, fs)
+
+                override fun openSystemConfig(parent: Config?, fs: FS?) = FileBasedConfig(parent, system, fs)
+            }
+        )
+    }
+
+    @AfterTest
+    fun giveBack() = SystemReader.setInstance(computer)
+
+    @Test
+    fun `a first sync, a rebase and a merge end well, whatever the settings ask of merges, commits and hooks`() {
+        val hooks = File(root, "hooks").apply { mkdirs() }
+
+        listOf("pre-commit", "commit-msg", "post-commit", "pre-push").forEach {
+            File(hooks, it).apply { writeText("#!/bin/sh\necho ran >> ${root.path}/hooked\nexit 1\n") }.setExecutable(true)
+        }
+
+        settings.writeText(
+            """
+            [commit]
+                gpgSign = true
+            [merge]
+                conflictStyle = zdiff3
+                ff = only
+            [diff]
+                algorithm = patience
+            [core]
+                hooksPath = ${hooks.invariantSeparatorsPath}
+            """.trimIndent()
+        )
+
+        system.writeText("[core]\n\tautocrlf = true\n")
+
+        val synced = runBlocking { aRebaseAndAMerge() }
+
+        assertEquals(
+            List(synced.size) { Outcome.Success(Unit) } to
+                listOf("laptop\n", "desktop, again\n", "laptop\n", null),
+            synced to
+                listOf("Plan.md", "Ideas.md", "Ideas (conflict).md").map { desktop.read(it) } + root.read("hooked")
+        )
+    }
+
+    @Test
+    fun `the person's name signs their notes, and the files they never share are left out`() {
+        val ignored = File(root, "ignored").apply { writeText("*.draft\n") }
+        settings.writeText("[core]\n\texcludesFile = ${ignored.invariantSeparatorsPath}\n")
+        system.writeText("[user]\n\tname = Ana\n\temail = ana@example.com\n")
+        laptop.write("Plan.md", "first\n")
+        laptop.write("Plan.draft", "not yet\n")
+
+        runBlocking { listOf(laptop, desktop).forEach { git.connect(it.path, url, null) } }
+
+        val author = Git.open(laptop).use {
+            it
+                .log()
+                .call()
+                .first()
+                .authorIdent
+        }
+
+        assertEquals(
+            listOf("Ana", "ana@example.com", "first\n", null),
+            listOf(author.name, author.emailAddress, desktop.read("Plan.md"), desktop.read("Plan.draft"))
+        )
+    }
+
+    // The vault's own repository can ask it too, and JGit throws in the middle of the rebase.
+    @Test
+    fun `a rebase that fails leaves the vault as it was, not half way`() = runBlocking {
+        laptop.write("Plan.md", "first\n")
+        listOf(laptop, desktop).forEach { git.connect(it.path, url, null) }
+
+        Git.open(desktop).use {
+            it.repository.config.setString("merge", null, "conflictStyle", "zdiff3")
+            it.repository.config.save()
+        }
+
+        laptop.write("Plan.md", "laptop\n")
+        synced(laptop)
+        desktop.write("Plan.md", "desktop\n")
+        val pulled = git.pull(desktop.path, null)
+
+        assertEquals(
+            listOf<Any?>(true, RepositoryState.SAFE, "desktop\n"),
+            listOf(pulled is Outcome.Failure, desktop.state(), desktop.read("Plan.md"))
+        )
+    }
+
+    private suspend fun aRebaseAndAMerge(): List<Outcome<Unit, *>> {
+        laptop.write("Plan.md", "first\n")
+        val connected = listOf(laptop, desktop).map { git.connect(it.path, url, null) }
+
+        laptop.write("Plan.md", "laptop\n")
+        desktop.write("Ideas.md", "desktop\n")
+        val rebased = listOf(laptop, desktop).flatMap { synced(it) }
+
+        laptop.write("Ideas.md", "laptop\n")
+        desktop.write("Ideas.md", "desktop, again\n")
+        return connected + rebased + listOf(laptop, desktop).flatMap { synced(it) }
+    }
+
+    private suspend fun synced(vault: File) = listOf(
+        git.commitAll(vault.path, "work"),
+        git.pull(vault.path, null),
+        git.push(vault.path, null)
+    )
+}
