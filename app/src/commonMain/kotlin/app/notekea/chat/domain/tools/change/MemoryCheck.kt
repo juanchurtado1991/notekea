@@ -4,7 +4,9 @@ import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.markdown.MarkdownPatterns
+import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
@@ -21,12 +23,13 @@ object MemoryCheck {
         val text = line.trim()
 
         val missing = missingOf(text, context)
+        val unsaid = unsaidIn(text, context.task.text)
 
         return when {
             text.isEmpty() -> "a memory line cannot be empty"
             text.length > MOST_CHARS -> "a memory line is one short fact, $MOST_CHARS characters at most"
             SECRET.containsMatchIn(text) -> "the memory never holds numbers of accounts, cards or IDs"
-            !isFromPerson(text, context.task.text) -> "remember only what the person said, in their own words"
+            unsaid.isNotEmpty() -> "$UNSAID ${unsaid.joinToString { "\"$it\"" }}"
             missing != null -> "no note or folder \"$missing\" is in the vault"
             else -> unkeptOf(text, context)
         }
@@ -42,19 +45,21 @@ object MemoryCheck {
         }
     }
 
-    // Whether the words of [line], but what it links or names in backticks and the shortest, are all in what the person
-    // [said]; a line made of a page's or note's text is not.
-    private fun isFromPerson(line: String, said: String): Boolean {
+    // The words of [line], but what it links or names in backticks and the shortest, that the person never [said]: a
+    // line made of a page's or note's text has some. Of a name in the file's own shape, only the name is to be theirs.
+    private fun unsaidIn(line: String, said: String): List<String> {
         val spoken = TextFolder.words(said).toSet()
+        val written = MemoryLine(MemorySection.PEOPLE, line, null)
 
-        val own = TextFolder.words(
+        val told = if (written.isName) {
+            written.quoted.joinToString(" ")
+        } else {
             line
                 .replace(regex = MarkdownPatterns.INLINE_CODE, replacement = " ")
-                .replace(MarkdownPatterns.WIKI_LINK, " "),
-            MIN_WORD
-        )
+                .replace(MarkdownPatterns.WIKI_LINK, " ")
+        }
 
-        return own.all { it in spoken }
+        return TextFolder.words(told, MIN_WORD).distinct().filterNot { it in spoken }
     }
 
     // The first link or folder of the line that the vault does not have.
@@ -81,6 +86,7 @@ object MemoryCheck {
         return note ?: folder
     }
 
+    private const val UNSAID = "remember only what the person said, in their own words, which do not have"
     private const val UNREAD = "whether it holds something private could not be checked"
     private val SECRET = Regex("\\d[\\d -]{11,}\\d|\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,}\\b")
 }
