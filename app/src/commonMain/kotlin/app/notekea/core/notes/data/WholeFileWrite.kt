@@ -25,12 +25,19 @@ internal suspend fun FileSystem.writeWhole(
     file: Path,
     content: String,
     beforeMove: (temporary: Path) -> Unit = {}
+) = writeWhole(file, Buffer().writeUtf8(content), beforeMove)
+
+/** [writeWhole] for a file that is no text, its [bytes] taken. */
+internal suspend fun FileSystem.writeWhole(
+    file: Path,
+    bytes: Buffer,
+    beforeMove: (temporary: Path) -> Unit = {}
 ) {
     val temporary = file.parent?.div(temporaryName())
         ?: throw IOException("$file has no folder to be written in")
 
     try {
-        writeDurably(temporary, content)
+        writeDurably(temporary, bytes)
         beforeMove(temporary)
         moveRetrying(temporary, file)
     } finally {
@@ -57,9 +64,7 @@ private fun temporaryName(): String {
     return HIDDEN_PREFIX + id + TEMPORARY_SUFFIX
 }
 
-private fun FileSystem.writeDurably(file: Path, content: String) {
-    val bytes = Buffer().writeUtf8(content)
-
+private fun FileSystem.writeDurably(file: Path, bytes: Buffer) {
     openReadWrite(file = file, mustCreate = true).use { handle ->
         handle.write(0L, bytes, bytes.size)
         handle.flush()
