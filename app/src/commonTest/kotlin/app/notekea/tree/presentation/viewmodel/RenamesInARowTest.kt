@@ -1,7 +1,10 @@
 package app.notekea.tree.presentation.viewmodel
 
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.NoteFixtures.path
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -115,6 +118,45 @@ class RenamesInARowTest : VaultTreeViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals("[i](../index.md)", contents.texts[path("A/B/One.md")])
+    }
+
+    // The tree remembered from the last run holds no attachments: a folder of pictures renamed left its links broken.
+    @Test
+    fun `an entry renamed before the vault is scanned has its links updated once it is`() = runTest(testDispatcher) {
+        rememberedOnly(INDEX)
+        contents.texts[path(INDEX)] = "![[pics/cat.png]]"
+        val scan = CompletableDeferred<Unit>()
+        scanner.scanGate = scan
+        val viewModel = startedViewModel()
+
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path("pics"), path("photos")))
+        advanceUntilIdle()
+        scanner.addAttachment(file("photos/cat.png"))
+        scan.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals("![[photos/cat.png]]", contents.texts[path(INDEX)])
+    }
+
+    @Test
+    fun `a vault that cannot be scanned keeps no rename waiting, nor the window closing`() = runTest(testDispatcher) {
+        rememberedOnly(INDEX, "D.md")
+        contents.texts[path(INDEX)] = "[[D]]"
+        scanner.failure = NotesError.PermissionDenied(VAULT)
+        val viewModel = startedViewModel()
+
+        viewModel.onIntent(VaultTreeIntent.OnEntryRenamed(path("D.md"), path("E.md")))
+        val flushed = CompletableDeferred<Unit>()
+        viewModel.onIntent(VaultTreeIntent.OnFlushRequest(flushed))
+        advanceUntilIdle()
+
+        assertEquals("[[E]]" to true, contents.texts[path(INDEX)] to flushed.isCompleted)
+    }
+
+    private fun rememberedOnly(vararg notes: String) = notes.forEach {
+        metadataCache.entries[path(it)] = entry(it)
+        scanner.addNote(file(it))
+        contents.texts[path(it)] = ""
     }
 
     private companion object {
