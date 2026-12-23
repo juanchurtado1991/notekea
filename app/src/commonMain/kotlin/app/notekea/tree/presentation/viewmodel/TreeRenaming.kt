@@ -10,6 +10,7 @@ import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -17,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Renaming in the sidebar: the name typed in place, confirmed once even when Enter and the field losing focus both
  * confirm it. After a rename the notes that link to the entry are updated in the background, one rename's links at a
- * time, the bookmarks follow it, and a note made from a template is filled once named.
+ * time and once the vault [isScanned], the bookmarks follow it, and a note made from a template is filled once named.
  */
 internal class TreeRenaming(
     private val host: TreeHost,
@@ -25,7 +26,8 @@ internal class TreeRenaming(
     private val renameEntry: RenameEntryUseCase,
     private val updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
     private val bookmarks: TreeBookmarks,
-    private val templates: TreeTemplates
+    private val templates: TreeTemplates,
+    private val isScanned: StateFlow<Boolean>
 ) {
     private val logger = Logger.withTag(LOG_TAG)
     private val updatingLinks = Mutex()
@@ -194,8 +196,8 @@ internal class TreeRenaming(
     /** Rewrites the links to [update]'s entry in the notes that had them; nothing when none link to it. */
     private suspend fun updateLinks(update: LinkUpdate) {
         val result = updatingLinks.withLock {
-            // The vault's notes are not known until its first scan ends.
-            host.state.first { !it.isLoading }
+            // The tree remembered from the last run knows no attachments, and may miss notes.
+            isScanned.first { it }
 
             try {
                 linksUpdated(update)
@@ -228,11 +230,11 @@ internal class TreeRenaming(
             val undone = (listOf(update) + later).asReversed()
             val tree = host.state.value.tree
 
-            // The attachments too: a renamed folder of pictures takes the links into it along (A5).
-            val pass = updateLinksAfterRename(
             fun placeNow(path: RelativePath): RelativePath =
                 later.fold(path) { current, rename -> current.rebased(rename.from, rename.to) }
 
+            // The attachments too: a renamed folder of pictures takes the links into it along (A5).
+            val pass = updateLinksAfterRename(
                 vaultPath,
                 before(tree.notes.keys, undone),
                 before(tree.attachments.keys, undone),

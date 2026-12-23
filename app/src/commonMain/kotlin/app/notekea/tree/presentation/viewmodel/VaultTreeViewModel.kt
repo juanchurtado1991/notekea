@@ -23,6 +23,7 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeEffect
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -78,17 +79,33 @@ class VaultTreeViewModel(
     )
     private val dailyNotes = TreeDays(host, vaultPath, days)
     private val templates = TreeTemplates(host, vaultPath, newNotes)
-    private val renaming = TreeRenaming(host, vaultPath, renameEntry, updateLinksAfterRename, bookmarks, templates)
+
+    // Whether the vault's files are known from the disk, not only remembered, or will not be: its scan failed.
+    private val isScanned = MutableStateFlow(false)
+
+    private val renaming = TreeRenaming(
+        host,
+        vaultPath,
+        renameEntry,
+        updateLinksAfterRename,
+        bookmarks,
+        templates,
+        isScanned
+    )
 
     init {
         launchGuarded(::showUnexpectedError) {
-            val preferences = treePreferencesStore.read(vaultPath)
-            updateTree { it.copy(preferences = preferences) }
-            launchGuarded(::showUnexpectedError) { savePreferences() }
-            dailyNotes.loadSettings()
-            templates.loadSettings()
-            bookmarks.load()
-            observe()
+            try {
+                val preferences = treePreferencesStore.read(vaultPath)
+                updateTree { it.copy(preferences = preferences) }
+                launchGuarded(::showUnexpectedError) { savePreferences() }
+                dailyNotes.loadSettings()
+                templates.loadSettings()
+                bookmarks.load()
+                observe()
+            } finally {
+                isScanned.value = true
+            }
         }
     }
 
@@ -415,6 +432,8 @@ class VaultTreeViewModel(
                             renaming.withPending(outcome.value)
                         )
                     }
+
+                    if (!outcome.value.isFromCache) isScanned.value = true
                 }
             }
         }
