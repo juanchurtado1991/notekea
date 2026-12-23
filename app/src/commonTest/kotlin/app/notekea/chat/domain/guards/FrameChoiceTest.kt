@@ -140,6 +140,6 @@ class FrameChoiceTest {
         const val TAG = """{"tool":"add_tag","notes":["Meetings/Design review"],"tag":"meeting"}"""
         const val READ = """{"tool":"read","note":"Meetings/Design review"}"""
         const val ANSWER = """{"tool":"answer","text":"Marta reviewed the inspector."}"""
-        val HELD = listOf("(Not added: the task means", "(Not done: the task means")
+        val HELD = listOf("(Not added: the task means", "the note the task means, which you had not read")
     }
 }
