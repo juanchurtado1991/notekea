@@ -2,6 +2,7 @@ package app.notekea.sync.data
 
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
+import org.eclipse.jgit.lib.ObjectId
 import org.eclipse.jgit.revwalk.RevWalk
 import org.eclipse.jgit.revwalk.filter.RevFilter
 import org.eclipse.jgit.treewalk.CanonicalTreeParser
@@ -48,16 +49,22 @@ internal object JGitPending {
         }
 
         if (base != null && base.id == head) return emptySet()
+        return between(git, head, base)
+    }
+
+    /** The files the commit [to] changed since [from], or since nothing. */
+    fun between(git: Git, to: ObjectId, from: ObjectId?): Set<String> {
+        val repository = git.repository
 
         return repository.newObjectReader().use { reader ->
-            val old = base?.let {
+            val old = from?.let {
                 CanonicalTreeParser().apply {
                     reset(reader, RevWalk(repository).use { walk -> walk.parseCommit(it).tree })
                 }
             } ?: EmptyTreeIterator()
 
             val new = CanonicalTreeParser().apply {
-                reset(reader, RevWalk(repository).use { walk -> walk.parseCommit(head).tree })
+                reset(reader, RevWalk(repository).use { walk -> walk.parseCommit(to).tree })
             }
 
             git
