@@ -46,13 +46,15 @@ internal object DatePhrases {
 
     private val NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
+    // "Mañana" after an article or the like is the morning, a time of the day named beside it: "hoy por la mañana" is
+    // today, and "esta mañana" too.
     private val FIXED = listOf(
-        listOf("day after tomorrow", "pasado manana") to 2L,
-        listOf("tomorrow", "manana") to 1L,
-        listOf("yesterday", "ayer") to -1L,
-        listOf("today", "hoy") to 0L,
-        listOf("next week", "proxima semana", "semana que viene") to WEEK
-    )
+        "day after tomorrow|pasado manana" to 2L,
+        "tomorrow|(?<!\\b(?:la|una|media|esta|misma) )manana" to 1L,
+        "yesterday|ayer" to -1L,
+        "today|hoy|tonight|this (?:morning|afternoon|evening)|esta (?:misma )?(?:manana|tarde|noche)" to 0L,
+        "next week|proxima semana|semana que viene" to WEEK
+    ).map { (words, days) -> Regex("\\b(?:$words)\\b") to days }
 
     /**
      * The day [phrase] names counted from [today]; null when it names none. A full date (2026-12-06) needs no [today].
@@ -66,11 +68,7 @@ internal object DatePhrases {
     }
 
     private fun counted(said: String, today: CalendarDate): CalendarDate? {
-        val fixed = FIXED.firstOrNull { (words, _) ->
-            words.any {
-                it in said
-            }
-        }
+        val fixed = FIXED.firstOrNull { (words, _) -> words.containsMatchIn(said) }
 
         val weekday = WEEKDAYS.indexOfFirst { names ->
             names.any {
