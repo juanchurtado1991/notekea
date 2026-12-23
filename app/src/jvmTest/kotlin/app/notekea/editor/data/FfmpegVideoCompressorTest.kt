@@ -43,16 +43,17 @@ class FfmpegVideoCompressorTest {
     }
 
     @Test
-    fun `an FFmpeg that fails halfway leaves no copy, though its start would fit`() = whereShellRuns {
-        val compressor = compressorWith(FAILS_HALFWAY)
+    fun `an FFmpeg that fails halfway is not run again, and leaves no copy, though its start would fit`() =
+        whereShellRuns {
+            val compressor = compressorWith(FAILS_HALFWAY)
 
-        val steps = runBlocking { compressor.compress(source.toString(), MAX_BYTES).toList() }
+            val steps = runBlocking { compressor.compress(source.toString(), MAX_BYTES).toList() }
 
-        assertEquals(
-            listOf<Any>(CompressStep.Failed(CompressError.Failed), emptyList<Path>()),
-            listOf(steps.last(), copiesLeft())
-        )
-    }
+            assertEquals(
+                listOf<Any>(CompressStep.Failed(CompressError.Failed), emptyList<Path>(), listOf("encoded")),
+                listOf(steps.last(), copiesLeft(), encodings())
+            )
+        }
 
     @Test
     fun `a copy that fits is handed over, though asking for the length ends in an error`() = whereShellRuns {
@@ -130,6 +131,11 @@ class FfmpegVideoCompressorTest {
         )
     }
 
+    // One line for each time the stand-in was asked for a copy.
+    private fun encodings(): List<String> = Files.readAllLines(
+        root.resolve("tools").resolve(FfmpegTool.VERSION).resolve("$PROGRAM.runs")
+    )
+
     private fun copiesLeft(): List<Path> = if (Files.isDirectory(work)) {
         work.listDirectoryEntries()
     } else {
@@ -156,7 +162,7 @@ esac
         const val FAILS_HALFWAY = """#!/bin/sh
 for last; do :; done
 case "$*" in
-  *-progress*) head -c 500 /dev/zero > "${'$'}last"; exit 1 ;;
+  *-progress*) echo encoded >> "${'$'}0.runs"; head -c 500 /dev/zero > "${'$'}last"; exit 1 ;;
   *) echo "  Duration: 00:00:10.00, start: 0.000000"; exit 1 ;;
 esac
 """
