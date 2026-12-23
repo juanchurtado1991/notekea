@@ -157,7 +157,7 @@ fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
 
         Box(Modifier.fillMaxSize().followsFocusInput(focusVisibility)) {
             UiZoom(host.conventions) {
-                LinkOpening { WindowContent(host) }
+                WindowContent(host)
             }
         }
     }
@@ -169,50 +169,53 @@ private fun WindowContent(host: WindowHost) {
     var openVault by remember { mutableStateOf<String?>(null) }
 
     App {
-        WindowsTitleBarTheme()
+        // In the theme, whose colors its banner takes.
+        LinkOpening {
+            WindowsTitleBarTheme()
 
-        WelcomeScreen(
-            { host.vaultName = it },
-            { vault, onSwitchVault ->
-                DisposableEffect(vault.path) {
-                    openVault = vault.path
+            WelcomeScreen(
+                { host.vaultName = it },
+                { vault, onSwitchVault ->
+                    DisposableEffect(vault.path) {
+                        openVault = vault.path
 
-                    onDispose {
-                        if (openVault == vault.path) openVault = null
+                        onDispose {
+                            if (openVault == vault.path) openVault = null
+                        }
+                    }
+
+                    VaultScope(vault.path) { close ->
+                        VaultWindow(
+                            vault.path,
+                            vault.name,
+                            { close(onSwitchVault) },
+                            onActiveTabChange = { host.activeTabName = it }
+                        )
                     }
                 }
+            )
 
-                VaultScope(vault.path) { close ->
-                    VaultWindow(
-                        vault.path,
-                        vault.name,
-                        { close(onSwitchVault) },
-                        onActiveTabChange = { host.activeTabName = it }
+            WindowDialogsHost(
+                host.conventions,
+                host.dialogs,
+                vaultPath = openVault,
+                aiModelSection = { modifier, spotlight ->
+                    ModelManagerScreen(modifier, spotlight)
+                },
+                syncSection = { modifier, spotlight ->
+                    SyncSettingsScreen(
+                        openVault,
+                        modifier,
+                        spotlight
                     )
                 }
-            }
-        )
+            )
 
-        WindowDialogsHost(
-            host.conventions,
-            host.dialogs,
-            vaultPath = openVault,
-            aiModelSection = { modifier, spotlight ->
-                ModelManagerScreen(modifier, spotlight)
-            },
-            syncSection = { modifier, spotlight ->
-                SyncSettingsScreen(
-                    openVault,
-                    modifier,
-                    spotlight
-                )
-            }
-        )
+            WindowCloseQuestion(host.closeGuard)
 
-        WindowCloseQuestion(host.closeGuard)
-
-        // The first-run welcome over everything, until it is finished or skipped (5.1).
-        OnboardingHost()
+            // The first-run welcome over everything, until it is finished or skipped (5.1).
+            OnboardingHost()
+        }
     }
 }
 
