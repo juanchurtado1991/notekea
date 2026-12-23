@@ -4,15 +4,22 @@ import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.domain.markdown.WebAddress
 import app.notekea.core.notes.domain.mentions.MentionFinder
+import app.notekea.core.platform.ComposedText
+import app.notekea.core.platform.composed
 
 /**
- * Each name as a whole word in any case, outside code, links, embeds and web addresses. When names overlap, the longer
+ * Each name as a whole word in any case and however its accents are written, outside code, links, embeds and web addresses. When names overlap, the longer
  * wins.
  */
 class JetBrainsMarkdownMentionFinder : MentionFinder {
     private val codeRanges = MarkdownCodeRanges()
 
     override fun find(markdown: String, names: List<String>): List<IntRange> {
+        val composed = ComposedText(markdown)
+        return placesIn(composed.text, names.map { it.composed() }).map { composed.placeOf(it) }
+    }
+
+    private fun placesIn(markdown: String, names: List<String>): List<IntRange> {
         val found = names.filter { it.isNotBlank() }.flatMap { name ->
             MarkdownSyntax
                 .wordsAlone(words = name.trim())

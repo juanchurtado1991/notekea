@@ -2,7 +2,6 @@ package app.notekea.core.notes.domain.links
 
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
@@ -45,7 +44,7 @@ class PlanLinkUpdatesUseCase(
             val isMoved = source.parent != oldSource.parent
 
             val mayLink = text != null &&
-                (isMoved || mayName(text, from.nameWithoutExtension))
+                (isMoved || mayName(text, listOf(from.nameWithoutExtension)))
 
             if (mayLink) {
                 rewrite(text, oldSource, source, rename)?.let { NoteRewrite(place, text, it) }
@@ -60,15 +59,6 @@ class PlanLinkUpdatesUseCase(
         from: RelativePath,
         to: RelativePath
     ): List<RelativePath> = paths.map { it.rebased(from, to) }
-
-    /** A Markdown link may only hold [name] encoded (`My%20Note.md`). */
-    private fun mayName(
-        text: String,
-        name: String
-    ): Boolean {
-        val key = nameKeyOf(name)
-        return key in nameKeyOf(text) || key in nameKeyOf(percentDecoded(text))
-    }
 
     private fun rewrite(
         text: String,

@@ -76,11 +76,16 @@ class FindSuggestionsUseCaseTest {
         val texts = mapOf(
             "Recipes/Arepas.md" to lines,
             "Recipes/Arepas (Copy 1).md" to lines,
-            "Recipes/Arepas con queso.md" to "Cheese, butter and a griddle: another recipe."
+            "Recipes/Arepas con queso.md" to "Cheese, butter and a griddle: another recipe.",
+            "Trips/Cafe\u0301.md" to lines,
+            "Trips/Caf\u00E9 (Copy 1).md" to lines
         )
 
         assertEquals(
-            listOf("copy|Recipes/Arepas.md|Recipes/Arepas (Copy 1).md"),
+            listOf(
+                "copy|Recipes/Arepas.md|Recipes/Arepas (Copy 1).md",
+                "copy|Trips/Cafe\u0301.md|Trips/Caf\u00E9 (Copy 1).md"
+            ),
             idsOf(texts, SuggestionKind.DUPLICATES)
         )
     }
@@ -143,6 +148,27 @@ class FindSuggestionsUseCaseTest {
         assertEquals(
             listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"),
             found
+        )
+    }
+
+    @Test
+    fun `a name is a mention, and two notes of one name are named by none, however their accents are written`() {
+        val texts = mapOf(
+            "People/T\u00EDa Rosa.md" to "My aunt",
+            "Food/Cafe\u0301.md" to "Strong",
+            "Food/Guiso.md" to "Ask ti\u0301a rosa for a Caf\u00E9.",
+            "Food/Lim\u00E3o.md" to "Sour",
+            "Notes/Lima\u0303o.md" to "Sour too",
+            "Food/Sopa.md" to "With Lim\u00E3o."
+        )
+
+        val named = find(look = lookOf(texts), kinds = setOf(SuggestionKind.MENTIONS))
+            .map { it as Suggestion.Mentions }
+            .map { it.path.value to it.targets.map { target -> target.value }.toSet() }
+
+        assertEquals(
+            listOf("Food/Guiso.md" to setOf("People/T\u00EDa Rosa.md", "Food/Cafe\u0301.md")),
+            named
         )
     }
 

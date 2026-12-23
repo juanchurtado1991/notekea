@@ -153,6 +153,21 @@ class FindMentionsUseCaseTest {
         )
     }
 
+    @Test
+    fun `a note named with its accents apart is linked and mentioned by those who write them joined`() {
+        val path = "Recipes/Cafe\u0301.md"
+        val texts = mapOf("Links.md" to "See [[Caf\u00E9]].", "Words.md" to "A caf\u00E9, please.")
+            .map { (source, body) -> RelativePath(source) to NoteText(body, body) }
+            .toMap()
+
+        val mentions = findMentions(entry(path), texts.keys + RelativePath(path), texts)
+
+        assertEquals(
+            listOf("Links.md") to listOf("Words.md"),
+            mentions.linked.map { it.source.value } to mentions.unlinked.map { it.source.value }
+        )
+    }
+
     private fun find(vararg notes: Pair<String, String>): NoteMentions {
         val texts = notes.associate { (path, body) ->
             RelativePath(value = path) to

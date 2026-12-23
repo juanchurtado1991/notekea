@@ -2,6 +2,7 @@ package app.notekea.suggestions.domain
 
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Notes almost the same: one named as the other with more after it ("Arepas", "Arepas (Copy 1)"), and nine in ten
@@ -26,8 +27,7 @@ internal class DuplicatesFinder {
         }
     }
 
-    private fun nameOf(note: NoteEntry): String = note.file.path.nameWithoutExtension
-        .lowercase()
+    private fun nameOf(note: NoteEntry): String = nameKeyOf(note.file.path.nameWithoutExtension)
 
     // Nine in ten of the lines either has are in both.
     private fun isAlike(first: RelativePath, second: RelativePath, look: VaultLook): Boolean {

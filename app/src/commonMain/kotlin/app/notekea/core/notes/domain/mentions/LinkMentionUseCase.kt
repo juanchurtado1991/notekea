@@ -12,6 +12,7 @@ import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.isWikiLinkable
 import app.notekea.core.notes.domain.links.markdownLink
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Turns unlinked mentions into `[[target]]`, or `[[target|words]]` when written differently, as short as stays
@@ -49,7 +50,7 @@ class LinkMentionUseCase(
         if (range.last >= body.length) return null
         val words = body.substring(range)
         val names = listOf(note.file.path.nameWithoutExtension) + note.metadata.aliases
-        return words.takeIf { names.any { it.trim().equals(words, true) } }
+        return words.takeIf { names.any { nameKeyOf(it.trim()) == nameKeyOf(words) } }
     }
 
     private fun isRow(body: String, offset: Int): Boolean {
