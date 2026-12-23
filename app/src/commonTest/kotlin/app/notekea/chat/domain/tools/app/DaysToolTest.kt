@@ -11,17 +11,21 @@ import kotlin.test.assertEquals
 
 /** The days between two days, said with which day today is and when a day of an earlier year next comes round. */
 class DaysToolTest {
-    private val context = ToolContext(
+    private fun contextOn(today: CalendarDate) = ToolContext(
         VAULT,
         emptyList(),
         TurnTask("how many days until Andrés's birthday?"),
         null,
-        CalendarDate(2026, 11, 11)
+        today
     )
 
-    private suspend fun said(from: String, to: String): String = replyOf(
+    private suspend fun said(
+        from: String,
+        to: String,
+        today: CalendarDate = CalendarDate(2026, 11, 11)
+    ): String = replyOf(
         DaysTool(),
-        context,
+        contextOn(today),
         "from" to from,
         "to" to to
     )
@@ -48,5 +52,42 @@ class DaysToolTest {
                 said(from = "today", to = it).substringAfter("(Wednesday). ")
             }
         )
+    }
+
+    @Test
+    fun `days until a day with no year count to the next one, and say the last one`() = runTest {
+        assertEquals(
+            "days: 24 days from 2026-12-22 (Tuesday) to 2027-01-15 (Friday). Today is 2026-12-22 (Tuesday). " +
+                "The last one, 2026-01-15, was 341 days ago.",
+            said("today", "January 15", WINTER)
+        )
+    }
+
+    @Test
+    fun `days since a day with no year count from the last one`() = runTest {
+        assertEquals(
+            listOf(
+                "days: 294 days from 2026-03-03 (Tuesday) to 2026-12-22 (Tuesday)",
+                "days: 8 days from 2026-12-28 (Monday) to 2027-01-05 (Tuesday)",
+                "days: 5 days from 2027-01-15 (Friday) to 2027-01-20 (Wednesday)"
+            ),
+            listOf(
+                said("March 3", "today", WINTER),
+                said("28 de diciembre", "hoy", CalendarDate(2027, 1, 5)),
+                said("January 15", "January 20", WINTER)
+            ).map { it.substringBefore(". Today") }
+        )
+    }
+
+    @Test
+    fun `days until a day with no year not long past say when it comes round again`() = runTest {
+        assertEquals(
+            " 2026-06-25 comes round again on 2027-06-25 (Friday), in 185 days.",
+            said("today", "June 25", WINTER).substringAfter("Today is 2026-12-22 (Tuesday).")
+        )
+    }
+
+    private companion object {
+        val WINTER = CalendarDate(2026, 12, 22)
     }
 }
