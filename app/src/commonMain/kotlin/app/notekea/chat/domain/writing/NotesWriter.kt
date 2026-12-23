@@ -235,7 +235,7 @@ internal class NotesWriter(
             .filter { (path, _) ->
                 path.name !in withNotes
             }.map { (path, named) ->
-                "[[${links.wikiTarget(path)}]]" to named.second.text
+                "[[${links.wikiTarget(path, step.made.firstOrNull() ?: path)}]]" to named.second.text
             }
 
         val pageSources = step.pages.map {
