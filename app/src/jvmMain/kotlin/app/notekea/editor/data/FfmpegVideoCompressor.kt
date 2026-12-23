@@ -128,9 +128,9 @@ class FfmpegVideoCompressor internal constructor(
         return false
     }
 
-    // The video's length in seconds, as FFmpeg reads it ("Duration: 00:02:00.00").
+    // The video's length in seconds, as FFmpeg reads it ("Duration: 00:02:00.00") before failing for want of a copy.
     private suspend fun durationOf(program: String, source: String): Double? {
-        val output = run(listOf(program, "-hide_banner", "-i", source)) { }
+        val output = run(listOf(program, "-hide_banner", "-i", source)) { }.output
         val match = DURATION.find(output) ?: return null
         val (hours, minutes, seconds) = match.destructured
         val whole = hours.toDouble() * SECONDS_IN_HOUR + minutes.toDouble() * SECONDS_IN_MINUTE
@@ -154,18 +154,19 @@ class FfmpegVideoCompressor internal constructor(
             listOf("-c:a", "aac", "-b:a", "${bitrate.audioKbps}k", "-movflags", "+faststart") +
             listOf("-progress", "pipe:1", target.toString())
 
-        run(arguments) { line ->
+        val finished = run(arguments) { line ->
             PROGRESS.matchEntire(line)?.let {
                 val done = it.groupValues[1].toDouble() / MICROS / seconds
                 trySend(CompressStep.Compressing(done.toFloat().coerceIn(0f, 1f)))
             }
         }
 
-        return Files.isRegularFile(target) && Files.size(target) > 0
+        // Stopped halfway (a full disk, a broken video), it leaves a copy that is only the start.
+        return finished.exitCode == SUCCESS && Files.isRegularFile(target) && Files.size(target) > 0
     }
 
     /** Runs FFmpeg with [arguments], giving each line it writes to [onLine]; stopped when the collection is. */
-    private suspend fun run(arguments: List<String>, onLine: (String) -> Unit): String {
+    private suspend fun run(arguments: List<String>, onLine: (String) -> Unit): Finished {
         val process = ProcessBuilder(arguments).redirectErrorStream(true).start()
         val job = currentCoroutineContext()[Job]
         val stop = job?.invokeOnCompletion { process.destroyForcibly() }
@@ -187,13 +188,16 @@ class FfmpegVideoCompressor internal constructor(
             stop?.dispose()
         }
 
-        return output.toString()
+        return Finished(output.toString(), process.exitValue())
     }
+
+    private class Finished(val output: String, val exitCode: Int)
 
     private companion object {
         const val LOG_TAG = "FfmpegVideoCompressor"
         const val FAILED_MESSAGE = "A video could not be compressed"
         const val MP4 = ".mp4"
+        const val SUCCESS = 0
         const val THREADS = "4"
         const val ATTEMPTS = 3
         const val PERCENT = 100

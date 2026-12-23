@@ -43,6 +43,27 @@ class FfmpegVideoCompressorTest {
     }
 
     @Test
+    fun `an FFmpeg that fails halfway leaves no copy, though its start would fit`() = whereShellRuns {
+        val compressor = compressorWith(FAILS_HALFWAY)
+
+        val steps = runBlocking { compressor.compress(source.toString(), MAX_BYTES).toList() }
+
+        assertEquals(
+            listOf<Any>(CompressStep.Failed(CompressError.Failed), emptyList<Path>()),
+            listOf(steps.last(), copiesLeft())
+        )
+    }
+
+    @Test
+    fun `a copy that fits is handed over, though asking for the length ends in an error`() = whereShellRuns {
+        val compressor = compressorWith(FITS)
+
+        val steps = runBlocking { compressor.compress(source.toString(), MAX_BYTES).toList() }
+
+        assertEquals(true, steps.last() is CompressStep.Done)
+    }
+
+    @Test
     fun `an FFmpeg that cannot start is a failed compression`() = whereShellRuns {
         val compressor = compressorWith(TOO_BIG, isRunnable = false)
 
@@ -129,6 +150,22 @@ for last; do :; done
 case "$*" in
   *-progress*) head -c 5000 /dev/zero > "${'$'}last"; echo "out_time_us=5000000" ;;
   *) echo "  Duration: 00:00:10.00, start: 0.000000" ;;
+esac
+"""
+
+        const val FAILS_HALFWAY = """#!/bin/sh
+for last; do :; done
+case "$*" in
+  *-progress*) head -c 500 /dev/zero > "${'$'}last"; exit 1 ;;
+  *) echo "  Duration: 00:00:10.00, start: 0.000000"; exit 1 ;;
+esac
+"""
+
+        const val FITS = """#!/bin/sh
+for last; do :; done
+case "$*" in
+  *-progress*) head -c 500 /dev/zero > "${'$'}last" ;;
+  *) echo "  Duration: 00:00:10.00, start: 0.000000"; exit 1 ;;
 esac
 """
 
