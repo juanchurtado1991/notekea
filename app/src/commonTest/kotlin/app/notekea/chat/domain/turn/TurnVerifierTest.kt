@@ -103,23 +103,28 @@ class TurnVerifierTest {
             listOf(laura)
         )
 
-        suspend fun ended(change: String): AgentStep {
+        suspend fun ended(task: String, change: String): AgentStep {
             engine.scriptTurn(
                 change,
                 """{"tool":"propose","summary":"$SUMMARY"}""",
-                """{"tool":"ask_user","question":"Which entry?","options":["Email","Madrid"]}""",
                 work = "organize"
             )
 
             return run(
-                "tag Laura's note friend",
+                task,
                 notes + entry(laura.value)
             ).last()
         }
 
-        val tagged = ended("""{"tool":"add_tag","notes":["Laura Castro"],"tag":"friend"}""")
+        val tagged = ended(
+            "tag Laura's note friend",
+            """{"tool":"add_tag","notes":["Laura Castro"],"tag":"friend"}"""
+        )
 
-        val written = ended("""{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}""")
+        val written = ended(
+            "change Laura's phone to 600 123 987",
+            """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
+        )
 
         assertEquals(
             listOf(true, true),
@@ -198,27 +203,28 @@ class TurnVerifierTest {
             )
         }
 
-    // Code review, 2026-11-15: held on the last step, the turn ran out and answered anyway, never asking.
+    // An entry left open is asked about by the code, whichever way the turn ends: by a call or by one unread.
     @Test
-    fun `an answer held on the last step is followed by one call more, the question`() = runTest {
-        val phones = listOf("- Home: 8701-9032", "- Work: 8712-6650")
-        frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
+    fun `a line changed where an entry is open ends in the question between its entries, however the turn ends`() =
+        runTest {
+            val phones = listOf("- Home: 8701-9032", "- Work: 8712-6650")
+            val append = """{"tool":"append","note":"Laura Castro","text":"Phone: 600 123 987"}"""
 
-        val sums = (1 until RunTurnUseCase.MAX_STEPS).map {
-            """{"tool":"calculate","expression":"$it + 1"}"""
+            frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
+
+            suspend fun ended(vararg calls: String): AgentStep {
+                engine.scriptTurn(append, *calls, work = "organize")
+                return run("change Laura's phone to 600 123 987", notes + entry(lauras[0].value)).last()
+            }
+
+            assertEquals(
+                List(2) { AgentStep.Asked("Which one? (en)", phones) },
+                listOf(
+                    ended("""{"tool":"propose","summary":"$SUMMARY"}"""),
+                    ended("no call", "no call")
+                )
+            )
         }
-
-        engine.scriptTurn(
-            *sums.toTypedArray(),
-            """{"tool":"answer","text":"It is 8701-9032."}""",
-            """{"tool":"ask_user","question":"Which phone?","options":["Home","Work"]}"""
-        )
-
-        assertEquals(
-            AgentStep.Asked("Which phone?", listOf("Home", "Work")),
-            run("change Laura's phone", notes + entry(lauras[0].value)).last()
-        )
-    }
 
     private val books = listOf("4" to "Books/Dune.md", "3" to "Books/Sapiens.md").map { (rating, path) ->
         entry(
