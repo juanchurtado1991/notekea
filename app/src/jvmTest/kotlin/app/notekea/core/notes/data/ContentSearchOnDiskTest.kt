@@ -28,6 +28,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(kotlin.io.path.ExperimentalPathApi::class)
 class ContentSearchOnDiskTest {
+    private val locks = NoteLocks()
     private val testDispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val vault: Path = Files.createTempDirectory(TEMP_PREFIX)
@@ -36,7 +37,8 @@ class ContentSearchOnDiskTest {
         OkioNoteContentStore(
             FileSystem.SYSTEM,
             dispatchers,
-            NioNoteFileAttributes()
+            NioNoteFileAttributes(),
+            locks
         )
     )
     private val search = SearchNoteContentUseCase(

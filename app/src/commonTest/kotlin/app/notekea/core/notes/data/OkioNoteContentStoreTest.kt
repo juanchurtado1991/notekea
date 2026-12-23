@@ -259,7 +259,8 @@ class OkioNoteContentStoreTest {
     private fun store(fileSystem: FileSystem = fakeFileSystem): OkioNoteContentStore = OkioNoteContentStore(
         fileSystem,
         FakeAppDispatchers(testDispatcher),
-        attributes
+        attributes,
+        NoteLocks()
     )
 
     private fun writeNote(content: String) {

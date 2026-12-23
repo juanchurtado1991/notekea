@@ -18,15 +18,18 @@ import kotlin.test.assertEquals
  * the one used: a note is read and written in it, never in a second folder beside it.
  */
 class VaultFilesTest : VaultOnDiskTestBase() {
+    private val locks = NoteLocks()
     private val operations = OkioNoteFileOperations(
         FileSystem.SYSTEM,
-        dispatchers
+        dispatchers,
+        locks
     )
 
     private val store = OkioNoteContentStore(
         FileSystem.SYSTEM,
         dispatchers,
-        NioNoteFileAttributes()
+        NioNoteFileAttributes(),
+        locks
     )
 
     @Test

@@ -4,6 +4,7 @@ import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.data.NioNoteFileAttributes
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
@@ -28,6 +29,7 @@ import kotlin.time.Instant
  * note created there by the real adapters, in a real time zone.
  */
 class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
+    private val locks = NoteLocks()
     private val settings = ObsidianVaultSettingsReader(
         FileSystem.SYSTEM,
         dispatchers
@@ -120,12 +122,14 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
         settings,
         OkioNoteFileOperations(
             FileSystem.SYSTEM,
-            dispatchers
+            dispatchers,
+            locks
         ),
         OkioNoteContentStore(
             FileSystem.SYSTEM,
             dispatchers,
-            NioNoteFileAttributes()
+            NioNoteFileAttributes(),
+            locks
         ),
         JvmLocalCalendar({ ZoneId.of(zone) }),
         FakeClock(Instant.parse("2026-10-26T20:00:00Z"))

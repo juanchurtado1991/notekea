@@ -18,10 +18,12 @@ import kotlin.test.assertEquals
 
 /** Notes on real files: what the disk does and the in-memory file system does not. */
 class NoteContentOnDiskTest : VaultOnDiskTestBase() {
+    private val locks = NoteLocks()
     private val store = OkioNoteContentStore(
         FileSystem.SYSTEM,
         dispatchers,
-        NioNoteFileAttributes()
+        NioNoteFileAttributes(),
+        locks
     )
 
     @Test
@@ -44,7 +46,7 @@ class NoteContentOnDiskTest : VaultOnDiskTestBase() {
     @Test
     fun `of many writers that read the same text at once, one writes and the others are told it changed`() =
         runBlocking {
-            val onDisk = OkioNoteContentStore(FileSystem.SYSTEM, JvmAppDispatchers(), NioNoteFileAttributes())
+            val onDisk = OkioNoteContentStore(FileSystem.SYSTEM, JvmAppDispatchers(), NioNoteFileAttributes(), locks)
 
             val written = List(ROUNDS) { round ->
                 onDisk.write(vaultPath, NOTE, TEXT)

@@ -2,6 +2,7 @@ package app.notekea.tree.data
 
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.data.refusingMoves
 import app.notekea.core.notes.data.vaultPath
 import app.notekea.core.notes.data.writeNote
@@ -89,7 +90,8 @@ class VaultFolderTrashTest {
 
     private fun trash(fileSystem: FileSystem = fakeFileSystem): VaultFolderTrash = VaultFolderTrash(
         fileSystem,
-        FakeAppDispatchers(testDispatcher)
+        FakeAppDispatchers(testDispatcher),
+        NoteLocks()
     )
 
     companion object {

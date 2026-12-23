@@ -23,6 +23,7 @@ import kotlin.test.assertEquals
  * scanner, frontmatter reader and content store, so the smoke guide never states a value the vault does not hold.
  */
 class SmokeQuickSwitcherTest {
+    private val locks = NoteLocks()
     private val testDispatcher = StandardTestDispatcher()
     private val dispatchers = FakeAppDispatchers(testDispatcher)
     private val naturalNames = NaturalNameComparator()
@@ -35,7 +36,8 @@ class SmokeQuickSwitcherTest {
             OkioNoteContentStore(
                 FileSystem.SYSTEM,
                 dispatchers,
-                NioNoteFileAttributes()
+                NioNoteFileAttributes(),
+                locks
             )
         ),
         naturalNames,
