@@ -68,7 +68,7 @@ class PageSourcesTest {
                 }
 
                 ReadingReply.ASKED in asked -> {
-                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
+                    ReadingReply.webOf(messages, AskedChange.NEW_NOTE, language = "Spanish")
                 }
 
                 asked.startsWith("You say whether a request") -> {

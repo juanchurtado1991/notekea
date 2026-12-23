@@ -20,8 +20,8 @@ object ReadingReply {
     }
 
     /**
-     * One that asks for [changes], and copies [web], [short] and [time] as its words for them, [days] their codes. Its reply is to be in
-     * [language], empty when it does not tell.
+     * One that asks for [changes], and copies [web], [short] and [time] as its words for them, [days] their codes. Its reply is
+     * to be in [language], empty when it does not tell.
      */
     fun of(
         vararg changes: AskedChange,

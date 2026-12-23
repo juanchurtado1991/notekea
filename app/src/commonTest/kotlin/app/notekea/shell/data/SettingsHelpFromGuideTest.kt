@@ -27,7 +27,7 @@ class SettingsHelpFromGuideTest {
     )
 
     @Test
-    fun `a question on a token reads the setup steps, and is answered in Spanish`() = runTest {
+    fun `a question on a token reads the setup steps, and is answered in its language`() = runTest {
         engine.reply = { "Una llave." }
 
         val steps = helper
@@ -42,7 +42,7 @@ class SettingsHelpFromGuideTest {
                 steps.last(),
                 SETUP_STEP in prompt,
                 OTHER_TOPIC in prompt,
-                "Spanish" in prompt
+                "Write your reply in the language of the question" in prompt
             )
         )
     }
