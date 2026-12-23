@@ -121,7 +121,7 @@ internal class JGitMerge(
     /** The remote's version in the note; ours when the remote deleted it. */
     private fun writeNote(clash: Clash) {
         val file = File(repository.workTree, clash.path)
-        (clash.theirs ?: clash.ours)?.let { file.writeBytes(it) } ?: file.delete()
+        (clash.theirs ?: clash.ours)?.let { write(it, file) } ?: file.delete()
     }
 
     /** Our version beside the note, when the note has the remote's. */
@@ -136,14 +136,19 @@ internal class JGitMerge(
             FreeFile.moveBeside(copy, mine)
         }
 
-        copy.writeBytes(clash.ours)
+        write(clash.ours, copy)
     }
 
-    /** A note changed on both sides, with each one's version; null where it was deleted. */
+    // Straight to the file: a video is never whole in memory, which JGit refuses past 50 MB.
+    private fun write(blob: ObjectId, file: File) {
+        file.outputStream().use { repository.open(blob).copyTo(it) }
+    }
+
+    /** A note changed on both sides, with each one's version in the repository; null where it was deleted. */
     private class Clash(
         val path: String,
-        val ours: ByteArray?,
-        val theirs: ByteArray?
+        val ours: ObjectId?,
+        val theirs: ObjectId?
     )
 
     // A note on one side where the other has a folder of that name (or a link) is left unmerged with no content
@@ -162,12 +167,12 @@ internal class JGitMerge(
     private fun blobOf(
         commit: ObjectId,
         path: String
-    ): ByteArray? = RevWalk(repository).use { walk ->
+    ): ObjectId? = RevWalk(repository).use { walk ->
         val tree = walk.parseCommit(commit).tree
 
         TreeWalk
             .forPath(repository, path, tree)
-            ?.use { repository.open(it.getObjectId(0)).bytes }
+            ?.use { it.getObjectId(0) }
     }
 
     private val RebaseResult.Status.isSuccessful: Boolean
