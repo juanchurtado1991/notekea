@@ -73,9 +73,9 @@ class SqliteStepMemoryTest {
         )
     }
 
-    // A list of Spanish and English words told what a task is about: in German, every part with "die" came back.
+    // A part under a fifth of the best one's rank was left out, though there was room for it.
     @Test
-    fun `a part that shares only the words most parts have is not about the need, in any language`() = runTest {
+    fun `parts that share only the words most parts have come last, and none is left out while they fit`() = runTest {
         memory.keep(
             "turn",
             0,
@@ -97,14 +97,17 @@ class SqliteStepMemoryTest {
             )
         )
 
+        val ranked = listOf(5, 1).map {
+            memory.ranked("turn", "was brauchen die Tomaten und die Sonne?", setOf(0, 1), it)
+        }
+
         assertEquals(
-            listOf(StepChunk(0, 1)),
-            memory.ranked(
-                "turn",
-                "was brauchen die Tomaten und die Sonne?",
-                setOf(0, 1),
-                5
-            )
+            listOf(
+                StepChunk(0, 1),
+                setOf(StepChunk(0, 1), StepChunk(0, 2), StepChunk(0, 3), StepChunk(1, 1)),
+                listOf(StepChunk(0, 1))
+            ),
+            listOf(ranked.first().first(), ranked.first().toSet(), ranked.last())
         )
     }
 
@@ -144,7 +147,7 @@ class SqliteStepMemoryTest {
         val ranked = listOf(setOf(0, 1), setOf(1)).map { memory.ranked("turn", "Tomaten Sonne Wasser Dünger", it, 5) }
 
         assertEquals(
-            listOf(listOf(StepChunk(0, 0), StepChunk(0, 1)), listOf(StepChunk(1, 1))),
+            listOf(listOf(StepChunk(0, 0), StepChunk(0, 1), StepChunk(1, 1)), listOf(StepChunk(1, 1))),
             ranked
         )
     }
