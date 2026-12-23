@@ -14,6 +14,7 @@ import app.notekea.core.preferences.data.SettingsWebUpdateLog
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.preferences.domain.WebUpdateLog
+import app.notekea.core.presentation.platform.LinkOpeningViewModel
 import app.notekea.core.presentation.platform.UiZoomViewModel
 import app.notekea.core.presentation.platform.WindowBoundsViewModel
 import app.notekea.core.suggestions.data.SettingsSuggestionPreferencesStore
@@ -51,4 +52,5 @@ val coreModule = module {
 
     viewModelOf(::WindowBoundsViewModel)
     viewModelOf(::UiZoomViewModel)
+    viewModelOf(::LinkOpeningViewModel)
 }

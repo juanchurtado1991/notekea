@@ -76,6 +76,13 @@ class UiArchitectureTest : ArchitectureTestBase() {
     }
 
     @Test
+    fun `an address is opened with the app's opener, never with Compose's, which fails the window on a bad one`() {
+        productionScope
+            .files
+            .assertFalse(additionalMessage = "Use LocalLinkOpening") { it.text.contains("LocalUriHandler.current") }
+    }
+
+    @Test
     fun `reusable material components are only used inside the design system`() {
         productionScope
             .files

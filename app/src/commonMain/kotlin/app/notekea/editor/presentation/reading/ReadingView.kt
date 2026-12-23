@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import app.notekea.core.domain.markdown.MarkdownPatterns
@@ -24,6 +23,7 @@ import app.notekea.core.presentation.designsystem.components.markdown.NotekeaMar
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.LocalLinkOpening
 import app.notekea.editor.domain.PieceContent
 import app.notekea.editor.domain.PieceText
 import app.notekea.editor.presentation.attachments.AttachmentBlock
@@ -63,7 +63,7 @@ fun ReadingView(
 
     if (segments.isEmpty()) return
 
-    val systemUriHandler = LocalUriHandler.current
+    val openOutside = LocalLinkOpening.current
     val density = LocalDensity.current
 
     val imagePainter = remember(attachments, density) {
@@ -79,7 +79,7 @@ fun ReadingView(
 
     val onLinkClick = { uri: String ->
         when (val link = readLinks.classify(uri)) {
-            is ReadLink.External -> systemUriHandler.openUri(link.uri)
+            is ReadLink.External -> openOutside(link.uri)
             null -> Unit
             else -> openLink(link, attachments, onIntent)
         }
