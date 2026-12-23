@@ -16,6 +16,15 @@ internal class ActionJournal {
     /** The text each note the plan made had when made: Undo trashes it only while it still has that text. */
     val madeTexts = mutableMapOf<RelativePath, String>()
 
+    /** [from] went to [to]: what the plan made or changed there before is told at its new place. */
+    fun recordMove(from: RelativePath, to: RelativePath) {
+        moved += from to to
+
+        listOf(created, changed).forEach { paths ->
+            paths.indices.forEach { paths[it] = paths[it].rebased(from, to) }
+        }
+    }
+
     fun plan(id: Long): DonePlan = DonePlan(
         id,
         created.toList(),
