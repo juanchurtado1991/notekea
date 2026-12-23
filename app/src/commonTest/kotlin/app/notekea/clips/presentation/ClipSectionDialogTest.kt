@@ -12,7 +12,10 @@ import app.notekea.clips.domain.WebClipWriter
 import app.notekea.clips.domain.WebSourceNotes
 import app.notekea.clips.domain.articleOf
 import app.notekea.clips.domain.findSectionWith
+import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
+import app.notekea.core.domain.InlineDispatcher
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -27,16 +30,16 @@ import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.preferences.domain.FakeWebUpdateLog
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.web.domain.PageProblem
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Duration
-import kotlin.time.Instant
 
 /**
  * "Clip a web page" on a docs page asks whether to clip the page alone or its linked pages too, and writes the notes.
@@ -82,6 +85,12 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     private val scanner = FakeNoteScanner()
     private val updateLog = FakeWebUpdateLog()
 
+    private val default = InlineDispatcher()
+
+    private val dispatchers = object : AppDispatchers by FakeAppDispatchers(testDispatcher) {
+        override val default = this@ClipSectionDialogTest.default
+    }
+
     private fun viewModel() = ClipViewModel(
         VAULT,
         clip,
@@ -117,7 +126,8 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             FakeClock(Instant.parse("2026-11-11T09:00:00Z")),
             FakeLocalCalendar(),
             Duration.INFINITE
-        )
+        ),
+        dispatchers
     )
 
     private fun kotlinx.coroutines.test.TestScope.asked(
@@ -366,6 +376,24 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     }
 
     // The address was read again at each step: edited meanwhile, the clip was of another page.
+    @Test
+    fun `pages are read on the default dispatcher, never the window's`() = runTest(testDispatcher) {
+        val isOff = mutableListOf<Boolean>()
+        onFetch = { isOff += default.isRunning }
+        val note = RelativePath("Web sources/Axiom.md")
+        store.texts[note] = CLIPPED
+        scanner.addNote(NoteFile(note, null, null))
+
+        val viewModel = asked()
+        viewModel.onIntent(ClipIntent.OnClipDeep(2))
+        advanceUntilIdle()
+        val clipped = isOff.size
+        viewModel.onIntent(ClipIntent.OnUpdate(note))
+        advanceUntilIdle()
+
+        assertEquals(listOf(true, true, true), listOf(clipped > 0, isOff.size > clipped, isOff.all { it }))
+    }
+
     @Test
     fun `the address edited while its page is fetched does not change what is clipped`() = runTest(testDispatcher) {
         val fetched = CompletableDeferred<Unit>()
