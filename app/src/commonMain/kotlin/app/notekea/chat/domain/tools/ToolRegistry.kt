@@ -62,6 +62,7 @@ class ToolRegistry(val tools: List<ChatTool>) {
 
         val properties = tool.arguments.map {
             val type = when {
+                it.options.isNotEmpty() -> it.options.joinToString(",", "{\"enum\":[", "]}") { name -> "\"$name\"" }
                 it.isList -> LIST
                 it.isValue -> VALUE
                 it.isReason -> REASON
