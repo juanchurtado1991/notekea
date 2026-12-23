@@ -123,6 +123,8 @@ class ProposalCheck(
             )
 
             val failure = written.errorOrNull()
+                ?: written.valueOrNull()?.let { RewrittenLines.problemOf(it, composed) }
+
             val isLeftOut = isOfSeveral && failure == ActionProblem.NoCards
 
             // A question to the person (which pages to clip) or the model failing ends the turn, whatever was written.
@@ -130,7 +132,7 @@ class ProposalCheck(
             if (isTurnEnd) return AgentStep.Stopped(failure)
 
             when {
-                written is Outcome.Success -> composed += written.value
+                written is Outcome.Success && failure == null -> composed += written.value
                 failure != null && !isLeftOut -> failures += failure
             }
         }
