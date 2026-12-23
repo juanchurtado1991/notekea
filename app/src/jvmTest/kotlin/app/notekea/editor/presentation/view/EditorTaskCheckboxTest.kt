@@ -189,7 +189,7 @@ class EditorTaskCheckboxTest {
         private const val NOTE = "Projects/Shopping.md"
         private const val WINDOW_HEIGHT = 520
         private const val WINDOW_WIDTH = 900
-        private val FLOUR_CHECKBOX = Offset(61f, 317f)
-        private val FLOUR_TEXT = Offset(160f, 317f)
+        private val FLOUR_CHECKBOX = Offset(61f, 353f)
+        private val FLOUR_TEXT = Offset(160f, 353f)
     }
 }

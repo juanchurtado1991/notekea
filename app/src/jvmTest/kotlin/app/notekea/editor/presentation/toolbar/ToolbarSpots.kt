@@ -37,6 +37,6 @@ internal object ToolbarSpots {
     /** Bold where the toolbar is when the note is not scrolled. */
     val BOLD_SPOT = Offset(625f, 78f)
     val TOOLBAR_GAP = ToolbarSpot.At(Offset(400f, 78f))
-    val THIRD_STEP = Offset(137f, 394f)
-    val TEXT = Offset(300f, 318f)
+    val THIRD_STEP = Offset(137f, 430f)
+    val TEXT = Offset(300f, 354f)
 }
