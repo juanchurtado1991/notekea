@@ -1,5 +1,8 @@
 package app.notekea.chat.domain.tools
 
+import app.notekea.chat.domain.actions.ActionField
+import app.notekea.chat.domain.actions.VaultNames
+
 /** The tools one turn is given; their prompt text and call grammar are generated from the tools themselves. */
 class ToolRegistry(val tools: List<ChatTool>) {
     private val byName = tools.associateBy { it.name }
@@ -44,10 +47,18 @@ class ToolRegistry(val tools: List<ChatTool>) {
     /** The one tool named [name], when these have it: a call that may only be that one. */
     fun only(name: String): ToolRegistry? = byName[name]?.let { ToolRegistry(listOf(it)) }
 
-    /** The tools as the prompt lists them: a line each, its name, its arguments and what it does. */
+    /**
+     * The tools as the prompt lists them: a line each, its name, its arguments and what it does, then how the open note
+     * is named when some take one.
+     */
     fun described(): String = tools.joinToString("\n") { tool ->
         val arguments = tool.arguments.joinToString { it.name }
         "- ${tool.name}${if (arguments.isEmpty()) "" else " ($arguments)"}: ${tool.description}"
+    } + openNoteDescribed()
+
+    private fun openNoteDescribed(): String {
+        val takesNotes = tools.any { tool -> tool.arguments.any { it.name in NOTE_ARGUMENTS } }
+        return if (takesNotes) "\n\nThe open note is named \"${VaultNames.OPEN_NOTE}\" in a call." else ""
     }
 
     /** The JSON schema of one call: any of the tools, named in [NAMED], with its own arguments and no other. */
@@ -87,6 +98,7 @@ class ToolRegistry(val tools: List<ChatTool>) {
     companion object {
         /** The field of a call that names its tool, written first. */
         const val NAMED = "tool"
+        private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
         private const val VALUE = "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}"
