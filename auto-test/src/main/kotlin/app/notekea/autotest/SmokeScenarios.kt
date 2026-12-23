@@ -45,6 +45,8 @@ class SmokeScenarios(
 
         copy("notes/embeds", "$PLAYGROUND/$EDITOR/Embeds")
 
+        copy("notes/links-out", "$PLAYGROUND/$EDITOR/Links out")
+
         copy("daily", "Daily Vault")
 
         copy("templates", "Templates Vault")

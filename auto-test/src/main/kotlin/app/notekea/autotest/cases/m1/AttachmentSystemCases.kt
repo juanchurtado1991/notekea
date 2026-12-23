@@ -14,6 +14,8 @@ private const val IMAGES_FILE = "$PLAYGROUND/Editor/Images and files.md"
 private const val IMAGES_SHOWN = "A picture at its own size"
 private const val MENU_PDF = "Weekly menu.pdf"
 
+private const val SCRIPT = "Kitchen timer.sh"
+
 // The PDF's tab says it, the note never does.
 private const val OPEN_WITH_APP = "Open in the system’s app"
 
@@ -22,6 +24,7 @@ internal fun SuiteBuilder.attachmentSystemCases() {
     pdfOpens()
     locateMissing()
     attachFromMenu()
+    unknownFileShows()
 }
 
 // The developer's smoke of 2026-11-13: a PDF opens in a tab of Notekea, as a double click in Files opens it.
@@ -76,6 +79,32 @@ private fun SuiteBuilder.attachFromMenu() {
         click("Image or file")
         expectFile(IMAGES_FILE, containing = "![[Shopping list.pdf]]")
         expectFile("$PLAYGROUND/attachments/Shopping list.pdf")
+    }
+}
+
+private fun SuiteBuilder.unknownFileShows() {
+    automated(
+        "1.8-15",
+        "A file of a type Notekea does not know shows in its folder, from its card and from a sentence, and never opens"
+    ) {
+        openPlaygroundNote(LINKS_OUT, LINKS_OUT_SHOWN)
+        cursorToNoteStart()
+
+        expectText("Shows in its folder")
+        click(SCRIPT)
+        expectShown(times = 1)
+        clickWords("My invoice")
+        expectShown(times = 2)
+
+        if (notekea().fileOpener.opened.isNotEmpty()) {
+            throw CaseFailure("expected $SCRIPT only shown in its folder, it was opened")
+        }
+    }
+}
+
+private fun CaseScope.expectShown(times: Int) {
+    waitFor("expected $SCRIPT shown in its folder $times times, it was not") {
+        notekea().fileRevealer.revealed.count { it.name == SCRIPT } == times
     }
 }
 
