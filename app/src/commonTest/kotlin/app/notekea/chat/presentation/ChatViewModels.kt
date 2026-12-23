@@ -47,6 +47,8 @@ import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.shell.data.chat.SuggestionsForChat
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import kotlinx.coroutines.Dispatchers
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Clock
 
 /** Reads no document, for the tests that drop none. */
@@ -58,7 +60,10 @@ internal object NoDocuments : DocumentReader {
     ): Outcome<DocumentText, DocumentError> = Outcome.Failure(DocumentError.NoText)
 }
 
-/** A [ChatViewModel] of the real use cases over fakes; a whole-vault request goes to the real loop over [toolsets]. */
+/**
+ * A [ChatViewModel] of the real use cases over fakes; a whole-vault request goes to the real loop over [toolsets], in
+ * [work].
+ */
 internal fun chatViewModel(
     engine: FakeLlmEngine,
     store: FakeNoteContentStore = FakeNoteContentStore(),
@@ -73,7 +78,8 @@ internal fun chatViewModel(
     sourceSites: SourceSites = FakeSourceSites(sites = emptyList()),
     toolsets: Toolsets? = null,
     preferences: AppPreferencesStore = FakeAppPreferencesStore(),
-    documentReader: DocumentReader = NoDocuments
+    documentReader: DocumentReader = NoDocuments,
+    work: CoroutineContext = EmptyCoroutineContext
 ): ChatViewModel {
     val cache = NoteTextCache(store)
 
@@ -127,7 +133,7 @@ internal fun chatViewModel(
         clipboard,
         engine,
         AnswerFromPagesUseCase(engine),
-        loopTurn(engine, cache, tools, clipper = clipper),
+        loopTurn(engine, cache, tools, clipper = clipper, workContext = work),
         TurnRouter(engine, GhostModelJson()),
         preferences,
         FakeReplyLines(),

@@ -27,6 +27,7 @@ import app.notekea.chat.domain.writing.TextNotesReader
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.presentation.ResourceReplyLines
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.core.domain.AppDispatchers
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -74,7 +75,8 @@ val chatModule = module {
             // Which notes the task means, said before the turn (`docs/agent-frame.md`).
             frames = get(),
             // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
-            helpGuide = get()
+            helpGuide = get(),
+            workContext = get<AppDispatchers>().default
         )
     }
 
