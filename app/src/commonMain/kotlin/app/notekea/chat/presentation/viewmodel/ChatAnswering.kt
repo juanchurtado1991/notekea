@@ -111,7 +111,7 @@ internal class ChatAnswering(
     private suspend fun savedOf(message: String, earlier: ChatEntry?): TurnTask? {
         val kept = earlier?.takeIf { SavedAnswer.isKeepable(it) } ?: return null
         val isAsked = router.isSaveAsked(message, kept.answer)
-        return SavedAnswer.requestOf(request = message, entry = kept).takeIf { isAsked }
+        return SavedAnswer.requestOf(message, kept, host.notes.map { it.file.path }).takeIf { isAsked }
     }
 
     // Entry [id]'s card marked [to], only if it is [from] as it stands now (a Do it may have run meanwhile).

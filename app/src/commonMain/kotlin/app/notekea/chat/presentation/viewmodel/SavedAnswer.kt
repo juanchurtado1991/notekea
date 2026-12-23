@@ -3,6 +3,8 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.LinkResolver
 
 /**
  * An answer kept as a note, word for word: its text, and the notes its citations name as links, so "[1]" still leads
@@ -26,12 +28,17 @@ internal object SavedAnswer {
             !entry.isAnswering
     }
 
-    /** [request] with [entry]'s answer to keep under it, as the text a new note is made of. */
-    fun requestOf(request: String, entry: ChatEntry): TurnTask {
+    /**
+     * [request] with [entry]'s answer to keep under it, as the text a new note is made of, its sources linked as the
+     * [vault]'s files are.
+     */
+    fun requestOf(request: String, entry: ChatEntry, vault: Collection<RelativePath>): TurnTask {
+        val links = LinkResolver.of(vault + entry.sources.map { it.note })
+
         val sources = entry
             .sources
             .distinctBy { it.number }
-            .joinToString("\n") { "[${it.number}] [[${it.note.nameWithoutExtension}]]" }
+            .joinToString("\n") { "[${it.number}] [[${links.wikiTarget(it.note)}]]" }
 
         val cited = if (sources.isEmpty()) "" else "\n\n$sources"
         return TurnTask(request, kept = "${entry.answer.trim()}$cited")
