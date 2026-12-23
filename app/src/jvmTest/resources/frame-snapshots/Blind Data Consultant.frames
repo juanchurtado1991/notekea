@@ -107,6 +107,7 @@ found	People/Hannah Ostrowski.md
 found	Clients/Nordlicht Media.md
 found	Clients/Pipeline.md
 found	Home.md
+day	--12
 reply	5319c70d8d295057a85c3410	{\n  "count": "one",\n  "words": "contact at Nordlicht",\n  "which": "from December",\n  "thing": "item"\n}
 reply	c94e6c05083bf6b4c3cabdad	{\n  "pick": "N2"\n}
 decision	ONE by PICK: People/Hannah Ostrowski.md
@@ -119,6 +120,7 @@ found	Finance/Tax prepayments.md
 found	Finance/Budget.md
 found	Talks/Budget.md
 found	Clients/Müller Logistik.md
+day	--10
 reply	05314cea6a98d3b449f0af6c	{\n  "count": "every",\n  "words": "business expenses in october",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -166,6 +168,8 @@ found	Timesheets/2026-W45.md
 found	Finance/Rates.md
 found	Clients/Nordlicht Media.md
 found	Talks/Budget.md
+day	week
+day	4530-10-01
 reply	8bc166b69123b71d816bac42	{\n  "pick": "N2"\n}
 reply	e29904ded8b906a82718fadc	{\n  "count": "one",\n  "words": "Nordlicht",\n  "which": "week 45",\n  "thing": "item"\n}
 decision	ONE by PICK: Timesheets/2026-W45.md
@@ -177,9 +181,8 @@ found	Timesheets/2026-W43.md
 found	Clients/Müller Logistik contract.md
 found	Timesheets/2026-W44.md
 found	Timesheets/2026-W45.md
-reply	1fb2a793b6c2b02f643d1037	{\n  "pick": "not said"\n}
-reply	707aa7a9fd34e78be622c91c	{\n  "count": "one",\n  "words": "ML-2026-08",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+reply	707aa7a9fd34e78be622c91c	{\n  "count": "one",\n  "words": "ML-2026-08",\n  "which": "Logistik",\n  "thing": "item"\n}
+decision	ONE by WORDS: Clients/Müller Logistik contract.md ; Clients/Müller Logistik.md
 end
 task	what's Hannah's phone number?
 change	false
@@ -231,6 +234,7 @@ found	Finance/Expenses.md
 found	Clients/Müller Kliniken.md
 found	Learning/Bayesian Workflows.md
 found	Learning/Learning plan.md
+day	--11
 reply	b627eb8a5bcdf987c7b8661e	{\n  "count": "one",\n  "words": "my learning plan",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Learning/Learning plan.md
 end
@@ -253,6 +257,7 @@ found	Clients/Müller Kliniken contract.md
 found	Journal/2026-11-05.md
 found	Clients/Müller Logistik contract.md
 found	Journal/2026-10-28.md
+day	-1d
 reply	a02b9e055b93b1b9fa3afd57	{\n  "pick": "N7"\n}
 reply	d457e36b5777ba87da0e864d	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -322,6 +327,7 @@ found	Clients/Nordlicht Media.md
 found	Timesheets/2026-W44.md
 found	Timesheets/2026-W43.md
 found	Clients/Meetings.md
+day	today
 reply	225cd0adc85c6197c11333fc	{\n  "pick": "N2"\n}
 reply	9cffa2826127723eec198b82	{\n  "count": "one",\n  "words": "Nordlicht",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Timesheets/2026-W45.md
@@ -356,6 +362,7 @@ found	Clients/Müller Logistik.md
 found	Clients/Pipeline.md
 found	Clients/Müller Logistik contract.md
 found	Journal/2026-10-28.md
+day	+1week
 reply	1c3111c982de0db86041c3d9	{\n  "count": "one",\n  "words": "call Jonas",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: People/Jonas Albrecht.md ; People/Jonas Weber.md
 end
@@ -418,6 +425,7 @@ found	Timesheets/2026-W45.md
 found	Timesheets/2026-W43.md
 found	Timesheets/2026-W46.md
 found	Clients/Müller Kliniken.md
+day	week
 reply	10e713c6d7e009b07fa236fe	{\n  "pick": "N8"\n}
 reply	95d730d8e699e3c95cdb1354	{\n  "count": "one",\n  "words": "this week's timesheet",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Timesheets/2026-W46.md
@@ -440,9 +448,9 @@ found	Clients/Meetings.md
 found	Clients/Müller Kliniken.md
 found	People/Jonas Albrecht.md
 found	Clients/Müller Kliniken contract.md
-reply	10f93e2a49c465dcfec7c512	{\n  "count": "one",\n  "words": "a task",\n  "which": "",\n  "thing": "new"\n}
-reply	c7b0bac307a53a22a73f3469	{\n  "pick": "N1"\n}
-decision	ONE by PICK: People/Jonas Albrecht.md
+day	2026-11-20
+reply	10f93e2a49c465dcfec7c512	{\n  "count": "one",\n  "words": "a task",\n  "which": "to send Jonas Albrecht the updated DPIA by 2026-11-20",\n  "thing": "new"\n}
+decision	ONE by NAMES: People/Jonas Albrecht.md
 end
 task	move the Nordlicht call to 2026-11-20, same time
 change	true
@@ -452,6 +460,7 @@ found	Clients/Meetings.md
 found	Journal/2026-11-02.md
 found	Clients/Nordlicht Media.md
 found	Timesheets/2026-W43.md
+day	2026-11-20
 reply	0856a49415d197e970a95781	{\n  "pick": "N3"\n}
 reply	ecd0b80e89311497f10eacdf	{\n  "count": "one",\n  "words": "the Nordlicht call",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-02.md

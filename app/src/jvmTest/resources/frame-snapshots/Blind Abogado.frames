@@ -49,6 +49,7 @@ found	Gastos/Octubre.md
 found	Honorarios/Octubre.md
 found	Gastos/Noviembre.md
 found	Home.md
+day	--10
 reply	9ddcf925736492ac63ace98a	{\n  "count": "one",\n  "words": "el despacho",\n  "which": "en octubre",\n  "thing": "item"\n}
 decision	ONE by WORDS: Gastos/Octubre.md ; Honorarios/Octubre.md
 end
@@ -155,6 +156,8 @@ today	2026-11-11
 found	Gastos/Noviembre.md
 found	Gastos/Octubre.md
 found	Home.md
+day	10-20
+day	11-20
 reply	841c38dd1ab616f701b1d31f	{\n  "count": "several",\n  "words": "octubre y noviembre",\n  "which": "",\n  "thing": "item"\n}
 reply	aba20c4624bfc36e47b530f3	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Gastos/Noviembre.md ; Gastos/Octubre.md
@@ -176,6 +179,8 @@ found	Clientes/Lucía Fernández.md
 found	Clientes/Mario Fernández.md
 found	Contactos/Juzgados.md
 found	Reuniones/2026-11-04 Reunión Lic. Villarreal.md
+day	11-23
+day	11-27
 reply	4570ee2e9ec2628ecdb7d4e9	{\n  "count": "every",\n  "words": "la semana del 23 al 27 de noviembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -219,6 +224,7 @@ found	Clientes/Lucía Fernández.md
 found	Bitácora/2026-11-09.md
 found	Honorarios/Cobranza.md
 found	Bitácora/2026-11-10.md
+day	2011-11-20
 reply	9244acb1d2d543a44806ede8	{\n  "count": "one",\n  "words": "Lucía Fernández",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Clientes/Lucía Fernández.md
 end
@@ -300,6 +306,7 @@ today	2026-11-11
 found	Clientes/Lucía Fernández.md
 found	Clientes/Escritos presentados.md
 found	Bitácora/2026-11-10.md
+day	2026-12-16
 reply	5b0ffdd2cda986b1b6b17621	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	e56c70480e1500ebb602d0f0	{\n  "pick": "N1"\n}
 reply	fb9edfe0d75ad5848438b88d	{\n  "count": "one",\n  "words": "la audiencia de alimentos de Lucía",\n  "which": "",\n  "thing": "item"\n}
@@ -330,6 +337,7 @@ today	2026-11-11
 found	Reuniones/2026-11-06 Reunión Constructora Arista.md
 found	Clientes/Constructora Arista.md
 found	Bitácora/2026-11-03.md
+day	-1d
 reply	1614a7f4d5a970d3d59f1008	{\n  "count": "one",\n  "words": "mi bitácora de ayer",\n  "which": "",\n  "thing": "new"\n}
 reply	3d142135572f65832b4f1c8a	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Bitácora/2026-11-09.md
@@ -362,6 +370,7 @@ found	Clientes/Mario Fernández.md
 found	Bitácora/2026-11-05.md
 found	Bitácora/2026-11-03.md
 found	Clientes/Escritos presentados.md
+day	26-11
 reply	1110a5c0c96dff047164d4c2	{\n  "count": "one",\n  "words": "la audiencia de Mario",\n  "which": "",\n  "thing": "item"\n}
 reply	9764ce3a404108da5c53bcb4	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Clientes/Mario Fernández.md
@@ -374,7 +383,8 @@ found	Contactos/Lic. Jorge Treviño.md
 found	Contactos/Lic. Jorge Villarreal.md
 found	Bitácora/2026-11-10.md
 found	Reuniones/2026-11-04 Reunión Lic. Villarreal.md
-reply	07c4c37c1d18aa4bf2764773	{\n  "count": "one",\n  "words": "Jorge",\n  "which": "lo del convenio",\n  "thing": "new"\n}
+day	mon
+reply	07c4c37c1d18aa4bf2764773	{\n  "count": "one",\n  "words": "Jorge",\n  "which": "por lo del convenio",\n  "thing": "new"\n}
 decision	ONE by WORDS: Contactos/Lic. Jorge Treviño.md ; Contactos/Lic. Jorge Villarreal.md
 end
 task	marca como cobrado el pagaré de Arista
@@ -406,8 +416,8 @@ found	Honorarios/Octubre.md
 found	Clientes/Escritos presentados.md
 found	Honorarios/Facturas 2026.md
 reply	698c3f360cfb2fe977f0bcbc	{\n  "count": "one",\n  "words": "la nota de octubre",\n  "which": "",\n  "thing": "note"\n}
-reply	e25dcc1ff21aa6e0d29f48d0	{\n  "pick": "N5"\n}
-decision	ONE by PICK: Honorarios/Facturas 2026.md
+reply	e25dcc1ff21aa6e0d29f48d0	{\n  "pick": "N2"\n}
+decision	ONE by WORDS: Gastos/Octubre.md ; Honorarios/Octubre.md
 end
 task	anota en el escrito de Lucía que ya salió el acuerdo
 change	true
@@ -427,6 +437,7 @@ found	Honorarios/Octubre.md
 found	Honorarios/Facturas 2026.md
 found	Gastos/Octubre.md
 found	Home.md
+day	--10
 reply	0c1418d82a62a01cd41d93d0	{\n  "count": "one",\n  "words": "honorarios en octubre",\n  "which": "ya con el reembolso",\n  "thing": "item"\n}
 reply	55c5b6c182ce1f03bf163e8c	{\n  "pick": "N4"\n}
 decision	ONE by NAMES: Honorarios/Octubre.md
@@ -438,6 +449,7 @@ found	Clientes/Mario Fernández.md
 found	Clientes/Escritos presentados.md
 found	Bitácora/2026-11-05.md
 found	Reuniones/2026-10-15 Sesión Colegio de Abogados.md
+day	2026-11-26
 reply	84d019c053806116418b3af6	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no"\n}
 reply	bb438292c83cce25485d3f5c	{\n  "count": "one",\n  "words": "la audiencia preliminar de Mario Fernández",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Clientes/Mario Fernández.md { | 2026-11-19 | 10:00 | Audiencia preliminar | Sala 3 | }

@@ -34,6 +34,7 @@ change	false
 today	2026-11-11
 found	Money/Budget.md
 found	Meetings/2026-10-05 Money Meeting.md
+day	--03
 reply	bf15b04ffcba597e3c9ee093	{\n  "count": "one",\n  "words": "the household budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Money/Budget.md
 end
@@ -100,6 +101,7 @@ found	Taxes/Tax Documents 2026.md
 found	Taxes/Donations 2026.md
 found	Money/Budget.md
 found	Taxes/RRSP and TFSA.md
+day	year
 reply	52edcd2875e12802247e4194	{\n  "count": "every",\n  "words": "receipted donations",\n  "which": "so far this year",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -141,6 +143,7 @@ today	2026-11-11
 found	Insurance/Home Insurance Policy.md
 found	Home.md
 found	Insurance/Car Insurance.md
+day	--12
 reply	4ad27d687432d0171ba1dcaf	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
@@ -193,6 +196,7 @@ today	2026-11-11
 found	Money/Budget.md
 found	Meetings/2026-09-06 Money Meeting.md
 found	Money/Bills and Subscriptions.md
+day	--03
 reply	00744c0ddd631322bf85b65c	{\n  "count": "one",\n  "words": "biscuit's vet bill",\n  "which": "",\n  "thing": "item"\n}
 reply	45d298ee5866c4985dd233e0	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -242,6 +246,7 @@ today	2026-11-11
 found	Insurance/Home Insurance Policy.md
 found	Money/Mortgage.md
 found	Insurance/Car Insurance.md
+day	2027-04
 reply	77b56b26929d619b9cb76124	{\n  "count": "every",\n  "words": "insurance and loan notes that renew before april 2027",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -252,6 +257,7 @@ found	Meetings/2026-09-06 Money Meeting.md
 found	Money/Garage Sale Log.md
 found	Money/Savings Goals.md
 found	House/Appliances.md
+day	2027-05
 reply	320fb4e7bca8baf153d32974	{\n  "count": "one",\n  "words": "the garage sale log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Money/Garage Sale Log.md
 end
@@ -274,6 +280,7 @@ found	Taxes/Tax Return 2025.md
 found	Taxes/Donations 2026.md
 found	People/Priya Nandakumar.md
 found	Home.md
+day	2025-01-01
 reply	f17b73980ef9e0e8f9eca165	{\n  "count": "one",\n  "words": "the 2025 tax return",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Taxes/Tax Return 2025.md
 end
@@ -294,6 +301,7 @@ found	Taxes/Tax Documents 2026.md
 found	Home.md
 found	Money/Property Tax.md
 found	People/Priya Nandakumar.md
+day	--02
 reply	033141905de3c4b339b2ecdc	{\n  "count": "one",\n  "words": "the tax documents checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Taxes/Tax Documents 2026.md
 end
@@ -371,6 +379,7 @@ found	Meetings/2026-11-02 Money Meeting.md
 found	People/Priya Nandakumar.md
 found	Meetings/2026-10-05 Money Meeting.md
 found	Home.md
+day	mon
 reply	7e248846f912e0ad4c54d3f6	{\n  "count": "one",\n  "words": "call priya",\n  "which": "",\n  "thing": "new"\n}
 reply	e3593556e8b0885b73ee373e	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -411,6 +420,7 @@ today	2026-11-11
 found	Renovation/Appliance Orders.md
 found	House/Appliances.md
 found	Renovation/Kitchen Renovation.md
+day	+1week
 reply	1a0d1d3756ac6d2bf50d05ab	{\n  "count": "one",\n  "words": "the appliance deliveries",\n  "which": "",\n  "thing": "item"\n}
 reply	e9f9182efe050943d0a55481	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 decision	ONE by ENTRY: House/Appliances.md { | Washer | 2024-12-31 | 2026-12-31 | front-load | | | Dryer | 2025-08-31 | 2027-08-31 | | | | Microwave | 2026-10-01 | 2027-10-01 | bought after the garage sale | | | Furnace parts | 2026-08-19 | 2028-08-19 | from the repair | }
@@ -473,6 +483,7 @@ found	Money/Budget.md
 found	Meetings/2026-11-02 Money Meeting.md
 found	Home.md
 found	Renovation/Kitchen Renovation.md
+day	12-01
 reply	20f9d74a0d15326a5d16a8ea	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	67d5da9c1a46136d9e3eac2f	{\n  "count": "several",\n  "words": "both budget notes",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Money/Budget.md ; Renovation/Budget.md

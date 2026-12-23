@@ -329,6 +329,7 @@ today	2026-11-11
 found	Business/Bookings 2026.md
 found	Home.md
 found	Clients/Jordan Ellis.md
+day	--03
 reply	48abbb8a795b9f9fb4cd6aac	{\n  "count": "every",\n  "words": "client whose booking in Bookings 2026 is still to come this month and not cancelled",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
@@ -392,7 +393,8 @@ found	Gear/Repairs.md
 found	Journal/2026-11-10.md
 found	Business/Client Contract.md
 found	Shoots/Shoot Schedule.md
-reply	8fb0d60f41379c9109a96238	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+day	+1fri
+reply	8fb0d60f41379c9109a96238	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
 reply	990cb00a3d6362c88e695de0	{\n  "count": "one",\n  "words": "the repair ETA",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Gear/Repairs.md { - Sent 2026-10-26 · quote $340 · status: in shop · ETA 2026-11-18 | - Dropped off 2026-11-03 · quote $85 · status: in shop · ETA 2026-11-12 | - Dropped off 2026-11-09 · quote $120 · status: in shop · ETA 2026-11-16 }
 end
@@ -414,6 +416,7 @@ found	Galleries/Delivery Deadlines.md
 found	Galleries/Hollis Gallery.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Home.md
+day	-1week
 reply	1de2a396a9e66189b815f727	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	902dc749096e34ebf8f06e9c	{\n  "pick": "N2"\n}
 reply	d13443514e9bf26edb1ff7a7	{\n  "count": "one",\n  "words": "the gallery deadline",\n  "which": "",\n  "thing": "item"\n}
@@ -481,7 +484,7 @@ found	Shoots/Ellis Wedding Timeline.md
 found	Galleries/Hollis Gallery.md
 found	Business/Client Contract.md
 reply	cb42f942df54931ae23c6198	{\n  "count": "one",\n  "words": "the sandoval gallery",\n  "which": "",\n  "thing": "item"\n}
-reply	e20326e068aeba544de30667	{"pick": "N4"}
+reply	e20326e068aeba544de30667	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Galleries/Delivery Deadlines.md
 end
 task	add 'send the timeline questionnaire' to both jordans' notes

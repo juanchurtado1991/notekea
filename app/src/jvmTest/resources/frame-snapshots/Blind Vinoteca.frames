@@ -62,7 +62,7 @@ found	Proveedores/Bodega Cerro Azul.md
 found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Facturas de proveedores.md
 reply	07c1b98694253c0c1cd6301e	{\n  "count": "one",\n  "words": "Cerro Azul",\n  "which": "",\n  "thing": "item"\n}
-reply	2f070a200daaa0030a30ace6	{\n  "pick": "not said"\n}
+reply	2f070a200daaa0030a30ace6	{"pick": "not said"}
 decision	ONE by PICK: 
 end
 task	¿en qué mes de este año vendí más vino?
@@ -144,6 +144,7 @@ found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Bodega Cerro Azul.md
 found	Proveedores/Bodega Cerro Alto.md
 found	Club/Socios del club.md
+day	--01
 reply	bc6ec0cb5e72cfbd8a677eef	{\n  "count": "one",\n  "words": "mi contacto en Cerro Azul",\n  "which": "desde enero",\n  "thing": "item"\n}
 decision	ONE by WORDS: Proveedores/Bodega Cerro Azul.md
 end
@@ -155,9 +156,10 @@ found	Diario/Bitácora de octubre 2026.md
 found	Ventas/Promociones de diciembre.md
 found	Club/Cajas de noviembre.md
 found	Home.md
-reply	7c506f84829c0d32e97581f0	{\n  "count": "several",\n  "words": "cajas regalo corporativas",\n  "which": "para fin de año",\n  "thing": "item"\n}
-reply	f6ff682a0de41bf91d413c25	{\n  "picks": [\n    "N2"\n  ]\n}
-decision	SEVERAL by NONE: Ventas/Ventas corporativas.md
+day	--12
+reply	6c3d36719845388b094eb56e	{\n  "pick": "N2"\n}
+reply	7c506f84829c0d32e97581f0	{\n  "count": "one",\n  "words": "cajas regalo corporativas",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Ventas/Ventas corporativas.md
 end
 task	¿cuánta gente vino en total a las tres degustaciones que hice este año?
 change	false
@@ -189,6 +191,9 @@ found	Club/Socios del club.md
 found	Degustaciones/Degustación de reservas 2026-10-17.md
 found	Ventas/Ventas 2026.md
 found	Stock/Inventario de tintos.md
+day	--07
+day	--08
+day	--09
 reply	58b05c6d35092ade5a99536a	{"picks": ["N3"]}
 reply	6c77f2a6349fe9d3a2be5dba	{\n  "count": "several",\n  "words": "julio, agosto y septiembre",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Ventas/Ventas 2026.md
@@ -222,6 +227,7 @@ found	Ventas/Ventas corporativas.md
 found	Stock/Bajas y roturas.md
 found	Club/Cajas de noviembre.md
 found	Ventas/Ventas 2026.md
+day	--11
 reply	02540d940e2ffafb070f32f7	{\n  "count": "every",\n  "words": "botellas en noviembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -315,6 +321,7 @@ today	2026-11-11
 found	Proveedores/Pedidos pendientes.md
 found	Ventas/Ventas corporativas.md
 found	Club/Cajas de noviembre.md
+day	2026-11-24
 reply	aa07986730935f0056bba85e	{\n  "count": "one",\n  "words": "el pedido 312",\n  "which": "",\n  "thing": "item"\n}
 reply	e2c8bf7a5aa2ea62055b4997	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
 decision	ONE by ENTRY: Proveedores/Pedidos pendientes.md { - Entrega estimada: 2026-11-18 | - Entrega estimada: 2026-11-20 | - Entrega estimada: 2026-11-25 }
@@ -377,6 +384,7 @@ found	Diario/Bitácora de octubre 2026.md
 found	Admin/Presupuesto 2027.md
 found	Club/Martín Gálvez.md
 found	Ventas/Promociones de diciembre.md
+day	12-01
 reply	58ccebaa8fa2437c1624fa79	{\n  "pick": "N2"\n}
 reply	fdf256e9631d83250745efaf	{\n  "count": "one",\n  "words": "la nota de Martín",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Club/Martín Ferreyra.md ; Club/Martín Gálvez.md
@@ -398,6 +406,7 @@ today	2026-11-11
 found	Proveedores/Pedidos pendientes.md
 found	Ventas/Ventas corporativas.md
 found	Diario/Bitácora de octubre 2026.md
+day	11-30
 reply	0f7c831d7be732d60873f3b6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no",\n  "E10": "yes",\n  "E11": "no",\n  "E12": "no"\n}
 reply	540cae12038dd2eea5dd1ddd	{\n  "count": "one",\n  "words": "el pedido pendiente",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Proveedores/Pedidos pendientes.md { - Entrega estimada: 2026-11-18 | - Entrega estimada: 2026-11-20 | - Entrega estimada: 2026-11-25 }
@@ -421,6 +430,7 @@ found	Club/Lucía Bustos.md
 found	Diario/Bitácora de octubre 2026.md
 found	Proveedores/Bodega Cerro Alto.md
 found	Admin/Pendientes del local.md
+day	mon
 reply	aad23cedfcd71641dd224e5e	{\n  "count": "one",\n  "words": "Lucía",\n  "which": "",\n  "thing": "new"\n}
 reply	d808d510825477481ca96909	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -468,6 +478,7 @@ found	Diario/Bitácora de octubre 2026.md
 found	Club/Martín Ferreyra.md
 found	Club/Cajas de noviembre.md
 found	Club/Socios del club.md
+day	--01
 reply	95834d9a58c4b29546d8ade4	{\n  "count": "one",\n  "words": "Martín Ferreyra",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Club/Martín Ferreyra.md
 end

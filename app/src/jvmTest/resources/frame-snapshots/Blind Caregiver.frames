@@ -98,6 +98,7 @@ found	Money/Bills Paid October.md
 found	Care/Aide Timesheets November.md
 found	Money/Bills Paid November.md
 found	Journal/2026-11-06.md
+day	--11
 reply	037736d34b67017242e529c4	{\n  "pick": "N2"\n}
 reply	a9f3dd621766df89f44ec8cd	{\n  "count": "one",\n  "words": "Gloria",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Care/Aide Timesheets November.md
@@ -108,6 +109,7 @@ today	2026-11-11
 found	Money/Bills Paid October.md
 found	Money/Sibling Contributions.md
 found	Money/Bills Paid November.md
+day	--11
 reply	110ac48753dde70e5c3f0fd4	{\n  "count": "one",\n  "words": "dad's account",\n  "which": "",\n  "thing": "item"\n}
 reply	44eaba523f82a84b7fec2d6a	{"pick": "N2"}
 decision	ONE by PICK: Money/Bills Paid November.md
@@ -118,6 +120,7 @@ today	2026-11-11
 found	Money/Bills Paid November.md
 found	Money/Bills Paid October.md
 found	Care/Pharmacy.md
+day	--11
 reply	6164dc901882bde4b7cc9fe7	{\n  "picks": [\n    "N3"\n  ]\n}
 reply	f1ad9fd4398aa9ae5ed8b5a6	{\n  "count": "several",\n  "words": "the bills paid in november, the pharmacy refund",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Money/Bills Paid November.md
@@ -128,6 +131,7 @@ today	2026-11-11
 found	Money/Sibling Contributions.md
 found	People/Mike Harlan.md
 found	Dad/Hearing Aids.md
+day	--09
 reply	bd36705b0a7e983c4c84da2d	{\n  "picks": [\n    "N1",\n    "N4",\n    "N9"\n  ]\n}
 reply	dbe6f667bf815e2485a3bd72	{\n  "count": "several",\n  "words": "the Harlans, Mike's hearing aid money",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: People/Mike Harlan.md ; Dad/Hearing Aids.md ; Money/Sibling Contributions.md
@@ -140,6 +144,8 @@ found	Money/Bills Paid October.md
 found	Money/Sibling Contributions.md
 found	Journal/2026-11-03.md
 found	Money/Bills Paid November.md
+day	--10
+day	--11
 reply	351c76e11fab103bac965127	{\n  "count": "every",\n  "words": "pharmacy copays in the bills notes",\n  "which": "in october and november",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -232,6 +238,7 @@ today	2026-11-11
 found	Dad/Appointments.md
 found	Care/Care Plan.md
 found	Journal/2026-10-30.md
+day	12-01
 reply	2e79d5fa0b1c48e458943404	{\n  "count": "one",\n  "words": "dad's appointments",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Dad/Appointments.md
 end
@@ -261,6 +268,7 @@ found	Care/Care Plan.md
 found	Home.md
 found	Dad/Appointments.md
 found	Mom/Physical Therapy Log.md
+day	2026-11-11
 reply	2678cbf6d016ba619e53200f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	8dd1b244bcd39ca848ad2da9	{\n  "count": "one",\n  "words": "the care plan",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Care/Care Plan.md
@@ -271,6 +279,7 @@ today	2026-11-11
 found	Mom/Physical Therapy Log.md
 found	Mom/Appointments.md
 found	Journal/2026-11-06.md
+day	today
 reply	00d52ba0870a5f1742813371	{\n  "pick": "N1"\n}
 reply	b3f568eabbf36895e6b8a897	{\n  "count": "one",\n  "words": "today's PT for mom",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Mom/Physical Therapy Log.md
@@ -362,6 +371,7 @@ found	Dad/Appointments.md
 found	Journal/2026-10-30.md
 found	Home.md
 found	Care/Pharmacy.md
+day	-1week
 reply	17421681dcb2cbc63b9ccf5f	{\n  "count": "one",\n  "words": "dad's appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	d4d97b47fabeb4ed4efb8a5e	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
 decision	ONE by ENTRY: Dad/Appointments.md { - **2026-11-13 10:15 — Cardiology follow-up** — Dr. Raymond Okafor, Greene Hollow Heart Center. | - **2026-11-20 14:00 — Podiatry** — Dr. Samuel Ilic, Bellbrook Foot & Ankle. Diabetic foot check, nail trim. | - **2026-12-04 09:30 — Primary care** — Dr. Helen Vasquez. A1C and lipid bloodwork. }
@@ -393,6 +403,7 @@ found	Care/Aide Timesheets November.md
 found	Journal/2026-11-10.md
 found	Dad/Health Summary.md
 found	Mom/Health Summary.md
+day	2026-11-10
 reply	e0962f400fe66ed413dbf625	{\n  "count": "one",\n  "words": "the health summary",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Dad/Health Summary.md ; Mom/Health Summary.md
 end
@@ -426,6 +437,7 @@ found	Care/Meal Plan.md
 found	People/Mike Harlan.md
 found	Money/Sibling Contributions.md
 found	Dad/Hearing Aids.md
+day	today
 reply	24a2bf9ce2ab4543aede26bd	{\n  "count": "one",\n  "words": "the contributions",\n  "which": "for groceries",\n  "thing": "new"\n}
 decision	ONE by NAMES: Money/Sibling Contributions.md
 end
@@ -474,6 +486,7 @@ today	2026-11-11
 found	Money/Sibling Contributions.md
 found	Home.md
 found	People/Mike Kowalski.md
+day	--10
 reply	7dbb2c10254470080d41d9c9	{\n  "count": "one",\n  "words": "Mike Kowalski",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Mike Kowalski.md
 end

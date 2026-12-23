@@ -153,6 +153,7 @@ found	Estudio/Horas octubre.md
 found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Home.md
 found	Estudio/Honorarios.md
+day	--10
 reply	3c6d7ec05fcd063e18ebcfec	{\n  "count": "one",\n  "words": "Peñalolén",\n  "which": "en octubre",\n  "thing": "item"\n}
 reply	49944a0a4b41cb198c7309a5	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -211,6 +212,7 @@ found	Bitácora/2026-10-07 Visita La Reina.md
 found	Bitácora/2026-10-21 Visita La Reina.md
 found	Proyectos/Casa La Reina.md
 found	Permisos/Permiso La Reina.md
+day	2011-11-20
 reply	c40ae5c9fb53d34f8a2bc9ff	{\n  "count": "one",\n  "words": "Casa La Reina",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Proyectos/Casa La Reina.md
 end
@@ -242,6 +244,7 @@ found	Bitácora/2026-11-10 Visita Ñuñoa.md
 found	Cotizaciones/Cotizaciones Ñuñoa.md
 found	Personas/Jorge Pizarro.md
 found	Proyectos/Ampliación Ñuñoa.md
+day	2024-11-23
 reply	f51230ea49489e338c53f450	{\n  "count": "one",\n  "words": "la visita de ayer a Ñuñoa",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Bitácora/2026-11-10 Visita Ñuñoa.md
 end
@@ -313,6 +316,7 @@ found	Proyectos/Casa La Reina.md
 found	Cotizaciones/Cotización estructura Peñalolén.md
 found	Permisos/Permiso Peñalolén.md
 found	Bitácora/2026-11-04 Visita Peñalolén.md
+day	11-04
 reply	03afdddb732dded9fd390141	{\n  "count": "several",\n  "words": "la visita del 4 de noviembre, la cotización de estructura",\n  "which": "",\n  "thing": "note"\n}
 reply	3a53997c5a142f08626cf2e9	{\n  "picks": [\n    "N4",\n    "N9"\n  ]\n}
 decision	SEVERAL by NONE: Bitácora/2026-11-04 Visita Peñalolén.md ; Cotizaciones/Cotización estructura Peñalolén.md
@@ -463,6 +467,7 @@ found	Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md
 found	Bitácora/Agenda noviembre.md
 found	Personas/Patricia Muñoz.md
 found	Proyectos/Casa La Reina.md
+day	19-00
 reply	610a66aef46e41e4e8eba801	{\n  "count": "one",\n  "words": "la reunión con Rodrigo",\n  "which": "",\n  "thing": "item"\n}
 reply	99375788ea35aa974dbc6df4	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Bitácora/2026-11-06 Reunión Rodrigo Muñoz.md { - Rodrigo quiere ver muestras de cerámica en persona; reunión el 2026-11-13. | - Adicionales: deck de la terraza y canalización para paneles solares; los revisamos el 2026-11-19. }

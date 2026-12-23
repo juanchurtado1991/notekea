@@ -57,6 +57,7 @@ found	Patients/Rook Delacroix.md
 found	Conference/Schedule.md
 found	Patients/Max Hollins.md
 found	Home.md
+day	--03
 reply	af9b59acc51803e2b3c3f5a4	{\n  "count": "every",\n  "words": "surgeries",\n  "which": "this month",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -258,6 +259,7 @@ found	Journal/2026-11-09.md
 found	Clinic/Equipment Repairs.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-10.md
+day	11-09
 reply	15e8bf0dd74f99a4d8b9284d	{\n  "pick": "N3"\n}
 reply	c842803dd617f7ccb02469bc	{\n  "count": "one",\n  "words": "my nov 9 journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-09.md
@@ -298,6 +300,7 @@ found	Clinic/Surgeries.md
 found	Clinic/Appointments.md
 found	Journal/2026-11-06.md
 found	Finance/Invoices.md
+day	2026-11-24
 reply	363c1e2d2baf1a8ced91fc36	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
 reply	52291ab9eda859f39f48fea3	{\n  "count": "one",\n  "words": "Biscuit's dental surgery",\n  "which": "",\n  "thing": "item"\n}
 reply	76e7b2b7be1aef37cd0ae082	{\n  "pick": "N1"\n}
@@ -319,6 +322,7 @@ found	Patients/Biscuit Pruitt.md
 found	Patients/Rook Delacroix.md
 found	Patients/Pepper Whitcomb.md
 found	Patients/Max Thibault.md
+day	year
 reply	ed22d1f93f5ab2f339ca4d71	{\n  "count": "every",\n  "words": "patient whose rabies is due before the end of the year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -328,6 +332,7 @@ today	2026-11-11
 found	Clinic/Appointments.md
 found	Clinic/Schedule.md
 found	Clinic/Surgeries.md
+day	2026-11-16
 reply	79dd1b6f1ebcf7e468a6b18e	{\n  "count": "one",\n  "words": "Max's appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Patients/Max Hollins.md ; Patients/Max Thibault.md
 end
@@ -364,6 +369,7 @@ today	2026-11-11
 found	Clinic/Schedule.md
 found	Clinic/Surgeries.md
 found	Clinic/Appointments.md
+day	-1week
 reply	2a96640d2c7089867bf1017d	{"pick": "N2"}
 reply	db504031a233ca4e3babdd76	{\n  "count": "one",\n  "words": "the surgery",\n  "which": "",\n  "thing": "item"\n}
 reply	e6957986c558e941b8bdb9a7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
@@ -416,6 +422,7 @@ found	Clinic/Appointments.md
 found	Clinic/Schedule.md
 found	Clinic/Surgeries.md
 found	Patients/Max Hollins.md
+day	2026-11-16
 reply	1437722beabd43cc8b098625	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no"\n}
 reply	494f35481c8f2dd36ff8d5a6	{\n  "count": "one",\n  "words": "Max Hollins's appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Patients/Max Hollins.md { - 2026-11-13 — Hip X-ray review with Ruth booked. | - 2026-06-19 — Lump re-measured: 2.9 cm, a little bigger. Owner wants to wait until the autumn. | - 2026-10-20 — Senior bloodwork panel. ALP slightly high, everything else normal. | - 2026-11-06 — X-rays of the hips: moderate arthritis, worse on the left. No fractures. | - 2026-12-10 — Lump biopsy (excisional) booked, see [[Surgeries]]. }

@@ -40,6 +40,7 @@ found	Finance/Revenue October 2026.md
 found	Members/Cancellations.md
 found	Home.md
 found	Finance/Expenses October 2026.md
+day	--10
 reply	6ba5ec5be211a4e890671900	{\n  "count": "one",\n  "words": "net revenue for october",\n  "which": "after refunds",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Revenue October 2026.md
 end
@@ -50,6 +51,7 @@ found	Finance/Expenses October 2026.md
 found	Finance/Revenue October 2026.md
 found	Home.md
 found	Members/Marcus Bell.md
+day	--10
 reply	0c3657c87e1da271b8fa5ac8	{\n  "count": "every",\n  "words": "operating expenses in october",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -71,6 +73,7 @@ found	Equipment/Purchases 2026.md
 found	Finance/Budget.md
 found	Finance/Expenses October 2026.md
 found	Equipment/Wishlist.md
+day	year
 reply	0d07d8441448cac66045b317	{\n  "count": "every",\n  "words": "equipment purchases this year",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -186,6 +189,7 @@ found	Finance/Expenses October 2026.md
 found	Finance/Invoices.md
 found	Members/Cancellations.md
 found	Finance/Revenue October 2026.md
+day	--10
 reply	cb95b4ee7769711bd02ec8e4	{\n  "count": "one",\n  "words": "the october water bill",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Finance/Expenses October 2026.md
 end
@@ -205,7 +209,7 @@ today	2026-11-11
 found	Events/Mile High Throwdown 2026.md
 found	Events/Volunteers.md
 found	Members/Leah Whitford.md
-reply	25ecc2b6446321806b9abfdc	{\n  "count": "none",\n  "words": "athletes",\n  "which": "",\n  "thing": "item"\n}
+reply	25ecc2b6446321806b9abfdc	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	add a task to my wishlist to get quotes for a third ski erg
@@ -248,6 +252,7 @@ found	Equipment/Repairs.md
 found	Journal/2026-11-07.md
 found	Journal/2026-10-31.md
 found	Journal/2026-11-10.md
+day	-1d
 reply	212558eaa1988c594cb0db86	{\n  "pick": "N2"\n}
 reply	734761a39c407d9d68c5cc2a	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-07.md
@@ -259,6 +264,7 @@ found	Finance/Revenue October 2026.md
 found	Home.md
 found	Finance/Expenses October 2026.md
 found	Finance/Invoices.md
+day	--10
 reply	ce44460140fcb6f2e6b00746	{\n  "count": "one",\n  "words": "October P&L",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by WORDS: Finance/Expenses October 2026.md ; Finance/Revenue October 2026.md
 end
@@ -300,6 +306,7 @@ found	Coaches/Certifications.md
 found	Admin/Staff Handbook.md
 found	Home.md
 found	Coaches/Jess Amari.md
+day	year
 reply	87c535172d102b1a6d61ccce	{\n  "count": "every",\n  "words": "coach whose cpr card runs out this year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -340,6 +347,7 @@ found	Equipment/Repairs.md
 found	Members/Marcus Bell.md
 found	Admin/Staff Handbook.md
 found	Coaches/Payroll October.md
+day	-1week
 reply	2d9d8d86012523c9b9910554	{\n  "count": "one",\n  "words": "the technician visit",\n  "which": "",\n  "thing": "item"\n}
 reply	313c2fdabad59c10f318d392	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes"\n}
 reply	3469c772a005ebb4862f84b7	{\n  "pick": "N1"\n}
@@ -371,6 +379,7 @@ today	2026-11-11
 found	Coaches/Schedule.md
 found	Coaches/Jess Amari.md
 found	Coaches/Ryan Delgado.md
+day	week
 reply	0f0031e7b8ad6d082b9eed42	{\n  "pick": "N2"\n}
 reply	cf81c0902f415ec6a923f9ed	{\n  "count": "one",\n  "words": "his page",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Coaches/Ryan Delgado.md
@@ -439,6 +448,7 @@ found	Members/Leah Whitford.md
 found	Coaches/Ryan Delgado.md
 found	Home.md
 found	Coaches/Schedule.md
+day	--10
 reply	26fc74b2ae34527ba7d93e92	{\n  "count": "several",\n  "words": "both ryans",\n  "which": "",\n  "thing": "item"\n}
 reply	ac30bb35bc5006e48c6bd17b	{\n  "picks": [\n    "N3"\n  ]\n}
 decision	SEVERAL by NONE: Coaches/Payroll October.md
@@ -461,6 +471,7 @@ found	Journal/2026-11-07.md
 found	Equipment/Inventory.md
 found	Events/Sponsors.md
 found	Events/Mile High Throwdown 2026.md
+day	2026-11-20
 reply	62c377a426b8027c246bb586	{\n  "pick": "N9"\n}
 reply	81e71a413598b2b7fb1e83e1	{\n  "count": "one",\n  "words": "the rig bolts inspection",\n  "which": "",\n  "thing": "item"\n}
 reply	d2a2b1d73a2e49b44bd9c6d3	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}

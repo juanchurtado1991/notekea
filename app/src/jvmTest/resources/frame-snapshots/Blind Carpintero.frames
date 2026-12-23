@@ -60,6 +60,7 @@ change	false
 today	2026-11-11
 found	Compras/Pedido maderas octubre.md
 found	Compras/Facturas de compra 2026.md
+day	--10
 reply	393c147e86dd83d84d8d4a20	{\n  "count": "every",\n  "words": "compras que no fueran madera",\n  "which": "octubre",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -79,6 +80,7 @@ today	2026-11-11
 found	Taller/Registro de horas octubre.md
 found	Taller/Registro de horas noviembre.md
 found	Taller/Normas de seguridad.md
+day	--03
 reply	9856fa527e1325cb89910cf4	{\n  "count": "every",\n  "words": "este mes",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -88,6 +90,7 @@ today	2026-11-11
 found	Taller/Registro de horas octubre.md
 found	Home.md
 found	Taller/Registro de horas noviembre.md
+day	--10
 reply	bd980992937c7ec2e5766000	{\n  "count": "every",\n  "words": "octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -119,6 +122,7 @@ found	Encargos/Cuna Sáez.md
 found	Encargos/Librería Larrea.md
 found	Encargos/Banco jardín Arrieta.md
 found	Clientes/Restaurante Txoko Berria.md
+day	--12
 reply	316d450cfcac473682262627	{\n  "count": "every",\n  "words": "encargos",\n  "which": "en diciembre",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -272,6 +276,7 @@ found	Encargos/Armario empotrado Uriarte.md
 found	Diario/2026-11-06.md
 found	Diario/2026-11-10.md
 found	Diario/2026-10-28.md
+day	-1d
 reply	16b263f733845c510cd70b64	{\n  "count": "one",\n  "words": "el diario de ayer",\n  "which": "",\n  "thing": "new"\n}
 reply	668467b447eb3de02b463a93	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Diario/2026-11-10.md
@@ -283,6 +288,7 @@ found	Encargos/Cuna Sáez.md
 found	Encargos/Librería Larrea.md
 found	Encargos/Mesa comedor Zubiaurre.md
 found	Encargos/Banco jardín Arrieta.md
+day	12-01
 reply	a853a42dbf86d539d26de1ae	{\n  "count": "one",\n  "words": "Entregas diciembre",\n  "which": "",\n  "thing": "note"\n}
 reply	f15c438c3a94e39469817255	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Encargos/Cuna Sáez.md
@@ -353,6 +359,7 @@ found	Diario/2026-11-03.md
 found	Clientes/Iñaki Zubiaurre.md
 found	Encargos/Cuna Sáez.md
 found	Diario/2026-11-09.md
+day	fri
 reply	33fdd4c08b68a495eb4f771d	{\n  "count": "one",\n  "words": "Iñaki",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
 end
@@ -362,6 +369,7 @@ today	2026-11-11
 found	Encargos/Librería Larrea.md
 found	Encargos/Mesa comedor Zubiaurre.md
 found	Clientes/Iñaki Larrea.md
+day	12-15
 reply	459a90a8ef1e0b9e325dd18c	{\n  "count": "one",\n  "words": "el encargo de Iñaki",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Clientes/Iñaki Larrea.md ; Clientes/Iñaki Zubiaurre.md
 end
@@ -373,6 +381,7 @@ found	Home.md
 found	Compras/Pedidos pendientes.md
 found	Diario/2026-11-03.md
 found	Personal/Mantenimiento.md
+day	mon
 reply	b936072446dbcd277f7df4e0	{\n  "count": "one",\n  "words": "una tarea",\n  "which": "para el lunes",\n  "thing": "item"\n}
 reply	ce98d8f96e0eafff37a08279	{\n  "pick": "N3"\n}
 decision	ONE by WORDS: Personal/Mantenimiento.md ; Taller/Mantenimiento.md
@@ -394,6 +403,7 @@ found	Personal/Citas.md
 found	Taller/Registro de horas octubre.md
 found	Diario/2026-11-03.md
 found	Diario/2026-11-09.md
+day	+1wed
 reply	84766beab05c6fa8b166a39c	{\n  "count": "one",\n  "words": "la cita",\n  "which": "",\n  "thing": "item"\n}
 reply	da3ccff668cc056ba18c62a9	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
 decision	ONE by ENTRY: Personal/Citas.md { - 2026-11-16 09:15 · Médico de cabecera, ambulatorio de Deusto (resultados del análisis) | - 2026-11-19 12:00 · Gestoría Ortuzar: IVA y facturas del trimestre | - 2026-11-25 10:00 · ITV de la furgoneta, estación de Zamudio }
@@ -414,6 +424,7 @@ found	Compras/Pedidos pendientes.md
 found	Compras/Pedido maderas octubre.md
 found	Compras/Facturas de compra 2026.md
 found	Compras/Proveedores.md
+day	mon
 reply	07654a59e76817fc28d5eabe	{\n  "count": "one",\n  "words": "pedidos pendientes",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Compras/Pedidos pendientes.md
 end
@@ -455,6 +466,7 @@ found	Personal/Mantenimiento.md
 found	Home.md
 found	Taller/Mantenimiento.md
 found	Personal/Formación.md
+day	--12
 reply	474c3e07709f170970bb4a0d	{\n  "pick": "N1"\n}
 reply	871280bd9da55781fb40dd4b	{\n  "count": "one",\n  "words": "los neumáticos de la furgoneta",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/Mantenimiento.md
@@ -465,6 +477,7 @@ today	2026-11-11
 found	Personal/Citas.md
 found	Taller/Registro de horas noviembre.md
 found	Encargos/Barra Txoko Berria.md
+day	2000-00-20
 reply	3351e282ef84fb41b1506c49	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	71aa91afc3356c3aeb6422a2	{\n  "count": "one",\n  "words": "la cita de la gestoría",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Personal/Citas.md { - 2026-11-19 12:00 · Gestoría Ortuzar: IVA y facturas del trimestre }

@@ -106,6 +106,7 @@ found	Invoices/Expenses 2026.md
 found	Clients/Verba Global.md
 found	Home.md
 found	Admin/Tradora Pro licence.md
+day	year
 reply	10dc3bedf4f6679bd72b90dc	{\n  "count": "every",\n  "words": "software this year",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -115,6 +116,7 @@ today	2026-11-11
 found	Invoices/Expenses 2026.md
 found	Admin/Checklist.md
 found	Home.md
+day	year
 reply	cd1c9efe8ac1d6261b23da7e	{\n  "count": "every",\n  "words": "business expenses",\n  "which": "this year",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -245,6 +247,7 @@ found	Jobs/Vale Azul wine labels.md
 found	Glossaries/Wine EN-PT.md
 found	Journal/2026-10-28.md
 found	People/Rita Mendes.md
+day	-1d
 reply	a062427397f5da32da858d7f	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 reply	bf63fa367d583da249de3cb7	{\n  "pick": "N5"\n}
 decision	ONE by PICK: Journal/2026-11-06.md
@@ -265,6 +268,7 @@ found	Journal/2026-10-28.md
 found	Journal/2026-11-10.md
 found	Journal/2026-11-06.md
 found	Journal/2026-11-03.md
+day	2026-10-28
 reply	9d1a153a0945b8745c7656f9	{\n  "pick": "N5"\n}
 reply	ce19fd8bd0f61bd52eb05cf8	{\n  "count": "one",\n  "words": "the 2026-10-28 journal note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Journal/2026-10-28.md
@@ -284,6 +288,7 @@ change	true
 today	2026-11-11
 found	Invoices/Invoices 2026.md
 found	Jobs/Okafor museum brochure.md
+day	2026-12-20
 reply	3f18b0e10238fe4a59ae5508	{\n  "pick": "N6"\n}
 reply	c784dc351d290a08172714f7	{\n  "count": "one",\n  "words": "INV-2026-043",\n  "which": "",\n  "thing": "item"\n}
 reply	ccdc50f15a1a87e2002f6684	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
@@ -306,6 +311,7 @@ found	Jobs/VG-2026-018 UI strings.md
 found	Jobs/Northlight game dialogue.md
 found	Invoices/Invoices 2026.md
 found	Jobs/VT-2026-041 Patient leaflet.md
+day	2026-11-21
 reply	7675ea1434b45a041631da0a	{\n  "count": "every",\n  "words": "job due before 2026-11-21",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -348,6 +354,7 @@ found	Admin/Calendar.md
 found	People/Tom Okafor.md
 found	Jobs/Northlight game dialogue.md
 found	People/Tom Hartley.md
+day	thu
 reply	48eeee06e3ae6e41ad2754c0	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
 reply	8f0cc82fd30a0cfe77e2e044	{\n  "count": "one",\n  "words": "my call with Tom",\n  "which": "",\n  "thing": "item"\n}
 reply	f4870292a7040b4cd20b5537	{\n  "pick": "N4"\n}
@@ -371,6 +378,7 @@ found	Jobs/VG-2026-018 UI strings.md
 found	Jobs/VT-2026-041 Patient leaflet.md
 found	Invoices/Invoices 2026.md
 found	Clients/Verba Global.md
+day	2026-11-22
 reply	ca72921e79c14e832f3a2e27	{\n  "count": "one",\n  "words": "the Verba job",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Clients/Verba Global.md ; Clients/Verba Translations.md
 end
@@ -415,6 +423,7 @@ today	2026-11-11
 found	Invoices/Invoices 2026.md
 found	Jobs/Okafor museum brochure.md
 found	Jobs/Northlight game dialogue.md
+day	2026-11-30
 reply	c9993c1b31b2aa9c51d72f21	{\n  "count": "one",\n  "words": "the overdue invoice",\n  "which": "",\n  "thing": "item"\n}
 reply	e480ce6415e89b5a624218c0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
 decision	ONE by ENTRY: Invoices/Invoices 2026.md { | INV-2026-036 | Verba Global | VG-2026-012 banking app | 2026-09-02 | 2026-10-17 | 935.00 | overdue | | | INV-2026-039 | Northlight Localization | Game dialogue batch 1 | 2026-09-30 | 2026-10-30 | 1320.00 | overdue | | | INV-2026-040 | Verba Translations | VT-2026-038 device instructions | 2026-10-06 | 2026-11-05 | 405.00 | overdue | }
@@ -435,6 +444,7 @@ today	2026-11-11
 found	Invoices/Invoices 2026.md
 found	Clients/Okafor Studio.md
 found	Jobs/Okafor museum brochure.md
+day	2026-10-20
 reply	581adabfbcfe1d43ac12df22	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
 reply	b8a7cfb6cd56d2a606829ed5	{\n  "count": "one",\n  "words": "the Okafor invoice",\n  "which": "from 2026-10-20",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Jobs/Okafor museum brochure.md { - Part 1: the building (concept, materials, structure) — delivered 2026-10-17, invoiced INV-2026-041 }
@@ -446,6 +456,7 @@ found	Admin/Calendar.md
 found	Jobs/Okafor museum brochure.md
 found	People/Tom Okafor.md
 found	Invoices/Invoices 2026.md
+day	2026-11-18
 reply	54e97c9a01a44b789d1f37ba	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	58d8c956c416a8ec2d79be89	{\n  "pick": "N4"\n}
 reply	cf49e703cc314ed79e68c758	{\n  "count": "one",\n  "words": "my call with Tom Okafor",\n  "which": "",\n  "thing": "item"\n}

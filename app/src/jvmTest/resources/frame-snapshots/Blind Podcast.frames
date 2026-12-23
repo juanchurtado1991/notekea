@@ -60,7 +60,7 @@ found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Northfield Coffee.md
 found	Episodes/Ep 141 - Priya Nair.md
 found	Sponsors/Ad Reads Log.md
-reply	1060b6571096aeda9fead572	{\n  "count": "one",\n  "words": "the ad reads log",\n  "which": "Northfield",\n  "thing": "item"\n}
+reply	1060b6571096aeda9fead572	{\n  "count": "one",\n  "words": "the ad reads log",\n  "which": "billed Northfield",\n  "thing": "item"\n}
 decision	ONE by NAMES: Sponsors/Ad Reads Log.md
 end
 task	average 7-day downloads for eps 137 to 141?
@@ -293,6 +293,7 @@ today	2026-11-11
 found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Northfield Coffee.md
 found	Sponsors/Ad Reads Log.md
+day	-1d
 reply	9f3aff4fa164978087701387	{\n  "pick": "N3"\n}
 reply	b5c4b230e83b23d5aebc7778	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-03.md
@@ -304,6 +305,7 @@ found	Gear/Repairs.md
 found	Gear/Equipment.md
 found	Guests/Lucia Ferraro.md
 found	Episodes/Ep 142 - Tomas Lindqvist.md
+day	today
 reply	4cc79afb4d7bc787d158fa45	{\n  "count": "one",\n  "words": "repairs",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Gear/Repairs.md
 end
@@ -346,6 +348,7 @@ found	Guests/Priya Desai.md
 found	Guests/Priya Nair.md
 found	Episodes/Pipeline.md
 found	Episodes/Ep 143 - Priya Desai.md
+day	--01
 reply	1ba22c22f88602fa0b730ded	{\n  "count": "one",\n  "words": "Priya's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Episodes/Ep 141 - Priya Nair.md ; Episodes/Ep 143 - Priya Desai.md ; Guests/Priya Desai.md ; Guests/Priya Nair.md
 end
@@ -356,6 +359,7 @@ found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Gear/Repairs.md
 found	Journal/2026-11-06.md
 found	Gear/Checklist.md
+day	-100m
 reply	dc6df422d66bc25d38b2e8b6	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
 reply	dd25fff544f794ffcba01b60	{\n  "count": "one",\n  "words": "the recording",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Episodes/Recording Schedule.md { - 2026-11-13, 14:00 — Lucia Ferraro (Ep 145), Studio B | - 2026-11-20, 10:30 — Dev Raman (Ep 146), remote | - 2026-11-27, 16:00 — Marguerite Bell (Ep 147), Studio B }
@@ -390,6 +394,7 @@ found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Gear/Checklist.md
 found	Stats/Listener Survey.md
 found	Episodes/Recording Schedule.md
+day	fri
 reply	016154b10aa803bcef21bf58	{\n  "pick": "not said"\n}
 reply	cad0819e6e85c43eb3ae81c2	{\n  "count": "one",\n  "words": "call Sam",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: 
@@ -422,6 +427,7 @@ found	Sponsors/Northfield Sponsorship Agreement.md
 found	Sponsors/Rates.md
 found	Journal/2026-11-10.md
 found	Episodes/Checklist.md
+day	--01
 reply	83f8177620730a8b3af62198	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "new"\n}
 reply	8ff2afbf004bdcadb7d853e9	{\n  "pick": "N4"\n}
 decision	ONE by WORDS: Sponsors/Rates.md ; Team/Rates.md
@@ -454,6 +460,7 @@ found	Team/Sam Osei.md
 found	Episodes/Recording Schedule.md
 found	Episodes/Ep 142 - Tomas Lindqvist.md
 found	Home.md
+day	27-01
 reply	359ef518d7896d3aeb210969	{\n  "count": "one",\n  "words": "Sam Osei's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Team/Sam Osei.md
 end

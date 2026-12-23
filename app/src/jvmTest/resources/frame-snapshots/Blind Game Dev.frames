@@ -170,6 +170,7 @@ change	false
 today	2026-11-11
 found	Business/Mossback Revenue.md
 found	Home.md
+day	--05
 reply	cd70ced9ffe9345413ef0bac	{\n  "count": "one",\n  "words": "mossback",\n  "which": "on the eshop in may",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Mossback Revenue.md
 end
@@ -235,6 +236,7 @@ found	Business/Festival Submission.md
 found	People/Sam Delisle.md
 found	Game/Bug Tracker.md
 found	Journal/2026-11-09.md
+day	2026-11-11
 reply	3c76dda9ee962772ed58ef6f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
 reply	72a3791347813850e4b4c626	{\n  "count": "one",\n  "words": "the festival submission note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Business/Festival Submission.md { - [ ] Trailer under 90 seconds }
@@ -319,6 +321,7 @@ today	2026-11-11
 found	People/Hana Brodeur.md
 found	Business/Meetings.md
 found	Home.md
+day	--10
 reply	a38786d5a6acfc53aacff69c	{\n  "count": "one",\n  "words": "my meetings note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Business/Meetings.md
 end
@@ -353,6 +356,7 @@ today	2026-11-11
 found	Contracts/Sam Delisle Contract.md
 found	Contracts/Sam Okafor Contract.md
 found	People/Sam Okafor.md
+day	2027-03-31
 reply	8cb7c7a82bd2d4fc8579df5f	{\n  "count": "one",\n  "words": "sam's contract",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Contracts/Lou Bastien Contract.md ; Contracts/Priya Nair Contract.md ; Contracts/Sam Delisle Contract.md ; Contracts/Sam Okafor Contract.md
 end
@@ -383,6 +387,7 @@ found	Business/Meetings.md
 found	Game/Design Document.md
 found	Game/Feature Backlog.md
 found	Playtests/Playtest 2026-10-05.md
+day	fri
 reply	23cbe713fe2ea53dee32ab61	{"pick": "N1"}
 reply	50e1d688cd910f7890e1a6f2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	c5603a1cbbeea59cc2eb3f5f	{\n  "count": "one",\n  "words": "the appointment",\n  "which": "",\n  "thing": "item"\n}
@@ -461,6 +466,7 @@ found	Marketing/Newsletter.md
 found	Marketing/Ideas.md
 found	Game/Ideas.md
 found	Game/Feature Backlog.md
+day	month
 reply	3cdcbda768850c535b7702e4	{\n  "pick": "N2"\n}
 reply	6e7f26f6833cebe1b383e3c2	{\n  "count": "one",\n  "words": "the marketing ideas note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Marketing/Ideas.md

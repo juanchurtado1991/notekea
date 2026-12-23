@@ -49,6 +49,7 @@ today	2026-11-11
 found	Personal/Budget.md
 found	Personal/Bills.md
 found	Personal/House Move.md
+day	--10
 reply	446c236af506b139a0f8d234	{\n  "count": "one",\n  "words": "my october actuals",\n  "which": "in the home budget, leaving out savings",\n  "thing": "item"\n}
 reply	c59ae72405f1156f37d8cac8	{\n  "pick": "N3"\n}
 decision	ONE by NAMES: Personal/Budget.md
@@ -126,9 +127,9 @@ change	false
 today	2026-11-11
 found	Personal/Removal Quotes.md
 found	Personal/House Move.md
-reply	67da9c06f4851330e6306105	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	67da9c06f4851330e6306105	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	d4def7b7817b074b514b90a8	{\n  "count": "several",\n  "words": "the three removal quotes",\n  "which": "",\n  "thing": "item"\n}
-decision	SEVERAL by NONE: Personal/Removal Quotes.md
+decision	SEVERAL by NONE: Personal/Removal Quotes.md ; Personal/House Move.md
 end
 task	which of my certificates run out before the end of this year?
 change	false
@@ -137,6 +138,7 @@ found	Courses/Certificates.md
 found	People/Chris Okafor.md
 found	Courses/Study Days.md
 found	Courses/ALS Recertification.md
+day	year
 reply	6bba69faf17c4fdeac53fc70	{\n  "count": "every",\n  "words": "certificates",\n  "which": "before the end of this year",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -159,6 +161,7 @@ found	People/Chris Doyle.md
 found	Journal/2026-11-02.md
 found	Courses/Critical Care Module.md
 found	Work/Shift Roster November.md
+day	21-01
 reply	0a01fa1d9fa27b0b518aed81	{\n  "count": "one",\n  "words": "my long day on the 21st",\n  "which": "",\n  "thing": "item"\n}
 reply	a0ed60a51b18a96d8d2cf529	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Work/Rota Swaps.md
@@ -168,6 +171,7 @@ change	false
 today	2026-11-11
 found	Work/Shift Roster November.md
 found	Home.md
+day	--11
 reply	92c062642dbd005d8fa88129	{\n  "count": "every",\n  "words": "nights in november",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -178,6 +182,8 @@ found	Work/Annual Leave.md
 found	Courses/Critical Care Module.md
 found	Home.md
 found	Work/Meeting Notes.md
+day	12-01
+day	02-01
 reply	207eb4870b706eb9da5c7b21	{\n  "count": "several",\n  "words": "the december week, the february request",\n  "which": "",\n  "thing": "item"\n}
 reply	b1a4dd4183467a96a1445719	{\n  "picks": [\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Work/Annual Leave.md
@@ -218,6 +224,7 @@ today	2026-11-11
 found	Union/Meeting Notes.md
 found	Journal/2026-11-09.md
 found	Union/Pay Claim.md
+day	+1d
 reply	127cce16f02b023acd989b78	{\n  "count": "several",\n  "words": "the union branch meeting",\n  "which": "after tomorrow's one",\n  "thing": "item"\n}
 reply	6ccd3fc2dcd82c7e246eaafc	{\n  "picks": [\n    "N1"\n  ]\n}
 decision	SEVERAL by NONE: Union/Meeting Notes.md
@@ -259,6 +266,7 @@ today	2026-11-11
 found	Work/Overtime Log.md
 found	Home.md
 found	Courses/CPD Log.md
+day	today
 reply	0da0c078ab469f342baf8486	{\n  "count": "one",\n  "words": "my overtime log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Work/Overtime Log.md
 end
@@ -321,6 +329,7 @@ found	Personal/Bills.md
 found	Work/Overtime Log.md
 found	Personal/Budget.md
 found	Personal/House Move.md
+day	today
 reply	5786cf75abcad130c501138a	{\n  "count": "every",\n  "words": "unpaid bills",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -330,6 +339,7 @@ today	2026-11-11
 found	Handover/Bed 2 AK.md
 found	Handover/Bed 5 RT.md
 found	Home.md
+day	today
 reply	477a8a34756552f218f4fc99	{\n  "count": "one",\n  "words": "his handover status",\n  "which": "",\n  "thing": "item"\n}
 reply	9a141924fca4a4c8e502bcfd	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
 reply	c4322c70495b7631433b3161	{\n  "pick": "N3"\n}
@@ -342,6 +352,7 @@ found	Courses/Certificates.md
 found	Courses/Study Days.md
 found	Courses/CPD Log.md
 found	Courses/ALS Recertification.md
+day	2027-01-01
 reply	366a601aa1b8ef938cc5de2b	{\n  "count": "one",\n  "words": "Cert Renewals",\n  "which": "",\n  "thing": "note"\n}
 reply	d920e2c2b5163cd6d781c40e	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Courses/Certificates.md
@@ -364,6 +375,7 @@ found	Work/Meeting Notes.md
 found	Home.md
 found	Journal/2026-11-02.md
 found	People/Chris Doyle.md
+day	--01
 reply	39e11a51e0b9a7b043f71de0	{\n  "count": "one",\n  "words": "Chris's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: People/Chris Doyle.md ; People/Chris Okafor.md
 end
@@ -383,6 +395,7 @@ found	Journal/2026-11-06.md
 found	Work/Annual Leave.md
 found	Work/Rota Swaps.md
 found	Work/Shift Roster November.md
+day	20-01
 reply	40fc5978ddb1b696e653f8ae	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
 reply	fecaaafefe76da44fbc71214	{\n  "count": "one",\n  "words": "my appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results | - 2026-11-14 10:15 — Dentist, check-up, Wilmslow Road Dental Practice | - 2026-11-26 09:00 — Optician, eye test }
@@ -423,8 +436,10 @@ found	Work/Rota Swaps.md
 found	People/Chris Okafor.md
 found	People/Chris Doyle.md
 found	Work/Shift Roster November.md
-reply	45c7d0f392a75bb1990f03a5	{\n  "count": "one",\n  "words": "rota swaps",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by NAMES: Work/Rota Swaps.md
+day	2026-11-27
+reply	45c7d0f392a75bb1990f03a5	{\n  "count": "one",\n  "words": "rota swaps",\n  "which": "",\n  "thing": "item"\n}
+reply	ba1fbd0b4158d74cfbf16d36	{\n  "E1": "no",\n  "E2": "no"\n}
+decision	ONE by ENTRY: Work/Rota Swaps.md { - 2026-10-24 — I covered [[Chris Doyle]]'s night. In return he covers my long day on 2026-11-21 }
 end
 task	what's JM in bed 7 allergic to?
 change	false
@@ -443,6 +458,7 @@ found	People/Chris Okafor.md
 found	Work/Meeting Notes.md
 found	Journal/2026-11-02.md
 found	Work/Rota Swaps.md
+day	2026-12-04
 reply	a0c65ec9b18a6fc6524feebd	{\n  "count": "one",\n  "words": "Chris Okafor's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: People/Chris Okafor.md
 end
@@ -463,6 +479,7 @@ found	Personal/Appointments.md
 found	Journal/2026-11-02.md
 found	Journal/2026-11-06.md
 found	Personal/House Move.md
+day	-1week
 reply	c378d6a978a483423bf429de	{\n  "picks": [\n    "N1"\n  ]\n}
 reply	e4cd929b3349382964167131	{\n  "count": "several",\n  "words": "my dentist and optician appointments",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Personal/Appointments.md

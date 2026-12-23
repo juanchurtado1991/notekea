@@ -115,6 +115,8 @@ found	Business/Expenses October 2026.md
 found	Business/Expenses November 2026.md
 found	Home.md
 found	Litter/Puppy Buyers.md
+day	--10
+day	--11
 reply	ac07bb91cb20339aeabfa3aa	{\n  "count": "several",\n  "words": "the litter",\n  "which": "not the refunded pen",\n  "thing": "item"\n}
 reply	df00610c8d1b2df61a6d5413	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Business/Expenses November 2026.md ; Business/Expenses October 2026.md
@@ -147,6 +149,7 @@ found	Journal/2026-11-09.md
 found	Litter/Puppy Weights.md
 found	Litter/Litter Juniper 2026.md
 found	Litter/Puppy Contract.md
+day	today
 reply	2afa08fe303c5a16c45fa9c6	{\n  "pick": "N4"\n}
 reply	4218d5c43b9b9cfa4011d4c5	{\n  "count": "one",\n  "words": "the puppies",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Litter/Litter Juniper 2026.md
@@ -188,6 +191,7 @@ found	Classes/Schedule.md
 found	Clients/Megan Pruitt.md
 found	Home.md
 found	Classes/Reactive Dog Winter 2027.md
+day	01-01
 reply	e60742c318faf11f71f04e62	{\n  "count": "one",\n  "words": "the reactive dog class",\n  "which": "in january",\n  "thing": "item"\n}
 decision	ONE by NAMES: Classes/Reactive Dog Winter 2027.md
 end
@@ -245,6 +249,7 @@ today	2026-11-11
 found	Clients/Lucy Fernsby.md
 found	Journal/2026-11-02.md
 found	Clients/Megan Ashby.md
+day	today
 reply	030697dfe91c9d952482bc9c	{\n  "pick": "N1"\n}
 reply	18fbf3e4289f8c6cdc961666	{\n  "count": "one",\n  "words": "Lucy's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Clients/Lucy Fernsby.md
@@ -265,6 +270,7 @@ today	2026-11-11
 found	Home.md
 found	Classes/Puppy Basics Fall 2026.md
 found	Classes/Schedule.md
+day	2026-09
 reply	bb374895bea01f8612fbf5c3	{\n  "count": "one",\n  "words": "puppy basics fall 2026",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Classes/Puppy Basics Fall 2026.md
 end
@@ -326,6 +332,7 @@ change	true
 today	2026-11-11
 found	Clients/Megan Pruitt.md
 found	Clients/Megan Ashby.md
+day	12-01
 reply	3c702dae3963a6ece7fe1431	{\n  "count": "one",\n  "words": "Megan's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clients/Megan Ashby.md ; Clients/Megan Pruitt.md
 end
@@ -346,6 +353,7 @@ found	Personal/Vet Appointments.md
 found	Litter/Vaccination Schedule.md
 found	Litter/Schedule.md
 found	Dogs/Pepper.md
+day	-1week
 reply	9b64a259baddfdd58da7805c	{\n  "count": "one",\n  "words": "the vet appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	f083c023cd74ed8d4a1927b7	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
 decision	ONE by ENTRY: Personal/Vet Appointments.md { - **2026-11-14 09:00** — [[Juniper]] — Post-whelp check (Dr. Halvorsen) | - **2026-11-19 14:30** — [[Pepper]] — Dental cleaning; no food after 20:00 the night before, drop off | - **2026-12-02 11:15** — [[Juniper]] — Rabies booster }
@@ -358,9 +366,9 @@ found	Clients/Megan Ashby.md
 found	Litter/Vaccination Schedule.md
 found	Dogs/Juniper.md
 found	Classes/Schedule.md
-reply	9506295bd4ede5fa5ffe04c4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
+reply	9506295bd4ede5fa5ffe04c4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "yes"\n}
 reply	e354feef9bde1f928835187b	{\n  "count": "one",\n  "words": "Juniper's vet appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Dogs/Juniper.md { | Hips (OFA) | Good | 2024-05-12 | | | Elbows (OFA) | Normal | 2024-05-12 | | | Eyes (CAER) | Clear | 2026-03-02 | | | MDR1 | Normal/Normal | 2023-01-18 | | | CEA / CL / TNS | Clear (DNA) | 2023-01-18 | }
+decision	ONE by ENTRY: Dogs/Juniper.md { - Upcoming vet visits are in [[Vet Appointments]]. }
 end
 task	bump insurance in my budget to $150
 change	true
@@ -369,8 +377,7 @@ found	Business/Budget.md
 found	Personal/Budget.md
 found	Business/Expenses November 2026.md
 found	Business/Expenses October 2026.md
-reply	18f9cc6de2769c94624f9f22	{\n  "count": "one",\n  "words": "bump insurance",\n  "which": "",\n  "thing": "item"\n}
-reply	7e7eb8f96ec9bc979940d6cd	{\n  "pick": "N2"\n}
+reply	18f9cc6de2769c94624f9f22	{\n  "count": "one",\n  "words": "insurance",\n  "which": "in my budget",\n  "thing": "item"\n}
 decision	ONE by WORDS: Business/Budget.md ; Personal/Budget.md
 end
 task	add buy dry-erase markers to my schedule note
@@ -447,6 +454,7 @@ found	Litter/Schedule.md
 found	Litter/Vaccination Schedule.md
 found	Litter/Puppy Contract.md
 found	Dogs/Juniper.md
+day	2026-11-21
 reply	0943b4f7717659edb8f12df2	{\n  "count": "one",\n  "words": "Pepper's vet appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	2d0ad0f419164dda12815281	{\n  "pick": "N10"\n}
 reply	66f0b5a69af24bc4c986742b	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}

@@ -121,6 +121,7 @@ found	Diario/2026-11-10.md
 found	Abuelos/Abuelo Hernando.md
 found	Casa/Presupuesto.md
 found	Abuelos/Turnos de visitas.md
+day	--11
 reply	8e81a6664cc331eddcc87276	{\n  "count": "every",\n  "words": "las glucometrías del abuelo en noviembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -151,6 +152,7 @@ today	2026-11-11
 found	Salud/Gastos médicos 2026.md
 found	Casa/Presupuesto.md
 found	Home.md
+day	--20
 reply	7e8bb62fbad3c55369fd46a0	{\n  "count": "every",\n  "words": "gastos médicos de los niños",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -180,6 +182,7 @@ today	2026-11-11
 found	Salud/Citas pediatra.md
 found	Salud/Vacunas.md
 found	Salud/Citas odontólogo.md
+day	19-01
 reply	49e2ef0427ab9d70205bb679	{\n  "pick": "N2"\n}
 reply	e78dc177cacb7cfb4ca44c89	{\n  "count": "one",\n  "words": "Lucía's pediatrician appointment",\n  "which": "on the 19th",\n  "thing": "item"\n}
 decision	ONE by PICK: Salud/Citas pediatra.md
@@ -224,6 +227,7 @@ found	Colegio/Valentina - Colegio.md
 found	Salud/Citas odontólogo.md
 found	Salud/Gastos médicos 2026.md
 found	Viaje/Plan Cartagena diciembre.md
+day	20-11
 reply	f045b16914f310ed0fdc03e0	{\n  "count": "one",\n  "words": "Valentina",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Colegio/Boletín Valentina 3er periodo.md ; Colegio/Valentina - Colegio.md
 end
@@ -258,6 +262,7 @@ found	Colegio/Pensiones.md
 found	Casa/Presupuesto.md
 found	Diario/2026-11-10.md
 found	Salud/Vacunas.md
+day	--11
 reply	75d0cb728f5df5e8bf720271	{\n  "pick": "N2"\n}
 reply	76c3f9c5651cbff3c8fdf71f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes"\n}
 reply	f8e9f7da8b8a05a458366aeb	{\n  "count": "one",\n  "words": "la pensión de noviembre de Lucía",\n  "which": "",\n  "thing": "item"\n}
@@ -269,6 +274,7 @@ today	2026-11-11
 found	Abuelos/Abuelo Hernando.md
 found	Abuelos/Turnos de visitas.md
 found	Viaje/Plan Cartagena diciembre.md
+day	2026-11-27
 reply	70aab60a0fdbc843b6dc8e0f	{\n  "count": "one",\n  "words": "la nota del abuelo Hernando",\n  "which": "",\n  "thing": "note"\n}
 reply	b7c987a0c6b039c96769e07d	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Abuelos/Abuelo Hernando.md
@@ -323,6 +329,7 @@ found	Salud/Citas pediatra.md
 found	Salud/Vacunas.md
 found	Salud/Gastos médicos 2026.md
 found	Colegio/Lucía - Colegio.md
+day	2026-12-05
 reply	27394d6123a3501bbde9b6e7	{\n  "pick": "N5"\n}
 reply	d5150343e3c05df780410b46	{\n  "count": "one",\n  "words": "la cita de odontología de Lucía",\n  "which": "",\n  "thing": "item"\n}
 reply	f617f366b8ac25711fc68e33	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
@@ -336,6 +343,7 @@ found	Salud/Vacunas.md
 found	Colegio/Boletín Samuel 3er periodo.md
 found	Diario/2026-11-03.md
 found	Diario/2026-11-07.md
+day	today
 reply	0718a40ce29ae9262552cc40	{\n  "pick": "not said"\n}
 reply	4c4a00a1fb93abedca89d7b6	{\n  "count": "one",\n  "words": "el diario de hoy",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: 
@@ -368,6 +376,7 @@ found	Salud/Citas pediatra.md
 found	Personas/Felipe Arango.md
 found	Abuelos/Abuela Rosa.md
 found	Home.md
+day	fri
 reply	66be244765b1ccb2a776e9c9	{\n  "count": "one",\n  "words": "la cita del pediatra",\n  "which": "",\n  "thing": "item"\n}
 reply	dc2f37ee436ff9074e58e68c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 decision	ONE by ENTRY: Salud/Citas pediatra.md { - 2026-10-08 — Valentina, certificado médico para educación física. Pesó 52 kg. }
@@ -378,6 +387,7 @@ today	2026-11-11
 found	Salud/Citas pediatra.md
 found	Salud/Vacunas.md
 found	Salud/Citas odontólogo.md
+day	+1week
 reply	b54a7ce05da6b2a1d383916a	{\n  "count": "one",\n  "words": "Lucía's pediatrician appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	c0463e30e5b1255819e49341	{\n  "pick": "N2"\n}
 reply	e950c853b587044ae0b621ed	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no"\n}
@@ -420,6 +430,7 @@ found	Salud/Citas odontólogo.md
 found	Personas/Felipe Cárdenas.md
 found	Home.md
 found	Salud/Vacunas.md
+day	sat
 reply	022c3dda941491f3efa8efec	{\n  "count": "one",\n  "words": "la cita del odontólogo",\n  "which": "del sábado",\n  "thing": "item"\n}
 reply	5be785e6f25bc61733b0bcad	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no"\n}
 decision	ONE by ENTRY: Salud/Citas odontólogo.md { - 2026-11-14 (sábado) 9:00 a. m. — Valentina, control de ortodoncia (brackets) | - 2026-11-14 (sábado) 9:40 a. m. — Samuel, limpieza y flúor }
@@ -454,6 +465,7 @@ found	Salud/Gastos médicos 2026.md
 found	Salud/Vacunas.md
 found	Viaje/Plan Cartagena diciembre.md
 found	Colegio/Boletín Samuel 3er periodo.md
+day	2026-12-02
 reply	62b92911f34320b7898bd43f	{\n  "count": "one",\n  "words": "Samuel's pediatrician appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Colegio/Boletín Samuel 3er periodo.md ; Colegio/Samuel - Colegio.md
 end

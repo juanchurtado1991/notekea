@@ -42,6 +42,7 @@ found	Colmenas/Tratamientos varroa.md
 found	Colmenas/Presupuesto 2027.md
 found	Colmenas/Cosecha 2026.md
 found	Colmenas/Inspecciones noviembre.md
+day	--20
 reply	3bfe26c944d700cbf83fe60c	{\n  "pick": "N3"\n}
 reply	9f3127ba16e19b2f4c8657ad	{\n  "count": "one",\n  "words": "varroa en el apiario de Órgiva",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Colmenas/Tratamientos varroa.md
@@ -63,6 +64,7 @@ found	Cooperativa/Inés Quesada.md
 found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
 found	Colmenas/Cosecha 2026.md
 found	Colmenas/Cosecha 2025.md
+day	year
 reply	eebd3b3bfa13d9e3fbc8179d	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
@@ -72,6 +74,7 @@ today	2026-11-11
 found	Colmenas/Cosecha 2026.md
 found	Colmenas/Cosecha 2025.md
 found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+day	2025-01-01
 reply	21256141e955b7843502160a	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	4ae7eb8ef81c412884e03a11	{\n  "count": "several",\n  "words": "castaño",\n  "which": "este año, 2025",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Colmenas/Cosecha 2025.md ; Colmenas/Cosecha 2026.md
@@ -227,8 +230,8 @@ found	Colmenas/Reinas.md
 found	Colmenas/Inspecciones octubre.md
 found	Colmenas/Inspecciones noviembre.md
 reply	867205a3111d68e012f4c505	{\n  "count": "one",\n  "words": "Reinas",\n  "which": "",\n  "thing": "new"\n}
-reply	f36db64f3690e826441d5607	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Colmenas/Reinas.md
+reply	f36db64f3690e826441d5607	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Colmenas/Inspecciones octubre.md
 end
 task	marca el pedido de Marta Vílchez como enviado hoy
 change	true
@@ -236,6 +239,7 @@ today	2026-11-11
 found	Ventas/Pedidos online.md
 found	Diario/2026-11-02.md
 found	Diario/2026-11-09.md
+day	today
 reply	395c2b6b03b891035db2c4ad	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
 reply	87b53990df8bae521653648d	{\n  "count": "one",\n  "words": "el pedido de Marta Vílchez",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Ventas/Pedidos online.md { - Pedido 1041 — Marta Vílchez (Madrid) — 3 tarros de castaño 1 kg — 45 € — pagado el 2026-11-06 }
@@ -266,6 +270,7 @@ today	2026-11-11
 found	Colmenas/Tratamientos varroa.md
 found	Colmenas/Inspecciones noviembre.md
 found	Diario/2026-11-09.md
+day	2026-11-12
 reply	286482d53000ac8eac2f8da9	{\n  "count": "one",\n  "words": "Tratamientos varroa",\n  "which": "",\n  "thing": "item"\n}
 reply	695e25d8259005ea57d220bc	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
 reply	e11fef6d6a37c153a1a95dde	{\n  "pick": "N2"\n}
@@ -276,6 +281,8 @@ change	true
 today	2026-11-11
 found	Colmenas/Cosecha 2025.md
 found	Colmenas/Cosecha 2026.md
+day	2025-01-01
+day	2026-01-01
 reply	0d22064cddd62a643b51dbe9	{\n  "count": "several",\n  "words": "kg totales de 2025 y de 2026",\n  "which": "",\n  "thing": "note"\n}
 reply	aea87eef0dd4ea0f1eaccd89	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Colmenas/Cosecha 2025.md ; Colmenas/Cosecha 2026.md
@@ -286,6 +293,7 @@ today	2026-11-11
 found	Cooperativa/Reunión 2026-10-20.md
 found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
 found	Home.md
+day	2026-10-20
 reply	72067d1bb17a90c3ca5d2bbd	{\n  "count": "one",\n  "words": "la Reunión 2026-10-20",\n  "which": "",\n  "thing": "note"\n}
 reply	ca930007259f283415ce29cd	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Cooperativa/Reunión 2026-10-20.md
@@ -317,6 +325,7 @@ today	2026-11-11
 found	Colmenas/Inspecciones noviembre.md
 found	Diario/2026-11-09.md
 found	Home.md
+day	11-01
 reply	7a8b5ff1736087e18db4d581	{\n  "count": "one",\n  "words": "Inspecciones noviembre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Colmenas/Inspecciones noviembre.md
 end
@@ -359,6 +368,7 @@ found	Cooperativa/Paco Jiménez.md
 found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
 found	Clientes/Herboristería Romero.md
 found	Ventas/Presupuesto 2027.md
+day	2027-01-01
 reply	903caa6bfde6f8a36ce5ac16	{\n  "count": "one",\n  "words": "la nota de Paco",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Cooperativa/Paco Jiménez.md ; Cooperativa/Paco Olmedo.md
 end
@@ -391,9 +401,9 @@ found	Diario/2026-10-24.md
 found	Home.md
 found	Diario/2026-11-02.md
 reply	7089f1597c446deebd783a5a	{\n  "count": "one",\n  "words": "la cita de la OCA",\n  "which": "",\n  "thing": "item"\n}
-reply	c4e40e97a06d605529e04785	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-reply	ccb1d8df32f8593010532fe8	{\n  "pick": "N3"\n}
-decision	ONE by ENTRY: Home.md { - [[Normativa apícola Andalucía]] · [[Registro sanitario]] · [[Citas OCA]] }
+reply	988128abb0ebdb2c03dbb54f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
+reply	ccb1d8df32f8593010532fe8	{\n  "pick": "N1"\n}
+decision	ONE by ENTRY: Normativa/Citas OCA.md { - 2026-11-26, 12:15 — Firma de la renovación del código de explotación. | - 2026-11-03, 9:00 — Revisión del libro de explotación — hecha, todo correcto. | - 2026-11-19, 10:30 — Inspección sanitaria en el apiario de Lanjarón, con la veterinaria Rosario Medina. | - 2026-12-10, 9:45 — Curso de bienestar animal en apicultura (2 horas). }
 end
 task	añade en la nota de Paco una tarea: devolverle las cajas de transporte
 change	true
@@ -434,6 +444,7 @@ found	Cooperativa/Paco Olmedo.md
 found	Cooperativa/Paco Jiménez.md
 found	Clientes/Herboristería Romero.md
 found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+day	2027-01-01
 reply	f39ab5ff05cada0b4c177658	{\n  "count": "one",\n  "words": "la nota de Paco Olmedo",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Cooperativa/Paco Olmedo.md
 end

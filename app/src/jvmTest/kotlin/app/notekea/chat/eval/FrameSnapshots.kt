@@ -80,6 +80,7 @@ internal object FrameSnapshots {
         inputs.found.forEach { lines += "found\t${escaped(it.value)}" }
         inputs.first.forEach { lines += "first\t${escaped(it.value)}" }
         inputs.near.forEach { lines += "near\t${escaped(it.value)}" }
+        inputs.days.forEach { lines += "day\t$it" }
 
         record
             .replies
@@ -133,6 +134,7 @@ internal object FrameSnapshots {
         private val found = mutableListOf<RelativePath>()
         private val first = mutableListOf<RelativePath>()
         private val near = mutableListOf<RelativePath>()
+        private val days = mutableListOf<String>()
         private val replies = mutableMapOf<String, String>()
 
         fun add(parts: List<String>) {
@@ -141,6 +143,7 @@ internal object FrameSnapshots {
                 "found" -> found += RelativePath(parts[1])
                 "first" -> first += RelativePath(parts[1])
                 "near" -> near += RelativePath(parts[1])
+                "day" -> days += parts[1]
                 "reply" -> replies[parts[1]] = parts[2]
                 else -> values[parts.first()] = parts[1]
             }
@@ -154,7 +157,8 @@ internal object FrameSnapshots {
                 memory,
                 values["change"] == "true",
                 values["today"],
-                near
+                near,
+                days
             )
 
             return Record(

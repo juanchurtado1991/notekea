@@ -71,6 +71,8 @@ today	2026-11-11
 found	Personal/Planilla semana 45.md
 found	Personal/Cogedores 2026.md
 found	Compradores/Beneficio Santa Cecilia.md
+day	week
+day	45-00
 reply	bd8a2c016537d2d11670b68b	{\n  "count": "every",\n  "words": "cajuelas",\n  "which": "la semana 45",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -277,6 +279,7 @@ found	Personal/Planilla semana 45.md
 found	Personal/José Quirós.md
 found	Bitácora/2026-11-03.md
 found	Compradores/Beneficio Santa Cecilia.md
+day	today
 reply	3d41d4d03c061c9f3303e2e8	{\n  "count": "one",\n  "words": "la nota de José Vindas",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/José Vindas.md
 end
@@ -339,6 +342,7 @@ today	2026-11-11
 found	Finca/Pedidos al agroservicio.md
 found	Bitácora/2026-11-03.md
 found	Finca/Fertilización 2026.md
+day	today
 reply	428b03bf629a4a5f9fa995e8	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	cf27e8c357a1688276f4654c	{\n  "count": "one",\n  "words": "el de los canastos",\n  "which": "en los pedidos del agroservicio",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Finca/Pedidos al agroservicio.md { - Pedido 2026-11-05: 6 canastos y 2 rollos de mecate — entrega 2026-11-13 }
@@ -360,6 +364,7 @@ found	Cosecha/Lote La Quebrada.md
 found	Bitácora/2026-11-10.md
 found	Cosecha/Lote El Higuerón.md
 found	Compradores/Beneficio Santa Cecilia.md
+day	today
 reply	324f1ed9d0d84c5da6523ee2	{\n  "count": "one",\n  "words": "Cosecha a la fecha",\n  "which": "",\n  "thing": "note"\n}
 reply	fd902c31fa6d3142503b613d	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Bitácora/2026-11-10.md
@@ -383,6 +388,7 @@ found	Compradores/Mauricio Rodríguez.md
 found	Personal/José Vindas.md
 found	Compradores/Facturas.md
 found	Cosecha/Lote Alto Palmira.md
+day	2026-12-02
 reply	d0bcad335a51bdcff9cf482e	{\n  "count": "one",\n  "words": "la cita",\n  "which": "para el 2026-12-02",\n  "thing": "item"\n}
 decision	ONE by NAMES: Casa/Citas médicas.md
 end
@@ -417,6 +423,7 @@ found	Cosecha/Lote Alto Palmira.md
 found	Compradores/Mauricio Rodríguez.md
 found	Cosecha/Lote El Higuerón.md
 found	Personal/Cogedores 2026.md
+day	+1d
 reply	a07988218dd0b126259761f0	{\n  "count": "one",\n  "words": "la nota de José",\n  "which": "",\n  "thing": "new"\n}
 reply	e500b5cffecb740fa7b87c70	{\n  "pick": "N1"\n}
 decision	ONE by WORDS: Personal/José Quirós.md ; Personal/José Vindas.md
@@ -474,6 +481,7 @@ found	Casa/Citas médicas.md
 found	Compradores/Facturas.md
 found	Personal/Cogedores 2026.md
 found	Compradores/Beneficio Santa Cecilia.md
+day	2026-12-02
 reply	b6bc2fc62698c00be2bf4dd0	{\n  "count": "one",\n  "words": "la cita del dentista",\n  "which": "para el 2026-12-02",\n  "thing": "item"\n}
 decision	ONE by NAMES: Casa/Citas médicas.md
 end
@@ -495,6 +503,7 @@ found	Bitácora/2026-11-03.md
 found	Personal/Cogedores 2026.md
 found	Personal/José Vindas.md
 found	Personal/José Quirós.md
+day	sat
 reply	3009b10ce9b4cdfd89d19569	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 reply	427c8bd7498761086e417a25	{\n  "count": "several",\n  "words": "los dos José",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Personal/José Quirós.md ; Personal/José Vindas.md

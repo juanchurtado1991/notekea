@@ -90,6 +90,7 @@ today	2026-11-11
 found	Books/Reading log.md
 found	Japanese/Lesson notes.md
 found	Books/A House of Tides.md
+day	year
 reply	8849cd29f5a9dff13ca85e38	{\n  "count": "every",\n  "words": "books i finished this year",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -109,6 +110,7 @@ found	Books/Book club.md
 found	People/Tomás Pereira.md
 found	People/Inês Carvalho.md
 found	People/Rita Almeida.md
+day	12-01
 reply	9781e8fdb05ddd8bb81d8fcc	{\n  "count": "one",\n  "words": "the december book club meeting",\n  "which": "",\n  "thing": "item"\n}
 reply	e85cb88439660a5c0a0804df	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Books/A House of Tides.md
@@ -137,6 +139,7 @@ change	false
 today	2026-11-11
 found	Hobbies/Garden log 2026.md
 found	Japanese/Lesson notes.md
+day	year
 reply	214ade83c04c353a24677afc	{\n  "count": "every",\n  "words": "tomatoes",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -165,6 +168,7 @@ today	2026-11-11
 found	Hobbies/Food bank shifts.md
 found	People/Rita Fonseca.md
 found	Home.md
+day	--10
 reply	fa166226bca4acf1b0ea810b	{\n  "count": "every",\n  "words": "october food bank shifts",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -191,6 +195,7 @@ change	false
 today	2026-11-11
 found	Hobbies/Garden log 2026.md
 found	Japanese/Lesson notes.md
+day	year
 reply	08f7f27326f29ac22e5b43ac	{\n  "count": "every",\n  "words": "potatoes",\n  "which": "this year",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -250,6 +255,7 @@ change	true
 today	2026-11-11
 found	Books/A House of Tides.md
 found	Books/Reading log.md
+day	today
 reply	4100744d69b87b95f627a701	{\n  "count": "one",\n  "words": "my reading log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Books/Reading log.md
 end
@@ -301,6 +307,7 @@ change	true
 today	2026-11-11
 found	Japanese/Lesson notes.md
 found	People/Kenji Mori.md
+day	today
 reply	1b66dc5d049a68ed32151b9f	{\n  "count": "several",\n  "words": "kenji, the unpaid lessons",\n  "which": "",\n  "thing": "item"\n}
 reply	2d58e22dd0a12ddcb8ddaa03	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Japanese/Lesson notes.md ; People/Kenji Mori.md
@@ -321,6 +328,7 @@ change	true
 today	2026-11-11
 found	Hobbies/Garden log 2026.md
 found	Hobbies/Seed orders.md
+day	today
 reply	1ca970b0e90e21ccb4f99406	{\n  "count": "one",\n  "words": "the garden log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Hobbies/Garden log 2026.md
 end
@@ -330,6 +338,7 @@ today	2026-11-11
 found	Travel/Kyoto 2025/Itinerary.md
 found	Travel/Scotland 2027/Itinerary.md
 found	Hobbies/Food bank shifts.md
+day	3030-03-03
 reply	9a13180ff185696fa97477cc	{\n  "count": "one",\n  "words": "day 3",\n  "which": "in my itinerary",\n  "thing": "item"\n}
 decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
 end
@@ -351,6 +360,7 @@ found	Hobbies/Garden log 2026.md
 found	People/Rita Fonseca.md
 found	Japanese/Lesson notes.md
 found	Journal/2026-11-10.md
+day	fri
 reply	6099632a9bb78dd90a28949e	{\n  "count": "one",\n  "words": "call rita",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: People/Rita Almeida.md ; People/Rita Fonseca.md
 end
@@ -447,6 +457,7 @@ change	true
 today	2026-11-11
 found	Travel/Scotland 2027/Itinerary.md
 found	Travel/Scotland 2027/Bookings.md
+day	05-01
 reply	8d8eeda3b369ce471e7d2cb9	{\n  "pick": "N8"\n}
 reply	ef3bfcc05fd8a600cc79817c	{\n  "count": "one",\n  "words": "the itinerary of my may trip",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md

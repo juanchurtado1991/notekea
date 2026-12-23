@@ -38,6 +38,7 @@ today	2026-11-11
 found	Entregas/Octubre.md
 found	Pagos/Octubre.md
 found	Pagos/Pendientes.md
+day	--10
 reply	d4c8f21b0c8b2af6c729c899	{\n  "count": "every",\n  "words": "espadín en octubre",\n  "which": "sin contar lo rechazado",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -70,6 +71,7 @@ found	Asambleas/Acta 2026-10-18.md
 found	Asambleas/Acta 2026-09-13.md
 found	Camioneta/Bitácora de combustible.md
 found	Entregas/Octubre.md
+day	--10
 reply	e17b25c737a42a102b0427eb	{\n  "count": "every",\n  "words": "diésel en octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -199,6 +201,7 @@ found	Camioneta/Seguro y tenencia.md
 found	Camioneta/Presupuesto.md
 found	Camioneta/Reparaciones.md
 found	Asambleas/Presupuesto.md
+day	2025-01-01
 reply	f627fcdb44a95fc1b9b1446d	{\n  "count": "one",\n  "words": "seguro de la camioneta",\n  "which": "en 2025",\n  "thing": "item"\n}
 decision	ONE by NAMES: Camioneta/Seguro y tenencia.md
 end
@@ -218,6 +221,7 @@ today	2026-11-11
 found	Entregas/Cosecha de maíz 2026.md
 found	Bitácora/Pendientes de la semana.md
 found	Bitácora/2026-11-10.md
+day	week
 reply	244966c6abc1bc80111b433a	{\n  "count": "one",\n  "words": "pendientes de la semana",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Bitácora/Pendientes de la semana.md
 end
@@ -281,6 +285,7 @@ found	Bitácora/2026-11-06.md
 found	Entregas/Cosecha de maíz 2026.md
 found	Pagos/Octubre.md
 found	Socios/Teodora Ramírez.md
+day	2026-11-06
 reply	662c0b3740011c985e36b45d	{\n  "count": "one",\n  "words": "la nota del 2026-11-06",\n  "which": "",\n  "thing": "note"\n}
 reply	bb7f88f592cf734d92a13e50	{\n  "pick": "N5"\n}
 decision	ONE by PICK: Bitácora/2026-11-06.md
@@ -304,6 +309,7 @@ today	2026-11-11
 found	Camioneta/Bitácora de combustible.md
 found	Bitácora/Pendientes de la semana.md
 found	Socios/Aurelio Cruz.md
+day	today
 reply	07b1aed1f0c71a7f730a5a5f	{\n  "pick": "N2"\n}
 reply	0daa02edc1f55dae1e9a6085	{\n  "count": "one",\n  "words": "la carga de diésel de hoy",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Camioneta/Bitácora de combustible.md
@@ -336,6 +342,7 @@ today	2026-11-11
 found	Asambleas/Acta 2026-10-18.md
 found	Bitácora/Pendientes de la semana.md
 found	Asambleas/Estatuto de la cooperativa.md
+day	12-06
 reply	84f2b07b46f3cabc4ede78db	{\n  "pick": "N2"\n}
 reply	b3842e98099ae82a2ee93ef9	{\n  "count": "one",\n  "words": "la asamblea del 6 de diciembre",\n  "which": "con el orden del día que quedó en el acta de octubre",\n  "thing": "note"\n}
 decision	ONE by PICK: Asambleas/Acta 2026-10-18.md
@@ -348,6 +355,7 @@ found	Socios/Rosa Hernández.md
 found	Entregas/Noviembre.md
 found	Bitácora/2026-11-03.md
 found	Bitácora/2026-11-10.md
+day	22-11
 reply	4cf71e7fc6554e24759a6639	{\n  "count": "one",\n  "words": "la entrega programada de doña Rosa",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Socios/Rosa Hernández.md ; Socios/Rosa Méndez.md
 end
@@ -370,6 +378,7 @@ found	Compradores/Citas con compradores.md
 found	Compradores/Destilería Cerro Alto.md
 found	Bitácora/Pendientes de la semana.md
 found	Compradores/Contrato de agave 2026-2027.md
+day	2005-01-20
 reply	2e23246b22f37f709e0f7329	{\n  "pick": "N4"\n}
 reply	597d71aade77071233c9d001	{\n  "count": "one",\n  "words": "la cita con la destilería",\n  "which": "",\n  "thing": "item"\n}
 reply	76d09f32329f2985e0fce0ee	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
@@ -394,6 +403,7 @@ found	Pagos/Pendientes.md
 found	Pagos/Octubre.md
 found	Pagos/Anticipos.md
 found	Entregas/Noviembre.md
+day	2026-11-11
 reply	8e32188596924998e09b859f	{\n  "pick": "N8"\n}
 reply	ca2d186cc2702356d28dd238	{\n  "count": "one",\n  "words": "la nota de octubre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Entregas/Octubre.md ; Pagos/Octubre.md
@@ -415,6 +425,7 @@ today	2026-11-11
 found	Pagos/Anticipos.md
 found	Entregas/Octubre.md
 found	Entregas/Noviembre.md
+day	28-01
 reply	25e9e2da87513859097a2138	{\n  "pick": "N3"\n}
 reply	d0d054697cffa0c5a6001b1a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "yes"\n}
 reply	e4e9412509efaa0c0272acaf	{\n  "count": "one",\n  "words": "la entrega del 28",\n  "which": "",\n  "thing": "item"\n}
@@ -447,7 +458,7 @@ today	2026-11-11
 found	Compradores/Contrato de agave 2026-2027.md
 found	Compradores/Citas con compradores.md
 found	Asambleas/Estatuto de la cooperativa.md
-reply	0a6178c998ef017797cc5f79	{\n  "pick": "N2"\n}
+reply	0a6178c998ef017797cc5f79	{"pick": "N2"}
 reply	0b8f9baeb378d05be50b784c	{\n  "count": "one",\n  "words": "la adenda",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Compradores/Citas con compradores.md
 end
@@ -459,6 +470,7 @@ found	Socios/Rosa Méndez.md
 found	Socios/Rosa Hernández.md
 found	Entregas/Octubre.md
 found	Pagos/Octubre.md
+day	--10
 reply	98b5564fd8b5812b1b102f5c	{\n  "count": "one",\n  "words": "doña Rosa Méndez",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Socios/Rosa Méndez.md
 end
@@ -480,6 +492,7 @@ found	Socios/Rosa Méndez.md
 found	Socios/Rosa Hernández.md
 found	Entregas/Noviembre.md
 found	Bitácora/2026-11-03.md
+day	22-11
 reply	5a6a7b741cee26f1afbff9ec	{\n  "count": "several",\n  "words": "las dos doñas Rosas",\n  "which": "",\n  "thing": "item"\n}
 reply	ad58a417c60563eeec9e9a6c	{\n  "picks": [\n    "N1",\n    "N2",\n    "N5"\n  ]\n}
 decision	SEVERAL by NONE: Socios/Rosa Hernández.md ; Socios/Rosa Méndez.md ; Entregas/Noviembre.md
@@ -489,6 +502,7 @@ change	true
 today	2026-11-11
 found	Entregas/Calidad del agave.md
 found	Entregas/Octubre.md
+day	--01
 reply	0b52cd0e7845ee5ea26c2873	{\n  "pick": "N4"\n}
 reply	84efcdcb81a67f4da2b67146	{\n  "count": "one",\n  "words": "la nota de entregas de octubre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Entregas/Octubre.md

@@ -101,6 +101,7 @@ found	Ventas/Septiembre 2026.md
 found	Proveedores/Facturas octubre.md
 found	Proveedores/Pedidos pendientes.md
 found	Eventos/Calendario de eventos.md
+day	--10
 reply	57d17a1145e6a2420de74790	{\n  "count": "every",\n  "words": "octubre",\n  "which": "sin contar eventos y ya quitando las devoluciones",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -138,6 +139,7 @@ task	de cuánto fue la multa de la inspección sanitaria del año pasado?
 change	false
 today	2026-11-11
 found	Restaurante/Inspección sanitaria.md
+day	year
 reply	ab718786b3e478b5cccd29a3	{\n  "count": "one",\n  "words": "la multa de la inspección sanitaria",\n  "which": "del año pasado",\n  "thing": "item"\n}
 decision	ONE by NAMES: Restaurante/Inspección sanitaria.md
 end
@@ -177,6 +179,7 @@ found	Eventos/Calendario de eventos.md
 found	Eventos/XV años Sofía Márquez.md
 found	Personal/Reglamento interno.md
 found	Eventos/Boda Hernández Ruvalcaba.md
+day	--12
 reply	33c5b0aa50dbfb5ca0bc8aa6	{\n  "count": "every",\n  "words": "eventos de diciembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -199,6 +202,7 @@ found	Ventas/Octubre 2026.md
 found	Ventas/Bitácora noviembre.md
 found	Recetas/Tacos al pastor.md
 found	Eventos/Bautizo Sofía Treviño.md
+day	--08
 reply	9d14ff0c8f307b88d9c5ac63	{\n  "pick": "not said"\n}
 reply	e5f1e9687f4b74e3b012e8f0	{\n  "count": "one",\n  "words": "el food truck",\n  "which": "en agosto",\n  "thing": "item"\n}
 decision	ONE by PICK: 
@@ -219,6 +223,7 @@ today	2026-11-11
 found	Proveedores/Abarrotes Sánchez.md
 found	Proveedores/Pedidos pendientes.md
 found	Proveedores/Facturas octubre.md
+day	fri
 reply	2ba61bb41c2caf9d615e0b7c	{\n  "count": "one",\n  "words": "Pedidos pendientes",\n  "which": "",\n  "thing": "new"\n}
 reply	dbb41b2d0aa7421107697789	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Proveedores/Pedidos pendientes.md
@@ -241,6 +246,7 @@ today	2026-11-11
 found	Ventas/Bitácora noviembre.md
 found	Restaurante/Inspección sanitaria.md
 found	Personal/Reglamento interno.md
+day	today
 reply	f26d67170e1d697d0caaa4ff	{\n  "count": "one",\n  "words": "la bitácora de noviembre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Ventas/Bitácora noviembre.md
 end
@@ -375,6 +381,7 @@ found	Personal/Luis Ochoa.md
 found	Food truck/Ruta y permisos.md
 found	Personal/Reglamento interno.md
 found	Personal/Turnos semana 46.md
+day	sun
 reply	cacc53b3737bb9e74c29fa31	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Personal/Luis Ochoa.md ; Personal/Luis Ramírez.md
 end
@@ -395,6 +402,7 @@ found	Proveedores/Frutas y Verduras Doña Licha.md
 found	Proveedores/Carnicería Hermanos Ibarra.md
 found	Restaurante/Inventario semanal.md
 found	Ventas/Bitácora noviembre.md
+day	mon
 reply	1b4acd9956608e78e129d99c	{\n  "count": "one",\n  "words": "la entrega del pedido",\n  "which": "",\n  "thing": "item"\n}
 reply	6d06335bd33350f154661792	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no"\n}
 decision	ONE by ENTRY: Proveedores/Pedidos pendientes.md { - [ ] Tortillería La Esperanza — 74 kg de tortilla para el fin de semana — $1,850 — entrega jueves 12 nov | - [ ] Frutas y Verduras Doña Licha — jitomate, cebolla, cilantro, limón y 8 piñas — $2,640 — entrega viernes 13 nov | - [ ] Abarrotes Sánchez — aceite, chiles secos, jamaica y desechables — $3,215 — entrega viernes 13 nov | - [ ] Gas Occidente Express — 2 cilindros de 30 kg para el truck — $1,480 — entrega sábado 14 nov }

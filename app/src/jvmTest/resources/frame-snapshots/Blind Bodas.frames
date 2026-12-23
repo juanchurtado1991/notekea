@@ -140,6 +140,7 @@ found	Administración/Horas por boda.md
 found	Bodas/Luna-Ibarra/Sofía y Federico.md
 found	Administración/Contrato estándar.md
 found	Proveedores/Nicolás Sosa.md
+day	--10
 reply	9d46d271484bfe8bceb3b6e9	{\n  "pick": "N2"\n}
 reply	c999279dfc5c1ff361c8e3f2	{\n  "count": "one",\n  "words": "la boda de Sofía y Federico",\n  "which": "en octubre",\n  "thing": "item"\n}
 decision	ONE by PICK: Administración/Horas por boda.md
@@ -152,6 +153,7 @@ found	Diario/2026-11-10.md
 found	Administración/Facturas emitidas.md
 found	Bodas/Paz-Gómez/Martina y Tomás.md
 found	Diario/2026-10-28.md
+day	30-11
 reply	1da6630188498a9d45b55390	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
 reply	cdd32ebd007c03c2ebbde49f	{\n  "count": "several",\n  "words": "Martina y Tomás",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md ; Administración/Facturas emitidas.md
@@ -267,6 +269,7 @@ change	true
 today	2026-11-11
 found	Administración/Señas y pagos.md
 found	Bodas/Paz-Gómez/Martina y Tomás.md
+day	--12
 reply	198ae6fe442be71c8ea4cf1f	{\n  "count": "every",\n  "words": "saldos pendientes que vencen en diciembre",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -312,6 +315,7 @@ found	Agenda/Reuniones de noviembre.md
 found	Diario/2026-10-28.md
 found	Agenda/Visitas a salones.md
 found	Diario/2026-11-03.md
+day	1900-01-19
 reply	0d6cc14bb771d72832a0a8b4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
 reply	c248ec300a7bb8e3cfc8d9cd	{\n  "pick": "N2"\n}
 reply	f333c11eb2544777adb1e7d4	{\n  "count": "one",\n  "words": "la reunión con Camila",\n  "which": "del 19",\n  "thing": "item"\n}
@@ -345,6 +349,7 @@ found	Proveedores/Bruno Carrizo.md
 found	Bodas/Luna-Ibarra/Cronograma.md
 found	Bodas/Luna-Ibarra/Sofía y Federico.md
 found	Diario/2026-11-10.md
+day	11-10
 reply	e27d1c2c339c5cd0488b405e	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Agenda/Reuniones de noviembre.md
 end
@@ -408,9 +413,9 @@ found	Bodas/Paz-Gómez/Cronograma.md
 found	Administración/Señas y pagos.md
 found	Administración/Facturas emitidas.md
 reply	3401b692046fad4d3f196bfa	{\n  "pick": "N1"\n}
-reply	7f50c38e2a641305492aa485	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	7f50c38e2a641305492aa485	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	8f4ac124be11b5f6f2873547	{\n  "count": "one",\n  "words": "el saldo de Lucía",\n  "which": "en lo de Martina",\n  "thing": "item"\n}
-decision	ONE by PICK: Bodas/Paz-Gómez/Martina y Tomás.md
+decision	ONE by ENTRY: Bodas/Paz-Gómez/Martina y Tomás.md { | Fotografía | [[Lucía Benítez]] | Contratada | | | Flores | [[Lucía Ferreyra]] | Contratada | | - 2026-04-20 — Seña a Lucía Benítez. }
 end
 task	cancelá la visita pendiente de Camila y Diego
 change	true
@@ -441,9 +446,9 @@ found	Bodas/Luna-Ibarra/Cronograma.md
 found	Administración/Contrato estándar.md
 found	Home.md
 found	Agenda/Reuniones de noviembre.md
-reply	5952a25c145a62aa0c65416a	{\n  "picks": [\n    "N2",\n    "N1",\n    "N4",\n    "N6",\n    "N8",\n    "N9"\n  ]\n}
+reply	5952a25c145a62aa0c65416a	{\n  "picks": [\n    "N2",\n    "N4",\n    "N6",\n    "N8",\n    "N9"\n  ]\n}
 reply	9fb3b7a7a17b9edb1a267e9a	{\n  "count": "several",\n  "words": "Sofía y Federico",\n  "which": "",\n  "thing": "new"\n}
-decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Cronograma.md ; Bodas/Luna-Ibarra/Sofía y Federico.md ; Proveedores/Bruno Carrizo.md ; Proveedores/Catering Almagro.md ; Proveedores/Lucía Ferreyra.md ; Proveedores/Nicolás Sosa.md
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Cronograma.md ; Proveedores/Bruno Carrizo.md ; Proveedores/Catering Almagro.md ; Proveedores/Lucía Ferreyra.md ; Proveedores/Nicolás Sosa.md
 end
 task	marcá como pagado el saldo de Lucía la florista en lo de Martina
 change	true

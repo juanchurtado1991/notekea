@@ -116,6 +116,8 @@ found	Finanzas/Cobros 2026.md
 found	Propietarios/Rosa Puig.md
 found	Pisos/Delicias 40.md
 found	Propietarios/Javier Ortega.md
+day	--09
+day	--10
 reply	a3bd450cf1fe779bde013c15	{\n  "count": "every",\n  "words": "septiembre y octubre",\n  "which": "de qué pisos",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -159,6 +161,7 @@ found	Diario/2026-11-07.md
 found	Propietarios/Rosa Puig.md
 found	Pisos/Delicias 40.md
 found	Pisos/Arganzuela 3.md
+day	2027-01-01
 reply	775db8defb2fa8d914ea8b56	{\n  "pick": "N6"\n}
 reply	a6f7efd457f1221367f9fd60	{\n  "count": "one",\n  "words": "Rosa",\n  "which": "Arganzuela 3",\n  "thing": "item"\n}
 decision	ONE by PICK: Diario/2026-11-07.md
@@ -171,6 +174,7 @@ found	Diario/2026-11-04.md
 found	Pisos/Bravo Murillo 212.md
 found	Diario/2026-11-10.md
 found	Visitas/Visitas Bravo Murillo 212.md
+day	week
 reply	4f76edfa775f281953281330	{\n  "count": "every",\n  "words": "visitas esta semana",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -221,6 +225,7 @@ found	Pisos/Bravo Murillo 212.md
 found	Visitas/Visitas Bravo Murillo 212.md
 found	Diario/2026-11-04.md
 found	Home.md
+day	15-01
 reply	813045b1f48fd2fda1b3f22a	{\n  "count": "one",\n  "words": "tarea en Bravo Murillo 212",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Pisos/Bravo Murillo 212.md
 end
@@ -298,6 +303,7 @@ found	Visitas/Visitas Jaén 9.md
 found	Visitas/Candidatos.md
 found	Visitas/Visitas Bravo Murillo 212.md
 found	Diario/2026-11-04.md
+day	13-01
 reply	25e6aaa216b5fa9d768c163b	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	f9e70beb7d9b9e8186790a1c	{\n  "count": "one",\n  "words": "la visita de Hugo Marín",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-12 (jueves) 10:00 — Hugo Marín Sanz — viene solo }
@@ -310,6 +316,7 @@ found	Diario/2026-11-10.md
 found	Finanzas/Cobros 2026.md
 found	Contratos/Fianzas depositadas.md
 found	Mantenimiento/Presupuesto 2027.md
+day	--11
 reply	972d1ae044551f8abf962e99	{\n  "count": "every",\n  "words": "los pisos que todavía no han pagado noviembre",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -361,6 +368,7 @@ today	2026-11-11
 found	Finanzas/Presupuesto 2027.md
 found	Mantenimiento/Presupuesto 2027.md
 found	Contratos/Renovaciones y IPC.md
+day	2027-01-01
 reply	54295655507785b628a860b8	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
 end
@@ -380,6 +388,7 @@ found	Diario/2026-10-28.md
 found	Pisos/Fuencarral 88.md
 found	Home.md
 found	Propietarios/Javier Ortega.md
+day	mon
 reply	d02b1f56f90d8bf4cf584c51	{\n  "count": "one",\n  "words": "Javier",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
 end
@@ -398,6 +407,7 @@ today	2026-11-11
 found	Finanzas/Cobros 2026.md
 found	Pisos/Fuencarral 88.md
 found	Contratos/Fianzas depositadas.md
+day	--11
 reply	15eb6ca739bba23e4b1a1861	{\n  "pick": "N1"\n}
 reply	88f69389ac10e2f06e616964	{\n  "count": "one",\n  "words": "Laura",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Finanzas/Cobros 2026.md
@@ -482,6 +492,7 @@ today	2026-11-11
 found	Finanzas/Cobros 2026.md
 found	Contratos/Fianzas depositadas.md
 found	Pisos/Fuencarral 88.md
+day	today
 reply	499156110dfdd4e5b8927237	{\n  "count": "one",\n  "words": "cobros",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Finanzas/Cobros 2026.md
 end

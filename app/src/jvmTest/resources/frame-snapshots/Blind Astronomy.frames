@@ -37,7 +37,7 @@ today	2026-11-11
 found	Club/Meeting 2026-10-08.md
 found	Club/Dues 2026.md
 found	Gear/Budget.md
-reply	4c5739358ab0b0ad17e15b8c	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
+reply	4c5739358ab0b0ad17e15b8c	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	who still hasn't paid their dues?
@@ -155,6 +155,7 @@ found	Home.md
 found	Observing/2026-11-07 Backyard.md
 found	Observing/2026-10-24 Ortiz Ranch.md
 found	Observing/2026-10-03 Backyard.md
+day	--09
 reply	a766aa1379b0604dc0648148	{\n  "count": "every",\n  "words": "observing logs since september",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -219,6 +220,7 @@ today	2026-11-11
 found	Club/Meeting 2026-10-08.md
 found	Home.md
 found	Club/Treasurer Tasks.md
+day	11-20
 reply	5cd6618c564cb1045c1c8e71	{\n  "count": "one",\n  "words": "my treasurer list",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Club/Treasurer Tasks.md
 end
@@ -239,8 +241,9 @@ today	2026-11-11
 found	Observing/2026-10-24 Ortiz Ranch.md
 found	Observing/Messier Marathon 2026.md
 found	Home.md
+day	10-24
 reply	5cdd280a17ed37458ce0997e	{\n  "count": "one",\n  "words": "the oct 24 log",\n  "which": "#galaxies",\n  "thing": "note"\n}
-reply	79964776361b793a44a3da1f	{\n  "pick": "N1"\n}
+reply	79964776361b793a44a3da1f	{"pick": "N1"}
 decision	ONE by PICK: Observing/2026-10-24 Ortiz Ranch.md
 end
 task	add to my nov 7 log: Uranus showed a tiny blue-green disk at 125x
@@ -250,6 +253,7 @@ found	Observing/2026-10-03 Backyard.md
 found	Observing/2026-11-07 Backyard.md
 found	Observing/Messier Marathon 2026.md
 found	Observing/2026-10-24 Ortiz Ranch.md
+day	11-07
 reply	b60d05103fd7322fff99de3b	{\n  "pick": "N2"\n}
 reply	ca6c9a541d29337651614de1	{\n  "count": "one",\n  "words": "my nov 7 log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Observing/2026-11-07 Backyard.md
@@ -295,6 +299,7 @@ today	2026-11-11
 found	Events/Outreach.md
 found	Club/Meeting 2026-10-08.md
 found	Gear/Budget.md
+day	2026-12-04
 reply	02633ad786dd67631228c49c	{\n  "pick": "N3"\n}
 reply	450d1f038b6e606c020919a9	{\n  "count": "one",\n  "words": "the Mesquite Middle School visit",\n  "which": "",\n  "thing": "item"\n}
 reply	7071cc9e350952c802e8bc5d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
@@ -402,6 +407,7 @@ today	2026-11-11
 found	Events/Star Parties.md
 found	Events/Equinox Star Party 2026-09-19.md
 found	Club/Meeting 2026-10-08.md
+day	+1sat
 reply	1b2f9151928e10d0d63b8816	{\n  "count": "one",\n  "words": "the Ortiz Ranch star party",\n  "which": "",\n  "thing": "item"\n}
 reply	74989b3f8b6e365c3f3787b6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by WORDS: Observing/2026-09-14 Ortiz Ranch.md
@@ -423,6 +429,7 @@ found	Gear/Budget.md
 found	Observing/Observing Goals.md
 found	Gear/Eyepieces.md
 found	Club/Expenses 2026.md
+day	2026-12-09
 reply	0fe22c17806293622543faaf	{\n  "pick": "N8"\n}
 reply	730c39dc6bcb359907f74ef0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes"\n}
 reply	9719346450376125eef64ebf	{\n  "count": "one",\n  "words": "the eyepiece order",\n  "which": "",\n  "thing": "item"\n}
@@ -455,6 +462,7 @@ found	Events/Outreach.md
 found	Club/Meeting 2026-10-08.md
 found	Club/Expenses 2026.md
 found	People/Dave Kowalski.md
+day	12-10
 reply	1731a7311e38e0f0ac6d2b4d	{\n  "count": "one",\n  "words": "the Dec 10 library event",\n  "which": "",\n  "thing": "new"\n}
 reply	eb721e07a5abe2f421aa8bed	{\n  "pick": "N5"\n}
 decision	ONE by PICK: Events/Outreach.md

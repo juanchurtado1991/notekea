@@ -40,6 +40,7 @@ found	Donations/Donation log October.md
 found	Donations/Riverside Grocers.md
 found	Donations/Donation log November.md
 found	Journal/2026-11-06.md
+day	--10
 reply	781d7380def5b992bb376214	{"pick": "N2"}
 reply	904a92757e206136f3ac1159	{\n  "count": "one",\n  "words": "Riverside",\n  "which": "in October",\n  "thing": "item"\n}
 decision	ONE by PICK: Donations/Donation log October.md
@@ -50,6 +51,7 @@ today	2026-11-11
 found	Donations/Donation log October.md
 found	Distribution/Distribution days October.md
 found	Donations/Donation log November.md
+day	--10
 reply	5dfb1a2b04ebb82dff020c8b	{\n  "count": "every",\n  "words": "donated in october",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -69,6 +71,7 @@ found	Distribution/Distribution days October.md
 found	Distribution/Thanksgiving plan.md
 found	Distribution/Distribution days November.md
 found	Grants/Grant report draft.md
+day	--10
 reply	c3d60913c839504f27f062c1	{\n  "count": "every",\n  "words": "households per distribution day in oct",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -129,6 +132,7 @@ found	Volunteers/Volunteer hours October.md
 found	Grants/Grant report draft.md
 found	Volunteers/Grace Kim.md
 found	Grants/Schuylkill Hunger Relief Fund.md
+day	--10
 reply	5962bc9c1cf675814cff10d5	{\n  "count": "every",\n  "words": "individual volunteers",\n  "which": "leave out the school group",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -149,6 +153,7 @@ found	Volunteers/Priya Shah.md
 found	Donations/Donation log October.md
 found	Donations/Donation log November.md
 found	Donations/Riverside Grocers.md
+day	--03
 reply	26733e5e2b497ce0187b9e3d	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
@@ -227,6 +232,7 @@ found	Journal/2026-11-10.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-06.md
 found	Journal/2026-10-29.md
+day	11-10
 reply	1b9bda4f05da05639753089d	{\n  "pick": "N4"\n}
 reply	89922f6639528f2259bb3abf	{\n  "count": "one",\n  "words": "my Nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -260,6 +266,7 @@ found	Operations/Freezer log.md
 found	Journal/2026-11-10.md
 found	Operations/Food safety policy.md
 found	Operations/Checklist.md
+day	today
 reply	f56573ffcb940efe04488da7	{\n  "count": "one",\n  "words": "this morning's freezer reading",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Operations/Freezer log.md
 end
@@ -270,6 +277,7 @@ found	Donations/Donation log November.md
 found	Home.md
 found	Grants/Grant report draft.md
 found	Donations/Donation log October.md
+day	month
 reply	36e8e9a20133be929a778968	{\n  "count": "one",\n  "words": "November donors",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by WORDS: Donations/Donation log November.md
 end
@@ -313,6 +321,8 @@ found	Volunteers/Grace Mensah.md
 found	Volunteers/Priya Shah.md
 found	Volunteers/Marcus Bell.md
 found	Volunteers/Luis Ortega.md
+day	--20
+day	year
 reply	17ff19dab6116cb0938ee1f1	{\n  "count": "every",\n  "words": "volunteers whose food handler cert runs out this year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -322,6 +332,7 @@ today	2026-11-11
 found	Donations/Donation log November.md
 found	Donations/Donation log October.md
 found	Donations/St. Brigid Parish.md
+day	--11
 reply	43a4907592085444d8be950b	{\n  "count": "every",\n  "words": "donor that hasn't given anything in November",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -331,6 +342,7 @@ today	2026-11-11
 found	Operations/Inventory.md
 found	Volunteers/Shift schedule November.md
 found	Distribution/Distribution days November.md
+day	2026-11-11
 reply	7773de702fd18a51333b23e9	{\n  "count": "one",\n  "words": "the inventory",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Operations/Inventory.md
 end
@@ -341,6 +353,7 @@ found	Home.md
 found	Distribution/Distribution days October.md
 found	Grants/Grant report draft.md
 found	Journal/2026-11-10.md
+day	10-01
 reply	4f4eca67efa87f52433e46a2	{"picks": ["N9", "N2"]}
 reply	9831bcfa2d2fc74ceedac7a9	{\n  "count": "several",\n  "words": "the grant report draft, Distribution days October",\n  "which": "",\n  "thing": "note"\n}
 decision	SEVERAL by NONE: Grants/Grant report draft.md ; Distribution/Distribution days October.md
@@ -380,6 +393,7 @@ found	Donations/St. Brigid Parish.md
 found	Volunteers/Marcus Bell.md
 found	Volunteers/Shift schedule November.md
 found	Donations/Pickups.md
+day	fri
 reply	0a795374acfb6af61e342643	{\n  "count": "one",\n  "words": "the pickup",\n  "which": "",\n  "thing": "item"\n}
 reply	27955da15265f36964475fa7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 decision	ONE by ENTRY: Donations/Pickups.md { - Fairmount Bakery — Wed 2026-11-12, 07:30, Marcus driving | - Riverside Grocers — Thu 2026-11-13, 09:00, refrigerated van, Luis driving | - St. Brigid Parish — Sat 2026-11-15, 11:00, Thanksgiving drive bins, Marcus driving }
@@ -390,6 +404,7 @@ today	2026-11-11
 found	Volunteers/Shift schedule November.md
 found	Volunteers/Grace Mensah.md
 found	Volunteers/Grace Kim.md
+day	11-22
 reply	11c2bc72dec04bf546915608	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
 reply	443959d804eeee7a127b1ac9	{\n  "count": "one",\n  "words": "the Nov 22 shift",\n  "which": "Grace",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Volunteers/Shift schedule November.md { | Sat 2026-11-22 | 07:30–14:00 | Thanksgiving distribution | Grace Kim, Grace Mensah, Marcus Bell, Luis Ortega | | | Sat 2026-11-15 | 08:00–12:00 | Warehouse sort | Grace Kim, Priya Shah | | | Sat 2026-11-15 | 09:00–13:00 | Distribution intake | Grace Mensah, Marcus Bell | | | Sat 2026-11-29 | 09:00–13:00 | Distribution intake | Grace Mensah, Priya Shah | }
@@ -410,6 +425,7 @@ today	2026-11-11
 found	Volunteers/Orientation.md
 found	Volunteers/Shift schedule November.md
 found	Operations/Food safety policy.md
+day	12-03
 reply	0507c439f25da5b771865127	{\n  "count": "one",\n  "words": "the training",\n  "which": "",\n  "thing": "item"\n}
 reply	32a79e262bcc8290878e3968	{\n  "pick": "N1"\n}
 reply	683e00b2df3156232adb6fed	{\n  "E1": "yes",\n  "E2": "no"\n}
@@ -435,6 +451,7 @@ found	Volunteers/Grace Mensah.md
 found	Home.md
 found	Volunteers/Shift schedule November.md
 found	Volunteers/Grace Kim.md
+day	--10
 reply	c53011b62ad3f94b3fdd48db	{\n  "count": "one",\n  "words": "Grace Mensah",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Volunteers/Grace Mensah.md
 end
@@ -455,6 +472,7 @@ found	Donations/Pickups.md
 found	Donations/Fairmount Bakery.md
 found	Journal/2026-11-10.md
 found	Home.md
+day	fri
 reply	46af5500226430556d09ef5a	{\n  "pick": "N2"\n}
 reply	edf972c9c1f404539e957402	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	f299a02284f879004cb833f4	{\n  "count": "one",\n  "words": "the Fairmount pickup",\n  "which": "",\n  "thing": "item"\n}

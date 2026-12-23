@@ -62,6 +62,7 @@ found	Projects/Sprint 44.md
 found	Projects/Sprint 45.md
 found	Projects/Sprint 47.md
 found	Admin/Log/2026-11-09.md
+day	3000-01-01-3000y
 reply	b92ef2d2578433777cf48a92	{\n  "count": "every",\n  "words": "the last 3 finished sprints",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -126,6 +127,7 @@ found	Incidents/2026-11-06 Card auth timeout.md
 found	Incidents/2026-10-27 Webhook delays.md
 found	Projects/Sprint 44.md
 found	Incidents/2026-09-18 Duplicate payouts.md
+day	--03
 reply	be8f90ee68c1c5b954953f47	{\n  "count": "every",\n  "words": "incident time this quarter",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -201,6 +203,7 @@ found	Admin/Vendor renewals.md
 found	Hiring/Budget.md
 found	Projects/Sprint 45.md
 found	Projects/Sprint 46.md
+day	2025-01-01
 reply	8c1787f937e19c4bd2a3c8b8	{\n  "count": "one",\n  "words": "Swarmline",\n  "which": "in 2025",\n  "thing": "item"\n}
 reply	edb8a972005ae098933c329d	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -252,6 +255,7 @@ found	Hiring/Amira Selby.md
 found	Hiring/Budget.md
 found	Admin/Log/2026-11-09.md
 found	Hiring/Pipeline.md
+day	today
 reply	95078098523510880502c475	{\n  "count": "one",\n  "words": "her note",\n  "which": "Amira",\n  "thing": "new"\n}
 reply	a26b760893aa86dace5d12a7	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Hiring/Pipeline.md
@@ -356,6 +360,7 @@ found	People/Priya Raman.md
 found	People/Jonas Weller.md
 found	Admin/Log/2026-11-10.md
 found	People/Omar Haddad.md
+day	fri
 reply	0c5761c55ff25e7522c5a57d	{\n  "count": "one",\n  "words": "my 1:1 with Priya",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: People/Priya Castell.md ; People/Priya Raman.md
 end
@@ -367,6 +372,7 @@ found	Hiring/Leo Brandt.md
 found	Incidents/On-call rota.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	People/Omar Haddad.md
+day	mon
 reply	a3825ecc54466d5612c63ec6	{\n  "count": "one",\n  "words": "Leo's interview",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Hiring/Leo Brandt.md ; Hiring/Leo Ferraz.md
 end
@@ -376,6 +382,7 @@ today	2026-11-11
 found	Projects/Ledger Migration.md
 found	Admin/Vendor renewals.md
 found	Incidents/2026-09-18 Duplicate payouts.md
+day	-2w
 reply	3fbbe6798ec2cda706989414	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
 reply	b4594ec19ce509fc819a9fa3	{\n  "count": "one",\n  "words": "the renewal",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Admin/Vendor renewals.md { | Pagerly | Paging and on-call | 2027-01-20 | 60 days | Platform org pays; we own the config | | | Swarmline | Load testing | 2026-12-01 | 30 days | Quote for 2027: 4100 USD | | | Lintora | Code review bot | 2026-11-30 | 14 days | Still unsure we want it | }
@@ -399,6 +406,7 @@ found	Projects/Payouts v2.md
 found	People/Jonas Weller.md
 found	Incidents/2026-09-18 Duplicate payouts.md
 found	People/Omar Haddad.md
+day	-1week
 reply	db6a70ff73329329fa5f3288	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	e6ea594bab7e943dacdc09fe	{\n  "count": "one",\n  "words": "the payouts milestone",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Projects/Payouts v2.md { | M1 Design review | Architecture sign-off with Platform | 2026-09-15 | done | | | M2 Sandbox launch | Sandbox API open to partners | 2026-10-30 | done | | | M3 Beta | Live with 5 pilot merchants | 2026-12-04 | planned | | | M4 GA | General availability | 2027-02-15 | planned | }
@@ -432,6 +440,7 @@ found	Projects/Ledger Migration.md
 found	People/Priya Raman.md
 found	Incidents/On-call rota.md
 found	Incidents/2026-11-06 Card auth timeout.md
+day	2026-11-20
 reply	8d8e196d60bb27562ef47dbc	{\n  "count": "one",\n  "words": "Priya Castell",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: People/Priya Castell.md
 end
@@ -464,6 +473,7 @@ found	Incidents/On-call rota.md
 found	Hiring/Leo Brandt.md
 found	People/Jonas Weller.md
 found	Admin/Log/2026-11-09.md
+day	week
 reply	952bc867fb34f21591138049	{\n  "count": "one",\n  "words": "my next on-call week",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Incidents/On-call rota.md
 end

@@ -262,6 +262,7 @@ found	Department/PD Hours.md
 found	Department/Department Meetings.md
 found	Home.md
 found	Lessons/Curriculum Guide.md
+day	-1d
 reply	3030cb6ab7e8f9b108cbc037	{\n  "count": "one",\n  "words": "Teaching Hard History webinar",\n  "which": "",\n  "thing": "new"\n}
 reply	e4618f23544d1b460a214cbd	{\n  "pick": "N5"\n}
 decision	ONE by PICK: Department/PD Hours.md
@@ -328,6 +329,7 @@ found	Classes/Period 5 Gradebook.md
 found	Journal/2026-11-06.md
 found	Journal/2026-11-10.md
 found	Field Trip/Permission Slips.md
+day	-1d
 reply	67130a116431a7f4c9a9c168	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 reply	732fce0f66d81c23f0f4f885	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -340,6 +342,7 @@ found	Classes/Period 3 - World History.md
 found	Field Trip/Labor History Museum Trip.md
 found	Classes/Period 1 - US History.md
 found	Department/Department Meetings.md
+day	2026-12-04
 reply	7307b7f4c7e638bb92edbfc8	{\n  "count": "one",\n  "words": "Sub Plan 2026-12-04",\n  "which": "",\n  "thing": "note"\n}
 reply	f370cf7777af193eb94f01dc	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -381,6 +384,7 @@ today	2026-11-11
 found	Classes/Period 1 Gradebook.md
 found	Field Trip/Permission Slips.md
 found	Classes/Period 1 - US History.md
+day	-1d
 reply	4f79801cda6f1f7696082ace	{\n  "pick": "N1"\n}
 reply	d64cd00b6a1081357885723d	{\n  "count": "one",\n  "words": "the period 1 quiz",\n  "which": "",\n  "thing": "item"\n}
 reply	e98d4831df8f227f7859afe8	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
@@ -393,6 +397,7 @@ found	Department/Department Meetings.md
 found	People/Helen Ward.md
 found	Field Trip/Labor History Museum Trip.md
 found	Lessons/Reconstruction Unit.md
+day	thu
 reply	08150f3a9a0417dba19010d7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "yes",\n  "E9": "no",\n  "E10": "no"\n}
 reply	8e1b4bc7147cf00d15d2cc36	{\n  "count": "one",\n  "words": "the department meeting",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Department/Department Meetings.md { - 2026-11-18 15:00 — Curriculum review, Room 210 | - Helen approved the [[Labor History Museum Trip]]; slips due 2026-11-20. | - Everyone logs semester 1 PD hours in the district portal by 2026-12-15. | - Common Reconstruction test for every US History section on 2026-11-24. | - 2026-12-02 15:00 — Budget planning, Room 210 | - 2026-12-16 15:00 — Semester exam review, Library }
@@ -426,6 +431,7 @@ found	People/Parent Meetings.md
 found	People/Jayden Morales.md
 found	People/Parent Emails.md
 found	Home.md
+day	fri
 reply	728aa566fb7a4aacfe72cc9d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	b881fc4d090de6b02452b20f	{\n  "count": "one",\n  "words": "the parent meeting",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: People/Parent Meetings.md { - 2026-11-13 15:30 — Linda Morales (mother of [[Jayden Morales]]) — accommodations check-in, Room 214 | - 2026-11-17 16:00 — Marcus Price (father of [[Jayden Price]]) — AP workload, video call | - 2026-11-19 15:15 — Renee Grant (mother of [[Aaliyah Grant]]) — student council schedule, Room 214 | - 2026-10-08 15:30 — Linda Morales — plan for missing work agreed | - 2026-09-24 16:00 — open house, about forty families came }
@@ -437,6 +443,7 @@ found	Lessons/Reconstruction Unit.md
 found	Classes/Period 1 - US History.md
 found	Lessons/Industrial Revolution Lesson.md
 found	Classes/Period 3 Gradebook.md
+day	25-01
 reply	865fedfd9bab38bdf690f94e	{\n  "count": "one",\n  "words": "the unit test",\n  "which": "",\n  "thing": "item"\n}
 reply	c6c7f5c6501399bb43a2046e	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Lessons/Reconstruction Unit.md { 10. **Day 10 — Unit test.** | 9. **Day 9 — Review.** Station review; the extended-time students start the practice test early. | - [ ] Write two versions of the unit test | - [ ] Share the test bank with [[Victor Chen]] }
@@ -492,6 +499,7 @@ found	Lessons/Reconstruction Unit.md
 found	Classes/Period 7 Gradebook.md
 found	Classes/Period 1 Gradebook.md
 found	Field Trip/Labor History Museum Trip.md
+day	19-01
 reply	1916d5bf0bf2c5f1afc1f1f8	{\n  "E1": "no",\n  "E2": "yes"\n}
 reply	46f7ca6f7a8829af3bb50258	{\n  "count": "one",\n  "words": "the Freedmen's Bureau quiz",\n  "which": "",\n  "thing": "item"\n}
 reply	6ff299ca16e6e6e73b16b132	{\n  "pick": "N1"\n}

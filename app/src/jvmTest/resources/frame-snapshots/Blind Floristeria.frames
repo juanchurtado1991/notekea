@@ -41,6 +41,8 @@ found	Tienda/Ventas noviembre.md
 found	Diario/2026-11-07.md
 found	Tienda/Manual de la tienda.md
 found	Equipo/Turnos noviembre.md
+day	11-02
+day	11-07
 reply	a6ce8dbc4e7a98905fb34595	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
@@ -51,7 +53,8 @@ found	Tienda/Ventas noviembre.md
 found	Clientes/Teresa Mas.md
 found	Tienda/Manual de la tienda.md
 found	Diario/2026-11-10.md
-reply	2b2d6aa0cee2724821a46a15	{\n  "count": "one",\n  "words": "el martes 10",\n  "which": "ya quitando la devolución",\n  "thing": "item"\n}
+day	10-01
+reply	2b2d6aa0cee2724821a46a15	{\n  "count": "one",\n  "words": "el martes 10",\n  "which": "",\n  "thing": "item"\n}
 reply	9b53156a2d7fe5b736ecadf8	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Diario/2026-11-10.md
 end
@@ -61,6 +64,7 @@ today	2026-11-11
 found	Tienda/Gastos octubre.md
 found	Furgoneta/Gasolina y peajes.md
 found	Clientes/Restaurante La Barra Blava.md
+day	--10
 reply	0de20efabcb8f91c65582503	{\n  "picks": [\n    "N1"\n  ]\n}
 reply	409116c745aae7250bf24f4e	{\n  "count": "several",\n  "words": "gastos variables de octubre de la tienda, lo personal",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Tienda/Gastos octubre.md
@@ -70,6 +74,7 @@ change	false
 today	2026-11-11
 found	Furgoneta/Gasolina y peajes.md
 found	Tienda/Gastos octubre.md
+day	--10
 reply	d847eb9a5bad454810353e11	{\n  "count": "every",\n  "words": "gasolina en octubre",\n  "which": "sin peajes",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -269,6 +274,7 @@ found	Tienda/Ventas noviembre.md
 found	Clientes/Teresa Mas.md
 found	Diario/2026-11-10.md
 found	Tienda/Manual de la tienda.md
+day	fri
 reply	4f5acc0b5738e6dae46fec21	{\n  "count": "one",\n  "words": "el diario del día 10",\n  "which": "",\n  "thing": "new"\n}
 reply	b637d214f370078981e6575a	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Diario/2026-11-10.md
@@ -311,6 +317,7 @@ found	Equipo/Turnos noviembre.md
 found	Tienda/Ventas noviembre.md
 found	Furgoneta/Gasolina y peajes.md
 found	Eventos/Presupuestos 2026.md
+day	2026-12-09
 reply	222f223f1db770f59aff4c83	{\n  "count": "one",\n  "words": "la cita de los neumáticos",\n  "which": "",\n  "thing": "item"\n}
 reply	8266dc4caf193b55974004e5	{\n  "pick": "N5"\n}
 reply	da6731a0a08cdbe50a783c05	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
@@ -345,6 +352,7 @@ found	Proveedores/Pedidos pendientes.md
 found	Tienda/Ventas noviembre.md
 found	Tienda/Manual de la tienda.md
 found	Eventos/Gala Hotel Miramar Port.md
+day	11-15
 reply	53e27a97e7baba946e4251ae	{\n  "count": "every",\n  "words": "pedidos pendientes que llegan antes del 15 de noviembre",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -366,6 +374,7 @@ found	Furgoneta/Furgoneta.md
 found	Eventos/Gala Hotel Miramar Port.md
 found	Equipo/Jordi Roca.md
 found	Furgoneta/Seguro.md
+day	fri
 reply	0b78ab5e98eb816995e88767	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
 reply	b6d15535d4a5310af1936a15	{\n  "count": "one",\n  "words": "la cita de la furgoneta",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Furgoneta/Furgoneta.md { - 2026-11-13 09:00 — Taller Mecànica Rius: revisión de los frenos | - 2026-11-24 08:30 — ITV en la estación del polígono | - 2026-12-02 10:15 — Cambio de neumáticos en Pneumàtics Rovira }
@@ -409,6 +418,7 @@ found	Proveedores/Viveros del Maresme.md
 found	Tienda/Manual de la tienda.md
 found	Proveedores/Acuerdo Viveros del Maresme.md
 found	Proveedores/Pedidos pendientes.md
+day	mon
 reply	0a84a51268901880c594eb84	{\n  "count": "one",\n  "words": "el pedido de Viveros del Maresme",\n  "which": "",\n  "thing": "item"\n}
 reply	ccda83c8f878bb69c136fc9a	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
 decision	ONE by ENTRY: Proveedores/Viveros del Maresme.md { - Pedidos por correo o por su web de clientes, antes de las 12:00 del día anterior | - Pedidos abiertos: [[Pedidos pendientes]] }
@@ -420,6 +430,7 @@ found	Eventos/Boda Puig-Serra.md
 found	Eventos/Presupuestos 2026.md
 found	Diario/2026-11-07.md
 found	Tienda/Ventas noviembre.md
+day	+1sat
 reply	a82b0c14ede74af1f4a52d4d	{\n  "count": "one",\n  "words": "la boda",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Eventos/Boda Casals-Ortega.md ; Eventos/Boda Puig-Serra.md
 end
@@ -486,8 +497,8 @@ found	Eventos/Gala Hotel Miramar Port.md
 found	Tienda/Suscripciones semanales.md
 found	Clientes/Montserrat Vidal.md
 reply	6097a5f49a57a3a3935b036f	{\n  "count": "one",\n  "words": "la nota de Montserrat Vidal",\n  "which": "",\n  "thing": "new"\n}
-reply	8d9307c2d77ab46056a7652d	{\n  "pick": "N5"\n}
-decision	ONE by PICK: Eventos/Gala Hotel Miramar Port.md
+reply	8d9307c2d77ab46056a7652d	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Clientes/Montserrat Vidal.md
 end
 task	¿cuánto pagamos al año entre los dos seguros?
 change	false

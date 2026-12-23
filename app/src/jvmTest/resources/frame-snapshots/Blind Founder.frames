@@ -70,6 +70,7 @@ found	Company/Burn and Runway.md
 found	Journal/2026-11-03.md
 found	Company/Board Meeting 2026-10-15.md
 found	Home.md
+day	--10
 reply	cbb68502fa4ceff3ae23ee29	{\n  "count": "one",\n  "words": "gross burn",\n  "which": "in october",\n  "thing": "item"\n}
 decision	ONE by NAMES: Company/Burn and Runway.md
 end
@@ -262,6 +263,7 @@ found	Journal/2026-10-28.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-07.md
 found	Journal/2026-11-10.md
+day	+1d
 reply	7c33d96f9bdce7bfada135ff	{\n  "count": "every",\n  "words": "that day",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -294,6 +296,7 @@ found	Customers/Lonestar Freight.md
 found	Customers/Pecan Street Distribution.md
 found	Metrics/Monthly Metrics 2026.md
 found	Customers/Call Log.md
+day	2026-12-01
 reply	5da9f76ccdaaac0aa89b4510	{\n  "count": "one",\n  "words": "brazos' november invoice",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Customers/Brazos Supply.md
 end
@@ -305,6 +308,7 @@ found	Customers/Call Log.md
 found	Fundraising/Rachel Kim.md
 found	Company/Board Meeting 2026-08-20.md
 found	Fundraising/Pipeline.md
+day	2026-11-18
 reply	55ff1b970fc8f16cae94d0b5	{\n  "pick": "not said"\n}
 reply	714d1e5a2669612ed31f6e98	{\n  "count": "one",\n  "words": "kai thornton's onsite",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
@@ -361,6 +365,7 @@ found	Fundraising/Rachel Duarte.md
 found	Fundraising/Rachel Kim.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Pipeline.md
+day	+1thu
 reply	927a4a9d37f2caaf840d63a6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
 reply	994aa6c8cb984f2e714ab26a	{\n  "count": "one",\n  "words": "my meeting with rachel",\n  "which": "",\n  "thing": "item"\n}
 reply	d35a2313f6554dabe3063c9f	{\n  "pick": "N3"\n}
@@ -401,6 +406,7 @@ found	Journal/2026-11-03.md
 found	Journal/2026-11-10.md
 found	Team/Hiring Plan.md
 found	Team/Candidates.md
+day	fri
 reply	559179e037cb26b1a5821abc	{\n  "E1": "no",\n  "E2": "yes"\n}
 reply	65afddd84a8a573395c47627	{\n  "pick": "N4"\n}
 reply	ded36686955e506cce18ac0d	{\n  "count": "one",\n  "words": "the onsite",\n  "which": "",\n  "thing": "item"\n}
@@ -413,6 +419,7 @@ found	Journal/2026-11-07.md
 found	Customers/Call Log.md
 found	Journal/2026-11-10.md
 found	Customers/Pecan Street Distribution.md
+day	mon
 reply	2fd8283f7f4dbe23f14d3b9f	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	7635057fe603494228c31c11	{\n  "count": "one",\n  "words": "the pecan street call",\n  "which": "",\n  "thing": "item"\n}
 reply	f25d8e40451a559a19687014	{\n  "pick": "N1"\n}

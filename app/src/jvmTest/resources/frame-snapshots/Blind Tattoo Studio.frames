@@ -105,6 +105,7 @@ today	2026-11-11
 found	Journal/2026-11-07.md
 found	Artists/Kenji Arata.md
 found	Artists/Guest spots 2026.md
+day	12-01
 reply	a4fdc18425c247faa17f55c8	{\n  "pick": "N3"\n}
 reply	f2622096bcfcea90610aa785	{\n  "count": "one",\n  "words": "his december spot",\n  "which": "Kenji",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-07.md
@@ -171,6 +172,7 @@ found	Studio/Hygiene inspection 2026.md
 found	Supplies/Checklist.md
 found	Studio/Deposits.md
 found	Artists/Kenji Arata.md
+day	--09
 reply	17cf1c157a1b7fa1d7a6b0e7	{\n  "count": "every",\n  "words": "needles since september",\n  "which": "not counting the box i sent back",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -275,6 +277,7 @@ today	2026-11-11
 found	Studio/Hygiene inspection 2026.md
 found	Home.md
 found	Journal/2026-11-10.md
+day	11-10
 reply	42956cfb8abbcf0f5ff92aca	{\n  "pick": "N4"\n}
 reply	84b584986fb07befd6196706	{\n  "count": "one",\n  "words": "my nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -314,10 +317,11 @@ found	Artists/Guest spots 2026.md
 found	Clients/Felix Neumann.md
 found	Studio/Deposits.md
 found	Clients/Clara Hoffmann.md
+day	2026-12-12
 reply	068876a49f8ec58ad02af00e	{\n  "pick": "N2"\n}
 reply	679ffec630f9aa6714e61643	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	6d2eaeaa784e46a32ae5e7f4	{\n  "count": "one",\n  "words": "jonas becker's december session",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clients/Jonas Becker.md { - Session 2 — shading — 2026-12-05 at 12:00 (about 6 hours) }
+decision	ONE by ENTRY: Clients/Jonas Becker.md { - Session 2 — shading — 2026-12-05 at 12:00 (about 6 hours) | - Session 1 — outline — 2026-11-14 at 10:30 (about 5 hours) }
 end
 task	link jonas becker's note to his koi design
 change	true
@@ -337,6 +341,7 @@ found	Artists/Guest spots 2026.md
 found	Home.md
 found	Artists/Kenji Arata.md
 found	Clients/Mats Lindqvist.md
+day	12-01
 reply	a74c7a295ff6f84834a14336	{\n  "count": "one",\n  "words": "kenji's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Artists/Kenji Arata.md
 end
@@ -358,6 +363,7 @@ found	Clients/Jonas Becker.md
 found	Studio/Consent form.md
 found	Clients/Jonas Wolf.md
 found	Artists/Guest spots 2026.md
+day	+1thu
 reply	d480d987a23c226c1a4c02ee	{\n  "count": "one",\n  "words": "jonas's session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Clients/Jonas Becker.md ; Clients/Jonas Wolf.md
 end
@@ -445,6 +451,7 @@ found	Studio/Aftercare log.md
 found	Clients/Felix Neumann.md
 found	Artists/Guest spots 2026.md
 found	Journal/2026-11-07.md
+day	fri
 reply	1cbdf4b80bd115ae699c6749	{\n  "count": "one",\n  "words": "the aftercare check-in",\n  "which": "",\n  "thing": "item"\n}
 reply	6106d8ffa7c3a0a3489d6ed6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes"\n}
 decision	ONE by ENTRY: Studio/Aftercare log.md { - [ ] Aylin Demir — check-in 2026-11-24 — session was 2026-10-30 | - [ ] Priya Raman — check-in 2026-11-13 — after session 2 | - [ ] Felix Neumann — check-in 2026-11-18 — calf, ask about the shading }
@@ -502,6 +509,7 @@ found	Studio/Deposits.md
 found	Clients/Felix Neumann.md
 found	Artists/Guest spots 2026.md
 found	Journal/2026-11-10.md
+day	2027-01-16
 reply	7ecd4cd9b34442b3221b7590	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
 reply	8ef303fc23e6cee2ce4f70fb	{\n  "count": "one",\n  "words": "jonas becker's last session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Clients/Jonas Becker.md { - Session 3 — background waves — 2027-01-09 at 10:00 (about 6 hours) }

@@ -84,6 +84,7 @@ found	Administración/Gastos de octubre.md
 found	Clientes/Facturas.md
 found	Administración/Tarifas.md
 found	Bitácora/2026-11-06.md
+day	--10
 reply	9f2213e677b23e3f0c656dd3	{\n  "count": "every",\n  "words": "servicios públicos en octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -125,6 +126,7 @@ today	2026-11-11
 found	Administración/Citas.md
 found	Bitácora/2026-11-06.md
 found	Home.md
+day	+1d
 reply	bdcdffab4a8d31867f817cd7	{\n  "count": "every",\n  "words": "citas mañana",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -161,7 +163,7 @@ found	Bitácora/2026-11-06.md
 found	Proveedores/Lubricantes Antioquia.md
 found	Proveedores/Pedidos.md
 found	Proveedores/Facturas.md
-reply	a805e617a09a3122c48e4cd7	{\n  "count": "none",\n  "words": "lubricantes antioquia",\n  "which": "",\n  "thing": "note"\n}
+reply	a805e617a09a3122c48e4cd7	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	¿cómo está el compresor?
@@ -298,6 +300,7 @@ found	Administración/Citas.md
 found	Clientes/Facturas.md
 found	Proveedores/Facturas.md
 found	Órdenes/OT-106 Toyota Fortuner.md
+day	2026-11-20
 reply	1eaf99f9939e2666ef82e697	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	50f3e20aa9091dba99a676c9	{\n  "pick": "N1"\n}
 reply	629a7d443e9a1297738e8dd4	{\n  "count": "one",\n  "words": "la cita de Jorge",\n  "which": "",\n  "thing": "item"\n}
@@ -332,6 +335,7 @@ found	Clientes/Carlos Ospina.md
 found	Órdenes/OT-101 Mazda 3.md
 found	Mecánicos/Andrés Gómez.md
 found	Administración/Citas.md
+day	+1d
 reply	149741fc934ccac31b8c0502	{\n  "pick": "N1"\n}
 reply	75777db2cf177dacc3c1633f	{\n  "count": "one",\n  "words": "el Mazda de Carlos",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Clientes/Carlos Ospina.md
@@ -342,6 +346,7 @@ today	2026-11-11
 found	Proveedores/Facturas.md
 found	Proveedores/Pedidos.md
 found	Proveedores/Autopartes Laureles.md
+day	2026-12-09
 reply	491d1094c4fe2f6c5576d14b	{\n  "count": "every",\n  "words": "las facturas de proveedores",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
@@ -351,6 +356,7 @@ today	2026-11-11
 found	Proveedores/Facturas.md
 found	Administración/Gastos de octubre.md
 found	Clientes/Facturas.md
+day	today
 reply	5cdc5ebaf56879a8d77c59b4	{\n  "count": "one",\n  "words": "las facturas",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clientes/Facturas.md ; Proveedores/Facturas.md
 end
@@ -360,6 +366,7 @@ today	2026-11-11
 found	Bitácora/2026-11-06.md
 found	Clientes/Lucía Ospina.md
 found	Clientes/Carlos Ospina.md
+day	mon
 reply	0c1e536d2d659d00bd1f6da8	{\n  "count": "one",\n  "words": "Ospina",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clientes/Carlos Ospina.md ; Clientes/Lucía Ospina.md
 end
@@ -406,6 +413,7 @@ found	Bitácora/2026-11-06.md
 found	Herramientas/Elevador hidráulico.md
 found	Bitácora/2026-11-09.md
 found	Home.md
+day	+1week
 reply	3ec0e9bc40df6b11a42b1a7e	{\n  "count": "one",\n  "words": "la revisión del elevador",\n  "which": "",\n  "thing": "item"\n}
 reply	dc9ee7293785551e22cbbae0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
 decision	ONE by ENTRY: Herramientas/Elevador hidráulico.md { - 2026-05-20 · revisión general · $ 280.000 · todo en orden | - 2026-11-18 09:00 · revisión de mangueras y sellos | - 2026-12-02 14:30 · revisión del aceite hidráulico | - 2027-01-13 08:00 · revisión de seguridad anual (certificación) }
@@ -479,6 +487,7 @@ found	Administración/Citas.md
 found	Proveedores/Facturas.md
 found	Clientes/Facturas.md
 found	Mecánicos/Nómina noviembre.md
+day	2026-11-11
 reply	264d78679439cd08a04834ab	{\n  "picks": [\n    "N5",\n    "N6"\n  ]\n}
 reply	44d90918dc7e5afbe350dea2	{\n  "count": "several",\n  "words": "las dos notas de facturas",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Clientes/Facturas.md ; Proveedores/Facturas.md
@@ -490,6 +499,7 @@ found	Herramientas/Elevador hidráulico.md
 found	Bitácora/2026-11-09.md
 found	Bitácora/2026-11-06.md
 found	Home.md
+day	11-19
 reply	9083aba66043a24d778f66af	{\n  "count": "one",\n  "words": "la revisión de mangueras del elevador",\n  "which": "",\n  "thing": "item"\n}
 reply	d7060ea1780db4bf819d0c24	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Herramientas/Elevador hidráulico.md { - 2026-11-18 09:00 · revisión de mangueras y sellos }

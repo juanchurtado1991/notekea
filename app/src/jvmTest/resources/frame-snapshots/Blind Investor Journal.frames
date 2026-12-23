@@ -40,6 +40,7 @@ found	Contributions/2026-11.md
 found	Accounts/Mine/Fees.md
 found	Contributions/2026-09.md
 found	Accounts/Mine/Brokerage.md
+day	--10
 reply	b4ff3c686f98a4a70bfff9a8	{\n  "count": "one",\n  "words": "Tallow",\n  "which": "",\n  "thing": "item"\n}
 reply	dee7cbea56575f8188581a13	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Contributions/2026-10.md
@@ -52,6 +53,7 @@ found	Home.md
 found	Contributions/2026-11.md
 found	Contributions/2026-10.md
 found	Contributions/2026-07.md
+day	07-10
 reply	80302a09a62023e4c9f9040b	{\n  "count": "every",\n  "words": "what went through",\n  "which": "from July to October",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -105,6 +107,7 @@ found	Accounts/Mine/Fees.md
 found	Documents/Tallow Invest fee schedule.md
 found	Contributions/2026-08.md
 found	Contributions/2026-07.md
+day	--07
 reply	515c7861e00b12c72af1a4f9	{\n  "count": "one",\n  "words": "Tallow",\n  "which": "",\n  "thing": "item"\n}
 reply	91eae30fcb26172dcc058b39	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Accounts/Mine/Fees.md
@@ -159,6 +162,7 @@ found	Journal/Rebalancing log.md
 found	Accounts/Mine/Brokerage.md
 found	Accounts/Mine/Fees.md
 found	Contributions/2026-09.md
+day	2026-09
 reply	8df6cc7aa830193984f43dba	{\n  "count": "one",\n  "words": "the Sep 2026 rebalance",\n  "which": "",\n  "thing": "item"\n}
 reply	f05bc3c2e084d7f72b00c2a7	{\n "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -193,6 +197,7 @@ found	Dividends/Distributions FY2027.md
 found	Journal/Rebalancing log.md
 found	Dividends/Distributions FY2026.md
 found	Contributions/2026-09.md
+day	2026-09
 reply	1b6835804ad927d18eedf582	{\n  "count": "one",\n  "words": "the Sep 2026 quarter distributions",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Dividends/Distributions FY2026.md ; Dividends/Distributions FY2027.md
 end
@@ -234,6 +239,7 @@ today	2026-11-11
 found	Journal/Rebalancing log.md
 found	Accounts/Mine/Fees.md
 found	Accounts/Mine/Brokerage.md
+day	11-14
 reply	5aa6aba5ab3bc6388d835caa	{\n  "pick": "N1"\n}
 reply	77ba313f7884090f8aeea33d	{\n  "count": "one",\n  "words": "my brokerage note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Accounts/Mine/Brokerage.md
@@ -269,6 +275,7 @@ found	Contributions/2026-11.md
 found	Accounts/Mine/Savings.md
 found	Contributions/2026-10.md
 found	Home.md
+day	today
 reply	0143b50c9dcb5285201b30c0	{\n  "pick": "N7"\n}
 reply	896ea853e47d2248f794b1b4	{\n  "count": "one",\n  "words": "the november contributions",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Contributions/2026-11.md
@@ -292,6 +299,7 @@ found	Journal/2026-09-14.md
 found	Journal/Rebalancing log.md
 found	Journal/2026-11-09.md
 found	Journal/2026-10-03.md
+day	2026-09-14
 reply	627c486876f3900ee5cd7a18	{\n  "count": "one",\n  "words": "the 2026-09-14 journal entry",\n  "which": "",\n  "thing": "note"\n}
 reply	63ba4a38cfc2b89c5d2838a9	{\n  "pick": "N7"\n}
 decision	ONE by PICK: Journal/2026-09-14.md
@@ -324,6 +332,7 @@ found	Plans/Goals.md
 found	Documents/Insurance in super.md
 found	Accounts/Mine/Super.md
 found	Plans/Meetings.md
+day	2027-03-01
 reply	275ae30a6cd2f324e9a9374b	{\n  "count": "one",\n  "words": "my goals",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Plans/Goals.md
 end
@@ -344,6 +353,7 @@ today	2026-11-11
 found	Journal/Rebalancing log.md
 found	Accounts/Mine/Fees.md
 found	Accounts/Mine/Brokerage.md
+day	11-03
 reply	2168537d35f1310fe6ed78f1	{\n  "count": "one",\n  "words": "the brokerage for the 3 Nov SAU buy",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Accounts/Mine/Brokerage.md
 end
@@ -354,6 +364,7 @@ found	Journal/Rebalancing log.md
 found	Dividends/Distributions FY2027.md
 found	Accounts/Mine/Fees.md
 found	Accounts/Mine/Brokerage.md
+day	2027-01-15
 reply	342341dd8cfba04d7d0f53f7	{\n  "count": "one",\n  "words": "my brokerage note",\n  "which": "",\n  "thing": "item"\n}
 reply	46dc5faee2689ff861ac2a26	{\n  "pick": "N1"\n}
 reply	eec8946acf892704940ee276	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
@@ -409,6 +420,7 @@ found	Journal/2026-09-14.md
 found	Journal/2026-11-09.md
 found	Home.md
 found	Journal/2026-10-20.md
+day	--10
 reply	41f37d99ed4ade66f830c04e	{\n  "count": "one",\n  "words": "the October journal",\n  "which": "",\n  "thing": "note"\n}
 reply	c814e32768706d5b414e2c61	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Journal/2026-10-03.md
@@ -419,7 +431,8 @@ today	2026-11-11
 found	Documents/Tax notes FY2026.md
 found	Plans/Meetings.md
 found	People/Martin Osei.md
-reply	70320006aa71a45b0156b477	{\n  "count": "one",\n  "words": "Martin's note",\n  "which": "",\n  "thing": "item"\n}
+day	today
+reply	70320006aa71a45b0156b477	{\n  "count": "one",\n  "words": "Martin's note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by WORDS: People/Martin Hale.md ; People/Martin Osei.md
 end
 task	push the appointment in Meetings back a week
@@ -429,6 +442,7 @@ found	Journal/2026-11-09.md
 found	Plans/Meetings.md
 found	People/Martin Hale.md
 found	Accounts/Ruth/Term Deposit.md
+day	-1week
 reply	49621dc85e5c7db56e3b4adf	{\n  "pick": "N1"\n}
 reply	653cc731e9793465a2a7c72b	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	d35113e7e96e231a8b6d710d	{\n  "count": "one",\n  "words": "the appointment",\n  "which": "in Meetings",\n  "thing": "item"\n}
@@ -485,6 +499,7 @@ found	Journal/2026-10-20.md
 found	Contributions/2026-10.md
 found	Journal/Rebalancing log.md
 found	Home.md
+day	2026-10-20
 reply	7ed2c75b51e9f2157969ad97	{\n  "count": "one",\n  "words": "the 2026-10-20 journal",\n  "which": "",\n  "thing": "note"\n}
 reply	a1b9f521d88218c7058b3d76	{\n  "pick": "N9"\n}
 decision	ONE by PICK: Journal/2026-10-20.md

@@ -80,8 +80,9 @@ change	false
 today	2026-11-11
 found	Reading/Merchants of the Northern Sea.md
 found	Archives/Leith customs ledgers.md
-reply	9047be49936d4ec01b56bd49	{\n  "count": "one",\n  "words": "Merchants of the Northern Sea",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Reading/Merchants of the Northern Sea.md
+reply	30ca5b9f563a3977b26892c3	{\n  "pick": "not said"\n}
+reply	9047be49936d4ec01b56bd49	{\n  "count": "one",\n  "words": "Ramsay & Ord",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
 end
 task	which ship had the biggest timber cargo in my Leith ledger transcriptions?
 change	false
@@ -117,6 +118,7 @@ found	Thesis/Thesis plan.md
 found	Supervision/2026-11-03 meeting.md
 found	Teaching/Tutorials.md
 found	Home.md
+day	--11
 reply	221d55d14fd05e4735105ba1	{\n  "count": "every",\n  "words": "writing log for november",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -159,6 +161,7 @@ found	People/Callum Baird.md
 found	People/Callum Reid.md
 found	Teaching/Reading list.md
 found	Supervision/2026-09-15 meeting.md
+day	thu
 reply	d5f08c3732912f0f5fedfc7d	{\n  "count": "one",\n  "words": "my thursday tutorial",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Teaching/Tutorials.md
 end
@@ -263,6 +266,7 @@ found	Thesis/Chapter 4 Flax and linen.md
 found	Thesis/Writing log.md
 found	Thesis/Thesis plan.md
 found	Reading/Merchants of the Northern Sea.md
+day	today
 reply	4e1fa9b17313d06ab80e94a5	{\n  "count": "one",\n  "words": "my writing log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Thesis/Writing log.md
 end
@@ -305,6 +309,8 @@ found	Archives/National Records of Scotland.md
 found	Archives/Archive requests.md
 found	Thesis/Writing log.md
 found	People/Callum Reid.md
+day	2026-11-19
+day	2026-11-26
 reply	71500fd1d3f01250d7075282	{\n  "pick": "N4"\n}
 reply	d5a5b4ba41057aa145257201	{\n  "count": "one",\n  "words": "my NRS visit",\n  "which": "on 2026-11-19",\n  "thing": "item"\n}
 reply	f7555668de263f1737d44119	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no"\n}
@@ -379,6 +385,7 @@ found	Supervision/Annual review.md
 found	Funding/North Sea Trade Workshop Bergen.md
 found	Archives/Archive requests.md
 found	Archives/Leith customs ledgers.md
+day	26-01
 reply	bc1c845c2fa36055270d83b2	{\n  "count": "one",\n  "words": "my NRS visit",\n  "which": "",\n  "thing": "item"\n}
 reply	e2fcd320b3ce06a4989a476f	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -390,6 +397,7 @@ found	People/Callum Reid.md
 found	People/Callum Baird.md
 found	Thesis/Chapter 1 Introduction.md
 found	Reading/Merchants of the Northern Sea.md
+day	today
 reply	2e3dcd0d1dfc8d30b1c7a7fb	{\n  "count": "one",\n  "words": "Callum's note",\n  "which": "",\n  "thing": "new"\n}
 reply	5f059cb12466837bfbe7cfbb	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
@@ -444,6 +452,7 @@ found	Supervision/2026-10-13 meeting.md
 found	Supervision/Annual review.md
 found	Supervision/2026-09-15 meeting.md
 found	Supervision/2026-11-03 meeting.md
+day	2026-11-20
 reply	8a5d01eaba6563ea44e1c7b8	{\n  "count": "one",\n  "words": "Alasdair Grant's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: People/Alasdair Grant.md
 end

@@ -142,7 +142,7 @@ found	Journal/2026-11-10.md
 found	Van/Expenses.md
 found	Compliance/Wiring rules notes.md
 reply	5d1eafe9b60154882a37d64a	{\n  "count": "one",\n  "words": "the van's next service",\n  "which": "",\n  "thing": "item"\n}
-reply	c8038d54c529020530550fe8	{\n  "pick": "N1"\n}
+reply	c8038d54c529020530550fe8	{"pick": "N1"}
 decision	ONE by PICK: Van/Servicing.md
 end
 task	what did Tayla earn on site the week of 2 Nov?
@@ -153,6 +153,7 @@ found	Apprentice/Hours.md
 found	Journal/2026-11-05.md
 found	Apprentice/Training plan.md
 found	Home.md
+day	2024-11-02
 reply	d2e1f1177e4a60059bf71919	{\n  "count": "one",\n  "words": "Tayla",\n  "which": "on site the week of 2 Nov",\n  "thing": "item"\n}
 reply	fc3d6f538b7c8f103c0eef72	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Apprentice/Hours.md
@@ -254,6 +255,7 @@ found	Journal/2026-11-05.md
 found	Journal/2026-11-09.md
 found	Journal/2026-11-10.md
 found	Journal/2026-11-03.md
+day	-1d
 reply	6c8c2929c98be8f71d4aec69	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 reply	a4b4960a3aa4a7f35bad6db4	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -323,6 +325,7 @@ found	Apprentice/Tayla Brooks.md
 found	Apprentice/Training plan.md
 found	Home.md
 found	Journal/2026-11-05.md
+day	2026-11-09
 reply	51394623f5b98c002438294b	{\n  "count": "one",\n  "words": "Tayla's hours",\n  "which": "for the week of 2026-11-09",\n  "thing": "new"\n}
 reply	7a8ebb7b79cd08498081deae	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Apprentice/Hours.md
@@ -334,6 +337,7 @@ found	Jobs/Nguyen kitchen reno.md
 found	Jobs/Invoices.md
 found	Compliance/Safety certificates.md
 found	Jobs/Quotes.md
+day	today
 reply	3cd0389e64d9b731a749041c	{\n  "count": "one",\n  "words": "the certificate log for the Nguyen kitchen",\n  "which": "issued today",\n  "thing": "new"\n}
 decision	ONE by NAMES: Jobs/Nguyen kitchen reno.md
 end
@@ -344,6 +348,7 @@ found	Tools/Expenses.md
 found	Home.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
+day	today
 reply	c69301c9de2d90afa9346dd6	{\n  "count": "one",\n  "words": "my expenses",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Tools/Expenses.md ; Van/Expenses.md
 end
@@ -366,6 +371,7 @@ found	Customers/Kelly Fraser.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Customers/Kelly Nguyen.md
 found	Jobs/Invoices.md
+day	12-01
 reply	e6d549138592e70b0b7f8956	{\n  "count": "one",\n  "words": "Kelly's page",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
 end
@@ -409,6 +415,7 @@ found	Van/Servicing.md
 found	Customers/Kelly Fraser.md
 found	Tools/Inventory.md
 found	Home.md
+day	27-01
 reply	13417fc1ea87ad6c7e3dfee1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
 reply	7624e11be65c054a4835470d	{\n  "pick": "N1"\n}
 reply	f9feed02a5c861501b34c115	{\n  "count": "one",\n  "words": "the van booking",\n  "which": "",\n  "thing": "item"\n}
@@ -443,6 +450,7 @@ found	Customers/Raj Patel.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Patel solar prep.md
 found	Journal/2026-11-03.md
+day	11-19
 reply	b57258edf9b40d8a1ef95cba	{\n  "pick": "N3"\n}
 reply	dd32c7c470a6457447ea202d	{\n  "count": "one",\n  "words": "Raj's 19 Nov visit",\n  "which": "",\n  "thing": "item"\n}
 reply	fbbc48fb20ac8d00afaaaae8	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}

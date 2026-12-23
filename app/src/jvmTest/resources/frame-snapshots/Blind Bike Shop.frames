@@ -166,6 +166,7 @@ today	2026-11-11
 found	Rentals/Bookings November.md
 found	Shop/Invoices.md
 found	Home.md
+day	--11
 reply	b9ed36f89beecd8c979ea2cf	{\n  "count": "every",\n  "words": "november bookings",\n  "which": "not counting the cancelled ones",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -253,6 +254,7 @@ found	Parts/Pending orders.md
 found	Log/2026-11-09.md
 found	Parts/Velo Noord.md
 found	Parts/Suppliers.md
+day	today
 reply	664e5c08d99f40701b1746ef	{\n  "count": "one",\n  "words": "today's log",\n  "which": "",\n  "thing": "new"\n}
 reply	bca943efb186a332c5fe6fe0	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Parts/Pending orders.md
@@ -264,6 +266,7 @@ found	Parts/Pending orders.md
 found	Log/2026-11-04.md
 found	Log/2026-11-06.md
 found	Log/2026-11-09.md
+day	today
 reply	aba82d6d8388dc8bcb64bc00	{\n  "count": "one",\n  "words": "the spokes order PO-233",\n  "which": "",\n  "thing": "item"\n}
 reply	e178ed6c1c20aabda0bf46a8	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Parts/Pending orders.md { - **PO-233** · Spaakhuis Groothandel · 36× spokes 2.0 mm, 2× rim tape · ordered 2026-10-30 · expected 2026-11-10 · pending }
@@ -316,6 +319,7 @@ today	2026-11-11
 found	Rides/Group rides 2026.md
 found	Rides/Checklist.md
 found	Rides/Ride members.md
+day	14-01
 reply	08c121eb852049a45126613c	{\n  "picks": [\n    "N5"\n  ]\n}
 reply	1db430c073bad7849654c4ef	{\n  "count": "several",\n  "words": "the waterland loop, the ride list",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Rides/Group rides 2026.md
@@ -391,6 +395,7 @@ found	Parts/Price list.md
 found	Rentals/Price list.md
 found	Shop/Shop handbook.md
 found	Home.md
+day	1011-01
 reply	8cccfcd9352e8979ad4668ee	{\n  "count": "one",\n  "words": "the price list",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Parts/Price list.md ; Rentals/Price list.md
 end
@@ -423,6 +428,7 @@ found	Log/2026-11-09.md
 found	Rides/Ride members.md
 found	Customers/Femke Jansen.md
 found	Rides/Gooi ride.md
+day	-1sat
 reply	545e5dd6c5ff8abae21394ac	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	b77a279d1a4914aa1d1181a6	{\n  "count": "one",\n  "words": "the group ride",\n  "which": "the saturday before",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Rides/Group rides 2026.md { - 2026-11-29 · **Gooi ride** · 87 km · details in [[Gooi ride]] | - 2026-12-20 · **Christmas ride** · 41 km · start time to be decided · mulled wine stop at the end | | 2026-09-27 | Dunes ride | 16 | | | 2026-10-18 | Vecht ride | 9 | }
@@ -468,6 +474,7 @@ found	Parts/Pending orders.md
 found	Log/2026-11-09.md
 found	Parts/Velo Noord.md
 found	Parts/Suppliers.md
+day	today
 reply	612f5c336dcd9ef30fe28f78	{\n  "count": "several",\n  "words": "Velo Noord orders",\n  "which": "",\n  "thing": "item"\n}
 reply	8fec2e821aa1253f16104736	{\n  "picks": [\n    "N4",\n    "N5"\n  ]\n}
 decision	SEVERAL by NONE: Parts/Pending orders.md ; Log/2026-11-09.md

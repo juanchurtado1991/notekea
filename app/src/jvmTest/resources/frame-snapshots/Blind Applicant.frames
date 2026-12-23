@@ -92,8 +92,8 @@ found	Applications/Rainier State University.md
 found	Visits/Rainier State Tour.md
 found	People/Grace Lee.md
 found	Applications/Cascade Pacific University.md
-reply	c3c17bfe4060fc7833e51f8b	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
-decision	NONE by NONE: 
+reply	c3c17bfe4060fc7833e51f8b	{\n  "count": "every",\n  "words": "school",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	how many days between when I submitted the FAFSA and when the Sound Valley offer came?
 change	false
@@ -309,6 +309,8 @@ found	Scholarships/Washington Futures Scholarship.md
 found	Scholarships/Greenlake Civic League Award.md
 found	Scholarships/Pacific Robotics Grant.md
 found	Scholarships/Lakeview PTSA Senior Award.md
+day	--20
+day	year
 reply	6aca863f9a6daccec08c65be	{\n  "count": "every",\n  "words": "scholarship whose deadline is still this year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
@@ -337,6 +339,7 @@ change	true
 today	2026-11-11
 found	Financial Aid/FAFSA and CSS Profile.md
 found	Journal/2026-11-10.md
+day	11-10
 reply	0fe2711f9e2f44a29f8b41ba	{\n  "count": "one",\n  "words": "my nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
 reply	b47b39de98c7a1744a4722fa	{"pick": "N6"}
 decision	ONE by PICK: Journal/2026-11-10.md
@@ -416,6 +419,7 @@ found	People/Grace Lee.md
 found	People/Hannah Lee.md
 found	Journal/2026-11-08.md
 found	Applications/Recommendation Letters.md
+day	+1week
 reply	d51175a91ab076203ed6d241	{\n  "count": "one",\n  "words": "Ms. Lee's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: People/Grace Lee.md ; People/Hannah Lee.md
 end

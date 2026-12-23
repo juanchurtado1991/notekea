@@ -191,6 +191,7 @@ found	Lab/Spawning log.md
 found	Lab/Experiment 01 - Thermal ramp.md
 found	Papers/Fischer 2021 - Grazing rates.md
 found	Meetings/2026-10-14 Helen Okafor.md
+day	2026-10-26
 reply	5d09fed4ab5d343360788c17	{\n  "count": "one",\n  "words": "the 2026-10-26 spawning",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Lab/Spawning log.md
 end
@@ -250,6 +251,7 @@ found	Lab/Spawning log.md
 found	Papers/Kowalski 2024 - Larval heat tolerance.md
 found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
 found	Lab/Experiment 03 - Grazing trial.md
+day	today
 reply	bb23c38903770a57e23add10	{\n  "count": "one",\n  "words": "today's spawning",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Lab/Spawning log.md
 end
@@ -293,6 +295,7 @@ found	Lab/Equipment bookings.md
 found	Teaching/BIO 214 TA duties.md
 found	Meetings/2026-10-14 Helen Okafor.md
 found	Travel/Conference deadlines.md
+day	2026-11-18
 reply	61e749e4512613c773ee54d0	{\n  "count": "one",\n  "words": "the 2026-11-18 confocal booking",\n  "which": "",\n  "thing": "item"\n}
 reply	ab5c05a9d079151aca6addaf	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
 decision	ONE by ENTRY: Lab/Equipment bookings.md { - 2026-11-18, 14:00–17:00 — Confocal microscope (room B214) — Experiment 04 pilot | - 2026-11-13, 09:00–12:00 — Confocal microscope (room B214) — larval morphology imaging | - 2026-11-20, 10:00–13:00 — Confocal microscope (room B214) — backup slot }
@@ -366,6 +369,7 @@ found	People/Tom Ellery.md
 found	Travel/Fieldwork trip plan.md
 found	Meetings/2026-11-10 Joint advisors.md
 found	Travel/Packing list.md
+day	0300-03
 reply	aa1f407aefb739d3dceea1ef	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
 reply	cb0125efe499199287fe8581	{\n  "pick": "N2"\n}
 decision	ONE by WORDS: People/Tom Ellery.md ; People/Tom Kessler.md
@@ -410,6 +414,7 @@ found	Teaching/BIO 214 TA duties.md
 found	Papers/Tanaka 2022 - Respirometry methods.md
 found	Lab/Equipment bookings.md
 found	Thesis/Timeline.md
+day	18-01
 reply	0de75c3d4e8bd07cc9391577	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 reply	1d644589fbc07b8596ace793	{\n  "count": "one",\n  "words": "the echinoderm dissection lab",\n  "which": "",\n  "thing": "item"\n}
 reply	6a5f7b529b843bc2b04458a8	{\n  "pick": "N1"\n}

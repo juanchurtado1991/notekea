@@ -41,6 +41,7 @@ found	Stream/Registro de streams octubre.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Personas/Santi Morales.md
 found	Stream/Horario.md
+day	--10
 reply	5b9dcbf04de73d1b92a8cf35	{\n  "count": "every",\n  "words": "octubre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -61,6 +62,7 @@ found	Finanzas/Ingresos 2026.md
 found	Finanzas/Presupuesto.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Finanzas/Donaciones noviembre.md
+day	--03
 reply	a886f7222015eeda086899c4	{\n  "pick": "N1"\n}
 reply	f1c0db1b6f6af520148d3b18	{\n  "count": "one",\n  "words": "subs",\n  "which": "en el tercer trimestre",\n  "thing": "item"\n}
 decision	ONE by PICK: Finanzas/Ingresos 2026.md
@@ -81,6 +83,7 @@ found	Finanzas/Ingresos 2026.md
 found	Finanzas/Acuerdo Kinetiq.md
 found	Finanzas/Donaciones noviembre.md
 found	Colaboraciones/Maratón benéfica.md
+day	--03
 reply	bf891afe45796d428b72ece8	{\n  "count": "every",\n  "words": "donaciones este mes",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -212,6 +215,7 @@ found	Finanzas/Ingresos 2026.md
 found	Finanzas/Donaciones noviembre.md
 found	Finanzas/Patrocinio Teclados Orbe.md
 found	Finanzas/Presupuesto.md
+day	--11
 reply	38687077009454ab99f9a90f	{\n  "count": "every",\n  "words": "subs en noviembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
@@ -276,6 +280,7 @@ today	2026-11-11
 found	Stream/Registro de streams noviembre.md
 found	Stream/Registro de streams octubre.md
 found	Finanzas/Patrocinio Teclados Orbe.md
+day	today
 reply	7f63caeffded55c07341e2f3	{\n  "count": "one",\n  "words": "el registro de noviembre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Stream/Registro de streams noviembre.md
 end
@@ -321,6 +326,7 @@ found	Contenido/Calendario de contenido.md
 found	Stream/Registro de streams noviembre.md
 found	Stream/Registro de streams octubre.md
 found	Stream/Metas 2026.md
+day	2026-11-24
 reply	0149d8dac1e5dc268a31bfd4	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 reply	13a364d908d415b8c6753e87	{\n  "count": "one",\n  "words": "el calendario de contenido",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Contenido/Calendario de contenido.md { | Top 5 sustos de Hollow Lantern | 2026-11-15 | pendiente | }
@@ -353,6 +359,7 @@ found	Equipo/Pedidos.md
 found	Diario/2026-11-10.md
 found	Equipo/Presupuesto.md
 found	Finanzas/Donaciones noviembre.md
+day	today
 reply	4363c5f77a2a86d0b5878373	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	73afd9a94f6b4fbaa6d87223	{\n  "count": "one",\n  "words": "el brazo del micrófono",\n  "which": "",\n  "thing": "item"\n}
 reply	983a99decb870cbc1b94b666	{\n  "pick": "N1"\n}
@@ -366,6 +373,7 @@ found	Personas/Santi Morales.md
 found	Stream/Horario.md
 found	Personas/Santi Herrera.md
 found	Colaboraciones/Collabs pendientes.md
+day	sat
 reply	2947c76eb368da13ffee2e9a	{\n  "count": "one",\n  "words": "el collab con Santi",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Personas/Santi Herrera.md ; Personas/Santi Morales.md
 end
@@ -419,6 +427,7 @@ found	Contenido/Serie Hollow Lantern.md
 found	Colaboraciones/Collabs pendientes.md
 found	Finanzas/Facturas patrocinadores.md
 found	Finanzas/Donaciones noviembre.md
+day	2026-11-20
 reply	300a7ab790a82b4fc8de53df	{\n  "pick": "N2"\n}
 reply	738e221f9f75a148d6d68e24	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no"\n}
 reply	9698868129208bde1ad63401	{\n  "count": "one",\n  "words": "el video pendiente",\n  "which": "",\n  "thing": "item"\n}
@@ -442,6 +451,7 @@ today	2026-11-11
 found	Personas/Laura Quintero.md
 found	Personas/Laura Pineda.md
 found	Colaboraciones/Maratón benéfica.md
+day	12-03
 reply	f63a6d088aaa62e594f8244e	{\n  "count": "one",\n  "words": "la nota de Laura",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Personas/Laura Pineda.md ; Personas/Laura Quintero.md
 end
@@ -453,6 +463,7 @@ found	Colaboraciones/Collabs pendientes.md
 found	Personas/Santi Herrera.md
 found	Personas/Santi Morales.md
 found	Stream/Horario.md
+day	28-01
 reply	42066381bf4212ab2efcdda0	{\n  "count": "one",\n  "words": "el collab con Santi Herrera",\n  "which": "",\n  "thing": "item"\n}
 reply	f9476be47f20132478b3ebc0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
 decision	ONE by ENTRY: Personas/Santi Herrera.md { - Próximo collab en [[Collabs pendientes]]. }

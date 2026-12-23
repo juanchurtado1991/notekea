@@ -102,7 +102,8 @@ found	Rotations/Call shifts.md
 found	Journal/2026-11-09.md
 found	Finance/Moonlighting.md
 found	Boards/Study plan.md
-reply	d06b914670b000b81f603e21	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+day	month
+reply	d06b914670b000b81f603e21	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how many days from when I submitted the abstract to my poster session?
@@ -225,6 +226,7 @@ today	2026-11-11
 found	Rotations/Cardiology CCU.md
 found	Journal/2026-11-02.md
 found	Rotations/Call shifts.md
+day	mon
 reply	3826cfd52ec18c764b382938	{\n  "pick": "N1"\n}
 reply	d4dfc2ce33d19abaadcf94ca	{\n  "count": "one",\n  "words": "my CCU note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Rotations/Cardiology CCU.md
@@ -256,6 +258,7 @@ found	Journal/2026-11-02.md
 found	Boards/Study plan.md
 found	Journal/2026-11-06.md
 found	Journal/2026-11-11.md
+day	today
 reply	154a410bc93f9b1b0cba64a2	{\n  "count": "one",\n  "words": "today's journal",\n  "which": "",\n  "thing": "new"\n}
 reply	a12be855537b79ab5eeee72d	{\n  "pick": "N4"\n}
 decision	ONE by PICK: Journal/2026-11-11.md
@@ -328,6 +331,7 @@ today	2026-11-11
 found	Research/Conference trip.md
 found	Research/Budget.md
 found	Research/Abstract - Thiazide hyponatremia.md
+day	11-24
 reply	71a3511ed0e8d2b6d6975f96	{\n  "count": "one",\n  "words": "the conference trip note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Research/Conference trip.md
 end
@@ -377,6 +381,7 @@ found	Rotations/Call shifts.md
 found	Rotations/Cardiology CCU.md
 found	Rotations/Schedule.md
 found	Home.md
+day	2026-11-29
 reply	1c27c1dc6976720a81aad4e1	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
 reply	350de89f4d548abc625be365	{\n  "count": "one",\n  "words": "my overnight call",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Rotations/Call shifts.md { - [ ] 2026-11-13 (Fri) — CCU overnight call, 19:00–07:00 | - [ ] 2026-11-21 (Sat) — Wards overnight call (cross-cover), 19:00–07:00 }
@@ -410,6 +415,7 @@ found	Research/Conference trip.md
 found	Boards/Practice scores.md
 found	Rotations/Cardiology CCU.md
 found	People/Grace Kim.md
+day	2026-11-30
 reply	553cf674c300a26bd342e144	{\n  "count": "one",\n  "words": "the conference deadline",\n  "which": "",\n  "thing": "item"\n}
 reply	6bd592f818e06513ee2246c6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Research/Conference trip.md { - Poster session B: Saturday 2026-12-05, 14:30–16:00, Hall C | - Flight out: 2026-12-04, BOS → ORD, 08:15 | - Travel grant application due 2026-11-24 (up to $1,500, residents only) | - Poster PDF upload due 2026-11-28 }
