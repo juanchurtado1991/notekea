@@ -205,7 +205,8 @@ measured after step 2.
   - *Sources* is read when the toolset is *web*;
   - the other sections' lines are read when the task names them: the phrase the line quotes, whole, or its folder; a
     line that quotes nothing, by any word that most of the memory's lines do not share. No list of words, so it is the
-    same in every language.
+    same in every language. With fewer than three such lines nothing tells which words are shared: a line is named by
+    its words as long as its average or longer, or written with a capital after the first.
   - At most 1,500 characters reach the prompt, after the instructions, under their own heading: "What the person
     approved for you to remember. Their request wins over it."
 - **The verifier reads it too.** `AmbiguousTask` takes the *People and names* lines as settling a name. The loop is

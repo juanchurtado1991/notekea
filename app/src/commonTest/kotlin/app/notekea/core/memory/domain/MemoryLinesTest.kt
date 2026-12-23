@@ -115,6 +115,24 @@ class MemoryLinesTest {
         )
     }
 
+    // With one or two lines no word is shared: "the" of a task gave it the memory's only line.
+    @Test
+    fun `a memory of one line is read for what it names, not for its small words, in any language`() {
+        val bills = line(MemorySection.PLACES, "Rechnungen für das Haus kommen in die `Haushalt/`")
+        val photos = line(MemorySection.PLACES, "The photos of the trip to Rom go in `Reisen/`")
+
+        assertEquals(
+            listOf(emptyList(), listOf(bills), emptyList(), listOf(photos), listOf(photos)),
+            listOf(
+                bills to "wie ist die Nummer für das Hotel?",
+                bills to "schreib die Rechnungen auf",
+                photos to "what is the time?",
+                photos to "where are my photos?",
+                photos to "Bilder aus Rom suchen"
+            ).map { (line, task) -> MemoryLines.relevantTo(listOf(line), task, false) }
+        )
+    }
+
     @Test
     fun `a name of several words is matched whole, a word of it alone being anyone's`() {
         val pool = line(MemorySection.PEOPLE, "\"the pool team\" is [[Swimmers]]")
