@@ -107,6 +107,17 @@ class CountriesTest {
         )
     }
 
+    // The review of 2026-12-23: "Chile." was no country, and the search went anywhere without a word.
+    @Test
+    fun `what is answered to which country is the one it names, however it is said`() {
+        assertEquals(
+            listOf("CL", "US", "JO", "CL", null),
+            listOf("Chile.", "the USA", "Jordan please", "Valparaíso, Chile", "by the sea").map {
+                Countries.codeAnswered(it)
+            }
+        )
+    }
+
     @Test
     fun `a country's name is the one a search is written with, and a code not known has none`() {
         assertEquals(

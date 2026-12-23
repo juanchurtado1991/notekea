@@ -155,17 +155,6 @@ internal object TurnSetup {
     }
 
     /**
-     * The country the person typed in answer to what was asked back: "Jordan" alone is one there, where in a request it
-     * may be a person.
-     */
-    fun countryAnswered(task: TurnTask): String? = task
-        .messages
-        .flatMap { it.after }
-        .filterIsInstance<TaskPart.Answered>()
-        .filter { it.answer !in it.options }
-        .firstNotNullOfOrNull { Countries.codeOf(it.answer) }
-
-    /**
      * The country a search is made in: the one the task names, else the one the memory says the person lives in. The
      * line Settings writes for it ("I live in …") says so before one that names a country in passing ("a teacher from
      * Bristol, England").

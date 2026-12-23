@@ -45,6 +45,8 @@ internal class TurnEnd(
     private val webQueryOf: suspend (words: String) -> String? = { null },
     private val replyLines: ReplyLines? = null
 ) {
+    private val countryQuestion = replyLines?.let { CountryQuestion(it) }
+
     /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
     suspend fun askedOf(frame: TaskFrame, task: String, language: String?): AgentStep.Asked = AgentStep.Asked(
         replyLines?.whichOne(ReplyLanguage.named(language)).orEmpty(),
@@ -57,7 +59,7 @@ internal class TurnEnd(
      * any country. Null for any other call, or once it was asked, whatever the answer.
      */
     suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
-        val lines = replyLines ?: return null
+        val question = countryQuestion ?: return null
         val query = call.text(WebSearchTool.QUERY)
 
         val isUnplaced =
@@ -67,19 +69,11 @@ internal class TurnEnd(
 
         val isLeft =
             isUnplaced &&
-                !wasCountryAsked(lines, state) &&
+                question.answeredIn(state.task) == null &&
                 WebSearchTool.isBuying(query, state.turn)
 
         if (!isLeft) return null
-
-        val language = state.context.language?.let { ReplyLanguage.named(it) }
-        return AgentStep.Asked(lines.whichCountry(language), listOf(lines.anywhere(language)))
-    }
-
-    // Known by its button, in whichever language it was asked.
-    private suspend fun wasCountryAsked(lines: ReplyLines, state: TurnState): Boolean {
-        val buttons = (listOf<ReplyLanguage?>(null) + ReplyLanguage.entries).map { listOf(lines.anywhere(it)) }
-        return state.task.messages.any { message -> buttons.any { message.wasAsked(it) } }
+        return question.of(state.context.language?.let { ReplyLanguage.named(it) })
     }
 
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
