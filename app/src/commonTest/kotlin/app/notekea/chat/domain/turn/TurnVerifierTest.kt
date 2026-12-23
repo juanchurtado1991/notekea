@@ -218,7 +218,8 @@ class TurnVerifierTest {
             }
 
             // The model's own question between the entries, as it writes them: clicked, it named no line of the note.
-            val which = """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}"""
+            val which =
+                """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}"""
             val other = """{"tool":"ask_user","question":"From when?","options":["Today","Next month"]}"""
 
             assertEquals(
