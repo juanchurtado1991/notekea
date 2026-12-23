@@ -2,6 +2,7 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
+import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.writing.NoteDraft
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -65,6 +66,18 @@ class OrphanStepsTest {
                 OrphanSteps.isOrphan(linkTo(summary), vault, listOf(made)),
                 OrphanSteps.isOrphan(linkTo(RelativePath("Charts/Plan.canvas")), vault, emptyList())
             )
+        )
+    }
+
+    @Test
+    fun `a line remembered or forgotten is no orphan, the memory being no note of the turn's`() {
+        val steps = listOf(ActionKind.REMEMBER, ActionKind.FORGET).map {
+            ActionStep(it, listOf(VaultGuide.MEMORY), text = "I like tea")
+        }
+
+        assertEquals(
+            listOf(false, false),
+            steps.map { OrphanSteps.isOrphan(it, listOf(entry(home.value)), emptyList()) }
         )
     }
 }
