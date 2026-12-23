@@ -25,4 +25,14 @@ class RememberingTest {
             )
         )
     }
+
+    @Test
+    fun `an option names a note however either writes its accents`() {
+        val jose = Remembering("Jos\u00E9", listOf(RelativePath("People/Jose\u0301.md"), RelativePath("People/Ana.md")))
+
+        assertEquals(
+            "\"Jos\u00E9\" is [[Jose\u0301]]",
+            jose.lineFor("Jos\u00E9, my brother")
+        )
+    }
 }

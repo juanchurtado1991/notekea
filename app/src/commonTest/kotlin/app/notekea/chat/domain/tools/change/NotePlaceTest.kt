@@ -42,4 +42,14 @@ class NotePlaceTest {
             listOf(root.isSame(archived), NotePlace.named("Ideas").isSame(archived))
         )
     }
+
+    @Test
+    fun `a note is the same however its name and its folder write their accents`() {
+        assertEquals(
+            listOf(true, false),
+            listOf("Trips/M\u00E9xico", "Trips/Mexico").map {
+                made("Caf\u00E9", it).isSame(NotePlace.of(RelativePath("Trips/Me\u0301xico/Cafe\u0301.md")))
+            }
+        )
+    }
 }

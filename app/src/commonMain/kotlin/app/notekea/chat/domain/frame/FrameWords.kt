@@ -4,6 +4,7 @@ import app.notekea.core.domain.StringPatterns
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The words the frame's candidates are matched by (`FrameCandidates`): letters and digits, accents folded, of four
@@ -37,7 +38,7 @@ internal object FrameWords {
 
     /** Whether the notes at [one] and [other] share their name: Home/Budget and Work/Budget. */
     fun isNamesake(one: RelativePath, other: RelativePath): Boolean =
-        one.nameWithoutExtension.equals(other.nameWithoutExtension, true)
+        nameKeyOf(one.nameWithoutExtension) == nameKeyOf(other.nameWithoutExtension)
 
     /** The words [text] joins with hyphens, whole and folded: "e-bike" is no "bike". */
     fun compoundsOf(text: String): Set<String> = CODE

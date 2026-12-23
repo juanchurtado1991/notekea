@@ -8,6 +8,7 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.work.Told
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The notes a change names against those the task's frame means: several where it means one, or one of a name others
@@ -95,6 +96,6 @@ internal object MeantNotes {
             }
 
         val told = FrameGroups.settledOf(context.task.text, group) ?: return false
-        return told.path.bare().equals(RelativePath.withoutMarkdownExtension(named), true)
+        return nameKeyOf(told.path.bare()) == nameKeyOf(RelativePath.withoutMarkdownExtension(named))
     }
 }

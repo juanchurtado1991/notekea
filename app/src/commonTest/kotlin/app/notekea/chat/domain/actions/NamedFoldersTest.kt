@@ -42,4 +42,19 @@ class NamedFoldersTest {
             listOf("Web", "web", "WEB").map { NamedFolders.of(it, twins).size }
         )
     }
+
+    @Test
+    fun `a folder is named whichever way its accents are written, and its twin told apart by them`() {
+        val apart = RelativePath("Trips/Me\u0301xico")
+        val joined = RelativePath("Trips/M\u00E9xico")
+
+        assertEquals(
+            listOf(listOf(apart), listOf(apart), listOf(joined)),
+            listOf(
+                NamedFolders.of("trips/m\u00E9xico", listOf(apart)),
+                NamedFolders.of("m\u00E9xico", listOf(apart)),
+                NamedFolders.of("Trips/M\u00E9xico", listOf(apart, joined))
+            )
+        )
+    }
 }

@@ -53,6 +53,18 @@ class NewNoteTitleTest {
     }
 
     @Test
+    fun `a new title written with the note's own folder is the title alone, however its accents are written`() {
+        val step = PlannedStep(
+            ActionKind.RENAME,
+            mapOf(ActionField.NOTE to "Caf\u00E9", ActionField.TITLE to "M\u00E9xico/Oaxaca")
+        )
+
+        val renamed = NewNoteTitle.placed(step, listOf(entry("Trips/Me\u0301xico/Cafe\u0301.md")))
+
+        assertEquals("Oaxaca", renamed[ActionField.TITLE])
+    }
+
+    @Test
     fun `a title whose first part is no folder, another folder asked for, and a change of no title stay as written`() {
         assertEquals(
             listOf(
