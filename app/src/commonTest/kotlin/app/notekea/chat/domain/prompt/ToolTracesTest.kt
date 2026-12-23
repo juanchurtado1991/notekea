@@ -29,6 +29,19 @@ class ToolTracesTest {
         )
     }
 
+    @Test
+    fun `a listing cited in another language than the app's is left out too`() {
+        val answers = listOf(
+            "1. **Dune** (Notiz: `find \"books rated 5\"`)",
+            "1. **Wohnung finden** (kein Datum) aus `tasks`"
+        )
+
+        assertEquals(
+            listOf("1. **Dune**", "1. **Wohnung finden** (kein Datum)"),
+            answers.map { ToolTraces.without(it) }
+        )
+    }
+
     // The suite's web 3 and a practice (2026-12-16) told the person the call itself, over the card.
     @Test
     fun `a change's call written as its summary says nothing, words about the change stay`() {
