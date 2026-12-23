@@ -1,11 +1,13 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.guards.NeedlessEnd
 import app.notekea.chat.domain.guards.WebChecks
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.lookup.RecallTool
 import app.notekea.chat.domain.tools.web.WebSearchTool
+import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
@@ -65,10 +67,10 @@ internal object OfferedTools {
             else -> looking
         }
 
-        val closed = (state.closed - state.asked).mapNotNull { it.tool }
+        val needless = AskUserTool.NAME.takeIf { NeedlessEnd.hasNothingToAsk(state) }
 
         val withheld = offered
-            .without(names = listOfNotNull(again) + state.withheld + closed)
+            .without(names = listOfNotNull(again, needless) + state.withheld)
             .takeIf { it.tools.isNotEmpty() }
 
         return withheld ?: offered
