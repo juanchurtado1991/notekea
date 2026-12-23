@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain.links
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /*
  * Path arithmetic for Markdown links: decoding and encoding their targets, resolving them from a folder ("../" and
@@ -46,6 +47,21 @@ fun percentDecoded(target: String): String = PERCENT_RUN.replace(target) { run -
                 .toByte()
         }.toByteArray()
         .decodeToString()
+}
+
+/**
+ * Whether [text] may link to or write one of [names]: as it is, or encoded in a Markdown link (`My%20Note.md`). A quick
+ * look before its links are read, by [nameKeyOf] as they are resolved.
+ */
+fun mayName(text: String, names: List<String>): Boolean {
+    val keys = names.map { nameKeyOf(it) }
+
+    fun isIn(text: String): Boolean {
+        val key = nameKeyOf(text)
+        return keys.any { it in key }
+    }
+
+    return isIn(text) || isIn(percentDecoded(text))
 }
 
 fun spacesEncoded(target: String): String = ENCODED

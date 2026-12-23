@@ -7,9 +7,10 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.linkSpan
-import app.notekea.core.notes.domain.links.percentDecoded
+import app.notekea.core.notes.domain.links.mayName
 import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.mentions.NoteMention
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The notes that name [note], read from [texts]: by a link to it ([LinkResolver.closest]) or only as plain text
@@ -30,7 +31,7 @@ class FindMentionsUseCase(
         val names = (listOf(path.nameWithoutExtension) + note.metadata.aliases)
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .distinctBy { it.lowercase() }
+            .distinctBy { nameKeyOf(it) }
 
         val resolver = LinkResolver(notes)
         val linked = mutableListOf<NoteMention>()
@@ -77,17 +78,6 @@ class FindMentionsUseCase(
         .filter {
             resolver.closest(link = it, source = source) == target
         }.map { linkSpan(body, it) }
-
-    /**
-     * Whether [body] may name the note at all: as written, or percent-encoded in a Markdown link, as the app's own
-     * rename writes `C%23%20%28draft%29.md`. Decoding runs only when the names are not there as written.
-     */
-    private fun mayName(body: String, names: List<String>): Boolean {
-        val isWritten = names.any { body.contains(it, true) }
-        if (isWritten) return true
-        val decoded = percentDecoded(body)
-        return names.any { decoded.contains(it, true) }
-    }
 
     private fun mentionOf(source: RelativePath, body: String, places: List<IntRange>): NoteMention {
         val first = places.first()

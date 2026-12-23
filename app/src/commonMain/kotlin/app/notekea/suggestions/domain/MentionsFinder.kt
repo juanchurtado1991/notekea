@@ -7,6 +7,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.mentions.MentionFinder
+import app.notekea.core.notes.domain.nameKeyOf
+import app.notekea.core.platform.composed
 
 /**
  * Notes that write another's name without linking it, one suggestion a note with the notes it names. Only a name
@@ -29,7 +31,7 @@ class MentionsFinder(
             }
 
             val candidates = candidatesOf(
-                text = body.lowercase(),
+                text = nameKeyOf(body),
                 names = names
             ).filterKeys {
                 it != path && it !in linked
@@ -53,7 +55,7 @@ class MentionsFinder(
         }
     }
 
-    // Each note's names a mention can only mean it by, lower-cased, with how they are written.
+    // Each note's names a mention can only mean it by, as [keyOf] has them, with how they are written.
     private fun namesOf(look: VaultLook): Map<String, Pair<RelativePath, String>> = look
         .written
         .filter {
@@ -73,7 +75,7 @@ class MentionsFinder(
 
     private fun namesOf(note: NoteEntry): List<String> =
         (listOf(note.file.path.nameWithoutExtension) + note.metadata.aliases)
-            .map { it.trim() }
+            .map { it.trim().composed() }
             .filter { isDistinct(it) }
 
     private fun isDistinct(name: String): Boolean {
@@ -140,7 +142,7 @@ class MentionsFinder(
             ).mapNotNull { range ->
                 val words = body.substring(range)
                 val (path, written) = byKey[keyOf(words)] ?: return@mapNotNull null
-                val isCapital = words == written && !isSentenceStart(body, range.first)
+                val isCapital = words.composed() == written && !isSentenceStart(body, range.first)
 
                 (path to range).takeIf {
                     written.contains(' ') || isCapital
@@ -148,8 +150,8 @@ class MentionsFinder(
             }.distinctBy { it.first }
     }
 
-    // A name as its words, lower-cased: "Dr. Who" and "dr who" are one.
-    private fun keyOf(name: String): String = WORD.findAll(input = name.lowercase()).joinToString(" ") { it.value }
+    // A name's key as its words: "Dr. Who" and "dr who" are one.
+    private fun keyOf(name: String): String = WORD.findAll(input = nameKeyOf(name)).joinToString(" ") { it.value }
 
     // A word that starts a sentence, a line or a list item has its capital from there, not from its name.
     private fun isSentenceStart(body: String, index: Int): Boolean {

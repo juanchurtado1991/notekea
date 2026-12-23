@@ -49,6 +49,16 @@ class LinkMentionUseCaseTest {
         )
     }
 
+    @Test
+    fun `a name the text writes with its accents otherwise is linked as it is written`() = runTest {
+        val target = RelativePath("Recipes/Cafe\u0301.md")
+        store.texts[LISBON] = "A caf\u00E9."
+
+        linkMention(VAULT, LISBON, mapOf(target to (2 until 6)), notesOf(entry(target.value)))
+
+        assertEquals("A [[Cafe\u0301|caf\u00E9]].", store.texts.getValue(LISBON))
+    }
+
     // Bug hunt 2026-11-17 (G4): `[[Pan [del dia]]]` was written, a link that never resolves.
     @Test
     fun `a note whose name a wiki link cannot hold is linked with a Markdown link`() = runTest {
