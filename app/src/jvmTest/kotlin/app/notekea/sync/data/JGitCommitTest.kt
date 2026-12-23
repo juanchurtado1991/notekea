@@ -3,6 +3,7 @@ package app.notekea.sync.data
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.files.FileLimits
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
@@ -24,7 +25,7 @@ import kotlin.time.Duration.Companion.minutes
  */
 class JGitCommitTest {
     private val vault = Files.createTempDirectory("notekea-commit").toFile()
-    private val git = JGitRepository(JvmAppDispatchers(), Clock.System)
+    private val git = JGitRepository(JvmAppDispatchers(), Clock.System, NoteLocks())
 
     @AfterTest
     fun tearDown() {
@@ -159,7 +160,7 @@ class JGitCommitTest {
 
         commit()
 
-        val reopened = JGitRepository(JvmAppDispatchers(), Clock.System)
+        val reopened = JGitRepository(JvmAppDispatchers(), Clock.System, NoteLocks())
 
         val waiting = reopened.leftOut(vault.path)
 

@@ -2,6 +2,7 @@ package app.notekea.sync.data
 
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.ConflictChoice
 import app.notekea.sync.domain.ConflictCopies
@@ -9,6 +10,7 @@ import app.notekea.sync.domain.GitRepository
 import app.notekea.sync.domain.RepairChoice
 import app.notekea.sync.domain.SyncError
 import app.notekea.sync.domain.UnfinishedSync
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.Constants
@@ -23,11 +25,13 @@ import kotlin.time.Clock
 
 /**
  * [GitRepository] with JGit on the vault's folder: one remote, `origin`, one branch; what Notekea writes for itself
- * stays out through `.git/info/exclude`, which is never committed nor touches the vault's own `.gitignore`.
+ * stays out through `.git/info/exclude`, which is never committed nor touches the vault's own `.gitignore`. Whatever
+ * changes the vault's files holds [locks], never while the network is waited for.
  */
 class JGitRepository(
     private val dispatchers: AppDispatchers,
-    private val clock: Clock
+    private val clock: Clock,
+    private val locks: NoteLocks
 ) : GitRepository {
     override suspend fun connect(
         vaultPath: String,
@@ -95,7 +99,7 @@ class JGitRepository(
         vaultPath: String,
         choice: RepairChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) {
-        JGitRepair(git = it).repair(choice)
+        locks.moving { JGitRepair(git = it).repair(choice) }
     }
 
     override suspend fun conflicts(vaultPath: String): List<RelativePath> = withContext(dispatchers.io) {
@@ -123,6 +127,11 @@ class JGitRepository(
         choice: ConflictChoice
     ): Outcome<Unit, SyncError> = git(vaultPath) { git ->
         refuseUnfinished(git)
+        locks.moving { settle(vaultPath, note, choice) }
+        JGitCommit.all(git, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
+    }
+
+    private fun settle(vaultPath: String, note: RelativePath, choice: ConflictChoice) {
         val copy = File(vaultPath, ConflictCopies.copyOf(note).value).toPath()
         val original = File(vaultPath, note.value).toPath()
 
@@ -145,14 +154,12 @@ class JGitRepository(
                 )
             }
         }
-
-        JGitCommit.all(git, "$RESOLVED_MESSAGE ${note.nameWithoutExtension}")
     }
 
     private suspend fun <T> git(
         vaultPath: String,
         isCreated: Boolean = false,
-        block: (Git) -> T
+        block: suspend (Git) -> T
     ): Outcome<T, SyncError> = withContext(dispatchers.io) {
         try {
             val folder = File(vaultPath)
@@ -188,6 +195,8 @@ class JGitRepository(
                 keepSyncable(it)
                 Outcome.Success(block(it))
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             Outcome.Failure(JGitErrors.of(exception))
         }
@@ -199,7 +208,7 @@ class JGitRepository(
         check(!JGitRepair(git).isUnfinished) { INTERRUPTED }
     }
 
-    private fun pullIn(git: Git, isFirst: Boolean, token: String?) {
+    private suspend fun pullIn(git: Git, isFirst: Boolean, token: String?) {
         git
             .fetch()
             .setRemote(ORIGIN)
@@ -212,7 +221,7 @@ class JGitRepository(
 
         val theirs = git.repository.resolve(JGitBranches.REMOTE_REFS + git.repository.branch) ?: return
 
-        JGitMerge(git) { JGitCommit.all(git, it) }.bring(theirs)
+        locks.moving { JGitMerge(git) { JGitCommit.all(git, it) }.bring(theirs) }
     }
 
     private fun pushIn(git: Git, token: String?) {

@@ -22,6 +22,8 @@ import app.notekea.db.NotekeaDatabase
 import app.notekea.editor.presentation.viewmodel.EditorViewModel
 import app.notekea.graph.domain.BuildNoteGraphUseCase
 import app.notekea.search.domain.SearchNoteContentUseCase
+import app.notekea.sync.domain.GitRepository
+import app.notekea.sync.domain.RepairChoice
 import app.notekea.tree.domain.Trash
 import app.notekea.tree.presentation.viewmodel.VaultTreeViewModel
 import app.notekea.vault.domain.RecentVaultsStore
@@ -36,9 +38,11 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.eclipse.jgit.api.Git
 import org.koin.core.parameter.parametersOf
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -164,15 +168,23 @@ class DesktopModulesTest {
 
     // Locks of their own would let a save make a note again in the place it had just moved from.
     @Test
-    fun `saves, moves and the trash wait for each other`() = runTest {
+    fun `saves, moves, the trash and a sync wait for each other`() = runTest {
         val dispatchers = FakeAppDispatchers(StandardTestDispatcher(testScheduler))
         koinApplication.modules(module { single<AppDispatchers> { dispatchers } })
         val koin = koinApplication.koin
 
+        val vault = Files.createTempDirectory("notekea-locks").toFile()
+        Git
+            .init()
+            .setDirectory(vault)
+            .call()
+            .close()
+
         val changes = listOf<suspend () -> Unit>(
             { koin.get<NoteContentStore>().replace(VAULT_PATH, GONE, "", "") },
             { koin.get<NoteFileOperations>().move(VAULT_PATH, GONE, GONE) },
-            { koin.get<Trash>().moveToTrash(VAULT_PATH, GONE) }
+            { koin.get<Trash>().moveToTrash(VAULT_PATH, GONE) },
+            { koin.get<GitRepository>().repair(vault.path, RepairChoice.KEEP_MINE) }
         )
 
         val waiting = koin.get<NoteLocks>().moving {
@@ -181,6 +193,7 @@ class DesktopModulesTest {
             jobs.map { it.isActive }.also { jobs.forEach { it.cancel() } }
         }
 
+        vault.deleteRecursively()
         assertEquals(changes.map { true }, waiting)
     }
 

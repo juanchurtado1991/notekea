@@ -1,6 +1,7 @@
 package app.notekea.sync.data
 
 import app.notekea.core.data.JvmAppDispatchers
+import app.notekea.core.notes.data.NoteLocks
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
@@ -156,7 +157,7 @@ class SyncSafetyTest {
             File(folder, it).apply { parentFile.mkdirs() }.writeText("A note.")
         }
 
-        val repository = JGitRepository(JvmAppDispatchers(), Clock.System)
+        val repository = JGitRepository(JvmAppDispatchers(), Clock.System, NoteLocks())
 
         assertEquals(
             listOf(RelativePath("Plan.md")),
