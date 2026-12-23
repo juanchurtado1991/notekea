@@ -7,8 +7,8 @@ import kotlin.math.abs
 /**
  * The entries of a note a change to one of them could be about, all by the code: those that write every word the task
  * says its thing by, themselves, by the heading they are under or by their note's name. One is it; several are for
- * the person to choose. With none, a note of dated records leaves them open, as the change is to one of them; else
- * the note is meant whole. A word no entry writes tells none apart.
+ * the person to choose. With none, the change is still to one of them, and which is not for the code nor the model to
+ * assume: those that write some of the words are open, else every one. A word no entry writes tells none apart.
  */
 internal object FrameEntries {
     /** Those of [note] the words [said] for the thing fit, [days] the one it is asked on and those it names. */
@@ -31,7 +31,10 @@ internal object FrameEntries {
             }.keys
             .toList()
 
-        if (fits.isEmpty()) return offered(recordsOf(note.entries), days)
+        if (fits.isEmpty()) {
+            val near = written.filterValues { own -> told.any { FrameWords.holds(own, it) } }.keys.toList()
+            return offered(choiceOf(near).ifEmpty { choiceOf(note.entries) }, days)
+        }
 
         // "The december session": a word of the thing no entry writes, and a month the task names by itself.
         val months = if (told.size < words.size) days.named.mapNotNull { DayCode.monthIn(it) } else emptyList()
@@ -57,11 +60,8 @@ internal object FrameEntries {
     private fun dayIn(entry: String): CalendarDate? =
         CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
 
-    // The dated ones of [entries], when they are several: "move the pickup to Friday" in a log of visits.
-    private fun recordsOf(entries: List<String>): List<String> = entries
-        .filter { ISO_DAY.containsMatchIn(it) }
-        .takeIf { it.size > 1 }
-        .orEmpty()
+    // [entries] when they are several: one that does not fit the words is no choice, and is never settled on.
+    private fun choiceOf(entries: List<String>): List<String> = entries.takeIf { it.size > 1 }.orEmpty()
 
     private fun isIn(months: List<Int>, entry: String): Boolean = ISO_DAY
         .findAll(input = entry)

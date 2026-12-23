@@ -46,8 +46,8 @@ Only for a change to an entry already written. An entry fits when it writes ever
 itself, by its heading or by its note's name; codes, dates and initials are matched whole, and a word no entry writes
 tells none apart. A month the task names by itself ("the december session") tells apart by the entries' dates.
 
-One entry fits: it is the one. Several: they are open. None: the note's dated records are open when it has several,
-as the change is to one of them, else the note is meant whole. Twelve are offered at most, of dated ones the nearest
+One entry fits: it is the one. Several: they are open. None: the change is still to one of them, so those that
+write some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at most, of dated ones the nearest
 to today. An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), and is the
 line `change_line` and `complete_task` act on, whatever line the call names (`TaskFrame.entryOf`).
 
