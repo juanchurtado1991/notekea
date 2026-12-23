@@ -21,7 +21,7 @@ import okio.Path.Companion.toPath
 class OkioNoteFileOperations(
     private val fileSystem: FileSystem,
     private val dispatchers: AppDispatchers,
-    private val locks: NoteLocks = NoteLocks()
+    private val locks: NoteLocks
 ) : NoteFileOperations {
     override suspend fun createFile(
         vaultPath: String,
