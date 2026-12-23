@@ -1,10 +1,14 @@
 package app.notekea.core.presentation.platform
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewModelScope
@@ -66,7 +70,38 @@ class LinkOpeningTest {
         assertEquals(listOf(BAD, GOOD), asked)
     }
 
+    @Test
+    fun `an address of an unknown app is shown whole over a dialog, and opens with a yes only`() = runComposeUiTest {
+        setContent {
+            NotekeaTheme(false) {
+                LinkOpening(viewModel) {
+                    Dialog(onDismissRequest = {}) { NotekeaMarkdown("[my invoice]($UNKNOWN)") }
+                }
+            }
+        }
+
+        onNodeWithText("my invoice").performClick()
+        waitForIdle()
+        onNodeWithText(UNKNOWN, substring = true).assertExists()
+        onNodeWithText(CANCEL).assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        onAllNodes(hasText(UNKNOWN, substring = true)).assertCountEquals(0)
+        val openedUnasked = asked.toList()
+
+        onNodeWithText("my invoice").performClick()
+        waitForIdle()
+        onNodeWithText(OPEN).performClick()
+        waitForIdle()
+        viewModel.viewModelScope.cancel()
+
+        assertEquals(emptyList<String>() to listOf(UNKNOWN), openedUnasked to asked)
+    }
+
     private companion object {
+        const val CANCEL = "Cancel"
+        const val OPEN = "Open"
+        const val UNKNOWN = "search:query=setup&location=host"
+
         const val BAD = "https://a.com/50%"
         const val GOOD = "https://a.com/"
         const val REFUSED = "could not be opened"

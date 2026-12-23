@@ -15,31 +15,25 @@ object LinkAddress {
     private val WITH_AUTHORITY = Regex("^[A-Za-z][A-Za-z0-9+.-]*://[^/?#]*")
     private val SCHEME = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
 
-    // What the systems' file managers open as files, a shared folder's programs too, and what is itself code to run.
-    private val LOCAL_SCHEMES = setOf(
-        "file",
-        "smb",
-        "cifs",
-        "nfs",
-        "afp",
-        "sftp",
-        "dav",
-        "davs",
-        "admin",
-        "jar",
-        "shell",
-        "search-ms",
-        "ms-msdt",
-        "javascript",
-        "vbscript",
-        "data"
-    )
+    private const val FILE_SCHEME = "file"
 
-    /** Whether [address] leads to a file or a program of this computer or its network; `C:` is a disk, no scheme. */
-    fun isLocal(address: String): Boolean {
-        val scheme = SCHEME.find(address)?.groupValues?.get(1) ?: return false
-        return scheme.length == 1 || scheme.lowercase() in LOCAL_SCHEMES
+    // What only shows a page, a new message or a note. Any other scheme starts an app with what a note's text says.
+    private val SHOWN_SCHEMES = setOf("http", "https", "mailto", "obsidian")
+
+    /** Whether [address] leads to a file or a program of this computer; `C:` is a disk, no scheme. */
+    fun isLocal(address: String): Boolean = schemeOf(address)?.let { it == FILE_SCHEME || it.length == 1 } == true
+
+    /** Whether [address] opens an app Notekea does not know, which only the person may choose to do. */
+    fun needsYes(address: String): Boolean {
+        val scheme = schemeOf(address) ?: return false
+        return !isLocal(address) && scheme !in SHOWN_SCHEMES
     }
+
+    private fun schemeOf(address: String): String? = SCHEME
+        .find(address)
+        ?.groupValues
+        ?.get(1)
+        ?.lowercase()
 
     /** [address] with what no URI may hold percent-encoded; what is encoded already is left as it is. */
     fun encoded(address: String): String {

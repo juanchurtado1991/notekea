@@ -188,6 +188,10 @@
     <string name="error_notes_clipboard_tool_missing">Para pegar imágenes en este escritorio, instala %1$s (por ejemplo: sudo apt install %1$s) y vuelve a pegar.</string>
     <string name="error_link_failed">No se pudo abrir este enlace: su dirección no es válida, o ninguna aplicación de este equipo lo abre.</string>
     <string name="error_link_local">Notekea no abre enlaces a archivos o programas de este equipo. Ábrelo tú si confías en él.</string>
+    <string name="link_question_title">¿Abrir este enlace en otra aplicación?</string>
+    <string name="link_question_message">Esta dirección no es una página web. Ábrela solo si confías en su origen:\n\n%1$s</string>
+    <string name="link_question_open">Abrir</string>
+    <string name="link_question_cancel">Cancelar</string>
     <string name="error_notes_open_failed">No se pudo abrir “%1$s” con su app.</string>
     <string name="find_bar_close">Cerrar la búsqueda</string>
     <string name="find_bar_next">Siguiente coincidencia</string>
