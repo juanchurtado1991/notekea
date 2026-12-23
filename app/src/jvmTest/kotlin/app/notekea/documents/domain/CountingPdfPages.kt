@@ -8,10 +8,11 @@ import kotlin.io.encoding.Base64
 
 /**
  * A PDF whose pages are one dot each: the first [brokenRenders] throw, and a page is drawn once [renderGate], if any,
- * opens; [rendered] lists those drawn and [releases] counts the times it was let go.
+ * opens; it has [pageCount] pages; [rendered] lists those drawn and [releases] counts the times it was let go.
  */
 class CountingPdfPages : PdfPages {
     var releases = 0
+    var pageCount = 3
     var brokenRenders = 0
     var renderGate: CompletableDeferred<Unit>? = null
     val rendered = mutableListOf<Int>()
@@ -19,7 +20,7 @@ class CountingPdfPages : PdfPages {
     override suspend fun count(
         vaultPath: String,
         path: RelativePath
-    ): Outcome<Int, DocumentError> = Outcome.Success(3)
+    ): Outcome<Int, DocumentError> = Outcome.Success(pageCount)
 
     override suspend fun render(
         vaultPath: String,

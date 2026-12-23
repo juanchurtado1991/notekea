@@ -19,6 +19,7 @@ internal fun DocumentTab(path: RelativePath, context: PaneContext) {
     DocumentViewerScreen(
         context.state.vaultPath,
         path,
+        context.state.tree.attachments[path],
         passage = reveal?.range,
         count = reveal?.count ?: 0
     )

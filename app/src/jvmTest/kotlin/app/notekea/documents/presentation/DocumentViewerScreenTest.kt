@@ -61,7 +61,7 @@ class DocumentViewerScreenTest {
                 KoinIsolatedContext(koin) {
                     NotekeaTheme {
                         VaultScope(VAULT, WindowCloseGuard()) {
-                            shown?.let { DocumentViewerScreen(VAULT, it) }
+                            shown?.let { DocumentViewerScreen(VAULT, it, null) }
                         }
                     }
                 }
