@@ -319,6 +319,19 @@ class EditorPropertiesTest : ViewModelTestBase() {
             assertEquals(chosen, viewModel.state.value.propertyPreferences)
         }
 
+    @Test
+    fun `a property is not added, nor another renamed to it, beside the one the note reads it from`() =
+        runViewModelTest(::viewModel) {
+            fixture.putOnDisk(NOTE, "---\ntag: recipe\nStatus: draft\n---\n# Arepas\n")
+            open()
+            send(PropertyIntent.OnAddKnown(KnownProperty.TAGS))
+            send(PropertyIntent.OnAddCustom(CustomProperty("status", PropertyType.TEXT)))
+            send(PropertyIntent.OnRename("Status", "tags"))
+            send(PropertyIntent.OnRename("Status", "status"))
+
+            assertEquals("---\ntag: recipe\nstatus: draft\n---\n# Arepas\n", fixture.store.texts[NOTE])
+        }
+
     private fun properties() = (viewModel.state.value.properties as FrontmatterContent.Properties).properties
 
     private fun TestScope.open() {

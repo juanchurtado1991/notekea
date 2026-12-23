@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolButton
@@ -138,7 +139,7 @@ private fun GroupMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
                 NotekeaMenuItem(
                     labelOf(key),
                     { onIntent(QueryIntent.OnGroupChange(key)) },
-                    isChecked = key.equals(state.groupBy, true)
+                    isChecked = PropertyKeys.isSame(key, state.groupBy)
                 )
             }
         )

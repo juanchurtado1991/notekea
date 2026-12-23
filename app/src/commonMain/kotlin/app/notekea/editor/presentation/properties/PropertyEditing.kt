@@ -105,10 +105,8 @@ internal class PropertyEditing {
         return prefix + lines.joinToString(lineBreak) + lineBreak
     }
 
-    // A key the note has in any case (`Status` from Obsidian): adding `status` beside it would write the key twice.
-    private fun List<String>.has(key: String): Boolean = any {
-        it.equals(key, true)
-    }
+    // Added beside the property it is read from (`Status` for `status`), a key would be written twice and never read.
+    private fun List<String>.has(key: String): Boolean = any { PropertyKeys.isSame(it, key) }
 
     companion object {
         /** The YAML between [header]'s `---` lines, as the source view shows it; empty without frontmatter. */

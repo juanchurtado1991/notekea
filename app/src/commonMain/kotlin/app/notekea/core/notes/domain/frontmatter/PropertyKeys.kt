@@ -10,12 +10,21 @@ object PropertyKeys {
      */
     val LINE = Regex("^([^\\s:#>|-][^:]*?)\\s*:\\s+(.+)$")
 
+    // The names Obsidian reads a note's tags and aliases under besides their own.
+    private val OTHER_NAMES = mapOf("tag" to "tags", "alias" to "aliases")
+
+    /** What a note's property is read by: one key whatever its case, `tag` being `tags` and `alias` being `aliases`. */
+    fun nameOf(key: String): String = key.lowercase().let { OTHER_NAMES[it] ?: it }
+
+    /** Whether a note reads [one] and [other] as one property, so only the first it writes counts. */
+    fun isSame(one: String, other: String): Boolean = nameOf(one) == nameOf(other)
+
     /** Whether [key] can name a new property next to [existing] ones; a rename may keep its own name. */
     fun isValid(key: String, existing: Collection<String>, renaming: String? = null): Boolean =
         VALID.matches(key) &&
             key == key.trim() &&
-            (key == renaming || key !in existing)
+            existing.none { it != renaming && isSame(it, key) }
 
     /** The tags property, shown as `#` tags like those in the text. */
-    fun isTags(key: String): Boolean = key.lowercase() == KnownProperty.TAGS.key
+    fun isTags(key: String): Boolean = isSame(key, KnownProperty.TAGS.key)
 }

@@ -1,8 +1,8 @@
 package app.notekea.core.notes.domain.frontmatter
 
 /**
- * Merges a template's frontmatter as Obsidian does: missing properties are added, existing ones keep their value, list
- * properties gain missing items. Other lines stay byte for byte.
+ * Merges a template's frontmatter as Obsidian does: missing properties are added, existing ones keep their name and
+ * their value, list properties gain missing items. Other lines stay byte for byte.
  */
 class FrontmatterMerge {
     private val reader = FrontmatterReader()
@@ -20,9 +20,9 @@ class FrontmatterMerge {
         template
             .blocks
             .withIndex()
-            .filter { it.value.key != null }
             .forEach { (position, added) ->
-                val index = blocks.indexOfFirst { it.key == added.key }
+                val key = added.key ?: return@forEach
+                val index = blocks.indexOfFirst { it.isNamed(key) }
 
                 when {
                     // The comment and blank lines under a property come with it.
@@ -31,7 +31,7 @@ class FrontmatterMerge {
                         blocks += listOfNotNull(added, notes)
                     }
 
-                    added.key?.lowercase() in YamlValues.LIST_KEYS -> {
+                    key.lowercase() in YamlValues.LIST_KEYS -> {
                         blocks[index] = withItems(
                             blocks[index],
                             added
