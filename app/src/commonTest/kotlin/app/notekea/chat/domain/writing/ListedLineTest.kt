@@ -33,6 +33,22 @@ class ListedLineTest {
         )
     }
 
+    // A page's long address made a short tip a paragraph of its own under the list.
+    @Test
+    fun `an item is as long as it reads, whatever the address its link has`() {
+        val link = "[a.org](https://a.org/${"garden/".repeat(30)})"
+        val words = "words ".repeat(30).trim()
+
+        assertEquals(
+            listOf("- Prune in spring $link", "- [ ] Prune in spring $link", words),
+            listOf(
+                ListedLine.of("Prune in spring $link", "- Dune\n- Sapiens"),
+                ListedLine.of("- Prune in spring $link", "- [ ] [[Dune]]\n- [ ] [[Sapiens]]"),
+                ListedLine.of(words, "- Dune\n- Sapiens")
+            )
+        )
+    }
+
     // The review of 2026-12-19 (T11): a list numbered past an Int threw while the append was composed.
     @Test
     fun `a line under a list numbered with many digits takes the next number`() {

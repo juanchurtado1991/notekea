@@ -37,7 +37,7 @@ internal object ListedLine {
             marks != null &&
                 !marks.isNumbered &&
                 !marks.isTask &&
-                it.length <= MOST &&
+                isShort(it) &&
                 !it.trimEnd().endsWith('.')
         }
 
@@ -56,6 +56,9 @@ internal object ListedLine {
             marksAfter(item = last.last()) + LineMarks.of(it).text.trim()
         }
     }
+
+    // As it is read: the address of a link in it is not part of its length.
+    private fun isShort(line: String): Boolean = MarkdownPatterns.withLinksShown(line).length <= MOST
 
     // The last lines of [body] that say something: the end of its list, when they are items.
     private fun endOf(body: String): List<String> = body
@@ -95,11 +98,12 @@ internal object ListedLine {
 
         val isItem = outerItemOf(line = line) != null
 
-        val isShort = line.length <= MOST && (isItem || InlineMarks.isWords(line, QUOTES))
+        val isWords = isItem || InlineMarks.isWords(line, QUOTES)
 
         if (!isOne ||
             !isList ||
-            !isShort
+            !isWords ||
+            !isShort(line)
         ) {
             return text
         }
