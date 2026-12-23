@@ -119,7 +119,7 @@ class RunTurnUseCase(
             context.history.isEmpty()
         )
 
-        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind))
+        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind, route.topics))
 
         emit(
             AgentStep.Routed(

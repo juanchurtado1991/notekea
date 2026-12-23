@@ -5,6 +5,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.FoundNotes
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.finish.Remembering
+import app.notekea.chat.domain.replies.HelpTopic
 import app.notekea.chat.domain.sources.FoundSource
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.chat.domain.writing.PageProgress
@@ -82,8 +83,11 @@ sealed interface AgentStep {
     /** Steps the app shows now (a note opened, a panel, the theme): nothing in the notes changes. */
     data class Shown(val steps: List<ActionStep>) : AgentStep
 
-    /** Not work for tools: the chat's own reply of this [kind] (talk, help, the vault's overview) answers it. */
-    data class Replied(val kind: WorkKind) : AgentStep
+    /**
+     * Not work for tools: the chat's own reply of this [kind] (talk, help, the vault's overview) answers it; help from
+     * the guide's [topics], null when they were not read.
+     */
+    data class Replied(val kind: WorkKind, val topics: List<HelpTopic>? = null) : AgentStep
 
     /** The model could not be run ([error]) before anything was found: the chat says so, and Retry asks again. */
     data class Failed(val error: LlmError) : AgentStep
