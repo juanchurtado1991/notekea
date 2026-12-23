@@ -18,7 +18,9 @@ data class Asked(
     // What the messages before the newest that asks for changes asked done, and it does not.
     val earlier: Set<AskedChange> = emptySet(),
     // The days, months and periods every message names, as codes the calendar reads (`DayCode`).
-    val days: List<String> = emptyList()
+    val days: List<String> = emptyList(),
+    // The English name of the language the reply is to be in ("Spanish"), empty when the messages do not tell.
+    val language: String = ""
 ) {
     val isWeb: Boolean = web.isNotEmpty()
     val isTimed: Boolean = timed.isNotEmpty()

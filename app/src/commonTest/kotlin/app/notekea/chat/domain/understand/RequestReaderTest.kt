@@ -36,7 +36,7 @@ class RequestReaderTest {
         engine.tokensOf = { it.length }
 
         engine.reply = {
-            "{\n  \"changes\": [\n    \"finish_task\",\n    \"new_note\",\n    \"move\",\n    \"tag\"\n  ],\n$reply,\n  \"days\": [\n$days\n  ]\n}"
+            "{\n  \"changes\": [\n    \"finish_task\",\n    \"new_note\",\n    \"move\",\n    \"tag\"\n  ],\n$reply,\n  \"days\": [\n$days\n  ],\n  \"language\": \"Brazilian Portuguese\"\n}"
         }
 
         assertEquals(
@@ -51,7 +51,8 @@ class RequestReaderTest {
                 words,
                 words,
                 place = words,
-                days = listOf(DayCode.LONGEST)
+                days = listOf(DayCode.LONGEST),
+                language = "Brazilian Portuguese"
             ),
             reader.of(TurnTask(words))
         )
@@ -183,6 +184,35 @@ class RequestReaderTest {
 
         assertEquals(
             listOf(listOf("+2d", "--05"), emptyList()),
+            read
+        )
+    }
+
+    @Test
+    fun `the reply's language is the newest message's, or the one before's when it does not tell`() = runTest {
+        engine.reply = { messages ->
+            val said = messages.last().text
+
+            val language = when {
+                "inglés" in said -> "English"
+                "Rezepte" in said -> "German"
+                "uvas" in said -> "the language of the notes"
+                else -> ""
+            }
+
+            ReadingReply.of(language = language)
+        }
+
+        val read = listOf(
+            TurnTask("welche Rezepte habe ich?"),
+            TurnTask("welche Rezepte habe ich?").goingOn("ok"),
+            TurnTask("welche Rezepte habe ich?").goingOn("en inglés"),
+            TurnTask("uvas"),
+            TurnTask("ok")
+        ).map { reader.of(it)?.language }
+
+        assertEquals(
+            listOf("German", "German", "English", "", ""),
             read
         )
     }

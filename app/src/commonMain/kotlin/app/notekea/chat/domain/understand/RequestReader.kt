@@ -39,7 +39,9 @@ internal class RequestReader(
                 .filter { it.isNotEmpty() }
                 .joinToString(" "),
             place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
-            days = read.flatMap { it.days }.distinct()
+            days = read.flatMap { it.days }.distinct(),
+            // The newest that tells it: "ok" is said in the language of the message before.
+            language = read.firstOrNull { it.language.isNotEmpty() }?.language.orEmpty()
         )
     }
 
@@ -80,7 +82,8 @@ internal class RequestReader(
                 said,
                 fields[RequestPrompt.PLACE]
             ),
-            days = days
+            days = days,
+            language = fields[RequestPrompt.LANGUAGE].orEmpty().takeIf { RequestPrompt.isLanguage(it) }.orEmpty()
         )
     }
 
