@@ -158,6 +158,14 @@ class TemplateNoteTest {
         )
     }
 
+    @Test
+    fun `a note from a template for a day with no year long past is dated the next one`() = runTest {
+        assertEquals(
+            "2027-01-15",
+            datedFor("make a meeting note for January 15 from the template", "January 15", true)
+        )
+    }
+
     // The DUE of the turn's note from the template, the date tool called with [phrase] before or after it.
     private suspend fun datedFor(task: String, phrase: String, isDateFirst: Boolean): String? {
         val context = ToolContext(

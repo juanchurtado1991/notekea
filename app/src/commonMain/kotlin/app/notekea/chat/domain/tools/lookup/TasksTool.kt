@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.app.DatePhrases
+import app.notekea.chat.domain.tools.app.YearlessDay
 import app.notekea.core.domain.time.CalendarDate
 
 /** The vault's open tasks with when each is due and the day it writes; only those due between two days, if given. */
@@ -47,7 +48,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             day.takeIf { isRanged }.orEmpty()
         }
 
-        val days = written.map { dayOf(it, context) }
+        val days = daysOf(written.first(), written.last(), context.today)
 
         // A day that is not read ("next Friday") is said, not left out without a word with every task coming back.
         val unread = written.filterIndexed { at, day ->
@@ -96,10 +97,20 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "with no from or to lists every one.)"
     }
 
-    // A day as the date tool reads it: written whole, or a phrase counted from today ("tomorrow").
-    private fun dayOf(written: String, context: ToolContext): CalendarDate? = written
-        .takeIf { it.isNotEmpty() }
-        ?.let { DatePhrases.of(it, context.today) }
+    // The days as the date tool reads them: written whole, or a phrase counted from today ("tomorrow").
+    private fun daysOf(from: String, to: String, today: CalendarDate?): List<CalendarDate?> {
+        if (today == null) return listOf(from, to).map { DatePhrases.of(it, null) }
+
+        val end = YearlessDay.aheadOf(to, today)
+
+        val start = if (end == null) {
+            YearlessDay.aheadOf(from, today)
+        } else {
+            YearlessDay.startOf(from, end, today)
+        }
+
+        return listOf(start, end)
+    }
 
     companion object {
         const val NAME = "tasks"
