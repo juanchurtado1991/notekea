@@ -1,11 +1,9 @@
 package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.StringPatterns
+import app.notekea.core.platform.composed
 
-/**
- * Lowercase and without accents (`Café` → `cafe`), character for character, so positions in the folded text match the
- * original.
- */
+/** Lowercase and without accents (`Café` → `cafe`), however the accents are written. */
 object TextFolder {
     private val UNACCENTED: Map<Char, Char> = mapOf(
         'a' to "àáâãäåāăą",
@@ -34,7 +32,13 @@ object TextFolder {
     private val LETTERS = Regex("\\p{L}+")
     private val MARKS = Regex("[¿?¡!.,:;\"'()]")
 
-    fun fold(text: String): String = buildString(text.length) {
+    fun fold(text: String): String = foldInPlace(text.composed())
+
+    /**
+     * [fold] character for character, so positions in the folded text match the original: an accent written apart from
+     * its letter stays there.
+     */
+    fun foldInPlace(text: String): String = buildString(text.length) {
         text.forEach { char ->
             val lower = char.lowercaseChar()
             append(UNACCENTED[lower] ?: lower)
@@ -60,5 +64,5 @@ object TextFolder {
         .let { " $it " }
 
     /** Lowercase letters and digits alone, accents kept: `Café, 2!` → `café2`. A key that ignores spacing. */
-    fun lettersAndDigits(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
+    fun lettersAndDigits(text: String): String = text.composed().lowercase().filter { it.isLetterOrDigit() }
 }

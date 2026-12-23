@@ -8,7 +8,7 @@ class FuzzyMatcher {
     fun match(query: String, text: String): FuzzyMatch? {
         val pattern = TextFolder.fold(text = query).filterNot { it.isWhitespace() }
         if (pattern.isEmpty()) return FuzzyMatch.EVERYTHING
-        val target = TextFolder.fold(text)
+        val target = TextFolder.foldInPlace(text)
         if (!isSubsequence(pattern, target)) return null
         return bestMatch(pattern, target, text)
     }

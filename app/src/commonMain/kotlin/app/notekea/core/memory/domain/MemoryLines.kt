@@ -3,6 +3,7 @@ package app.notekea.core.memory.domain
 import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * What of the memory a turn is given, without a model call: *How I like answers* and *About me* always, *Sources* in
@@ -61,8 +62,8 @@ object MemoryLines {
 
     /** Whether the note link [link] ("Goals", "Work/Goals.md") leads to the note at [path], any case. */
     fun isLinkTo(link: String, path: String): Boolean {
-        val wanted = RelativePath.withoutMarkdownExtension(link).lowercase()
-        val bare = RelativePath.withoutMarkdownExtension(path).lowercase()
+        val wanted = nameKeyOf(RelativePath.withoutMarkdownExtension(link))
+        val bare = nameKeyOf(RelativePath.withoutMarkdownExtension(path))
         return if ('/' in wanted) bare == wanted else bare.substringAfterLast('/') == wanted
     }
 
