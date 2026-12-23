@@ -15,6 +15,9 @@ class FakeNoteFileOperations : NoteFileOperations {
     val gate = Gate()
     var onMove: (RelativePath, RelativePath) -> Unit = { _, _ -> }
 
+    /** Holds a move alone, while the other calls go on. */
+    var beforeMove: suspend () -> Unit = {}
+
     override suspend fun createFile(
         vaultPath: String,
         path: RelativePath
@@ -68,6 +71,7 @@ class FakeNoteFileOperations : NoteFileOperations {
         to: RelativePath
     ): Outcome<Unit, NotesError> {
         gate.pass()
+        beforeMove()
 
         failure?.let {
             return Outcome.Failure(it)
