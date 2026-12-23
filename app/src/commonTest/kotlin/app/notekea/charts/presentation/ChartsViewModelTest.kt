@@ -187,6 +187,26 @@ class ChartsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    // The links of the vault are updated between the move and its notice, and the tree is read again meanwhile.
+    @Test
+    fun `an edit saved and its file read again between the move and its notice goes with the chart`() =
+        runTest(testDispatcher) {
+            onDisk(FLOW)
+            show(setOf(FLOW), false)
+            edited(FLOW)
+            moveOnDisk()
+            advanceTimeBy(ChartsViewModel.SAVE_DELAY_MILLIS + 1)
+            viewModel.onIntent(ChartsIntent.OnFilesChange(listOf(MOVED)))
+            advanceUntilIdle()
+            told(FLOW, MOVED)
+            val isFlushed = flushed()
+
+            assertEquals(
+                listOf<Any?>(true, 1, null, 1),
+                listOf(isFlushed, chartIn(MOVED)?.nodes?.size, chartIn(FLOW), drawnIn(MOVED))
+            )
+        }
+
     @Test
     fun `a chart moved with nothing to save is let go with its tab, and followed back again`() =
         runTest(testDispatcher) {
