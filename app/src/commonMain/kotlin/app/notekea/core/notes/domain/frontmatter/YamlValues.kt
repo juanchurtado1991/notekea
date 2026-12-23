@@ -107,24 +107,26 @@ internal object YamlValues {
         text.removePrefix(prefix = INLINE_OPEN).removeSuffix(INLINE_CLOSE)
     )
 
-    /** Each item of a list [block] as written (quotes included), by its value. */
+    /** A block list's [line] as its item, still quoted, without the comment after it. */
+    fun itemOf(line: String): String = withoutComment(writtenItemOf(line))
+
+    private fun writtenItemOf(line: String): String = line.trimStart().removePrefix(ITEM_MARK).trim()
+
+    /** Each item of a list [block] as written, by its value: its quotes and the comment on its line included. */
     fun writtenItems(block: FrontmatterBlocks.Block): Map<String, String> {
         val inline = block.inlineList ?: block.inlineValue
 
-        val raw = if (inline.isNotEmpty()) {
-            rawItems(
+        if (inline.isNotEmpty()) {
+            return rawItems(
                 inline.removePrefix(prefix = INLINE_OPEN).removeSuffix(INLINE_CLOSE)
-            )
-        } else {
-            block
-                .continuation
-                .map { it.trimStart() }
-                .filter { it.startsWith(ITEM_MARK) }
-                .map { it.removePrefix(ITEM_MARK).trim() }
-                .filter { it.isNotEmpty() }
+            ).associateBy { unquoted(it) }
         }
 
-        return raw.associateBy { unquoted(it) }
+        return block
+            .continuation
+            .filter { it.trimStart().startsWith(ITEM_MARK) }
+            .associate { unquoted(itemOf(it)) to writtenItemOf(it) }
+            .filterKeys { it.isNotEmpty() }
     }
 
     /** `a, b` as its items. */

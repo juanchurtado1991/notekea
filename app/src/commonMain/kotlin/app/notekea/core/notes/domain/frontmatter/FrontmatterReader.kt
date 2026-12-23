@@ -111,7 +111,7 @@ class FrontmatterReader {
         if (isItems) {
             // An empty item, or one that is only a comment, is no item.
             val items = lines.mapNotNull {
-                scalarOf(it.removePrefix(YamlValues.ITEM_MARK).trim())
+                scalarOf(YamlValues.itemOf(it))
             }
 
             return YamlNode.Items(items)
@@ -190,9 +190,7 @@ class FrontmatterReader {
         if (!isItems) return PropertyValue.Other(block.lines.joinToString(NL))
 
         val items = continuation.map {
-            YamlValues.unquoted(
-                it.trimStart().removePrefix(YamlValues.ITEM_MARK).trim()
-            )
+            YamlValues.unquoted(YamlValues.itemOf(it))
         }
 
         return PropertyValue.Items(items.filter { it.isNotEmpty() })
