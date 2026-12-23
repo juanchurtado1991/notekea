@@ -49,8 +49,10 @@ internal class EditorCharts(
     }
 
     private fun pick(path: RelativePath) {
+        val note = host.state.value.notePath ?: return
+
         host.launch {
-            val embed = attachments.embedOf(path)
+            val embed = attachments.embedOf(path, note)
             host.reduce { it.copy(chartPick = null) }
             textEdits.format(FormatAction.Embed(embed))
         }

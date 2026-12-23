@@ -36,6 +36,24 @@ class LinkUpdateMovesTest {
         )
     }
 
+    @Test
+    fun `links to a top-level note renamed as one of the linking note's folder still lead to it`() = runTest {
+        store.texts[path(DAY)] = "[[Home]] ![[Home#Steps|steps]] [x](Home.md) [[./Plan]]"
+
+        val rewrites = planLinkUpdates(
+            VAULT,
+            setOf(path(DAY), path("Journal/Plan.md"), path("Home.md")),
+            emptySet(),
+            path("Home.md"),
+            path("Plan.md")
+        )
+
+        assertEquals(
+            "[[../Plan]] ![[../Plan#Steps|steps]] [x](../Plan.md) [[./Plan]]",
+            rewrites.single().updated
+        )
+    }
+
     // A5: links and embeds to a renamed picture were left pointing at the old name.
     @Test
     fun `links and embeds to a renamed attachment follow it`() = runTest {

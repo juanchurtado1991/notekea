@@ -37,7 +37,7 @@ class LinkMentionUseCase(
         // From the last to the first, so the places found still hold.
         val body = named.entries.sortedByDescending { it.value.first }.fold(document.body) { body, (target, range) ->
             val words = notes[target]?.let { wordsNaming(it, body, range) } ?: return@fold body
-            val link = linkTo(target, words, resolver.wikiTarget(target), source, isRow(body, range.first))
+            val link = linkTo(target, words, resolver.wikiTarget(target, source), source, isRow(body, range.first))
             body.replaceRange(range, link)
         }
 
