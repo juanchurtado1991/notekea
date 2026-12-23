@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- When your words fit several notes, or several lines of a note, the chat shows them and you click the one you mean,
+  however many they are; it no longer assumes one. The choice is kept: the messages that go on with it do not ask
+  again, and the change is made to the line you chose. The buttons are still there when the chat is opened again, and
+  another request typed instead of choosing is worked on by itself. "Yesterday's meeting" is found by its date, with
+  no question.
 - Strikethrough, Highlight, Inline code, Query and Heading 4 to 6 in the formatting toolbar and its More menu.
 - A link under the pointer, code and a query have a button that edits them without their Markdown: a link's text and
   address (or Remove link), the code and its language, the query's rules. The note a link leads to is chosen in the
