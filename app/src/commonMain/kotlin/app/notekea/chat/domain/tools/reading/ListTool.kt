@@ -53,8 +53,8 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val asked = call.text(name = FOLDER).trim('/')
         val folders = NamedFolders.holding(asked, notes)
 
-        // "Tags/idea", "#idea", or a folder no note is in that is a tag: the 9B listed "Tags/idea" three times.
-        val named = MarkdownSyntax.tagNameOf(written = asked).substringAfter("Tags/")
+        // A tag written where the folder goes, with its mark or without it.
+        val named = MarkdownSyntax.tagNameOf(asked)
         val isTagged = notes.any { it.hasTag(named) }
 
         val isTag =
