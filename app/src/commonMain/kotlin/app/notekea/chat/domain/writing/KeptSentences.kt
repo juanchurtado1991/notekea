@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.writing
 
-import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.core.domain.markdown.MarkdownCode
 import app.notekea.core.notes.domain.TextFolder
 
@@ -29,13 +28,9 @@ internal object KeptSentences {
             }
     }
 
-    // By the languages of the two texts; where one is not told, by the words: a translation keeps little but names of
-    // the note's, and a rewrite, however much it leaves out, is written with them.
+    // A translation keeps little but names of the note's words, and a rewrite, however much it leaves out, is written
+    // with them.
     private fun isTranslated(written: String, body: String): Boolean {
-        val from = SpokenLanguage.of(body)
-        val to = SpokenLanguage.of(written)
-        if (from != null && to != null) return from != to
-
         val said = wordsOf(body).toSet()
         val words = wordsOf(written)
 
