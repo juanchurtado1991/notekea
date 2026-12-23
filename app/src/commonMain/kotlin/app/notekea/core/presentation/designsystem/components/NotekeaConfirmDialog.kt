@@ -14,13 +14,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.PlatformConventions
@@ -29,9 +33,13 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalPlatformConventions
+import kotlinx.coroutines.delay
 
 private const val ALERT_ICON_DP = 48
 private const val ALERT_WIDTH_DP = 232
+
+// The longest double click the systems take by default.
+private const val DOUBLE_CLICK_MILLIS = 500L
 private const val PREVIEW_CANCEL = "Cancel"
 private const val PREVIEW_DELETE = "Delete note"
 private const val PREVIEW_MESSAGE = "“Tomato plan” will be moved to the trash. You can restore it from there."
@@ -39,7 +47,8 @@ private const val PREVIEW_TITLE = "Delete this note?"
 
 /**
  * Buttons follow the platform's order, stacked on macOS. A destructive confirm uses the error color; it and one with
- * [isCancelDefault] focus Cancel, so a quick Enter never says yes. Esc and clicking outside cancel.
+ * [isCancelDefault] focus Cancel, so a quick Enter never says yes. Esc and clicking outside cancel,
+ * but not the second click of a double click on what opened it.
  */
 @Composable
 fun NotekeaConfirmDialog(
@@ -62,6 +71,13 @@ fun NotekeaConfirmDialog(
         { NotekeaLogo(size = ALERT_ICON_DP.dp) }
     } else {
         null
+    }
+
+    var hasSettled by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(DOUBLE_CLICK_MILLIS)
+        hasSettled = true
     }
 
     AlertDialog(
@@ -96,7 +112,8 @@ fun NotekeaConfirmDialog(
         shape = MaterialTheme.shapes.medium,
         containerColor = colors.surface,
         titleContentColor = colors.onSurface,
-        textContentColor = colors.onSurfaceVariant
+        textContentColor = colors.onSurfaceVariant,
+        properties = DialogProperties(dismissOnClickOutside = hasSettled)
     )
 }
 
