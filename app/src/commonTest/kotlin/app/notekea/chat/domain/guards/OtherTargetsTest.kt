@@ -32,7 +32,7 @@ import kotlin.test.assertEquals
 
 /**
  * The last look before a change to one thing is proposed: what else the request could be about is found beside the line
- * and the note to change, marked, and asked of the person.
+ * to change, marked, and asked of the person.
  */
 class OtherTargetsTest {
     private val engine = FakeLlmEngine()
@@ -40,7 +40,6 @@ class OtherTargetsTest {
     private val cache = NoteTextCache(store)
 
     private val plants = RelativePath("Home/Plants.md")
-    private val garden = RelativePath("Garden/Plants.md")
 
     private val settled = TaskFrame(
         listOf(FrameTarget(plants)),
@@ -154,28 +153,6 @@ class OtherTargetsTest {
         assertEquals(
             listOf(true, true),
             asked
-        )
-    }
-
-    @Test
-    fun `a change to a note is held when another shares its name and the request could be about both`() = runTest {
-        store.texts[plants] = "Ferns."
-        store.texts[garden] = "Roses."
-
-        script(
-            """{"tool":"add_tag","notes":["Home/Plants"],"tag":"green"}""",
-            """{"N1":"yes","N2":"yes"}"""
-        )
-
-        val end = endOf(
-            task = "tag my plants green",
-            frame = settled.copy(words = "my plants"),
-            notes = listOf(plants, garden)
-        )
-
-        assertEquals(
-            listOf(true, setOf("Home/Plants", "Garden/Plants")),
-            listOf(end is AgentStep.Asked, heldWith().split("; ").toSet())
         )
     }
 

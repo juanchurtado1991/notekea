@@ -5,24 +5,21 @@ import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
 
 /**
- * An end made where the task's frame is open: the task means one note, or one entry of a note, and its words fit
- * several. Held back once, and the next call may only ask the person which; an end that covers them all is a guess too,
- * as the task means one ("Laura's phone" answered with both Lauras' phones).
+ * An end made where the task means one entry of a note, and its words fit several. Held back once, and the next call may
+ * only ask the person which; an end that covers them all is a guess too, as the task means one.
  */
 internal object UnsettledEnd {
     /** The hold of a turn that ends without asking what the frame left open, else null. */
     fun heldOf(state: TurnState): Hold? {
         val frame = state.frame?.takeIf { it.isOpen } ?: return null
+
         // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
         // a phone property asks about none of her entries; nor does a new note or chart where the work is writing one,
         // which changes none of them (a pie of the budget's four rows).
-        val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state)
-        if (isWholeNote) return null
-
-        val what = if (frame.openNotes.isNotEmpty()) "notes" else "entries"
+        if (isOnNote(state)) return null
 
         return Hold(
-            "(Not done: the task means one of ${frame.options.size} $what and does not say which: " +
+            "(Not done: the task means one of ${frame.options.size} entries and does not say which: " +
                 "${frame.options.joinToString("; ")}. Ask the person with ask_user, these as the options.)",
             mustAsk = true
         )

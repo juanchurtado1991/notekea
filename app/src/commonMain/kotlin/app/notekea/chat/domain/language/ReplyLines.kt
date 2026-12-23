@@ -10,4 +10,7 @@ interface ReplyLines {
 
     /** For a private person the web is not searched for. */
     suspend fun personWithheld(language: ReplyLanguage?): String
+
+    /** Over the notes or entries a request's words fit alike, for the person to choose one. */
+    suspend fun whichOne(language: ReplyLanguage?): String
 }
