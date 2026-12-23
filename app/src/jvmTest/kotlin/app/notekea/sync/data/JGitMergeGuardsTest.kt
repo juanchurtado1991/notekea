@@ -8,6 +8,7 @@ import app.notekea.sync.domain.SyncError
 import kotlinx.coroutines.runBlocking
 import org.eclipse.jgit.api.Git
 import org.eclipse.jgit.lib.RepositoryState
+import org.eclipse.jgit.storage.file.WindowCacheConfig
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -147,7 +148,34 @@ class JGitMergeGuardsTest : TwoComputers("notekea-merge-guards") {
         )
     }
 
+    @Test
+    fun `a file too large for memory changed on both sides keeps both versions`() = runBlocking {
+        // As a video of over 50 MB is to JGit, which reads none of that size whole.
+        WindowCacheConfig().apply { streamFileThreshold = SMALL }.install()
+
+        try {
+            laptop.write("Talk.mp4", "first".repeat(SMALL))
+            listOf(laptop, desktop).forEach { git.connect(it.path, url, null) }
+
+            laptop.write("Talk.mp4", "laptop".repeat(SMALL))
+            git.commitAll(laptop.path, "work")
+            git.push(laptop.path, null)
+
+            desktop.write("Talk.mp4", "desktop".repeat(SMALL))
+            git.commitAll(desktop.path, "work")
+            val pulled = git.pull(desktop.path, null)
+
+            assertEquals(
+                listOf<Any?>(Outcome.Success(Unit), "laptop".repeat(SMALL), "desktop".repeat(SMALL)),
+                listOf(pulled, desktop.read("Talk.mp4"), desktop.read("Talk (conflict).mp4"))
+            )
+        } finally {
+            WindowCacheConfig().install()
+        }
+    }
+
     private companion object {
+        const val SMALL = 1024
         const val DRAFT = "# Plan\n\nThe laptop's draft.\n"
         const val EDITED = "# Plan\n\nEdited where it was not deleted.\n"
         const val WRITTEN_MEANWHILE = "# Plan\n\nWritten between the commit and the pull.\n"
