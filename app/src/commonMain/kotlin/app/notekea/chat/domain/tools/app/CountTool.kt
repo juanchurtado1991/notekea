@@ -25,12 +25,13 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override val name = NAME
 
     override val description =
-        "what to count (notes, words, tasks, open tasks or done tasks), or a property to sum, or a word a note " +
-            "writes with a figure on many lines, and where (a folder, a #tag or a note's name; the whole vault when " +
-            "left out); you get the number, or every such line and their sum."
+        "what to count, ${COUNTED.joinToString()}, and where (a folder, a #tag or a note's name; the whole vault " +
+            "when left out); you get the number. With $FIGURES, of is the property to sum, or a word a note writes " +
+            "with a figure on many lines; you get the sum, or every such line and their sum."
 
     override val arguments = listOf(
-        ToolArgument(WHAT),
+        ToolArgument(WHAT, options = COUNTED),
+        ToolArgument(OF, false),
         ToolArgument(WHERE, false)
     )
 
@@ -39,10 +40,13 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
-    ): String = "${call.text(WHAT)} ${call.text(WHERE)}".trim()
+    ): String = listOf(WHAT, OF, WHERE)
+        .map { call.text(it) }
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val what = call.text(WHAT).lowercase()
+        val what = call.text(WHAT)
         val written = call.text(WHERE)
         val shared = sharedFoldersSaid(written, context)
         if (shared != null) return ToolResult(shared)
@@ -62,31 +66,29 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val tasks = notes.flatMap { it.metadata.tasks }
 
-        // The whole of it is what to count: by a word of it, the property "open hours" was the open tasks.
-        val asked = TextFolder.words(what).map { it.removeSuffix(PLURAL) }
-
-        val count = when (asked.joinToString(" ")) {
-            WORD -> wordsIn(notes, context)
-
-            OPEN_TASK -> tasks.count { !it.isDone }
-
-            DONE_TASK -> tasks.count { it.isDone }
-
-            NOTE -> notes.size
-
-            TASK -> return ToolResult(tasksOf(tasks, place))
-
-            // "completed tasks" are told of as every task, with how many are open and how many done.
-            else -> return ToolResult(
-                summed(what, notes)
-                    ?: tasksOf(tasks, place).takeIf { asked.lastOrNull() == TASK }
-                    ?: writtenOf(what, place, notes, context)
-                    ?: "count: I count notes, words, tasks, open tasks or done tasks, sum a property, or add up " +
-                    "the figures a word is written with; nothing there writes \"$what\"."
-            )
+        val count = when (what) {
+            NOTES -> notes.size
+            WORDS -> wordsIn(notes, context)
+            TASKS -> return ToolResult(tasksOf(tasks, place))
+            OPEN_TASKS -> tasks.count { !it.isDone }
+            DONE_TASKS -> tasks.count { it.isDone }
+            else -> return ToolResult(figuresOf(call.text(OF), place, notes, context))
         }
 
         return ToolResult("count: $count $what in $place.")
+    }
+
+    private suspend fun figuresOf(
+        of: String,
+        place: String,
+        notes: List<NoteEntry>,
+        context: ToolContext
+    ): String {
+        if (of.isEmpty()) return "count: say in $OF which property to sum, or the word the figures are written with."
+
+        return summed(of, notes)
+            ?: writtenOf(of, place, notes, context)
+            ?: "count: no note there has a property \"$of\" or writes it."
     }
 
     private suspend fun writtenOf(
@@ -182,11 +184,13 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         const val NAME = "count"
         const val WHAT = "what"
         const val WHERE = "where"
-        private const val PLURAL = "s"
-        private const val WORD = "word"
-        private const val NOTE = "note"
-        private const val TASK = "task"
-        private const val OPEN_TASK = "open task"
-        private const val DONE_TASK = "done task"
+        const val OF = "of"
+        const val FIGURES = "figures"
+        private const val NOTES = "notes"
+        private const val WORDS = "words"
+        private const val TASKS = "tasks"
+        private const val OPEN_TASKS = "open tasks"
+        private const val DONE_TASKS = "done tasks"
+        private val COUNTED = listOf(NOTES, WORDS, TASKS, OPEN_TASKS, DONE_TASKS, FIGURES)
     }
 }
