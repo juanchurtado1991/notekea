@@ -96,4 +96,34 @@ class MemoryLinesTest {
             )
         )
     }
+
+    // A list of Spanish and English words told what a line names: in German, "die" brought every line in.
+    @Test
+    fun `a line is read for what it names, never for the words the memory's lines share, in any language`() {
+        val bills = line(MemorySection.PLACES, "Rechnungen kommen in die `Haushalt/`")
+
+        val german = listOf(
+            bills,
+            line(MemorySection.PLACES, "Rezepte kommen in die `Küche/`"),
+            line(MemorySection.PLACES, "Fotos kommen in die `Reisen/`"),
+            line(MemorySection.AREAS, "\"Arbeit\" ist die Mappe `Büro/`")
+        )
+
+        assertEquals(
+            listOf(bills),
+            MemoryLines.relevantTo(german, "schreib die Rechnungen auf", false)
+        )
+    }
+
+    @Test
+    fun `a name of several words is matched whole, a word of it alone being anyone's`() {
+        val pool = line(MemorySection.PEOPLE, "\"the pool team\" is [[Swimmers]]")
+
+        assertEquals(
+            listOf(listOf(pool), emptyList()),
+            listOf("write to the pool team", "what is the time?").map {
+                MemoryLines.relevantTo(listOf(pool), it, false)
+            }
+        )
+    }
 }
