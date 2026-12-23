@@ -53,8 +53,9 @@ internal object AskedOtherwise {
     )
 
     /**
-     * What the model is told when [step] is not the change asked, else null: a task each time it is tried, and any
-     * other once the proposal holds what is asked; before that, once.
+     * What the model is told when [step] is not the change asked, else null: a task the request's words ask for no
+     * more than its reading each time it is tried, and any other so once the proposal holds what is asked; before that,
+     * once.
      */
     suspend fun heldOf(step: PlannedStep, context: ToolContext): String? {
         val kind = step.kind
@@ -84,7 +85,11 @@ internal object AskedOtherwise {
         }
 
         return of(kind, asked)?.takeIf {
-            kind == ActionKind.ADD_TASK || context.work.told.add(Told.ASKED_OTHERWISE, kind.written)
+            if (kind == ActionKind.ADD_TASK) {
+                !isSaid(kind, context)
+            } else {
+                context.work.told.add(Told.ASKED_OTHERWISE, kind.written)
+            }
         }
     }
 

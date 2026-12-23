@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tools.change
 
+import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
@@ -19,7 +20,8 @@ class AddedTaskTextTest {
             listOf(entry("Finances.md")),
             TurnTask(task),
             null,
-            reading = Asked("", setOf(asked))
+            reading = Asked("", setOf(asked)),
+            words = SaidWords()
         )
 
         return replyOf(ChangeTools.addTask, context, "note" to "Finances", "text" to text).substringBefore(".")
