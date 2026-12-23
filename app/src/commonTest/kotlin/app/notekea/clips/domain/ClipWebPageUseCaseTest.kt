@@ -103,7 +103,8 @@ class ClipWebPageUseCaseTest {
 
         assertEquals(
             "web sources/Sleep why A guide.md" to
-                "---\nsource: \"$URL\"\nclipped: 2026-11-11\n---\n\n# Sleep: why? / A guide\n\n- Point.\n\n" +
+                "---\nsource: \"$URL\"\narticle-hash: \"53bf54291ac7eae6\"\nclipped: 2026-11-11\n---\n\n" +
+                "# Sleep: why? / A guide\n\n- Point.\n\n" +
                 "## Original text\n\nSleep sorts what was learned.\n\nIt moves memories to the cortex.\n",
             WebClipNote.pathOf(title = clip.title).value to WebClipNote.textOf(
                 clip,
