@@ -184,6 +184,19 @@ class FrameTurnTest {
         )
     }
 
+    @Test
+    fun `a choice answered in words is not asked again by the model either`() = runTest {
+        script(ASK, ANSWER)
+
+        val options = listOf("Home/Budget", "Work/Budget")
+        val asked = TurnTask("what is the total of the budget?").answered("Which one?", "the second", options)
+
+        assertEquals(
+            true,
+            run(frameOf(FrameCount.ONE, listOf(home, work)), asked).last() is AgentStep.Finished
+        )
+    }
+
     // A German request: the days the model read in it reach the frame, as codes and with the day it is made on.
     @Test
     fun `the days the request names reach the frame, in whatever language`() = runTest {

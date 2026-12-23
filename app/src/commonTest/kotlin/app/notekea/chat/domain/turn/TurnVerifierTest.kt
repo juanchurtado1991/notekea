@@ -213,15 +213,23 @@ class TurnVerifierTest {
             frames += TaskFrame(listOf(FrameTarget(lauras[0], phones)), FrameCount.ONE, lauras.take(1))
 
             suspend fun ended(vararg calls: String): AgentStep {
-                engine.scriptTurn(append, *calls, work = "organize")
+                engine.scriptTurn(*calls, work = "organize")
                 return run("change Laura's phone to 600 123 987", notes + entry(lauras[0].value)).last()
             }
 
+            // The model's own question between the entries, as it writes them: clicked, it named no line of the note.
+            val which = """{"tool":"ask_user","question":"Which phone?","options":["Home: 8701-9032","Work: 8712-6650"]}"""
+            val other = """{"tool":"ask_user","question":"From when?","options":["Today","Next month"]}"""
+
             assertEquals(
-                List(2) { AgentStep.Asked("Which one? (app)", phones) },
+                List(4) { AgentStep.Asked("Which one? (app)", phones) } +
+                    AgentStep.Asked("From when?", listOf("Today", "Next month")),
                 listOf(
-                    ended("""{"tool":"propose","summary":"$SUMMARY"}"""),
-                    ended("no call", "no call")
+                    ended(append, """{"tool":"propose","summary":"$SUMMARY"}"""),
+                    ended(append, "no call", "no call"),
+                    ended("no call", "no call"),
+                    ended(which),
+                    ended(other)
                 )
             )
         }
