@@ -88,17 +88,17 @@ class TaskFramerTest {
         val plans = listOf(candidate("Plans/Plan A.md"), candidate("Plans/Plan B.md"))
         val asked = TurnTask("tag my plan as ready").answered("Which one?", "Plans/Plan B")
 
-        suspend fun framed(task: TurnTask) = frameOf(
+        suspend fun framed(task: TurnTask, which: String = "") = frameOf(
             task.text,
             plans,
-            mapOf(FramePrompts.COUNT to """{"count":"one","words":"my plan","thing":"note"}""")
+            mapOf(FramePrompts.COUNT to """{"count":"one","words":"my plan","which":"$which","thing":"note"}""")
         )
 
         assertEquals(
             listOf(plans[1].path, null),
             listOf(
                 framed(asked)?.meant,
-                framed(asked.goingOn("tag the other plan too"))?.meant
+                framed(asked.goingOn("tag the other plan too"), "the other")?.meant
             )
         )
     }
