@@ -11,6 +11,8 @@ import io.ktor.client.plugins.HttpTimeout
 import kotlinx.coroutines.runBlocking
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -22,8 +24,13 @@ class KtorPageFetcherTest {
     private var answer = ""
     private var isLeftOpen = false
 
+    // Where each request is sent on to, before the answer; and the addresses asked for.
+    private val moves = ConcurrentLinkedQueue<String>()
+    private val asked = CopyOnWriteArrayList<String>()
+
     private val client = HttpClient(OkHttp) {
         engine { proxy = ProxyBuilder.http("http://127.0.0.1:${this@KtorPageFetcherTest.proxy.localPort}") }
+        followRedirects = false
         install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
     }
 
@@ -87,11 +94,53 @@ class KtorPageFetcherTest {
         )
     }
 
+    // java.net.URI took `?lang=en` for the folder's, not the page's.
+    @Test
+    fun `a redirect is followed as a browser does, from an address with a space or a pipe too`() {
+        moves += listOf("?lang=en", "my page|2", "//93.184.216.34/end")
+
+        val fetched = pageOf("http://93.184.216.34/dir/a page|1?q=a|b")
+
+        assertEquals(PAGE, fetched)
+
+        assertEquals(
+            listOf("/dir/a%20page%7C1?q=a%7Cb", "/dir/a%20page%7C1?lang=en", "/dir/my%20page%7C2", "/end"),
+            asked.map { it.removePrefix("http://93.184.216.34") }
+        )
+    }
+
+    @Test
+    fun `five redirects are followed and no more, and none to this computer or its network`() {
+        val problems = listOf(
+            List(5) { "/$it" },
+            List(6) { "/$it" },
+            listOf("/a", "http://127.0.0.1/admin"),
+            listOf("//192.168.1.1/"),
+            listOf("file:///etc/passwd")
+        ).map {
+            moves += it
+            pageOf(URL).also { moves.clear() }
+        }
+
+        assertEquals(
+            listOf<Any?>(
+                PAGE,
+                PageProblem.REFUSED,
+                PageProblem.LOCAL_ADDRESS,
+                PageProblem.LOCAL_ADDRESS,
+                PageProblem.REFUSED
+            ),
+            problems
+        )
+    }
+
+    private fun pageOf(url: String): Any? = outcomeOf("Content-Type: text/html\r\n\r\n$PAGE", url)
+
     // The page's text, or why there is none.
-    private fun outcomeOf(headersAndBody: String): Any? {
+    private fun outcomeOf(headersAndBody: String, url: String = URL): Any? {
         answer = "HTTP/1.1 200 OK\r\nConnection: close\r\n$headersAndBody"
 
-        return when (val fetched = runBlocking { fetcher.fetch(URL) }) {
+        return when (val fetched = runBlocking { fetcher.fetch(url) }) {
             is Outcome.Success -> fetched.value.html
             is Outcome.Failure -> fetched.error
         }
@@ -100,10 +149,13 @@ class KtorPageFetcherTest {
     private fun answerNext() {
         val connection = proxy.accept()
         val request = connection.getInputStream().bufferedReader()
-        generateSequence { request.readLine() }.takeWhile { it.isNotEmpty() }.count()
+        val lines = generateSequence { request.readLine() }.takeWhile { it.isNotEmpty() }.toList()
+        asked += lines.first().split(" ")[1]
+
+        val next = moves.poll()?.let { "HTTP/1.1 302 Found\r\nConnection: close\r\nLocation: $it\r\n\r\n" }
 
         connection.getOutputStream().run {
-            write(answer.toByteArray(Charsets.ISO_8859_1))
+            write((next ?: answer).toByteArray(Charsets.ISO_8859_1))
             flush()
         }
 
