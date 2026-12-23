@@ -29,12 +29,9 @@ class SettingsBookmarkStoreTest {
                 ).map(::RelativePath)
             )
 
-            store.write(NOTES, notes)
+            store.update(NOTES) { notes }
 
-            store.write(
-                WORK,
-                Bookmarks(listOf(RelativePath("Clients")))
-            )
+            store.update(WORK) { Bookmarks(listOf(RelativePath("Clients"))) }
 
             assertEquals(
                 listOf(
@@ -52,12 +49,9 @@ class SettingsBookmarkStoreTest {
 
     @Test
     fun `no bookmarks left removes the vault's key`() = runTest(testDispatcher) {
-        store.write(
-            NOTES,
-            Bookmarks(listOf(RelativePath("Welcome.md")))
-        )
+        store.update(NOTES) { Bookmarks(listOf(RelativePath("Welcome.md"))) }
 
-        store.write(NOTES, Bookmarks())
+        store.update(NOTES) { Bookmarks() }
 
         assertEquals(emptySet(), settings.keys)
     }
