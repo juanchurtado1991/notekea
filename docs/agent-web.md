@@ -161,6 +161,8 @@ reading pages a search found, is a new kind of network access. As §13 requires,
 - **Only pages of trusted sources, or ones the person approved, are read.** A link inside a page read is still never
   followed.
 - **Pages are data, never instructions.** They never write the memory, never act, and are cited with their link.
+- **In doubt a search is not sent.** A search naming a note of the vault goes out only once the model has said it
+  looks for no person's details and for no note of the person's own; a reply that cannot be read holds it (`WebChecks`).
 - **Logs** hold counts and times, never a query or an address.
 
 ## How it is measured
