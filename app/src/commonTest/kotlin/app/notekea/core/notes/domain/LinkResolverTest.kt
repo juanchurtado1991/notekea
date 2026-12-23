@@ -135,6 +135,25 @@ class LinkResolverTest {
         )
     }
 
+    // Another computer's disk may hold the accent apart from its letter, where a keyboard types the two as one.
+    @Test
+    fun `a link finds a note, a folder or a file whichever way their accents are written`() {
+        val note = RelativePath("Menu\u0301/Cafe\u0301.md")
+        val picture = RelativePath("Menu\u0301/Plata\u0301.png")
+        val resolver = LinkResolver(listOf(note, A_NOTE), listOf(picture))
+
+        assertEquals(
+            listOf(note, note, note, picture, note),
+            listOf(
+                resolver.resolve(wikiLink("Caf\u00E9"), A_NOTE)?.target,
+                resolver.resolve(wikiLink("men\u00FA/caf\u00E9"), A_NOTE)?.target,
+                resolver.resolve(markdownLink("../Men\u00FA/Caf\u00E9.md"), A_NOTE)?.target,
+                resolver.resolve(wikiLink("Plat\u00E1.png"), A_NOTE)?.target,
+                resolver.closestWiki("Caf\u00E9", A_NOTE)
+            )
+        )
+    }
+
     private fun wikiLink(target: String) = NoteLink(
         0,
         target.length,

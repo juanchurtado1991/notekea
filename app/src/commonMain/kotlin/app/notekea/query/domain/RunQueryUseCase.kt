@@ -3,6 +3,7 @@ package app.notekea.query.domain
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.nameKeyOf
 
 // Property names ignore case too: `Status` and `status` are one property, as the catalog shows them.
 
@@ -99,9 +100,8 @@ class RunQueryUseCase {
     private fun isInFolder(
         note: NoteEntry,
         folder: String
-    ): Boolean = note.file.path.value.startsWith(
-        folder.trim().trim(FOLDER_MARK) + FOLDER_MARK,
-        true
+    ): Boolean = nameKeyOf(note.file.path.value).startsWith(
+        nameKeyOf(folder.trim().trim(FOLDER_MARK) + FOLDER_MARK)
     )
 
     private fun isEqual(

@@ -55,6 +55,24 @@ class UpdateLinksAfterRenameUseCaseTest {
         )
     }
 
+    @Test
+    fun `a link typed with its accent whole follows a note whose name on disk has it apart`() = runTest {
+        val note = RelativePath("Cafe\u0301.md")
+        val journal = RelativePath(JOURNAL)
+        store.texts[note] = ""
+        store.texts[journal] = "Had [[Caf\u00E9]] and [more](../Caf%C3%A9.md)."
+
+        updateLinksAfterRename(
+            VAULT,
+            setOf(note, journal),
+            emptySet(),
+            note,
+            RelativePath("Tea.md")
+        )
+
+        assertEquals("Had [[Tea]] and [more](../Tea.md).", store.texts[journal])
+    }
+
     private suspend fun rename(): LinkUpdateResult? = updateLinksAfterRename(
         VAULT,
         setOf(AREPAS, WELCOME, JOURNAL).map { RelativePath(it) }.toSet(),

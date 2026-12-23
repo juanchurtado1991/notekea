@@ -1,13 +1,14 @@
 package app.notekea.core.notes.data
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 import okio.FileSystem
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 
 /**
- * [path] on disk with each part matched to the vault's names whatever their case, so Notekea's lowercase folders find
+ * [path] on disk with each part matched to the vault's names by [nameKeyOf], so Notekea's lowercase folders find
  * existing ones. A part the vault lacks is kept as given.
  */
 internal fun FileSystem.inVault(vaultPath: String, path: RelativePath): Path {
@@ -31,7 +32,7 @@ internal fun FileSystem.renamedInVault(vaultPath: String, path: RelativePath): P
 }
 
 private fun FileSystem.sameNameIn(folder: Path, name: String): Path? = try {
-    listOrNull(folder)?.firstOrNull { it.name.equals(name, true) }
+    listOrNull(folder)?.firstOrNull { nameKeyOf(it.name) == nameKeyOf(name) }
 } catch (_: IOException) {
     null
 }

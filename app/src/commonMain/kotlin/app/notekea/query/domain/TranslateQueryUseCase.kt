@@ -6,6 +6,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.ModelQuestion
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Turns a request in plain words into a vault query: the model only writes the query, which is checked against the
@@ -101,11 +102,9 @@ class TranslateQueryUseCase(
     private fun folderOf(
         named: String,
         folders: List<String>
-    ): String? = folders.firstOrNull { it.equals(named, true) }
+    ): String? = folders.firstOrNull { nameKeyOf(it) == nameKeyOf(named) }
         ?: folders.singleOrNull {
-            it
-                .substringAfterLast(delimiter = '/')
-                .equals(named, true)
+            nameKeyOf(it.substringAfterLast(delimiter = '/')) == nameKeyOf(named)
         }
 
     private fun unknown(

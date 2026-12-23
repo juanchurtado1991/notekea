@@ -1,5 +1,7 @@
 package app.notekea.core.notes.data
 
+import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -57,6 +59,19 @@ class VaultFilesTest : VaultOnDiskTestBase() {
                     .map { it.name }
                     .sorted()
             )
+        )
+    }
+
+    @Test
+    fun `a note is found whichever way its accents are written, and not made twice`() = runTest(testDispatcher) {
+        write("Cafe\u0301.md", "Black.\n")
+
+        val read = store.read(vaultPath, RelativePath("Caf\u00E9.md"))
+        val made = operations.createFile(vaultPath, RelativePath("Caf\u00E9.md"))
+
+        assertEquals(
+            listOf<Any?>("Black.\n", Outcome.Failure(NotesError.NameTaken("Caf\u00E9.md")), 1),
+            listOf(read, made, vault.listDirectoryEntries().size)
         )
     }
 

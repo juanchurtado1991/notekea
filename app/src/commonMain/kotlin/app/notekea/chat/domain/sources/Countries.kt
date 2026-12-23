@@ -6,7 +6,7 @@ import app.notekea.core.notes.domain.TextFolder
 object Countries {
     /** The ISO code of the country of the first place [text] names; null when it names none. */
     fun codeIn(text: String): String? {
-        val words = TextFolder.fold(text)
+        val words = TextFolder.foldInPlace(text)
 
         val places = NAMED
             .findAll(input = words)

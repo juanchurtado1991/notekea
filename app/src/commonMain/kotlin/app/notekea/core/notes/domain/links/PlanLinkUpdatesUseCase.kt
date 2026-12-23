@@ -2,6 +2,7 @@ package app.notekea.core.notes.domain.links
 
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Plans, without writing, the link changes after `from` moved to [to], resolving against the vault before the move; a
@@ -63,8 +64,10 @@ class PlanLinkUpdatesUseCase(
     private fun mayName(
         text: String,
         name: String
-    ): Boolean = text.contains(name, true) ||
-        percentDecoded(target = text).contains(name, true)
+    ): Boolean {
+        val key = nameKeyOf(name)
+        return key in nameKeyOf(text) || key in nameKeyOf(percentDecoded(text))
+    }
 
     private fun rewrite(
         text: String,

@@ -83,7 +83,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
 
         NoteText(
             body,
-            TextFolder.fold(body)
+            TextFolder.foldInPlace(body)
         )
     }
 

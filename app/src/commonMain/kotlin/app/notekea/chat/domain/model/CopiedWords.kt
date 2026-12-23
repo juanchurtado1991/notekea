@@ -24,8 +24,8 @@ internal object CopiedWords {
 
     // Folding keeps every letter in its place, so where the folded words are is where the text writes them.
     private fun asWrittenOf(words: String, text: String): String {
-        val wanted = TextFolder.fold(words.trim())
-        val at = TextFolder.fold(text = text).indexOf(wanted)
+        val wanted = TextFolder.foldInPlace(words.trim())
+        val at = TextFolder.foldInPlace(text).indexOf(wanted)
 
         return if (at < 0) {
             ""

@@ -3,9 +3,10 @@ package app.notekea.editor.domain
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.resolvedFrom
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
- * Finds the file an [Embed] shows among [files] as Obsidian does, ignoring case: a target with a folder is a path from
+ * Finds the file an [Embed] shows among [files] as Obsidian does, by [nameKeyOf]: a target with a folder is a path from
  * the vault root (a Markdown link tries the note's folder first); a bare name is looked for in the note's folder, the
  * attachments folder, then anywhere, shortest path first.
  */
@@ -13,8 +14,8 @@ class AttachmentResolver(
     files: Collection<RelativePath>,
     private val attachmentFolder: RelativePath
 ) {
-    private val byLowerPath = files.associateBy { it.value.lowercase() }
-    private val byLowerName = files.groupBy { it.name.lowercase() }
+    private val byPath = files.associateBy { nameKeyOf(it.value) }
+    private val byName = files.groupBy { nameKeyOf(it.name) }
 
     fun resolve(embed: Embed, note: RelativePath): RelativePath? {
         val target = MarkdownPatterns.noteOfTarget(embed.target).trim()
@@ -34,7 +35,7 @@ class AttachmentResolver(
             )?.let { find(it) }
         }
 
-        val candidates = byLowerName[target.lowercase()].orEmpty()
+        val candidates = byName[nameKeyOf(target)].orEmpty()
 
         return candidates.minWithOrNull(
             compareBy<RelativePath>(
@@ -45,10 +46,10 @@ class AttachmentResolver(
                         it == RelativePath.SEPARATOR.single()
                     }
                 },
-                { it.value.lowercase() }
+                { nameKeyOf(it.value) }
             )
         )
     }
 
-    private fun find(path: RelativePath): RelativePath? = byLowerPath[path.value.lowercase()]
+    private fun find(path: RelativePath): RelativePath? = byPath[nameKeyOf(path.value)]
 }

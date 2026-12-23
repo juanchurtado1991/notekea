@@ -3,6 +3,7 @@ package app.notekea.core.notes.domain.templates
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
+import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * Templates as Obsidian sees them: every note under [TemplateSettings.folder], named by its path inside it without
@@ -18,7 +19,7 @@ class Templates {
         val folder = if (wanted.isRoot) {
             wanted
         } else {
-            tree.folders.firstOrNull { it.value.equals(wanted.value, true) }
+            tree.folders.firstOrNull { nameKeyOf(it.value) == nameKeyOf(wanted.value) }
                 ?: return TemplateListing.NoFolder
         }
 
