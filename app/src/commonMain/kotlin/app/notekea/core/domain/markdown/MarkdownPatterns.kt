@@ -88,15 +88,38 @@ object MarkdownPatterns {
     /** A line of links and embeds alone, with what [joiner] matches between and after them. */
     fun linksAlone(joiner: String): Regex = Regex("^(?:$LINK_PATTERN(?:$joiner)*+)++\\s*$")
 
-    /** [text] with each link as it reads: a wiki link's label, or its target without one; a Markdown link's text. */
+    /** [text] with each link as it reads ([wikiTextIn], [markdownTextIn]). */
     fun withLinksShown(text: String): String = text
-        .replace(regex = WIKI_LINK) { link ->
-            link.groupValues[LABEL_GROUP].ifEmpty {
-                link.groupValues[TARGET_GROUP]
-            }
-        }.replace(MARKDOWN_LINK) {
-            it.groupValues[TEXT_GROUP]
-        }
+        .replace(regex = WIKI_LINK) { wikiTextOf(it) }
+        .replace(regex = MARKDOWN_LINK) { shown(it, markdownTextIn(it)) }
+
+    /** What a [WIKI_LINK] match reads as ([wikiTextIn]). */
+    fun wikiTextOf(link: MatchResult): String = shown(link, wikiTextIn(link))
+
+    private fun shown(link: MatchResult, text: IntRange): String =
+        link.value.substring(text.first - link.range.first, text.last + 1 - link.range.first)
+
+    /** Where a [WIKI_LINK] match holds what it reads as: its label, an embed's caption, or its target without one. */
+    fun wikiTextIn(link: MatchResult): IntRange {
+        val label = link.groups[LABEL_GROUP]
+        val written = label?.value.orEmpty()
+        val shown = if (isEmbed(link)) EmbedOption.ofWiki(written).caption.orEmpty() else written
+        if (label != null && shown.isNotEmpty()) return startOf(label, shown.length)
+
+        val target = link.groups[TARGET_GROUP] ?: return IntRange.EMPTY
+        return startOf(target, withoutTableEscape(target.value).length)
+    }
+
+    /** Where a [MARKDOWN_LINK] match holds what it reads as: its text, or an embed's caption, without its size. */
+    fun markdownTextIn(link: MatchResult): IntRange {
+        val text = link.groups[TEXT_GROUP] ?: return IntRange.EMPTY
+        val shown = if (isEmbed(link)) EmbedOption.of(text.value).caption.orEmpty() else text.value
+        return startOf(text, shown.length)
+    }
+
+    private fun startOf(group: MatchGroup, length: Int): IntRange = group.range.first until group.range.first + length
+
+    private fun isEmbed(link: MatchResult): Boolean = link.groupValues[EMBED_GROUP].isNotEmpty()
 
     /**
      * The notes [text]'s wiki links name, as written and trimmed, without heading; a link to its own note
