@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.lookup
 
 import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.CutList
 import app.notekea.chat.domain.tools.ToolArgument
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
@@ -75,16 +76,11 @@ class SearchTool(
 
         if (names.isEmpty()) return emptyList()
 
-        val shown = names.take(WRITING_NOTES).joinToString()
-
-        val more = (names.size - WRITING_NOTES)
-            .takeIf { it > 0 }
-            ?.let { ", and $it more" }
-            .orEmpty()
-
         val said = words.joinToString(" ")
 
-        return listOf("Every note that writes \"$said\" (${names.size}): $shown$more")
+        return listOf(
+            "Every note that writes \"$said\" (${names.size}): ${CutList.inLine(names, WRITING_NOTES)}"
+        )
     }
 
     // The notes and charts whose name writes every word of the query: "Study Cards" is the chart "Ecosistema Qwen y
@@ -102,7 +98,7 @@ class SearchTool(
 
         if (names.isEmpty()) return emptyList()
 
-        val said = names.take(n = WRITING_NOTES).joinToString { path ->
+        val said = names.map { path ->
             if (path.isChart) {
                 "${path.value.substringBeforeLast('.')} (a chart)"
             } else {
@@ -110,7 +106,7 @@ class SearchTool(
             }
         }
 
-        return listOf("Named so: $said")
+        return listOf("Named so: ${CutList.inLine(said, WRITING_NOTES)}")
     }
 
     // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
@@ -149,12 +145,14 @@ class SearchTool(
     private fun propertiesMatching(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query)
 
-        return context
+        val matching = context
             .looked
             .map { it.file.path.nameWithoutExtension to NoteProperties.of(it) }
             .filter { (_, properties) -> wordsOf(properties.joinToString("\n")).any { it in words } }
-            .take(n = PROPERTY_NOTES)
             .map { (name, properties) -> "- $name (properties: ${properties.joinToString("; ")})" }
+
+        if (matching.isEmpty()) return emptyList()
+        return listOf(CutList.inLines(matching, PROPERTY_NOTES))
     }
 
     companion object {
