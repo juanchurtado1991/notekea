@@ -68,6 +68,40 @@ class FrontmatterCommentLinesTest {
     }
 
     @Test
+    fun `the comment and blank lines among a list's items stay where they were when it changes`() {
+        val header = "---\ntags:\n  # people\n  - ana\n\n  # places\n  - lima\n  - rome\n---\n"
+
+        fun with(vararg items: String) = patch.set(header, "tags", PropertyValue.Items(items.toList()))
+
+        assertEquals(
+            listOf(
+                "---\ntags:\n  # people\n  - ana\n\n  # places\n  - lima\n  - rome\n  - oslo\n---\n",
+                "---\ntags:\n  # people\n  - ana\n\n  # places\n  - oslo\n  - rome\n---\n",
+                "---\ntags:\n  # people\n\n  # places\n  - lima\n  - rome\n---\n",
+                "---\ntags:\n  # people\n\n  # places\n---\n",
+                "---\ntags:\n  # people\n  - ana\n\n  # places\n  - lima\n  - rome\n  - oslo\n---\n"
+            ),
+            listOf(
+                with("ana", "lima", "rome", "oslo"),
+                with("ana", "oslo", "rome"),
+                with("lima", "rome"),
+                with(),
+                merge.merge(header, "---\ntags:\n  - oslo\n---\n")
+            )
+        )
+    }
+
+    @Test
+    fun `a comment line inside a list over several lines goes under it when it is written on one`() {
+        val header = "---\ntags: [\n  work,\n  # later\n  idea\n]\n---\n"
+
+        assertEquals(
+            "---\ntags: [work, idea, corn]\n  # later\n---\n",
+            patch.set(header, "tags", PropertyValue.Items(listOf("work", "idea", "corn")))
+        )
+    }
+
+    @Test
     fun `a property cleared with a comment on its line has no value, and takes another one before it`() {
         val header = "---\nstatus: draft # for now\n---\n"
         val cleared = patch.set(header, "status", PropertyValue.Text(""))
