@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 
 /**
  * The search index on real files, with vectors made by hand: found by meaning and by words (accents
- * and Spanish plurals aside), replaced, removed and cleared, kept on disk, one per vault.
+ * and a language's word endings aside), replaced, removed and cleared, kept on disk, one per vault.
  */
 class LuceneVectorIndexTest {
     private val testDispatcher = StandardTestDispatcher()
@@ -59,6 +59,33 @@ class LuceneVectorIndexTest {
         assertEquals(
             listOf(listOf(SONG, AREPAS), listOf(SONG, AREPAS)),
             listOf(byMeaning, byWords)
+        )
+    }
+
+    // Every note was read as a Spanish one: "Haus" did not find "Häuser", nor "книга" "книги".
+    @Test
+    fun `a word is found in another of its forms in the language of its note, whatever the question's`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        val house = RelativePath("Haus.md")
+        val books = RelativePath("Книги.md")
+
+        listOf(
+            house to "Die Häuser der Stadt und ihre Gärten",
+            books to "Это мои книги, и они не на столе",
+            SONG to "Una canción y sus recetas",
+            AREPAS to "The planets are in the night sky"
+        ).forEach { (note, text) -> index.put(VAULT, note, listOf(chunk(note, text)), listOf(EAST)) }
+
+        val found = listOf("Haus", "книга", "receta", "planet", "plan").map { word ->
+            val hits = (index.search(VAULT, word, EAST, 10, null) as Outcome.Success).value
+            hits.filter { it.hasWords }.map { it.note }
+        }
+
+        assertEquals(
+            listOf(listOf(house), listOf(books), listOf(SONG), listOf(AREPAS), emptyList()),
+            found
         )
     }
 
