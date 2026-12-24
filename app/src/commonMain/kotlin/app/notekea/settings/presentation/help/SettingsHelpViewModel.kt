@@ -63,15 +63,12 @@ class SettingsHelpViewModel(
         }
 
         answer = launchGuarded(::failed) {
-            val asked = findSetting(question)
-            asked?.let { shown(it) }
+            findSetting(question)?.let { shown(it) }
 
             helper
                 .answer(question = question, topic = topic, history = history)
                 .collect { step -> show(step) }
 
-            // Still answering: a new question would take the last one's place while its setting is looked for.
-            if (asked == null) shownByReply(topic)
             reduce { it.copy(isAnswering = false) }
         }
     }
@@ -89,13 +86,6 @@ class SettingsHelpViewModel(
                 it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(reply = text)
             )
         }
-    }
-
-    // Where the question is about none, the one its reply is about, and only of the section open: a reply never makes
-    // the dialog jump to another.
-    private suspend fun shownByReply(topic: SettingsTopic) {
-        val reply = state.value.exchanges.lastOrNull()?.reply ?: return
-        findSetting(reply, SettingsPlace.entries.filter { it.topic == topic })?.let { shown(it) }
     }
 
     /** [place] is the setting of the last question, and is shown. */
