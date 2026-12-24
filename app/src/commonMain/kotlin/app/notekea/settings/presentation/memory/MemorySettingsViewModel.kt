@@ -5,7 +5,6 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemoryField
-import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
@@ -137,7 +136,7 @@ class MemorySettingsViewModel(
             }
         }
 
-        reduce { it.copy(fields = fields, lines = learnt, leftOut = MemoryLines.leftOut(lines).toSet()) }
+        reduce { it.copy(fields = fields, lines = learnt) }
     }
 
     private fun commit(field: MemoryField, value: String) {

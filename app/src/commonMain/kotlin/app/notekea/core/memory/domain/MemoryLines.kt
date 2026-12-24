@@ -18,12 +18,10 @@ object MemoryLines {
 
     /** [lines] in their order, how the person likes answers and who they are the last to be left out. */
     fun given(lines: List<MemoryLine>): List<MemoryLine> {
-        val (always, others) = lines.partition { it.section in ALWAYS }
-        val ordered = always + others
-        val sizes = ordered.runningFold(0) { total, line -> total + line.text.encodeToByteArray().size + 1 }
-        val kept = ordered.filterIndexed { index, _ -> sizes[index + 1] <= MOST_BYTES }.toSet()
+        val sizes = lines.runningFold(0) { total, line -> total + line.text.length + 1 }
+        val kept = lines.filterIndexed { index, _ -> sizes[index + 1] <= MOST_BYTES }.toSet()
 
-        return lines.filter { it in kept }
+        return lines.filter { it in kept && it.section != MemorySection.SOURCES }
     }
 
     /** Those of [lines] that do not fit, which the person is told of: no line is left out in silence. */
@@ -42,6 +40,4 @@ object MemoryLines {
         val bare = nameKeyOf(RelativePath.withoutMarkdownExtension(path))
         return if ('/' in wanted) bare == wanted else bare.substringAfterLast('/') == wanted
     }
-
-    private val ALWAYS = setOf(MemorySection.ANSWERS, MemorySection.ABOUT)
 }

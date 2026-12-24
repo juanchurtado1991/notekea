@@ -4,9 +4,7 @@ import app.notekea.chat.domain.actions.NamedFolders
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
-import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
@@ -49,15 +47,10 @@ object MemoryCheck {
     // line made of a page's or note's text has some. Of a name in the file's own shape, only the name is to be theirs.
     private fun unsaidIn(line: String, said: String): List<String> {
         val spoken = TextFolder.words(said).toSet()
-        val written = MemoryLine(MemorySection.PEOPLE, line, null)
 
-        val told = if (written.isName) {
-            written.quoted.joinToString(" ")
-        } else {
-            line
-                .replace(regex = MarkdownPatterns.INLINE_CODE, replacement = " ")
-                .replace(MarkdownPatterns.WIKI_LINK, " ")
-        }
+        val told = line
+            .replace(regex = MarkdownPatterns.INLINE_CODE, replacement = " ")
+            .replace(MarkdownPatterns.WIKI_LINK, " ")
 
         return TextFolder.words(told, MIN_WORD).distinct().filterNot { it in spoken }
     }

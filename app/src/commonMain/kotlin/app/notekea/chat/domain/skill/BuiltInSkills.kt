@@ -55,7 +55,7 @@ object BuiltInSkills {
             "The ideas are the facts written in the notes the request is about, or what it " +
                 "says; leave out notes on other subjects. Sort each fact that fits under its kind yourself, even " +
                 "when no note names the kinds; never add a fact the notes do not give, and leave a kind out if " +
-                "nothing fits it. Write a ## heading for each kind, in the language of the request, and its ideas " +
+                "nothing fits it. Write a heading for each kind (## Strengths, ## Fortalezas) and its ideas " +
                 "under it, a line each, with no arrow. Propose it with make_chart."
         ),
         // Written only from the request's notes, never filled from other meetings or invented (a call still to come

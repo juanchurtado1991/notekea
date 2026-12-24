@@ -34,7 +34,7 @@ class AnswerHelpUseCase(
         val guide = guideSource.load()
         val asked = listOf(question, request).filter { it.isNotBlank() }.distinct().joinToString("\n")
         val open = guide.topics.filter { it.title == opened }
-        val topics = (open + (read ?: topicReader.topicsOf(asked, guide)).orEmpty()).distinct()
+        val topics = (open + (topicReader.topicsOf(asked, guide) ?: read).orEmpty()).distinct()
 
         // Of no topic, or not read: the guide's first is its tour.
         val found = topics.ifEmpty { guide.topics.take(1) }.map {

@@ -29,11 +29,12 @@ internal class AnswerNames(private val llmEngine: LlmEngine) {
         val written = sources.joinToString("\n")
         if (!AnswerFacts.isFigured(answer, written)) return false
 
-        return of(answer)?.all { AnswerFacts.isNameIn(it, written) } == true
+        return CAPITAL.findAll(answer).all { AnswerFacts.isNameIn(it.value, written) }
     }
 
     private companion object {
         const val MAX_TOKENS = 160
+        val CAPITAL = Regex("\\p{Lu}\\p{L}{2,}")
         val LIST = Regex("\"${NamesPrompt.NAMES}\"\\s*:\\s*\\[([^\\]]*)\\]")
         val NAME = Regex("\"([^\"]+)\"")
     }

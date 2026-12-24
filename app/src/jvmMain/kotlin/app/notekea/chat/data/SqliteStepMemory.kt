@@ -73,7 +73,7 @@ class SqliteStepMemory : StepMemory {
     private fun matchOf(need: String): String? = WORD
         .findAll(input = need.lowercase())
         .map { it.value }
-        .filter { it.length >= SHORTEST_WORD }
+        .filter { it.length >= SHORTEST_WORD && it !in COMMON }
         .distinct()
         .joinToString(separator = " OR ") { word ->
             if (word.length > LONG_WORD) "\"${word.dropLast(2)}\"*" else "\"$word\""
@@ -82,6 +82,7 @@ class SqliteStepMemory : StepMemory {
     private companion object {
         const val SHORTEST_WORD = 3
         const val LONG_WORD = 6
+        val COMMON = setOf("the", "and", "with", "what", "find", "note", "notes", "que", "para", "nota", "notas")
 
         val WORD = Regex("[\\p{L}\\p{N}]+")
 

@@ -171,7 +171,7 @@ internal class ConditionMembers(
             val path = note.file.path
             val lines = NoteProperties.of(note = note) + texts[path].orEmpty()
             val text = lines.joinToString(separator = "\n").take(GIVEN_LENGTH)
-            state.turn.reads.add(path, text)
+            state.turn.reads.add(path)
             ToolResult("${path.bare()}:\n$text", notes = listOf(path.bare()))
         }
     }

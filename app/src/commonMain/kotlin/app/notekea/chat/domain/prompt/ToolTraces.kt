@@ -21,10 +21,9 @@ internal object ToolTraces {
         .entries
         .map { it.written }
         .partition { '_' in it }
-        .let { (names, words) ->
+        .let { (names, _) ->
             val called = MarkdownPatterns.plainOrCode(names.joinToString("|")) + "\\s*[(:]"
-            val filled = MarkdownPatterns.plainOrCode(words.joinToString("|")) + "\\(\\w+\\s*="
-            Regex("^\\s*(?:$called|$filled)")
+            Regex("^\\s*$called")
         }
 
     private val READ = Regex(
@@ -33,12 +32,12 @@ internal object ToolTraces {
 
     // A listing's heading as FoundRows writes it, its tool and in quotes what it was asked: no person writes that.
     private val FOUND = listOf(ActionKind.FIND_NOTES, ActionKind.SHOW_TASKS)
-        .joinToString(separator = "|", prefix = "(?:", postfix = ") \"[^\"\\n]*\"") { it.written }
+        .joinToString(separator = "|", prefix = "(?:", postfix = ")") { it.written }
 
-    private val LISTED = Regex("[ \\t]*\\((?:\\p{L}+: ?)?${MarkdownPatterns.plainOrCode(FOUND)}\\)")
+    private val LISTED = Regex("[ \\t]*\\((?:(?:nota|note): ?)?${MarkdownPatterns.plainOrCode(FOUND)}\\)")
 
     // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks "open"`".
     private val FROM = Regex(
-        "[ \\t]*${WholeWord.START}\\p{L}{2,4} ${MarkdownPatterns.codeOpeningWith(FOUND)}"
+        "[ \\t]*${WholeWord.START}(?:from|in|de|en) ${MarkdownPatterns.codeOpeningWith(FOUND)}"
     )
 }

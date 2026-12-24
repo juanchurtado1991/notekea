@@ -4,7 +4,6 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.core.memory.domain.MemoryLine
-import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
 
 /**
@@ -12,7 +11,7 @@ import app.notekea.core.memory.domain.MemorySection
  * model's summary is worded for a card to confirm; it says when the memory no longer fits in what a turn is given.
  */
 internal class RememberedReply(private val replyLines: ReplyLines) {
-    suspend fun of(steps: List<ActionStep>, held: List<MemoryLine>, language: ReplyLanguage?): String {
+    suspend fun of(steps: List<ActionStep>, language: ReplyLanguage?): String {
         val kept = steps.mapNotNull { step ->
             step.text
                 ?.trim()
@@ -20,10 +19,7 @@ internal class RememberedReply(private val replyLines: ReplyLines) {
                 ?.let { MemoryLine(MemorySection.of(step.property.orEmpty()), it, null) }
         }
 
-        val said = replyLines.remembered(kept.joinToString(SEPARATOR) { it.text }, language)
-        val isFull = MemoryLines.leftOut(held + kept).isNotEmpty()
-
-        return if (isFull) "$said ${replyLines.memoryFull(language)}" else said
+        return replyLines.remembered(kept.joinToString(SEPARATOR) { it.text }, language)
     }
 
     private companion object {

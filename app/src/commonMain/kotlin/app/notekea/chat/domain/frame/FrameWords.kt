@@ -103,7 +103,6 @@ internal object FrameWords {
         if (one == other) return true
 
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
-        if (longer.any { it.isDigit() }) return false
 
         return shorter.length >= LONG &&
             longer.length - shorter.length <= INFLECTION &&

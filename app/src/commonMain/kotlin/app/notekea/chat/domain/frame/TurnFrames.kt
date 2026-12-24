@@ -56,16 +56,9 @@ class TurnFrames(
 
         val first = rememberedOf(notes, memory) { MemoryLines.says(task, it) } + near
 
-        // A name said with other small words ("my garden budget"): its note is shown, after those the task names.
-        val words = FrameWords.of(task)
-
-        val alike = rememberedOf(notes, memory) { said ->
-            FrameWords.of(said).any { FrameWords.holds(words, it) }
-        }
-
         return FrameInputs(
             task,
-            (alike + found).distinct(),
+            found.distinct(),
             first,
             memory,
             isChange,

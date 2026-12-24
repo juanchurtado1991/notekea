@@ -184,7 +184,7 @@ size that fits this computer, downloaded in the background. Skip or Esc closes i
 → General → Welcome → Show again brings it back the next time Notekea starts. The welcome screen also has Open the
 sample vault.
 
-# Settings, General: the app's language and what shows at startup
+# Settings, General
 Open Settings (the gear at the bottom of the tool rail; {settings} where the system has it), then General. Language
 is English, Español or System, which follows your computer's language; the chat always answers in the language you
 write in. Open the last vault at startup: off, Notekea starts on the welcome screen with your vaults listed. Welcome,

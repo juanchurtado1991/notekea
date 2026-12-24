@@ -96,7 +96,7 @@ class TaskFramer(
         memory: List<MemoryLine>,
         days: AskedDays
     ): Pair<List<FrameTarget>, FrameReason> {
-        val group = groupMeant(task, reply, candidates, talked)
+        val group = groupMeant(task, reply, candidates)
 
         val (fits, reason) = group
             ?.let { FrameSettlers.meantOf(asking, task, it, memory, reply, days) }
@@ -106,11 +106,7 @@ class TaskFramer(
 
         // The one note the task's words fit alone, in another form: "the related note" is Related notes, whatever is
         // open. Not when it only points at its note: "that note" is no name.
-        val alike = if (isOfTalked(reply, talked)) {
-            null
-        } else {
-            FrameGroups.alikeOf(reply.words, candidates, !reply.isNew)
-        }
+        val alike = FrameGroups.alikeOf(reply.words, candidates, !reply.isNew)
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
@@ -141,17 +137,11 @@ class TaskFramer(
     private fun groupMeant(
         task: String,
         reply: FrameCountReply,
-        candidates: List<FrameCandidates.Candidate>,
-        talked: List<FrameCandidates.Candidate>
+        candidates: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? {
-        if (isOfTalked(reply, talked)) return null
-
         val words = reply.words.ifBlank { task }
         return groupOf(words, "$words ${reply.which}", reply, candidates)
     }
-
-    private fun isOfTalked(reply: FrameCountReply, talked: List<FrameCandidates.Candidate>): Boolean =
-        reply.isPointed && talked.isNotEmpty()
 
     // The one note of [fits] with its entries, or all of them open.
     private fun meantOf(

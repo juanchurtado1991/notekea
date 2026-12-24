@@ -95,7 +95,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
     }
 
     // The result's heading, as every tool's: its name, and in quotes what it was asked.
-    private fun askedOf(step: ActionStep): String = step.kind.written + step.request?.let { " \"$it\"" }.orEmpty()
+    private fun askedOf(step: ActionStep): String = "${step.kind.written} ${step.request.orEmpty()}"
 
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"
     // three times (the loop's fifth run). A query only chooses by properties.

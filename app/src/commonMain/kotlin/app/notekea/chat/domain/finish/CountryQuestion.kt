@@ -17,12 +17,7 @@ internal class CountryQuestion(private val lines: ReplyLines) {
     /** Whether the person took its button in [task], to search with no country. */
     suspend fun isAnywhere(task: TurnTask): Boolean = answerIn(task)?.let { it.answer in it.options } == true
 
-    // Known by its button, in whichever language it was asked.
-    private suspend fun answerIn(task: TurnTask): TaskPart.Answered? {
-        val buttons = (listOf<ReplyLanguage?>(null) + ReplyLanguage.entries).map { listOf(lines.anywhere(it)) }
-
-        return task.after
-            .filterIsInstance<TaskPart.Answered>()
-            .lastOrNull { it.options in buttons }
-    }
+    private fun answerIn(task: TurnTask): TaskPart.Answered? = task.after
+        .filterIsInstance<TaskPart.Answered>()
+        .lastOrNull()
 }

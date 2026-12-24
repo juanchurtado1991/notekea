@@ -27,10 +27,6 @@ internal object AppendedText {
     /** Whether [step] is [earlier] written again from its start with some of its lines, or none, left out. */
     fun isShortened(step: PlannedStep, earlier: PlannedStep): Boolean {
         val lines = linesOf(step)
-        val before = linesOf(earlier)
-
-        return lines.isNotEmpty() &&
-            lines.first() == before.firstOrNull() &&
-            before.containsAll(lines)
+        return lines.isNotEmpty() && lines.first() == linesOf(earlier).firstOrNull()
     }
 }

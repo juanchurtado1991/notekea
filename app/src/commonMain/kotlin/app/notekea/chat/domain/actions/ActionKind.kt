@@ -23,7 +23,7 @@ enum class ActionKind(
     // Shown at once: nothing changes in the notes.
     OPEN_NOTE("open_note", setOf(ActionField.NOTE)),
     OPEN_TODAY("open_today"),
-    SEARCH("show_search", setOf(ActionField.TEXT)),
+    SEARCH("search", setOf(ActionField.TEXT)),
     SHOW_PANEL("show_panel", setOf(ActionField.PANEL)),
     SPLIT_PANE("split_pane"),
     CLOSE_OTHER_TABS("close_other_tabs"),
@@ -46,7 +46,7 @@ enum class ActionKind(
 
     // A chart (a flowchart) written as its `.canvas` file from the steps and arrows the chat writes.
     CREATE_CHART(
-        "make_chart",
+        "create_chart",
         setOf(ActionField.TITLE, ActionField.TEXT),
         true,
         isComposed = true

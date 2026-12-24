@@ -1,7 +1,5 @@
 package app.notekea.chat.domain.tools
 
-import app.notekea.chat.domain.actions.ActionField
-import app.notekea.chat.domain.actions.VaultNames
 import app.notekea.chat.domain.tools.app.DayCode
 
 /** The tools one turn is given; their prompt text and call grammar are generated from the tools themselves. */
@@ -55,12 +53,7 @@ class ToolRegistry(val tools: List<ChatTool>) {
     fun described(): String = tools.joinToString("\n") { tool ->
         val arguments = tool.arguments.joinToString { it.name }
         "- ${tool.name}${if (arguments.isEmpty()) "" else " ($arguments)"}: ${tool.description}"
-    } + openNoteDescribed() + daysDescribed()
-
-    private fun openNoteDescribed(): String {
-        val takesNotes = tools.any { tool -> tool.arguments.any { it.name in NOTE_ARGUMENTS } }
-        return if (takesNotes) "\n\nThe open note is named \"${VaultNames.OPEN_NOTE}\" in a call." else ""
-    }
+    } + daysDescribed()
 
     private fun daysDescribed(): String {
         val names = tools
@@ -111,7 +104,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
     companion object {
         /** The field of a call that names its tool, written first. */
         const val NAMED = "tool"
-        private val NOTE_ARGUMENTS = setOf(ActionField.NOTE.written, ActionField.NOTES.written)
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
         private const val FLAG = "{\"type\":\"boolean\"}"

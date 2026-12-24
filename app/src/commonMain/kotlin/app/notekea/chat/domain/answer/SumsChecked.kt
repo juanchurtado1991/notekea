@@ -47,14 +47,14 @@ internal object SumsChecked {
         val after = RESULT_AFTER.replace(text) { match ->
             val (terms, equals, result) = match.destructured
             val right = rightResult(terms, result)
-            val isPart = isPartOf(text, match.range) || isOfTwoParts(text, match.range, terms, result)
+            val isPart = isPartOf(text, match.range)
             if (isPart) match.value else "$terms$equals$right"
         }
 
         return RESULT_BEFORE.replace(after) { match ->
             val (result, open, terms, close) = match.destructured
             val right = rightResult(terms, result)
-            val isPart = isPartOf(after, match.range) || isEndOfTwoParts(after, match.range, terms, result)
+            val isPart = isPartOf(after, match.range) || COUNT_BEFORE.containsMatchIn(beforeOf(after, match.range))
             if (isPart) match.value else "$right$open$terms$close"
         }
     }

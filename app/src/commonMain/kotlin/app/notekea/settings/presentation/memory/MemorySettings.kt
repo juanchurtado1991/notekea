@@ -260,7 +260,7 @@ private fun Learnt(state: MemorySettingsState, onIntent: (MemorySettingsIntent) 
             {
                 LearntRow(
                     line,
-                    line in state.leftOut,
+                    false,
                     { onIntent(MemorySettingsIntent.OnForget(line.text)) }
                 )
             }

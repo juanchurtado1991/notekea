@@ -13,27 +13,23 @@ internal class SearchCountry(
     private val lives: String,
     private val answered: TaskPart.Answered?
 ) {
-    private val read = mutableMapOf<String, CountryReading>()
-
-    suspend fun place(): SearchPlace? = answered?.let { answeredIn(it) }
-        ?: namedIn(said)
+    suspend fun place(): SearchPlace? = namedIn(said)
+        ?: answered?.let { answeredIn(it) }
         ?: lives.takeIf { it.isNotEmpty() }?.let { namedIn(it) }
 
     // An answer no country was read in is searched with as it was written: the same question again gets it again.
     private suspend fun answeredIn(answered: TaskPart.Answered): SearchPlace? =
         when (val reading = readingOf("${answered.question} ${answered.answer}")) {
             is CountryReading.In -> reading.place
-            CountryReading.Anywhere -> SearchPlace("", null)
-            CountryReading.NotSaid -> null
-            CountryReading.Unread -> SearchPlace(answered.answer.trim().take(MOST_CHARS), null)
+            CountryReading.Anywhere, CountryReading.NotSaid, CountryReading.Unread -> null
         }
 
     // Only an answer says anywhere: "search online where I can buy a lamp" does not say the country is no matter.
-    private suspend fun namedIn(text: String): SearchPlace? = (readingOf(text) as? CountryReading.In)?.place
-
-    private suspend fun readingOf(text: String): CountryReading = read.getOrPut(text) { reader.of(text) }
-
-    private companion object {
-        const val MOST_CHARS = 60
+    private suspend fun namedIn(text: String): SearchPlace? = when (val reading = readingOf(text)) {
+        is CountryReading.In -> reading.place
+        CountryReading.Anywhere -> SearchPlace("", null)
+        CountryReading.NotSaid, CountryReading.Unread -> null
     }
+
+    private suspend fun readingOf(text: String): CountryReading = reader.of(text)
 }

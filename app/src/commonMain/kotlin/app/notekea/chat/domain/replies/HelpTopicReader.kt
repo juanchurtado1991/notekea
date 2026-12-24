@@ -8,8 +8,6 @@ import app.notekea.core.llm.domain.ModelQuestion
 internal class HelpTopicReader(private val llmEngine: LlmEngine) {
     /** The closest first; none when it is about no topic of [guide], null when the model's reply says nothing. */
     suspend fun topicsOf(question: String, guide: HelpGuide): List<HelpTopic>? {
-        if (guide.topics.isEmpty()) return emptyList()
-
         val reply = ModelQuestion.jsonOf(
             llmEngine,
             HelpTopicPrompt.messagesOf(question, guide.topics),

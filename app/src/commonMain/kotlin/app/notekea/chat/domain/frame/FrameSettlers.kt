@@ -38,10 +38,6 @@ internal object FrameSettlers {
         val talked = rivals.filter { it.isTalkedAbout && !isToldApart }
         if (talked.size == 1) return talked to FrameReason.TALKED
 
-        val named = if (isToldApart) emptyList() else FrameMemory.namedOf(rivals, memory)
-        val meant = asking.namedOf(task, named)
-        if (meant != null) return listOf(meant) to FrameReason.MEMORY
-
         val told = asking.toldOf(saidOf(task, group, reply), rivals)
         return if (told != null) listOf(told) to FrameReason.NAMES else rivals to FrameReason.NONE
     }

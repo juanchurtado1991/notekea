@@ -52,8 +52,8 @@ Rules:
     // Rules of some tools alone, told only in a turn that is given one of them.
     private val TOOL_RULES = listOf(
         setOf(AskUserTool.NAME) to
-            "In doubt, ask: when the task can be read two ways, or lacks what no tool can tell, call ask_user and " +
-            "never assume. Never ask what the task or a tool already tells, nor whether to go on.",
+            "Call ask_user only when the task leaves two ways open, or lacks what no tool can tell. " +
+            "Never ask what the task or a tool already tells, nor whether to go on.",
         setOf(OutlineTool.NAME, DigestTool.NAME) to
             "A long note or document is not read whole: read the part you need by its outline, or digest it with " +
             "the question.",
@@ -75,9 +75,7 @@ Rules:
             "To make notes from pages, clip each address the task writes."
     )
 
-    private fun rulesOf(tools: ToolRegistry): String = TOOL_RULES
-        .filter { (names, _) -> names.any { tools[it] != null } }
-        .joinToString("") { (_, rule) -> "\n- $rule" }
+    private fun rulesOf(): String = TOOL_RULES.joinToString("") { (_, rule) -> "\n- $rule" }
 
     fun system(
         tools: ToolRegistry,
@@ -85,7 +83,7 @@ Rules:
         skill: Skill?,
         memory: List<MemoryLine> = emptyList(),
         frame: TaskFrame? = null
-    ): String = HOW + rulesOf(tools) + "\n\nTools:\n" + tools.described() +
+    ): String = HOW + rulesOf() + "\n\nTools:\n" + tools.described() +
         instructions
             ?.let { "\n\nThe person's instructions for this vault (follow them):\n$it" }
             .orEmpty() +

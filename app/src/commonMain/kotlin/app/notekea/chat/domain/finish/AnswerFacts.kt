@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.finish
 
+import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
 import app.notekea.core.domain.WholeWord
@@ -85,7 +86,9 @@ internal object AnswerFacts {
 
         return TextFolder
             .words(name)
-            .all { word -> word in words || (word.any { TokenEstimate.isUnspaced(it) } && word in written) }
+            .all { word ->
+                FrameWords.holds(words, word) || (word.any { TokenEstimate.isUnspaced(it) } && word in written)
+            }
     }
 
     /**

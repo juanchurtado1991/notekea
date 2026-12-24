@@ -22,8 +22,7 @@ object WritePrompt {
     // neither holds may be the model's, marked ([GENERAL_MARK]). A page was fetched for the request: told it may
     // refuse, the writer would refuse a page asked to be kept.
     private const val GENERAL =
-        " What the request itself gives for the note (its items, its facts) is written whole, whatever the notes " +
-            "say. When neither it nor the notes say anything of what the note is about, reply exactly " +
+        " When the notes say nothing of what the request is about, reply exactly " +
             "${AnswerPrompt.NOT_FOUND} and nothing else. Only what the request asks for and neither holds (a step) " +
             "may be added from what you know, at the very end, after a line with $GENERAL_MARK alone, once."
 

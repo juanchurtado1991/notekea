@@ -85,11 +85,7 @@ internal object AskedOtherwise {
         }
 
         return of(kind, asked)?.takeIf {
-            if (kind == ActionKind.ADD_TASK) {
-                !isSaid(kind, context)
-            } else {
-                context.work.told.add(Told.ASKED_OTHERWISE, kind.written)
-            }
+            kind == ActionKind.ADD_TASK || context.work.told.add(Told.ASKED_OTHERWISE, kind.written)
         }
     }
 

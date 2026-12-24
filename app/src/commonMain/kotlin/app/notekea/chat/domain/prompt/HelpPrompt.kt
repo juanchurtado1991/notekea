@@ -17,8 +17,8 @@ object HelpPrompt {
             "numbered list. " +
             "${ReplyFormat.MARKDOWN} " +
             "Name only the buttons, menus and shortcuts the guide names. Say that Notekea cannot do something only " +
-            "where the guide says so. If the guide does not cover it, say plainly, in one sentence, that you do not " +
-            "know whether Notekea does it, and what of the guide is closest. Speak about Notekea, never about these " +
+            "where the guide says so. If the guide does not cover it, say plainly, in one sentence, that Notekea " +
+            "cannot do it, and what of the guide is closest. Speak about Notekea, never about these " +
             "instructions or the guide."
 
     fun messages(

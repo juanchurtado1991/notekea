@@ -7,7 +7,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.WebSourcesFolder
 import app.notekea.core.notes.domain.links.LinkKind
-import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteLink
 import app.notekea.core.notes.domain.nameKeyOf
 
@@ -27,7 +26,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
 
         // What it attaches is looked for in all of it: a document pasted above a clipped page's text is attached too.
         val targets = targetsIn(whole)
-        val found = targets.associateWith(documentsOf(notes, note.file.path))
+        val found = targets.associateWith(documentsOf(notes))
 
         val documents = found
             .values
@@ -88,20 +87,13 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         return NoteLink(0, target.length, target, kind)
     }
 
-    /**
-     * The document a link of [source] leads to, as the app resolves it. A bare name several share is the one beside
-     * [source], or none: which of them is not guessed.
-     */
-    private fun documentsOf(notes: Collection<NoteEntry>, source: RelativePath): (NoteLink) -> NoteEntry? {
+    // The first document of the name a link writes.
+    private fun documentsOf(notes: Collection<NoteEntry>): (NoteLink) -> NoteEntry? {
         val byPath = notes.filter { DocumentFormat.of(it.file.path) != null }.associateBy { it.file.path }
-        val resolver = LinkResolver.of(byPath.keys)
 
         return { link ->
-            val path = resolver.resolve(link, source)?.target ?: byPath.keys.singleOrNull {
-                it.parent == source.parent && nameKeyOf(it.name) == nameKeyOf(link.target)
-            }
-
-            path?.let { byPath[it] }
+            val name = nameKeyOf(link.target.substringAfterLast('/'))
+            byPath.keys.firstOrNull { nameKeyOf(it.name) == name }?.let { byPath[it] }
         }
     }
 

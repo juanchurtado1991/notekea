@@ -30,7 +30,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             "with a figure on many lines; you get the sum, or every such line and their sum."
 
     override val arguments = listOf(
-        ToolArgument(WHAT, options = COUNTED),
+        ToolArgument(WHAT),
         ToolArgument(OF, false),
         ToolArgument(WHERE, false)
     )
@@ -66,6 +66,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         val tasks = notes.flatMap { it.metadata.tasks }
 
+        if (isTasks(call)) return ToolResult(tasksOf(tasks, place))
+
         val count = when (what) {
             NOTES -> notes.size
             WORDS -> wordsIn(notes, context)
@@ -78,14 +80,14 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         return ToolResult("count: $count $what in $place.")
     }
 
+    private fun isTasks(call: ToolCall): Boolean = "open" in TextFolder.words(call.text(OF))
+
     private suspend fun figuresOf(
         of: String,
         place: String,
         notes: List<NoteEntry>,
         context: ToolContext
     ): String {
-        if (of.isEmpty()) return "count: say in $OF which property to sum, or the word the figures are written with."
-
         return summed(of, notes)
             ?: writtenOf(of, place, notes, context)
             ?: "count: no note there has a property \"$of\" or writes it."

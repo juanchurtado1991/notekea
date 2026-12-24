@@ -56,7 +56,7 @@ class SettingsHelpFromGuide(
 
         /** The title of the guide's topic on the section [topic], read whatever the question says; null for none. */
         fun titleOf(topic: SettingsTopic): String? = when (topic) {
-            SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"
+            SettingsTopic.GENERAL -> "Settings, General"
             SettingsTopic.APPEARANCE -> "Color theme and appearance: light, dark, less motion"
             SettingsTopic.EDITOR -> "Settings, Editor: text size and line width"
             SettingsTopic.PROPERTIES -> "Settings, Properties: those of every new note, new ones, statuses"

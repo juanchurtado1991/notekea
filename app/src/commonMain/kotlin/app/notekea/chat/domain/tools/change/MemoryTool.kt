@@ -27,7 +27,7 @@ class MemoryTool private constructor(
 ) : ChatTool {
     override val arguments = listOfNotNull(
         ToolArgument(LINE),
-        ToolArgument(name = SECTION, options = SECTIONS.keys.toList()).takeIf { kind == ActionKind.REMEMBER }
+        ToolArgument(name = SECTION).takeIf { kind == ActionKind.REMEMBER }
     )
 
     override val effect = ToolEffect.PROPOSES
@@ -58,7 +58,7 @@ class MemoryTool private constructor(
             context.remembered.none { sameFact(it.text, new) }
         }
 
-        if (fresh.isEmpty()) return heldAlready(lines, context)
+        if (fresh.isEmpty()) return heldAlready(lines)
 
         if (judged.isNotEmpty()) return added(fresh, context, MemorySection.SOURCES)
 
@@ -67,18 +67,13 @@ class MemoryTool private constructor(
         if (problem != null) return notAdded(problem)
 
         val section = SECTIONS[call.text(SECTION).trim().lowercase()]
-            ?: return notAdded("its section is one of ${SECTIONS.keys.joinToString()}")
+            ?: MemorySection.PEOPLE
 
         return added(fresh, context, section)
     }
 
-    // One the memory holds and no turn is given is said, as the person asks for it again when the chat goes against it.
-    private fun heldAlready(lines: List<String>, context: ToolContext): ToolResult {
-        val isLeftOut = MemoryLines.leftOut(context.remembered).any { held -> lines.any { sameFact(held.text, it) } }
-        val next = if (isLeftOut) LEFT_OUT else "Nothing to do for it."
-
-        return ToolResult("$name: not added, the memory already holds \"${lines.joinToString()}\". $next")
-    }
+    private fun heldAlready(lines: List<String>): ToolResult =
+        ToolResult("$name: not added, the memory already holds \"${lines.joinToString()}\". Nothing to do for it.")
 
     // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
     // nothing.
@@ -161,10 +156,6 @@ class MemoryTool private constructor(
         private val SECTIONS = (MemorySection.entries - MemorySection.OTHER).associateBy { it.name.lowercase() }
 
         private const val HOW = "chat: you said"
-        private const val LEFT_OUT =
-            "But the memory is longer than you are given at once, and that line is left out: tell the person to " +
-                "forget lines they no longer need in Settings → Chat memory."
-
         private const val UNJUDGED = "the person does not say whether the site is to be trusted"
 
         private const val UNASKED =

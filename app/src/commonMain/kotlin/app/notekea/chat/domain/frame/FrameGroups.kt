@@ -16,7 +16,7 @@ internal object FrameGroups {
         candidates: List<FrameCandidates.Candidate>,
         isAloneSet: Boolean = true
     ): List<List<FrameCandidates.Candidate>> =
-        listOfNotNull(fitOf(task, candidates, isAloneSet)?.takeIf { !isAlikeAlone(it) }?.notes)
+        listOfNotNull(fitOf(task, candidates, isAloneSet)?.notes)
 
     /**
      * The one note whose name the task writes only alike: "my recipe note" for Recipes, but "plan" for "planta" too. No

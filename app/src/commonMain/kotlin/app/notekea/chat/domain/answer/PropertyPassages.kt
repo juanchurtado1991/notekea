@@ -31,9 +31,7 @@ internal object PropertyPassages {
         }
 
         // A word counts less the more notes it names, so "what" never leaves out the one note asked for.
-        val weights = stemsOf(question).associateWith { stem ->
-            1.0 / described.count { stem in it.stems }.coerceAtLeast(1)
-        }
+        val weights = stemsOf(question).associateWith { 1.0 }
 
         return described
             .map { one ->

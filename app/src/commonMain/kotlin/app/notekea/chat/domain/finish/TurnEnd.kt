@@ -65,7 +65,8 @@ internal class TurnEnd(
         val isUnplaced =
             call.name == WebSearchTool.NAME &&
                 state.turn.country() == null &&
-                !question.isAnywhere(state.task)
+                !question.isAnywhere(state.task) &&
+                question.answeredIn(state.task) == null
 
         val isLeft = isUnplaced && WebSearchTool.isBuying(call.text(WebSearchTool.QUERY), state.turn)
         if (!isLeft) return null

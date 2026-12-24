@@ -3,7 +3,6 @@ package app.notekea.chat.domain.turn
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.frame.AskedDays
-import app.notekea.chat.domain.frame.FrameReason
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.QuestionBeside
@@ -157,19 +156,8 @@ internal object TurnSetup {
         remembered: List<MemoryLine>,
         frame: TaskFrame?
     ): List<MemoryLine> {
-        val meant = frame?.meant ?: return emptyList()
-
-        val naming = remembered.filter { line ->
-            line.names.any { MemoryLines.isLinkTo(it.note, meant.value) }
-        }
-
-        val written = naming.filter { line -> line.names.any { MemoryLines.says(task, it.said) } }
-
-        return when (frame.reason) {
-            FrameReason.MEMORY -> written.ifEmpty { naming }
-            FrameReason.PICK -> written
-            FrameReason.NAMES, FrameReason.TALKED, FrameReason.NONE -> emptyList()
-        }
+        val isFramed = task.isNotBlank() && frame != null
+        return if (isFramed) remembered else emptyList()
     }
 
     /** The folder Settings → Chat memory says new notes go in, as its line writes it. */
@@ -188,10 +176,8 @@ internal object TurnSetup {
      * What [remembered] says of where the person lives: the line Settings writes for it alone, else every line about
      * them; empty with none.
      */
-    fun homeOf(remembered: List<MemoryLine>): String {
-        val about = remembered.filter { it.section == MemorySection.ABOUT }.map { it.text }
-        return about.firstOrNull { it.startsWith(MemoryField.COUNTRY.prefix) } ?: about.joinToString("\n")
-    }
+    fun homeOf(remembered: List<MemoryLine>): String =
+        remembered.filter { it.section == MemorySection.ABOUT }.joinToString("\n") { it.text }
 
     /** The vault's charts, and the ones the last answer drew. */
     fun chartsOf(context: ActionContext): Set<RelativePath> = (context.lastNotes + context.charts)

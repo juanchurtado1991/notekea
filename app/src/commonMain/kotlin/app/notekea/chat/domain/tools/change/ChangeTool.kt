@@ -101,8 +101,7 @@ class ChangeTool(
             earlier
         )
 
-        val untaken = refused ?: UnwrittenValue.refusedOf(name, step, context)
-        if (untaken != null) return toldOf(untaken, context)
+        if (refused != null) return toldOf(refused, context)
 
         // Held once for a question: notes the task may not mean, a word it does not write, a page not cited.
         val held = AppendedAgain

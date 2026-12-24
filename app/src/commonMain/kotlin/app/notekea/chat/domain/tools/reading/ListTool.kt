@@ -54,7 +54,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         val folders = NamedFolders.holding(asked, notes)
 
         // A tag written where the folder goes, with its mark or without it.
-        val named = MarkdownSyntax.tagNameOf(asked)
+        val named = MarkdownSyntax.tagNameOf(asked).substringAfter("Tags/")
         val isTagged = notes.any { it.hasTag(named) }
 
         val isTag =

@@ -33,7 +33,7 @@ internal object UrlsNamed {
     /** The one of [written] that writes [url], a last "/" and its case aside, else the only one; null among several. */
     fun writtenAs(written: List<String>, url: String?): String? = written.firstOrNull {
         it.trimEnd('/').equals(url?.trimEnd('/'), true)
-    } ?: written.singleOrNull()
+    } ?: written.firstOrNull()
 
     fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val written = writtenIn(request)

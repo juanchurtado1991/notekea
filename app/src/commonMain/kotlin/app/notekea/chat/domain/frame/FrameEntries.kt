@@ -31,14 +31,8 @@ internal object FrameEntries {
             }.keys
             .toList()
 
-        // The one that fits, by a word not every entry writes and it writes only alike.
-        val isDoubted = fits.size == 1 && told.any { word ->
-            word !in written.getValue(fits.single()) && written.values.any { !FrameWords.holds(it, word) }
-        }
-
-        val sure = if (isDoubted) emptyList() else fits
         val near = written.filterValues { own -> told.any { FrameWords.holds(own, it) } }.keys.toList()
-        val open = sure.ifEmpty { choiceOf(near) }.ifEmpty { choiceOf(note.entries) }
+        val open = fits.ifEmpty { choiceOf(near) }.ifEmpty { choiceOf(note.entries) }
 
         // "The december session", "yesterday's visit": told by a day, which the entries write as a date.
         val dated = if (days.isIn(said)) open.filter { days.isWrittenIn(it) } else emptyList()

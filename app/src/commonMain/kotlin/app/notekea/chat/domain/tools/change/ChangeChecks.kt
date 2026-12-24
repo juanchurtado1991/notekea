@@ -102,7 +102,7 @@ internal object ChangeChecks {
         val sameName = charts.filter { nameKeyOf(ChartFile.nameOf(it)) == name }
 
         val chart = charts.firstOrNull { nameKeyOf(ChartFile.withoutExtension(it.value)) == name }
-            ?: sameName.singleOrNull()
+            ?: sameName.firstOrNull()
 
         if (chart == null) {
             return sameName.takeIf { it.isNotEmpty() }?.let { shared ->

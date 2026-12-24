@@ -5,7 +5,6 @@ import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolEffect
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
-import app.notekea.chat.domain.tools.lookup.FetchTool
 import app.notekea.chat.domain.tools.work.AskUserTool
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.Asked
@@ -71,7 +70,7 @@ internal object NeedlessEnd {
 
     // Of a turn that reads the web and may write what it says.
     private fun isNoteOwed(state: TurnState): Boolean =
-        state.tools[FetchTool.NAME] != null &&
+        state.tools[ChangeTools.clip.name] != null &&
             canChange(state) &&
             state.reading?.owes?.isInNote == true
 

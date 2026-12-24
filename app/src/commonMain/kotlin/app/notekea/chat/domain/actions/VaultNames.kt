@@ -269,7 +269,7 @@ internal class VaultNames(
         if (wanted.isEmpty()) return null
 
         val named = charts.firstOrNull { nameKeyOf(ChartFile.withoutExtension(it.value)) == wanted }
-            ?: oneOf(name, charts.filter { nameKeyOf(ChartFile.nameOf(it)) == wanted })
+            ?: charts.firstOrNull { nameKeyOf(ChartFile.nameOf(it)) == wanted }
 
         if (named != null || isWhole) return named
 
@@ -288,9 +288,9 @@ internal class VaultNames(
         val key = nameKeyOf(wanted)
         val named = paths.filter { nameKeyOf(it.nameWithoutExtension) == key }
 
-        return paths.firstOrNull { nameKeyOf(it.bare()) == key }
+        return openNote.takeIf { key == OPEN_NOTE || key == "esta nota" }
+            ?: paths.firstOrNull { nameKeyOf(it.bare()) == key }
             ?: oneOf(wanted, named)
-            ?: openNote.takeIf { key == OPEN_NOTE }
             ?: alikeOf(wanted)
             ?: throw ProblemFound(ActionProblem.UnknownNote(name))
     }

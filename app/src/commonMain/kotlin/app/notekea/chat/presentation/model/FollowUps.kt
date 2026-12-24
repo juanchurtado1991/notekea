@@ -33,5 +33,5 @@ object FollowUps {
     }
 
     private fun isClipOwn(source: AnswerSource): Boolean =
-        WebSourcesFolder.holds(source.note) && source.headingPath.lastOrNull()?.trim() in WebSourcesFolder.OWN_TITLES
+        source.headingPath.lastOrNull()?.trim() in WebSourcesFolder.OWN_TITLES
 }
