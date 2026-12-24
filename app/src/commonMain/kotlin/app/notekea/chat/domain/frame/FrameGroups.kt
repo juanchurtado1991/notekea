@@ -19,8 +19,9 @@ internal object FrameGroups {
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
-        val names = namedOf(FrameWords.namesOf(task), candidates)
-        val named = names.ifEmpty { namedOf(FrameWords.of(task), candidates) }
+        val names = namedOf(FrameWords.namesOf(task), candidates, ::writes)
+        val isNamed = if (names.isEmpty()) ::writesAlike else ::writes
+        val named = names.ifEmpty { namedOf(FrameWords.of(task), candidates, isNamed) }
 
         val holding = candidates.filter { candidate ->
             named.any { isNamed(candidate, it) }
@@ -29,6 +30,9 @@ internal object FrameGroups {
         val full = holding.filter { candidate ->
             named.all { isNamed(candidate, it) }
         }
+
+        // One note whose name writes a word only alike ("planta" for "plan") is for the model to say.
+        val isDoubted = full.size == 1 && named.any { !writes(full.single(), it) }
 
         // One name writing them all among others writing some is that note, as its name settles a set; so is the one
         // note whose name writes the task's words, alone: "the retreat" is Blue Mountains Retreat, not the Bookings
@@ -40,7 +44,7 @@ internal object FrameGroups {
         val isWhole = isItem || holding.any { one -> said.all { FrameWords.holds(titleOf(one), it) } }
         val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty() && isWhole)
 
-        return listOf(full).filter { isSet && it.isNotEmpty() }
+        return listOf(full).filter { isSet && !isDoubted && it.isNotEmpty() }
     }
 
     /**
@@ -68,7 +72,7 @@ internal object FrameGroups {
             // Higuerón" is not settled for "el lote".
             val ownWords = titleOf(candidate = candidate).filterNot { FrameWords.holds(others, it) }
 
-            ownWords.any { FrameWords.holds(words, it) }
+            ownWords.any { it in words }
         }
 
         // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
@@ -76,7 +80,7 @@ internal object FrameGroups {
         val whole = group.filter { candidate ->
             val own = wholeNameOf(candidate)
 
-            own.isNotEmpty() && own.all { FrameWords.holds(words, it) }
+            own.isNotEmpty() && own.all { it in words }
         }
 
         return named.singleOrNull() ?: whole.singleOrNull()
@@ -160,18 +164,19 @@ internal object FrameGroups {
         return FrameWords.of(text = name) + FrameWords.numbersOf(name)
     }
 
-    // The [words] a name of [candidates] writes.
+    // The [words] a name of [candidates] writes, by [isNamed].
     private fun namedOf(
         words: Set<String>,
-        candidates: List<FrameCandidates.Candidate>
+        candidates: List<FrameCandidates.Candidate>,
+        isNamed: (FrameCandidates.Candidate, String) -> Boolean
     ): List<String> = words.filter { word ->
         word.any { it.isLetter() } && candidates.any { isNamed(it, word) }
     }
 
-    private fun isNamed(
-        candidate: FrameCandidates.Candidate,
-        word: String
-    ): Boolean = FrameWords.holds(nameOf(candidate), word)
+    private fun writes(candidate: FrameCandidates.Candidate, word: String): Boolean = word in nameOf(candidate)
+
+    private fun writesAlike(candidate: FrameCandidates.Candidate, word: String): Boolean =
+        FrameWords.holds(nameOf(candidate), word)
 
     // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of
     // every note in Books.
