@@ -23,7 +23,7 @@ class FindSettingUseCase(private val llmEngine: LlmEngine) {
             ),
             MAX_TOKENS,
             schema()
-        ) ?: return null
+        ) ?: return SettingsPlace.entries.first()
 
         return SettingsPlace.entries.firstOrNull { quoted(it.name) in picked }
     }
