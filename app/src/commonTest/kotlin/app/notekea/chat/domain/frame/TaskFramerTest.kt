@@ -134,6 +134,33 @@ class TaskFramerTest {
             )
         }
 
+    // The name was asked about before the note open, and of "the other budget" too, which it does not say.
+    @Test
+    fun `a name of the memory is asked about only when no note is open and nothing tells the thing apart`() = runTest {
+        val memory = listOf(MemoryLine(MemorySection.PEOPLE, "\"the budget\" is [[Home/Budget]]", null))
+        val near = work.copy(isTalkedAbout = true)
+
+        suspend fun framed(candidates: List<FrameCandidates.Candidate>, which: String) = framer.framed(
+            engine,
+            "add 40 to $which my budget",
+            candidates,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"my budget","which":"$which","thing":"note"}""",
+                FramePrompts.NAMED to """{"name":"1"}"""
+            ),
+            memory = memory
+        )
+
+        assertEquals(
+            listOf(home.path to FrameReason.MEMORY, work.path to FrameReason.TALKED, null to FrameReason.NONE),
+            listOf(
+                framed(listOf(home, work), ""),
+                framed(listOf(home, near), ""),
+                framed(listOf(home, near), "that of")
+            ).map { it?.meant to it?.reason }
+        )
+    }
+
     @Test
     fun `of several notes a name fits, the one the chat is on is meant, and with two of them it stays open`() =
         runTest {

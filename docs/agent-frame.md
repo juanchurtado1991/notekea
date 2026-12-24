@@ -34,7 +34,9 @@ meant only when:
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
    nothing else to tell its thing apart ("the other budget" is not the one open);
-5. the model, asked before the person is, says the task tells it from its rivals by a word for its folder or its name
+5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
+   apart (`FramePrompts.NAMED`);
+6. the model, asked before the person is, says the task tells it from its rivals by a word for its folder or its name
    in any form or language: "la receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña (`FramePrompts.TOLD`). When it
    says none is told, or is not read, the set stays open.
 
