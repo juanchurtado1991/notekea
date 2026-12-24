@@ -123,6 +123,27 @@ class LuceneVectorIndexTest {
         assertEquals(spanish.toSet() to listOf(mention), found.take(3).toSet() to found.drop(3))
     }
 
+    // The second review of the word lists: English makes "gener" of "general" and Spanish of "género", and Spanish
+    // makes "not" of "notes".
+    @Test
+    fun `a word is never found by what another language makes of a different one`() = runTest(testDispatcher) {
+        val index = index()
+        val house = RelativePath("House.md")
+        val novel = RelativePath("Novela.md")
+
+        listOf(
+            house to "The general is in the house and it is not on the hill",
+            novel to "El género de la novela es el de los años y con una trama"
+        ).forEach { (note, text) -> index.put(VAULT, note, listOf(chunk(note, text)), listOf(EAST)) }
+
+        val found = listOf("general", "género", "notes").map { word ->
+            val hits = (index.search(VAULT, word, EAST, 10, null) as Outcome.Success).value
+            hits.filter { it.hasWords }.map { it.note }
+        }
+
+        assertEquals(listOf(listOf(house), listOf(novel), emptyList()), found)
+    }
+
     // The review of the word lists: the notes of an index made before were found by no word until all were put again.
     @Test
     fun `a note put before the languages is found by its words, and gives its vectors to be put again`() = runTest(

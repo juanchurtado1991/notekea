@@ -47,8 +47,9 @@ import java.nio.file.Path
 /**
  * [VectorIndex] on Lucene, one index per vault in [indexRoot], named by a hash of the vault's path. Each chunk is a
  * document: its text indexed for BM25 as its note's language reads it ([NoteLanguages]), all languages in one field so
- * a word weighs the same in each, and its vector for nearest-neighbour search; a search merges both ([RankFusion]).
- * Every change commits and closes the index, so another Notekea only waits ([IndexError.Busy]).
+ * a word weighs the same in each, each word marked with its language, and its vector for nearest-neighbour search; a
+ * search merges both ([RankFusion]). Every change commits and closes the index, so another Notekea only waits
+ * ([IndexError.Busy]).
  */
 class LuceneVectorIndex(
     private val indexRoot: String,
@@ -262,7 +263,8 @@ class LuceneVectorIndex(
     // What each language makes of [word] is one word to the score, as rare as its commonest form: in the few notes of
     // one language it is not worth less than passing by in another.
     private fun wordQuery(word: String, spoken: List<NoteLanguage>): Query? {
-        val forms = spoken.mapNotNull { it.termsOf(word).firstOrNull() }.distinct()
+        val earlier = languages.named(EARLIER_LANGUAGE)?.termsOf(word)?.firstOrNull()
+        val forms = spoken.mapNotNull { it.indexedTermOf(word) } + listOfNotNull(earlier)
         if (forms.isEmpty()) return null
         val query = SynonymQuery.Builder(TEXT)
         forms.forEach { query.addTerm(Term(TEXT, it)) }
@@ -351,7 +353,8 @@ class LuceneVectorIndex(
         private const val TEXT = "text"
         private const val VECTOR = "vector"
 
-        // A chunk put before each had its language was read as Spanish, whatever its language.
+        // A chunk put before each had its language was read as Spanish, whatever its language, and its words have no
+        // mark: they are looked for without one, which no other chunk answers to.
         private const val EARLIER_LANGUAGE = "es"
         private const val HEADING_SEPARATOR = "\u001f"
 
