@@ -69,7 +69,6 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     private fun blocksOf(root: Element, title: String?): List<String> {
         root.select(CHROME).remove()
         contentsOf(root).forEach { it.remove() }
-        trailsOf(root).forEach { it.remove() }
 
         root
             .select(BLOCK_LINKS)
