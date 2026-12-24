@@ -38,8 +38,7 @@ internal object CountryPrompt {
             "\"$COUNTRY\":{\"type\":\"string\",\"pattern\":\"^([A-Z][A-Z]|$ANY)?$\"}}," +
             "\"required\":[\"$PLACE\",\"$COUNTRY\"]}"
 
-    private fun replyOf(place: String, country: String): String =
-        "{\"$PLACE\":\"$place\",\"$COUNTRY\":\"$country\"}"
+    private fun replyOf(place: String, country: String): String = "{\"$PLACE\":\"$place\",\"$COUNTRY\":\"$country\"}"
 
     fun of(text: String): List<ChatMessage> = ExamplesPrompt.of(SYSTEM, EXAMPLES, text)
 }

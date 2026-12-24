@@ -48,7 +48,7 @@ class WebSearchToolTest {
                     emptyList(),
                     TurnTask("look up how to water tomatoes in a greenhouse"),
                     null,
-                    country = { SearchPlace("CO", "en Colombia") }
+                    country = { SearchPlace("en Colombia", "CO") }
                 )
             )
 
@@ -131,13 +131,13 @@ class WebSearchToolTest {
     @Test
     fun `a search for where to buy names the turn's country, and other searches are sent as written`() = runTest {
         val shown = listOf(
-            "buy soil moisture sensor" to SearchPlace("CR", "in San José"),
-            "boiling point of water at 1200 m" to SearchPlace("CR", "in San José"),
-            "comprar bicicleta eléctrica en Colombia" to SearchPlace("CO", "Bogotá"),
-            "Zement kaufen Österreich" to SearchPlace("AT", "Österreich"),
-            "Zement kaufen" to SearchPlace("AT", "in Graz"),
-            "buy a lamp" to SearchPlace(null, "Kurdistan"),
-            "buy a lamp" to SearchPlace(null, "")
+            "buy soil moisture sensor" to SearchPlace("in San José", "CR"),
+            "boiling point of water at 1200 m" to SearchPlace("in San José", "CR"),
+            "comprar bicicleta eléctrica en Colombia" to SearchPlace("Bogotá", "CO"),
+            "Zement kaufen Österreich" to SearchPlace("Österreich", "AT"),
+            "Zement kaufen" to SearchPlace("in Graz", "AT"),
+            "buy a lamp" to SearchPlace("Kurdistan", null),
+            "buy a lamp" to SearchPlace("", null)
         ).map { (query, place) ->
             val call = ToolCall(
                 WebSearchTool.NAME,
