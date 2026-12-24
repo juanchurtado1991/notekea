@@ -1,22 +1,23 @@
 package app.notekea.core.notes.domain.templates
 
+import app.notekea.core.domain.time.CalendarNames
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
 
 /**
  * Fills a template as Obsidian does: `{{date}}`, `{{time}}`, `{{title}}`, and `{{date:FORMAT}}`/`{{time:FORMAT}}` with
- * their own Moment.js format. Other text stays.
+ * their own Moment.js format, with the names of `language`. Other text stays.
  */
 class TemplateFiller {
-    private val momentFormat = MomentFormat()
-
     fun fill(
         template: String,
         moment: LocalMoment,
         title: String,
         dateFormat: String,
-        timeFormat: String = MomentFormat.SHORT_TIME
+        timeFormat: String = MomentFormat.SHORT_TIME,
+        language: CalendarNames = CalendarNames.ENGLISH
     ): String = VARIABLE.replace(template) { match ->
+        val momentFormat = MomentFormat(language)
         val format = match.groups[FORMAT_GROUP]?.value
 
         when (match.groupValues[NAME_GROUP].lowercase()) {
