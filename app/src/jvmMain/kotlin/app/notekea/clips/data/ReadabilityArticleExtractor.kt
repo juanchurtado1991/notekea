@@ -112,8 +112,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     // is the article's own when it is alone or comes after its first words.
     private fun trailsOf(root: Element): List<Element> {
         val parts = root.select(ANY)
-        val start = parts.indexOfFirst { it.ownText().split(' ').size >= PROSE_WORDS }
-        return parts.take(start.coerceAtLeast(0)).filter { it.`is`(TRAILS) && isTrail(it) }
+        return parts.filter { it.`is`(TRAILS) && isTrail(it) }
     }
 
     // Two links or more and nothing else, each to a page above the next's, the last above this one.
