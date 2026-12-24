@@ -2,13 +2,23 @@ package app.notekea.core.notes.data
 
 import org.apache.lucene.analysis.Analyzer
 import org.apache.lucene.analysis.CharArraySet
+import org.apache.lucene.analysis.TokenStream
 
-/** One language as Lucene knows it: its [code], the words any text in it holds ("the", "de") and how it reads them. */
+/**
+ * One language as Lucene knows it: its [code], the words any text in it holds ("the", "de") and how it reads them,
+ * without its endings nor accents: "recetas" and "receta" are one word, "canción" and "cancion".
+ */
 internal class NoteLanguage(
     val code: String,
     val commonWords: CharArraySet,
     analyzerWithout: (CharArraySet) -> Analyzer
 ) {
     // No word is dropped: a question of common words alone still finds the note that says them.
-    val analyzer: Analyzer = analyzerWithout(CharArraySet.EMPTY_SET)
+    private val analyzer = UnaccentedAnalyzer(analyzerWithout(CharArraySet.EMPTY_SET))
+
+    /** The words of [text] for [field], to be read once and at once. */
+    fun streamOf(field: String, text: String): TokenStream = analyzer.tokenStream(field, text)
+
+    /** The words of [text] as this language reads them. */
+    fun termsOf(text: String): List<String> = analyzer.termsOf(text)
 }
