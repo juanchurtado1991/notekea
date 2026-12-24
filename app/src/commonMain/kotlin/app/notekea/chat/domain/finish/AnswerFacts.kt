@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.finish
 
-import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.writing.SourceMarks
@@ -9,6 +8,7 @@ import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.TextFolder
+import app.notekea.core.notes.domain.index.TokenEstimate
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
@@ -76,14 +76,17 @@ internal object AnswerFacts {
             .toList()
     }
 
-    /** Whether [text] writes each word of [name], in any case, an ending aside: "Martas" is Marta's in German. */
+    /**
+     * Whether [text] writes each word of [name] itself, in any case: "Luis" is no proof of "Luisa", nor she of him. In
+     * a script without spaces between words, a name is looked for inside them.
+     */
     fun isNameIn(name: String, text: String): Boolean {
         val written = TextFolder.fold(text)
         val words = TextFolder.words(text).toSet()
 
         return TextFolder
             .words(name)
-            .all { word -> word in written || words.any { FrameWords.isAlike(it, word) } }
+            .all { word -> word in words || (word.any { TokenEstimate.isUnspaced(it) } && word in written) }
     }
 
     /**
