@@ -18,7 +18,8 @@ class FindSettingUseCaseTest {
         model.reply = { "{\n  \"setting\": \"SYNC_TOKEN\"\n}" }
 
         val found = findSetting("Wo trage ich das Zugriffstoken ein?")
-        val offered = model.generated.single().first().text
+        val messages = model.generated.single()
+        val offered = messages.first().text
 
         assertEquals(
             SettingsPlace.SYNC_TOKEN to emptyList<SettingsPlace>(),

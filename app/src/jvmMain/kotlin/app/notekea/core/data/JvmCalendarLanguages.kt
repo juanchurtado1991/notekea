@@ -19,15 +19,17 @@ class JvmCalendarLanguages(
         (listOf(computerLocale) + languagesAlone()).map { waysOf(it) }.distinct()
     }
 
-    private fun waysOf(locale: Locale): List<CalendarNames> = listOf(
-        namesOf(locale, TextStyle.FULL, TextStyle.SHORT),
-        namesOf(locale, TextStyle.FULL_STANDALONE, TextStyle.SHORT_STANDALONE)
-    ).distinct()
-        .filter { locale.language.isNotEmpty() && it.hasNames }
+    private fun waysOf(locale: Locale): List<CalendarNames> {
+        val inDate = namesOf(locale, TextStyle.FULL, TextStyle.SHORT)
+        val alone = namesOf(locale, TextStyle.FULL_STANDALONE, TextStyle.SHORT_STANDALONE)
+
+        return setOf(inDate, alone).filter { locale.language.isNotEmpty() && it.hasNames }
+    }
 
     // Java answers with bare numbers for a language it has no names of that kind for.
     private val CalendarNames.hasNames: Boolean
-        get() = (months + shortMonths + weekdays + shortWeekdays).none { name -> name.all { it.isDigit() } } &&
+        get() =
+            (months + shortMonths + weekdays + shortWeekdays).none { name -> name.all { it.isDigit() } } &&
             months.distinct().size == months.size &&
             weekdays.distinct().size == weekdays.size
 
