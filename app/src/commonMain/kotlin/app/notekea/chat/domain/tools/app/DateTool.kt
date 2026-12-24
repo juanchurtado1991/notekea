@@ -36,7 +36,7 @@ class DateTool : ChatTool {
 
         if (span == null) return ToolResult("date \"$code\": ${DayCode.unread(code)} $now")
 
-        YearlessDay.aheadOf(code, today)?.day?.let { context.work.date(it) }
+        YearlessDay.aheadOf(code, today)?.let { context.work.date(it.first) }
 
         return ToolResult("date \"$code\": ${span.written()}.${closerOf(code, today)} $now")
     }

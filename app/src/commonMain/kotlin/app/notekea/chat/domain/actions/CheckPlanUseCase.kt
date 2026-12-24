@@ -92,8 +92,7 @@ class CheckPlanUseCase {
                 step[ActionField.THEME],
                 step[ActionField.REQUEST],
                 step[ActionField.URL],
-                found.pages,
-                isTranslated = step[ActionField.TRANSLATED].toBoolean()
+                found.pages
             )
         )
     }

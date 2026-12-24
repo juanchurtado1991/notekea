@@ -8,7 +8,6 @@ import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_remembered
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
 
 /** [ReplyLines] from the app's string resources. */
 class ResourceReplyLines : ReplyLines {
@@ -22,7 +21,7 @@ class ResourceReplyLines : ReplyLines {
         lineIn(Res.string.chat_person_withheld, emptyList(), language)
 
     private suspend fun lineIn(line: StringResource, arguments: List<String>, language: ReplyLanguage?): String {
-        val written = arguments.toTypedArray()
-        return language?.let { stringIn(it.tag, line, *written) } ?: getString(line, *written)
+        val told = language ?: ReplyLanguage.ENGLISH
+        return stringIn(told.tag, line, *arguments.toTypedArray())
     }
 }

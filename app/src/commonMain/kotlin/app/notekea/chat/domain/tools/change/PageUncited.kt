@@ -10,7 +10,7 @@ import app.notekea.chat.domain.tools.work.Told
 internal object PageUncited {
     /** What [tool] says, once, instead of adding [step]; null for any other step. */
     fun heldOf(step: PlannedStep, context: ToolContext, tool: String): String? {
-        val pages = context.web.citable
+        val pages = context.web.numbered
         val text = step[ActionField.TEXT].orEmpty()
 
         val isUncited =

@@ -57,8 +57,7 @@ internal object ListedLine {
         }
     }
 
-    // As it is read: the address of a link in it is not part of its length.
-    private fun isShort(line: String): Boolean = MarkdownPatterns.withLinksShown(line).length <= MOST
+    private fun isShort(line: String): Boolean = line.length <= MOST
 
     // The last lines of [body] that say something: the end of its list, when they are items.
     private fun endOf(body: String): List<String> = body
@@ -113,7 +112,7 @@ internal object ListedLine {
         if (isSentence && !isItem) return text
 
         val marks = if (isItem) "" else marksAfter(last.last())
-        return marks + if (link == null) line else LineEnding.linked(line, " ($link)")
+        return marks + if (link == null) line else "$line ($link)"
     }
 
     // The marks of the item after [item]: the next number, and an open box only in a list of links ("- [x] [[Dune]]"):

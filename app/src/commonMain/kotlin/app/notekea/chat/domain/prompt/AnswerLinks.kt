@@ -50,10 +50,9 @@ internal object AnswerLinks {
             .trim()
     }
 
-    // Without the stop of the sentence an address ends, or the slash at its own end.
     private fun addressesIn(text: String): Set<String> = ADDRESS
         .findAll(input = text)
-        .map { it.value.trimEnd('.', ',', ';', ':', '/') }
+        .map { WebHost.of(it.value) }
         .toSet()
 
     private const val BEFORE = 1

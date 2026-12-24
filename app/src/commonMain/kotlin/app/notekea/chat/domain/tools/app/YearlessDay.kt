@@ -11,8 +11,7 @@ internal object YearlessDay {
     private const val HALF_YEAR = 183
     private const val YEAR_MONTHS = CalendarDate.MONTHS.toLong()
 
-    // The most years from one 29 February to the next, over a century that is no leap year.
-    private const val LEAP_GAP = 8
+    private const val LEAP_GAP = 1
 
     /** What [code] names in this year, or the one to come when this year has no such day (29 February). */
     fun of(code: String, today: CalendarDate): DaySpan? = DayCode.of(code, today) ?: aheadOf(code, today)

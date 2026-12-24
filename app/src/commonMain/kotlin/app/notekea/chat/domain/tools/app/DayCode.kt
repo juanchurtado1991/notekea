@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tools.app
 
 import app.notekea.core.domain.time.CalendarDate
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.Month
 
 /**
  * A day, a month or a period as the model writes it, the same in every language ([HOW]): the model translates the
@@ -33,6 +34,7 @@ internal object DayCode {
     private const val DAYS_IN_WEEK = CalendarDate.DAYS_IN_WEEK.toLong()
 
     private val WEEKDAY_CODES = DayOfWeek.entries.map { codeOf(it.name) }
+    private val MONTH_CODES = Month.entries.map { codeOf(it.name) }
 
     private const val WHOLE = "[0-9]{4}-[0-9]{2}-[0-9]{2}"
     private const val MONTH_DAY = "[0-9]{2}-[0-9]{2}"
@@ -49,7 +51,7 @@ internal object DayCode {
 
     // Only what llama.cpp turns into a grammar: classes, groups and counts, no \\d nor (?:.
     private val PATTERN = "(($TODAY|$WHOLE|$MONTH_DAY|$WEEKDAY)($MOVED)?|$MOVED|$PERIOD|$YEAR_MONTH|" +
-        "$MONTH_ALONE)"
+        "$MONTH_ALONE|${MONTH_CODES.joinToString(OR)})"
 
     /** The JSON schema of a code. */
     val SCHEMA = "{\"type\":\"string\",\"pattern\":\"^$PATTERN$\"}"
@@ -62,16 +64,20 @@ internal object DayCode {
     private val WEEKDAY_CODE = Regex(WEEKDAY)
     private val PERIOD_CODE = Regex(PERIOD)
     private val MONTH_CODE = Regex("($YEAR_MONTH|$MONTH_ALONE)")
-    private val YEARLESS = Regex("$MONTH_DAY($MOVED)?|$MONTH_ALONE")
+    private val YEARLESS = Regex("$MONTH_DAY($MOVED)?|$MONTH_ALONE|${MONTH_CODES.joinToString(OR)}")
 
     fun isCode(text: String): Boolean = CODE.matches(text)
 
     /** The month [code] names by itself, with its year or without, January as 1; null when it names no month. */
-    fun monthIn(code: String): Int? = code
-        .takeIf { MONTH_CODE.matches(it) }
-        ?.substringAfterLast('-')
-        ?.toInt()
-        ?.takeIf { it in 1..CalendarDate.MONTHS }
+    fun monthIn(code: String): Int? = if (code in MONTH_CODES) {
+        MONTH_CODES.indexOf(code) + 1
+    } else {
+        code
+            .takeIf { MONTH_CODE.matches(it) }
+            ?.substringAfterLast('-')
+            ?.toInt()
+            ?.takeIf { it in 1..CalendarDate.MONTHS }
+    }
 
     /** Whether [code] names a day or a month and not its year, which [YearlessDay] settles. */
     fun isYearless(code: String): Boolean = YEARLESS.matches(code)
@@ -93,7 +99,8 @@ internal object DayCode {
 
     private fun monthOf(code: String, today: CalendarDate?): DaySpan? {
         val month = monthIn(code) ?: return null
-        val year = if (code.startsWith(NO_YEAR)) today?.year else code.substringBefore('-').toInt()
+        val isNamed = code.startsWith(NO_YEAR) || code in MONTH_CODES
+        val year = if (isNamed) today?.year else code.substringBefore('-').toInt()
 
         return year?.let { DaySpan.ofMonth(it, month) }
     }

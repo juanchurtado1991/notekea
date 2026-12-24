@@ -42,7 +42,7 @@ class AnswerHelpUseCase(
                 llmEngine,
                 HelpPrompt
                     .messages(question = question, topics = found, history = history)
-                    .inLanguage(language ?: THE_QUESTIONS),
+                    .inLanguage(language),
                 GenerationOptions(MAX_TOKENS, 0f)
             )
         )
@@ -50,8 +50,5 @@ class AnswerHelpUseCase(
 
     private companion object {
         const val MAX_TOKENS = 350
-
-        // The guide is in English: left unsaid, a reply to a question in another language may be too.
-        const val THE_QUESTIONS = "the language of the question"
     }
 }

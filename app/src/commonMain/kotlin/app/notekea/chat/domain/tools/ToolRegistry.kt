@@ -81,7 +81,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
                 it.isValue -> VALUE
                 it.isReason -> REASON
                 it.isDay -> if (it.isRequired) DayCode.SCHEMA else DayCode.OPTIONAL_SCHEMA
-                it.isFlag -> FLAG
                 else -> TEXT
             }
 
@@ -105,7 +104,6 @@ class ToolRegistry(val tools: List<ChatTool>) {
         const val NAMED = "tool"
         private const val TEXT = "{\"type\":\"string\"}"
         private const val REASON = "{\"type\":\"string\",\"maxLength\":240}"
-        private const val FLAG = "{\"type\":\"boolean\"}"
         private const val VALUE = "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}"
         private const val LIST = "{\"type\":\"array\",\"maxItems\":12,\"items\":{\"type\":\"string\"}}"
     }

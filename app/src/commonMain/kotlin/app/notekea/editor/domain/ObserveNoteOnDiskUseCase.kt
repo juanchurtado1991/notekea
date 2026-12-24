@@ -15,7 +15,6 @@ import kotlin.time.Duration.Companion.seconds
 class ObserveNoteOnDiskUseCase(private val noteScanner: NoteScanner) {
     operator fun invoke(vaultPath: String, path: RelativePath): Flow<Unit> = flow {
         var known = noteScanner.stat(vaultPath, path)
-        emit(Unit)
 
         while (true) {
             delay(POLL_INTERVAL)
