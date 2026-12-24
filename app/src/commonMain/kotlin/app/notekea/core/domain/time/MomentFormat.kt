@@ -164,7 +164,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
 
     private fun writeWeekOrTime(token: String, moment: LocalMoment): String {
         val (weekYear, week) = moment.date.isoWeek
-        val weekday = names.weekdays[moment.date.dayOfWeek - 1]
+        val weekday = CalendarNames.ENGLISH.weekdays[moment.date.dayOfWeek - 1]
         val twelveHour = (moment.hour + HOURS_IN_HALF_DAY - 1) % HOURS_IN_HALF_DAY + 1
 
         return when (token) {
