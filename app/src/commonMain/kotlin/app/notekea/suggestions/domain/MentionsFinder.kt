@@ -109,7 +109,7 @@ class MentionsFinder(
         val found = mutableMapOf<RelativePath, String>()
 
         for (start in words.indices) {
-            for (length in lengths[words[start]].orEmpty()) {
+            for (length in lengths[words[start]].orEmpty().filter { it <= 5 }) {
                 if (start + length > words.size) continue
 
                 val phrase = words
