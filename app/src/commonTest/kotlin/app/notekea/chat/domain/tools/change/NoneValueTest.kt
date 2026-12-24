@@ -1,13 +1,16 @@
 package app.notekea.chat.domain.tools.change
 
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
+import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -72,6 +75,22 @@ class NoneValueTest {
                 said("2", contextOf("set a priority on Home")),
                 said("true", contextOf("set a priority on Home"))
             ).map { it.startsWith("set_property: added") }
+        )
+    }
+
+    @Test
+    fun `a value of a note the turn read with its tool is taken, and not before it is read`() = runTest {
+        val plan = RelativePath("Plan.md")
+        val store = FakeNoteContentStore().apply { texts[plan] = "Home goes first, priority: highest." }
+        val task = TurnTask("set the priority of Home as its plan says")
+        val context = ToolContext(VAULT, listOf(entry("Home.md"), entry(plan.value)), task, null)
+
+        val unread = said("highest", context)
+        replyOf(ReadTool(NoteTextCache(store)), context, ReadTool.NOTE to "Plan")
+
+        assertEquals(
+            listOf(false, true),
+            listOf(unread, said("highest", context)).map { it.startsWith("set_property: added") }
         )
     }
 
