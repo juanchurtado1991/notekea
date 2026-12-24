@@ -42,7 +42,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
 
         return settings.copy(
             languages = readers.map { it.language }.distinct(),
-            writers = groups.first().map { it.language },
+            writers = groups.first().take(1).map { it.language },
             days = daysOf(paths, readers, platform.flatten())
         )
     }
