@@ -1,7 +1,5 @@
 package app.notekea.core.domain.time
 
-import app.notekea.core.platform.composed
-
 /**
  * Dates written and read with Moment.js format strings, as Obsidian names daily notes and fills templates, with the
  * names of [names]: English unless told otherwise. Bracketed text and non-token characters are written as they are.
@@ -249,7 +247,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
     private fun numberOf(name: String, written: List<String>): Int = written.indexOfFirst { keyOf(it) == name } + 1
 
     // As the disk is asked for a name: "Décembre", its accent joined or apart, is "décembre".
-    private fun keyOf(text: String): String = text.composed().lowercase()
+    private fun keyOf(text: String): String = text
 
     /** [captured] are the tokens whose text the groups of [regex] hold, in their order. */
     private class Reader(
