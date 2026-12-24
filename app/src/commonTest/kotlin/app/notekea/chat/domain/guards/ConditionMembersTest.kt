@@ -1,10 +1,13 @@
 package app.notekea.chat.domain.guards
 
+import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.lookup.ReadTool
@@ -336,6 +339,23 @@ class ConditionMembersTest {
             }.joinToString { it.text }
 
         assertEquals(true, "Meetings/Budget:\n$OCTOBER" in answered)
+    }
+
+    // A value written in a note the code had read for the model was refused as one nothing read writes.
+    @Test
+    fun `a note the code reads for the answer is held with its text`() = runTest {
+        store.texts.putAll(clients.zip(listOf(PAID, PAID, OWES)).toMap())
+        engine.reply = { """{"meets":"yes"}""" }
+
+        val members = ConditionMembers(engine, GhostModelJson(), VaultGuide(cache))
+        val notes = clients.map { entry(it.value) }
+        val state = RulesOfApp.stateOf("which clients owe?", listOf(AnswerTool()), notes, every)
+        val answer = ToolCall(AnswerTool.NAME, mapOf(AnswerTool.TEXT to "Ana and Ben."))
+
+        clients.take(2).forEach { state.turn.reads.add(it) }
+        repeat(2) { members.heldOf(answer, state) }
+
+        assertEquals(listOf("", "", OWES), state.turn.reads.texts)
     }
 
     private companion object {
