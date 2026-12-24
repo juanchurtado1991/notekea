@@ -80,6 +80,7 @@ internal class UpdatedSection(
 
         val isSafe = when (change) {
             ArticleChange.NONE -> return UpdateStep.Done(unchanged = 1)
+            ArticleChange.REREAD -> return reread(note.path, latest, article)
             ArticleChange.EDITED -> return UpdateStep.Done(edited = listOf(note.path))
             ArticleChange.GONE -> false
             ArticleChange.UNKNOWN -> notes.keepCopy(vaultPath, note.path, latest)
@@ -90,6 +91,12 @@ internal class UpdatedSection(
         if (!isWritten) return failed
         val copied = listOf(note.path).takeIf { change == ArticleChange.UNKNOWN }
         return UpdateStep.Done(listOf(note.path), copied = copied.orEmpty())
+    }
+
+    // The page did not change: the note keeps its article, and only says how the page reads now.
+    private suspend fun reread(path: RelativePath, latest: String, article: String): UpdateStep.Done {
+        val isWritten = rewrite(path, latest, WebSourceNote.reread(latest, article))
+        return if (isWritten) UpdateStep.Done(unchanged = 1) else UpdateStep.Done(failed = 1)
     }
 
     // Written and told as one, even when the update is stopped meanwhile: an editor that has the note open with unsaved
