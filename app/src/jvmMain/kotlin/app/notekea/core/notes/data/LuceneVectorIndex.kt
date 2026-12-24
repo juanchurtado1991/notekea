@@ -13,7 +13,6 @@ import co.touchlab.kermit.Logger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import org.apache.lucene.analysis.tokenattributes.CharTermAttribute
 import org.apache.lucene.document.Document
 import org.apache.lucene.document.Field
 import org.apache.lucene.document.KnnFloatVectorField
@@ -21,6 +20,7 @@ import org.apache.lucene.document.StoredField
 import org.apache.lucene.document.StringField
 import org.apache.lucene.document.TextField
 import org.apache.lucene.index.DirectoryReader
+import org.apache.lucene.index.FieldInfos
 import org.apache.lucene.index.IndexFileNames
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
@@ -28,6 +28,7 @@ import org.apache.lucene.index.Term
 import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.search.BooleanClause
 import org.apache.lucene.search.BooleanQuery
+import org.apache.lucene.search.DisjunctionMaxQuery
 import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.search.KnnFloatVectorQuery
 import org.apache.lucene.search.Query
@@ -43,8 +44,9 @@ import java.nio.file.Path
 
 /**
  * [VectorIndex] on Lucene, one index per vault in [indexRoot], named by a hash of the vault's path. Each chunk is a
- * document: its text indexed for BM25 by [NoteAnalyzer], and its vector for nearest-neighbour search; a search merges
- * both ([RankFusion]). Every change commits and closes the index, so another Notekea only waits ([IndexError.Busy]).
+ * document: its text indexed for BM25 in its note's language ([NoteAnalyzer]), and its vector for nearest-neighbour
+ * search; a search merges both ([RankFusion]). Every change commits and closes the index, so another Notekea only waits
+ * ([IndexError.Busy]).
  */
 class LuceneVectorIndex(
     private val indexRoot: String,
@@ -61,9 +63,11 @@ class LuceneVectorIndex(
         vectors: List<FloatArray>
     ): Outcome<Unit, IndexError> = write(vaultPath) { writer ->
         writer.deleteDocuments(Term(NOTE, note.value))
+        // Told from the whole note: a chunk may be a list of names.
+        val words = analyzer.fieldOf(chunks.joinToString("\n") { textOf(it) })
 
         chunks.zip(other = vectors).forEach { (chunk, vector) ->
-            writer.addDocument(documentOf(chunk, vector))
+            writer.addDocument(documentOf(chunk, words, vector))
         }
     }
 
@@ -153,17 +157,22 @@ class LuceneVectorIndex(
                 limit
             ).scoreDocs
 
-        val byWords = keywordQuery(text, BooleanClause.Occur.SHOULD, notes)
+        val fields = FieldInfos
+            .getMergedFieldInfos(searcher.indexReader)
+            .map { it.name }
+            .filter { analyzer.isWords(it) }
+
+        val byWords = keywordQuery(text, fields, BooleanClause.Occur.SHOULD, notes)
             ?.let {
                 searcher.search(it, limit).scoreDocs
             }.orEmpty()
 
-        val withEveryWord = keywordQuery(text, BooleanClause.Occur.MUST, notes)
+        val withEveryWord = keywordQuery(text, fields, BooleanClause.Occur.MUST, notes)
             ?.let { searcher.search(it, limit).scoreDocs }
             .orEmpty()
             .mapTo(HashSet()) { it.doc }
 
-        val fields = searcher.storedFields()
+        val stored = searcher.storedFields()
 
         val closeness = byMeaning.associate {
             it.doc to it.score
@@ -174,7 +183,7 @@ class LuceneVectorIndex(
             .take(n = limit)
             .map { (document, score) ->
                 hitOf(
-                    document = fields.document(document),
+                    document = stored.document(document),
                     score = score
                 ).copy(
                     hasWords = document in withEveryWord,
@@ -183,44 +192,52 @@ class LuceneVectorIndex(
             }
     }
 
-    /** Any of the first [MAX_QUERY_TERMS] words of the question, as the index reads them; null when it has none. */
-    private fun keywordQuery(text: String, occur: BooleanClause.Occur, notes: Query?): Query? {
-        val terms = mutableListOf<String>()
+    /**
+     * The first [MAX_QUERY_TERMS] words of the question, each as every one of [fields] reads it, whatever language the
+     * question is in; null when it has none.
+     */
+    private fun keywordQuery(
+        text: String,
+        fields: List<String>,
+        occur: BooleanClause.Occur,
+        notes: Query?
+    ): Query? {
+        if (fields.isEmpty()) return null
 
-        analyzer.tokenStream(TEXT, text).use { stream ->
-            val term = stream.addAttribute(CharTermAttribute::class.java)
-            stream.reset()
-            while (stream.incrementToken()) terms += term.toString()
-            stream.end()
-        }
-
-        if (terms.isEmpty()) return null
-        val query = BooleanQuery.Builder()
-
-        terms
+        val words = analyzer
+            .wordsOf(text)
+            .asSequence()
             .distinct()
-            .take(n = MAX_QUERY_TERMS)
-            .forEach { query.add(TermQuery(Term(TEXT, it)), occur) }
+            .mapNotNull { word -> wordQuery(word, fields) }
+            .distinct()
+            .take(n = minOf(MAX_QUERY_TERMS, MAX_CLAUSES / fields.size))
+            .toList()
+
+        if (words.isEmpty()) return null
+        val query = BooleanQuery.Builder()
+        words.forEach { query.add(it, occur) }
 
         notes?.let { query.add(it, BooleanClause.Occur.FILTER) }
 
         return query.build()
     }
 
-    private fun documentOf(chunk: NoteChunk, vector: FloatArray): Document = Document().apply {
+    // A note is in one field: the best of them is the word in its language, never the sum of several.
+    private fun wordQuery(word: String, fields: List<String>): Query? = fields
+        .mapNotNull { field -> analyzer.termOf(field, word)?.let { TermQuery(Term(field, it)) } }
+        .takeIf { it.isNotEmpty() }
+        ?.let { DisjunctionMaxQuery(it, BEST_ALONE) }
+
+    private fun textOf(chunk: NoteChunk): String = (chunk.headingPath + chunk.text).joinToString("\n")
+
+    private fun documentOf(chunk: NoteChunk, words: String, vector: FloatArray): Document = Document().apply {
         add(StringField(NOTE, chunk.note.value, Field.Store.YES))
         add(StoredField(CHUNK, chunk.index))
         add(StoredField(HEADINGS, chunk.headingPath.joinToString(HEADING_SEPARATOR)))
         add(StoredField(START, chunk.range.first))
         add(StoredField(END, chunk.range.last))
 
-        add(
-            TextField(
-                TEXT,
-                (chunk.headingPath + chunk.text).joinToString("\n"),
-                Field.Store.NO
-            )
-        )
+        add(TextField(words, textOf(chunk), Field.Store.NO))
 
         add(KnnFloatVectorField(VECTOR, vector, VectorSimilarityFunction.DOT_PRODUCT))
     }
@@ -288,15 +305,17 @@ class LuceneVectorIndex(
         private const val HEADINGS = "headings"
         private const val START = "start"
         private const val END = "end"
-        private const val TEXT = "text"
         private const val VECTOR = "vector"
         private const val HEADING_SEPARATOR = "\u001f"
 
         // The best chunks of each ranking merged: enough for the related notes and the chat to pick from.
         private const val FOLDER_BYTES = 8
 
-        // Lucene refuses a query of over 1,024 clauses, and a pasted page is no sharper a question for its last words.
+        // Lucene refuses a query of over 1,024 clauses: one per word and language, and one for the notes to keep to.
+        // A pasted page is no sharper a question for its last words.
         private const val MAX_QUERY_TERMS = 256
+        private const val MAX_CLAUSES = 1_000
+        private const val BEST_ALONE = 0f
         private const val LOG_TAG = "LuceneVectorIndex"
         private const val UNAVAILABLE_MESSAGE = "The search index is unavailable"
     }
