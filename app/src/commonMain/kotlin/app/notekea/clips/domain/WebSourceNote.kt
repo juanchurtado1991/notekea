@@ -61,7 +61,7 @@ object WebSourceNote {
             originalIn(text) == null -> ArticleChange.NONE
             isAsRead -> if (mark.isCurrent) ArticleChange.NONE else ArticleChange.REREAD
             looksGone(text, article) -> ArticleChange.GONE
-            !mark.isCurrent && (isEdited || !isRewritten(kept, plain(article))) -> ArticleChange.REREAD
+            !mark.isCurrent && !isRewritten(kept, plain(article)) -> ArticleChange.REREAD
             mark.kept == null -> if (plain(article) in kept) ArticleChange.NONE else ArticleChange.UNKNOWN
             isEdited -> ArticleChange.EDITED
             else -> ArticleChange.NEW
