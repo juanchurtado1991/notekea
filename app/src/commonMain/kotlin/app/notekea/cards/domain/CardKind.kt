@@ -46,6 +46,10 @@ enum class CardKind(
         false,
         "what one only looks up when needed: a phone number, an address"
     ),
+    YES_OR_NO(
+        false,
+        "only whether something is so or not: the whole answer is a yes or a no, in any language"
+    ),
     RESTATED(false, "the answer only says again what the question says");
 
     /** The word the model writes for it. */

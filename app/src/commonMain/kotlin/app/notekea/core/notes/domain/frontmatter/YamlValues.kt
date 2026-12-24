@@ -20,7 +20,8 @@ internal object YamlValues {
     private const val QUOTES = "'\""
     private const val SPECIAL_STARTS = "-?:,[]{}#&*!|>'\"%@`"
     private val SPECIAL_PARTS = listOf(": ", " #")
-    private val TYPED_WORDS = setOf("true", "false", "null", "~", "yes", "no", "on", "off")
+    private val BOOLEANS = setOf("true", "false", "yes", "no", "on", "off")
+    private val TYPED_WORDS = BOOLEANS + setOf("null", "~")
     val BLOCK_SCALARS = setOf("|", ">", "|-", ">-", "|+", ">+")
     val LIST_KEYS = setOf("tags", "aliases", "cssclasses", "tag", "alias")
     val NUMBER = Regex("-?\\d+(\\.\\d+)?")
@@ -29,6 +30,9 @@ internal object YamlValues {
     private val DATE_LIKE = Regex(
         "${CalendarDate.ISO_PATTERN}([Tt ]\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?\\s*(Z|[+-]\\d{2}(:?\\d{2})?)?)?"
     )
+
+    /** Whether YAML reads [text] as a yes or a no: its own words, the same whatever language the note is in. */
+    fun isBoolean(text: String): Boolean = text.lowercase() in BOOLEANS
 
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
 
