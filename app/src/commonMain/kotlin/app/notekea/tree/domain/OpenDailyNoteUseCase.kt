@@ -106,6 +106,6 @@ class OpenDailyNoteUseCase(
             .writersOf(moment.date, settings)
             .map { filledIn(it) }
             .distinctBy { it.lowercase() }
-            .singleOrNull() ?: filledIn(CalendarNames.ENGLISH)
+            .firstOrNull() ?: filledIn(CalendarNames.ENGLISH)
     }
 }
