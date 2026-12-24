@@ -17,8 +17,7 @@ internal class NoteLanguage(
     private val analyzer = UnaccentedAnalyzer(analyzerWithout(CharArraySet.EMPTY_SET))
 
     /** The words of [text] for [field], each marked as this language's, to be read once and at once. */
-    fun streamOf(field: String, text: String): TokenStream =
-        LanguageTermFilter(analyzer.tokenStream(field, text), code)
+    fun streamOf(field: String, text: String): TokenStream = LanguageTermFilter(analyzer.tokenStream(field, text), code)
 
     /** [word] as [streamOf] gives it to the index; null when it is none. */
     fun indexedTermOf(word: String): String? = termsOf(word).firstOrNull()?.let { LanguageTermFilter.termOf(code, it) }
