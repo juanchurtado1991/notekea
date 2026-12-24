@@ -33,7 +33,6 @@ import org.apache.lucene.search.BooleanQuery
 import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.search.KnnFloatVectorQuery
 import org.apache.lucene.search.Query
-import org.apache.lucene.search.SynonymQuery
 import org.apache.lucene.search.TermInSetQuery
 import org.apache.lucene.search.TermQuery
 import org.apache.lucene.store.Directory
@@ -264,10 +263,12 @@ class LuceneVectorIndex(
     // one language it is not worth less than passing by in another.
     private fun wordQuery(word: String, spoken: List<NoteLanguage>): Query? {
         val earlier = languages.named(EARLIER_LANGUAGE)?.termsOf(word)?.firstOrNull()
-        val forms = spoken.mapNotNull { it.indexedTermOf(word) } + listOfNotNull(earlier)
+        val forms = spoken.flatMap { language ->
+            listOfNotNull(language.indexedTermOf(word)).map { Term(TEXT + language.code, it) }
+        } + listOfNotNull(earlier).map { Term(TEXT, it) }
         if (forms.isEmpty()) return null
-        val query = SynonymQuery.Builder(TEXT)
-        forms.forEach { query.addTerm(Term(TEXT, it)) }
+        val query = BooleanQuery.Builder()
+        forms.forEach { query.add(TermQuery(it), BooleanClause.Occur.SHOULD) }
         return query.build()
     }
 
@@ -281,7 +282,7 @@ class LuceneVectorIndex(
         add(StoredField(END, chunk.range.last))
 
         add(StringField(LANGUAGE, language.code, Field.Store.NO))
-        add(TextField(TEXT, language.streamOf(TEXT, textOf(chunk))))
+        add(TextField(TEXT + language.code, language.streamOf(TEXT, textOf(chunk))))
 
         add(KnnFloatVectorField(VECTOR, vector, VectorSimilarityFunction.DOT_PRODUCT))
     }
