@@ -13,7 +13,7 @@ import app.notekea.core.settings.domain.SettingsPlace
 class FindSettingUseCase(private val llmEngine: LlmEngine) {
     suspend operator fun invoke(question: String): SettingsPlace? {
         if (question.isBlank()) return null
-        val listed = SettingsPlace.entries.joinToString("\n") { "${it.name}: ${it.about}" }
+        val listed = SettingsPlace.entries.joinToString("\n") { it.name }
 
         val picked = ModelQuestion.jsonOf(
             llmEngine,
