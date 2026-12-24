@@ -47,6 +47,28 @@ class FakeCalendarLanguages(
             null
         )
 
+        /** Its November is English's. */
+        val GERMAN = CalendarNames(
+            listOf(
+                "Januar",
+                "Februar",
+                "März",
+                "April",
+                "Mai",
+                "Juni",
+                "Juli",
+                "August",
+                "September",
+                "Oktober",
+                "November",
+                "Dezember"
+            ),
+            listOf("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."),
+            listOf("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"),
+            listOf("Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa.", "So."),
+            null
+        )
+
         /** October is "octubre" in both, and November is not. */
         val SPANISH = CalendarNames(
             listOf(
