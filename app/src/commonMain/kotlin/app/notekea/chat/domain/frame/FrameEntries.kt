@@ -7,7 +7,8 @@ import kotlin.math.abs
  * The entries of a note a change to one of them could be about, all by the code: those that write every word the task
  * says its thing by, themselves, by the heading they are under or by their note's name. One is it; several are for
  * the person to choose. With none, the change is still to one of them, and which is not for the code nor the model to
- * assume: those that write some of the words are open, else every one. A word no entry writes tells none apart.
+ * assume: those that write some of the words are open, else every one. A word no entry writes tells none apart, and
+ * one written only alike ("Luisa" for "Luis") settles none.
  */
 internal object FrameEntries {
     /** Those of [note] the words [said] for the thing fit, asked on [today]. */
@@ -30,8 +31,14 @@ internal object FrameEntries {
             }.keys
             .toList()
 
+        // The one that fits, by a word not every entry writes and it writes only alike.
+        val isDoubted = fits.size == 1 && told.any { word ->
+            word !in written.getValue(fits.single()) && written.values.any { !FrameWords.holds(it, word) }
+        }
+
+        val sure = if (isDoubted) emptyList() else fits
         val near = written.filterValues { own -> told.any { FrameWords.holds(own, it) } }.keys.toList()
-        val open = fits.ifEmpty { choiceOf(near) }.ifEmpty { choiceOf(note.entries) }
+        val open = sure.ifEmpty { choiceOf(near) }.ifEmpty { choiceOf(note.entries) }
 
         // "The december session", "yesterday's visit": told by a day, which the entries write as a date.
         val days = AskedDays(said, today)
