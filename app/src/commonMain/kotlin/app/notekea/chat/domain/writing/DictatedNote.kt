@@ -18,7 +18,7 @@ internal object DictatedNote {
         val given = request.given
 
         return when {
-            given != null && isRepeated(given, text, step, request) -> given
+            given != null && step.notes.isEmpty() && isRepeated(given, text, step, request) -> given
             isUnsourced && given != null && MemoryLines.says(given, text) -> given
             isUnsourced && MemoryLines.says(request.text, text) -> text
             else -> null

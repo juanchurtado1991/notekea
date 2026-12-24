@@ -416,7 +416,7 @@ class ComposeNotesUseCase(
     ): Pair<String, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
-        (request.given ?: throw problem) to true
+        (request.given?.takeIf { problem.problem is ActionProblem.NothingToRead } ?: throw problem) to true
     }
 
     /**
