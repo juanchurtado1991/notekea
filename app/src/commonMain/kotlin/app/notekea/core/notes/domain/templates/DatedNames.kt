@@ -50,7 +50,7 @@ internal class DatedNames(val language: CalendarNames, private val format: Strin
         val days = ordinals.groupBy({ it.removePrefix(numberOf(it)) }, { numberOf(it) })
         val most = days.values.maxOf { it.size }
         val mark = days.filterValues { it.size == most }.keys.singleOrNull()
-        return mark?.takeIf { most > 1 }.orEmpty()
+        return mark.orEmpty()
     }
 
     private fun numberOf(ordinal: String): String = ordinal.takeWhile { it.isDigit() }
