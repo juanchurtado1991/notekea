@@ -157,6 +157,25 @@ class HtmlMarkdownTest {
         )
     }
 
+    // With no class name to tell a menu by, one of long links in <main> passed for the article.
+    @Test
+    fun `a menu of long links is not taken for the article beside it`() {
+        val menu = (1..60).joinToString("") { number ->
+            "<li><a href=\"/recetas/$number\">Cómo se hacen las galletas número $number</a></li>"
+        }
+
+        val prose = (1..8).joinToString("") { "<p>${filler.repeat(6)}</p>" }
+
+        val page = "<html><head><title>Galletas de avena</title></head><body><main><ul>$menu</ul></main>" +
+            "<div><h1>Galletas de avena</h1>$prose</div></body></html>"
+
+        val article = ReadabilityArticleExtractor().extract(
+            page = FetchedPage("https://x.com/recetas/galletas", page)
+        ) as Outcome.Success
+
+        assertEquals(listOf(filler.repeat(6).trim()), article.value.paragraphs)
+    }
+
     // Any short raised text was taken for a footnote: "10<sup>6</sup>" was clipped as "10".
     @Test
     fun `an exponent stays raised, and a footnote's number is left out`() {

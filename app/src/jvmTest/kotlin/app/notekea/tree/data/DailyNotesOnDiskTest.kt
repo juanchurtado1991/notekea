@@ -2,9 +2,11 @@ package app.notekea.tree.data
 
 import app.notekea.core.data.JvmCalendarLanguages
 import app.notekea.core.data.JvmLocalCalendar
+import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.CalendarLanguages
 import app.notekea.core.notes.data.LanguageAwareSettingsReader
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.NoteLocks
@@ -13,14 +15,19 @@ import app.notekea.core.notes.data.OkioNoteContentStore
 import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.data.VaultOnDiskTestBase
+import app.notekea.core.notes.di.jvmCoreNotesModule
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteLanguages
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.tree.domain.FollowedLink
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.io.path.createDirectories
@@ -156,6 +163,25 @@ class DailyNotesOnDiskTest : VaultOnDiskTestBase() {
                 FollowedLink(RelativePath("mercredi 23 décembre 2026.md"), true)
             ).map { Outcome.Success(it) } to "Mes notes",
             opened to vault.resolve("lundi 26 octobre 2026.md").readText()
+        )
+    }
+
+    @Test
+    fun `the app's own settings reader reads the days in the vault's language`() = runTest(testDispatcher) {
+        vault.resolve(".obsidian").createDirectories()
+        vault.resolve(".obsidian/daily-notes.json").writeText("""{"folder":"","format":"dddd D MMMM YYYY"}""")
+        vault.resolve("lundi 26 octobre 2026.md").writeText("Mes notes")
+
+        val platform = module {
+            single<AppDispatchers> { dispatchers }
+            single<CalendarLanguages> { JvmCalendarLanguages(Locale.US) }
+        }
+
+        val reader = koinApplication { modules(jvmCoreNotesModule, platform) }.koin.get<VaultSettingsReader>()
+
+        assertEquals(
+            CalendarDate(2026, 10, 26),
+            DailyNotes().dateOf(RelativePath("lundi 26 octobre 2026.md"), reader.dailyNotesOrDefault(vaultPath))
         )
     }
 
