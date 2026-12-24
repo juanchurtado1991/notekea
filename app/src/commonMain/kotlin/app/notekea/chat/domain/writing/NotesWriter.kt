@@ -185,10 +185,7 @@ internal class NotesWriter(
 
     // [reply] with the number of each source the model cites made its link; of one source, linked under the text, none.
     private fun linked(reply: String, sources: List<NoteSource>): String = SourceMarks.linked(reply) { number ->
-        sources
-            .takeIf { it.size > 1 }
-            ?.getOrNull(number - 1)
-            ?.link
+        sources.getOrNull(number - 1)?.link
     }
 
     // The texts of the notes and of the pages the turn read, and the documents the notes attach; a document named
@@ -238,7 +235,7 @@ internal class NotesWriter(
             }
 
         val pageSources = step.pages.map {
-            NoteSource(it.host, it.link, it.text, true)
+            NoteSource(it.link, it.link, it.text, true)
         }
 
         val sources = (noteSources + pageSources).filter { it.text.isNotBlank() }

@@ -56,9 +56,8 @@ internal object TurnSetup {
      * tell ("ok") or a button worded it.
      */
     fun spokenIn(context: ActionContext, route: TurnRoute): ActionContext {
-        val isKept = context.isLanguageKept && context.language != null
         val read = route.asked?.language?.takeIf { it.isNotEmpty() }
-        return if (isKept || read == null) context else context.copy(language = read)
+        return if (context.language != null || read == null) context else context.copy(language = read)
     }
 
     /** The tools a turn sent down [route] is given: its work's, without those the route withholds. */

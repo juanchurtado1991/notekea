@@ -44,7 +44,7 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
         .toList()
 
     // The nth is cited as `[@n]`: a page keeps its number however many are read after it.
-    private val cited: List<ReadPage> get() = (answered + texts).distinctBy { it.address }
+    private val cited: List<ReadPage> get() = (texts + answered).distinctBy { it.address }
 
     /** The pages read, each with the number it is cited by, as the model is told them: `[@2] https://…`. */
     val numbered: List<String> get() {

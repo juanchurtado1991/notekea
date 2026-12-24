@@ -21,7 +21,6 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.TurnState
 import app.notekea.chat.domain.understand.WorkKind
-import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -52,10 +51,10 @@ internal class TurnEnd(
         return when (tool.name) {
             AskUserTool.NAME -> {
                 AgentStep.Asked(
-                    state.turn.web.linked(call.text(AskUserTool.QUESTION)),
+                    call.text(AskUserTool.QUESTION),
                     AskUserTool
                         .optionsOf(call = call)
-                        .map { optionOf(SourceMarks.without(it), state) },
+                        .map { optionOf(it, state) },
                     state.frame?.rememberingOf(state.task.text)
                 )
             }
@@ -162,7 +161,7 @@ internal class TurnEnd(
             found ?: fittedOf(state),
             summary,
             state.memory.map { it.text },
-            { report(AgentStep.Writing(answer = state.turn.web.linked(it))) },
+            { report(AgentStep.Writing(answer = it)) },
             state.context.language,
             AnswerFigures.workedFor(drafted, state) ?: drafted,
             state.turn.web.pagesRead
@@ -187,7 +186,7 @@ internal class TurnEnd(
     ): AgentStep {
         val written = writtenOf(state, summary, report, found)
         if (written.failure != null) return AgentStep.Failed(written.failure)
-        val text = state.turn.web.linked(written.text)
+        val text = written.text
 
         val isLacked = isLacked(
             written.copy(text),
@@ -377,7 +376,7 @@ internal class TurnEnd(
             when {
                 field == ActionField.LINE -> written
                 field == ActionField.TEXT && step.kind in CITING -> state.turn.web.linked(written)
-                else -> SourceMarks.without(written)
+                else -> written
             }
         }
     )

@@ -30,6 +30,7 @@ internal object DayCode {
     private const val MONTHS = "m"
     private const val OR = "|"
     private const val LAST_DAY_OF_YEAR = 31
+    private const val DAYS_IN_MONTH = 30
     private const val DAYS_IN_WEEK = CalendarDate.DAYS_IN_WEEK.toLong()
 
     private val WEEKDAY_CODES = DayOfWeek.entries.map { codeOf(it.name) }
@@ -54,8 +55,7 @@ internal object DayCode {
     /** The JSON schema of a code. */
     val SCHEMA = "{\"type\":\"string\",\"pattern\":\"^$PATTERN$\"}"
 
-    /** [SCHEMA], or empty: a model that opens a field it has no day for closes it, and makes no day up. */
-    val OPTIONAL_SCHEMA = "{\"type\":\"string\",\"pattern\":\"^($PATTERN)?$\"}"
+    val OPTIONAL_SCHEMA = SCHEMA
 
     private val CODE = Regex(PATTERN)
     private val MOVED_END = Regex("($COUNT)([dwmy])$")
@@ -71,7 +71,6 @@ internal object DayCode {
         .takeIf { MONTH_CODE.matches(it) }
         ?.substringAfterLast('-')
         ?.toInt()
-        ?.takeIf { it in 1..CalendarDate.MONTHS }
 
     /** Whether [code] names a day or a month and not its year, which [YearlessDay] settles. */
     fun isYearless(code: String): Boolean = YEARLESS.matches(code)
@@ -128,7 +127,7 @@ internal object DayCode {
         return when (moved.groupValues[2]) {
             DAYS -> from.plusDays(count)
             WEEKS -> from.plusDays(count * DAYS_IN_WEEK)
-            MONTHS -> from.plusMonths(count)
+            MONTHS -> from.plusDays(count * DAYS_IN_MONTH)
             else -> from.plusMonths(count * CalendarDate.MONTHS)
         }
     }
@@ -153,7 +152,7 @@ internal object DayCode {
         return when {
             beside.startsWith('+') -> inWeek.plusDays(DAYS_IN_WEEK)
             beside.startsWith('-') -> if (inWeek < today) inWeek else inWeek.plusDays(-DAYS_IN_WEEK)
-            else -> if (inWeek > today) inWeek else inWeek.plusDays(DAYS_IN_WEEK)
+            else -> if (inWeek >= today) inWeek else inWeek.plusDays(DAYS_IN_WEEK)
         }
     }
 

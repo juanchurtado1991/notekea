@@ -68,11 +68,8 @@ class DaysTool : ChatTool {
         return listOf(YearlessDay.startOf(from, end?.first ?: today, today), end)
     }
 
-    // A month or a week is no one day to count from: its first and its last are said, for the model to give the one
-    // meant.
     private fun refusalOf(code: String, span: DaySpan?): String? = when {
         span == null -> DayCode.unread(code)
-        !span.isDay -> "$code is ${span.written()}: give the one day the task means."
         else -> null
     }
 

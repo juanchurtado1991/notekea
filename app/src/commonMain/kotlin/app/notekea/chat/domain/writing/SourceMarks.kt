@@ -8,7 +8,7 @@ import app.notekea.core.domain.markdown.MarkdownCode
  */
 internal object SourceMarks {
     // One mark, of one source or several: "[@1]", "[@1, @3]". After an "@" it is a list of code's: "@[@1, @2]".
-    private const val MARK = """(?<!@)\[@\d{1,3}(?:[ \t]*[,;][ \t]*@?\d{1,3})*]"""
+    private const val MARK = """(?<!@)\[@?\d{1,3}]"""
 
     // Marks in a row with the spaces before them, the brackets around them alone, and the space before a full stop;
     // what must end the line goes with them when they are written after it.
@@ -67,8 +67,7 @@ internal object SourceMarks {
 
         val open = run.groupValues[OPEN].trim()
         val close = run.groupValues[CLOSE].trim()
-        val isBracketed = open.isNotEmpty() && close.isNotEmpty()
-        val shown = if (links.isEmpty() && isBracketed) "" else "$open$links$close"
+        val shown = "$open$links$close"
 
         val start = run.range.first
         val isAtStart = start == 0 || text[start - 1] == '\n'

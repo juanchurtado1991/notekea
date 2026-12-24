@@ -119,8 +119,7 @@ class ProposalCheck(
                 vault.notes,
                 composed,
                 vault.drawn,
-                { report(AgentStep.Writing(it)) },
-                proposal.language
+                { report(AgentStep.Writing(it)) }
             )
 
             val failure = written.errorOrNull()

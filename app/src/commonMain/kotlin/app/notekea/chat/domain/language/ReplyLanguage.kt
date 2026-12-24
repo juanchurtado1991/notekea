@@ -14,9 +14,6 @@ enum class ReplyLanguage(val tag: String) {
 
     companion object {
         /** The app's lines for a reply in [language], its English name ("Brazilian Portuguese"), or null, not told. */
-        fun named(language: String?): ReplyLanguage {
-            val words = language.orEmpty().uppercase().split(' ')
-            return entries.firstOrNull { it.name in words } ?: ENGLISH
-        }
+        fun named(language: String?): ReplyLanguage = entries.firstOrNull { it.name.equals(language, true) } ?: ENGLISH
     }
 }

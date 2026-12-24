@@ -33,7 +33,7 @@ internal object ToldEntries {
     // Whether an entry is dated in a month the task names by itself ("december session to 2026-12-12"). The month of
     // a day is the new value's: "push the training back to Dec 3".
     private fun monthOf(named: List<String>): (String) -> Boolean {
-        val months = named.mapNotNull { DayCode.monthIn(it) }
+        val months = named.mapNotNull { DayCode.monthIn(it) ?: it.substringBefore('-').toIntOrNull() }
 
         return { entry ->
             ISO.findAll(input = entry).any {
@@ -79,7 +79,7 @@ internal object ToldEntries {
 
         val day = days.today?.let { CalendarDate.ISO_DAY.find(it) }?.value ?: return entries
 
-        val isNew = TIME.containsMatchIn(task) || days.named.any { DayCode.monthIn(it) == null }
+        val isNew = TIME.containsMatchIn(task)
 
         val coming = entries.filter { entry ->
             val dates = ISO

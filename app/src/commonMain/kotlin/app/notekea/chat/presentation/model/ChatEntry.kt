@@ -154,8 +154,7 @@ data class ChatEntry(
                 AgentMoveLine(call.name, call.target, call.isChange)
             },
             proposal = turn.proposal,
-            feedback = turn.feedback,
-            spoken = turn.language
+            feedback = turn.feedback
         )
 
         // Nothing proposed and nothing refused is no proposal: what it found or showed is all.

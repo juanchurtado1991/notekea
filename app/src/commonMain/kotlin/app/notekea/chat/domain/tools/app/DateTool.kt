@@ -34,11 +34,11 @@ class DateTool : ChatTool {
         val span = YearlessDay.of(code, today)
         val now = "Today is ${DayCode.written(today)}."
 
-        if (span == null) return ToolResult("date \"$code\": ${DayCode.unread(code)} $now")
+        if (span == null) return ToolResult("date \"$code\": not read. $now")
 
         YearlessDay.aheadOf(code, today)?.day?.let { context.work.date(it) }
 
-        return ToolResult("date \"$code\": ${span.written()}.${closerOf(code, today)} $now")
+        return ToolResult("date \"$code\": ${DayCode.written(span.first)}.${closerOf(code, today)} $now")
     }
 
     // "01-15" said in December may be the last one or the one to come: both are told.

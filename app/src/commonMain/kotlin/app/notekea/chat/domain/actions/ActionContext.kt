@@ -50,7 +50,6 @@ data class ActionContext(
 
         return listOfNotNull(
             "Today: $today",
-            language?.let { "Reply in: $it" },
             working,
             // Where the person is says the open note already, as what "this note" means: said twice, it reads as the
             // task's subject.

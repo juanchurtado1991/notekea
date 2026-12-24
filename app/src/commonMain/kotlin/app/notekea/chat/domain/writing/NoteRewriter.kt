@@ -77,7 +77,7 @@ internal class NoteRewriter(
                 !isUndone &&
                 BackedFigures.missingIn(written, listOf(body)).isEmpty() &&
                 RewriteKept.isKept(written, body) &&
-                lostIn(written, body, step).isEmpty()
+                KeptSentences.lostIn(written, body).isEmpty()
 
         if (!isKept) throw ComposeProblem(ActionProblem.NotKept)
 
@@ -113,22 +113,18 @@ internal class NoteRewriter(
     private suspend fun keptOf(text: String, step: ActionStep, place: Pair<Int, Int>?): String {
         val first = rewrittenOf(text, step.text.orEmpty(), place)
 
-        val lost = lostIn(first, text, step)
+        val lost = KeptSentences.lostIn(first, text)
         if (lost.isEmpty()) return first
 
         val second = rewrittenOf(text, step.text.orEmpty(), place, lost)
 
         // Left out again, the rest of the note is not written: the rewrite is refused.
-        if (lostIn(second, text, step).isNotEmpty()) {
+        if (KeptSentences.lostIn(second, text).isNotEmpty()) {
             throw ComposeProblem(ActionProblem.NotKept)
         }
 
         return second
     }
-
-    // None of a translation, whose sentences are in other words.
-    private fun lostIn(written: String, body: String, step: ActionStep): List<String> =
-        if (step.isTranslated) emptyList() else KeptSentences.lostIn(written, body)
 
     // A part's text written again; [place] is its number and the parts' count when the note has several. A part that
     // is a code block keeps its fence.

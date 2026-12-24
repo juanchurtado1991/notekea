@@ -75,10 +75,6 @@ class ChangeTool(
         val empty = emptyOf(call)
         if (empty != null) return ToolResult("$name: not added. $empty")
 
-        val due = titled[ActionField.DUE]
-        val isUnread = due != null && CalendarDate.ofExactIso(due) == null
-        if (isUnread) return ToolResult("$name: not added. ${DayCode.unread(due)}")
-
         val written = AsWritten.of(
             called,
             optional,
@@ -102,7 +98,7 @@ class ChangeTool(
 
         if (refused != null) return toldOf(refused, context)
 
-        // Held once for a question: notes the task may not mean, a word it does not write, a page not cited.
+        // Held once for a question: notes the task may not mean, a word it does not write.
         val held = AppendedAgain
             .heldOf(
                 step,
@@ -112,7 +108,6 @@ class ChangeTool(
             )?.let { Refusal(it) }
             ?: MeantNotes.heldOf(step, context, name)
             ?: UnwrittenWords.of(name, step, context)?.let { Refusal(it) }
-            ?: PageUncited.heldOf(step, context, name)?.let { Refusal(it) }
 
         if (held != null) return toldOf(held, context)
 
@@ -351,7 +346,7 @@ class ChangeTool(
 
     private fun dueOf(code: String, today: CalendarDate?): String {
         val span = today?.let { YearlessDay.aheadOf(code, it) } ?: DayCode.of(code, null)
-        return span?.last?.iso ?: code
+        return span?.first?.iso ?: code
     }
 
     // A field written as braces and quotes alone ("}"), said with what was written: left out, it was only "missing".

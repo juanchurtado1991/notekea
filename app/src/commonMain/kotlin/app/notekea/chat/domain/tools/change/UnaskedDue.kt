@@ -38,7 +38,7 @@ internal object UnaskedDue {
 
     private fun comingOf(due: CalendarDate, days: List<String>, today: CalendarDate): CalendarDate {
         val isYearless = days.any { code ->
-            DayCode.isYearless(code) && DayCode.of(code, today)?.contains(due) == true
+            DayCode.of(code, today)?.contains(due) == true
         }
 
         return if (isYearless) YearlessDay.ahead(due, today) else due

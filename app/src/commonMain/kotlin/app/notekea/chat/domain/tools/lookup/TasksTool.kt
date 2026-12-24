@@ -50,15 +50,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val days = daysOf(written.first(), written.last(), context.today)
 
-        // A day that is not read ("someday") is said, not left out without a word with every task coming back.
-        val unread = written.filterIndexed { at, day ->
-            day.isNotEmpty() && days[at] == null
-        }
-
-        if (unread.isNotEmpty()) {
-            return ToolResult("tasks: ${DayCode.unread(unread.joinToString())}")
-        }
-
         val (asked, to) = days
 
         // From today is from now on: a late task is still open, so it is kept too, or "tengo algo pendiente con
@@ -101,7 +92,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             return listOf(DayCode.of(from, null)?.first, DayCode.of(to, null)?.last)
         }
 
-        val end = YearlessDay.aheadOf(to, today)?.last
+        val end = DayCode.of(to, today)?.last
 
         val start = if (end == null) {
             YearlessDay.aheadOf(from, today)?.first

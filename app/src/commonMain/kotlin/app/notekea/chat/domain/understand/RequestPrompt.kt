@@ -19,7 +19,6 @@ internal object RequestPrompt {
 
     // A word or two, each with its capital: a regular expression the reply's grammar can hold too.
     private const val NAME = "[A-Z][a-z]{2,19}( [A-Z][a-z]{2,19})?"
-    private const val LONGEST_NAME = "Brazilian Portuguese"
     private val LANGUAGE_NAME = Regex(NAME)
 
     private const val SYSTEM =
@@ -114,6 +113,6 @@ internal object RequestPrompt {
 
         return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
             "  \"$PLACE\": \"$words\",\n  \"$WHEN\": \"$words\",\n" +
-            "  \"$DAYS\": [\n$days\n  ],\n  \"$LANGUAGE\": \"$LONGEST_NAME\"\n}\n"
+            "  \"$DAYS\": [\n$days\n  ]\n}\n"
     }
 }

@@ -44,8 +44,7 @@ internal object ChatHistoryMappers {
                 } ?: TurnOutcome.ANSWERED,
                 turn.items.mapNotNull { TurnItemMappers.toDomain(it) } + said,
                 turn.scopeName,
-                feedbackOf(turn),
-                turn.language
+                feedbackOf(turn)
             )
         },
         dto.summary,

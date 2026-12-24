@@ -67,8 +67,7 @@ internal class TurnStart(
                 context,
                 frames,
                 scope != null,
-                openNote,
-                route.asked?.days.orEmpty()
+                openNote
             )
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.

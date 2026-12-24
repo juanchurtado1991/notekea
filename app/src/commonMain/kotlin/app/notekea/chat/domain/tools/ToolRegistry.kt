@@ -46,23 +46,10 @@ class ToolRegistry(val tools: List<ChatTool>) {
     /** The one tool named [name], when these have it: a call that may only be that one. */
     fun only(name: String): ToolRegistry? = byName[name]?.let { ToolRegistry(listOf(it)) }
 
-    /**
-     * The tools as the prompt lists them: a line each, its name, its arguments and what it does, then how a day is
-     * written when some take one.
-     */
+    /** The tools as the prompt lists them: a line each, its name, its arguments and what it does. */
     fun described(): String = tools.joinToString("\n") { tool ->
         val arguments = tool.arguments.joinToString { it.name }
         "- ${tool.name}${if (arguments.isEmpty()) "" else " ($arguments)"}: ${tool.description}"
-    } + daysDescribed()
-
-    private fun daysDescribed(): String {
-        val names = tools
-            .flatMap { it.arguments }
-            .filter { it.isDay }
-            .map { it.name }
-            .distinct()
-
-        return if (names.isEmpty()) "" else "\n\nA day (${names.joinToString()}) is ${DayCode.HOW}."
     }
 
     /** The JSON schema of one call: any of the tools, named in [NAMED], with its own arguments and no other. */

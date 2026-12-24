@@ -100,7 +100,7 @@ object WritePrompt {
         words: Int = wordsFor(sources.size),
         isGeneral: Boolean = false
     ): List<ChatMessage> {
-        val isNumbered = sources.size > 1
+        val isNumbered = sources.isNotEmpty()
 
         val given = sources.mapIndexed { index, (name, text) ->
             val heading = if (isNumbered) "${SourceMarks.of(index + 1)} $name" else name
