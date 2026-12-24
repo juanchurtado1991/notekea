@@ -121,7 +121,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     ): Map<CalendarDate, RelativePath> {
         val byReader = paths.entries.groupBy { (name) -> readers.firstOrNull { it.reads(name) } }
 
-        val dated = readers.reversed().fold(datedIn(byReader[null].orEmpty(), platform)) { days, reader ->
+        val dated = readers.reversed().fold(datedIn(byReader[null].orEmpty(), platform.take(0))) { days, reader ->
             days + datedIn(byReader[reader].orEmpty(), listOf(reader))
         }
 
