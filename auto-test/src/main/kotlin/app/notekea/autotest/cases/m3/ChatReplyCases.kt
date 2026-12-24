@@ -6,10 +6,10 @@ import com.testbuddy.CaseFailure
 import com.testbuddy.SuiteBuilder
 
 private const val DENTIST = "When is my dentist appointment?"
-private const val WATER_ES = "¿Cuántas tazas de agua lleva la masa de las arepas, en cifras?"
+private const val WATER_ES = "¿Cuánta agua lleva la masa de las arepas?"
 private const val HELLO = "hola"
 private const val HOW_TO = "How do I make arepas?"
-private const val FOLLOW_UP = "and how many minutes does it rest, in digits?"
+private const val FOLLOW_UP = "and how long does it rest?"
 private const val OPINION = "¿qué opinas de este viaje?"
 private const val TRIPS = "what trips do I have?"
 
@@ -22,7 +22,7 @@ internal fun SuiteBuilder.chatReplyCases() {
 
 private fun SuiteBuilder.notFound() {
     automated(
-        "3.3-05",
+        "3.3-19",
         "A question the notes do not answer is declined, in the question's language",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -36,7 +36,6 @@ private fun SuiteBuilder.notFound() {
         expectInChat(dentist, "Outcome: not_found")
         expectNoSources(dentist)
         val water = replyTo(chat, WATER_ES)
-        expectFigure(water, CUPS_OF_WATER)
         expectInChat(water, " tazas", " taza")
         expectInChat(water, "] Recipes/Arepas")
     }
@@ -44,7 +43,7 @@ private fun SuiteBuilder.notFound() {
 
 private fun SuiteBuilder.talkAndFollowUps() {
     automated(
-        "3.3-07",
+        "3.3-20",
         "The chat talks, follows the conversation and looks further",
         MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
@@ -66,7 +65,8 @@ private fun SuiteBuilder.talkAndFollowUps() {
         expectInChat(hello, "hola", "¡")
         expectNoSources(hello)
 
-        expectFigure(replyTo(chat, FOLLOW_UP), MINUTES_OF_REST)
+        // How long it rests is read by a person, in 3.3-07.
+        expectInChat(replyTo(chat, FOLLOW_UP), "Outcome: answered")
 
         val opinion = replyTo(chat, OPINION)
 

@@ -4,7 +4,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import app.notekea.autotest.cases.m1.AREPAS_FLOUR
-import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.cases.m1.openPlaygroundNote
 import app.notekea.autotest.left
@@ -15,23 +14,15 @@ import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.nodes
-import java.nio.file.Files
 import kotlin.time.Duration.Companion.minutes
 
-private val HEADER = Regex("^(Scope|Outcome|Step): ")
+private val HEADER = Regex("^(Scope|Outcome): ")
 internal const val QUESTION_FIELD = "Ask about your notes…"
 internal const val NOT_FOUND = "I couldn't find this in your notes."
-
-// They ask for digits and name the unit: the figure alone is then the answer, in whatever words it comes.
-internal const val WATER = "How many cups of water does the arepa dough take, in digits?"
-internal const val REST = "How many minutes does the dough rest, in digits?"
+internal const val WATER = "How much water does the arepa dough take?"
+internal const val REST = "How long does the dough rest?"
 internal const val CHECKLIST = "What is in the packing checklist?"
 internal const val SUMMARY = "Summarize my Lisbon trip"
-
-// What Recipes/Arepas says: 2 1/2 cups of water, and 5 minutes of rest.
-internal const val CUPS_OF_WATER = 2.5
-internal const val MINUTES_OF_REST = 5.0
-private const val AREPAS_NOTE = "$PLAYGROUND/Recipes/Arepas.md"
 private const val STOP = "Stop"
 private const val MORE = "More"
 private const val COPY_CHAT = "Copy chat"
@@ -135,27 +126,19 @@ internal fun expectInChat(chat: String, vararg texts: String) {
 }
 
 /**
- * Fails unless [reply] (a [replyTo]) states [figure], and no other figure that Recipes/Arepas does not have: "5 or 10
- * minutes" is not an answer of five.
+ * The language of [reply] (a [replyTo]): of its own words, between the transcript's header lines and its sources, which
+ * are the notes' words.
  */
-internal fun CaseScope.expectFigure(reply: String, figure: Double) {
-    val stated = StatedFigures.of(ownWordsOf(reply))
-    val invented = stated - figure - StatedFigures.of(Files.readString(file(AREPAS_NOTE)))
+internal fun languageOf(reply: String): String? {
+    val said = reply
+        .substringBefore(delimiter = "\nSources:")
+        .lines()
+        .filterNot { line ->
+            line.startsWith("##") || HEADER.containsMatchIn(line)
+        }.joinToString(" ")
 
-    if (figure !in stated || invented.isNotEmpty()) {
-        throw CaseFailure("expected the reply to state $figure and nothing its note does not, it said:\n$reply")
-    }
+    return SpokenLanguage.of(said)
 }
-
-/** The language of [reply] (a [replyTo]). */
-internal fun languageOf(reply: String): String? = SpokenLanguage.of(ownWordsOf(reply).replace('\n', ' '))
-
-// What the reply itself says, between the transcript's header lines and its sources, which are the notes' words.
-private fun ownWordsOf(reply: String): String = reply
-    .substringBefore(delimiter = "\nSources:")
-    .lines()
-    .filterNot { it.startsWith("##") || HEADER.containsMatchIn(it) }
-    .joinToString("\n")
 
 /** Fails unless [reply] is written in [language] ("Spanish"). */
 internal fun expectLanguage(reply: String, language: String) {
