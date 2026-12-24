@@ -110,10 +110,8 @@ internal object RequestPrompt {
 
         val changes = List(size = MOST_CHANGES) { "    \"$change\"" }.joinToString(",\n")
 
-        val days = List(size = MOST_DAYS) { "    \"${DayCode.LONGEST}\"" }.joinToString(",\n")
-
         return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
             "  \"$PLACE\": \"$words\",\n  \"$WHEN\": \"$words\",\n" +
-            "  \"$DAYS\": [\n$days\n  ],\n  \"$LANGUAGE\": \"$LONGEST_NAME\"\n}\n"
+            "  \"$LANGUAGE\": \"$LONGEST_NAME\"\n}\n"
     }
 }

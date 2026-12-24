@@ -23,23 +23,9 @@ internal object ToldEntries {
     ): List<String> {
         if (entries.size < 2) return entries
 
-        // In order, each keeps the entries it tells apart, or all of them: the month, then the code, the task writes.
-        val told = listOf(monthOf(days.named), codeOf(task))
-            .fold(entries) { left, keeps -> narrowed(left, keeps) }
+        val told = narrowed(entries, codeOf(task))
 
         return comingOf(task, told, marked, days)
-    }
-
-    // Whether an entry is dated in a month the task names by itself ("december session to 2026-12-12"). The month of
-    // a day is the new value's: "push the training back to Dec 3".
-    private fun monthOf(named: List<String>): (String) -> Boolean {
-        val months = named.mapNotNull { DayCode.monthIn(it) }
-
-        return { entry ->
-            ISO.findAll(input = entry).any {
-                it.groupValues[1].toInt() in months
-            }
-        }
     }
 
     // Whether an entry writes a code of letters and digits the task writes: "the leak in 1A"; "5pm" is a time.

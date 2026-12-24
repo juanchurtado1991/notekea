@@ -20,7 +20,6 @@ import app.notekea.chat.domain.turn.Found
 import app.notekea.chat.domain.turn.FoundOrigin
 import app.notekea.chat.domain.turn.RunTurnUseCase
 import app.notekea.chat.domain.turn.TurnState
-import app.notekea.chat.domain.writing.SourceMarks
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -159,7 +158,7 @@ internal class StepLoop(
             AgentStep.Moving(
                 number,
                 call.name,
-                SourceMarks.without(target),
+                target,
                 tool.effect == ToolEffect.PROPOSES
             )
         )

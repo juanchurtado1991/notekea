@@ -38,20 +38,11 @@ class DateTool : ChatTool {
 
         YearlessDay.aheadOf(code, today)?.day?.let { context.work.date(it) }
 
-        return ToolResult("date \"$code\": ${span.written()}.${closerOf(code, today)} $now")
-    }
-
-    // "01-15" said in December may be the last one or the one to come: both are told.
-    private fun closerOf(code: String, today: CalendarDate): String {
-        val closer = YearlessDay.closerOf(code, today) ?: return ""
-        val which = if (closer.first > today) NEXT_ONE else LAST_ONE
-        return " $which ${closer.written()}."
+        return ToolResult("date \"$code\": ${span.written()}. $now")
     }
 
     companion object {
         const val NAME = "date"
         const val DAY = "day"
-        private const val NEXT_ONE = "The next one is"
-        private const val LAST_ONE = "The last one was"
     }
 }

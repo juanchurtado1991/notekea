@@ -2,7 +2,6 @@ package app.notekea.chat.domain.finish
 
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
-import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.guards.AnswerFigures
@@ -370,13 +369,11 @@ internal class TurnEnd(
         }
     }
 
-    // What the model wrote in [step]: a text for a note has its pages' links, the note's own line is as the note has
-    // it, and any other field has no mark of them.
+    // What the model wrote in [step]: the note's own line is as the note has it, and any other field has no mark.
     private fun linkedOf(step: PlannedStep, state: TurnState): PlannedStep = step.copy(
         fields = step.fields.mapValues { (field, written) ->
             when {
                 field == ActionField.LINE -> written
-                field == ActionField.TEXT && step.kind in CITING -> state.turn.web.linked(written)
                 else -> SourceMarks.without(written)
             }
         }
@@ -405,8 +402,6 @@ internal class TurnEnd(
     )
 
     companion object {
-        private val CITING = setOf(ActionKind.APPEND_TEXT, ActionKind.ADD_TASK, ActionKind.CHANGE_LINE)
-
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
 

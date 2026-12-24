@@ -91,7 +91,7 @@ internal class NotesWriter(
 
         val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(room)
 
-        val first = linked(WrittenReply.of(llmEngine, messages, maxTokens), sources)
+        val first = WrittenReply.of(llmEngine, messages, maxTokens)
 
         // A body the notes hold nothing for is no note: the turn says so instead and offers the web.
         if (isNotInNotes(first, request.text, given)) {
@@ -127,7 +127,7 @@ internal class NotesWriter(
         maxTokens: Int,
         sources: List<NoteSource>
     ): String {
-        val again = linked(WrittenReply.of(llmEngine, messages, maxTokens), sources)
+        val again = WrittenReply.of(llmEngine, messages, maxTokens)
 
         // Told to leave out what the notes do not say, it may find that they say nothing.
         if (isRefused(again)) throw ComposeProblem(ActionProblem.NotInNotes)
@@ -181,14 +181,6 @@ internal class NotesWriter(
             "$backed\n${general.orEmpty()}",
             sources.map { it.text }
         )
-    }
-
-    // [reply] with the number of each source the model cites made its link; of one source, linked under the text, none.
-    private fun linked(reply: String, sources: List<NoteSource>): String = SourceMarks.linked(reply) { number ->
-        sources
-            .takeIf { it.size > 1 }
-            ?.getOrNull(number - 1)
-            ?.link
     }
 
     // The texts of the notes and of the pages the turn read, and the documents the notes attach; a document named

@@ -78,9 +78,9 @@ internal object DayCode {
 
     /** What [code] names counted from [today], in its year when it says none; null when it is no code or no day. */
     fun of(code: String, today: CalendarDate?): DaySpan? {
-        if (!isCode(code)) return null
+        if (!isCode(code) || today == null) return null
 
-        return monthOf(code, today) ?: today?.let { periodOf(code, it) } ?: dayOf(code, today)?.let { DaySpan(it, it) }
+        return monthOf(code, today) ?: periodOf(code, today) ?: dayOf(code, today)?.let { DaySpan(it, it) }
     }
 
     /** [date] as `2026-11-20 (Friday)`. */
@@ -104,8 +104,8 @@ internal object DayCode {
 
         return when (period) {
             WEEK -> {
-                val monday = mondayOf(today).plusDays(count * DAYS_IN_WEEK)
-                DaySpan(monday, monday.plusDays(DAYS_IN_WEEK - 1))
+                val first = today.plusDays(count * DAYS_IN_WEEK)
+                DaySpan(first, first.plusDays(DAYS_IN_WEEK - 1))
             }
 
             MONTH -> {
@@ -122,7 +122,7 @@ internal object DayCode {
 
     private fun dayOf(code: String, today: CalendarDate?): CalendarDate? {
         val moved = MOVED_END.find(code) ?: return namedOf(code, today)
-        val from = namedOf(code.removeSuffix(moved.value).ifEmpty { TODAY }, today) ?: return null
+        val from = today ?: return null
         val count = moved.groupValues[1].toLong()
 
         return when (moved.groupValues[2]) {

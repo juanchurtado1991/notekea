@@ -69,15 +69,12 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
     fun withNumbers(answer: String): String {
         if (answered.isEmpty()) return answer
 
-        val text = MarkdownPatterns.WEB_LINK.replace(answer) { link ->
+        return MarkdownPatterns.WEB_LINK.replace(answer) { link ->
             val page = ReadPage(link.groupValues[MarkdownPatterns.WEB_ADDRESS_GROUP], "")
             val mark = SourceMarks.of(cited.indexOf(page) + 1)
             val words = link.groupValues[WORDS_GROUP]
             if (words == page.host) mark else "$words $mark"
         }
-
-        val pages = numbersOf { it in answered }
-        return "$text\n$PAGES_LINKED ${pages.joinToString()}"
     }
 
     private fun numbersOf(isListed: (ReadPage) -> Boolean): List<String> = cited
@@ -137,6 +134,5 @@ class TurnWeb(val asksFirst: Boolean = false, lastAnswer: String? = null) {
         const val MOST_SEARCHES = 3
         const val MOST_PAGES = 8
         const val WORDS_GROUP = 1
-        const val PAGES_LINKED = "Pages it links:"
     }
 }
