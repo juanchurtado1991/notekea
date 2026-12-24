@@ -86,7 +86,7 @@ internal class TurnStart(
     ): TurnState {
         // Only what is typed to that question: a country typed for another says nothing of where to search.
         val answered = countryQuestion?.answeredIn(task)
-        val country = SearchCountry(countryReader, answered, task.words, TurnSetup.homeOf(remembered))
+        val country = SearchCountry(countryReader, task.words, TurnSetup.homeOf(remembered), answered)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(
