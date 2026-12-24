@@ -16,8 +16,12 @@ internal class NoteLanguage(
     // No word is dropped: a question of common words alone still finds the note that says them.
     private val analyzer = UnaccentedAnalyzer(analyzerWithout(CharArraySet.EMPTY_SET))
 
-    /** The words of [text] for [field], to be read once and at once. */
-    fun streamOf(field: String, text: String): TokenStream = analyzer.tokenStream(field, text)
+    /** The words of [text] for [field], each marked as this language's, to be read once and at once. */
+    fun streamOf(field: String, text: String): TokenStream =
+        LanguageTermFilter(analyzer.tokenStream(field, text), code)
+
+    /** [word] as [streamOf] gives it to the index; null when it is none. */
+    fun indexedTermOf(word: String): String? = termsOf(word).firstOrNull()?.let { LanguageTermFilter.termOf(code, it) }
 
     /** The words of [text] as this language reads them. */
     fun termsOf(text: String): List<String> = analyzer.termsOf(text)
