@@ -15,6 +15,7 @@ import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
@@ -47,7 +48,7 @@ class ToolContext(
     // The folder Settings → Chat memory says new notes go in, if the person set one.
     val newNotes: String? = null,
     // The lines the chat's memory holds: a fact it has is not remembered again.
-    val remembered: List<String> = emptyList(),
+    val remembered: List<MemoryLine> = emptyList(),
     // The work the router sent the turn to: organizing changes notes that are there.
     val routed: WorkKind? = null,
     // The chat's last answer as the model was given it: text appended from it cites its pages ([AnswerCited]).

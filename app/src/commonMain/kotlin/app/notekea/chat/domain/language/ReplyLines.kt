@@ -5,6 +5,9 @@ interface ReplyLines {
     /** Under memory lines kept at once: what will be remembered. */
     suspend fun remembered(lines: String, language: ReplyLanguage): String
 
+    /** After [remembered], when the memory holds more than a turn is given: some of its lines are left out. */
+    suspend fun memoryFull(language: ReplyLanguage): String
+
     /** For a turn that found nothing in the notes. */
     suspend fun notFound(language: ReplyLanguage): String
 

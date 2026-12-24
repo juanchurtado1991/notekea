@@ -13,6 +13,7 @@ import app.notekea.chat.domain.replies.AnswerHelpUseCase
 import app.notekea.chat.domain.replies.ConverseUseCase
 import app.notekea.chat.domain.replies.DescribeVaultUseCase
 import app.notekea.chat.domain.replies.HelpGuide
+import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.sources.FakeSourceSites
 import app.notekea.chat.domain.sources.SourceSites
@@ -138,6 +139,7 @@ internal fun chatViewModel(
         preferences,
         FakeReplyLines(),
         sourceSites,
-        documentReader
+        documentReader,
+        VaultGuide(cache)
     )
 }
