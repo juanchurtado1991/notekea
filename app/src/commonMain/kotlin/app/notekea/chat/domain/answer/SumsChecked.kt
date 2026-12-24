@@ -97,6 +97,7 @@ internal object SumsChecked {
 
     // Whether the result before a sum in brackets may end a quantity of two units, "1 h 15 (45 + 30)": the sum is right
     // with some whole number of the small in the large, more than the result. "2 libros suman 45 (20 + 15)" is not.
+    // "2 libros suman 5 (20 + 15)" stays wrong: it reads as "1 hora y 15 (45 + 30)" does, which must not become 75.
     private fun isEndOfTwoParts(
         text: String,
         at: IntRange,
