@@ -11,7 +11,8 @@ import app.notekea.core.memory.domain.MemoryLines
 
 /**
  * The frame's questions to the model, each a small choice under a grammar: how many things a task means; which note
- * it is about; which several; which name of the memory it says; whether a note meets what it says.
+ * it is about; which several; which name of the memory it says; which of its rivals it tells apart; whether a note
+ * meets what it says.
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,
@@ -109,24 +110,42 @@ internal class FrameQuestions(
         task: String,
         names: List<Pair<String, FrameCandidates.Candidate>>
     ): FrameCandidates.Candidate? {
-        if (names.isEmpty()) return null
+        val shown = names.map { (name, _) -> "\"$name\"" }
+        return numberOf(FramePrompts.NAMED, "Names", shown, task)?.let { names[it].second }
+    }
 
-        val shown = names
-            .mapIndexed { index, (name, _) -> "${index + 1}: \"$name\"" }
-            .joinToString("\n")
+    /**
+     * The one of [rivals] that [task] tells from the others by a word for its folder or its name, in any form: "la
+     * receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña. Null when it tells none, or is not read.
+     */
+    suspend fun toldOf(task: String, rivals: List<FrameCandidates.Candidate>): FrameCandidates.Candidate? {
+        val shown = rivals.map { FrameCandidates.optionOf(it) }
+        return numberOf(FramePrompts.TOLD, "Notes", shown, task)?.let { rivals[it] }
+    }
 
-        val ids = (names.indices.map { "${it + 1}" } + FramePrompts.NONE).joinToString(",") { "\"$it\"" }
+    // The place among [shown], listed by number under [heading], of the one [task] says; null when it says none.
+    private suspend fun numberOf(
+        system: String,
+        heading: String,
+        shown: List<String>,
+        task: String
+    ): Int? {
+        if (shown.isEmpty()) return null
+
+        val listed = shown.mapIndexed { index, one -> "${index + 1}: $one" }.joinToString("\n")
+        val ids = (shown.indices.map { "${it + 1}" } + FramePrompts.NONE).joinToString(",") { "\"$it\"" }
 
         val fields = asked(
-            FramePrompts.NAMED,
-            "Names:\n$shown\n\nRequest: $task",
+            system,
+            "$heading:\n$listed\n\nRequest: $task",
             "{\"type\":\"object\",\"properties\":{\"$NAME\":{\"enum\":[$ids]}},\"required\":[\"$NAME\"]}"
         )
 
         return fields
             ?.get(NAME)
             ?.toIntOrNull()
-            ?.let { names.getOrNull(it - 1)?.second }
+            ?.let { it - 1 }
+            ?.takeIf { it in shown.indices }
     }
 
     private suspend fun picked(
