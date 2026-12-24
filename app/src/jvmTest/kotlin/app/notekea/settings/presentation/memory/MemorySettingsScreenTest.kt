@@ -16,11 +16,16 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import app.notekea.core.memory.domain.MemoryField
+import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.presentation.designsystem.components.NotekeaDialog
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
 import app.notekea.core.presentation.platform.WindowCloseGuard
+import app.notekea.resources.Res
+import app.notekea.resources.settings_memory_left_out
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -98,6 +103,29 @@ class MemorySettingsScreenTest {
         typeCountry(isInDialog = true)
         runOnUiThread { runBlocking { guard.beforeClose() } }
         assertEquals(COMMITTED, committed)
+    }
+
+    @Test
+    fun `a line the chat is not given says so in the place of where it came from`() = runComposeUiTest {
+        val lines = listOf("I like tea" to "one origin", "I like bread" to "another origin")
+            .map { (text, origin) -> MemoryLine(MemorySection.ANSWERS, text, origin) }
+
+        var said = ""
+
+        setContent {
+            said = stringResource(Res.string.settings_memory_left_out)
+
+            NotekeaTheme(false) {
+                MemorySettings(MemorySettingsState(true, lines = lines, leftOut = setOf(lines.last())), {}, null)
+            }
+        }
+
+        assertEquals(
+            listOf(1, 0, 1),
+            listOf("one origin", "another origin", said).map { shown ->
+                onAllNodes(hasText(shown), useUnmergedTree = true).fetchSemanticsNodes().size
+            }
+        )
     }
 
     private companion object {
