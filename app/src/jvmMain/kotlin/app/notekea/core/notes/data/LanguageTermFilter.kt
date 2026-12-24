@@ -27,6 +27,6 @@ internal class LanguageTermFilter(words: TokenStream, private val code: String) 
          * [word] as the language of [code] reads it, apart from the same letters in another: "gener" is what English
          * makes of "general" and Spanish of "género".
          */
-        fun termOf(code: String, word: String): String = "$code$SEPARATOR$word"
+        fun termOf(code: String, word: String): String = "$code$SEPARATOR$word".substringAfter(SEPARATOR)
     }
 }
