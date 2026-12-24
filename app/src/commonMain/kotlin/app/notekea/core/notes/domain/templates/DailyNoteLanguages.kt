@@ -33,7 +33,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
             listOfNotNull(computersReaderOf(names, english, platform.first())?.let { listOf(it) }, listOf(english))
         } else {
             (listOf(listOf(english)) + readersOf(unread, names, platform))
-                .sortedByDescending { group -> names.count { group.first().reads(it) } }
+                .sortedByDescending { group -> names.any { group.first().reads(it) } }
         }
 
         val groups = found.map { group -> group.map { it.learnedFrom(names) } }
