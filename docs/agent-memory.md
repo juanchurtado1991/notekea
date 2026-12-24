@@ -214,7 +214,8 @@ measured after step 2.
     still settles its note, as the frame reads every line.
 - **A name settles a note only when the request says it.** Written whole, the code settles it (`FrameMemory`); said with
   other small words ("my garden budget" for "the garden budget"), a small question to the model says which name it is
-  (`FramePrompts.NAMED`), asked only where the person would be asked which note instead.
+  (`FramePrompts.NAMED`), asked only where the person would be asked which note instead, and never when the
+  request tells its thing from another ("the other budget").
 - **Its step is shown for a line that was used**, not for one only given: one whose name settled the note of the turn.
 - **The verifier reads it too.** `AmbiguousTask` takes the *People and names* lines as settling a name. The loop is
   told which note that name means and asks nothing.
