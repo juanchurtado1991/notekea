@@ -52,11 +52,13 @@ object WebSourceNote {
     fun changeOf(text: String, article: String): ArticleChange {
         val mark = markIn(text)
         val kept = originalOf(text)
-        val isAsRead = mark.lastRead == hashOf(article)
+        val isAsRead = isSame(text, article) || mark.lastRead == hashOf(article)
         val isEdited = mark.kept != null && mark.kept != hashOf(kept)
 
         return when {
-            originalIn(text) == null || isSame(text, article) || isAsRead -> ArticleChange.NONE
+            originalIn(text) == null -> ArticleChange.NONE
+            // An old mark left as it is would have the page's next change taken for another reading of it.
+            isAsRead -> if (mark.isCurrent) ArticleChange.NONE else ArticleChange.REREAD
             looksGone(text, article) -> ArticleChange.GONE
             // What the person wrote sets the two apart as well, so nothing tells whether the page changed.
             !mark.isCurrent && (isEdited || !isRewritten(kept, plain(article))) -> ArticleChange.REREAD
@@ -67,7 +69,8 @@ object WebSourceNote {
     }
 
     // Another way of reading a page leaves parts out or takes more in. Where a part of [kept] is gone and another is in
-    // its place in [article], the page itself was written again.
+    // its place in [article], the page itself was written again; or only a part's own text is read otherwise (a heading
+    // without its "edit"), which cannot be told from a word the page changed: called a change, so that none is hidden.
     private fun isRewritten(kept: String, article: String): Boolean {
         val shared = kept.split(BLOCK_BREAK).toSet() intersect article.split(BLOCK_BREAK).toSet()
         return (placesOf(kept, shared) intersect placesOf(article, shared)).isNotEmpty()
@@ -128,8 +131,11 @@ object WebSourceNote {
      * The clipped note [text] saying that [article] is what its page gives now, its own article as it is: the next
      * change of the page is told from here, and one the person wrote in still is.
      */
-    fun reread(text: String, article: String): String =
-        withMark(text, ArticleMark(ArticleMark.EXTRACTION, markIn(text).kept, hashOf(article)))
+    fun reread(text: String, article: String): String {
+        val page = hashOf(article)
+        val kept = if (isSame(text, article)) page else markIn(text).kept
+        return withMark(text, ArticleMark(ArticleMark.EXTRACTION, kept, page.takeIf { it != kept }))
+    }
 
     private fun withMark(text: String, mark: ArticleMark): String {
         val header = frontmatterOf(text)
