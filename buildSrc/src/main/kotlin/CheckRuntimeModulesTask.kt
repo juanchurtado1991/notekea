@@ -60,12 +60,17 @@ abstract class CheckRuntimeModulesTask : DefaultTask() {
                 ","
             ).map(String::trim)
             .filter(String::isNotEmpty)
-        val missing = needed - packagedModules.get().toSet()
+        val missing = needed + UNSEEN_MODULES - packagedModules.get().toSet()
         if (missing.isNotEmpty()) {
             throw GradleException(
                 "The packaged runtime lacks JDK modules the app needs: ${missing.joinToString()}. " +
                     "Add them to notekea.runtimeModules in gradle.properties."
             )
         }
+    }
+
+    private companion object {
+        /** What the app needs and jdeps cannot see, as no class names it: Java finds its languages by itself. */
+        val UNSEEN_MODULES = setOf("jdk.localedata")
     }
 }
