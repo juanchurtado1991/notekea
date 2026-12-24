@@ -43,25 +43,24 @@ internal object FrameEntries {
         // "The december session", "yesterday's visit": told by a day, which the entries write as a date.
         val dated = if (days.isIn(said)) open.filter { days.isWrittenIn(it) } else emptyList()
 
-        return offered(dated.ifEmpty { open }, days)
-    }
-
-    // At most [MOST] of [entries], in the note's order: of dated ones the nearest to the day it is asked on, as a log
-    // of a year opens with those no one moves any more.
-    private fun offered(entries: List<String>, days: AskedDays): List<String> {
-        val today = days.today?.let { CalendarDate.ofIso(it) }
-        if (entries.size <= MOST || today == null) return entries.take(MOST)
-
-        val kept = entries
-            .sortedBy { entry -> dayIn(entry)?.let { abs(it.epochDay - today.epochDay) } ?: Long.MAX_VALUE }
-            .take(MOST)
+        val offered = dated
+            .ifEmpty { open }
+            .sortedWith(
+                compareByDescending<String> { entry -> told.count { FrameWords.holds(written.getValue(entry), it) } }
+                    .thenBy { daysFrom(it, days.today) }
+            ).take(MOST)
             .toSet()
 
-        return entries.filter { it in kept }
+        return note.entries.filter { it in offered }
     }
 
-    private fun dayIn(entry: String): CalendarDate? =
-        CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
+    // How far the date [entry] writes is from [today]: a log of a year opens with those no one moves any more.
+    private fun daysFrom(entry: String, today: String?): Long {
+        val day = CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
+        val from = today?.let { CalendarDate.ofIso(it) }
+
+        return if (day == null || from == null) Long.MAX_VALUE else abs(day.epochDay - from.epochDay)
+    }
 
     // [entries] when they are several: one that does not fit the words is no choice, and is never settled on.
     private fun choiceOf(entries: List<String>): List<String> = entries.takeIf { it.size > 1 }.orEmpty()
@@ -72,6 +71,6 @@ internal object FrameEntries {
         FrameWords.compoundsOf(text) +
         FrameWords.codesOf(text)
 
-    // More are no choice to click.
+    // More are no choice to click: those that write the most of the thing's words are offered, in the note's order.
     private const val MOST = 12
 }

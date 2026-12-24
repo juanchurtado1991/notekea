@@ -55,6 +55,7 @@ import app.notekea.resources.settings_memory_forget_all_message
 import app.notekea.resources.settings_memory_forget_all_title
 import app.notekea.resources.settings_memory_language
 import app.notekea.resources.settings_memory_learnt
+import app.notekea.resources.settings_memory_left_out
 import app.notekea.resources.settings_memory_new_notes
 import app.notekea.resources.settings_memory_no_vault
 import app.notekea.resources.settings_memory_on
@@ -113,7 +114,7 @@ internal fun MemorySettings(
         }
 
         About(state, onIntent)
-        Learnt(state.lines, onIntent)
+        Learnt(state, onIntent)
 
         val forgetAllAt = spotlight?.serialFor(SettingsPlace.CHAT_MEMORY_FORGET_ALL)
 
@@ -235,11 +236,11 @@ private fun NewNotesRow(state: MemorySettingsState, onChoose: (String) -> Unit) 
 
 // What the chat learnt, a row a line with where it came from; empty, what it can learn.
 @Composable
-private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> Unit) {
+private fun Learnt(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
     val header = stringResource(Res.string.settings_memory_learnt)
     val footnote = stringResource(Res.string.settings_memory_where)
 
-    if (lines.isEmpty()) {
+    if (state.lines.isEmpty()) {
         NotekeaSettingsGroup(
             header = header,
             footnote = footnote,
@@ -255,10 +256,11 @@ private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> 
     NotekeaSettingsGroup(
         header = header,
         footnote = footnote,
-        rows = lines.map { line ->
+        rows = state.lines.map { line ->
             {
                 LearntRow(
                     line,
+                    line in state.leftOut,
                     { onIntent(MemorySettingsIntent.OnForget(line.text)) }
                 )
             }
@@ -267,8 +269,9 @@ private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> 
 }
 
 @Composable
-private fun LearntRow(line: MemoryLine, onForget: () -> Unit) {
+private fun LearntRow(line: MemoryLine, isLeftOut: Boolean, onForget: () -> Unit) {
     val forget = stringResource(Res.string.settings_memory_forget)
+    val detail = if (isLeftOut) stringResource(Res.string.settings_memory_left_out) else line.origin
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
 
@@ -286,7 +289,7 @@ private fun LearntRow(line: MemoryLine, onForget: () -> Unit) {
         ) {
             NotekeaSettingsRow(
                 line.text,
-                detail = line.origin,
+                detail = detail,
                 modifier = Modifier.weight(1f)
             )
 

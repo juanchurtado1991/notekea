@@ -52,6 +52,8 @@ class SettingsHelpFromGuide(
     }
 
     internal companion object {
+        private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version, diagnostics, licenses"
+
         /** The title of the guide's topic on the section [topic], read whatever the question says; null for none. */
         fun titleOf(topic: SettingsTopic): String? = when (topic) {
             SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"
@@ -63,8 +65,7 @@ class SettingsHelpFromGuide(
             SettingsTopic.CHAT_MEMORY -> "Settings, Chat memory: turn it off, your country and currency, forget"
             SettingsTopic.SUGGESTIONS -> null
             SettingsTopic.SYNC -> "Set up GitHub sync, step by step"
-            SettingsTopic.SHORTCUTS, SettingsTopic.ABOUT ->
-                "Settings: keyboard shortcuts, version, diagnostics, licenses"
+            SettingsTopic.SHORTCUTS, SettingsTopic.ABOUT -> ABOUT_TITLE
         }
     }
 }

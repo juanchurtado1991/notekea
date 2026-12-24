@@ -135,7 +135,6 @@ class FrameEvalChatModelTest {
                             )
 
                             val remembered = vaultGuide.memoryOf(indexed.path, notes)
-                            val relevant = TurnSetup.relevantOf(case.task, remembered, route.isWeb)
 
                             val frame = if (route.kind.isReply) {
                                 null
@@ -144,7 +143,7 @@ class FrameEvalChatModelTest {
                                     case.task,
                                     indexed.path,
                                     notes,
-                                    relevant,
+                                    remembered,
                                     route.kind,
                                     frames = frames,
                                     context = AgentEvalSetup.contextOf(notes),

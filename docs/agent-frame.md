@@ -33,7 +33,12 @@ meant only when:
    message's words for the thing first, or tells it by the day its name writes ("yesterday's meeting");
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
-   nothing else to tell its thing apart ("the other budget" is not the one open).
+   nothing else to tell its thing apart ("the other budget" is not the one open);
+5. the model says the task says a name of the memory with other small words, asked when nothing else tells its thing
+   apart (`FramePrompts.NAMED`);
+6. the model, asked before the person is, says the task tells it from its rivals by a word for its folder or its name
+   in any form or language: "la receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña (`FramePrompts.TOLD`). When it
+   says none is told, or is not read, the set stays open.
 
 Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
@@ -43,8 +48,9 @@ tells the kinds apart there, a note whose name writes another's whole name and m
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
 among the notes the chat is on, when the task names none; one that only points at its note is given no set at all, or
 "that note" would be Related notes. That pick is marked as a guess
-(`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
-to others of its kind, is a set too, and goes through the same four rules.
+(`TaskFrame.isGuessed`), and no turn is held to it, unless it is the one note whose name the task writes in another
+form ("my recipe note" for Recipes, `FrameGroups.alikeOf`). A note picked that has namesakes, or that a name in the task ties
+to others of its kind, is a set too, and goes through the same rules.
 
 ## 4. Which entry (`FrameEntries`)
 
@@ -54,8 +60,8 @@ tells none apart. A day or a month in the words for the thing ("the december ses
 dates, never the day it is moved to.
 
 One entry fits: it is the one. Several: they are open. None: the change is still to one of them, so those that
-write some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at most, of dated ones the nearest
-to today. An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), also once
+write some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at
+most: those that write the most of the words, then of dated ones the nearest to today. An entry chosen goes on being the one in the messages that go on with it ("better on Saturday"), also once
 its card changed it (`TurnTask.changedBy`), until one says another thing ("the haircut"). It is the
 line `change_line` and `complete_task` act on, whatever line the call names (`TaskFrame.entryOf`).
 
@@ -91,5 +97,5 @@ mean is not given (`TurnSetup.memoryOf`).
 
 ## Cost
 
-One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; and
-one short one when a question back is answered by typing.
+One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
+short one before the person is asked which of several; and one more when a question back is answered by typing.

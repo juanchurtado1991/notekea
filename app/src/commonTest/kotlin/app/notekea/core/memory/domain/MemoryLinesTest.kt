@@ -26,14 +26,25 @@ class MemoryLinesTest {
     }
 
     @Test
-    fun `no more than the most characters are given, how the person likes answers and who they are kept`() {
-        val long = (1..60).map { line(MemorySection.PLACES, "Notes of the kind number $it go in `Folder $it/`") }
+    fun `no more than the most bytes are given, how the person likes answers and who they are kept`() {
+        val long = (1..90).map { line(MemorySection.PLACES, "Notes of the kind number $it go in `Folder $it/`") }
         val given = MemoryLines.given(long + short + home)
+        val size = given.sumOf { it.text.encodeToByteArray().size + 1 }
 
         assertEquals(
-            listOf(true, long.take(given.size - 2) + short + home),
-            listOf(given.sumOf { it.text.length + 1 } <= MemoryLines.MOST_CHARS, given)
+            listOf<Any>(true, long.take(given.size - 2) + short + home, long.drop(given.size - 2)),
+            listOf(size <= MemoryLines.MOST_BYTES, given, MemoryLines.leftOut(long + short + home))
         )
+    }
+
+    // A character of Japanese is a token or more, one of English a quarter: counted alike, one overflowed the prompt.
+    @Test
+    fun `fewer characters are given of a script that takes more of the prompt for each`() {
+        val given = listOf("a", "記").map { letter ->
+            MemoryLines.given((10..69).map { line(MemorySection.OTHER, letter.repeat(100) + it) }).size
+        }
+
+        assertEquals(listOf(29, 9), given)
     }
 
     @Test

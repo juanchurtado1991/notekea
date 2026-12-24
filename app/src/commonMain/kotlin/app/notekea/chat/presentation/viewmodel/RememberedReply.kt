@@ -3,19 +3,27 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.ReplyLines
+import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.memory.domain.MemorySection
 
 /**
  * The reply under memory lines kept at once ("remember that…"), written by code in the reply's language, as the
- * model's summary is worded for a card to confirm.
+ * model's summary is worded for a card to confirm; it says when the memory no longer fits in what a turn is given.
  */
 internal class RememberedReply(private val replyLines: ReplyLines) {
-    suspend fun of(steps: List<ActionStep>, language: ReplyLanguage?): String {
-        val lines = steps
-            .mapNotNull {
-                it.text?.trim()?.takeIf(String::isNotEmpty)
-            }.joinToString(SEPARATOR)
+    suspend fun of(steps: List<ActionStep>, held: List<MemoryLine>, language: ReplyLanguage?): String {
+        val kept = steps.mapNotNull { step ->
+            step.text
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { MemoryLine(MemorySection.of(step.property.orEmpty()), it, null) }
+        }
 
-        return replyLines.remembered(lines, language)
+        val said = replyLines.remembered(kept.joinToString(SEPARATOR) { it.text }, language)
+        val isFull = MemoryLines.leftOut(held + kept).isNotEmpty()
+
+        return if (isFull) "$said ${replyLines.memoryFull(language)}" else said
     }
 
     private companion object {

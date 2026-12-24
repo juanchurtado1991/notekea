@@ -3,6 +3,8 @@ package app.notekea.chat.domain.tools.change
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.replyOf
 import app.notekea.chat.domain.turn.TurnTask
+import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -19,11 +21,12 @@ class NoneValueTest {
         properties = listOf(NoteProperty("priority", PropertyValue.Text("urgent")))
     )
 
-    private fun contextOf(task: String) = ToolContext(
+    private fun contextOf(task: String, memory: List<MemoryLine> = emptyList()) = ToolContext(
         VAULT,
         listOf(entry("Home.md"), entry("Work.md", metadata = started)),
         TurnTask(task),
-        null
+        null,
+        remembered = memory
     )
 
     private suspend fun said(value: String, context: ToolContext): String = replyOf(
@@ -69,6 +72,27 @@ class NoneValueTest {
                 said("2", contextOf("set a priority on Home")),
                 said("true", contextOf("set a priority on Home"))
             ).map { it.startsWith("set_property: added") }
+        )
+    }
+
+    // "my sister" is Rosa by the memory, and the value was refused each time it was given.
+    @Test
+    fun `a value the memory says is taken, and no other`() = runTest {
+        val memory = listOf(MemoryLine(MemorySection.PEOPLE, "Mi hermana es Rosa", null))
+        val context = contextOf("pon a mi hermana de responsable de Home", memory)
+
+        assertEquals(
+            listOf(true, false),
+            listOf(said("Rosa", context), said("Marta", context)).map { it.startsWith("set_property: added") }
+        )
+    }
+
+    @Test
+    fun `a yes or no and a day with its time are no words to be written, no value at all is`() = runTest {
+        assertEquals(
+            listOf(true, true, true, true, false, false),
+            listOf("True", "yes", "2026-12-24T10:00", "2026-12-24T10:00:00Z", "null", "2026-12-24 or so")
+                .map { said(it, contextOf("mark Home as finished")).startsWith("set_property: added") }
         )
     }
 }

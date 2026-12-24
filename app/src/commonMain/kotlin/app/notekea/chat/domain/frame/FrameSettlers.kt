@@ -21,8 +21,8 @@ internal object FrameSettlers {
         reply: FrameCountReply,
         days: AskedDays
     ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
-        val named = group.singleOrNull() ?: namedOf(task, group, reply) ?: datedOf(group, reply, days)
-        if (named != null) return listOf(named) to FrameReason.NAMES
+        val settled = group.singleOrNull() ?: namedOf(task, group, reply) ?: datedOf(group, reply, days)
+        if (settled != null) return listOf(settled) to FrameReason.NAMES
 
         val remembered = FrameMemory.settledOf(task, group, memory)
         if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
@@ -32,12 +32,18 @@ internal object FrameSettlers {
         val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
         if (chosen != null) return listOf(chosen) to FrameReason.NAMES
 
-        val meant = asking.namedOf(task, FrameMemory.namedOf(rivals, memory))
+        // Neither the note the chat is on nor a name of the memory answers a task that tells its thing from another.
+        val isToldApart = reply.which.isNotBlank()
+
+        val talked = rivals.filter { it.isTalkedAbout && !isToldApart }
+        if (talked.size == 1) return talked to FrameReason.TALKED
+
+        val named = if (isToldApart) emptyList() else FrameMemory.namedOf(rivals, memory)
+        val meant = asking.namedOf(task, named)
         if (meant != null) return listOf(meant) to FrameReason.MEMORY
 
-        val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
-
-        return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
+        val told = asking.toldOf(saidOf(task, group, reply), rivals)
+        return if (told != null) listOf(told) to FrameReason.NAMES else rivals to FrameReason.NONE
     }
 
     /**
@@ -58,8 +64,7 @@ internal object FrameSettlers {
         .asReversed()
         .firstNotNullOfOrNull { answer -> rivals.firstOrNull { FrameCandidates.optionOf(it) == answer } }
 
-    // The one of [group] named by the words the newest message says the thing by, else by the task's. Not by an earlier
-    // message's when the newest tells its thing from another: "and the other budget?" after Home/Budget is not Home's.
+    // The one of [group] named by the words the newest message says the thing by, else by the task's.
     private fun namedOf(
         task: String,
         group: List<FrameCandidates.Candidate>,
@@ -67,10 +72,21 @@ internal object FrameSettlers {
     ): FrameCandidates.Candidate? {
         val newest = TaskPart.newestIn(task)
         val told = listOf(reply.words, reply.which).filter { it.isNotBlank() && newest.contains(it, true) }
-        val said = if (reply.which in told) newest else task
 
         return FrameGroups.settledOf(told.joinToString(" "), group)
-            ?: FrameGroups.settledOf(withoutLines(said, group), group)
+            ?: FrameGroups.settledOf(saidOf(task, group, reply), group)
+    }
+
+    // What [task] says of its thing. Not an earlier message's words when the newest tells its thing from another: "and
+    // the other budget?" after Home/Budget is not Home's.
+    private fun saidOf(
+        task: String,
+        group: List<FrameCandidates.Candidate>,
+        reply: FrameCountReply
+    ): String {
+        val newest = TaskPart.newestIn(task)
+        val isOfAnother = reply.which.isNotBlank() && newest.contains(reply.which, true)
+        return withoutLines(if (isOfAnother) newest else task, group)
     }
 
     // The one of [group] whose name writes the day the thing is told by: "yesterday's meeting".

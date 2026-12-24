@@ -39,7 +39,7 @@ class TaskFramerTest {
     private val appointment = """{"count":"one","words":"the appointment","thing":"item"}"""
 
     @Test
-    fun `namesakes nothing tells apart stay open for the person, with no question to the model about them`() = runTest {
+    fun `namesakes nothing tells apart stay open for the person, the model asked if the task tells one`() = runTest {
         val open = frameOf(
             "what is the total of the budget?",
             listOf(home, work),
@@ -47,10 +47,49 @@ class TaskFramerTest {
         )
 
         assertEquals(
-            listOf(listOf(home.path, work.path), FrameReason.NONE, listOf(FramePrompts.COUNT)),
+            listOf(listOf(home.path, work.path), FrameReason.NONE, listOf(FramePrompts.COUNT, FramePrompts.TOLD)),
             listOf(open?.openNotes, open?.reason, engine.generated.map { it.first().text })
         )
     }
+
+    // "Receta" is no word of Recetas/Lasaña, and the two were asked about though the task tells which.
+    @Test
+    fun `a rival the task tells by another form of its folder is it, in any language, and one it does not is asked`() =
+        runTest {
+            suspend fun framed(task: String, words: String, paths: List<String>, name: String) = frameOf(
+                task,
+                paths.map { candidate(it) },
+                mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                    FramePrompts.TOLD to name
+                )
+            )
+
+            val lasagna = listOf("Compras/Lasaña.md", "Recetas/Lasaña.md")
+            val bread = listOf("Alışveriş/Ekmek.md", "Tarifler/Ekmek.md")
+
+            val frames = listOf(
+                framed("etiqueta la receta de lasaña", "la receta de lasaña", lasagna, """{"name":"2"}"""),
+                framed("ekmek tarifini etiketle", "ekmek tarifi", bread, """{"name":"2"}"""),
+                framed("etiqueta la lasaña", "la lasaña", lasagna, """{"name":"none"}""")
+            )
+
+            assertEquals(
+                listOf(
+                    listOf(lasagna[1]) to FrameReason.NAMES,
+                    listOf(bread[1]) to FrameReason.NAMES,
+                    lasagna to FrameReason.NONE
+                ),
+                frames.map { frame -> frame?.notes?.map { it.value } to frame?.reason }
+            )
+
+            val asked = engine.generated.last()
+
+            assertEquals(
+                "Notes:\n1: Compras/Lasaña\n2: Recetas/Lasaña\n\nRequest: etiqueta la lasaña",
+                asked.last().text
+            )
+        }
 
     // "the garden budget" asked with "my" was asked again, though the person had said which it is.
     @Test
@@ -77,7 +116,7 @@ class TaskFramerTest {
             val ours = framed("setz 40 in unser Budget", "unser Budget", """{"name":"2"}""")
             val trip = framed("add 40 to the trip budget", "the trip budget", """{"name":"none"}""")
             val unread = framed("add 40 to my budget", "my budget", "")
-            val asked = engine.generated.last()
+            val asked = engine.generated.last { it.first().text == FramePrompts.NAMED }
 
             assertEquals(
                 listOf(
@@ -94,6 +133,33 @@ class TaskFramerTest {
                 asked.last().text
             )
         }
+
+    // The name was asked about before the note open, and of "the other budget" too, which it does not say.
+    @Test
+    fun `a name of the memory is asked about only when no note is open and nothing tells the thing apart`() = runTest {
+        val memory = listOf(MemoryLine(MemorySection.PEOPLE, "\"the budget\" is [[Home/Budget]]", null))
+        val near = work.copy(isTalkedAbout = true)
+
+        suspend fun framed(candidates: List<FrameCandidates.Candidate>, which: String) = framer.framed(
+            engine,
+            "add 40 to $which my budget",
+            candidates,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"my budget","which":"$which","thing":"note"}""",
+                FramePrompts.NAMED to """{"name":"1"}"""
+            ),
+            memory = memory
+        )
+
+        assertEquals(
+            listOf(home.path to FrameReason.MEMORY, work.path to FrameReason.TALKED, null to FrameReason.NONE),
+            listOf(
+                framed(listOf(home, work), ""),
+                framed(listOf(home, near), ""),
+                framed(listOf(home, near), "that of")
+            ).map { it?.meant to it?.reason }
+        )
+    }
 
     @Test
     fun `of several notes a name fits, the one the chat is on is meant, and with two of them it stays open`() =
@@ -473,6 +539,33 @@ class TaskFramerTest {
         assertEquals(
             listOf(true, 1, null, null, before),
             listOf(every?.isSeveral, calls, cut, nothing, engine.generated.size)
+        )
+    }
+
+    // Written only alike, the one note the words fit was a guess once picked, and a change to another went through.
+    @Test
+    fun `the note picked that the task's words fit alone, in another form, is no guess, and any other is`() = runTest {
+        val recipes = candidate("Kitchen/Recipes.md")
+        val rezepte = candidate("Küche/Rezepte.md")
+
+        suspend fun framed(words: String, notes: List<FrameCandidates.Candidate>, pick: String) = frameOf(
+            "tag $words as ready",
+            notes,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                FramePrompts.PICK to """{"pick":"$pick"}"""
+            )
+        )
+
+        val frames = listOf(
+            framed("my recipe note", listOf(home, recipes), "N2"),
+            framed("mein Rezept", listOf(home, rezepte), "N2"),
+            framed("my recipe note", listOf(home, recipes), "N1")
+        )
+
+        assertEquals(
+            listOf(recipes.path to false, rezepte.path to false, home.path to true),
+            frames.map { it?.meant to it?.isGuessed }
         )
     }
 

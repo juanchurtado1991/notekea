@@ -8,6 +8,8 @@ class FakeReplyLines : ReplyLines {
     override suspend fun remembered(lines: String, language: ReplyLanguage?): String =
         "I'll remember that: $lines. (${tagOf(language)})"
 
+    override suspend fun memoryFull(language: ReplyLanguage?): String = "Memory full (${tagOf(language)})"
+
     override suspend fun notFound(language: ReplyLanguage?): String = "Not found (${tagOf(language)})"
 
     override suspend fun personWithheld(language: ReplyLanguage?): String = "Withheld (${tagOf(language)})"

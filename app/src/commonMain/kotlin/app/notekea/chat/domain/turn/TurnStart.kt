@@ -107,7 +107,7 @@ internal class TurnStart(
             lastNotes = context.lastNotes,
             lastProperties = context.lastProperties,
             newNotes = TurnSetup.newNotesOf(remembered),
-            remembered = remembered.map { it.text },
+            remembered = remembered,
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             waiting = context.waiting.map { it.kind }.toSet(),

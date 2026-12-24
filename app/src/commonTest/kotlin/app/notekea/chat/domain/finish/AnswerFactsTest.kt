@@ -71,12 +71,51 @@ class AnswerFactsTest {
         }
 
     @Test
-    fun `a name is in a text that writes its words, whatever their case or ending`() {
+    fun `the names of a conclusion are read once, though the answer written again loses one too`() = runTest {
+        val engine = FakeLlmEngine()
+
+        engine.reply = { messages ->
+            when {
+                messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
+                messages.first().text.startsWith("You list the names") -> """{"names":["Stein"]}"""
+                else -> "Laut Notiz liefert der Anbieter den Quarz in sechs Wochen."
+            }
+        }
+
+        AgentFinalAnswer(engine).written(
+            TurnTask("wann wird geliefert?"),
+            foundOf("read Küche:\nAnbieter Stein, Quarz in sechs Wochen, laut Notiz."),
+            "Laut Notiz liefert der Anbieter Stein den Quarz in sechs Wochen.",
+            emptyList(),
+            {}
+        )
+
+        assertEquals(
+            listOf(1, 1),
+            listOf(
+                engine.generated.count { it.first().text.startsWith("You list the names") },
+                engine.generated.count { it.last().text.startsWith(AGAIN) }
+            )
+        )
+    }
+
+    @Test
+    fun `a name is in a text that writes its words themselves, whatever their case`() {
         val read = "llamar a marta ruiz mañana"
 
         assertEquals(
-            listOf(true, true, true, false),
+            listOf(true, true, false, false),
             listOf("Marta", "Marta Ruiz", "Martas", "Marta Stein").map { AnswerFacts.isNameIn(it, read) }
+        )
+    }
+
+    // An answer that named Luisa was backed by a note that names Luis, as the two are alike.
+    @Test
+    fun `one name is no proof of another it starts, and a script without spaces is read inside its words`() {
+        assertEquals(
+            listOf(false, false, true, false),
+            listOf("Luisa" to "cena con Luis", "Luis" to "cena con Luisa", "田中" to "田中さんは火曜日", "佐藤" to "田中さんは火曜日")
+                .map { (name, text) -> AnswerFacts.isNameIn(name, text) }
         )
     }
 
