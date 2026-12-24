@@ -10,7 +10,13 @@ import kotlin.test.assertEquals
 /** The language of a vault's daily notes, told by the notes alone. */
 class DailyNoteLanguagesTest {
     private val platform = FakeCalendarLanguages(
-        listOf(FakeCalendarLanguages.CROATIAN, FakeCalendarLanguages.FRENCH, FakeCalendarLanguages.POLISH)
+        listOf(
+            FakeCalendarLanguages.CATALAN,
+            FakeCalendarLanguages.CROATIAN,
+            FakeCalendarLanguages.FRENCH,
+            FakeCalendarLanguages.POLISH,
+            FakeCalendarLanguages.SPANISH
+        )
     )
     private val languages = DailyNoteLanguages(platform)
     private val dailyNotes = DailyNotes()
@@ -49,7 +55,7 @@ class DailyNoteLanguagesTest {
     fun `a name two languages give to different months is read by the one that reads the other days`() {
         val settings = DailyNoteSettings("", "D MMMM YYYY", null)
         val notes = listOf("23 listopad 2026.md", "5 grudzień 2026.md").map { RelativePath(it) }
-        val polish = settings.copy(languages = languages.of(notes, settings))
+        val polish = languages.of(notes, settings)
 
         assertEquals(
             listOf(
@@ -68,7 +74,7 @@ class DailyNoteLanguagesTest {
         val settings = DailyNoteSettings("", "D MMM YYYY", null)
 
         val paths = listOf("3 déc 2026.md", "3 déc. 2026.md").map { note ->
-            val found = settings.copy(languages = languages.of(listOf(RelativePath(note)), settings))
+            val found = languages.of(listOf(RelativePath(note)), settings)
             dailyNotes.pathOf(CalendarDate(2026, 11, 4), found).value
         }
 
@@ -79,7 +85,7 @@ class DailyNoteLanguagesTest {
     fun `the number of a day is written with the mark the vault writes it with`() {
         val settings = DailyNoteSettings("", "Do MMMM YYYY", null)
         val notes = listOf("1er décembre 2026.md", "2 décembre 2026.md", "3 décembre 2026.md").map { RelativePath(it) }
-        val french = settings.copy(languages = languages.of(notes, settings))
+        val french = languages.of(notes, settings)
 
         assertEquals(
             listOf("1er janvier 2027.md", "9 janvier 2027.md"),
@@ -87,8 +93,69 @@ class DailyNoteLanguagesTest {
         )
     }
 
+    // The review of the word lists: "1er" alone gave "2er", and "4th Dezember" put English marks after German names.
+    @Test
+    fun `a mark is learned from several days of the language's own, never from one or from another language`() {
+        val found = listOf(
+            newNamesOf("Do MMMM YYYY", listOf("1er décembre 2026"), JANUARY_FIRST, JANUARY_SECOND),
+            newNamesOf("Do MMMM YYYY", listOf("3. décembre 2026", "4. décembre 2026"), JANUARY_SECOND),
+            newNamesOf("Do MMMM YYYY", listOf("4th décembre 2026", "5th décembre 2026", "6 mai 2026"), JANUARY_SECOND)
+        )
+
+        assertEquals(
+            listOf(listOf("1er janvier 2027", "2 janvier 2027"), listOf("2. janvier 2027"), listOf("2 janvier 2027")),
+            found
+        )
+    }
+
+    @Test
+    fun `a listed note is its day's, though its name mixes two languages, unless languages disagree on the day`() {
+        val names = listOf("4th décembre 2026", "23 listopad 2026")
+
+        val found = languages.of(
+            names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) },
+            DailyNoteSettings("", "Do MMMM YYYY", null)
+        )
+
+        assertEquals(mapOf(CalendarDate(2026, 12, 4) to RelativePath("4th décembre 2026.md")), found.days)
+    }
+
+    // Of "octubre" alone, Catalan came before Spanish, and November was "novembre".
+    @Test
+    fun `languages that read the vault alike write a day they name alike, and English writes the others`() {
+        val names = listOf("23 octubre 2026")
+        val tied = newNamesOf("D MMMM YYYY", names, OCTOBER, NOVEMBER)
+        platform.computer = FakeCalendarLanguages.SPANISH
+        val computers = newNamesOf("D MMMM YYYY", names, OCTOBER, NOVEMBER)
+        platform.computer = FakeCalendarLanguages.FRENCH
+        val others = newNamesOf("D MMMM YYYY", names, OCTOBER, NOVEMBER)
+
+        assertEquals(
+            listOf(
+                listOf("24 octubre 2026", "4 November 2026"),
+                listOf("24 octubre 2026", "4 noviembre 2026"),
+                listOf("24 octubre 2026", "4 November 2026")
+            ),
+            listOf(tied, computers, others)
+        )
+    }
+
     private fun languagesOf(format: String, vararg names: String): List<CalendarNames> = languages.of(
         names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) },
         DailyNoteSettings("", format, null)
-    )
+    ).languages
+
+    // The new note of each of [days], in a vault with the notes [names].
+    private fun newNamesOf(format: String, names: List<String>, vararg days: CalendarDate): List<String> {
+        val settings = DailyNoteSettings("", format, null)
+        val found = languages.of(names.map { RelativePath(it + RelativePath.MARKDOWN_EXTENSION) }, settings)
+        return days.map { dailyNotes.pathOf(it, found).nameWithoutExtension }
+    }
+
+    private companion object {
+        val JANUARY_FIRST = CalendarDate(2027, 1, 1)
+        val JANUARY_SECOND = CalendarDate(2027, 1, 2)
+        val OCTOBER = CalendarDate(2026, 10, 24)
+        val NOVEMBER = CalendarDate(2026, 11, 4)
+    }
 }
