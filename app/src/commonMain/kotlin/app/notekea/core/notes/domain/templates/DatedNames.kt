@@ -33,7 +33,7 @@ internal class DatedNames(val language: CalendarNames, private val format: Strin
      */
     fun learnedFrom(names: List<String>): DatedNames {
         if (language.ordinals != null) return this
-        val written = names.filter { reads(it) }.mapNotNull { momentFormat.ordinalIn(it, format) }
+        val written = names.mapNotNull { momentFormat.ordinalIn(it, format) }
         if (written.isEmpty()) return this
 
         val byDay = written.groupBy { numberOf(it) }
