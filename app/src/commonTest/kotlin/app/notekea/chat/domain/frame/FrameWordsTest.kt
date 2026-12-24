@@ -19,45 +19,33 @@ class FrameWordsTest {
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "the Fraser job" was not told to be the one in Jobs.
-    @Test
-    fun `a word of three letters is the same as its plural, and no other word it starts`() {
-        assertEquals(
-            listOf(true, true, false, false),
-            listOf(
-                FrameWords.isSame("job", "jobs"),
-                FrameWords.isSame("mes", "meses"),
-                FrameWords.isSame("car", "card"),
-                FrameWords.isSame("lab", "label")
-            )
-        )
-    }
-
     // The code review of 2026-11-30: a number was one that starts it.
     @Test
-    fun `a number is the same only as itself`() {
+    fun `a number or a code is alike only itself`() {
         assertEquals(
-            listOf(true, false),
+            listOf(true, false, false),
             listOf(
-                FrameWords.isSame("1044", "1044"),
-                FrameWords.isSame("1044", "104412")
+                FrameWords.isAlike("1044", "1044"),
+                FrameWords.isAlike("1044", "104412"),
+                FrameWords.isAlike("r-05", "r-055")
             )
         )
     }
 
-    // The code review of 2026-11-30: Luis was Luisa in the frame; the tools keep the looser match.
+    // An ending was a word's own only in English and Spanish: "Rezepte" was no "Rezept".
     @Test
-    fun `a word is the same only as its endings, and alike as any it starts`() {
+    fun `a word is alike one it starts, two letters longer at most, in any language`() {
         assertEquals(
-            listOf(true, true, true, false, false, true),
+            listOf(true, true, true, true, true, false, false),
             listOf(
-                FrameWords.isSame("cita", "citas"),
-                FrameWords.isSame("cotizacion", "cotizaciones"),
-                FrameWords.isSame("edit", "edited"),
-                FrameWords.isSame("luis", "luisa"),
-                FrameWords.isSame("plan", "planta"),
-                FrameWords.isAlike("luis", "luisa")
-            )
+                "cita" to "citas",
+                "cotizacion" to "cotizaciones",
+                "rezept" to "rezepte",
+                "резепт" to "резепты",
+                "luis" to "luisa",
+                "call" to "callouts",
+                "car" to "card"
+            ).map { (one, other) -> FrameWords.isAlike(one, other) }
         )
     }
 
