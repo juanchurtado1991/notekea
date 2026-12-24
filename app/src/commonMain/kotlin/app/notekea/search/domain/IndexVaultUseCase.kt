@@ -27,8 +27,8 @@ class IndexVaultUseCase(
     private val vectorIndex: VectorIndex,
     private val indexStateStore: IndexStateStore
 ) {
-    /** The index version: a change of model or of chunking indexes every note again. */
-    val version: String get() = "${textEmbedder.modelId}/chunks-$CHUNKING_VERSION"
+    /** The index version: a change of model, of chunking or of how words are read indexes every note again. */
+    val version: String get() = "${textEmbedder.modelId}/chunks-$CHUNKING_VERSION/words-$WORDS_VERSION"
 
     operator fun invoke(
         vaultPath: String,
@@ -226,5 +226,8 @@ class IndexVaultUseCase(
 
         // Raise it when ChunkNoteUseCase cuts notes differently, so every note is chunked again.
         private const val CHUNKING_VERSION = 2
+
+        // Raise it when the index reads words differently, so no note keeps the ones it held.
+        private const val WORDS_VERSION = 2
     }
 }
