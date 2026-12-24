@@ -5,11 +5,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.performClick
 import app.notekea.autotest.ChatModels
-import app.notekea.autotest.cases.m3.FIVE_MINUTES
+import app.notekea.autotest.cases.m3.CUPS_OF_WATER
+import app.notekea.autotest.cases.m3.MINUTES_OF_REST
 import app.notekea.autotest.cases.m3.MODEL_CASE_TIMEOUT
-import app.notekea.autotest.cases.m3.TWO_AND_A_HALF
 import app.notekea.autotest.cases.m3.ask
 import app.notekea.autotest.cases.m3.copiedChat
+import app.notekea.autotest.cases.m3.expectFigure
 import app.notekea.autotest.cases.m3.expectInChat
 import app.notekea.autotest.cases.m3.openChat
 import app.notekea.autotest.cases.m3.replyTo
@@ -17,8 +18,8 @@ import com.testbuddy.CaseFailure
 import com.testbuddy.CaseScope
 import com.testbuddy.SuiteBuilder
 
-private const val WATER_ES = "¿cuánta agua llevan las arepas?"
-private const val REST_FOLLOW_UP = "¿y cuánto reposa la masa?"
+private const val WATER_ES = "¿cuántas tazas de agua llevan las arepas, en cifras?"
+private const val REST_FOLLOW_UP = "¿y cuántos minutos reposa la masa, en cifras?"
 private const val REMINDER = "mandame un recordatorio mañana a las 9"
 private const val FIRST_RECIPE = "and the first recipe I asked about, how much water did it take?"
 private const val RING = "Chat memory "
@@ -55,8 +56,8 @@ private fun SuiteBuilder.spanishFollowUp() {
         ask(REST_FOLLOW_UP)
         ask(REMINDER)
         val chat = copiedChat()
-        expectInChat(replyTo(chat, WATER_ES), *TWO_AND_A_HALF)
-        expectInChat(replyTo(chat, REST_FOLLOW_UP), *FIVE_MINUTES)
+        expectFigure(replyTo(chat, WATER_ES), CUPS_OF_WATER)
+        expectFigure(replyTo(chat, REST_FOLLOW_UP), MINUTES_OF_REST)
         expectInChat(replyTo(chat, REMINDER), "no puede", "no puedo")
     }
 }
