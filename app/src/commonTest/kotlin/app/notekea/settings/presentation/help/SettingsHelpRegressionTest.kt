@@ -44,7 +44,12 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a reply's words show a setting only in the section open`() = runTest(testDispatcher) {
+    fun `a reply's words show no setting, and a question asks for its setting once`() = runTest(testDispatcher) {
+        model.reply = { messages ->
+            val isReply = "Medium" in messages.last().text
+            if (isReply) """{"setting":"APPEARANCE_MODE"}""" else """{"setting":"NONE"}"""
+        }
+
         val viewModel = SettingsHelpViewModel(
             { _, _, _ ->
                 flowOf(SettingsHelpStep.Reply("Claro, el tamaño Medium va bien en esta computadora."))
@@ -55,8 +60,7 @@ class SettingsHelpRegressionTest : ViewModelTestBase() {
 
         ask(viewModel, "¿qué elijo?", SettingsTopic.AI_MODEL)
 
-        val offered = SettingsPlace.entries.filter { it.name in model.generated.last().first().text }
-        assertEquals(setOf(SettingsTopic.AI_MODEL), offered.map { it.topic }.toSet())
+        assertEquals(null to 1, viewModel.state.value.spotlight to model.generated.size)
     }
 
     @Test
