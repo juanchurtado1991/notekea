@@ -133,12 +133,12 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
 
     // The developer's request of 2026-11-11: the chat opens the setting it is about, as an intent opens a screen.
     @Test
-    fun `the setting a question is about is shown first, one its reply is about after it, and Show again`() =
+    fun `the setting a question is about is shown before the reply, none for one about none, and Show again`() =
         runTest(testDispatcher) {
             model.reply = { messages ->
                 when (messages.last().text) {
                     "¿dónde va la dirección del repositorio?" -> """{"setting":"SYNC_ADDRESS"}"""
-                    "Paste the access token GitHub gave you." -> """{"setting":"SYNC_TOKEN"}"""
+                    "¿y el token?" -> """{"setting":"SYNC_TOKEN"}"""
                     else -> """{"setting":"NONE"}"""
                 }
             }
@@ -153,24 +153,26 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
 
             ask(viewModel, "¿dónde va la dirección del repositorio?")
 
-            val byQuestion = viewModel.state.value.spotlight
-
+            val first = viewModel.state.value.spotlight
             ask(viewModel, "and then?")
-
-            val byReply = viewModel.state.value.spotlight
+            val none = viewModel.state.value.spotlight
+            ask(viewModel, "¿y el token?")
+            val second = viewModel.state.value.spotlight
             val again = SettingsHelpIntent.OnShow(SettingsPlace.SYNC_ADDRESS)
             viewModel.onIntent(again)
 
             assertEquals(
                 listOf<Any?>(
                     SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
+                    SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 1),
                     SettingsSpotlight(SettingsPlace.SYNC_TOKEN, 2),
                     SettingsSpotlight(SettingsPlace.SYNC_ADDRESS, 3),
-                    listOf(SettingsPlace.SYNC_ADDRESS, SettingsPlace.SYNC_TOKEN)
+                    listOf(SettingsPlace.SYNC_ADDRESS, null, SettingsPlace.SYNC_TOKEN)
                 ),
                 listOf(
-                    byQuestion,
-                    byReply,
+                    first,
+                    none,
+                    second,
                     viewModel.state.value.spotlight,
                     viewModel.state.value.exchanges
                         .map { it.place }
