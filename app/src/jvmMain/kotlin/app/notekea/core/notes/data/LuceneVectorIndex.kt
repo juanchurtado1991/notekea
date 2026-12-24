@@ -20,20 +20,20 @@ import org.apache.lucene.document.StoredField
 import org.apache.lucene.document.StringField
 import org.apache.lucene.document.TextField
 import org.apache.lucene.index.DirectoryReader
-import org.apache.lucene.index.FieldInfos
 import org.apache.lucene.index.IndexFileNames
+import org.apache.lucene.index.IndexReader
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
+import org.apache.lucene.index.MultiTerms
 import org.apache.lucene.index.Term
 import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.search.BooleanClause
 import org.apache.lucene.search.BooleanQuery
-import org.apache.lucene.search.DisjunctionMaxQuery
 import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.search.KnnFloatVectorQuery
 import org.apache.lucene.search.Query
+import org.apache.lucene.search.SynonymQuery
 import org.apache.lucene.search.TermInSetQuery
-import org.apache.lucene.search.TermQuery
 import org.apache.lucene.store.Directory
 import org.apache.lucene.store.FSDirectory
 import org.apache.lucene.store.LockObtainFailedException
@@ -44,16 +44,16 @@ import java.nio.file.Path
 
 /**
  * [VectorIndex] on Lucene, one index per vault in [indexRoot], named by a hash of the vault's path. Each chunk is a
- * document: its text indexed for BM25 in its note's language ([NoteAnalyzer]), and its vector for nearest-neighbour
- * search; a search merges both ([RankFusion]). Every change commits and closes the index, so another Notekea only waits
- * ([IndexError.Busy]).
+ * document: its text indexed for BM25 as its note's language reads it ([NoteLanguages]), all languages in one field so
+ * a word weighs the same in each, and its vector for nearest-neighbour search; a search merges both ([RankFusion]).
+ * Every change commits and closes the index, so another Notekea only waits ([IndexError.Busy]).
  */
 class LuceneVectorIndex(
     private val indexRoot: String,
     private val dispatchers: AppDispatchers
 ) : VectorIndex {
     private val logger = Logger.withTag(LOG_TAG)
-    private val analyzer = NoteAnalyzer()
+    private val languages = NoteLanguages()
     private val mutex = Mutex()
 
     override suspend fun put(
@@ -64,10 +64,12 @@ class LuceneVectorIndex(
     ): Outcome<Unit, IndexError> = write(vaultPath) { writer ->
         writer.deleteDocuments(Term(NOTE, note.value))
         // Told from the whole note: a chunk may be a list of names.
-        val words = analyzer.fieldOf(chunks.joinToString("\n") { textOf(it) })
+        val language = languages.of(chunks.joinToString("\n") { textOf(it) }) {
+            DirectoryReader.open(writer).use { languagesIn(it) }
+        }
 
         chunks.zip(other = vectors).forEach { (chunk, vector) ->
-            writer.addDocument(documentOf(chunk, words, vector))
+            writer.addDocument(documentOf(chunk, language, vector))
         }
     }
 
@@ -157,17 +159,14 @@ class LuceneVectorIndex(
                 limit
             ).scoreDocs
 
-        val fields = FieldInfos
-            .getMergedFieldInfos(searcher.indexReader)
-            .map { it.name }
-            .filter { analyzer.isWords(it) }
+        val spoken = languagesIn(searcher.indexReader).mapNotNull { languages.named(it) }
 
-        val byWords = keywordQuery(text, fields, BooleanClause.Occur.SHOULD, notes)
+        val byWords = keywordQuery(text, spoken, BooleanClause.Occur.SHOULD, notes)
             ?.let {
                 searcher.search(it, limit).scoreDocs
             }.orEmpty()
 
-        val withEveryWord = keywordQuery(text, fields, BooleanClause.Occur.MUST, notes)
+        val withEveryWord = keywordQuery(text, spoken, BooleanClause.Occur.MUST, notes)
             ?.let { searcher.search(it, limit).scoreDocs }
             .orEmpty()
             .mapTo(HashSet()) { it.doc }
@@ -192,25 +191,34 @@ class LuceneVectorIndex(
             }
     }
 
+    // The codes of the languages the index has chunks in, the one of most chunks first.
+    private fun languagesIn(reader: IndexReader): List<String> {
+        val counts = mutableMapOf<String, Int>()
+        val terms = MultiTerms.getTerms(reader, LANGUAGE)?.iterator()
+        while (terms?.next() != null) counts[terms.term().utf8ToString()] = terms.docFreq()
+
+        val earlier = reader.maxDoc() - counts.values.sum()
+        if (earlier > 0) counts[EARLIER_LANGUAGE] = (counts[EARLIER_LANGUAGE] ?: 0) + earlier
+        return counts.keys.sortedByDescending { counts.getValue(it) }
+    }
+
     /**
-     * The first [MAX_QUERY_TERMS] words of the question, each as every one of [fields] reads it, whatever language the
+     * The first [MAX_QUERY_TERMS] words of the question, each as every one of [spoken] reads it, whatever language the
      * question is in; null when it has none.
      */
     private fun keywordQuery(
         text: String,
-        fields: List<String>,
+        spoken: List<NoteLanguage>,
         occur: BooleanClause.Occur,
         notes: Query?
     ): Query? {
-        if (fields.isEmpty()) return null
-
-        val words = analyzer
+        val words = languages
             .wordsOf(text)
             .asSequence()
             .distinct()
-            .mapNotNull { word -> wordQuery(word, fields) }
+            .mapNotNull { word -> wordQuery(word, spoken) }
             .distinct()
-            .take(n = minOf(MAX_QUERY_TERMS, MAX_CLAUSES / fields.size))
+            .take(n = MAX_QUERY_TERMS)
             .toList()
 
         if (words.isEmpty()) return null
@@ -222,22 +230,27 @@ class LuceneVectorIndex(
         return query.build()
     }
 
-    // A note is in one field: the best of them is the word in its language, never the sum of several.
-    private fun wordQuery(word: String, fields: List<String>): Query? = fields
-        .mapNotNull { field -> analyzer.termOf(field, word)?.let { TermQuery(Term(field, it)) } }
-        .takeIf { it.isNotEmpty() }
-        ?.let { DisjunctionMaxQuery(it, BEST_ALONE) }
+    // What each language makes of [word] is one word to the score, as rare as its commonest form: in the few notes of
+    // one language it is not worth less than passing by in another.
+    private fun wordQuery(word: String, spoken: List<NoteLanguage>): Query? {
+        val forms = spoken.mapNotNull { it.termsOf(word).firstOrNull() }.distinct()
+        if (forms.isEmpty()) return null
+        val query = SynonymQuery.Builder(TEXT)
+        forms.forEach { query.addTerm(Term(TEXT, it)) }
+        return query.build()
+    }
 
     private fun textOf(chunk: NoteChunk): String = (chunk.headingPath + chunk.text).joinToString("\n")
 
-    private fun documentOf(chunk: NoteChunk, words: String, vector: FloatArray): Document = Document().apply {
+    private fun documentOf(chunk: NoteChunk, language: NoteLanguage, vector: FloatArray): Document = Document().apply {
         add(StringField(NOTE, chunk.note.value, Field.Store.YES))
         add(StoredField(CHUNK, chunk.index))
         add(StoredField(HEADINGS, chunk.headingPath.joinToString(HEADING_SEPARATOR)))
         add(StoredField(START, chunk.range.first))
         add(StoredField(END, chunk.range.last))
 
-        add(TextField(words, textOf(chunk), Field.Store.NO))
+        add(StringField(LANGUAGE, language.code, Field.Store.NO))
+        add(TextField(TEXT, language.streamOf(TEXT, textOf(chunk))))
 
         add(KnnFloatVectorField(VECTOR, vector, VectorSimilarityFunction.DOT_PRODUCT))
     }
@@ -260,7 +273,7 @@ class LuceneVectorIndex(
         vaultPath: String,
         change: (IndexWriter) -> Unit
     ): Outcome<Unit, IndexError> = onDisk(vaultPath) { directory ->
-        IndexWriter(directory, IndexWriterConfig(analyzer)).use { writer ->
+        IndexWriter(directory, IndexWriterConfig()).use { writer ->
             change(writer)
             writer.commit()
         }
@@ -305,17 +318,20 @@ class LuceneVectorIndex(
         private const val HEADINGS = "headings"
         private const val START = "start"
         private const val END = "end"
+        private const val LANGUAGE = "language"
+        private const val TEXT = "text"
         private const val VECTOR = "vector"
+
+        // A chunk put before each had its language was read as Spanish, whatever its language.
+        private const val EARLIER_LANGUAGE = "es"
         private const val HEADING_SEPARATOR = "\u001f"
 
         // The best chunks of each ranking merged: enough for the related notes and the chat to pick from.
         private const val FOLDER_BYTES = 8
 
-        // Lucene refuses a query of over 1,024 clauses: one per word and language, and one for the notes to keep to.
+        // Lucene refuses a query of over 1,024 clauses: one per word, and one for the notes to keep to.
         // A pasted page is no sharper a question for its last words.
         private const val MAX_QUERY_TERMS = 256
-        private const val MAX_CLAUSES = 1_000
-        private const val BEST_ALONE = 0f
         private const val LOG_TAG = "LuceneVectorIndex"
         private const val UNAVAILABLE_MESSAGE = "The search index is unavailable"
     }
