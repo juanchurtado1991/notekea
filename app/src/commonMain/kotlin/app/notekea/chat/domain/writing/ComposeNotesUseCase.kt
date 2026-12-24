@@ -346,13 +346,13 @@ class ComposeNotesUseCase(
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep>
     ): Drafted {
-        // With nothing to write it from, the note is what the person dictated, as they said it.
-        val dictated = DictatedNote.textOf(step, request.text)
+        // What the person dictated is the note, as they said it.
+        val dictated = DictatedNote.textOf(step, request)
 
         val (body, isKept) = if (dictated != null) {
-            dictated to false
+            dictated to (dictated == request.given)
         } else {
-            unreadOr(request) {
+            givenOr(request) {
                 notesWriter.bodyOf(
                     step,
                     request,
@@ -406,17 +406,15 @@ class ComposeNotesUseCase(
         return marks.headingLevel == 1 && marks.blockStart == 0
     }
 
-    // The body [write] gives, or, when the notes it is written from hold nothing to read (an untitled note left
-    // empty), the text the request gives the note, which is then the person's own (true).
-    private suspend fun unreadOr(
+    // The body [write] gives, or, when what it is written from gives none (a note about something else, or left empty),
+    // the text the request gives the note, which is then the person's own (true): no source makes it "not found".
+    private suspend fun givenOr(
         request: TurnTask,
         write: suspend () -> String
     ): Pair<String, Boolean> = try {
         write() to false
     } catch (problem: ComposeProblem) {
-        val isUnread = problem.problem is ActionProblem.NothingToRead
-        val pasted = request.given?.takeIf { isUnread } ?: throw problem
-        pasted to true
+        (request.given ?: throw problem) to true
     }
 
     /**
