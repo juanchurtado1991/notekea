@@ -23,16 +23,60 @@ class AnswerFactsTest {
 
     // Suite3 25, batch 20n: the conclusion named the vendor Stone & Co, the answer written from it left it out.
     @Test
-    fun `a name drafted and found, missing from the answer, is lost`() {
+    fun `a word with a capital drafted and found, missing from the answer, may be a name lost`() {
         val call = foundOf("Meetings/Vendor call: vendor: Stone & Co. Quartz counters, six weeks.")
         val drafted = "Vendor call: with the vendor Stone & Co, quartz counters in six weeks."
 
         assertEquals(
             listOf(listOf("Stone"), emptyList()),
             listOf(
-                AnswerFacts.lost(drafted, call, "Vendor call: quartz counters in six weeks."),
-                AnswerFacts.lost(drafted, call, "Vendor call: quartz counters from Stone & Co.")
+                AnswerFacts.capitalsLost(drafted, call, "Vendor call: quartz counters in six weeks.", ""),
+                AnswerFacts.capitalsLost(drafted, call, "Vendor call: quartz counters from Stone & Co.", "")
             )
+        )
+    }
+
+    // Every noun of a German conclusion was a name, and an answer without one of them was written again for nothing.
+    @Test
+    fun `an answer is written again for a name it lost, never for a noun its language writes with a capital`() =
+        runTest {
+            val drafted = "Laut Notiz liefert der Anbieter Stein den Quarz in sechs Wochen."
+            val nameless = "Laut Notiz liefert der Anbieter den Quarz in sechs Wochen."
+            val whole = "Laut Notiz liefert Stein den Quarz in sechs Wochen."
+
+            val answers = listOf(nameless, whole).map { first ->
+                val engine = FakeLlmEngine()
+
+                engine.reply = { messages ->
+                    when {
+                        messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
+                        messages.first().text.startsWith("You list the names") -> """{"names":["Stein"]}"""
+                        messages.last().text.startsWith(AGAIN) -> whole
+                        else -> first
+                    }
+                }
+
+                val answer = AgentFinalAnswer(engine).written(
+                    TurnTask("wann wird geliefert?"),
+                    foundOf("read Küche:\nAnbieter Stein, Quarz in sechs Wochen, laut Notiz."),
+                    drafted,
+                    emptyList(),
+                    {}
+                )
+
+                answer.text to engine.generated.count { it.last().text.startsWith(AGAIN) }
+            }
+
+            assertEquals(listOf(whole to 1, whole to 0), answers)
+        }
+
+    @Test
+    fun `a name is in a text that writes its words, whatever their case or ending`() {
+        val read = "llamar a marta ruiz mañana"
+
+        assertEquals(
+            listOf(true, true, true, false),
+            listOf("Marta", "Marta Ruiz", "Martas", "Marta Stein").map { AnswerFacts.isNameIn(it, read) }
         )
     }
 
@@ -183,7 +227,7 @@ class AnswerFactsTest {
             "what's open for the trip?",
             "where is lisbonne?"
         ).map { task ->
-            AnswerFacts.lost(
+            AnswerFacts.capitalsLost(
                 drafted,
                 foundOf("Trip to Lisbon: book the flights with Marta"),
                 "Book the flights with Marta: still open.",
