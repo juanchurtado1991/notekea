@@ -247,7 +247,7 @@ Built in #142:
   somebody thought of. A daily note's names come from the system's calendar in the languages the vault already uses
   (`DailyNoteLanguages`); a clip's surroundings are told by the page's tags, roles and links
   (`ReadabilityArticleExtractor`); the setting asked about is chosen by the model (`FindSettingUseCase`); a note's
-  words are indexed by Lucene's analyzer of the note's language (`NoteAnalyzer`), told by Lucene's own common words; a
+  words are indexed by Lucene's analyzer of the note's language (`NoteLanguages`), told by Lucene's own common words; a
   name joined by an apostrophe is a mention; a yes or no is YAML's, or a kind of card the model names
   (`CardKind.YES_OR_NO`); an Auto-Test reply passes by the figure it states (`StatedFigures`). Left, with the reasons,
   in `docs/history.md`, "Word lists outside the chat 2026-12-23".

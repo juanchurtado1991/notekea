@@ -89,6 +89,32 @@ class LuceneVectorIndexTest {
         )
     }
 
+    // The review of the word lists: each language had a field, and so its own weight for a word. "arepas", in all three
+    // Spanish notes, was worth nothing there, and a passing mention in one of the many English notes came first.
+    @Test
+    fun `the notes about a word come before one that mentions it, however few are in their language`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        val mention = RelativePath("Trip.md")
+        val spanish = (1..3).map { RelativePath("Recetas/Arepas $it.md") }
+        val english = (1..30).map { RelativePath("Notes/House $it.md") }
+
+        val texts = english.associateWith { "The house is on the hill and the river is near" } +
+            (mention to "We had arepas once on the long trip to the coast with the family, and then it was late") +
+            spanish.associateWith { "Las arepas que hace mi abuela son muy buenas: arepas de maíz con el queso" }
+
+        texts.forEach { (note, text) ->
+            val vector = if (note in english) EAST else NORTH
+            index.put(VAULT, note, listOf(chunk(note, text)), listOf(vector))
+        }
+
+        val hits = (index.search(VAULT, "arepas", EAST, 20, null) as Outcome.Success).value
+        val found = hits.filter { it.hasWords }.map { it.note }
+
+        assertEquals(spanish.toSet() to listOf(mention), found.take(3).toSet() to found.drop(3))
+    }
+
     @Test
     fun `the nearest chunks by meaning alone come closest first`() = runTest(
         testDispatcher
