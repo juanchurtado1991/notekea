@@ -21,11 +21,10 @@ internal object UnaskedDue {
 
         if (step.kind != ActionKind.ADD_TASK || today == null || due == null) return step
 
+        val coming = comingOf(due, context.reading?.days.orEmpty(), today)
+
         return when {
-            isTimed(context, due == today) -> {
-                val coming = comingOf(due, context.reading?.days.orEmpty(), today)
-                step.copy(fields = step.fields + (ActionField.DUE to coming.iso))
-            }
+            isTimed(context, due == today) -> step.copy(fields = step.fields + (ActionField.DUE to coming.iso))
             due == today -> step.copy(fields = step.fields - ActionField.DUE)
             else -> step
         }
