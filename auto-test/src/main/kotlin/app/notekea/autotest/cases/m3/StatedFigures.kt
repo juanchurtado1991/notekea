@@ -22,7 +22,7 @@ internal object StatedFigures {
         valuesOf(Regex("$FIGURE$UNTIL_UNIT${Regex.escape(unit)})", RegexOption.IGNORE_CASE), text)
 
     private fun valuesOf(figure: Regex, text: String): Set<Double> {
-        val written = FRACTION_SIGN.replace(NOT_STATED.replace(text, " ")) { sign ->
+        val written = FRACTION_SIGN.replace(text) { sign ->
             " " + Normalizer.normalize(sign.value, Normalizer.Form.NFKC).replace(FRACTION_SLASH, '/')
         }
 
