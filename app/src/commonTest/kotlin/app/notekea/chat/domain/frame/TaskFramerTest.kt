@@ -542,6 +542,33 @@ class TaskFramerTest {
         )
     }
 
+    // Written only alike, the one note the words fit was a guess once picked, and a change to another went through.
+    @Test
+    fun `the note picked that the task's words fit alone, in another form, is no guess, and any other is`() = runTest {
+        val recipes = candidate("Kitchen/Recipes.md")
+        val rezepte = candidate("Küche/Rezepte.md")
+
+        suspend fun framed(words: String, notes: List<FrameCandidates.Candidate>, pick: String) = frameOf(
+            "tag $words as ready",
+            notes,
+            mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"$words","thing":"note"}""",
+                FramePrompts.PICK to """{"pick":"$pick"}"""
+            )
+        )
+
+        val frames = listOf(
+            framed("my recipe note", listOf(home, recipes), "N2"),
+            framed("mein Rezept", listOf(home, rezepte), "N2"),
+            framed("my recipe note", listOf(home, recipes), "N1")
+        )
+
+        assertEquals(
+            listOf(recipes.path to false, rezepte.path to false, home.path to true),
+            frames.map { it?.meant to it?.isGuessed }
+        )
+    }
+
     // Held-out 20, batch 12 (2026-12-12): a note the model picked stays its guess when its entries are then settled,
     // so the turn is not held to it; a note the task's words name is no guess.
     @Test

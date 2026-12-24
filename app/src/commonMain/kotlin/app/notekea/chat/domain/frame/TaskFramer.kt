@@ -122,8 +122,9 @@ class TaskFramer(
             return meantOf(task, reply, settled, today) to by
         }
 
-        // The model's own pick: a guess, whatever settles its entries.
-        return listOf(targetOf(task, reply, picked, today).copy(isGuessed = true)) to FrameReason.PICK
+        // The model's own pick: a guess, whatever settles its entries, unless the task's words fit that note alone too.
+        val isGuessed = picked != FrameGroups.alikeOf(reply.words, candidates, !reply.isNew)
+        return listOf(targetOf(task, reply, picked, today).copy(isGuessed = isGuessed)) to FrameReason.PICK
     }
 
     // The set the task's own words for its thing make, not every word it writes: in "a property budget on the garden
