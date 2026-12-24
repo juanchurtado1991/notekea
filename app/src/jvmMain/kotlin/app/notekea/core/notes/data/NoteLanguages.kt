@@ -55,7 +55,7 @@ internal class NoteLanguages(private val computerLanguage: String = Locale.getDe
         val said = all.associateWith { language -> words.count { language.commonWords.contains(it) } }
         val most = said.values.max()
         val likely = said.filterValues { it == most }.keys
-        likely.singleOrNull()?.let { return it }
+        likely.firstOrNull()?.let { return it }
 
         val known = (usual() + computerLanguage).mapNotNull { named(it) }
         return known.firstOrNull { it in likely } ?: known.firstOrNull() ?: PLAIN
