@@ -250,8 +250,8 @@ Built in #142:
   asked about is chosen by the model (`FindSettingUseCase`); a note's words are read into one field by Lucene's analyzer
   of the note's language (`NoteLanguages`), told by Lucene's own common words; a name joined by an apostrophe is a
   mention; a yes or no is YAML's, or a kind of card the model names (`CardKind.YES_OR_NO`); an amount the chat answers
-  is read by a person (`ChatAmountCases`). Left, with the reasons, in `docs/history.md`, "Word lists outside the chat
-  2026-12-23".
+  is read by a person, and by a program when it is asked in digits (`ChatAmountCases`). Left, with the reasons, in
+  `docs/history.md`, "Word lists outside the chat 2026-12-23".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
