@@ -29,8 +29,12 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.scrollBy
+import androidx.compose.ui.semantics.scrollToIndex
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.verticalScrollAxisRange
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
@@ -134,6 +138,32 @@ private fun LateText() {
     Button({ clicked = true }) { Text("Fail later") }
 
     if (shows) Text("Something failed")
+}
+
+/**
+ * A list with no text in it whose one screen of scrolling takes [scrollMillis] of the real clock, as a long one does on
+ * a slow machine, while "Loaded meanwhile" shows above it.
+ */
+@Composable
+internal fun SlowListApp(scrollMillis: Long) {
+    var scrolled by remember { mutableStateOf(0f) }
+
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        if (scrolled > 0f) Text("Loaded meanwhile")
+
+        Box(
+            Modifier.size(100.dp).semantics {
+                verticalScrollAxisRange = ScrollAxisRange({ scrolled }, { 1f })
+                scrollToIndex { true }
+
+                scrollBy { _, _ ->
+                    Thread.sleep(scrollMillis)
+                    scrolled = 1f
+                    true
+                }
+            }
+        )
+    }
 }
 
 /** A link inside a sentence, for clickWords, and a text with a right-click menu, for rightClick. */

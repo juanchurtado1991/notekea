@@ -115,6 +115,19 @@ class CaseScopeTest {
     }
 
     @Test
+    fun `scrolling finds what loaded elsewhere while a list took the whole wait to go through`() {
+        val suite = sampleSuite {
+            launch { SlowListApp(scrollMillis = 300) }
+            automated("T-1", "A case") { scrollTo("Loaded meanwhile") }
+        }
+
+        val result = SuiteRunner(suite, workFolder, waitMillis = 100)
+            .run(suite.automated.single())
+
+        assertIs<CaseResult.Passed>(result)
+    }
+
+    @Test
     fun `scrolling to a row no list has says so`() {
         val result = assertIs<CaseResult.Failed>(runCase { scrollTo("Row 100") })
         assertEquals("expected a list holding \"Row 100\", none had it", result.message)
