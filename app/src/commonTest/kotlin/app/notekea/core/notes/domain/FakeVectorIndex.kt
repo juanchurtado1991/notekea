@@ -27,6 +27,13 @@ class FakeVectorIndex : VectorIndex {
         notes.getOrPut(key = vaultPath) { mutableMapOf() }[note] = chunks.zip(vectors)
     }
 
+    override suspend fun vectorsOf(
+        vaultPath: String,
+        note: RelativePath
+    ): Outcome<Map<Int, FloatArray>, IndexError> = Outcome.Success(
+        notes[vaultPath]?.get(note).orEmpty().associate { (chunk, vector) -> chunk.index to vector }
+    )
+
     override suspend fun remove(
         vaultPath: String,
         note: RelativePath

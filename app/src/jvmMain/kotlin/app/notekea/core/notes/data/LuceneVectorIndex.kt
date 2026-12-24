@@ -25,6 +25,7 @@ import org.apache.lucene.index.IndexReader
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
 import org.apache.lucene.index.MultiTerms
+import org.apache.lucene.index.ReaderUtil
 import org.apache.lucene.index.Term
 import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.search.BooleanClause
@@ -34,6 +35,7 @@ import org.apache.lucene.search.KnnFloatVectorQuery
 import org.apache.lucene.search.Query
 import org.apache.lucene.search.SynonymQuery
 import org.apache.lucene.search.TermInSetQuery
+import org.apache.lucene.search.TermQuery
 import org.apache.lucene.store.Directory
 import org.apache.lucene.store.FSDirectory
 import org.apache.lucene.store.LockObtainFailedException
@@ -73,6 +75,11 @@ class LuceneVectorIndex(
         }
     }
 
+    override suspend fun vectorsOf(
+        vaultPath: String,
+        note: RelativePath
+    ): Outcome<Map<Int, FloatArray>, IndexError> = read(vaultPath, emptyMap()) { vectorsIn(it, note) }
+
     override suspend fun remove(
         vaultPath: String,
         note: RelativePath
@@ -96,7 +103,7 @@ class LuceneVectorIndex(
         vaultPath: String,
         vector: FloatArray,
         limit: Int
-    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath) { searcher ->
+    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath, emptyList()) { searcher ->
         val fields = searcher.storedFields()
 
         searcher
@@ -116,27 +123,49 @@ class LuceneVectorIndex(
         vector: FloatArray,
         limit: Int,
         only: Set<RelativePath>?
-    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath) {
+    ): Outcome<List<SearchHit>, IndexError> = read(vaultPath, emptyList()) {
         hitsOf(it, text, vector, limit, only)
     }
 
-    /** [query] on the vault's index as it is on disk; nothing found when it has none yet. */
-    private suspend fun read(
+    /** [query] on the vault's index as it is on disk; [none] when it has none yet. */
+    private suspend fun <T> read(
         vaultPath: String,
-        query: (IndexSearcher) -> List<SearchHit>
-    ): Outcome<List<SearchHit>, IndexError> = withContext(dispatchers.io) {
+        none: T,
+        query: (IndexSearcher) -> T
+    ): Outcome<T, IndexError> = withContext(dispatchers.io) {
         val folder = folderOf(vaultPath)
-        if (!Files.exists(folder)) return@withContext Outcome.Success(emptyList())
+        if (!Files.exists(folder)) return@withContext Outcome.Success(none)
 
         guarded {
             FSDirectory.open(folder).use { directory ->
                 if (DirectoryReader.indexExists(directory)) {
                     DirectoryReader.open(directory).use { reader -> query(IndexSearcher(reader)) }
                 } else {
-                    emptyList()
+                    none
                 }
             }
         }
+    }
+
+    private fun vectorsIn(searcher: IndexSearcher, note: RelativePath): Map<Int, FloatArray> {
+        val chunks = TermQuery(Term(NOTE, note.value))
+        val count = searcher.count(chunks)
+        if (count == 0) return emptyMap()
+        val stored = searcher.storedFields()
+
+        return searcher.search(chunks, count).scoreDocs.associate { found ->
+            val index = stored.document(found.doc).getField(CHUNK).numericValue().toInt()
+            index to vectorOf(searcher.indexReader, found.doc)
+        }
+    }
+
+    private fun vectorOf(reader: IndexReader, document: Int): FloatArray {
+        val part = reader.leaves().let { it[ReaderUtil.subIndex(document, it)] }
+        val vectors = part.reader().getFloatVectorValues(VECTOR)
+        val place = vectors.iterator()
+        place.advance(document - part.docBase)
+        // The reader writes the next one over it.
+        return vectors.vectorValue(place.index()).copyOf()
     }
 
     private fun hitsOf(
