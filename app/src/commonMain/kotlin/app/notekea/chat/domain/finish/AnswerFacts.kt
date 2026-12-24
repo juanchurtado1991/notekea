@@ -1,29 +1,23 @@
 package app.notekea.chat.domain.finish
 
+import app.notekea.chat.domain.frame.FrameWords
 import app.notekea.chat.domain.tools.lookup.ReadTool
 import app.notekea.chat.domain.turn.Found
 import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.LineMarks
 import app.notekea.core.domain.markdown.MarkdownPatterns
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The dates, figures and names an answer lost: written in the loop's conclusion and in what was found, missing from
  * the answer written from them. Figures are compared by their digits (1,550 and 1.550 are one), a date by its day
- * as well; a name is a word written with a capital inside a sentence ("Stone" of "the vendor Stone & Co").
+ * as well. Which words are names is for [AnswerNames] to say.
  */
 internal object AnswerFacts {
-    /**
-     * The dates and figures of [conclusion] that [found] writes as well and [answer] does not. A name the words
-     * [asked] say is no loss: asked about "the Lisbon trip", an answer without "Lisbon" is not written again.
-     */
-    fun lost(
-        conclusion: String,
-        found: List<Found>,
-        answer: String,
-        asked: String = ""
-    ): List<String> {
+    /** The dates, figures and tasks of [conclusion] that [found] writes as well and [answer] does not. */
+    fun lost(conclusion: String, found: List<Found>, answer: String): List<String> {
         val told = Found.textsOf(found).joinToString("\n")
         val backed = digitsOf(factsOf(told))
 
@@ -41,15 +35,54 @@ internal object AnswerFacts {
             isBacked && !isSaid(fact, said, saidDigits)
         }
 
-        // Names and tasks are words: an answer in another language than its conclusion translates them, and would
-        // be written again for nothing.
+        // Tasks are words: an answer in another language than its conclusion translates them, and would be written
+        // again for nothing.
         val isAlike = isSameLanguage(conclusion, answer)
-        if (!isAlike) return facts.distinct()
+        val tasks = if (isAlike) tasksLost(conclusion, found, answer) else emptyList()
 
-        val names = namesLost(conclusion, told, answer, asked)
-        val tasks = tasksLost(conclusion, found, answer)
+        return (facts + tasks).distinct()
+    }
 
-        return (facts + names + tasks).distinct()
+    /**
+     * The words of [conclusion] with a capital inside a sentence that [found] writes as well and [answer] does not,
+     * which may be names: a vendor, Stone & Co, is not left out of the answer. One the words [asked] say is no loss:
+     * asked about "the Lisbon trip", an answer without "Lisbon" is not written again.
+     */
+    fun capitalsLost(
+        conclusion: String,
+        found: List<Found>,
+        answer: String,
+        asked: String
+    ): List<String> {
+        if (!isSameLanguage(conclusion, answer)) return emptyList()
+
+        val backed = Found.textsOf(found).joinToString("\n")
+        val said = answer.lowercase()
+
+        // Each word whole: "mañana" says no Ana.
+        val named = ASKED
+            .findAll(input = asked.lowercase())
+            .map { it.value }
+            .toSet()
+
+        return CAPITAL
+            .findAll(input = conclusion)
+            .map { it.value }
+            .filter { word ->
+                val isSaid = word.lowercase() in said || word.lowercase() in named
+                word in backed && !isSaid
+            }.distinct()
+            .toList()
+    }
+
+    /** Whether [text] writes each word of [name], in any case, an ending aside: "Martas" is Marta's in German. */
+    fun isNameIn(name: String, text: String): Boolean {
+        val written = TextFolder.fold(text)
+        val words = TextFolder.words(text).toSet()
+
+        return TextFolder
+            .words(name)
+            .all { word -> word in written || words.any { FrameWords.isAlike(it, word) } }
     }
 
     /**
@@ -70,41 +103,10 @@ internal object AnswerFacts {
             }
     }
 
-    /** Whether [sources] write every name, date and figure [answer] does. */
-    fun isBacked(answer: String, sources: List<String>): Boolean {
-        val written = sources.joinToString("\n").lowercase()
+    /** Whether [written] writes every date and figure [answer] does. */
+    fun isFigured(answer: String, written: String): Boolean {
         val digits = digitsOf(factsOf(written))
-        val names = NAME.findAll(input = answer).map { it.groupValues[1].lowercase() }
-
-        return names.all { it in written } &&
-            factsOf(text = answer).all { digitsOf(fact = it) in digits }
-    }
-
-    // The names the conclusion writes and the found text backs, missing from the answer: a vendor the conclusion
-    // names, such as Stone & Co, is not left out of the answer.
-    private fun namesLost(
-        conclusion: String,
-        backed: String,
-        answer: String,
-        words: String
-    ): List<String> {
-        val said = answer.lowercase()
-
-        // Each word whole: "mañana" says no Ana.
-        val asked = ASKED
-            .findAll(input = words.lowercase())
-            .map { it.value }
-            .toSet()
-
-        return NAME
-            .findAll(input = conclusion)
-            .map { match ->
-                match.groupValues[1]
-            }.filter { name ->
-                val isBacked = name in backed
-                val isSaid = name.lowercase() in said || name.lowercase() in asked
-                isBacked && !isSaid
-            }.toList()
+        return factsOf(text = answer).all { digitsOf(fact = it) in digits }
     }
 
     // The tasks of a note read that the answer tells of, the conclusion says every word of and the answer none. A
@@ -189,9 +191,9 @@ internal object AnswerFacts {
 
     private val DATE = Regex("\\d{4}-\\d{2}-(\\d{2})")
 
-    // A word of three letters or more begun with a capital after a word begun with a small letter: a name inside a
-    // sentence, never a sentence's first word nor a heading's.
-    private val NAME = Regex("(?<=\\p{Ll}\\p{L}{0,40} )(\\p{Lu}\\p{L}{2,})")
+    // A word of three letters or more begun with a capital after a word begun with a small letter: never a sentence's
+    // first word nor a heading's. It only says when the names are worth asking for, as German gives every noun one.
+    private val CAPITAL = Regex("(?<=\\p{Ll}\\p{L}{0,40} )\\p{Lu}\\p{L}{2,}")
     private val NAME_DATE = Regex("^${CalendarDate.ISO_PATTERN}\\s*")
     private const val MIN_NAME = 3
     private const val MIN_DIGITS = 2
