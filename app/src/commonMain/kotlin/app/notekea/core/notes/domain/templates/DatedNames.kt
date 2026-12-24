@@ -2,7 +2,9 @@ package app.notekea.core.notes.domain.templates
 
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.CalendarNames
+import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.domain.time.MomentFormat
+import app.notekea.core.platform.composed
 
 /** What [language] makes of names in [format]. */
 internal class DatedNames(val language: CalendarNames, private val format: String) {
@@ -20,6 +22,10 @@ internal class DatedNames(val language: CalendarNames, private val format: Strin
         val ordinal = momentFormat.ordinalIn(name, format) ?: return true
         return ordinal !in CalendarNames.ENGLISH.ordinals.orEmpty()
     }
+
+    /** Whether [name] is written as this language does, capitals included. */
+    fun writes(name: String): Boolean = reads(name) &&
+        dateOf(name)?.let { momentFormat.format(LocalMoment(it), format) } == name.composed()
 
     /**
      * With the ordinals of the [names] this language reads: a day written there as it is there, and any other with the

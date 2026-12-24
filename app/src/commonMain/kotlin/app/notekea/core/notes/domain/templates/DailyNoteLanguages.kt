@@ -13,9 +13,9 @@ import app.notekea.core.notes.domain.RelativePath
  */
 class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     /**
-     * [settings] with the languages that read [notes], the one that reads most first and English on a tie, and with the
-     * days found among them. The platform's languages are only asked for when a note looks like a date English cannot
-     * read.
+     * [settings] with the languages that read [notes], the one that reads most first and English on a tie, unless the
+     * computer's would write them all alike, and with the days found among them. The platform's languages are only
+     * asked for when a note looks like a date.
      */
     fun of(notes: Collection<RelativePath>, settings: DailyNoteSettings): DailyNoteSettings {
         val format = settings.format
@@ -24,14 +24,19 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val english = DatedNames(CalendarNames.ENGLISH, format)
         val paths = namesOf(notes, settings.folder).filterKeys { english.mayRead(it) }
         val names = paths.keys.toList()
-        val unread = names.filterNot { english.reads(it) }
-        if (unread.isEmpty()) return settings
+        if (names.isEmpty()) return settings
 
         val platform = platformReaders(format)
+        val unread = names.filterNot { english.reads(it) }
 
-        val groups = (listOf(listOf(english)) + readersOf(unread, names, platform))
-            .sortedByDescending { group -> names.count { group.first().reads(it) } }
-            .map { group -> group.map { it.learnedFrom(names) } }
+        val found = if (unread.isEmpty()) {
+            listOfNotNull(computersReaderOf(names, english, platform.first())?.let { listOf(it) }, listOf(english))
+        } else {
+            (listOf(listOf(english)) + readersOf(unread, names, platform))
+                .sortedByDescending { group -> names.count { group.first().reads(it) } }
+        }
+
+        val groups = found.map { group -> group.map { it.learnedFrom(names) } }
 
         val readers = groups.flatten()
 
@@ -57,6 +62,13 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
             .distinct()
             .map { DatedNames(it, format) }
     }
+
+    // Of the [ways] of the computer's language, the one that would write [names] as they are, for the days [english]
+    // reads: "3 November 2026" is German as well, and not Dutch, which writes "november". None for a computer in
+    // English, whose names are the format's own.
+    private fun computersReaderOf(names: List<String>, english: DatedNames, ways: List<DatedNames>): DatedNames? = ways
+        .filter { it.language.months != english.language.months }
+        .firstOrNull { reader -> names.all { reader.writes(it) && reader.dateOf(it) == english.dateOf(it) } }
 
     /** The languages that read [unread], those that read as many of [names] as each other together. */
     private fun readersOf(
