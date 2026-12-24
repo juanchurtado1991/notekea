@@ -30,7 +30,7 @@ class DailyNotes {
             // One language's October may be the name of another's November.
             .filter { dateOf(it, settings) == date }
 
-        return (listOfNotNull(settings.days[date], pathOf(date, settings)) + named).distinct()
+        return (listOf(pathOf(date, settings)) + named).distinct()
     }
 
     private fun pathIn(language: CalendarNames, date: CalendarDate, settings: DailyNoteSettings): RelativePath {
