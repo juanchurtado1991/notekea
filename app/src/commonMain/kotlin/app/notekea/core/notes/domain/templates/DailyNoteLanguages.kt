@@ -36,7 +36,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
                 .sortedByDescending { group -> names.count { group.first().reads(it) } }
         }
 
-        val groups = found.map { group -> group.map { it.learnedFrom(names) } }
+        val groups = found
 
         val readers = groups.flatten()
 
