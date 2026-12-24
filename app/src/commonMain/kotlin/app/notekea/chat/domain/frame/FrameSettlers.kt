@@ -1,45 +1,83 @@
 package app.notekea.chat.domain.frame
 
+import app.notekea.chat.domain.turn.TaskPart
 import app.notekea.core.memory.domain.MemoryLine
 
-/**
- * The steps that settle a set of notes a task's words fit alike, in the order they are tried; the first that names one
- * note settles it. All are the code's: the model is asked only when none settles it.
- */
+/** What settles a set of notes a task's words fit alike, all by the code; the person chooses what nothing here does. */
 internal object FrameSettlers {
-    /** A step of [ORDER]: the [reason] it gives, and the one note of a set it settles, or null. */
-    class Settler(
-        val reason: FrameReason,
-        val settle: (
-            task: String,
-            group: List<FrameCandidates.Candidate>,
-            memory: List<MemoryLine>
-        ) -> FrameCandidates.Candidate?
-    )
-
-    val ORDER = listOf(
-        // A word of one note's name the task writes: "Laura Castro's email".
-        Settler(FrameReason.NAMES) { task, group, _ ->
-            FrameGroups.settledOf(task, group)
-        },
-        // A line of the memory that names one: "Laura" is [[Laura Castro]].
-        Settler(FrameReason.MEMORY) { task, group, memory ->
-            FrameMemory.settledOf(task, group, memory)
-        },
-        // The one note that writes a full name the task writes: "Isabella Cruz … the gradebook".
-        Settler(FrameReason.WORDS) { task, group, _ ->
-            FrameGroups.fullNamedOf(task, group)
-        }
-    )
-
-    /** The note of [group] the first step of [ORDER] settles, with its reason; null when none does. */
-    fun settledOf(
+    /**
+     * The one note of [group] the task means and what settled it; else its rivals, for the person to choose; none when
+     * it holds no two things of one kind. The note the chat is on is no answer to a task that tells its thing from
+     * another by something else ([FrameCountReply.which]: "the other budget", "the one from the chess club").
+     */
+    fun meantOf(
         task: String,
         group: List<FrameCandidates.Candidate>,
-        memory: List<MemoryLine>
-    ): Pair<FrameCandidates.Candidate, FrameReason>? = ORDER.firstNotNullOfOrNull { step ->
-        step.settle(task, group, memory)?.let {
-            it to step.reason
-        }
+        memory: List<MemoryLine>,
+        reply: FrameCountReply,
+        days: AskedDays
+    ): Pair<List<FrameCandidates.Candidate>, FrameReason> {
+        val named = group.singleOrNull() ?: namedOf(task, group, reply) ?: datedOf(group, reply, days)
+        if (named != null) return listOf(named) to FrameReason.NAMES
+
+        val remembered = FrameMemory.settledOf(task, group, memory)
+        if (remembered != null) return listOf(remembered) to FrameReason.MEMORY
+
+        val rivals = FrameGroups.rivalsOf(group)
+
+        val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
+        if (chosen != null) return listOf(chosen) to FrameReason.NAMES
+
+        val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
+
+        return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
     }
+
+    /**
+     * Whether what the person chose for an earlier message of [task] is what its newest means too ("better on
+     * Saturday"): it says no word for the thing the earlier ones and their answers did not, and tells it from no other.
+     */
+    fun isOfEarlier(task: String, reply: FrameCountReply): Boolean {
+        val earlier = FrameWords.of(TaskPart.earlierIn(task))
+        return reply.which.isBlank() && FrameWords.of(reply.words).all { FrameWords.holds(earlier, it) }
+    }
+
+    // The one of [rivals] the person chose last, asked which.
+    private fun chosenOf(
+        task: String,
+        rivals: List<FrameCandidates.Candidate>
+    ): FrameCandidates.Candidate? = TaskPart
+        .answersIn(task)
+        .asReversed()
+        .firstNotNullOfOrNull { answer -> rivals.firstOrNull { FrameCandidates.optionOf(it) == answer } }
+
+    // The one of [group] named by the words the newest message says the thing by, else by the task's. Not by an earlier
+    // message's when the newest tells its thing from another: "and the other budget?" after Home/Budget is not Home's.
+    private fun namedOf(
+        task: String,
+        group: List<FrameCandidates.Candidate>,
+        reply: FrameCountReply
+    ): FrameCandidates.Candidate? {
+        val newest = TaskPart.newestIn(task)
+        val told = listOf(reply.words, reply.which).filter { it.isNotBlank() && newest.contains(it, true) }
+        val said = if (reply.which in told) newest else task
+
+        return FrameGroups.settledOf(told.joinToString(" "), group)
+            ?: FrameGroups.settledOf(withoutLines(said, group), group)
+    }
+
+    // The one of [group] whose name writes the day the thing is told by: "yesterday's meeting".
+    private fun datedOf(
+        group: List<FrameCandidates.Candidate>,
+        reply: FrameCountReply,
+        days: AskedDays
+    ): FrameCandidates.Candidate? = group
+        .filter { days.isIn("${reply.words} ${reply.which}") && days.isWrittenIn(it.path.nameWithoutExtension) }
+        .singleOrNull()
+
+    // [task] without the lines of a note the person chose: "Laptop for work" is no word for Work/Budget.
+    private fun withoutLines(task: String, group: List<FrameCandidates.Candidate>): String = TaskPart
+        .answersIn(task)
+        .filter { answer -> group.any { answer in it.entries } }
+        .fold(task) { said, line -> said.replace(line, "") }
 }

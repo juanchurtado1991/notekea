@@ -25,6 +25,9 @@ data class Asked(
     val isWeb: Boolean = web.isNotEmpty()
     val isTimed: Boolean = timed.isNotEmpty()
 
+    /** Whether it asks for a change to a note there is. */
+    val touchesNotes: Boolean = changes.any { it != AskedChange.NEW_NOTE }
+
     /** The reading once the changes [done] of the messages before are made: what those asked is not asked again. */
     fun after(done: List<ActionStep>): Asked = if (done.isEmpty()) this else copy(earlier = emptySet())
 

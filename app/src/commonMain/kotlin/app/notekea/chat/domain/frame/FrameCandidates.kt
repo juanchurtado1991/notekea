@@ -7,38 +7,31 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The notes a task may be about, with the entries in them its words touch: found by the code from the memory, the open
+ * The notes a task may be about, with the entries in them: found by the code from the memory, the open
  * note, names, the search, and every namesake; the model only says which it means.
  */
 internal object FrameCandidates {
     /**
-     * A note shown to the frame's model: its path, its first line, the entries the task's words touch, the [lines]
-     * that write one of them, and what tells it from a note of the same name: the [words] it writes and its [title].
+     * A note shown to the frame's model: its path, its first line, its [entries], the [lines]
+     * that write a word of the task, and its [title], which can tell it from a note of the same name.
      */
     data class Candidate(
         val path: RelativePath,
         val gist: String,
         val entries: List<String>,
         val lines: List<String> = emptyList(),
-        val words: Set<String> = emptySet(),
         val title: String = "",
-        // The keys of its frontmatter, folded: a change the task names by one ("set the status") is the note's.
-        val properties: Set<String> = emptySet(),
         // The heading of the section each of its [entries] is in: "## Pendientes de envío" says each is pending.
         val headings: Map<String, String> = emptyMap(),
         // The open note, or one the chat's last answer worked on: what "that note" means when no name is said.
         val isTalkedAbout: Boolean = false
     )
 
-    /**
-     * The candidates of [paths], from their [texts] (the notes' bodies) and the [keys] of their frontmatter, which
-     * the index holds: a body has no frontmatter left to read them from.
-     */
+    /** The candidates of [paths], from their [texts]. */
     fun of(
         task: String,
         paths: List<RelativePath>,
-        texts: Map<RelativePath, String>,
-        keys: Map<RelativePath, List<String>> = emptyMap()
+        texts: Map<RelativePath, String>
     ): List<Candidate> = paths.map { path ->
         val text = texts[path].orEmpty()
         val entries = NoteEntries.of(text)
@@ -46,15 +39,11 @@ internal object FrameCandidates {
         Candidate(
             path,
             gistOf(text),
-            entriesOf(task, entries),
+            entries.map { it.line }.distinct(),
             linesOf(task, text),
-            FrameWords.of(text = text) + FrameWords.shortOf(text),
             text.lineSequence().firstOrNull(::isTitle).orEmpty(),
-            keys[path].orEmpty().flatMapTo(mutableSetOf()) {
-                FrameWords.of(text = it) + FrameWords.shortOf(it)
-            },
             entries.associate {
-                it.shown to it.heading
+                it.line to it.heading
             }
         )
     }
@@ -154,55 +143,6 @@ internal object FrameCandidates {
         }.orEmpty()
         .take(GIST)
 
-    /**
-     * The [entries] of a note, its lists, task lists and tables, that the task's words touch: by a word of their own,
-     * or by the heading of the section they are in ("## Appointments" holds the appointments whatever they say); every
-     * entry when fewer than two are touched.
-     */
-    fun entriesOf(task: String, entries: List<NoteEntries.Entry>): List<String> {
-        val words = FrameWords.of(task)
-        if (words.isEmpty()) return emptyList()
-
-        // An entry that writes a code of the task, letters with digits, is touched first: "change B-05 severity to
-        // high" shows B-05 before B-01 and B-07, which write high.
-        val codes = FrameWords
-            .codesOf(text = task)
-            .filter { code ->
-                code.any { it.isLetter() }
-            }
-
-        val coded = entries.filter { entry ->
-            FrameWords.codesOf(text = entry.line).any {
-                it in codes
-            }
-        }
-
-        val touched = coded + entries.filter {
-            it !in coded && (touches(it.line, words) || touches(it.heading, words))
-        }
-
-        // Fewer than two touched: every entry, for the model to mark. "My physio appointment" touches the one
-        // entry that says physio, and the other sessions of the note are asked about too.
-        // The one touched goes first when the note has more than are shown: "B-05" of twenty rows is never cut.
-        val every = if (entries.size > MOST_ENTRIES) touched + entries else entries
-
-        return touched
-            .takeIf { it.size > 1 }
-            .orEmpty()
-            .ifEmpty { every }
-            .map { it.shown }
-            .distinct()
-            .take(MOST_ENTRIES)
-    }
-
-    /** The entries of [text] that write one of [words]. */
-    fun touchedOf(words: Set<String>, text: String): List<String> = NoteEntries
-        .of(text = text)
-        .filter { touches(it.line, words) }
-        .map { it.shown }
-        .distinct()
-        .take(MOST_ENTRIES)
-
     private fun touches(
         line: String,
         words: Set<String>
@@ -210,7 +150,6 @@ internal object FrameCandidates {
 
     private const val MOST = 10
     private const val NAMESAKES = 4
-    private const val MOST_ENTRIES = 12
     private const val MOST_LINES = 3
     private const val GIST = 120
     private const val ENTRY = 140

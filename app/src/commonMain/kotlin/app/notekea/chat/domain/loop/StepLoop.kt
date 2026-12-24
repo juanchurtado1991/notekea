@@ -109,19 +109,6 @@ internal class StepLoop(
             }
         }
 
-        // Held on the last step for the question it must ask: one call more, which may only ask it.
-        val asked = if (state.mustAsk) callOf(state, 1, true) else null
-
-        val asking = asked?.let {
-            state.tools[it.name]
-        }
-
-        val isAsked = asked?.name == AskUserTool.NAME && asking != null
-
-        if (isAsked) {
-            return ended(asked, asking, state)
-        }
-
         emit(turnEnd.unread(state) { emit(it) })
     }
 

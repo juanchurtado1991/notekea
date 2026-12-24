@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.data.ChatHistoryMappers
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.FakeChatHistoryStore
@@ -8,7 +9,9 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
+import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
+import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -105,6 +108,40 @@ class ChatReopenedTest : ViewModelTestBase() {
                     "I looked up: read Contract/contract. The person cancelled it." in told,
                     "an older question" in told
                 )
+            )
+        }
+
+    // The question stood there with nothing to click, and what was typed under it was a new request.
+    @Test
+    fun `a question back is asked with its options once the chat is opened again, and goes on with its request`() =
+        runTest(testDispatcher) {
+            val entries = listOf("- 12/01 Berta", "- 12/09 Samuel")
+
+            val moved = TurnTask("move the visit in the log")
+                .answered("Which one?", "Clinic/Log", listOf("Clinic/Log", "Vet/Log"))
+                .goingOn("to noon")
+
+            val kept = ChatTurn(
+                "to noon",
+                ChatScope.VAULT,
+                TurnOutcome.ANSWERED,
+                "Which one?",
+                emptyList(),
+                null
+            ).copy(asked = TurnAsked(moved, entries))
+
+            history.kept[VAULT] = ChatHistoryMappers.toDomain(
+                ChatHistoryMappers.toDto(Conversation(listOf(kept)))
+            )
+
+            val viewModel = started()
+
+            val asked = viewModel.state.value.entries
+                .single()
+
+            assertEquals(
+                listOf(entries, moved.answered("Which one?", entries[1], entries), kept),
+                listOf(asked.options, asked.taskAnswered(entries[1]), asked.toTurn())
             )
         }
 

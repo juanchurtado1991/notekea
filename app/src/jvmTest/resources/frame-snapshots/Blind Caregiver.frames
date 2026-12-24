@@ -38,8 +38,9 @@ found	Dad/Medications.md
 found	Journal/2026-10-30.md
 found	Care/Care Plan.md
 found	Dad/Health Summary.md
+said	
 reply	45c2d0a0b30c8fe23d043e5f	{\n  "pick": "N1"\n}
-reply	8ca6af6a46aa32cef681d7e7	{\n  "count": "one",\n  "words": "dad",\n  "which": "",\n  "thing": "item"\n}
+reply	53b730fec21289d12fc9fa25	{\n  "count": "one",\n  "words": "dad",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Dad/Medications.md
 end
 task	how many days between mom's hip surgery and her december ortho check?
@@ -49,8 +50,9 @@ found	Mom/Appointments.md
 found	Care/Care Plan.md
 found	Mom/Physical Therapy Log.md
 found	Care/Aide Timesheets November.md
-reply	13c1760fe640a91d9dc299b8	{\n  "count": "several",\n  "words": "mom's hip surgery and her december ortho check",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	f1c34e4837e7cc90bd1c816e	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	f4a8aa545d12f19d701a14be	{\n  "count": "several",\n  "words": "mom's hip surgery and her december ortho check",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Mom/Appointments.md
 end
 task	how many days has it been since mom fell?
@@ -59,8 +61,9 @@ today	2026-11-11
 found	Care/Care Plan.md
 found	Mom/Health Summary.md
 found	Mom/Physical Therapy Log.md
-reply	3bc47a0a67dd2e829eac3e21	{\n  "count": "one",\n  "words": "mom",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	7ef222255df825c530e24775	{\n  "pick": "N2"\n}
+reply	8d7f8837a720034d6087c044	{\n  "count": "one",\n  "words": "mom",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Mom/Health Summary.md
 end
 task	what's the total billed on dad's pending insurance claims?
@@ -69,7 +72,8 @@ today	2026-11-11
 found	Money/Insurance Claims.md
 found	Money/Bills Paid October.md
 found	Money/Bills Paid November.md
-reply	32d96736cdff203c5a838267	{\n  "count": "one",\n  "words": "dad's pending insurance claims",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	9900f2ab2758448f63db703b	{\n  "count": "one",\n  "words": "dad's pending insurance claims",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Money/Insurance Claims.md
 end
 task	add up our share on mom's approved claims
@@ -78,9 +82,9 @@ today	2026-11-11
 found	Money/Insurance Claims.md
 found	Journal/2026-11-10.md
 found	Home.md
-reply	7a0ffb109a8fc3f9edb1bc8b	{\n  "count": "one",\n  "words": "mom's approved claims",\n  "which": "",\n  "thing": "item"\n}
-reply	7d9a094390e499fd06a157de	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes"\n}
-decision	ONE by ENTRY: Money/Insurance Claims.md { | CL-4471 | Mom     | Bellbrook Rehab, outpatient PT (October)   | 2026-10-31   | $1,240  | Approved               | $992      | $248      | | | CL-4502 | Mom     | Dr. Amsel, orthopedic follow-up            | 2026-09-16   | $410    | Approved               | $328      | $82       | | | CL-4540 | Mom     | Ambulance, the night of the fall           | 2026-08-19   | $1,175  | Approved               | $940      | $235      | }
+said	
+reply	0340de781368066ca6cfdc7a	{\n  "count": "one",\n  "words": "mom's approved claims",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Insurance Claims.md { | CL-4471 | Mom     | Bellbrook Rehab, outpatient PT (October)   | 2026-10-31   | $1,240  | Approved               | $992      | $248      | | | CL-4502 | Mom     | Dr. Amsel, orthopedic follow-up            | 2026-09-16   | $410    | Approved               | $328      | $82       | | | CL-4540 | Mom     | Ambulance, the night of the fall           | 2026-08-19   | $1,175  | Approved               | $940      | $235      | }
 end
 task	whats the reference number for the lab claim appeal?
 change	false
@@ -88,7 +92,8 @@ today	2026-11-11
 found	Journal/2026-11-10.md
 found	Money/Insurance Claims.md
 found	Dad/Appointments.md
-reply	d67987dcb40295b928cc4fab	{\n  "count": "one",\n  "words": "the lab claim appeal",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	9cb02fd9d39fb9ad5a522aa5	{\n  "count": "one",\n  "words": "the lab claim appeal",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Money/Insurance Claims.md
 end
 task	how much do I owe Gloria for november so far?
@@ -99,8 +104,9 @@ found	Care/Aide Timesheets November.md
 found	Money/Bills Paid November.md
 found	Journal/2026-11-06.md
 day	--11
+said	november so far
 reply	037736d34b67017242e529c4	{\n  "pick": "N2"\n}
-reply	a9f3dd621766df89f44ec8cd	{\n  "count": "one",\n  "words": "Gloria",\n  "which": "",\n  "thing": "item"\n}
+reply	89dc3f46d4a745d041536ca5	{\n  "count": "one",\n  "words": "Gloria",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Care/Aide Timesheets November.md
 end
 task	how much does dad's account owe me back for november so far?
@@ -110,8 +116,9 @@ found	Money/Bills Paid October.md
 found	Money/Sibling Contributions.md
 found	Money/Bills Paid November.md
 day	--11
-reply	110ac48753dde70e5c3f0fd4	{\n  "count": "one",\n  "words": "dad's account",\n  "which": "",\n  "thing": "item"\n}
+said	for november so far
 reply	44eaba523f82a84b7fec2d6a	{"pick": "N2"}
+reply	9ce6cd1a3ce2b4e8d4b33c04	{\n  "count": "one",\n  "words": "dad's account",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Money/Bills Paid November.md
 end
 task	total of the bills paid in november, after the pharmacy refund?
@@ -121,8 +128,9 @@ found	Money/Bills Paid November.md
 found	Money/Bills Paid October.md
 found	Care/Pharmacy.md
 day	--11
+said	november
 reply	6164dc901882bde4b7cc9fe7	{\n  "picks": [\n    "N3"\n  ]\n}
-reply	f1ad9fd4398aa9ae5ed8b5a6	{\n  "count": "several",\n  "words": "the bills paid in november, the pharmacy refund",\n  "which": "",\n  "thing": "item"\n}
+reply	bedcef64c9a48fefd350d8da	{\n  "count": "several",\n  "words": "the bills paid in november, the pharmacy refund",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Money/Bills Paid November.md
 end
 task	how much have the Harlans put in since september, counting Mike's hearing aid money?
@@ -132,8 +140,9 @@ found	Money/Sibling Contributions.md
 found	People/Mike Harlan.md
 found	Dad/Hearing Aids.md
 day	--09
+said	since september
+reply	baf7f80ebe876ea3043b217c	{\n  "count": "several",\n  "words": "the Harlans, Mike's hearing aid money",\n  "which": "",\n  "thing": "item"\n}
 reply	bd36705b0a7e983c4c84da2d	{\n  "picks": [\n    "N1",\n    "N4",\n    "N9"\n  ]\n}
-reply	dbe6f667bf815e2485a3bd72	{\n  "count": "several",\n  "words": "the Harlans, Mike's hearing aid money",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: People/Mike Harlan.md ; Dad/Hearing Aids.md ; Money/Sibling Contributions.md
 end
 task	what did the pharmacy copays in the bills notes cost us in october and november together, counting the refund?
@@ -146,7 +155,8 @@ found	Journal/2026-11-03.md
 found	Money/Bills Paid November.md
 day	--10
 day	--11
-reply	351c76e11fab103bac965127	{\n  "count": "every",\n  "words": "pharmacy copays in the bills notes",\n  "which": "in october and november",\n  "thing": "item"\n}
+said	in october and november together
+reply	50a34c0ad06423a6774ec0a4	{\n  "count": "every",\n  "words": "pharmacy copays in the bills notes",\n  "which": "in october and november",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	who has financial power of attorney for dad?
@@ -155,8 +165,9 @@ today	2026-11-11
 found	Care/Care Plan.md
 found	Dad/Hearing Aids.md
 found	People/Theresa Harlan.md
+said	
+reply	5175dfa49c7d3dba2bd46bcd	{\n  "count": "one",\n  "words": "financial power of attorney for dad",\n  "which": "",\n  "thing": "item"\n}
 reply	977e4b9a32d71a5b14f0e8e2	{"pick": "N1"}
-reply	c77169620fa2b1634d69abcf	{\n  "count": "one",\n  "words": "financial power of attorney for dad",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Care/Care Plan.md
 end
 task	which hospital should the ambulance take them to?
@@ -165,7 +176,8 @@ today	2026-11-11
 found	Care/Care Plan.md
 found	Mom/Health Summary.md
 found	Dad/Appointments.md
-reply	13fdc81e1957dc98aad95c5a	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	1b155ecf502ab8bacaa3b6ca	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	is mom allergic to any meds?
@@ -174,8 +186,9 @@ today	2026-11-11
 found	Care/Care Plan.md
 found	Mom/Medications.md
 found	Mom/Health Summary.md
+said	
 reply	788a388be50fb6a0afb46800	{\n  "pick": "not said"\n}
-reply	c1b207df6ddab81b1d5c5c7e	{\n  "count": "one",\n  "words": "mom",\n  "which": "",\n  "thing": "item"\n}
+reply	bab3274378ef265c3ec67e47	{\n  "count": "one",\n  "words": "mom",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	what's mom's average walking distance across her PT sessions?
@@ -185,8 +198,9 @@ found	Mom/Physical Therapy Log.md
 found	Journal/2026-11-06.md
 found	Mom/Health Summary.md
 found	Mom/Appointments.md
+said	
 reply	3946a2d6575301bd6844668e	{"pick": "N1"}
-reply	99f5bf35511156f063c5dc5c	{\n  "count": "one",\n  "words": "mom's average walking distance",\n  "which": "",\n  "thing": "item"\n}
+reply	4d7045f6dc344971e2cb0d06	{\n  "count": "one",\n  "words": "mom's average walking distance",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Mom/Physical Therapy Log.md
 end
 task	who stayed with mom the day Gloria was sick?
@@ -196,7 +210,8 @@ found	Journal/2026-11-06.md
 found	Care/Home Aides.md
 found	Care/Care Plan.md
 found	Mom/Appointments.md
-reply	a14a1648017f82363954c089	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	bc5d59dd8032f8ac82053712	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	what's Dr. Okafor's office number?
@@ -206,8 +221,9 @@ found	Care/Care Plan.md
 found	Journal/2026-10-30.md
 found	Dad/Appointments.md
 found	Dad/Health Summary.md
+said	
+reply	5f2f8884b39d83f1a5d46db2	{\n  "count": "one",\n  "words": "Dr. Okafor's office",\n  "which": "",\n  "thing": "item"\n}
 reply	c3d1df3f95fc5848fa5b2de7	{\n  "pick": "not said"\n}
-reply	df0cd455c208aa40c5b75f64	{\n  "count": "one",\n  "words": "Dr. Okafor's office",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	how much is the stairlift going to cost?
@@ -217,8 +233,9 @@ found	Care/Equipment.md
 found	Journal/2026-11-09.md
 found	Money/Insurance Claims.md
 found	Care/Care Plan.md
+said	
 reply	6c8626df57e5e80c497152ee	{\n  "pick": "not said"\n}
-reply	d37f9bc75ae5682c4363af0f	{\n  "count": "one",\n  "words": "the stairlift",\n  "which": "",\n  "thing": "item"\n}
+reply	adf6f46fd7557a7e45dd51bd	{\n  "count": "one",\n  "words": "the stairlift",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	what did mom score on her last MoCA?
@@ -228,7 +245,8 @@ found	Mom/Health Summary.md
 found	Mom/Appointments.md
 found	Care/Care Plan.md
 found	Journal/2026-11-06.md
-reply	2628a95f2cd0a2e1715d78f9	{\n  "count": "one",\n  "words": "mom",\n  "which": "her last MoCA",\n  "thing": "item"\n}
+said	
+reply	326c271d05fbfa8c235b1044	{\n  "count": "one",\n  "words": "mom",\n  "which": "",\n  "thing": "item"\n}
 reply	a767ffe41513888dc0ed8203	{\n  "pick": "N1"\n}
 decision	ONE by NAMES: Mom/Health Summary.md
 end
@@ -239,7 +257,8 @@ found	Dad/Appointments.md
 found	Care/Care Plan.md
 found	Journal/2026-10-30.md
 day	12-01
-reply	2e79d5fa0b1c48e458943404	{\n  "count": "one",\n  "words": "dad's appointments",\n  "which": "",\n  "thing": "new"\n}
+said	before the december bloodwork
+reply	4e2e815f7275c2d65c99bf55	{\n  "count": "one",\n  "words": "dad's appointments",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Dad/Appointments.md
 end
 task	the lab claim appeal went through, mark CL-4510 approved
@@ -248,8 +267,9 @@ today	2026-11-11
 found	Journal/2026-11-10.md
 found	Money/Insurance Claims.md
 found	Dad/Appointments.md
+said	
 reply	635852ce4e7824bc6cbb6a4e	{\n  "pick": "N2"\n}
-reply	6f4fa755a90ae85f7b7415e4	{\n  "count": "one",\n  "words": "CL-4510",\n  "which": "",\n  "thing": "item"\n}
+reply	c1387890cf89bf4c11adc2c5	{\n  "count": "one",\n  "words": "CL-4510",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
 end
 task	tag mom's health summary with memory-care
@@ -258,7 +278,8 @@ today	2026-11-11
 found	Mom/Health Summary.md
 found	Care/Care Plan.md
 found	Mom/Physical Therapy Log.md
-reply	a430f7a7531288eb07e5cbea	{\n  "count": "one",\n  "words": "mom's health summary",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	a450c3b0e8af190f7c657c94	{\n  "count": "one",\n  "words": "mom's health summary",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Mom/Health Summary.md
 end
 task	set reviewed to 2026-11-11 on the care plan
@@ -269,9 +290,9 @@ found	Home.md
 found	Dad/Appointments.md
 found	Mom/Physical Therapy Log.md
 day	2026-11-11
-reply	2678cbf6d016ba619e53200f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	8dd1b244bcd39ca848ad2da9	{\n  "count": "one",\n  "words": "the care plan",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Care/Care Plan.md
+said	2026-11-11
+reply	46586f13ca48c70f569f7922	{\n  "count": "one",\n  "words": "the care plan",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Care/Care Plan.md { 1. No more falls. Mom is the high risk; Dad is the second. | 2. Medications given on time, every time, by a person who checks them off. | 3. Mom's memory: keep the routine steady, keep her busy, keep her calm in the late afternoon. | 4. Dad's heart and sugar: steady readings, no skipped appointments. | 5. Bills paid on time from Dad's checking account, and everybody can see where the money goes. | 6. Laura does not burn out. (Theresa insisted on writing this one down.) | - **6:00** — Dad up, coffee, paper. He is fine alone at this hour. | - **8:00** — Aide arrives (Gloria on Monday, Wednesday and Friday; Yvonne on Tuesday and Thursday). Mom up, | - **10:00** — Mom's exercises from PT. Dad reads or naps. | - **12:30** — Lunch. Mom's vitamin D with lunch. | - **13:00–14:00** — Aide leaves (Yvonne at 13:00, Gloria at 14:00). Laura arrives most days between 13:00 and 15:00. | - **14:00** — Mom rests. Dad's walk around the block if the weather allows, never alone on ice. }
 end
 task	log today's PT for mom: 340 ft with the cane, 25 min, Kara happy
 change	true
@@ -280,8 +301,9 @@ found	Mom/Physical Therapy Log.md
 found	Mom/Appointments.md
 found	Journal/2026-11-06.md
 day	today
+said	today
 reply	00d52ba0870a5f1742813371	{\n  "pick": "N1"\n}
-reply	b3f568eabbf36895e6b8a897	{\n  "count": "one",\n  "words": "today's PT for mom",\n  "which": "",\n  "thing": "new"\n}
+reply	71eff82aa8104862cbbae987	{\n  "count": "one",\n  "words": "today's PT for mom",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Mom/Physical Therapy Log.md
 end
 task	make me a note with every upcoming appointment for both of them, in date order
@@ -290,7 +312,8 @@ today	2026-11-11
 found	Mom/Appointments.md
 found	Dad/Appointments.md
 found	Care/Care Plan.md
-reply	2ee40e8486c32126d5555479	{\n  "count": "every",\n  "words": "upcoming appointment",\n  "which": "both of them",\n  "thing": "note"\n}
+said	upcoming
+reply	f50cae2b0aee6e8a5abbb702	{\n  "count": "every",\n  "words": "upcoming appointment",\n  "which": "both of them",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	move the october bills note into an Archive folder
@@ -299,9 +322,9 @@ today	2026-11-11
 found	Money/Sibling Contributions.md
 found	Money/Bills Paid October.md
 found	Mom/Health Summary.md
-reply	6d281f5d67806479f189a77a	{\n  "pick": "N2"\n}
-reply	f390935b66e650f419cdf2cc	{\n  "count": "one",\n  "words": "the october bills note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by PICK: Money/Bills Paid October.md
+said	october
+reply	7bbaa7aecf857d5a3cdceb83	{\n  "count": "one",\n  "words": "the october bills note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Money/Bills Paid October.md
 end
 task	rename the november timesheets note to Aide Timesheets 2026-11
 change	true
@@ -309,7 +332,8 @@ today	2026-11-11
 found	Care/Aide Timesheets November.md
 found	Care/Home Aides.md
 found	Mom/Appointments.md
-reply	288c3b01034a50cf44bfc990	{\n  "count": "one",\n  "words": "the november timesheets note",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	c0117bbdb17dfbe050ca4e08	{\n  "count": "one",\n  "words": "the november timesheets note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Care/Aide Timesheets November.md
 end
 task	dad's podiatry appt is now at 15:30, change it
@@ -319,10 +343,10 @@ found	Dad/Appointments.md
 found	Care/Care Plan.md
 found	Mom/Appointments.md
 found	Journal/2026-11-06.md
+said	at 15:30
 reply	6bdf9f7ae7c8584312597cc8	{"pick": "N1"}
-reply	6e3e1b3879186edf2c0391ba	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
-reply	fce5726f3a9358ccb5087746	{\n  "count": "one",\n  "words": "dad's podiatry appt",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Dad/Appointments.md { - **2026-11-20 14:00 — Podiatry** — Dr. Samuel Ilic, Bellbrook Foot & Ankle. Diabetic foot check, nail trim. }
+reply	88bc1b57d2d456badebfc8e2	{\n  "count": "one",\n  "words": "dad's podiatry appt",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Dad/Appointments.md { - **2026-11-20 14:00 — Podiatry** — Dr. Samuel Ilic, Bellbrook Foot & Ankle. Diabetic foot check, nail trim. }
 end
 task	whichever sister hasn't sent november's money yet, add a reminder task to her note
 change	true
@@ -330,7 +354,8 @@ today	2026-11-11
 found	Money/Sibling Contributions.md
 found	Care/Aide Timesheets November.md
 found	Care/Care Plan.md
-reply	dd9b30bf6c4e92df16cd885b	{\n  "count": "every",\n  "words": "sister",\n  "which": "hasn't sent november's money yet",\n  "thing": "new"\n}
+said	november's
+reply	3fac2b1138be844362bbaa4d	{\n  "count": "every",\n  "words": "sister",\n  "which": "hasn't sent november's money",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	Dr. Vasquez upped dad's metformin to 1000 mg, update his meds
@@ -339,10 +364,10 @@ today	2026-11-11
 found	Dad/Medications.md
 found	Dad/Health Summary.md
 found	Mom/Appointments.md
-reply	39db69b73bb14232c5bc9f79	{\n  "count": "one",\n  "words": "his meds",\n  "which": "dad",\n  "thing": "item"\n}
-reply	a8b63ffc868455e0f59e554b	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+said	
+reply	bddb34f05ffa85cfe491f5e9	{\n  "count": "one",\n  "words": "his meds",\n  "which": "dad's",\n  "thing": "item"\n}
 reply	e40d187cd28cc578d33939cb	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Dad/Medications.md { | Metformin    | 500 mg  | twice daily with meals   | Dr. Helen Vasquez    | type 2 diabetes       | }
+decision	ONE by NAMES: Dad/Medications.md { | Apixaban     | 5 mg    | twice daily, 8:00 & 20:00 | Dr. Raymond Okafor   | atrial fibrillation   | | | Metformin    | 500 mg  | twice daily with meals   | Dr. Helen Vasquez    | type 2 diabetes       | | | Metoprolol   | 25 mg   | once daily, morning      | Dr. Raymond Okafor   | heart rate            | | | Atorvastatin | 40 mg   | bedtime                  | Dr. Helen Vasquez    | cholesterol           | | | Tamsulosin   | 0.4 mg  | after dinner             | Dr. Helen Vasquez    | prostate              | | - 2026-10-14 — Metoprolol raised from 12.5 mg to 25 mg at cardiology (heart rate still high). | - 2026-09-02 — Started apixaban; stopped the baby aspirin (81 mg) the same day. | - Never double the apixaban if a dose is missed — skip it and carry on. | - Metformin with food only, he gets queasy otherwise. }
 end
 task	add Kara Lindqvist (mom's PT) 937-555-0188 to the emergency contacts
 change	true
@@ -352,7 +377,8 @@ found	Mom/Health Summary.md
 found	Mom/Physical Therapy Log.md
 found	Care/Care Plan.md
 found	Care/Emergency Contacts.md
-reply	44d1083e4194d9bbe9c66a57	{\n  "count": "one",\n  "words": "the emergency contacts",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	bc78d0e2be7470e9c3e171bf	{\n  "count": "one",\n  "words": "the emergency contacts",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Care/Emergency Contacts.md
 end
 task	add melatonin 3 mg at bedtime to the medications note
@@ -361,8 +387,9 @@ today	2026-11-11
 found	Care/Care Plan.md
 found	Mom/Medications.md
 found	Dad/Medications.md
-reply	0361dc019f4dd453ec5c292b	{\n  "count": "one",\n  "words": "the medications note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Dad/Medications.md ; Mom/Medications.md
+said	at bedtime
+reply	4b81e1bb15d7d12053870cdc	{\n  "count": "one",\n  "words": "the medications note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Dad/Medications.md ; Mom/Medications.md
 end
 task	push dad's appointment back a week
 change	true
@@ -372,9 +399,9 @@ found	Journal/2026-10-30.md
 found	Home.md
 found	Care/Pharmacy.md
 day	-1week
-reply	17421681dcb2cbc63b9ccf5f	{\n  "count": "one",\n  "words": "dad's appointment",\n  "which": "",\n  "thing": "item"\n}
-reply	d4d97b47fabeb4ed4efb8a5e	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
-decision	ONE by ENTRY: Dad/Appointments.md { - **2026-11-13 10:15 — Cardiology follow-up** — Dr. Raymond Okafor, Greene Hollow Heart Center. | - **2026-11-20 14:00 — Podiatry** — Dr. Samuel Ilic, Bellbrook Foot & Ankle. Diabetic foot check, nail trim. | - **2026-12-04 09:30 — Primary care** — Dr. Helen Vasquez. A1C and lipid bloodwork. }
+said	back a week
+reply	668571244516e02e87237cd3	{\n  "count": "one",\n  "words": "dad's appointment",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Dad/Appointments.md { - **2026-11-13 10:15 — Cardiology follow-up** — Dr. Raymond Okafor, Greene Hollow Heart Center. | - **2026-11-20 14:00 — Podiatry** — Dr. Samuel Ilic, Bellbrook Foot & Ankle. Diabetic foot check, nail trim. | - **2026-12-04 09:30 — Primary care** — Dr. Helen Vasquez. A1C and lipid bloodwork. | - 2026-10-14 — Cardiology, Dr. Okafor. Echocardiogram done. Metoprolol raised. | - 2026-10-02 — Lab work at Greene Hollow lab (the claim that got denied, see [[Insurance Claims]]). | - 2026-09-30 — Audiology, Dr. Corinne Waltz. Left hearing aid sent for repair, see [[Dad/Hearing Aids]]. | - [ ] Can he stop the tamsulosin? | - [ ] Is the dizziness from the metoprolol? }
 end
 task	put in Mike's note that he still has dad's spare house key
 change	true
@@ -383,8 +410,9 @@ found	People/Mike Harlan.md
 found	People/Mike Kowalski.md
 found	Dad/Hearing Aids.md
 found	Dad/Health Summary.md
-reply	ef44eaaef068de51fc92bca5	{\n  "count": "one",\n  "words": "Mike's note",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: People/Mike Harlan.md ; People/Mike Kowalski.md
+said	
+reply	f77630caa126690eaab127a4	{\n  "count": "one",\n  "words": "Mike's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: People/Mike Harlan.md ; People/Mike Kowalski.md
 end
 task	cancel mom's appointment, she's got a cold
 change	true
@@ -392,9 +420,9 @@ today	2026-11-11
 found	Mom/Appointments.md
 found	Mom/Physical Therapy Log.md
 found	Care/Care Plan.md
-reply	a4386865cfe25de2cccb3631	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
-reply	ed595fc808b410a4cdfb4ab1	{\n  "count": "one",\n  "words": "mom's appointment",\n  "which": "she's got a cold",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Mom/Appointments.md { - **2026-11-12 11:00 — Physical therapy re-eval** — Kara Lindqvist, PT, Bellbrook Rehab. Walker to cane? | - **2026-11-18 15:45 — Neurology** — Dr. Lena Moravec. Memory check, repeat MoCA test. | - **2026-11-25 08:40 — Dentist** — Dr. Paul Haverford. Cleaning and the loose crown, lower left. | - **2026-12-09 13:30 — Orthopedics** — Dr. Victor Amsel. Hip X-ray, the post-surgery check. | - 2026-10-22 — Primary care, Dr. Helen Vasquez. Lisinopril raised. }
+said	
+reply	9fe12f82330a5173719967f0	{\n  "count": "one",\n  "words": "mom's appointment",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Mom/Appointments.md { - **2026-11-12 11:00 — Physical therapy re-eval** — Kara Lindqvist, PT, Bellbrook Rehab. Walker to cane? | - **2026-11-18 15:45 — Neurology** — Dr. Lena Moravec. Memory check, repeat MoCA test. | - **2026-11-25 08:40 — Dentist** — Dr. Paul Haverford. Cleaning and the loose crown, lower left. | - **2026-12-09 13:30 — Orthopedics** — Dr. Victor Amsel. Hip X-ray, the post-surgery check. | - 2026-10-22 — Primary care, Dr. Helen Vasquez. Lisinopril raised. | - 2026-09-16 — Orthopedics, Dr. Amsel. Staples long out, healing well. | - [ ] Take the walker AND the cane to the PT re-eval | - [x] Ask Gloria to stay till 16:00 on neurology day }
 end
 task	add flu shot done 2026-11-10 to the health summary
 change	true
@@ -404,8 +432,9 @@ found	Journal/2026-11-10.md
 found	Dad/Health Summary.md
 found	Mom/Health Summary.md
 day	2026-11-10
-reply	e0962f400fe66ed413dbf625	{\n  "count": "one",\n  "words": "the health summary",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Dad/Health Summary.md ; Mom/Health Summary.md
+said	2026-11-10
+reply	04a78840761f4344a83b2928	{\n  "count": "one",\n  "words": "the health summary",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Dad/Health Summary.md ; Mom/Health Summary.md
 end
 task	change the aide's rate to $30 an hour
 change	true
@@ -415,9 +444,9 @@ found	People/Yvonne Becker.md
 found	People/Gloria Pratt.md
 found	Care/Care Plan.md
 found	Care/Aide Timesheets November.md
-reply	0c1d7296049e27359f885671	{\n  "count": "one",\n  "words": "the aide's rate",\n  "which": "",\n  "thing": "item"\n}
-reply	74f63eaf84efb01df511c637	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Care/Home Aides.md { | Gloria Pratt  | private (direct)     | Mon, Wed, Fri       | 8:00–14:00    | $28/h   | Mom         | | | Yvonne Becker | Heartland Companions | Tue, Thu            | 9:00–13:00    | $34/h   | both        | | | Yvonne Becker | Heartland Companions | Sat                 | 10:00–15:00   | $34/h   | both        | }
+said	
+reply	d4b2c488b1d1af0c725333b0	{\n  "count": "one",\n  "words": "the aide's rate",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Care/Aide Timesheets November.md ; Care/Home Aides.md
 end
 task	mark dad's pending claim as approved
 change	true
@@ -426,9 +455,9 @@ found	Money/Insurance Claims.md
 found	Journal/2026-11-10.md
 found	Dad/Appointments.md
 found	Care/Care Plan.md
-reply	964e2ae9ce293cb0ed943d48	{\n  "count": "one",\n  "words": "dad's pending claim",\n  "which": "",\n  "thing": "item"\n}
-reply	d049e3ce2745962e329b2916	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Money/Insurance Claims.md { | CL-4489 | Dad     | Greene Hollow Heart Center, echocardiogram | 2026-10-14   | $1,850  | Pending                | —         | —         | | | CL-4533 | Dad     | Dr. Waltz, audiology exam                  | 2026-09-30   | $180    | Pending                | —         | —         | }
+said	
+reply	0915c20e0fccd9a70961c4a2	{\n  "count": "one",\n  "words": "dad's pending claim",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Insurance Claims.md { | CL-4489 | Dad     | Greene Hollow Heart Center, echocardiogram | 2026-10-14   | $1,850  | Pending                | —         | —         | | | CL-4533 | Dad     | Dr. Waltz, audiology exam                  | 2026-09-30   | $180    | Pending                | —         | —         | }
 end
 task	log $300 from Mike today in the contributions, it's for groceries
 change	true
@@ -438,7 +467,8 @@ found	People/Mike Harlan.md
 found	Money/Sibling Contributions.md
 found	Dad/Hearing Aids.md
 day	today
-reply	24a2bf9ce2ab4543aede26bd	{\n  "count": "one",\n  "words": "the contributions",\n  "which": "for groceries",\n  "thing": "new"\n}
+said	today
+reply	8498a87492fbb052bc324522	{\n  "count": "one",\n  "words": "the contributions",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Money/Sibling Contributions.md
 end
 task	add a task to Mike Harlan's note: return the transport wheelchair
@@ -447,7 +477,8 @@ today	2026-11-11
 found	Care/Equipment.md
 found	People/Mike Harlan.md
 found	Dad/Health Summary.md
-reply	8ce6494bd348933ae58ec777	{\n  "count": "one",\n  "words": "Mike Harlan's note",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	ab93176b7f47a8164d05bc6f	{\n  "count": "one",\n  "words": "Mike Harlan's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: People/Mike Harlan.md
 end
 task	change the aide's tuesday hours to 10 to 2
@@ -457,10 +488,9 @@ found	Care/Care Plan.md
 found	People/Yvonne Becker.md
 found	Care/Home Aides.md
 found	Care/Aide Timesheets November.md
-reply	687af040856c8e259df3e717	{\n  "count": "one",\n  "words": "the aide's tuesday hours",\n  "which": "",\n  "thing": "item"\n}
-reply	8d9cdf77b0cfc9169ba0f081	{\n  "pick": "N4"\n}
-reply	e84ba491c4533ad4ae291bdd	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
-decision	ONE by PICK: People/Yvonne Becker.md
+said	
+reply	e4319175a6ff80412254d25f	{\n  "count": "one",\n  "words": "the aide's tuesday hours",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Care/Aide Timesheets November.md ; Care/Home Aides.md
 end
 task	add a task to both medication notes: ask Owen about flu shot timing
 change	true
@@ -468,7 +498,8 @@ today	2026-11-11
 found	Care/Pharmacy.md
 found	Care/Care Plan.md
 found	Dad/Health Summary.md
-reply	00abaf1846e85ef93635d673	{\n  "count": "several",\n  "words": "both medication notes",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	8ee2d1c8041eb8e5222c7200	{\n  "count": "several",\n  "words": "both medication notes",\n  "which": "",\n  "thing": "new"\n}
 reply	d2c78833a1693df86dad9f15	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Dad/Medications.md ; Mom/Medications.md
 end
@@ -477,7 +508,8 @@ change	false
 today	2026-11-11
 found	Mom/Appointments.md
 found	Care/Care Plan.md
-reply	f5ca7a0084fc9d2396e07362	{\n  "count": "one",\n  "words": "mom's neurology appointment",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	ed7b298d10e5f081f5238912	{\n  "count": "one",\n  "words": "mom's neurology appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Mom/Appointments.md
 end
 task	how much did Mike Kowalski chip in for october?
@@ -487,6 +519,7 @@ found	Money/Sibling Contributions.md
 found	Home.md
 found	People/Mike Kowalski.md
 day	--10
-reply	7dbb2c10254470080d41d9c9	{\n  "count": "one",\n  "words": "Mike Kowalski",\n  "which": "",\n  "thing": "item"\n}
+said	october
+reply	03b4f8eb6f8e78aec04e369a	{\n  "count": "one",\n  "words": "Mike Kowalski",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Mike Kowalski.md
 end

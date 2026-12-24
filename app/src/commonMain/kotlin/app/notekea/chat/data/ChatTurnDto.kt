@@ -19,5 +19,7 @@ data class ChatTurnDto(
     val feedback: String? = null,
     val expected: String? = null,
     // The English name of the language it was answered in.
-    val language: String? = null
+    val language: String? = null,
+    // The question back it ended on.
+    val asked: TurnAskedDto? = null
 )

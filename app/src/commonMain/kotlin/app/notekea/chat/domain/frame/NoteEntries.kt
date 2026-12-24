@@ -9,16 +9,11 @@ import app.notekea.core.notes.domain.NoteDocument
  * heading row, the one above its rule, names the columns: it is no entry.
  */
 internal object NoteEntries {
-    /** A [line] as written, trimmed, with its [kind] and its section: the [heading] above it and which one it is. */
+    /** A [line] as written, trimmed and whole, as a change finds it in the note by it; with the [heading] above it. */
     data class Entry(
         val line: String,
-        val kind: NoteEntryKind,
-        val heading: String,
-        val section: Int
-    ) {
-        /** The line as it is shown to the model and offered to the person. */
-        val shown: String = line.take(SHOWN)
-    }
+        val heading: String
+    )
 
     fun of(text: String): List<Entry> {
         // The frontmatter's lists are no entries: "tags:" then "- book" in a block.
@@ -29,39 +24,24 @@ internal object NoteEntries {
         val fenced = written.map { fences.read(it) }
         val lines = written.map { it.trim() }
 
-        val sections = lines
+        val headings = lines
             .zip(other = fenced)
-            .runningFold(initial = Section()) { section, (line, isFenced) ->
+            .runningFold(initial = "") { heading, (line, isFenced) ->
                 val isHeading = !isFenced && LineMarks.of(line).isSectionHeading
-
-                if (isHeading) {
-                    Section(
-                        line,
-                        section.number + 1
-                    )
-                } else {
-                    section
-                }
+                if (isHeading) line else heading
             }.drop(1)
 
         // A table's header, ruled by the line under it, is no entry: "| Bill | Amount | Due | Paid |" is no bill to
         // mark paid.
         return lines
-            .zip(other = sections)
+            .zip(other = headings)
             .filterIndexed { index, (line, _) ->
                 val isRuled = isRule(lines.getOrNull(index + 1).orEmpty())
 
                 !fenced[index] &&
                     isEntry(line) &&
                     !isRuled
-            }.map { (line, section) ->
-                Entry(
-                    line,
-                    kindOf(line),
-                    section.heading,
-                    section.number
-                )
-            }
+            }.map { (line, heading) -> Entry(line, heading) }
     }
 
     // A list item, a task, a numbered item or a table row that writes something: neither the table's rule nor an
@@ -80,22 +60,6 @@ internal object NoteEntries {
             line.all { it in RULE } &&
             DASH in line
 
-    private fun kindOf(line: String): NoteEntryKind {
-        val marks = LineMarks.of(line)
-
-        return when {
-            marks.isTableRow -> NoteEntryKind.ROW
-            marks.isTask -> NoteEntryKind.TASK
-            else -> NoteEntryKind.ITEM
-        }
-    }
-
-    private data class Section(
-        val heading: String = "",
-        val number: Int = 0
-    )
-
     private const val RULE = "|-: "
     private const val DASH = '-'
-    private const val SHOWN = 140
 }

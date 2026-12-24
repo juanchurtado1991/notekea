@@ -10,7 +10,7 @@ import app.notekea.chat.domain.finish.WebQuery
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.guards.ChatRules
 import app.notekea.chat.domain.guards.ConditionMembers
-import app.notekea.chat.domain.guards.OtherTargets
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.model.ModelJson
@@ -21,6 +21,7 @@ import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.understand.DictatedText
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.TurnUnderstanding
+import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.NoteEntry
@@ -54,20 +55,21 @@ class RunTurnUseCase(
     private val vaultSettings: VaultSettingsReader? = null,
     private val frames: FrameSource = FrameSource.NONE,
     private val helpGuide: HelpGuideSource? = null,
-    private val workContext: CoroutineContext = EmptyCoroutineContext
+    private val workContext: CoroutineContext = EmptyCoroutineContext,
+    private val replyLines: ReplyLines? = null
 ) {
     private val turnEnd = TurnEnd(
         AgentFinalAnswer(llmEngine),
         proposal,
         ProposalReview(llmEngine, modelJson),
         { understanding.isAboutPerson(it) },
-        { webQuery.of(it) }
+        { webQuery.of(it) },
+        replyLines
     )
 
     private val webQuery = WebQuery(llmEngine, modelJson)
 
     private val rules = ChatRules.of(
-        OtherTargets(llmEngine, modelJson, vaultGuide),
         ConditionMembers(llmEngine, modelJson, vaultGuide),
         turnEnd::isAnswered
     )
@@ -127,9 +129,22 @@ class RunTurnUseCase(
             )
         )
 
-        // The frame, the tools and the prompt: what the task is about, and what the model is given.
+        // The frame: what the task is about. When its words fit several notes, the person chooses before any step,
+        // once; work on the web that touches no note there is, is about none of them.
+        val frame = start
+            .frameOf(said.changedBy(context.done).text, vaultPath, notes, spoken, route, remembered, openNote, scope)
+            ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
+
+        val isOfWeb = route.kind == WorkKind.WEB && route.asked?.touchesNotes == false
+        val isChoice = frame?.openNotes.orEmpty().isNotEmpty() && !isOfWeb
+
+        if (frame != null && isChoice && !frame.isAsked) {
+            return@flow emit(turnEnd.askedOf(frame, said.text, spoken.language))
+        }
+
+        // The tools and the prompt: what the model is given.
         val state = with(start) {
-            started(said, vaultPath, notes, spoken, route, remembered, words, openNote, scope)
+            started(said, vaultPath, notes, spoken, route, remembered, words, openNote, scope, frame)
         }
 
         // The steps, each call checked before it is made, until one ends the turn.

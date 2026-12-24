@@ -21,7 +21,8 @@ internal object ChatHistoryMappers {
                     if (it.isGood) GOOD else BAD
                 },
                 expected = turn.feedback?.expected?.name,
-                language = turn.language
+                language = turn.language,
+                asked = turn.asked?.let { TurnAskedMappers.toDto(it) }
             )
         },
         summary = conversation.summary,
@@ -45,7 +46,8 @@ internal object ChatHistoryMappers {
                 turn.items.mapNotNull { TurnItemMappers.toDomain(it) } + said,
                 turn.scopeName,
                 feedbackOf(turn),
-                turn.language
+                turn.language,
+                turn.asked?.let { TurnAskedMappers.toDomain(it) }
             )
         },
         dto.summary,

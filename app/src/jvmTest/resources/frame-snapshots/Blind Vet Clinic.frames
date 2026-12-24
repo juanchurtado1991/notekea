@@ -37,7 +37,8 @@ change	false
 today	2026-11-11
 found	Finance/Invoices.md
 found	Finance/Payroll October.md
-reply	8a916c685de93bd6e51fdf06	{\n  "count": "every",\n  "words": "invoices",\n  "which": "unpaid",\n  "thing": "item"\n}
+said	
+reply	0e2e82a8d876ee4cbd31505e	{\n  "count": "every",\n  "words": "invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how much have I actually collected? just the paid invoices
@@ -46,7 +47,8 @@ today	2026-11-11
 found	Finance/Invoices.md
 found	Finance/Payroll October.md
 found	Home.md
-reply	ca74306d319a881dfff2bff8	{\n  "count": "every",\n  "words": "paid invoices",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	0156baf8fd0253ed037ca935	{\n  "count": "every",\n  "words": "paid invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which surgeries are still left this month?
@@ -58,7 +60,8 @@ found	Conference/Schedule.md
 found	Patients/Max Hollins.md
 found	Home.md
 day	--03
-reply	af9b59acc51803e2b3c3f5a4	{\n  "count": "every",\n  "words": "surgeries",\n  "which": "this month",\n  "thing": "item"\n}
+said	this month
+reply	9f8b21c8ddedbb5fa36160b4	{\n  "count": "every",\n  "words": "surgeries",\n  "which": "this month",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	days from Biscuit's dental surgery to the first day of the summit?
@@ -69,8 +72,9 @@ found	Journal/2026-11-06.md
 found	Patients/Biscuit Pruitt.md
 found	Clinic/Staff.md
 found	Clinic/Appointments.md
+said	
+reply	1a8b3f076ae2ee84a9768e1a	{\n  "count": "several",\n  "words": "Biscuit's dental surgery, the first day of the summit",\n  "which": "",\n  "thing": "item"\n}
 reply	2f91e95f608a266c8307deea	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
-reply	7b50714ed4ec3932f8f7bd20	{\n  "count": "several",\n  "words": "Biscuit's dental surgery, the first day of the summit",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Clinic/Surgeries.md ; Journal/2026-11-06.md
 end
 task	how many days until I drive to Portland?
@@ -81,7 +85,8 @@ found	Finance/Invoices.md
 found	Conference/Schedule.md
 found	Owners/Marta Ashby.md
 found	Clinic/Schedule.md
-reply	d88508e98fa7fc788d302c16	{\n  "count": "one",\n  "words": "Portland",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	7ecdf3cf9e7b57ddf9b61547	{\n  "count": "one",\n  "words": "Portland",\n  "which": "",\n  "thing": "item"\n}
 reply	eef16579e26b4a0786081479	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Conference/Travel.md
 end
@@ -92,7 +97,8 @@ found	Patients/Biscuit Pruitt.md
 found	Patients/Max Thibault.md
 found	Patients/Max Hollins.md
 found	Patients/Clover Ashby.md
-reply	6334c67103b2d3a2354b6b06	{\n  "count": "every",\n  "words": "dog patients",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	e504c3713e61a9c7f80efea9	{\n  "count": "every",\n  "words": "dog patients",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	what's the hotel confirmation number for the summit?
@@ -102,8 +108,9 @@ found	Journal/2026-11-06.md
 found	Conference/Travel.md
 found	Home.md
 found	Clinic/Staff.md
-reply	3b7026ecdbb53ebef5df0992	{\n  "count": "one",\n  "words": "the summit",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	7f11e0e0e46ec49a7308e9c5	{\n  "pick": "N1"\n}
+reply	ee8445832d34938122b282c7	{\n  "count": "one",\n  "words": "the summit",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-06.md
 end
 task	is Max Hollins allergic to anything?
@@ -112,7 +119,8 @@ today	2026-11-11
 found	Patients/Max Hollins.md
 found	Journal/2026-11-06.md
 found	Conference/Schedule.md
-reply	389afd085a66dba0979deec5	{\n  "count": "one",\n  "words": "Max Hollins",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	bbfc5ffd8bb8037decc1fe74	{\n  "count": "one",\n  "words": "Max Hollins",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Patients/Max Hollins.md
 end
 task	who's our autoclave tech again?
@@ -122,7 +130,8 @@ found	Clinic/Equipment Repairs.md
 found	Journal/2026-11-09.md
 found	Clinic/Suppliers.md
 found	Clinic/Staff.md
-reply	13bade019be040e679cc04a4	{\n  "count": "one",\n  "words": "autoclave tech",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	b093011ca20d0cc075938964	{\n  "count": "one",\n  "words": "autoclave tech",\n  "which": "",\n  "thing": "item"\n}
 reply	eb9cd91ac67431738da5b9ed	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Clinic/Suppliers.md
 end
@@ -132,7 +141,8 @@ today	2026-11-11
 found	Conference/Schedule.md
 found	Patients/Max Thibault.md
 found	Patients/Max Hollins.md
-reply	690b134671e083d13bab2983	{\n  "count": "one",\n  "words": "the feline dentistry workshop",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	dde2d4e5cbd16c318a22772a	{\n  "count": "one",\n  "words": "the feline dentistry workshop",\n  "which": "",\n  "thing": "item"\n}
 reply	f772350ebf250976ccdee53c	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -142,8 +152,9 @@ today	2026-11-11
 found	Finance/Invoices.md
 found	Journal/2026-11-03.md
 found	Patients/Max Hollins.md
+said	
 reply	2f6d8c686012e7a0bdf69841	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
-reply	67948c66a2324e1554ed918d	{\n  "count": "several",\n  "words": "Ruth or Ellis",\n  "which": "",\n  "thing": "item"\n}
+reply	6f63236f512f7130bd2f31d4	{\n  "count": "several",\n  "words": "Ruth or Ellis",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Owners/Ellis Thibault.md ; Owners/Ruth Hollins.md
 end
 task	how many rabies doses do we have in stock right now?
@@ -153,8 +164,9 @@ found	Clinic/Vaccine Orders.md
 found	Clinic/Vaccine Stock.md
 found	Finance/Invoices.md
 found	Patients/Max Thibault.md
+said	
 reply	88ea229dbf424342b5dd4442	{\n  "pick": "N1"\n}
-reply	e5ffd3a5ccba938a58071e6f	{\n  "count": "one",\n  "words": "rabies doses",\n  "which": "",\n  "thing": "item"\n}
+reply	f7699c7b792df1002f358dd2	{\n  "count": "one",\n  "words": "rabies doses",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Clinic/Vaccine Stock.md
 end
 task	what are the clinic's monthly costs not counting payroll?
@@ -164,8 +176,9 @@ found	Finance/Budget.md
 found	Finance/Payroll October.md
 found	Finance/Invoices.md
 found	Home.md
+said	
+reply	293ad324446f69e70aaad505	{\n  "count": "one",\n  "words": "the clinic's monthly costs",\n  "which": "",\n  "thing": "item"\n}
 reply	6c90502f1f8ed256a4cdeac5	{\n  "pick": "N10"\n}
-reply	c2035ff3459b8ac98e13a920	{\n  "count": "one",\n  "words": "the clinic's monthly costs",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Budget.md
 end
 task	who's covering the clinic while I'm at the summit?
@@ -174,7 +187,8 @@ today	2026-11-11
 found	Clinic/Staff.md
 found	Conference/Travel.md
 found	Conference/Schedule.md
-reply	bbc28f72f6867d4aeb53e268	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	2bb2440cf7d3107c0fe41906	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	what's still left on my summit to-do list?
@@ -185,7 +199,8 @@ found	Finance/Budget.md
 found	Personal/Reading List.md
 found	Journal/2026-11-06.md
 found	Journal/2026-11-10.md
-reply	b909157a695afb3f3992d9da	{\n  "count": "one",\n  "words": "my summit to-do list",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	3a9a1c93791fc83d57f4119c	{\n  "count": "one",\n  "words": "my summit to-do list",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Reading List.md
 end
 task	what did the X-ray generator repair cost?
@@ -195,7 +210,8 @@ found	Clinic/Equipment Repairs.md
 found	Journal/2026-11-10.md
 found	Finance/Invoices.md
 found	Conference/Schedule.md
-reply	b4ddc155ce1c05e417d90a7a	{\n  "count": "one",\n  "words": "the X-ray generator repair",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	728ad58e16961e48ad064afb	{\n  "count": "one",\n  "words": "the X-ray generator repair",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clinic/Equipment Repairs.md
 end
 task	what's Clover's microchip number?
@@ -205,7 +221,8 @@ found	Patients/Pepper Whitcomb.md
 found	Patients/Clover Ashby.md
 found	Finance/Invoices.md
 found	Journal/2026-11-09.md
-reply	18e3fe89c865437e3d4d2547	{\n  "count": "one",\n  "words": "Clover",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	1cadcd9725b71114735af2f8	{\n  "count": "one",\n  "words": "Clover",\n  "which": "",\n  "thing": "item"\n}
 reply	5a9cb13e94eaff473b11d9c7	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -216,9 +233,10 @@ found	Conference/Travel.md
 found	Finance/Budget.md
 found	Conference/CE Credits.md
 found	Clinic/Staff.md
+said	
+reply	35c81109764fb1ffb3c4bfcc	{\n  "count": "one",\n  "words": "my summit registration",\n  "which": "",\n  "thing": "item"\n}
 reply	5ab5e7cbe7147bf75bf4fd3d	{\n  "pick": "N2"\n}
-reply	d81a228ef4fe2cab08de1849	{\n  "count": "one",\n  "words": "my summit registration",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Finance/Budget.md
+decision	ONE by NONE: Finance/Budget.md ; Personal/Budget.md
 end
 task	add a task to vaccine stock to reorder canine influenza
 change	true
@@ -227,7 +245,8 @@ found	Clinic/Vaccine Stock.md
 found	Home.md
 found	Finance/Invoices.md
 found	Clinic/Vaccine Orders.md
-reply	05dd2d901a474a36158c5749	{\n  "count": "one",\n  "words": "vaccine stock",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	06d50fffb334480f2d73d4ab	{\n  "count": "one",\n  "words": "vaccine stock",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Clinic/Vaccine Stock.md
 end
 task	set Rook's weight to 5.2 kg
@@ -237,9 +256,10 @@ found	Patients/Rook Delacroix.md
 found	Clinic/Surgeries.md
 found	Patients/Max Thibault.md
 found	Patients/Max Hollins.md
-reply	1ded781cd07bb08cc243e914	{\n  "count": "one",\n  "words": "Rook's weight",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	5c68a0f443bc0bd907d7bde6	{\n  "count": "one",\n  "words": "Rook",\n  "which": "",\n  "thing": "item"\n}
 reply	f2650e6f519dcb84814d54eb	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Patients/Rook Delacroix.md
+decision	ONE by PICK: Patients/Rook Delacroix.md { - 2026-09-30 — Straining in the litter box, crystals in the urine. | - 2026-10-27 — Urinary diet consult (cancelled, refunded — Victor started the diet on his own). | - 2026-11-05 — Ultrasound: a bladder stone, 8 mm. Cystotomy planned, see [[Surgeries]]. | - [ ] Pre-op bloodwork on 2026-11-16 | - [ ] Stone analysis after surgery }
 end
 task	tag Clover's note #exotic
 change	true
@@ -248,8 +268,9 @@ found	Finance/Invoices.md
 found	Journal/2026-11-09.md
 found	Patients/Clover Ashby.md
 found	Clinic/Appointments.md
+said	
+reply	60cda93d332caa27ecfacffe	{\n  "count": "one",\n  "words": "Clover's note",\n  "which": "",\n  "thing": "note"\n}
 reply	7f800c89e174a1e19d2a9730	{\n  "pick": "N3"\n}
-reply	8c508fb9762179fed487c293	{\n  "count": "one",\n  "words": "Clover's note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Journal/2026-11-09.md
 end
 task	add to my nov 9 journal that the autoclave passed its spore test
@@ -260,16 +281,18 @@ found	Clinic/Equipment Repairs.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-10.md
 day	11-09
+said	nov 9
 reply	15e8bf0dd74f99a4d8b9284d	{\n  "pick": "N3"\n}
-reply	c842803dd617f7ccb02469bc	{\n  "count": "one",\n  "words": "my nov 9 journal",\n  "which": "",\n  "thing": "new"\n}
+reply	4721207a233ddcbcc751be26	{\n  "count": "one",\n  "words": "my nov 9 journal",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Journal/2026-11-09.md
 end
 task	make a note called Unpaid Invoices listing who owes me what
 change	true
 today	2026-11-11
 found	Finance/Invoices.md
-reply	17619e6ac71995e1578f43b4	{\n  "count": "one",\n  "words": "Unpaid Invoices",\n  "which": "",\n  "thing": "note"\n}
+said	
 reply	3e669049923cc34ab7058474	{\n  "pick": "N1"\n}
+reply	d4257dbba601e1bba6bf0655	{\n  "count": "one",\n  "words": "Unpaid Invoices",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Finance/Invoices.md
 end
 task	move my reading list into the Conference folder
@@ -279,7 +302,8 @@ found	Personal/Reading List.md
 found	Journal/2026-11-06.md
 found	Conference/Travel.md
 found	Conference/Schedule.md
-reply	a48697f115f60f0477f574aa	{\n  "count": "one",\n  "words": "my reading list",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	3c224fc5046b0df210380c47	{\n  "count": "one",\n  "words": "my reading list",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Personal/Reading List.md
 end
 task	rename Payroll October to Payroll 2026-10
@@ -288,8 +312,9 @@ today	2026-11-11
 found	Finance/Payroll October.md
 found	Finance/Invoices.md
 found	Home.md
+said	
+reply	4c30600b1dc42ac6ba0e4623	{\n  "count": "one",\n  "words": "Payroll October",\n  "which": "",\n  "thing": "note"\n}
 reply	7596a1c8117832a937c89130	{"pick": "N1"}
-reply	ee65c2cd7709e8cef43e6c1c	{\n  "count": "one",\n  "words": "Payroll October",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Finance/Payroll October.md
 end
 task	move Biscuit's dental surgery to 2026-11-24
@@ -301,17 +326,18 @@ found	Clinic/Appointments.md
 found	Journal/2026-11-06.md
 found	Finance/Invoices.md
 day	2026-11-24
-reply	363c1e2d2baf1a8ced91fc36	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
-reply	52291ab9eda859f39f48fea3	{\n  "count": "one",\n  "words": "Biscuit's dental surgery",\n  "which": "",\n  "thing": "item"\n}
+said	2026-11-24
+reply	6b891ffd03c2f9f4c7e245cf	{\n  "count": "one",\n  "words": "Biscuit's dental surgery",\n  "which": "",\n  "thing": "item"\n}
 reply	76e7b2b7be1aef37cd0ae082	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Patients/Biscuit Pruitt.md { - 2026-10-14 — Dental cleaning. Two premolars loose, extractions needed → scheduled in [[Surgeries]]. }
+decision	ONE by PICK: Patients/Biscuit Pruitt.md { - 2026-10-14 — Dental cleaning. Two premolars loose, extractions needed → scheduled in [[Surgeries]]. }
 end
 task	tag every owner with an unpaid invoice #overdue
 change	true
 today	2026-11-11
 found	Finance/Invoices.md
 found	Owners/Dana Pruitt.md
-reply	78bb8c6a22b29c44699cd498	{\n  "count": "every",\n  "words": "owner with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	5f07a6270ca98d96379bf092	{\n  "count": "every",\n  "words": "owner with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	tag every patient whose rabies is due before the end of the year #rabies-due
@@ -323,7 +349,8 @@ found	Patients/Rook Delacroix.md
 found	Patients/Pepper Whitcomb.md
 found	Patients/Max Thibault.md
 day	year
-reply	ed22d1f93f5ab2f339ca4d71	{\n  "count": "every",\n  "words": "patient whose rabies is due before the end of the year",\n  "which": "",\n  "thing": "note"\n}
+said	before the end of the year
+reply	bcd83daba79f6f06cc7ea184	{\n  "count": "every",\n  "words": "patient whose rabies is due before the end of the year",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	move Max's appointment to 2026-11-16 at 10:00
@@ -333,8 +360,9 @@ found	Clinic/Appointments.md
 found	Clinic/Schedule.md
 found	Clinic/Surgeries.md
 day	2026-11-16
-reply	79dd1b6f1ebcf7e468a6b18e	{\n  "count": "one",\n  "words": "Max's appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Patients/Max Hollins.md ; Patients/Max Thibault.md
+said	2026-11-16 at 10:00
+reply	ccdd1757929c7effc55d9de7	{\n  "count": "one",\n  "words": "Max's appointment",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Patients/Max Hollins.md ; Patients/Max Thibault.md
 end
 task	set Dana's preferred contact to email
 change	true
@@ -342,8 +370,9 @@ today	2026-11-11
 found	Owners/Dana Whitcomb.md
 found	Owners/Dana Pruitt.md
 found	Conference/Schedule.md
-reply	58cd2ed4856d72cc08337fa6	{\n  "count": "one",\n  "words": "Dana",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Owners/Dana Pruitt.md ; Owners/Dana Whitcomb.md
+said	
+reply	1f62b6919bb9b2cbea5e9467	{\n  "count": "one",\n  "words": "Dana",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Owners/Dana Pruitt.md ; Owners/Dana Whitcomb.md
 end
 task	mark the schedule as final
 change	true
@@ -351,8 +380,9 @@ today	2026-11-11
 found	Clinic/Schedule.md
 found	Home.md
 found	Conference/Schedule.md
-reply	57540368875dbc03cc83efa8	{\n  "count": "one",\n  "words": "the schedule",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Clinic/Schedule.md ; Conference/Schedule.md
+said	
+reply	530665158e0ab291902f387b	{\n  "count": "one",\n  "words": "the schedule",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Clinic/Schedule.md ; Conference/Schedule.md
 end
 task	add a task to my budget to review the insurance
 change	true
@@ -360,8 +390,9 @@ today	2026-11-11
 found	Personal/Budget.md
 found	Home.md
 found	Finance/Budget.md
-reply	bce4e9d6b578855f10cb1941	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by WORDS: Finance/Budget.md ; Personal/Budget.md
+said	
+reply	7ec2ae2ceb9ad0908323a2d6	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Finance/Budget.md ; Personal/Budget.md
 end
 task	push the surgery back a week
 change	true
@@ -370,10 +401,10 @@ found	Clinic/Schedule.md
 found	Clinic/Surgeries.md
 found	Clinic/Appointments.md
 day	-1week
+said	back a week
 reply	2a96640d2c7089867bf1017d	{"pick": "N2"}
-reply	db504031a233ca4e3babdd76	{\n  "count": "one",\n  "words": "the surgery",\n  "which": "",\n  "thing": "item"\n}
-reply	e6957986c558e941b8bdb9a7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
-decision	ONE by ENTRY: Clinic/Surgeries.md { | 2026-11-17 | Biscuit (Pruitt) | Dental extractions (two premolars) | scheduled | | | 2026-11-19 | Rook (Delacroix) | Cystotomy (bladder stone) | scheduled | | | 2026-12-10 | Max (Hollins) | Excisional lump biopsy, right chest wall | scheduled | }
+reply	736145d6e469afd6c1f58869	{\n  "count": "one",\n  "words": "the surgery",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Clinic/Surgeries.md { | 2026-10-22 | Pepper (Whitcomb) | Spay | done | | | 2026-11-02 | Max (Thibault) | Lipoma removal, left flank | done | | | 2026-11-17 | Biscuit (Pruitt) | Dental extractions (two premolars) | scheduled | | | 2026-11-19 | Rook (Delacroix) | Cystotomy (bladder stone) | scheduled | | | 2026-12-10 | Max (Hollins) | Excisional lump biopsy, right chest wall | scheduled | | - Biscuit has a grade 2/6 murmur: Tessa monitors anesthesia, keep the procedure short. | - Rook's stone goes to the lab for analysis. }
 end
 task	mark the vaccine order as received
 change	true
@@ -382,9 +413,9 @@ found	Clinic/Vaccine Orders.md
 found	Clinic/Vaccine Stock.md
 found	Conference/Schedule.md
 found	Home.md
-reply	840ffac2bdc842f4ffe14bab	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes"\n}
-reply	a96e24140a8316488cf07399	{\n  "count": "one",\n  "words": "the vaccine order",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clinic/Vaccine Orders.md { | PO-311 | 2026-10-28 | Northfield Animal Health | Rabies 1-year | 20 doses | pending | | | PO-312 | 2026-11-02 | Cedar Ridge Supply | Leptospirosis 4-way | 30 doses | pending | | | PO-313 | 2026-11-05 | Northfield Animal Health | FVRCP | 25 doses | pending | | | PO-314 | 2026-11-09 | Cedar Ridge Supply | Bordetella (oral) | 15 doses | pending | }
+said	
+reply	67f2c92e45ad818b752817c0	{\n  "count": "one",\n  "words": "the vaccine order",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clinic/Vaccine Orders.md { | PO-309 | 2026-10-12 | Northfield Animal Health | DHPP | 30 doses | received 2026-10-19 | | | PO-311 | 2026-10-28 | Northfield Animal Health | Rabies 1-year | 20 doses | pending | | | PO-312 | 2026-11-02 | Cedar Ridge Supply | Leptospirosis 4-way | 30 doses | pending | | | PO-313 | 2026-11-05 | Northfield Animal Health | FVRCP | 25 doses | pending | | | PO-314 | 2026-11-09 | Cedar Ridge Supply | Bordetella (oral) | 15 doses | pending | }
 end
 task	cancel Clover's appointment
 change	true
@@ -392,19 +423,19 @@ today	2026-11-11
 found	Clinic/Appointments.md
 found	Patients/Clover Ashby.md
 found	Finance/Invoices.md
-reply	e3eec56d974e346f48ed6e2a	{\n  "E1": "yes",\n  "E2": "yes"\n}
+said	
+reply	4fe62328b4ca1320f09da2c2	{\n  "count": "one",\n  "words": "Clover's appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	e672166b2bfa9d2885d9f982	{\n  "pick": "N2"\n}
-reply	eec322d282f5bf901ffd23c4	{\n  "count": "one",\n  "words": "Clover's appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clinic/Appointments.md { | 2026-11-18 | 10:00 | Clover (Ashby) | Nail trim | Tessa | | | 2026-12-09 | 13:00 | Clover (Ashby) | GI recheck | Dr. Halvorsen | }
+decision	ONE by PICK: Clinic/Appointments.md { | 2026-11-18 | 10:00 | Clover (Ashby) | Nail trim | Tessa | | | 2026-12-09 | 13:00 | Clover (Ashby) | GI recheck | Dr. Halvorsen | }
 end
 task	mark the repair as fixed
 change	true
 today	2026-11-11
 found	Clinic/Equipment Repairs.md
 found	Clinic/Surgeries.md
-reply	156f4e096c5e9a07d682852f	{\n  "E1": "yes",\n  "E2": "no"\n}
-reply	b5336139ff6108012996a9b7	{\n  "count": "one",\n  "words": "the repair",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Clinic/Equipment Repairs.md { - 2026-08-21 — Ultrasound probe cable frayed near the handle. Sent away, repaired in eight days, loaner probe }
+said	
+reply	25e02da433bbd2cf87f3ad13	{\n  "count": "one",\n  "words": "the repair",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clinic/Equipment Repairs.md { - **X-ray generator** — since 2026-11-03 it throws error E-17 on the second exposure of a series. Valley Imaging | - **Dental unit compressor** — leaking oil under the cabinet since 2026-10-29. Replacement seal kit ordered from | - 2026-09-14 — Exam room 2 table, hydraulic pump stuck in the lowest position. Replaced the pump. Cost $640. | - 2026-08-21 — Ultrasound probe cable frayed near the handle. Sent away, repaired in eight days, loaner probe | - 2026-07-02 — Anesthesia machine annual service and leak test. Passed. Cost $310 (service contract rate). | - 2026-05-18 — Lab centrifuge motor burnt out mid-spin. Motor replaced. Cost $1,180. Ran the bloodwork at the | - 2026-04-09 — Kennel room exhaust fan rattling. Owen tightened the mounts; no cost. | - 2026-03-03 — Pulse oximeter screen dead. Replaced under warranty, no cost. | | Anesthesia machine | yearly | 2026-07-02 | 2027-07 | | | Autoclave spore test | monthly | 2026-10-08 | 2026-11 | | | X-ray calibration | yearly | 2026-02-11 | 2027-02 | | | Vaccine fridge thermometer | weekly check | 2026-11-06 | — | }
 end
 task	rename Max's note to add his breed
 change	true
@@ -412,8 +443,9 @@ today	2026-11-11
 found	Patients/Max Thibault.md
 found	Patients/Max Hollins.md
 found	Home.md
-reply	6536a82eae9f9b7259462d16	{\n  "count": "one",\n  "words": "Max's note",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by WORDS: Patients/Max Hollins.md
+said	
+reply	fac45b59103a908258ad407f	{\n  "count": "one",\n  "words": "Max's note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NONE: Patients/Max Hollins.md ; Patients/Max Thibault.md
 end
 task	move Max Hollins's appointment to 2026-11-16 at 10:00
 change	true
@@ -423,9 +455,9 @@ found	Clinic/Schedule.md
 found	Clinic/Surgeries.md
 found	Patients/Max Hollins.md
 day	2026-11-16
-reply	1437722beabd43cc8b098625	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no"\n}
-reply	494f35481c8f2dd36ff8d5a6	{\n  "count": "one",\n  "words": "Max Hollins's appointment",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Patients/Max Hollins.md { - 2026-11-13 — Hip X-ray review with Ruth booked. | - 2026-06-19 — Lump re-measured: 2.9 cm, a little bigger. Owner wants to wait until the autumn. | - 2026-10-20 — Senior bloodwork panel. ALP slightly high, everything else normal. | - 2026-11-06 — X-rays of the hips: moderate arthritis, worse on the left. No fractures. | - 2026-12-10 — Lump biopsy (excisional) booked, see [[Surgeries]]. }
+said	2026-11-16 at 10:00
+reply	a4cc54f1b2acb4eae94308ab	{\n  "count": "one",\n  "words": "Max Hollins's appointment",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Patients/Max Hollins.md { - 2023-06-08 — Skin infection on the belly after swimming in the pond. Started an antibiotic course. | - 2023-06-08 — Allergic reaction: hives and facial swelling about forty minutes after his first dose of | - 2023-11-20 — Annual exam. Hip arthritis confirmed on X-rays; started NSAID. | - 2024-05-14 — Small lump found on the right chest wall, fine-needle aspirate showed fat cells. Monitor. | - 2024-12-14 — Annual exam. Rabies 1-year booster (owner prefers yearly). | - 2025-04-02 — Lump re-measured: 2.1 cm, unchanged. | - 2025-12-14 — Annual exam. Rabies 1-year booster. Weight 31.5 kg. | - 2026-06-19 — Lump re-measured: 2.9 cm, a little bigger. Owner wants to wait until the autumn. | - 2026-10-20 — Senior bloodwork panel. ALP slightly high, everything else normal. | - 2026-11-06 — X-rays of the hips: moderate arthritis, worse on the left. No fractures. | - 2026-11-13 — Hip X-ray review with Ruth booked. | - 2026-12-10 — Lump biopsy (excisional) booked, see [[Surgeries]]. }
 end
 task	set Dana Whitcomb's preferred contact to email
 change	true
@@ -433,7 +465,8 @@ today	2026-11-11
 found	Owners/Dana Whitcomb.md
 found	Patients/Pepper Whitcomb.md
 found	Finance/Invoices.md
-reply	c4fecb9db9516daf5d6c4d64	{\n  "count": "one",\n  "words": "Dana Whitcomb",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	eb6dfb441df4c5b5aadccbd5	{\n  "count": "one",\n  "words": "Dana Whitcomb",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Owners/Dana Whitcomb.md
 end
 task	mark the conference schedule as final
@@ -442,9 +475,9 @@ today	2026-11-11
 found	Conference/Schedule.md
 found	Conference/Travel.md
 found	Clinic/Schedule.md
-reply	5055bb91036560b1a854ec02	{\n  "count": "one",\n  "words": "the conference schedule",\n  "which": "",\n  "thing": "item"\n}
-reply	b9a4d0a272bf00c4af0383ad	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "yes",\n  "E8": "yes",\n  "E9": "yes",\n  "E10": "yes",\n  "E11": "yes",\n  "E12": "yes"\n}
-decision	ONE by ENTRY: Conference/Schedule.md { - 08:00 — Opening plenary: "Pain is the fifth vital sign", main hall. | - 09:30 — Senior dog arthritis: what actually works. Lecture, main hall. (Max Hollins!) | - 11:00 — Coffee and exhibit hall. Look for a new dental unit compressor supplier. | - 12:00 — Lunch on our own. Maybe the chowder place on the wharf. | - 13:30 — Urinary stones in cats: diet versus surgery. Lecture, Casco Room. (Rook) | - 15:00 — Practical anesthesia for heart murmur patients. Lecture, Casco Room. (Biscuit) | - 16:30 — Practice owners round table: staffing in small towns. Optional, no CE. | - 18:30 — Welcome reception, exhibit hall. | - 08:00 — Rabbit and small mammal emergencies. Lecture, Bayside Room. (Clover — GI stasis) | - 09:30 — Radiology quality: getting good films from old generators. Lecture, Bayside Room. | - 11:00 — Exhibit hall. Ask Valley Imaging's competitor about X-ray generator prices just in case. | - 12:00 — Lunch provided, sponsor talk on parasite control. }
+said	
+reply	233d671c6149aca0dae2177e	{\n  "count": "one",\n  "words": "the conference schedule",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Conference/Schedule.md { - 08:00 — Opening plenary: "Pain is the fifth vital sign", main hall. | - 09:30 — Senior dog arthritis: what actually works. Lecture, main hall. (Max Hollins!) | - 11:00 — Coffee and exhibit hall. Look for a new dental unit compressor supplier. | - 12:00 — Lunch on our own. Maybe the chowder place on the wharf. | - 13:30 — Urinary stones in cats: diet versus surgery. Lecture, Casco Room. (Rook) | - 15:00 — Practical anesthesia for heart murmur patients. Lecture, Casco Room. (Biscuit) | - 16:30 — Practice owners round table: staffing in small towns. Optional, no CE. | - 18:30 — Welcome reception, exhibit hall. | - 08:00 — Rabbit and small mammal emergencies. Lecture, Bayside Room. (Clover — GI stasis) | - 09:30 — Radiology quality: getting good films from old generators. Lecture, Bayside Room. | - 11:00 — Exhibit hall. Ask Valley Imaging's competitor about X-ray generator prices just in case. | - 12:00 — Lunch provided, sponsor talk on parasite control. }
 end
 task	how much is in the clinic budget for CE?
 change	false
@@ -454,7 +487,8 @@ found	Home.md
 found	Conference/Schedule.md
 found	Conference/CE Credits.md
 found	Finance/Invoices.md
-reply	f5c61467fef220ee389cdf5d	{\n  "count": "one",\n  "words": "the clinic budget",\n  "which": "for CE",\n  "thing": "item"\n}
+said	
+reply	0ea1dedc80bf1efa57c0bc5c	{\n  "count": "one",\n  "words": "the clinic budget",\n  "which": "for CE",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Budget.md
 end
 task	what breeds are both my Maxes?
@@ -464,7 +498,8 @@ found	Patients/Max Hollins.md
 found	Patients/Max Thibault.md
 found	Clinic/Surgeries.md
 found	Clinic/Appointments.md
-reply	29a004dc07ad98ab134097c6	{\n  "count": "several",\n  "words": "my Maxes",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	86cc3058bba2e7b8c08a0141	{\n  "count": "several",\n  "words": "my Maxes",\n  "which": "",\n  "thing": "item"\n}
 reply	c0e2afa0ae990b29d64ed878	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Patients/Max Hollins.md ; Patients/Max Thibault.md
 end

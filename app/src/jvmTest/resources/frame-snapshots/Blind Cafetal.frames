@@ -39,8 +39,9 @@ found	Cosecha/Lote El Higuerón.md
 found	Finca/Fertilización 2026.md
 found	Cosecha/Resumen cosecha 2025-26.md
 found	Compradores/Contratos 2026-27.md
+said	
 reply	096ca43317846d897673dc57	{\n  "pick": "N2"\n}
-reply	b153c4e2ac57ac2b6e6b5b7f	{\n  "count": "one",\n  "words": "fruta",\n  "which": "en El Higuerón",\n  "thing": "item"\n}
+reply	9274679686d90668d6847c18	{\n  "count": "one",\n  "words": "fruta",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Bitácora/2026-10-27.md
 end
 task	cuánto entregué de La Quebrada sin contar lo que rechazaron?
@@ -50,8 +51,9 @@ found	Bitácora/2026-11-10.md
 found	Cosecha/Lote La Quebrada.md
 found	Compradores/Mauricio Rodríguez.md
 found	Cosecha/Resumen cosecha 2025-26.md
+said	
 reply	3a0ead778d2187caa7d72fff	{\n  "pick": "N2"\n}
-reply	590663797d3d87f092763789	{\n  "count": "one",\n  "words": "La Quebrada",\n  "which": "",\n  "thing": "item"\n}
+reply	9b96f2ca65e449e0520e466e	{\n  "count": "one",\n  "words": "La Quebrada",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Bitácora/2026-11-10.md
 end
 task	qué variedad hay sembrada en La Quebrada?
@@ -61,8 +63,9 @@ found	Finca/Renovación de lotes.md
 found	Cosecha/Lote La Quebrada.md
 found	Cosecha/Resumen cosecha 2025-26.md
 found	Finca/Fertilización 2026.md
+said	
 reply	10f95a144a2a183df84e24ba	{\n  "pick": "N2"\n}
-reply	b97dd131027b0416e2448bca	{\n  "count": "one",\n  "words": "La Quebrada",\n  "which": "",\n  "thing": "item"\n}
+reply	2d52ba84ff8763562cae4f30	{\n  "count": "one",\n  "words": "La Quebrada",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Finca/Renovación de lotes.md
 end
 task	cuántas cajuelas se cogieron en total la semana 45?
@@ -73,7 +76,8 @@ found	Personal/Cogedores 2026.md
 found	Compradores/Beneficio Santa Cecilia.md
 day	week
 day	45-00
-reply	bd8a2c016537d2d11670b68b	{\n  "count": "every",\n  "words": "cajuelas",\n  "which": "la semana 45",\n  "thing": "item"\n}
+said	la semana 45
+reply	bb5afa3b8f5d8642dd7a867e	{\n  "count": "every",\n  "words": "cajuelas",\n  "which": "la semana 45",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	a quién le debo todavía de la planilla de la semana 45?
@@ -83,7 +87,8 @@ found	Personal/Cogedores 2026.md
 found	Personal/Planilla semana 45.md
 found	Finca/Certificación Café Verde.md
 found	Home.md
-reply	155a203c950cb02a67c9ecf6	{\n  "count": "one",\n  "words": "la planilla de la semana 45",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	f755b29b8551d163593b7007	{\n  "count": "one",\n  "words": "la planilla de la semana 45",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Personal/Planilla semana 45.md
 end
 task	cuánta plata me deben en facturas pendientes?
@@ -93,7 +98,8 @@ found	Compradores/Facturas.md
 found	Personal/Planilla semana 45.md
 found	Compradores/Beneficio Santa Cecilia.md
 found	Finca/Pedidos al agroservicio.md
-reply	9b29194241acd7de3d773303	{\n  "count": "every",\n  "words": "facturas pendientes",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	a003e9f5cf20b7084923d585	{\n  "count": "every",\n  "words": "facturas pendientes",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuántos días lleva sin pagar la factura pendiente de Doña Lidia?
@@ -102,7 +108,8 @@ today	2026-11-11
 found	Compradores/Facturas.md
 found	Personal/Planilla semana 45.md
 found	Bitácora/2026-11-10.md
-reply	ff30bb9432ea78393bcdb7d4	{\n  "count": "one",\n  "words": "la factura pendiente de Doña Lidia",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	c70f0aebdc39f7723a371db8	{\n  "count": "one",\n  "words": "la factura pendiente de Doña Lidia",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Compradores/Facturas.md
 end
 task	cuántos quintales tengo firmados en contratos esta cosecha?
@@ -112,7 +119,8 @@ found	Compradores/Contratos 2026-27.md
 found	Compradores/Mauricio Rodríguez.md
 found	Cosecha/Lote El Higuerón.md
 found	Compradores/Beneficio Santa Cecilia.md
-reply	77e19c4e09ce0b692ce3fc86	{\n  "count": "every",\n  "words": "contratos esta cosecha",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	8f9b51fbf621cae7ec4845c5	{\n  "count": "every",\n  "words": "contratos esta cosecha",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuál fue el promedio de puntaje de las cuatro muestras de la catación?
@@ -121,8 +129,9 @@ today	2026-11-11
 found	Finca/Catación noviembre.md
 found	Compradores/Mauricio Rodríguez.md
 found	Bitácora/2026-11-06.md
+said	
+reply	132f6de57a00c5a1e239fe61	{\n  "count": "several",\n  "words": "las cuatro muestras de la catación",\n  "which": "",\n  "thing": "item"\n}
 reply	22136dea65d8392bf434b7eb	{\n  "picks": [\n    "N1",\n    "N3"\n  ]\n}
-reply	5c5ef237d7fe25483815eeed	{\n  "count": "several",\n  "words": "las cuatro muestras de la catación",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Finca/Catación noviembre.md ; Bitácora/2026-11-06.md
 end
 task	el Geisha llega al puntaje que pide Mauricio para el contrato?
@@ -130,8 +139,9 @@ change	false
 today	2026-11-11
 found	Compradores/Mauricio Rodríguez.md
 found	Bitácora/2026-11-03.md
+said	
 reply	5066a49805cd81924de9b5b8	{\n  "pick": "N2"\n}
-reply	7d20ef6f57bebe641fe57471	{\n  "count": "one",\n  "words": "el Geisha",\n  "which": "",\n  "thing": "item"\n}
+reply	8987c090e4cbff8955821764	{\n  "count": "one",\n  "words": "el Geisha",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Compradores/Contratos 2026-27.md
 end
 task	cómo se llama la que viene a hacer la auditoría del sello?
@@ -139,8 +149,9 @@ change	false
 today	2026-11-11
 found	Finca/Certificación Café Verde.md
 found	Compradores/Mauricio Rodríguez.md
-reply	4b8ef12cd452116b57af860b	{\n  "count": "one",\n  "words": "la que viene a hacer la auditoría del sello",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	503c1e3dc158a7f569dff0d6	{\n  "pick": "not said"\n}
+reply	75036791fcf1b4461c967ee2	{\n  "count": "one",\n  "words": "la que viene a hacer la auditoría del sello",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	cuántos días faltan para la auditoría del sello?
@@ -148,7 +159,8 @@ change	false
 today	2026-11-11
 found	Finca/Certificación Café Verde.md
 found	Compradores/Esteban Rodríguez.md
-reply	b2ea7b91311fc9188391fa44	{\n  "count": "one",\n  "words": "la auditoría del sello",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	c8c610027c867f4f282500be	{\n  "count": "one",\n  "words": "la auditoría del sello",\n  "which": "",\n  "thing": "item"\n}
 reply	ff77df4bd8fe7f3276e8d9fb	{"pick": "not said"}
 decision	ONE by PICK: 
 end
@@ -157,7 +169,8 @@ change	false
 today	2026-11-11
 found	Compradores/Beneficio Santa Cecilia.md
 found	Cosecha/Lote La Quebrada.md
-reply	6e3e11ffecf4ecc9c7e9f1db	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+said	
+reply	676d11840780a53b4d3ed082	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	cuántos metros de zona de protección pide el sello para la quebrada?
@@ -167,7 +180,8 @@ found	Finca/Certificación Café Verde.md
 found	Cosecha/Lote La Quebrada.md
 found	Bitácora/2026-11-03.md
 found	Bitácora/2026-11-10.md
-reply	59fe4e6e7ea48e1b1697c285	{\n  "count": "one",\n  "words": "el sello",\n  "which": "para la quebrada",\n  "thing": "item"\n}
+said	
+reply	7d57e20d7de479a56e17f0b3	{\n  "count": "one",\n  "words": "el sello",\n  "which": "para la quebrada",\n  "thing": "item"\n}
 decision	ONE by NAMES: Cosecha/Lote La Quebrada.md
 end
 task	cuánto gasté en la finca en octubre, sin contar lo de la casa?
@@ -178,8 +192,9 @@ found	Casa/Presupuesto.md
 found	Compradores/Hotel Las Nubes.md
 found	Finca/Presupuesto.md
 found	Bitácora/2026-11-10.md
+said	en octubre, sin contar lo de la casa
 reply	6a8af47cd8181e0ba0ac7e07	{\n  "picks": [\n    "N7"\n  ]\n}
-reply	9e569fcc363ba10e8d175ee4	{\n  "count": "several",\n  "words": "la finca, la casa",\n  "which": "",\n  "thing": "item"\n}
+reply	af25831f29d8ceb373a26b22	{\n  "count": "several",\n  "words": "la finca, la casa",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Finca/Costos de producción.md
 end
 task	cuántos kg de oro dio Alto Palmira la cosecha pasada?
@@ -190,8 +205,9 @@ found	Finca/Fertilización 2026.md
 found	Compradores/Contratos 2026-27.md
 found	Finca/Catación noviembre.md
 found	Compradores/Mauricio Rodríguez.md
+said	
 reply	0b4ce1d1eefb920ca4c0eb41	{\n  "pick": "N4"\n}
-reply	b604843e4e95e8031e5aa3e6	{\n  "count": "one",\n  "words": "Alto Palmira",\n  "which": "",\n  "thing": "item"\n}
+reply	7227c97a939271b4ec50a479	{\n  "count": "one",\n  "words": "Alto Palmira",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Cosecha/Resumen cosecha 2025-26.md
 end
 task	cuántos quintales le vendo a Esteban este año?
@@ -202,8 +218,9 @@ found	Cosecha/Lote El Higuerón.md
 found	Compradores/Esteban Rodríguez.md
 found	Bitácora/2026-10-27.md
 found	Compradores/Mauricio Rodríguez.md
+said	
+reply	175d0d95e60b92bf50a9b331	{\n  "count": "one",\n  "words": "Esteban",\n  "which": "",\n  "thing": "item"\n}
 reply	1c31e4c0c891b19326d80717	{\n  "pick": "N2"\n}
-reply	c46b19cf3247d53c093c4b49	{\n  "count": "one",\n  "words": "Esteban",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Compradores/Contratos 2026-27.md
 end
 task	qué puntaje sacó El Higuerón en la catación del año pasado?
@@ -214,8 +231,9 @@ found	Bitácora/2026-11-06.md
 found	Cosecha/Resumen cosecha 2025-26.md
 found	Cosecha/Lote El Higuerón.md
 found	Bitácora/2026-10-27.md
-reply	384d7fde106d1e57fb6eb7e6	{\n  "count": "one",\n  "words": "El Higuerón",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	7a52e423a4e4f81f9d042897	{\n  "pick": "N2"\n}
+reply	a2db35aa9617117ccf82e7f9	{\n  "count": "one",\n  "words": "El Higuerón",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Finca/Catación noviembre.md
 end
 task	a cuánto me vende el fungicida el agroservicio?
@@ -225,7 +243,8 @@ found	Finca/Pedidos al agroservicio.md
 found	Finca/Fertilización 2026.md
 found	Finca/Certificación Café Verde.md
 found	Cosecha/Resumen cosecha 2025-26.md
-reply	ec8661a16a1707fc094cc028	{\n  "count": "one",\n  "words": "el fungicida",\n  "which": "el agroservicio",\n  "thing": "item"\n}
+said	
+reply	c6c21302f142ebe469be9502	{\n  "count": "one",\n  "words": "el fungicida",\n  "which": "el agroservicio",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finca/Pedidos al agroservicio.md
 end
 task	cuál fue el rendimiento de Alto Palmira en la cosecha 2024-25?
@@ -236,8 +255,9 @@ found	Finca/Catación noviembre.md
 found	Finca/Renovación de lotes.md
 found	Cosecha/Lote Alto Palmira.md
 found	Compradores/Mauricio Rodríguez.md
+said	
 reply	5abbd0360ea87e43f6a5249a	{\n  "pick": "not said"\n}
-reply	bffce6c78bc489ead805cbd3	{\n  "count": "one",\n  "words": "Alto Palmira",\n  "which": "",\n  "thing": "item"\n}
+reply	64477aa6e8472fa50367957a	{\n  "count": "one",\n  "words": "Alto Palmira",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	agregá a El Higuerón la tarea de chapear la calle de abajo
@@ -248,8 +268,9 @@ found	Cosecha/Lote El Higuerón.md
 found	Finca/Fertilización 2026.md
 found	Finca/Certificación Café Verde.md
 found	Finca/Vivero.md
+said	
 reply	c44eec6619face0ffceca68d	{\n  "pick": "N1"\n}
-reply	ce029beac8810cfef5be7233	{\n  "count": "one",\n  "words": "El Higuerón",\n  "which": "",\n  "thing": "new"\n}
+reply	d9431b69ce9ed55b6b1728c4	{\n  "count": "one",\n  "words": "El Higuerón",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Cosecha/Lote El Higuerón.md
 end
 task	poné el status de Alto Palmira como en cosecha
@@ -258,9 +279,10 @@ today	2026-11-11
 found	Finca/Catación noviembre.md
 found	Cosecha/Lote Alto Palmira.md
 found	Finca/Renovación de lotes.md
-reply	4fbef7aa9db9b7e656c08834	{\n  "count": "one",\n  "words": "Alto Palmira",\n  "which": "",\n  "thing": "item"\n}
+said	
 reply	81bf58ffa429a9a2609f9227	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Cosecha/Lote Alto Palmira.md
+reply	a324138585a487a2accbbc5f	{\n  "count": "one",\n  "words": "Alto Palmira",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Cosecha/Lote Alto Palmira.md { - 2026-10-15: se vio broca en los surcos de la orilla; se pusieron trampas (16). | - Revisar trampas cada quincena. | - Lucía está haciendo su tesis con las trampas de este lote. | - [ ] Contar granos brocados en 100 frutos antes del inicio | - [ ] Arreglar el portón de arriba }
 end
 task	ponele la etiqueta #cobrar a cada comprador que tenga una factura pendiente
 change	true
@@ -268,7 +290,8 @@ today	2026-11-11
 found	Compradores/Facturas.md
 found	Compradores/Hotel Las Nubes.md
 found	Finca/Certificación Café Verde.md
-reply	ee6237621179bace72aad40e	{\n  "count": "every",\n  "words": "comprador que tenga una factura pendiente",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	f55d2430d9fcd0a203fba8c8	{\n  "count": "every",\n  "words": "comprador que tenga una factura pendiente",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	agregale a la nota de José Vindas que hoy pidió un adelanto de ₡15.000
@@ -280,7 +303,8 @@ found	Personal/José Quirós.md
 found	Bitácora/2026-11-03.md
 found	Compradores/Beneficio Santa Cecilia.md
 day	today
-reply	3d41d4d03c061c9f3303e2e8	{\n  "count": "one",\n  "words": "la nota de José Vindas",\n  "which": "",\n  "thing": "new"\n}
+said	hoy
+reply	2e36ae927aab650426c1e96b	{\n  "count": "one",\n  "words": "la nota de José Vindas",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/José Vindas.md
 end
 task	haceme una nota que se llame Pendientes de cobro con las facturas que me deben
@@ -290,8 +314,9 @@ found	Compradores/Facturas.md
 found	Compradores/Beneficio Santa Cecilia.md
 found	Bitácora/2026-11-10.md
 found	Finca/Costos de producción.md
-reply	1d1482fea64844da66a61a0c	{\n  "count": "one",\n  "words": "Pendientes de cobro",\n  "which": "",\n  "thing": "note"\n}
+said	
 reply	3a527ddb1c31de0200597747	{\n  "pick": "N1"\n}
+reply	f83a7ed5ceaec02862bca9f5	{\n  "count": "one",\n  "words": "Pendientes de cobro",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Compradores/Facturas.md
 end
 task	mové Renovación de lotes a la carpeta Cosecha
@@ -301,8 +326,9 @@ found	Cosecha/Lote La Quebrada.md
 found	Finca/Renovación de lotes.md
 found	Cosecha/Resumen cosecha 2025-26.md
 found	Cosecha/Lote El Higuerón.md
+said	
 reply	a8fe3a301835167430812025	{\n  "pick": "N2"\n}
-reply	c3975058fee20f8072fe1af7	{\n  "count": "one",\n  "words": "Renovación de lotes",\n  "which": "",\n  "thing": "note"\n}
+reply	db482335ca13e6d05e89160c	{\n  "count": "one",\n  "words": "Renovación de lotes",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Finca/Renovación de lotes.md
 end
 task	cambiale el nombre a Catación noviembre por Catación 2026-11-05
@@ -312,8 +338,9 @@ found	Finca/Catación noviembre.md
 found	Bitácora/2026-11-06.md
 found	Home.md
 found	Casa/Lucía.md
+said	
 reply	0f906bf9a2172d453c8dc05c	{\n  "pick": "N4"\n}
-reply	bf45f8c24dc2ed96650a7483	{\n  "count": "one",\n  "words": "Catación noviembre",\n  "which": "",\n  "thing": "note"\n}
+reply	1d0500ef3cd14b11d039305c	{\n  "count": "one",\n  "words": "Catación noviembre",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Bitácora/2026-11-06.md
 end
 task	en la planilla de la semana 45 poné a Kendall Ortiz como pagado
@@ -323,9 +350,9 @@ found	Personal/Planilla semana 45.md
 found	Personal/Cogedores 2026.md
 found	Personal/Yesenia Ortiz.md
 found	Compradores/Beneficio Santa Cecilia.md
-reply	b2dcf3491516e601bdbdf733	{\n  "count": "one",\n  "words": "la planilla de la semana 45",\n  "which": "",\n  "thing": "item"\n}
-reply	f55c437b2b6dbd3f889c5706	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
-decision	ONE by ENTRY: Personal/Planilla semana 45.md { | Kendall Ortiz | 29 | ₡46.400 | no | }
+said	
+reply	3d63b4193188ed00223cf47c	{\n  "count": "one",\n  "words": "la planilla de la semana 45",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/Planilla semana 45.md { | José Quirós | 34 | ₡54.400 | sí | | | José Vindas | 21 | ₡33.600 | no | | | Wilmer Ortiz | 38 | ₡60.800 | sí | | | Kendall Ortiz | 29 | ₡46.400 | no | | | Marlen Fallas | 31 | ₡49.600 | sí | | | Rosa Zúñiga | 17 | ₡27.200 | no | | | Andrey Solís | 9 | ₡14.400 | sí | }
 end
 task	ponele #revisar-broca a los lotes que están arriba de 1500 metros
 change	true
@@ -333,7 +360,8 @@ today	2026-11-11
 found	Cosecha/Lote Alto Palmira.md
 found	Finca/Certificación Café Verde.md
 found	Finca/Renovación de lotes.md
-reply	9943f150499d367695376e2f	{\n  "count": "every",\n  "words": "los lotes que están arriba de 1500 metros",\n  "which": "",\n  "thing": "note"\n}
+said	
+reply	ebd80467f3e905b594bc17ee	{\n  "count": "every",\n  "words": "los lotes que están arriba de 1500 metros",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	en los pedidos del agroservicio marcá el de los canastos como recibido hoy
@@ -343,9 +371,10 @@ found	Finca/Pedidos al agroservicio.md
 found	Bitácora/2026-11-03.md
 found	Finca/Fertilización 2026.md
 day	today
-reply	428b03bf629a4a5f9fa995e8	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
-reply	cf27e8c357a1688276f4654c	{\n  "count": "one",\n  "words": "el de los canastos",\n  "which": "en los pedidos del agroservicio",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Finca/Pedidos al agroservicio.md { - Pedido 2026-11-05: 6 canastos y 2 rollos de mecate — entrega 2026-11-13 }
+said	hoy
+reply	c082078b92bd330221f07d71	{\n  "pick": "N1"\n}
+reply	f063847f30b2194ec24cac96	{\n  "count": "one",\n  "words": "el de los canastos",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Finca/Pedidos al agroservicio.md { - Pedido 2026-11-05: 6 canastos y 2 rollos de mecate — entrega 2026-11-13 }
 end
 task	en la nota del hotel cambiá el contacto, ahora es Marco Calderón
 change	true
@@ -354,8 +383,9 @@ found	Compradores/Hotel Las Nubes.md
 found	Compradores/Facturas.md
 found	Home.md
 found	Compradores/Contratos 2026-27.md
-reply	e36996d46560d91833f103a9	{\n  "count": "one",\n  "words": "la nota del hotel",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Compradores/Hotel Las Nubes.md
+said	
+reply	30e3a1e10e8fefacd5925ca6	{\n  "count": "one",\n  "words": "la nota del hotel",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Compradores/Hotel Las Nubes.md { - Contacto: Gabriela Cascante, la administradora. | - Pide cada mes, unas 25 bolsas. | - Paga contra entrega, aunque la de octubre quedó pendiente. | - Les gusta que la bolsa diga el nombre de la finca. }
 end
 task	haceme una nota nueva Cosecha a la fecha con los kg de fruta de cada lote hasta hoy, sin contar lo rechazado en el recibidor
 change	true
@@ -365,7 +395,8 @@ found	Bitácora/2026-11-10.md
 found	Cosecha/Lote El Higuerón.md
 found	Compradores/Beneficio Santa Cecilia.md
 day	today
-reply	324f1ed9d0d84c5da6523ee2	{\n  "count": "one",\n  "words": "Cosecha a la fecha",\n  "which": "",\n  "thing": "note"\n}
+said	hasta hoy
+reply	cc0e1f35affdbe5ece77dfaa	{\n  "count": "one",\n  "words": "Cosecha a la fecha",\n  "which": "",\n  "thing": "new"\n}
 reply	fd902c31fa6d3142503b613d	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Bitácora/2026-11-10.md
 end
@@ -377,8 +408,9 @@ found	Casa/Presupuesto.md
 found	Compradores/Beneficio Santa Cecilia.md
 found	Personal/Planilla semana 45.md
 found	Finca/Costos de producción.md
-reply	181aff31b51d99293aebfb2d	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Casa/Presupuesto.md ; Finca/Presupuesto.md
+said	
+reply	15336d209cba671877271604	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Casa/Presupuesto.md ; Finca/Presupuesto.md
 end
 task	pasame la cita para el 2026-12-02
 change	false
@@ -389,7 +421,8 @@ found	Personal/José Vindas.md
 found	Compradores/Facturas.md
 found	Cosecha/Lote Alto Palmira.md
 day	2026-12-02
-reply	d0bcad335a51bdcff9cf482e	{\n  "count": "one",\n  "words": "la cita",\n  "which": "para el 2026-12-02",\n  "thing": "item"\n}
+said	2026-12-02
+reply	6978557f24023798831f2632	{\n  "count": "one",\n  "words": "la cita",\n  "which": "para el 2026-12-02",\n  "thing": "item"\n}
 decision	ONE by NAMES: Casa/Citas médicas.md
 end
 task	cancelá el pedido del agroservicio
@@ -399,9 +432,9 @@ found	Finca/Pedidos al agroservicio.md
 found	Bitácora/2026-11-03.md
 found	Finca/Fertilización 2026.md
 found	Home.md
-reply	df16eaa27fcd75e706784d66	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no"\n}
-reply	e5e356577fc1be8144cdd642	{\n  "count": "one",\n  "words": "el pedido del agroservicio",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Finca/Pedidos al agroservicio.md { - Pedido 2026-11-03: 20 sacos de 18-5-15 a ₡24.500 el saco — entrega 2026-11-17 | - Pedido 2026-11-05: 6 canastos y 2 rollos de mecate — entrega 2026-11-13 | - Pedido 2026-11-08: 4 galones de fungicida cúprico — entrega 2026-11-18 | - Pedido 2026-11-10: repuesto para la bomba de espalda — entrega por confirmar }
+said	
+reply	3ba0bbcde64d3129de93629e	{\n  "count": "one",\n  "words": "el pedido del agroservicio",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finca/Pedidos al agroservicio.md { - Pedido 2026-11-03: 20 sacos de 18-5-15 a ₡24.500 el saco — entrega 2026-11-17 | - Pedido 2026-11-05: 6 canastos y 2 rollos de mecate — entrega 2026-11-13 | - Pedido 2026-11-08: 4 galones de fungicida cúprico — entrega 2026-11-18 | - Pedido 2026-11-10: repuesto para la bomba de espalda — entrega por confirmar | - Pedido 2026-08-18: 15 sacos de cal dolomita — recibido 2026-08-24 }
 end
 task	anotá en la nota de Rodríguez que cambió de número de teléfono
 change	true
@@ -411,9 +444,9 @@ found	Compradores/Esteban Rodríguez.md
 found	Compradores/Facturas.md
 found	Compradores/Beneficio Santa Cecilia.md
 found	Cosecha/Lote El Higuerón.md
-reply	97219389e37b851f5c9d79dc	{\n  "pick": "N1"\n}
-reply	bea75f055d464ac28856d5b7	{\n  "count": "one",\n  "words": "la nota de Rodríguez",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Compradores/Esteban Rodríguez.md ; Compradores/Mauricio Rodríguez.md
+said	
+reply	65afa42a1778eee8215cca4d	{\n  "count": "one",\n  "words": "la nota de Rodríguez",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Compradores/Esteban Rodríguez.md ; Compradores/Mauricio Rodríguez.md
 end
 task	en la nota de José poné que mañana llega tarde
 change	true
@@ -424,9 +457,9 @@ found	Compradores/Mauricio Rodríguez.md
 found	Cosecha/Lote El Higuerón.md
 found	Personal/Cogedores 2026.md
 day	+1d
-reply	a07988218dd0b126259761f0	{\n  "count": "one",\n  "words": "la nota de José",\n  "which": "",\n  "thing": "new"\n}
-reply	e500b5cffecb740fa7b87c70	{\n  "pick": "N1"\n}
-decision	ONE by WORDS: Personal/José Quirós.md ; Personal/José Vindas.md
+said	manana
+reply	ea769c2421d773c79fc4fdba	{\n  "count": "one",\n  "words": "la nota de José",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NONE: Personal/José Quirós.md ; Personal/José Vindas.md
 end
 task	marcá como hecha la tarea pendiente de la certificación
 change	true
@@ -435,10 +468,9 @@ found	Compradores/Mauricio Rodríguez.md
 found	Cosecha/Lote Alto Palmira.md
 found	Finca/Certificación Café Verde.md
 found	Cosecha/Lote El Higuerón.md
-reply	33ba5d84065542bd58b8a2eb	{\n  "count": "one",\n  "words": "la tarea pendiente de la certificación",\n  "which": "",\n  "thing": "item"\n}
-reply	8007598b4f659f9d9b6cf7c1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-reply	fc2ec9c946d640624953bc62	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Finca/Certificación Café Verde.md
+said	
+reply	ce06fd3c63f38704d9182695	{\n  "count": "one",\n  "words": "la tarea pendiente de la certificación",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finca/Certificación Café Verde.md { - La prima por certificación la paga el comprador aparte del precio del contrato. | - Algunos tostadores de afuera ya no compran micro-lotes sin sello. | - Nos obliga a ordenar los registros, que siempre andan en libretas sueltas. | - Diego quiere quedarse con la finca y esto le sirve para aprender a llevarla en orden. | - Bitácora de agroquímicos: cada aplicación con fecha, producto, dosis, lote y quién aplicó. | - Registro de planillas de cosecha con lo pagado a cada cogedor (ya lo llevamos, ver | - Registro de capacitaciones con firma de los que asistieron. | - Facturas de compra de insumos (las del agroservicio). | - Mapa de la finca con los lotes, la quebrada, la bodega y las cabinas. | - Solo productos de la lista verde de la asociación. El 18-5-15 y el nitrato de amonio están | - Máximo dos aplicaciones de herbicida por año en cada lote. Nosotros casi no usamos herbicida; | - Inscripción: $120, pagada el 2026-07-25. }
 end
 task	poné el contrato de Mauricio como cancelado
 change	true
@@ -448,10 +480,10 @@ found	Bitácora/2026-11-03.md
 found	Compradores/Mauricio Rodríguez.md
 found	Compradores/Contratos 2026-27.md
 found	Finca/Certificación Café Verde.md
-reply	a17bd9f74e5e2735e69047d4	{\n  "count": "one",\n  "words": "el contrato de Mauricio",\n  "which": "",\n  "thing": "item"\n}
-reply	db18c36360c3aab1d149f561	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
+said	
+reply	0288f6a5b2b89fdd0695d345	{\n  "count": "one",\n  "words": "el contrato de Mauricio",\n  "which": "",\n  "thing": "item"\n}
 reply	e4efae787d74522370207268	{\n  "pick": "N2"\n}
-decision	ONE by ENTRY: Compradores/Contratos 2026-27.md { | Mauricio Rodríguez (Altos de Dota) | Alto Palmira (Geisha) | 8 | 1150 | firmado | | | Mauricio Rodríguez (Altos de Dota) | La Quebrada | 40 | 335 | pendiente de firma | }
+decision	ONE by PICK: Compradores/Contratos 2026-27.md { | Mauricio Rodríguez (Altos de Dota) | Alto Palmira (Geisha) | 8 | 1150 | firmado | | | Mauricio Rodríguez (Altos de Dota) | La Quebrada | 40 | 335 | pendiente de firma | }
 end
 task	poné el status del lote como terminado
 change	true
@@ -460,8 +492,9 @@ found	Cosecha/Lote Alto Palmira.md
 found	Cosecha/Lote El Higuerón.md
 found	Cosecha/Lote La Quebrada.md
 found	Finca/Renovación de lotes.md
-reply	e389f5bab40ea105a9deddd6	{\n  "count": "one",\n  "words": "el lote",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by WORDS: Cosecha/Lote Alto Palmira.md ; Cosecha/Lote El Higuerón.md ; Cosecha/Lote La Quebrada.md
+said	
+reply	03233a29ad65ff3afd07601d	{\n  "count": "one",\n  "words": "el lote",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NONE: Cosecha/Lote Alto Palmira.md ; Cosecha/Lote El Higuerón.md ; Cosecha/Lote La Quebrada.md
 end
 task	agregá una línea de imprevistos de ₡50.000 al presupuesto de la casa
 change	true
@@ -470,9 +503,9 @@ found	Casa/Presupuesto.md
 found	Finca/Presupuesto.md
 found	Compradores/Beneficio Santa Cecilia.md
 found	Personal/Planilla semana 45.md
-reply	1a1e53acd9cfb910bd09a66a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
-reply	db75336c9357b991bb9557b9	{\n  "count": "one",\n  "words": "el presupuesto de la casa",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Casa/Presupuesto.md
+said	
+reply	ec1c499b772ecd3be14b2803	{\n  "count": "one",\n  "words": "el presupuesto de la casa",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Casa/Presupuesto.md { | Comida | ₡180.000 | | | Luz y agua | ₡38.000 | | | Internet | ₡22.000 | | | Gasolina del carro | ₡60.000 | | | Universidad de Lucía | ₡145.000 | | | Arreglo del techo | ₡150.000 | | - El techo se pagó por error de la cuenta de la finca; reponerlo en diciembre. }
 end
 task	pasame la cita del dentista para el 2026-12-02
 change	false
@@ -482,7 +515,8 @@ found	Compradores/Facturas.md
 found	Personal/Cogedores 2026.md
 found	Compradores/Beneficio Santa Cecilia.md
 day	2026-12-02
-reply	b6bc2fc62698c00be2bf4dd0	{\n  "count": "one",\n  "words": "la cita del dentista",\n  "which": "para el 2026-12-02",\n  "thing": "item"\n}
+said	para el 2026-12-02
+reply	b7b78fa102896e4727a59687	{\n  "count": "one",\n  "words": "la cita del dentista",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Casa/Citas médicas.md
 end
 task	cuál es el teléfono de Esteban Rodríguez?
@@ -492,7 +526,8 @@ found	Compradores/Esteban Rodríguez.md
 found	Compradores/Mauricio Rodríguez.md
 found	Compradores/Contratos 2026-27.md
 found	Cosecha/Lote El Higuerón.md
-reply	e306be34dfe05e19d2666593	{\n  "count": "one",\n  "words": "Esteban Rodríguez",\n  "which": "",\n  "thing": "item"\n}
+said	
+reply	d25d7bda29eff4ec8c18d74f	{\n  "count": "one",\n  "words": "Esteban Rodríguez",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Compradores/Esteban Rodríguez.md
 end
 task	anotá en las notas de los dos José que el sábado no se coge
@@ -504,7 +539,8 @@ found	Personal/Cogedores 2026.md
 found	Personal/José Vindas.md
 found	Personal/José Quirós.md
 day	sat
+said	el sabado
 reply	3009b10ce9b4cdfd89d19569	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
-reply	427c8bd7498761086e417a25	{\n  "count": "several",\n  "words": "los dos José",\n  "which": "",\n  "thing": "new"\n}
+reply	d8c5571b3c15ce53cfd5e88e	{\n  "count": "several",\n  "words": "los dos José",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Personal/José Quirós.md ; Personal/José Vindas.md
 end

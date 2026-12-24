@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.turn
 
+import app.notekea.chat.domain.frame.AskedDays
 import app.notekea.chat.domain.frame.FrameCandidates
+import app.notekea.chat.domain.frame.FrameEntries
 import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,13 +26,13 @@ class FrameInvariantsTest {
             listOf(note),
             mapOf(note to text)
         ).single()
-        .entries
+        .let { FrameEntries.meantOf(task, it, AskedDays(null)) }
 
     @Test
     fun `a task written without its accents finds the same entries`() {
         assertEquals(
-            entriesOf("mueve la cita del dentista a las 11:00", body),
-            entriesOf("mueve la cita del dentísta a las 11:00", body)
+            List(2) { listOf("- 2026-11-24 09:00 — dentista, Clínica Estrela") },
+            listOf("la cita del dentista", "la cita del dentísta").map { entriesOf(it, body) }
         )
     }
 
@@ -41,7 +43,7 @@ class FrameInvariantsTest {
             "#salud\n\n```\n# not a heading\n- not an entry\n```\n\n## Próximas"
         )
 
-        val task = "mueve la cita del dentista a las 11:00"
+        val task = "la cita del dentista"
 
         assertEquals(
             entriesOf(task, body),
@@ -50,20 +52,18 @@ class FrameInvariantsTest {
     }
 
     @Test
-    fun `the entry a task names is shown however long its note`() {
+    fun `the entry a task names is found however long its note`() {
         val many = (1..30).joinToString("\n") {
             "- 2026-10-%02d 10:00 — revisión $it".format(it)
         }
 
         val long = "$body\n\n## Pasadas\n$many"
 
-        val shown = entriesOf("mueve la cita del dentista a las 11:00", long)
+        val shown = entriesOf("la cita del dentista", long)
 
         assertEquals(
-            true,
-            shown.any {
-                "dentista" in it
-            }
+            listOf("- 2026-11-24 09:00 — dentista, Clínica Estrela"),
+            shown
         )
     }
 }

@@ -81,6 +81,7 @@ internal object FrameSnapshots {
         inputs.first.forEach { lines += "first\t${escaped(it.value)}" }
         inputs.near.forEach { lines += "near\t${escaped(it.value)}" }
         inputs.days.forEach { lines += "day\t$it" }
+        lines += "said\t${escaped(inputs.daysSaid)}"
 
         record
             .replies
@@ -158,7 +159,8 @@ internal object FrameSnapshots {
                 values["change"] == "true",
                 values["today"],
                 near,
-                days
+                days,
+                values["said"].orEmpty()
             )
 
             return Record(

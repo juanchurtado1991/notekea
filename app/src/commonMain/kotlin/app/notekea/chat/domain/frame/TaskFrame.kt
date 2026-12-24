@@ -5,7 +5,7 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What a task is about: every note, and entry inside one, of those shown ([candidates]) the task's words fit, how many
- * it means ([count]) and what settled it ([reason]). One meant and several fitting is open.
+ * it means ([count]) and what settled it ([reason]). One meant and several fitting is open: the person chooses.
  */
 data class TaskFrame(
     val targets: List<FrameTarget>,
@@ -16,7 +16,9 @@ data class TaskFrame(
     val which: String? = null,
     val reason: FrameReason = FrameReason.NONE,
     // How each note is offered to choose, by its path: with its title when that tells it apart.
-    val labels: Map<RelativePath, String> = emptyMap()
+    val labels: Map<RelativePath, String> = emptyMap(),
+    // The person was asked to choose between the [options] and answered in words the code settles nothing by.
+    val isAsked: Boolean = false
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -51,11 +53,14 @@ data class TaskFrame(
     /** The one note the task means, when its words fit that one alone. */
     val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne }
 
-    /** Whether [meant] is the model's own pick, which no words, memory or marks settled ([FrameTarget.isGuessed]). */
+    /** Whether [meant] is the model's own pick, which nothing the person said settled ([FrameTarget.isGuessed]). */
     val isGuessed: Boolean = meant != null && targets.all { it.isGuessed }
 
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
     val entry: String? = entries.singleOrNull()?.takeIf { meant != null }
+
+    /** The one entry of [note] the task means, null when it means another note or no entry. */
+    fun entryOf(note: RelativePath?): String? = entry?.takeIf { meant == note }
 
     /** Whether the task means more than one thing: those it names, or every one a condition picks out. */
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
@@ -85,18 +90,11 @@ data class TaskFrame(
             ?.let { Remembering(it, openNotes) }
     }
 
-    /** The frame as the loop's prompt tells it, so the model works on what was settled. */
+    /** The frame as the loop's prompt tells it; what is left open is asked by the code, once, never by it. */
     fun described(): String = when {
-        openNotes.isNotEmpty() -> {
-            "The task means one note and its words fit ${openNotes.size}: ${options.joinToString()}. Nothing " +
-                "says which: ask the person with ask_user, these as the options, before changing or answering."
-        }
-
-        openEntries.isNotEmpty() -> {
-            "The task means ${notes.single().bare()}. When it changes one entry already written there, its " +
-                "words fit ${openEntries.size}: ${openEntries.joinToString("; ")}. Ask the person " +
-                "which with ask_user, these as the options, before changing it. A change to the note as a " +
-                "whole (a tag, a property, a link, a rename) needs no question: make it."
+        isOpen && isAsked -> {
+            "The person was asked which of these the task means, in this order: ${options.joinToString("; ")}. Their " +
+                "answer says which: work on that, and never ask it again."
         }
 
         meant != null -> {

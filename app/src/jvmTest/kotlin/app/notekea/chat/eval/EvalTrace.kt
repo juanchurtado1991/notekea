@@ -85,9 +85,7 @@ internal class EvalTrace(private val engine: LlmEngine) {
 
         val FRAME_PROMPTS = setOf(
             FramePrompts.COUNT,
-            FramePrompts.MARK_NOTES,
             FramePrompts.PICK,
-            FramePrompts.MARK_ENTRIES,
             FramePrompts.SEVERAL
         )
     }

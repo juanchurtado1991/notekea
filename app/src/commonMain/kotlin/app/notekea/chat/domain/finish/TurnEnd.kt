@@ -3,9 +3,14 @@ package app.notekea.chat.domain.finish
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
+import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.guards.AnswerFigures
+import app.notekea.chat.domain.guards.UnsettledEnd
+import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tools.ChatTool
@@ -32,8 +37,16 @@ internal class TurnEnd(
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
-    private val webQueryOf: suspend (words: String) -> String? = { null }
+    private val webQueryOf: suspend (words: String) -> String? = { null },
+    private val replyLines: ReplyLines? = null
 ) {
+    /** What the code asks when the words of [task] fit several notes or entries: which one of [frame]'s options. */
+    suspend fun askedOf(frame: TaskFrame, task: String, language: String?): AgentStep.Asked = AgentStep.Asked(
+        replyLines?.whichOne(language?.let { ReplyLanguage.named(it) }).orEmpty(),
+        frame.options,
+        frame.rememberingOf(task)
+    )
+
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
         call: ToolCall,
@@ -41,6 +54,9 @@ internal class TurnEnd(
         state: TurnState,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
+        val which = whichOf(state)
+        if (which != null && !asksOther(call, tool, state)) return which
+
         val isEmpty = state.turn.work.changes
             .isEmpty()
 
@@ -53,8 +69,7 @@ internal class TurnEnd(
                     state.turn.web.linked(call.text(AskUserTool.QUESTION)),
                     AskUserTool
                         .optionsOf(call = call)
-                        .map { optionOf(SourceMarks.without(it), state) },
-                    state.frame?.rememberingOf(state.task.text)
+                        .map { optionOf(SourceMarks.without(it), state) }
                 )
             }
 
@@ -98,8 +113,24 @@ internal class TurnEnd(
     ) {
         step
     } else {
-        reviewed("", state, report)
+        whichOf(state) ?: reviewed("", state, report)
     }
+
+    // Whether [call] asks the person something else than which entry: "at what time?".
+    private fun asksOther(call: ToolCall, tool: ChatTool, state: TurnState): Boolean {
+        val entries = state.frame
+            ?.openEntries
+            .orEmpty()
+
+        val options = if (tool.name == AskUserTool.NAME) AskUserTool.optionsOf(call) else return false
+        return options.all { LineMatch.of(entries, it) == LineMatch.None }
+    }
+
+    // The question between the entries the end of the turn cannot settle; null when it needs none.
+    private suspend fun whichOf(state: TurnState): AgentStep? = state
+        .frame
+        ?.takeIf { !it.isAsked && UnsettledEnd.isOf(state) }
+        ?.let { askedOf(it, state.task.text, state.context.language) }
 
     /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
     suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
@@ -113,28 +144,36 @@ internal class TurnEnd(
     // Personal/Mantenimiento tells no one it is the van's.
     private fun optionOf(option: String, state: TurnState): String {
         val path = state.turn.noteNamed(option) ?: return option
-        return state.labels[path] ?: state.frame?.labels?.get(path) ?: option
+        return state.frame?.labels?.get(path) ?: option
     }
 
     /**
-     * The end of a turn whose next call could not be read, or whose steps ran out: the changes it added on the card,
-     * an answer from what it found, the model's failure when it found nothing because the model failed, or stopped.
+     * The end of a turn whose next call could not be read, or whose steps ran out: the model's failure when it did
+     * nothing because the model failed, which entry when they are open, the changes it added on the card, an answer
+     * from what it found, or stopped.
      */
     suspend fun unread(state: TurnState, report: suspend (AgentStep) -> Unit): AgentStep {
         val hasLooked = state.found.any { it.isResult }
         val failure = state.failures.lastOrNull()
 
+        val isChanged = state.turn.work.changes
+            .isNotEmpty()
+
+        val isIdle = !hasLooked && !isChanged
+        if (isIdle && failure != null) return AgentStep.Failed(failure)
+
+        val which = whichOf(state)
+
         return when {
-            state.turn.work.changes
-                .isNotEmpty() -> {
+            which != null -> {
+                which
+            }
+
+            isChanged -> {
                 reviewed("", state, report)
             }
 
-            !hasLooked && failure != null -> {
-                AgentStep.Failed(failure)
-            }
-
-            !hasLooked -> {
+            isIdle -> {
                 AgentStep.Stopped(null)
             }
 

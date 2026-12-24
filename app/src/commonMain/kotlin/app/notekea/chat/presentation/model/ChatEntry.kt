@@ -11,6 +11,7 @@ import app.notekea.chat.domain.actions.PlanPaths
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
+import app.notekea.chat.domain.conversation.TurnAsked
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.finish.Remembering
 import app.notekea.chat.domain.language.ReplyLanguage
@@ -93,7 +94,7 @@ data class ChatEntry(
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): TurnTask = askedBack
-        ?.let { task.answered(it, reply) }
+        ?.let { task.answered(it, reply, options) }
         ?: TurnTask(reply)
 
     /**
@@ -123,9 +124,16 @@ data class ChatEntry(
             calls + listOfNotNull(proposal) + said,
             scopeName,
             feedback,
-            spoken
+            spoken,
+            asked
         )
     }
+
+    // The choice it leaves open, kept with the chat. Not with a file sent, whose text the history does not hold, nor
+    // of a request a button worded.
+    private val asked: TurnAsked?
+        get() = TurnAsked(task, options)
+            .takeIf { options.isNotEmpty() && task.file == null && task.choice == null }
 
     /** The language of the app's own lines of its reply; null, the app's, until one is told. */
     val language: ReplyLanguage? get() = spoken?.let { ReplyLanguage.named(it) }
@@ -155,7 +163,10 @@ data class ChatEntry(
             },
             proposal = turn.proposal,
             feedback = turn.feedback,
-            spoken = turn.language
+            spoken = turn.language,
+            options = turn.asked?.options.orEmpty(),
+            task = turn.asked?.task ?: TurnTask(turn.question),
+            askedBack = turn.asked?.let { turn.answer }
         )
 
         // Nothing proposed and nothing refused is no proposal: what it found or showed is all.
