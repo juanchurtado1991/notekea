@@ -172,6 +172,29 @@ class FindSuggestionsUseCaseTest {
         )
     }
 
+    // Only the English "'s" was taken off a word: a name after a French article or before a Turkish ending was missed.
+    @Test
+    fun `a name is a mention whatever an apostrophe joins to it, and one inside another name is not`() {
+        val texts = mapOf(
+            "Food/Hogao.md" to "A sauce",
+            "Places/Ankara.md" to "A city",
+            "People/María.md" to "A friend",
+            "Notes/Français.md" to "Avec l'Hogao et l’Hogao.",
+            "Notes/Türkçe.md" to "Dün Ankara'da kaldık.",
+            "Notes/English.md" to "We like Hogao's smell.",
+            "Notes/Other.md" to "Ask Ana-María."
+        )
+
+        val named = find(look = lookOf(texts), kinds = setOf(SuggestionKind.MENTIONS))
+            .map { it as Suggestion.Mentions }
+            .associate { it.path.nameWithoutExtension to it.targets.map { target -> target.nameWithoutExtension } }
+
+        assertEquals(
+            mapOf("Français" to listOf("Hogao"), "Türkçe" to listOf("Ankara"), "English" to listOf("Hogao")),
+            named
+        )
+    }
+
     // The seventh review of 2026-12-20: a line's opening marks were LineMarks' one mark, so a name after `**` or
     // `- **` was taken for one written with its capital mid-sentence; digits alone are a word (`12345 Rent`).
     @Test
