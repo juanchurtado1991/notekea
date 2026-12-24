@@ -58,7 +58,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
     // Each language's ways to write its names, the computer's own language first.
     private fun platformReaders(format: String): List<List<DatedNames>> = calendarLanguages.all().map { ways ->
         ways
-            .flatMap { if (MomentFormat.hasShortNames(format)) it.spellings() else listOf(it) }
+            .flatMap { listOf(it) }
             .distinct()
             .map { DatedNames(it, format) }
     }
