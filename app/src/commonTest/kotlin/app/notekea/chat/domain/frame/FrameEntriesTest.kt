@@ -151,6 +151,20 @@ class FrameEntriesTest {
         )
     }
 
+    // Doubted, the entry nearest the words was left out of its own question behind twelve that write one word.
+    @Test
+    fun `of more entries than can be offered, those that write the most of the words are`() {
+        val visits = candidate("Clinic/Log.md", (1..20).map { "- Visita ${it + 100}" } + "- Visita de Luisa")
+
+        assertEquals(
+            listOf(visits.entries.take(11) + visits.entries.last(), visits.entries.take(11) + visits.entries.last()),
+            listOf(
+                fits("la visita de Luis", visits),
+                FrameEntries.meantOf("la visita de Luis", visits, AskedDays(null))
+            )
+        )
+    }
+
     private companion object {
         const val TODAY = "2026-11-28"
     }

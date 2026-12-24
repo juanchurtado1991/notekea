@@ -44,25 +44,24 @@ internal object FrameEntries {
         val days = AskedDays(said, today)
         val dated = open.filter { days.isWrittenIn(it) }
 
-        return offered(dated.ifEmpty { open }, today)
-    }
-
-    // At most [MOST] of [entries], in the note's order: of dated ones the nearest to the day it is asked on, as a log
-    // of a year opens with those no one moves any more.
-    private fun offered(entries: List<String>, today: String?): List<String> {
-        val day = today?.let { CalendarDate.ofIso(it) }
-        if (entries.size <= MOST || day == null) return entries.take(MOST)
-
-        val kept = entries
-            .sortedBy { entry -> dayIn(entry)?.let { abs(it.epochDay - day.epochDay) } ?: Long.MAX_VALUE }
-            .take(MOST)
+        val offered = dated
+            .ifEmpty { open }
+            .sortedWith(
+                compareByDescending<String> { entry -> told.count { FrameWords.holds(written.getValue(entry), it) } }
+                    .thenBy { daysFrom(it, today) }
+            ).take(MOST)
             .toSet()
 
-        return entries.filter { it in kept }
+        return note.entries.filter { it in offered }
     }
 
-    private fun dayIn(entry: String): CalendarDate? =
-        CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
+    // How far the date [entry] writes is from [today]: a log of a year opens with those no one moves any more.
+    private fun daysFrom(entry: String, today: String?): Long {
+        val day = CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
+        val from = today?.let { CalendarDate.ofIso(it) }
+
+        return if (day == null || from == null) Long.MAX_VALUE else abs(day.epochDay - from.epochDay)
+    }
 
     // [entries] when they are several: one that does not fit the words is no choice, and is never settled on.
     private fun choiceOf(entries: List<String>): List<String> = entries.takeIf { it.size > 1 }.orEmpty()
@@ -73,6 +72,6 @@ internal object FrameEntries {
         FrameWords.compoundsOf(text) +
         FrameWords.codesOf(text)
 
-    // More are no choice to click.
+    // More are no choice to click: those that write the most of the thing's words are offered, in the note's order.
     private const val MOST = 12
 }

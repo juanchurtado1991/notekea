@@ -55,10 +55,11 @@ dates, never the day it is moved to. It is read as every other day is (`DatePhra
 weekday alone the last one or the coming one. A day it does not read ("last week") tells none apart, and is asked.
 
 One entry fits: it is the one. Several: they are open. None: the change is still to one of them, so those that write
-some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at most, of
-dated ones the nearest to today. An entry chosen goes on being the one in the messages that go on with it ("better on
-Saturday"), also once its card changed it (`TurnTask.changedBy`), until one says another thing ("the haircut"). It is
-the line `change_line` and `complete_task` act on, whatever line the call names (`TaskFrame.entryOf`).
+some of the words are open, else every one; neither the code nor the model assumes which. Twelve are offered at most:
+those that write the most of the words, then of dated ones the nearest to today. An entry chosen goes on being the one
+in the messages that go on with it ("better on Saturday"), also once its card changed it (`TurnTask.changedBy`), until
+one says another thing ("the haircut"). It is the line `change_line` and `complete_task` act on, whatever line the call
+names (`TaskFrame.entryOf`).
 
 ## 5. The question (`TurnEnd.askedOf`)
 
