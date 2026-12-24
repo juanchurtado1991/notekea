@@ -104,9 +104,18 @@ class TaskFramer(
 
         if (fits.isNotEmpty()) return meantOf(task, reply, fits, days) to reason
 
+        // The one note the task's words fit alone, in another form: "the related note" is Related notes, whatever is
+        // open. Not when it only points at its note: "that note" is no name.
+        val alike = if (isOfTalked(reply, talked)) {
+            null
+        } else {
+            FrameGroups.alikeOf(reply.words, candidates, !reply.isNew)
+        }
+
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
-        val isTalkedAsked = group == null && talked.isNotEmpty()
+        val isUnnamed = group == null && alike == null
+        val isTalkedAsked = isUnnamed && talked.isNotEmpty()
         val near = if (isTalkedAsked) asking.pickOf(task, talked, memory, days.today) else null
         if (near != null) return listOf(targetOf(task, reply, near, days)) to FrameReason.PICK
 
@@ -123,8 +132,7 @@ class TaskFramer(
         }
 
         // The model's own pick: a guess, whatever settles its entries, unless the task's words fit that note alone too.
-        val isGuessed = picked != FrameGroups.alikeOf(reply.words, candidates, !reply.isNew)
-        return listOf(targetOf(task, reply, picked, days).copy(isGuessed = isGuessed)) to FrameReason.PICK
+        return listOf(targetOf(task, reply, picked, days).copy(isGuessed = picked != alike)) to FrameReason.PICK
     }
 
     // The set the task's own words for its thing make, not every word it writes: in "a property budget on the garden
@@ -136,12 +144,14 @@ class TaskFramer(
         candidates: List<FrameCandidates.Candidate>,
         talked: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? {
-        val isOfTalked = reply.isPointed && talked.isNotEmpty()
-        if (isOfTalked) return null
+        if (isOfTalked(reply, talked)) return null
 
         val words = reply.words.ifBlank { task }
         return groupOf(words, "$words ${reply.which}", reply, candidates)
     }
+
+    private fun isOfTalked(reply: FrameCountReply, talked: List<FrameCandidates.Candidate>): Boolean =
+        reply.isPointed && talked.isNotEmpty()
 
     // The one note of [fits] with its entries, or all of them open.
     private fun meantOf(
