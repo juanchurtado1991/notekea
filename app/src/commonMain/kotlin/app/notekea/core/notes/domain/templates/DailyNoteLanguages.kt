@@ -24,7 +24,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val english = DatedNames(CalendarNames.ENGLISH, format)
         val paths = namesOf(notes, settings.folder).filterKeys { english.mayRead(it) }
         val names = paths.keys.toList()
-        if (names.isEmpty()) return settings
+        if (notes.isEmpty()) return settings
 
         val platform = platformReaders(format)
         val unread = names.filterNot { english.reads(it) }
