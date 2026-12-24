@@ -7,8 +7,16 @@ import app.notekea.core.notes.domain.index.IndexError
 import app.notekea.core.notes.domain.index.NoteChunk
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.apache.lucene.analysis.es.SpanishAnalyzer
+import org.apache.lucene.document.Document
+import org.apache.lucene.document.Field
+import org.apache.lucene.document.KnnFloatVectorField
+import org.apache.lucene.document.StoredField
+import org.apache.lucene.document.StringField
+import org.apache.lucene.document.TextField
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
+import org.apache.lucene.index.VectorSimilarityFunction
 import org.apache.lucene.store.FSDirectory
 import java.nio.file.Files
 import kotlin.io.path.listDirectoryEntries
@@ -113,6 +121,48 @@ class LuceneVectorIndexTest {
         val found = hits.filter { it.hasWords }.map { it.note }
 
         assertEquals(spanish.toSet() to listOf(mention), found.take(3).toSet() to found.drop(3))
+    }
+
+    // The review of the word lists: the notes of an index made before were found by no word until all were put again.
+    @Test
+    fun `a note put before the languages is found by its words, and gives its vectors to be put again`() = runTest(
+        testDispatcher
+    ) {
+        val index = index()
+        index.clear(VAULT)
+        val folder = root.listDirectoryEntries().single()
+
+        FSDirectory.open(folder).use { directory ->
+            IndexWriter(directory, IndexWriterConfig(SpanishAnalyzer())).use { writer ->
+                listOf(NORTH, EAST).forEachIndexed { place, vector -> writer.addDocument(earlier(place, vector)) }
+            }
+        }
+
+        index.put(VAULT, SONG, listOf(chunk(SONG, "The slow guitar is on the wall")), listOf(NORTH))
+
+        val hits = (index.search(VAULT, "receta", EAST, 10, null) as Outcome.Success).value
+        val vectors = (index.vectorsOf(VAULT, AREPAS) as Outcome.Success).value
+        val none = (index.vectorsOf(VAULT, RelativePath("None.md")) as Outcome.Success).value
+
+        assertEquals(
+            listOf(setOf(AREPAS), mapOf(0 to NORTH.toList(), 1 to EAST.toList()), emptyMap<Int, FloatArray>()),
+            listOf(
+                hits.filter { it.hasWords }.map { it.note }.toSet(),
+                vectors.mapValues { it.value.toList() },
+                none
+            )
+        )
+    }
+
+    // A chunk as the index held it when all were read as Spanish.
+    private fun earlier(place: Int, vector: FloatArray) = Document().apply {
+        add(StringField("note", AREPAS.value, Field.Store.YES))
+        add(StoredField("chunk", place))
+        add(StoredField("headings", ""))
+        add(StoredField("start", 0))
+        add(StoredField("end", 1))
+        add(TextField("text", "Mis recetas", Field.Store.NO))
+        add(KnnFloatVectorField("vector", vector, VectorSimilarityFunction.DOT_PRODUCT))
     }
 
     @Test
