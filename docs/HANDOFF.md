@@ -127,15 +127,17 @@ rules replaced by structure (`NamedInTalk` by the reading's changes, `AnswerLink
 by what the list holds). Skipped, with why, in `docs/history.md`, "Chat review 2026-12-19": merging the three target
 reviews, writing the answer once, `FrameWords.NOTE_WORDS`, "this note" in `VaultNames` and `TurnRouter.isAnswered`.
 
-**2026-12-23, `fix/word-lists`: the lists of words outside the chat are gone, except two.** Written without compiling
-or running a test: the graphics card was measuring, so CI is its first run. What each site does now and what it still
-gets wrong: `docs/history.md`, "Word lists outside the chat 2026-12-23". What to know to go on: every vault is indexed
-again once (`IndexVaultUseCase.WORDS_VERSION`), and the packaged app is about 10 MB larger (`jdk.localedata`, the
-names of days and months). To measure with the model before relying on it: the retrieval evaluation and the chat's
-pools (the index reads words differently), the cards' (one more kind to sort into), the setting a question lights
-(4.2-06, its accuracy and its time: one short call more before each reply), and the Auto-Test cases whose questions
-now ask for digits (3.3-02, 3.3-03, 3.3-05, 3.3-07, 4.7-05). Open: `PluralForms` and `MemoryLines`, which the chat
-uses, and `CardLimits`.
+**2026-12-23, `fix/word-lists`: the lists of words outside the chat are gone, except two.** Written without compiling or
+running a test: the graphics card was measuring, so CI is its first run; eight defects an independent review found were
+fixed the same way. What each site does now and what it still gets wrong: `docs/history.md`, "Word lists outside the
+chat 2026-12-23". What to know to go on: the words of every note are read again once, with the vectors it has
+(`IndexVaultUseCase.WORDS_VERSION`), and the old ones find it until then; `ArticleMark.EXTRACTION` goes up whenever the
+extractor gives other text of the same page; and the packaged app is about 10 MB larger (`jdk.localedata`, the names of
+days and months). To measure with the model before relying on it: the retrieval evaluation and the chat's pools (the
+index reads words differently), the cards' (one more kind to sort into), the setting a question lights (4.2-06, its
+accuracy and its time: one short call before each reply, none after it). The Auto-Test cases that read an amount are now
+for a person (3.3-02, 3.3-03, 3.3-05, 3.3-07, 4.7-05), and what else they checked runs as 3.3-17 to 3.3-20 and 4.7-14.
+Open: `PluralForms` and `MemoryLines`, which the chat uses, and `CardLimits`.
 
 **2026-12-23, `fix/main-review-3` (one pull request), round 2 of the reviews of main, and the first of the four of the developer's goal of taking what is fragile out of the chat:** 36 defects and what reviewing their fixes found (`docs/history.md`, "Third review of main 2026-12-22"). What to know to go on: a vault is left only through its close guard; every wiki link is written by `LinkResolver.linkTo` for the note that holds it; a change of remote stays open in the vault's Git settings until the app's settings are saved, is taken back whole before that, and nothing syncs while it is open (`JGitStart`); a day with no year is settled by `YearlessDay`; a clipped note keeps the mark of its article (`article-hash`). Left open: a changed line cannot be changed back, nor two lines swapped, in one card of the chat; "every morning" said in Spanish is read as tomorrow, as `DatePhrases` reads days by lists of words (the next pull request takes them out); a partial model download has no Cancel after a restart; a comment inside a property's list written on one line is dropped when the list is spread; pasting from Excel, LibreOffice and Firefox was built from their documented formats and not tried with them; and if the app is killed while the files of another remote are being written, before Git records the merge, those already written stay and look like the person's. Measured the same day against main, the 12B at 3 bits: 777 of 874 pool tasks right against 778 (seeds 10 and 11: 391 of 439 and 386 of 435, main 392 and 386), and the eight suites of conversations word for word the same. The one task lost was looked into: main counts as right a card that writes a new row over the row of a finished job, as a second change of a line took the place of the first; now the chat asks which line. A first measurement gave 776: `search` told how many more notes match by one word of their properties, which sent the model to notes of other matters, so that list is cut without a count, as the passages are. The smoke test by hand is not run.
 

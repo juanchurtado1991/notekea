@@ -282,25 +282,34 @@ somebody thought of.
 
 - **Daily notes:** a vault whose format writes names (`dddd D MMMM`) got a second note in English beside "mardi 22
   décembre 2026". The languages are now learned from the notes there are. Only the computer's locale has its regional
-  names, a format with no year is not read as a date, and a new vault's first note is in English.
+  names, a format with no year is not read as a date, and a new vault's first note is in English. A day's note is
+  first looked for among the ones listed, whatever mix of languages names it. Languages that read the vault alike
+  ("23 octubre" is Spanish and Catalan) write only the names they agree on; the others are in English, unless one of
+  them is the computer's. A mark after the number ("3.") is learned from two days or more. A vault that cannot be
+  listed gets English, as before.
 - **Clips:** words in class names (`cookie`, `share`) took out content, "cookie-recipe" too. HTML's and ARIA's roles,
   and the exact names of a few programs (MediaWiki), decide now. A menu with neither stays in the clip: more text,
-  never less.
-- **Settings:** 181 phrases became one line for each setting, chosen by the model.
-- **Search:** the Spanish stemmer read every language. Each note has a field in its language, and a question is read
-  as each field reads its notes. Lucene has 36 languages; in Polish, Ukrainian, Chinese, Japanese or Korean the words
-  are kept whole. A note of a few words, or of two languages, may be read in the wrong one.
+  never less. A trail is two links or more, each above the next, before the first sentence: one link alone stays. As
+  the text of a page changed with it, a clip keeps the version of the reading (`article-hash: "2-…"`), and an update
+  that finds another only notes how the page reads now, unless a part of the article was replaced. What a page added
+  or took away whole between the clip and that update is told at its next change.
+- **Settings:** 181 phrases became one line for each setting, chosen by the model from the question. The setting a
+  reply names is no longer shown: it took a second call.
+- **Search:** the Spanish stemmer read every language. Each note is read in its language into one field, so a word
+  weighs the same whatever the language of its note, and a word of the question is looked for as each of the vault's
+  languages reads it. A note too short to tell is read in the language most of the vault is in. Lucene has 36 languages;
+  in Polish, Ukrainian, Chinese, Japanese or Korean the words are kept whole. A note of two languages is read in one.
 - **Mentions:** only the English "'s" was taken off. An ending with no apostrophe (Finnish "Rosan") is still not seen,
   and "Brien" is seen in "O'Brien": it is a suggestion, the person accepts it.
 - **Cards:** "yes", "no", "sí" and "si" were the words of a flag. YAML's own stay in the code; the model that sorts
   each card tells the rest, and a card it cannot sort stays, as before.
-- **Auto-Test:** ten ways of writing two figures. The questions ask for digits, and the figure stated is compared; a
-  figure the note does not have fails the case.
+- **Auto-Test:** ten ways of writing two amounts. No program reads "dos tazas y media" without a list, so a person
+  reads those replies, and the rest of each case stays automated in one of its own.
 
 Left: `PluralForms` (-s, -es) and `MemoryLines`, which need a stemmer the chat passes in, so the chat's pull requests
 come first; `CardLimits`, the developer's exception: a card could carry the words of its sentence around each figure
 and the model say whether the answer keeps their limit, one call a card with a figure, measured before the list goes;
-and the Auto-Test's Spanish words in 3.3-05, 3.3-07, 3.3-10, 3.3-11 and 4.7-05.
+and the Auto-Test's Spanish words in 3.3-10, 3.3-11, 3.3-19, 3.3-20 and 4.7-14.
 
 ### Third review of main 2026-12-22
 
