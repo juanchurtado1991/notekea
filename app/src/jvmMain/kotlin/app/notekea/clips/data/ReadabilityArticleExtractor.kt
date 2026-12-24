@@ -69,7 +69,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     private fun blocksOf(root: Element, title: String?): List<String> {
         root.select(CHROME).remove()
         contentsOf(root).forEach { it.remove() }
-        root.select(TRAILS).filter { isTrail(it) }.forEach { it.remove() }
+        trailsOf(root).forEach { it.remove() }
 
         root
             .select(BLOCK_LINKS)
@@ -109,12 +109,21 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             saysOnlyLinks(list)
     }
 
-    // Links to the pages above this one and nothing else ("Docs / Guides"): where the page is in its site.
+    // Where the page is in its site ("Docs / Guides"), said before the article begins. A link to a page above this one
+    // is the article's own when it is alone or comes after its first words.
+    private fun trailsOf(root: Element): List<Element> {
+        val parts = root.select(ANY)
+        val start = parts.indexOfFirst { it.ownText().split(' ').size >= PROSE_WORDS }
+        return parts.take(start.coerceAtLeast(0)).filter { it.`is`(TRAILS) && isTrail(it) }
+    }
+
+    // Two links or more and nothing else, each to a page above the next's, the last above this one.
     private fun isTrail(block: Element): Boolean {
         val links = block.select(LINKS)
+        val path = links.map { it.absUrl("href") } + block.baseUri()
 
-        return links.isNotEmpty() &&
-            links.all { isAbovePage(it) } &&
+        return links.size >= LEAST_TRAIL &&
+            path.zipWithNext().all { (above, below) -> isAbove(above, below) } &&
             block.select(HEADINGS).isEmpty() &&
             saysOnlyLinks(block)
     }
@@ -124,9 +133,9 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         .all { part -> part.ownText().none { it.isLetterOrDigit() } || part.closest(LINKS) != null }
 
     // "x.com/docs" is above "x.com/docs/theme".
-    private fun isAbovePage(link: Element): Boolean {
-        val above = PageAddress.keyOf(link.absUrl("href"))
-        return above.isNotEmpty() && PageAddress.keyOf(link.baseUri()).startsWith(above + ADDRESS_SEPARATOR)
+    private fun isAbove(address: String, other: String): Boolean {
+        val above = PageAddress.keyOf(address)
+        return above.isNotEmpty() && PageAddress.keyOf(other).startsWith(above + ADDRESS_SEPARATOR)
     }
 
     private fun isIntoPage(link: Element): Boolean = nameOf(link.absUrl("href")) == nameOf(link.baseUri())
@@ -153,6 +162,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         const val MIN_WORDS = 80
         const val MIN_MAIN_WORDS = 30
         const val PROSE_WORDS = 6
+        const val LEAST_TRAIL = 2
         const val MAIN = "main, [role=main], #content, article"
 
         const val BLOCK_LINKS = "p > a[href], div > a[href], section > a[href], article > a[href], main > a[href]"
