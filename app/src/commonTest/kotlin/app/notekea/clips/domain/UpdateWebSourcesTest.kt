@@ -252,6 +252,32 @@ class UpdateWebSourcesTest {
         )
     }
 
+    // The second review of the word lists: a page that read the same left the old mark, and its next change, months
+    // later, was taken for another way of reading it.
+    @Test
+    fun `an unchanged page brings an old mark up to date, so what the page adds later is a change`() = runTest {
+        val path = RelativePath("web sources/Sleep.md")
+        val article = "Sleep sorts what was learned."
+        val more = "$article\n\nIt heals."
+
+        val runs = listOf(true, false).map { isMarked ->
+            articles["https://y.com/sleep"] = article
+            note(path.value, "https://y.com/sleep", article, isMarked = isMarked)
+            val current = WebSourceNote.marked(textOf(path.value))
+            contents.texts[path] = textOf(path.value).replace("hash: \"2-", "hash: \"")
+
+            val unchanged = update("/vault", path, "2026-11-13").toList().last()
+            val isUpToDate = textOf(path.value) == current
+            articles["https://y.com/sleep"] = more
+            val changed = update("/vault", path, "2026-11-13").toList().last()
+
+            listOf(unchanged, isUpToDate, changed, WebSourceNote.originalOf(textOf(path.value)))
+        }
+
+        val told = listOf(UpdateStep.Done(unchanged = 1), true, UpdateStep.Done(listOf(path)), more)
+        assertEquals(listOf(told, told), runs)
+    }
+
     @Test
     fun `a page read another way whose article was replaced is changed, unless the person edited the note`() = runTest {
         val found = listOf("matters", "is good").map { written ->
