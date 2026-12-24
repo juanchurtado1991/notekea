@@ -31,7 +31,7 @@ data class MemoryLine(
             .map { it.groupValues[1] }
             .toList()
 
-    /** Whether [text] is only a name, in the file's own shape: "a" is [[Note]], "a" and "b" are the folder `Path/`. */
+    /** Whether [text] is only a name, in the file's own shape: `"a" is [[Note]]`, or are the folder `Path/`. */
     val isName: Boolean
         get() = NAME.matches(text)
 
