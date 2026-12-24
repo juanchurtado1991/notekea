@@ -30,7 +30,7 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
         val unread = names.filterNot { english.reads(it) }
 
         val found = if (unread.isEmpty()) {
-            listOfNotNull(computersReaderOf(names, english, platform.first())?.let { listOf(it) }, listOf(english))
+            listOf(listOf(english))
         } else {
             (listOf(listOf(english)) + readersOf(unread, names, platform))
                 .sortedByDescending { group -> names.count { group.first().reads(it) } }
