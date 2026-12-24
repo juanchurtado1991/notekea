@@ -23,7 +23,7 @@ internal data class ArticleMark(
         get() = WebClipNote.ARTICLE + listOfNotNull(version, kept.orEmpty(), page).joinToString("-", "\"", "\"")
 
     companion object {
-        /** Raise it when the extractor ([ArticleExtractor]) gives other text of a page that did not change. */
+        /** Raise it when the article extractor gives other text of a page that did not change. */
         const val EXTRACTION = 2
 
         // The one of the marks that say none, and of the notes with no mark.
