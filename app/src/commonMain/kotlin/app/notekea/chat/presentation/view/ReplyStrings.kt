@@ -13,16 +13,14 @@ import app.notekea.resources.Res
 import app.notekea.resources.chat_not_found
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** The language the chat replies to a question in, whatever the app's; null, the app's, until it is told. */
 internal val LocalReplyLanguage = staticCompositionLocalOf<ReplyLanguage?> { ReplyLanguage.ENGLISH }
 
 /** [resource] in the language of the question being answered ([LocalReplyLanguage]), with its [arguments]. */
 @Composable
-internal fun replyString(resource: StringResource, vararg arguments: Any): String = LocalReplyLanguage.current
-    ?.let { replyStringIn(it, resource, *arguments) }
-    ?: stringResource(resource, *arguments)
+internal fun replyString(resource: StringResource, vararg arguments: Any): String =
+    replyStringIn(LocalReplyLanguage.current ?: ReplyLanguage.ENGLISH, resource, *arguments)
 
 /** [resource] in [language], read in place as a desktop's stringResource is: a line a frame later would flicker. */
 @Composable
