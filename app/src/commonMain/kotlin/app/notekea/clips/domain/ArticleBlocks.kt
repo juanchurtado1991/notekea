@@ -22,7 +22,8 @@ object ArticleBlocks {
         return if (trail.size == blocks.size) blocks else blocks.drop(trail.size)
     }
 
-    private fun isLinks(block: String): Boolean = block.lines().all { line ->
+    /** Whether every line of [block] is one link alone, as a menu's are. */
+    fun isLinks(block: String): Boolean = block.lines().all { line ->
         val marks = LineMarks.of(line.trim())
 
         val isItem =
