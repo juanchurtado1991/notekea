@@ -162,7 +162,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         const val MIN_WORDS = 80
         const val MIN_MAIN_WORDS = 30
         const val PROSE_WORDS = 6
-        const val LEAST_TRAIL = 2
+        const val LEAST_TRAIL = 1
         const val MAIN = "main, [role=main], #content, article"
 
         const val BLOCK_LINKS = "p > a[href], div > a[href], section > a[href], article > a[href], main > a[href]"
