@@ -6,10 +6,10 @@ import com.testbuddy.CaseFailure
 import com.testbuddy.SuiteBuilder
 
 private const val DENTIST = "When is my dentist appointment?"
-private const val WATER_ES = "¿Cuánta agua lleva la masa de las arepas?"
+private const val WATER_ES = "¿Cuántas tazas de agua lleva la masa de las arepas, en cifras?"
 private const val HELLO = "hola"
 private const val HOW_TO = "How do I make arepas?"
-private const val FOLLOW_UP = "and how long does it rest?"
+private const val FOLLOW_UP = "and how many minutes does it rest, in digits?"
 private const val OPINION = "¿qué opinas de este viaje?"
 private const val TRIPS = "what trips do I have?"
 
@@ -36,7 +36,7 @@ private fun SuiteBuilder.notFound() {
         expectInChat(dentist, "Outcome: not_found")
         expectNoSources(dentist)
         val water = replyTo(chat, WATER_ES)
-        expectInChat(water, *TWO_AND_A_HALF)
+        expectFigure(water, CUPS_OF_WATER)
         expectInChat(water, " tazas", " taza")
         expectInChat(water, "] Recipes/Arepas")
     }
@@ -66,10 +66,7 @@ private fun SuiteBuilder.talkAndFollowUps() {
         expectInChat(hello, "hola", "¡")
         expectNoSources(hello)
 
-        expectInChat(
-            replyTo(chat, FOLLOW_UP),
-            *FIVE_MINUTES
-        )
+        expectFigure(replyTo(chat, FOLLOW_UP), MINUTES_OF_REST)
 
         val opinion = replyTo(chat, OPINION)
 
