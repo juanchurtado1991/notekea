@@ -56,7 +56,7 @@ internal class TurnEnd(
 
     /**
      * What the code asks in place of [call], a search for where to buy with no country known: its shops would be of
-     * any country. It is asked again when what the person typed names none. Null for any other call, or once they took
+     * any country. It is asked again when what the person typed says none. Null for any other call, or once they took
      * its button to search anywhere.
      */
     suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {

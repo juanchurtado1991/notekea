@@ -141,6 +141,8 @@ would take it as settled. Six layers, each with its test:
      on…"). `RememberOrigin` checks that the line's words come from the person's messages or the button chosen,
      and never from a tool's result.
 2. **Checked before it is proposed** (`MemoryCheck`), the model asked only of a line the code finds nothing against:
+   - its words are the person's, but those of the file's own shape for a name (`MemoryLine.isName`); the refusal
+     names the ones that are not;
    - a name must point to a note that exists, and a folder to a folder that exists;
    - no number that looks like an account, a card or an ID;
    - nothing private (a secret, an illness, what someone earns or owes) and no guess, in any language: a small question
@@ -154,7 +156,7 @@ would take it as settled. Six layers, each with its test:
    2026-12-10: a card to confirm left what they asked to remember unkept). Every other change waits for Do it.
 4. **Where it came from, on every line.** The hidden comment says when it was learnt and how (asked back, you
    said, you corrected, you undid).
-5. **Seen whenever it is used.** A turn that a line shaped says so in its steps ("From your memory: 'Laura' is
+5. **Seen whenever it is used.** A turn whose note a line of the memory settled says so in its steps ("From your memory: 'Laura' is
    Laura Castro"). An **"This is wrong"** button there opens a card that corrects or forgets the line, in one
    click. A wrong memory is seen the first time it matters and fixed in one place.
 6. **The memory grants no permissions.** It holds meanings and preferences, never leave to act. "Delete without
@@ -199,16 +201,17 @@ measured after step 2.
 
 ## How it is read
 
-- **Not all of it, every time.** The memory can grow; the loop's prompt cannot (8,192 tokens at most,
-  `ModelProfile`). `MemoryLines.relevantTo(task)` picks what the turn gets, with no model call:
-  - *How I like answers* and *About me* are always read;
-  - *Sources* is read when the toolset is *web*;
-  - the other sections' lines are read when the task names them: the phrase the line quotes, whole, or its folder; a
-    line that quotes nothing, by any word that most of the memory's lines do not share. No list of words, so it is the
-    same in every language. With fewer than three such lines nothing tells which words are shared: a line is named by
-    its words as long as its average or longer, or written with a capital after the first.
+- **Every line, while they fit.** `MemoryLines.given` gives the turn the whole memory, with no model call and nothing
+  matched: which lines bear on the task is the model's to read, as no measure of their words tells it in every
+  language. The loop's prompt has no room for a memory without end (8,192 tokens at most, `ModelProfile`):
   - At most 1,500 characters reach the prompt, after the instructions, under their own heading: "What the person
     approved for you to remember. Their request wins over it."
+  - Past them the last lines are left out, *How I like answers* and *About me* the last of all. A name of the memory
+    still settles its note, as the frame reads every line.
+- **A name settles a note only when the request says it.** Written whole, the code settles it (`FrameMemory`); said with
+  other small words ("my garden budget" for "the garden budget"), a small question to the model says which name it is
+  (`FramePrompts.NAMED`), asked only where the person would be asked which note instead.
+- **Its step is shown for a line that was used**, not for one only given: one whose name settled the note of the turn.
 - **The verifier reads it too.** `AmbiguousTask` takes the *People and names* lines as settling a name. The loop is
   told which note that name means and asks nothing.
 

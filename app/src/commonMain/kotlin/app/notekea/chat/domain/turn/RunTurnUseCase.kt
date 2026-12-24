@@ -76,7 +76,7 @@ class RunTurnUseCase(
 
     private val router = TurnRouter(llmEngine, modelJson)
 
-    private val understanding = TurnUnderstanding(router, helpGuide, HelpTopicReader(llmEngine))
+    private val understanding = TurnUnderstanding(router, HelpTopicReader(llmEngine), helpGuide)
 
     private val start = TurnStart(
         llmEngine,
@@ -121,7 +121,7 @@ class RunTurnUseCase(
 
         val spoken = TurnSetup.spokenIn(context, route)
 
-        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind, spoken.language))
+        if (route.kind.isReply) return@flow emit(AgentStep.Replied(route.kind, spoken.language, route.topics))
 
         emit(
             AgentStep.Routed(

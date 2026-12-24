@@ -12,26 +12,25 @@ internal class CountryReader(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
-    /** The place [text] names; null when it names none, or the reply copies no words of it or no code. */
-    suspend fun of(text: String): SearchPlace? {
+    suspend fun of(text: String): CountryReading {
         val fields = ModelQuestion.fieldsOf(
             llmEngine,
             modelJson,
             CountryPrompt.of(text),
             MAX_TOKENS,
             CountryPrompt.SCHEMA
-        ) ?: return null
+        ) ?: return CountryReading.Unread
 
         val code = fields[CountryPrompt.COUNTRY].orEmpty()
+        val written = fields[CountryPrompt.PLACE].orEmpty()
+        val words = CopiedWords.of(written, text, CopiedWords.Copy.AS_WRITTEN)
 
-        val words = CopiedWords.of(
-            fields[CountryPrompt.PLACE].orEmpty(),
-            text,
-            CopiedWords.Copy.AS_WRITTEN
-        )
-
-        val isRead = words.isNotBlank() && countryNameOf(code) != null
-        return if (isRead) SearchPlace(code, words) else null
+        return when {
+            code == CountryPrompt.ANY -> CountryReading.Anywhere
+            written.isBlank() -> CountryReading.NotSaid
+            words.isBlank() || countryNameOf(code) == null -> CountryReading.Unread
+            else -> CountryReading.In(SearchPlace(words, code))
+        }
     }
 
     private companion object {

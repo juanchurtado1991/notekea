@@ -25,14 +25,15 @@ class TalkedAboutTest {
         alone: String,
         isChange: Boolean = true,
         candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork),
-        words: String = "esa nota"
+        words: String = "esa nota",
+        pointed: String = "yes"
     ): List<RelativePath>? {
         engine.reply = { messages ->
             val shown = messages.last().text
 
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"$words","thing":"note"}"""
+                    """{"count":"one","words":"$words","thing":"note","pointed":"$pointed"}"""
                 }
 
                 FramePrompts.PICK -> {
@@ -67,16 +68,26 @@ class TalkedAboutTest {
 
     // "Now format that note with a table" after a summary of Dune: "note" found the note named "Related notes".
     @Test
-    fun `a set found by the word note alone is no name, so that note is the one the chat is on`() = runTest {
+    fun `a set found by the word for a note is no name, in any language, unless the request names one`() = runTest {
         val related = candidate("Ideas/Related notes.md")
+        val garden = candidate("Ideeën/Tuin notitie.md")
 
-        assertEquals(
-            listOf(deepWork.path),
+        val framed = listOf(
+            Triple(related, "that note", "yes"),
+            Triple(garden, "deze notitie", "yes"),
+            Triple(related, "the related note", "no")
+        ).map { (other, words, pointed) ->
             frameOf(
                 "N1",
-                candidates = listOf(related, deepWork),
-                words = "that note"
+                candidates = listOf(other, deepWork),
+                words = words,
+                pointed = pointed
             )
+        }
+
+        assertEquals(
+            listOf(listOf(deepWork.path), listOf(deepWork.path), listOf(related.path)),
+            framed
         )
     }
 

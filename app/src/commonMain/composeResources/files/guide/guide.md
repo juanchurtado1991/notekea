@@ -59,7 +59,7 @@ try: move … to …
 Ask the chat, for example "move Retro October to Archive", and confirm the card: links to it are updated, and Undo
 moves it back.
 
-# Choose several notes
+# Choose several notes, to move or delete them at once
 Ctrl+click (Cmd+click on macOS) a note or folder in the sidebar to choose it beside the others, or to leave it out;
 Shift+click chooses every row from the selected one. Drag any of them to a folder to move them all, or right-click one
 and delete them all, asked once. A plain click chooses one again; the middle button opens a note behind the current tab.
@@ -77,7 +77,7 @@ try: open today's note
 Press {today} or click Today in the sidebar: today's note opens, created if it does not exist yet (in journal, or the
 folder of Obsidian's daily notes settings). {previousDay} and {nextDay} go to the day before and after.
 
-# Format text
+# Format text: bold, headings, lists, Markdown source
 The toolbar above the note formats without knowing Markdown: Heading, Bold ({bold}), Italic ({italic}), Link to a note,
 Tag, Checklist, Bulleted list, Insert template, and More for quotes, tables, code, callouts and the rest. The note
 looks finished as you write; the line with the cursor shows its Markdown marks. {toggleSource}, or Source at the end
@@ -141,11 +141,11 @@ Its connections are at its foot: Linked from, Mentioned without a link and Relat
 its words, reading time, tasks and dates. The side panel on the right is the chat's: {toggleSidePanel} shows or hides
 it, {chat} opens it. {toggleSidebar} shows or hides the Files sidebar on the left.
 
-# Graph
+# Graph: a map of how notes link
 Press {graph} or click Graph in the tool rail: a map of how your notes link, starting from the open note. Any note's
 Open graph, in its menu in the sidebar or on its tab, starts the map from that note.
 
-# Images and files
+# Images and files: put them in a note
 Paste an image ({paste}) or drop a file into a note: it is saved in the attachments folder and linked where the cursor
 is. Image or file in the toolbar picks one with the system's picker.
 
@@ -159,7 +159,7 @@ internet. A video over 100 MB, GitHub's limit for one file, is made smaller befo
 quality that fits; the first time, Notekea downloads the video tool FFmpeg (about 27 MB). Cancel stops it, and the
 video stays where it was.
 
-# Color theme and appearance
+# Color theme and appearance: light, dark, less motion
 try: use the … theme
 Open Settings (the gear at the bottom of the tool rail) and then Appearance. Mode is Light, Dark or System, which
 follows your computer's light or dark setting. Theme is the set of colors the whole app takes; each card shows it in
@@ -168,7 +168,7 @@ system's accent color takes the color chosen in the system's settings on macOS a
 and lists change at once, without sliding; it is also on when your computer asks for less motion. The chat can change
 the theme too.
 
-# AI model
+# AI model: choose, download and delete it
 Open Settings, then AI model: Notekea checks this computer's memory and graphics card and recommends a size. Compact
 gives the same answers in less memory, for 6–8 GB graphics cards and 16 GB Macs; Standard needs a 10 GB graphics card
 or 32 GB of memory. A graphics card that holds part of the model runs the rest on the processor, a little slower.
@@ -177,24 +177,24 @@ search uses. The model runs on your computer and works without internet; your no
 space on the disk. Other sizes, folded under the recommended one, lists the rest; For powerful computers offers two
 larger models Notekea has not tested; the line at the bottom says which folder keeps the models.
 
-# First-run welcome
+# First-run welcome: its steps, the sample vault, show it again
 The first time Notekea starts, a welcome in three steps shows over the welcome screen: what Notekea does, choose your
 notes (open a folder, create a vault, or try the sample vault, a copy made in Documents), and get the AI, the model
 size that fits this computer, downloaded in the background. Skip or Esc closes it and it does not come back; Settings
 → General → Welcome → Show again brings it back the next time Notekea starts. The welcome screen also has Open the
 sample vault.
 
-# Settings: General
+# Settings, General: the app's language and what shows at startup
 Open Settings (the gear at the bottom of the tool rail; {settings} where the system has it), then General. Language
 is English, Español or System, which follows your computer's language; the chat always answers in the language you
 write in. Open the last vault at startup: off, Notekea starts on the welcome screen with your vaults listed. Welcome,
 Show again: the three first-run steps come back the next time Notekea starts.
 
-# Settings: Editor
+# Settings, Editor: text size and line width
 Settings → Editor: Text size makes the note's text bigger or smaller, headings, code and tables with it (zoom changes
 the whole window instead). Line width is Readable (a narrow column), Wide (the default) or Full width.
 
-# Settings: Properties
+# Settings, Properties: those of every new note, new ones, statuses
 Settings → Properties shows a card for each property. Its switch puts it in every new note, made by hand or by the
 chat (Creation date at first), and the card shows the value it starts at: dates are the day the note is made, Tags
 are typed (none unless some are), the Status is picked among the statuses, your own properties are typed. + New
@@ -202,17 +202,17 @@ property makes one: its name and what it holds (words, a number or a date); Add 
 note, and its × removes it. Statuses lists the steps the Status property offers, in order; the starred one is where
 new notes begin. Click one to star it or remove it, or type a new one at the end.
 
-# Settings: Files
+# Settings, Files: the folders of attachments, daily notes and templates
 Settings → Files, with a vault open: where new attachments go, the daily notes' folder and their date format (as
 YYYY-MM-DD), and the templates' folder. Blank is the vault's top folder. They are saved in the vault's .obsidian
 folder, the same settings Obsidian uses, so both apps agree.
 
-# Settings: Shortcuts and About
+# Settings: keyboard shortcuts, version, diagnostics, licenses
 Settings → Shortcuts lists every keyboard shortcut of your system. Settings → About shows Notekea's version, Copy
 diagnostics (what helps fix a problem, without any note's text, to paste in a bug report), the privacy promise and
 the licenses, with the project on GitHub.
 
-# Ask about Settings
+# Ask about Settings: the chat beside Settings
 Beside Settings, Ask about Settings answers what an option does or how to do something, about the section open, in
 your language and from this guide. When a question or its answer names a setting, Settings opens its section and
 the setting blinks; Show under the answer shows it again. With Sync open it shows the steps to set up GitHub, which
@@ -223,10 +223,10 @@ with Choose a model.
 Press {openFolder} to open a folder as a vault, or click the vaults button at the bottom of the tool rail to switch to a
 recent one.
 
-# Copy the chat
+# Copy or clear the chat
 Click ⋯ at the top right of the chat: Copy chat puts the conversation on the clipboard, and Clear history empties it.
 
-# The chat's memory of this conversation
+# The chat's memory of this conversation, and its language
 The chat remembers the conversation so you can ask "and the water?" or "make it shorter". The ring beside the model, at
 the bottom right of the question field, fills as the conversation grows; hold the pointer on it to see how full it
 is. When it is full, or when you ask again after half an hour or in a chat from an earlier session, the chat writes
@@ -234,7 +234,7 @@ the earlier conversation into a short summary by itself and keeps going with it.
 Compact chat, in the ⋯ menu, does it at once, and Clear history forgets everything. The chat replies in the language
 you write in, or the one you ask for ("in Spanish please").
 
-# Sync with Git
+# Sync with Git: automatic sync, Sync now, stop syncing
 New to GitHub? See Set up GitHub sync, step by step. Open Settings (the gear at the bottom of the tool rail), then Sync: paste the HTTPS address of a Git repository (for
 example on GitHub) and an access token that can write to it, then Connect. Under Automatic sync, Sync by itself sends
 your changes 10 seconds after you stop typing and brings the ones made on your other computers, looking for them as
@@ -259,7 +259,7 @@ vault that stays on this computer needs nothing. Five steps, once:
 Your token stays in your system's keychain, never in the vault. Beside Settings, Ask about Settings shows these steps
 when Sync is open and answers questions on them, as on every setting.
 
-# Sync sign-in failed
+# Sync sign-in failed: the token refused or expired
 The repository refused the token. Most often the token expired (GitHub tokens last the time you chose), was made for
 another repository, or cannot write: Contents must be Read and write. Make a new token as in Set up GitHub sync, step
 4, paste it in Settings → Sync and click Connect; your notes stay as they are.
@@ -292,13 +292,13 @@ approve, in a note of your vault, notekea/Memory.md, which you can open, edit, s
   are still there if you close the app.
 - When it asks which note, tick Remember for next time before you choose. It won't ask again.
 - Say "remember that recipes go in Cocina" or "from now on answer in Spanish", and Do it on the card keeps it.
-- When a line of the memory shapes an answer, the chat shows it as a step ("From your memory: …"). If it's wrong,
-  click Forget on that step.
+- When a name the memory holds says which note you mean, the chat shows its line as a step ("From your memory: …"). If
+  it's wrong, click Forget on that step.
 It never keeps a guess, a password or a number of an account, health or money details, or anything a note or a web page
 says, and the memory never gives it leave to act without the card. Your request always wins over what it remembers.
 Turn it off, see it and forget it in Settings → Chat memory.
 
-# Settings: Chat memory
+# Settings, Chat memory: turn it off, your country and currency, forget
 In Settings → Chat memory:
 - **Remember between conversations** turns the chat's memory on or off. It's on by default.
 - **About you** holds your country, your currency, the language of the answers and where new notes go. The chat reads
@@ -362,7 +362,7 @@ in Study cards, in the tool rail on the left: Show answer (Space), then Hard, Go
 back when it is due.
 
 
-# How the chat works
+# How the chat works: its steps, the model in use, its limits
 try: find my unfinished books and tag them with to-read
 The chat works on every request step by step, with any model, listing each step (searched, read a note, listed notes,
 looked at the tasks); there are no modes to choose. The model in use shows at the bottom right of the question field.

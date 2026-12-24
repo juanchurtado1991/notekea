@@ -589,8 +589,10 @@ the even-numbered ones stay unseen and say whether the tuning holds. What the od
 
 Two of the wider tasks it got wrong after that tuning showed a fault of the loop itself: a change refused the same
 way (a template written "none") was asked again until the steps ran out, as a refusal never counted as a call made
-again. A field written none, null or n/a is now left out, and a change refused twice the same way counts as made
-again and is not offered for the next call.
+again. A change refused twice the same way now counts as made again and is not offered for the next call. A field written
+none, null or n/a was left out by a list of those words; since 2026-12-23 the tools say when to leave an optional field
+out, and a property's value in words that neither the person, the notes nor what was read write is asked for
+(`UnwrittenValue`).
 
 **Measured after the tuning (Medium, 2026-11-14):**
 
@@ -971,8 +973,7 @@ was dropped stays dropped, and the kept-aside parts sit before the newer results
   only what the turn found while it runs, and is forgotten when the turn ends. Bound on the desktop
   (`jvmChatModule`); without it the loop drops what does not fit, as before.
 - **Ranked by:** BM25 against the task's words, any of them, a word of more than six letters by its start
-  ("memorizar" also matches "memorizing"). A part ranked under a fifth of the best one asked for is left out: it
-  shares with the task only words most parts have, whatever the language. What is still shown is not compared.
+  ("memorizar" also matches "memorizing"). The best come first, and only the room and the most parts leave one out.
 - **Not changed:** what the model is told it found, word for word; the old agent's budget.
 
 ### Shown less on purpose

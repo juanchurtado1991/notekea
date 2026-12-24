@@ -131,8 +131,15 @@ class FinalAnswerTest {
         // The review of 2026-12-16: made up, it answers as well as a true one.
         val invented = "It is old Bernardo who has a dog."
 
+        // Its nouns, each with a capital, are in nothing read: it was thrown away as made up.
+        val german = "Von den Nachbarn hat niemand einen Hund; Ana hat zwei Katzen."
+
         engine.reply = { messages ->
             when {
+                messages.first().text.startsWith("You list the names") -> {
+                    if (invented in messages.last().text) """{"names":["Bernardo"]}""" else """{"names":["Ana"]}"""
+                }
+
                 messages.first().text.startsWith("Say how much") -> {
                     """{"holds":"nothing"}"""
                 }
@@ -145,13 +152,17 @@ class FinalAnswerTest {
                     }
                 }
 
+                german in messages.last().text -> {
+                    german
+                }
+
                 else -> {
                     none
                 }
             }
         }
 
-        val answers = listOf(none, unknown, invented).map {
+        val answers = listOf(none, unknown, invented, german).map {
             finalAnswer.written(
                 TurnTask("does anyone keep a dog?"),
                 foundOf("read Neighbours/Ana:\nTwo cats."),
@@ -165,7 +176,8 @@ class FinalAnswerTest {
             listOf(
                 FoundAnswer(none, Held.ALL),
                 FoundAnswer("", Held.NOTHING),
-                FoundAnswer("", Held.NOTHING)
+                FoundAnswer("", Held.NOTHING),
+                FoundAnswer(german, Held.ALL)
             ),
             answers
         )
@@ -180,10 +192,10 @@ class FinalAnswerTest {
             val invented = "In Kickoff, the launch. In Vendor call, quartz for 900."
 
             engine.reply = { messages ->
-                if (messages.first().text.startsWith("Say how much")) {
-                    """{"holds":"all"}"""
-                } else {
-                    some
+                when {
+                    messages.first().text.startsWith("Say how much") -> """{"holds":"all"}"""
+                    messages.first().text.startsWith("You list the names") -> """{"names":["Kickoff"]}"""
+                    else -> some
                 }
             }
 

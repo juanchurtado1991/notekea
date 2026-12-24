@@ -99,7 +99,7 @@ class TaskFramer(
         val group = groupMeant(task, reply, candidates, talked)
 
         val (fits, reason) = group
-            ?.let { FrameSettlers.meantOf(task, it, memory, reply, days) }
+            ?.let { FrameSettlers.meantOf(asking, task, it, memory, reply, days) }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
         if (fits.isNotEmpty()) return meantOf(task, reply, fits, days) to reason
@@ -118,7 +118,7 @@ class TaskFramer(
         val namesakes = if (group == null) namesakesOf(task, picked, candidates) else emptyList()
 
         if (namesakes.size > 1) {
-            val (settled, by) = FrameSettlers.meantOf(task, namesakes, memory, reply, days)
+            val (settled, by) = FrameSettlers.meantOf(asking, task, namesakes, memory, reply, days)
             return meantOf(task, reply, settled, days) to by
         }
 
@@ -127,21 +127,19 @@ class TaskFramer(
     }
 
     // The set the task's own words for its thing make, not every word it writes: in "a property budget on the garden
-    // plan", budget names the property, not the note. One found by the word for a note alone ("that note" found
-    // "Related notes") names no note: the notes the chat is on are asked. "La nota de Fernández" still names Fernández.
+    // plan", budget names the property, not the note. None for a request that only points at its note ("that note"
+    // found "Related notes"): the notes the chat is on are asked. "La nota de Fernández" still names Fernández.
     private fun groupMeant(
         task: String,
         reply: FrameCountReply,
         candidates: List<FrameCandidates.Candidate>,
         talked: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? {
+        val isOfTalked = reply.isPointed && talked.isNotEmpty()
+        if (isOfTalked) return null
+
         val words = reply.words.ifBlank { task }
-        val told = "$words ${reply.which}"
-
-        val bare = FrameWords.withoutNoteWord(told)
-        val isNoteWordOnly = talked.isNotEmpty() && groupOf(bare, bare, reply, candidates) == null
-
-        return if (isNoteWordOnly) null else groupOf(words, told, reply, candidates)
+        return groupOf(words, "$words ${reply.which}", reply, candidates)
     }
 
     // The one note of [fits] with its entries, or all of them open.

@@ -10,8 +10,8 @@ class ToolTracesTest {
         val answers = listOf(
             "James Clear wrote it, according to the note `read \"Atomic Habits\" (13 words)`.",
             "1. **Dune** (nota: `find \"books rated 5\"`)",
-            "**Book the flights** (due 2026-11-20) (tasks)",
-            "1. **Find a flat** (no date) from `tasks`",
+            "**Book the flights** (due 2026-11-20) (tasks \"open\")",
+            "1. **Find a flat** (no date) from `tasks \"open\"`",
             "I read \"Dune\" (the note) twice.",
             "Your chores (tasks) are in `tasks`, and `find . -name` lists files."
         )
@@ -33,13 +33,26 @@ class ToolTracesTest {
     fun `a listing cited in another language than the app's is left out too`() {
         val answers = listOf(
             "1. **Dune** (Notiz: `find \"books rated 5\"`)",
-            "1. **Wohnung finden** (kein Datum) aus `tasks`"
+            "1. **Wohnung finden** (kein Datum) aus `tasks \"open\"`"
         )
 
         assertEquals(
             listOf("1. **Dune**", "1. **Wohnung finden** (kein Datum)"),
             answers.map { ToolTraces.without(it) }
         )
+    }
+
+    // "The list is in `tasks.md`" lost its last words: any code opening with "tasks" was read as the listing's heading.
+    @Test
+    fun `a file, a folder or a word of the person's called tasks stays in the answer`() {
+        val answers = listOf(
+            "The list is in `tasks.md`",
+            "They are kept in `tasks/Home`",
+            "It is tagged with `tasks`",
+            "These are your chores (tasks)"
+        )
+
+        assertEquals(answers, answers.map { ToolTraces.without(it) })
     }
 
     // The suite's web 3 and a practice (2026-12-16) told the person the call itself, over the card.

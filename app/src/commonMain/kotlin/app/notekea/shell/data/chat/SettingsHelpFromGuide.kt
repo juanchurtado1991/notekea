@@ -54,16 +54,17 @@ class SettingsHelpFromGuide(
     internal companion object {
         /** The title of the guide's topic on the section [topic], read whatever the question says; null for none. */
         fun titleOf(topic: SettingsTopic): String? = when (topic) {
-            SettingsTopic.GENERAL -> "Settings: General"
-            SettingsTopic.APPEARANCE -> "Color theme and appearance"
-            SettingsTopic.EDITOR -> "Settings: Editor"
-            SettingsTopic.PROPERTIES -> "Settings: Properties"
-            SettingsTopic.FILES -> "Settings: Files"
-            SettingsTopic.AI_MODEL -> "AI model"
-            SettingsTopic.CHAT_MEMORY -> "Settings: Chat memory"
+            SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"
+            SettingsTopic.APPEARANCE -> "Color theme and appearance: light, dark, less motion"
+            SettingsTopic.EDITOR -> "Settings, Editor: text size and line width"
+            SettingsTopic.PROPERTIES -> "Settings, Properties: those of every new note, new ones, statuses"
+            SettingsTopic.FILES -> "Settings, Files: the folders of attachments, daily notes and templates"
+            SettingsTopic.AI_MODEL -> "AI model: choose, download and delete it"
+            SettingsTopic.CHAT_MEMORY -> "Settings, Chat memory: turn it off, your country and currency, forget"
             SettingsTopic.SUGGESTIONS -> null
             SettingsTopic.SYNC -> "Set up GitHub sync, step by step"
-            SettingsTopic.SHORTCUTS, SettingsTopic.ABOUT -> "Settings: Shortcuts and About"
+            SettingsTopic.SHORTCUTS, SettingsTopic.ABOUT ->
+                "Settings: keyboard shortcuts, version, diagnostics, licenses"
         }
     }
 }

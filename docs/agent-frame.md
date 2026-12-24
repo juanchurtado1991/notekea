@@ -9,13 +9,15 @@ with one click.**
 At most 14 notes, found by the code: those the memory links for the task's words, the open note and those the chat's
 last answer wrote, changed or cited, those whose name or folder shares a word with the task, those the search finds,
 and every note sharing a name with one of these. Each comes with its entries: list items, tasks and table rows, with
-the heading they are under. Words are matched by their stem; no word list says what a task means.
+the heading they are under. No word list says what a task means, nor which endings a language has: a word finds another
+it starts, or that starts it, two letters longer at most ("cita", "citas"). As that finds "Luisa" for "Luis" too, a word
+only alike opens a choice and never settles one.
 
 ## 2. How many things (`FrameQuestions.countOf`)
 
 The model is asked, from the task's words and the memory alone, with no notes shown: one, several, every or none; the
-task's own words for the thing and what else tells it apart; and whether it is a whole note, an entry already written
-in one, or something new. A reply that cannot be read is no frame, and nothing is held back for it.
+task's own words for the thing and what else tells it apart; whether it is a whole note, an entry already written in
+one, or something new; and whether it only points at its note, naming none ("that note"). A reply that cannot be read is no frame, and nothing is held back for it.
 
 - **Several:** the model lists the notes the task names.
 - **Every, none:** nothing more is asked.
@@ -39,7 +41,8 @@ tells the kinds apart there, a note whose name writes another's whole name and m
 "Marco Brandt") is about it, and no choice (`FrameGroups.rivalsOf`).
 
 When no name fits, or those that do are of different kinds, the model picks the note the task is about, or none; first
-among the notes the chat is on, when the task names none ("that note"). That pick is marked as a guess
+among the notes the chat is on, when the task names none; one that only points at its note is given no set at all, or
+"that note" would be Related notes. That pick is marked as a guess
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
 to others of its kind, is a set too, and goes through the same four rules.
 
