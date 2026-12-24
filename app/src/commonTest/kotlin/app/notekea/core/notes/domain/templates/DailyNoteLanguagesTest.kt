@@ -22,14 +22,49 @@ class DailyNoteLanguagesTest {
     private val dailyNotes = DailyNotes()
 
     @Test
-    fun `days in English, or in a format without names, ask for no language and stay as they are`() {
+    fun `a vault with no day yet, or a format without names, asks for no language and stays as it is`() {
         val found = listOf(
-            languagesOf("dddd D MMMM YYYY", "Wednesday 23 December 2026", "Shopping list"),
+            languagesOf("dddd D MMMM YYYY", "Shopping list"),
             languagesOf("dddd D MMMM YYYY"),
             languagesOf("YYYY-MM-DD", "mercredi 23 décembre 2026")
         )
 
         assertEquals(List(3) { listOf(CalendarNames.ENGLISH) } to 0, found to platform.askedCount)
+    }
+
+    // The second review of the word lists: English won over the computer's language where both read every note.
+    @Test
+    fun `days English and the computer's language both read are followed by one in the computer's`() {
+        val german = FakeCalendarLanguages.GERMAN
+        val british = CalendarNames.ENGLISH.copy(shortMonths = german.shortMonths, ordinals = null)
+        val december = CalendarDate(2026, 12, 1)
+        val alike = listOf("3 November 2026", "4 November 2026")
+
+        val found = listOf(null, german, FakeCalendarLanguages.FRENCH).map { computer ->
+            platform.computer = computer
+            newNamesOf("D MMMM YYYY", alike, december).single()
+        }
+
+        platform.computer = german
+        val withOctober = newNamesOf("D MMMM YYYY", alike + "5 October 2026", december)
+        val empty = newNamesOf("D MMMM YYYY", emptyList(), december)
+        platform.computer = british
+        val inEnglish = newNamesOf("D MMM YYYY", listOf("3 Nov 2026"), december)
+        platform.computer = german.copy(months = german.months.map { it.lowercase() })
+
+        val byCapitals = listOf(alike, listOf("3 november 2026"))
+            .map { names -> newNamesOf("D MMMM YYYY", names, december).single() }
+
+        assertEquals(
+            listOf(
+                listOf("1 December 2026", "1 Dezember 2026", "1 December 2026"),
+                listOf("1 December 2026"),
+                listOf("1 December 2026"),
+                listOf("1 Dec 2026"),
+                listOf("1 December 2026", "1 dezember 2026")
+            ),
+            listOf(found, withOctober, empty, inEnglish, byCapitals)
+        )
     }
 
     @Test
