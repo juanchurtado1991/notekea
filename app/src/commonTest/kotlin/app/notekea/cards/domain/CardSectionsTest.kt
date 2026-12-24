@@ -55,25 +55,47 @@ class CardSectionsTest {
         assertEquals(listOf(CardVerdict.UNNAMED), verdictsOf(note))
     }
 
+    // "yes", "no", "sí" and "si" alone were known for a yes or no: "versichert: ja" was studied.
+    @Test
+    fun `a card whose answer is only a yes or a no, in the note's language, is not kept`() = runTest {
+        val note = RelativePath("Reisen/Wohnung.md")
+        store.texts[note] = "---\nversichert: ja\n---\n# Wohnung"
+
+        script(
+            "Ist die Wohnung versichert?",
+            "Wohnung",
+            answer = "ja",
+            kind = "yes_or_no"
+        )
+
+        assertEquals(listOf(CardVerdict.UNSTUDIED), verdictsOf(note))
+    }
+
     private suspend fun verdictsOf(note: RelativePath): List<CardVerdict> {
         val judged = makeCards.judged(VAULT, note)
         return (judged as Outcome.Success).value.map { it.verdict }
     }
 
     // The model chooses [lines] and writes one card with [question] and [subject] for each, whose answer the line
-    // backs; every card is knowledge.
-    private fun script(question: String, subject: String, lines: List<Int> = listOf(1)) {
+    // backs unless [answer] is given; every card is of [kind].
+    private fun script(
+        question: String,
+        subject: String,
+        lines: List<Int> = listOf(1),
+        answer: String? = null,
+        kind: String = CardKind.KNOWLEDGE.id
+    ) {
         engine.scoreOf = { _, _ -> 2f }
 
         engine.reply = { messages ->
             val task = messages.first().text
             val line = messages.last().text.substringAfter("Line: ")
-            val answer = ANSWER.find(line)?.value.orEmpty()
+            val said = answer ?: ANSWER.find(line)?.value.orEmpty()
 
             when {
                 task.startsWith(CHOOSING) -> "{\"language\":\"English\",\"lines\":$lines}"
-                task.startsWith(SORTING) -> "{\"kind\":\"${CardKind.KNOWLEDGE.id}\"}"
-                else -> "{\"cards\":[{\"subject\":\"$subject\",\"question\":\"$question\",\"answer\":\"$answer\"}]}"
+                task.startsWith(SORTING) -> "{\"kind\":\"$kind\"}"
+                else -> "{\"cards\":[{\"subject\":\"$subject\",\"question\":\"$question\",\"answer\":\"$said\"}]}"
             }
         }
     }
