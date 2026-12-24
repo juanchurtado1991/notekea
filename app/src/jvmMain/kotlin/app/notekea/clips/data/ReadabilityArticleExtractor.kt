@@ -153,7 +153,6 @@ class ReadabilityArticleExtractor : ArticleExtractor {
 
     // The words in sentences, not in menu entries of a word or two nor in a menu's links.
     private fun proseOf(paragraphs: List<String>): Int = paragraphs
-        .filterNot { ArticleBlocks.isLinks(it) }
         .map { it.split(' ').size }
         .filter { it >= PROSE_WORDS }
         .sum()
