@@ -59,7 +59,7 @@ object WebSourceNote {
         // person wrote sets the two readings apart as well, so then nothing tells whether the page changed.
         return when {
             originalIn(text) == null -> ArticleChange.NONE
-            isAsRead -> if (mark.isCurrent) ArticleChange.NONE else ArticleChange.REREAD
+            isAsRead -> ArticleChange.NONE
             looksGone(text, article) -> ArticleChange.GONE
             mark.kept == null -> if (plain(article) in kept) ArticleChange.NONE else ArticleChange.UNKNOWN
             isEdited -> ArticleChange.EDITED
