@@ -36,8 +36,10 @@ internal object FrameSettlers {
         if (meant != null) return listOf(meant) to FrameReason.MEMORY
 
         val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
+        if (talked.size == 1) return talked to FrameReason.TALKED
 
-        return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
+        val told = asking.toldOf(saidOf(task, group, reply), rivals)
+        return if (told != null) listOf(told) to FrameReason.NAMES else rivals to FrameReason.NONE
     }
 
     /**
@@ -58,8 +60,7 @@ internal object FrameSettlers {
         .asReversed()
         .firstNotNullOfOrNull { answer -> rivals.firstOrNull { FrameCandidates.optionOf(it) == answer } }
 
-    // The one of [group] named by the words the newest message says the thing by, else by the task's. Not by an earlier
-    // message's when the newest tells its thing from another: "and the other budget?" after Home/Budget is not Home's.
+    // The one of [group] named by the words the newest message says the thing by, else by the task's.
     private fun namedOf(
         task: String,
         group: List<FrameCandidates.Candidate>,
@@ -67,10 +68,21 @@ internal object FrameSettlers {
     ): FrameCandidates.Candidate? {
         val newest = TaskPart.newestIn(task)
         val told = listOf(reply.words, reply.which).filter { it.isNotBlank() && newest.contains(it, true) }
-        val said = if (reply.which in told) newest else task
 
         return FrameGroups.settledOf(told.joinToString(" "), group)
-            ?: FrameGroups.settledOf(withoutLines(said, group), group)
+            ?: FrameGroups.settledOf(saidOf(task, group, reply), group)
+    }
+
+    // What [task] says of its thing. Not an earlier message's words when the newest tells its thing from another: "and
+    // the other budget?" after Home/Budget is not Home's.
+    private fun saidOf(
+        task: String,
+        group: List<FrameCandidates.Candidate>,
+        reply: FrameCountReply
+    ): String {
+        val newest = TaskPart.newestIn(task)
+        val isOfAnother = reply.which.isNotBlank() && newest.contains(reply.which, true)
+        return withoutLines(if (isOfAnother) newest else task, group)
     }
 
     // The one of [group] whose name writes the day the thing is told by: "yesterday's meeting".

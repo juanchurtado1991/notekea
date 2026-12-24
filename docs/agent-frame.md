@@ -33,7 +33,10 @@ meant only when:
    message's words for the thing first, or tells it by the day its name writes ("yesterday's meeting");
 3. a line of the memory names it ("Laura" is [[Laura Castro]]);
 4. it is the one note of the set that is open or that the chat's last answer worked on, and the task says
-   nothing else to tell its thing apart ("the other budget" is not the one open).
+   nothing else to tell its thing apart ("the other budget" is not the one open);
+5. the model, asked before the person is, says the task tells it from its rivals by a word for its folder or its name
+   in any form or language: "la receta de lasaña" is Recetas/Lasaña, not Compras/Lasaña (`FramePrompts.TOLD`). When it
+   says none is told, or is not read, the set stays open.
 
 Otherwise the set is **open**. Only things of one kind are left open, those of one folder or one name: a meeting with
 Marco and the note on Marco are no choice. The vault's root is a folder too: two Lauras there are a choice. As no folder
@@ -44,7 +47,7 @@ When no name fits, or those that do are of different kinds, the model picks the 
 among the notes the chat is on, when the task names none; one that only points at its note is given no set at all, or
 "that note" would be Related notes. That pick is marked as a guess
 (`TaskFrame.isGuessed`), and no turn is held to it. A note picked that has namesakes, or that a name in the task ties
-to others of its kind, is a set too, and goes through the same four rules.
+to others of its kind, is a set too, and goes through the same rules.
 
 ## 4. Which entry (`FrameEntries`)
 
@@ -93,5 +96,5 @@ mean is not given (`TurnSetup.memoryOf`).
 
 ## Cost
 
-One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; and
-one short one when a question back is answered by typing.
+One model call per turn, with no notes shown; one more when no name fits, with 14 candidates of about 1,000 tokens; one
+short one before the person is asked which of several; and one more when a question back is answered by typing.
