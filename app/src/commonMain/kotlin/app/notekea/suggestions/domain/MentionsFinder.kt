@@ -22,6 +22,11 @@ class MentionsFinder(
     fun of(look: VaultLook): List<Suggestion.Mentions> {
         val names = namesOf(look)
 
+        // How many words the names that start with each word have.
+        val lengths = names.keys.groupBy({ it.substringBefore(' ') }, { it.split(' ').size }).mapValues { (_, counts) ->
+            counts.toSet()
+        }
+
         return look.written.mapNotNull { note ->
             val path = note.file.path
             val body = look.texts[path]?.body ?: return@mapNotNull null
@@ -32,7 +37,8 @@ class MentionsFinder(
 
             val candidates = candidatesOf(
                 text = nameKeyOf(body),
-                names = names
+                names = names,
+                lengths = lengths
             ).filterKeys {
                 it != path && it !in linked
             }
@@ -92,23 +98,16 @@ class MentionsFinder(
     // The notes whose names [text] holds, word for word: a quick look before the Markdown is read.
     private fun candidatesOf(
         text: String,
-        names: Map<String, Pair<RelativePath, String>>
+        names: Map<String, Pair<RelativePath, String>>,
+        lengths: Map<String, Set<Int>>
     ): Map<RelativePath, String> {
-        // "Rosa's" names Rosa too.
-        val words = WORD
-            .findAll(input = text)
-            .map {
-                it
-                    .value
-                    .removeSuffix(suffix = "'s")
-                    .removeSuffix("’s")
-            }.toList()
+        val words = WORD.findAll(input = text).map { it.value }.toList()
 
         val found = mutableMapOf<RelativePath, String>()
 
         for (start in words.indices) {
-            for (length in 1..MOST_WORDS) {
-                if (start + length > words.size) break
+            for (length in lengths[words[start]].orEmpty()) {
+                if (start + length > words.size) continue
 
                 val phrase = words
                     .subList(
@@ -168,8 +167,10 @@ class MentionsFinder(
 
     private companion object {
         const val LEAST_LETTERS = 4
-        const val MOST_WORDS = 5
         const val SENTENCE_ENDS = ".!?:\n"
-        val WORD = Regex("[\\p{L}\\p{N}'’-]+")
+
+        // An apostrophe parts two words, whatever it joins: "Rosa's", "l'Hogao", "Ankara'da". A hyphen makes one name
+        // of two: "Ana-María" is not María.
+        val WORD = Regex("[\\p{L}\\p{N}-]+")
     }
 }
