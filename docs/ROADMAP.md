@@ -271,6 +271,14 @@ Built in #142:
   conclusion takes its place. An answer is not written again for what the request itself says, and notes that no value
   of a property tells apart are given, said not to be filtered by it. The lists for days and for languages stay, and so
   do the five files that mend the links the model writes. The decision on each is in `docs/HANDOFF.md`.
+- **No list of words decides outside the chat (2026-12-23, `fix/word-lists`):** a list works only in the languages
+  somebody thought of. A daily note's names come from the system's calendar in the languages the vault already uses
+  (`DailyNoteLanguages`); a clip's surroundings are told by the page's tags, roles and links
+  (`ReadabilityArticleExtractor`); the setting asked about is chosen by the model (`FindSettingUseCase`); a note's
+  words are indexed by Lucene's analyzer of the note's language (`NoteAnalyzer`), told by Lucene's own common words; a
+  name joined by an apostrophe is a mention; a yes or no is YAML's, or a kind of card the model names
+  (`CardKind.YES_OR_NO`); an Auto-Test reply passes by the figure it states (`StatedFigures`). Left, with the reasons,
+  in `docs/history.md`, "Word lists outside the chat 2026-12-23".
 - **Notekea QA in Spanish (the developer's decision):** the manager (Test Buddy's `TesterLanguage`), the 95 manual
   cases and the testers' guides. Notekea QA starts in Spanish, and the automated cases run in English.
 - **macOS redesign (the developer's approval of the HIG review, 2026-11-11):** the picks and the dependency audit are in
