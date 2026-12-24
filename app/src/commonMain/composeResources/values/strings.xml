@@ -361,6 +361,7 @@
     <string name="settings_memory_new_notes">New notes go in</string>
     <string name="settings_memory_learnt">What the chat learnt</string>
     <string name="settings_memory_where">Kept in notekea/Memory.md in this vault. Right-click a line to forget it.</string>
+    <string name="settings_memory_left_out">Left out: the memory is longer than the chat can read at once. Forget lines you no longer need.</string>
     <string name="settings_memory_empty">Nothing yet. When the chat asks which note you mean, tick Remember, or say “remember that…”.</string>
     <string name="settings_memory_forget">Forget</string>
     <string name="settings_memory_cancel">Cancel</string>
@@ -713,6 +714,7 @@
     <string name="model_none_message">Download a model in Settings to chat with your notes. It runs on this computer; your notes never leave it.</string>
     <string name="model_none_title">No AI model yet</string>
     <string name="chat_remembered">I'll remember that: %1$s.</string>
+    <string name="chat_memory_full">My memory is now longer than I can read at once, so some of its lines are left out: Settings → Chat memory shows which, and there you can forget what you no longer need.</string>
     <string name="chat_not_found">I couldn't find this in your notes.</string>
     <string name="chat_person_withheld">I don't look up private people on the web.</string>
     <string name="chat_which_one">Which one do you mean?</string>

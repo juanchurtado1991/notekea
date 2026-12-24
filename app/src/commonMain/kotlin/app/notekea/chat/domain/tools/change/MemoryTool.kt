@@ -42,7 +42,7 @@ class MemoryTool private constructor(
 
         if (kind == ActionKind.FORGET) {
             if (line.isEmpty()) return notAdded("a line to forget cannot be empty")
-            val held = heldOf(line, context.remembered)
+            val held = heldOf(line, textsOf(context))
             return held.singleOrNull()?.let { added(listOf(it), context, null) } ?: unheld(line, held, context)
         }
 
@@ -55,14 +55,10 @@ class MemoryTool private constructor(
 
         // Held already: "gracias!!" after "recuerda que soy alergico al mani" does not remember it again.
         val fresh = lines.filter { new ->
-            context.remembered.none { sameFact(it, new) }
+            context.remembered.none { sameFact(it.text, new) }
         }
 
-        if (fresh.isEmpty()) {
-            return ToolResult(
-                "$name: not added, the memory already holds \"${lines.joinToString()}\". Nothing to do for it."
-            )
-        }
+        if (fresh.isEmpty()) return heldAlready(lines, context)
 
         if (judged.isNotEmpty()) return added(fresh, context, MemorySection.SOURCES)
 
@@ -74,6 +70,14 @@ class MemoryTool private constructor(
             ?: return notAdded("its section is one of ${SECTIONS.keys.joinToString()}")
 
         return added(fresh, context, section)
+    }
+
+    // One the memory holds and no turn is given is said, as the person asks for it again when the chat goes against it.
+    private fun heldAlready(lines: List<String>, context: ToolContext): ToolResult {
+        val isLeftOut = MemoryLines.leftOut(context.remembered).any { held -> lines.any { sameFact(held.text, it) } }
+        val next = if (isLeftOut) LEFT_OUT else "Nothing to do for it."
+
+        return ToolResult("$name: not added, the memory already holds \"${lines.joinToString()}\". $next")
     }
 
     // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
@@ -114,19 +118,17 @@ class MemoryTool private constructor(
         return ToolResult("$name: added to the proposal. Call propose when the task asks nothing more.")
     }
 
-    // The memory's own lines [line] means: the one of its words, else those that hold them all.
-    private fun heldOf(line: String, remembered: List<String>): List<String> {
-        val held = remembered.distinct()
+    private fun textsOf(context: ToolContext): List<String> = context.remembered.map { it.text }.distinct()
 
-        return held
-            .filter { it.equals(line, ignoreCase = true) }
-            .ifEmpty { held.filter { sameFact(it, line) } }
-            .ifEmpty { held.filter { MemoryLines.says(it, line) } }
-    }
+    // The [held] lines of the memory [line] means: the one of its words, else those that hold them all.
+    private fun heldOf(line: String, held: List<String>): List<String> = held
+        .filter { it.equals(line, ignoreCase = true) }
+        .ifEmpty { held.filter { sameFact(it, line) } }
+        .ifEmpty { held.filter { MemoryLines.says(it, line) } }
 
     // A line that is not there, or is several: told with the memory's own, never proposed.
     private fun unheld(line: String, held: List<String>, context: ToolContext): ToolResult {
-        val lines = held.ifEmpty { context.remembered.distinct() }
+        val lines = held.ifEmpty { textsOf(context) }
         if (lines.isEmpty()) return notAdded("the memory holds no line")
 
         val shown = CutList.inLines(lines.map { "- $it" }, MOST_SHOWN)
@@ -159,6 +161,10 @@ class MemoryTool private constructor(
         private val SECTIONS = (MemorySection.entries - MemorySection.OTHER).associateBy { it.name.lowercase() }
 
         private const val HOW = "chat: you said"
+        private const val LEFT_OUT =
+            "But the memory is longer than you are given at once, and that line is left out: tell the person to " +
+                "forget lines they no longer need in Settings → Chat memory."
+
         private const val UNJUDGED = "the person does not say whether the site is to be trusted"
 
         private const val UNASKED =
