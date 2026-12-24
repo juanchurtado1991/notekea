@@ -33,4 +33,26 @@ class UrlsNamedTest {
             )
         )
     }
+
+    // Of two pages asked for, a clip of a third was made of the first, which another clip already had.
+    @Test
+    fun `a clip of another address is the only one the request writes, and none of several`() {
+        val requests = listOf("clip https://x.com/a", "clip https://x.com/a and https://x.com/b")
+
+        val clipped = requests.map { request ->
+            listOf("https://x.com/B/", "https://y.com").map { url ->
+                UrlsNamed
+                    .shaped(listOf(PlannedStep(ActionKind.CLIP_URL, mapOf(ActionField.URL to url))), request)
+                    .single()[ActionField.URL]
+            }
+        }
+
+        assertEquals(
+            listOf(
+                listOf<String?>("https://x.com/a", "https://x.com/a"),
+                listOf<String?>("https://x.com/b", null)
+            ),
+            clipped
+        )
+    }
 }

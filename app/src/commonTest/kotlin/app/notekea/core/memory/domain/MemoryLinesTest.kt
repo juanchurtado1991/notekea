@@ -5,95 +5,54 @@ import kotlin.test.assertEquals
 
 /** What of the memory a turn is given, with no model call. */
 class MemoryLinesTest {
-    private val laura = line(MemorySection.PEOPLE, "\"Laura\" is [[Laura Castro]]")
-    private val recipes = line(MemorySection.PLACES, "Recipes go in `Cocina/`")
-    private val work = line(MemorySection.AREAS, "\"work\" is the folder `Trabajo/`")
     private val short = line(MemorySection.ANSWERS, "In Spanish, short")
     private val home = line(MemorySection.ABOUT, "I live in Bogotá, Colombia")
-    private val trusted = line(MemorySection.SOURCES, "Trusted: fao.org")
-    private val all = listOf(laura, recipes, work, short, home, trusted)
 
-    private fun line(
-        section: MemorySection,
-        text: String
-    ) = MemoryLine(section, text, null)
+    private fun line(section: MemorySection, text: String) = MemoryLine(section, text, null)
 
-    private fun relevant(
-        task: String,
-        isWeb: Boolean = false
-    ) = MemoryLines.relevantTo(all, task, isWeb)
-
+    // "add 40 to my garden budget" was not given the line of "the garden budget": a word was missing.
     @Test
-    fun `how the person likes answers and who they are are always read, the sources only in web work`() {
-        assertEquals(
-            listOf(
-                listOf(short, home),
-                listOf(short, home, trusted)
-            ),
-            listOf(
-                relevant("what time is it in Tokyo?"),
-                relevant("look up tomato greenhouses", true)
-            )
+    fun `every line is given, whatever its section and language`() {
+        val memory = listOf(
+            line(MemorySection.PEOPLE, "\"the garden budget\" is [[Garden 2026]]"),
+            line(MemorySection.PLACES, "Rechnungen kommen in die `Haushalt/`"),
+            line(MemorySection.AREAS, "\"work\" is the folder `Trabajo/`"),
+            short,
+            home,
+            line(MemorySection.SOURCES, "Trusted: fao.org")
         )
+
+        assertEquals(memory, MemoryLines.given(memory))
     }
 
     @Test
-    fun `the other lines are read when a word of the task matches them, a plural as its singular`() {
+    fun `no more than the most bytes are given, how the person likes answers and who they are kept`() {
+        val long = (1..90).map { line(MemorySection.PLACES, "Notes of the kind number $it go in `Folder $it/`") }
+        val given = MemoryLines.given(long + short + home)
+        val size = given.sumOf { it.text.encodeToByteArray().size + 1 }
+
         assertEquals(
-            listOf(
-                listOf(laura, short, home),
-                listOf(recipes, short, home),
-                listOf(work, short, home),
-                listOf(laura, short, home)
-            ),
-            listOf(
-                relevant("what is Laura's phone?"),
-                relevant("write a recipe for arepas"),
-                relevant("search my work notes for the budget"),
-                relevant("¿cuál es el correo de laura?")
-            )
+            listOf<Any>(true, long.take(given.size - 2) + short + home, long.drop(given.size - 2)),
+            listOf(size <= MemoryLines.MOST_BYTES, given, MemoryLines.leftOut(long + short + home))
         )
     }
 
-    // Bug hunt S10: a two-letter name never brought its line in, and a word of the linked note did.
+    // A character of Japanese is a token or more, one of English a quarter: counted alike, one overflowed the prompt.
     @Test
-    fun `a short name brings its line in, and the linked note's words do not`() {
-        val jp = line(MemorySection.PEOPLE, "\"JP\" is [[Juan Pablo Ortiz]]")
-
-        assertEquals(
-            listOf(listOf(jp), emptyList()),
-            listOf("call JP tomorrow", "call Ortiz and Castro").map {
-                MemoryLines.matched(
-                    MemoryLines.relevantTo(
-                        listOf(jp, laura),
-                        it,
-                        false
-                    )
-                )
-            }
-        )
-    }
-
-    @Test
-    fun `no more than the most characters are read, and the steps show only the lines the task matched`() {
-        val long = (1..40).map {
-            line(MemorySection.ANSWERS, "Preference number $it, written out at length")
+    fun `fewer characters are given of a script that takes more of the prompt for each`() {
+        val given = listOf("a", "記").map { letter ->
+            MemoryLines.given((10..69).map { line(MemorySection.OTHER, letter.repeat(100) + it) }).size
         }
 
-        val read = MemoryLines.relevantTo(
-            long + laura,
-            "call Laura",
-            false
-        )
+        assertEquals(listOf(29, 9), given)
+    }
 
+    @Test
+    fun `a name is said when each of its words is, in any order`() {
         assertEquals(
-            listOf(true, emptyList<MemoryLine>()),
-            listOf(
-                read.sumOf {
-                    it.text.length + 1
-                } <= MemoryLines.MOST_CHARS,
-                MemoryLines.matched(listOf(short, home, trusted))
-            )
+            listOf(true, true, false),
+            listOf("Call JP tomorrow" to "jp", "the team of the pool" to "the pool team", "a team" to "the pool team")
+                .map { (text, name) -> MemoryLines.says(text, name) }
         )
     }
 }

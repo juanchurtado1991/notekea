@@ -81,7 +81,7 @@ class ScopedSearchTest {
         }
 
         val guide = VaultGuide(cache)
-        val start = TurnStart(engine, Toolsets(emptyMap()), guide, frames, null, null, null)
+        val start = TurnStart(engine, GhostModelJson(), Toolsets(emptyMap()), guide, frames, null, null, null)
 
         listOf(setOf(LEASE), null).forEach { scope ->
             start.frameOf(

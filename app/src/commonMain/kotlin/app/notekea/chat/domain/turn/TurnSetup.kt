@@ -3,12 +3,12 @@ package app.notekea.chat.domain.turn
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.frame.AskedDays
+import app.notekea.chat.domain.frame.FrameReason
 import app.notekea.chat.domain.frame.FrameSource
 import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.loop.QuestionBeside
 import app.notekea.chat.domain.loop.StepRecall
 import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.tools.app.ShowTools
@@ -132,26 +132,43 @@ internal object TurnSetup {
         return (listOfNotNull(openNote) + last.take(MOST_LAST)).distinct()
     }
 
-    /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */
-    fun relevantOf(
-        task: String,
-        remembered: List<MemoryLine>,
-        isWeb: Boolean
-    ): List<MemoryLine> = MemoryLines.relevantTo(remembered, task, isWeb)
-
     /**
-     * The lines the loop's model is given: the [relevant] ones, without a line naming a note the frame says the task
-     * does not mean; the request wins over the memory.
+     * The lines the loop's model is given: the [remembered] ones that fit, without a line naming a note the frame says
+     * the task does not mean; the request wins over the memory.
      */
-    fun memoryOf(relevant: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
+    fun memoryOf(remembered: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
         val others = frame?.others.orEmpty()
 
-        if (others.isEmpty()) return relevant
-
-        return relevant.filterNot { line ->
+        val meant = remembered.filterNot { line ->
             line.names.any { named ->
                 others.any { MemoryLines.isLinkTo(named.note, it.value) }
             }
+        }
+
+        return MemoryLines.given(meant)
+    }
+
+    /**
+     * The lines of [remembered] the [frame] of [task] went by, those a turn says it used: with a name that means the
+     * frame's one note, and that is what settled it or is written in the task. A line only given is none.
+     */
+    fun usedOf(
+        task: String,
+        remembered: List<MemoryLine>,
+        frame: TaskFrame?
+    ): List<MemoryLine> {
+        val meant = frame?.meant ?: return emptyList()
+
+        val naming = remembered.filter { line ->
+            line.names.any { MemoryLines.isLinkTo(it.note, meant.value) }
+        }
+
+        val written = naming.filter { line -> line.names.any { MemoryLines.says(task, it.said) } }
+
+        return when (frame.reason) {
+            FrameReason.MEMORY -> written.ifEmpty { naming }
+            FrameReason.PICK -> written
+            FrameReason.NAMES, FrameReason.TALKED, FrameReason.NONE -> emptyList()
         }
     }
 
@@ -168,17 +185,13 @@ internal object TurnSetup {
     }
 
     /**
-     * The country a search is made in: the one the task names, else the one the memory says the person lives in. The
-     * line Settings writes for it ("I live in …") says so before one that names a country in passing ("a teacher from
-     * Bristol, England").
+     * What [remembered] says of where the person lives: the line Settings writes for it alone, else every line about
+     * them; empty with none.
      */
-    fun countryOf(
-        task: String,
-        remembered: List<MemoryLine>
-    ): String? = Countries.codeIn(task) ?: remembered
-        .filter { it.section == MemorySection.ABOUT }
-        .sortedByDescending { it.text.startsWith(MemoryField.COUNTRY.prefix) }
-        .firstNotNullOfOrNull { Countries.codeIn(it.text) }
+    fun homeOf(remembered: List<MemoryLine>): String {
+        val about = remembered.filter { it.section == MemorySection.ABOUT }.map { it.text }
+        return about.firstOrNull { it.startsWith(MemoryField.COUNTRY.prefix) } ?: about.joinToString("\n")
+    }
 
     /** The vault's charts, and the ones the last answer drew. */
     fun chartsOf(context: ActionContext): Set<RelativePath> = (context.lastNotes + context.charts)

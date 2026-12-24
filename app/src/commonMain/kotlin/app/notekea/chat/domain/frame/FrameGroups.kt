@@ -15,11 +15,40 @@ internal object FrameGroups {
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         isAloneSet: Boolean = true
-    ): List<List<FrameCandidates.Candidate>> {
+    ): List<List<FrameCandidates.Candidate>> =
+        listOfNotNull(fitOf(task, candidates, isAloneSet)?.takeIf { !isAlikeAlone(it) }?.notes)
+
+    /**
+     * The one note whose name the task writes only alike: "my recipe note" for Recipes, but "plan" for "planta" too. No
+     * set, as whether it is the one meant is for the model to say; picked, the task's words settle it as well.
+     */
+    fun alikeOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>,
+        isAloneSet: Boolean = true
+    ): FrameCandidates.Candidate? = fitOf(task, candidates, isAloneSet)
+        ?.takeIf { isAlikeAlone(it) }
+        ?.notes
+        ?.single()
+
+    // The notes whose names write every one of the words of the task that any name writes.
+    private class Fit(val notes: List<FrameCandidates.Candidate>, val words: List<String>)
+
+    private fun isAlikeAlone(fit: Fit): Boolean {
+        val alone = fit.notes.singleOrNull() ?: return false
+        return fit.words.any { !writes(alone, it) }
+    }
+
+    private fun fitOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>,
+        isAloneSet: Boolean
+    ): Fit? {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris would be no set.
-        val names = namedOf(FrameWords.namesOf(task), candidates)
-        val named = names.ifEmpty { namedOf(FrameWords.of(task), candidates) }
+        val names = namedOf(FrameWords.namesOf(task), candidates, ::writes)
+        val isNamed = if (names.isEmpty()) ::writesAlike else ::writes
+        val named = names.ifEmpty { namedOf(FrameWords.of(task), candidates, isNamed) }
 
         val holding = candidates.filter { candidate ->
             named.any { isNamed(candidate, it) }
@@ -35,7 +64,7 @@ internal object FrameGroups {
         // recommendation letters, not Ruth Abernathy.
         val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty())
 
-        return listOf(full).filter { isSet && it.isNotEmpty() }
+        return if (isSet && full.isNotEmpty()) Fit(full, named) else null
     }
 
     /**
@@ -63,7 +92,7 @@ internal object FrameGroups {
             // Higuerón" is not settled for "el lote".
             val ownWords = titleOf(candidate = candidate).filterNot { FrameWords.holds(others, it) }
 
-            ownWords.any { FrameWords.holds(words, it) }
+            ownWords.any { it in words }
         }
 
         // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
@@ -71,7 +100,7 @@ internal object FrameGroups {
         val whole = group.filter { candidate ->
             val own = wholeNameOf(candidate)
 
-            own.isNotEmpty() && own.all { FrameWords.holds(words, it) }
+            own.isNotEmpty() && own.all { it in words }
         }
 
         return named.singleOrNull() ?: whole.singleOrNull()
@@ -111,18 +140,19 @@ internal object FrameGroups {
         return FrameWords.of(text = name) + FrameWords.numbersOf(name)
     }
 
-    // The [words] a name of [candidates] writes.
+    // The [words] a name of [candidates] writes, by [isNamed].
     private fun namedOf(
         words: Set<String>,
-        candidates: List<FrameCandidates.Candidate>
+        candidates: List<FrameCandidates.Candidate>,
+        isNamed: (FrameCandidates.Candidate, String) -> Boolean
     ): List<String> = words.filter { word ->
         word.any { it.isLetter() } && candidates.any { isNamed(it, word) }
     }
 
-    private fun isNamed(
-        candidate: FrameCandidates.Candidate,
-        word: String
-    ): Boolean = FrameWords.holds(nameOf(candidate), word)
+    private fun writes(candidate: FrameCandidates.Candidate, word: String): Boolean = word in nameOf(candidate)
+
+    private fun writesAlike(candidate: FrameCandidates.Candidate, word: String): Boolean =
+        FrameWords.holds(nameOf(candidate), word)
 
     // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of
     // every note in Books.

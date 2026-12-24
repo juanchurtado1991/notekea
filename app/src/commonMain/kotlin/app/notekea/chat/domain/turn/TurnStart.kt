@@ -12,9 +12,11 @@ import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.chat.domain.loop.LoopPrompt
 import app.notekea.chat.domain.loop.StepLoop
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.model.ModelJson
 import app.notekea.chat.domain.model.ModelWordsReader
 import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.domain.sources.Countries
+import app.notekea.chat.domain.sources.CountryReader
+import app.notekea.chat.domain.sources.SearchCountry
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.ToolContext
@@ -36,6 +38,7 @@ import kotlin.random.Random
  */
 internal class TurnStart(
     private val llmEngine: LlmEngine,
+    modelJson: ModelJson,
     private val toolsets: Toolsets,
     private val vaultGuide: VaultGuide,
     private val frames: FrameSource,
@@ -45,6 +48,7 @@ internal class TurnStart(
     replyLines: ReplyLines? = null
 ) {
     private val countryQuestion = replyLines?.let { CountryQuestion(it) }
+    private val countryReader = CountryReader(llmEngine, modelJson)
 
     /** What [task] means, of the notes it may look in: asked of a note or a folder, only those there. */
     suspend fun frameOf(
@@ -60,7 +64,7 @@ internal class TurnStart(
         task,
         vaultPath,
         TurnSetup.lookedOf(TurnSetup.ownOf(notes), scope),
-        TurnSetup.relevantOf(task, remembered, route.isWeb),
+        remembered,
         route.kind,
         context,
         frames,
@@ -82,7 +86,9 @@ internal class TurnStart(
         scope: Set<RelativePath>?,
         frame: TaskFrame?
     ): TurnState {
-        val relevant = TurnSetup.relevantOf(task.text, remembered, route.isWeb)
+        // Only what is typed to that question: a country typed for another says nothing of where to search.
+        val answered = countryQuestion?.answeredIn(task)
+        val country = SearchCountry(countryReader, task.words, TurnSetup.homeOf(remembered), answered)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = ToolContext(
@@ -91,7 +97,7 @@ internal class TurnStart(
             task,
             openNote,
             today = CalendarDate.ofIso(context.today),
-            country = answeredCountryOf(task) ?: TurnSetup.countryOf(task.text, remembered),
+            country = country::place,
             trust = SourceTrust(sourceSites?.sitesOf(vaultPath).orEmpty(), remembered),
             frame = frame,
             scope = scope,
@@ -101,7 +107,7 @@ internal class TurnStart(
             lastNotes = context.lastNotes,
             lastProperties = context.lastProperties,
             newNotes = TurnSetup.newNotesOf(remembered),
-            remembered = remembered.map { it.text },
+            remembered = remembered,
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             waiting = context.waiting.map { it.kind }.toSet(),
@@ -114,10 +120,10 @@ internal class TurnStart(
 
         val named = TurnSetup.namedOf(context, tools).withLastReply { turn.web.withNumbers(it) }
 
-        val memory = TurnSetup.memoryOf(relevant, frame)
+        val memory = TurnSetup.memoryOf(remembered, frame)
 
-        // A line the task matched is said as a step, so a wrong memory is seen the first time it matters.
-        MemoryLines.matched(lines = memory).forEach {
+        // A line the turn went by is said as a step, so a wrong memory is seen the first time it matters.
+        TurnSetup.usedOf(task.text, remembered, frame).forEach {
             val line = AgentStep.Moving(0, MemoryLines.MOVE, it.text)
             emit(line)
         }
@@ -145,11 +151,6 @@ internal class TurnStart(
             shown
         )
     }
-
-    // Only of the answer to that question: a country typed for another says nothing of where to search.
-    private suspend fun answeredCountryOf(task: TurnTask): String? = countryQuestion
-        ?.answeredIn(task)
-        ?.let { Countries.codeAnswered(it) }
 
     // The task as each step's prompt holds it, its file cut to the room it leaves ([ShownFile]).
     private suspend fun shownOf(task: TurnTask, system: String, context: ActionContext): String {

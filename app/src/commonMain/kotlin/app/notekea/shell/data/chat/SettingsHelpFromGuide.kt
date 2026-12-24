@@ -32,9 +32,10 @@ class SettingsHelpFromGuide(
 
         return answerHelp(
             question = question,
-            request = wordsOf(topic),
+            request = question,
             history = earlier,
-            shortcuts = HelpShortcuts.of(conventions)
+            shortcuts = HelpShortcuts.of(conventions),
+            opened = titleOf(topic)
         ).mapNotNull { step -> stepOf(step) }
     }
 
@@ -50,18 +51,21 @@ class SettingsHelpFromGuide(
         else -> SettingsHelpError.ModelFailed
     }
 
-    // The guide's words for the section's topic, so it is read whatever the question says.
-    private fun wordsOf(topic: SettingsTopic): String = when (topic) {
-        SettingsTopic.GENERAL -> "settings general language"
-        SettingsTopic.APPEARANCE -> "appearance theme"
-        SettingsTopic.EDITOR -> "settings editor text size"
-        SettingsTopic.PROPERTIES -> "settings properties statuses"
-        SettingsTopic.FILES -> "settings files attachments folder"
-        SettingsTopic.AI_MODEL -> "ai model"
-        SettingsTopic.CHAT_MEMORY -> "settings chat memory forget everything"
-        SettingsTopic.SUGGESTIONS -> "suggestions tips"
-        SettingsTopic.SYNC -> "set up sync github"
-        SettingsTopic.SHORTCUTS -> "keyboard shortcuts"
-        SettingsTopic.ABOUT -> "about notekea version privacy"
+    internal companion object {
+        private const val ABOUT_TITLE = "Settings: keyboard shortcuts, version, diagnostics, licenses"
+
+        /** The title of the guide's topic on the section [topic], read whatever the question says; null for none. */
+        fun titleOf(topic: SettingsTopic): String? = when (topic) {
+            SettingsTopic.GENERAL -> "Settings, General: the app's language and what shows at startup"
+            SettingsTopic.APPEARANCE -> "Color theme and appearance: light, dark, less motion"
+            SettingsTopic.EDITOR -> "Settings, Editor: text size and line width"
+            SettingsTopic.PROPERTIES -> "Settings, Properties: those of every new note, new ones, statuses"
+            SettingsTopic.FILES -> "Settings, Files: the folders of attachments, daily notes and templates"
+            SettingsTopic.AI_MODEL -> "AI model: choose, download and delete it"
+            SettingsTopic.CHAT_MEMORY -> "Settings, Chat memory: turn it off, your country and currency, forget"
+            SettingsTopic.SUGGESTIONS -> null
+            SettingsTopic.SYNC -> "Set up GitHub sync, step by step"
+            SettingsTopic.SHORTCUTS, SettingsTopic.ABOUT -> ABOUT_TITLE
+        }
     }
 }

@@ -7,11 +7,7 @@ import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.TaskMatch
 import app.notekea.chat.domain.tools.CutList
-import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
-import app.notekea.core.domain.markdown.LineMarks
-import app.notekea.core.domain.markdown.MarkdownPatterns
-import app.notekea.core.domain.markdown.MarkdownSyntax
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
@@ -44,17 +40,9 @@ internal object ChangeChecks {
     }
 
     /** Why a step is not added, in words that name what is wrong rather than a data class's text. */
-    fun said(problem: ActionProblem, call: ToolCall): String = when (problem) {
+    fun said(problem: ActionProblem): String = when (problem) {
         is ActionProblem.Missing -> {
-            val field = problem.field.written
-
-            val written = call.arguments[field]?.trim().orEmpty()
-
-            if (written.isEmpty()) {
-                "the $field is missing"
-            } else {
-                "the $field \"$written\" says no $field"
-            }
+            "the ${problem.field.written} is missing"
         }
 
         is ActionProblem.UnknownNote -> {
@@ -107,13 +95,21 @@ internal object ChangeChecks {
 
         val name = nameKeyOf(ChartFile.withoutExtension(named.trim()))
 
-        val chart = (context.notes.map { it.file.path } + context.charts)
+        val charts = (context.notes.map { it.file.path } + context.charts)
             .filter { it.isChart }
-            .firstOrNull {
-                name == nameKeyOf(ChartFile.withoutExtension(it.value)) ||
-                    name == nameKeyOf(ChartFile.nameOf(it))
+            .distinct()
+
+        val sameName = charts.filter { nameKeyOf(ChartFile.nameOf(it)) == name }
+
+        val chart = charts.firstOrNull { nameKeyOf(ChartFile.withoutExtension(it.value)) == name }
+            ?: sameName.singleOrNull()
+
+        if (chart == null) {
+            return sameName.takeIf { it.isNotEmpty() }?.let { shared ->
+                "${shared.size} charts are named \"$named\": ${shared.joinToString { it.value }}. Ask the person " +
+                    "which one with ask_user, unless the task says it. No note is changed."
             }
-            ?: return null
+        }
 
         val folder = chart
             .parent
@@ -279,9 +275,9 @@ internal object ChangeChecks {
     /** The notes [step] names, in its list or as its one note. */
     fun namedOf(step: PlannedStep): Set<String> = (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
-    // Text added to a note again, starting as it did: the same text written over, not appended once more. Or a note
-    // written again whole once more: beside the first, it would find the note changed at Do it. The last takes its
-    // place.
+    // Text added to a note again that holds all of the earlier one, or is it with lines left out, which
+    // [AppendedAgain] asks about first: the same text written over, not appended once more. Or a note written again
+    // whole once more: beside the first, it would find the note changed at Do it. The last takes its place.
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
         val isSameKind = earlier.kind == step.kind
 
@@ -290,10 +286,8 @@ internal object ChangeChecks {
             step[ActionField.NOTE]
         )
 
-        val isSameStart = startOf(earlier) == startOf(step)
-
         val isWrittenOver = when (step.kind) {
-            ActionKind.APPEND_TEXT -> isSameStart || isRepeated(earlier, step)
+            ActionKind.APPEND_TEXT -> AppendedText.holds(step, earlier) || AppendedText.isShortened(step, earlier)
             ActionKind.REWRITE_NOTE -> true
             else -> false
         }
@@ -303,74 +297,9 @@ internal object ChangeChecks {
             isWrittenOver
     }
 
-    // Prose that says again what the other says: four fifths of the shorter's words in the longer, as the same tip
-    // worded twice. Rows, tasks and links are items of their own.
-    private fun isRepeated(one: PlannedStep, other: PlannedStep): Boolean {
-        val isProse = listOf(one, other).none { step ->
-            hasItems(step[ActionField.TEXT].orEmpty())
-        }
-
-        if (!isProse) return false
-
-        val (shorter, longer) = listOf(one, other)
-            .map { wordsOf(it) }
-            .sortedBy { it.size }
-
-        val shared = shorter.count(longer::contains)
-
-        return shorter.size >= REPEATED_WORDS &&
-            shared * REPEATED_PARTS >= shorter.size * REPEATED_SHARE
-    }
-
-    private fun wordsOf(step: PlannedStep): Set<String> = REPEATED_WORD
-        .findAll(input = step[ActionField.TEXT].orEmpty().lowercase())
-        .map { it.value }
-        .filter { it.length >= REPEATED_LETTERS }
-        .toSet()
-
     // One note however it is written, "Arepas de queso" and "Recipes/Arepas de queso.md"; one not named is none.
     fun isSameNote(one: String?, other: String?): Boolean =
         one != null && other != null && NotePlace.named(one).isSame(NotePlace.named(other))
 
-    // The first line, or its label when it has one: "Basil care tips to prevent flowering: …" is one start, however
-    // the line after it differs.
-    fun startOf(step: PlannedStep): String? {
-        val line = step[ActionField.TEXT]
-            ?.lineSequence()
-            ?.firstOrNull { it.isNotBlank() }
-            ?.trim()
-            ?.lowercase() ?: return null
-
-        return LABEL
-            .find(line)
-            ?.groupValues
-            ?.get(index = 1) ?: line
-    }
-
     private fun nameOf(path: RelativePath): String = path.bare()
-
-    // A label of three words or more, its colon then a space: never a link's "https:", a time's "10:30", a date
-    // or a "Note:", whose lines are each their own.
-    private val LABEL = Regex("^(\\p{L}+(?:\\s+\\p{L}+){2,}+):\\s")
-
-    private const val REPEATED_WORDS = 6
-    private const val REPEATED_LETTERS = 4
-    private const val REPEATED_PARTS = 5
-    private const val REPEATED_SHARE = 4
-
-    // A table's row, a task, a link or an address anywhere in the text: an item of its own. The model's writing is
-    // read as VaultActionRunner reads a task it writes: a box with no space after it ("- [ ]Buy") is a task's, and a
-    // link left open ("[[Note") a link's.
-    private fun hasItems(text: String): Boolean =
-        text.lines().any {
-            LineMarks.of(line = it, isBoxGapNeeded = false).run {
-                isTableRow || isTask
-            }
-        } ||
-            MarkdownPatterns.LINK.containsMatchIn(text) ||
-            MarkdownSyntax.opensWikiLink(text) ||
-            ADDRESS in text
-
-    private const val ADDRESS = "://"
-    private val REPEATED_WORD = Regex("\\p{L}+")
 }

@@ -23,7 +23,7 @@ class HelpOffGuideTest {
     private val cache = NoteTextCache(FakeNoteContentStore())
 
     private val guide = HelpGuide.of(
-        "# Create a note\nwords: create a note, crear una nota, creo una nota\n\nPress {newNote}.\n"
+        "# Create a note\nPress {newNote}.\n"
     )
 
     private val turn = loopTurn(
@@ -35,7 +35,7 @@ class HelpOffGuideTest {
         helpGuide = { guide }
     )
 
-    private suspend fun firstOf(task: String, webWords: String = ""): AgentStep {
+    private suspend fun firstOf(task: String, webWords: String = "", topic: Int = 0): AgentStep {
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -46,6 +46,10 @@ class HelpOffGuideTest {
 
                 ReadingReply.ASKED in asked -> {
                     ReadingReply.of(web = webWords)
+                }
+
+                asked.startsWith(TOPICS_ASKED) -> {
+                    """{"topics":["$topic"]}"""
                 }
 
                 asked.startsWith(PERSON_ASKED) -> {
@@ -69,19 +73,23 @@ class HelpOffGuideTest {
         return steps.first()
     }
 
+    // The topics were found by lists of English and Spanish words: a how-to in German was never help.
     @Test
-    fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help`() = runTest {
-        assertEquals(
-            listOf(
-                AgentStep.Routed(WorkKind.ASK),
-                AgentStep.Replied(WorkKind.HELP)
-            ),
-            listOf(
-                firstOf("como creo un click listener en android"),
-                firstOf("como creo una nota")
+    fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help in any language`() =
+        runTest {
+            assertEquals(
+                listOf(
+                    AgentStep.Routed(WorkKind.ASK),
+                    AgentStep.Replied(WorkKind.HELP, topics = guide.topics),
+                    AgentStep.Replied(WorkKind.HELP, topics = guide.topics)
+                ),
+                listOf(
+                    firstOf("como creo un click listener en android"),
+                    firstOf("como creo una nota", topic = 1),
+                    firstOf("wie lege ich eine Notiz an?", topic = 1)
+                )
             )
-        )
-    }
+        }
 
     // The web offer's own request, 2026-12-14: "Busca en internet: como arreglo un iphone" was explained as how to
     // search the web in Notekea.
@@ -99,6 +107,7 @@ class HelpOffGuideTest {
     }
 
     private companion object {
+        const val TOPICS_ASKED = "You find what a person's question is about in the guide"
         const val PERSON_ASKED = "You say whether a request asks to find out about a private"
     }
 }

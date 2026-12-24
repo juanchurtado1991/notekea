@@ -4,6 +4,7 @@ import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.actions.UrlsNamed
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.TextFolder
@@ -28,19 +29,6 @@ internal object ChangeMisuse {
         } else {
             null
         }
-    }
-
-    /**
-     * write_note for an answer the person asks to keep ([TurnTask.kept]), which is not written again from the notes;
-     * a file or page given may be written from.
-     */
-    fun givenRewritten(task: TurnTask, step: PlannedStep): Refusal? {
-        if (task.kept == null) return null
-
-        return Refusal(
-            "The task gives the note's text, the answer to keep: call create_note with the note's title, and " +
-                "the app keeps that text as written. write_note writes from notes, never the text the task gives."
-        )
     }
 
     /** create_folder with a name the task does not write: the person names it, not the model. */
@@ -86,15 +74,15 @@ internal object ChangeMisuse {
         return words.isNotEmpty() && said.containsAll(words)
     }
 
-    /** clip of an address the task does not write: a page is clipped only from an address the person wrote. */
+    /** clip of an address that is none of the several the task writes: which of them is not guessed. */
     fun unwrittenClipped(task: TurnTask, step: PlannedStep): Refusal? {
-        // Any address the task writes stands for the clip's, written a little otherwise ("…/a/" for "…/a").
-        val isWritten = UrlsNamed.writtenIn(task.text).isNotEmpty()
-        if (step[ActionField.URL] == null || isWritten) return null
+        val url = step[ActionField.URL] ?: return null
+        val written = WebAsked.pagesOf(task)
+        if (UrlsNamed.writtenAs(written, url) != null) return null
 
         return Refusal(
-            "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +
-                "call write_note with the page's address in notes, a title of its own and text, what the note holds."
+            "The task does not write that address. Call clip with one of those it writes, as written: " +
+                "${written.joinToString()}."
         )
     }
 }

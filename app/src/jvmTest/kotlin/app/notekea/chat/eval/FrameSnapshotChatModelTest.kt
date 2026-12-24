@@ -8,7 +8,6 @@ import app.notekea.chat.domain.frame.FrameInputs
 import app.notekea.chat.domain.frame.TaskFramer
 import app.notekea.chat.domain.frame.TurnFrames
 import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.chat.domain.turn.TurnSetup
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.WorkKind
@@ -132,7 +131,7 @@ class FrameSnapshotChatModelTest {
                                 case.task,
                                 indexed.path,
                                 notes,
-                                TurnSetup.relevantOf(case.task, remembered, route.isWeb),
+                                remembered,
                                 isChange,
                                 emptyList(),
                                 today,

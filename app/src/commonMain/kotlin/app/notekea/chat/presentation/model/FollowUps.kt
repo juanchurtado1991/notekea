@@ -1,7 +1,9 @@
 package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.CitationMarks
+import app.notekea.core.notes.domain.WebSourcesFolder
 
 /**
  * What to ask next after an answer: the headings of the notes it read, uncited ones first as those are what the answer
@@ -9,9 +11,6 @@ import app.notekea.chat.domain.answer.CitationMarks
  */
 object FollowUps {
     const val MOST = 3
-
-    // A clipped note's own sections, which say nothing of what is under them.
-    private val PLAIN = setOf("original text", "videos", "pages", "notes", "summary", "resumen", "notas")
 
     fun of(entry: ChatEntry): List<String> {
         if (entry.outcome != TurnOutcome.ANSWERED) return emptyList()
@@ -25,14 +24,14 @@ object FollowUps {
             .sources
             .sortedBy {
                 it.number in cited
-            }.mapNotNull { it.headingPath.lastOrNull()?.trim() }
+            }.filterNot { isClipOwn(it) }
+            .mapNotNull { it.headingPath.lastOrNull()?.trim() }
             .filter { heading ->
-                val isPlain = heading.lowercase() in PLAIN
-
-                heading.isNotEmpty() &&
-                    !isPlain &&
-                    !heading.equals(entry.question, true)
+                heading.isNotEmpty() && !heading.equals(entry.question, true)
             }.distinctBy { it.lowercase() }
             .take(MOST)
     }
+
+    private fun isClipOwn(source: AnswerSource): Boolean =
+        WebSourcesFolder.holds(source.note) && source.headingPath.lastOrNull()?.trim() in WebSourcesFolder.OWN_TITLES
 }

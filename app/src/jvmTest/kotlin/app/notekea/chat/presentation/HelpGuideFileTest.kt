@@ -4,13 +4,15 @@ import app.notekea.chat.domain.replies.HelpGuide
 import app.notekea.chat.presentation.viewmodel.HelpShortcuts
 import app.notekea.core.platform.domain.FakeSystemEnvironment
 import app.notekea.core.platform.domain.ResolvePlatformConventionsUseCase
+import app.notekea.core.settings.domain.SettingsTopic
+import app.notekea.shell.data.chat.SettingsHelpFromGuide
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The guide shipped with the app (`files/guide/guide.md`): every shortcut it names exists, every topic has words to
- * be found by, and the questions people asked find the topic that answers them.
+ * The guide shipped with the app (`files/guide/guide.md`): every shortcut it names exists, every topic has a title to
+ * be found by, and each section of Settings has the topic it opens.
  */
 class HelpGuideFileTest {
     private val text = File("src/commonMain/composeResources/files/guide/guide.md").readText()
@@ -44,11 +46,9 @@ class HelpGuideFileTest {
     }
 
     @Test
-    fun `every topic has a title, words and text, and the titles differ`() {
+    fun `every topic has a title and text, and the titles differ`() {
         val incomplete = guide.topics.filter {
-            it.words.isEmpty() ||
-                it.text.isBlank() ||
-                it.title.isBlank()
+            it.text.isBlank() || it.title.isBlank()
         }
 
         assertEquals(
@@ -60,33 +60,25 @@ class HelpGuideFileTest {
         )
     }
 
+    // The model picks a topic by the titles alone: "Settings: General" did not say the language is there.
     @Test
-    fun `questions people ask find the topic that answers them`() {
-        val asked = mapOf(
-            "¿cómo creo una nota nueva?" to "Create a note",
-            "how do I create a note?" to "Create a note",
-            "que puedes hacer por mi?" to "What the chat can do",
-            "how do I see my tasks?" to "Tasks",
-            "¿cómo cambio el tema a modo oscuro?" to "Color theme and appearance",
-            "how do I open today's note" to "Today's note",
-            "¿cómo sincronizo mis notas con github?" to "Set up GitHub sync, step by step",
-            "¿cómo cambio el idioma a español?" to "Settings: General",
-            "how do I make the text size bigger?" to "Settings: Editor",
-            "¿dónde cambio la carpeta de adjuntos?" to "Settings: Files",
-            "what do I do with a conflict copy?" to "Settle a sync conflict",
-            "¿puedo buscar en mis pdf?" to "Documents: PDF, Word, Excel and more",
-            "how do I clip a web page?" to "Clip a web page",
-            "¿cómo hago tarjetas de estudio?" to "Study cards",
-            "guiame en como usar notekea" to "How to use Notekea: a first tour",
-            "como creo un flowchart" to "Charts and flowcharts",
-            "¿cómo enlazo dos notas?" to "Link notes"
-        )
+    fun `a title of Settings says what is set there`() {
+        val titles = guide.topics.map { it.title }.filter { it.startsWith("Settings") }
 
-        assertEquals(
-            asked.values.toList(),
-            asked.keys.map { question ->
-                guide.about(question).firstOrNull()?.title
-            }
-        )
+        val untold = listOf("language", "text size", "attachments", "templates", "shortcuts", "country", "statuses")
+            .filter { set -> titles.none { set in it } }
+
+        assertEquals(emptyList<String>(), untold)
+    }
+
+    @Test
+    fun `the topic each section of Settings reads is one of the guide's`() {
+        val titles = guide.topics.map { it.title }
+
+        val missing = SettingsTopic.entries
+            .mapNotNull { SettingsHelpFromGuide.titleOf(it) }
+            .filterNot { it in titles }
+
+        assertEquals(emptyList<String>(), missing)
     }
 }

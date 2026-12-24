@@ -5,6 +5,7 @@ import app.notekea.chat.domain.language.ReplyLines
 import app.notekea.core.presentation.platform.stringIn
 import app.notekea.resources.Res
 import app.notekea.resources.chat_country_anywhere
+import app.notekea.resources.chat_memory_full
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_remembered
@@ -17,6 +18,9 @@ import org.jetbrains.compose.resources.getString
 class ResourceReplyLines : ReplyLines {
     override suspend fun remembered(lines: String, language: ReplyLanguage?): String =
         lineIn(Res.string.chat_remembered, listOf(lines), language)
+
+    override suspend fun memoryFull(language: ReplyLanguage?): String =
+        lineIn(Res.string.chat_memory_full, emptyList(), language)
 
     override suspend fun notFound(language: ReplyLanguage?): String =
         lineIn(Res.string.chat_not_found, emptyList(), language)

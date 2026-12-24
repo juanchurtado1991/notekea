@@ -106,6 +106,25 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `the lines that do not fit in what the chat is given are marked, and none are once they do`() =
+        runTest(testDispatcher) {
+            val long = List(40) { "The notes of the team number $it go in the folder of the year they were written in" }
+            store.texts[MemoryNote.PATH] = long.joinToString("\n") { "- $it" }
+            val viewModel = viewModelOf()
+            advanceUntilIdle()
+            val before = viewModel.state.value
+            val marked = before.leftOut.map { it.text }
+
+            marked.forEach { viewModel.onIntent(MemorySettingsIntent.OnForget(it)) }
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf<Any>(true, long.takeLast(marked.size), emptySet<Any>()),
+                listOf(marked.isNotEmpty(), marked, viewModel.state.value.leftOut)
+            )
+        }
+
     // The code review of 2026-12-11: Forget everything moved the note to `.trash/Memory <date>.md` by hand, which
     // failed in a vault without a `.trash` folder; it now goes through the trash, as a deleted note, every time.
     @Test

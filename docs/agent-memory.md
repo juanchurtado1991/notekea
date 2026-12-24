@@ -141,6 +141,8 @@ would take it as settled. Six layers, each with its test:
      on…"). `RememberOrigin` checks that the line's words come from the person's messages or the button chosen,
      and never from a tool's result.
 2. **Checked before it is proposed** (`MemoryCheck`), the model asked only of a line the code finds nothing against:
+   - its words are the person's, but those of the file's own shape for a name (`MemoryLine.isName`); the refusal
+     names the ones that are not;
    - a name must point to a note that exists, and a folder to a folder that exists;
    - no number that looks like an account, a card or an ID;
    - nothing private (a secret, an illness, what someone earns or owes) and no guess, in any language: a small question
@@ -154,7 +156,7 @@ would take it as settled. Six layers, each with its test:
    2026-12-10: a card to confirm left what they asked to remember unkept). Every other change waits for Do it.
 4. **Where it came from, on every line.** The hidden comment says when it was learnt and how (asked back, you
    said, you corrected, you undid).
-5. **Seen whenever it is used.** A turn that a line shaped says so in its steps ("From your memory: 'Laura' is
+5. **Seen whenever it is used.** A turn whose note a line of the memory settled says so in its steps ("From your memory: 'Laura' is
    Laura Castro"). An **"This is wrong"** button there opens a card that corrects or forgets the line, in one
    click. A wrong memory is seen the first time it matters and fixed in one place.
 6. **The memory grants no permissions.** It holds meanings and preferences, never leave to act. "Delete without
@@ -187,7 +189,8 @@ Three ways, each shown on a card:
    offers **☐ Remember: "Laura" is Laura Castro**. The app builds that line from the question and the button, not
    the model. It is the most common case and the clearest signal.
 2. **When the person asks**: "remember that recipes go in Cocina", "recuerda que…", "from now on answer shortly".
-   `remember(line, section)` is in every toolset; the line is checked (above) and kept at once, its card done.
+   `remember(line, section)` is in every toolset, the section one of the memory's own (the grammar admits no other,
+   and one not read is refused, never taken for People); the line is checked (above) and kept at once, its card done.
 3. **After a correction or an undo said in words**: "no, I meant the work budget", "the list note is not tagged".
    The same Remember box, the line built from what was corrected.
 
@@ -198,14 +201,22 @@ measured after step 2.
 
 ## How it is read
 
-- **Not all of it, every time.** The memory can grow; the loop's prompt cannot (8,192 tokens at most,
-  `ModelProfile`). `MemoryLines.relevantTo(task)` picks what the turn gets, with no model call:
-  - *How I like answers* and *About me* are always read;
-  - *Sources* is read when the toolset is *web*;
-  - the other sections' lines are read when a word of the task matches them (the quoted name, the folder, the
-    linked note's title).
-  - At most 1,500 characters reach the prompt, after the instructions, under their own heading: "What the person
+- **Every line, while they fit.** `MemoryLines.given` gives the turn the whole memory, with no model call and nothing
+  matched: which lines bear on the task is the model's to read, as no measure of their words tells it in every
+  language. The loop's prompt has no room for a memory without end (8,192 tokens at most, `ModelProfile`):
+  - At most 3,000 bytes reach the prompt (`MemoryLines.MOST_BYTES`; about 1,000 tokens in any script, an eighth of
+    the prompt, as the reply, the tools and the vault's names take over half of it and what a turn finds needs the
+    rest), after the instructions, under their own heading: "What the person
     approved for you to remember. Their request wins over it."
+  - Past them the last lines are left out, *How I like answers* and *About me* the last of all, and never in
+    silence: the card that keeps a line says the memory no longer fits, asking for a line left out again says it is
+    one, and Settings → Chat memory marks each. A name of the memory
+    still settles its note, as the frame reads every line.
+- **A name settles a note only when the request says it.** Written whole, the code settles it (`FrameMemory`); said with
+  other small words ("my garden budget" for "the garden budget"), a small question to the model says which name it is
+  (`FramePrompts.NAMED`), asked only where the person would be asked which note instead, and never when the
+  request tells its thing from another ("the other budget").
+- **Its step is shown for a line that was used**, not for one only given: one whose name settled the note of the turn.
 - **The verifier reads it too.** `AmbiguousTask` takes the *People and names* lines as settling a name. The loop is
   told which note that name means and asks nothing.
 

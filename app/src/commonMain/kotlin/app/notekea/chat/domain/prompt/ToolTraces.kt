@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.prompt
 
 import app.notekea.chat.domain.actions.ActionKind
+import app.notekea.core.domain.WholeWord
 import app.notekea.core.domain.markdown.MarkdownPatterns
 
 /** Removes the tools' own words from an answer; a source is named by the result it was read in. */
@@ -14,29 +15,30 @@ internal object ToolTraces {
     /** [summary] of a proposal, or none when it is a change's call written out: the card shows the change. */
     fun ofChange(summary: String): String = if (CALL.containsMatchIn(summary)) "" else summary
 
-    // A change's call written out: "create_note(title=…)" and "set_property: Books/Dune, year, 2021".
-    private val CALLS = ActionKind
+    // A change's call written out: "create_note(title=…)" and "set_property: Books/Dune, year, 2021"; of a name that
+    // is a word of its own only with its arguments, "append(note=…)": "link: Dune and Arrakis" is a summary.
+    private val CALL = ActionKind
         .entries
         .map { it.written }
-        .filter {
-            '_' in it
-        }.joinToString("|")
-
-    private val CALL = Regex("^\\s*${MarkdownPatterns.plainOrCode(CALLS)}\\s*[(:]")
+        .partition { '_' in it }
+        .let { (names, words) ->
+            val called = MarkdownPatterns.plainOrCode(names.joinToString("|")) + "\\s*[(:]"
+            val filled = MarkdownPatterns.plainOrCode(words.joinToString("|")) + "\\(\\w+\\s*="
+            Regex("^\\s*(?:$called|$filled)")
+        }
 
     private val READ = Regex(
         MarkdownPatterns.plainOrCode("\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)")
     )
 
-    private val LISTED = Regex(
-        "[ \\t]*\\((?:(?:note|nota): ?)?" +
-            MarkdownPatterns.plainOrCode("(?:find_notes|show_tasks)\\b[^)`\\n]*") +
-            "\\)"
-    )
+    // A listing's heading as FoundRows writes it, its tool and in quotes what it was asked: no person writes that.
+    private val FOUND = listOf(ActionKind.FIND_NOTES, ActionKind.SHOW_TASKS)
+        .joinToString(separator = "|", prefix = "(?:", postfix = ") \"[^\"\\n]*\"") { it.written }
 
-    // A source named by the tool it came from: "… (no date) from `show_tasks`".
+    private val LISTED = Regex("[ \\t]*\\((?:\\p{L}+: ?)?${MarkdownPatterns.plainOrCode(FOUND)}\\)")
+
+    // A source named by the tool it came from, after a short word of any language: "… (no date) from `tasks "open"`".
     private val FROM = Regex(
-        "[ \\t]*\\b(?:from|in|de|en) " +
-            MarkdownPatterns.codeOpeningWith("(?:find_notes|show_tasks)\\b")
+        "[ \\t]*${WholeWord.START}\\p{L}{2,4} ${MarkdownPatterns.codeOpeningWith(FOUND)}"
     )
 }

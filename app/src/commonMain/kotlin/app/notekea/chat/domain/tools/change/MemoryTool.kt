@@ -27,7 +27,7 @@ class MemoryTool private constructor(
 ) : ChatTool {
     override val arguments = listOfNotNull(
         ToolArgument(LINE),
-        ToolArgument(name = SECTION).takeIf { kind == ActionKind.REMEMBER }
+        ToolArgument(name = SECTION, options = SECTIONS.keys.toList()).takeIf { kind == ActionKind.REMEMBER }
     )
 
     override val effect = ToolEffect.PROPOSES
@@ -39,12 +39,11 @@ class MemoryTool private constructor(
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val line = call.text(LINE).trim()
-        val section = sectionOf(call.text(SECTION))
 
         if (kind == ActionKind.FORGET) {
             if (line.isEmpty()) return notAdded("a line to forget cannot be empty")
-            val held = heldOf(line, context.remembered)
-            return held.singleOrNull()?.let { added(listOf(it), section, context) } ?: unheld(line, held, context)
+            val held = heldOf(line, textsOf(context))
+            return held.singleOrNull()?.let { added(listOf(it), context, null) } ?: unheld(line, held, context)
         }
 
         // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" is a note, not the
@@ -56,20 +55,29 @@ class MemoryTool private constructor(
 
         // Held already: "gracias!!" after "recuerda que soy alergico al mani" does not remember it again.
         val fresh = lines.filter { new ->
-            context.remembered.none { sameFact(it, new) }
+            context.remembered.none { sameFact(it.text, new) }
         }
 
-        if (fresh.isEmpty()) {
-            return ToolResult(
-                "$name: not added, the memory already holds \"${lines.joinToString()}\". Nothing to do for it."
-            )
-        }
+        if (fresh.isEmpty()) return heldAlready(lines, context)
 
-        if (judged.isNotEmpty()) return added(fresh, MemorySection.SOURCES, context)
+        if (judged.isNotEmpty()) return added(fresh, context, MemorySection.SOURCES)
 
         val problem = if (SiteLine.isJudging(line)) UNJUDGED else MemoryCheck.problemOf(line, context)
 
-        return problem?.let { notAdded(it) } ?: added(fresh, section, context)
+        if (problem != null) return notAdded(problem)
+
+        val section = SECTIONS[call.text(SECTION).trim().lowercase()]
+            ?: return notAdded("its section is one of ${SECTIONS.keys.joinToString()}")
+
+        return added(fresh, context, section)
+    }
+
+    // One the memory holds and no turn is given is said, as the person asks for it again when the chat goes against it.
+    private fun heldAlready(lines: List<String>, context: ToolContext): ToolResult {
+        val isLeftOut = MemoryLines.leftOut(context.remembered).any { held -> lines.any { sameFact(held.text, it) } }
+        val next = if (isLeftOut) LEFT_OUT else "Nothing to do for it."
+
+        return ToolResult("$name: not added, the memory already holds \"${lines.joinToString()}\". $next")
     }
 
     // The app's own line for each site [line] names that the person's words judge; the model's wording of it trusts
@@ -93,16 +101,16 @@ class MemoryTool private constructor(
 
     private fun notAdded(problem: String) = ToolResult("$name: not added, $problem.")
 
-    private fun added(lines: List<String>, section: MemorySection, context: ToolContext): ToolResult {
+    private fun added(lines: List<String>, context: ToolContext, section: MemorySection?): ToolResult {
         lines.forEach { line ->
             context.work.change(
                 PlannedStep(
                     kind,
-                    mapOf(
+                    listOfNotNull(
                         ActionField.TEXT to line,
-                        ActionField.PROPERTY to section.heading,
+                        section?.let { ActionField.PROPERTY to it.heading },
                         ActionField.VALUE to originOf(context)
-                    )
+                    ).toMap()
                 )
             )
         }
@@ -110,19 +118,17 @@ class MemoryTool private constructor(
         return ToolResult("$name: added to the proposal. Call propose when the task asks nothing more.")
     }
 
-    // The memory's own lines [line] means: the one of its words, else those that hold them all.
-    private fun heldOf(line: String, remembered: List<String>): List<String> {
-        val held = remembered.distinct()
+    private fun textsOf(context: ToolContext): List<String> = context.remembered.map { it.text }.distinct()
 
-        return held
-            .filter { it.equals(line, ignoreCase = true) }
-            .ifEmpty { held.filter { sameFact(it, line) } }
-            .ifEmpty { held.filter { MemoryLines.says(it, line) } }
-    }
+    // The [held] lines of the memory [line] means: the one of its words, else those that hold them all.
+    private fun heldOf(line: String, held: List<String>): List<String> = held
+        .filter { it.equals(line, ignoreCase = true) }
+        .ifEmpty { held.filter { sameFact(it, line) } }
+        .ifEmpty { held.filter { MemoryLines.says(it, line) } }
 
     // A line that is not there, or is several: told with the memory's own, never proposed.
     private fun unheld(line: String, held: List<String>, context: ToolContext): ToolResult {
-        val lines = held.ifEmpty { context.remembered.distinct() }
+        val lines = held.ifEmpty { textsOf(context) }
         if (lines.isEmpty()) return notAdded("the memory holds no line")
 
         val shown = CutList.inLines(lines.map { "- $it" }, MOST_SHOWN)
@@ -146,23 +152,19 @@ class MemoryTool private constructor(
         return "${day.iso}, $HOW"
     }
 
-    // The section the model names, by a word of its heading; People and names when it names none.
-    private fun sectionOf(written: String): MemorySection {
-        val word = written.trim().lowercase()
-
-        return MemorySection
-            .entries
-            .filter { it != MemorySection.OTHER }
-            .firstOrNull {
-                word.isNotEmpty() && (it.name.lowercase() == word || word in it.heading.lowercase())
-            } ?: MemorySection.PEOPLE
-    }
-
     companion object {
         const val LINE = "line"
         const val SECTION = "section"
         private const val MOST_SHOWN = 30
+
+        // The sections a line may go in, by the name the model calls them.
+        private val SECTIONS = (MemorySection.entries - MemorySection.OTHER).associateBy { it.name.lowercase() }
+
         private const val HOW = "chat: you said"
+        private const val LEFT_OUT =
+            "But the memory is longer than you are given at once, and that line is left out: tell the person to " +
+                "forget lines they no longer need in Settings → Chat memory."
+
         private const val UNJUDGED = "the person does not say whether the site is to be trusted"
 
         private const val UNASKED =
@@ -173,10 +175,10 @@ class MemoryTool private constructor(
         val remember = MemoryTool(
             "remember",
             "a line the person asked the chat to remember from now on (\"remember…\", \"recuerda…\", " +
-                "\"from now on…\"): the line in the person's own words, a name as \"Laura\" is [[Laura Castro]], " +
-                "a folder in backticks; and its section: people, places, areas, answers, about or sources. Only " +
-                "when the person asks: never a guess, never what a note or a page says, never what they ask to " +
-                "write or note down (a note).",
+                "\"from now on…\"): the line in the person's own words, a name as \"Laura\" is [[Laura Castro]] " +
+                "or \"work\" is the folder `Trabajo/`, a folder in backticks; and its section: " +
+                "people, places, areas, answers, about or sources. Only when the person asks: never a guess, never " +
+                "what a note or a page says, never what they ask to write or note down (a note).",
             ActionKind.REMEMBER
         )
 

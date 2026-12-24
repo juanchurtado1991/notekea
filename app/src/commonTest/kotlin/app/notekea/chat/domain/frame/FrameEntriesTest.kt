@@ -53,6 +53,16 @@ class FrameEntriesTest {
     }
 
     @Test
+    fun `the one entry that writes a word only alike is not settled on, whatever the rest of it says`() {
+        val visits = candidate("Clinic/Log.md", listOf("- Visita de Luisa", "- Visita de Ana", "- Visita de Leo"))
+
+        assertEquals(
+            listOf(visits.entries, visits.entries.take(1)),
+            listOf(fits("la visita de Luis", visits), fits("la visita de Luisa", visits))
+        )
+    }
+
+    @Test
     fun `codes, dates, initials and words joined by a hyphen are told whole`() {
         val log = candidate(
             "Shop/Repairs.md",
@@ -127,6 +137,20 @@ class FrameEntriesTest {
         assertEquals(
             sessions.entries.subList(16, 28),
             FrameEntries.meantOf("the session", sessions, AskedDays("2026-11-28"))
+        )
+    }
+
+    // Doubted, the entry nearest the words was left out of its own question behind twelve that write one word.
+    @Test
+    fun `of more entries than can be offered, those that write the most of the words are`() {
+        val visits = candidate("Clinic/Log.md", (1..20).map { "- Visita ${it + 100}" } + "- Visita de Luisa")
+
+        assertEquals(
+            listOf(visits.entries.take(11) + visits.entries.last(), visits.entries.take(11) + visits.entries.last()),
+            listOf(
+                fits("la visita de Luis", visits),
+                FrameEntries.meantOf("la visita de Luis", visits, AskedDays(null))
+            )
         )
     }
 

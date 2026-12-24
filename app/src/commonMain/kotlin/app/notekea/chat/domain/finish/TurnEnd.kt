@@ -16,7 +16,6 @@ import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
-import app.notekea.chat.domain.sources.Countries
 import app.notekea.chat.domain.tools.ChatTool
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.change.ProposeTool
@@ -57,22 +56,18 @@ internal class TurnEnd(
 
     /**
      * What the code asks in place of [call], a search for where to buy with no country known: its shops would be of
-     * any country. Null for any other call, or once it was asked, whatever the answer.
+     * any country. It is asked again when what the person typed says none. Null for any other call, or once they took
+     * its button to search anywhere.
      */
     suspend fun countryAskedOf(call: ToolCall, state: TurnState): AgentStep.Asked? {
         val question = countryQuestion ?: return null
-        val query = call.text(WebSearchTool.QUERY)
 
         val isUnplaced =
             call.name == WebSearchTool.NAME &&
-                state.turn.country == null &&
-                Countries.codeIn(query) == null
+                state.turn.country() == null &&
+                !question.isAnywhere(state.task)
 
-        val isLeft =
-            isUnplaced &&
-                question.answeredIn(state.task) == null &&
-                WebSearchTool.isBuying(query, state.turn)
-
+        val isLeft = isUnplaced && WebSearchTool.isBuying(call.text(WebSearchTool.QUERY), state.turn)
         if (!isLeft) return null
         return question.of(state.context.language?.let { ReplyLanguage.named(it) })
     }

@@ -48,7 +48,8 @@ internal class ChatReplies(
                 reply.request,
                 history,
                 shortcuts,
-                language
+                language,
+                read = reply.topics
             )
         }
 

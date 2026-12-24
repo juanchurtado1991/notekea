@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.frame
 
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.RelativePath
 
 /** A note a task may mean, with nothing known of it but what a test gives. */
@@ -24,8 +25,9 @@ internal suspend fun TaskFramer.framed(
     candidates: List<FrameCandidates.Candidate>,
     replies: Map<String, String>,
     isChange: Boolean = true,
-    days: AskedDays = AskedDays(null)
+    days: AskedDays = AskedDays(null),
+    memory: List<MemoryLine> = emptyList()
 ): TaskFrame? {
     engine.reply = { messages -> replies[messages.first().text].orEmpty() }
-    return frameOf(task, candidates, emptyList(), isChange, days)
+    return frameOf(task, candidates, memory, isChange, days)
 }

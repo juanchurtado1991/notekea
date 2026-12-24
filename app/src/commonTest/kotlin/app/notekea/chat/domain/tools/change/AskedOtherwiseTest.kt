@@ -112,7 +112,8 @@ class AskedOtherwiseTest {
                     emptyList(),
                     TurnTask("and tag it travel"),
                     null,
-                    reading = Asked("", setOf(AskedChange.TAG), earlier = earlier)
+                    reading = Asked("", setOf(AskedChange.TAG), earlier = earlier),
+                    words = SaidWords()
                 )
             ) != null
         }
@@ -120,6 +121,32 @@ class AskedOtherwiseTest {
         assertEquals(
             listOf(false, true),
             told
+        )
+    }
+
+    // "Tag Trip travel, and I have to pack the bags" read as a tag alone: the task was refused each time, unasked.
+    @Test
+    fun `a task the reading left out is added when the words ask for it, and refused when they do not`() = runTest {
+        val task = requireNotNull(ChangeQuestions.of(ActionKind.ADD_TASK))
+
+        val added = listOf("I have to pack the bags", "").map { words ->
+            val context = ToolContext(
+                VAULT,
+                listOf(entry("Trip.md")),
+                TurnTask("tag Trip travel, and I have to pack the bags"),
+                null,
+                reading = Asked("", setOf(AskedChange.TAG)),
+                words = SaidWords(task to listOf(words))
+            )
+
+            List(2) {
+                AskedOtherwise.heldOf(PlannedStep(ActionKind.ADD_TASK, emptyMap()), context) == null
+            }
+        }
+
+        assertEquals(
+            listOf(listOf(true, true), listOf(false, false)),
+            added
         )
     }
 

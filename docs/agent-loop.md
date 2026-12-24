@@ -83,7 +83,7 @@ Reading, never more than is needed:
 | `fetch(url)` | a web page's article, only an address the person wrote |
 | `sources(question)` | pages of the vault's web sources not clipped yet that may hold it |
 
-Done by the app, not asked of the model: `calculate(expression)`, `count(what, where)`, `date(phrase)`.
+Done by the app, not asked of the model: `calculate(expression)`, `count(what, of, where)`, `date(phrase)`.
 
 Working: `plan(steps)`, `note(fact, passage)`.
 
@@ -100,6 +100,9 @@ guess, when the request can be read two ways or something it needs is missing.
 tools), *web* (fetch, sources, clip), *app* (how to use Notekea, settings). `ask_user`, `plan` and `answer` are in
 all. This routing replaces the planner's regexes; a request recorded as failing without one keeps it as a rule of
 the router.
+
+A set leaves out what the task cannot use: `clip` is offered only when the person writes a page's address, and an
+answer they ask to keep is offered `create_note` in place of `write_note`, which would write it again.
 
 ### Skills and the vault's instructions
 
@@ -586,8 +589,10 @@ the even-numbered ones stay unseen and say whether the tuning holds. What the od
 
 Two of the wider tasks it got wrong after that tuning showed a fault of the loop itself: a change refused the same
 way (a template written "none") was asked again until the steps ran out, as a refusal never counted as a call made
-again. A field written none, null or n/a is now left out, and a change refused twice the same way counts as made
-again and is not offered for the next call.
+again. A change refused twice the same way now counts as made again and is not offered for the next call. A field written
+none, null or n/a was left out by a list of those words; since 2026-12-23 the tools say when to leave an optional field
+out, and a property's value in words that neither the person, the notes nor what was read write is asked for
+(`UnwrittenValue`).
 
 **Measured after the tuning (Medium, 2026-11-14):**
 
@@ -612,13 +617,13 @@ code (the old paths: `ChatAnswering` → `ChatActions.act` → `ActOnRequestUseC
 question agent `AgentAnswerUseCase` retried on NOT_FOUND, `ChatReplies` for questions, talk, help and the overview,
 and the modes through `AgentUse`):
 
-- **App actions shown at once** (open_note, open_today, search, show_panel, split_pane, close_other_tabs,
+- **App actions shown at once** (open_note, open_today, show_search, show_panel, split_pane, close_other_tabs,
   toggle_source, set_theme): `ActionTurnStep.Shown` → `ChatEffect.Show`. The loop needs an *app* toolset whose
   tools end the turn with the step shown.
 - **Replies that are not looked up**: talk (`ConverseUseCase`), help with its shortcuts and offered requests
   (`AnswerHelpUseCase`, `HelpShortcuts`), the vault's overview (`DescribeVaultUseCase`). The router gets kinds for
   them (or tools of the ask set), reusing the use cases.
-- **Found tables** (find_notes, show_tasks, list_untagged, list_broken_links): the loop reads them as text only;
+- **Found tables** (find, tasks, list_untagged, list_broken_links): the loop reads them as text only;
   the person should get the clickable table as today.
 - **Answers with sources**: today's answers carry `[n]` citations and stream as they are written; the loop's
   answer comes whole and without sources. `AgentStep.Finished` gains the sources it was written from, and the
@@ -968,7 +973,7 @@ was dropped stays dropped, and the kept-aside parts sit before the newer results
   only what the turn found while it runs, and is forgotten when the turn ends. Bound on the desktop
   (`jvmChatModule`); without it the loop drops what does not fit, as before.
 - **Ranked by:** BM25 against the task's words, any of them, a word of more than six letters by its start
-  ("memorizar" also matches "memorizing"), without the words that only say what to do ("make", "note", "busca").
+  ("memorizar" also matches "memorizing"). The best come first, and only the room and the most parts leave one out.
 - **Not changed:** what the model is told it found, word for word; the old agent's budget.
 
 ### Shown less on purpose

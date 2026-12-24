@@ -25,5 +25,5 @@ internal object LineAmount {
     }
 
     private val TIME = Regex("\\b\\d{1,2}:\\d{2}\\b")
-    private val PRICED = Regex("[$€£]\\s?(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s?[$€£]")
+    private val PRICED = Regex("\\p{Sc}\\s?(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s?\\p{Sc}")
 }

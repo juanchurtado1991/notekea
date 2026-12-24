@@ -8,12 +8,14 @@ import app.notekea.chat.domain.frame.TaskFrame
 import app.notekea.chat.domain.model.WordsQuestion
 import app.notekea.chat.domain.model.WordsReader
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.sources.SearchPlace
 import app.notekea.chat.domain.sources.SourceTrust
 import app.notekea.chat.domain.tools.work.TurnWork
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.chat.domain.understand.Asked
 import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.nameKeyOf
@@ -29,7 +31,8 @@ class ToolContext(
     val task: TurnTask,
     val openNote: RelativePath?,
     val today: CalendarDate? = null,
-    val country: String? = null,
+    // The country the web is searched in, read when a search needs it.
+    private val country: suspend () -> SearchPlace? = { null },
     val trust: SourceTrust = SourceTrust(emptyList(), emptyList()),
     val frame: TaskFrame? = null,
     val scope: Set<RelativePath>? = null,
@@ -45,7 +48,7 @@ class ToolContext(
     // The folder Settings → Chat memory says new notes go in, if the person set one.
     val newNotes: String? = null,
     // The lines the chat's memory holds: a fact it has is not remembered again.
-    val remembered: List<String> = emptyList(),
+    val remembered: List<MemoryLine> = emptyList(),
     // The work the router sent the turn to: organizing changes notes that are there.
     val routed: WorkKind? = null,
     // The chat's last answer as the model was given it: text added from it cites its pages ([TurnWeb]).
@@ -82,6 +85,9 @@ class ToolContext(
     val passages = mutableListOf<AnswerSource>()
 
     private val names = VaultNames(notes, openNote)
+
+    /** Where the web is searched, as the request or the memory names it; null when neither names a country. */
+    suspend fun country(): SearchPlace? = country.invoke()
 
     /**
      * The words of [text], the request when none is given, that answer [question]'s first field: "" when none of them

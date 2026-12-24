@@ -6,8 +6,10 @@ import app.notekea.chat.domain.model.SaidWords
 import app.notekea.chat.domain.model.WordsQuestions
 import app.notekea.chat.domain.tools.ToolCall
 import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolRegistry
 import app.notekea.chat.domain.turn.TurnTask
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -31,14 +33,14 @@ class MemoryToolTest {
         TurnTask(task, kept = kept),
         null,
         CalendarDate(2026, 11, 16),
-        remembered = remembered,
+        remembered = remembered.map { MemoryLine(MemorySection.PLACES, it, null) },
         words = SaidWords(
             WordsQuestions.REMEMBER to listOf(if (isAsked) task else ""),
             WordsQuestions.SITES_JUDGED to listOf(trusted, untrusted)
         )
     )
 
-    private fun call(tool: MemoryTool, line: String, section: String = "") = ToolCall(
+    private fun call(tool: MemoryTool, line: String, section: String = "about") = ToolCall(
         tool.name,
         mapOf(MemoryTool.LINE to line, MemoryTool.SECTION to section)
     )
@@ -61,6 +63,38 @@ class MemoryToolTest {
                 )
             ),
             context.work.changes.map { it.fields }
+        )
+    }
+
+    // A section not read put the line under People and names, where a turn no word of it matches never sees it.
+    @Test
+    fun `a line of a section that is not read is refused with the sections, never put with the people`() = runTest {
+        val said = listOf("", "how", "ANSWERS").map { section ->
+            val context = contextOf("remember that I like short answers")
+            val result = MemoryTool.remember.run(call(MemoryTool.remember, "I like short answers", section), context)
+
+            result.forModel.substringBefore(". Call") to
+                context.work.changes.map { it[ActionField.PROPERTY] }
+        }
+
+        val refused = "remember: not added, its section is one of people, places, areas, answers, about, sources."
+
+        assertEquals(
+            listOf(
+                refused to emptyList<String?>(),
+                refused to emptyList<String?>(),
+                "remember: added to the proposal" to listOf<String?>(MemorySection.ANSWERS.heading)
+            ),
+            said
+        )
+    }
+
+    @Test
+    fun `the grammar admits a line's section only among those the memory has`() {
+        assertEquals(
+            true,
+            "\"section\":{\"enum\":[\"people\",\"places\",\"areas\",\"answers\",\"about\",\"sources\"]}" in
+                ToolRegistry(listOf(MemoryTool.remember)).schema()
         )
     }
 
@@ -221,6 +255,20 @@ class MemoryToolTest {
             listOf(0, 0, 1),
             added
         )
+    }
+
+    // The memory was cut in silence, and asking again was answered that it is held already.
+    @Test
+    fun `a line held that no turn is given is said to be left out when asked for again`() = runTest {
+        val long = List(40) { "The notes of the team number $it go in the folder of the year they were written in" }
+
+        val said = listOf(long.first(), long.last()).map { line ->
+            MemoryTool.remember
+                .run(call(MemoryTool.remember, line), contextOf("remember that $line", long))
+                .forModel
+        }
+
+        assertEquals(listOf(false, true), said.map { "left out" in it })
     }
 
     // Held-out web 3 (2026-12-15): "si guárdalo" under a train's price tried the memory four times, and nothing was

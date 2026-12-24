@@ -245,15 +245,16 @@ the model's memory, which does not know Notekea.
 - **Every feature or change that adds or changes something people do updates the guide in the same pull request:**
   a new topic, or the steps, buttons, menus and shortcuts of an existing one. A feature is not done while the guide
   describes the app as it was. Removing something removes it from the guide.
-- **A topic** is a `# ` heading, a `words:` line with what people say for it in English and Spanish, an optional
-  `try:` line with a request the chat can do for them (a "…" where they finish it), then plain steps.
+- **A topic** is a `# ` heading that alone says what it is about, as the model picks the topic by the titles, in any
+  language; an optional `try:` line with a request the chat can do for them (a "…" where they finish it); then plain
+  steps.
 - **Shortcuts are never written by hand:** write `{name}`, the `PlatformConventions` property without `Shortcut`
   (`{newNote}`); the chat writes it as the person's system does (⌘N, Ctrl+N). A new shortcut goes in
   `HelpShortcuts` too.
 - **Only what the app does:** name the real buttons, menus and panels as the app labels them; never promise what is
   not built.
-- `HelpGuideFileTest` checks that every `{name}` is known and that common questions find their topic; add the new
-  topic's question there.
+- `HelpGuideFileTest` checks that every `{name}` is known and that the titles differ. That a question finds its topic
+  is the model's to say: add the new topic's question to `ChatReadingsChatModelTest`, run by hand.
 
 ### Settings
 

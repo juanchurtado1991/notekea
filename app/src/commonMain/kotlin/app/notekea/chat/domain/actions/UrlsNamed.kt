@@ -2,7 +2,7 @@ package app.notekea.chat.domain.actions
 
 /**
  * A web page is clipped only from an address the request writes: a clip step's URL the request does not hold is
- * replaced by the one it does, or left out so the card asks for it.
+ * replaced by the one it does, or left out when it holds several.
  */
 internal object UrlsNamed {
     private val URL = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)
@@ -30,6 +30,11 @@ internal object UrlsNamed {
         return if (isEnd) withoutEnd(url.dropLast(1)) else url
     }
 
+    /** The one of [written] that writes [url], a last "/" and its case aside, else the only one; null among several. */
+    fun writtenAs(written: List<String>, url: String?): String? = written.firstOrNull {
+        it.trimEnd('/').equals(url?.trimEnd('/'), true)
+    } ?: written.singleOrNull()
+
     fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val written = writtenIn(request)
 
@@ -46,9 +51,7 @@ internal object UrlsNamed {
         return kept.map { step ->
             if (step.kind != ActionKind.CLIP_URL) return@map step
 
-            val url = step[ActionField.URL]?.takeIf {
-                it in written
-            } ?: written.firstOrNull()
+            val url = writtenAs(written, step[ActionField.URL])
 
             step.copy(
                 fields = url?.let {
