@@ -11,6 +11,8 @@ import app.notekea.core.llm.domain.ModelQuestion
  * as "Lo siento, no encuentro…" reads like an answer.
  */
 internal class HeldReader(private val llmEngine: LlmEngine) {
+    private val answerNames = AnswerNames(llmEngine)
+
     /** How much of [task] is in [found], or backs its [conclusion]; null when the model fails or does not say. */
     suspend fun of(task: String, found: List<String>, conclusion: String = ""): Held? {
         val reply = replyOf(
@@ -24,7 +26,7 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
         val isDenied =
             held == Held.NOTHING &&
                 conclusion.isNotBlank() &&
-                AnswerFacts.isBacked(conclusion, found + task)
+                answerNames.isBacked(conclusion, found + task)
 
         // "No one has a dog, two have cats" is an answer, over many notes that write of no dog: said to be nothing, it
         // would be thrown away and the web offered in its place. One that names what nothing found writes is made up,
