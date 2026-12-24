@@ -20,8 +20,9 @@ internal object YamlValues {
     private const val QUOTES = "'\""
     private const val SPECIAL_STARTS = "-?:,[]{}#&*!|>'\"%@`"
     private val SPECIAL_PARTS = listOf(": ", " #")
-    private val BOOLEANS = setOf(TRUE, FALSE)
-    private val TYPED_WORDS = BOOLEANS + setOf("yes", "no", "on", "off", "null", "~")
+    private val TRUE_OR_FALSE = setOf(TRUE, FALSE)
+    private val YES_OR_NO = TRUE_OR_FALSE + setOf("yes", "no", "on", "off")
+    private val TYPED_WORDS = YES_OR_NO + setOf("null", "~")
     val BLOCK_SCALARS = setOf("|", ">", "|-", ">-", "|+", ">+")
     val LIST_KEYS = setOf("tags", "aliases", "cssclasses", "tag", "alias")
     val NUMBER = Regex("-?\\d+(\\.\\d+)?")
@@ -35,7 +36,10 @@ internal object YamlValues {
      * Whether [text] is true or false, or a day with its time or none: a value that is no word. "No" is one, which may
      * say that there is none.
      */
-    fun isBooleanOrMoment(text: String): Boolean = text.lowercase() in BOOLEANS || DATE_LIKE.matches(text)
+    fun isBooleanOrMoment(text: String): Boolean = text.lowercase() in TRUE_OR_FALSE || DATE_LIKE.matches(text)
+
+    /** Whether YAML reads [text] as a yes or a no: its own words, the same whatever language the note is in. */
+    fun isYesOrNo(text: String): Boolean = text.lowercase() in YES_OR_NO
 
     fun isComment(line: String): Boolean = line.trimStart().startsWith(COMMENT_MARK)
 
