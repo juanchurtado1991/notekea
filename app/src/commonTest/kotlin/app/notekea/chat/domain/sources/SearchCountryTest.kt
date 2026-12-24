@@ -64,10 +64,10 @@ class SearchCountryTest {
         val home = "I live in Lisbon"
 
         val places = listOf(
-            SearchCountry(reader, answered("Peru"), "Zement in Wien kaufen", home),
-            SearchCountry(reader, null, "Zement in Wien kaufen", home),
-            SearchCountry(reader, null, "Zement kaufen", home),
-            SearchCountry(reader, answered("by the sea"), "Zement kaufen", "")
+            SearchCountry(reader, "Zement in Wien kaufen", home, answered("Peru")),
+            SearchCountry(reader, "Zement in Wien kaufen", home, null),
+            SearchCountry(reader, "Zement kaufen", home, null),
+            SearchCountry(reader, "Zement kaufen", "", answered("by the sea"))
         ).map { it.place()?.code }
 
         assertEquals(listOf("PE", "AT", "PT", null), places)
@@ -79,17 +79,17 @@ class SearchCountryTest {
         runTest {
             suspend fun placeOf(answer: String, replied: String): SearchPlace? {
                 engine.reply = { messages -> if (answer in messages.last().text) replied else reply("", "") }
-                return SearchCountry(reader, answered(answer), "buy cement", "").place()
+                return SearchCountry(reader, "buy cement", "", answered(answer)).place()
             }
 
             assertEquals(
                 listOf(
-                    SearchPlace("PE", "Peru"),
-                    SearchPlace(null, ""),
-                    SearchPlace(null, ""),
+                    SearchPlace("Peru", "PE"),
+                    SearchPlace("", null),
+                    SearchPlace("", null),
                     null,
-                    SearchPlace(null, "Kurdistan"),
-                    SearchPlace(null, "Perú")
+                    SearchPlace("Kurdistan", null),
+                    SearchPlace("Perú", null)
                 ),
                 listOf(
                     placeOf("Peru", reply("Peru", "PE")),
@@ -105,13 +105,13 @@ class SearchCountryTest {
     @Test
     fun `a request that says online does not say any country will do`() = runTest {
         engine.reply = { reply("online", "any") }
-        assertEquals(null, SearchCountry(reader, null, "buy a lamp online", "").place())
+        assertEquals(null, SearchCountry(reader, "buy a lamp online", "", null).place())
     }
 
     @Test
     fun `it is read once a turn`() = runTest {
         engine.reply = { reply("", "") }
-        val country = SearchCountry(reader, null, "buy cement", "")
+        val country = SearchCountry(reader, "buy cement", "", null)
         repeat(3) { country.place() }
         assertEquals(1, engine.generated.size)
     }
