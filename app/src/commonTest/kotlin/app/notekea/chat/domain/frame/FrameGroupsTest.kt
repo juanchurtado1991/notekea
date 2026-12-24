@@ -169,6 +169,25 @@ class FrameGroupsTest {
         )
     }
 
+    // "Plan" is no "planta", and no list of endings tells it so in every language: alike opens, and settles nothing.
+    @Test
+    fun `names that write the task's word only alike make a set of several, and one alone makes none`() {
+        val lunch = candidate("Küche/Rezepte Mittag.md")
+        val dinner = candidate("Küche/Rezepte Abend.md")
+        val plants = candidate("Garden/Planta.md")
+        val luisa = candidate("People/Luisa Gil.md")
+        val luis = candidate("People/Luis Mora.md")
+
+        assertEquals(
+            listOf(listOf(listOf(lunch, dinner)), emptyList(), emptyList()),
+            listOf(
+                FrameGroups.of("das Rezept", listOf(lunch, dinner)),
+                FrameGroups.of("my plan", listOf(plants)),
+                FrameGroups.of("Luis's note", listOf(luis, luisa))
+            )
+        )
+    }
+
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {

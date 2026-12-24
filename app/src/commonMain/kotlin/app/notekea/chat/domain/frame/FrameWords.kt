@@ -7,8 +7,8 @@ import app.notekea.core.notes.domain.nameKeyOf
 
 /**
  * The words the frame's candidates are matched by (`FrameCandidates`): letters and digits, accents folded, of four
- * letters or more, or of three when written with a capital (a name: Ana, Leo). Two words are the same word when one
- * starts the other, two letters longer at most, and the shorter has four letters or more: "cita" and "citas".
+ * letters or more, or of three when written with a capital (a name: Ana, Leo). A word finds another alike ("cita" and
+ * "citas", but "Luis" and "Luisa" too), so it opens a choice; only the word itself settles one.
  */
 internal object FrameWords {
     fun of(text: String): Set<String> = WORD
@@ -91,44 +91,23 @@ internal object FrameWords {
         .map { it.value }
         .toSet()
 
-    /**
-     * Whether [one] and [other] are the same word: [isAlike], by an ending of number, tense or doer only. "plan" is
-     * no "planta".
-     */
-    fun isSame(one: String, other: String): Boolean {
-        if (!isAlike(one, other)) return false
-        val (shorter, longer) = if (one.length <= other.length) one to other else other to one
-        return longer == shorter || longer.removePrefix(prefix = shorter) in ENDINGS
-    }
-
-    /** Whether one of [words] is the same word as [word]. */
-    fun holds(words: Collection<String>, word: String): Boolean = words.any { isSame(it, word) }
+    /** Whether one of [words] is [word] or alike. */
+    fun holds(words: Collection<String>, word: String): Boolean = words.any { isAlike(it, word) }
 
     /**
-     * Whether one of [one] and [other] starts the other, two letters longer at most: the tools' looser match, as the
-     * notes on a topic and the lines a tally counts are found by it.
+     * Whether one of [one] and [other] starts the other, of four letters or more, and is two letters longer at most:
+     * an inflection in most languages, and at times another word. A number or a code is alike only itself: "1044" is
+     * no "104412", nor "R-05" the "R-055".
      */
     fun isAlike(one: String, other: String): Boolean {
         if (one == other) return true
 
-        // A number names only itself: "1044" is no "104412", as [numbersOf] says.
-        val isNumbers = one.all { it.isDigit() } && other.all { it.isDigit() }
-        if (isNumbers) return false
-
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
+        if (longer.any { it.isDigit() }) return false
 
-        // An inflection, not another word: "call" is no "callouts".
-        val isInflection = longer.length - shorter.length <= INFLECTION
-
-        // A word of three letters is the same only as its plural: "the Fraser job" is in Jobs, and "car" no "card".
-        val isPlural = longer == "${shorter}s" || longer == "${shorter}es"
-
-        val isLong =
-            shorter.length >= LONG &&
-                isInflection &&
-                longer.startsWith(shorter)
-
-        return isLong || (shorter.length >= NAME && isPlural)
+        return shorter.length >= LONG &&
+            longer.length - shorter.length <= INFLECTION &&
+            longer.startsWith(shorter)
     }
 
     private val WORD = Regex("[\\p{L}\\p{N}]+")
@@ -139,7 +118,4 @@ internal object FrameWords {
     private const val NAME = 3
     private const val INITIALS = 2
     private const val INFLECTION = 2
-
-    // Endings, no words: they only let "recipes" name Recipe, and a language without them matches the word whole.
-    private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er")
 }

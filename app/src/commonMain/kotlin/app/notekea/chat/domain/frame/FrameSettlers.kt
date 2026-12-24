@@ -46,7 +46,7 @@ internal object FrameSettlers {
      */
     fun isOfEarlier(task: String, reply: FrameCountReply): Boolean {
         val earlier = FrameWords.of(TaskPart.earlierIn(task))
-        return reply.which.isBlank() && FrameWords.of(reply.words).all { FrameWords.holds(earlier, it) }
+        return reply.which.isBlank() && FrameWords.of(reply.words).all { it in earlier }
     }
 
     // The one of [rivals] the person chose last, asked which.

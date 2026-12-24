@@ -48,6 +48,16 @@ class FrameEntriesTest {
     }
 
     @Test
+    fun `the one entry that writes a word only alike is not settled on, whatever the rest of it says`() {
+        val visits = candidate("Clinic/Log.md", listOf("- Visita de Luisa", "- Visita de Ana", "- Visita de Leo"))
+
+        assertEquals(
+            listOf(visits.entries, visits.entries.take(1)),
+            listOf(fits("la visita de Luis", visits), fits("la visita de Luisa", visits))
+        )
+    }
+
+    @Test
     fun `codes, dates, initials and words joined by a hyphen are told whole`() {
         val log = candidate(
             "Shop/Repairs.md",

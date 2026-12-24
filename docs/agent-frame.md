@@ -9,7 +9,9 @@ with one click.**
 At most 14 notes, found by the code: those the memory links for the task's words, the open note and those the chat's
 last answer wrote, changed or cited, those whose name or folder shares a word with the task, those the search finds,
 and every note sharing a name with one of these. Each comes with its entries: list items, tasks and table rows, with
-the heading they are under. Words are matched by their stem; no word list says what a task means.
+the heading they are under. No word list says what a task means, nor which endings a language has: a word finds another
+it starts, or that starts it, two letters longer at most ("cita", "citas"). As that finds "Luisa" for "Luis" too, a word
+only alike opens a choice and never settles one.
 
 ## 2. How many things (`FrameQuestions.countOf`)
 
