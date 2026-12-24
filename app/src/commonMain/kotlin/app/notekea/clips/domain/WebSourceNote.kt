@@ -55,12 +55,12 @@ object WebSourceNote {
         val isAsRead = isSame(text, article) || mark.lastRead == hashOf(article)
         val isEdited = mark.kept != null && mark.kept != hashOf(kept)
 
+        // An old mark left as it is would have the page's next change taken for another reading of it. And what the
+        // person wrote sets the two readings apart as well, so then nothing tells whether the page changed.
         return when {
             originalIn(text) == null -> ArticleChange.NONE
-            // An old mark left as it is would have the page's next change taken for another reading of it.
             isAsRead -> if (mark.isCurrent) ArticleChange.NONE else ArticleChange.REREAD
             looksGone(text, article) -> ArticleChange.GONE
-            // What the person wrote sets the two apart as well, so nothing tells whether the page changed.
             !mark.isCurrent && (isEdited || !isRewritten(kept, plain(article))) -> ArticleChange.REREAD
             mark.kept == null -> if (plain(article) in kept) ArticleChange.NONE else ArticleChange.UNKNOWN
             isEdited -> ArticleChange.EDITED
@@ -124,8 +124,7 @@ object WebSourceNote {
     }
 
     /** The clipped note [text] saying under its source which article it keeps, so a later edit is told apart. */
-    fun marked(text: String): String =
-        withMark(text, ArticleMark(ArticleMark.EXTRACTION, hashOf(originalOf(text))))
+    fun marked(text: String): String = withMark(text, ArticleMark(ArticleMark.EXTRACTION, hashOf(originalOf(text))))
 
     /**
      * The clipped note [text] saying that [article] is what its page gives now, its own article as it is: the next
