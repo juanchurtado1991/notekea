@@ -69,6 +69,7 @@ class SettingsHelpViewModel(
                 .answer(question = question, topic = topic, history = history)
                 .collect { step -> show(step) }
 
+            state.value.exchanges.lastOrNull()?.let { findSetting(it.reply) }?.let { shown(it) }
             reduce { it.copy(isAnswering = false) }
         }
     }
