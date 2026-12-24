@@ -28,7 +28,7 @@ internal object FrameSettlers {
         val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
         if (chosen != null) return listOf(chosen) to FrameReason.NAMES
 
-        val talked = rivals.filter { it.isTalkedAbout && reply.which.isBlank() }
+        val talked = rivals.filter { it.isTalkedAbout }
 
         return if (talked.size == 1) talked to FrameReason.TALKED else rivals to FrameReason.NONE
     }

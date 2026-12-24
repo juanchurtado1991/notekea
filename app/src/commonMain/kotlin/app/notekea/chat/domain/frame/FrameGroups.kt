@@ -83,26 +83,12 @@ internal object FrameGroups {
      * where no folder tells the kinds apart: there a note whose name writes another's whole and more is about it.
      */
     fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> {
-        val about = group.filter { one -> one.path.folder.isRoot && group.any { isAbout(one, it) } }.toSet()
-
         return group.filter { one ->
             group.any { other ->
-                val isBeside =
-                    one.path.folder == other.path.folder &&
-                        one !in about &&
-                        other !in about
-
+                val isBeside = one.path.folder == other.path.folder
                 other != one && (isBeside || FrameWords.isNamesake(one.path, other.path))
             }
         }
-    }
-
-    // Whether the name of [one] writes the whole name of [other] and more: "2026-10-28 Marco Brandt" is about
-    // "Marco Brandt".
-    private fun isAbout(one: FrameCandidates.Candidate, other: FrameCandidates.Candidate): Boolean {
-        val named = wholeNameOf(other)
-        val own = wholeNameOf(one)
-        return named.isNotEmpty() && own.size > named.size && own.containsAll(named)
     }
 
     // The words and numbers of a note's name.

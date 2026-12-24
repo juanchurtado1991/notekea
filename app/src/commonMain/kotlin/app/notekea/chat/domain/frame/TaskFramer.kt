@@ -27,13 +27,8 @@ class TaskFramer(
 
         val reply = asking.countOf(task, memory) ?: return null
         val asked = reply.copy(isItem = reply.isItem && isChange)
-        val chosen = chosenOf(task, candidates)
 
         val (targets, reason) = when {
-            chosen != null -> {
-                listOf(targetOf(task, asked, chosen, days)) to FrameReason.NAMES
-            }
-
             reply.count == FrameCount.ONE -> {
                 // Only a change: a question about one note's content, another note open, is no "that note".
                 val talked = candidates.filter {
@@ -58,7 +53,7 @@ class TaskFramer(
 
         return TaskFrame(
             targets,
-            if (chosen != null) FrameCount.ONE else reply.count,
+            reply.count,
             candidates.map { it.path },
             reply.words,
             reply.which,
@@ -67,20 +62,6 @@ class TaskFramer(
                 it.path to FrameCandidates.optionOf(it)
             }
         )
-    }
-
-    // The note of the option the person clicked when asked which, whatever else the task's words name now: a note, or
-    // an entry one note alone holds. The newest choice wins.
-    private fun chosenOf(
-        task: String,
-        candidates: List<FrameCandidates.Candidate>
-    ): FrameCandidates.Candidate? {
-        val answers = TaskPart.newestAnswersIn(task).asReversed()
-
-        return answers.firstNotNullOfOrNull { answer ->
-            candidates.firstOrNull { FrameCandidates.optionOf(it) == answer }
-                ?: candidates.filter { answer in it.entries }.singleOrNull()
-        }
     }
 
     // The one note the task means, or the notes it could mean when several fit; then, for an item inside the note,
@@ -186,9 +167,7 @@ class TaskFramer(
         if (!reply.isItem) return FrameTarget(note.path)
 
         val entries = FrameEntries.meantOf("${reply.words} ${reply.which}", note, days)
-        val isOfEarlier = FrameSettlers.isOfEarlier(task, reply)
-        val before = TaskPart.answersIn(task).lastOrNull { isOfEarlier && it in entries }
-        return FrameTarget(note.path, before?.let { listOf(it) } ?: entries)
+        return FrameTarget(note.path, entries)
     }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does:

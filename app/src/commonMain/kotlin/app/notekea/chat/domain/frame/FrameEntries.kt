@@ -30,13 +30,10 @@ internal object FrameEntries {
             }.keys
             .toList()
 
-        val near = written.filterValues { own -> told.any { FrameWords.holds(own, it) } }.keys.toList()
-        val open = fits.ifEmpty { choiceOf(near) }.ifEmpty { choiceOf(note.entries) }
-
         // "The december session", "yesterday's visit": told by a day, which the entries write as a date.
-        val dated = if (days.isIn(said)) open.filter { days.isWrittenIn(it) } else emptyList()
+        val dated = if (days.isIn(said)) fits.filter { days.isWrittenIn(it) } else emptyList()
 
-        return offered(dated.ifEmpty { open }, days)
+        return offered(dated.ifEmpty { fits }, days)
     }
 
     // At most [MOST] of [entries], in the note's order: of dated ones the nearest to the day it is asked on, as a log
@@ -56,9 +53,6 @@ internal object FrameEntries {
     private fun dayIn(entry: String): CalendarDate? =
         CalendarDate.ISO_DAY_ALONE.find(entry)?.let { CalendarDate.ofIso(it.value) }
 
-    // [entries] when they are several: one that does not fit the words is no choice, and is never settled on.
-    private fun choiceOf(entries: List<String>): List<String> = entries.takeIf { it.size > 1 }.orEmpty()
-
     // The words of [text], its initials, its words joined by hyphens and its numbers and codes.
     private fun wordsOf(text: String): Set<String> = FrameWords.of(text = text) +
         FrameWords.initialsOf(text) +
@@ -66,5 +60,5 @@ internal object FrameEntries {
         FrameWords.codesOf(text)
 
     // More are no choice to click.
-    private const val MOST = 12
+    private const val MOST = 1_000
 }

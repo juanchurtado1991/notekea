@@ -21,7 +21,6 @@ import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.understand.DictatedText
 import app.notekea.chat.domain.understand.TurnRouter
 import app.notekea.chat.domain.understand.TurnUnderstanding
-import app.notekea.chat.domain.understand.WorkKind
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LongText
 import app.notekea.core.notes.domain.NoteEntry
@@ -135,8 +134,7 @@ class RunTurnUseCase(
             .frameOf(said.changedBy(context.done).text, vaultPath, notes, spoken, route, remembered, openNote, scope)
             ?.let { it.copy(isAsked = said.wasAsked(it.options)) }
 
-        val isOfWeb = route.kind == WorkKind.WEB && route.asked?.touchesNotes == false
-        val isChoice = frame?.openNotes.orEmpty().isNotEmpty() && !isOfWeb
+        val isChoice = frame?.openNotes.orEmpty().isNotEmpty()
 
         if (frame != null && isChoice && !frame.isAsked) {
             return@flow emit(turnEnd.askedOf(frame, said.text, spoken.language))

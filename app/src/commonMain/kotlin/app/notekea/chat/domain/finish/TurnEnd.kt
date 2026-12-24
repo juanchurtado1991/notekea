@@ -3,7 +3,6 @@ package app.notekea.chat.domain.finish
 import app.notekea.chat.domain.actions.ActionContext
 import app.notekea.chat.domain.actions.ActionField
 import app.notekea.chat.domain.actions.ActionKind
-import app.notekea.chat.domain.actions.LineMatch
 import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.frame.FrameCount
 import app.notekea.chat.domain.frame.TaskFrame
@@ -85,7 +84,7 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val which = whichOf(state)
-        if (which != null && !asksOther(call, tool, state)) return which
+        if (which != null && tool.name != AskUserTool.NAME) return which
 
         val isEmpty = state.turn.work.changes
             .isEmpty()
@@ -139,16 +138,6 @@ internal class TurnEnd(
         whichOf(state) ?: reviewed("", state, report)
     }
 
-    // Whether [call] asks the person something else than which entry: "at what time?".
-    private fun asksOther(call: ToolCall, tool: ChatTool, state: TurnState): Boolean {
-        val entries = state.frame
-            ?.openEntries
-            .orEmpty()
-
-        val options = if (tool.name == AskUserTool.NAME) AskUserTool.optionsOf(call) else return false
-        return options.all { LineMatch.of(entries, it) == LineMatch.None }
-    }
-
     // The question between the entries the end of the turn cannot settle; null when it needs none.
     private suspend fun whichOf(state: TurnState): AgentStep? = state
         .frame
@@ -177,7 +166,7 @@ internal class TurnEnd(
         val isIdle = !hasLooked && !isChanged
         if (isIdle && failure != null) return AgentStep.Failed(failure)
 
-        val which = whichOf(state)
+        val which = if (isChanged) whichOf(state) else null
 
         return when {
             which != null -> {
@@ -446,7 +435,7 @@ internal class TurnEnd(
         val read = state.turn.web.pagesRead
             .map { it.address }
 
-        return WebAsked.pagesOf(state.task.newest).filter { it in read }
+        return WebAsked.pagesOf(state.task).filter { it in read }
     }
 
     // What the model wrote in [step]: a text for a note has its pages' links, the note's own line is as the note has

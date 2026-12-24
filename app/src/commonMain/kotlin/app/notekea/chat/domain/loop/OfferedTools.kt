@@ -76,16 +76,9 @@ internal object OfferedTools {
     // The ends that do not fit the turn as it stands: none fits while the web asked for is still to search, a
     // proposal has nothing to show with no change added, and an answer would only show the changes added.
     private fun endsLeftOut(state: TurnState, isEnding: Boolean): List<String> {
-        val hasBoth = state.tools[AnswerTool.NAME] != null && state.tools[ProposeTool.NAME] != null
-
-        val hasChanges = state.turn.work.changes
-            .isNotEmpty()
-
         return when {
             !isEnding && WebChecks.isSearchDue(state) -> listOf(AnswerTool.NAME, ProposeTool.NAME)
-            !hasBoth -> emptyList()
-            hasChanges -> listOf(AnswerTool.NAME)
-            else -> listOf(ProposeTool.NAME)
+            else -> emptyList()
         }
     }
 }

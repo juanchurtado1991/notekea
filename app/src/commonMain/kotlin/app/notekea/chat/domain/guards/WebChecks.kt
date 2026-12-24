@@ -72,7 +72,7 @@ internal object WebChecks {
      * searched or read, and no search was refused.
      */
     fun isSearchDue(state: TurnState): Boolean {
-        val canSearch = state.tools[WebSearchTool.NAME] != null && Move.SEARCH_WEB !in state.banned
+        val canSearch = state.tools[WebSearchTool.NAME] != null
         val isSearched = state.hasMade(WebSearchTool.NAME) || state.hasMade(FetchTool.NAME)
 
         return state.isWeb &&

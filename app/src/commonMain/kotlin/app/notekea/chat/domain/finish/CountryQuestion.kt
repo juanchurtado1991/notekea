@@ -12,13 +12,8 @@ internal class CountryQuestion(private val lines: ReplyLines) {
         AgentStep.Asked(lines.whichCountry(language), listOf(lines.anywhere(language)))
 
     /** What the person answered to it in [task], the button or their own words; null when it was not asked. */
-    suspend fun answeredIn(task: TurnTask): String? {
-        // Known by its button, in whichever language it was asked.
-        val buttons = (listOf<ReplyLanguage?>(null) + ReplyLanguage.entries).map { listOf(lines.anywhere(it)) }
-
-        return task.after
-            .filterIsInstance<TaskPart.Answered>()
-            .lastOrNull { it.options in buttons }
-            ?.answer
-    }
+    fun answeredIn(task: TurnTask): String? = task.after
+        .filterIsInstance<TaskPart.Answered>()
+        .lastOrNull()
+        ?.answer
 }

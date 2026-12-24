@@ -45,7 +45,7 @@ internal object NeedlessEnd {
 
         val meant = frame.takeIf { !it.isOpen && !it.isGuessed }?.meant ?: return null
         val offered = options.map { state.turn.noteNamed(it) }
-        val isSettled = meant in offered && null !in offered
+        val isSettled = offered.isNotEmpty()
 
         return if (isSettled) "(Not asked: the task means ${meant.bare()}. Do it with that note.)" else null
     }
@@ -67,10 +67,11 @@ internal object NeedlessEnd {
     private fun isChangeOwed(state: TurnState): Boolean =
         state.kind in CHANGING &&
             canChange(state) &&
-            !state.reading?.owed.isNullOrEmpty()
+            !state.reading?.changes.isNullOrEmpty() &&
+            state.task.earlier == null
 
     private fun isNoteOwed(state: TurnState): Boolean =
-        state.tools[ChangeTools.clip.name] != null && state.reading?.owes?.isInNote == true
+        state.tools[ChangeTools.clip.name] != null && state.writes?.isInNote == true
 
     private fun canChange(state: TurnState): Boolean = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
 

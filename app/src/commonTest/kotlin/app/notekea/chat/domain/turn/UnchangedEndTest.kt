@@ -5,6 +5,12 @@ import app.notekea.chat.domain.actions.ActionKind
 import app.notekea.chat.domain.actions.ActionStep
 import app.notekea.chat.domain.finish.TurnEnd
 import app.notekea.chat.domain.loop.Toolsets
+import app.notekea.chat.domain.tools.ChatTool
+import app.notekea.chat.domain.tools.ToolArgument
+import app.notekea.chat.domain.tools.ToolCall
+import app.notekea.chat.domain.tools.ToolContext
+import app.notekea.chat.domain.tools.ToolEffect
+import app.notekea.chat.domain.tools.ToolResult
 import app.notekea.chat.domain.tools.change.ChangeTools
 import app.notekea.chat.domain.tools.change.ProposeTool
 import app.notekea.chat.domain.tools.work.AnswerTool
@@ -110,7 +116,59 @@ class UnchangedEndTest {
         )
     }
 
+    // Written from nothing found, the answer would tell of a change in place of what the notes lack.
+    @Test
+    fun `a change not made whose searches came back empty is no answer of a change`() = runTest {
+        val told = listOf(ToolResult("Nothing found.", true), ToolResult("Sapiens is rated 5.")).map { result ->
+            val calls = ArrayDeque(listOf(LOOK))
+            val before = engine.generated.size
+
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(ROUTER_PROMPT) -> RouteReply.of("organize")
+                    ReadingReply.ASKED in asked -> ReadingReply.of(AskedChange.PROPERTY)
+                    asked.startsWith(LOOP_PROMPT) -> calls.removeFirstOrNull() ?: ANSWER
+                    else -> SAID
+                }
+            }
+
+            loopTurn(
+                engine,
+                cache,
+                Toolsets(mapOf(WorkKind.ORGANIZE to listOf(Looking(result), ChangeTools.setProperty, AnswerTool())))
+            )(
+                TurnTask(TASK),
+                VAULT,
+                listOf(entry("Books/Sapiens.md")),
+                ActionContext("2026-11-17"),
+                null
+            ).toList()
+
+            engine
+                .generated
+                .drop(before)
+                .any { prompt -> prompt.any { TurnEnd.NOTHING_CHANGED in it.text } }
+        }
+
+        assertEquals(listOf(false, true), told)
+    }
+
+    // A tool that looks and gives back [result].
+    private class Looking(private val result: ToolResult) : ChatTool {
+        override val name = "look"
+        override val description = "what the notes say."
+        override val arguments = listOf(ToolArgument("query"))
+        override val effect = ToolEffect.READS
+
+        override suspend fun targetOf(call: ToolCall, context: ToolContext): String = call.text("query")
+
+        override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = result
+    }
+
     private companion object {
+        const val LOOK = """{"tool":"look","query":"Sapiens"}"""
         const val TASK = "lower the rating of Sapiens to 3"
         const val SAID = "I could not change the rating."
         const val LOWERED = "Lowered the rating of Sapiens to 3."

@@ -11,7 +11,7 @@ object Countries {
      * The same of what the person answers when asked for a country, where any name of one is it: "Jordan please", which
      * in a request may be a person.
      */
-    fun codeAnswered(answer: String): String? = codeOf(answer) { _, _ -> true }
+    fun codeAnswered(answer: String): String? = CODES[TextFolder.fold(answer).trim()]
 
     private fun codeOf(text: String, isPlace: (named: MatchResult, words: String) -> Boolean): String? {
         val words = TextFolder.foldInPlace(text)
