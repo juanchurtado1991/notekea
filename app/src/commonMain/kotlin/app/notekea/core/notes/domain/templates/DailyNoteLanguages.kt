@@ -101,9 +101,6 @@ class DailyNoteLanguages(private val calendarLanguages: CalendarLanguages) {
 
         val readers = platform.map { ways -> ways.filter { it.reads(name) }.maxByOrNull { countOf(it) } }
         val most = readers.filterNotNull().maxOfOrNull { countOf(it) } ?: return emptyList()
-        val computers = readers.first()?.takeIf { countOf(it) == most }
-        if (computers != null) return listOf(computers)
-
         val alike = readers.filterNotNull().filter { countOf(it) == most }
         val isClear = names.all { read -> datesOf(read, alike.filter { it.reads(read) }).size <= 1 }
         return if (isClear) alike else emptyList()
