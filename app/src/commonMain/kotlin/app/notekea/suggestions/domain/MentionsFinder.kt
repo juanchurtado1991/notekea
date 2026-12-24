@@ -101,7 +101,10 @@ class MentionsFinder(
         names: Map<String, Pair<RelativePath, String>>,
         lengths: Map<String, Set<Int>>
     ): Map<RelativePath, String> {
-        val words = WORD.findAll(input = text).map { it.value }.toList()
+        val words = WORD
+            .findAll(input = text)
+            .map { it.value.removeSuffix("'s").removeSuffix("’s") }
+            .toList()
 
         val found = mutableMapOf<RelativePath, String>()
 
@@ -171,6 +174,6 @@ class MentionsFinder(
 
         // An apostrophe parts two words, whatever it joins: "Rosa's", "l'Hogao", "Ankara'da". A hyphen makes one name
         // of two: "Ana-María" is not María.
-        val WORD = Regex("[\\p{L}\\p{N}-]+")
+        val WORD = Regex("[\\p{L}\\p{N}'’-]+")
     }
 }
