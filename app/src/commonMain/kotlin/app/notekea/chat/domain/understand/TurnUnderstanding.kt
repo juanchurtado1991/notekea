@@ -12,8 +12,8 @@ import app.notekea.core.notes.domain.NoteEntry
  */
 internal class TurnUnderstanding(
     private val router: TurnRouter,
-    private val helpGuide: HelpGuideSource?,
-    private val topicReader: HelpTopicReader
+    private val topicReader: HelpTopicReader,
+    private val helpGuide: HelpGuideSource?
 ) {
     /** The route of [task], the first message of its chat when [isFirst], in a vault of [notes] and [skills]. */
     suspend fun routeOf(

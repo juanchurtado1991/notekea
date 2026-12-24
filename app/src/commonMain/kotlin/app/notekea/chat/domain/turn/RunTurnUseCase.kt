@@ -77,7 +77,7 @@ class RunTurnUseCase(
 
     private val router = TurnRouter(llmEngine, modelJson)
 
-    private val understanding = TurnUnderstanding(router, helpGuide, HelpTopicReader(llmEngine))
+    private val understanding = TurnUnderstanding(router, HelpTopicReader(llmEngine), helpGuide)
 
     private val start = TurnStart(
         llmEngine,
