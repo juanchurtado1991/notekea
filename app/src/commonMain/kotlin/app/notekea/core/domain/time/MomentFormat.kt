@@ -191,9 +191,11 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
     /** Whether [text] may be a date in [pattern] in some language: its numbers and its literal text are in place. */
     fun mayBeDate(text: String, pattern: String): Boolean = shapes
         .getOrPut(pattern) {
-            tokensOf(pattern).joinToString("", "^", "$") {
+            val shape = tokensOf(pattern).joinToString("", "^", "$") {
                 if (it.isLiteral) Regex.escape(keyOf(it.text)) else shapeOf(it.text)
-            }.toRegex()
+            }
+
+            Regex(shape)
         }.matches(keyOf(text))
 
     private fun shapeOf(token: String): String = when (token) {
@@ -349,8 +351,7 @@ class MomentFormat(private val names: CalendarNames = CalendarNames.ENGLISH) {
         fun hasNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in NAMES }
 
         /** Whether [pattern] writes a month or a weekday shortened, which one language does in several ways. */
-        fun hasShortNames(pattern: String): Boolean =
-            tokensOf(pattern).any { !it.isLiteral && it.text in SHORT_NAMES }
+        fun hasShortNames(pattern: String): Boolean = tokensOf(pattern).any { !it.isLiteral && it.text in SHORT_NAMES }
 
         /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
         private fun tokensOf(pattern: String): List<Token> {
