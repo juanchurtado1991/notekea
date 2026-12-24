@@ -37,18 +37,18 @@ class SqliteStepMemory : StepMemory {
         val match = matchOf(need) ?: return@withLock emptyList()
         val driver = tables[space] ?: return@withLock emptyList()
 
-        driver
+        val found = driver
             .executeQuery(
                 null,
                 RANKED,
                 { cursor ->
-                    val rows = mutableListOf<StepChunk>()
+                    val rows = mutableListOf<Pair<StepChunk, Double>>()
 
                     while (cursor.next().value) {
                         rows += StepChunk(
                             cursor.getLong(0)?.toInt() ?: 0,
                             cursor.getLong(1)?.toInt() ?: 0
-                        )
+                        ) to (cursor.getDouble(2) ?: 0.0)
                     }
 
                     QueryResult.Value(rows)
@@ -56,7 +56,12 @@ class SqliteStepMemory : StepMemory {
                 1
             ) { bindString(0, match) }
             .value
-            .filter { it.entry in entries }
+
+        val leastTold = (found.firstOrNull()?.second ?: 0.0) * LEAST_SHARE
+
+        found
+            .filter { (chunk, rank) -> rank <= leastTold && chunk.entry in entries }
+            .map { (chunk, _) -> chunk }
             .take(most)
     }
 
@@ -82,6 +87,7 @@ class SqliteStepMemory : StepMemory {
     private companion object {
         const val SHORTEST_WORD = 3
         const val LONG_WORD = 6
+        const val LEAST_SHARE = 0.2
 
         val WORD = Regex("[\\p{L}\\p{N}]+")
 
@@ -91,7 +97,7 @@ class SqliteStepMemory : StepMemory {
         const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 
         // A lower rank is a better one; parts that rank alike come in the order they were kept.
-        const val RANKED = "SELECT entry, chunk FROM step_chunk " +
-            "WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
+        const val RANKED = "SELECT entry, chunk, bm25(step_chunk) AS weight FROM step_chunk " +
+            "WHERE step_chunk MATCH ? ORDER BY weight, entry, chunk"
     }
 }

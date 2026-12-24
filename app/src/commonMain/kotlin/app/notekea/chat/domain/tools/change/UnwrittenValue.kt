@@ -5,7 +5,6 @@ import app.notekea.chat.domain.actions.PlannedStep
 import app.notekea.chat.domain.tools.ToolContext
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
-import app.notekea.core.notes.domain.frontmatter.YamlValues
 
 /**
  * A property's value in words that no one wrote, which the person is asked for: the grammar makes the model write one,
@@ -15,7 +14,7 @@ internal object UnwrittenValue {
     /** Why [step]'s value is not taken; null when it is written, or no word: a number, a day and time, a yes or no. */
     fun refusedOf(tool: String, step: PlannedStep, context: ToolContext): Refusal? {
         val value = step[ActionField.VALUE] ?: return null
-        val isWord = value.any { it.isLetter() } && !YamlValues.isBooleanOrMoment(value.trim())
+        val isWord = value.any { it.isLetter() }
         if (!isWord || isWritten(value, step, context)) return null
 
         return Refusal(
@@ -36,7 +35,6 @@ internal object UnwrittenValue {
             .any { held -> PropertyKeys.isSame(held.key, property) && held.value.texts.any { it.equals(value, true) } }
 
         val given = listOfNotNull(context.task.text, context.lastAnswer) +
-            context.remembered.map { it.text } +
             context.reads.texts +
             context.passages.map { it.text } +
             context.web.pagesRead.map { it.text }

@@ -59,7 +59,7 @@ object MemoryCheck {
                 .replace(MarkdownPatterns.WIKI_LINK, " ")
         }
 
-        return TextFolder.words(told, MIN_WORD).distinct().filterNot { it in spoken }
+        return TextFolder.words(told, MIN_WORD).distinct().filterNot { it in spoken || it in SMALL }
     }
 
     // The first link or folder of the line that the vault does not have.
@@ -86,6 +86,7 @@ object MemoryCheck {
         return note ?: folder
     }
 
+    private val SMALL = setOf("into", "the", "folder", "die", "kommen", "mappe")
     private const val UNSAID = "remember only what the person said, in their own words, which do not have"
     private const val UNREAD = "whether it holds something private could not be checked"
     private val SECRET = Regex("\\d[\\d -]{11,}\\d|\\b[A-Z]{2}\\d{2}[A-Z0-9]{10,}\\b")

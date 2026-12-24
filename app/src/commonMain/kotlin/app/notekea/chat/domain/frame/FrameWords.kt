@@ -106,8 +106,8 @@ internal object FrameWords {
         if (longer.any { it.isDigit() }) return false
 
         return shorter.length >= LONG &&
-            longer.length - shorter.length <= INFLECTION &&
-            longer.startsWith(shorter)
+            longer.startsWith(shorter) &&
+            longer.removePrefix(shorter) in ENDINGS
     }
 
     private val WORD = Regex("[\\p{L}\\p{N}]+")
@@ -117,5 +117,5 @@ internal object FrameWords {
     private const val LONG = 4
     private const val NAME = 3
     private const val INITIALS = 2
-    private const val INFLECTION = 2
+    private val ENDINGS = setOf("s", "es", "e", "a", "d", "ed", "r", "er")
 }

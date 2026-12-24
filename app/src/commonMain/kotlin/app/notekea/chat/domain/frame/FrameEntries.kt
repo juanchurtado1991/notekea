@@ -45,10 +45,8 @@ internal object FrameEntries {
 
         val offered = dated
             .ifEmpty { open }
-            .sortedWith(
-                compareByDescending<String> { entry -> told.count { FrameWords.holds(written.getValue(entry), it) } }
-                    .thenBy { daysFrom(it, days.today) }
-            ).take(MOST)
+            .sortedBy { daysFrom(it, days.today) }
+            .take(MOST)
             .toSet()
 
         return note.entries.filter { it in offered }

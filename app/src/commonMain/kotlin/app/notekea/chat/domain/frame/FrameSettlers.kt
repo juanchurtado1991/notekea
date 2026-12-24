@@ -32,18 +32,17 @@ internal object FrameSettlers {
         val chosen = if (isOfEarlier(task, reply)) chosenOf(task, rivals) else null
         if (chosen != null) return listOf(chosen) to FrameReason.NAMES
 
+        val named = FrameMemory.namedOf(rivals, memory)
+        val meant = asking.namedOf(task, named)
+        if (meant != null) return listOf(meant) to FrameReason.MEMORY
+
         // Neither the note the chat is on nor a name of the memory answers a task that tells its thing from another.
         val isToldApart = reply.which.isNotBlank()
 
         val talked = rivals.filter { it.isTalkedAbout && !isToldApart }
         if (talked.size == 1) return talked to FrameReason.TALKED
 
-        val named = if (isToldApart) emptyList() else FrameMemory.namedOf(rivals, memory)
-        val meant = asking.namedOf(task, named)
-        if (meant != null) return listOf(meant) to FrameReason.MEMORY
-
-        val told = asking.toldOf(saidOf(task, group, reply), rivals)
-        return if (told != null) listOf(told) to FrameReason.NAMES else rivals to FrameReason.NONE
+        return rivals to FrameReason.NONE
     }
 
     /**

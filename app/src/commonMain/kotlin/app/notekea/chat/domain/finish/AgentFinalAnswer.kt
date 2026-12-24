@@ -158,10 +158,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         room: Int,
         onText: suspend (String) -> Unit
     ): String {
-        // The conclusion's names, read when an answer may have lost one, and once for both.
-        val names = mutableMapOf<String, List<String>>()
-
-        val lost = lostOf(asked, first, conclusion, looked, isBrief, names)
+        val lost = lostOf(asked, first, conclusion, looked, isBrief)
         if (lost.isEmpty()) return first
 
         val second = try {
@@ -180,7 +177,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         }
 
         val isBetter = !AnswerPrompt.isNotFoundReply(second) &&
-            lostOf(asked, second, conclusion, looked, isBrief, names).size < lost.size
+            lostOf(asked, second, conclusion, looked, isBrief).size < lost.size
 
         if (!isBetter) onText(first)
         return if (isBetter) second else first
@@ -191,8 +188,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         answer: String,
         conclusion: String,
         looked: List<Found>,
-        isBrief: Boolean,
-        names: MutableMap<String, List<String>>
+        isBrief: Boolean
     ): List<String> {
         if (isBrief) return AnswerFacts.notesLost(conclusion, looked, answer)
 
@@ -200,7 +196,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val figures = AnswerFacts.lost(conclusion, looked, answer)
         if (capitals.isEmpty()) return figures
 
-        val written = names.getOrPut(conclusion) { answerNames.of(conclusion).orEmpty() }
+        val written = answerNames.of(conclusion).orEmpty()
         return figures + capitals.filter { word -> written.any { AnswerFacts.isNameIn(word, it) } }
     }
 

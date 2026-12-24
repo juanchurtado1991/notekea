@@ -60,7 +60,7 @@ class SettingsHelpFromGuide(
             SettingsTopic.APPEARANCE -> "Color theme and appearance: light, dark, less motion"
             SettingsTopic.EDITOR -> "Settings, Editor: text size and line width"
             SettingsTopic.PROPERTIES -> "Settings, Properties: those of every new note, new ones, statuses"
-            SettingsTopic.FILES -> "Settings, Files: the folders of attachments, daily notes and templates"
+            SettingsTopic.FILES -> "Of Settings, Files: the folders of attachments, daily notes and templates"
             SettingsTopic.AI_MODEL -> "AI model: choose, download and delete it"
             SettingsTopic.CHAT_MEMORY -> "Settings, Chat memory: turn it off, your country and currency, forget"
             SettingsTopic.SUGGESTIONS -> null

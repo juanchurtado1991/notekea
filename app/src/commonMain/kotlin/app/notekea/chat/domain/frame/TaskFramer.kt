@@ -114,7 +114,7 @@ class TaskFramer(
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
-        val isUnnamed = group == null && alike == null
+        val isUnnamed = group == null
         val isTalkedAsked = isUnnamed && talked.isNotEmpty()
         val near = if (isTalkedAsked) asking.pickOf(task, talked, memory, days.today) else null
         if (near != null) return listOf(targetOf(task, reply, near, days)) to FrameReason.PICK
@@ -132,7 +132,8 @@ class TaskFramer(
         }
 
         // The model's own pick: a guess, whatever settles its entries, unless the task's words fit that note alone too.
-        return listOf(targetOf(task, reply, picked, days).copy(isGuessed = picked != alike)) to FrameReason.PICK
+        val isGuessed = picked != alike || group == null
+        return listOf(targetOf(task, reply, picked, days).copy(isGuessed = isGuessed)) to FrameReason.PICK
     }
 
     // The set the task's own words for its thing make, not every word it writes: in "a property budget on the garden

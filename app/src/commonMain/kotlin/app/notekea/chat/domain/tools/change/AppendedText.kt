@@ -20,9 +20,14 @@ internal object AppendedText {
      * Tuesday"): both are kept, and the card shows them.
      */
     fun holds(one: PlannedStep, other: PlannedStep): Boolean {
-        val held = linesOf(other)
-        return held.isNotEmpty() && linesOf(one).containsAll(held)
+        val held = wordsOf(other)
+        val own = wordsOf(one)
+        return held.isNotEmpty() && own.intersect(held).size * 5 >= minOf(own.size, held.size) * 4
     }
+
+    private fun wordsOf(step: PlannedStep): Set<String> = linesOf(step)
+        .flatMap { line -> WORD.findAll(line.lowercase()).map { it.value } }
+        .toSet()
 
     /** Whether [step] is [earlier] written again from its start with some of its lines, or none, left out. */
     fun isShortened(step: PlannedStep, earlier: PlannedStep): Boolean {
