@@ -19,7 +19,7 @@ internal object StatedFigures {
 
     /** The ones that count [unit] ("cup"): "5 hours" is no figure of minutes. */
     fun of(text: String, unit: String): Set<Double> =
-        valuesOf(Regex("$FIGURE$UNTIL_UNIT${Regex.escape(unit)})", RegexOption.IGNORE_CASE), text)
+        if (unit.isEmpty()) emptySet() else of(text)
 
     private fun valuesOf(figure: Regex, text: String): Set<Double> {
         val written = FRACTION_SIGN.replace(NOT_STATED.replace(text, " ")) { sign ->
