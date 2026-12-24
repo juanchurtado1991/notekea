@@ -68,6 +68,8 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     // The article as Markdown blocks, without what the page draws around it nor its title said again.
     private fun blocksOf(root: Element, title: String?): List<String> {
         root.select(CHROME).remove()
+        contentsOf(root).forEach { it.remove() }
+        root.select(TRAILS).filter { isTrail(it) }.forEach { it.remove() }
 
         root
             .select(BLOCK_LINKS)
@@ -92,19 +94,57 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             }
     }
 
+    // The lists that only repeat the page's own headings as links to them: its table of contents, in any language. What
+    // they say is still in the text once they are gone.
+    private fun contentsOf(root: Element): List<Element> {
+        val headings = root.select(HEADINGS).map { it.text() }
+        return root.select(LISTS).filter { isContents(it, headings) }
+    }
+
+    private fun isContents(list: Element, headings: List<String>): Boolean {
+        val links = list.select(LINKS)
+
+        return links.isNotEmpty() &&
+            links.all { link -> isIntoPage(link) && headings.any { link.text() in it } } &&
+            saysOnlyLinks(list)
+    }
+
+    // Links to the pages above this one and nothing else ("Docs / Guides"): where the page is in its site.
+    private fun isTrail(block: Element): Boolean {
+        val links = block.select(LINKS)
+
+        return links.isNotEmpty() &&
+            links.all { isAbovePage(it) } &&
+            block.select(HEADINGS).isEmpty() &&
+            saysOnlyLinks(block)
+    }
+
+    private fun saysOnlyLinks(block: Element): Boolean = block
+        .select(ANY)
+        .all { part -> part.ownText().none { it.isLetterOrDigit() } || part.closest(LINKS) != null }
+
+    // "x.com/docs" is above "x.com/docs/theme".
+    private fun isAbovePage(link: Element): Boolean {
+        val above = PageAddress.keyOf(link.absUrl("href"))
+        return above.isNotEmpty() && PageAddress.keyOf(link.baseUri()).startsWith(above + ADDRESS_SEPARATOR)
+    }
+
+    private fun isIntoPage(link: Element): Boolean = nameOf(link.absUrl("href")) == nameOf(link.baseUri())
+
     // A link alone in its block that leads to this page or a copy of it: "Back to top", "Edit", "View as Markdown".
     private fun isOfPage(link: Element): Boolean {
-        if (nameOf(link.absUrl("href")) != nameOf(link.baseUri())) return false
+        if (!isIntoPage(link)) return false
 
         return link.parent()?.ownText().isNullOrBlank() &&
             link.siblingElements().all { it.isBlock } &&
             link.closest(KEPT) == null
     }
 
-    private fun nameOf(address: String): String = PageAddress.keyOf(address).substringAfterLast('/')
+    private fun nameOf(address: String): String = PageAddress.keyOf(address).substringAfterLast(ADDRESS_SEPARATOR)
 
-    // The words in sentences, not in menu entries of a word or two.
+    // The words in sentences, not in menu entries of a word or two nor in a menu's links.
     private fun proseOf(paragraphs: List<String>): Int = paragraphs
+        .filterNot { ArticleBlocks.isLinks(it) }
         .map { it.split(' ').size }
         .filter { it >= PROSE_WORDS }
         .sum()
@@ -120,17 +160,30 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         // Where a link into the page is its words: a heading, an item, a table's cell.
         const val KEPT = "h1, h2, h3, h4, h5, h6, li, dt, td, th"
 
-        // Menus, the trail of where the page is, its table of contents, banners: around the article, not of it.
-        const val CHROME = "nav, aside, footer, [hidden], [role=button]:not([href], [aria-expanded], :has(*)), " +
-            "[role=navigation], [role=banner], [role=complementary], [role=search], " +
-            "[role=alert], #sidebar, [id*=sidebar], [id*=navigation], [class*=breadcrumb], " +
-            "[aria-label*=breadcrumb i], .toc, #toc, [class*=table-of-contents], [class*=tableofcontents], " +
-            "[class*=on-this-page], [id*=in-this-article], [class*=in-this-article], [class*=skip-link], " +
-            "[class*=cookie], [class*=feedback], [class*=edit-this-page], .sr-only, .visually-hidden, " +
-            "main header nav, .mw-editsection, .navbox, .reflist, .noprint, .vector-header-container, " +
-            ".vector-column-start, .vector-page-toolbar, .vector-dropdown, .vector-toc, .vector-menu, " +
-            ".mw-portlet, .mw-jump-link, .catlinks, .printfooter, .mw-references-wrap, #p-lang-btn, " +
+        const val ADDRESS_SEPARATOR = '/'
+        const val ANY = "*"
+        const val HEADINGS = "h1, h2, h3, h4, h5, h6"
+        const val LINKS = "a[href]"
+        const val LISTS = "ul, ol"
+        const val TRAILS = "div, p, ul, ol"
+
+        // What HTML and ARIA themselves say is around the article: menus, the trail of where the page is, banners, its
+        // table of contents. Never a word of a class or an id: "cookie-recipe" is the class of an article, and
+        // other languages name their menus otherwise. A menu a page marks in none of these ways is kept: more text,
+        // never less.
+        const val STANDARD = "nav, aside, footer, [hidden], [role=button]:not([href], [aria-expanded], :has(*)), " +
+            "[role=navigation], [role=banner], [role=complementary], [role=contentinfo], [role=search], " +
+            "[role=alert], [role=dialog], [role=alertdialog], [role=menu], [role=menubar], [role=toolbar], " +
+            "[role=doc-toc], [itemtype$=BreadcrumbList]"
+
+        // The exact names two programs that write many sites give to their own parts, and the ones style libraries give
+        // to text no one sees. Names of a program, the same in every language.
+        const val PROGRAMS = ".sr-only, .visually-hidden, .mw-editsection, .navbox, .reflist, .noprint, " +
+            ".vector-header-container, .vector-column-start, .vector-page-toolbar, .vector-dropdown, .vector-toc, " +
+            ".vector-menu, .mw-portlet, .mw-jump-link, .catlinks, .printfooter, .mw-references-wrap, #p-lang-btn, " +
             "devsite-toc, devsite-feedback, devsite-bookmark, devsite-page-rating"
+
+        const val CHROME = "$STANDARD, $PROGRAMS"
         const val TITLE_CHARS = 60
     }
 }
